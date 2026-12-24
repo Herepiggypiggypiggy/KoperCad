@@ -659,3 +659,32 @@ fn an_earth_placed_with_the_tool_and_wired_by_clicks_gives_the_net_pe() {
         .expect("a potential");
     assert_eq!(doc.project().potential(potential).unwrap().name, "PE");
 }
+
+#[test]
+fn a_feed_dropped_on_a_breaker_pin_carries_its_potential_through_the_breaker() {
+    use novo_editor::potential_menu;
+    let (mut doc, page, mut editor) = setup();
+    editor.begin_place("iec/protection/mcb_3p", None);
+    editor.click(&mut doc, page, p(80.0, 52.0), TOL);
+    editor.begin_place("iec/motors/motor_3ph", None);
+    editor.click(&mut doc, page, p(80.0, 100.0), TOL);
+    let q = symbol_at(&doc, page, p(80.0, 52.0));
+    let m = symbol_at(&doc, page, p(80.0, 100.0));
+    editor.begin_wire();
+    click_pin(&mut editor, &mut doc, page, q, "2");
+    click_pin(&mut editor, &mut doc, page, m, "U1");
+    // The feed's pin lands exactly on pin 1 of the breaker.
+    editor.begin_place("iec/connectivity/potential_feed", None);
+    editor.click(&mut doc, page, p(80.0, 52.0), TOL);
+    let feed = doc
+        .project()
+        .symbols()
+        .find(|s| matches!(s.role, SymbolRole::PotentialFeed { .. }))
+        .expect("a feed was placed")
+        .id;
+    let found = potential_menu::where_it_goes(doc.project(), page, feed);
+    assert!(
+        found.iter().any(|id| matches!(id, AnyId::Wire(_))),
+        "the wire below the breaker is on the feed's potential: {found:?}"
+    );
+}

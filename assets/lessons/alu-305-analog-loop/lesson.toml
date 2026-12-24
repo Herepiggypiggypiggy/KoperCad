@@ -234,25 +234,14 @@ why = "3.2 of 16 mA is one fifth of the span, so one fifth of 10 bar: 2.0 bar. T
 why_nl = "3,2 van 16 mA is een vijfde van het bereik, dus een vijfde van 10 bar: 2,0 bar. Door de 4 mA offset is 7,2 mA niet 72 procent."
 
 [[step]]
-id = "budget"
-title = "The loop has a resistance budget"
-title_nl = "De lus heeft een weerstandsbudget"
-text = """
-The transmitter needs at least 12 V at its pins (data sheet). At full scale, 20 mA, the rest of the supply can drop over the loop: (24 − 12) / 0.020 = 600 Ω in series at 24 V.
-"""
-text_nl = """
-De zender heeft minstens 12 V op zijn pennen nodig (gegevensblad). Bij vol bereik, 20 mA, mag de rest van de voeding over de lus vallen: (24 − 12) / 0,020 = 600 Ω in serie bij 24 V.
-"""
-
-[[step]]
 id = "predict-budget"
 title = "How much resistance fits in the loop"
 title_nl = "Hoeveel weerstand past in de lus"
 text = """
-The loop holds the card input (250 Ω), 18 m of cable (0.85 Ω, both wires) and a 300 Ω display: 551 Ω in series. Does that fit at 24 V, and at 20 V?
+The transmitter needs at least 12 V at its pins (data sheet). At full scale, 20 mA, the rest of the supply can drop over the loop: (24 − 12) / 0.020 = 600 Ω in series at 24 V. The loop holds the card input (250 Ω), 18 m of cable (0.85 Ω, both wires) and a 300 Ω display: 551 Ω in series. Does that fit at 24 V, and at 20 V?
 """
 text_nl = """
-De lus bevat de kaartingang (250 Ω), 18 m kabel (0,85 Ω, beide draden) en een display van 300 Ω: 551 Ω in serie. Past dat bij 24 V, en bij 20 V?
+De zender heeft minstens 12 V op zijn pennen nodig (gegevensblad). Bij vol bereik, 20 mA, mag de rest van de voeding over de lus vallen: (24 − 12) / 0,020 = 600 Ω in serie bij 24 V. De lus bevat de kaartingang (250 Ω), 18 m kabel (0,85 Ω, beide draden) en een display van 300 Ω: 551 Ω in serie. Past dat bij 24 V, en bij 20 V?
 """
 how = [
   "Pick the answer.",
@@ -281,12 +270,38 @@ why = "551 Ω is below 600 Ω at 24 V, so it fits. At 20 V the limit is (20 − 
 why_nl = "551 Ω is onder 600 Ω bij 24 V, dus het past. Bij 20 V is de grens (20 − 12) / 0,020 = 400 Ω en 551 Ω zit erboven: de zender haalt dan de 20 mA bovenin zijn bereik niet meer. Elk onderdeel in serie telt: ingang, kabel, display, scheider, barrière."
 
 [[step]]
+id = "state-loop"
+title = "Let the program add it up"
+title_nl = "Laat het programma het optellen"
+text = """
+KoperCAD can do this sum when the transmitter states its loop. Select **=PLC+FLD-B6** and fill the four loop rows under Calculation inputs in the Inspector: 20 V, 12 V, 20 mA and 550 Ω (card input and display). Then open the Problems list: "Loop of =PLC+FLD-B6" reports 550.8 Ω against 400 Ω, your sum plus 0.8 Ω of wire the drawing states. Wires without a length are listed as unproven.
+"""
+text_nl = """
+KoperCAD kan deze som maken als de zender zijn lus opgeeft. Selecteer **=PLC+FLD-B6** en vul de vier lusrijen onder Calculation inputs in de Inspector: 20 V, 12 V, 20 mA en 550 Ω (kaartingang en display). Open dan de lijst met problemen: "Loop of =PLC+FLD-B6" meldt 550,8 Ω tegen 400 Ω, jouw som plus 0,8 Ω draad die de tekening opgeeft. Draden zonder lengte staan als onbewezen vermeld.
+"""
+how = [
+  "Select the transmitter, then fill the four loop rows under Calculation inputs.",
+]
+how_nl = [
+  "Selecteer de zender en vul de vier lusrijen onder Calculation inputs.",
+]
+point = { at = { device = "=PLC+FLD-B6" } }
+expect = { field = { device = "=PLC+FLD-B6", name = "loop_series_ohm", equals = 550 } }
+solve = [
+  { select = "=PLC+FLD-B6" },
+  { set_property = { device = "=PLC+FLD-B6", name = "loop_supply_v", value = 20 } },
+  { set_property = { device = "=PLC+FLD-B6", name = "loop_min_v", value = 12 } },
+  { set_property = { device = "=PLC+FLD-B6", name = "loop_max_ma", value = 20 } },
+  { set_property = { device = "=PLC+FLD-B6", name = "loop_series_ohm", value = 550 } },
+]
+
+[[step]]
 id = "done"
 title = "What you can do now"
 title_nl = "Wat je nu kunt"
 text = """
-You can follow a two-wire loop to its channel and address, cut it in the live view and say what the card reads, convert a reading with the 4 mA offset and add up the resistance in a loop. The program does not check the loop budget or the fault bands for you yet: that stays on your own sum. Next: shield and segregation of the analog cable.
+You can follow a two-wire loop to its channel and address, cut it in the live view and say what the card reads, convert a reading with the 4 mA offset and add up the resistance in a loop. The program checks the loop budget when the transmitter states its numbers; the fault bands stay on your own reading of the manuals. Next: shield and segregation of the analog cable.
 """
 text_nl = """
-Je kunt een tweedraadslus volgen naar zijn kanaal en adres, hem in de live-weergave onderbreken en zeggen wat de kaart leest, een meting omrekenen met de 4 mA offset en de weerstand in een lus optellen. Het programma controleert het lusbudget en de foutbanden nog niet voor je: dat blijft je eigen som. Hierna: scherm en scheiding van de analoge kabel.
+Je kunt een tweedraadslus volgen naar zijn kanaal en adres, hem in de live-weergave onderbreken en zeggen wat de kaart leest, een meting omrekenen met de 4 mA offset en de weerstand in een lus optellen. Het programma controleert het lusbudget als de zender zijn getallen opgeeft; de foutbanden blijven je eigen lezing van de handleidingen. Hierna: scherm en scheiding van de analoge kabel.
 """

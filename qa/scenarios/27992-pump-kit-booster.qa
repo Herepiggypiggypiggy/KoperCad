@@ -1,0 +1,43 @@
+@title Process and pumping kit: a booster set from the configurator, and the booster example
+@area Add-ons
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+# The configurator's "Kind of station" choice draws pressure switches instead of floats.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/process-pumping-0.1.0.kcaddon
+click_text File #1
+wait 6
+click_text "Templates and examples..."
+wait 12
+click_text "Pump station configurator"
+wait 12
+click_text "Empties a pit or tank (float switches)"
+wait 4
+click_text "Booster set (pressure switches)"
+wait 6
+expect "Booster: cut-out pressure"
+shot booster-options
+check_layout
+click_text "Create pump station"
+wait 30
+shot booster-supply
+expect "Incoming supply"
+key PageDown
+wait 12
+key PageDown
+wait 12
+shot booster-pressure-page
+expect "Pressure sensing"
+check_layout
+click_text File #1
+wait 6
+click_text "Templates and examples..."
+wait 12
+click_text "Booster set, two duty pumps and a standby (example)"
+wait 10
+click_text "Don't save"
+wait 30
+shot booster-example
+expect "Incoming supply"
+check_layout

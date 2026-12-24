@@ -210,6 +210,24 @@ impl PageScene {
         }
         let mut dirty: BTreeSet<AnyId> = BTreeSet::new();
         let mut frame_dirty = changes.info;
+        let devices: BTreeSet<novo_core::DeviceId> = changes
+            .added
+            .iter()
+            .chain(&changes.modified)
+            .chain(&changes.removed)
+            .filter_map(|&id| match id {
+                AnyId::Device(d) => Some(d),
+                _ => None,
+            })
+            .collect();
+        if !devices.is_empty() {
+            dirty.extend(
+                project
+                    .symbols()
+                    .filter(|s| plan_circuit(s).is_some_and(|d| devices.contains(&d)))
+                    .map(|s| AnyId::Symbol(s.id)),
+            );
+        }
         for &id in changes
             .added
             .iter()
@@ -446,7 +464,7 @@ impl PageScene {
             Some(key) => self.art_cache.entry(key).or_insert_with(draw).clone(),
             None => draw(),
         };
-        let mut item = Item::new(self.layers.symbols);
+        let mut item = Item::new(self.layers.symbols).body_pick();
         item.primitives = local
             .primitives
             .iter()
@@ -630,11 +648,25 @@ impl PageScene {
                 fade: NoteFade::Clear,
             })
         };
+        // A point on a floor plan names the circuit that feeds it.
+        let circuit_note = || {
+            let tag = plan_circuit(sym).and_then(|d| project.device(d))?;
+            Some(SymbolNote {
+                symbol: id,
+                lines: vec![tag.tag.to_string().trim_start_matches('-').to_owned()],
+                warning: false,
+                anchor: NoteAnchor::Part,
+                rows: Vec::new(),
+                density: NoteDensity::default(),
+                fade: NoteFade::Clear,
+            })
+        };
         let slot = self
             .notes
             .get(&id)
             .cloned()
             .or_else(part_note)
+            .or_else(circuit_note)
             .and_then(|note| {
                 // Poles in a row keep their notes at the same place by their
                 // own ink, not under the one tag the row shows.
@@ -661,6 +693,15 @@ impl PageScene {
             }
         }
         self.put(id.into(), item);
+    }
+}
+
+/// The protective device a floor plan point says feeds it (the symbol
+/// property `plan.circuit`, see novo-checks `plan::KEY_CIRCUIT`).
+fn plan_circuit(sym: &SymbolInstance) -> Option<novo_core::DeviceId> {
+    match sym.properties.get("plan.circuit")? {
+        novo_core::Value::Int(raw) => u64::try_from(*raw).ok().map(novo_core::DeviceId),
+        _ => None,
     }
 }
 

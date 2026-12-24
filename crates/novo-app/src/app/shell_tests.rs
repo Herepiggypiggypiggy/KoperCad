@@ -1004,9 +1004,11 @@ fn escape_steps_back_out_of_the_live_view_and_other_simulate_commands_leave_it()
     assert!(app.wb.live.on);
     app.run_command(&ctx, "simulate.motor-start", None);
     assert!(!app.wb.live.on);
-    // Nor does a workspace change.
+    // Nor does a change to a workspace Live does not show on.
     app.run_command(&ctx, "sim.live", None);
     app.switch_workspace(crate::app::workspace::Workspace::Cabinet);
+    assert!(app.wb.live.on, "the plate shows it too");
+    app.switch_workspace(crate::app::workspace::Workspace::Reports);
     assert!(!app.wb.live.on);
 }
 
@@ -1061,6 +1063,33 @@ fn info_toasts_fade_and_errors_stay_until_dismissed() {
     frame(&ctx, &mut app, Default::default());
     let open = ctx.memory(|m| m.areas().visible_layer_ids());
     assert!(!open.iter().any(|l| l.id == egui::Id::new("toasts")));
+}
+
+/// R2B35-1: a workshop pack writes several files into one folder; three toasts stacked over the
+/// table behind them. They share one toast that says how many more there are, and a file in a
+/// folder of its own keeps its toast.
+#[test]
+fn files_written_together_into_one_folder_share_one_toast() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut app = app_with(MemoryBackend::default());
+    for name in ["Cut list.pdf", "Labels.pdf", "Ferrules.pdf"] {
+        let file = dir.path().join(name);
+        std::fs::write(&file, b"%PDF").unwrap();
+        app.message_file(format!("Wrote {name}"), &file);
+    }
+    let other = tempfile::tempdir().unwrap();
+    let elsewhere = other.path().join("Plate.pdf");
+    std::fs::write(&elsewhere, b"%PDF").unwrap();
+    app.message_file("Wrote Plate.pdf", &elsewhere);
+    let up: Vec<&Message> = app.messages.iter().filter(|m| !m.dismissed).collect();
+    assert_eq!(
+        up.len(),
+        2,
+        "one toast for the folder, one for the other file"
+    );
+    assert_eq!(up[0].more_files, 2);
+    assert_eq!(up[0].text, "Wrote Ferrules.pdf");
+    assert_eq!(up[1].more_files, 0);
 }
 
 #[test]
@@ -1168,4 +1197,165 @@ fn a_repeated_message_becomes_the_newest_one() {
     assert_eq!(last.text, "Centred 5 rails, devices unmoved");
     assert_eq!(last.count, 2);
     assert_eq!(app.messages.len(), 2);
+}
+
+fn press(key: egui::Key, modifiers: egui::Modifiers) -> egui::Event {
+    egui::Event::Key {
+        key,
+        physical_key: None,
+        pressed: true,
+        repeat: false,
+        modifiers,
+    }
+}
+
+#[test]
+fn text_typed_in_the_frame_of_ctrl_k_reaches_the_command_field() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = crate::app::gate1_tests::Drive::new(dir.path());
+    d.frame_held(
+        egui::Modifiers::COMMAND,
+        vec![
+            press(egui::Key::K, egui::Modifiers::COMMAND),
+            egui::Event::Text("w".into()),
+        ],
+    );
+    d.frame_held(egui::Modifiers::NONE, vec![egui::Event::Text("ire".into())]);
+    assert_eq!(d.app.wb.field.query(), Some("wire"));
+}
+
+#[test]
+fn a_question_mark_with_no_key_press_opens_the_shortcut_sheet() {
+    for events in [
+        vec![egui::Event::Text("?".into())],
+        vec![press(egui::Key::Slash, egui::Modifiers::SHIFT)],
+    ] {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = crate::app::gate1_tests::Drive::new(dir.path());
+        d.app.open_example();
+        d.frame();
+        d.frame_with(events);
+        d.frame();
+        assert!(d.app.wb.shell.shortcuts.open);
+    }
+}
+
+#[test]
+fn a_result_stays_on_the_status_bar_longer_while_a_lesson_runs() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = crate::app::gate1_tests::Drive::new(dir.path());
+    d.app.page_filter = "old search".into();
+    let ctx = d.ctx.clone();
+    assert!(d.app.type_command(
+        &ctx,
+        novo_workflow::palette::Mode::All,
+        "Learn A motor starter"
+    ));
+    d.frame();
+    assert!(
+        d.app.page_filter.is_empty(),
+        "a new lesson starts unfiltered"
+    );
+    d.app.message(Level::Info, "Wire numbers: 1 numbered");
+    let last = d.app.messages.len() - 1;
+    d.app.messages[last].at -= TOAST_INFO * 2;
+    assert!(d.app.status_message(&ctx).is_some());
+    d.app.messages[last].at -= LESSON_INFO;
+    assert!(d.app.status_message(&ctx).is_none());
+}
+
+fn held_probe(events: Vec<egui::Event>) -> Vec<egui::Event> {
+    let ctx = egui::Context::default();
+    let mut out = Vec::new();
+    let input = egui::RawInput {
+        events,
+        ..Default::default()
+    };
+    let mut o = ctx.run_ui(input, |ui| {
+        super::frame::hold_typing_behind_a_click(ui.ctx());
+        out = ui.ctx().input(|i| i.events.clone());
+    });
+    o.textures_delta.clear();
+    out
+}
+
+/// Typing in the same batch as a click waits one frame, so the box the click focused gets it
+/// (any box, not one window's): characters are held, Enter and shortcuts are not.
+#[test]
+fn typing_in_the_batch_of_a_click_waits_one_frame_and_commands_do_not() {
+    let release = egui::Event::PointerButton {
+        pos: egui::pos2(10.0, 10.0),
+        button: egui::PointerButton::Primary,
+        pressed: false,
+        modifiers: egui::Modifiers::NONE,
+    };
+    let key = |k, m| egui::Event::Key {
+        key: k,
+        physical_key: None,
+        pressed: true,
+        repeat: false,
+        modifiers: m,
+    };
+    let ctx = egui::Context::default();
+    let first = vec![
+        release.clone(),
+        key(egui::Key::Num4, egui::Modifiers::NONE),
+        egui::Event::Text("4".into()),
+        key(egui::Key::Enter, egui::Modifiers::NONE),
+        key(egui::Key::K, egui::Modifiers::COMMAND),
+    ];
+    let mut now = Vec::new();
+    let mut next = Vec::new();
+    let mut o = ctx.run_ui(
+        egui::RawInput {
+            events: first,
+            ..Default::default()
+        },
+        |ui| {
+            super::frame::hold_typing_behind_a_click(ui.ctx());
+            now = ui.ctx().input(|i| i.events.clone());
+        },
+    );
+    o.textures_delta.clear();
+    let mut o = ctx.run_ui(egui::RawInput::default(), |ui| {
+        super::frame::hold_typing_behind_a_click(ui.ctx());
+        next = ui.ctx().input(|i| i.events.clone());
+    });
+    o.textures_delta.clear();
+    assert!(!now.iter().any(|e| matches!(e, egui::Event::Text(_))));
+    assert!(now.iter().any(|e| matches!(
+        e,
+        egui::Event::Key {
+            key: egui::Key::Enter,
+            ..
+        }
+    )));
+    assert!(now.iter().any(|e| matches!(
+        e,
+        egui::Event::Key {
+            key: egui::Key::K,
+            ..
+        }
+    )));
+    assert!(!now.iter().any(|e| matches!(
+        e,
+        egui::Event::Key {
+            key: egui::Key::Num4,
+            ..
+        }
+    )));
+    assert!(matches!(
+        next.first(),
+        Some(egui::Event::Key {
+            key: egui::Key::Num4,
+            ..
+        })
+    ));
+    assert!(
+        next.iter()
+            .any(|e| matches!(e, egui::Event::Text(t) if t == "4"))
+    );
+    // Without a click nothing waits.
+    let plain = held_probe(vec![egui::Event::Text("a".into())]);
+    assert!(plain.iter().any(|e| matches!(e, egui::Event::Text(_))));
 }

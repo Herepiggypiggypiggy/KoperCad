@@ -70,9 +70,11 @@ title = "Try the circuit"
 title_nl = "Probeer het schema"
 text = """
 Press start (**-S1**), let go and watch the coil **-K1**. Does it stay in?
+If Live potentials is folded, open it. This step has no tick: press Next when you have seen what happens.
 """
 text_nl = """
 Druk op start (**-S1**), laat los en kijk naar de spoel **-K1**. Blijft hij aan?
+Is Live potentials ingeklapt, open het dan. Deze stap heeft geen vinkje: druk op Next als je hebt gezien wat er gebeurt.
 """
 
 [[step]]
@@ -89,21 +91,21 @@ how = ["Pick the option that fits what you saw."]
 how_nl = ["Kies de optie die past bij wat je zag."]
 expect = { predicted = true }
 pause = true
-solve = [ { choose = 0 } ]
+solve = [ { choose = 1 } ]
 [step.predict]
 options = [
+  "The motor winding is open",
   "A contact does not close",
   "A wire is open at the coil",
   "A contact is welded closed",
-  "A supply phase is gone",
 ]
 options_nl = [
+  "De motorwikkeling is onderbroken",
   "Een contact sluit niet",
   "Een draad is onderbroken bij de spoel",
   "Een contact is vastgelast",
-  "Een voedingsfase is weg",
 ]
-answer = 0
+answer = 1
 why = "The coil pulled in while start was pressed, so the coil and its supply are fine. What failed is the part that should keep it fed after release: the self-holding contact."
 why_nl = "De spoel trok aan zolang start ingedrukt was, dus spoel en voeding zijn in orde. Wat faalt is het deel dat hem na het loslaten moet blijven voeden: het houdcontact."
 
@@ -127,8 +129,8 @@ hints_nl = [
   "In een motorstarter staat een contact van de contactor zelf parallel aan de startknop.",
   "Het hulpcontact 13-14 van -K1 sluit niet. Selecteer -K1.",
 ]
-how = ["Click the device in the drawing to select it."]
-how_nl = ["Klik het apparaat in de tekening aan om het te selecteren."]
+how = ["Click the main symbol of the device (for a contactor that is its coil, not a contact). The step ticks when the right device is selected."]
+how_nl = ["Klik op het hoofdsymbool van het apparaat (bij een contactor is dat de spoel, niet een contact). De stap vinkt als het juiste apparaat is geselecteerd."]
 expect = { selected = "-K1" }
 solve = [ { select = "-K1" } ]
 
@@ -137,29 +139,29 @@ id = "repair"
 title = "Repair it"
 title_nl = "Herstel het"
 text = """
-**Goal:** repair the fault. The Defects card lists what is wrong in the live circuit, and its Repair button puts the part right.
+**Goal:** repair the fault. The fault is hidden, so the Defects card shows no row for it: you repair it by naming the device it sits on.
 """
 text_nl = """
-**Doel:** herstel de fout. De Defects-kaart toont wat er in het live schema stuk is en met de knop Repair maak je het onderdeel weer goed.
+**Doel:** herstel de fout. De fout is verborgen, dus de Defects-kaart toont er geen rij voor: je herstelt hem door het apparaat te noemen waarop hij zit.
 """
 how = [
   "Open the Defects card: the Simulate menu, Defects and walk-throughs, or search for it with the command search.",
-  "Press Repair on the fault you found.",
+  "The card names no row for a hidden fault. In the Defects card click the field Faulty device, type the tag of the device you found, and press Repair this device under it.",
 ]
 how_nl = [
   "Open de Defects-kaart: het menu Simulate, Defects and walk-throughs, of zoek hem met de opdrachtzoeker.",
-  "Druk op Repair bij de fout die je vond.",
+  "De kaart toont geen rij voor een verborgen fout. Klik in de Defects-kaart in het veld Faulty device, typ de tag van het apparaat dat je vond en druk eronder op Repair this device.",
 ]
 hints = [
   "The card lists every fault that is in the circuit right now.",
-  "Each row has a Repair button. There is one fault.",
+  "A hidden fault has no row: type the tag of the device in the field Faulty device. Type -K1 in the field, then press Repair this device.",
 ]
 hints_nl = [
   "De kaart toont elke fout die nu in het schema zit.",
-  "Elke rij heeft een knop Repair. Er is een fout.",
+  "Een verborgen fout heeft geen rij: typ de tag van het apparaat in het veld Faulty device. Typ -K1 in het veld en druk dan op Repair this device.",
 ]
 expect = { not = { fault = "*" } }
-solve = [ { command = "sim.defects" }, { repair = "*" } ]
+solve = [ { command = "sim.defects" }, { repair = "-K1" } ]
 
 [[step]]
 id = "verify"
@@ -171,8 +173,8 @@ text = """
 text_nl = """
 **Doel:** houd start ingedrukt en laat los. De contactor **-K1** moet aangetrokken blijven.
 """
-how = ["Open the Control circuit page.", "Hold the badge on the button in the live view until the contactor reacts."]
-how_nl = ["Open de pagina Control circuit.", "Houd het label van de knop in de live-weergave ingedrukt tot de contactor reageert."]
+how = ["Open the Control circuit page.", "Hold the badge on the button in the live view until the contactor reacts. No badge? Open Live potentials and hold Hold to press next to the button."]
+how_nl = ["Open de pagina Control circuit.", "Houd het label van de knop in de live-weergave ingedrukt tot de contactor reageert. Geen label? Open Live potentials en houd Hold to press naast de knop ingedrukt."]
 hints = ["Press the button as an operator would: hold the badge on its symbol until the contactor reacts."]
 hints_nl = ["Druk op de knop zoals een bediener: houd het label op het symbool ingedrukt tot de contactor reageert."]
 expect = { coil_on = "-K1" }
@@ -183,8 +185,8 @@ id = "report-back"
 title = "Write the fault report"
 title_nl = "Schrijf het storingsrapport"
 text = """
-A good fault report has four lines: what the operator saw, what kind of fault it is, which device, and what was done. Try it for this one, and compare it with the explanation when you finish the lesson.
+A good fault report has four lines: what the operator saw, what kind of fault it is, which device, and what was done. There is no box for it, so write it on paper. Try it for this one, and compare it with the explanation when you finish the lesson.
 """
 text_nl = """
-Een goed storingsrapport heeft vier regels: wat de bediener zag, wat voor fout het is, welk apparaat en wat er is gedaan. Probeer het voor deze fout en vergelijk het met de uitleg als je de les afrondt.
+Een goed storingsrapport heeft vier regels: wat de bediener zag, wat voor fout het is, welk apparaat en wat er is gedaan. Er is geen invulveld, schrijf het dus op papier. Probeer het voor deze fout en vergelijk het met de uitleg als je de les afrondt.
 """

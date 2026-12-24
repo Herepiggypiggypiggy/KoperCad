@@ -49,6 +49,10 @@ pub(super) struct CheckJob {
     pub(super) rx: std::sync::mpsc::Receiver<Vec<Problem>>,
 }
 
+/// Why the pill says "Checks off" during a lesson that keeps the checks quiet.
+pub(super) const CHECKS_OFF: &str =
+    "This lesson keeps the design checks quiet, so nothing has been checked.";
+
 impl NovoApp {
     /// Problems marked where they are (DESIGN.md §5, principle 7): a
     /// warning or error glyph on each drawn object of each problem on
@@ -210,6 +214,9 @@ impl NovoApp {
             novo_theme::widgets::recovered_pill(ui).on_hover_text(
                 "This project was rebuilt from a damaged file. The checks only see what survived. Click for what it holds and what was left out.",
             )
+        } else if self.learn.quiet_checks() && summary.errors + summary.warnings == 0 {
+            // Nothing was checked, so "No issues" would be a claim (R2B37-6).
+            ui.weak("Checks off").on_hover_text(CHECKS_OFF)
         } else {
             let response = novo_theme::widgets::issue_pill(ui, summary.errors, summary.warnings);
             if pending {
@@ -536,6 +543,10 @@ impl NovoApp {
                         .issue_ui
                         .row_heights
                         .insert(p.message.clone(), row.rect.height());
+                    let row = match &p.detail {
+                        Some(detail) => row.on_hover_text(detail),
+                        None => row,
+                    };
                     self.problem_flash(ui, *i, &row);
                     self.learn_row("issues.list", &p.message, row.rect);
                     if row.clicked() {
@@ -737,21 +748,29 @@ impl NovoApp {
             if self.wb.issue_ui.waiver_date.is_empty() {
                 self.wb.issue_ui.waiver_date = crate::app::revisions::today();
             }
-            ui.horizontal(|ui| {
-                ui.label("By");
-                let by = ui.add(
-                    egui::TextEdit::singleline(&mut self.wb.issue_ui.waiver_author)
-                        .hint_text("Name or initials")
-                        .desired_width(120.0),
-                );
-                self.anchor("issues.waive_author", by.rect, "Waiver author");
-                ui.label("Date");
-                let date = ui.add(
-                    egui::TextEdit::singleline(&mut self.wb.issue_ui.waiver_date)
-                        .desired_width(90.0),
-                );
-                self.anchor("issues.waive_date", date.rect, "Waiver date");
-            });
+            // One row each at a usable width: By and Date side by side shrank to a few
+            // characters in a narrow pane ("2026-" cut off).
+            let box_width = (ui.available_width() - 70.0).clamp(140.0, 360.0);
+            egui::Grid::new("waive_who_when")
+                .num_columns(2)
+                .spacing([8.0, 4.0])
+                .show(ui, |ui| {
+                    ui.label("By");
+                    let by = ui.add(
+                        egui::TextEdit::singleline(&mut self.wb.issue_ui.waiver_author)
+                            .hint_text("Name or initials")
+                            .desired_width(box_width),
+                    );
+                    self.anchor("issues.waive_author", by.rect, "Waiver author");
+                    ui.end_row();
+                    ui.label("Date");
+                    let date = ui.add(
+                        egui::TextEdit::singleline(&mut self.wb.issue_ui.waiver_date)
+                            .desired_width(box_width),
+                    );
+                    self.anchor("issues.waive_date", date.rect, "Waiver date");
+                    ui.end_row();
+                });
             let measure = ui.add(
                 egui::TextEdit::singleline(&mut self.wb.issue_ui.waiver_measure)
                     .hint_text("Compensating measure, if any")

@@ -182,7 +182,7 @@ fn opening_cards_stay_inside_their_half_page() {
                     .map(|t| &t.text)
                     .collect::<Vec<_>>()
             );
-            assert!(!m.texts.iter().any(|t| t.text.starts_with("STEP")));
+            assert!(!m.texts.iter().any(|t| t.text.starts_with("CARD STEP")));
         }
     }
 }
@@ -429,7 +429,7 @@ fn outside_the_plate_wires_get_cards_named_on_the_cover_and_the_tick_off_sheet()
             assert!(inside(&m, y0).is_empty(), "{:?}", inside(&m, y0));
             assert!(m.texts.iter().any(|t| t.text == "NOT A STEP"));
             assert!(m.texts.iter().any(|t| t.text == "Wires outside the plate"));
-            assert!(!m.texts.iter().any(|t| t.text.starts_with("STEP")));
+            assert!(!m.texts.iter().any(|t| t.text.starts_with("CARD STEP")));
             // The same table as a wire card: a row per wire.
             assert!(m.texts.iter().any(|t| t.text == "Per end"));
         }

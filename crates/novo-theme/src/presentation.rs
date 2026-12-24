@@ -470,6 +470,7 @@ pub const TABLE: &[Presentation] = &[
     row("wire.mode", p(icons::ARROW_ELBOW_RIGHT_DOWN), "Wiring mode"),
     row("tool.cable", d(&drawn::CABLE), "Cable"),
     row("draw.text", p(icons::TEXT_T), "Add text"),
+    row("draw.floor_plan", p(icons::HOUSE), "Floor plan"),
     row("cable.rename", d(&drawn::CABLE), "Rename cable"),
     row("cable.delete", d(&drawn::CABLE), "Delete cable"),
     row(
@@ -920,6 +921,7 @@ pub const TABLE: &[Presentation] = &[
     row("sim.live", d(&drawn::LIVE), "Simulate live potentials"),
     row("sim.why", p(icons::QUESTION), "Why is this lit or dead?"),
     row("sim.plc_program", d(&drawn::PLC), "Simulate PLC program"),
+    row("sim.factory", p(icons::FACTORY), "Factory builder"),
     row("sim.cogs", p(icons::GEAR_SIX), "Cogs: device behaviour"),
     row("sim.faults", d(&drawn::FAULT), "Simulate fault scenarios"),
     row("sim.add_fault", d(&drawn::FAULT), "Add fault to selection"),
@@ -1346,6 +1348,7 @@ pub const TABLE: &[Presentation] = &[
         "Controller panel",
     ),
     row("sim.protection", d(&drawn::BREAKER), "Protective devices"),
+    row("sim.recorder", p(icons::PULSE), "Signal recorder"),
     row(
         "sim.defects",
         p(icons::WARNING),

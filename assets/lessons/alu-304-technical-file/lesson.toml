@@ -14,6 +14,7 @@ level = "advanced"
 minutes = 14
 topics = ["safety", "validation", "technical file", "documentation", "alu-304"]
 needs = ["alu-304-faults"]
+next = ["alu-305-analog-loop"]
 project = "@example"
 
 [[step]]
@@ -51,11 +52,23 @@ title = "Open the validation plan"
 title_nl = "Open het validatieplan"
 text = "The validation record is exported from the bottom of the plan, so keep the plan open for the next step."
 text_nl = "Het validatierecord wordt onderaan het plan geëxporteerd, dus laat het plan open voor de volgende stap."
-how = ["Scroll down and click {ui:safety.validation_plan}. If it is already open, the click closes it: click once more."]
-how_nl = ["Scrol omlaag en klik op {ui:safety.validation_plan}. Staat hij al open, dan sluit de klik hem: klik nog een keer."]
+how = ["Scroll down and click {ui:safety.validation_plan}. If it is already open, that counts: leave it open."]
+how_nl = ["Scrol omlaag en klik op {ui:safety.validation_plan}. Staat hij al open, dan telt dat: laat hem open."]
 point = { ui = "safety.validation_plan" }
 expect = { clicked = "safety.validation_plan" }
 solve = [ { ui_click = "safety.validation_plan" } ]
+
+[[step]]
+id = "pretests"
+title = "Run the pre-tests first"
+title_nl = "Draai eerst de voortests"
+text = "The record prints a pre-test line under each test only when the pre-tests have been run on the function as it is now. Run them before you export."
+text_nl = "Het record drukt onder elke test alleen een regel van de voortest af als de voortests op de functie zoals ze nu is zijn gedraaid. Draai ze voor je exporteert."
+how = ["Click {ui:safety.run_pretests}."]
+how_nl = ["Klik op {ui:safety.run_pretests}."]
+point = { ui = "safety.run_pretests" }
+expect = { clicked = "safety.run_pretests" }
+solve = [ { ui_click = "safety.run_pretests" } ]
 
 [[step]]
 id = "record"

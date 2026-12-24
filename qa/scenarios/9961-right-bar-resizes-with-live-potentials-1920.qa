@@ -3,7 +3,7 @@
 @sizes 1920x1080
 open_starter_example
 wait 30
-click 588 326
+click_device -F1
 wait 40
 expect "Siemens"
 key ctrl+k

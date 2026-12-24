@@ -46,6 +46,8 @@ Fix a step, then regenerate to shrink the list.
 - alu-316-parts-table/this-file-is: `Typed by a person`
 - alu-316-step/import-model: `Done`
 - alu-316-step/import-model: `Import 3D model (STEP)...`
+- alu-323-fault-set/run: `▶ Run` (write {ui:plc.run})
+- alu-323-intermittent/run: `▶ Run` (write {ui:plc.run})
 - blocks-and-macros/export: `Export...`
 - blocks-and-macros/go-page: `Motor 2`
 - blocks-and-macros/import: `Import...`

@@ -35,7 +35,7 @@ check_layout
 note step 4 predict-zero
 expect "What does the card read now?"
 shot 04-predict-zero-card
-click_text "0 mA"
+click_text "0 mA" Button
 wait 8
 wait 12
 shot 04-predict-zero-after
@@ -86,31 +86,31 @@ wait 12
 note step 9 predict-scale
 expect "Turn milliamps into bar"
 shot 09-predict-scale-card
-click_text "2.0 bar"
+click_text "2.0 bar" Button
 wait 8
 wait 12
 shot 09-predict-scale-after
 check_layout
 try click_text "Next"
 wait 12
-note step 10 budget
-expect "The loop has a resistance budget"
-shot 10-budget-card
-wait 12
-shot 10-budget-after
-check_layout
-try click_text "Next"
-wait 12
-note step 11 predict-budget
+note step 10 predict-budget
 expect "How much resistance fits in the loop"
-shot 11-predict-budget-card
-click_text "Fits at 24 V only"
+shot 10-predict-budget-card
+click_text "Fits at 24 V only" Button
 wait 8
 wait 12
-shot 11-predict-budget-after
+shot 10-predict-budget-after
 check_layout
 try click_text "Next"
 wait 12
+note step 11 state-loop
+expect "Let the program add it up"
+shot 11-state-loop-card
+note NOT BY REAL INPUT: see the summary of `lesson qa`
+try click_text "Do it for me"
+wait 25
+shot 11-state-loop-after
+check_layout
 note step 12 done
 expect "What you can do now"
 shot 12-done-card

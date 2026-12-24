@@ -125,6 +125,9 @@ impl Editor {
                 "Corners: click a pin to finish, empty space to bend · R flips · Backspace undo · Esc or right-click cancels"
                     .into()
             }
+            Tool::Cable(c) if c.points.is_empty() && self.route_lines => {
+                "Cable route: click its corners from the board to the points, Enter".into()
+            }
             Tool::Cable(c) if c.points.is_empty() => {
                 "Cable: click over one wire of the feed, Enter".into()
             }
@@ -246,15 +249,21 @@ impl Editor {
                         },
                     };
                     for origin in origins {
-                        preview.symbols.push(SymbolInstance {
-                            id: SymbolId::from(PREVIEW_ID),
+                        let placement = edit::feed_onto_pin(
+                            project,
                             page,
-                            symbol: SymbolKey(symbol.id.clone()),
-                            placement: Placement {
+                            symbol,
+                            Placement {
                                 origin,
                                 rotation: p.rotation,
                                 mirrored: p.mirrored,
                             },
+                        );
+                        preview.symbols.push(SymbolInstance {
+                            id: SymbolId::from(PREVIEW_ID),
+                            page,
+                            symbol: SymbolKey(symbol.id.clone()),
+                            placement,
                             role: SymbolRole::Unassigned,
                             pins: model_pins(symbol),
                             bridges: bridges.clone(),

@@ -1,0 +1,268 @@
+//! Factory builder (Simulate > Factory builder, `sim.factory`): the screen where machines are
+//! placed on a site, their ports are linked and one project is generated from the result.
+//!
+//! Left, the machine types: the core stand-ins and every machine module of a running add-on
+//! (never bundled; a kit that is not installed simply offers nothing). In the middle, the site
+//! plan in millimetres: areas, machines with their ports on the edges, and typed links. On the
+//! right, the selected machine, area or link and the live findings of the site. The matching
+//! rules, the checks and the regeneration all live in `novo-site`; this module only draws and
+//! asks. Generate writes the site into the project and makes one overview page and one page for
+//! each machine through the site's ownership marks, so a second Generate changes only what
+//! changed and never overwrites a hand edit. A machine's own schematics come from its kit's
+//! generator; until then its page is a placeholder that says so.
+
+mod example;
+mod logic;
+mod machine;
+mod view;
+
+use eframe::egui;
+use novo_site::model::{AreaId, Finding, InstanceId, LinkId, PortRef, Severity, Site, store};
+use novo_site::plan::PlanData;
+
+use crate::app::{Level, NovoApp};
+use logic::Entry;
+
+/// What is selected on the plan.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub(in crate::app) enum Sel {
+    #[default]
+    None,
+    Instance(InstanceId),
+    Area(AreaId),
+    Link(LinkId),
+}
+
+/// The Generate preview: what would be created, changed or removed.
+#[derive(Debug, Clone)]
+pub(in crate::app) struct Preview {
+    pub counts: Vec<(String, usize)>,
+    pub conflicts: Vec<String>,
+}
+
+pub(in crate::app) struct SiteBuilder {
+    pub site: Site,
+    pub plan: PlanData,
+    pub palette: Vec<Entry>,
+    pub palette_problems: Vec<String>,
+    /// Machine type picked in the palette: the next click on the plan places one.
+    pub armed: Option<usize>,
+    pub sel: Sel,
+    /// First port of a link being drawn.
+    pub pending: Option<PortRef>,
+    /// Plan pixels per millimetre and the millimetre at the top-left of the canvas.
+    pub zoom: f32,
+    pub origin: (f64, f64),
+    pub fitted: bool,
+    pub dirty: bool,
+    pub findings: Vec<Finding>,
+    pub notice: Option<String>,
+    pub preview: Option<Preview>,
+}
+
+impl SiteBuilder {
+    pub(in crate::app) fn new(
+        site: Site,
+        plan: PlanData,
+        set: Option<&novo_addons::AddonSet>,
+    ) -> Self {
+        let (palette, palette_problems) = logic::palette(set);
+        let findings = logic::findings(&site, &plan);
+        Self {
+            site,
+            plan,
+            palette,
+            palette_problems,
+            armed: None,
+            sel: Sel::None,
+            pending: None,
+            zoom: 0.08,
+            origin: (-1000.0, -1000.0),
+            fitted: false,
+            dirty: false,
+            findings,
+            notice: None,
+            preview: None,
+        }
+    }
+
+    /// Call after any change of the site.
+    pub(in crate::app) fn changed(&mut self) {
+        self.dirty = true;
+        self.preview = None;
+        self.findings = logic::findings(&self.site, &self.plan);
+    }
+
+    pub(in crate::app) fn errors(&self) -> usize {
+        self.findings
+            .iter()
+            .filter(|f| f.severity == Severity::Error)
+            .count()
+    }
+}
+
+#[derive(Default)]
+struct Acts {
+    generate_preview: bool,
+    generate_apply: bool,
+    add_area: bool,
+    load_example: bool,
+}
+
+impl NovoApp {
+    /// `sim.factory`: opens the window, or closes it and keeps what was drawn.
+    pub(in crate::app) fn toggle_site_builder(&mut self) {
+        match self.wb.engineering.site_builder.take() {
+            Some(win) => {
+                if win.dirty {
+                    self.store_site(&win.site);
+                }
+            }
+            None if self.is_open() => {
+                let Some(project) = self.backend.document().map(|d| d.project().clone()) else {
+                    return;
+                };
+                let site = match store::load(&project) {
+                    Ok(Some(s)) => s,
+                    Ok(None) => Site::new(&project.info().name),
+                    Err(why) => {
+                        self.message(Level::Error, why);
+                        return;
+                    }
+                };
+                let plan = novo_site::plan::store::load(&project)
+                    .ok()
+                    .flatten()
+                    .unwrap_or_default();
+                let set = Some(&self.wb.addons.set);
+                self.wb.engineering.site_builder = Some(SiteBuilder::new(site, plan, set));
+            }
+            None => {}
+        }
+    }
+
+    fn store_site(&mut self, site: &Site) -> bool {
+        self.edit_project("Factory builder", |tx| store::save_in(tx, site))
+    }
+
+    pub(in crate::app) fn site_builder_window(&mut self, ctx: &egui::Context) {
+        let Some(mut win) = self.wb.engineering.site_builder.take() else {
+            return;
+        };
+        let mut open = true;
+        let mut acts = Acts::default();
+        super::panel::dialog(ctx, "Factory builder", [1040.0, 660.0])
+            .id(super::panel::keep_id(ctx, egui::Id::new("site_builder_window")))
+            .open(super::panel::esc(ctx, &mut open))
+            .show(ctx, |ui| {
+                super::window_help::add(
+                    ui.ctx(),
+                    "Pick a machine on the left and click the plan to place it. Click one port and then another to link them; the link is refused with the reason when they do not fit. Generate writes the site into the project and makes one page per machine.",
+                );
+                view::body(ui, &mut win, &mut acts);
+            });
+        if acts.load_example {
+            match example::warehouse(&mut win.site, &win.palette) {
+                Ok(()) => {
+                    win.fitted = false;
+                    win.changed();
+                }
+                Err(why) => win.notice = Some(why),
+            }
+        }
+        if acts.add_area {
+            let (x, y) = win.origin;
+            match logic::add_area(&mut win.site, x + 1000.0, y + 1000.0) {
+                Ok(id) => {
+                    win.sel = Sel::Area(id);
+                    win.changed();
+                }
+                Err(why) => win.notice = Some(why),
+            }
+        }
+        if acts.generate_preview || acts.generate_apply {
+            self.site_generate(&mut win, acts.generate_apply);
+        }
+        // Write once nothing is being dragged or typed, and always on close.
+        let idle = !ctx.input(|i| i.pointer.any_down()) && ctx.memory(|m| m.focused()).is_none();
+        if win.dirty && (idle || !open) && self.store_site(&win.site) {
+            win.dirty = false;
+        }
+        if open {
+            self.wb.engineering.site_builder = Some(win);
+        }
+    }
+
+    /// Preview or apply Generate. Applying first writes the site, because the regeneration
+    /// engine reads the site from the project.
+    fn site_generate(&mut self, win: &mut SiteBuilder, apply: bool) {
+        use novo_site::model::regen::Accept;
+        if win.errors() > 0 && apply {
+            win.notice =
+                Some("Fix the errors first: the site cannot be generated with them".into());
+            return;
+        }
+        if !self.store_site(&win.site) {
+            return;
+        }
+        win.dirty = false;
+        let (want, pages) = logic::desired(&win.site);
+        let scope = logic::scope(&win.site);
+        let Some(project) = self.backend.document().map(|d| d.project().clone()) else {
+            return;
+        };
+        let plan = match store::plan(&project, &want, &scope) {
+            Ok(p) => p,
+            Err(why) => {
+                win.notice = Some(why);
+                return;
+            }
+        };
+        if !apply {
+            win.preview = Some(Preview {
+                counts: plan
+                    .counts()
+                    .into_iter()
+                    .map(|(k, v)| (k.to_string(), v))
+                    .collect(),
+                conflicts: plan
+                    .conflicts()
+                    .map(|e| format!("{}: changed by hand, kept unless you accept", e.key.1))
+                    .collect(),
+            });
+            return;
+        }
+        let accept = Accept::all(&plan);
+        let projects = match logic::build_projects(&win.site, &plan) {
+            Ok(p) => p,
+            Err(why) => {
+                win.notice = Some(why);
+                return;
+            }
+        };
+        let mut generator = logic::PageGen { pages, projects };
+        let Some(doc) = self.backend.document_mut() else {
+            return;
+        };
+        match store::apply(doc, "Generate site", &plan, &want, &accept, &mut generator) {
+            Ok(r) => {
+                let changes = novo_core::ChangeSet::default();
+                self.changed_outside_canvas(&changes);
+                win.preview = None;
+                if let Some(Ok(Some(s))) = self.backend.document().map(|d| store::load(d.project()))
+                {
+                    win.site = s;
+                }
+                win.notice = Some(format!(
+                    "Generated: {} created, {} updated, {} removed",
+                    r.created, r.updated, r.removed
+                ));
+                self.message(Level::Info, win.notice.clone().unwrap_or_default());
+            }
+            Err(e) => win.notice = Some(e.to_string()),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests;

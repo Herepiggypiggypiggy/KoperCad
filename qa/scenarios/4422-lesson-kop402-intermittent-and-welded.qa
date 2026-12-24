@@ -14,6 +14,8 @@ key shift+l
 wait 20
 check_layout
 note step 2 call
+# Next is ignored for a moment after a step advances by itself.
+wait 60
 expect "The call"
 try click_text "Next"
 wait 15
@@ -72,21 +74,30 @@ wait 6
 key Enter
 wait 20
 shot 08-defects
-click_text "choose..." #2
+try scroll_text "Defects and walk-throughs" 800
+wait 4
+try scroll_text "Defects and walk-throughs" -220
 wait 6
-text K1
+click_anchor defects.guess
 wait 6
-click_text "=A1+CAB-K1"
+text "-K1"
+wait 6
 wait 6
 click_text "Repair this device"
 wait 20
 shot 08-repaired
-note step 9 prove stop
-expect "Prove that stop works"
+note step 9 start again: the repair left the plant at rest
+expect "Start it again"
 click_text "Defects and walk-throughs"
 wait 8
 click_text "Live potentials"
 wait 8
+click_text "Hold to press" #2
+wait 30
+shot 09-start-after
+check_layout
+note step 10 prove stop
+expect "Prove that stop works"
 hold_text "Hold to press" #1
 wait 30
 shot 09-prove-held

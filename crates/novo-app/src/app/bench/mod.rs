@@ -584,9 +584,20 @@ impl NovoApp {
         let stale = self.workpack_stale_note();
         let tab_before = state.tab;
         let mut tab_rects: Vec<egui::Rect> = Vec::new();
-        let shown = super::panel::dialog(ctx, "Bench output", [560.0, 640.0])
-            // Docked it takes the slot's height: its first measured height was
-            // short (before the table existed) and cut the table off.
+        // The window holds wide tables (wire, ends, length basis). Docked beside a Learn card it
+        // cut the columns off and squeezed the card (R2B36-1/2, R2B37-7), so during a lesson it
+        // opens floating and wide; otherwise it docks as before. The title bar still moves it.
+        let in_lesson = self.learn_active();
+        let size = if in_lesson {
+            [760.0, 600.0]
+        } else {
+            [560.0, 640.0]
+        };
+        let mut dialog = super::panel::dialog(ctx, "Bench output", size);
+        if in_lesson {
+            dialog = dialog.floating();
+        }
+        let shown = dialog
             .tall()
             .open(super::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
@@ -784,7 +795,7 @@ fn workshop_strip(
         });
         super::window_help::note(
             ui,
-            "Print for the bench writes one folder next to the project, in working order: print scale check, drilling templates and drill plans, work cards, labels, kitting list, and the bench packet (cover, build order, cut list, ferrules, a tick sheet per schematic page, terminal plans). More has the single PDFs.",
+            "Print for the bench writes one folder next to the project (Documents\\KoperCAD until the project is saved), in working order: print scale check, drilling templates and drill plans, work cards, labels, kitting list, and the bench packet (cover, build order, cut list, ferrules, a tick sheet per schematic page, terminal plans). More has the single PDFs.",
         );
     });
     if let Some(note) = stale {

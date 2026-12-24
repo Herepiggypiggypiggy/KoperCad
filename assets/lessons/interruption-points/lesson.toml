@@ -13,7 +13,7 @@ level = "intermediate"
 minutes = 9
 topics = ["cross-references", "interruption-points"]
 needs = ["connection-screens"]
-next = []
+next = ["cables-and-shields"]
 project = "project.json"
 finished = "finished.json"
 page = "Start signal"
@@ -290,8 +290,8 @@ solve = [ { command = "nav.partner" } ]
 
 [[step]]
 id = "contact-image"
-title = "Read the contacts under the coil"
-title_nl = "Lees de contacten onder de spoel"
+title = "List every place the coil is drawn"
+title_nl = "Toon elke plek waar de spoel getekend is"
 text = """
 Under the coil **-K1** stands its {tip:contact-image}: 13-14 3.1 means contacts 13-14 are on page 3, column 1.
 Click the coil, then press {key:nav.all_references} to list every place -K1 is drawn; the list is never typed by hand.

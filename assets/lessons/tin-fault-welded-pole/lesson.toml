@@ -7,8 +7,8 @@ status = "early"
 kind = "challenge"
 title = "Fault: a motor terminal is live at rest"
 title_nl = "Fout: een motorklem staat in rust onder spanning"
-explain = "One main contact of **-K1** (pin **3**) had welded closed, for instance after switching a fault current. The coil and the control circuit were healthy, and the motor stayed connected to one phase after stop. The fault shows only on the motor side, which is why a check of the stopped motor means measuring the terminals, not looking at the coil."
-explain_nl = "Een hoofdcontact van **-K1** (pen **3**) was vastgelast, bijvoorbeeld na het schakelen van een foutstroom. De spoel en de besturing waren gezond en de motor bleef na stop op een fase aangesloten. De fout is alleen aan de motorkant te zien, daarom meet je bij een controle van de gestopte motor de klemmen en kijk je niet naar de spoel."
+explain = "One main contact of -K1 (pin 3) had welded closed, for instance after switching a fault current. The coil and the control circuit were healthy, and the motor stayed connected to one phase after stop. The fault shows only on the motor side, which is why a check of the stopped motor means measuring the terminals, not looking at the coil."
+explain_nl = "Een hoofdcontact van -K1 (pen 3) was vastgelast, bijvoorbeeld na het schakelen van een foutstroom. De spoel en de besturing waren gezond en de motor bleef na stop op een fase aangesloten. De fout is alleen aan de motorkant te zien, daarom meet je bij een controle van de gestopte motor de klemmen en kijk je niet naar de spoel."
 summary = "The pump stands still, yet a motor terminal has voltage. Find the device, repair it and prove all three terminals go dead after stop."
 summary_nl = "De pomp staat stil, maar een motorklem heeft spanning. Zoek het apparaat, herstel het en bewijs dat alle drie de klemmen na stop dood zijn."
 track = "fault-finding"
@@ -77,19 +77,19 @@ how_nl = [
 ]
 pause = true
 expect = { predicted = true }
-solve = [ { choose = 0 } ]
+solve = [ { choose = 2 } ]
 [step.predict]
 options = [
-  "Only V1 is live",
   "All three are live",
   "None is live",
+  "Only V1 is live",
 ]
 options_nl = [
-  "Alleen V1 staat onder spanning",
   "Alle drie staan onder spanning",
   "Geen enkele staat onder spanning",
+  "Alleen V1 staat onder spanning",
 ]
-answer = 0
+answer = 2
 why = "Only V1 is live: one pole of the contactor still passes its phase while the other two are open. Nothing was pressed, so the control circuit is at rest."
 why_nl = "Alleen V1 is onder spanning: een pool van de contactor laat nog zijn fase door terwijl de andere twee open zijn. Er is niets ingedrukt, dus de stuurketen is in rust."
 
@@ -111,21 +111,21 @@ how_nl = [
 ]
 expect = { predicted = true }
 pause = true
-solve = [ { choose = 0 } ]
+solve = [ { choose = 1 } ]
 [step.predict]
 options = [
+  "A supply phase is lost",
   "One main contact of the contactor is welded closed",
   "The stop button is stuck",
   "The coil is stuck on",
-  "A supply phase is lost",
 ]
 options_nl = [
+  "Een voedingsfase is verloren",
   "Een hoofdcontact van de contactor is vastgelast",
   "De stopknop zit vast",
   "De spoel zit vast in aan",
-  "Een voedingsfase is verloren",
 ]
-answer = 0
+answer = 1
 why = "Nobody pressed start and the control circuit is at rest, yet one motor terminal has voltage. The control circuit is not at fault: one power contact of the contactor still conducts."
 why_nl = "Niemand drukte op start en de besturing is in rust, maar een motorklem heeft spanning. De besturing is niet de oorzaak: een vermogenscontact van de contactor geleidt nog."
 
@@ -170,8 +170,8 @@ options_nl = [
   "De stopknop -S0",
 ]
 answer = 2
-why = "Yes: the contactor -K1 is where the fault is. The Inspector may show a longer name such as =A1+CAB-F2: the tag is the short part."
-why_nl = "Ja: de fout zit bij de contactor -K1. De Inspector kan een langere naam tonen, zoals =A1+CAB-F2: de tag is het korte deel."
+why = "The contactor -K1 is where the fault is. The Inspector may show a longer name such as =A1+CAB-F2: the tag is the short part."
+why_nl = "De fout zit bij de contactor -K1. De Inspector kan een langere naam tonen, zoals =A1+CAB-F2: de tag is het korte deel."
 
 [[step]]
 id = "repair"
@@ -185,19 +185,19 @@ text_nl = """
 """
 how = [
   "Open the Defects card: the Simulate menu, Defects and walk-throughs, or search for it with the command search.",
-  "The card names no row for a hidden fault. In the Defects card open the drop-down list Faulty device (at 1366 float the card first: hold the mouse button on its float icon), pick the device you found, listed like =A1+CAB--K1, and press Repair this device under it.",
+  "The card names no row for a hidden fault. In the Defects card click the field Faulty device (if the card is cut off at the bottom, first drag it free of the stack with its float icon), type the tag of the device you found, and press Repair this device under it.",
 ]
 how_nl = [
   "Open de Defects-kaart: het menu Simulate, Defects and walk-throughs, of zoek hem met de opdrachtzoeker.",
-  "De kaart toont geen rij voor een verborgen fout. Open in de Defects-kaart de keuzelijst Faulty device (zweef de kaart bij 1366 eerst los: houd de muisknop op het zweefpictogram ingedrukt), kies het apparaat dat je vond, vermeld zoals =A1+CAB--K1, en druk eronder op Repair this device.",
+  "De kaart toont geen rij voor een verborgen fout. Klik in de Defects-kaart in het veld Faulty device (is de kaart onderaan afgesneden, maak hem dan eerst los uit de stapel met zijn zweefpictogram), typ de tag van het apparaat dat je vond, en druk eronder op Repair this device.",
 ]
 hints = [
-  "A hidden fault has no row: the list Faulty device holds every device of the circuit.",
-  "There is one fault. Choose -K1 in the list, then press Repair this device.",
+  "A hidden fault has no row: type the tag of the device in the field Faulty device.",
+  "There is one fault. Type -K1 in the field, then press Repair this device.",
 ]
 hints_nl = [
-  "Een verborgen fout heeft geen rij: de lijst Faulty device bevat elk apparaat van het schema.",
-  "Er is een fout. Kies -K1 in de lijst en druk dan op Repair this device.",
+  "Een verborgen fout heeft geen rij: typ de tag van het apparaat in het veld Faulty device.",
+  "Er is een fout. Typ -K1 in het veld en druk dan op Repair this device.",
 ]
 expect = { not = { fault = "*" } }
 solve = [ { command = "sim.defects" }, { repair = "-K1" } ]
@@ -214,11 +214,11 @@ text_nl = """
 """
 how = [
   "Open the Control circuit page: from the page list in the project tree, or with the command search.",
-  "Press and hold the badge on the start button in the live view, then let go.",
+  "In the Live potentials section press and hold Hold to press next to -S1, then let go.",
 ]
 how_nl = [
   "Open de pagina Control circuit: uit de paginalijst in de projectboom, of met de opdrachtzoeker.",
-  "Houd het label van de startknop in de live-weergave ingedrukt en laat dan los.",
+  "Houd in de sectie Live potentials de knop Hold to press naast -S1 ingedrukt en laat dan los.",
 ]
 hints = [
   "A push button reacts to a held press. A quick click only selects it.",
@@ -240,11 +240,11 @@ text_nl = """
 **Doel:** druk op stop en laat los en open dan de pagina Main circuit en kijk naar de klemmen. De spoel valt af en **U1**, **V1** en **W1** voeren geen spanning.
 """
 how = [
-  "Press and hold the badge on the stop button in the live view, then let go.",
+  "In the Live potentials section press and hold Hold to press next to -S0, then let go.",
   "Open the Main circuit page: from the page list in the project tree, or with the command search. All three terminals must be dead.",
 ]
 how_nl = [
-  "Houd het label van de stopknop in de live-weergave ingedrukt en laat dan los.",
+  "Houd in de sectie Live potentials de knop Hold to press naast -S0 ingedrukt en laat dan los.",
   "Open de pagina Main circuit: uit de paginalijst in de projectboom, of met de opdrachtzoeker. Alle drie de klemmen moeten dood zijn.",
 ]
 hints = [

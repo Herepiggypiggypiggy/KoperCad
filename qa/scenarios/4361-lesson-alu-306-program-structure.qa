@@ -18,11 +18,13 @@ wait 12
 note step 2 predict-fault
 expect "Predict: the fault stays"
 shot 02-predict-fault-card
-click_text "No: the fault is still set, and the run condition needs it to be clear."
+click_text "No: the fault is still set, and the run condition needs it to be clear." Button
 wait 8
 wait 12
 shot 02-predict-fault-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 open-program
 expect "Open the program window"
 shot 03-open-program-card

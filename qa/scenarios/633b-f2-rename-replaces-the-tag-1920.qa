@@ -4,7 +4,7 @@
 # The same check at 1920x1080, where the page sits elsewhere (the -K1 contacts are at 585 312).
 open_starter_example
 wait 20
-click 585 312
+click_device -K1
 wait 8
 key F2
 wait 8

@@ -196,7 +196,9 @@ impl InsertSearch {
                 let by_name = fuzzy::best_score(text, names);
                 let mut score = fuzzy::best_score(text, texts.iter().copied());
                 // A keyword is a hint, not a name: remember when only a keyword matched exactly.
-                let keyword_only = by_name.is_none_or(|n| n < 1000)
+                // A name that starts with the word is a name match ("Load, three-phase" for
+                // "load"), whatever its other keywords say.
+                let keyword_only = by_name.is_none_or(|n| n < 500)
                     && symbol
                         .keywords
                         .iter()
@@ -268,7 +270,21 @@ impl InsertSearch {
         }
         let mut out: Vec<SymbolHit<'l>> = scored.into_iter().map(|(hit, ..)| hit).collect();
         out.sort_by(|a, b| b.score.cmp(&a.score).then(a.symbol.id.cmp(&b.symbol.id)));
+        keep_pairs_in_order(&mut out);
         out
+    }
+}
+
+/// A transmitter and its receiver have nearly the same name: whichever was placed last must not
+/// swap them on the next open, so the transmitter always comes first.
+fn keep_pairs_in_order(hits: &mut [SymbolHit<'_>]) {
+    for i in 1..hits.len() {
+        let pair = hits[i].symbol.id.strip_suffix("_tx");
+        if let Some(stem) = pair
+            && hits[i - 1].symbol.id.strip_suffix("_rx") == Some(stem)
+        {
+            hits.swap(i - 1, i);
+        }
     }
 }
 
@@ -340,6 +356,16 @@ mod tests {
     }
 
     #[test]
+    fn a_name_that_starts_with_the_word_beats_other_loads_with_the_keyword() {
+        // "Load, three-phase" also has the keyword "load": that must not push it below the
+        // symbols whose function only starts with "load." (doors, fans, heaters).
+        let lib = library();
+        let hits = InsertSearch::default().search(&lib, "load");
+        let top: Vec<&str> = hits.iter().take(10).map(|h| h.symbol.id.as_str()).collect();
+        assert!(top.contains(&"iec/loads/load_3ph"), "{top:?}");
+    }
+
+    #[test]
     fn default_slots_are_library_favourites() {
         let lib = library();
         for id in DEFAULT_FAVOURITES {
@@ -356,6 +382,23 @@ mod tests {
             "first: {}",
             hits[0].symbol.name
         );
+    }
+
+    #[test]
+    fn a_light_curtain_pair_keeps_its_order_after_placing_one() {
+        let library = library();
+        let mut search = InsertSearch::default();
+        let ids = |s: &InsertSearch| -> Vec<String> {
+            s.search(&library, "light curtain")
+                .iter()
+                .map(|h| h.symbol.id.clone())
+                .filter(|id| id.contains("light_curtain"))
+                .collect()
+        };
+        let before = ids(&search);
+        search.used("iec/safety/light_curtain_rx");
+        assert_eq!(ids(&search), before);
+        assert!(before[0].ends_with("_tx"), "{before:?}");
     }
 
     #[test]

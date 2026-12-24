@@ -1,0 +1,306 @@
+//! The distribution board generator: hand-calculated circuits, the RCD rules, and boards that
+//! parse, validate and build with straight wires.
+
+use novo_core::Document;
+use novo_examples::board::{BoardInput, CircuitRow, Earthing, Phases, RcdPolicy, plan, spec_texts};
+use novo_examples::spec_validate::validate;
+
+fn input(phases: Phases, policy: RcdPolicy, earthing: Earthing) -> BoardInput {
+    BoardInput {
+        id: "test-board".into(),
+        name: "Test board".into(),
+        plant: "=TST".into(),
+        phases,
+        earthing,
+        main_a: 40.0,
+        short_circuit_ka: 6.0,
+        rcd_policy: policy,
+        spare_share: 0.2,
+        dwelling: true,
+    }
+}
+
+fn row(name: &str, kind: &str, w: f64, count: usize, len: f64) -> CircuitRow {
+    CircuitRow {
+        name: name.into(),
+        kind: kind.into(),
+        power_w: w,
+        count,
+        length_m: len,
+        spare: false,
+    }
+}
+
+fn house() -> Vec<CircuitRow> {
+    vec![
+        row("Lighting ground floor", "lighting", 600.0, 1, 20.0),
+        row("Lighting first floor", "lighting", 500.0, 1, 25.0),
+        row("Living room sockets", "sockets", 2300.0, 1, 18.0),
+        row("Bedroom sockets", "sockets", 2300.0, 2, 15.0),
+        row("Kitchen sockets", "kitchen", 3000.0, 1, 12.0),
+        row("Oven", "cooking", 3500.0, 1, 10.0),
+        row("Washing machine", "appliance", 2300.0, 1, 10.0),
+    ]
+}
+
+#[test]
+fn a_circuit_is_sized_by_hand_calculation() {
+    // 3500 W at 230 V is 15.2 A, so a 16 A breaker; 2.5 mm2 carries 27 A and drops
+    // 2 * 0.0225 * 10 * 15.22 / 2.5 / 230 = 1.19 % over 10 m.
+    let p = plan(
+        &[row("Oven", "cooking", 3500.0, 1, 10.0)],
+        &input(Phases::One, RcdPolicy::Group, Earthing::TnS),
+    )
+    .unwrap();
+    let c = &p.circuits[0];
+    assert!((c.ib_a - 15.217).abs() < 0.01);
+    assert_eq!(c.in_a, 16.0);
+    assert_eq!(c.mm2, 2.5);
+    assert!((c.drop_percent - 1.19).abs() < 0.02, "{}", c.drop_percent);
+    assert!(c.needs_rcd);
+}
+
+#[test]
+fn a_long_run_takes_a_thicker_cable_for_the_voltage_drop() {
+    // 3680 W is 16 A. Over 40 m, 2.5 mm2 would drop 2*0.0225*40*16/2.5/230 = 5.0 %: over the 3 %
+    // share, so 4 mm2 (3.1 %) is still over and 6 mm2 (2.1 %) is taken.
+    let p = plan(
+        &[row("Shed", "sockets", 3680.0, 1, 40.0)],
+        &input(Phases::One, RcdPolicy::Group, Earthing::TnS),
+    )
+    .unwrap();
+    assert_eq!(p.circuits[0].mm2, 6.0);
+    assert!(p.circuits[0].drop_percent <= 3.0);
+}
+
+#[test]
+fn rcd_rules_follow_the_clauses_read() {
+    let mut inp = input(Phases::One, RcdPolicy::Group, Earthing::TnS);
+    let p = plan(&house(), &inp).unwrap();
+    // 411.3.3 sockets and 411.3.4 lighting of a dwelling: every circuit has a 30 mA device.
+    assert!(p.circuits.iter().all(|c| c.needs_rcd));
+    assert!(
+        p.circuits
+            .iter()
+            .all(|c| c.own_rcd.is_some() || c.group.is_some())
+    );
+    // Lighting is split over more than one group.
+    let light_groups: std::collections::BTreeSet<_> = p
+        .circuits
+        .iter()
+        .filter(|c| c.kind == "lighting")
+        .filter_map(|c| c.group)
+        .collect();
+    assert!(light_groups.len() >= 2, "{light_groups:?}");
+    // No group has more than five circuits.
+    assert!(p.groups.iter().all(|g| g.circuits.len() <= 5));
+    // Outside a dwelling, lighting needs none.
+    inp.dwelling = false;
+    let q = plan(&[row("Hall lights", "lighting", 800.0, 1, 30.0)], &inp).unwrap();
+    assert!(!q.circuits[0].needs_rcd);
+}
+
+#[test]
+fn a_charger_gets_its_own_type_b_device_and_three_phases() {
+    let mut rows = house();
+    rows.push(row("Charger", "charger", 11000.0, 1, 15.0));
+    let p = plan(
+        &rows,
+        &input(Phases::Three, RcdPolicy::Group, Earthing::TnCs),
+    )
+    .unwrap();
+    let c = p.circuits.iter().find(|c| c.kind == "charger").unwrap();
+    assert!(c.three_phase);
+    assert_eq!(c.own_rcd.as_ref().unwrap().kind, "B");
+    assert_eq!(c.own_rcd.as_ref().unwrap().ma, 30.0);
+    // 11000 / (sqrt(3) * 400) = 15.88 A: a 16 A device.
+    assert_eq!(c.in_a, 16.0);
+}
+
+#[test]
+fn tt_adds_a_selective_main_rcd() {
+    let p = plan(
+        &house(),
+        &input(Phases::One, RcdPolicy::Group, Earthing::Tt),
+    )
+    .unwrap();
+    assert!(p.main_rcd);
+    assert!(p.notes.iter().any(|n| n.contains("166 ohm")));
+}
+
+#[test]
+fn single_phase_circuits_are_spread_over_three_phases() {
+    let p = plan(
+        &house(),
+        &input(Phases::Three, RcdPolicy::Mixed, Earthing::TnS),
+    )
+    .unwrap();
+    let spread = p.phase_a.iter().cloned().fold(0.0, f64::max)
+        - p.phase_a.iter().cloned().fold(f64::MAX, f64::min);
+    assert!(spread < 12.0, "{:?}", p.phase_a);
+    assert!(p.phase_a.iter().all(|a| *a > 0.0));
+}
+
+#[test]
+fn bad_input_is_refused_in_plain_words() {
+    let inp = input(Phases::One, RcdPolicy::Group, Earthing::TnS);
+    let e = plan(&[row("X", "toaster", 100.0, 1, 5.0)], &inp).unwrap_err();
+    assert!(e.0.contains("unknown kind"), "{e}");
+    let e = plan(&[row("X", "sockets", 0.0, 1, 5.0)], &inp).unwrap_err();
+    assert!(e.0.contains("above 0 W"), "{e}");
+    let e = plan(&[], &inp).unwrap_err();
+    assert!(e.0.contains("no circuit"), "{e}");
+    let e = plan(&[row("Barn", "sockets", 7000.0, 1, 150.0)], &inp).unwrap_err();
+    assert!(e.0.contains("voltage drop"), "{e}");
+}
+
+fn builds(inp: &BoardInput, rows: &[CircuitRow]) {
+    let p = plan(rows, inp).unwrap();
+    let texts = spec_texts(&p).unwrap();
+    let spec = texts.parse().unwrap();
+    assert_eq!(validate(&spec), vec![], "{:?}", inp.phases);
+    let mut doc = Document::default();
+    novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+    // Straight wires only.
+    let proj = doc.project();
+    let mut slanted = Vec::new();
+    for w in proj.wires() {
+        let Some(pts) = novo_wiring::geometry::wire_points(proj, w.id) else {
+            continue;
+        };
+        for s in pts.windows(2) {
+            if (s[0].x - s[1].x).abs() > 1e-6 && (s[0].y - s[1].y).abs() > 1e-6 {
+                slanted.push(format!("{:?}", w.id));
+            }
+        }
+    }
+    assert!(slanted.is_empty(), "slanted wires {slanted:?}");
+}
+
+#[test]
+fn boards_parse_validate_and_build() {
+    for (ph, pol, e) in [
+        (Phases::One, RcdPolicy::Group, Earthing::TnS),
+        (Phases::One, RcdPolicy::Rcbo, Earthing::Tt),
+        (Phases::Three, RcdPolicy::Mixed, Earthing::TnCs),
+    ] {
+        let mut rows = house();
+        if ph == Phases::Three {
+            rows.push(row("Charger", "charger", 11000.0, 1, 15.0));
+        }
+        builds(&input(ph, pol, e), &rows);
+    }
+}
+
+fn kit_dir(id: &str) -> std::path::PathBuf {
+    std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../addons/building-kit/pack/data/examples")
+        .join(id)
+}
+
+/// The kit's example folders are what the generator writes. `BOARD_KIT_WRITE=1` rewrites them.
+#[test]
+fn the_kit_examples_are_what_the_generator_writes() {
+    use novo_examples::board::presets;
+    for (inp, rows) in [presets::apartment(), presets::house_ev()] {
+        let t = spec_texts(&plan(&rows, &inp).unwrap()).unwrap();
+        let dir = kit_dir(&inp.id);
+        let files = [
+            ("example.toml", &t.example),
+            ("devices.toml", &t.devices),
+            ("drawing.toml", &t.drawing),
+            ("wiring.toml", &t.wiring),
+            ("cabinet.toml", &t.cabinet),
+        ];
+        if std::env::var_os("BOARD_KIT_WRITE").is_some() {
+            std::fs::create_dir_all(&dir).unwrap();
+            for (f, text) in files {
+                std::fs::write(dir.join(f), text).unwrap();
+            }
+        }
+        for (f, text) in files {
+            let on_disk = std::fs::read_to_string(dir.join(f))
+                .unwrap_or_else(|e| panic!("{}: {e}", dir.join(f).display()));
+            assert_eq!(
+                &on_disk, text,
+                "{} {f} (run with BOARD_KIT_WRITE=1)",
+                inp.id
+            );
+        }
+    }
+}
+
+fn tight_input() -> (BoardInput, Vec<CircuitRow>) {
+    use novo_examples::board::presets;
+    let (mut inp, rows) = presets::house_ev();
+    inp.id = "tight-board-3ph".into();
+    inp.spare_share = 0.25;
+    (inp, rows)
+}
+
+/// The board the cabinet router could not wire on its smallest fitting enclosure (400 x 600):
+/// five "wire through device" warnings. Saved as a spec folder so the router can be fixed
+/// against it (`tests/fixtures/tight-board-3ph`; `BOARD_KIT_WRITE=1` rewrites it).
+#[test]
+fn the_tight_board_is_saved_as_a_router_test_case() {
+    let (inp, rows) = tight_input();
+    let t = spec_texts(&plan(&rows, &inp).unwrap()).unwrap();
+    let dir =
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/tight-board-3ph");
+    let files = [
+        ("example.toml", &t.example),
+        ("devices.toml", &t.devices),
+        ("drawing.toml", &t.drawing),
+        ("wiring.toml", &t.wiring),
+        ("cabinet.toml", &t.cabinet),
+    ];
+    if std::env::var_os("BOARD_KIT_WRITE").is_some() {
+        std::fs::create_dir_all(&dir).unwrap();
+        for (f, text) in files {
+            std::fs::write(dir.join(f), text).unwrap();
+        }
+    }
+    for (f, text) in files {
+        assert_eq!(&std::fs::read_to_string(dir.join(f)).unwrap(), text, "{f}");
+    }
+}
+
+/// The tight board routes without a wire through a device.
+#[test]
+fn the_tight_board_routes_clean_as_asked() {
+    let (inp, rows) = tight_input();
+    let p = plan(&rows, &inp).unwrap();
+    let spec = novo_examples::board::spec(&p).unwrap();
+    assert_eq!(novo_examples::board::router_findings(&spec).unwrap(), 0);
+}
+
+/// The house board with so many circuits in one enclosure that the router cannot wire it at the
+/// 25 % spare room asked for: the wizard grows it until it can.
+fn too_small_input() -> (BoardInput, Vec<CircuitRow>) {
+    let (mut inp, mut rows) = tight_input();
+    inp.id = "too-small-board".into();
+    for (row, count) in rows.iter_mut().zip([1, 1, 3, 6, 1, 2, 3, 6, 1, 1, 3]) {
+        row.count = count;
+    }
+    (inp, rows)
+}
+
+#[test]
+fn the_wizard_grows_a_board_the_router_cannot_wire() {
+    let (inp, rows) = too_small_input();
+    let asked = novo_examples::board::spec(&plan(&rows, &inp).unwrap()).unwrap();
+    assert!(novo_examples::board::router_findings(&asked).unwrap() > 0);
+    let built = novo_examples::board::build_clean(&rows, &inp).unwrap();
+    assert!(built.grown, "the asked 25 % spare room is too tight");
+    assert!(built.spare_share > 0.25);
+    assert_eq!(
+        novo_examples::board::router_findings(&built.spec).unwrap(),
+        0
+    );
+    // A board that is already wireable is left as asked.
+    for (a, r) in [tight_input(), novo_examples::board::presets::apartment()] {
+        let b = novo_examples::board::build_clean(&r, &a).unwrap();
+        assert!(!b.grown);
+        assert_eq!(b.spare_share, a.spare_share);
+    }
+}

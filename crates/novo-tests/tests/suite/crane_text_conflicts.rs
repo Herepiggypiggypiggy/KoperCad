@@ -6,17 +6,21 @@
 use std::collections::BTreeMap;
 
 use novo_canvas::model::SymbolArt;
-use novo_core::Document;
+use novo_core::{Document, PageId};
 use novo_editor::art::LibraryArt;
 use novo_editor::catalog::Catalog;
 use novo_tests::text_conflicts::{Conflict, collect, conflicts};
-use novo_tests::text_stress::crane_matrix as matrix;
+use novo_tests::text_stress::{crane_matrix as matrix, wide_matrix};
 
 const BASELINE: &str = "tests/golden/crane_text_conflicts_baseline.txt";
 
 fn run() -> (Vec<Conflict>, BTreeMap<String, usize>) {
     let mut doc = Document::default();
     let pages = matrix(&mut doc).expect("matrix builds");
+    run_pages(doc, pages)
+}
+
+fn run_pages(doc: Document, pages: Vec<PageId>) -> (Vec<Conflict>, BTreeMap<String, usize>) {
     let catalog = Catalog::builtin();
     let art = LibraryArt::new(catalog.library(), novo_canvas::Stroke::default());
     let art_ref: &dyn SymbolArt = &art;
@@ -95,4 +99,12 @@ fn crane_text_conflicts_do_not_grow() {
         "more text conflicts than the baseline:\n{}",
         worse.join("\n")
     );
+}
+
+#[test]
+fn the_wide_symbols_have_no_text_conflicts_in_any_orientation() {
+    let mut doc = Document::default();
+    let pages = wide_matrix(&mut doc).expect("matrix builds");
+    let (all, by_cause) = run_pages(doc, pages);
+    assert!(all.is_empty(), "{by_cause:#?}");
 }

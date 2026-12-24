@@ -1,0 +1,25 @@
+format = 1
+id = "nfpa/installation/light_ceiling"
+name = "Ceiling light point"
+description = "Installation plan symbol: ceiling light point. Unverified against NFPA 79 / ANSI Y32.2."
+standard = "NFPA 79 / ANSI Y32.2"
+category = "installation"
+function = "install.light"
+keywords = ["light", "lamp", "ceiling", "luminaire", "installation", "plan"]
+aliases = ["light"]
+
+connections = [
+]
+
+anchors = [
+  { role = "tag", at = [-5, 6], align = "right" },
+]
+
+graphics = [
+  { kind = "circle", center = [0, 0], r = 3 },
+  { kind = "line", from = [-2.12, -2.12], to = [2.12, 2.12] },
+  { kind = "line", from = [-2.12, 2.12], to = [2.12, -2.12] },
+]
+
+[behavior]
+kind = "none"

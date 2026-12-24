@@ -186,10 +186,12 @@ impl CabinetLayout {
     }
 
     /// Like [`Self::snapped`], but a grid step that would put device `id`
-    /// (of `size` when it is not placed yet) closer to a neighbour than their
-    /// clearances allow is not taken: the nearest grid point that keeps clear
-    /// wins, else the raw point, so the snap never makes a too-close warning of
-    /// its own. When the raw point is too close already, the grid point stays.
+    /// (of `size` when it is not placed yet) on a neighbour, or closer to one
+    /// than their clearances allow, is not taken when a grid point less than
+    /// one step from the raw point keeps clear (else the raw point, if that does), so
+    /// the snap never makes a warning or a refusal of its own. A raw point
+    /// further inside a clearance than that was meant: the device stays there
+    /// and the too-close warning says so.
     pub fn snapped_clear(&self, id: u64, size: Size, x: f64, y: f64) -> (f64, f64) {
         let grid_point = self.snapped(x, y);
         if self.grid <= 0.0 {
@@ -216,18 +218,24 @@ impl CabinetLayout {
             .filter(|p| p.id != id)
             .cloned()
             .collect();
-        let breaks = |at: (f64, f64)| -> bool {
+        let spot = |at: (f64, f64)| Placement {
+            x: at.0,
+            y: at.1,
+            ..base.clone()
+        };
+        let overlaps = |at: (f64, f64)| -> bool {
+            let f = spot(at).footprint();
+            others.iter().any(|o| o.footprint().overlaps(&f))
+        };
+        let close = |at: (f64, f64)| -> bool {
             let mut all = others.clone();
-            all.push(Placement {
-                x: at.0,
-                y: at.1,
-                ..base.clone()
-            });
+            all.push(spot(at));
             crate::clearance_violations(&all)
                 .iter()
                 .any(|v| v.0 == id || v.1 == id)
         };
-        if !breaks(grid_point) {
+        let clear = |at: (f64, f64)| !overlaps(at) && !close(at);
+        if clear(grid_point) {
             return grid_point;
         }
         let g = self.grid;
@@ -240,15 +248,23 @@ impl CabinetLayout {
                 ));
             }
         }
+        // Less than a step: a device dragged one full step closer stays there.
+        tries.retain(|t| (t.0 - x).abs() < g && (t.1 - y).abs() < g);
         tries.sort_by(|a, b| {
             (a.0 - x)
                 .hypot(a.1 - y)
                 .total_cmp(&(b.0 - x).hypot(b.1 - y))
         });
-        if let Some(at) = tries.into_iter().find(|&t| !breaks(t)) {
+        if let Some(&at) = tries.iter().find(|&&t| clear(t)) {
             return at;
         }
-        if breaks((x, y)) { grid_point } else { (x, y) }
+        if clear((x, y)) {
+            return (x, y);
+        }
+        if !overlaps(grid_point) || overlaps((x, y)) {
+            return grid_point;
+        }
+        tries.into_iter().find(|&t| !overlaps(t)).unwrap_or((x, y))
     }
 
     fn snap(&self, v: f64) -> f64 {

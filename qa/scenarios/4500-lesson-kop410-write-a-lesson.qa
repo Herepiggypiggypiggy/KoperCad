@@ -39,7 +39,7 @@ wait 12
 note step 4 split
 expect "One action per step"
 shot 04-split-card
-click_text "Three steps, one part each, each with its own ring"
+click_text "Three steps, one part each, each with its own ring" Button
 wait 8
 wait 12
 shot 04-split-after
@@ -57,7 +57,7 @@ wait 12
 note step 6 honest
 expect "A tick must be honest"
 shot 06-honest-card
-click_text "An expect on the command sim.live, which ticks on a press after the step opened"
+click_text "An expect on the command sim.live, which ticks on a press after the step opened" Button
 wait 8
 wait 12
 shot 06-honest-after
@@ -75,7 +75,7 @@ wait 12
 note step 8 hold
 expect "Say what the input really is"
 shot 08-hold-card
-click_text "Press and hold the start button, and watch the coil."
+click_text "Press and hold the start button, and watch the coil." Button
 wait 8
 wait 12
 shot 08-hold-after

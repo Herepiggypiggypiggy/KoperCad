@@ -10,6 +10,7 @@ use novo_flags::{Flag, Severity as Sev};
 
 fn problem(kind: ProblemKind, severity: Severity, at: Vec<AnyId>, message: &str) -> Problem {
     Problem {
+        detail: None,
         severity,
         ..Problem::new(kind, at, message.to_owned())
     }
@@ -267,6 +268,27 @@ fn an_open_wire_end_is_flagged_at_its_cap_not_on_the_wire() {
     assert_eq!(
         flag.anchors,
         vec![novo_flags::Anchor::Page("3".into(), [10, 20])]
+    );
+}
+
+#[test]
+fn a_single_open_pin_is_flagged_at_the_pin_and_keeps_its_symbol() {
+    use novo_core::{PageId, Point};
+    let mut p = problem(
+        ProblemKind::UnconnectedPin,
+        Severity::Warning,
+        vec![AnyId::Symbol(SymbolId(1))],
+        "-F3: 2 not connected",
+    );
+    p.page = Some(PageId(3));
+    p.mark_at = Some(Point::new(10.0, 20.0));
+    let flag = draft(&p).unwrap();
+    assert_eq!(
+        flag.anchors,
+        vec![
+            novo_flags::Anchor::Symbol("1".into()),
+            novo_flags::Anchor::Page("3".into(), [10, 20])
+        ]
     );
 }
 

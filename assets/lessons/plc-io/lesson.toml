@@ -327,11 +327,11 @@ Er is hier geen PLC-programma: jij bent het programma. Een PLC-uitgangsbox toont
 """
 how = [
   "Click the square badge just above the pin of the DQ box",
-  "The lamp -H1 lights; **Reset** on the card switches everything off again",
+  "The lamp -H1 lights; {ui:live.reset} on the card switches everything off again",
 ]
 how_nl = [
   "Klik op het vierkante knopje net boven de pin van de DQ-box",
-  "De lamp -H1 brandt; **Reset** op de kaart zet alles weer uit",
+  "De lamp -H1 brandt; {ui:live.reset} op de kaart zet alles weer uit",
 ]
 demo = [
   { move = { at = { page = "Pump control", x = 170, y = 51 } } },

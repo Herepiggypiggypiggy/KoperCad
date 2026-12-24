@@ -30,6 +30,8 @@ enum CardAction {
     Predict(usize),
     OpenFinished,
     BackToMine,
+    /// Back to a skipped step, from the Done card (B5-42).
+    GoToStep(usize),
 }
 
 /// The card's words for one frame, copied out so drawing needs no borrow.
@@ -55,6 +57,12 @@ pub(in crate::app) struct Card {
     /// A demonstration is on show (playing, or settled on its markers).
     demo_on: bool,
     pub(in crate::app) next_lessons: Vec<(String, String)>,
+    /// This lesson ends its course: the line that says so.
+    course_done: Option<String>,
+    /// The first lesson of the course that follows, with its button text.
+    next_course: Option<(String, String)>,
+    /// Finished with steps skipped: their index and title.
+    skipped: Vec<(usize, String)>,
     /// A challenge: the goal is stated, the way is not.
     #[cfg_attr(not(test), allow(dead_code))]
     pub(in crate::app) challenge: bool,
@@ -111,6 +119,7 @@ struct Words {
     done: String,
     done_text: String,
     next_lessons: String,
+    skipped_steps: String,
     hint: String,
     solved: String,
     predict_right: String,
@@ -122,6 +131,10 @@ struct Words {
 
 /// Seconds after a step change in which "Do it for me" / Skip ignore a click (it was aimed at Next).
 const SKIP_GRACE_S: f64 = 0.8;
+/// How long a Next is ignored after the card moved on by itself: a person who watched the tick
+/// and reached for Next needs about this long to see that the step changed (reading steps were
+/// skipped unseen: first-parts 5 to 7, drawing-standard, tin213-wire-number-locks).
+const NEXT_GRACE_S: f64 = 1.5;
 
 impl NovoApp {
     /// The lesson card, the pointer and the notes, late in the frame.
@@ -221,7 +234,18 @@ impl NovoApp {
         {
             action = None;
         }
+        // The same for Next, after the card moved on by itself: the press was meant for the step
+        // that went away, and Next on the new step would skip it unseen (B5-12).
+        if matches!(action, Some(CardAction::Move(Move::Next)))
+            && self
+                .learn
+                .auto_advanced_at
+                .is_some_and(|at| at.elapsed().as_secs_f64() < NEXT_GRACE_S)
+        {
+            action = None;
+        }
         self.learn.card_pos = Some(card_rect.center());
+        self.learn.card_rect = card_rect;
         // The inspector and the other right-hand panels keep above the card
         // while it sits in its corner.
         // Docked, the card is a pane of the right strip and reserves nothing.
@@ -260,6 +284,7 @@ impl NovoApp {
             Some(CardAction::CancelRestart) => self.learn.confirm_restart = false,
             Some(CardAction::Close) => self.learn.hidden = true,
             Some(CardAction::Contents) => self.learn_contents(),
+            Some(CardAction::GoToStep(index)) => self.learn_back_to(index),
             Some(CardAction::Open(id)) => self.start_lesson(&id),
             Some(CardAction::Hint) => self.learn_open_hint(),
             Some(CardAction::Predict(choice)) => {
@@ -317,6 +342,7 @@ impl NovoApp {
             done: say("done"),
             done_text: say("done_text"),
             next_lessons: say("next_lessons"),
+            skipped_steps: say("skipped_steps"),
             hint: say("hint"),
             solved: say("challenge_solved"),
             predict_right: say("predict_right"),
@@ -327,8 +353,10 @@ impl NovoApp {
         };
         let n = (run.index() + 1).min(total).to_string();
         let challenge = lesson.kind == novo_learn::Kind::Challenge;
-        // "Fix it" says there is a fault: not while the lesson hides one to be found.
-        let title = if challenge && !self.wb.live.defects.any_masked() {
+        // "Fix it" says there is a fault: not while the lesson hides one to be found, and not
+        // after it is repaired either (the header must not change halfway through the lesson).
+        let plants = lesson.steps.iter().any(|s| !s.plant.is_empty());
+        let title = if challenge && !plants && !self.wb.live.defects.any_masked() {
             format!("{} · {}", say("fix_it"), lesson.title(lang))
         } else {
             lesson.title(lang).to_owned()
@@ -344,6 +372,22 @@ impl NovoApp {
                 .iter()
                 .filter_map(|id| self.learn.catalog.get(id))
                 .map(|e| (e.lesson.id.clone(), e.lesson.title(lang).to_owned()))
+                .collect()
+        } else {
+            Vec::new()
+        };
+        let (course_done, next_course) = if finished {
+            self.learn_course_end(&lesson.id)
+        } else {
+            (None, None)
+        };
+        let skipped = if finished {
+            lesson
+                .steps
+                .iter()
+                .enumerate()
+                .filter(|(_, s)| run.skipped().contains(&s.id))
+                .map(|(i, s)| (i, s.title(lang).to_owned()))
                 .collect()
         } else {
             Vec::new()
@@ -400,6 +444,9 @@ impl NovoApp {
             summary: lesson.summary(lang).to_owned(),
             helped: self.learn.helped || !run.skipped().is_empty(),
             next_lessons,
+            course_done,
+            next_course,
+            skipped,
             skip_does_it: step.is_some_and(|s| !s.solve.is_empty() && s.manual.is_none()),
             can_open_finished: (finished || run.index() + 1 >= total)
                 && self
@@ -468,6 +515,27 @@ impl NovoApp {
                     .strong(),
                 );
                 self.markup(ui, &card.explain);
+            }
+            if !card.skipped.is_empty() {
+                ui.add_space(4.0);
+                ui.weak(&card.words.skipped_steps);
+                for (index, title) in &card.skipped {
+                    let label = format!("{} {title}", icons::ARROW_COUNTER_CLOCKWISE);
+                    if ui.button(label).clicked() {
+                        action = Some(CardAction::GoToStep(*index));
+                    }
+                }
+            }
+            if let Some(line) = &card.course_done {
+                ui.add_space(4.0);
+                ui.label(egui::RichText::new(line).strong());
+                if let Some((id, label)) = &card.next_course
+                    && ui
+                        .button(format!("{} {label}", icons::ARROW_RIGHT))
+                        .clicked()
+                {
+                    action = Some(CardAction::Open(id.clone()));
+                }
             }
             if !card.next_lessons.is_empty() {
                 ui.add_space(4.0);
@@ -674,16 +742,6 @@ impl NovoApp {
                 });
             } else {
                 ui.horizontal(|ui| {
-                    // Do it for me never takes the place of Next, which moves on by itself a
-                    // moment after a tick: it lives down here, away from the way on.
-                    if card.skip_does_it
-                        && !card.can_next
-                        && ui
-                            .small_button(format!("{} {}", icons::MAGIC_WAND, card.words.do_it))
-                            .clicked()
-                    {
-                        action = Some(CardAction::Move(Move::Skip));
-                    }
                     if ui
                         .small_button(format!(
                             "{} {}",
@@ -739,6 +797,9 @@ impl NovoApp {
                         Span::Bold(t) => {
                             ui.label(egui::RichText::new(t).strong());
                         }
+                        Span::Code(t) => {
+                            ui.label(egui::RichText::new(t).monospace());
+                        }
                         Span::Key(command) => {
                             let key = self.learn_key_text(command);
                             // One piece: a key never breaks across two lines (walk F9-5), and
@@ -784,6 +845,34 @@ impl NovoApp {
                 }
             });
         });
+    }
+
+    /// The ring round a pin is small and leans from the pin's end towards its own symbol, so it
+    /// does not run through the pin's name, which stands past the end (R2B41-4). `None` for
+    /// anything that is not a pin.
+    fn pin_ring(&self, target: &Target, at: egui::Rect, canvas: egui::Rect) -> Option<egui::Rect> {
+        if target.ui.is_some() {
+            return None;
+        }
+        let mut whole = target.clone();
+        whole.at.as_mut()?.pin.take()?;
+        let body = self.learn_canvas_spot(&whole)?;
+        let view = self.canvas.schematic_ref()?;
+        let middle = view.canvas.viewport.world_to_screen(novo_canvas::vec2(
+            ((body.min.0 + body.max.0) / 2.0) as f32,
+            ((body.min.1 + body.max.1) / 2.0) as f32,
+        ));
+        let d = canvas.min + egui::vec2(middle.x, middle.y) - at.center();
+        // Along the pin only: pins stand in rows above, below or beside the body.
+        let towards = if d.y.abs() >= d.x.abs() {
+            egui::vec2(0.0, d.y.signum())
+        } else {
+            egui::vec2(d.x.signum(), 0.0)
+        };
+        Some(egui::Rect::from_center_size(
+            at.center() + towards * 6.0,
+            egui::vec2(8.0, 8.0),
+        ))
     }
 
     /// The ring over the step's target and its notes.
@@ -834,15 +923,23 @@ impl NovoApp {
             egui::Id::new("lesson_pointer"),
         ));
         // Every ring first, so a note can keep clear of all of them and of the notes before it.
+        let mut on_sheet: Vec<egui::Rect> = Vec::new();
         let shown: Vec<_> = targets
             .into_iter()
             .filter_map(|(n, t, text)| {
                 let rect = self.target_rect(&t, canvas)?;
+                let rect = self.pin_ring(&t, rect, canvas).unwrap_or(rect);
+                if t.ui.is_none() {
+                    on_sheet.push(rect);
+                }
                 Some((n, rect.expand(4.0), text))
             })
             .collect();
+        let at = step.id.clone();
+        self.close_flyout_over(ctx, &at, &on_sheet);
         let rings: Vec<egui::Rect> = shown.iter().map(|(_, r, _)| *r).collect();
         let screen = ctx.content_rect();
+        let drawing = self.symbol_rects(canvas);
         let mut taken: Vec<egui::Rect> = Vec::new();
         for (number, ring, note) in shown {
             let color = crate::theme::ui_palette()
@@ -866,8 +963,23 @@ impl NovoApp {
                 );
             }
             if let Some(text) = note {
-                let at = note_position(ring, &text, &rings, &taken, screen);
-                taken.push(egui::Rect::from_min_size(at, note_size(&text)));
+                // A small pin ring: its note stands further off, past the pin's name.
+                let beside = if ring.width() < 20.0 {
+                    ring.expand(10.0)
+                } else {
+                    ring
+                };
+                let at = note_position(beside, &text, &rings, &drawing, &taken, screen);
+                let note_rect = egui::Rect::from_min_size(at, note_size(&text));
+                taken.push(note_rect);
+                // A note in the place where the pointer's tooltip would open (below and to the
+                // right of it) steps aside: it hid the tooltip of the pin next to its ring (B5-08).
+                if ctx
+                    .pointer_hover_pos()
+                    .is_some_and(|p| note_under_tooltip(note_rect, p))
+                {
+                    continue;
+                }
                 egui::Area::new(egui::Id::new(("lesson_note", number)))
                     .order(egui::Order::Foreground)
                     .interactable(false)
@@ -882,7 +994,56 @@ impl NovoApp {
         }
     }
 
+    /// Where the parts of the page shown are on the screen: a note keeps off them.
+    fn symbol_rects(&self, canvas: egui::Rect) -> Vec<egui::Rect> {
+        let (Some(document), Some(view), Some(page)) = (
+            self.backend.document(),
+            self.canvas.schematic_ref(),
+            self.current_page,
+        ) else {
+            return Vec::new();
+        };
+        let library = view.editor.catalog.library();
+        let to_screen = |x: f64, y: f64| {
+            let s = view
+                .canvas
+                .viewport
+                .world_to_screen(novo_canvas::vec2(x as f32, y as f32));
+            egui::pos2(canvas.left() + s.x, canvas.top() + s.y)
+        };
+        document
+            .project()
+            .symbols()
+            .filter(|symbol| symbol.page == page)
+            .filter_map(|symbol| {
+                let def = library.get(&symbol.symbol.0)?;
+                let (lo, hi) = novo_editor::row::bounds_on_page(def, &symbol.placement);
+                let rect = egui::Rect::from_two_pos(to_screen(lo.x, lo.y), to_screen(hi.x, hi.y));
+                rect.intersects(canvas).then(|| rect.expand(4.0))
+            })
+            .collect()
+    }
+
     /// The screen rectangle of a target: a registered control, or a spot on
+    /// The floating Navigator must not hide what the step points at on the drawing: it closes,
+    /// once per step, so a person who opens it again keeps it (B5-76).
+    fn close_flyout_over(&mut self, ctx: &egui::Context, step: &str, targets: &[egui::Rect]) {
+        if !self.outline_open
+            || self.outline_pinned()
+            || self.learn.flyout_cleared.as_deref() == Some(step)
+        {
+            return;
+        }
+        let id = crate::app::panel::id("outline_flyout");
+        let Some(flyout) = ctx.memory(|m| m.area_rect(id)) else {
+            return;
+        };
+        if targets.iter().any(|t| t.intersects(flyout)) {
+            self.outline_open = false;
+            self.learn.flyout_cleared = Some(step.to_owned());
+        }
+    }
+
     /// the page shown.
     pub(in crate::app) fn target_rect(
         &self,
@@ -949,6 +1110,12 @@ pub(in crate::app) fn chip_button(
     ui.small_button(label).clicked().then(|| id.clone())
 }
 
+/// Whether a note rectangle lies where the tooltip of a pointer at `pointer` would open (below and
+/// to the right of it): the note then steps aside instead of hiding that tooltip (B5-08).
+fn note_under_tooltip(note: egui::Rect, pointer: egui::Pos2) -> bool {
+    note.intersects(egui::Rect::from_min_size(pointer, egui::vec2(200.0, 80.0)).expand(4.0))
+}
+
 /// The size a note box takes, estimated from its text (the box is 220 wide at most).
 fn note_size(text: &str) -> egui::Vec2 {
     let width = (text.chars().count() as f32 * 6.8).clamp(60.0, 220.0);
@@ -958,14 +1125,19 @@ fn note_size(text: &str) -> egui::Vec2 {
     egui::vec2(width + 16.0, lines * 17.0 + 14.0)
 }
 
-/// Where a note goes: the free spot nearest its ring that keeps clear of every ring and of the notes
-/// already placed and stays on the screen (F30-5: callouts overlapped and cut each other's text).
+/// How far from its ring a note may move to keep off the drawing.
+const NOTE_REACH: f32 = 60.0;
+
+/// Where a note goes: the free spot nearest its ring that keeps clear of every ring, of the parts
+/// of the drawing (M2-3: "Start here" hid the contact it pointed at) and of the notes already
+/// placed, and stays on the screen (F30-5: callouts overlapped and cut each other's text).
 /// Spots are the lines a box can sit against: below or above the ring, and the edges of the other
 /// rings and notes. When nothing is free it stacks below the last note.
 fn note_position(
     ring: egui::Rect,
     text: &str,
     rings: &[egui::Rect],
+    drawing: &[egui::Rect],
     taken: &[egui::Rect],
     screen: egui::Rect,
 ) -> egui::Pos2 {
@@ -985,28 +1157,43 @@ fn note_position(
         ys.push(t.bottom() + gap);
         ys.push(t.top() - gap - size.y);
     }
-    let clear = |pos: egui::Pos2| {
+    for d in drawing.iter().filter(|d| d.expand(size.x).intersects(ring)) {
+        xs.push(d.right() + gap);
+        xs.push(d.left() - gap - size.x);
+        ys.push(d.bottom() + gap);
+        ys.push(d.top() - gap - size.y);
+    }
+    let clear = |pos: egui::Pos2, drawing: &[egui::Rect]| {
         let rect = egui::Rect::from_min_size(pos, size);
         screen.contains_rect(rect)
             && !rings.iter().any(|r| r.intersects(rect))
+            && !drawing.iter().any(|d| d.intersects(rect))
             && !taken.iter().any(|t| t.expand(4.0).intersects(rect))
     };
     let mut best: Option<(f32, egui::Pos2)> = None;
-    for &x in &xs {
-        for &y in &ys {
-            let pos = egui::pos2(x, y);
-            if clear(pos) {
-                // Near the ring, and below it in preference to above (the old place).
-                let cost = pos.distance(egui::pos2(ring.left(), ring.bottom() + gap))
-                    + if y < ring.top() { 30.0 } else { 0.0 };
-                if best.is_none_or(|(c, _)| cost < c) {
-                    best = Some((cost, pos));
+    // Off the drawing when there is room for it; on a crowded page, off the rings and notes only.
+    for drawing in [drawing, &[]] {
+        for &x in &xs {
+            for &y in &ys {
+                let pos = egui::pos2(x, y);
+                // Keeping off the drawing is not worth a note far from its ring.
+                let near = drawing.is_empty()
+                    || ring
+                        .distance_to_pos(egui::Rect::from_min_size(pos, size).clamp(ring.center()))
+                        <= NOTE_REACH;
+                if near && clear(pos, drawing) {
+                    // Near the ring, and below it in preference to above (the old place).
+                    let cost = pos.distance(egui::pos2(ring.left(), ring.bottom() + gap))
+                        + if y < ring.top() { 30.0 } else { 0.0 };
+                    if best.is_none_or(|(c, _)| cost < c) {
+                        best = Some((cost, pos));
+                    }
                 }
             }
         }
-    }
-    if let Some((_, pos)) = best {
-        return pos;
+        if let Some((_, pos)) = best {
+            return pos;
+        }
     }
     let mut pos = egui::pos2(ring.left(), ring.bottom() + gap);
     while taken.iter().any(|t| {
@@ -1038,7 +1225,7 @@ mod note_place_tests {
         ];
         let mut taken: Vec<egui::Rect> = Vec::new();
         for (ring, text) in rings.iter().zip(texts) {
-            let at = note_position(*ring, text, &rings, &taken, screen);
+            let at = note_position(*ring, text, &rings, &[], &taken, screen);
             let rect = egui::Rect::from_min_size(at, note_size(text));
             assert!(screen.contains_rect(rect), "{rect:?} is on the screen");
             assert!(
@@ -1051,5 +1238,62 @@ mod note_place_tests {
             );
             taken.push(rect);
         }
+    }
+}
+
+#[cfg(test)]
+mod note_drawing_tests {
+    use super::*;
+
+    #[test]
+    fn a_note_keeps_off_the_part_under_its_ring() {
+        // The ring on the upper pin of a contact, the contact hanging below it (M2-3).
+        let screen = egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(1366.0, 768.0));
+        let ring = egui::Rect::from_min_size(egui::pos2(391.0, 481.0), egui::vec2(36.0, 36.0));
+        let contact = egui::Rect::from_min_size(egui::pos2(385.0, 495.0), egui::vec2(40.0, 72.0));
+        let at = note_position(ring, "1  Start here", &[ring], &[contact], &[], screen);
+        let note = egui::Rect::from_min_size(at, note_size("1  Start here"));
+        assert!(!note.intersects(contact), "{note:?} covers the contact");
+        assert!(
+            note.distance_to_pos(ring.center()) < 120.0,
+            "{note:?} stays by its ring"
+        );
+    }
+
+    #[test]
+    fn a_note_does_not_wander_off_to_keep_clear_of_a_crowded_page() {
+        // Parts everywhere but the toolbar at the bottom: the note stays by its ring.
+        let screen = egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(1366.0, 768.0));
+        let ring = egui::Rect::from_min_size(egui::pos2(391.0, 281.0), egui::vec2(36.0, 36.0));
+        let page = egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(1018.0, 700.0));
+        let at = note_position(ring, "1  Start here", &[ring], &[page], &[], screen);
+        let note = egui::Rect::from_min_size(at, note_size("1  Start here"));
+        assert!(note.distance_to_pos(ring.center()) < 120.0, "{note:?}");
+    }
+
+    #[test]
+    fn a_page_full_of_parts_still_gets_the_note_off_the_rings() {
+        let screen = egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(1366.0, 768.0));
+        let ring = egui::Rect::from_min_size(egui::pos2(391.0, 481.0), egui::vec2(36.0, 36.0));
+        let at = note_position(ring, "1  Start here", &[ring], &[screen], &[], screen);
+        let note = egui::Rect::from_min_size(at, note_size("1  Start here"));
+        assert!(screen.contains_rect(note) && !note.intersects(ring));
+    }
+}
+
+#[cfg(test)]
+mod note_tooltip_tests {
+    use super::note_under_tooltip;
+    use eframe::egui::{Rect, pos2, vec2};
+
+    #[test]
+    fn a_note_below_the_pointer_steps_aside_and_a_far_one_stays() {
+        let note = |x: f32, y: f32| Rect::from_min_size(pos2(x, y), vec2(70.0, 26.0));
+        // Pointer on the first ring (721, 211): its own note at (710, 235) is where the tooltip opens.
+        assert!(note_under_tooltip(note(710.0, 235.0), pos2(721.0, 211.0)));
+        // The second ring's note, 256 points to the right, stays.
+        assert!(!note_under_tooltip(note(966.0, 235.0), pos2(721.0, 211.0)));
+        // A note above the pointer stays.
+        assert!(!note_under_tooltip(note(710.0, 100.0), pos2(721.0, 211.0)));
     }
 }

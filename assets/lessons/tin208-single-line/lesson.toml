@@ -17,7 +17,7 @@ level = "intermediate"
 minutes = 12
 topics = ["single-line", "distribution", "short circuit", "marks", "planning values"]
 needs = ["tin208-protection-curves"]
-next = []
+next = ["cooling-selection"]
 project = "@example:pump-station"
 page = "2"
 

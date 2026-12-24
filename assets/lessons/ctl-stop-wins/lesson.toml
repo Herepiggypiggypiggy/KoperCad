@@ -24,6 +24,7 @@ level = "advanced"
 minutes = 9
 topics = ["simulation", "live", "stop", "restart", "fault-finding"]
 needs = ["live-view"]
+next = ["lea107-first-measure"]
 
 project = "@example"
 page = "Control circuit"
@@ -105,9 +106,11 @@ title = "Try the stop button"
 title_nl = "Probeer de stopknop"
 text = """
 On the Control circuit page, press and hold the badge of the stop button **-S0**, and watch the coil **-K1**. Then let go and watch it again.
+If Live potentials is folded, open it. This step has no tick: press Next when you have seen what happens.
 """
 text_nl = """
 Houd op de pagina Control circuit het label van de stopknop **-S0** ingedrukt en kijk naar de spoel **-K1**. Laat dan los en kijk nog eens.
+Is Live potentials ingeklapt, open het dan. Deze stap heeft geen vinkje: druk op Next als je hebt gezien wat er gebeurt.
 """
 
 [[step]]
@@ -124,21 +127,21 @@ how = ["Pick the option that fits what you saw."]
 how_nl = ["Kies de optie die past bij wat je zag."]
 expect = { predicted = true }
 pause = true
-solve = [ { choose = 0 } ]
+solve = [ { choose = 2 } ]
 [step.predict]
 options = [
+  "The overload relay has tripped",
+  "The motor winding is open",
   "A contact that keeps the coil fed has welded closed",
   "The stop button does not open",
-  "The overload relay has tripped",
-  "A supply phase is gone",
 ]
 options_nl = [
+  "Het overstroomrelais is uitgeschakeld",
+  "De motorwikkeling is onderbroken",
   "Een contact dat de spoel gevoed houdt is vastgelast",
   "De stopknop gaat niet open",
-  "Het overstroomrelais is uitgeschakeld",
-  "Een voedingsfase is weg",
 ]
-answer = 0
+answer = 2
 why = "The coil dropped while stop was held, so the stop button opens. The coil came back when it was let go with nobody pressing start, so another path feeds the coil: the holding contact, closed when it should be open."
 why_nl = "De spoel viel af zolang stop ingedrukt was, dus de stopknop opent wel. De spoel kwam terug bij loslaten terwijl niemand start indrukte, dus een ander pad voedt de spoel: het houdcontact, gesloten terwijl het open hoort te zijn."
 
@@ -152,8 +155,8 @@ text = """
 text_nl = """
 **Doel:** selecteer het apparaat dat de spoel aan houdt nadat stop is losgelaten.
 """
-how = ["Click the device in the drawing to select it."]
-how_nl = ["Klik het apparaat in de tekening aan om het te selecteren."]
+how = ["Click the main symbol of the device (for a contactor that is its coil, not a contact). The step ticks when the right device is selected."]
+how_nl = ["Klik op het hoofdsymbool van het apparaat (bij een contactor is dat de spoel, niet een contact). De stap vinkt als het juiste apparaat is geselecteerd."]
 hints = [
   "Without start, only one thing can feed the coil: the contact that is wired in parallel with the start button.",
   "That is the holding contact on the contactor -K1. Select -K1.",
@@ -170,29 +173,46 @@ id = "repair"
 title = "Repair it"
 title_nl = "Herstel het"
 text = """
-**Goal:** repair the fault. The Defects card lists what is wrong in the live circuit, and its Repair button puts the part right.
+**Goal:** repair the fault. The fault is hidden, so the Defects card shows no row for it: you repair it by naming the device it sits on.
 """
 text_nl = """
-**Doel:** herstel de fout. De Defects-kaart toont wat er in het live schema stuk is en met de knop Repair maak je het onderdeel weer goed.
+**Doel:** herstel de fout. De fout is verborgen, dus de Defects-kaart toont er geen rij voor: je herstelt hem door het apparaat te noemen waarop hij zit.
 """
 how = [
   "Open the Defects card: the Simulate menu, Defects and walk-throughs, or search for it with the command search.",
-  "Press Repair on the fault you found.",
+  "The card names no row for a hidden fault. In the Defects card click the field Faulty device, type the tag of the device you found, and press Repair this device under it.",
 ]
 how_nl = [
   "Open de Defects-kaart: het menu Simulate, Defects and walk-throughs, of zoek hem met de opdrachtzoeker.",
-  "Druk op Repair bij de fout die je vond.",
+  "De kaart toont geen rij voor een verborgen fout. Klik in de Defects-kaart in het veld Faulty device, typ de tag van het apparaat dat je vond en druk eronder op Repair this device.",
 ]
 hints = [
   "The card lists every fault that is in the circuit right now.",
-  "Each row has a Repair button. There is one fault.",
+  "A hidden fault has no row: type the tag of the device in the field Faulty device. Type -K1 in the field, then press Repair this device.",
 ]
 hints_nl = [
   "De kaart toont elke fout die nu in het schema zit.",
-  "Elke rij heeft een knop Repair. Er is een fout.",
+  "Een verborgen fout heeft geen rij: typ de tag van het apparaat in het veld Faulty device. Typ -K1 in het veld en druk dan op Repair this device.",
 ]
 expect = { all = [ { live = true }, { not = { fault = "*" } } ] }
-solve = [ { command = "sim.defects" }, { repair = "*" } ]
+solve = [ { command = "sim.defects" }, { repair = "-K1" } ]
+
+[[step]]
+id = "verify-start"
+title = "Start it again"
+title_nl = "Start opnieuw"
+text = """
+**Goal:** start once more. After the repair the circuit is at rest, so the coil **-K1** pulls in only when you press start.
+"""
+text_nl = """
+**Doel:** start nog een keer. Na het herstel is de schakeling in rust, dus de spoel **-K1** trekt pas aan als je op start drukt.
+"""
+how = ["Press and hold the badge of **-S1**, then let go."]
+how_nl = ["Houd het label van **-S1** ingedrukt en laat dan los."]
+hints = ["A push button reacts to a held press."]
+hints_nl = ["Een drukknop reageert op een ingedrukt gehouden knop."]
+expect = { coil_on = "-K1" }
+solve = [ { page = "Control circuit" }, { live_pole = { device = "-S1" } } ]
 
 [[step]]
 id = "verify-stop"

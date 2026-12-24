@@ -6,13 +6,18 @@
 //! timers (`TON`, `TOF`, `TP`), counters (`CTU`, `CTD`, `CTUD`), edge
 //! detectors (`R_TRIG`, `F_TRIG`) and bistables (`RS`, `SR`); the usual
 //! numeric functions; direct addresses (`%IX0.0`, `%QX0.1`, `%QW2`, `%MX1.0`).
-//! Not in the subset yet: arrays, structures, strings, user-defined
-//! functions and function blocks.
+//! Also: `FUNCTION_BLOCK` and `FUNCTION` definitions with instances and calls, one-dimensional
+//! `ARRAY [lo..hi] OF` an elementary type, `VAR RETAIN`, Instruction List (`IL ... END_IL`) and a
+//! text netlist of Function Block Diagram (`FBD ... END_FBD`). Each is documented in its parser
+//! module. Not in the subset yet: structures (`TYPE`), strings, arrays of blocks, backward jumps
+//! in IL (use `WHILE`), `VAR_IN_OUT`, pointers and maker-specific instructions; the parser says so
+//! when it meets one.
 
 mod address;
 mod ast;
 mod bench;
 mod blocks;
+mod controller;
 mod lexer;
 mod model;
 mod ops;
@@ -24,6 +29,11 @@ pub use address::{Address, Size, Space};
 pub use ast::{VarClass, VarDecl, VarType};
 pub use bench::{Bench, ClosedLoop, IoMap, Unbound};
 pub use blocks::FbKind;
+pub use controller::{
+    Breakpoint, Cmp, Condition, Controller, Divergence, Event, Fault, Force, IoImage, IoValue,
+    Mode, Pause, Reaction, Recording, Replay, Restart, Sample, ScanConfig, ScanReport, ScanStats,
+    Signal, Trend,
+};
 pub use lexer::ParseError;
 pub use model::{Element, ElementKind, Program, Rung};
 pub use value::{DataType, Value, format_time};

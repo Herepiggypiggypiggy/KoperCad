@@ -1,0 +1,41 @@
+@title PLC kit installed: Add PLC card offers the Siemens module library, and the picked module makes the card
+@area Add-ons
+@sizes 1366x768
+# Siemens library (PLC kit T4). Fails on main: the dialog has no Module list.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/plc-kit-0.3.0.kcaddon
+key ctrl+k
+wait 6
+text add plc card
+wait 8
+key Enter
+wait 10
+expect "No module: type the channels"
+shot dialog-no-module
+check_layout
+click_text "No module: type the channels"
+wait 6
+text 6ES7521-1BH00
+wait 6
+shot module-search
+key Enter
+wait 8
+expect "DI 16x24VDC HF"
+expect "needs 6ES7592-1BM00-0XB0"
+shot module-picked
+check_layout
+click_text "Add card"
+wait 20
+expect "Added card"
+shot card-added
+key ctrl+k
+wait 6
+text plc overview
+wait 8
+key Enter
+wait 15
+# The card has the module's sixteen inputs.
+expect "-A1  DI16"
+shot overview
+check_layout

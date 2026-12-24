@@ -35,6 +35,8 @@ pub(crate) struct Workbench {
     pub(super) shell: ShellWindows,
     /// The changes view and whether it was closed.
     pub(super) changes_ui: ChangesState,
+    /// How cross references showed before the Show button hid them.
+    pub(super) references_before_hidden: Option<crate::settings::XrefView>,
     /// The modes that take over the window: bench, build, autopilot, commissioning and the designer.
     pub(super) modes: Modes,
     /// Jumping: the history, pending jumps and items, occurrences and the terminal proposals shown.
@@ -130,6 +132,10 @@ pub(crate) struct Workbench {
     pub(super) sim: super::sim::SimState,
     /// The Review notes panel and the project's notes.
     pub(super) notes: super::review_notes::NotesUi,
+    /// The Floor plan panel is open.
+    pub(super) floor_plan: bool,
+    /// The circuit chosen in that panel; a drawn route goes on it.
+    pub(super) floor_plan_circuit: Option<novo_core::DeviceId>,
     /// The background drawing last handed to the canvas: page, project
     /// revision and the key it has.
     /// The DXF background panel, while open; inside, the values being
@@ -161,6 +167,7 @@ impl Default for Workbench {
             interop: Default::default(),
             shell: Default::default(),
             changes_ui: Default::default(),
+            references_before_hidden: None,
             modes: Default::default(),
             jump: Default::default(),
             parts_ui: Default::default(),
@@ -208,6 +215,8 @@ impl Default for Workbench {
             emc_sch: Default::default(),
             sim: super::sim::SimState::new(),
             background_panel: None,
+            floor_plan: false,
+            floor_plan_circuit: None,
             assistant: super::assistant::State::new(),
             notes: Default::default(),
             underlay_seen: None,

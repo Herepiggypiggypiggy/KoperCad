@@ -16,6 +16,7 @@ level = "advanced"
 minutes = 10
 topics = ["emc", "fix", "shield", "preview", "record", "aluminium"]
 needs = ["alu-311-motor-cable"]
+next = ["alu-312-walk"]
 project = "@example:emc"
 
 [[step]]
@@ -142,8 +143,8 @@ id = "record"
 title = "Keep the findings as a record"
 title_nl = "Bewaar de bevindingen als dossier"
 text = """
-The window can save the findings as an EMC record, a PDF or an Excel file next to the project, with what to do at the bench for each finding, the rules that ran and what is not checked. It is a design aid and never a compliance statement.
+The window can save the findings as an EMC record, a PDF or an Excel file next to the project (in Documents\\KoperCAD until the project is saved), with what to do at the bench for each finding, the rules that ran and what is not checked. It is a design aid and never a compliance statement.
 """
 text_nl = """
-Het venster kan de bevindingen bewaren als EMC-dossier, een PDF of Excel-bestand naast het project, met per bevinding wat er op de bank moet gebeuren, de regels die liepen en wat niet is gecontroleerd. Het is een ontwerphulp en nooit een conformiteitsverklaring.
+Het venster kan de bevindingen bewaren als EMC-dossier, een PDF of Excel-bestand naast het project (in Documenten\\KoperCAD zolang het project niet is opgeslagen), met per bevinding wat er op de bank moet gebeuren, de regels die liepen en wat niet is gecontroleerd. Het is een ontwerphulp en nooit een conformiteitsverklaring.
 """

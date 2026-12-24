@@ -36,11 +36,11 @@ id = "profile"
 title = "Predict the energy of the profile"
 title_nl = "Voorspel de energie van het profiel"
 text = """
-Pump -M1 over a year of 8 760 hours: 1 000 hours at 2.54 kW, 2 000 hours at 1.8 kW, 1 000 hours at 1.2 kW, and stopped for the other 4 760 hours.
+Pump -M1 over a year of 8 760 hours: 1 000 hours at full load (2.54 kW from the supply), 2 000 hours at 70 % of the plate power (1.76 kW), 1 000 hours at 50 % (1.26 kW), and stopped for the other 4 760 hours.
 How many kWh does the supply deliver in the year?
 """
 text_nl = """
-Pomp -M1 over een jaar van 8 760 uur: 1 000 uur op 2,54 kW, 2 000 uur op 1,8 kW, 1 000 uur op 1,2 kW en stil de overige 4 760 uur.
+Pomp -M1 over een jaar van 8 760 uur: 1 000 uur op vollast (2,54 kW uit de voeding), 2 000 uur op 70 % van het plaatvermogen (1,76 kW), 1 000 uur op 50 % (1,26 kW) en stil de overige 4 760 uur.
 Hoeveel kWh levert de voeding in dat jaar?
 """
 how = [
@@ -54,27 +54,27 @@ pause = true
 solve = [ { choose = 2 } ]
 [step.predict]
 options = [
-  "About 22 250 kWh",
+  "About 22 230 kWh",
   "About 5 300 kWh",
-  "About 7 340 kWh",
+  "About 7 310 kWh",
   "About 4 740 kWh",
 ]
 options_nl = [
-  "Ongeveer 22 250 kWh",
+  "Ongeveer 22 230 kWh",
   "Ongeveer 5 300 kWh",
-  "Ongeveer 7 340 kWh",
+  "Ongeveer 7 310 kWh",
   "Ongeveer 4 740 kWh",
 ]
 answer = 2
-why = "1 000 times 2.54 is 2 540, 2 000 times 1.8 is 3 600 and 1 000 times 1.2 is 1 200. Together 7 340 kWh. The stopped hours add nothing. At full power all year it would be 22 250 kWh."
-why_nl = "1 000 maal 2,54 is 2 540, 2 000 maal 1,8 is 3 600 en 1 000 maal 1,2 is 1 200. Samen 7 340 kWh. De stilstaande uren tellen niet mee. Op volle kracht het hele jaar zou het 22 250 kWh zijn."
+why = "1 000 times 2.54 is 2 540, 2 000 times 1.76 is about 3 510 and 1 000 times 1.26 is 1 260. Together about 7 310 kWh. The stopped hours add nothing. At full power all year it would be about 22 230 kWh. The input powers at part load come from the program's model: part of the motor's losses stays fixed, the rest falls with the load."
+why_nl = "1 000 maal 2,54 is 2 540, 2 000 maal 1,76 is ongeveer 3 510 en 1 000 maal 1,26 is 1 260. Samen ongeveer 7 310 kWh. De stilstaande uren tellen niet mee. Op volle kracht het hele jaar zou het ongeveer 22 230 kWh zijn. De opgenomen vermogens op deellast komen uit het model van het programma: een deel van de motorverliezen blijft vast, de rest daalt met de belasting."
 
 [[step]]
 id = "average"
 title = "Average power against the plate"
 title_nl = "Gemiddeld vermogen tegenover het plaatje"
-text = "7 340 kWh over 8 760 hours is an average of about 0.84 kW, while the plate says 2.2 kW. Which of the two should the cable and the breaker be chosen for?"
-text_nl = "7 340 kWh over 8 760 uur is gemiddeld ongeveer 0,84 kW, terwijl het plaatje 2,2 kW zegt. Voor welke van de twee kies je de kabel en de automaat?"
+text = "7 310 kWh over 8 760 hours is an average of about 0.83 kW, while the plate says 2.2 kW. Which of the two should the cable and the breaker be chosen for?"
+text_nl = "7 310 kWh over 8 760 uur is gemiddeld ongeveer 0,83 kW, terwijl het plaatje 2,2 kW zegt. Voor welke van de twee kies je de kabel en de automaat?"
 how = [
   "Pick the option you think is right. The card then says why.",
 ]
@@ -102,11 +102,27 @@ why = "A cable heats and a breaker trips by current at the moment it flows. Sizi
 why_nl = "Een kabel warmt op en een automaat valt uit door de stroom op het moment dat hij loopt. Dimensioneren gaat over het slechtste uur, energie over alle uren. Het zijn andere vragen met andere getallen van dezelfde motor."
 
 [[step]]
-id = "open-calculations"
-title = "Open the Calculations"
-title_nl = "Open de berekeningen"
-text = "The Calculations window sizes cables and breakers. Open it. The next step reads it."
-text_nl = "Het venster Calculations dimensioneert kabels en automaten. Open het. De volgende stap leest het."
+id = "type-profile"
+title = "Type the profile into -M1"
+title_nl = "Typ het profiel in -M1"
+text = "A profile is written as hours@percent, one step after the other: 1000 hours at the plate power, 2000 hours at 70 %, 1000 hours at 50 %."
+text_nl = "Een profiel schrijf je als uren@procent, stap na stap: 1000 uur op het plaatvermogen, 2000 uur op 70 %, 1000 uur op 50 %."
+how = [
+  "Click the motor -M1 on page 2. In the Inspector, under Calculation inputs, type 1000@100, 2000@70, 1000@50 in the Load profile row and press Enter.",
+]
+how_nl = [
+  "Klik op de motor -M1 op pagina 2. Typ in de Inspector, onder Calculation inputs, 1000@100, 2000@70, 1000@50 in de rij Load profile en druk op Enter.",
+]
+point = { at = { device = "-M1" } }
+expect = { field = { device = "-M1", name = "load_profile", equals = "1000@100, 2000@70, 1000@50" } }
+solve = [ { select = "-M1" }, { set_property = { device = "-M1", name = "load_profile", value = "1000@100, 2000@70, 1000@50" } } ]
+
+[[step]]
+id = "open-calc"
+title = "Open the Calculations window"
+title_nl = "Open het venster Berekeningen"
+text = "The energy figures sit in the Calculations window, on their own tab."
+text_nl = "De energiecijfers staan in het venster Berekeningen, op een eigen tabblad."
 how = [
   "Open {ui:menu.Check} and choose {ui:cmd.check.calculations}.",
 ]
@@ -118,12 +134,28 @@ expect = { command = "check.calculations" }
 solve = [ { command = "check.calculations" } ]
 
 [[step]]
-id = "read-calculations"
-title = "Currents, not hours"
-title_nl = "Stromen, geen uren"
-text = "Each circuit asks for a rated current and a cable length. There is no row for hours or for a profile. The window judges the worst case, which is the right question for protection."
-text_nl = "Elke groep vraagt om een nominale stroom en een kabellengte. Er is geen rij voor uren of voor een profiel. Het venster oordeelt over het slechtste geval, de goede vraag voor beveiliging."
-manual = "A looking step: the missing profile row is read off the window"
+id = "energy-tab"
+title = "Open the Energy tab"
+title_nl = "Open het tabblad Energy"
+text = "The tab lists every motor with a power, the standby of the devices that state one, and the totals."
+text_nl = "Het tabblad toont elke motor met een vermogen, het stilstandvermogen van de apparaten die er een opgeven en de totalen."
+how = [
+  "Click the {ui:calc.tab.energy}.",
+]
+how_nl = [
+  "Klik op {ui:calc.tab.energy}.",
+]
+point = { ui = "calc.tab.energy" }
+expect = { clicked = "calc.tab.energy" }
+solve = [ { ui_click = "calc.tab.energy" } ]
+
+[[step]]
+id = "read-result"
+title = "Read the row of -M1"
+title_nl = "Lees de rij van -M1"
+text = "In the Energy tab, -M1 now shows 4000 hours and about 7 310 kWh a year: your sum, done by the program. The Circuits tab next to it still judges the worst hour for the cable and the breaker. Press Next."
+text_nl = "In het tabblad Energy toont -M1 nu 4000 uur en ongeveer 7 310 kWh per jaar: jouw som, door het programma gedaan. Het tabblad Circuits ernaast oordeelt nog steeds over het slechtste uur voor de kabel en de automaat. Druk op Volgende."
+manual = "A looking step: the figure is read off the Energy tab"
 
 [[step]]
 id = "done"
@@ -131,9 +163,9 @@ title = "What you can do now"
 title_nl = "Wat je nu kunt"
 text = """
 You can add up a year from a profile and say why sizing and energy use different numbers.
-KoperCAD does not hold a profile per load yet, so the sum stays in a spreadsheet; a profile per load and an energy figure per page are specified for the app lane. Next: what a drive does to a profile like this.
+The Energy tab takes a profile per motor and adds up the year; it is a planning model, not a measurement. Next: what a drive does to a profile like this.
 """
 text_nl = """
 Je kunt een jaar optellen uit een profiel en uitleggen waarom dimensioneren en energie andere getallen gebruiken.
-KoperCAD kent nog geen profiel per belasting, dus de som blijft in een spreadsheet; een profiel per belasting en een energiegetal per pagina zijn gespecificeerd voor de app-lane. Hierna: wat een frequentieregelaar met zo'n profiel doet.
+Het tabblad Energy neemt een profiel per motor en telt het jaar op; het is een planningsmodel, geen meting. Hierna: wat een frequentieregelaar met zo'n profiel doet.
 """

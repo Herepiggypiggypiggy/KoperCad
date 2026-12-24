@@ -17,7 +17,7 @@ level = "intermediate"
 minutes = 8
 topics = ["kitting", "stock", "shopping list", "saw plan", "workshop"]
 needs = ["workshop-pack"]
-next = []
+next = ["build-mode"]
 project = "../cooling-advice/project.json"
 
 [[step]]
@@ -37,10 +37,10 @@ Aantallen rails, componenten, draden en gaten komen uit de tekening. Staaf- en r
 id = "open"
 title = "Open the bench output"
 title_nl = "Open de werkbankuitvoer"
-text = "Open {ui:menu.Reports} and choose {ui:cmd.view.bench}, or press {key:view.command_palette}, type bench output and press Enter."
-text_nl = "Open {ui:menu.Reports} en kies {ui:cmd.view.bench}, of druk op {key:view.command_palette}, typ bench output en druk op Enter."
-how = ["Open Reports and choose Bench output."]
-how_nl = ["Open Reports en kies Bench output."]
+text = "Press {key:view.command_palette}, type bench output and run {ui:cmd.view.bench}."
+text_nl = "Druk op {key:view.command_palette}, typ bench output en voer {ui:cmd.view.bench} uit."
+how = ["Press {key:view.command_palette}, type bench output and run {ui:cmd.view.bench}."]
+how_nl = ["Druk op {key:view.command_palette}, typ bench output en voer {ui:cmd.view.bench} uit."]
 point = { ui = "cmd.view.bench" }
 expect = { command = "view.bench" }
 solve = [ { command = "view.bench" } ]
@@ -63,11 +63,11 @@ title = "Read the headline"
 title_nl = "Lees de kop"
 text = """
 The first line counts what to buy: bars, reels and lines on the shopping list. An orange line under it says what makes the list incomplete, for example "devices or cables have no part: they cannot be on the shopping list until a part is assigned".
-Fix those first, or the list is short by exactly those items.
+Fix those first, or the list is short by exactly those items. A sample project with few parts and wires gives a short list.
 """
 text_nl = """
 De eerste regel telt wat te kopen: staven, rollen en regels op de boodschappenlijst. Een oranje regel eronder zegt wat de lijst onvolledig maakt, bijvoorbeeld "devices or cables have no part: they cannot be on the shopping list until a part is assigned".
-Herstel die eerst, anders mist de lijst precies die items.
+Herstel die eerst, anders mist de lijst precies die items. Een voorbeeldproject met weinig onderdelen en draden geeft een korte lijst.
 """
 point = { ui = "bench.tab.kitting" }
 manual = "reading step: the headline lines are not anchored; QA 211 shows them"
@@ -120,11 +120,11 @@ id = "stock"
 title = "Tell it what you hold"
 title_nl = "Zeg wat je hebt"
 text = """
-Open **Stock the shop buys and holds**: the bar lengths you buy, the saw cut, the offcut length you keep, the reel length, the share held back per reel, and the packs. **On hand** takes one item per line, such as "rail 1200 x2" or "wire 1.5 BK 37.5 m".
+Open **Stock the shop buys and holds**: the bar lengths you buy, the saw cut, the offcut length you keep, the reel length, the share held back per reel, and the packs. Scroll down to **On hand**: it takes one item per line, such as "rail 1200 x2" or "wire 1.5 BK 37.5 m".
 **Save to project** keeps the settings in the project as one undo step.
 """
 text_nl = """
-Open **Stock the shop buys and holds**: de staaflengtes die je koopt, de zaagsnede, de restlengte die je bewaart, de rollengte, het deel dat per rol achterblijft en de verpakkingen. **On hand** neemt één item per regel, zoals "rail 1200 x2" of "wire 1.5 BK 37.5 m".
+Open **Stock the shop buys and holds**: de staaflengtes die je koopt, de zaagsnede, de restlengte die je bewaart, de rollengte, het deel dat per rol achterblijft en de verpakkingen. Scroll naar **On hand** onderaan: het neemt één item per regel, zoals "rail 1200 x2" of "wire 1.5 BK 37.5 m".
 **Save to project** bewaart de instellingen in het project als één undo-stap.
 """
 point = { ui = "bench.tab.kitting" }
@@ -135,11 +135,11 @@ id = "export"
 title = "Print the kitting list"
 title_nl = "Print de kittinglijst"
 text = """
-Press {ui:kitting.export}. It writes "<project> kitting list.pdf" next to the project, with the pick lists, the saw plan and the shopping list, and says which numbers come from the drawing and which are planning values. It is also part of the workshop pack.
+Press {ui:kitting.export}. It writes a kitting list PDF in your KoperCAD folder in Documents, with the pick lists, the saw plan and the shopping list, and says which numbers come from the drawing and which are planning values. It is also part of the workshop pack.
 Lines marked estimate (or "some estimated" for wire reels) depend on wire lengths that are only estimates until the cabinet is laid out and the wires routed.
 """
 text_nl = """
-Druk op {ui:kitting.export}. Het schrijft "<project> kitting list.pdf" naast het project, met de pakbonnen, het zaagplan en de boodschappenlijst, en zegt welke getallen uit de tekening komen en welke planwaarden zijn. Het zit ook in het werkplaatspakket.
+Druk op {ui:kitting.export}. Het schrijft een kitting-list-pdf in je KoperCAD-map in Documenten, met de pakbonnen, het zaagplan en de boodschappenlijst, en zegt welke getallen uit de tekening komen en welke planwaarden zijn. Het zit ook in het werkplaatspakket.
 Regels met estimate (of "some estimated" bij draadrollen) hangen af van draadlengtes die alleen schattingen zijn tot de kast is ingedeeld en de draden gerouteerd zijn.
 """
 point = { ui = "kitting.export" }

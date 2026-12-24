@@ -74,7 +74,6 @@
 21-plc-io-list.qa 21057-plc-io-list.qa
 21-plc-io-page-names.qa 21058-plc-io-page-names.qa
 21-print-preview.qa 21059-print-preview.qa
-210-learn-wire-test.qa 21060-learn-wire-test.qa
 211-learn-kitting.qa 21061-learn-kitting.qa
 212-learn-wire-it.qa 21062-learn-wire-it.qa
 22-project-extension.qa 21063-project-extension.qa

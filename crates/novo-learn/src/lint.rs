@@ -134,6 +134,9 @@ pub fn lint(
     for note in path_notes(catalog) {
         push(Severity::Error, "paths", None, note);
     }
+    for note in next_loops(catalog) {
+        push(Severity::Error, "next", None, note);
+    }
     let mut missing_nl = 0;
     let lesson_ids: BTreeSet<&str> = catalog
         .entries
@@ -190,6 +193,51 @@ pub fn path_notes(catalog: &Catalog) -> Vec<String> {
                 ));
             }
         }
+    }
+    notes
+}
+
+/// Following `next` from any lesson must end, never come back round: one note
+/// per loop, naming its lessons in order.
+pub fn next_loops(catalog: &Catalog) -> Vec<String> {
+    fn visit<'a>(
+        catalog: &'a Catalog,
+        id: &'a str,
+        trail: &mut Vec<&'a str>,
+        done: &mut BTreeSet<&'a str>,
+        notes: &mut Vec<String>,
+    ) {
+        if let Some(at) = trail.iter().position(|seen| *seen == id) {
+            let mut round = trail[at..].to_vec();
+            round.push(id);
+            notes.push(format!(
+                "`next` goes round in a loop: {}",
+                round.join(" -> ")
+            ));
+            return;
+        }
+        if done.contains(id) {
+            return;
+        }
+        trail.push(id);
+        if let Some(entry) = catalog.get(id) {
+            for next in &entry.lesson.next {
+                visit(catalog, next, trail, done, notes);
+            }
+        }
+        trail.pop();
+        done.insert(id);
+    }
+    let mut notes = Vec::new();
+    let mut done = BTreeSet::new();
+    let mut ids: Vec<&str> = catalog
+        .entries
+        .iter()
+        .map(|e| e.lesson.id.as_str())
+        .collect();
+    ids.sort_unstable();
+    for id in ids {
+        visit(catalog, id, &mut Vec::new(), &mut done, &mut notes);
     }
     notes
 }
@@ -374,6 +422,14 @@ fn lint_logs(
                 Some(step),
                 format!("show_log `{id}` is not a [[log]] of this lesson"),
             );
+        }
+        for u in &step.untidy {
+            if !u.dx.is_finite() || !u.dy.is_finite() || (u.dx == 0.0 && u.dy == 0.0) {
+                sink.error(
+                    Some(step),
+                    format!("untidy `{}` needs a finite, non-zero dx or dy", u.device),
+                );
+            }
         }
         let mut checks = Vec::new();
         if let Some(check) = &step.expect {
@@ -1181,6 +1237,18 @@ manual = "the fixture has no such device"
         assert_eq!(report.missing_nl, 2);
     }
 
+    #[test]
+    fn a_next_that_comes_back_round_is_an_error() {
+        let report = run(&lesson_toml("next = [\"demo\"]", GOOD_STEPS), &example());
+        let found = messages(&report);
+        assert!(
+            found
+                .iter()
+                .any(|m| m.starts_with("error") && m.contains("demo -> demo")),
+            "{found:?}"
+        );
+    }
+
     fn messages(report: &Report) -> Vec<String> {
         report.findings.iter().map(Finding::to_string).collect()
     }
@@ -1204,6 +1272,27 @@ manual = "the fixture has no such device"
         assert!(
             !open.iter().any(|m| m.contains("show_problems")),
             "{open:?}"
+        );
+    }
+
+    #[test]
+    fn an_untidy_nudge_needs_an_offset() {
+        let with = |u: &str| {
+            let steps = GOOD_STEPS.replace(
+                "command = \"tool.connect\" }\nsolve",
+                &format!("command = \"tool.connect\" }}\nuntidy = [ {u} ]\nsolve"),
+            );
+            messages(&run(&lesson_toml("", &steps), &example()))
+        };
+        assert!(
+            with("{ device = \"-K1\" }")
+                .iter()
+                .any(|m| m.starts_with("error") && m.contains("untidy")),
+        );
+        assert!(
+            !with("{ device = \"-K1\", dx = 1.3 }")
+                .iter()
+                .any(|m| m.contains("untidy")),
         );
     }
 

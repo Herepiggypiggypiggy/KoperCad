@@ -31,8 +31,8 @@ Het **overdrachtspakket** schrijft dat alles in een map, met de bestaande export
 
 [[step]]
 id = "preview"
-title = "See the paper before it prints"
-title_nl = "Zie het papier voordat het print"
+title = "Open the print preview"
+title_nl = "Open de afdrukvoorbeeldweergave"
 text = """
 **Print preview** shows every sheet on the paper it will print on: paper size, orientation, scale, margins and page numbers. A warning appears when a sheet is cut off.
 The preview is drawn from the same placement the PDF writer uses, so what you see is what is written.
@@ -62,8 +62,8 @@ text_nl = "Een **plotset** bewaart een keuze van pagina's met eigen papier en sc
 
 [[step]]
 id = "scale"
-title = "Check the printer before you trust 1:1"
-title_nl = "Controleer de printer voordat je 1:1 vertrouwt"
+title = "Test the printer before you trust 1:1"
+title_nl = "Test de printer voordat je 1:1 vertrouwt"
 text = "Anything printed to be measured, such as a drilling template, must come out at 100 %. The **print scale check** page has a ruler of known length: print it, hold a tape to it, and only then print the real thing. Printer drivers that fit to page silently change the scale."
 text_nl = "Alles wat wordt geprint om op te meten, zoals een boorsjabloon, moet op 100 % uitkomen. De pagina **print scale check** heeft een lineaal van bekende lengte: print hem, houd er een meetlint langs en print pas daarna het echte werk. Printerdrivers die aanpassen aan de pagina veranderen de schaal ongemerkt."
 how = [
@@ -113,11 +113,11 @@ id = "write"
 title = "Write the package"
 title_nl = "Schrijf het pakket"
 text = """
-Press {ui:handover.anyway} for this practice run. The folder is `<project> handover <date>` next to the project. A file with nothing to say is left out and the contents page names the reason: no commissioning started, no safety functions, no mounting plate.
+Press {ui:handover.anyway} for this practice run. The folder is `<project> handover <date>` next to the project (in Documents\\KoperCAD until the project is saved). A file with nothing to say is left out and the contents page names the reason: no commissioning started, no safety functions, no mounting plate.
 Files of an earlier package in the same folder are replaced; a Workshop folder from an earlier run that this one does not write is left alone and the contents page says so.
 """
 text_nl = """
-Druk voor deze oefenronde op {ui:handover.anyway}. De map is `<project> handover <datum>` naast het project. Een bestand zonder inhoud blijft weg en de inhoudspagina noemt de reden: geen inbedrijfstelling gestart, geen veiligheidsfuncties, geen montageplaat.
+Druk voor deze oefenronde op {ui:handover.anyway}. De map is `<project> handover <datum>` naast het project (in Documenten\\KoperCAD zolang het project niet is opgeslagen). Een bestand zonder inhoud blijft weg en de inhoudspagina noemt de reden: geen inbedrijfstelling gestart, geen veiligheidsfuncties, geen montageplaat.
 Bestanden van een eerder pakket in dezelfde map worden vervangen; een Workshop-map van een eerdere keer die deze keer niet wordt geschreven blijft staan en de inhoudspagina zegt dat.
 """
 point = { ui = "handover.anyway" }

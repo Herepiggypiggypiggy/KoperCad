@@ -13,7 +13,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `start.learn`: {ui:start.learn} shows **Learn**
 - `plc.example`: {ui:plc.example} shows **Example**
 - `plc.mixing`: {ui:plc.mixing} shows **Mixing line**
-- `plc.run`: {ui:plc.run} shows **Run program**
+- `plc.run`: {ui:plc.run} shows **▶ Run**
 - `plc.text`: {ui:plc.text} shows **Program text box**
 - `macro.save_confirm`: {ui:macro.save_confirm} shows **Save macro**
 - `menu.project`: {ui:menu.project} shows **KoperCAD menu**
@@ -22,6 +22,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `dock.place`: {ui:dock.place} shows **Place**
 - `dock.connect`: {ui:dock.connect} shows **Connect**
 - `dock.cable`: {ui:dock.cable} shows **Cable tool**
+- `dock.live`: {ui:dock.live} shows **Live view button**
 - `dock.undo`: {ui:dock.undo} shows **Undo**
 - `dock.redo`: {ui:dock.redo} shows **Redo**
 - `dock.corners`: {ui:dock.corners} shows **Corners**
@@ -47,6 +48,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `drawer.devices`: {ui:drawer.devices} shows **Devices drawer**
 - `drawer.devices.tab`: {ui:drawer.devices.tab} shows **Devices tab**
 - `live.card`: {ui:live.card} shows **Live potentials**
+- `live.reset`: {ui:live.reset} shows **Reset**
 - `live.protection`: {ui:live.protection} shows **Protective devices card**
 - `live.protection.speed`: {ui:live.protection.speed} shows **Protection time speed**
 - `live.protection.reset`: {ui:live.protection.reset} shows **Reset button**
@@ -84,6 +86,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `cable.list`: {ui:cable.list} shows **Cable list**
 - `electrical.earthing`: {ui:electrical.earthing} shows **Earthing system**
 - `electrical.zone`: {ui:electrical.zone} shows **Hazardous zone on site**
+- `electrical.building_function`: {ui:electrical.building_function} shows **Building use (turns on RCD rules)**
 - `cable.shields`: {ui:cable.shields} shows **Shield list**
 - `cable.add_shield`: {ui:cable.add_shield} shows **Add shield button**
 - `issues.waive_author`: {ui:issues.waive_author} shows **Waiver author**
@@ -103,6 +106,8 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `parts.tab_duplicates`: {ui:parts.tab_duplicates} shows **Duplicates tab**
 - `parts.tab_review`: {ui:parts.tab_review} shows **Review tab**
 - `parts.quality_chips`: {ui:parts.quality_chips} shows **Gaps chips**
+- `safety.wear`: {ui:safety.wear} shows **Wear %**
+- `options.tie_first`: {ui:options.tie_first} shows **Tie to the option**
 - `safety.validation_plan`: {ui:safety.validation_plan} shows **Validation plan**
 - `safety.run_pretests`: {ui:safety.run_pretests} shows **Run pre-tests**
 - `safety.result`: {ui:safety.result} shows **Result on the machine**
@@ -201,6 +206,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `commissioning.test_open`: {ui:commissioning.test_open} shows **Open circuit**
 - `commissioning.test_mohm`: {ui:commissioning.test_mohm} shows **Insulation reading**
 - `commissioning.test_record`: {ui:commissioning.test_record} shows **Record reading**
+- `commissioning.reset`: {ui:commissioning.reset} shows **Reset**
 - `commissioning.test_pdf`: {ui:commissioning.test_pdf} shows **Write test sheet PDF**
 - `commissioning.redline_apply`: {ui:commissioning.redline_apply} shows **Apply button**
 - `commissioning.report`: {ui:commissioning.report} shows **Write PDF report item**
@@ -244,6 +250,8 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `safety.avoidance.p2`: {ui:safety.avoidance.p2} shows **P2**
 - `safety.route.pl`: {ui:safety.route.pl} shows **ISO 13849-1**
 - `safety.route.sil`: {ui:safety.route.sil} shows **IEC 62061**
+- `safety.stop.function`: {ui:safety.stop.function} shows **Drive stop**
+- `safety.stop.result`: {ui:safety.stop.result} shows **Result of the safe stop**
 - `safety.stop.estop`: {ui:safety.stop.estop} shows **Emergency stop**
 - `safety.stop.protective`: {ui:safety.stop.protective} shows **Protective stop**
 - `safety.stop.other`: {ui:safety.stop.other} shows **Other**
@@ -297,6 +305,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `issues.restore`: {ui:issues.restore} shows **Restore**
 - `macro.place`: {ui:macro.place} shows **Place macro**
 - `macros.window`: {ui:macros.window} shows **Macros**
+- `macros.place_search`: {ui:macros.place_search} shows **Search macros**
 - `cogs.import`: {ui:cogs.import} shows **Import…**
 - `cogs.add_examples`: {ui:cogs.add_examples} shows **Add examples**
 - `standards.iec60204`: {ui:standards.iec60204} shows **IEC 60204-1 tick**
@@ -350,6 +359,11 @@ A cabinet bar button that has folded into **More** (a narrow window) points at
 For `expect = { signal = "name" }`; raised where a key does not pass through a command.
 
 - `cogs_examples_added`
+- `where_shown`
+- `safety_wear_50`
+- `walkthrough_saved`
+- `live_reset`
+- `option_tied`
 - `cog_imported`
 - `addon_installed`
 - `macro_parameters_saved`
@@ -384,6 +398,7 @@ For `expect = { signal = "name" }`; raised where a key does not pass through a c
 - `device_rename_started`
 - `outline_renamed`
 - `macro_saved`
+- `macro_placed`
 - `wire_number_refused`
 - `live_why_asked`
 - `wire_numbering_closed`

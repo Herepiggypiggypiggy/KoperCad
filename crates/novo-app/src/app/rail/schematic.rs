@@ -16,6 +16,7 @@ use novo_workflow::palette::Mode;
 use crate::app::NovoApp;
 use crate::app::rail::{Badge, Entry, FlyEntry, Rail};
 use crate::app::workbench::Drawer;
+use crate::settings::XrefView;
 
 /// The rail's rows, in order, by zone. Command ids, or ids starting with
 /// `rail.` for the few rows that are not a command. A new feature adds one
@@ -34,9 +35,12 @@ pub(in crate::app) const ASSISTS: &[&str] = &[
     "xref.link",
     "macro.place",
 ];
+/// What the drawing shows and simulates.
+pub(in crate::app) const ANALYSIS: &[&str] = &["sim.live", "sim.faults", "rail.show"];
 pub(in crate::app) const PANELS: &[&str] = &[
     "rail.pages",
     "check.problems",
+    "check.next_problem",
     "view.terminals_drawer",
     "view.cables_drawer",
     "view.devices_drawer",
@@ -54,6 +58,15 @@ pub(in crate::app) const CONNECT_FLYOUT: &[&str] = &[
     "rail.auto_never",
 ];
 
+/// The flyout rows of Live view.
+pub(in crate::app) const LIVE_FLYOUT: &[&str] = &["sim.why", "sim.defects", "sim.recorder"];
+/// The flyout rows of Show.
+pub(in crate::app) const SHOW_FLYOUT: &[&str] = &[
+    "rail.show_part_numbers",
+    "rail.show_references",
+    "view.changes",
+];
+
 /// The lesson anchor each row keeps from the dock it replaces.
 pub(in crate::app) fn anchor_of(id: &str) -> Option<&'static str> {
     Some(match id {
@@ -61,6 +74,7 @@ pub(in crate::app) fn anchor_of(id: &str) -> Option<&'static str> {
         "tool.place" => "dock.place",
         "tool.connect" => "dock.connect",
         "tool.cable" => "dock.cable",
+        "sim.live" => "dock.live",
         "edit.undo" => "dock.undo",
         "edit.redo" => "dock.redo",
         "rail.wire_corners" => "dock.corners",
@@ -69,13 +83,51 @@ pub(in crate::app) fn anchor_of(id: &str) -> Option<&'static str> {
     })
 }
 
-/// A row that is not a command: its picture, short name and sentence.
+/// A row with its own wording here instead of the presentation table's: the
+/// rows that are not a command, and a few commands whose table label is the
+/// menu's.
 fn local(id: &str) -> Option<(Glyph, &'static str, &'static str)> {
     Some(match id {
         "rail.select" => (
             Glyph::Phosphor(icons::tool::SELECT),
             "Select",
             "Back to the pointer: select, move and edit",
+        ),
+        "sim.live" => (
+            Glyph::Drawn(&novo_theme::drawn::LIVE),
+            "Live view",
+            "Close and open contacts and see what every wire carries",
+        ),
+        "sim.faults" => (
+            Glyph::Drawn(&novo_theme::drawn::FAULT),
+            "Fault scenarios",
+            "Inject faults and see what trips",
+        ),
+        "rail.show" => (
+            Glyph::Phosphor(novo_theme::icons::EYE),
+            "Show",
+            "Choose what is written on the drawing",
+        ),
+        "rail.show_part_numbers" => (
+            Glyph::Phosphor(novo_theme::icons::TAG),
+            "Part numbers",
+            "Write the part beside each device (also in Preferences)",
+        ),
+        "rail.show_references" => (
+            Glyph::Drawn(&novo_theme::drawn::XREF),
+            "Cross references",
+            "Contact images and coil locations on screen (they always print)",
+        ),
+        "view.changes" => (
+            Glyph::Phosphor(novo_theme::icons::GIT_DIFF),
+            "Changes since revision",
+            "Mark what differs from the last issued revision",
+        ),
+        "check.next_problem" => (
+            Glyph::Phosphor(novo_theme::icons::SKIP_FORWARD),
+            // Not "Next ...": a lesson's Next button must stay the only one.
+            "Jump to problem",
+            "Go to the next problem on the drawing",
         ),
         "rail.pages" => (
             Glyph::Phosphor(novo_theme::icons::FILES),
@@ -221,6 +273,49 @@ impl NovoApp {
             .collect()
     }
 
+    fn command_flyout(&self, ids: &[&'static str]) -> Vec<FlyEntry> {
+        ids.iter()
+            .filter_map(|&id| {
+                let (glyph, label, mut tip) = look(id)?;
+                let reason = commands::get(id).and_then(|c| self.command_unavailable(c));
+                if let Some(reason) = reason {
+                    tip.push_str(&format!("\n{reason}"));
+                }
+                let current = match id {
+                    "sim.defects" => self.wb.live.defects.open,
+                    "sim.recorder" => self.wb.live.recorder.open,
+                    "rail.show_part_numbers" => self.part_numbers_default(),
+                    "rail.show_references" => self.settings.xref_view() != XrefView::Hidden,
+                    "view.changes" => self.wb.changes_ui.mode.is_some(),
+                    _ => false,
+                };
+                Some(FlyEntry {
+                    id,
+                    anchor: None,
+                    glyph,
+                    label,
+                    tip,
+                    key: self.wb.keymap.shortcut_text(id),
+                    current,
+                    enabled: reason.is_none(),
+                    caption: None,
+                })
+            })
+            .collect()
+    }
+
+    /// Cross references off and back, to the way they showed before.
+    fn toggle_references_shown(&mut self) {
+        let now = self.settings.xref_view();
+        let next = if now == XrefView::Hidden {
+            self.wb.references_before_hidden.take().unwrap_or_default()
+        } else {
+            self.wb.references_before_hidden = Some(now);
+            XrefView::Hidden
+        };
+        self.settings.xref_view = next.id().into();
+    }
+
     /// The Schematic rail as it stands now.
     pub(in crate::app) fn schematic_rail(&mut self, proposals: usize) -> Rail {
         let tool = self
@@ -231,10 +326,12 @@ impl NovoApp {
             let s = novo_checks::Summary::of(self.shown_problems());
             s.errors + s.warnings
         };
+        let problems = !self.shown_problems().is_empty();
         let mut rail = Rail::default();
-        let zones: [(&[&'static str], &mut Vec<Entry>); 4] = [
+        let zones: [(&[&'static str], &mut Vec<Entry>); 5] = [
             (TOOLS, &mut rail.tools),
             (ASSISTS, &mut rail.assists),
+            (ANALYSIS, &mut rail.analysis),
             (PANELS, &mut rail.panels),
             (HISTORY, &mut rail.history),
         ];
@@ -251,10 +348,17 @@ impl NovoApp {
                     ("tool.connect", Some(t)) => matches!(t, Tool::Wire(_)),
                     ("tool.cable", Some(t)) => matches!(t, Tool::Cable(_)),
                     ("draw.text", Some(t)) => matches!(t, Tool::Text),
+                    // Read from the view itself, so the key, the menu and a
+                    // lesson show on the button too.
+                    ("sim.live", _) => self.wb.live.on,
+                    ("sim.faults", _) => self.wb.sim_windows.faults.is_some(),
                     _ => self.rail_panel_open(id),
                 };
                 match id {
                     "tool.connect" => entry.flyout = self.connect_flyout(),
+                    "sim.live" => entry.flyout = self.command_flyout(LIVE_FLYOUT),
+                    "rail.show" => entry.flyout = self.command_flyout(SHOW_FLYOUT),
+                    "check.next_problem" => entry.enabled = entry.enabled && problems,
                     "proposal.accept_all" => {
                         entry.enabled = entry.enabled && proposals > 0;
                         entry.badge = Some(Badge {
@@ -286,6 +390,19 @@ impl NovoApp {
         rail
     }
 
+    /// The row `id` as the rail or bar draws it this frame.
+    #[cfg(test)]
+    pub(in crate::app) fn rail_entry_shown(&mut self, id: &str) -> Entry {
+        let rail = self.schematic_rail(0);
+        rail.tools
+            .into_iter()
+            .chain(rail.assists)
+            .chain(rail.analysis)
+            .chain(rail.panels)
+            .find(|e| e.id == id)
+            .unwrap_or_else(|| panic!("{id} is not on the rail"))
+    }
+
     /// Draws the rail as the leftmost panel and acts on what was clicked.
     pub(in crate::app) fn schematic_rail_show(&mut self, ui: &mut egui::Ui) {
         let ctx = ui.ctx().clone();
@@ -308,10 +425,11 @@ impl NovoApp {
             });
             self.rail_draw(ui, &rail)
         } else {
+            use crate::app::rail::bar::{Words, words_that_fit};
             let words = match self.settings.dock_labels() {
-                crate::settings::DockLabels::Always => true,
-                crate::settings::DockLabels::Never => false,
-                crate::settings::DockLabels::Auto => crate::app::rail::bar::words_fit(ui, &rail),
+                crate::settings::DockLabels::Always => Words::Full,
+                crate::settings::DockLabels::Never => Words::None,
+                crate::settings::DockLabels::Auto => words_that_fit(ui, &rail),
             };
             let shown = crate::app::rail::bar::show(ui, &rail, words);
             // Dialogs have no rail to open beside; the bar is below them.
@@ -339,6 +457,7 @@ impl NovoApp {
                 "dock.place" => "Place",
                 "dock.connect" => "Connect",
                 "dock.cable" => "Cable",
+                "dock.live" => "Live view",
                 "dock.undo" => "Undo",
                 "dock.redo" => "Redo",
                 "dock.corners" => "Corners",
@@ -412,6 +531,11 @@ impl NovoApp {
             "rail.auto_never" => self.settings.set_connect_mode(ConnectMode::Never),
             crate::app::rail::bar::MOVE_ID => self.settings.tools_left = true,
             crate::app::rail::bar::TO_BOTTOM_ID => self.settings.tools_left = false,
+            "rail.show" => crate::app::rail::toggle_flyout(ctx, id),
+            "rail.show_part_numbers" => {
+                self.settings.part_numbers_off = !self.settings.part_numbers_off;
+            }
+            "rail.show_references" => self.toggle_references_shown(),
             "rail.pages" => self.show_pages(true),
             "check.problems" => self.show_issues(true),
             other => self.wb.queued.push(other),

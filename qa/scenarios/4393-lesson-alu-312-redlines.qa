@@ -1,6 +1,6 @@
 @title Lesson walk by real input: Mark what differs on the machine (alu-312-redlines)
 @area Learning
-# Walk written from `kopercad-cli lesson qa alu-312-redlines`. the lesson is a draft, so it is started from the Aluminium list with Show draft lessons ticked.
+# Walk written from `kopercad-cli lesson qa alu-312-redlines`. the lesson is a draft, so it is found by its title with Show draft lessons ticked.
 fresh
 wait 10
 click_text "Learn…"
@@ -9,10 +9,12 @@ click_text "All lessons"
 wait 10
 click_text "Show draft lessons"
 wait 4
-click_text "Aluminium"
+click_text "" TextInput
+wait 4
+text "Mark what differs on the machine"
 wait 6
 shot learn-list
-click_text Start #4
+click_text Start
 wait 40
 note step 1 why
 expect "The machine is never exactly the drawing"
@@ -70,7 +72,9 @@ shot 07-list-card
 wait 12
 shot 07-list-after
 check_layout
-try click_text "Next"
+# The card moved here by itself: a Next within 1.5 s is ignored (B5-12), so wait first.
+wait 90
+click_text "Next"
 wait 12
 note step 8 apply
 expect "Apply it to the drawing"
@@ -86,7 +90,8 @@ shot 09-done-card
 wait 12
 shot 09-done-after
 check_layout
-try click_text "Next"
+wait 90
+click_text "Next"
 wait 12
 shot 99-finished
 check_layout

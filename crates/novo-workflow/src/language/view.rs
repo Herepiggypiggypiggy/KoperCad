@@ -278,6 +278,11 @@ pub(super) const ENTRIES: &[Aliases] = &[
         ],
     ),
     nl(
+        "sim.factory",
+        &["fabrieksbouwer"],
+        &["fabriek", "terrein", "machines plaatsen", "terreinplan"],
+    ),
+    nl(
         "sim.cogs",
         &["cogs: apparaatgedrag"],
         &[
@@ -288,6 +293,16 @@ pub(super) const ENTRIES: &[Aliases] = &[
             "tijdrelais",
             "faseguard",
             "storingsuitgang",
+        ],
+    ),
+    nl(
+        "sim.recorder",
+        &["signaalrecorder"],
+        &[
+            "oscilloscoop",
+            "tijddiagram",
+            "signalen opnemen",
+            "schakelvolgorde",
         ],
     ),
     nl(

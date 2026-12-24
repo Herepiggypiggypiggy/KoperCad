@@ -105,7 +105,7 @@ text_nl = """
 
 Het onderdeel Walk-throughs staat onderaan de kaart. Zie je het niet, scroll de kaart dan omlaag.
 """
-how = ["Scroll the Defects card down and press **● Record**."]
+how = ["Press **● Record** (scroll the Defects card down if you do not see it)."]
 how_nl = ["Scroll de Defects-kaart omlaag en druk op **● Record**."]
 hints = ["The Record button sits under the heading Walk-throughs, below the list of defects."]
 hints_nl = ["De knop Record staat onder de kop Walk-throughs, onder de lijst van defecten."]
@@ -116,10 +116,10 @@ id = "start"
 title = "Start the pump as the operator does"
 title_nl = "Start de pomp zoals de bediener"
 text = """
-**Goal:** start the pump. Press start (**-S1**) and let go: the contactor **-K1** stays in on its holding contact. This is the healthy part of the story, and it goes into the recording too.
+**Goal:** start the pump. Press start (**-S1**) and let go: the contactor **-K1** stays in on its holding contact. This is the healthy part of the story, and it goes into the recording too. The Hold to press buttons on the Live potentials card work too; if the card is folded, click its title.
 """
 text_nl = """
-**Doel:** start de pomp. Druk op start (**-S1**) en laat los: de contactor **-K1** blijft aangetrokken op zijn houdcontact. Dit is het gezonde deel van het verhaal en het komt ook in de opname.
+**Doel:** start de pomp. Druk op start (**-S1**) en laat los: de contactor **-K1** blijft aangetrokken op zijn houdcontact. Dit is het gezonde deel van het verhaal en het komt ook in de opname. De knoppen Hold to press op de kaart Live potentials werken ook; is de kaart dichtgevouwen, klik dan op de titel.
 """
 how = ["In the drawing click the start button symbol and keep the mouse button down for a moment, then let go."]
 how_nl = ["Houd het symbool van de startknop ingedrukt en laat dan los."]
@@ -192,7 +192,8 @@ how = ["Press **■ Stop and keep** in the Walk-throughs part."]
 how_nl = ["Druk op **■ Stop and keep** in het onderdeel Walk-throughs."]
 hints = ["The Record button has turned into Stop and keep while the recording runs."]
 hints_nl = ["De knop Record is Stop and keep geworden zolang de opname loopt."]
-manual = "Stop and keep has no anchor and no check reads the saved list, so you press it and continue"
+expect = { signal = "walkthrough_saved" }
+manual = "Only the learner can record, so the replay skips this step; it ticks when a recording is kept."
 
 [[step]]
 id = "run"
@@ -201,15 +202,15 @@ title_nl = "Speel hem af"
 text = """
 **Goal:** run the walk-through. The program plays your steps twice at the same moments, once on a healthy plant and once with your defect, and shows where the two differ.
 
-Read the report on the card: it shows where the two runs differ and the defect that caused it.
+Read the report on the card: it shows where the two runs differ and the defect that caused it. This step does not tick by itself: press Next when you have read the report.
 """
 text_nl = """
 **Doel:** speel de doorloop af. Het programma speelt je stappen twee keer op dezelfde momenten, een keer met een gezonde installatie en een keer met jouw defect, en toont waar de twee verschillen.
 
-Lees het rapport op de kaart: het toont waar de twee runs verschillen en het defect dat dat veroorzaakte.
+Lees het rapport op de kaart: het toont waar de twee runs verschillen en het defect dat dat veroorzaakte. Deze stap vinkt niet vanzelf af: druk op Volgende als je het rapport gelezen hebt.
 """
-how = ["Press **▶ Run** next to Recording 1."]
-how_nl = ["Druk op **▶ Run** naast Recording 1."]
+how = ["Press **▶ Run** next to Recording 1.", "The report appears below the row of buttons: scroll the Defects card down to read it. 'no checks yet' only means the recording has not been run."]
+how_nl = ["Druk op **▶ Run** naast Recording 1.", "Het rapport verschijnt onder de rij knoppen: scrol de Defects-kaart omlaag om het te lezen. 'no checks yet' betekent alleen dat de opname nog niet is afgespeeld."]
 hints = ["The Run button sits at the start of the row of the walk-through, under the Walk-throughs heading."]
 hints_nl = ["De knop Run staat vooraan in de rij van de doorloop, onder de kop Walk-throughs."]
 manual = "Run has no anchor and no check reads the report, so you press it and read the report on the card"

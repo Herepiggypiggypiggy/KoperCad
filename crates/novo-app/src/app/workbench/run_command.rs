@@ -34,7 +34,9 @@ impl NovoApp {
         if id.starts_with("export.") {
             crate::dialogs::set_output_dir(self.chosen_output_folder());
         }
+        self.learn.running = Some(id.to_owned());
         self.run_command_inner(ctx, id, argument);
+        self.learn.running = None;
         crate::dialogs::set_output_dir(None);
     }
 
@@ -67,7 +69,7 @@ impl NovoApp {
         if let Some(action) = Action::from_id(id) {
             if action == Action::CommandPalette {
                 self.tour_tick("commands");
-                self.wb.field.open(Mode::All, None);
+                self.wb.field.open_search(ctx);
             } else {
                 self.run(ctx, action);
             }
@@ -212,6 +214,7 @@ impl NovoApp {
                     view.editor.begin_cable();
                 }
             }
+            "draw.floor_plan" => self.wb.floor_plan = true,
             "draw.text" => {
                 if let Some(view) = self.canvas.schematic() {
                     view.editor.begin_text();
@@ -480,14 +483,18 @@ impl NovoApp {
             "export.bom" => {
                 self.export_report("bom", crate::app::reports::view::ReportFormat::Excel);
             }
+            "sim.factory" => self.toggle_site_builder(),
             "export.reports" => {
                 self.export_all_reports();
             }
             "sim.live" | "sim.why" | "sim.plc_program" | "sim.controller" | "sim.defects"
-            | "sim.protection" | "sim.cogs" => {
+            | "sim.protection" | "sim.cogs" | "sim.recorder" => {
                 // The live view and the PLC window draw only over the
                 // schematic: go there first so the command is not silent.
-                if self.workspace() != Workspace::Schematic && self.is_open() {
+                // Live itself also shows on the Cabinet and 3D views, so it stays there.
+                let in_cabinet = id == "sim.live"
+                    && matches!(self.workspace(), Workspace::Cabinet | Workspace::View3d);
+                if self.workspace() != Workspace::Schematic && self.is_open() && !in_cabinet {
                     self.switch_workspace(Workspace::Schematic);
                     self.message(
                         Level::Info,
@@ -500,18 +507,15 @@ impl NovoApp {
                     self.toggle_controller_panel();
                 } else if id == "sim.defects" {
                     self.toggle_defects_panel();
-                    if self.wb.live.defects.open {
-                        // Below the Learn card the stack has no room for both: the Live card
-                        // folds so the Defects card (its Repair buttons) is reachable at 1366.
-                        let was = crate::app::panel_dock::is_folded(ctx, "live_card");
-                        crate::app::panel_dock::set_folded(ctx, "live_card", true);
-                        self.wb.live.defects.folded_live = !was;
-                    }
+                    // The Live card stays open where the stack has room for both; the stack
+                    // folds panes itself (Inspector first) when it has not (R2B72-4).
                 } else if id == "sim.protection" {
                     self.toggle_protection_panel();
                     if self.wb.live.protect.open {
                         crate::app::panel_dock::set_folded(ctx, "live_card", true);
                     }
+                } else if id == "sim.recorder" {
+                    self.toggle_recorder(ctx);
                 } else if id == "sim.why" {
                     self.ask_why();
                 } else if id == "sim.cogs" {

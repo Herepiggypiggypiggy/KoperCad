@@ -14,11 +14,11 @@ key shift+l
 wait 40
 click_text Connect
 wait 6
-click 294 291
+click 368 412
 wait 4
-move 277 291
+move 340 412
 wait 4
-click 261 291
+click 310 412
 wait 10
 shot repaired
 click_text "Hold to press" #2
@@ -26,6 +26,9 @@ wait 20
 shot after-start
 click_text "Hold to press" #1
 wait 40
+wait_s 2
+click_text "Next"
+wait 20
 shot end-solved
 expect "Solved"
 expect_not "Shown, not solved"

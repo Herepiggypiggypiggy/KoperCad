@@ -1,0 +1,571 @@
+//! The Floor plan panel (Draw > Floor plan): make a floor plan page, place
+//! sockets, lights and switches on it, and say which circuit of the board
+//! drawing feeds each of them. The model side is `novo_checks::plan`.
+
+use eframe::egui;
+use novo_checks::plan::{self, route};
+use novo_core::{AnyId, Command, DeviceId, PageId, Point, SymbolId, Value};
+use novo_interop::underlay as bg;
+
+use super::{Level, NovoApp};
+
+#[cfg(test)]
+mod tests;
+
+const NAME: &str = "floor_plan";
+const WIDTH: f32 = 300.0;
+
+/// The points offered as buttons; the rest are found with Place symbol.
+const QUICK: [(&str, &str); 8] = [
+    ("Socket", "iec/installation/socket_earthed"),
+    ("Double socket", "iec/installation/socket_double_earthed"),
+    ("Ceiling light", "iec/installation/light_ceiling"),
+    ("Wall light", "iec/installation/light_wall"),
+    ("Switch", "iec/installation/switch_single"),
+    ("Two-way switch", "iec/installation/switch_two_way"),
+    ("Junction box", "iec/installation/junction_box"),
+    ("Smoke detector", "iec/installation/smoke_detector"),
+];
+
+/// What a click in the panel asks for; run after the panel is drawn.
+enum Ask {
+    NewPage,
+    Scale(f64),
+    Import,
+    Place(&'static str),
+    Choose(Option<DeviceId>),
+    Assign(Vec<SymbolId>, Option<DeviceId>),
+    Select(Vec<SymbolId>),
+    DrawRoute,
+    SuggestRoute,
+    RemoveRoutes,
+    Drop(f64),
+    UseLengths,
+}
+
+impl NovoApp {
+    pub(super) fn floor_plan_panel(&mut self, ctx: &egui::Context, canvas: egui::Rect) {
+        if super::panel::take_closed(ctx, NAME) {
+            self.wb.floor_plan = false;
+        }
+        if !self.wb.floor_plan {
+            return;
+        }
+        let Some(project) = self.backend.document().map(|d| d.project()) else {
+            return;
+        };
+        let scale = self
+            .current_page
+            .and_then(|p| project.page(p))
+            .and_then(plan::scale_of);
+        let circuits = plan::circuits(project);
+        let selected: Vec<SymbolId> = self
+            .selection()
+            .into_iter()
+            .filter_map(|id| match id {
+                AnyId::Symbol(s) => project
+                    .symbol(s)
+                    .filter(|s| plan::is_point(s))
+                    .map(|s| s.id),
+                _ => None,
+            })
+            .collect();
+        let loose: Vec<SymbolId> = plan::points(project, self.current_page)
+            .filter(|s| plan::circuit_of(project, s).is_none())
+            .map(|s| s.id)
+            .collect();
+
+        // Only circuits with a drawn route have lengths to show.
+        let mut runs = route::runs(project);
+        runs.retain(|_, r| r.drawn_m > 0.0);
+        let drop = self
+            .current_page
+            .and_then(|p| project.page(p))
+            .map_or(route::DEFAULT_DROP_M, route::drop_of);
+        // Breakers whose stored length is not what the plan says now.
+        let stale = runs
+            .values()
+            .filter(|r| checks_length(project, r).is_some())
+            .count();
+        let mut chosen = self.wb.floor_plan_circuit;
+        if !circuits.iter().any(|c| Some(c.device) == chosen) {
+            chosen = circuits.first().map(|c| c.device);
+        }
+        let mut ask = None;
+        super::panel::Panel::new(NAME, "Floor plan", canvas, super::panel::Side::Right, WIDTH)
+            .closable()
+            .dockable()
+            .scrolls()
+            .show(ctx, |ui| {
+                super::window_help::add(
+                    ui,
+                    "Sockets, lights and switches on a floor plan page, and the circuit of the board that feeds each of them.",
+                );
+                let Some(scale) = scale else {
+                    super::dialog_ui::help(
+                        ui,
+                        "A floor plan is a page of its own, drawn to scale. Its sockets, lights and switches belong to circuits of your board drawing.",
+                    );
+                    if ui.button("New floor plan page").clicked() {
+                        ask = Some(Ask::NewPage);
+                    }
+                    return;
+                };
+                ui.horizontal_wrapped(|ui| {
+                    ui.label("Scale 1:");
+                    let mut value = scale;
+                    let r = ui.add(
+                        novo_theme::kit::NumberField::new(&mut value)
+                            .range(1.0..=1000.0)
+                            .decimals(0)
+                            .width(64.0),
+                    );
+                    if novo_theme::kit::number_committed(ui, &r) && value != scale {
+                        ask = Some(Ask::Scale(value));
+                    }
+                    let import = ui.button("Import drawing (DXF)");
+                    if import.on_hover_text("The floor plan to draw on").clicked() {
+                        ask = Some(Ask::Import);
+                    }
+                });
+
+                super::dialog_ui::section(ui, "Place", false);
+                ui.horizontal_wrapped(|ui| {
+                    for (label, symbol) in QUICK {
+                        let button = ui.button(label);
+                        let button =
+                            button.on_hover_text("More points: Place symbol, Installation");
+                        if button.clicked() {
+                            ask = Some(Ask::Place(symbol));
+                        }
+                    }
+                });
+                // One table to choose the circuit and to read the counts,
+                // with its buttons under it, so that all of it stays in
+                // sight on a small window.
+                super::dialog_ui::section(ui, "Circuits", false);
+                if circuits.is_empty() {
+                    super::dialog_ui::hint(
+                        ui,
+                        "The project has no circuit breaker or fuse yet. Draw the board first.",
+                    );
+                } else {
+                    egui::ScrollArea::vertical()
+                        .id_salt("floor_plan_circuits_scroll")
+                        .max_height(72.0)
+                        .show(ui, |ui| {
+                            egui::Grid::new("floor_plan_circuits")
+                                .num_columns(4)
+                                .striped(true)
+                                .show(ui, |ui| {
+                                    for head in ["Circuit", "Sockets", "Lights", "Switches"] {
+                                        ui.strong(head);
+                                    }
+                                    ui.end_row();
+                                    for c in &circuits {
+                                        ui.horizontal(|ui| {
+                                            let on = chosen == Some(c.device);
+                                            let name = circuit_name(&c.tag, &c.name);
+                                            if ui.radio(on, "").on_hover_text(&name).clicked() {
+                                                ask = Some(Ask::Choose(Some(c.device)));
+                                            }
+                                            if ui
+                                                .link(c.tag.trim_start_matches('-'))
+                                                .on_hover_text(format!(
+                                                    "{name}: select its points here"
+                                                ))
+                                                .clicked()
+                                            {
+                                                ask = Some(Ask::Select(c.points.clone()));
+                                            }
+                                        });
+                                        ui.label(c.sockets.to_string());
+                                        ui.label(c.lights.to_string());
+                                        ui.label(c.switches.to_string());
+                                        ui.end_row();
+                                    }
+                                });
+                        });
+                    ui.horizontal_wrapped(|ui| {
+                        let any = !selected.is_empty();
+                        let put = ui.add_enabled(any, egui::Button::new("Put on circuit"));
+                        if put.clicked() {
+                            ask = Some(Ask::Assign(selected.clone(), chosen));
+                        }
+                        let take = ui.add_enabled(any, egui::Button::new("Take off"));
+                        if take.clicked() {
+                            ask = Some(Ask::Assign(selected.clone(), None));
+                        }
+                        ui.label(format!("{} selected", selected.len()));
+                    });
+                }
+                if !loose.is_empty() {
+                    ui.horizontal_wrapped(|ui| {
+                        ui.label(count(loose.len(), "point without a circuit"));
+                        if ui.button("Select them").clicked() {
+                            ask = Some(Ask::Select(loose.clone()));
+                        }
+                    });
+                }
+
+                if !circuits.is_empty() {
+                    super::dialog_ui::section(ui, "Cable of that circuit", false);
+                    ui.horizontal_wrapped(|ui| {
+                        let draw = ui.button("Draw route");
+                        if draw
+                            .on_hover_text("Click its corners from the board, then Enter (key C)")
+                            .clicked()
+                        {
+                            ask = Some(Ask::DrawRoute);
+                        }
+                        let suggest = ui.button("Suggest route");
+                        if suggest
+                            .on_hover_text(
+                                "From the distribution board through its points, nearest first",
+                            )
+                            .clicked()
+                        {
+                            ask = Some(Ask::SuggestRoute);
+                        }
+                        if ui.button("Remove routes").clicked() {
+                            ask = Some(Ask::RemoveRoutes);
+                        }
+                    });
+                    ui.horizontal_wrapped(|ui| {
+                        ui.label("Extra per point, m");
+                        let mut value = drop;
+                        let r = ui.add(
+                            novo_theme::kit::NumberField::new(&mut value)
+                                .range(0.0..=20.0)
+                                .decimals(1)
+                                .width(56.0),
+                        );
+                        if novo_theme::kit::number_committed(ui, &r) && value != drop {
+                            ask = Some(Ask::Drop(value));
+                        }
+                    });
+                }
+
+                if !runs.is_empty() {
+                    super::dialog_ui::section(ui, "Cable lengths (estimate)", false);
+                    egui::Grid::new("floor_plan_lengths")
+                        .num_columns(3)
+                        .striped(true)
+                        .show(ui, |ui| {
+                            for head in ["Circuit", "To order", "To farthest"] {
+                                ui.strong(head);
+                            }
+                            ui.end_row();
+                            for c in &circuits {
+                                let Some(run) = runs.get(&c.device) else {
+                                    continue;
+                                };
+                                ui.label(c.tag.trim_start_matches('-'));
+                                ui.label(metres(Some(run.total_m)));
+                                ui.label(metres(run.farthest_m));
+                                ui.end_row();
+                            }
+                        });
+                    let unreached: usize = runs.values().map(|r| r.unreached).sum();
+                    if unreached > 0 {
+                        ui.label(format!(
+                            "{} not connected to the board by a route",
+                            count(unreached, "point")
+                        ));
+                    }
+                    let use_them = ui.add_enabled(
+                        stale > 0,
+                        egui::Button::new("Use lengths in the checks"),
+                    );
+                    if use_them
+                        .on_hover_text(
+                            "Stores the length to the farthest point on each breaker, for the protection checks",
+                        )
+                        .clicked()
+                    {
+                        ask = Some(Ask::UseLengths);
+                    }
+                }
+
+            });
+
+        if let Some(Ask::Choose(c)) = ask {
+            chosen = c;
+            ask = None;
+        }
+        self.wb.floor_plan_circuit = chosen;
+        match ask {
+            None | Some(Ask::Choose(_)) => {}
+            Some(Ask::NewPage) => self.new_floor_plan_page(),
+            Some(Ask::Scale(scale)) => self.set_floor_plan_scale(scale),
+            Some(Ask::Import) => self.import_dxf_background(),
+            Some(Ask::Place(symbol)) => self.begin_place(symbol, None),
+            Some(Ask::Assign(points, circuit)) => self.assign_points(&points, circuit),
+            Some(Ask::Select(points)) => self.select_points(&points),
+            Some(Ask::DrawRoute) => {
+                if let Some(view) = self.canvas.schematic() {
+                    view.editor.route_lines = true;
+                    view.editor.begin_cable();
+                }
+            }
+            Some(Ask::SuggestRoute) => self.suggest_route(),
+            Some(Ask::RemoveRoutes) => self.remove_routes(),
+            Some(Ask::Drop(metres)) => self.set_floor_plan_drop(metres),
+            Some(Ask::UseLengths) => self.use_plan_lengths(),
+        }
+    }
+
+    /// Tells the canvas whether a cable line is a route here, and stores a
+    /// finished one.
+    pub(super) fn floor_plan_routes(&mut self) {
+        let plan = self.current_plan().is_some();
+        let drawn = self.canvas.schematic().and_then(|view| {
+            view.editor.route_lines = plan;
+            view.editor.take_route_request()
+        });
+        if let Some(corners) = drawn {
+            self.add_route(&corners);
+        }
+    }
+
+    /// Puts a drawn route on the chosen circuit.
+    pub(super) fn add_route(&mut self, corners: &[Point]) {
+        let Some((page, circuit, mut routes)) = self.routes_to_edit() else {
+            return;
+        };
+        routes.push(route::Route {
+            circuit: circuit.raw(),
+            points: corners.iter().map(|p| (p.x, p.y)).collect(),
+        });
+        self.plan_edit("Draw cable route", vec![route::set_routes(page, &routes)]);
+    }
+
+    /// Replaces the chosen circuit's routes on this page by a proposal.
+    pub(super) fn suggest_route(&mut self) {
+        let Some((page, circuit, mut routes)) = self.routes_to_edit() else {
+            return;
+        };
+        let Some(project) = self.backend.document().map(|d| d.project()) else {
+            return;
+        };
+        let Some((_, board)) = route::board_on(project, page) else {
+            self.message(
+                Level::Warning,
+                "Place a distribution board on this page first (Place symbol, Installation)",
+            );
+            return;
+        };
+        let points: Vec<Point> = plan::points(project, Some(page))
+            .filter(|s| plan::circuit_of(project, s) == Some(circuit))
+            .map(|s| s.placement.origin)
+            .collect();
+        if points.is_empty() {
+            self.message(Level::Warning, "That circuit has no points on this page");
+            return;
+        }
+        routes.retain(|r| r.circuit() != circuit);
+        routes.push(route::Route {
+            circuit: circuit.raw(),
+            points: route::suggest(board, &points),
+        });
+        self.plan_edit(
+            "Suggest cable route",
+            vec![route::set_routes(page, &routes)],
+        );
+    }
+
+    fn remove_routes(&mut self) {
+        let Some((page, circuit, mut routes)) = self.routes_to_edit() else {
+            return;
+        };
+        let before = routes.len();
+        routes.retain(|r| r.circuit() != circuit);
+        if routes.len() == before {
+            self.message(Level::Info, "That circuit has no route on this page");
+            return;
+        }
+        self.plan_edit(
+            "Remove cable routes",
+            vec![route::set_routes(page, &routes)],
+        );
+    }
+
+    /// The shown plan page, the chosen circuit and the page's routes; says
+    /// why when there is nothing to put a route on.
+    fn routes_to_edit(&mut self) -> Option<(PageId, DeviceId, Vec<route::Route>)> {
+        let (page, _, _) = self.current_plan()?;
+        let project = self.backend.document()?.project();
+        let chosen = self
+            .wb
+            .floor_plan_circuit
+            .filter(|&d| project.device(d).is_some());
+        let routes = route::routes(project.page(page)?);
+        match chosen {
+            Some(circuit) => Some((page, circuit, routes)),
+            None => {
+                self.message(
+                    Level::Warning,
+                    "Choose a circuit in the Floor plan panel first (Draw > Floor plan)",
+                );
+                None
+            }
+        }
+    }
+
+    pub(super) fn set_floor_plan_drop(&mut self, metres: f64) {
+        let Some((page, _, _)) = self.current_plan() else {
+            return;
+        };
+        self.plan_edit(
+            "Change cable allowance",
+            vec![Command::SetProperty {
+                target: page.into(),
+                key: route::KEY_DROP.into(),
+                value: Some(Value::Float(metres)),
+            }],
+        );
+    }
+
+    /// Writes each circuit's length to its farthest point on its breaker.
+    pub(super) fn use_plan_lengths(&mut self) {
+        let Some(project) = self.backend.document().map(|d| d.project()) else {
+            return;
+        };
+        let commands: Vec<Command> = route::runs(project)
+            .values()
+            .filter_map(|run| {
+                Some(Command::SetProperty {
+                    target: run.circuit.into(),
+                    key: route::KEY_CIRCUIT_LENGTH.into(),
+                    value: Some(Value::Float(checks_length(project, run)?)),
+                })
+            })
+            .collect();
+        self.plan_edit("Use floor plan cable lengths", commands);
+    }
+
+    /// Adds a floor plan page after the shown one and opens it.
+    pub(super) fn new_floor_plan_page(&mut self) {
+        let after = self.current_page;
+        let Some(doc) = self.backend.document_mut() else {
+            return;
+        };
+        let added = doc.transact("New floor plan page", |tx| {
+            let (page, _) = novo_editor::pages::add_page(tx, after)?;
+            tx.update::<novo_core::Page>(page, |p| p.title = "Floor plan".into())?;
+            tx.set_property(
+                page,
+                plan::KEY_SCALE,
+                Some(Value::Float(plan::DEFAULT_SCALE)),
+            )?;
+            Ok(page)
+        });
+        match added {
+            Ok((page, changes)) => {
+                self.changed_outside_canvas(&changes);
+                self.show_page(page);
+            }
+            Err(e) => self.message(Level::Error, format!("Could not add the page: {e}")),
+        }
+    }
+
+    /// Changes the scale of the shown plan page; its background drawing is
+    /// scaled along, so the walls stay where the points are on them.
+    pub(super) fn set_floor_plan_scale(&mut self, scale: f64) {
+        let Some((page, old, background)) = self.current_plan() else {
+            return;
+        };
+        let mut commands = vec![plan::set_scale(page, scale)];
+        if let Some(shown) = background {
+            commands.push(Command::SetProperty {
+                target: page.into(),
+                key: bg::KEY_SCALE.into(),
+                value: Some(Value::Float(shown * old / scale)),
+            });
+        }
+        self.plan_edit("Change floor plan scale", commands);
+    }
+
+    /// The shown plan page: id, scale, and its background's scale if it has
+    /// a drawing.
+    fn current_plan(&self) -> Option<(PageId, f64, Option<f64>)> {
+        let id = self.current_page?;
+        let page = self.backend.document()?.project().page(id)?;
+        let scale = plan::scale_of(page)?;
+        let background = bg::stored_text(&page.properties)
+            .map(|_| super::background_panel::Placement::of(&page.properties).percent / 100.0);
+        Some((id, scale, background))
+    }
+
+    pub(super) fn assign_points(&mut self, points: &[SymbolId], circuit: Option<DeviceId>) {
+        let label = if circuit.is_some() {
+            "Put points on circuit"
+        } else {
+            "Take points off circuit"
+        };
+        self.plan_edit(label, plan::assign(points, circuit));
+    }
+
+    fn plan_edit(&mut self, label: &str, commands: Vec<Command>) {
+        if commands.is_empty() {
+            return;
+        }
+        if let Some(Err(e)) = self.execute(Command::Batch {
+            label: label.into(),
+            commands,
+        }) {
+            self.message(Level::Error, format!("{label} failed: {e}"));
+        }
+    }
+
+    /// Selects those of `points` that are on the shown page.
+    fn select_points(&mut self, points: &[SymbolId]) {
+        let Some(page) = self.current_page else {
+            return;
+        };
+        let Some(doc) = self.backend.document() else {
+            return;
+        };
+        let ids: Vec<AnyId> = points
+            .iter()
+            .filter(|&&s| doc.project().symbol(s).is_some_and(|s| s.page == page))
+            .map(|&s| AnyId::Symbol(s))
+            .collect();
+        if ids.is_empty() {
+            self.message(Level::Info, "Those points are on another floor plan page");
+        }
+        if let Some(view) = self.canvas.schematic() {
+            view.select_ids(&ids);
+        }
+    }
+}
+
+/// The length the checks should be told for a circuit, to 0.1 m, when its
+/// breaker does not already state it.
+fn checks_length(project: &novo_core::Project, run: &route::Run) -> Option<f64> {
+    let metres = (run.farthest_m? * 10.0).round() / 10.0;
+    let stored = project
+        .device(run.circuit)?
+        .properties
+        .get(route::KEY_CIRCUIT_LENGTH);
+    (stored != Some(&Value::Float(metres))).then_some(metres)
+}
+
+fn metres(value: Option<f64>) -> String {
+    value.map_or_else(|| "none".to_owned(), |m| format!("{m:.1} m"))
+}
+
+/// `F3 Kitchen`, or just the tag of a breaker without a description.
+fn circuit_name(tag: &str, name: &str) -> String {
+    format!("{} {name}", tag.trim_start_matches('-'))
+        .trim_end()
+        .to_owned()
+}
+
+/// `1 point without a circuit`, `3 points without a circuit`.
+fn count(n: usize, what: &str) -> String {
+    match what.split_once(' ') {
+        Some((noun, rest)) if n != 1 => format!("{n} {noun}s {rest}"),
+        _ => format!("{n} {what}"),
+    }
+}

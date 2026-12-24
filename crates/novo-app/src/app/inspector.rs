@@ -74,8 +74,12 @@ type InputValue = (String, bool);
 
 /// The numbers a device states for the calculations: property key, label,
 /// unit and what a typical entry looks like. `trip_curve` is a letter.
-pub(super) const DEVICE_INPUTS: [(&str, &str, &str, &str); 46] = [
+pub(super) const DEVICE_INPUTS: [(&str, &str, &str, &str); 55] = [
     ("rated_current_a", "Rated current", "A", "16"),
+    ("loop_supply_v", "Loop supply voltage", "V", "24"),
+    ("loop_min_v", "Minimum terminal voltage", "V", "12"),
+    ("loop_max_ma", "Largest loop current", "mA", "22"),
+    ("loop_series_ohm", "Other loop resistance", "ohm", "250"),
     ("breaking_capacity_ka", "Breaking capacity", "kA", "10"),
     ("trip_curve", "Trip curve", "B C D", "C"),
     ("sccr_ka", "SCCR", "kA", "10"),
@@ -169,6 +173,17 @@ pub(super) const DEVICE_INPUTS: [(&str, &str, &str, &str); 46] = [
     ("tsd_s", "Short-time delay tsd", "s", "0.3"),
     ("ii", "Instantaneous pickup Ii", "x Ir", "12"),
     ("icw_ka", "Short-time withstand Icw", "kA", "20"),
+    // Earth faults: residual current protection and the circuit's reach.
+    ("rcd_ma", "RCD residual current IΔn", "mA", "30"),
+    ("rcd_type", "RCD type", "AC A F B", "A"),
+    ("rcd_selective", "RCD selective (S)", "yes", "yes"),
+    (
+        "circuit_length_m",
+        "Circuit length to farthest point",
+        "m",
+        "25",
+    ),
+    ("leakage_ma", "Earth leakage in normal use", "mA", "1.5"),
 ];
 
 /// The settings that only an electronic trip unit has: shown once the
@@ -187,7 +202,26 @@ pub(super) fn input_applies(key: &str, letter: &str, protective: bool) -> bool {
     // A signal lamp or horn (class H) breaks nothing: it has no trip curve, breaking
     // capacity, SCCR, let-through energy or relay setting (lesson walk F9-6).
     let signal = letter.starts_with('H') && !protective;
+    // A push button or selector (class S) switches a control circuit: it protects nothing
+    // and carries no load of its own (finding L8-11).
+    let control = letter.starts_with('S') && !protective;
     match key {
+        "sccr_ka"
+        | "setting_min_a"
+        | "setting_max_a"
+        | "let_through_i2t"
+        | "trip_curve"
+        | "breaking_capacity_ka"
+        | "selectivity_pairs"
+        | "backup_pairs"
+        | "trip_unit"
+        | "ac3_current_a"
+        | "flc_a"
+        | "power_w"
+            if control =>
+        {
+            false
+        }
         "sccr_ka"
         | "setting_min_a"
         | "setting_max_a"
@@ -209,6 +243,10 @@ pub(super) fn input_applies(key: &str, letter: &str, protective: bool) -> bool {
         | "selectivity_pairs"
         | "backup_pairs"
         | "trip_unit" => !contactor,
+        // The 4-20 mA loop budget is stated on a transmitter or sensor (class B).
+        "loop_supply_v" | "loop_min_v" | "loop_max_ma" | "loop_series_ohm" => {
+            letter.starts_with('B')
+        }
         // Only a contactor or starter has a coordination row of its own.
         "coordination_pairs" => contactor,
         // What a power supply or transformer (class T) gives out; its output
@@ -237,6 +275,8 @@ pub(super) fn input_applies(key: &str, letter: &str, protective: bool) -> bool {
         | "efficiency_pct"
         | "power_factor"
         | "load_profile" => letter.starts_with('M'),
+        "rcd_ma" | "rcd_type" | "rcd_selective" | "circuit_length_m" => protective && !contactor,
+        "leakage_ma" => letter.starts_with('X') || letter.starts_with('E'),
         _ => true,
     }
 }
@@ -270,7 +310,10 @@ fn visible_inputs<'a>(
 /// it is not read as the device's value (audit C-49: "25" beside a 9 A
 /// contactor looked like a stored AC-3 current).
 fn input_hint(key: &str, typical: &str) -> String {
-    if key == "trip_curve" || key == "vector_group" || key == "start_method" {
+    if matches!(
+        key,
+        "trip_curve" | "vector_group" | "start_method" | "rcd_type" | "rcd_selective"
+    ) {
         typical.to_owned()
     } else {
         format!("e.g. {typical}")
@@ -322,6 +365,21 @@ pub(super) fn parse_device_input(key: &str, text: &str) -> Result<Option<Value>,
             "electronic" | "lsi" => Ok(Some(Value::Text("electronic".to_owned()))),
             _ => Err(format!(
                 "\"{text}\" is not a trip unit: type electronic for an electronic unit, or leave it empty"
+            )),
+        };
+    }
+    if key == "rcd_type" {
+        return match novo_checks::protection::live::RcdType::parse(text) {
+            Some(t) => Ok(Some(Value::Text(t.label().to_owned()))),
+            None => Err(format!("\"{text}\" is not an RCD type: use AC, A, F or B")),
+        };
+    }
+    if key == "rcd_selective" {
+        return match text.to_ascii_lowercase().as_str() {
+            "s" | "yes" | "ja" => Ok(Some(Value::Text("yes".to_owned()))),
+            "no" | "nee" => Ok(None),
+            _ => Err(format!(
+                "\"{text}\": type yes for a selective type, or leave it empty"
             )),
         };
     }
@@ -633,6 +691,13 @@ impl NovoApp {
             None if self.wb.inspector.pinned => [0.0, card],
             None => [0.0, 0.0],
         };
+        // Split, the card is docked beside the panes or belongs to none of them:
+        // no pane gives up room for it (a narrow one would shrink to a stamp).
+        let room = if self.split.active() {
+            [0.0, 0.0]
+        } else {
+            room
+        };
         if let Some(view) = self.canvas.schematic() {
             view.canvas.card_room = room;
         }
@@ -643,6 +708,10 @@ impl NovoApp {
             return;
         }
         if device.is_none() && self.wire_panel(ctx, canvas) {
+            return;
+        }
+        if device.is_none() && self.feed_panel(ctx, canvas) {
+            self.wb.inspector.leaving = None;
             return;
         }
         if device.is_none() {
@@ -2237,7 +2306,7 @@ mod tests {
                 !input_applies(key, "KM", false),
                 "{key} on a motor contactor"
             );
-            for code in ["Q", "QF", "F", "FU", "FR", "M", "X", "S", ""] {
+            for code in ["Q", "QF", "F", "FU", "FR", "M", "X", ""] {
                 assert!(input_applies(key, code, false), "{key} on {code:?}");
             }
         }
@@ -2251,6 +2320,14 @@ mod tests {
             assert!(!input_applies(key, "HL", false), "{key} on a signal lamp");
             assert!(input_applies(key, "H", true), "{key} on a protective H");
         }
+        // A push button has none of them, nor the motor numbers (L8-11).
+        for key in protective
+            .iter()
+            .chain(&["sccr_ka", "ac3_current_a", "flc_a", "power_w"])
+        {
+            assert!(!input_applies(key, "S", false), "{key} on a push button");
+        }
+        assert!(input_applies("rated_current_a", "S", false));
         assert!(input_applies("rated_current_a", "H", false));
         assert!(input_applies("power_w", "H", false));
         for code in ["K", "KM", "QF", "M"] {

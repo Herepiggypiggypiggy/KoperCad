@@ -129,6 +129,8 @@ pub struct Settings {
     pub workspaces: BTreeMap<String, WorkspaceLayout>,
     /// The layout preset last on screen (`layout_presets::Slot::id`).
     pub last_slot: String,
+    /// The split view as it was left; empty for one view (app/split).
+    pub split_view: String,
     /// How far the fast-keys walk-through is (docs/ONBOARDING-DESIGN.md §2).
     pub onboarding: Onboarding,
     /// The DWG converter program the person chose (`dwg2dxf` or the ODA File

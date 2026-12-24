@@ -1735,7 +1735,13 @@ fn plan_structures(
     out: &mut Routed,
 ) {
     for (structure, jobs) in jobs {
-        let p = plan_constrained(&network(project, structure), &jobs, rules, avoid, keep);
+        let p = plan_constrained(
+            &network(project, structure).with_way_round(rules.way_round),
+            &jobs,
+            rules,
+            avoid,
+            keep,
+        );
         let weak_spec = project
             .get::<novo_core::Structure>(structure)
             .is_some_and(|s| {

@@ -675,15 +675,24 @@ impl NovoApp {
         let win = &mut self.wb.macro_windows.place;
         let entries = win.entries();
         let problems = win.problem_rows();
+        let mut search_rect = None;
         let window = crate::app::panel::dialog(ctx, "Place macro", [420.0, 580.0])
             .tall()
             .open(crate::app::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
-                let search = ui.add(
-                    egui::TextEdit::singleline(&mut win.query)
-                        .hint_text("Search macros")
-                        .desired_width(f32::INFINITY),
-                );
+                // A name in front, so the field can be pointed at once it holds text (B5-36).
+                let search = ui
+                    .horizontal(|ui| {
+                        let label = ui.label("Search");
+                        ui.add(
+                            egui::TextEdit::singleline(&mut win.query)
+                                .hint_text("Search macros")
+                                .desired_width(f32::INFINITY),
+                        )
+                        .labelled_by(label.id)
+                    })
+                    .inner;
+                search_rect = Some(search.rect);
                 // Typing starts in the field, not in the canvas shortcuts.
                 let focused = egui::Id::new("macro_place_search_focused");
                 // Ask until the field really holds focus: the first frames after the command
@@ -882,6 +891,9 @@ impl NovoApp {
             });
         if let Some(window) = window {
             self.anchor("macro.place", window.response.rect, "Place macro");
+            if let Some(rect) = search_rect {
+                self.anchor("macros.place_search", rect, "Search macros");
+            }
         }
         if let Some(path) = pick {
             self.wb.macro_windows.place.select(&path);
@@ -1321,6 +1333,7 @@ impl NovoApp {
                 // Symbols that landed beyond the sheet edge print nowhere.
                 let off_sheet = off_sheet_count(doc.project(), page, &ids);
                 self.changed_outside_canvas(&changes);
+                self.learn_signal("macro_placed");
                 if moved {
                     self.show_page(page);
                 }

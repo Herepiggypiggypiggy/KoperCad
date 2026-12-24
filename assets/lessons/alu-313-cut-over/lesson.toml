@@ -13,7 +13,7 @@ level = "advanced"
 minutes = 9
 topics = ["retrofit", "cut-over", "revision", "change report", "handover"]
 needs = ["alu-313-change-and-compare"]
-next = []
+next = ["alu-313-two-states"]
 project = "@example:motor-starter"
 finished = "finished.json"
 page = "Main circuit"
@@ -116,10 +116,10 @@ id = "report"
 title = "Write the change report"
 title_nl = "Schrijf het wijzigingsrapport"
 text = """
-The change report lists what differs from the latest revision, by page, as a PDF next to the project. Write it now, while A is still the latest: after B is issued it would say nothing changed.
+The change report lists what differs from the latest revision, by page, as a PDF next to the project (in Documents\\KoperCAD until the project is saved). Write it now, while A is still the latest: after B is issued it would say nothing changed.
 """
 text_nl = """
-Het wijzigingsrapport somt op wat afwijkt van de laatste revisie, per pagina, als pdf naast het project. Schrijf het nu, zolang A de laatste is: na het uitgeven van B zou er staan dat niets veranderd is.
+Het wijzigingsrapport somt op wat afwijkt van de laatste revisie, per pagina, als pdf naast het project (in Documenten\\KoperCAD zolang het project niet is opgeslagen). Schrijf het nu, zolang A de laatste is: na het uitgeven van B zou er staan dat niets veranderd is.
 """
 how = [
   "Press {key:view.command_palette}, type **change report** and press Enter.",
