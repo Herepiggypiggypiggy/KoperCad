@@ -2177,6 +2177,10 @@ impl NovoApp {
         self.wb.shell.preferences_3d = false;
         self.wb.shell.shortcuts.open = false;
         self.wb.project.settings = false;
+        // Nor do the macro windows.
+        self.wb.macro_windows.browser.open = false;
+        self.wb.macro_windows.editor.open = false;
+        self.wb.macro_windows.save = None;
         if entry.lesson.page.is_none() && self.workspace() != Workspace::Schematic {
             self.switch_workspace(Workspace::Schematic);
         }
