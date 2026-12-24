@@ -1,4 +1,4 @@
-machines 13, links 31, areas 5
+machines 13, links 33, areas 5
 machine -B1 Intake pumps pump-station.booster in IN
 machine -U1 Water treatment water-treatment.unit in WT
 machine -FW1 Filler packaging.filler-water in FH
@@ -8,7 +8,7 @@ machine -CP1 Case packer packaging.case-packer in FH
 machine -P1 Palletiser packaging.palletiser in FH
 machine -L2 Water MCC mcc.lineup in MR
 machine -L3 Filling MCC mcc.lineup in MR
-machine -B3 Control supply core.board in CR
+machine -B3 Main board core.board in CR
 machine -P2 Water PLC core.plc in CR
 machine -P3 Line PLC core.plc in CR
 machine -ES1 E-stop core.e-stop in CR
@@ -21,7 +21,6 @@ finding SB-01 Warning Palletiser: Its generator generate.packaging_cell is not i
 finding SB-01 Warning Water MCC: Its generator generate.mcc_lineup exists, but the Factory builder does not run it yet: Generate makes a placeholder page for this machine.
 finding SB-01 Warning Water treatment: Its generator generate.water_treatment is not in this program version: Generate makes a placeholder page for this machine, with no schematics.
 finding SITE-04 Info Case packer is a placeholder for conveyor-kit (not installed)
-finding SITE-04 Info Control supply is a placeholder for core (not installed)
 finding SITE-04 Info Conveyor is a placeholder for conveyor-kit (not installed)
 finding SITE-04 Info E-stop is a placeholder for core (not installed)
 finding SITE-04 Info Filler is a placeholder for conveyor-kit (not installed)
@@ -29,20 +28,21 @@ finding SITE-04 Info Filling MCC is a placeholder for mcc-kit (not installed)
 finding SITE-04 Info Intake pumps is a placeholder for process-pumping (not installed)
 finding SITE-04 Info Labeller is a placeholder for conveyor-kit (not installed)
 finding SITE-04 Info Line PLC is a placeholder for core (not installed)
+finding SITE-04 Info Main board is a placeholder for core (not installed)
 finding SITE-04 Info Palletiser is a placeholder for conveyor-kit (not installed)
 finding SITE-04 Info Water MCC is a placeholder for mcc-kit (not installed)
 finding SITE-04 Info Water PLC is a placeholder for core (not installed)
 finding SITE-04 Info Water treatment is a placeholder for process-pumping (not installed)
-finding SITE-08 Info Control supply.supply takes its supply from the site's point of connection
-finding SITE-08 Info Filling MCC.supply takes its supply from the site's point of connection
-finding SITE-08 Info Water MCC.supply takes its supply from the site's point of connection
+finding SITE-08 Info Main board.supply takes its supply from the site's mains
 finding SPLAN-11 Info The supply voltage, frequency, short-circuit current are typical or estimated values, not entered; results that use them are estimates
-link Power Control supply.out24 -> Line PLC.supply
-link Power Control supply.out24 -> Water PLC.supply
 link Power Filling MCC.feeder_dol -> Conveyor.supply
 link Power Filling MCC.feeder_dol -> Labeller.supply
 link Power Filling MCC.feeder_drive -> Filler.supply
 link Power Filling MCC.feeder_star_delta -> Palletiser.supply
+link Power Main board.out24 -> Line PLC.supply
+link Power Main board.out24 -> Water PLC.supply
+link Power Main board.out400 -> Filling MCC.supply
+link Power Main board.out400 -> Water MCC.supply
 link Power Water MCC.feeder_dol -> Case packer.supply
 link Power Water MCC.feeder_drive -> Intake pumps.supply
 link Power Water MCC.feeder_star_delta -> Water treatment.supply
@@ -78,9 +78,9 @@ safety Plant emergency stop removes power from Water treatment
 page -L1 Labeller (13 lines)
 page -CP1 Case packer (13 lines)
 page -P1 Palletiser (12 lines)
-page -L2 Water MCC (11 lines)
-page -L3 Filling MCC (12 lines)
-page -B3 Control supply (7 lines)
+page -L2 Water MCC (12 lines)
+page -L3 Filling MCC (13 lines)
+page -B3 Main board (9 lines)
 page -P2 Water PLC (13 lines)
 page -P3 Line PLC (15 lines)
 page -ES1 E-stop (6 lines)
@@ -88,4 +88,4 @@ page -B1 Intake pumps (9 lines)
 page -U1 Water treatment (14 lines)
 page -FW1 Filler (13 lines)
 page -B2 Conveyor (10 lines)
-page Site Example (49 lines)
+page Site Example (51 lines)

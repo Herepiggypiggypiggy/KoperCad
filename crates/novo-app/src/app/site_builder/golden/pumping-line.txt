@@ -39,7 +39,7 @@ finding SITE-04 Info Packing PLC is a placeholder for core (not installed)
 finding SITE-04 Info Palletiser is a placeholder for conveyor-kit (not installed)
 finding SITE-04 Info Tote conveyor is a placeholder for conveyor-kit (not installed)
 finding SITE-04 Info Transfer pumps is a placeholder for process-pumping (not installed)
-finding SITE-08 Info Distribution board.supply takes its supply from the site's point of connection
+finding SITE-08 Info Distribution board.supply takes its supply from the site's mains
 finding SPLAN-11 Info The supply voltage, frequency, short-circuit current are typical or estimated values, not entered; results that use them are estimates
 link Power Distribution board.out24 -> Bulk PLC.supply
 link Power Distribution board.out24 -> Line PLC.supply

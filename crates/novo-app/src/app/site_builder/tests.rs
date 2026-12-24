@@ -659,3 +659,39 @@ fn the_examples_open_with_no_warning_but_the_machines_generate_cannot_draw() {
         }
     }
 }
+
+#[test]
+fn only_the_board_where_the_mains_comes_in_may_go_without_a_feeder() {
+    use novo_site::model::Severity;
+    let board = entry("core.board");
+    let mut site = Site::new("Boards");
+    let first = place(&mut site, &board, 2000.0, 2000.0, 100.0).unwrap();
+    let second = place(&mut site, &board, 8000.0, 2000.0, 100.0).unwrap();
+    let feeders = |site: &Site| -> Vec<(String, Severity)> {
+        findings(site, &Default::default())
+            .into_iter()
+            .filter(|f| f.code == "SITE-08")
+            .map(|f| (f.message, f.severity))
+            .collect()
+    };
+    // Nothing ticked: both warn.
+    let none = feeders(&site);
+    assert_eq!(none.len(), 2);
+    assert!(none.iter().all(|(_, s)| *s == Severity::Warning));
+    // The mains board is excused, the second board that nobody feeds still warns.
+    site.instance_mut(first).unwrap().fed_by_mains = true;
+    let got = feeders(&site);
+    let warned: Vec<_> = got
+        .iter()
+        .filter(|(_, s)| *s == Severity::Warning)
+        .collect();
+    assert_eq!(warned.len(), 1);
+    assert!(warned[0].0.starts_with(&site.instances[&second].name));
+    // Ticking a second one by hand does not excuse two.
+    site.instance_mut(second).unwrap().fed_by_mains = true;
+    let got = feeders(&site);
+    assert_eq!(
+        got.iter().filter(|(_, s)| *s == Severity::Warning).count(),
+        1
+    );
+}

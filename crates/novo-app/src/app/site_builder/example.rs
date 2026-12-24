@@ -66,6 +66,9 @@ pub(in crate::app) fn warehouse(site: &mut Site, palette: &[Entry]) -> Result<()
         Ok(_) => put(CRANE, "Bay crane", 14500.0, 13900.0)?,
         Err(_) => put(STAND_IN, "Crane (stand-in)", 14500.0, 13900.0)?,
     };
+    site.instance_mut(board)
+        .map_err(|e| e.to_string())?
+        .fed_by_mains = true;
     for quiet in [plc, estop, board] {
         site.instance_mut(quiet)
             .map_err(|e| e.to_string())?
@@ -180,6 +183,9 @@ pub(in crate::app) fn pumping_line(site: &mut Site, palette: &[Entry]) -> Result
     let line = put("core.plc", "Line PLC", 2500.0, 13500.0)?;
     let packing = put("core.plc", "Packing PLC", 2500.0, 16000.0)?;
     let estop = put("core.e-stop", "E-stop", 7000.0, 15000.0)?;
+    site.instance_mut(board)
+        .map_err(|e| e.to_string())?
+        .fed_by_mains = true;
     for quiet in [tank, line, packing, bulk, estop, board] {
         site.instance_mut(quiet)
             .map_err(|e| e.to_string())?
@@ -342,7 +348,7 @@ pub(in crate::app) fn water_bottling(site: &mut Site, palette: &[Entry]) -> Resu
     let palletiser = put("packaging.palletiser", "Palletiser", 18500.0, 28500.0)?;
     let water_mcc = put("mcc.lineup", "Water MCC", 5000.0, 14500.0)?;
     let line_mcc = put("mcc.lineup", "Filling MCC", 5000.0, 19000.0)?;
-    let control = put("core.board", "Control supply", 6000.0, 27000.0)?;
+    let control = put("core.board", "Main board", 6000.0, 27000.0)?;
     let water_plc = put("core.plc", "Water PLC", 3500.0, 26000.0)?;
     let line_plc = put("core.plc", "Line PLC", 3500.0, 29500.0)?;
     let estop = put("core.e-stop", "E-stop", 10000.0, 28000.0)?;
@@ -351,6 +357,10 @@ pub(in crate::app) fn water_bottling(site: &mut Site, palette: &[Entry]) -> Resu
             .map_err(|e| e.to_string())?
             .needs_estop = false;
     }
+
+    site.instance_mut(control)
+        .map_err(|e| e.to_string())?
+        .fed_by_mains = true;
 
     let mut wire = |a: (InstanceId, &str), b: (InstanceId, &str)| {
         link(site, PortRef::new(a.0, a.1), PortRef::new(b.0, b.1)).map(|_| ())
@@ -362,6 +372,8 @@ pub(in crate::app) fn water_bottling(site: &mut Site, palette: &[Entry]) -> Resu
     wire((line_mcc, "feeder_star_delta"), (palletiser, "supply"))?;
     wire((water_mcc, "feeder_dol"), (packer, "supply"))?;
     wire((line_mcc, "feeder_dol"), (labeller, "supply"))?;
+    wire((control, "out400"), (water_mcc, "supply"))?;
+    wire((control, "out400"), (line_mcc, "supply"))?;
     wire((control, "out24"), (water_plc, "supply"))?;
     wire((control, "out24"), (line_plc, "supply"))?;
     wire((booster, "outlet"), (treatment, "raw_in"))?;

@@ -24,7 +24,7 @@ kind = "power"
 voltage_v = 400.0
 phases = 3
 frequency_hz = 50.0
-rated_current_a = 125.0
+rated_current_a = 630.0
 basis = "estimate"
 source = "stand-in placeholder"
 
@@ -36,7 +36,7 @@ kind = "power"
 voltage_v = 400.0
 phases = 3
 frequency_hz = 50.0
-rated_current_a = 63.0
+rated_current_a = 400.0
 feeders = ["breaker-contactor", "soft-starter", "drive"]
 basis = "estimate"
 source = "stand-in placeholder"

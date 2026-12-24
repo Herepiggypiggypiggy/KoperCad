@@ -745,6 +745,12 @@ fn instance_panel(ui: &mut egui::Ui, win: &mut SiteBuilder, id: novo_site::model
     };
     let mut name = inst.name.clone();
     let mut estop = inst.needs_estop;
+    let mut mains = inst.fed_by_mains;
+    let hands_on = inst
+        .snapshot
+        .ports
+        .iter()
+        .any(|q| q.kind == PortKind::PowerOut);
     let areas: Vec<(novo_site::model::AreaId, String)> = win
         .site
         .areas
@@ -788,6 +794,20 @@ fn instance_panel(ui: &mut egui::Ui, win: &mut SiteBuilder, id: novo_site::model
         && let Ok(i) = win.site.instance_mut(id)
     {
         i.needs_estop = estop;
+        changed = true;
+    }
+    if hands_on
+        && ui
+            .checkbox(&mut mains, "The site's mains comes in here")
+            .changed()
+    {
+        // A site has one point of connection: ticking it here unticks the others.
+        let ids: Vec<_> = win.site.instances.keys().copied().collect();
+        for other in ids {
+            if let Ok(i) = win.site.instance_mut(other) {
+                i.fed_by_mains = mains && other == id;
+            }
+        }
         changed = true;
     }
     ui.horizontal(|ui| {
