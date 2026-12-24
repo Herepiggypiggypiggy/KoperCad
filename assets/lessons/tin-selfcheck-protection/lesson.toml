@@ -37,8 +37,8 @@ solve = [ { command = "check.calculations" } ]
 id = "calcs"
 title = "Every circuit gets its inputs"
 title_nl = "Elke groep krijgt haar invoer"
-text = "The gate is met when no circuit lacks an input and none fails. A circuit that fails needs another cable, device or length, never a number you do not believe."
-text_nl = "De poort is gehaald als geen groep invoer mist en geen groep faalt. Een groep die faalt vraagt een andere kabel, ander apparaat of andere lengte, nooit een getal dat je niet gelooft."
+text = "The gate is met when no circuit lacks an input and none fails. A circuit that fails needs another cable, device or length, never a number you do not believe. A row that reads unknown only says a figure is missing, not that it failed: the gate accepts it."
+text_nl = "De poort is gehaald als geen groep invoer mist en geen groep faalt. Een groep die faalt vraagt een andere kabel, ander apparaat of andere lengte, nooit een getal dat je niet gelooft. Een rij die onbekend zegt, meldt alleen dat een gegeven ontbreekt, niet dat hij faalt: de poort accepteert hem."
 expect = { gate = "calcs" }
 manual = "graded by the engine on the learner's own project"
 

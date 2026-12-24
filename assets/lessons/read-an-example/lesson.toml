@@ -39,10 +39,10 @@ text_nl = "K1 draait de poort de ene kant op en K2 de andere. Op de besturingspa
 
 [[step]]
 id = "checks"
-title = "It opens clean"
-title_nl = "Het opent schoon"
-text = "A shipped example has no warnings or errors. Open the problem list to see it empty."
-text_nl = "Een meegeleverd voorbeeld heeft geen waarschuwingen of fouten. Open de probleemlijst om hem leeg te zien."
+title = "It opens without errors"
+title_nl = "Het opent zonder fouten"
+text = "A shipped example has no errors. It can still show a warning or a note, for instance that a door device needs more room. Open the problem list and read what it says."
+text_nl = "Een meegeleverd voorbeeld heeft geen fouten. Het kan nog wel een waarschuwing of opmerking tonen, bijvoorbeeld dat een deurapparaat meer ruimte nodig heeft. Open de probleemlijst en lees wat er staat."
 how = [
   "Click the pill in the top bar. The list opens.",
 ]
