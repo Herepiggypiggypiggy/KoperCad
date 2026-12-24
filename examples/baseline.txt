@@ -600,6 +600,30 @@ two-crane-runway	9 Heat and airflow	done
 two-crane-runway	10 Simulation	done
 two-crane-runway	11 Norms and checks	done
 two-crane-runway	12 Outputs and teaching	done
+booster-set	G-build	done
+booster-set	G-checks	done
+booster-set	G-wiring	done
+booster-set	G-parts	done
+booster-set	G-cabinet	done
+booster-set	G-heat	done
+booster-set	G-sim	done
+booster-set	G-plc	n/a
+booster-set	G-golden	done
+booster-set	G-outputs	done
+booster-set	G-visual	partial
+booster-set	G-docs	done
+booster-set	1 Structure	done
+booster-set	2 Pages	partial
+booster-set	3 Symbols and devices	done
+booster-set	4 Wiring	done
+booster-set	5 Terminals and cables	done
+booster-set	6 PLC and I/O	n/a
+booster-set	7 Parts	done
+booster-set	8 Cabinet	done
+booster-set	9 Heat and airflow	done
+booster-set	10 Simulation	done
+booster-set	11 Norms and checks	done
+booster-set	12 Outputs and teaching	done
 oil-transfer-vfd	G-build	done
 oil-transfer-vfd	G-checks	done
 oil-transfer-vfd	G-wiring	done

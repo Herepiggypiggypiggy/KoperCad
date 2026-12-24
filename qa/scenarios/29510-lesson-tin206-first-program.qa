@@ -29,6 +29,8 @@ wait 6
 wait 12
 shot 02-open-program-after
 check_layout
+click_text "Next"
+wait 12
 note step 3 load-example
 expect "Load the example program"
 shot 03-load-example-card

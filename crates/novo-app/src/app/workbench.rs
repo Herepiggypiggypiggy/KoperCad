@@ -134,6 +134,8 @@ pub(crate) struct Workbench {
     pub(super) notes: super::review_notes::NotesUi,
     /// The Floor plan panel is open.
     pub(super) floor_plan: bool,
+    /// The circuit chosen in that panel; a drawn route goes on it.
+    pub(super) floor_plan_circuit: Option<novo_core::DeviceId>,
     /// The background drawing last handed to the canvas: page, project
     /// revision and the key it has.
     /// The DXF background panel, while open; inside, the values being
@@ -214,6 +216,7 @@ impl Default for Workbench {
             sim: super::sim::SimState::new(),
             background_panel: None,
             floor_plan: false,
+            floor_plan_circuit: None,
             assistant: super::assistant::State::new(),
             notes: Default::default(),
             underlay_seen: None,

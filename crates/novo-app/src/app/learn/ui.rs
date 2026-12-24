@@ -927,41 +927,52 @@ impl NovoApp {
         let shown: Vec<_> = targets
             .into_iter()
             .filter_map(|(n, t, text)| {
+                let sheet = t.ui.is_none();
                 let rect = self.target_rect(&t, canvas)?;
                 let rect = self.pin_ring(&t, rect, canvas).unwrap_or(rect);
                 if t.ui.is_none() {
                     on_sheet.push(rect);
                 }
-                Some((n, rect.expand(4.0), text))
+                Some((n, rect.expand(4.0), text, sheet))
             })
             .collect();
         let at = step.id.clone();
         self.close_flyout_over(ctx, &at, &on_sheet);
-        let rings: Vec<egui::Rect> = shown.iter().map(|(_, r, _)| *r).collect();
+        let rings: Vec<egui::Rect> = shown.iter().map(|(_, r, _, _)| *r).collect();
         let screen = ctx.content_rect();
         let ink = self.drawing_ink(canvas);
         let drawing = self.symbol_rects(canvas);
         let mut taken: Vec<egui::Rect> = Vec::new();
-        for (number, ring, note) in shown {
+        // What is drawn for a spot on the sheet lies under the floating windows, not over them.
+        let windows = floating_windows(ctx);
+        for (number, ring, note, sheet) in shown {
+            let clips = if sheet {
+                uncovered(screen, &windows)
+            } else {
+                vec![screen]
+            };
             let color = crate::theme::ui_palette()
                 .accent_hover
                 .gamma_multiply(pulse);
-            painter.rect_stroke(
-                ring,
-                ring.height().min(ring.width()).min(10.0),
-                egui::Stroke::new(2.0, color),
-                egui::StrokeKind::Outside,
-            );
-            if let Some(n) = number {
-                let badge = egui::pos2(ring.left() - 2.0, ring.top() - 2.0);
-                painter.circle_filled(badge, 9.0, crate::theme::ui_palette().accent);
-                painter.text(
-                    badge,
-                    egui::Align2::CENTER_CENTER,
-                    n.to_string(),
-                    egui::FontId::proportional(11.0),
-                    crate::theme::ui_palette().on_accent,
+            for clip in &clips {
+                let piece = painter.with_clip_rect(*clip);
+                piece.rect_stroke(
+                    ring,
+                    ring.height().min(ring.width()).min(10.0),
+                    egui::Stroke::new(2.0, color),
+                    egui::StrokeKind::Outside,
                 );
+                if let Some(n) = number {
+                    let badge = egui::pos2(ring.left() - 2.0, ring.top() - 2.0);
+                    piece.circle_filled(badge, 9.0, crate::theme::ui_palette().accent);
+                    piece.text(
+                        badge,
+                        egui::Align2::CENTER_CENTER,
+                        n.to_string(),
+                        egui::FontId::proportional(11.0),
+                        crate::theme::ui_palette().on_accent,
+                    );
+                }
             }
             if let Some(text) = note {
                 // A small pin ring: its note stands further off, past the pin's name.
@@ -970,8 +981,15 @@ impl NovoApp {
                 } else {
                     ring
                 };
-                let at = note_position(beside, &text, &rings, &drawing, &taken, &ink, screen);
+                let mut obstacles = drawing.clone();
+                if sheet {
+                    obstacles.extend_from_slice(&windows);
+                }
+                let at = note_position(beside, &text, &rings, &obstacles, &taken, &ink, screen);
                 let note_rect = egui::Rect::from_min_size(at, note_size(&text));
+                if sheet && windows.iter().any(|w| w.intersects(note_rect)) {
+                    continue;
+                }
                 taken.push(note_rect);
                 // A note in the place where the pointer's tooltip would open (below and to the
                 // right of it) steps aside: it hid the tooltip of the pin next to its ring (B5-08).
@@ -1139,6 +1157,52 @@ pub(in crate::app) fn chip_button(
 /// to the right of it): the note then steps aside instead of hiding that tooltip (B5-08).
 fn note_under_tooltip(note: egui::Rect, pointer: egui::Pos2) -> bool {
     note.intersects(egui::Rect::from_min_size(pointer, egui::vec2(200.0, 80.0)).expand(4.0))
+}
+
+/// The floating windows on screen. Badges and other small areas are not windows.
+fn floating_windows(ctx: &egui::Context) -> Vec<egui::Rect> {
+    ctx.memory(|m| {
+        m.areas()
+            .visible_layer_ids()
+            .into_iter()
+            .filter(|layer| layer.order == egui::Order::Middle)
+            .filter_map(|layer| m.area_rect(layer.id))
+            .filter(|r| r.width() >= 200.0 && r.height() >= 100.0)
+            .collect()
+    })
+}
+
+/// The parts of `screen` that no window covers, as rectangles that do not overlap.
+fn uncovered(screen: egui::Rect, windows: &[egui::Rect]) -> Vec<egui::Rect> {
+    let mut free = vec![screen];
+    for w in windows {
+        free = free
+            .into_iter()
+            .flat_map(|r| {
+                if !r.intersects(*w) {
+                    return vec![r];
+                }
+                let cut = r.intersect(*w);
+                let (min, max) = (r.min, r.max);
+                [
+                    egui::Rect::from_min_max(min, egui::pos2(max.x, cut.min.y)),
+                    egui::Rect::from_min_max(egui::pos2(min.x, cut.max.y), max),
+                    egui::Rect::from_min_max(
+                        egui::pos2(min.x, cut.min.y),
+                        egui::pos2(cut.min.x, cut.max.y),
+                    ),
+                    egui::Rect::from_min_max(
+                        egui::pos2(cut.max.x, cut.min.y),
+                        egui::pos2(max.x, cut.max.y),
+                    ),
+                ]
+                .into_iter()
+                .filter(|p| p.width() > 0.0 && p.height() > 0.0)
+                .collect()
+            })
+            .collect();
+    }
+    free
 }
 
 /// The size a note box takes, estimated from its text (the box is 220 wide at most).
@@ -1348,5 +1412,33 @@ mod note_tooltip_tests {
         assert!(!note_under_tooltip(note(966.0, 235.0), pos2(721.0, 211.0)));
         // A note above the pointer stays.
         assert!(!note_under_tooltip(note(710.0, 100.0), pos2(721.0, 211.0)));
+    }
+}
+
+#[cfg(test)]
+mod window_clip_tests {
+    use eframe::egui;
+
+    use super::uncovered;
+
+    #[test]
+    fn nothing_on_the_sheet_is_drawn_over_a_window() {
+        let at = |x, y, w, h| egui::Rect::from_min_size(egui::pos2(x, y), egui::vec2(w, h));
+        let screen = at(0.0, 0.0, 800.0, 600.0);
+        let windows = [
+            at(100.0, 100.0, 300.0, 200.0),
+            at(300.0, 200.0, 300.0, 200.0),
+        ];
+        let free = uncovered(screen, &windows);
+        for (i, piece) in free.iter().enumerate() {
+            assert!(windows.iter().all(|w| !piece.shrink(0.1).intersects(*w)));
+            assert!(
+                free[i + 1..]
+                    .iter()
+                    .all(|o| !piece.shrink(0.1).intersects(o.shrink(0.1)))
+            );
+        }
+        let area: f32 = free.iter().map(|r| r.area()).sum();
+        assert_eq!(area, 800.0 * 600.0 - (60_000.0 + 60_000.0 - 10_000.0));
     }
 }
