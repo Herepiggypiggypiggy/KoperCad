@@ -196,7 +196,9 @@ impl PageScene {
         };
         let mut item = Item::new(self.layers.underlay).unselectable();
         item.primitives = u.primitives.clone();
-        item.labels = u.labels.clone();
+        // Background text gives way to the drawing's own: a room name must
+        // not hide the tag of a socket that stands near it.
+        item.labels = u.labels.iter().cloned().map(Label::secondary).collect();
         self.scene.insert(UNDERLAY_ITEM, item);
     }
 

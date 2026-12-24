@@ -593,6 +593,9 @@ pub struct CabinetFile {
 pub struct SectionSpec {
     /// The section's location (`+CAB2`).
     pub location: String,
+    /// A separate enclosure elsewhere (a remote I/O box), not bolted to the others.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub standalone: bool,
     /// What the section holds, for the description of its structure.
     #[serde(default)]
     pub description: String,

@@ -15,5 +15,6 @@ wait 6
 shot plant-section
 expect "Supply loop impedance Ze"
 expect "Earth electrode RA"
+expect "First-fault current"
 expect "Building use"
 check_layout

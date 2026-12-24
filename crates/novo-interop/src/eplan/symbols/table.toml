@@ -1706,3 +1706,108 @@ names = ["junction column, 31 rows", "junction column 31", "verdeelkolom 31", "v
 symbol = "modules/junction_col_32"
 letters = ["X"]
 names = ["junction column, 32 rows", "junction column 32", "verdeelkolom 32", "verteilersaeule 32"]
+
+[[entry]]
+symbol = "installation/socket"
+letters = ["X"]
+names = ["installation socket outlet", "plan socket outlet", "stopcontact plattegrond", "steckdose installation"]
+
+[[entry]]
+symbol = "installation/socket_double"
+letters = ["X"]
+names = ["installation double socket outlet", "plan double socket", "dubbel stopcontact plattegrond", "doppelsteckdose"]
+
+[[entry]]
+symbol = "installation/socket_earthed"
+letters = ["X"]
+names = ["socket outlet with protective contact", "plan earthed socket", "stopcontact met randaarde plattegrond", "steckdose schutzkontakt grundriss"]
+
+[[entry]]
+symbol = "installation/socket_double_earthed"
+letters = ["X"]
+names = ["double socket outlet with protective contact", "plan earthed double socket", "dubbel stopcontact met randaarde plattegrond", "doppelsteckdose schutzkontakt grundriss"]
+
+[[entry]]
+symbol = "installation/light_ceiling"
+letters = ["E"]
+names = ["installation ceiling light point", "ceiling light", "lichtpunt plafond", "deckenleuchte"]
+
+[[entry]]
+symbol = "installation/light_wall"
+letters = ["E"]
+names = ["installation wall light point", "wall light", "lichtpunt wand", "wandleuchte"]
+
+[[entry]]
+symbol = "installation/luminaire_tube"
+letters = ["E"]
+names = ["installation linear luminaire", "tube luminaire", "lijnarmatuur", "langfeldleuchte"]
+
+[[entry]]
+symbol = "installation/switch_single"
+letters = ["S"]
+names = ["installation one way switch", "one way light switch", "enkelpolige lichtschakelaar", "ausschalter installation"]
+
+[[entry]]
+symbol = "installation/switch_double_pole"
+letters = ["S"]
+names = ["installation two pole switch", "two pole light switch", "tweepolige lichtschakelaar", "zweipoliger lichtschalter"]
+
+[[entry]]
+symbol = "installation/switch_series"
+letters = ["S"]
+names = ["installation series switch", "series light switch", "serieschakelaar", "serienschalter"]
+
+[[entry]]
+symbol = "installation/switch_two_way"
+letters = ["S"]
+names = ["installation two way switch", "two way light switch", "wisselschakelaar", "wechselschalter installation"]
+
+[[entry]]
+symbol = "installation/switch_intermediate"
+letters = ["S"]
+names = ["installation intermediate switch", "intermediate light switch", "kruisschakelaar", "kreuzschalter"]
+
+[[entry]]
+symbol = "installation/dimmer"
+letters = ["S"]
+names = ["installation dimmer switch", "wall dimmer switch", "dimschakelaar", "dimmschalter installation"]
+
+[[entry]]
+symbol = "installation/push_button"
+letters = ["S"]
+names = ["installation push button", "bell push", "beldrukker", "klingeltaster"]
+
+[[entry]]
+symbol = "installation/motion_sensor"
+letters = ["B"]
+names = ["installation motion sensor", "occupancy sensor plan", "bewegingsmelder plattegrond", "bewegungsmelder installation"]
+
+[[entry]]
+symbol = "installation/smoke_detector"
+letters = ["B"]
+names = ["installation smoke detector", "smoke alarm plan", "rookmelder plattegrond", "rauchwarnmelder"]
+
+[[entry]]
+symbol = "installation/junction_box"
+letters = ["X"]
+names = ["installation junction box", "wiring junction box", "lasdoos", "abzweigdose"]
+
+[[entry]]
+symbol = "installation/data_outlet"
+letters = ["X"]
+names = ["installation data outlet", "network wall outlet", "datacontactdoos", "datendose"]
+
+[[entry]]
+symbol = "installation/cooker_point"
+letters = ["X"]
+names = ["installation cooker connection", "cooker outlet", "kookaansluiting", "herdanschluss"]
+
+[[entry]]
+symbol = "installation/ev_charger"
+letters = ["X"]
+names = ["installation ev charging point", "car charging point", "laadpunt auto", "ladepunkt wallbox"]
+
+[[entry]]
+symbol = "installation/distribution_board"
+letters = ["A"]
+names = ["installation distribution board", "consumer unit", "groepenkast", "unterverteilung installation"]

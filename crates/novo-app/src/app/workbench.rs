@@ -132,6 +132,8 @@ pub(crate) struct Workbench {
     pub(super) sim: super::sim::SimState,
     /// The Review notes panel and the project's notes.
     pub(super) notes: super::review_notes::NotesUi,
+    /// The Floor plan panel is open.
+    pub(super) floor_plan: bool,
     /// The background drawing last handed to the canvas: page, project
     /// revision and the key it has.
     /// The DXF background panel, while open; inside, the values being
@@ -211,6 +213,7 @@ impl Default for Workbench {
             emc_sch: Default::default(),
             sim: super::sim::SimState::new(),
             background_panel: None,
+            floor_plan: false,
             assistant: super::assistant::State::new(),
             notes: Default::default(),
             underlay_seen: None,

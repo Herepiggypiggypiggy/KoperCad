@@ -49,6 +49,7 @@ const TICK_SHOWN: Duration = Duration::from_millis(500);
 /// Signals the shell raises for things that do not pass through a command.
 pub(crate) const SIGNALS: &[&str] = &[
     "cogs_examples_added",
+    "safety_wear_50",
     "walkthrough_saved",
     "live_reset",
     "option_tied",
@@ -196,6 +197,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "parts.tab_duplicates",
     "parts.tab_review",
     "parts.quality_chips",
+    "safety.wear",
     "options.tie_first",
     "safety.validation_plan",
     "safety.run_pretests",
@@ -972,14 +974,22 @@ impl LearnState {
         self.say_with(key, &[("title", entry.lesson.title(self.lang))])
     }
 
-    /// The lessons the command field searches: title, and the summary and
-    /// topics in both languages as the words a person may type.
+    /// The lessons the command field searches: title, and the summary, the
+    /// topics in both languages, the lesson id and the course it belongs to
+    /// (`kop404`, `LEA-101`) as the words a person may type.
     pub(in crate::app) fn palette_entries(&self) -> Vec<novo_workflow::palette::LessonEntry> {
         self.catalog
             .visible(self.show_drafts)
             .map(|e| {
                 let l = &e.lesson;
+                let courses: Vec<String> = l
+                    .paths
+                    .iter()
+                    .flat_map(|p| [p.id.clone(), p.id.replace('-', "")])
+                    .collect();
                 let words = [
+                    l.id.as_str(),
+                    &courses.join(" "),
                     l.summary(Lang::En),
                     l.summary(Lang::Nl),
                     l.title(Lang::Nl),

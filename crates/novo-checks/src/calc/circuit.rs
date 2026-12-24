@@ -619,27 +619,91 @@ fn earth_fault(rows: &mut Vec<Row>, design: &CircuitDesign, end: &FaultLevels) {
                     ),
                 ));
                 // 7. PE section by the adiabatic equation.
-                if let Some(pe) = cable.pe_mm2
-                    && let Some(needed) =
-                        min_pe_adiabatic(ik1, t.max(1e-3), cable.insulation)
-                {
-                        let ok = within(needed, pe);
-                        rows.push(row(
-                            Rule::ProtectiveConductor,
-                            "Protective conductor",
-                            if ok { Status::Pass } else { Status::Fail },
-                            Some(pe),
-                            Some(needed),
-                            "mm²",
-                            format!(
-                                "the {} mm² protective conductor against {} mm² needed for {} A over {} s",
-                                num(pe), num(needed), num(ik1.round()), num(t)
-                            ),
-                        ));
+                if let Some(pe) = cable.pe_mm2 {
+                    rows.extend(protective_conductor(design, pe, ik1, t));
                 }
             }
         },
     }
+}
+
+/// The protective conductor against `S = √(I²t) / k` (IEC 60364-5-54
+/// §543.1.2). Above the magnetic trip the standard only guarantees 0.1 s,
+/// while a breaker limits the current far sooner: there the maker's
+/// let-through energy decides, and without it the 0.1 s bound can prove a
+/// pass but not a fail.
+fn protective_conductor(design: &CircuitDesign, pe: f64, ik1: f64, t: f64) -> Option<Row> {
+    let k = design.cable.insulation.k_copper();
+    let bound = min_pe_adiabatic(ik1, t.max(1e-3), design.cable.insulation)?;
+    let fast = t <= GUARANTEED_FAST_S + 1e-9;
+    let stated = design.device.let_through_i2t.filter(|e| *e > 0.0 && fast);
+    let (needed, status, detail) = match stated {
+        // The maker's figure is at the current at the device, an upper
+        // bound for a fault at the cable end.
+        Some(e) => {
+            let needed = e.sqrt() / k;
+            let against = format!(
+                "{} mm² needed for the {} A²s the maker states (estimate: stated at the device, an upper bound at the cable end)",
+                num(needed),
+                num(e.round())
+            );
+            if within(needed, pe) {
+                (needed, Status::Pass, against)
+            } else {
+                (
+                    needed,
+                    Status::Unknown,
+                    format!(
+                        "{against}; add the let-through I²t at {} A from the datasheet to decide",
+                        num(ik1.round())
+                    ),
+                )
+            }
+        }
+        None if fast => {
+            let against = format!(
+                "{} mm² needed for {} A over {} s (estimate without the device's let-through I²t)",
+                num(bound),
+                num(ik1.round()),
+                num(t)
+            );
+            if within(bound, pe) {
+                (bound, Status::Pass, against)
+            } else {
+                (
+                    bound,
+                    Status::Unknown,
+                    format!(
+                        "{against}; {t} s is only the longest the standard allows, so add the let-through I²t from the datasheet to decide",
+                        t = num(t)
+                    ),
+                )
+            }
+        }
+        None => (
+            bound,
+            if within(bound, pe) {
+                Status::Pass
+            } else {
+                Status::Fail
+            },
+            format!(
+                "{} mm² needed for {} A over {} s",
+                num(bound),
+                num(ik1.round()),
+                num(t)
+            ),
+        ),
+    };
+    Some(row(
+        Rule::ProtectiveConductor,
+        "Protective conductor",
+        status,
+        Some(pe),
+        Some(needed),
+        "mm²",
+        format!("the {} mm² protective conductor against {detail}", num(pe)),
+    ))
 }
 
 /// The smallest listed section, at or above the design's, for which
@@ -734,6 +798,38 @@ mod tests {
             .iter()
             .find(|x| x.title == title)
             .unwrap_or_else(|| panic!("no {title}: {:?}", r.rows))
+    }
+
+    /// 2 m of 2.5 mm² on a stiff supply: the earth fault is several kA and
+    /// trips magnetically, where 0.1 s is only a bound.
+    #[test]
+    fn a_fast_trip_is_judged_on_let_through_energy_not_on_a_tenth_of_a_second() {
+        let net = network(10.0, 8.0);
+        let tables = TableSet::builtin();
+        let row = |e: Option<f64>| {
+            let mut d = design(2.5, 2.0);
+            d.device.let_through_i2t = e;
+            let rep = evaluate(&net, net.root(), &d, &tables);
+            find(&rep, "Protective conductor").clone()
+        };
+        let none = row(None);
+        assert_eq!(none.status, Status::Unknown, "{}", none.text);
+        assert!(
+            none.limit.unwrap() > 2.5 && none.text.contains("estimate"),
+            "{}",
+            none.text
+        );
+        // √15000 / 115 = 1.065 mm².
+        let stated = row(Some(15_000.0));
+        assert_eq!(stated.status, Status::Pass, "{}", stated.text);
+        assert!(
+            (stated.limit.unwrap() - 1.065).abs() < 0.001,
+            "{}",
+            stated.text
+        );
+        assert!(stated.text.contains("maker states"), "{}", stated.text);
+        let large = row(Some(1.0e6));
+        assert_eq!(large.status, Status::Unknown, "{}", large.text);
     }
 
     #[test]

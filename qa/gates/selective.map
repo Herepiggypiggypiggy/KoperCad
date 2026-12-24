@@ -270,6 +270,7 @@ crates/novo-app/src/app/revisions.rs      @reports
 crates/novo-app/src/app/title_revisions.rs  @reports
 crates/novo-app/src/app/interop.rs        Import Fixtures Files Reports
 crates/novo-app/src/app/dxf.rs            Import Fixtures Files
+crates/novo-app/src/app/floor_plan/*       Schematic Import
 crates/novo-app/src/app/eplan/*           Import Fixtures Files Reports
 crates/novo-app/src/app/sheet_import.rs   Import Fixtures Files
 crates/novo-app/src/app/wire/*            Schematic Editor Macros

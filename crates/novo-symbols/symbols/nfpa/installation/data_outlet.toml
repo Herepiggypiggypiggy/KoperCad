@@ -1,0 +1,24 @@
+format = 1
+id = "nfpa/installation/data_outlet"
+name = "Data outlet"
+description = "Installation plan symbol: data outlet. Unverified against NFPA 79 / ANSI Y32.2."
+standard = "NFPA 79 / ANSI Y32.2"
+category = "installation"
+function = "install.outlet.data"
+keywords = ["data", "network", "rj45", "outlet", "installation", "plan"]
+aliases = ["data"]
+
+connections = [
+]
+
+anchors = [
+  { role = "tag", at = [-5, 6], align = "right" },
+]
+
+graphics = [
+  { kind = "polyline", points = [[-3.5, 2], [0, -4], [3.5, 2]], closed = true },
+  { kind = "text", at = [0, 4], text = "D", size = 2.0 },
+]
+
+[behavior]
+kind = "none"

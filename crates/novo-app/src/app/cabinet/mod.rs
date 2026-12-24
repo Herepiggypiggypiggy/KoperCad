@@ -2327,6 +2327,22 @@ impl NovoApp {
                                 crate::app::live::cabinet::paint_device(&painter, area, *state);
                             }
                         }
+                        // The tags again, so no wire runs over a device's name.
+                        let scene = self.cabinet.scene.scene();
+                        let floor = self.cabinet.view.min_text_px;
+                        for p in &shown.placements {
+                            let item = scene.get(novo_canvas::cabinet::box_item(p.id));
+                            for l in item.into_iter().flat_map(|i| &i.labels) {
+                                let f = l.anchor.fractions();
+                                crate::app::live::cabinet::paint_tag(
+                                    &painter,
+                                    at(f64::from(l.pos.x), f64::from(l.pos.y)),
+                                    egui::vec2(f.x, f.y),
+                                    &l.text,
+                                    (l.height * viewport.zoom).max(floor),
+                                );
+                            }
+                        }
                     }
                     let clicked = ui.input(|i| {
                         i.pointer.primary_clicked()
