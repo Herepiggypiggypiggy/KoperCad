@@ -735,10 +735,10 @@ impl NovoApp {
         if let Some(window) = window {
             self.anchor("macros.window", window.response.rect, "Macros");
         }
-        if let Some(dest) = export {
-            if self.wb.macro_windows.browser.export_selected(&dest) {
-                self.learn_file(crate::app::learn::files::FileWork::Written, "");
-            }
+        if let Some(dest) = export
+            && self.wb.macro_windows.browser.export_selected(&dest)
+        {
+            self.learn_file(crate::app::learn::files::FileWork::Written, "");
         }
         if import {
             self.macro_import();
