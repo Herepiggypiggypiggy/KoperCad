@@ -1431,6 +1431,13 @@ impl NovoApp {
         };
         let at = pointer - canvas.min;
         let world = snap.viewport.screen_to_world(novo_canvas::vec2(at.x, at.y));
+        // A press on a pin, or with a drawing tool in hand, draws: it must not work the button
+        // as well, or a wire dragged from a start button seals its contactor in.
+        if !matches!(view.editor.tool(), novo_editor::Tool::Select)
+            || view.editor.pin_under_pointer().is_some()
+        {
+            return;
+        }
         if let Some(symbol) = view.symbol_at(world)
             && is_momentary(doc.project(), symbol)
             && !snap.driven.contains(&symbol)

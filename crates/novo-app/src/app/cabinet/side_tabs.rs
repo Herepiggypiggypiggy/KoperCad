@@ -180,6 +180,12 @@ pub(in crate::app) fn show(
                             if let Some(view) = cabinet::entries::EntriesView::of(project, s) {
                                 out.ask =
                                     cabinet::entries::tab_body(ui, &view, &mut cabinet.entries, s);
+                                let loops = cabinet::hinge_loops::door_loops(project, s);
+                                let door = cabinet::hinge_loops::has_door_devices(project, s);
+                                if let Some(a) = cabinet::hinge_loops::section(ui, &loops, door, s)
+                                {
+                                    out.ask = Some(a);
+                                }
                             } else {
                                 ui.weak("The enclosure has no mounting plate yet");
                             }

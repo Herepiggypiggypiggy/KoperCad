@@ -12,7 +12,7 @@ click_text "Assembly heat"
 wait 20
 click_text "Add busbars"
 wait 10
-click 436 467
+click 420 483
 key ctrl+a
 text 300
 key Enter
