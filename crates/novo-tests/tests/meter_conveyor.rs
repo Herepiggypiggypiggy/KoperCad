@@ -32,7 +32,11 @@ fn a_welded_pole_reads_its_voltage() {
         assert!(!n.text.contains("no solution"), "{}", n.text);
         assert!(!n.text.contains('{'), "{}", n.text);
     }
-    let volts = |pin: u16| a.net(net.net_of(Endpoint::pin(k3.id, pin)).unwrap()).ac.abs();
+    let volts = |pin: u16| {
+        a.net(net.net_of(Endpoint::pin(k3.id, pin)).unwrap())
+            .ac
+            .abs()
+    };
     assert!(volts(1) > 200.0, "welded phase reads {} V", volts(1));
     assert!(volts(3) < 30.0, "open phase reads {} V", volts(3));
 }
