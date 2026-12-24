@@ -33,6 +33,8 @@ struct Sheet {
     articles: BTreeMap<String, ArticleSpec>,
     devices: Vec<DeviceSpec>,
     n: usize,
+    /// Pages already in the project: the first page of this sheet is numbered after them.
+    page_base: usize,
 }
 
 fn q(v: f64) -> f64 {
@@ -133,7 +135,7 @@ impl Sheet {
         });
     }
     fn page(&mut self, title: &str) -> String {
-        let name = (self.pages.len() + 1).to_string();
+        let name = (self.page_base + self.pages.len() + 1).to_string();
         self.pages.push(PageSpec {
             name: name.clone(),
             title: title.into(),
@@ -235,6 +237,7 @@ pub fn spec(plan: &Plan) -> Result<Spec, BoardError> {
         articles: BTreeMap::new(),
         devices: Vec::new(),
         n: 0,
+        page_base: 0,
     };
     let strip = format!("{}{}-X1", inp.plant, s.cab);
     let strip3 = format!("{}{}-X2", inp.plant, s.cab);
@@ -897,4 +900,134 @@ fn entries(cables: &[CableSpec]) -> Vec<crate::spec::EntrySpec> {
             }
         })
         .collect()
+}
+
+/// The drawing of the circuits from `first_new` on, for a board that is already drawn: one new
+/// sheet with the circuits, wired to the potentials, terminal strips and groups that exist.
+/// `page_number` is the name of the new sheet. The old circuits are not drawn again.
+pub fn spec_addition(plan: &Plan, first_new: usize, page_number: usize) -> Result<Spec, BoardError> {
+    let inp = &plan.input;
+    let ph = inp.phases;
+    let mut s = Sheet {
+        plan_plant: inp.plant.clone(),
+        cab: "+CAB".into(),
+        pot_kinds: Vec::new(),
+        pages: Vec::new(),
+        strips: BTreeMap::new(),
+        elements: Vec::new(),
+        wires: Vec::new(),
+        cables: Vec::new(),
+        cable_parts: Vec::new(),
+        articles: BTreeMap::new(),
+        devices: Vec::new(),
+        n: 0,
+        page_base: page_number.saturating_sub(1),
+    };
+    let strip = format!("{}{}-X1", inp.plant, s.cab);
+    let strip3 = format!("{}{}-X2", inp.plant, s.cab);
+    // The potentials the new circuits hang from; they exist already and are found by name.
+    for n in supply_names(ph) {
+        let k = kind_of(&n);
+        s.potential(&n, k);
+    }
+    s.potential("PE", PotentialKind::ProtectiveEarth);
+    for c in &plan.circuits[first_new..] {
+        let stage = c.group.map_or(0, |g| plan.groups[g].n);
+        let names: Vec<String> = if c.three_phase {
+            let mut v: Vec<String> = (1..=3).map(|p| lname(ph, p, stage)).collect();
+            v.push(format!("N.{stage}"));
+            v
+        } else {
+            vec![lname(ph, c.phase, stage), format!("N.{stage}")]
+        };
+        for n in names {
+            let k = kind_of(&n);
+            s.potential(&n, k);
+        }
+    }
+    let page = s.page("Circuits (added)");
+    let mut x = X0;
+    for c in &plan.circuits[first_new..] {
+        let width = if c.three_phase { 56.0 } else { 40.0 };
+        if x + width > PAGE_RIGHT {
+            return Err(BoardError(
+                "too many circuits for one added sheet; add them in two steps".into(),
+            ));
+        }
+        draw_circuit(
+            &mut s,
+            plan,
+            c,
+            &page,
+            x,
+            if c.three_phase { &strip3 } else { &strip },
+        )?;
+        x += width;
+    }
+    let example = ExampleFile {
+        schema: 1,
+        id: inp.id.clone(),
+        name: inp.name.clone(),
+        description: String::new(),
+        plant: inp.plant.clone(),
+        cabinet: s.cab.clone(),
+        supply_v: if ph == Phases::One { 230.0 } else { 400.0 },
+        short_circuit_ka: inp.short_circuit_ka,
+        default_mm2: Some(2.5),
+        potentials: s
+            .pot_kinds
+            .iter()
+            .map(|(name, kind)| PotentialSpec {
+                name: name.clone(),
+                kind: *kind,
+            })
+            .collect(),
+        pages: s.pages.clone(),
+        strips: s
+            .strips
+            .iter()
+            .map(|(tag, blocks)| StripSpec {
+                tag: tag.clone(),
+                blocks: *blocks,
+            })
+            .collect(),
+        safety_functions: Vec::new(),
+        properties: BTreeMap::new(),
+        reports: false,
+        split_fanouts: true,
+        route_detours: false,
+        addon_blocks: Vec::new(),
+    };
+    let cab_entries = entries(&s.cables);
+    Ok(Spec {
+        example,
+        devices: DevicesFile {
+            articles: s.articles.into_values().collect(),
+            devices: s.devices,
+            cable_parts: s.cable_parts,
+            cards: Vec::new(),
+        },
+        drawing: DrawingFile {
+            elements: s.elements,
+            rungs: Vec::new(),
+            blocks: Vec::new(),
+        },
+        wiring: WiringFile {
+            wires: s.wires,
+            cables: s.cables,
+        },
+        cabinet: CabinetFile {
+            free_space: 0.2,
+            duct_allowance: 0.2,
+            ambient_max_c: 30.0,
+            inside_max_c: 40.0,
+            front_clearance_mm: 800.0,
+            note: String::new(),
+            auto_entries: false,
+            entries: cab_entries,
+            size: String::new(),
+            allow_small: false,
+            sections: Vec::new(),
+        },
+    })
 }

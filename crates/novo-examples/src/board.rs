@@ -16,13 +16,14 @@
 
 use std::fmt;
 
+pub mod addition;
 pub mod check;
 mod draw;
 pub mod kept;
 mod rules;
 
 pub use check::{BoardConfig, report as check_report};
-pub use draw::{spec, spec_texts};
+pub use draw::{spec, spec_addition, spec_texts};
 pub use rules::{
     CABLE_SECTIONS, Class, STANDARD_RATINGS_A, cable_current, class_of, internal_mm2, kinds,
     standard_rating,

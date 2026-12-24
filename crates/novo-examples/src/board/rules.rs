@@ -408,7 +408,7 @@ pub fn demand_a(circuits: &[Circuit], phases: Phases) -> f64 {
         * DIVERSITY
 }
 
-fn own_device(class: Class) -> Rcd {
+pub fn own_device(class: Class) -> Rcd {
     Rcd {
         kind: class.rcd_type,
         ma: 30.0,

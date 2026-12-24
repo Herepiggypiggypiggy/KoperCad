@@ -92,7 +92,7 @@ pub fn build_spec(doc: &mut Document, spec: &Spec) -> Result<Built, BuildError> 
             for page in empty {
                 tx.delete_page(page)?;
             }
-            draw(tx, spec)?;
+            draw(tx, spec, false)?;
             if spec.example.reports {
                 // Feed-through terminals on an earthed net become protective-earth terminals, as the editor does.
                 novo_terminals::mark_earthed(tx)?;
@@ -138,13 +138,120 @@ pub fn build_spec(doc: &mut Document, spec: &Spec) -> Result<Built, BuildError> 
     })
 }
 
-fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
+/// What [`append_spec`] added.
+#[derive(Debug)]
+pub struct Appended {
+    pub changes: novo_core::ChangeSet,
+    /// The new devices (breakers and loads), to be placed in the cabinet.
+    pub devices: Vec<novo_core::DeviceId>,
+}
+
+/// Draws `spec` into the project that already holds a drawn example, as one undo step: the new
+/// pages, devices, terminals, wires and cables are added to what is there (potentials and terminal
+/// strips are found by name and tag). Nothing existing is deleted or moved. The caller places the
+/// new devices in the cabinet and routes them.
+pub fn append_spec(doc: &mut Document, spec: &Spec) -> Result<Appended, BuildError> {
+    let problems = validate(spec);
+    if !problems.is_empty() {
+        return Err(BuildError::Spec(
+            problems.iter().map(ToString::to_string).collect(),
+        ));
+    }
+    let before: std::collections::BTreeSet<_> = doc.project().devices().map(|d| d.id).collect();
+    let (result, changes) = doc
+        .transact("Add circuit", |tx: &mut Tx<'_>| {
+            draw(tx, spec, true)?;
+            settle(tx)?;
+            if let Some(mm2) = spec.example.default_mm2 {
+                fill_sections(tx, mm2)?;
+            }
+            place_new_devices(tx, spec)
+        })
+        .map_err(BuildError::Model)?;
+    let () = result;
+    let devices = doc
+        .project()
+        .devices()
+        .map(|d| d.id)
+        .filter(|id| !before.contains(id))
+        .collect();
+    Ok(Appended { changes, devices })
+}
+
+/// Places the devices that have no place yet in the free room of the plate, below what is there
+/// (the planner of Place all, which keeps every placed device where it is), and checks that every
+/// wire still has a way. When it does not fit the whole transaction is refused with the smallest
+/// stock enclosure that would hold the parts.
+fn place_new_devices(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
+    let wanted = novo_core::DeviceTag::parse(&spec.example.cabinet)?;
+    let Some(cab) = tx
+        .project()
+        .structures()
+        .find(|s| s.tag == wanted)
+        .map(|s| s.id)
+    else {
+        // No cabinet drawn for this project: nothing to place.
+        return Ok(());
+    };
+    let Some(layout) = load(tx.project(), cab) else {
+        return Ok(());
+    };
+    let rules = novo_layout::rules::RuleSet::standard();
+    let (plan, _) = novo_layout::autoplan::plan(tx.project(), cab, &layout, &rules);
+    if !plan.unplaced.is_empty() {
+        let mut catalog = EnclosureCatalog::new();
+        catalog.add_starter();
+        let request = SizingRequest {
+            free_space: spec.cabinet.free_space,
+            duct_allowance: spec.cabinet.duct_allowance,
+            ambient_max: spec.cabinet.ambient_max_c,
+            inside_max: spec.cabinet.inside_max_c,
+            ..SizingRequest::default()
+        };
+        let rec = recommend(&sizing_devices(tx.project(), cab), &catalog, &request);
+        let reason = match rec.enclosure {
+            Some(size) => format!(
+                "the enclosure has no room left for the new devices. The smallest stock enclosure that holds all parts is {}; draw the board again to get it",
+                size.name
+            ),
+            None => "the enclosure has no room left for the new devices and no stock enclosure holds all parts; use a sub-board".to_owned(),
+        };
+        return Err(novo_core::ModelError::Refused {
+            what: "Circuit".into(),
+            reason,
+        });
+    }
+    novo_layout::model::apply_plan(tx, cab, &plan)?;
+    if !crate::gallery::routes_clean_for(tx.project(), cab) {
+        return Err(novo_core::ModelError::Refused {
+            what: "Circuit".into(),
+            reason: "the wires of the new circuit have no clean way through the enclosure; draw the board again".into(),
+        });
+    }
+    Ok(())
+}
+
+fn draw(tx: &mut Tx<'_>, spec: &Spec, append: bool) -> ModelResult<()> {
     let ex = &spec.example;
     let cab = format!("{}{}", ex.plant, ex.cabinet);
 
     let mut pots: BTreeMap<&str, PotentialId> = BTreeMap::new();
     for p in &ex.potentials {
-        pots.insert(&p.name, tx.add_potential(p.name.as_str(), kind(p.kind))?);
+        let existing = append
+            .then(|| {
+                tx.project()
+                    .potentials()
+                    .find(|x| x.name == p.name)
+                    .map(|x| x.id)
+            })
+            .flatten();
+        pots.insert(
+            &p.name,
+            match existing {
+                Some(id) => id,
+                None => tx.add_potential(p.name.as_str(), kind(p.kind))?,
+            },
+        );
     }
     let mut pages = BTreeMap::new();
     for p in &ex.pages {
@@ -155,7 +262,22 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
     }
     let mut strips = BTreeMap::new();
     for s in &ex.strips {
-        strips.insert(s.tag.as_str(), tx.add_terminal_strip(tag(&s.tag))?);
+        let existing = append
+            .then(|| {
+                let wanted = tag(&s.tag);
+                tx.project()
+                    .devices()
+                    .find(|d| d.kind == novo_core::DeviceKind::TerminalStrip && d.tag == wanted)
+                    .map(|d| d.id)
+            })
+            .flatten();
+        strips.insert(
+            s.tag.as_str(),
+            match existing {
+                Some(id) => id,
+                None => tx.add_terminal_strip(tag(&s.tag))?,
+            },
+        );
     }
     // PLC cards come first so their channels can be drawn on the pages.
     let mut cards: BTreeMap<&str, novo_core::DeviceId> = BTreeMap::new();
@@ -564,7 +686,19 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
         }
     }
     for s in &ex.strips {
-        style_strip(kit.tx, &mut parts, strips[s.tag.as_str()], s.blocks)?;
+        if append {
+            // The strip keeps its parts and grows to hold every terminal it has now.
+            let strip = strips[s.tag.as_str()];
+            let total = kit
+                .tx
+                .project()
+                .terminals()
+                .filter(|t| t.strip == strip)
+                .count();
+            crate::gallery::kit::size_strip(kit.tx, strip, total, 5.2)?;
+        } else {
+            style_strip(kit.tx, &mut parts, strips[s.tag.as_str()], s.blocks)?;
+        }
     }
     let cables: Vec<_> = kit
         .tx
