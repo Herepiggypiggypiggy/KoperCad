@@ -16,7 +16,9 @@ use super::bench::{Element, TankStation, ValveEl};
 use super::flow::{Diverter, End, FlowEl, Line, Source};
 use super::io::{IoImage, Plant};
 use super::process::Tank;
-use super::scene::{BeltGeometry, conveyor_scene, door_scene, tank_scene};
+use super::scene::{
+    BeltGeometry, ConveyorSignals, DoorSignals, TankSignals, conveyor_scene, door_scene, tank_scene,
+};
 
 /// Which training plant.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -59,6 +61,31 @@ pub struct Operator {
     pub momentary: bool,
 }
 
+/// One wired signal for the viewer's legend: name, address, direction, state.
+#[derive(Clone, Debug, PartialEq)]
+pub struct SignalRow {
+    pub name: &'static str,
+    pub address: &'static str,
+    /// An output of the PLC (a coil, a motor) rather than an input.
+    pub output: bool,
+    pub on: bool,
+}
+
+fn rows(
+    spec: &[(&'static str, &'static str, bool)],
+    inputs: &IoImage,
+    outputs: &IoImage,
+) -> Vec<SignalRow> {
+    spec.iter()
+        .map(|&(name, address, output)| SignalRow {
+            name,
+            address,
+            output,
+            on: if output { outputs } else { inputs }.bool_at(address),
+        })
+        .collect()
+}
+
 /// A training plant: the field side of a PLC plus what a viewer needs.
 pub trait Demo: Plant {
     fn kind(&self) -> DemoKind;
@@ -67,8 +94,11 @@ pub trait Demo: Plant {
     fn operators(&self) -> &'static [Operator];
     /// Operator inputs at power-up (NC buttons read TRUE while healthy).
     fn operator_defaults(&self) -> IoImage;
-    /// The scene of the present state; sensor items show the signals in `inputs`.
-    fn scene(&self, inputs: &IoImage) -> Scene;
+    /// The scene of the present state; sensors show the signals in `inputs`, actuators the
+    /// `outputs` the PLC wrote.
+    fn scene(&self, inputs: &IoImage, outputs: &IoImage) -> Scene;
+    /// Every wired signal with its state, for the legend beside the picture.
+    fn signals(&self, inputs: &IoImage, outputs: &IoImage) -> Vec<SignalRow>;
     /// A few live numbers for a status line: name and value text.
     fn status(&self) -> Vec<(String, String)>;
 }
@@ -132,11 +162,7 @@ pub struct Sorting {
 impl Sorting {
     pub fn new() -> Self {
         let mut line = Line::new(&[6.0], End::Sink);
-        line.diverters.push(Diverter {
-            x_m: 4.0,
-            active: false,
-            diverted: 0,
-        });
+        line.diverters.push(Diverter::new(4.0));
         let mut source = Source::new(3.0, 0.2, 1.0, 0.05);
         source.enable = Some("%QX0.0".into());
         source.every_other_length_m = Some(0.5);
@@ -172,6 +198,20 @@ impl Plant for Sorting {
 }
 
 impl Demo for Sorting {
+    fn signals(&self, inputs: &IoImage, outputs: &IoImage) -> Vec<SignalRow> {
+        rows(
+            &[
+                ("B1 photo-eye", "%IX0.0", false),
+                ("S1 start", "%IX0.1", false),
+                ("S2 stop (NC)", "%IX0.2", false),
+                ("M1 belt motor", "%QX0.0", true),
+                ("Y1 pusher", "%QX0.1", true),
+            ],
+            inputs,
+            outputs,
+        )
+    }
+
     fn kind(&self) -> DemoKind {
         DemoKind::SortingConveyor
     }
@@ -190,12 +230,13 @@ impl Demo for Sorting {
         i
     }
 
-    fn scene(&self, inputs: &IoImage) -> Scene {
-        conveyor_scene(
-            &self.belt.line,
-            &[(2.0, inputs.bool_at("%IX0.0"))],
-            BeltGeometry::default(),
-        )
+    fn scene(&self, inputs: &IoImage, outputs: &IoImage) -> Scene {
+        let sig = ConveyorSignals {
+            eye: inputs.bool_at("%IX0.0"),
+            motor: outputs.bool_at("%QX0.0"),
+            pusher: outputs.bool_at("%QX0.1"),
+        };
+        conveyor_scene(&self.belt.line, 2.0, sig, BeltGeometry::default())
     }
 
     fn status(&self) -> Vec<(String, String)> {
@@ -307,6 +348,22 @@ impl Plant for TankPump {
 }
 
 impl Demo for TankPump {
+    fn signals(&self, inputs: &IoImage, outputs: &IoImage) -> Vec<SignalRow> {
+        rows(
+            &[
+                ("S1 low level", "%IX0.0", false),
+                ("S2 high level", "%IX0.1", false),
+                ("S3 auto", "%IX0.3", false),
+                ("S4 draw off", "%IX0.4", false),
+                ("M1 pump", "%QX0.0", true),
+                ("Y1 outlet valve", "%QX0.1", true),
+                ("H1 alarm", "%QX0.2", true),
+            ],
+            inputs,
+            outputs,
+        )
+    }
+
     fn kind(&self) -> DemoKind {
         DemoKind::TankAndPump
     }
@@ -323,8 +380,19 @@ impl Demo for TankPump {
         IoImage::new()
     }
 
-    fn scene(&self, _inputs: &IoImage) -> Scene {
-        tank_scene(&self.station.tank, &self.station.pump, &self.station.outlet)
+    fn scene(&self, inputs: &IoImage, outputs: &IoImage) -> Scene {
+        let sig = TankSignals {
+            low: inputs.bool_at("%IX0.0"),
+            high: inputs.bool_at("%IX0.1"),
+            pump: outputs.bool_at("%QX0.0"),
+            outlet: outputs.bool_at("%QX0.1"),
+        };
+        tank_scene(
+            &self.station.tank,
+            &self.station.pump,
+            &self.station.outlet,
+            sig,
+        )
     }
 
     fn status(&self) -> Vec<(String, String)> {
@@ -421,6 +489,20 @@ impl Plant for Door {
 }
 
 impl Demo for Door {
+    fn signals(&self, inputs: &IoImage, outputs: &IoImage) -> Vec<SignalRow> {
+        rows(
+            &[
+                ("B1 closed", "%IX0.0", false),
+                ("B2 open", "%IX0.1", false),
+                ("S1 request", "%IX0.2", false),
+                ("B3 light barrier", "%IX0.3", false),
+                ("M1 door drive", "%QX0.0", true),
+            ],
+            inputs,
+            outputs,
+        )
+    }
+
     fn kind(&self) -> DemoKind {
         DemoKind::SlidingDoor
     }
@@ -437,13 +519,14 @@ impl Demo for Door {
         IoImage::new()
     }
 
-    fn scene(&self, inputs: &IoImage) -> Scene {
-        door_scene(
-            self.leaf.opening(),
-            DOOR_TRAVEL_MM,
-            inputs.bool_at("%IX0.0"),
-            inputs.bool_at("%IX0.1"),
-        )
+    fn scene(&self, inputs: &IoImage, outputs: &IoImage) -> Scene {
+        let sig = DoorSignals {
+            closed: inputs.bool_at("%IX0.0"),
+            open: inputs.bool_at("%IX0.1"),
+            barrier: inputs.bool_at("%IX0.3"),
+            drive: outputs.bool_at("%QX0.0"),
+        };
+        door_scene(self.leaf.opening(), DOOR_TRAVEL_MM, sig)
     }
 
     fn status(&self) -> Vec<(String, String)> {
@@ -511,8 +594,12 @@ impl CoSim {
         &self.last_outputs
     }
 
+    pub fn signals(&self) -> Vec<SignalRow> {
+        self.demo.signals(&self.inputs(), &self.last_outputs)
+    }
+
     pub fn scene(&self) -> Scene {
-        self.demo.scene(&self.inputs())
+        self.demo.scene(&self.inputs(), &self.last_outputs)
     }
 
     /// One scan and the plant for as long as the scan's period lasted.
@@ -683,13 +770,27 @@ mod tests {
                 .find(|i| i.id.raw == crate::plant::scene::raw::SWITCH)
                 .and_then(|i| i.tint)
         };
-        assert_eq!(sw(&closed), Some(crate::plant::scene::colour::BEAM_BLOCKED));
+        // Closed end switch is on while the door is shut, off once it moves.
+        assert_eq!(sw(&closed), Some(crate::plant::scene::colour::LIT));
         press(&mut sim, "%IX0.2", 0.05);
         sim.advance(1.0);
-        assert_eq!(
-            sw(&sim.scene()),
-            Some(crate::plant::scene::colour::BEAM_CLEAR)
-        );
+        assert_eq!(sw(&sim.scene()), Some(crate::plant::scene::colour::DARK));
+    }
+
+    #[test]
+    fn the_legend_lists_every_wired_signal_with_its_state() {
+        let mut sim = CoSim::new(DemoKind::SortingConveyor).unwrap();
+        press(&mut sim, "%IX0.1", 0.1);
+        sim.advance(1.0);
+        let rows = sim.signals();
+        let motor = rows.iter().find(|r| r.address == "%QX0.0").unwrap();
+        assert!(motor.on && motor.output);
+        let stop = rows.iter().find(|r| r.address == "%IX0.2").unwrap();
+        assert!(stop.on, "NC stop reads TRUE while healthy");
+        for kind in DemoKind::ALL {
+            let sim = CoSim::new(kind).unwrap();
+            assert!(sim.signals().len() >= 5);
+        }
     }
 
     #[test]

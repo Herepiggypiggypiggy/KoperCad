@@ -56,6 +56,8 @@ pub struct Section {
     pub speed_m_s: f64,
     /// Products longer than this jam at the start of the section.
     pub max_product_m: Option<f64>,
+    /// How far the belt surface has run, m (drives the moving cleats in the picture).
+    pub travelled_m: f64,
 }
 
 /// A stopper (blocking cylinder) at a position: while extended no leading edge passes it.
@@ -71,6 +73,19 @@ pub struct Diverter {
     pub x_m: f64,
     pub active: bool,
     pub diverted: u32,
+    /// How far the pusher has moved out, `0.0` home to `1.0` out (takes 0.3 s each way).
+    pub extension: f64,
+}
+
+impl Diverter {
+    pub fn new(x_m: f64) -> Self {
+        Self {
+            x_m,
+            active: false,
+            diverted: 0,
+            extension: 0.0,
+        }
+    }
 }
 
 /// What the end of the line does.
@@ -125,6 +140,7 @@ impl Line {
                     end_m: x + len,
                     speed_m_s: 0.0,
                     max_product_m: None,
+                    travelled_m: 0.0,
                 };
                 x += len;
                 s
@@ -213,6 +229,17 @@ impl Line {
         let mut any_moving = false;
         let mut any_blocked = false;
         let length = self.length_m();
+        for s in &mut self.sections {
+            s.travelled_m += s.speed_m_s * dt_s;
+        }
+        for d in &mut self.diverters {
+            let step = dt_s / 0.3;
+            d.extension = if d.active {
+                (d.extension + step).min(1.0)
+            } else {
+                (d.extension - step).max(0.0)
+            };
+        }
         let mut ahead_rear: Option<f64> = None;
         let mut diverted_now: Vec<(usize, usize)> = Vec::new();
 
@@ -633,11 +660,7 @@ mod tests {
     #[test]
     fn a_diverter_takes_one_product_and_lets_the_rest_pass() {
         let mut l = belt(6.0, 0.5, End::Sink);
-        l.diverters.push(Diverter {
-            x_m: 3.0,
-            active: false,
-            diverted: 0,
-        });
+        l.diverters.push(Diverter::new(3.0));
         for step in 0..3000 {
             if step % 100 == 0 && step < 1000 {
                 l.try_spawn(0.2, 1.0, 1, 0.0);

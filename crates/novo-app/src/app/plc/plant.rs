@@ -10,7 +10,7 @@ use std::sync::Arc;
 use eframe::egui;
 use novo_examples::plant::demo::{CoSim, DemoKind};
 use novo_theme::widgets;
-use novo_view3d::camera::ViewPreset;
+use novo_view3d::camera::{Camera, ViewPreset};
 use novo_view3d::palette::View3dTheme;
 use novo_view3d::widget::{View3d, ViewOptions};
 use novo_view3d::{Look, MeshLibrary};
@@ -35,6 +35,8 @@ pub(in crate::app) struct PlantRun {
     view: View3d,
     library: Arc<MeshLibrary>,
     fit: bool,
+    /// The size the picture had when it was last fitted, to fit again when the window is resized.
+    fitted_for: egui::Vec2,
 }
 
 impl Default for PlantRun {
@@ -49,8 +51,9 @@ impl Default for PlantRun {
             speed: 1.0,
             error: None,
             view: View3d::new(VIEW_ID),
-            library: Arc::new(MeshLibrary::new()),
+            library: novo_examples::plant::scene::shared_library(),
             fit: true,
+            fitted_for: egui::Vec2::ZERO,
         }
     }
 }
@@ -82,6 +85,29 @@ impl PlantRun {
     }
 }
 
+/// The standing camera of each plant: an angle that shows its length (belt, door) or all sides
+/// (tank), fitted so the plant fills the picture.
+fn camera_for(kind: DemoKind, bounds: &novo_view3d::Aabb, aspect: f32) -> Camera {
+    let (yaw, pitch) = ViewPreset::Iso.angles();
+    let mut cam = Camera::default();
+    match kind {
+        DemoKind::SortingConveyor => {
+            cam.yaw = yaw * 0.55;
+            cam.pitch = pitch * 0.85;
+        }
+        DemoKind::SlidingDoor => {
+            cam.yaw = yaw * 0.6;
+            cam.pitch = pitch * 0.6;
+        }
+        DemoKind::TankAndPump => {
+            cam.yaw = yaw;
+            cam.pitch = pitch;
+        }
+    }
+    cam.fit_between(bounds, aspect, 0.0, 0.0);
+    cam
+}
+
 impl NovoApp {
     pub(in crate::app) fn plant_window(&mut self, ctx: &egui::Context) {
         if !self.wb.live.plc.plant.open {
@@ -97,7 +123,7 @@ impl NovoApp {
         {
             sim.advance(frame_s * p.speed);
         }
-        crate::app::panel::dialog(ctx, "Training plant", [760.0, 700.0])
+        crate::app::panel::dialog(ctx, "Training plant", [980.0, 820.0])
             .open(crate::app::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
                 ui.horizontal(|ui| {
@@ -172,6 +198,19 @@ impl NovoApp {
                             .collect::<Vec<_>>();
                         ui.weak(format!("outputs on: {}", if outs.is_empty() { "none".into() } else { outs.join(" ") }));
                     });
+                    ui.horizontal_wrapped(|ui| {
+                        for row in sim.signals() {
+                            let (dot, colour) = if row.on {
+                                ("\u{25CF}", egui::Color32::from_rgb(70, 210, 110))
+                            } else {
+                                ("\u{25CB}", ui.visuals().weak_text_color())
+                            };
+                            ui.label(egui::RichText::new(dot).color(colour));
+                            let kind = if row.output { "out" } else { "in" };
+                            ui.label(format!("{} {} ({kind})", row.name, row.address));
+                            ui.add_space(6.0);
+                        }
+                    });
                     let scene = {
                         let mut s = sim.scene();
                         s.revision = sim.controller.runtime().scans();
@@ -179,17 +218,18 @@ impl NovoApp {
                         Arc::new(s)
                     };
                     let now = ui.input(|i| i.time);
-                    if std::mem::take(&mut p.fit) {
-                        let preset = match p.kind {
-                            // A long belt and a door read best seen from the side.
-                            DemoKind::SortingConveyor | DemoKind::SlidingDoor => ViewPreset::Front,
-                            DemoKind::TankAndPump => ViewPreset::Iso,
-                        };
-                        p.view.go_to_bounds(preset, &scene.bounds(), now, reduced);
+                    let height = (ui.available_height() - 190.0).max(300.0);
+                    let size = egui::vec2(ui.available_width(), height);
+                    // Fitted to the plant at an angle; fitted again when the window is resized.
+                    if p.fit || (size - p.fitted_for).abs().max_elem() > 2.0 {
+                        p.fit = false;
+                        p.fitted_for = size;
+                        let aspect = size.x / size.y.max(1.0);
+                        p.view
+                            .go_to_camera(camera_for(p.kind, &scene.bounds(), aspect), now, reduced);
                     }
                     let theme = if dark { View3dTheme::Dark } else { View3dTheme::Light };
-                    let height = (ui.available_height() - 220.0).max(260.0);
-                    ui.allocate_ui(egui::vec2(ui.available_width(), height), |ui| {
+                    ui.allocate_ui(size, |ui| {
                         p.view.show(
                             ui,
                             &scene,
@@ -207,12 +247,12 @@ impl NovoApp {
                 }
                 egui::ScrollArea::vertical()
                     .id_salt("plant_text")
-                    .max_height(200.0)
+                    .max_height(120.0)
                     .show(ui, |ui| {
                         ui.add(
                             egui::TextEdit::multiline(&mut p.text)
                                 .code_editor()
-                                .desired_rows(8)
+                                .desired_rows(5)
                                 .desired_width(f32::INFINITY),
                         );
                     });
