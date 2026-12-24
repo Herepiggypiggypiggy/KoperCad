@@ -124,9 +124,17 @@ pub(super) fn set(ctx: &egui::Context, name: &str, slot: Option<Slot>) {
         // The person floated it: a window that docks by default stays out.
         None => floated.push(name.to_owned()),
     }
+    let lesson = lesson_card_shown(ctx);
     ctx.data_mut(|d| {
         d.insert_persisted(list_id(), all);
         d.insert_persisted(floated_id(), floated);
+        // The lesson's own list: a float made now counts for the rest of this lesson only.
+        let mut in_lesson: Vec<String> = d.get_temp(floated_lesson_id()).unwrap_or_default();
+        in_lesson.retain(|n| n != name);
+        if lesson && slot.is_none() {
+            in_lesson.push(name.to_owned());
+        }
+        d.insert_temp(floated_lesson_id(), in_lesson);
     });
     ctx.request_repaint();
 }
@@ -162,7 +170,27 @@ fn floated_list(ctx: &egui::Context) -> Vec<String> {
 /// Whether the person floated the window `name` on purpose (the float button
 /// of its pane): a window that docks by default then stays floating.
 pub(super) fn was_floated(ctx: &egui::Context, name: &str) -> bool {
+    if lesson_card_shown(ctx) {
+        // During a lesson only a float made in this lesson counts: a window the person floated
+        // in earlier work (the Inspector, say) would otherwise float over the drawing the step
+        // works in and the lesson card would lose its room.
+        return ctx
+            .data(|d| d.get_temp::<Vec<String>>(floated_lesson_id()))
+            .unwrap_or_default()
+            .iter()
+            .any(|n| n == name);
+    }
     floated_list(ctx).iter().any(|n| n == name)
+}
+
+fn floated_lesson_id() -> egui::Id {
+    egui::Id::new("dock_floated_in_lesson")
+}
+
+/// Whether the Learn card is docked and was drawn last pass: a lesson is running.
+fn lesson_card_shown(ctx: &egui::Context) -> bool {
+    slot_of(ctx, "lesson_card")
+        .is_some_and(|slot| shown_before(ctx, slot).iter().any(|n| n == "lesson_card"))
 }
 
 fn default_id() -> egui::Id {
@@ -2835,6 +2863,25 @@ mod tests {
         set_pane_height(&ctx, "modal:plc_card", Some(400.0));
         open_at(&ctx, "modal:plc_card", 520.0);
         assert_eq!(pane_height(&ctx, "modal:plc_card"), 400.0);
+    }
+
+    #[test]
+    fn a_float_from_earlier_work_does_not_keep_a_window_floating_during_a_lesson() {
+        let ctx = egui::Context::default();
+        // The person floated the Inspector in earlier work.
+        set(&ctx, "inspector", Some(Slot::Right));
+        set(&ctx, "inspector", None);
+        assert!(was_floated(&ctx, "inspector"));
+        // A lesson runs: the card is docked and was drawn last pass.
+        set(&ctx, "lesson_card", Some(Slot::Right));
+        ctx.data_mut(|d| {
+            d.insert_temp(shown_id(Slot::Right, true), vec!["lesson_card".to_owned()]);
+        });
+        assert!(!was_floated(&ctx, "inspector"), "docks again in the lesson");
+        // A float made in the lesson stays until the lesson ends.
+        set(&ctx, "inspector", Some(Slot::Right));
+        set(&ctx, "inspector", None);
+        assert!(was_floated(&ctx, "inspector"));
     }
 
     #[test]

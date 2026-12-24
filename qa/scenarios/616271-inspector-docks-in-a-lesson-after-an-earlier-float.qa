@@ -1,0 +1,23 @@
+@title The Inspector docks in a lesson although it was floated in earlier work (1366x768)
+@area Learn
+@sizes 1366x768
+# The person floated the Inspector once; that saved float must not keep it floating over the drawing while a lesson runs.
+open_starter_example
+wait 30
+click_device -F1
+wait 40
+click_text "Float this panel"
+wait 30
+shot floated-before-lesson
+key ctrl+k
+wait 4
+text "Fault: the pump will not start"
+wait 6
+key Enter
+wait 40
+expect "Switch the live view on"
+click_device -K1
+wait 40
+shot lesson-with-inspector
+check_layout
+expect "Dock at the left edge"
