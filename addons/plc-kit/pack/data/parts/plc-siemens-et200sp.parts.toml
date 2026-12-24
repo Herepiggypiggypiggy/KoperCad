@@ -1,0 +1,876 @@
+# PLC module rows, Siemens ET 200SP, its CPUs and BaseUnits (schema: docs/parts/plc-modules.md).
+# Every technical value was read from the Siemens data sheet named in the row; nothing is estimated.
+# A value a data sheet does not state is left out. Lifecycle "phasing_out" is what the sheet marks as spare part.
+format = 1
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7510-1DJ01-0AB0"
+type_number = "CPU 1510SP-1 PN"
+description = "SIMATIC CPU 1510SP-1 PN for ET 200SP, central processing unit with work memory 100 KB for program and 750 KB for data, 1st interface: PROFINET IRT with 3-port switch"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "CPU"]
+dimensions = { width_mm = 100.0, height_mm = 117.0, depth_mm = 75.0 }
+data = { plc_role = "cpu", plc_family = "siemens-s7-1500", supply_current_a = 0.6, supply_voltage_v = 24.0, supply_current_max_a = 0.9, backplane_supply_w = 8.75, power_loss_w = 5.6, max_ambient_c = 60.0, max_nodes = 64, max_modules = 80, bus_protocol = "profinet" }
+sources = { plc_role = "typed", plc_family = "typed", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_supply_w = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", max_nodes = "maker_datasheet", max_modules = "maker_datasheet", bus_protocol = "maker_datasheet" }
+lifecycle = "phasing_out"
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7510-1DJ01-0AB0 dated 12/1/2025: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7510-1DJ01-0AB0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7510-1DK03-0AB0"
+type_number = "CPU 1510SP-1 PN"
+description = "SIMATIC CPU 1510SP-1 PN for ET 200SP, central processing unit with 200 KB work memory for program and 1 MB for data, 1st interface: PROFINET IRT with 3-port switch"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "CPU"]
+dimensions = { width_mm = 100.0, height_mm = 117.0, depth_mm = 75.0 }
+data = { plc_role = "cpu", plc_family = "siemens-s7-1500", supply_current_a = 0.48, supply_voltage_v = 24.0, supply_current_max_a = 0.7, backplane_supply_w = 8.05, power_loss_w = 3.5, max_ambient_c = 60.0, max_nodes = 128, max_modules = 82, bus_protocol = "profinet" }
+sources = { plc_role = "typed", plc_family = "typed", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_supply_w = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", max_nodes = "maker_datasheet", max_modules = "maker_datasheet", bus_protocol = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7510-1DK03-0AB0 dated 5/21/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7510-1DK03-0AB0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7510-1SJ01-0AB0"
+type_number = "CPU 1510SP F-1 PN"
+description = "SIMATIC CPU 1510SP F-1 PN for ET 200SP, central processing unit with work memory 150 KB for program and 750 KB for data, 1st interface: PROFINET IRT with 3-port switch"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "fail-safe", "CPU"]
+dimensions = { width_mm = 100.0, height_mm = 117.0, depth_mm = 75.0 }
+data = { plc_role = "cpu", plc_family = "siemens-s7-1500", supply_current_a = 0.6, supply_voltage_v = 24.0, supply_current_max_a = 0.9, backplane_supply_w = 8.75, power_loss_w = 5.6, max_ambient_c = 60.0, max_nodes = 64, max_modules = 80, bus_protocol = "profinet" }
+sources = { plc_role = "typed", plc_family = "typed", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_supply_w = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", max_nodes = "maker_datasheet", max_modules = "maker_datasheet", bus_protocol = "maker_datasheet" }
+lifecycle = "phasing_out"
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7510-1SJ01-0AB0 dated 12/1/2025: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7510-1SJ01-0AB0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7510-1SK03-0AB0"
+type_number = "CPU 1510SP F-1 PN"
+description = "SIMATIC CPU 1510SP F-1 PN for ET 200SP, central processing unit with 300 KB work memory for program and 1 MB for data, 1st interface: PROFINET IRT with 3-port switch"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "fail-safe", "CPU"]
+dimensions = { width_mm = 100.0, height_mm = 117.0, depth_mm = 75.0 }
+data = { plc_role = "cpu", plc_family = "siemens-s7-1500", supply_current_a = 0.48, supply_voltage_v = 24.0, supply_current_max_a = 0.7, backplane_supply_w = 8.05, power_loss_w = 3.5, max_ambient_c = 60.0, max_nodes = 128, max_modules = 82, bus_protocol = "profinet" }
+sources = { plc_role = "typed", plc_family = "typed", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_supply_w = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", max_nodes = "maker_datasheet", max_modules = "maker_datasheet", bus_protocol = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7510-1SK03-0AB0 dated 5/21/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7510-1SK03-0AB0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7512-1CK01-0AB0"
+type_number = "CPU 1512C-1 PN"
+description = "SIMATIC S7-1500 compact CPU CPU 1512C-1 PN, central processing unit with work memory 250 KB for program and 1 MB for data, 32 digital inputs, 32 digital outputs, 5 analog inputs"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "CPU"]
+dimensions = { width_mm = 110.0, height_mm = 147.0, depth_mm = 129.0 }
+data = { plc_role = "cpu", plc_family = "siemens-s7-1500", "plc.channels" = "DI32 DQ32 AI5 AQ2", supply_current_a = 0.8, supply_voltage_v = 24.0, supply_current_max_a = 1.0, backplane_power_w = 9.0, backplane_supply_w = 10.0, channel_current_a = 0.5, group_current_a = 8.0, power_loss_w = 15.2, max_ambient_c = 60.0, max_nodes = 128, max_modules = 32, bus_protocol = "profinet" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_power_w = "maker_datasheet", backplane_supply_w = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", max_nodes = "maker_datasheet", max_modules = "maker_datasheet", bus_protocol = "maker_datasheet" }
+lifecycle = "phasing_out"
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7512-1CK01-0AB0 dated 5/20/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7512-1CK01-0AB0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7512-1DK01-0AB0"
+type_number = "CPU 1512SP-1 PN"
+description = "SIMATIC CPU 1512SP-1 PN for ET 200SP, central processing unit with work memory 200 KB for program and 1 MB for data, 1st interface: PROFINET IRT with 3-port switch"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "CPU"]
+dimensions = { width_mm = 100.0, height_mm = 117.0, depth_mm = 75.0 }
+data = { plc_role = "cpu", plc_family = "siemens-s7-1500", supply_current_a = 0.6, supply_voltage_v = 24.0, supply_current_max_a = 0.9, backplane_supply_w = 8.75, power_loss_w = 5.6, max_ambient_c = 60.0, max_nodes = 128, max_modules = 80, bus_protocol = "profinet" }
+sources = { plc_role = "typed", plc_family = "typed", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_supply_w = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", max_nodes = "maker_datasheet", max_modules = "maker_datasheet", bus_protocol = "maker_datasheet" }
+lifecycle = "phasing_out"
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7512-1DK01-0AB0 dated 12/1/2025: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7512-1DK01-0AB0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7512-1DM03-0AB0"
+type_number = "CPU 1512SP-1 PN"
+description = "SIMATIC CPU 1512SP-1 PN for ET 200SP, central processing unit with 400 KB work memory for program and 2 MB for data, 1st interface: PROFINET IRT with 3-port switch"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "CPU"]
+dimensions = { width_mm = 100.0, height_mm = 117.0, depth_mm = 75.0 }
+data = { plc_role = "cpu", plc_family = "siemens-s7-1500", supply_current_a = 0.48, supply_voltage_v = 24.0, supply_current_max_a = 0.7, backplane_supply_w = 8.05, power_loss_w = 3.4, max_ambient_c = 60.0, max_nodes = 128, max_modules = 82, bus_protocol = "profinet" }
+sources = { plc_role = "typed", plc_family = "typed", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_supply_w = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", max_nodes = "maker_datasheet", max_modules = "maker_datasheet", bus_protocol = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7512-1DM03-0AB0 dated 9/21/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7512-1DM03-0AB0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7512-1SK01-0AB0"
+type_number = "CPU 1512SP F-1 PN"
+description = "SIMATIC CPU 1512SP F-1 PN for ET 200SP, central processing unit with work memory 300 KB for program and 1 MB for data, 1st interface: PROFINET IRT with 3-port switch"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "fail-safe", "CPU"]
+dimensions = { width_mm = 100.0, height_mm = 117.0, depth_mm = 75.0 }
+data = { plc_role = "cpu", plc_family = "siemens-s7-1500", supply_current_a = 0.6, supply_voltage_v = 24.0, supply_current_max_a = 0.9, backplane_supply_w = 8.75, power_loss_w = 5.6, max_ambient_c = 60.0, max_nodes = 128, max_modules = 80, bus_protocol = "profinet" }
+sources = { plc_role = "typed", plc_family = "typed", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_supply_w = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", max_nodes = "maker_datasheet", max_modules = "maker_datasheet", bus_protocol = "maker_datasheet" }
+lifecycle = "phasing_out"
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7512-1SK01-0AB0 dated 12/1/2025: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7512-1SK01-0AB0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7512-1SM03-0AB0"
+type_number = "CPU 1512SP F-1 PN"
+description = "SIMATIC CPU 1512SP F-1 PN for ET 200SP, central processing unit with 600 KB work memory for program and 2 MB for data, 1st interface: PROFINET IRT with 3-port switch"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "fail-safe", "CPU"]
+dimensions = { width_mm = 100.0, height_mm = 117.0, depth_mm = 75.0 }
+data = { plc_role = "cpu", plc_family = "siemens-s7-1500", supply_current_a = 0.48, supply_voltage_v = 24.0, supply_current_max_a = 0.7, backplane_supply_w = 8.05, power_loss_w = 3.5, max_ambient_c = 60.0, max_nodes = 128, max_modules = 82, bus_protocol = "profinet" }
+sources = { plc_role = "typed", plc_family = "typed", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_supply_w = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", max_nodes = "maker_datasheet", max_modules = "maker_datasheet", bus_protocol = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7512-1SM03-0AB0 dated 5/21/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7512-1SM03-0AB0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7514-2DN03-0AB0"
+type_number = "CPU 1514SP-2 PN"
+description = "SIMATIC CPU 1514SP-2 PN for ET 200SP, central processing unit with 600 KB work memory for program and 3.5 MB for data, 1st interface: PROFINET IRT with 2-port switch"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "CPU"]
+dimensions = { width_mm = 100.0, height_mm = 117.0, depth_mm = 75.0 }
+data = { plc_role = "cpu", plc_family = "siemens-s7-1500", supply_current_a = 0.48, supply_voltage_v = 24.0, supply_current_max_a = 0.7, backplane_supply_w = 8.05, power_loss_w = 3.5, max_ambient_c = 60.0, max_nodes = 256, max_modules = 82, bus_protocol = "profinet" }
+sources = { plc_role = "typed", plc_family = "typed", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_supply_w = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", max_nodes = "maker_datasheet", max_modules = "maker_datasheet", bus_protocol = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7514-2DN03-0AB0 dated 5/21/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7514-2DN03-0AB0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7514-2SN03-0AB0"
+type_number = "CPU 1514SP F-2 PN"
+description = "SIMATIC CPU 1514SP F-2 PN for ET 200SP, central processing unit with 900 KB work memory for program and 3.5 MB for data, 1st interface: PROFINET IRT with 2-port switch"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "fail-safe", "CPU"]
+dimensions = { width_mm = 100.0, height_mm = 117.0, depth_mm = 75.0 }
+data = { plc_role = "cpu", plc_family = "siemens-s7-1500", supply_current_a = 0.48, supply_voltage_v = 24.0, supply_current_max_a = 0.7, backplane_supply_w = 8.05, power_loss_w = 3.5, max_ambient_c = 60.0, max_nodes = 256, max_modules = 82, bus_protocol = "profinet" }
+sources = { plc_role = "typed", plc_family = "typed", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_supply_w = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", max_nodes = "maker_datasheet", max_modules = "maker_datasheet", bus_protocol = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7514-2SN03-0AB0 dated 5/21/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7514-2SN03-0AB0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7131-6BF00-0CA0"
+type_number = "DI 8x24 V DC HF"
+description = "SIMATIC ET 200SP, digital input module, DI 8x 24 V DC High Feature, input type 3 (IEC 61131), sink input, (PNP, sink input) Packing unit: 1 unit, suitable for BU type A0"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "digital input module"]
+dimensions = { width_mm = 15.0, height_mm = 73.0, depth_mm = 58.0 }
+data = { plc_role = "di", plc_family = "siemens-s7-1500", "plc.channels" = "DI8", supply_current_a = 0.02, supply_voltage_v = 24.0, supply_current_max_a = 0.039, power_loss_w = 1.5, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+accessories = [{ part = { manufacturer = "Siemens", order_number = "6ES7193-6BP00-0BA0" }, quantity = 1 }]
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7131-6BF00-0CA0 dated 2/1/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7131-6BF00-0CA0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7131-6BF00-0DA0"
+type_number = "DI 8x24 V DC HS"
+description = "SIMATIC ET 200SP, digital input module, DI 8x 24 V DC High Speed, Pack quantity: 1 unit, three alternative operating modes: DI, Oversampling, 4x counters, suitable for BU type A0"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "digital input module"]
+dimensions = { width_mm = 15.0, height_mm = 73.0, depth_mm = 58.0 }
+data = { plc_role = "di", plc_family = "siemens-s7-1500", "plc.channels" = "DI8", supply_current_a = 0.07, supply_voltage_v = 24.0, supply_current_max_a = 0.07, power_loss_w = 1.5, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+accessories = [{ part = { manufacturer = "Siemens", order_number = "6ES7193-6BP00-0BA0" }, quantity = 1 }]
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7131-6BF00-0DA0 dated 3/10/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7131-6BF00-0DA0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7131-6BF01-0AA0"
+type_number = "DI 8x24VDC BA"
+description = "SIMATIC ET 200SP, Digital input module, DI 8x 24V DC Basic, type 2 (IEC 61131), sink input, (PNP, P-reading), Packing unit: 1 piece, fits to BU-type A0, Colour Code CC01"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "digital input module"]
+dimensions = { width_mm = 15.0, height_mm = 73.0, depth_mm = 58.0 }
+data = { plc_role = "di", plc_family = "siemens-s7-1500", "plc.channels" = "DI8", supply_current_a = 0.07, supply_voltage_v = 24.0, supply_current_max_a = 0.07, power_loss_w = 1.6, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+accessories = [{ part = { manufacturer = "Siemens", order_number = "6ES7193-6BP00-0BA0" }, quantity = 1 }]
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7131-6BF01-0AA0 dated 2/1/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7131-6BF01-0AA0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7131-6BF01-0BA0"
+type_number = "DI 8x24 VDC ST"
+description = "SIMATIC ET 200SP, Digital input module, DI 8x 24V DC Standard, type 3 (IEC 61131), sink input, (PNP, P-reading), Packing unit: 1 piece, fits to BU-type A0, Colour Code CC01"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "digital input module"]
+dimensions = { width_mm = 15.0, height_mm = 73.0, depth_mm = 58.0 }
+data = { plc_role = "di", plc_family = "siemens-s7-1500", "plc.channels" = "DI8", supply_current_a = 0.05, supply_voltage_v = 24.0, supply_current_max_a = 0.05, power_loss_w = 1.0, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+accessories = [{ part = { manufacturer = "Siemens", order_number = "6ES7193-6BP00-0BA0" }, quantity = 1 }]
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7131-6BF01-0BA0 dated 3/10/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7131-6BF01-0BA0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7131-6BH01-0BA0"
+type_number = "DI 16x24VDC ST"
+description = "SIMATIC ET 200SP, Digital input module, DI 16x 24V DC Standard, type 3 (IEC 61131), sink input, (PNP, P-reading), Packing unit: 1 Piece, fits to BU-type A0, Colour Code CC00"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "digital input module"]
+dimensions = { width_mm = 15.0, height_mm = 73.0, depth_mm = 58.0 }
+data = { plc_role = "di", plc_family = "siemens-s7-1500", "plc.channels" = "DI16", supply_current_a = 0.09, supply_voltage_v = 24.0, supply_current_max_a = 0.09, power_loss_w = 1.7, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+accessories = [{ part = { manufacturer = "Siemens", order_number = "6ES7193-6BP00-0BA0" }, quantity = 1 }]
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7131-6BH01-0BA0 dated 2/1/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7131-6BH01-0BA0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7131-6FD01-0BB1"
+type_number = "DI 4x120...230VAC ST"
+description = "SIMATIC ET 200SP, Digital input module, DI 4x 120..230V AC Standard, type 3 (IEC 61131), Packing unit: 1 piece, fits to BU-type B1, Colour Code CC41, module diagnostics"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "digital input module"]
+dimensions = { width_mm = 20.0, height_mm = 73.0, depth_mm = 58.0 }
+data = { plc_role = "di", plc_family = "siemens-s7-1500", "plc.channels" = "DI4", supply_current_a = 0.01, supply_voltage_v = 24.0, supply_current_max_a = 0.054, power_loss_w = 1.0, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+accessories = [{ part = { manufacturer = "Siemens", order_number = "6ES7193-6BP20-0BB1" }, quantity = 1 }]
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7131-6FD01-0BB1 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7131-6FD01-0BB1&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7132-6BD20-0BA0"
+type_number = "DQ 4x24 V DC/2 A ST"
+description = "SIMATIC ET 200SP, digital output module, DQ 4x 24VDC/2A Standard, suitable for BU type A0, Color code CC02, Module diagnostics"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "digital output module"]
+dimensions = { width_mm = 15.0, height_mm = 73.0, depth_mm = 58.0 }
+data = { plc_role = "dq", plc_family = "siemens-s7-1500", "plc.channels" = "DQ4", supply_current_a = 0.06, supply_voltage_v = 24.0, supply_current_max_a = 0.06, channel_current_a = 2.0, power_loss_w = 1.0, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+accessories = [{ part = { manufacturer = "Siemens", order_number = "6ES7193-6BP00-0BA0" }, quantity = 1 }]
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7132-6BD20-0BA0 dated 3/10/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7132-6BD20-0BA0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7132-6BD20-0CA0"
+type_number = "DQ 4x DC 24 V/2 A HF"
+description = "SIMATIC ET 200SP, digital output module, DQ 4x 24VDC/2A High Feature, suitable for BU type A0, Color code CC02, channel diagnostics"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "digital output module"]
+dimensions = { width_mm = 15.0, height_mm = 73.0, depth_mm = 58.0 }
+data = { plc_role = "dq", plc_family = "siemens-s7-1500", "plc.channels" = "DQ4", supply_current_a = 0.028, supply_voltage_v = 24.0, supply_current_max_a = 0.028, channel_current_a = 2.0, power_loss_w = 1.0, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+accessories = [{ part = { manufacturer = "Siemens", order_number = "6ES7193-6BP00-0BA0" }, quantity = 1 }]
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7132-6BD20-0CA0 dated 10/23/2025: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7132-6BD20-0CA0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7132-6BF00-0CA0"
+type_number = "DQ 8x24 V DC/0.5 A HF"
+description = "SIMATIC ET 200SP, digital output module, DQ 8x 24VDC/0.5A High Feature, source output PNP, source output, Packing unit: 1 unit, suitable for BU type A0, color code CC02"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "digital output module"]
+dimensions = { width_mm = 15.0, height_mm = 73.0, depth_mm = 58.0 }
+data = { plc_role = "dq", plc_family = "siemens-s7-1500", "plc.channels" = "DQ8", supply_current_a = 0.028, supply_voltage_v = 24.0, supply_current_max_a = 0.028, channel_current_a = 0.5, power_loss_w = 1.0, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+accessories = [{ part = { manufacturer = "Siemens", order_number = "6ES7193-6BP00-0BA0" }, quantity = 1 }]
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7132-6BF00-0CA0 dated 2/1/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7132-6BF00-0CA0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7132-6BF01-0AA0"
+type_number = "DQ 8x24VDC/0.5A BA"
+description = "SIMATIC ET 200SP, Digital output module, DQ 8x 24V DC/0,5A Basic, Source output (PNP,P-switching) Packing unit: 1 piece, fits to BU-type A0, Colour Code CC02"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "digital output module"]
+dimensions = { width_mm = 15.0, height_mm = 73.0, depth_mm = 58.0 }
+data = { plc_role = "dq", plc_family = "siemens-s7-1500", "plc.channels" = "DQ8", supply_current_a = 0.045, supply_voltage_v = 24.0, supply_current_max_a = 0.045, channel_current_a = 0.5, power_loss_w = 1.0, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+accessories = [{ part = { manufacturer = "Siemens", order_number = "6ES7193-6BP00-0BA0" }, quantity = 1 }]
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7132-6BF01-0AA0 dated 2/1/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7132-6BF01-0AA0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7132-6BF01-0BA0"
+type_number = "DQ 8x24VDC/0.5A ST"
+description = "SIMATIC ET 200SP, Digital output module, DQ 8x 24V DC/0,5A Standard, Source output (PNP,P-switching) Packing unit: 1 piece, fits to BU-type A0, Colour Code CC02"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "digital output module"]
+dimensions = { width_mm = 15.0, height_mm = 73.0, depth_mm = 58.0 }
+data = { plc_role = "dq", plc_family = "siemens-s7-1500", "plc.channels" = "DQ8", supply_current_a = 0.02, supply_voltage_v = 24.0, supply_current_max_a = 0.02, channel_current_a = 0.5, power_loss_w = 1.0, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+accessories = [{ part = { manufacturer = "Siemens", order_number = "6ES7193-6BP00-0BA0" }, quantity = 1 }]
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7132-6BF01-0BA0 dated 3/10/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7132-6BF01-0BA0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7132-6BH01-0BA0"
+type_number = "DQ 16x24VDC/0.5 ST"
+description = "SIMATIC ET 200SP, Digital output module, DQ 16x 24V DC/0,5A Standard, Source output (PNP,P-switching) Packing unit: 1 piece, fits to BU-type A0, Colour Code CC00"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "digital output module"]
+dimensions = { width_mm = 15.0, height_mm = 73.0, depth_mm = 58.0 }
+data = { plc_role = "dq", plc_family = "siemens-s7-1500", "plc.channels" = "DQ16", supply_current_a = 0.03, supply_voltage_v = 24.0, supply_current_max_a = 0.03, channel_current_a = 0.5, power_loss_w = 1.0, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+accessories = [{ part = { manufacturer = "Siemens", order_number = "6ES7193-6BP00-0BA0" }, quantity = 1 }]
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7132-6BH01-0BA0 dated 3/10/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7132-6BH01-0BA0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7132-6FD00-0BB1"
+type_number = "DQ 4x24 ... 230 V AC/2 A ST"
+description = "SIMATIC ET 200SP, digital output module, DQ 4x 24..230V AC/2A Standard suitable for BU type B1, Color code CC41, Module diagnostics"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "digital output module"]
+dimensions = { width_mm = 20.0, height_mm = 73.0, depth_mm = 58.0 }
+data = { plc_role = "dq", plc_family = "siemens-s7-1500", "plc.channels" = "DQ4", supply_current_a = 0.0115, supply_voltage_v = 24.0, channel_current_a = 2.0, power_loss_w = 9.0, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+accessories = [{ part = { manufacturer = "Siemens", order_number = "6ES7193-6BP20-0BB1" }, quantity = 1 }]
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7132-6FD00-0BB1 dated 2/1/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7132-6FD00-0BB1&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7132-6GD51-0BA0"
+type_number = "RQ CO 4x24VDC/2A ST"
+description = "SIMATIC ET 200SP, Signal relay module, RQ CO 4x 24V DC/2A ST, 4 changeover contacts, isolated contacts, packing unit: 1 piece, fits to BU-type A0, Colour Code CC00"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "digital output module"]
+dimensions = { width_mm = 15.0, height_mm = 73.0, depth_mm = 58.0 }
+data = { plc_role = "dq", plc_family = "siemens-s7-1500", "plc.channels" = "RO4", supply_current_a = 0.05, supply_voltage_v = 24.0, channel_current_a = 2.0, power_loss_w = 1.2, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+accessories = [{ part = { manufacturer = "Siemens", order_number = "6ES7193-6BP00-0BA0" }, quantity = 1 }]
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7132-6GD51-0BA0 dated 2/1/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7132-6GD51-0BA0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7132-6HD01-0BB1"
+type_number = "RQ 4x120 VDC ... 230 VAC/5 A NO ST"
+description = "SIMATIC ET 200SP, Relay module, RQ NO 4x 120V DC..230VAC/5A ST"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "digital output module"]
+dimensions = { width_mm = 20.0, height_mm = 73.0, depth_mm = 58.0 }
+data = { plc_role = "dq", plc_family = "siemens-s7-1500", "plc.channels" = "RO4", supply_current_a = 0.055, supply_voltage_v = 24.0, channel_current_a = 5.0, power_loss_w = 1.5, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+accessories = [{ part = { manufacturer = "Siemens", order_number = "6ES7193-6BP20-0BB0" }, quantity = 1 }]
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7132-6HD01-0BB1 dated 2/1/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7132-6HD01-0BB1&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7132-6MD00-0BB1"
+type_number = "RQ 4x120 V DC ... 230 V AC/5 A NO MA ST"
+description = "SIMATIC ET 200SP, relay module normally open, RQ NO- MA4x120VDC..230VAC/5A ST, with manual operation, packing unit VPE 1, suitable for BU type B0 or B1, Module diagnostics"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "digital output module"]
+dimensions = { width_mm = 20.0, height_mm = 73.0, depth_mm = 58.0 }
+data = { plc_role = "dq", plc_family = "siemens-s7-1500", "plc.channels" = "RO4", supply_current_a = 0.1, supply_voltage_v = 24.0, supply_current_max_a = 0.1, channel_current_a = 5.0, power_loss_w = 1.5, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+accessories = [{ part = { manufacturer = "Siemens", order_number = "6ES7193-6BP20-0BB0" }, quantity = 1 }]
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7132-6MD00-0BB1 dated 2/1/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7132-6MD00-0BB1&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7134-6FF00-0AA1"
+type_number = "AI 8xU BA"
+description = "SIMATIC ET 200SP, Analog input module, AI 8XU Basic, suitable for BU type A0, A1, Color code CC02, Module diagnostics, 16 bit"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "analog input module"]
+dimensions = { width_mm = 15.0, height_mm = 73.0, depth_mm = 58.0 }
+data = { plc_role = "ai", plc_family = "siemens-s7-1500", "plc.channels" = "AI8", supply_current_a = 0.025, supply_voltage_v = 24.0, supply_current_max_a = 0.025, power_loss_w = 0.7, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+accessories = [{ part = { manufacturer = "Siemens", order_number = "6ES7193-6BP00-0BA0" }, quantity = 1 }]
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7134-6FF00-0AA1 dated 3/10/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7134-6FF00-0AA1&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7134-6GB00-0BA1"
+type_number = "AI 2xI 2-/4-wire ST"
+description = "SIMATIC ET 200SP, Analog input module, AI 2xI 2-/4-wire Standard, Pack quantity: 1 unit, suitable for BU type A0, A1, Color code CC05, Module diagnostics, 16 bit"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "analog input module"]
+dimensions = { width_mm = 15.0, height_mm = 73.0, depth_mm = 58.0 }
+data = { plc_role = "ai", plc_family = "siemens-s7-1500", "plc.channels" = "AI2", supply_current_a = 0.0375, supply_voltage_v = 24.0, supply_current_max_a = 0.245, power_loss_w = 0.9, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+accessories = [{ part = { manufacturer = "Siemens", order_number = "6ES7193-6BP00-0BA0" }, quantity = 1 }]
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7134-6GB00-0BA1 dated 3/30/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7134-6GB00-0BA1&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7134-6GD01-0BA1"
+type_number = "AI 4xI 2-/4-wire ST"
+description = "SIMATIC ET 200SP, ANALOG INPUT MODULE, AI 4XI 2-/4-WIRE STANDARD, PACKING UNIT: 1 PIECE, FITS TO BU-TYPE A0, A1, COLOR CODE CC03, MODULE DIAGNOSIS, 16BIT, +/-0,3%"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "analog input module"]
+dimensions = { width_mm = 15.0, height_mm = 73.0, depth_mm = 58.0 }
+data = { plc_role = "ai", plc_family = "siemens-s7-1500", "plc.channels" = "AI4", supply_current_a = 0.03, supply_voltage_v = 24.0, supply_current_max_a = 0.037, power_loss_w = 0.85, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+accessories = [{ part = { manufacturer = "Siemens", order_number = "6ES7193-6BP00-0BA0" }, quantity = 1 }]
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7134-6GD01-0BA1 dated 10/2/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7134-6GD01-0BA1&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7134-6GF00-0AA1"
+type_number = "AI 8xI 2-/4-wire BA"
+description = "SIMATIC ET 200SP, Analog input module, AI 8XI 2-/4-wire Basic, suitable for BU type A0, A1, Color code CC01, Module diagnostics, 16 bit"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "analog input module"]
+dimensions = { width_mm = 15.0, height_mm = 73.0, depth_mm = 58.0 }
+data = { plc_role = "ai", plc_family = "siemens-s7-1500", "plc.channels" = "AI8", supply_current_a = 0.025, supply_voltage_v = 24.0, supply_current_max_a = 0.725, power_loss_w = 0.7, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+accessories = [{ part = { manufacturer = "Siemens", order_number = "6ES7193-6BP00-0BA0" }, quantity = 1 }]
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7134-6GF00-0AA1 dated 3/10/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7134-6GF00-0AA1&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7134-6HB00-0CA1"
+type_number = "AI 2xU/I 2-/4-wire HF"
+description = "SIMATIC ET 200SP, Analog input module, AI 2x U/I 2-.4-wire High Feat., suitable for BU type A0, A1, Color code CC05, channel diagnostics, 16 bit, +/-0.1%"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "analog input module"]
+dimensions = { width_mm = 15.0, height_mm = 73.0, depth_mm = 58.0 }
+data = { plc_role = "ai", plc_family = "siemens-s7-1500", "plc.channels" = "AI2", supply_current_a = 0.039, supply_voltage_v = 24.0, supply_current_max_a = 0.24, power_loss_w = 0.95, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+accessories = [{ part = { manufacturer = "Siemens", order_number = "6ES7193-6BP00-0BA0" }, quantity = 1 }]
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7134-6HB00-0CA1 dated 10/2/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7134-6HB00-0CA1&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7134-6HD01-0BA1"
+type_number = "AI 4x U/I 2-wire ST"
+description = "SIMATIC ET 200SP, ANALOG INPUT MODULE, AI 4XU/I 2-WIRE STANDARD, PACKING UNIT: 1 PIECE, FITS TO BU-TYPE A0, A1, COLOR CODE CC03, MODULE DIAGNOSIS, 16BIT, +/-0,3%"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "analog input module"]
+dimensions = { width_mm = 15.0, height_mm = 73.0, depth_mm = 58.0 }
+data = { plc_role = "ai", plc_family = "siemens-s7-1500", "plc.channels" = "AI4", supply_current_a = 0.03, supply_voltage_v = 24.0, supply_current_max_a = 0.117, power_loss_w = 0.85, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+accessories = [{ part = { manufacturer = "Siemens", order_number = "6ES7193-6BP00-0BA0" }, quantity = 1 }]
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7134-6HD01-0BA1 dated 10/2/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7134-6HD01-0BA1&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7134-6JD00-0CA1"
+type_number = "AI 4xRTD/TC 2-/3-/4-wire HF"
+description = "SIMATIC ET 200SP, Analog input module, AI 4xRTD/TC High Feature, suitable for BU type A0, A1, Color code CC00, channel diagnostics, 16 bit, +/-0.1%, 2-/3-/4- wire"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "analog input module"]
+dimensions = { width_mm = 15.0, height_mm = 73.0, depth_mm = 58.0 }
+data = { plc_role = "ai", plc_family = "siemens-s7-1500", "plc.channels" = "AI4", supply_current_a = 0.034, supply_voltage_v = 24.0, supply_current_max_a = 0.035, power_loss_w = 0.75, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+accessories = [{ part = { manufacturer = "Siemens", order_number = "6ES7193-6BP00-0BA0" }, quantity = 1 }]
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7134-6JD00-0CA1 dated 10/2/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7134-6JD00-0CA1&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7134-6JF00-0CA1"
+type_number = "AI 8xRTD/TC 2-wire HF"
+description = "SIMATIC ET 200SP, Analog input module, AI 8xRTD/TC 2-wire High Feature suitable for BU type A0, A1, Color code CC00, channel diagnostics, 16 bit, +/-0.1%"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "analog input module"]
+dimensions = { width_mm = 15.0, height_mm = 73.0, depth_mm = 58.0 }
+data = { plc_role = "ai", plc_family = "siemens-s7-1500", "plc.channels" = "AI8", supply_current_a = 0.034, supply_voltage_v = 24.0, supply_current_max_a = 0.035, power_loss_w = 0.75, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+accessories = [{ part = { manufacturer = "Siemens", order_number = "6ES7193-6BP00-0BA0" }, quantity = 1 }]
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7134-6JF00-0CA1 dated 10/2/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7134-6JF00-0CA1&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7134-6TD00-0CA1"
+type_number = "AI 4xI 2-wire HART"
+description = "SIMATIC ET 200SP, analog HART input module, AI 4XI 2-wire HART High Feature suitable for BU type A0, A1, color code CC03, channel diagnostics, 16-bit, +/-0.3%"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "analog input module"]
+dimensions = { width_mm = 15.0, height_mm = 73.0, depth_mm = 58.0 }
+data = { plc_role = "ai", plc_family = "siemens-s7-1500", "plc.channels" = "AI4", supply_current_a = 0.025, supply_voltage_v = 24.0, supply_current_max_a = 0.025, power_loss_w = 0.65, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+accessories = [{ part = { manufacturer = "Siemens", order_number = "6ES7193-6BP00-0BA0" }, quantity = 1 }]
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7134-6TD00-0CA1 dated 10/23/2025: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7134-6TD00-0CA1&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7135-6HB00-0CA1"
+type_number = "AQ 2xU/I HF"
+description = "SIMATIC ET 200SP, Analog output module, AQ 2x U/I High Feature suitable for BU type A0, A1, Color code CC00, channel diagnostics, 16 bit, +/-0.1%"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "analog output module"]
+dimensions = { width_mm = 15.0, height_mm = 73.0, depth_mm = 58.0 }
+data = { plc_role = "ao", plc_family = "siemens-s7-1500", "plc.channels" = "AQ2", supply_current_a = 0.045, supply_voltage_v = 24.0, supply_current_max_a = 0.09, power_loss_w = 0.9, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+accessories = [{ part = { manufacturer = "Siemens", order_number = "6ES7193-6BP00-0BA0" }, quantity = 1 }]
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7135-6HB00-0CA1 dated 2/1/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7135-6HB00-0CA1&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7135-6HB00-0DA1"
+type_number = "AQ 2xU/I HS"
+description = "SIMATIC ET 200SP, Analog output module, AQ 2x U/I High Speed, suitable for BU type A0, A1, Color code CC00, channel diagnostics, 16 bit, +/-0.2%"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "analog output module"]
+dimensions = { width_mm = 15.0, height_mm = 73.0, depth_mm = 58.0 }
+data = { plc_role = "ao", plc_family = "siemens-s7-1500", "plc.channels" = "AQ2", supply_current_a = 0.045, supply_voltage_v = 24.0, supply_current_max_a = 0.09, power_loss_w = 0.9, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+accessories = [{ part = { manufacturer = "Siemens", order_number = "6ES7193-6BP00-0BA0" }, quantity = 1 }]
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7135-6HB00-0DA1 dated 2/1/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7135-6HB00-0DA1&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7135-6HD00-0BA1"
+type_number = "AQ 4xU/I ST"
+description = "SIMATIC ET 200SP, Analog output module, AQ 4XU/I Standard, suitable for BU type A0, A1, Color code CC00, Module diagnostics, 16 bit, +/-0.3%"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "analog output module"]
+dimensions = { width_mm = 15.0, height_mm = 73.0, depth_mm = 58.0 }
+data = { plc_role = "ao", plc_family = "siemens-s7-1500", "plc.channels" = "AQ4", supply_current_a = 0.15, supply_voltage_v = 24.0, supply_current_max_a = 0.15, power_loss_w = 1.5, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+accessories = [{ part = { manufacturer = "Siemens", order_number = "6ES7193-6BP00-0BA0" }, quantity = 1 }]
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7135-6HD00-0BA1 dated 3/10/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7135-6HD00-0BA1&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7135-6TD00-0CA1"
+type_number = "AQ 4xI HART HF"
+description = "SIMATIC ET 200SP, analog HART output module, AQ 4xI HART High Feature, suitable for BU type A0, A1, Color code CC00, channel diagnostics, 16 bit, +/-0.3%"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "analog output module"]
+dimensions = { width_mm = 15.0, height_mm = 73.0, depth_mm = 58.0 }
+data = { plc_role = "ao", plc_family = "siemens-s7-1500", "plc.channels" = "AQ4", supply_current_a = 0.115, supply_voltage_v = 24.0, supply_current_max_a = 0.125, power_loss_w = 1.7, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+accessories = [{ part = { manufacturer = "Siemens", order_number = "6ES7193-6BP00-0BA0" }, quantity = 1 }]
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7135-6TD00-0CA1 dated 3/10/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7135-6TD00-0CA1&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7138-6AA01-0BA0"
+type_number = "TM Count 1x24V"
+description = "SIMATIC ET 200SP, TM count 1x 24 V Counter module, 1 channel for 24 V incremental encoder or pulse encoder, 3 DI, 2 DQ Suitable for BU type A0, packing quantity: 1 unit"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "digital/analog or technology module"]
+dimensions = { width_mm = 15.0, height_mm = 73.0, depth_mm = 58.0 }
+data = { plc_role = "mixed_io", plc_family = "siemens-s7-1500", "plc.channels" = "DI3 DQ2", supply_current_a = 0.06, supply_voltage_v = 24.0, supply_current_max_a = 0.06, channel_current_a = 0.5, power_loss_w = 1.0, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+accessories = [{ part = { manufacturer = "Siemens", order_number = "6ES7193-6BP00-0BA0" }, quantity = 1 }]
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7138-6AA01-0BA0 dated 5/12/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7138-6AA01-0BA0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7138-6BA01-0BA0"
+type_number = "TM PosInput 1"
+description = "SIMATIC ET 200SP, TM Posinput 1 counter and position decoder module for RS- 422 incremental encoder or SSI absolute encoder, 2 DI, 2 DQ suitable for BU type A0"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "digital/analog or technology module"]
+dimensions = { width_mm = 15.0, height_mm = 73.0, depth_mm = 58.0 }
+data = { plc_role = "mixed_io", plc_family = "siemens-s7-1500", "plc.channels" = "DI2 DQ2", supply_current_a = 0.075, supply_voltage_v = 24.0, supply_current_max_a = 0.075, channel_current_a = 0.5, power_loss_w = 1.5, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+accessories = [{ part = { manufacturer = "Siemens", order_number = "6ES7193-6BP00-0BA0" }, quantity = 1 }]
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7138-6BA01-0BA0 dated 7/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7138-6BA01-0BA0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7138-6DB00-0BB1"
+type_number = "TM Pulse 2x24 V"
+description = "SIMATIC ET 200SP, TM Pulse 2x24V PWM and pulse output 2 channels 2 A for proportional valves and DC motors"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "digital/analog or technology module"]
+dimensions = { width_mm = 20.0, height_mm = 73.0, depth_mm = 58.0 }
+data = { plc_role = "mixed_io", plc_family = "siemens-s7-1500", "plc.channels" = "DI2 DQ2", supply_current_a = 0.07, supply_voltage_v = 24.0, supply_current_max_a = 0.07, channel_current_a = 2.0, group_current_a = 4.0, power_loss_w = 1.7, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+accessories = [{ part = { manufacturer = "Siemens", order_number = "6ES7193-6BP20-0BB1" }, quantity = 1 }]
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7138-6DB00-0BB1 dated 4/23/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7138-6DB00-0BB1&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7136-6AA00-0CA1"
+type_number = "F-AI 4xI 0(4)..20mA 2-/4-wire HF"
+description = "SIMATIC electronic module ET 200SP, F-AI 4xI0(4)..20 mA HF fail-safe analog inputs up to PL e (ISO 13849) up to SIL 3 (IEC 61508)"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "fail-safe", "fail-safe module"]
+dimensions = { width_mm = 15.0, height_mm = 73.0, depth_mm = 58.0 }
+data = { plc_role = "safety", plc_family = "siemens-s7-1500", "plc.channels" = "AI4", supply_current_a = 0.38, supply_voltage_v = 24.0, supply_current_max_a = 0.4, backplane_power_w = 0.07, power_loss_w = 2.0, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_power_w = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+accessories = [{ part = { manufacturer = "Siemens", order_number = "6ES7193-6BP00-0BA0" }, quantity = 1 }]
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7136-6AA00-0CA1 dated 10/23/2025: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7136-6AA00-0CA1&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7136-6BA01-0CA0"
+type_number = "F-DI 8x24VDC HF"
+description = "SIMATIC electronic module for ET 200SP, F-DI 8x 24 V DC HF, 15 mm width, up to PLe (ISO 13849-1)/ SIL3 (IEC 61508)"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "fail-safe", "fail-safe module"]
+dimensions = { width_mm = 15.0, height_mm = 73.0, depth_mm = 58.0 }
+data = { plc_role = "safety", plc_family = "siemens-s7-1500", "plc.channels" = "DI8", supply_current_a = 0.04, supply_voltage_v = 24.0, supply_current_max_a = 0.04, power_loss_w = 2.0, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+accessories = [{ part = { manufacturer = "Siemens", order_number = "6ES7193-6BP00-0BA0" }, quantity = 1 }]
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7136-6BA01-0CA0 dated 9/10/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7136-6BA01-0CA0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7136-6DB00-0CA0"
+type_number = "F-DQ 4x24VDC/2A PM HF"
+description = "SIMATIC Electronics module for ET 200SP, F-DQ 4X24 V DC/2A, 15 mm width, up to PL E (ISO 13849) up to SIL 3 (IEC 61508)"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "fail-safe", "fail-safe module"]
+dimensions = { width_mm = 15.0, height_mm = 73.0, depth_mm = 58.0 }
+data = { plc_role = "safety", plc_family = "siemens-s7-1500", "plc.channels" = "DQ4", supply_current_a = 0.075, supply_voltage_v = 24.0, backplane_power_w = 0.07, channel_current_a = 2.0, power_loss_w = 4.0, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", backplane_power_w = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+accessories = [{ part = { manufacturer = "Siemens", order_number = "6ES7193-6BP00-0BA0" }, quantity = 1 }]
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7136-6DB00-0CA0 dated 10/23/2025: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7136-6DB00-0CA0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7136-6DC00-0CA0"
+type_number = "F-DQ 8x24 V DC/0.5 A PP HF"
+description = "SIMATIC electronic module ET 200SP, F-DQ 8x24VDC/0.5A PP HF, 15 mm width, up to PL E (ISO 13849) up to SIL 3 (IEC 61508)"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "fail-safe", "fail-safe module"]
+dimensions = { width_mm = 15.0, height_mm = 73.0, depth_mm = 58.0 }
+data = { plc_role = "safety", plc_family = "siemens-s7-1500", "plc.channels" = "DQ8", supply_current_a = 0.075, supply_voltage_v = 24.0, backplane_power_w = 0.07, channel_current_a = 0.5, power_loss_w = 3.0, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", backplane_power_w = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+accessories = [{ part = { manufacturer = "Siemens", order_number = "6ES7193-6BP00-0BA0" }, quantity = 1 }]
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7136-6DC00-0CA0 dated 10/23/2025: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7136-6DC00-0CA0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7136-6RA00-0BF0"
+type_number = "F-RQ 24 ... 48VDC/24 ... 230VAC/5A ST"
+description = "SIMATIC Electronics module f"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "fail-safe", "fail-safe module"]
+dimensions = { width_mm = 20.0, height_mm = 73.0, depth_mm = 58.0 }
+data = { plc_role = "safety", plc_family = "siemens-s7-1500", "plc.channels" = "RO1", backplane_power_w = 0.1, channel_current_a = 5.0, power_loss_w = 1.0, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_power_w = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+accessories = [{ part = { manufacturer = "Siemens", order_number = "6ES7193-6BP20-0BF0" }, quantity = 1 }]
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7136-6RA00-0BF0 dated 10/23/2025: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7136-6RA00-0BF0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7137-6AA00-0BA0"
+type_number = "CM PtP"
+description = "SIMATIC ET 200SP, CM PTP communication module for serial connection RS422, RS485 and RS232, Freeport, 3964 (R), USS, MODBUS RTU Master, Slave, 115200 Kbit/s"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "communication module"]
+dimensions = { width_mm = 15.0, height_mm = 73.0, depth_mm = 58.0 }
+data = { plc_role = "comm", plc_family = "siemens-s7-1500", supply_current_a = 0.029, supply_voltage_v = 24.0, power_loss_w = 0.7, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7137-6AA00-0BA0 dated 10/23/2025: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7137-6AA00-0BA0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7137-6BD00-0BA0"
+type_number = "CM 4 x IO-Link ST"
+description = "SIMATIC ET 200SP, CM 4xIO-Link ST Communication module IO-Link Master V1.1"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "communication module"]
+dimensions = { width_mm = 15.0, height_mm = 73.0, depth_mm = 58.0 }
+data = { plc_role = "comm", plc_family = "siemens-s7-1500", supply_current_a = 0.045, supply_voltage_v = 24.0, supply_current_max_a = 0.045, power_loss_w = 1.0, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+accessories = [{ part = { manufacturer = "Siemens", order_number = "6ES7193-6BP00-0BA0" }, quantity = 1 }]
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7137-6BD00-0BA0 dated 4/13/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7137-6BD00-0BA0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7155-6AA01-0BN0"
+type_number = "IM155-6PN ST, including BusAdapter BA 2x RJ45"
+description = "SIMATIC ET 200SP, PROFINET bundle IM, IM 155-6PN ST, max"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "interface module or coupler"]
+dimensions = { width_mm = 50.0, height_mm = 117.0, depth_mm = 74.0 }
+data = { plc_role = "coupler", plc_family = "siemens-s7-1500", supply_current_a = 0.45, supply_voltage_v = 24.0, supply_current_max_a = 0.55, power_loss_w = 1.9, max_ambient_c = 60.0, max_modules = 32, bus_protocol = "profinet" }
+sources = { plc_role = "typed", plc_family = "typed", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", max_modules = "maker_datasheet", bus_protocol = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7155-6AA01-0BN0 dated 5/20/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7155-6AA01-0BN0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7155-6AA02-0BN0"
+type_number = "IM 155-6 PN ST incl. BA 2x RJ45 and server module"
+description = "SIMATIC ET 200SP, bundle PROFINET interface module IM 155-6 PN ST, max"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "interface module or coupler"]
+dimensions = { width_mm = 50.0, height_mm = 117.0, depth_mm = 74.0 }
+data = { plc_role = "coupler", plc_family = "siemens-s7-1500", supply_current_a = 0.35, supply_voltage_v = 24.0, supply_current_max_a = 0.45, power_loss_w = 1.8, max_ambient_c = 60.0, max_modules = 32, bus_protocol = "profinet" }
+sources = { plc_role = "typed", plc_family = "typed", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", max_modules = "maker_datasheet", bus_protocol = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7155-6AA02-0BN0 dated 6/18/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7155-6AA02-0BN0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7155-6AR00-0AN0"
+type_number = "IM 155-6 PN BA"
+description = "SIMATIC ET 200SP, PROFINET interface module IM 155-6PN Basic, Max. 12 I/O modules, 2x integrated RJ45 sockets incl. server module"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "interface module or coupler"]
+dimensions = { width_mm = 35.0, height_mm = 117.0, depth_mm = 74.0 }
+data = { plc_role = "coupler", plc_family = "siemens-s7-1500", supply_current_a = 0.3, supply_voltage_v = 24.0, supply_current_max_a = 0.3, power_loss_w = 1.8, max_ambient_c = 60.0, max_modules = 12, bus_protocol = "profinet" }
+sources = { plc_role = "typed", plc_family = "typed", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", max_modules = "maker_datasheet", bus_protocol = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7155-6AR00-0AN0 dated 2/1/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7155-6AR00-0AN0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7155-6AU01-0BN0"
+type_number = "IM 155-6 PN ST"
+description = "SIMATIC ET 200SP, PROFINET interface module IM 155-6PN Standard, max. 32 I/O modules, and 16 ET 200AL modules, single hot swap, incl. server module (6ES7193-6PA00-0AA0)"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "interface module or coupler"]
+dimensions = { width_mm = 50.0, height_mm = 117.0, depth_mm = 74.0 }
+data = { plc_role = "coupler", plc_family = "siemens-s7-1500", supply_current_a = 0.45, supply_voltage_v = 24.0, supply_current_max_a = 0.55, power_loss_w = 1.9, max_ambient_c = 60.0, max_modules = 32, bus_protocol = "profinet" }
+sources = { plc_role = "typed", plc_family = "typed", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", max_modules = "maker_datasheet", bus_protocol = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7155-6AU01-0BN0 dated 11/10/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7155-6AU01-0BN0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7155-6AU01-0CN0"
+type_number = "IM 155-6 PN/2 HF"
+description = "SIMATIC ET 200SP, PROFINET, 2-port interface module IM 155-6PN/2 High Feature, 1 slot for BusAdapter, max"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "interface module or coupler"]
+dimensions = { width_mm = 50.0, height_mm = 117.0, depth_mm = 74.0 }
+data = { plc_role = "coupler", plc_family = "siemens-s7-1500", supply_current_a = 0.7, supply_voltage_v = 24.0, supply_current_max_a = 0.7, power_loss_w = 2.4, max_ambient_c = 60.0, max_modules = 64, bus_protocol = "profinet" }
+sources = { plc_role = "typed", plc_family = "typed", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", max_modules = "maker_datasheet", bus_protocol = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7155-6AU01-0CN0 dated 5/20/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7155-6AU01-0CN0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7155-6AU02-0BN0"
+type_number = "IM 155-6 PN ST"
+description = "SIMATIC ET 200SP, PROFINET interface module IM 155-6 PN ST, max"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "interface module or coupler"]
+dimensions = { width_mm = 50.0, height_mm = 117.0, depth_mm = 74.0 }
+data = { plc_role = "coupler", plc_family = "siemens-s7-1500", supply_current_a = 0.35, supply_voltage_v = 24.0, supply_current_max_a = 0.45, power_loss_w = 1.8, max_ambient_c = 60.0, max_modules = 32, bus_protocol = "profinet" }
+sources = { plc_role = "typed", plc_family = "typed", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", max_modules = "maker_datasheet", bus_protocol = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7155-6AU02-0BN0 dated 6/18/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7155-6AU02-0BN0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7155-6AU30-0CN0"
+type_number = "IM 155-6 PN/3 HF"
+description = "SIMATIC ET 200SP, PROFINET, 3-port interface module, IM 155-6PN/3 High Feature, 2 slots for BusAdapter, max"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "interface module or coupler"]
+dimensions = { width_mm = 100.0, height_mm = 117.0, depth_mm = 74.0 }
+data = { plc_role = "coupler", plc_family = "siemens-s7-1500", supply_current_a = 0.175, supply_voltage_v = 24.0, supply_current_max_a = 0.95, power_loss_w = 4.9, max_ambient_c = 60.0, max_modules = 64, bus_protocol = "profinet" }
+sources = { plc_role = "typed", plc_family = "typed", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", max_modules = "maker_datasheet", bus_protocol = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7155-6AU30-0CN0 dated 5/20/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7155-6AU30-0CN0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7155-6BA01-0CN0"
+type_number = "IM 155-6 DP HF"
+description = "SIMATIC ET 200SP, bundle PROFIBUS IM, IM 155-6DP HF, max"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "interface module or coupler"]
+dimensions = { width_mm = 50.0, height_mm = 117.0, depth_mm = 74.0 }
+data = { plc_role = "coupler", plc_family = "siemens-s7-1500", supply_current_a = 0.335, supply_voltage_v = 24.0, supply_current_max_a = 0.335, power_loss_w = 1.5, max_ambient_c = 60.0, max_modules = 32, bus_protocol = "profibus" }
+sources = { plc_role = "typed", plc_family = "typed", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", max_modules = "maker_datasheet", bus_protocol = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7155-6BA01-0CN0 dated 10/23/2025: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7155-6BA01-0CN0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7158-3AD10-0XA0"
+type_number = "PN/PN coupler"
+description = "SIMATIC PN/PN Coupler for deterministic data exchange between max.4 PN- Controller per subnet, also from subnet to subnet, PROFIsafe data exchange, I/O-, MSI-"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "interface module or coupler"]
+dimensions = { width_mm = 100.0, height_mm = 117.0, depth_mm = 74.0 }
+data = { plc_role = "coupler", plc_family = "siemens-s7-1500", supply_current_a = 0.36, supply_voltage_v = 24.0, supply_current_max_a = 0.36, power_loss_w = 4.0, bus_protocol = "profinet" }
+sources = { plc_role = "typed", plc_family = "typed", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", power_loss_w = "maker_datasheet", bus_protocol = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7158-3AD10-0XA0 dated 7/9/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7158-3AD10-0XA0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7193-6AF00-0AA0"
+type_number = "BA 2x FC"
+description = "SIMATIC ET 200SP, BusAdapter BA 2xFC, 2x FastConnect connections"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "accessory"]
+dimensions = { width_mm = 20.0, height_mm = 69.5, depth_mm = 59.0 }
+data = { plc_role = "accessory", plc_family = "siemens-s7-1500", max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", max_ambient_c = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7193-6AF00-0AA0 dated 2/1/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7193-6AF00-0AA0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7193-6AR00-0AA0"
+type_number = "BA 2x RJ45"
+description = "SIMATIC ET 200SP, BusAdapter BA 2xRJ45, 2 RJ45 sockets"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "accessory"]
+dimensions = { width_mm = 20.0, height_mm = 69.5, depth_mm = 59.0 }
+data = { plc_role = "accessory", plc_family = "siemens-s7-1500", max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", max_ambient_c = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7193-6AR00-0AA0 dated 2/1/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7193-6AR00-0AA0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7193-6BP00-0BA0"
+type_number = "BU type A0"
+description = "SIMATIC ET 200SP, BaseUnit BU15-P16+A0+2B, BU type A0, Push-in terminals, without AUX terminals, bridged to the left, WxH: 15x 117 mm"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "accessory"]
+dimensions = { width_mm = 15.0, height_mm = 117.0, depth_mm = 35.0 }
+data = { plc_role = "accessory", plc_family = "siemens-s7-1500", max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", max_ambient_c = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7193-6BP00-0BA0 dated 12/12/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7193-6BP00-0BA0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7193-6BP00-0BD0"
+type_number = "BU type D0"
+description = "SIMATIC ET 200SP, BaseUnit BU20-P12+A0+0B, BU type D0, push-in terminals, without AUX terminals, bridged to the left, WxH: 20 mm x 117 mm"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "accessory"]
+dimensions = { width_mm = 20.0, height_mm = 117.0, depth_mm = 35.0 }
+data = { plc_role = "accessory", plc_family = "siemens-s7-1500", max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", max_ambient_c = "maker_datasheet" }
+lifecycle = "phasing_out"
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7193-6BP00-0BD0 dated 11/10/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7193-6BP00-0BD0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7193-6BP00-0DA0"
+type_number = "BU type A0"
+description = "SIMATIC ET 200SP, BaseUnit BU15-P16+A0+2D, BU type A0, push-in terminals, without aux. terminals, new load group, WxH: 15x 117 mm"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "accessory"]
+dimensions = { width_mm = 15.0, height_mm = 117.0, depth_mm = 35.0 }
+data = { plc_role = "accessory", plc_family = "siemens-s7-1500", max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", max_ambient_c = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7193-6BP00-0DA0 dated 2/1/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7193-6BP00-0DA0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7193-6BP20-0BA0"
+type_number = "BU type A0"
+description = "SIMATIC ET 200SP, BaseUnit BU15-P16+A10+2B, BU type A0, Push-in terminals, with 10 AUX terminals, bridged to the left, WxH: 15 mmx141 mm"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "accessory"]
+dimensions = { width_mm = 15.0, height_mm = 141.0, depth_mm = 35.0 }
+data = { plc_role = "accessory", plc_family = "siemens-s7-1500", max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", max_ambient_c = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7193-6BP20-0BA0 dated 2/1/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7193-6BP20-0BA0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7193-6BP20-0BB0"
+type_number = "BU type B0"
+description = "SIMATIC ET 200SP, BaseUnit BU20-P12+A4+0B, BU type B0, Push-in terminals, with 4 AUX terminals, bridged to the left, WxH: 20 mmx117 mm"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "accessory"]
+dimensions = { width_mm = 20.0, height_mm = 117.0, depth_mm = 35.0 }
+data = { plc_role = "accessory", plc_family = "siemens-s7-1500", max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", max_ambient_c = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7193-6BP20-0BB0 dated 2/1/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7193-6BP20-0BB0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7193-6BP20-0BB1"
+type_number = "BU type B1"
+description = "SIMATIC ET 200SP, BaseUnit BU20-P12+A0+4B, BU type B1, Packing unit: 1 unit, push-in terminals, without auxiliary terminals, bridged to the left, WxH: 20 mm x 117 mm"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "accessory"]
+dimensions = { width_mm = 20.0, height_mm = 117.0, depth_mm = 35.0 }
+data = { plc_role = "accessory", plc_family = "siemens-s7-1500", max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", max_ambient_c = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7193-6BP20-0BB1 dated 2/1/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7193-6BP20-0BB1&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7193-6BP20-0BF0"
+type_number = "BU type F0"
+description = "SIMATIC ET 200SP, BaseUnit BU20-P8+A4+0B, BU type F0, Push-in terminals, with 4 AUX terminals, bridged to the left, WxH: 20 mmx117 mm"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "accessory"]
+dimensions = { width_mm = 20.0, height_mm = 117.0, depth_mm = 35.0 }
+data = { plc_role = "accessory", plc_family = "siemens-s7-1500", max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", max_ambient_c = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7193-6BP20-0BF0 dated 2/1/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7193-6BP20-0BF0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7193-6BP20-0DA0"
+type_number = "BU type A0"
+description = "SIMATIC ET 200SP, BaseUnit BU15-P16+A10+2D, BU type A0, Push-in terminals, with 10 AUX terminals, New load group, WxH: 15 mmx141 mm"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "accessory"]
+dimensions = { width_mm = 15.0, height_mm = 141.0, depth_mm = 35.0 }
+data = { plc_role = "accessory", plc_family = "siemens-s7-1500", max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", max_ambient_c = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7193-6BP20-0DA0 dated 2/1/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7193-6BP20-0DA0&language=en" }

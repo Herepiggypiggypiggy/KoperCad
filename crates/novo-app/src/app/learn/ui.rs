@@ -742,16 +742,6 @@ impl NovoApp {
                 });
             } else {
                 ui.horizontal(|ui| {
-                    // Do it for me never takes the place of Next, which moves on by itself a
-                    // moment after a tick: it lives down here, away from the way on.
-                    if card.skip_does_it
-                        && !card.can_next
-                        && ui
-                            .small_button(format!("{} {}", icons::MAGIC_WAND, card.words.do_it))
-                            .clicked()
-                    {
-                        action = Some(CardAction::Move(Move::Skip));
-                    }
                     if ui
                         .small_button(format!(
                             "{} {}",

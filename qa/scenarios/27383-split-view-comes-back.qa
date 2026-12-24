@@ -1,0 +1,26 @@
+@title Split view: the split is back when the app is started again
+@area Workspaces
+open_starter_example
+wait 20
+# Schematic and Cabinet one above the other.
+hold_text "Cabinet" #1
+move 700 300
+move 700 100
+mouse_up 700 100
+wait 30
+expect "Cabinet ⏷"
+expect "Schematic ⏷"
+answer_dialog ~/Documents/KoperCAD/split-view-kept.kopercad
+key ctrl+shift+s
+wait 30
+expect_file ~/Documents/KoperCAD/split-view-kept.kopercad 4000
+# The app writes its settings every half minute, and when it is closed.
+wait_s 40
+shot before-restart
+# Start the app again on the saved project.
+open ~/Documents/KoperCAD/split-view-kept.kopercad
+wait 40
+shot after-restart
+expect "Cabinet ⏷"
+expect "Schematic ⏷"
+check_layout

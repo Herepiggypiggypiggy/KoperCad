@@ -135,10 +135,10 @@ id = "save"
 title = "Keep the report with the issue"
 title_nl = "Bewaar het rapport bij de uitgave"
 text = """
-Save the report as a PDF next to the project. The handover package carries it too, so the issue and the check stay together.
+Save the report as a PDF next to the project (in Documents\\KoperCAD until the project is saved). The handover package carries it too, so the issue and the check stay together.
 """
 text_nl = """
-Bewaar het rapport als pdf naast het project. Het overdrachtspakket neemt het ook mee, zodat de uitgave en de controle bij elkaar blijven.
+Bewaar het rapport als pdf naast het project (in Documenten\\KoperCAD zolang het project niet is opgeslagen). Het overdrachtspakket neemt het ook mee, zodat de uitgave en de controle bij elkaar blijven.
 """
 how = [
   "Close the Electrical inputs window with its x.",

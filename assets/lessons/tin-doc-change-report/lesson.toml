@@ -108,10 +108,10 @@ id = "export"
 title = "Write the change report"
 title_nl = "Schrijf het wijzigingsrapport"
 text = """
-**Goal:** write the change report. It lands next to the project and is named after the project and the revision it compares with.
+**Goal:** write the change report. It lands next to the project (in Documents\\KoperCAD until the project is saved) and is named after the project and the revision it compares with.
 """
 text_nl = """
-**Doel:** schrijf het wijzigingsrapport. Het komt naast het project te staan en is genoemd naar het project en de revisie waarmee het vergelijkt.
+**Doel:** schrijf het wijzigingsrapport. Het komt naast het project (in Documenten\\KoperCAD zolang het project niet is opgeslagen) te staan en is genoemd naar het project en de revisie waarmee het vergelijkt.
 """
 how = [
   "Open the {ui:menu.File} menu, then the Export centre, and choose {ui:cmd.export.change_report}.",
