@@ -2,7 +2,7 @@
 //! click on a fuse's dot picks it, it does not pull it).
 
 use crate::app::gate1_tests::Drive;
-use crate::app::live::{badge_paint_centre, is_fuse, operators, pole_badges};
+use crate::app::live::{badge_paint_centre, coil_badges, is_fuse, operators, pole_badges};
 use eframe::egui;
 
 fn started() -> (tempfile::TempDir, Drive) {
@@ -200,4 +200,53 @@ fn switching_live_on_opens_its_folded_card() {
     d.app.run_command(&ctx, "sim.live", None);
     d.frame_with(Vec::new());
     assert!(!crate::app::panel_dock::is_folded(&ctx, "live_card"));
+}
+
+/// Walk row B7-13: a plain click on a contactor's coil pushed it in and left it in, whatever its
+/// circuit. A click only picks it; holding pushes it in, and letting go lets it drop.
+#[test]
+fn a_click_on_a_coil_picks_it_and_only_a_hold_pushes_it_in() {
+    let (_dir, mut d) = started();
+    let project = d.app.backend.document().unwrap().project();
+    let (page, coil) = project
+        .pages()
+        .find_map(|p| {
+            coil_badges(project, p.id, &Default::default(), &Default::default())
+                .into_iter()
+                .find(|b| !b.output)
+                .map(|b| (p.id, b))
+        })
+        .expect("a coil");
+    d.app.show_page(page);
+    for _ in 0..3 {
+        d.frame_with(Vec::new());
+    }
+    let (_, canvas) = d.app.wb.pointer.canvas_area.expect("a canvas");
+    let view = d.app.canvas.schematic_ref().unwrap();
+    let at = view
+        .canvas
+        .viewport
+        .world_to_screen(novo_canvas::vec2(coil.at.x, coil.at.y));
+    let pos = canvas.min + egui::vec2(at.x as f32, at.y as f32);
+    let button = |pressed| egui::Event::PointerButton {
+        pos,
+        button: egui::PointerButton::Primary,
+        pressed,
+        modifiers: egui::Modifiers::NONE,
+    };
+    d.frame_with(vec![egui::Event::PointerMoved(pos)]);
+    d.frame_with(Vec::new());
+    d.frame_with(vec![button(true)]);
+    d.frame_with(vec![button(false)]);
+    d.frame_with(Vec::new());
+    assert!(d.app.wb.live.forced.is_empty(), "a click pushes nothing in");
+
+    d.frame_with(vec![button(true)]);
+    for _ in 0..40 {
+        d.frame_with(Vec::new());
+    }
+    assert!(d.app.wb.live.forced.contains(&coil.symbol), "held in");
+    d.frame_with(vec![button(false)]);
+    d.frame_with(Vec::new());
+    assert!(d.app.wb.live.forced.is_empty(), "it springs back");
 }

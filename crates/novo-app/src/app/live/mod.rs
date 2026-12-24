@@ -68,6 +68,8 @@ pub(crate) struct LiveView {
     head_last: f32,
     /// Coils switched on by hand, whatever feeds them.
     pub(super) forced: BTreeSet<SymbolId>,
+    /// The mouse button held on a coil: since when, and whether it has pushed it in yet.
+    pushing: Option<(SymbolId, f64, bool)>,
     /// Seconds the bench has run, for timer contacts.
     clock: Clock,
     /// Easing state of the device animation (lamps, motors, coils).
@@ -653,6 +655,7 @@ impl LiveView {
         // At rest no coil is in: the last solution would keep a sealed-in contactor pulled in,
         // and a coil switched by hand would stay on.
         self.forced.clear();
+        self.pushing = None;
         self.solved = None;
     }
 
@@ -1248,6 +1251,8 @@ struct Hands {
     /// The press or click above came from a button on the card, not from the drawing.
     from_card: bool,
     coil_clicked: Option<(SymbolId, bool)>,
+    /// The mouse button is down on this coil.
+    coil_down: Option<SymbolId>,
     /// A badge that only picks its device (a fuse).
     picked: Option<SymbolId>,
     pole_rect: Option<egui::Rect>,
@@ -2148,7 +2153,8 @@ impl NovoApp {
                 });
         }
 
-        // Coil badges: a click switches the coil on or off by hand.
+        // Coil badges: a click picks the coil and holding pushes it in; a PLC output's badge
+        // switches on a click and stays.
         for badge in coils {
             let at = to_screen(badge.at);
             if !canvas.expand(BADGE).contains(at) {
@@ -2183,12 +2189,16 @@ impl NovoApp {
                         hands.coil_rect.get_or_insert(rect);
                     }
                     let name = symbol_name(project, badge.symbol);
-                    let tip = format!(
-                        "{name} · {} {} · click to switch it {}",
-                        if badge.output { "output" } else { "coil" },
-                        if badge.on { "on" } else { "off" },
-                        if badge.on { "off" } else { "on" },
-                    );
+                    let state = if badge.on { "on" } else { "off" };
+                    let tip = if badge.output {
+                        let other = if badge.on { "off" } else { "on" };
+                        format!("{name} · output {state} · click to switch it {other}")
+                    } else {
+                        format!("{name} · coil {state} · hold to push it in by hand")
+                    };
+                    if !badge.output && response.is_pointer_button_down_on() {
+                        hands.coil_down = Some(badge.symbol);
+                    }
                     if response.on_hover_text(tip).clicked() {
                         hands.coil_clicked = Some((badge.symbol, badge.output));
                     }
@@ -2274,6 +2284,7 @@ impl NovoApp {
         let colors = &snap.colors;
         let poles = &snap.poles;
         let story = &snap.story;
+        let pushed_in = self.wb.live.pushing.filter(|p| p.2).map(|p| p.0);
         let supply = snap.supply;
         let live_flags = &snap.live_flags;
         let answer = &snap.answer;
@@ -2406,6 +2417,10 @@ impl NovoApp {
                     if supply {
                         ui.add(egui::Label::new(egui::RichText::new(said).strong()).wrap())
                             .on_hover_text(format!("{closed} of {} poles closed", badges.len()));
+                    }
+                    if let Some(coil) = pushed_in {
+                        let name = symbol_name(project, coil);
+                        ui.add(egui::Label::new(format!("{name} is pushed in by hand")).wrap());
                     }
                     if story.is_none() && supply && !has_buttons {
                         // The buttons are on another page: say where.
@@ -2665,6 +2680,7 @@ impl NovoApp {
             pressed,
             from_card,
             coil_clicked,
+            coil_down,
             picked,
             pole_rect,
             coil_rect,
@@ -2786,6 +2802,7 @@ impl NovoApp {
         if let Some((coil, output)) = coil_clicked {
             self.live_coil_clicked(coil, output);
         }
+        self.live_push(ctx, coil_down);
         // A card button works the device without selecting it: a selection opens the Inspector,
         // which squeezes the card so that the other buttons drop out of sight.
         self.live_hold(ctx, pressed, driven, !from_card);
@@ -2858,13 +2875,42 @@ impl NovoApp {
         }
     }
 
-    /// A click on a coil or output badge: the coil is switched by hand.
+    /// The mouse button held on a coil pushes it in by hand, as on the front of a contactor, and
+    /// it springs back when the button comes up. A click is over before that.
+    fn live_push(&mut self, ctx: &egui::Context, down: Option<SymbolId>) {
+        const HOLD_S: f64 = 0.35;
+        let (now, held) = ctx.input(|i| (i.time, i.pointer.primary_down()));
+        if let Some(coil) = down
+            && self.wb.live.pushing.is_none()
+        {
+            self.wb.live.pushing = Some((coil, now, false));
+        }
+        match self.wb.live.pushing {
+            Some((coil, since, pushed)) if held => {
+                if !pushed && now - since >= HOLD_S {
+                    self.wb.live.forced.insert(coil);
+                    self.wb.live.pushing = Some((coil, since, true));
+                }
+                ctx.request_repaint();
+            }
+            Some((coil, _, pushed)) => {
+                if pushed {
+                    self.wb.live.forced.remove(&coil);
+                }
+                self.wb.live.pushing = None;
+                ctx.request_repaint();
+            }
+            None => {}
+        }
+    }
+
+    /// A click on a coil badge picks the coil; on a PLC output badge it also switches the output.
     pub(super) fn live_coil_clicked(&mut self, coil: SymbolId, output: bool) {
         self.live_select(coil);
         self.learn_event(novo_learn::Event::Clicked(
             if output { "live.output" } else { "live.coil" }.to_owned(),
         ));
-        if !self.wb.live.forced.remove(&coil) {
+        if output && !self.wb.live.forced.remove(&coil) {
             self.wb.live.forced.insert(coil);
         }
     }
