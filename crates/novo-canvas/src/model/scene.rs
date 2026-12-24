@@ -650,12 +650,13 @@ impl PageScene {
                 fade: NoteFade::Clear,
             })
         };
-        // A point on a floor plan names the circuit that feeds it.
+        // A point on a floor plan names the circuit that feeds it, the letter
+        // of its switch group and the height it is mounted at.
         let circuit_note = || {
-            let tag = plan_circuit(sym).and_then(|d| project.device(d))?;
-            Some(SymbolNote {
+            let lines = plan_note(project, sym);
+            (!lines.is_empty()).then(|| SymbolNote {
                 symbol: id,
-                lines: vec![tag.tag.to_string().trim_start_matches('-').to_owned()],
+                lines,
                 warning: false,
                 anchor: NoteAnchor::Part,
                 rows: Vec::new(),
@@ -696,6 +697,28 @@ impl PageScene {
         }
         self.put(id.into(), item);
     }
+}
+
+/// The lines under a floor plan point: `F1 a`, then `300 mm`. The properties
+/// are written by novo-checks `plan`.
+fn plan_note(project: &Project, sym: &SymbolInstance) -> Vec<String> {
+    let mut first: Vec<String> = Vec::new();
+    if let Some(d) = plan_circuit(sym).and_then(|d| project.device(d)) {
+        first.push(d.tag.to_string().trim_start_matches('-').to_owned());
+    }
+    if let Some(novo_core::Value::Text(letter)) = sym.properties.get("plan.group") {
+        first.push(letter.clone());
+    }
+    let mut lines = Vec::new();
+    if !first.is_empty() {
+        lines.push(first.join(" "));
+    }
+    match sym.properties.get("plan.height_mm") {
+        Some(novo_core::Value::Float(mm)) => lines.push(format!("{mm:.0} mm")),
+        Some(novo_core::Value::Int(mm)) => lines.push(format!("{mm} mm")),
+        _ => {}
+    }
+    lines
 }
 
 /// The protective device a floor plan point says feeds it (the symbol

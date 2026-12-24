@@ -1,0 +1,47 @@
+@title Floor plan: walls drawn here, a switch tied to its light
+@area Schematic
+@sizes 1366x768
+fresh
+click_text "New project"
+wait 20
+key ctrl+k
+wait 4
+text floor plan
+wait 8
+key Enter
+wait 15
+click_text "New floor plan page"
+wait 20
+click_text "Draw wall"
+wait 6
+click_sheet 48 48
+wait 4
+click_sheet 160 48
+wait 4
+click_sheet 160 128
+wait 4
+key Enter
+wait 10
+click_text "Add a circuit"
+wait 15
+click_text "Ceiling light"
+wait 6
+click_sheet 104 80
+wait 4
+key Escape
+wait 6
+click_text "Switch"
+wait 6
+click_sheet 64 112
+wait 4
+key Escape
+wait 6
+click_text "Select them"
+wait 8
+click_text "Put on circuit"
+wait 10
+click_text "Switch these lights"
+wait 10
+expect "Remove letter"
+shot floor-plan-walls-and-switches
+check_layout
