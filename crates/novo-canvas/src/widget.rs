@@ -380,7 +380,8 @@ pub struct CanvasOutput {
     /// canvas it starts a wire.
     pub double_clicked: Option<Snapped>,
     /// World position of a right click that did not turn into a pan (moved
-    /// less than [`RIGHT_PAN_THRESHOLD`]), after snapping. Open context menus
+    /// less than [`RIGHT_PAN_THRESHOLD`]), or of a long press on a touch
+    /// screen, after snapping. Open context menus
     /// on this rather than `response.secondary_clicked()`, whose click
     /// distance differs from the pan threshold.
     pub context_click: Option<Snapped>,
@@ -1137,7 +1138,9 @@ impl CanvasView {
             let d = response.drag_delta();
             self.viewport.pan_by_screen(Vec2::new(d.x, d.y));
         }
-        let context_click = self.right_drag_pan(ui, response);
+        // A finger held still opens the same menu as a right click (egui
+        // reports the long press once, while the finger is still down).
+        let context_click = self.right_drag_pan(ui, response) || response.long_touched();
         let Some(anchor) = hover else {
             return context_click;
         };
@@ -2112,6 +2115,88 @@ mod tests {
         let (context, _) = frame(&ctx, &mut view, &scene, vec![right(402.0, 301.0, false)]);
         assert!(context);
         assert_eq!(view.viewport.center, center);
+    }
+
+    fn touch(phase: egui::TouchPhase, x: f32, y: f32) -> egui::Event {
+        egui::Event::Touch {
+            device_id: egui::TouchDeviceId(1),
+            id: egui::TouchId(1),
+            phase,
+            pos: egui::pos2(x, y),
+            force: None,
+        }
+    }
+
+    /// One frame at time `t` seconds, returning (context click, clicked).
+    fn frame_at(
+        ctx: &egui::Context,
+        view: &mut CanvasView,
+        scene: &Scene,
+        t: f64,
+        events: Vec<egui::Event>,
+    ) -> (bool, bool) {
+        let input = egui::RawInput {
+            screen_rect: Some(egui::Rect::from_min_size(
+                egui::Pos2::ZERO,
+                egui::vec2(800.0, 600.0),
+            )),
+            time: Some(t),
+            events,
+            ..Default::default()
+        };
+        let mut out = (false, false);
+        let mut output = ctx.run_ui(input, |ui| {
+            egui::CentralPanel::default()
+                .frame(egui::Frame::NONE)
+                .show(ui, |ui| {
+                    let o = view.show(ui, scene);
+                    out = (o.context_click.is_some(), o.clicked.is_some());
+                });
+        });
+        output.textures_delta.clear();
+        out
+    }
+
+    #[test]
+    fn a_long_press_is_a_context_click_once_and_no_click() {
+        let (ctx, mut view, scene) = setup();
+        let p = view.viewport.world_to_screen(Vec2::new(50.0, 0.0));
+        let (x, y) = (p.x, p.y);
+        let down = vec![
+            touch(egui::TouchPhase::Start, x, y),
+            moved(x, y),
+            left(x, y, true),
+        ];
+        assert_eq!(frame_at(&ctx, &mut view, &scene, 1.0, down), (false, false));
+        assert_eq!(
+            frame_at(&ctx, &mut view, &scene, 1.4, vec![]),
+            (false, false)
+        );
+        assert_eq!(
+            frame_at(&ctx, &mut view, &scene, 2.0, vec![]),
+            (true, false)
+        );
+        assert_eq!(
+            frame_at(&ctx, &mut view, &scene, 2.1, vec![]),
+            (false, false)
+        );
+        let up = vec![
+            touch(egui::TouchPhase::End, x, y),
+            left(x, y, false),
+            egui::Event::PointerGone,
+        ];
+        assert_eq!(frame_at(&ctx, &mut view, &scene, 2.2, up), (false, false));
+    }
+
+    #[test]
+    fn a_held_mouse_button_is_not_a_context_click() {
+        let (ctx, mut view, scene) = setup();
+        let down = vec![moved(400.0, 300.0), left(400.0, 300.0, true)];
+        frame_at(&ctx, &mut view, &scene, 1.0, down);
+        assert_eq!(
+            frame_at(&ctx, &mut view, &scene, 2.5, vec![]),
+            (false, false)
+        );
     }
 
     #[test]
