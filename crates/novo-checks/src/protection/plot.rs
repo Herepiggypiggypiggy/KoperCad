@@ -86,7 +86,7 @@ impl CableCurve {
             return None;
         }
         let (lo, hi) = self.range_a();
-        (i_a >= lo * 0.9999 && i_a <= hi * 1.0001).then(|| self.i2t / (i_a * i_a))
+        (i_a >= lo * 0.9999 && i_a <= hi * 1.0001).then_some(self.i2t / (i_a * i_a))
     }
 
     /// Currents the curve covers, A: from 5 s down to 5 ms.

@@ -29,7 +29,7 @@ pub(in crate::app) fn build(id: &str) -> Result<Document, String> {
     let mut doc = Document::default();
     // Every new project starts with an empty page 1, which the templates expect. A spec build
     // makes its own pages.
-    if id != "generate.pump_station" {
+    if !matches!(id, "generate.pump_station" | "generate.conveyor_section") {
         doc.transact("Page", |tx| tx.add_page("1"))
             .map_err(|e| e.to_string())?;
     }
@@ -42,6 +42,13 @@ pub(in crate::app) fn build(id: &str) -> Result<Document, String> {
         "generate.pump_station" => {
             let got = pump_station(&pump_station_input(&get)).map_err(|e| e.to_string())?;
             let spec = got.texts.parse().map_err(|e| e.to_string())?;
+            novo_examples::build::build_spec(&mut doc, &spec).map_err(|e| e.to_string())?;
+        }
+        "generate.conveyor_section" => {
+            let (row, input) = crate::app::addons::content::conveyor_section_input(&get);
+            let got = novo_examples::lineup::conveyor_from_rows(&[row], &input)
+                .map_err(|e| e.to_string())?;
+            let spec = got.line.build_spec().map_err(|e| e.to_string())?;
             novo_examples::build::build_spec(&mut doc, &spec).map_err(|e| e.to_string())?;
         }
         _ => return Err(format!("the Factory builder cannot run {id}")),

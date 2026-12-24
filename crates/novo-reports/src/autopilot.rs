@@ -298,7 +298,7 @@ pub fn plan(project: &Project, tables: &TableSet, jobs: &[WireCutJob]) -> Autopi
             followers.push(job);
             continue;
         }
-        let length = (job.length_mm > 0.0).then(|| job.length_mm / 1000.0);
+        let length = (job.length_mm > 0.0).then_some(job.length_mm / 1000.0);
         match size_wire(b, length, is_estimate(&job.basis), tables, supply_v, limit) {
             Ok(s) => {
                 let (section, reason) = with_minimum(s.section, s.reason, is_control(b), &rules);
