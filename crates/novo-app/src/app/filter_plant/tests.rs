@@ -36,11 +36,7 @@ fn hand(d: &mut Drive, code: &str, key: &str) {
 }
 
 fn water(d: &mut Drive) -> &mut Filter {
-    match &mut d.app.wb.sim_windows.filter_plant.bound {
-        Some(Ok(b)) => &mut b.plant,
-        Some(Err(why)) => panic!("{why}"),
-        None => panic!("not bound"),
-    }
+    &mut d.app.wb.sim_windows.filter_plant.shown_for_test().plant
 }
 
 /// Runs the water and the circuit as the live view does, frames of 0.1 s at 10x.
@@ -168,9 +164,7 @@ fn every_variant_is_bound_completely() {
     };
     for (input, drives, watches) in [(full, 7, 4), (bare, 4, 2)] {
         let (_dir, mut d) = plant(&input);
-        let Some(Ok(b)) = &d.app.wb.sim_windows.filter_plant.bound else {
-            panic!("not bound")
-        };
+        let b = d.app.wb.sim_windows.filter_plant.shown_for_test();
         assert_eq!((b.parts.len(), b.sensors.len()), (drives, watches));
         start(&mut d, 1 + input.dosing.len());
         seconds(&mut d, 90.0);

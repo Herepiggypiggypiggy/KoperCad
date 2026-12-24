@@ -12,62 +12,30 @@ use novo_core::Project;
 use novo_examples::pumping::air_unit::{
     AIR_KEY, AirSpec, AirUnit, DRIVE_KEY, Drive, Driven, WATCH_KEY, Watch,
 };
-use novo_theme::kit::{NumberField, SimRunState, SimSection, sim_run_bar, sim_section};
+use novo_theme::kit::NumberField;
 use novo_theme::tokens;
 
 use super::live::LiveView;
-use super::process_sim::{self, Part, Sensor, TREND_MIN, Trend, motor_word, short, text};
+use super::process_sim::{self, Part, Sensor, TREND_MIN, Trend, motor_word, short};
+use super::process_window::{Marks, Process, ProcessWindow, Scope, Words};
 use super::state::NovoApp;
 
 #[cfg(test)]
 mod tests;
 
-/// The window at its first opening, in points.
-const SIZE: [f32; 2] = [440.0, 600.0];
 /// The trend shows this range, C.
 const TREND_C: [f64; 2] = [-10.0, 40.0];
 
 /// The unit of the open project, bound to its devices.
-struct Bound {
-    revision: u64,
+pub(crate) struct Bound {
     unit: AirUnit,
     parts: Vec<Part<Drive>>,
     sensors: Vec<(Watch, Sensor)>,
     trend: Trend,
 }
 
-/// What the window remembers.
-#[derive(Default)]
-pub(crate) struct AirUnitWindow {
-    pub(super) open: bool,
-    running: bool,
-    bound: Option<Result<Bound, String>>,
-}
-
-/// Finds the unit and its parts in the project.
-fn bind(project: &Project) -> Result<Bound, String> {
-    let Some(spec) = text(&project.info().properties, AIR_KEY) else {
-        return Err(
-            "This project has no air handling unit. Make a ventilation unit with the Process and \
-pumping kit: it brings its sizes along."
-                .into(),
-        );
-    };
-    let spec = AirSpec::parse(spec).map_err(|e| format!("The unit cannot be read: {e}"))?;
-    let parts = process_sim::parts(project, DRIVE_KEY, Drive::parse, |d| {
-        matches!(d, Drive::SupplyFan | Drive::ExtractFan)
-    });
-    if !parts.iter().any(|p| p.drive == Drive::SupplyFan) {
-        return Err("No motor of this project drives the supply fan of the unit.".into());
-    }
-    Ok(Bound {
-        revision: project.revision(),
-        unit: AirUnit::new(spec),
-        parts,
-        sensors: process_sim::sensors(project, WATCH_KEY, Watch::parse),
-        trend: Trend::default(),
-    })
-}
+/// The window and what it runs.
+pub(crate) type AirUnitWindow = ProcessWindow<Bound>;
 
 impl Bound {
     fn tag(&self, drive: Drive) -> &str {
@@ -105,143 +73,82 @@ impl Bound {
     }
 }
 
-impl AirUnitWindow {
-    pub(super) fn runs(&self) -> bool {
-        self.open && self.running
-    }
-
-    /// Binds to the project when it changed. The air stays as it is while the unit is the same.
-    fn sync(&mut self, project: &Project) {
-        if matches!(&self.bound, Some(Ok(b)) if b.revision == project.revision()) {
-            return;
-        }
-        let mut new = bind(project);
-        if let (Ok(new), Some(Ok(old))) = (&mut new, &mut self.bound)
-            && new.unit.spec == old.unit.spec
-        {
-            std::mem::swap(&mut new.unit, &mut old.unit);
-            std::mem::swap(&mut new.trend, &mut old.trend);
-        }
-        self.bound = Some(new);
-    }
-
-    /// The unit at rest again, with what the person set kept.
-    fn restart(&mut self) {
-        if let Some(Ok(b)) = &mut self.bound {
-            b.unit = b.unit.at_rest();
-            b.trend.clear();
-        }
-    }
-}
-
-/// Lets the air run for `dt` seconds: what has voltage in the last solution moves, and the switches
-/// take the position the air gives them, for the next solution. True while it runs.
-pub(super) fn advance(
-    window: &mut AirUnitWindow,
-    live: &mut LiveView,
-    project: &Project,
-    dt: f64,
-) -> bool {
-    if !(window.runs() && live.on) {
-        return false;
-    }
-    window.sync(project);
-    let Some(Ok(b)) = &mut window.bound else {
-        return false;
+impl Process for Bound {
+    const KEY: &'static str = AIR_KEY;
+    const WORDS: Words = Words {
+        title: "Air unit",
+        id: "air_unit",
+        help: "The dampers, fans and heater that have voltage in the live view move the air and \
+the heat, and the air works the end switches, pressure switches and thermostats of the drawing. The \
+fan curve, the running times, the heating water and the set points are planning values; dry air, and \
+the building is not modelled: an estimate, not a measurement.",
+        missing: "This project has no air handling unit. Make a ventilation unit with the Process and \
+pumping kit: it brings its sizes along.",
+        what: "air",
+        runs: "Air runs",
+        ten: None,
+        size: [440.0, 600.0],
     };
-    let driven = b.driven(live, project);
-    b.unit.step(dt, &driven);
-    for (watch, sensor) in &b.sensors {
-        sensor.hold(live, b.unit.holds(*watch));
+
+    fn bind(scope: &Scope, spec: &str) -> Result<Bound, String> {
+        let spec = AirSpec::parse(spec).map_err(|e| format!("The unit cannot be read: {e}"))?;
+        let parts = process_sim::parts(scope, DRIVE_KEY, Drive::parse, |d| {
+            matches!(d, Drive::SupplyFan | Drive::ExtractFan)
+        });
+        if !parts.iter().any(|p| p.drive == Drive::SupplyFan) {
+            return Err("No motor of this project drives the supply fan of the unit.".into());
+        }
+        Ok(Bound {
+            unit: AirUnit::new(spec),
+            parts,
+            sensors: process_sim::sensors(scope, WATCH_KEY, Watch::parse),
+            trend: Trend::default(),
+        })
     }
-    b.trend.push(b.unit.time_s, b.unit.supply_c);
-    true
+
+    fn carry_on(&mut self, old: Bound) {
+        if self.unit.spec == old.unit.spec {
+            self.unit = old.unit;
+            self.trend = old.trend;
+        }
+    }
+
+    fn restart(&mut self) {
+        self.unit = self.unit.at_rest();
+        self.trend.clear();
+    }
+
+    fn advance(&mut self, live: &mut LiveView, project: &Project, dt: f64) {
+        let driven = self.driven(live, project);
+        self.unit.step(dt, &driven);
+        for (watch, sensor) in &self.sensors {
+            sensor.hold(live, self.unit.holds(*watch));
+        }
+        self.trend.push(self.unit.time_s, self.unit.supply_c);
+    }
+
+    fn picture(&self, ui: &mut egui::Ui) {
+        section(ui, self);
+        trend(ui, self);
+    }
+
+    fn controls(&mut self, ui: &mut egui::Ui, _marks: &mut Marks) {
+        controls(ui, self);
+    }
+
+    fn results(&self, ui: &mut egui::Ui) {
+        results(ui, self);
+    }
 }
 
 impl NovoApp {
     /// `sim.air_unit`: opens the window with the air running, and the live view with it.
     pub(in crate::app) fn toggle_air_unit(&mut self) {
-        let state = &mut self.wb.sim_windows.air_unit;
-        state.open ^= true;
-        if !state.open {
-            state.running = false;
-            return;
-        }
-        if let Some(doc) = self.backend.document() {
-            state.sync(doc.project());
-        }
-        state.running = matches!(state.bound, Some(Ok(_)));
-        if state.running && !self.wb.live.on {
-            self.toggle_live();
-        }
+        self.toggle_process(|w| &mut w.air_unit);
     }
 
     pub(in crate::app) fn air_unit_window(&mut self, ctx: &egui::Context) {
-        if !self.wb.sim_windows.air_unit.open {
-            return;
-        }
-        let Some(doc) = self.backend.document() else {
-            return;
-        };
-        let live_on = self.wb.live.on;
-        let clock = &mut self.wb.sim_windows.process;
-        let state = &mut self.wb.sim_windows.air_unit;
-        state.sync(doc.project());
-        let mut open = true;
-        let mut toggle = false;
-        process_sim::window(ctx, "Air unit", SIZE, &mut open).show(ctx, |ui| {
-            super::window_help::add(
-                ui.ctx(),
-                "The dampers, fans and heater that have voltage in the live view move the air and \
-the heat, and the air works the end switches, pressure switches and thermostats of the drawing. The \
-fan curve, the running times, the heating water and the set points are planning values; dry air, and \
-the building is not modelled: an estimate, not a measurement.",
-            );
-            let running = state.running && live_on;
-            let bound = match state.bound.as_mut() {
-                Some(Ok(b)) => b,
-                Some(Err(why)) => {
-                    ui.label(why.as_str());
-                    return;
-                }
-                None => return,
-            };
-            section(ui, bound);
-            trend(ui, bound);
-            sim_section(ui, "air_unit", SimSection::Run, true, |ui| {
-                let run = if running {
-                    SimRunState::Continuous {
-                        caption: "Air runs",
-                    }
-                } else {
-                    SimRunState::Idle
-                };
-                let out = sim_run_bar(ui, "Run", None, None, run);
-                toggle = out.run || out.cancel;
-                controls(ui, bound);
-                process_sim::factor_row(ui, "air", clock);
-            });
-            sim_section(ui, "air_unit", SimSection::Result, true, |ui| {
-                results(ui, bound);
-            });
-        });
-        if toggle {
-            let start = !(state.running && live_on);
-            if start && !state.running {
-                state.restart();
-            }
-            state.running = start;
-            if start && !live_on {
-                self.toggle_live();
-            }
-        }
-        if !open {
-            self.wb.sim_windows.air_unit.open = false;
-            self.wb.sim_windows.air_unit.running = false;
-        }
-        if self.wb.sim_windows.air_unit.running && live_on {
-            ctx.request_repaint_after(super::motion::FRAME);
-        }
+        self.process_window(ctx, |w| &mut w.air_unit);
     }
 }
 

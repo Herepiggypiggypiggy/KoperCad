@@ -246,6 +246,7 @@ crates/novo-app/src/app/pump_pit/*        @sim
 crates/novo-app/src/app/air_unit/*        @sim
 crates/novo-app/src/app/filter_plant/*    @sim
 crates/novo-app/src/app/process_sim.rs    @sim
+crates/novo-app/src/app/process_window.rs    @sim
 crates/novo-app/src/app/motion.rs         @sim
 crates/novo-app/src/app/crane/*           @sim 3D
 crates/novo-app/src/app/machine/*         @sim

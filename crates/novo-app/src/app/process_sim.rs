@@ -8,6 +8,7 @@ use novo_core::{Device, Project, SymbolId, Value};
 use novo_sim::{Direction, MotorRun, PoleState};
 
 use super::live::LiveView;
+use super::process_window::Scope;
 use super::workbench::SimWindows;
 
 /// How much faster than the clock a process and the circuit can run.
@@ -74,9 +75,9 @@ fn any_runs(windows: &SimWindows) -> bool {
 }
 
 fn step_all(windows: &mut SimWindows, live: &mut LiveView, project: &Project, dt: f64) {
-    super::pump_pit::advance(&mut windows.pump_pit, live, project, dt);
-    super::air_unit::advance(&mut windows.air_unit, live, project, dt);
-    super::filter_plant::advance(&mut windows.filter_plant, live, project, dt);
+    windows.pump_pit.advance(live, project, dt);
+    windows.air_unit.advance(live, project, dt);
+    windows.filter_plant.advance(live, project, dt);
 }
 
 /// Lets the open processes and the circuit run `seconds` of process time at once, as waiting beside
@@ -142,14 +143,15 @@ impl Sensor {
     }
 }
 
-/// The switches of the project that a process works, in the order of what they watch.
+/// The switches of a plant that its process works, in the order of what they watch.
 pub(super) fn sensors<W: Ord>(
-    project: &Project,
+    scope: &Scope,
     key: &str,
     parse: fn(&str) -> Option<W>,
 ) -> Vec<(W, Sensor)> {
+    let project = scope.project;
     let rest = novo_sim::rest_state(project);
-    let mut out: Vec<(W, Sensor)> = project
+    let mut out: Vec<(W, Sensor)> = scope
         .devices()
         .filter_map(|d| {
             let watch = text(&d.properties, key).and_then(parse)?;
@@ -168,14 +170,15 @@ pub(super) struct Part<D> {
     pub run: Option<MotorRun>,
 }
 
-/// The loads of the project that move a process, in the order of what they drive.
+/// The loads of a plant that move a process, in the order of what they drive.
 pub(super) fn parts<D: Ord>(
-    project: &Project,
+    scope: &Scope,
     key: &str,
     parse: fn(&str) -> Option<D>,
     is_motor: fn(&D) -> bool,
 ) -> Vec<Part<D>> {
-    let mut out: Vec<Part<D>> = project
+    let project = scope.project;
+    let mut out: Vec<Part<D>> = scope
         .devices()
         .filter_map(|d| {
             let drive = text(&d.properties, key).and_then(parse)?;

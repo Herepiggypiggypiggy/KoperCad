@@ -10,18 +10,16 @@ use eframe::egui;
 use novo_core::{Project, SymbolId};
 use novo_examples::pumping::pit::{FLOAT_KEY, Float, PIT_KEY, PUMP_KEY, Pit, PitSpec};
 use novo_sim::MotorRun;
-use novo_theme::kit::{NumberField, SimRunState, SimSection, sim_run_bar, sim_section};
+use novo_theme::kit::NumberField;
 use novo_theme::tokens;
 
 use super::live::LiveView;
 use super::process_sim::{self, Sensor, TREND_MIN, Trend, motor_word, short, speed, text};
+use super::process_window::{Marks, Process, ProcessWindow, Scope, Words};
 use super::state::NovoApp;
 
 #[cfg(test)]
 mod tests;
-
-/// The window at its first opening, in points.
-const SIZE: [f32; 2] = [420.0, 540.0];
 
 struct Pump {
     motor: SymbolId,
@@ -29,234 +27,122 @@ struct Pump {
     run: Option<MotorRun>,
 }
 
-struct FloatSwitch {
-    float: Float,
-    sensor: Sensor,
-}
-
 /// The pit of the open project, bound to its devices.
-struct Bound {
-    revision: u64,
+pub(crate) struct Bound {
     pit: Pit,
     pumps: Vec<Pump>,
-    floats: Vec<FloatSwitch>,
+    floats: Vec<(Float, Sensor)>,
     trend: Trend,
 }
 
-/// What the window remembers.
-#[derive(Default)]
-pub(crate) struct PumpPit {
-    pub(super) open: bool,
-    running: bool,
-    bound: Option<Result<Bound, String>>,
-}
+/// The window and what it runs.
+pub(crate) type PumpPit = ProcessWindow<Bound>;
 
-/// Finds the pit, its pumps and its floats in the project.
-fn bind(project: &Project) -> Result<Bound, String> {
-    let Some(spec) = text(&project.info().properties, PIT_KEY) else {
-        return Err(
-            "This project has no pump pit. Make a pump station with float switches with the \
-Process and pumping kit: it brings the pit along."
-                .into(),
-        );
+impl Process for Bound {
+    const KEY: &'static str = PIT_KEY;
+    const WORDS: Words = Words {
+        title: "Pump pit",
+        id: "pump_pit",
+        help: "The pumps whose motors run in the live view empty the pit, and the water works \
+the float switches of the drawing. The pump curve is a planning curve through the design point, the \
+pit's shape is a planning value, and motors reach full speed at once: an estimate, not a measurement.",
+        missing: "This project has no pump pit. Make a pump station with float switches with the \
+Process and pumping kit: it brings the pit along.",
+        what: "water",
+        runs: "Water runs",
+        ten: None,
+        size: [420.0, 540.0],
     };
-    let spec = PitSpec::parse(spec).map_err(|e| format!("The pit cannot be read: {e}"))?;
-    let rest = novo_sim::rest_state(project);
-    let (mut pumps, mut floats) = (Vec::new(), Vec::new());
-    for device in project.devices() {
-        let symbols = project.symbols_of_device(device.id);
-        if text(&device.properties, PUMP_KEY).is_some()
-            && let Some(motor) = symbols.iter().find(|s| novo_sim::is_motor(s))
-        {
-            pumps.push(Pump {
-                motor: motor.id,
-                tag: device.tag.to_string(),
-                run: None,
-            });
-        }
-        if let Some(float) = text(&device.properties, FLOAT_KEY).and_then(Float::parse) {
-            floats.push(FloatSwitch {
-                float,
-                sensor: Sensor::of(project, device, &rest),
-            });
-        }
-    }
-    if pumps.is_empty() {
-        return Err("No motor of this project pumps out of the pit.".into());
-    }
-    pumps.sort_by(|a, b| a.tag.cmp(&b.tag));
-    floats.sort_by_key(|f| f.float);
-    Ok(Bound {
-        revision: project.revision(),
-        pit: Pit::new(spec, pumps.len()),
-        pumps,
-        floats,
-        trend: Trend::default(),
-    })
-}
 
-impl PumpPit {
-    pub(super) fn runs(&self) -> bool {
-        self.open && self.running
+    fn bind(scope: &Scope, spec: &str) -> Result<Bound, String> {
+        let spec = PitSpec::parse(spec).map_err(|e| format!("The pit cannot be read: {e}"))?;
+        let project = scope.project;
+        let mut pumps = Vec::new();
+        for device in scope.devices() {
+            if text(&device.properties, PUMP_KEY).is_some()
+                && let Some(motor) = project
+                    .symbols_of_device(device.id)
+                    .iter()
+                    .find(|s| novo_sim::is_motor(s))
+            {
+                pumps.push(Pump {
+                    motor: motor.id,
+                    tag: device.tag.to_string(),
+                    run: None,
+                });
+            }
+        }
+        if pumps.is_empty() {
+            return Err("No motor of this project pumps out of the pit.".into());
+        }
+        pumps.sort_by(|a, b| a.tag.cmp(&b.tag));
+        Ok(Bound {
+            pit: Pit::new(spec, pumps.len()),
+            pumps,
+            floats: process_sim::sensors(scope, FLOAT_KEY, Float::parse),
+            trend: Trend::default(),
+        })
     }
 
-    /// Binds to the project when it changed. The water stays where it is while the pit and the
-    /// number of pumps are the same.
-    fn sync(&mut self, project: &Project) {
-        let known = match &self.bound {
-            Some(Ok(b)) => b.revision == project.revision(),
-            Some(Err(_)) => false,
-            None => false,
-        };
-        if known {
-            return;
+    fn carry_on(&mut self, old: Bound) {
+        if self.pit.spec == old.pit.spec && self.pumps.len() == old.pumps.len() {
+            self.pit = old.pit;
+            self.trend = old.trend;
         }
-        let mut new = bind(project);
-        if let (Ok(new), Some(Ok(old))) = (&mut new, &mut self.bound)
-            && new.pit.spec == old.pit.spec
-            && new.pumps.len() == old.pumps.len()
-        {
-            std::mem::swap(&mut new.pit, &mut old.pit);
-            std::mem::swap(&mut new.trend, &mut old.trend);
-        }
-        self.bound = Some(new);
     }
 
     fn restart(&mut self) {
-        if let Some(Ok(b)) = &mut self.bound {
-            let inflow = b.pit.inflow_m3h;
-            b.pit = Pit::new(b.pit.spec.clone(), b.pumps.len());
-            b.pit.inflow_m3h = inflow;
-            b.trend.clear();
-        }
+        let inflow = self.pit.inflow_m3h;
+        self.pit = Pit::new(self.pit.spec.clone(), self.pumps.len());
+        self.pit.inflow_m3h = inflow;
+        self.trend.clear();
     }
-}
 
-/// Lets the water run for `dt` seconds: the motors of the last solution pump, and the floats take the
-/// position the new level gives them, for the next solution. True while it runs.
-pub(super) fn advance(
-    window: &mut PumpPit,
-    live: &mut LiveView,
-    project: &Project,
-    dt: f64,
-) -> bool {
-    if !(window.runs() && live.on) {
-        return false;
+    fn advance(&mut self, live: &mut LiveView, project: &Project, dt: f64) {
+        let motors = live.motor_states(project);
+        let mut speeds = Vec::with_capacity(self.pumps.len());
+        for pump in &mut self.pumps {
+            pump.run = motors.get(&pump.motor).copied();
+            speeds.push(speed(pump.run));
+        }
+        self.pit.step(dt, &speeds);
+        for (float, sensor) in &self.floats {
+            sensor.hold(live, self.pit.is_up(*float));
+        }
+        self.trend.push(self.pit.time_s, self.pit.level_m);
     }
-    window.sync(project);
-    let Some(Ok(b)) = &mut window.bound else {
-        return false;
-    };
-    let motors = live.motor_states(project);
-    let mut speeds = Vec::with_capacity(b.pumps.len());
-    for pump in &mut b.pumps {
-        pump.run = motors.get(&pump.motor).copied();
-        speeds.push(speed(pump.run));
+
+    fn picture(&self, ui: &mut egui::Ui) {
+        picture(ui, self);
     }
-    b.pit.step(dt, &speeds);
-    for f in &b.floats {
-        f.sensor.hold(live, b.pit.is_up(f.float));
+
+    fn controls(&mut self, ui: &mut egui::Ui, _marks: &mut Marks) {
+        ui.horizontal_wrapped(|ui| {
+            ui.label("Inflow");
+            let most = most_inflow(self);
+            ui.spacing_mut().slider_width = 120.0;
+            ui.add(egui::Slider::new(&mut self.pit.inflow_m3h, 0.0..=most).show_value(false));
+            ui.add(
+                NumberField::new(&mut self.pit.inflow_m3h)
+                    .range(0.0..=most)
+                    .unit("m³/h"),
+            );
+        });
     }
-    b.trend.push(b.pit.time_s, b.pit.level_m);
-    true
+
+    fn results(&self, ui: &mut egui::Ui) {
+        results(ui, self);
+    }
 }
 
 impl NovoApp {
     /// `sim.pit`: opens the window with the water running, and the live view with it.
     pub(in crate::app) fn toggle_pump_pit(&mut self) {
-        let state = &mut self.wb.sim_windows.pump_pit;
-        state.open ^= true;
-        if !state.open {
-            state.running = false;
-            return;
-        }
-        if let Some(doc) = self.backend.document() {
-            state.sync(doc.project());
-        }
-        state.running = matches!(state.bound, Some(Ok(_)));
-        if state.running && !self.wb.live.on {
-            self.toggle_live();
-        }
+        self.toggle_process(|w| &mut w.pump_pit);
     }
 
     pub(in crate::app) fn pump_pit_window(&mut self, ctx: &egui::Context) {
-        if !self.wb.sim_windows.pump_pit.open {
-            return;
-        }
-        let Some(doc) = self.backend.document() else {
-            return;
-        };
-        let live_on = self.wb.live.on;
-        let clock = &mut self.wb.sim_windows.process;
-        let state = &mut self.wb.sim_windows.pump_pit;
-        state.sync(doc.project());
-        let mut open = true;
-        let mut toggle = false;
-        process_sim::window(ctx, "Pump pit", SIZE, &mut open)
-            .show(ctx, |ui| {
-                super::window_help::add(
-                    ui.ctx(),
-                    "The pumps whose motors run in the live view empty the pit, and the water works \
-the float switches of the drawing. The pump curve is a planning curve through the design point, the \
-pit's shape is a planning value, and motors reach full speed at once: an estimate, not a measurement.",
-                );
-                let running = state.running && live_on;
-                let bound = match state.bound.as_mut() {
-                    Some(Ok(b)) => b,
-                    Some(Err(why)) => {
-                        ui.label(why.as_str());
-                        return;
-                    }
-                    None => return,
-                };
-                picture(ui, bound);
-                sim_section(ui, "pump_pit", SimSection::Run, true, |ui| {
-                    let run = if running {
-                        SimRunState::Continuous {
-                            caption: "Water runs",
-                        }
-                    } else {
-                        SimRunState::Idle
-                    };
-                    let out = sim_run_bar(ui, "Run", None, None, run);
-                    toggle = out.run || out.cancel;
-                    ui.horizontal_wrapped(|ui| {
-                        ui.label("Inflow");
-                        let most = most_inflow(bound);
-                        ui.spacing_mut().slider_width = 120.0;
-                        ui.add(
-                            egui::Slider::new(&mut bound.pit.inflow_m3h, 0.0..=most)
-                                .show_value(false),
-                        );
-                        ui.add(
-                            NumberField::new(&mut bound.pit.inflow_m3h)
-                                .range(0.0..=most)
-                                .unit("m³/h"),
-                        );
-                    });
-                    process_sim::factor_row(ui, "water", clock);
-                });
-                sim_section(ui, "pump_pit", SimSection::Result, true, |ui| {
-                    results(ui, bound);
-                });
-            });
-        if toggle {
-            let start = !(state.running && live_on);
-            if start && !state.running {
-                state.restart();
-            }
-            state.running = start;
-            if start && !live_on {
-                self.toggle_live();
-            }
-        }
-        if !open {
-            self.wb.sim_windows.pump_pit.open = false;
-            self.wb.sim_windows.pump_pit.running = false;
-        }
-        if self.wb.sim_windows.pump_pit.running && live_on {
-            ctx.request_repaint_after(super::motion::FRAME);
-        }
+        self.process_window(ctx, |w| &mut w.pump_pit);
     }
 }
 
@@ -292,9 +178,9 @@ fn picture(ui: &mut egui::Ui, b: &Bound) {
     p.line_segment([tank.left_top(), tank.left_bottom()], wall);
     p.line_segment([tank.left_bottom(), tank.right_bottom()], wall);
     p.line_segment([tank.right_bottom(), tank.right_top()], wall);
-    for f in &b.floats {
-        let at = y(spec.level_of(f.float));
-        let up = b.pit.is_up(f.float);
+    for (float, sensor) in &b.floats {
+        let at = y(spec.level_of(*float));
+        let up = b.pit.is_up(*float);
         let ink = if up { pal.success } else { pal.text_secondary };
         p.line_segment(
             [egui::pos2(tank.right(), at), egui::pos2(plot.right(), at)],
@@ -309,7 +195,7 @@ fn picture(ui: &mut egui::Ui, b: &Bound) {
         p.text(
             egui::pos2(tank.right() + 5.0, at),
             egui::Align2::LEFT_CENTER,
-            format!("{} {}", short(&f.sensor.tag), f.float.key()),
+            format!("{} {}", short(&sensor.tag), float.key()),
             font.clone(),
             ink,
         );
