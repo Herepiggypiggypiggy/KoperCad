@@ -79,13 +79,13 @@ Vraag het programma waarom een draad of pen geen spanning heeft. Het noemt de op
 """
 how = [
   "Press Why? on the Live card.",
-  "Click the wire that feeds the coil -K1 from above, and read the answer at the bottom of the Live card (scroll the card if needed).",
+  "Click the wire that feeds the coil -K1 from above, and read the answer at the bottom of the Live card.",
   "It names -S1, the one open contact you close yourself. You saw that with -S1 held this wire is live and the coil still does not pull in.",
   "Press Next when you have read it.",
 ]
 how_nl = [
   "Druk op Why? op de Live-kaart.",
-  "Klik op de draad die de spoel -K1 van boven voedt, en lees het antwoord onderaan de Live-kaart (scrol de kaart zo nodig).",
+  "Klik op de draad die de spoel -K1 van boven voedt, en lees het antwoord onderaan de Live-kaart.",
   "Het noemt -S1, het enige open contact dat je zelf sluit. Je zag dat met -S1 ingedrukt deze draad spanning heeft en de spoel toch niet aantrekt.",
   "Druk op Next als je het gelezen hebt.",
 ]
