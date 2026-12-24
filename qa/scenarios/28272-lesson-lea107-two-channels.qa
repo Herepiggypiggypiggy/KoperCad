@@ -44,7 +44,7 @@ wait 12
 note step 5 predict-weld
 expect "Predict: one channel only"
 shot 05-predict-weld-card
-click_text "Nothing stops, and nobody knew the contact had stuck" Button
+click_text "Nothing stops, and nobody knew that the contact had stuck" Button
 wait 8
 wait 12
 shot 05-predict-weld-after
