@@ -125,8 +125,7 @@ pub fn sideways_candidates(ink: &Aabb, width: f32) -> Vec<(Vec2, Anchor)> {
     const STEP: f32 = 2.0;
     let mut out = Vec::new();
     for ring in RINGS {
-        let mut by = 0.0;
-        while by <= width {
+        for by in std::iter::once(0.0).chain(slides(width, STEP)) {
             out.push((
                 Vec2::new(ink.min.x - by, ink.max.y + 1.0 + ring),
                 Anchor::TopLeft,
@@ -135,10 +134,21 @@ pub fn sideways_candidates(ink: &Aabb, width: f32) -> Vec<(Vec2, Anchor)> {
                 Vec2::new(ink.min.x - by, ink.min.y - 0.5 - ring),
                 Anchor::BottomLeft,
             ));
-            by += STEP;
         }
     }
     out
+}
+
+/// The most steps [`slides`] takes: with 2 mm steps, the length of an A0 sheet.
+const MAX_SLIDES: usize = 600;
+
+/// The distances `step`, `2 step`, ... up to `room`, and never more than [`MAX_SLIDES`] of them.
+/// Counted in whole numbers: a sum of small steps stops growing in `f32` on a very long wire, and
+/// the search for a place then never ended. A room that is not a number gives none.
+pub fn slides(room: f32, step: f32) -> impl Iterator<Item = f32> {
+    // A cast from `f32` saturates, and turns "not a number" into 0.
+    let count = ((room / step).floor() as usize).min(MAX_SLIDES);
+    (1..=count).map(move |n| n as f32 * step)
 }
 
 /// What a note must keep clear of: every selectable item of the scene but
@@ -411,6 +421,23 @@ mod tests {
         let ink = Aabb::from_corners(Vec2::new(0.0, 0.0), Vec2::new(10.0, 10.0));
         let base = note_at(Vec2::new(11.0, 5.0), Anchor::CenterLeft);
         assert_eq!(place_label(&base, &ink, &ob), base);
+    }
+
+    #[test]
+    fn the_steps_along_a_wire_end_on_any_length() {
+        assert_eq!(slides(7.0, 2.0).collect::<Vec<_>>(), [2.0, 4.0, 6.0]);
+        assert_eq!(slides(6.0, 2.0).count(), 3);
+        // Above 2^25 a step of 2 no longer changes an f32.
+        for room in [1.0e8, 1.0e30, f32::MAX, f32::INFINITY] {
+            assert_eq!(slides(room, 2.0).count(), MAX_SLIDES);
+        }
+        for room in [0.0, -5.0, f32::NEG_INFINITY, f32::NAN] {
+            assert_eq!(slides(room, 2.0).count(), 0);
+        }
+        let ink = Aabb::from_corners(Vec2::ZERO, Vec2::splat(10.0));
+        for width in [f32::INFINITY, f32::NAN] {
+            assert!(sideways_candidates(&ink, width).len() <= 2 * RINGS.len() * (MAX_SLIDES + 1));
+        }
     }
 
     #[test]

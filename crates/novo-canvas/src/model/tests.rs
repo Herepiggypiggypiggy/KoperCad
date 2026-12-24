@@ -3198,6 +3198,19 @@ fn a_wire_number_slides_off_a_wire_that_crosses_it() {
     assert_eq!(number(&ps, ids[0]).pos.x, 70.0);
 }
 
+/// The search for a place along a wire of 100 km never ended and filled the memory.
+#[test]
+fn a_wire_number_finds_its_place_on_a_very_long_wire() {
+    for far in [1.0e6, 1.0e8, 1.0e12] {
+        let long = ("21", (0.0, 100.0), (far, 100.0));
+        let crossing = ("", (far / 2.0, 60.0), (far / 2.0, 140.0));
+        let (doc, page, ids) = numbered_wires(&[long, crossing]);
+        let ps = PageScene::new(doc.project(), page, &PlaceholderArt);
+        let label = &ps.scene().get(item_id(ids[0])).unwrap().labels[0];
+        assert!(label.pos.x.is_finite() && label.text == "21", "{far}");
+    }
+}
+
 #[test]
 fn a_short_link_without_room_shows_no_number_when_the_wire_beside_it_does() {
     let crossing = ("", (101.5, 60.0), (101.5, 140.0));
