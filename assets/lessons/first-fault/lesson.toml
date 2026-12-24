@@ -94,13 +94,13 @@ how_nl = [
 ]
 expect = { predicted = true }
 pause = true
-solve = [ { choose = 0 } ]
+solve = [ { choose = 1 } ]
 [step.predict]
-options = ["At the top of the coil -K1", "At the start button -S1", "At the stop button -S0"]
-options_nl = ["Bovenaan de spoel -K1", "Bij de startknop -S1", "Bij de stopknop -S0"]
-answer = 0
-why = "The voltage comes down to the top of the coil and goes no further, so the break is in the coil itself."
-why_nl = "De spanning komt tot bovenaan de spoel en gaat niet verder, dus de onderbreking zit in de spoel zelf."
+options = ["At the start button -S1, the first thing you press", "At the top of the coil -K1, where the voltage stops", "At the stop button -S0, which is always the usual suspect"]
+options_nl = ["Bij de startknop -S1, het eerste wat je indrukt", "Bovenaan de spoel -K1, waar de spanning ophoudt", "Bij de stopknop -S0, de gebruikelijke verdachte"]
+answer = 1
+why = "The voltage comes down to the top of the coil and goes no further, so the break is in the coil itself. The start button is held down in this test and its wires are coloured, so it is passing voltage. The stop button is a break contact that is closed at rest, and its wires carry voltage too. A suspect is not a finding: follow the colour to where it ends."
+why_nl = "De spanning komt tot bovenaan de spoel en gaat niet verder, dus de onderbreking zit in de spoel zelf. De startknop wordt in deze test ingehouden en zijn draden zijn gekleurd, dus hij geeft spanning door. De stopknop is een verbreekcontact dat in rust gesloten is, en zijn draden voeren ook spanning. Een verdachte is geen bevinding: volg de kleur tot waar hij ophoudt."
 
 [[step]]
 id = "find"
