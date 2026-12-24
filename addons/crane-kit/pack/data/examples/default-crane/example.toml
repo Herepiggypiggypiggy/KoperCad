@@ -11,6 +11,10 @@ reports = true
 split_fanouts = true
 route_detours = true
 
+[properties]
+"crane.control" = "48 V AC"
+"project.kind" = "crane"
+
 [[page]]
 name = "1"
 title = "Operator interface, crane side"

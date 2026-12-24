@@ -6,6 +6,7 @@
 //! listed in `skipped_wires`.
 
 use super::assemble::CraneProject;
+use super::condition::Val;
 use super::pages::{Device, Page};
 use super::profile::StandardProfile;
 use crate::lineup::SpecTexts;
@@ -732,13 +733,25 @@ pub fn emit(
         q(&info.cabinet),
         info.supply_v
     );
-    if !info.properties.is_empty() {
-        let _ = writeln!(example, "[properties]");
-        for (k, v) in &info.properties {
-            let _ = writeln!(example, "{} = {}", q(k), q(v));
-        }
-        example.push('\n');
+    // What the cover sheets can be filled with from the answers: the rest is the engineer's.
+    let mut properties = info.properties.clone();
+    properties
+        .entry(novo_reports::front_keys::KIND.to_owned())
+        .or_insert_with(|| "crane".to_owned());
+    if let Some(Val::Text(v)) = project
+        .instances
+        .iter()
+        .find_map(|i| i.ctx.get("control_voltage"))
+    {
+        properties
+            .entry(novo_reports::front_keys::CONTROL.to_owned())
+            .or_insert_with(|| v.replace("V_", " V "));
     }
+    let _ = writeln!(example, "[properties]");
+    for (k, v) in &properties {
+        let _ = writeln!(example, "{} = {}", q(k), q(v));
+    }
+    example.push('\n');
     let ipnames = interruption_names(project);
     let mut all_rails: BTreeSet<String> = BTreeSet::new();
     // Potentials that wires define themselves (`potential` on a module wire).
