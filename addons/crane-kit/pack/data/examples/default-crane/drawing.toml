@@ -129,14 +129,14 @@ kind = "interruption"
 page = "1"
 id = "p1_ip_ES_A_TO_SAFETY"
 name = "=QPND+A1P1-ES_A_TO_SAFETY"
-at = [333.5, 40.0]
+at = [333.5, 50.0]
 
 [[element]]
 kind = "interruption"
 page = "1"
 id = "p1_ip_ES_B_FROM_SAFETY"
 name = "=QPND+A1P1-ES_B_FROM_SAFETY"
-at = [357.0, 40.0]
+at = [357.0, 60.0]
 
 [[element]]
 kind = "interruption"
@@ -1241,14 +1241,14 @@ kind = "interruption"
 page = "6"
 id = "p6_ip_CRB_LFT_FST"
 name = "=V1CRB+A1P1-CRB_LFT_FST"
-at = [100.0, 40.0]
+at = [100.0, 50.0]
 
 [[element]]
 kind = "interruption"
 page = "6"
 id = "p6_ip_CRB_RGT_CMD"
 name = "=V1CRB+A1P1-CRB_RGT_CMD"
-at = [136.0, 40.0]
+at = [136.0, 60.0]
 
 [[element]]
 kind = "interruption"
@@ -1344,14 +1344,14 @@ kind = "interruption"
 page = "7"
 id = "p7_ip_CRB_LFT_FST"
 name = "=V1CRB+A1P1-CRB_LFT_FST"
-at = [172.0, 40.0]
+at = [172.0, 50.0]
 
 [[element]]
 kind = "interruption"
 page = "7"
 id = "p7_ip_CRB_RGT_CMD"
 name = "=V1CRB+A1P1-CRB_RGT_CMD"
-at = [208.0, 40.0]
+at = [208.0, 60.0]
 
 [[element]]
 kind = "interruption"
@@ -2026,14 +2026,14 @@ kind = "interruption"
 page = "11"
 id = "p11_ip_HST_DWN_FST"
 name = "=V1HST+A1P1-HST_DWN_FST"
-at = [100.0, 40.0]
+at = [100.0, 50.0]
 
 [[element]]
 kind = "interruption"
 page = "11"
 id = "p11_ip_HST_UP_CMD"
 name = "=V1HST+A1P1-HST_UP_CMD"
-at = [136.0, 40.0]
+at = [136.0, 60.0]
 
 [[element]]
 kind = "interruption"
@@ -2161,14 +2161,14 @@ kind = "interruption"
 page = "12"
 id = "p12_ip_HST_DWN_FST"
 name = "=V1HST+A1P1-HST_DWN_FST"
-at = [244.0, 40.0]
+at = [244.0, 50.0]
 
 [[element]]
 kind = "interruption"
 page = "12"
 id = "p12_ip_HST_UP_CMD"
 name = "=V1HST+A1P1-HST_UP_CMD"
-at = [280.0, 40.0]
+at = [280.0, 60.0]
 
 [[element]]
 kind = "interruption"
@@ -2539,14 +2539,14 @@ kind = "interruption"
 page = "15"
 id = "p15_ip_ES_A_TO_SAFETY"
 name = "=QPND+A1P1-ES_A_TO_SAFETY"
-at = [172.0, 40.0]
+at = [172.0, 50.0]
 
 [[element]]
 kind = "interruption"
 page = "15"
 id = "p15_ip_ES_B_FROM_SAFETY"
 name = "=QPND+A1P1-ES_B_FROM_SAFETY"
-at = [208.0, 40.0]
+at = [208.0, 60.0]
 
 [[element]]
 kind = "interruption"
@@ -3687,14 +3687,14 @@ kind = "interruption"
 page = "21"
 id = "p21_ip_TRV_BWD_FST"
 name = "=WTRV+A1P1-TRV_BWD_FST"
-at = [100.0, 40.0]
+at = [100.0, 50.0]
 
 [[element]]
 kind = "interruption"
 page = "21"
 id = "p21_ip_TRV_FWD_CMD"
 name = "=WTRV+A1P1-TRV_FWD_CMD"
-at = [136.0, 40.0]
+at = [136.0, 60.0]
 
 [[element]]
 kind = "interruption"
@@ -3804,14 +3804,14 @@ kind = "interruption"
 page = "22"
 id = "p22_ip_TRV_BWD_FST"
 name = "=WTRV+A1P1-TRV_BWD_FST"
-at = [244.0, 40.0]
+at = [244.0, 50.0]
 
 [[element]]
 kind = "interruption"
 page = "22"
 id = "p22_ip_TRV_FWD_CMD"
 name = "=WTRV+A1P1-TRV_FWD_CMD"
-at = [170.0, 40.0]
+at = [170.0, 60.0]
 
 [[element]]
 kind = "interruption"

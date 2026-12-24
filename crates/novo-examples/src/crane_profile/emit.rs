@@ -1247,7 +1247,8 @@ pub fn emit(
                         || { profile.frame.origin_mm + (i + st.rails.len()) as f64 * pitch + 4.0 },
                         |at| { profile.frame.origin_mm + at as f64 * pitch + 2.0 },
                     ),
-                top + 16.0
+                // Neighbouring names are longer than the pitch, so they step down in three rows.
+                top + 16.0 + 10.0 * (i % 3) as f64
             );
         }
         for (id, (strip, name, x, y)) in &st.term_elems {
