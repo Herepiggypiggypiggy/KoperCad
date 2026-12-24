@@ -979,8 +979,12 @@ impl NovoApp {
                     egui::StrokeKind::Outside,
                 );
                 if let Some(n) = number {
-                    let badge = egui::pos2(ring.left() - 2.0, ring.top() - 2.0);
-                    piece.circle_filled(badge, 9.0, crate::theme::ui_palette().accent);
+                    let badge = if sheet {
+                        badge_position(ring, &ink, &drawing)
+                    } else {
+                        badge_spots(ring)[0]
+                    };
+                    piece.circle_filled(badge, BADGE_RADIUS, crate::theme::ui_palette().accent);
                     piece.text(
                         badge,
                         egui::Align2::CENTER_CENTER,
@@ -1230,6 +1234,49 @@ fn note_size(text: &str) -> egui::Vec2 {
     egui::vec2(width + 16.0, lines * 17.0 + 14.0)
 }
 
+const BADGE_RADIUS: f32 = 9.0;
+
+/// Where a callout's number can sit round its ring: the corners, the usual one first, then
+/// further out from the middle of each side.
+fn badge_spots(ring: egui::Rect) -> [egui::Pos2; 8] {
+    let (l, r) = (ring.left() - 2.0, ring.right() + 2.0);
+    let (t, b) = (ring.top() - 2.0, ring.bottom() + 2.0);
+    let c = ring.center();
+    let out = BADGE_RADIUS - 2.0;
+    [
+        egui::pos2(l, t),
+        egui::pos2(r, t),
+        egui::pos2(l, b),
+        egui::pos2(r, b),
+        egui::pos2(c.x, t - out),
+        egui::pos2(c.x, b + out),
+        egui::pos2(l - out, c.y),
+        egui::pos2(r + out, c.y),
+    ]
+}
+
+/// The spot where the number hides the least of the drawing (R1-4b: it sat on a pin number).
+/// Wires and texts count far more than the box of a part, which a ring on a pin lies inside.
+fn badge_position(ring: egui::Rect, ink: &[egui::Rect], parts: &[egui::Rect]) -> egui::Pos2 {
+    let hidden = |at: egui::Pos2| {
+        let dot = egui::Rect::from_center_size(at, egui::Vec2::splat(2.0 * BADGE_RADIUS));
+        let area = |rects: &[egui::Rect]| {
+            rects
+                .iter()
+                .map(|r| r.intersect(dot))
+                .filter(egui::Rect::is_positive)
+                .map(|r| r.area())
+                .sum::<f32>()
+        };
+        10.0 * area(ink) + area(parts)
+    };
+    let spots = badge_spots(ring);
+    spots
+        .into_iter()
+        .min_by(|a, b| hidden(*a).total_cmp(&hidden(*b)))
+        .unwrap_or(spots[0])
+}
+
 /// How far from its ring a note may move to keep off the drawing.
 const NOTE_REACH: f32 = 60.0;
 
@@ -1326,6 +1373,19 @@ fn covers(ink: &[egui::Rect], pos: egui::Pos2, size: egui::Vec2) -> bool {
 #[cfg(test)]
 mod note_place_tests {
     use super::*;
+
+    #[test]
+    fn a_callouts_number_moves_off_a_pin_number() {
+        let ring = egui::Rect::from_min_size(egui::pos2(260.0, 462.0), egui::vec2(36.0, 36.0));
+        let pin = egui::Rect::from_min_size(egui::pos2(250.0, 455.0), egui::vec2(8.0, 12.0));
+        assert_eq!(badge_position(ring, &[], &[]), badge_spots(ring)[0]);
+        assert_eq!(badge_position(ring, &[pin], &[]), badge_spots(ring)[1]);
+        // Every spot equally covered: the usual corner.
+        assert_eq!(
+            badge_position(ring, &[ring.expand(30.0)], &[]),
+            badge_spots(ring)[0]
+        );
+    }
 
     #[test]
     fn notes_of_neighbouring_controls_keep_off_each_other_and_the_rings() {
