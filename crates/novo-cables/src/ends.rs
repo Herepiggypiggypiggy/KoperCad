@@ -56,3 +56,16 @@ pub(crate) fn rank(project: &Project, levels: &[String]) -> (bool, usize) {
 pub fn designation(project: &Project, end: Endpoint) -> Option<String> {
     project.pin_designation(end.as_pin()?)
 }
+
+/// What a core lands on, for a list of cores: the [`designation`] of its pin, or the name of the
+/// supply or of the interruption it runs to (`L1`), whose pin itself is only called `1`.
+pub fn target(project: &Project, end: Endpoint) -> Option<String> {
+    let symbol = project.symbol(end.as_pin()?.symbol)?;
+    match &symbol.role {
+        SymbolRole::PotentialFeed { potential } => {
+            Some(project.potential(*potential)?.name.clone())
+        }
+        SymbolRole::Interruption { name } => Some(name.clone()),
+        _ => designation(project, end),
+    }
+}

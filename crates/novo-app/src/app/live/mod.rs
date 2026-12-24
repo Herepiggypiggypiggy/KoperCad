@@ -35,6 +35,9 @@ pub(in crate::app) mod flow;
 const BADGE: f32 = 6.0;
 /// How far left of a vertical pole its badge is painted.
 const BADGE_LEAN: f32 = 3.0;
+/// The room text keeps from the middle of a coil in the live view, in screen points: the ring
+/// round it at the fit zoom of a laptop.
+const COIL_CLEAR: f32 = 13.0;
 /// How close the pointer must be to a wire to describe it, in screen points.
 const HOVER_REACH: f32 = 5.0;
 /// How far beyond a device's pins a click still asks about the device, in
@@ -1385,8 +1388,8 @@ impl NovoApp {
         self.keep_text_off(
             snap.badges
                 .iter()
-                .map(|b| b.at)
-                .chain(snap.coils.iter().map(|b| b.at))
+                .map(|b| (b.at, BADGE + BADGE_LEAN))
+                .chain(snap.coils.iter().map(|b| (b.at, COIL_CLEAR)))
                 .collect(),
         );
         let animating = self.live_paint_devices(ctx, canvas, &snap);
@@ -1421,13 +1424,13 @@ impl NovoApp {
         self.recorder_window(ctx, canvas);
     }
 
-    /// The badges at these places of the page (mm): enlarged text of the drawing steps aside for
-    /// them from the next frame on (B7-53).
-    fn keep_text_off(&mut self, badges: Vec<egui::Vec2>) {
+    /// The badges at these places of the page (mm), each with its radius on screen: enlarged text of
+    /// the drawing steps aside for them from the next frame on (B7-53).
+    fn keep_text_off(&mut self, badges: Vec<(egui::Vec2, f32)>) {
         if let Some(view) = self.canvas.schematic() {
             view.canvas.badges = badges
                 .into_iter()
-                .map(|b| (novo_canvas::vec2(b.x, b.y), BADGE + BADGE_LEAN))
+                .map(|(b, radius)| (novo_canvas::vec2(b.x, b.y), radius))
                 .collect();
         }
     }

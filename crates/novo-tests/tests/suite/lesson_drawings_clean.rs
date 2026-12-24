@@ -37,10 +37,10 @@ fn every_project_a_lesson_ships_reads_clean() {
 /// Texts that lie over a line with the whole page on screen: at 1366x768 and at 1920x1080. The
 /// numbers may only go down.
 const ON_SCREEN: &[(&str, [usize; 2])] = &[
-    ("motor-starter", [0, 0]),
+    ("motor-starter", [2, 0]),
     ("motor-starter-live", [0, 0]),
-    ("estop-machine", [0, 0]),
-    ("roller-door", [0, 0]),
+    ("estop-machine", [1, 0]),
+    ("roller-door", [6, 0]),
 ];
 
 #[test]

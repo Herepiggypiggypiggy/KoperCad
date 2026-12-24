@@ -763,6 +763,7 @@ impl PageScene {
         let mut heads: Vec<(SymbolId, crate::Aabb)> =
             self.strips_above.iter().map(|(s, b)| (*s, *b)).collect();
         heads.sort_by_key(|(s, _)| *s);
+        let mut changed: Option<Vec<crate::Aabb>> = changed.map(<[_]>::to_vec);
         let mut touched = Vec::new();
         for (id, ends) in heads {
             let key = item_id(AnyId::Symbol(id));
@@ -778,7 +779,7 @@ impl PageScene {
             (label.pos, label.anchor) = (ends.min, Anchor::BottomRight);
             let mut right = label.clone();
             (right.pos, right.anchor) = (Vec2::new(ends.max.x, y), Anchor::BottomLeft);
-            if changed.is_some_and(|boxes| {
+            if changed.as_ref().is_some_and(|boxes| {
                 let reach = label
                     .bounds()
                     .union(&right.bounds())
@@ -799,11 +800,42 @@ impl PageScene {
                         })
                 })
             };
-            let on_own_name =
-                item.labels.iter().enumerate().any(|(i, own)| {
-                    i != slot && own.bounds().expand(-AIR).intersects(&right.bounds())
-                });
-            if crossed(&label) && !on_own_name && !crossed(&right) {
+            // Nor onto a text: its own terminal's, a neighbour's, or the name of another strip. One
+            // that is settled after this counts where it asks to stand.
+            let on_a_text = |label: &Label| {
+                let own = label.bounds();
+                // Clear of the texts of others, not just off them.
+                let rect = own.expand(crate::note_place::PAD);
+                let own_text = |(i, text): (usize, &Label)| {
+                    i != slot && text.bounds().expand(-AIR).intersects(&own)
+                };
+                let other_text = |other: ItemId| {
+                    let Some(item) = self.scene.get(other).filter(|_| other != key) else {
+                        return false;
+                    };
+                    let waiting = match self.ids.get(&other) {
+                        Some(AnyId::Symbol(s)) if *s > id => {
+                            self.strips_above.get(s).zip(self.strip_tag_slots.get(s))
+                        }
+                        _ => None,
+                    };
+                    item.labels.iter().enumerate().any(|(i, l)| {
+                        let at = match waiting {
+                            Some((ends, slot)) if *slot == i => Label {
+                                pos: ends.min,
+                                anchor: Anchor::BottomRight,
+                                ..l.clone()
+                            }
+                            .bounds(),
+                            _ => l.bounds(),
+                        };
+                        at.intersects(&rect)
+                    })
+                };
+                item.labels.iter().enumerate().any(own_text)
+                    || self.scene.query(&rect).into_iter().any(other_text)
+            };
+            if crossed(&label) && !on_a_text(&right) && !crossed(&right) {
                 label = right;
             }
             let rect = label.bounds();
@@ -829,6 +861,9 @@ impl PageScene {
             item.labels[slot] = label;
             self.scene.insert(key, item);
             touched.extend(self.scene.item_bounds(key));
+            if let Some(boxes) = &mut changed {
+                boxes.extend(self.scene.item_bounds(key));
+            }
         }
         touched
     }

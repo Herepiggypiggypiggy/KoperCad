@@ -18,6 +18,11 @@ use novo_theme::tokens;
 
 /// Rate at which glow and pull-in ease, per second.
 const EASE: f32 = 14.0;
+/// The rings round a coil, as a part of half the distance between its pins: just round its box when
+/// it is on, and outside that when its timer counts. Wider ones ran through the texts and pin
+/// numbers beside it (B7-53).
+const COIL_RING: f32 = 0.7;
+const TIMER_RING: f32 = 0.95;
 /// Width of the lines the canvas draws symbols with, in millimetres.
 const SYMBOL_STROKE_MM: f32 = 0.35;
 /// Turns per second of a running motor at speed 0.
@@ -347,7 +352,7 @@ impl Anim {
         moving
     }
 
-    /// A coil: the pull-in ring and the ring of a timer counting.
+    /// A coil: the ring that closes in on it as it pulls in, and the ring of a timer counting.
     fn paint_coil(&mut self, f: &Frame<'_>, pen: &Pen, symbol: &SymbolInstance) -> bool {
         let to_screen = f.to_screen;
         let mut moving = false;
@@ -364,7 +369,7 @@ impl Anim {
         if pull > 0.0 {
             pen.painter.circle_stroke(
                 c,
-                r * (1.6 - 0.3 * pull),
+                r * (1.6 - (1.6 - COIL_RING) * pull),
                 egui::Stroke::new(
                     2.0,
                     crate::theme::ui_palette()
@@ -380,7 +385,7 @@ impl Anim {
                 TimerKind::OnDelay => t.elapsed,
                 TimerKind::OffDelay => 1.0 - t.elapsed,
             } as f32;
-            let ring = r * 1.9;
+            let ring = r * TIMER_RING;
             pen.painter.circle_stroke(
                 c,
                 ring,

@@ -107,6 +107,9 @@ pub struct Placed {
 /// its symbol.
 const MAX_SHIFT: f32 = 14.0;
 
+/// Laying a label over another text is as bad as laying it over this many lines.
+const TEXT_COST: u32 = 2;
+
 /// See [`Candidate::note`].
 pub const NOTE_COVERS: u32 = 2;
 
@@ -132,6 +135,13 @@ pub fn plan_clear(
             .then(a.key.cmp(&b.key))
     });
     let mut taken = Boxes::default();
+    // Where the texts still to come stand at their own size: laid over one of them, a label would
+    // take its place (a part number in two lines hid the first row of the contact list under it).
+    let mut own = Boxes::default();
+    for l in &labels {
+        own.add(l.key, l.bounds);
+    }
+    let covers = |l: &Candidate, at: &Aabb| (covers(l, at), own.count_others(l.key, at));
     let mut out = Vec::with_capacity(labels.len());
     for l in labels {
         let boost = if l.size >= floor {
@@ -154,10 +164,10 @@ pub fn plan_clear(
                 })
             });
             let Some(placed) = placed else { continue };
-            taken.add(placed.bounds);
+            taken.add(l.key, placed.bounds);
             out.push(placed);
         } else {
-            taken.add(l.bounds);
+            taken.add(l.key, l.bounds);
             out.push(at_own_size(&l));
         }
     }
@@ -179,9 +189,10 @@ fn place(
     l: &Candidate,
     boost: f32,
     taken: &Boxes,
-    covers: &impl Fn(&Candidate, &Aabb) -> u32,
+    covers: &impl Fn(&Candidate, &Aabb) -> (u32, u32),
 ) -> Option<Placed> {
-    let mut best: Option<(u32, Placed)> = None;
+    // Cost, lines covered, place.
+    let mut best: Option<(u32, u32, Placed)> = None;
     for (wrapped, own) in [(false, Some(l.bounds)), (true, l.wrapped)] {
         let Some(own) = own else { continue };
         let b = scaled(l.anchor, &own, boost);
@@ -205,10 +216,12 @@ fn place(
             if taken.hits(&padded) {
                 continue;
             }
-            let cost = covers(l, &at);
-            if best.as_ref().is_none_or(|(c, _)| cost < *c) {
+            let (lines, texts) = covers(l, &at);
+            let cost = lines + TEXT_COST * texts;
+            if best.as_ref().is_none_or(|(c, ..)| cost < *c) {
                 best = Some((
                     cost,
+                    lines,
                     Placed {
                         key: l.key,
                         boost,
@@ -222,12 +235,12 @@ fn place(
                 break;
             }
         }
-        if best.as_ref().is_some_and(|(c, _)| *c == 0) {
+        if best.as_ref().is_some_and(|(c, ..)| *c == 0) {
             break;
         }
     }
-    best.filter(|(cost, _)| !l.note || *cost < NOTE_COVERS)
-        .map(|(_, p)| p)
+    best.filter(|(_, lines, _)| !l.note || *lines < NOTE_COVERS)
+        .map(|(.., p)| p)
 }
 
 fn scaled(anchor: Vec2, own: &Aabb, boost: f32) -> Aabb {
@@ -241,7 +254,7 @@ fn scaled(anchor: Vec2, own: &Aabb, boost: f32) -> Aabb {
 /// compare every pair.
 #[derive(Default)]
 struct Boxes {
-    cells: std::collections::HashMap<(i32, i32), Vec<Aabb>>,
+    cells: std::collections::HashMap<(i32, i32), Vec<(usize, Aabb)>>,
 }
 
 const CELL: f32 = 48.0;
@@ -252,13 +265,28 @@ impl Boxes {
         (c(b.min.x)..=c(b.max.x), c(b.min.y)..=c(b.max.y))
     }
 
-    fn add(&mut self, b: Aabb) {
+    fn add(&mut self, key: usize, b: Aabb) {
         let (xs, ys) = Self::range(&b);
         for x in xs {
             for y in ys.clone() {
-                self.cells.entry((x, y)).or_default().push(b);
+                self.cells.entry((x, y)).or_default().push((key, b));
             }
         }
+    }
+
+    /// How many boxes but that of `key` lie under `b`.
+    fn count_others(&self, key: usize, b: &Aabb) -> u32 {
+        let (xs, ys) = Self::range(b);
+        let mut seen: Vec<usize> = xs
+            .flat_map(|x| ys.clone().map(move |y| (x, y)))
+            .filter_map(|cell| self.cells.get(&cell))
+            .flatten()
+            .filter(|(k, o)| *k != key && o.intersects(b))
+            .map(|(k, _)| *k)
+            .collect();
+        seen.sort_unstable();
+        seen.dedup();
+        seen.len() as u32
     }
 
     fn hits(&self, b: &Aabb) -> bool {
@@ -267,7 +295,7 @@ impl Boxes {
             ys.clone().any(|y| {
                 self.cells
                     .get(&(x, y))
-                    .is_some_and(|v| v.iter().any(|o| o.intersects(b)))
+                    .is_some_and(|v| v.iter().any(|(_, o)| o.intersects(b)))
             })
         })
     }
@@ -306,6 +334,16 @@ mod tests {
         let placed = plan(vec![a, b], floor);
         assert_eq!(placed.len(), 2);
         assert!(placed.iter().all(|p| p.boost == 1.0));
+    }
+
+    #[test]
+    fn an_enlarged_label_steps_off_a_text_that_is_still_to_come() {
+        let (size, floor) = (6.0, 9.0);
+        let name = cand(0, Priority::Primary, size, Vec2::new(0.0, 0.0), 60.0);
+        let row = cand(1, Priority::Secondary, size, Vec2::new(0.0, 7.0), 30.0);
+        let placed = plan(vec![name, row], floor);
+        assert_eq!(placed.len(), 2, "both are drawn");
+        assert!(!placed[0].bounds.intersects(&placed[1].bounds));
     }
 
     #[test]

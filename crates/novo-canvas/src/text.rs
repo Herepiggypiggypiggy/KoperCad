@@ -303,7 +303,33 @@ impl Label {
             }
         }
         l.rotation += t.rotation;
-        l
+        l.upright()
+    }
+
+    /// The same box with its text turned round when it would read upside down or top to bottom:
+    /// text reads from the bottom or from the right of the sheet (R2B69-6, the name in a PLC box
+    /// that was turned half round).
+    fn upright(mut self) -> Label {
+        use Anchor::*;
+        use std::f32::consts::{FRAC_PI_2, PI, TAU};
+        const EPS: f32 = 1e-3;
+        let turn = self.rotation.rem_euclid(TAU);
+        if !(FRAC_PI_2 - EPS..3.0 * FRAC_PI_2 - EPS).contains(&turn) {
+            return self;
+        }
+        self.rotation = turn - PI;
+        self.anchor = match self.anchor {
+            TopLeft => BottomRight,
+            TopCenter => BottomCenter,
+            TopRight => BottomLeft,
+            CenterLeft => CenterRight,
+            Center => Center,
+            CenterRight => CenterLeft,
+            BottomLeft => TopRight,
+            BottomCenter => TopCenter,
+            BottomRight => TopLeft,
+        };
+        self
     }
 }
 
@@ -311,6 +337,30 @@ impl Label {
 mod tests {
     use super::*;
     use std::f32::consts::FRAC_PI_2;
+
+    /// R2B69-6: text in a symbol turned any way reads from the bottom or the right of the sheet, in
+    /// the same box as before.
+    #[test]
+    fn text_in_a_turned_symbol_is_never_upside_down() {
+        for (turn, reads) in [
+            (0.0, 0.0),
+            (-FRAC_PI_2, -FRAC_PI_2),
+            (-2.0 * FRAC_PI_2, 0.0),
+            (-3.0 * FRAC_PI_2, -FRAC_PI_2),
+        ] {
+            let l = Label::new(Vec2::new(3.0, 4.0), "AI 1", 2.5).anchored(Anchor::TopLeft);
+            let place = crate::shape::Placement {
+                rotation: turn,
+                ..crate::shape::Placement::at(Vec2::new(50.0, 60.0))
+            };
+            let m = l.transformed(&place);
+            assert!((m.rotation - reads).abs() < 1e-4, "{turn}: {}", m.rotation);
+            let affine = place.affine();
+            let same = Aabb::from_points(l.corners().map(|p| affine.transform_point2(p)));
+            let b = m.bounds();
+            assert!(b.min.distance(same.min) < 1e-3 && b.max.distance(same.max) < 1e-3);
+        }
+    }
 
     #[test]
     fn box_follows_anchor() {
