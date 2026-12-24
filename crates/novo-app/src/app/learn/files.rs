@@ -16,6 +16,8 @@ pub(in crate::app) enum FileWork {
 }
 
 /// The commands (`Event::Command`) that need a file.
+/// `export.handover` is not here: it first checks the design and asks, and the lessons that wait
+/// for it are about opening that check.
 const COMMANDS: &[(&str, FileWork)] = &[
     ("export.aml", FileWork::Written),
     ("export.bench_packet", FileWork::Written),
@@ -25,7 +27,6 @@ const COMMANDS: &[(&str, FileWork)] = &[
     ("export.dxf_all", FileWork::Written),
     ("export.dxf_page", FileWork::Written),
     ("export.glb", FileWork::Written),
-    ("export.handover", FileWork::Written),
     ("export.pdf", FileWork::Written),
     ("export.plate", FileWork::Written),
     ("export.plate_dxf", FileWork::Written),
