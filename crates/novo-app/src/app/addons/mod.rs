@@ -2126,6 +2126,7 @@ fn read_addon_cogs(set: &AddonSet, stopped: &BTreeMap<String, String>) -> Vec<Ad
 mod tests {
     mod content;
     mod examples;
+    mod generator_starts;
     mod look;
     mod manager;
     mod packs;
