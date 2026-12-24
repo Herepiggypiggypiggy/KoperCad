@@ -83,14 +83,30 @@ fn the_best_passage_adds_the_least_wire_in_either_direction() {
     let far = Opening::parse("far", "plate rect 40 20 500 700 to plate2 20 700").unwrap();
     let other = Opening::parse("other", "plate round 20 10 10").unwrap();
     let all = [far.clone(), near.clone(), other];
-    let p = best_passage(&all, "plate", "plate2", (400.0, 100.0), (120.0, 100.0)).unwrap();
+    let p = best_passage(
+        &all,
+        "plate",
+        "plate2",
+        (400.0, 100.0),
+        (120.0, 100.0),
+        None,
+    )
+    .unwrap();
     assert_eq!(p.opening.name, "near");
     assert!((p.detour - 200.0).abs() < 1e-9);
     // Reversed: wire from plate2 to plate uses the same opening.
-    let q = best_passage(&all, "plate2", "plate", (120.0, 100.0), (400.0, 100.0)).unwrap();
+    let q = best_passage(
+        &all,
+        "plate2",
+        "plate",
+        (120.0, 100.0),
+        (400.0, 100.0),
+        None,
+    )
+    .unwrap();
     assert_eq!(q.opening.name, "near");
     assert_eq!(q.enter, (20.0, 100.0));
-    assert!(best_passage(&all, "plate", "door", (0.0, 0.0), (0.0, 0.0)).is_none());
+    assert!(best_passage(&all, "plate", "door", (0.0, 0.0), (0.0, 0.0), None).is_none());
 }
 
 #[test]
@@ -168,4 +184,31 @@ fn unknown_surface_names_are_sentences() {
     assert_eq!(p.len(), 1);
     assert!(p[0].contains("'plate2'") && p[0].contains("known: plate"));
     assert!(unknown_surfaces(&[o], &["plate".into(), "plate2".into()]).is_empty());
+}
+
+#[test]
+fn a_wire_takes_the_loop_for_its_class() {
+    let text = |t: &str, n: &str| Opening::parse(n, t).unwrap();
+    let general = text("plate round 40 100 100 to door 50 50", "general");
+    let safety = text(
+        "plate round 40 400 100 to door 250 50 carries safety",
+        "safety",
+    );
+    assert_eq!(Opening::parse("safety", &safety.text()).unwrap(), safety);
+    let all = [general, safety];
+    // The safety loop is taken although the general one is nearer, and no other wire takes it.
+    let at = (100.0, 100.0);
+    let go = |c| {
+        best_passage(&all, "plate", "door", at, at, c)
+            .unwrap()
+            .opening
+            .name
+            .clone()
+    };
+    assert_eq!(go(Some("safety")), "safety");
+    assert_eq!(go(Some("control")), "general");
+    assert_eq!(go(None), "general");
+    // With only claimed loops a wire of another class still gets across.
+    let only = [all[1].clone()];
+    assert!(best_passage(&only, "plate", "door", at, at, Some("power")).is_some());
 }
