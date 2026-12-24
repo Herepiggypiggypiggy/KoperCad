@@ -1,217 +1,217 @@
 # The feeders are drawn by blocks; the wires below are the 24 V control link between sections.
 
 [[wire]]
-page = "14"
+page = "1a"
 from = "lf00:1"
 to = "ls00:1"
 mm2 = 1.5
 
 [[wire]]
-page = "14"
+page = "1a"
 from = "ls00:2"
 to = "lr00:1"
 mm2 = 1.5
 
 [[wire]]
-page = "14"
+page = "1a"
 from = "lr00:2"
 to = "lg00:1"
 mm2 = 1.5
 
 [[wire]]
-page = "14"
+page = "1a"
 from = "lf01:1"
 to = "ls01:1"
 mm2 = 1.5
 
 [[wire]]
-page = "14"
+page = "1a"
 from = "ls01:2"
 to = "lr01:1"
 mm2 = 1.5
 
 [[wire]]
-page = "14"
+page = "1a"
 from = "lr01:2"
 to = "lg01:1"
 mm2 = 1.5
 
 [[wire]]
-page = "14"
+page = "1a"
 from = "lf10:1"
 to = "ls10:1"
 mm2 = 1.5
 
 [[wire]]
-page = "14"
+page = "1a"
 from = "ls10:2"
 to = "lr10:1"
 mm2 = 1.5
 
 [[wire]]
-page = "14"
+page = "1a"
 from = "lr10:2"
 to = "lg10:1"
 mm2 = 1.5
 
 [[wire]]
-page = "14"
+page = "1a"
 from = "lf11:1"
 to = "ls11:1"
 mm2 = 1.5
 
 [[wire]]
-page = "14"
+page = "1a"
 from = "ls11:2"
 to = "lr11:1"
 mm2 = 1.5
 
 [[wire]]
-page = "14"
+page = "1a"
 from = "lr11:2"
 to = "lg11:1"
 mm2 = 1.5
 
 [[wire]]
-page = "14"
+page = "1a"
 from = "lf20:1"
 to = "ls20:1"
 mm2 = 1.5
 
 [[wire]]
-page = "14"
+page = "1a"
 from = "ls20:2"
 to = "lr20:1"
 mm2 = 1.5
 
 [[wire]]
-page = "14"
+page = "1a"
 from = "lr20:2"
 to = "lg20:1"
 mm2 = 1.5
 
 [[wire]]
-page = "14"
+page = "1a"
 from = "lf21:1"
 to = "ls21:1"
 mm2 = 1.5
 
 [[wire]]
-page = "14"
+page = "1a"
 from = "ls21:2"
 to = "lr21:1"
 mm2 = 1.5
 
 [[wire]]
-page = "14"
+page = "1a"
 from = "lr21:2"
 to = "lg21:1"
 mm2 = 1.5
 
 [[wire]]
-page = "14"
+page = "1a"
 from = "lf30:1"
 to = "ls30:1"
 mm2 = 1.5
 
 [[wire]]
-page = "14"
+page = "1a"
 from = "ls30:2"
 to = "lr30:1"
 mm2 = 1.5
 
 [[wire]]
-page = "14"
+page = "1a"
 from = "lr30:2"
 to = "lg30:1"
 mm2 = 1.5
 
 [[wire]]
-page = "14"
+page = "1a"
 from = "lf31:1"
 to = "ls31:1"
 mm2 = 1.5
 
 [[wire]]
-page = "14"
+page = "1a"
 from = "ls31:2"
 to = "lr31:1"
 mm2 = 1.5
 
 [[wire]]
-page = "14"
+page = "1a"
 from = "lr31:2"
 to = "lg31:1"
 mm2 = 1.5
 
 [[wire]]
-page = "14"
+page = "1a"
 from = "lf40:1"
 to = "ls40:1"
 mm2 = 1.5
 
 [[wire]]
-page = "14"
+page = "1a"
 from = "ls40:2"
 to = "lr40:1"
 mm2 = 1.5
 
 [[wire]]
-page = "14"
+page = "1a"
 from = "lr40:2"
 to = "lg40:1"
 mm2 = 1.5
 
 [[wire]]
-page = "14"
+page = "1a"
 from = "lf41:1"
 to = "ls41:1"
 mm2 = 1.5
 
 [[wire]]
-page = "14"
+page = "1a"
 from = "ls41:2"
 to = "lr41:1"
 mm2 = 1.5
 
 [[wire]]
-page = "14"
+page = "1a"
 from = "lr41:2"
 to = "lg41:1"
 mm2 = 1.5
 
 [[wire]]
-page = "14"
+page = "1a"
 from = "lf50:1"
 to = "ls50:1"
 mm2 = 1.5
 
 [[wire]]
-page = "14"
+page = "1a"
 from = "ls50:2"
 to = "lr50:1"
 mm2 = 1.5
 
 [[wire]]
-page = "14"
+page = "1a"
 from = "lr50:2"
 to = "lg50:1"
 mm2 = 1.5
 
 [[wire]]
-page = "14"
+page = "1a"
 from = "lf51:1"
 to = "ls51:1"
 mm2 = 1.5
 
 [[wire]]
-page = "14"
+page = "1a"
 from = "ls51:2"
 to = "lr51:1"
 mm2 = 1.5
 
 [[wire]]
-page = "14"
+page = "1a"
 from = "lr51:2"
 to = "lg51:1"
 mm2 = 1.5

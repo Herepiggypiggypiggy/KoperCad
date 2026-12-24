@@ -6,7 +6,7 @@ id = "s17"
 strip = "=MCC+CAB-X0"
 name = "L1"
 symbol = "terminal"
-at = [40.0, 40.0]
+at = [40.0, 52.0]
 
 [[element]]
 kind = "terminal"
@@ -15,7 +15,7 @@ id = "s19"
 strip = "=MCC+CAB-X0"
 name = "L2"
 symbol = "terminal"
-at = [56.0, 40.0]
+at = [56.0, 52.0]
 
 [[element]]
 kind = "terminal"
@@ -24,7 +24,7 @@ id = "s21"
 strip = "=MCC+CAB-X0"
 name = "L3"
 symbol = "terminal"
-at = [72.0, 40.0]
+at = [72.0, 52.0]
 
 [[element]]
 kind = "terminal"
@@ -33,7 +33,7 @@ id = "s23"
 strip = "=MCC+CAB-X0"
 name = "N"
 symbol = "terminal_n"
-at = [88.0, 40.0]
+at = [88.0, 52.0]
 
 [[element]]
 kind = "terminal"
@@ -42,42 +42,42 @@ id = "s25"
 strip = "=MCC+CAB-X0"
 name = "PE"
 symbol = "terminal_pe"
-at = [104.0, 40.0]
+at = [104.0, 52.0]
 
 [[element]]
 kind = "feed"
 page = "1"
 id = "s26"
 potential = "L1"
-at = [40.0, 12.0]
+at = [40.0, 24.0]
 
 [[element]]
 kind = "feed"
 page = "1"
 id = "s28"
 potential = "L2"
-at = [56.0, 12.0]
+at = [56.0, 24.0]
 
 [[element]]
 kind = "feed"
 page = "1"
 id = "s30"
 potential = "L3"
-at = [72.0, 12.0]
+at = [72.0, 24.0]
 
 [[element]]
 kind = "feed"
 page = "1"
 id = "s32"
 potential = "N"
-at = [88.0, 12.0]
+at = [88.0, 24.0]
 
 [[element]]
 kind = "feed"
 page = "1"
 id = "s34"
 potential = "PE"
-at = [104.0, 12.0]
+at = [104.0, 24.0]
 pe = true
 
 [[element]]
@@ -85,7 +85,7 @@ kind = "feed"
 page = "1"
 id = "s36"
 potential = "N"
-at = [88.0, 56.0]
+at = [88.0, 68.0]
 down = true
 
 [[element]]
@@ -93,7 +93,7 @@ kind = "feed"
 page = "1"
 id = "s38"
 potential = "PE"
-at = [104.0, 56.0]
+at = [104.0, 68.0]
 down = true
 
 [[element]]
@@ -101,7 +101,7 @@ kind = "symbol"
 page = "1"
 id = "s41"
 symbol = "iec/switches/switch_disconnector_3p"
-at = [40.0, 66.0]
+at = [40.0, 78.0]
 tag = "=MCC+CAB-Q0"
 
 [[element]]
@@ -109,7 +109,7 @@ kind = "feed"
 page = "1"
 id = "s45"
 potential = "L1"
-at = [40.0, 94.0]
+at = [40.0, 106.0]
 down = true
 
 [[element]]
@@ -117,7 +117,7 @@ kind = "feed"
 page = "1"
 id = "s47"
 potential = "L2"
-at = [48.0, 94.0]
+at = [48.0, 106.0]
 down = true
 
 [[element]]
@@ -125,7 +125,7 @@ kind = "feed"
 page = "1"
 id = "s49"
 potential = "L3"
-at = [56.0, 94.0]
+at = [56.0, 106.0]
 down = true
 
 [[element]]
@@ -133,21 +133,21 @@ kind = "feed"
 page = "1"
 id = "s51"
 potential = "L1"
-at = [120.0, 56.0]
+at = [120.0, 68.0]
 
 [[element]]
 kind = "feed"
 page = "1"
 id = "s52"
 potential = "N"
-at = [128.0, 56.0]
+at = [128.0, 68.0]
 
 [[element]]
 kind = "symbol"
 page = "1"
 id = "s54"
 symbol = "iec/protection/mcb_2p"
-at = [120.0, 76.0]
+at = [120.0, 88.0]
 tag = "=MCC+CAB-Q10"
 
 [[element]]
@@ -155,7 +155,7 @@ kind = "symbol"
 page = "1"
 id = "s58"
 symbol = "iec/supplies/power_supply_dc"
-at = [120.0, 116.0]
+at = [120.0, 128.0]
 tag = "=MCC+CAB-G1"
 
 [[element]]
@@ -163,7 +163,7 @@ kind = "feed"
 page = "1"
 id = "s63"
 potential = "PE"
-at = [136.0, 92.0]
+at = [136.0, 104.0]
 pe = true
 
 [[element]]
@@ -171,7 +171,7 @@ kind = "feed"
 page = "1"
 id = "s65"
 potential = "+24V"
-at = [120.0, 148.0]
+at = [120.0, 160.0]
 down = true
 
 [[element]]
@@ -179,7 +179,7 @@ kind = "feed"
 page = "1"
 id = "s66"
 potential = "0V"
-at = [128.0, 148.0]
+at = [128.0, 160.0]
 down = true
 
 [[element]]

@@ -4,35 +4,35 @@ kind = "feed"
 page = "1"
 id = "s17"
 potential = "L1"
-at = [40.0, 10.0]
+at = [40.0, 24.0]
 
 [[element]]
 kind = "feed"
 page = "1"
 id = "s18"
 potential = "L2"
-at = [48.0, 10.0]
+at = [48.0, 24.0]
 
 [[element]]
 kind = "feed"
 page = "1"
 id = "s19"
 potential = "L3"
-at = [56.0, 10.0]
+at = [56.0, 24.0]
 
 [[element]]
 kind = "feed"
 page = "1"
 id = "s20"
 potential = "PE"
-at = [72.0, 10.0]
+at = [72.0, 24.0]
 
 [[element]]
 kind = "symbol"
 page = "1"
 id = "s21"
 symbol = "iec/protection/fuse_3p"
-at = [40.0, 40.0]
+at = [40.0, 64.0]
 tag = "=A1+CAB-F1"
 
 [[element]]
@@ -40,7 +40,7 @@ kind = "symbol"
 page = "1"
 id = "s22"
 symbol = "iec/contactors/main_3p"
-at = [40.0, 72.0]
+at = [40.0, 96.0]
 tag = "=A1+CAB-K1"
 
 [[element]]
@@ -48,7 +48,7 @@ kind = "symbol"
 page = "1"
 id = "s23"
 symbol = "iec/protection/overload_relay"
-at = [40.0, 104.0]
+at = [40.0, 128.0]
 tag = "=A1+CAB-F2"
 
 [[element]]
@@ -58,7 +58,7 @@ id = "s25"
 strip = "=A1+CAB-X1"
 name = "1"
 symbol = "terminal"
-at = [40.0, 136.0]
+at = [40.0, 160.0]
 
 [[element]]
 kind = "terminal"
@@ -67,7 +67,7 @@ id = "s27"
 strip = "=A1+CAB-X1"
 name = "2"
 symbol = "terminal"
-at = [48.0, 136.0]
+at = [48.0, 160.0]
 
 [[element]]
 kind = "terminal"
@@ -76,7 +76,7 @@ id = "s29"
 strip = "=A1+CAB-X1"
 name = "3"
 symbol = "terminal"
-at = [56.0, 136.0]
+at = [56.0, 160.0]
 
 [[element]]
 kind = "terminal"
@@ -85,14 +85,14 @@ id = "s31"
 strip = "=A1+CAB-X1"
 name = "PE"
 symbol = "terminal_pe"
-at = [72.0, 136.0]
+at = [72.0, 160.0]
 
 [[element]]
 kind = "symbol"
 page = "1"
 id = "s32"
 symbol = "iec/motors/motor_3ph"
-at = [40.0, 180.0]
+at = [40.0, 204.0]
 tag = "=A1+FLD-M1"
 
 [[element]]
@@ -102,7 +102,7 @@ id = "s35"
 strip = "=A1+CAB-X0"
 name = "L1"
 symbol = "terminal"
-at = [40.0, 24.0]
+at = [40.0, 48.0]
 
 [[element]]
 kind = "terminal"
@@ -111,7 +111,7 @@ id = "s37"
 strip = "=A1+CAB-X0"
 name = "L2"
 symbol = "terminal"
-at = [48.0, 24.0]
+at = [48.0, 48.0]
 
 [[element]]
 kind = "terminal"
@@ -120,7 +120,7 @@ id = "s39"
 strip = "=A1+CAB-X0"
 name = "L3"
 symbol = "terminal"
-at = [56.0, 24.0]
+at = [56.0, 48.0]
 
 [[element]]
 kind = "terminal"
@@ -129,21 +129,21 @@ id = "s41"
 strip = "=A1+CAB-X0"
 name = "PE"
 symbol = "terminal_pe"
-at = [72.0, 24.0]
+at = [72.0, 48.0]
 
 [[element]]
 kind = "feed"
 page = "2"
 id = "s65"
 potential = "L"
-at = [40.0, 10.0]
+at = [40.0, 24.0]
 
 [[element]]
 kind = "symbol"
 page = "2"
 id = "s66"
 symbol = "iec/protection/mcb_1p"
-at = [40.0, 40.0]
+at = [40.0, 64.0]
 tag = "=A1+CAB-F3"
 
 [[element]]
@@ -151,7 +151,7 @@ kind = "symbol"
 page = "2"
 id = "s67"
 symbol = "iec/operators/pushbutton_nc"
-at = [40.0, 72.0]
+at = [40.0, 96.0]
 tag = "=A1+CAB-S0"
 
 [[element]]
@@ -159,7 +159,7 @@ kind = "symbol"
 page = "2"
 id = "s68"
 symbol = "iec/operators/pushbutton_no"
-at = [40.0, 104.0]
+at = [40.0, 128.0]
 tag = "=A1+CAB-S1"
 
 [[element]]
@@ -167,7 +167,7 @@ kind = "symbol"
 page = "2"
 id = "s69"
 symbol = "iec/contacts/no"
-at = [56.0, 104.0]
+at = [56.0, 128.0]
 tag = "=A1+CAB-K1"
 
 [[element]]
@@ -175,7 +175,7 @@ kind = "symbol"
 page = "2"
 id = "s70"
 symbol = "iec/contacts/thermal_nc"
-at = [40.0, 136.0]
+at = [40.0, 160.0]
 tag = "=A1+CAB-F2"
 
 [[element]]
@@ -183,7 +183,7 @@ kind = "symbol"
 page = "2"
 id = "s71"
 symbol = "iec/coils/relay"
-at = [40.0, 168.0]
+at = [40.0, 192.0]
 tag = "=A1+CAB-K1"
 
 [[element]]
@@ -191,7 +191,7 @@ kind = "feed"
 page = "2"
 id = "s72"
 potential = "N"
-at = [40.0, 212.0]
+at = [40.0, 236.0]
 down = true
 
 [[element]]
@@ -201,7 +201,7 @@ id = "s74"
 strip = "=A1+CAB-X0"
 name = "L"
 symbol = "terminal"
-at = [40.0, 24.0]
+at = [40.0, 48.0]
 
 [[element]]
 kind = "terminal"
@@ -210,19 +210,19 @@ id = "s76"
 strip = "=A1+CAB-X0"
 name = "N"
 symbol = "terminal_n"
-at = [40.0, 188.0]
+at = [40.0, 212.0]
 
 [[element]]
 kind = "junction"
 page = "2"
 id = "j80"
-at = [40.0, 96.0]
+at = [40.0, 120.0]
 
 [[element]]
 kind = "junction"
 page = "2"
 id = "j84"
-at = [40.0, 128.0]
+at = [40.0, 152.0]
 
 [[element]]
 kind = "feed"

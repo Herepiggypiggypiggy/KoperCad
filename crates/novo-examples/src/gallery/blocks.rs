@@ -61,28 +61,28 @@ pub fn supply_page(
     .into_iter()
     .enumerate()
     {
-        tb.push(kit.term(x0, name, key, (40.0 + 16.0 * i as f64, 40.0)));
+        tb.push(kit.term(x0, name, key, (40.0 + 16.0 * i as f64, 52.0)));
     }
     for (i, pot) in [p.l1, p.l2, p.l3, p.n].into_iter().enumerate() {
-        let f = kit.feed(pot, (40.0 + 16.0 * i as f64, 12.0));
+        let f = kit.feed(pot, (40.0 + 16.0 * i as f64, 24.0));
         supply_wires.push(kit.wire_mm2((f, "1"), (tb[i], "1"), mm2));
     }
-    let f = kit.feed_pe(p.pe, (104.0, 12.0));
+    let f = kit.feed_pe(p.pe, (104.0, 24.0));
     supply_wires.push(kit.wire_mm2((f, "1"), (tb[4], "1"), mm2));
-    let fnn_down = kit.feed_down(p.n, (88.0, 56.0));
+    let fnn_down = kit.feed_down(p.n, (88.0, 68.0));
     kit.wire_mm2((tb[3], "2"), (fnn_down, "1"), mm2);
-    let fpe_down = kit.feed_down(p.pe, (104.0, 56.0));
+    let fpe_down = kit.feed_down(p.pe, (104.0, 68.0));
     kit.wire_mm2((tb[4], "2"), (fpe_down, "1"), mm2);
     let q0 = kit.put(
         "iec/switches/switch_disconnector_3p",
-        (40.0, 66.0),
+        (40.0, 78.0),
         &format!("{cab}-Q0"),
     );
     for (i, t) in tb.iter().take(3).enumerate() {
         let pole = ["1", "3", "5"][i];
         let corners: &[(f64, f64)] = match i {
-            1 => &[(56.0, 50.0), (48.0, 50.0)],
-            2 => &[(72.0, 54.0), (56.0, 54.0)],
+            1 => &[(56.0, 62.0), (48.0, 62.0)],
+            2 => &[(72.0, 66.0), (56.0, 66.0)],
             _ => &[],
         };
         let w = kit.wire_via((*t, "2"), (q0, pole), corners);
@@ -91,14 +91,14 @@ pub fn supply_page(
     kit.describe(&format!("{cab}-Q0"), "Main switch");
     for (i, pot) in [p.l1, p.l2, p.l3].into_iter().enumerate() {
         let pin = ["2", "4", "6"][i];
-        let f = kit.feed_down(pot, (40.0 + 8.0 * i as f64, 94.0));
+        let f = kit.feed_down(pot, (40.0 + 8.0 * i as f64, 106.0));
         kit.wire_mm2((q0, pin), (f, "1"), mm2);
     }
-    let fl = kit.feed(p.l1, (120.0, 56.0));
-    let fnn = kit.feed(p.n, (128.0, 56.0));
+    let fl = kit.feed(p.l1, (120.0, 68.0));
+    let fnn = kit.feed(p.n, (128.0, 68.0));
     let q10 = kit.put(
         "iec/protection/mcb_2p",
-        (120.0, 76.0),
+        (120.0, 88.0),
         &format!("{cab}-Q10"),
     );
     kit.wire_mm2((fl, "1"), (q10, "1"), 1.5);
@@ -106,17 +106,17 @@ pub fn supply_page(
     kit.describe(&format!("{cab}-Q10"), "Control supply breaker");
     let g1 = kit.put(
         "iec/supplies/power_supply_dc",
-        (120.0, 116.0),
+        (120.0, 128.0),
         &format!("{cab}-G1"),
     );
     kit.describe(&format!("{cab}-G1"), "24 V DC power supply");
     kit.props(&format!("{cab}-G1"), &[("output_voltage_v", 24.0)]);
     kit.wire_mm2((q10, "2"), (g1, "L"), 1.5);
     kit.wire_mm2((q10, "4"), (g1, "N"), 1.5);
-    let fpe = kit.feed_pe(p.pe, (136.0, 92.0));
+    let fpe = kit.feed_pe(p.pe, (136.0, 104.0));
     kit.wire_mm2((fpe, "1"), (g1, "PE"), 1.5);
-    let f24 = kit.feed_down(p.p24, (120.0, 148.0));
-    let f0 = kit.feed_down(p.p0, (128.0, 148.0));
+    let f24 = kit.feed_down(p.p24, (120.0, 160.0));
+    let f0 = kit.feed_down(p.p0, (128.0, 160.0));
     kit.wire((g1, "L+"), (f24, "1"));
     kit.wire((g1, "L-"), (f0, "1"));
     kit.cable(

@@ -6,7 +6,7 @@ page = "1"
 id = "tb0"
 strip = "=PMP+CAB-X0"
 name = "L1"
-at = [40.0, 40.0]
+at = [40.0, 52.0]
 
 [[element]]
 kind = "terminal"
@@ -14,7 +14,7 @@ page = "1"
 id = "tb1"
 strip = "=PMP+CAB-X0"
 name = "L2"
-at = [56.0, 40.0]
+at = [56.0, 52.0]
 
 [[element]]
 kind = "terminal"
@@ -22,7 +22,7 @@ page = "1"
 id = "tb2"
 strip = "=PMP+CAB-X0"
 name = "L3"
-at = [72.0, 40.0]
+at = [72.0, 52.0]
 
 [[element]]
 kind = "terminal"
@@ -31,7 +31,7 @@ id = "tb3"
 strip = "=PMP+CAB-X0"
 name = "N"
 symbol = "terminal_n"
-at = [88.0, 40.0]
+at = [88.0, 52.0]
 
 [[element]]
 kind = "terminal"
@@ -40,42 +40,42 @@ id = "tb4"
 strip = "=PMP+CAB-X0"
 name = "PE"
 symbol = "terminal_pe"
-at = [104.0, 40.0]
+at = [104.0, 52.0]
 
 [[element]]
 kind = "feed"
 page = "1"
 id = "fs0"
 potential = "L1"
-at = [40.0, 12.0]
+at = [40.0, 24.0]
 
 [[element]]
 kind = "feed"
 page = "1"
 id = "fs1"
 potential = "L2"
-at = [56.0, 12.0]
+at = [56.0, 24.0]
 
 [[element]]
 kind = "feed"
 page = "1"
 id = "fs2"
 potential = "L3"
-at = [72.0, 12.0]
+at = [72.0, 24.0]
 
 [[element]]
 kind = "feed"
 page = "1"
 id = "fs3"
 potential = "N"
-at = [88.0, 12.0]
+at = [88.0, 24.0]
 
 [[element]]
 kind = "feed"
 page = "1"
 id = "fs4"
 potential = "PE"
-at = [104.0, 12.0]
+at = [104.0, 24.0]
 pe = true
 
 [[element]]
@@ -83,7 +83,7 @@ kind = "feed"
 page = "1"
 id = "fn"
 potential = "N"
-at = [88.0, 56.0]
+at = [88.0, 68.0]
 down = true
 
 [[element]]
@@ -91,7 +91,7 @@ kind = "feed"
 page = "1"
 id = "fpe"
 potential = "PE"
-at = [104.0, 56.0]
+at = [104.0, 68.0]
 down = true
 
 [[element]]
@@ -99,7 +99,7 @@ kind = "symbol"
 page = "1"
 id = "q0"
 symbol = "iec/switches/switch_disconnector_3p"
-at = [40.0, 66.0]
+at = [40.0, 78.0]
 tag = "=PMP+CAB-Q0"
 
 [[element]]
@@ -107,7 +107,7 @@ kind = "feed"
 page = "1"
 id = "fl0"
 potential = "L1"
-at = [40.0, 94.0]
+at = [40.0, 106.0]
 down = true
 
 [[element]]
@@ -115,7 +115,7 @@ kind = "feed"
 page = "1"
 id = "fl1"
 potential = "L2"
-at = [48.0, 94.0]
+at = [48.0, 106.0]
 down = true
 
 [[element]]
@@ -123,7 +123,7 @@ kind = "feed"
 page = "1"
 id = "fl2"
 potential = "L3"
-at = [56.0, 94.0]
+at = [56.0, 106.0]
 down = true
 
 [[element]]
@@ -131,21 +131,21 @@ kind = "feed"
 page = "1"
 id = "fc1"
 potential = "L1"
-at = [120.0, 56.0]
+at = [120.0, 68.0]
 
 [[element]]
 kind = "feed"
 page = "1"
 id = "fc2"
 potential = "N"
-at = [128.0, 56.0]
+at = [128.0, 68.0]
 
 [[element]]
 kind = "symbol"
 page = "1"
 id = "q10"
 symbol = "iec/protection/mcb_2p"
-at = [120.0, 76.0]
+at = [120.0, 88.0]
 tag = "=PMP+CAB-Q10"
 
 [[element]]
@@ -153,7 +153,7 @@ kind = "symbol"
 page = "1"
 id = "g1"
 symbol = "iec/supplies/power_supply_dc"
-at = [120.0, 116.0]
+at = [120.0, 128.0]
 tag = "=PMP+CAB-G1"
 
 [[element]]
@@ -161,7 +161,7 @@ kind = "feed"
 page = "1"
 id = "fgpe"
 potential = "PE"
-at = [136.0, 92.0]
+at = [136.0, 104.0]
 pe = true
 
 [[element]]
@@ -169,7 +169,7 @@ kind = "feed"
 page = "1"
 id = "f24"
 potential = "+24V"
-at = [120.0, 148.0]
+at = [120.0, 160.0]
 down = true
 
 [[element]]
@@ -177,7 +177,7 @@ kind = "feed"
 page = "1"
 id = "f0"
 potential = "0V"
-at = [128.0, 148.0]
+at = [128.0, 160.0]
 down = true
 
 [[element]]
