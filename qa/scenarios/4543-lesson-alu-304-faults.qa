@@ -66,7 +66,7 @@ check_layout
 note step 7 counts
 expect "What the title counts now"
 shot 07-counts-card
-click_text "It counts as explained, not as passed: the title names it separately"
+click_text "It counts as explained, not as passed: the title names it separately" Button
 wait 8
 wait 12
 shot 07-counts-after

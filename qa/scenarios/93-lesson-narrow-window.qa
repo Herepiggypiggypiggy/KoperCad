@@ -3,24 +3,39 @@
 @sizes 1024x600
 key ctrl+k
 wait 4
-text does the
+text "Does the breaker"
 wait 6
-click_text "Does the protection protect?"
+click_text "Does the breaker act before the cable suffers?"
 wait 40
-try click_text "Next"
+expect "A breaker waits, then acts"
+wait_s 2
+click_text "Next"
 wait 30
-try click_text "Do it for me"
+expect "Pick the pump 1 breaker"
+wait_s 2
+click_text "Do it for me" #1
 wait 30
-try click_text "Next"
+expect "Set its rated current to 10 A"
+wait_s 2
+click_text "Skip step"
 wait 30
-try click_text "Next"
+expect "Open the Protection window"
+wait_s 2
+click_text "Do it for me" #1
 wait 30
-try click_text "Do it for me"
+expect "A band, not a line"
+wait_s 2
+click_text "Next"
 wait 30
-try click_text "Do it for me"
+expect "The cable's damage curve"
+wait_s 2
+click_text "Next"
 wait 30
-try click_text "Do it for me"
+expect "Set a breaker that is too big"
+wait_s 2
+click_text "Skip step"
 wait 30
+expect "Set a breaker that fits"
 shot longest-step-narrow
 check_layout
 # The Protection window is wider than the narrow screen and covers the card: close it to read the card.

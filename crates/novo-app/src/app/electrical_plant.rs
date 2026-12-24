@@ -158,6 +158,16 @@ pub(super) fn plant_section(
         buffers,
         out,
     );
+    number_field(
+        ui,
+        "First-fault current, IT (mA)",
+        "First-fault current",
+        earth_fault::IT_FIRST_FAULT_MA,
+        "20",
+        project,
+        buffers,
+        out,
+    );
     choice(
         ui,
         "Building use (turns on RCD rules)",

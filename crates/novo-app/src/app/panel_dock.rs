@@ -1035,6 +1035,26 @@ fn pin_rule_keep(
             out[i].0 = out[i].0.min(each);
         }
     }
+    // Room the card has no content for goes to the docked forms beside it (Preferences,
+    // Project settings), which otherwise stop at their need and scroll in a strip while the
+    // card under its text stands empty.
+    if pin_want > 0.0 {
+        let taken: f32 = (0..items.len())
+            .filter(|i| *i != pin)
+            .map(|i| if out[i].1 { header } else { out[i].0 })
+            .sum();
+        let mut spare = total - taken - pin_want.max(floor);
+        for &i in &open {
+            if spare <= 0.0 {
+                break;
+            }
+            let more = (items[i].0 - out[i].0).min(spare);
+            if need_of(i) > 0.0 && more > 0.0 {
+                out[i].0 += more;
+                spare -= more;
+            }
+        }
+    }
     // The card asks for what the others leave of the slot (not the whole slot), so
     // `share` hands the others the heights set above untouched.
     let others: f32 = (0..items.len())
@@ -2447,6 +2467,18 @@ mod tests {
         let (items, _) = pin_rule(760.0, &[pin, form], 480.0, &[0.0, FORM_NEED_CAP]);
         let (rects, _) = stack_layout(760.0, &items);
         assert!(rects[1].1 >= FORM_NEED_CAP - 1.0, "form got {:?}", rects[1]);
+    }
+
+    #[test]
+    fn a_docked_form_takes_the_room_the_pinned_card_has_no_content_for() {
+        // 1920x1080: slot about 950. The card's text needs 340; Project settings asks 640.
+        let pin = (PANE_MAX_HEIGHT, false, true);
+        let form = (640.0, false, false);
+        let (items, _) = pin_rule(950.0, &[pin, form], 340.0, &[0.0, FORM_NEED_CAP]);
+        let (rects, over) = stack_layout(950.0, &items);
+        assert_eq!(over, 0.0);
+        assert!(rects[0].1 >= 340.0 - 1.0, "card got {:?}", rects[0]);
+        assert!(rects[1].1 >= 600.0, "form got {:?}", rects[1]);
     }
 
     #[test]

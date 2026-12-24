@@ -38,7 +38,7 @@ wait 12
 note step 4 input-power
 expect "Predict the energy at full load"
 shot 04-input-power-card
-click_text "About 10 200 kWh"
+click_text "About 10 200 kWh" Button
 wait 8
 wait 12
 shot 04-input-power-after
@@ -48,7 +48,7 @@ wait 12
 note step 5 loss
 expect "Predict the part that becomes heat"
 shot 05-loss-card
-click_text "About 1 400 kWh"
+click_text "About 1 400 kWh" Button
 wait 8
 wait 12
 shot 05-loss-after

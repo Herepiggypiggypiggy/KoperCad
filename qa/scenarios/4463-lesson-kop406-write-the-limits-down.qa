@@ -18,7 +18,7 @@ wait 12
 note step 2 customer
 expect "Is the cabinet heat validated?"
 shot 02-customer-card
-click_text "It is a model that is not validated against a measured cabinet; benchmarks cover the flow core"
+click_text "It is a model that is not validated against a measured cabinet; benchmarks cover the flow core" Button
 wait 8
 wait 12
 shot 02-customer-after

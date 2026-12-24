@@ -1,0 +1,53 @@
+# The rings round two neighbouring pins stay clear of the pin names (R2B41-4).
+@title Lesson pin rings leave the pin names readable
+@area Learn
+key ctrl+k
+wait 4
+text "A light curtain and how far away it must stand"
+wait 6
+key Enter
+wait 40
+note step 1 intro
+expect "A door made of light"
+shot 01-intro-card
+wait 12
+shot 01-intro-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 place-tx
+expect "Place the transmitter"
+shot 02-place-tx-card
+key q
+wait 4
+text "lctx"
+wait 6
+key Enter
+wait 6
+click_sheet 64 56
+wait 8
+key Escape
+wait 6
+wait 12
+shot 02-place-tx-after
+check_layout
+note step 3 place-rx
+expect "Place the receiver"
+shot 03-place-rx-card
+key q
+wait 4
+text "lcrx"
+wait 6
+key Enter
+wait 6
+click_sheet 136 56
+wait 8
+key Escape
+wait 6
+wait 12
+shot 03-place-rx-after
+check_layout
+note step 4 ossd
+expect "Two outputs, two channels"
+wait 12
+shot pin-rings

@@ -362,7 +362,11 @@ impl NovoApp {
             Some(id) => self.focus_pane(id),
             None => self.replace_pane(self.split.focus, kind),
         }
-        if !self.split.shows(Workspace::Schematic) {
+        // Live stays on while a pane can show it.
+        if ![Workspace::Schematic, Workspace::Cabinet, Workspace::View3d]
+            .iter()
+            .any(|k| self.split.shows(*k))
+        {
             self.wb.live.leave();
         }
     }
@@ -495,6 +499,13 @@ impl NovoApp {
         let (rects, dividers) = tree.place(area);
         self.split.rects.clone_from(&rects);
         let focus = self.split.focus;
+        // Live for a Cabinet or 3D pane beside a focused schematic. With one of
+        // those focused, the frame has already advanced it.
+        if self.workspace == Workspace::Schematic
+            && (self.split.shows(Workspace::Cabinet) || self.split.shows(Workspace::View3d))
+        {
+            self.live_tick(ui.ctx());
+        }
         let mut focused_body = area;
         // Always in the same order: an order that followed the focus would give
         // the widgets new ids on the press that moves it, and lose the click.
@@ -569,6 +580,9 @@ impl NovoApp {
             self.sync_connect_mode();
             self.sync_menu_keys();
             self.sync_catalog();
+            if !focused {
+                self.live_pane_wires(ui.ctx());
+            }
         }
         let pal = novo_theme::Palette::of_ctx(ui.ctx());
         match kind {

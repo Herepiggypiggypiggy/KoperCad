@@ -69,7 +69,7 @@ impl NovoApp {
         if let Some(action) = Action::from_id(id) {
             if action == Action::CommandPalette {
                 self.tour_tick("commands");
-                self.wb.field.open(Mode::All, None);
+                self.wb.field.open_search(ctx);
             } else {
                 self.run(ctx, action);
             }
@@ -214,6 +214,7 @@ impl NovoApp {
                     view.editor.begin_cable();
                 }
             }
+            "draw.floor_plan" => self.wb.floor_plan = true,
             "draw.text" => {
                 if let Some(view) = self.canvas.schematic() {
                     view.editor.begin_text();
@@ -490,7 +491,10 @@ impl NovoApp {
             | "sim.protection" | "sim.cogs" | "sim.recorder" => {
                 // The live view and the PLC window draw only over the
                 // schematic: go there first so the command is not silent.
-                if self.workspace() != Workspace::Schematic && self.is_open() {
+                // Live itself also shows on the Cabinet and 3D views, so it stays there.
+                let in_cabinet = id == "sim.live"
+                    && matches!(self.workspace(), Workspace::Cabinet | Workspace::View3d);
+                if self.workspace() != Workspace::Schematic && self.is_open() && !in_cabinet {
                     self.switch_workspace(Workspace::Schematic);
                     self.message(
                         Level::Info,

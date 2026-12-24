@@ -46,7 +46,7 @@ wait 12
 note step 5 predict-free
 expect "Less free space: what happens?"
 shot 05-predict-free-card
-click_text "Plate needed shrinks"
+click_text "Plate needed shrinks" Button
 wait 8
 wait 12
 shot 05-predict-free-after

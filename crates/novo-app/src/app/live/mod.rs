@@ -24,13 +24,17 @@ use novo_sim::{
 };
 
 use self::anim::{Anim, Frame};
+use super::workspace::Workspace;
 use super::{Level, NovoApp};
 
 pub(in crate::app) mod anim;
+pub(in crate::app) mod cabinet;
 pub(in crate::app) mod flow;
 
 /// Radius of a pole badge, in screen points.
 const BADGE: f32 = 6.0;
+/// How far left of a vertical pole its badge is painted.
+const BADGE_LEAN: f32 = 3.0;
 /// How close the pointer must be to a wire to describe it, in screen points.
 const HOVER_REACH: f32 = 5.0;
 /// How far beyond a device's pins a click still asks about the device, in
@@ -97,6 +101,8 @@ pub(crate) struct LiveView {
     pub(super) badge_dump: Vec<(String, &'static str, usize, f64, f64)>,
     /// Breakers, fuses, overload relays and residual current devices acting in time.
     pub(super) protect: super::protect_live::ProtectLive,
+    /// The same state on the cabinet and 3D views.
+    pub(super) cabinet: cabinet::CabinetLive,
 }
 
 /// A page and the name to show for it.
@@ -662,6 +668,63 @@ impl LiveView {
     }
 }
 
+/// One row per device to work by hand: a button to hold, or one to click.
+fn operate_rows(
+    ui: &mut egui::Ui,
+    operators: &[Operator],
+    pressed: &mut Option<(SymbolId, usize)>,
+    clicked: &mut Option<(SymbolId, usize, bool)>,
+) {
+    for op in operators {
+        let response = ui
+            .horizontal(|ui| {
+                // The device name alone (-S1); the full tag is in the hover.
+                let short = match op.label.rsplit_once('-') {
+                    Some((_, name)) if !name.is_empty() => format!("-{name}"),
+                    _ => op.label.clone(),
+                };
+                ui.label(short)
+                    .on_hover_text(format!("{} · {} · {}", op.label, op.kind, op.state));
+                // An explicit id: an id from the widget count shifts
+                // when the lines above change, which drops a held press.
+                let button = ui
+                    .scope_builder(
+                        egui::UiBuilder::new()
+                            .id(egui::Id::new(("live_operate_button", op.symbol))),
+                        |ui| {
+                            // Click and drag: a plain click sense stops counting
+                            // as pressed after egui's click delay (0.8 s), so a
+                            // button held longer would spring back early.
+                            ui.add(
+                                egui::Button::new(op.action)
+                                    .selected(op.active)
+                                    .sense(egui::Sense::click_and_drag()),
+                            )
+                        },
+                    )
+                    .inner;
+                if op.active {
+                    ui.weak(op.state);
+                }
+                button
+            })
+            .inner;
+        let tip = if op.momentary {
+            "Hold the mouse button down; it springs back when you let go"
+        } else {
+            "Click to switch; it stays until you click again"
+        };
+        let response = response.on_hover_text(tip);
+        if op.momentary {
+            if response.is_pointer_button_down_on() {
+                *pressed = Some((op.symbol, 0));
+            }
+        } else if response.clicked() {
+            *clicked = Some((op.symbol, 0, true));
+        }
+    }
+}
+
 /// The symbols that switch together with `symbol`: the ones drawn for the
 /// same device from the same library symbol (the three single-pole halves of
 /// a breaker, joined by its mechanical link), and the contact blocks of a
@@ -765,6 +828,9 @@ pub(super) struct PoleBadge {
     pub closed: bool,
     /// The poles of this symbol are not all in the same state (a per-pole override).
     pub mixed: bool,
+    /// The pins are one above the other: the symbol's texts (tag, cross reference) start
+    /// just right of the line between them.
+    pub vertical: bool,
 }
 
 pub(super) fn pole_badges(project: &Project, page: PageId, poles: &PoleState) -> Vec<PoleBadge> {
@@ -788,7 +854,9 @@ pub(super) fn pole_badges(project: &Project, page: PageId, poles: &PoleState) ->
             let n = at.len() as f64;
             let x = at.iter().map(|p| p.x).sum::<f64>() / n;
             let y = at.iter().map(|p| p.y).sum::<f64>() / n;
+            let vertical = at.iter().all(|p| (p.x - x).abs() < 0.01);
             badges.push(PoleBadge {
+                vertical,
                 symbol: symbol.id,
                 group,
                 at: egui::vec2(x as f32, y as f32),
@@ -1103,6 +1171,9 @@ fn live_status(supply: bool, badges: bool) -> &'static str {
     }
 }
 
+/// The status line when Live switches on over the plate or the 3D view.
+const CABINET_STATUS: &str = "Live potentials: wires take the colour of what they carry, devices are on, live or off. Work the buttons and switches on the Live card";
+
 /// What one frame of the live view works out and then draws and shows.
 struct Snap {
     page: PageId,
@@ -1210,7 +1281,11 @@ impl NovoApp {
                 }
                 _ => (true, true),
             };
-            self.message(Level::Info, live_status(supply, badges));
+            let status = match self.workspace() {
+                Workspace::Cabinet | Workspace::View3d => CABINET_STATUS,
+                _ => live_status(supply, badges),
+            };
+            self.message(Level::Info, status);
         }
     }
 
@@ -1393,7 +1468,10 @@ impl NovoApp {
         let project = doc.project();
         let live = &mut self.wb.live;
         live.plc.sync(project, view.editor.catalog.library());
-        let dt = f64::from(ctx.input(|i| i.stable_dt));
+        let dt = live.cabinet.claim(
+            ctx.cumulative_frame_nr(),
+            f64::from(ctx.input(|i| i.stable_dt)),
+        );
         // A hoist run steps the circuit itself, in small fixed ticks; the frame only reads it.
         let running = super::hoist_run::advance(
             &mut self.wb.sim_windows.hoist,
@@ -1933,6 +2011,10 @@ impl NovoApp {
                             egui::Sense::click_and_drag(),
                         );
                     let p = ui.painter();
+                    // Painted a little left of a vertical pole, clear of the cross reference
+                    // beside it; the click target stays centred.
+                    let lean = if badge.vertical { BADGE_LEAN } else { 0.0 };
+                    let centre = rect.center() - egui::vec2(lean, 0.0);
                     if break_symbols.contains(&badge.symbol) {
                         // The open contact a "Why?" answer points at.
                         let pulse = if reduced {
@@ -1941,24 +2023,24 @@ impl NovoApp {
                             0.6 + 0.4 * (time * 5.0).sin().abs() as f32
                         };
                         p.circle_stroke(
-                            rect.center(),
+                            centre,
                             BADGE + 4.0 * pulse,
                             egui::Stroke::new(2.5, crate::theme::ui_palette().warning),
                         );
                     }
                     if badge.mixed {
                         p.circle_stroke(
-                            rect.center(),
+                            centre,
                             BADGE + 2.0,
                             egui::Stroke::new(1.5, crate::theme::ui_palette().warning),
                         );
                     }
                     if badge.closed {
-                        p.circle_filled(rect.center(), BADGE, crate::theme::ui_palette().success);
+                        p.circle_filled(centre, BADGE, crate::theme::ui_palette().success);
                     } else {
-                        p.circle_filled(rect.center(), BADGE, crate::theme::ui_palette().panel);
+                        p.circle_filled(centre, BADGE, crate::theme::ui_palette().panel);
                         p.circle_stroke(
-                            rect.center(),
+                            centre,
                             BADGE,
                             egui::Stroke::new(1.5, crate::theme::ui_palette().text_secondary),
                         );
@@ -2325,57 +2407,7 @@ impl NovoApp {
                     .auto_shrink([false, true])
                     .id_salt("live_operate")
                     .show(ui, |ui| {
-                        for op in operators.iter() {
-                            let response = ui.horizontal(|ui| {
-                                // The device name alone (-S1); the full tag is in the hover.
-                                let short = match op.label.rsplit_once('-') {
-                                    Some((_, name)) if !name.is_empty() => format!("-{name}"),
-                                    _ => op.label.clone(),
-                                };
-                                ui.label(short).on_hover_text(format!(
-                                    "{} · {} · {}",
-                                    op.label, op.kind, op.state
-                                ));
-                                // An explicit id: an id from the widget count shifts
-                                // when the lines above change, which drops a held press.
-                                let button = ui
-                                    .scope_builder(
-                                        egui::UiBuilder::new().id(egui::Id::new((
-                                            "live_operate_button",
-                                            op.symbol,
-                                        ))),
-                                        |ui| {
-                                            // Click and drag: a plain click sense stops counting
-                                            // as hands.pressed after egui's click delay (0.8 s), so a
-                                            // button held longer would spring back early.
-                                            ui.add(
-                                                egui::Button::new(op.action)
-                                                    .selected(op.active)
-                                                    .sense(egui::Sense::click_and_drag()),
-                                            )
-                                        },
-                                    )
-                                    .inner;
-                                if op.active {
-                                    ui.weak(op.state);
-                                }
-                                button
-                            })
-                            .inner;
-                            let tip = if op.momentary {
-                                "Hold the mouse button down; it springs back when you let go"
-                            } else {
-                                "Click to switch; it stays until you click again"
-                            };
-                            let response = response.on_hover_text(tip);
-                            if op.momentary {
-                                if response.is_pointer_button_down_on() {
-                                    hands.pressed = Some((op.symbol, 0));
-                                }
-                            } else if response.clicked() {
-                                hands.clicked = Some((op.symbol, 0, true));
-                            }
-                        }
+                        operate_rows(ui, &operators, &mut hands.pressed, &mut hands.clicked);
                     });
             }
             ui.horizontal(|ui| {
@@ -2667,17 +2699,44 @@ impl NovoApp {
             self.wb.live.leave();
         }
         if open_all {
-            if let Some(doc) = self.backend.document() {
-                self.wb.live.reset_poles(doc.project());
-            }
-            self.wb.live.forced.clear();
-            self.wb.live.clock.reset();
-            self.wb.live.ctl.reset_state();
-            self.wb.live.cogs.reset();
+            self.live_reset();
         }
         if let Some((coil, output)) = coil_clicked {
             self.live_coil_clicked(coil, output);
         }
+        self.live_hold(ctx, pressed, driven);
+        if let Some((symbol, group, together)) = clicked
+            && !driven.contains(&symbol)
+        {
+            self.live_pole_clicked(symbol, group, together);
+        }
+        if let Some(symbol) = picked {
+            self.live_select(symbol);
+        }
+        self.controller_card(ctx, canvas);
+        self.defects_card(ctx, canvas);
+        self.measure_card(ctx, canvas);
+        self.protect_card(ctx, canvas);
+    }
+
+    /// Back to the plant at rest.
+    fn live_reset(&mut self) {
+        if let Some(doc) = self.backend.document() {
+            self.wb.live.reset_poles(doc.project());
+        }
+        self.wb.live.forced.clear();
+        self.wb.live.clock.reset();
+        self.wb.live.ctl.reset_state();
+        self.wb.live.cogs.reset();
+    }
+
+    /// Presses the button held this frame and lets it go when the mouse button comes up.
+    fn live_hold(
+        &mut self,
+        ctx: &egui::Context,
+        pressed: Option<(SymbolId, usize)>,
+        driven: &BTreeSet<SymbolId>,
+    ) {
         match pressed {
             Some((symbol, group)) if !driven.contains(&symbol) => {
                 self.live_pole_pressed(symbol, group);
@@ -2696,18 +2755,6 @@ impl NovoApp {
             }
             _ => {}
         }
-        if let Some((symbol, group, together)) = clicked
-            && !driven.contains(&symbol)
-        {
-            self.live_pole_clicked(symbol, group, together);
-        }
-        if let Some(symbol) = picked {
-            self.live_select(symbol);
-        }
-        self.controller_card(ctx, canvas);
-        self.defects_card(ctx, canvas);
-        self.measure_card(ctx, canvas);
-        self.protect_card(ctx, canvas);
     }
 
     /// A click on a badge works the device and also selects it, as a click on the device does
