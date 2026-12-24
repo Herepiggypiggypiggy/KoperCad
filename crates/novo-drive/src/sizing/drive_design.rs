@@ -165,7 +165,15 @@ impl Default for RuleSet {
             external_k: 0.55,
             transformer_k: 0.55,
             transformer_primary_factor: 1.2,
-            wire_by_breaker: vec![(10.0, 1.5), (16.0, 2.5), (25.0, 4.0), (32.0, 6.0)],
+            wire_by_breaker: vec![
+                (10.0, 1.5),
+                (16.0, 2.5),
+                (25.0, 4.0),
+                (32.0, 6.0),
+                (40.0, 10.0),
+                (50.0, 16.0),
+                (63.0, 25.0),
+            ],
         }
     }
 }
@@ -414,6 +422,32 @@ pub fn drive_design(
         design_frequency(input, rules, cat, n, &mut d);
     } else {
         design_direct(input, rules, cat, n, &mut d);
+    }
+
+    // Wire section of the motion's power wires and motor cable, from the protection setting.
+    let protected = d
+        .get("protection_setting_a")
+        .or_else(|| d.get("feed_breaker_setting_a"))
+        .and_then(|i| i.number);
+    if let Some(a) = protected {
+        match rules.wire_by_breaker.iter().find(|(up_to, _)| a <= *up_to) {
+            Some((_, mm2)) => d.push(
+                "wire_mm2",
+                format!("{mm2} mm2"),
+                Some(*mm2),
+                Basis::Derived,
+                format!(
+                    "our estimate: smallest section of the wire table for the {a:.2} A protection setting; drop over the real cable length is not judged"
+                ),
+            ),
+            None => d.push(
+                "wire_mm2",
+                "choose outside the table",
+                None,
+                Basis::ToCheck,
+                "protection setting above the wire table",
+            ),
+        }
     }
 
     // Brake module (per motor).
@@ -742,6 +776,38 @@ fn design_frequency(
         "setting = drive input current",
     );
     push_breaker(d, "feed_breaker_type", r.max_input_a, true, rules, cat);
+}
+
+/// The supply side of a crane: the incoming wires, main switch, main contactor and distribution
+/// carry every motion at once, so they follow the sum of the motions' protection settings (our
+/// estimate: no diversity is assumed).
+pub fn supply_design(settings_a: &[f64], rules: &RuleSet) -> Decision {
+    let mut d = Decision::default();
+    let sum: f64 = settings_a.iter().sum();
+    d.push(
+        "supply_current_a",
+        format!("{sum:.2} A"),
+        Some(sum),
+        Basis::Calculated,
+        "sum of the protection settings of all motions, no diversity",
+    );
+    match rules.wire_by_breaker.iter().find(|(up_to, _)| sum <= *up_to) {
+        Some((_, mm2)) => d.push(
+            "wire_mm2",
+            format!("{mm2} mm2"),
+            Some(*mm2),
+            Basis::Derived,
+            "our estimate: smallest section of the wire table for the summed setting; drop over the real cable length is not judged",
+        ),
+        None => d.push(
+            "wire_mm2",
+            "choose outside the table",
+            None,
+            Basis::ToCheck,
+            "summed setting above the wire table",
+        ),
+    }
+    d
 }
 
 /// What an external device (cable reel, socket box) needs.
@@ -1413,5 +1479,32 @@ mod tests {
         assert!(external_design(ExternalKind::Fixed, 0.0, &r, &c).is_err());
         assert_eq!(ExternalKind::from_row("grab"), Some(ExternalKind::Grab));
         assert_eq!(ExternalKind::from_row("x"), None);
+    }
+
+    #[test]
+    fn a_motion_gets_a_wire_section_from_its_protection_and_the_supply_from_the_sum() {
+        let rules = RuleSet::default();
+        let c = Catalogue::from_ladders(&rules);
+        let i = input(
+            Role::Hoist,
+            DriveKind::OneSpeed,
+            12.0,
+            None,
+            Rotor::Cylindrical,
+            1,
+        );
+        let d = run(&i, &c);
+        assert_eq!(num(&d, "wire_mm2"), 2.5);
+        assert!(
+            d.get("wire_mm2")
+                .unwrap()
+                .reason
+                .starts_with("our estimate")
+        );
+        let supply = supply_design(&[24.0, 12.0, 12.0], &rules);
+        assert_eq!(num(&supply, "supply_current_a"), 48.0);
+        assert_eq!(num(&supply, "wire_mm2"), 16.0);
+        let huge = supply_design(&[100.0], &rules);
+        assert_eq!(huge.get("wire_mm2").unwrap().basis, Basis::ToCheck);
     }
 }

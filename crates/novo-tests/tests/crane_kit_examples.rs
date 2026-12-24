@@ -253,3 +253,49 @@ fn the_hoist_motor_leads_behind_the_motor_breaker_are_not_thinner_than_the_rest(
         assert!(seen >= 12, "{id}: only {seen} motor leads found");
     }
 }
+
+/// The generated crane sizes its power wires: the wires at the main switch carry the sum of the
+/// motions and are at least as thick as any motion's, and the leads at a motor's winding pins are
+/// thicker than the 1.5 mm2 default (the settings are 12 A and more). Before, the generator wrote
+/// no section at all and every wire stayed at the default, so no check could judge one.
+#[test]
+fn the_generated_crane_sizes_its_power_wires_from_the_protection() {
+    let id = "default-crane";
+    let kit = root().join("addons/crane-kit/pack/data/examples").join(id);
+    let read = |_: &str, path: &str| {
+        std::fs::read_to_string(kit.join(path.trim_start_matches(&format!("{id}/"))))
+            .map_err(|e| e.to_string())
+    };
+    let ex = external::load_one("crane-kit", &format!("{id}/example.toml"), &read)
+        .unwrap_or_else(|e| panic!("{id}: {e:?}"));
+    let mut doc = Document::new(Project::new(""));
+    build_spec(&mut doc, &ex.spec).unwrap_or_else(|e| panic!("{id}: {e}"));
+    let p = doc.project();
+    let section_at = |key: &str| -> Vec<f64> {
+        let mut out = Vec::new();
+        for w in p.wires() {
+            for end in [w.from, w.to] {
+                let novo_core::Endpoint::Pin { symbol, .. } = end else {
+                    continue;
+                };
+                if p.symbol(symbol).is_some_and(|s| s.symbol.0.contains(key)) {
+                    out.push(w.cross_section_mm2.unwrap_or(1.5));
+                }
+            }
+        }
+        out
+    };
+    let switch = section_at("main_switch_3p");
+    let breakers = section_at("motor_protection_breaker");
+    let motors = section_at("motor_3ph");
+    assert!(!switch.is_empty() && !breakers.is_empty() && !motors.is_empty());
+    let thickest_motion = breakers.iter().cloned().fold(0.0, f64::max);
+    assert!(
+        switch.iter().all(|s| *s >= thickest_motion),
+        "main switch {switch:?} thinner than a motion {breakers:?}"
+    );
+    assert!(
+        motors.iter().filter(|s| **s <= 1.5).count() <= 8,
+        "motor wires stayed at the default section: {motors:?}"
+    );
+}
