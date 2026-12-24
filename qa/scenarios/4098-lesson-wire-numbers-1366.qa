@@ -76,6 +76,8 @@ wait 6
 wait 12
 shot 06-number-wires-after
 check_layout
+try click_text "Next"
+wait 12
 note step 7 type-number
 expect "Type a number yourself"
 shot 07-type-number-card
@@ -147,6 +149,8 @@ wait 6
 wait 12
 shot 10-cable-diagram-after
 check_layout
+try click_text "Next"
+wait 12
 note step 11 done
 expect "Names and numbers"
 shot 11-done-card
