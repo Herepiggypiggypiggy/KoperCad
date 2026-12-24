@@ -14,7 +14,7 @@ use super::process::Lag;
 use super::scene::{Builder, colour, lit, on_off, signal_label};
 use super::sensor::{Transmitter, counts_from_ma};
 
-fn rows(
+pub(super) fn rows(
     spec: &[(&'static str, &'static str, bool)],
     inputs: &IoImage,
     outputs: &IoImage,

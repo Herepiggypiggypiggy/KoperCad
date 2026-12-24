@@ -18,6 +18,7 @@
 
 pub mod actuator;
 pub mod bench;
+pub mod bottling;
 pub mod cells;
 pub mod demo;
 pub mod fault;
