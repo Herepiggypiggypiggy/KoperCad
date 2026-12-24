@@ -2,8 +2,7 @@
 //! two pages added to the open project in one step, so Undo takes it away.
 
 use novo_checks::plan::{self, route};
-use novo_core::{DeviceId, ModelError, PageId, Placement, Point, Result, SymbolRole, Tx, Value};
-use novo_editor::catalog::Catalog;
+use novo_core::{DeviceId, ModelError, PageId, Point, Result, Tx, Value};
 use novo_interop::underlay as bg;
 
 /// The walls and room names, drawn by us; millimetres in the house.
@@ -43,33 +42,12 @@ const CIRCUITS: [Circuit; 3] = [
 /// Adds the board page and the floor plan page after `after`; returns the
 /// floor plan page.
 pub(super) fn build(tx: &mut Tx<'_>, after: Option<PageId>) -> Result<PageId> {
-    let catalog = Catalog::builtin();
-    let place = |tx: &mut Tx<'_>, page, id: &str, at: (f64, f64)| {
-        let symbol = catalog
-            .get(id)
-            .ok_or_else(|| refused(format!("no symbol {id}")))?;
-        novo_editor::edit::place(
-            tx,
-            page,
-            symbol,
-            Placement::at(Point::new(at.0, at.1)),
-            &Default::default(),
-        )
-    };
-    let device = |tx: &Tx<'_>, symbol| match tx.project().symbol(symbol).map(|s| &s.role) {
-        Some(&SymbolRole::Device { device, .. }) => Ok(device),
-        _ => Err(refused("a placed symbol has no device".into())),
-    };
-
     let (board_page, _) = novo_editor::pages::add_page(tx, after)?;
     tx.update::<novo_core::Page>(board_page, |p| p.title = "Board".into())?;
     let mut breakers: Vec<DeviceId> = Vec::new();
     for (i, (name, _)) in CIRCUITS.iter().enumerate() {
-        let at = (60.0 + 40.0 * i as f64, 80.0);
-        let symbol = place(tx, board_page, "iec/protection/mcb_1p", at)?;
-        let breaker = device(tx, symbol)?;
-        tx.update::<novo_core::Device>(breaker, |d| d.description = (*name).into())?;
-        breakers.push(breaker);
+        let x = 60.0 + 40.0 * i as f64;
+        breakers.push(super::board::breaker(tx, board_page, x, name)?);
     }
 
     let (page, _) = novo_editor::pages::add_page(tx, Some(board_page))?;
@@ -89,12 +67,13 @@ pub(super) fn build(tx: &mut Tx<'_>, after: Option<PageId>) -> Result<PageId> {
         };
         tx.set_property(page, key, Some(value))?;
     }
-    place(tx, page, "iec/installation/distribution_board", BOARD)?;
+    super::board::place(tx, page, "iec/installation/distribution_board", BOARD, None)?;
     let mut routes = Vec::new();
     for ((_, points), breaker) in CIRCUITS.iter().zip(&breakers) {
         let mut at = Vec::new();
         for &(kind, x, y) in *points {
-            let symbol = place(tx, page, &format!("iec/installation/{kind}"), (x, y))?;
+            let symbol =
+                super::board::place(tx, page, &format!("iec/installation/{kind}"), (x, y), None)?;
             let circuit = i64::try_from(breaker.raw()).map(Value::Int).ok();
             tx.set_property(symbol, plan::KEY_CIRCUIT, circuit)?;
             at.push(Point::new(x, y));
