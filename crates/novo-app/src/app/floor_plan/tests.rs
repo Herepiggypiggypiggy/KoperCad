@@ -348,6 +348,12 @@ fn switches_and_lights_share_a_letter_and_the_plan_checks_it() {
     let (_dir, mut d) = drive();
     d.app.add_example_floor_plan();
     d.frame();
+    // Start from a plan without letters; the example has its own.
+    let lettered = plan::circuits(d.doc().project())[1].points.clone();
+    for command in switching::unlink(d.doc().project(), &lettered) {
+        assert!(matches!(d.app.execute(command), Some(Ok(_))));
+    }
+    d.frame();
     let project = d.doc().project();
     let points = plan::circuits(project)[1].points.clone();
     let of = |kind: switching::Kind| -> Vec<_> {
@@ -411,4 +417,25 @@ fn a_drawn_room_has_a_name_an_area_and_its_points() {
     let all = rooms::summaries(d.doc().project());
     assert_eq!(all[0].name, "Kitchen");
     assert!(all[0].area_m2 > 12.0, "the moved corner counts");
+}
+
+#[test]
+fn the_example_has_its_rooms_and_switching() {
+    use novo_checks::plan::{review, rooms};
+    let (_dir, mut d) = drive();
+    d.app.add_example_floor_plan();
+    d.frame();
+    let project = d.doc().project();
+    let all = rooms::summaries(project);
+    let found: Vec<(&str, f64, usize, usize, usize)> = all
+        .iter()
+        .map(|r| (r.name.as_str(), r.area_m2, r.sockets, r.lights, r.switches))
+        .collect();
+    assert_eq!(found.len(), 3, "{found:?}");
+    assert!((found[0].1 - 42.0).abs() < 1e-9, "{found:?}");
+    assert_eq!((found[0].2, found[0].3, found[0].4), (3, 3, 2), "{found:?}");
+    assert_eq!((found[1].2, found[2].2), (2, 0), "{found:?}");
+    assert_eq!(review::notes(project), []);
+    let csv = super::list::room_list(project);
+    assert!(csv.lines().any(|l| l.contains("Kitchen,12.0,")), "{csv}");
 }

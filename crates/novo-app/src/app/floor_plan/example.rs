@@ -1,7 +1,7 @@
 //! The example floor plan: a small ground floor with its three circuits, as
 //! two pages added to the open project in one step, so Undo takes it away.
 
-use novo_checks::plan::{self, cable, route};
+use novo_checks::plan::{self, cable, rooms, route, switching};
 use novo_core::{DeviceId, ModelError, PageId, Point, Result, Tx, Value};
 use novo_interop::underlay as bg;
 
@@ -42,10 +42,27 @@ const CIRCUITS: [Circuit; 3] = [
         "Sockets kitchen",
         (16.0, 2.5),
         &[
-            ("socket_earthed", 140.0, 72.0),
-            ("socket_earthed", 140.0, 96.0),
+            ("socket_earthed", 196.0, 36.0),
+            ("socket_earthed", 196.0, 60.0),
         ],
     ),
+];
+
+/// A room of the drawing: name and two opposite corners in page mm, on the
+/// inner faces of its walls.
+type Room = (&'static str, (f64, f64), (f64, f64));
+const ROOMS: [Room; 3] = [
+    ("Living room", (14.0, 14.0), (134.0, 154.0)),
+    ("Kitchen", (134.0, 14.0), (214.0, 74.0)),
+    ("Hall", (134.0, 74.0), (214.0, 154.0)),
+];
+/// The lighting points that switch each other: letter and position.
+const SWITCHING: [(&str, (f64, f64)); 5] = [
+    ("a", (48.0, 56.0)),
+    ("a", (68.0, 44.0)),
+    ("b", (104.0, 60.0)),
+    ("b", (120.0, 36.0)),
+    ("b", (120.0, 76.0)),
 ];
 
 /// Adds the board page and the floor plan page after `after`; returns the
@@ -88,6 +105,10 @@ pub(super) fn build(tx: &mut Tx<'_>, after: Option<PageId>) -> Result<PageId> {
                 super::board::place(tx, page, &format!("iec/installation/{kind}"), (x, y), None)?;
             let circuit = i64::try_from(breaker.raw()).map(Value::Int).ok();
             tx.set_property(symbol, plan::KEY_CIRCUIT, circuit)?;
+            if let Some(&(letter, _)) = SWITCHING.iter().find(|s| s.1 == (x, y)) {
+                let letter = Some(Value::Text(letter.into()));
+                tx.set_property(symbol, switching::KEY_GROUP, letter)?;
+            }
             at.push(Point::new(x, y));
         }
         routes.push(route::Route {
@@ -100,6 +121,16 @@ pub(super) fn build(tx: &mut Tx<'_>, after: Option<PageId>) -> Result<PageId> {
         _ => None,
     };
     tx.set_property(page, route::KEY_ROUTES, json)?;
+    let outlines: Vec<rooms::Room> = ROOMS
+        .iter()
+        .map(|&(name, (x0, y0), (x1, y1))| rooms::Room {
+            name: name.into(),
+            points: vec![(x0, y0), (x1, y0), (x1, y1), (x0, y1)],
+        })
+        .collect();
+    if let novo_core::Command::SetProperty { value, .. } = rooms::set_rooms(page, &outlines) {
+        tx.set_property(page, rooms::KEY_ROOMS, value)?;
+    }
     Ok(page)
 }
 

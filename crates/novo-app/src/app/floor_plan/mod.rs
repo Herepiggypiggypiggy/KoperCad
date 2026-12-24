@@ -59,6 +59,7 @@ enum Ask {
     DrawRoom,
     RenameRoom(usize, String),
     RemoveRoom(usize),
+    SaveRooms,
 }
 
 impl NovoApp {
@@ -436,6 +437,9 @@ impl NovoApp {
                             count(s.switches, "switch"),
                         ));
                     }
+                    if ui.button("Save room list (CSV)").clicked() {
+                        ask = Some(Ask::SaveRooms);
+                    }
                 }
                 super::dialog_ui::section(ui, "Walls and corners", false);
                 ui.horizontal_wrapped(|ui| {
@@ -496,6 +500,7 @@ impl NovoApp {
             Some(Ask::Drop(metres)) => self.set_floor_plan_drop(metres),
             Some(Ask::UseLengths) => self.use_plan_lengths(),
             Some(Ask::SaveList) => self.save_circuit_list(),
+            Some(Ask::SaveRooms) => self.save_room_list(),
             Some(Ask::Example) => self.add_example_floor_plan(),
             Some(Ask::AddBreaker) => self.add_circuit_breaker(),
             Some(Ask::Rating(circuit, amps)) => self.plan_edit(
@@ -787,23 +792,27 @@ impl NovoApp {
 
     /// Asks where to save the circuit list and writes it.
     fn save_circuit_list(&mut self) {
-        let Some(path) = crate::dialogs::FileDialog::new()
-            .set_title("Save the circuit list")
-            .set_file_name("circuit-list.csv")
-            .add_filter("CSV", &["csv"])
-            .save_file()
-        else {
-            return;
-        };
-        self.save_circuit_list_to(&path);
+        if let Some(path) = ask_csv_path("Save the circuit list", "circuit-list.csv") {
+            self.save_circuit_list_to(&path);
+        }
     }
 
     pub(super) fn save_circuit_list_to(&mut self, path: &std::path::Path) {
+        self.write_list(path, list::circuit_list);
+    }
+
+    fn save_room_list(&mut self) {
+        if let Some(path) = ask_csv_path("Save the room list", "room-list.csv") {
+            self.write_list(&path, list::room_list);
+        }
+    }
+
+    fn write_list(&mut self, path: &std::path::Path, list: fn(&novo_core::Project) -> String) {
         let Some(project) = self.backend.document().map(|d| d.project()) else {
             return;
         };
         // The byte order mark makes Excel read the accents as UTF-8.
-        let text = format!("\u{feff}{}", list::circuit_list(project));
+        let text = format!("\u{feff}{}", list(project));
         match std::fs::write(path, text) {
             Ok(()) => self.message(Level::Info, format!("Saved {}", path.display())),
             Err(e) => self.message(
@@ -1006,6 +1015,14 @@ fn room_name(ui: &mut egui::Ui, index: usize, name: &str) -> Option<String> {
     }
     ui.data_mut(|d| d.insert_temp(id, text));
     None
+}
+
+fn ask_csv_path(title: &str, name: &str) -> Option<std::path::PathBuf> {
+    crate::dialogs::FileDialog::new()
+        .set_title(title)
+        .set_file_name(name)
+        .add_filter("CSV", &["csv"])
+        .save_file()
 }
 
 /// What the selected points can be told: which of them switch each other,

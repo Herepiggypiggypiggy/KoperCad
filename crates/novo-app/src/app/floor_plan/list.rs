@@ -1,7 +1,7 @@
 //! The circuit list of the floor plans as CSV: one row per circuit with its
 //! points and, where routes are drawn, its cable.
 
-use novo_checks::plan::{self, cable, route};
+use novo_checks::plan::{self, cable, rooms, route};
 use novo_core::{Project, SymbolRole};
 use novo_util::csv;
 
@@ -53,6 +53,34 @@ pub(in crate::app) fn circuit_list(project: &Project) -> String {
     }
     out
 }
+
+/// One row per room of every plan page.
+pub(in crate::app) fn room_list(project: &Project) -> String {
+    let mut out = row(ROOM_HEAD.map(str::to_owned));
+    for r in rooms::summaries(project) {
+        let page = project
+            .page(r.page)
+            .map_or_else(String::new, |p| p.name.clone());
+        out.push_str(&row([
+            page,
+            r.name,
+            format!("{:.1}", r.area_m2),
+            r.sockets.to_string(),
+            r.lights.to_string(),
+            r.switches.to_string(),
+        ]));
+    }
+    out
+}
+
+const ROOM_HEAD: [&str; 6] = [
+    "Page",
+    "Room",
+    "Floor area m2",
+    "Sockets",
+    "Lights",
+    "Switches",
+];
 
 fn row<const N: usize>(cells: [String; N]) -> String {
     let cells: Vec<String> = cells
