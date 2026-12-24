@@ -1565,20 +1565,14 @@ impl NovoApp {
             project,
             dt,
         );
-        super::pump_pit::advance(
-            &mut self.wb.sim_windows.pump_pit,
+        let solve_dt = super::process_sim::advance(
+            &mut self.wb.sim_windows,
             &mut self.wb.live,
             project,
             dt,
-        );
-        super::air_unit::advance(
-            &mut self.wb.sim_windows.air_unit,
-            &mut self.wb.live,
-            project,
-            dt,
+            running,
         );
         let live = &mut self.wb.live;
-        let solve_dt = if running { 0.0 } else { dt };
         let why_target = live.why;
         let hide_flow_marks = live.hide_flow;
         // The symbols a controller held at the end of the last frame (they are not for clicking).

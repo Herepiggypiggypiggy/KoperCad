@@ -8,16 +8,15 @@
 //! ventilation unit configurator writes them.
 
 use eframe::egui;
-use novo_core::{Project, SymbolId};
+use novo_core::Project;
 use novo_examples::pumping::air_unit::{
     AIR_KEY, AirSpec, AirUnit, DRIVE_KEY, Drive, Driven, WATCH_KEY, Watch,
 };
-use novo_sim::MotorRun;
 use novo_theme::kit::{NumberField, SimRunState, SimSection, sim_run_bar, sim_section};
 use novo_theme::tokens;
 
 use super::live::LiveView;
-use super::process_sim::{self, FACTORS, Sensor, TREND_MIN, Trend, motor_word, short, speed, text};
+use super::process_sim::{self, Part, Sensor, TREND_MIN, Trend, motor_word, short, text};
 use super::state::NovoApp;
 
 #[cfg(test)]
@@ -28,18 +27,11 @@ const SIZE: [f32; 2] = [440.0, 600.0];
 /// The trend shows this range, C.
 const TREND_C: [f64; 2] = [-10.0, 40.0];
 
-struct Part {
-    drive: Drive,
-    symbol: SymbolId,
-    tag: String,
-    run: Option<MotorRun>,
-}
-
 /// The unit of the open project, bound to its devices.
 struct Bound {
     revision: u64,
     unit: AirUnit,
-    parts: Vec<Part>,
+    parts: Vec<Part<Drive>>,
     sensors: Vec<(Watch, Sensor)>,
     trend: Trend,
 }
@@ -49,8 +41,6 @@ struct Bound {
 pub(crate) struct AirUnitWindow {
     pub(super) open: bool,
     running: bool,
-    /// Index into [`FACTORS`].
-    factor: usize,
     bound: Option<Result<Bound, String>>,
 }
 
@@ -64,38 +54,17 @@ pumping kit: it brings its sizes along."
         );
     };
     let spec = AirSpec::parse(spec).map_err(|e| format!("The unit cannot be read: {e}"))?;
-    let rest = novo_sim::rest_state(project);
-    let (mut parts, mut sensors) = (Vec::new(), Vec::new());
-    for device in project.devices() {
-        if let Some(drive) = text(&device.properties, DRIVE_KEY).and_then(Drive::parse) {
-            let symbols = project.symbols_of_device(device.id);
-            let fan = matches!(drive, Drive::SupplyFan | Drive::ExtractFan);
-            if let Some(symbol) = symbols
-                .iter()
-                .find(|s| novo_sim::is_motor(s) == fan && s.pins.len() >= 2)
-            {
-                parts.push(Part {
-                    drive,
-                    symbol: symbol.id,
-                    tag: device.tag.to_string(),
-                    run: None,
-                });
-            }
-        }
-        if let Some(watch) = text(&device.properties, WATCH_KEY).and_then(Watch::parse) {
-            sensors.push((watch, Sensor::of(project, device, &rest)));
-        }
-    }
+    let parts = process_sim::parts(project, DRIVE_KEY, Drive::parse, |d| {
+        matches!(d, Drive::SupplyFan | Drive::ExtractFan)
+    });
     if !parts.iter().any(|p| p.drive == Drive::SupplyFan) {
         return Err("No motor of this project drives the supply fan of the unit.".into());
     }
-    parts.sort_by_key(|p| p.drive);
-    sensors.sort_by_key(|(w, _)| *w);
     Ok(Bound {
         revision: project.revision(),
         unit: AirUnit::new(spec),
         parts,
-        sensors,
+        sensors: process_sim::sensors(project, WATCH_KEY, Watch::parse),
         trend: Trend::default(),
     })
 }
@@ -120,22 +89,16 @@ impl Bound {
         let motors = live.motor_states(project);
         let mut out = Driven::default();
         for part in &mut self.parts {
-            // The common and the command of a damper actuator are its outer pins.
-            let outer = project
-                .symbol(part.symbol)
-                .map_or(1, |s| s.pins.len().saturating_sub(1)) as u16;
-            let fed = || live.is_fed(part.symbol, 0, outer);
             match part.drive {
                 Drive::SupplyFan | Drive::ExtractFan => {
-                    part.run = motors.get(&part.symbol).copied();
-                    out.fans[usize::from(part.drive == Drive::ExtractFan)] = speed(part.run);
+                    out.fans[usize::from(part.drive == Drive::ExtractFan)] = part.motor(&motors);
                 }
-                Drive::OutdoorDamper => out.dampers[0] = fed(),
-                Drive::ExhaustDamper => out.dampers[1] = fed(),
-                Drive::HeatingValve => out.valve = fed(),
-                Drive::Stage1 => out.stages[0] = fed(),
-                Drive::Stage2 => out.stages[1] = fed(),
-                Drive::Stage3 => out.stages[2] = fed(),
+                Drive::OutdoorDamper => out.dampers[0] = part.is_fed(live, project),
+                Drive::ExhaustDamper => out.dampers[1] = part.is_fed(live, project),
+                Drive::HeatingValve => out.valve = part.is_fed(live, project),
+                Drive::Stage1 => out.stages[0] = part.is_fed(live, project),
+                Drive::Stage2 => out.stages[1] = part.is_fed(live, project),
+                Drive::Stage3 => out.stages[2] = part.is_fed(live, project),
             }
         }
         out
@@ -143,6 +106,10 @@ impl Bound {
 }
 
 impl AirUnitWindow {
+    pub(super) fn runs(&self) -> bool {
+        self.open && self.running
+    }
+
     /// Binds to the project when it changed. The air stays as it is while the unit is the same.
     fn sync(&mut self, project: &Project) {
         if matches!(&self.bound, Some(Ok(b)) if b.revision == project.revision()) {
@@ -167,24 +134,23 @@ impl AirUnitWindow {
     }
 }
 
-/// Lets the air run for one frame: what has voltage in the last solution moves, and the switches
+/// Lets the air run for `dt` seconds: what has voltage in the last solution moves, and the switches
 /// take the position the air gives them, for the next solution. True while it runs.
 pub(super) fn advance(
     window: &mut AirUnitWindow,
     live: &mut LiveView,
     project: &Project,
-    frame_dt: f64,
+    dt: f64,
 ) -> bool {
-    if !(window.open && window.running && live.on) {
+    if !(window.runs() && live.on) {
         return false;
     }
     window.sync(project);
-    let factor = FACTORS[window.factor.min(FACTORS.len() - 1)];
     let Some(Ok(b)) = &mut window.bound else {
         return false;
     };
     let driven = b.driven(live, project);
-    b.unit.step(frame_dt.clamp(0.0, 0.1) * factor, &driven);
+    b.unit.step(dt, &driven);
     for (watch, sensor) in &b.sensors {
         sensor.hold(live, b.unit.holds(*watch));
     }
@@ -218,6 +184,7 @@ impl NovoApp {
             return;
         };
         let live_on = self.wb.live.on;
+        let clock = &mut self.wb.sim_windows.process;
         let state = &mut self.wb.sim_windows.air_unit;
         state.sync(doc.project());
         let mut open = true;
@@ -231,7 +198,6 @@ fan curve, the running times, the heating water and the set points are planning 
 the building is not modelled: an estimate, not a measurement.",
             );
             let running = state.running && live_on;
-            let factor = &mut state.factor;
             let bound = match state.bound.as_mut() {
                 Some(Ok(b)) => b,
                 Some(Err(why)) => {
@@ -253,7 +219,7 @@ the building is not modelled: an estimate, not a measurement.",
                 let out = sim_run_bar(ui, "Run", None, None, run);
                 toggle = out.run || out.cancel;
                 controls(ui, bound);
-                process_sim::factor_row(ui, "air", factor);
+                process_sim::factor_row(ui, "air", clock);
             });
             sim_section(ui, "air_unit", SimSection::Result, true, |ui| {
                 results(ui, bound);

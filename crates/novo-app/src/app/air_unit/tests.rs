@@ -52,15 +52,12 @@ fn air(d: &mut Drive) -> &mut AirUnit {
 fn seconds(d: &mut Drive, seconds: f64) {
     let app = &mut d.app;
     let project = app.backend.document().unwrap().project();
-    let state = &mut app.wb.sim_windows.air_unit;
-    // Ten frames of 0.1 s of air to one second of the circuit's timers.
-    state.factor = 1;
     for _ in 0..seconds as usize {
         assert!(advance(
             &mut app.wb.sim_windows.air_unit,
             &mut app.wb.live,
             project,
-            0.1
+            1.0
         ));
         app.wb.live.solved(project, 1.0);
     }

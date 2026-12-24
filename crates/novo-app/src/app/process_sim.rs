@@ -1,4 +1,4 @@
-//! What the process windows share (Pump pit, Air unit): a process that the motors of the live view
+//! What the process windows share (Pump pit, Air unit, Filter plant): a process that the motors of the live view
 //! drive and whose level or temperature works the switches of the drawing.
 
 use std::collections::{BTreeMap, VecDeque};
@@ -8,9 +8,71 @@ use novo_core::{Device, Project, SymbolId, Value};
 use novo_sim::{Direction, MotorRun, PoleState};
 
 use super::live::LiveView;
+use super::workbench::SimWindows;
 
-/// How much faster than the clock the process can run.
-pub(super) const FACTORS: [f64; 3] = [1.0, 10.0, 60.0];
+/// How much faster than the clock a process and the circuit can run.
+const FACTORS: [f64; 3] = [1.0, 10.0, 60.0];
+/// Longest step between two solutions of the circuit, s: a sped up timer is late by no more.
+const SOLVE_STEP_S: f64 = 1.0;
+/// The same while a PLC program scans: longer scans it would cut short.
+const SCAN_STEP_S: f64 = 0.1;
+
+/// The time factor of the process windows: one for all of them, because the circuit they share
+/// runs on it too.
+#[derive(Default)]
+pub(super) struct ProcessClock {
+    /// Index into [`FACTORS`].
+    factor: usize,
+}
+
+#[cfg(test)]
+impl ProcessClock {
+    pub fn set_factor_for_test(&mut self, factor: f64) {
+        self.factor = FACTORS.iter().position(|f| *f == factor).expect("offered");
+    }
+}
+
+/// Lets the open processes run for one frame, each step on the last solution, and returns the time
+/// the frame's own solution has to cover. `machine_runs`: a hoist or drive run steps the circuit
+/// itself, so the processes keep its clock.
+pub(super) fn advance(
+    windows: &mut SimWindows,
+    live: &mut LiveView,
+    project: &Project,
+    dt: f64,
+    machine_runs: bool,
+) -> f64 {
+    let idle = if machine_runs { 0.0 } else { dt };
+    if !(live.on
+        && (windows.pump_pit.runs() || windows.air_unit.runs() || windows.filter_plant.runs()))
+    {
+        return idle;
+    }
+    let factor = if machine_runs {
+        1.0
+    } else {
+        FACTORS[windows.process.factor.min(FACTORS.len() - 1)]
+    };
+    let longest = if live.plc.is_running() {
+        SCAN_STEP_S
+    } else {
+        SOLVE_STEP_S
+    };
+    // A frame that took long (a dialog, a slow disk) does not make the process jump.
+    let time = dt.clamp(0.0, 0.1) * factor;
+    let steps = (time / longest).ceil().max(1.0) as usize;
+    let step = time / steps as f64;
+    for i in 0..steps {
+        if i > 0 && !machine_runs {
+            live.solved(project, step);
+        }
+        super::pump_pit::advance(&mut windows.pump_pit, live, project, step);
+        super::air_unit::advance(&mut windows.air_unit, live, project, step);
+        super::filter_plant::advance(&mut windows.filter_plant, live, project, step);
+    }
+    if machine_runs { 0.0 } else { step }
+}
+
 /// Minutes of process time a trend shows.
 pub(super) const TREND_MIN: f64 = 30.0;
 /// A trend keeps a point per this many seconds of process time.
@@ -53,6 +115,77 @@ impl Sensor {
         for (symbol, group, rest) in &self.contacts {
             live.poles.set(*symbol, *group, *rest != held);
         }
+    }
+}
+
+/// The switches of the project that a process works, in the order of what they watch.
+pub(super) fn sensors<W: Ord>(
+    project: &Project,
+    key: &str,
+    parse: fn(&str) -> Option<W>,
+) -> Vec<(W, Sensor)> {
+    let rest = novo_sim::rest_state(project);
+    let mut out: Vec<(W, Sensor)> = project
+        .devices()
+        .filter_map(|d| {
+            let watch = text(&d.properties, key).and_then(parse)?;
+            Some((watch, Sensor::of(project, d, &rest)))
+        })
+        .collect();
+    out.sort_by(|a, b| a.0.cmp(&b.0));
+    out
+}
+
+/// A motor, actuator or other load of the drawing that moves the process.
+pub(super) struct Part<D> {
+    pub drive: D,
+    symbol: SymbolId,
+    pub tag: String,
+    pub run: Option<MotorRun>,
+}
+
+/// The loads of the project that move a process, in the order of what they drive.
+pub(super) fn parts<D: Ord>(
+    project: &Project,
+    key: &str,
+    parse: fn(&str) -> Option<D>,
+    is_motor: fn(&D) -> bool,
+) -> Vec<Part<D>> {
+    let mut out: Vec<Part<D>> = project
+        .devices()
+        .filter_map(|d| {
+            let drive = text(&d.properties, key).and_then(parse)?;
+            let motor = is_motor(&drive);
+            let symbol = project
+                .symbols_of_device(d.id)
+                .into_iter()
+                .find(|s| novo_sim::is_motor(s) == motor && s.pins.len() >= 2)?;
+            Some(Part {
+                drive,
+                symbol: symbol.id,
+                tag: d.tag.to_string(),
+                run: None,
+            })
+        })
+        .collect();
+    out.sort_by(|a, b| a.drive.cmp(&b.drive));
+    out
+}
+
+impl<D> Part<D> {
+    /// Whether it has voltage in the last solution.
+    pub fn is_fed(&self, live: &LiveView, project: &Project) -> bool {
+        // The common and the command of an actuator are its outer pins.
+        let outer = project
+            .symbol(self.symbol)
+            .map_or(1, |s| s.pins.len().saturating_sub(1)) as u16;
+        live.is_fed(self.symbol, 0, outer)
+    }
+
+    /// Takes over how the motor runs, and gives its share of full speed.
+    pub fn motor(&mut self, motors: &BTreeMap<SymbolId, MotorRun>) -> f64 {
+        self.run = motors.get(&self.symbol).copied();
+        speed(self.run)
     }
 }
 
@@ -136,18 +269,19 @@ impl Trend {
 }
 
 /// The row that picks how fast the process runs.
-pub(super) fn factor_row(ui: &mut egui::Ui, what: &str, factor: &mut usize) {
+pub(super) fn factor_row(ui: &mut egui::Ui, what: &str, clock: &mut ProcessClock) {
     ui.horizontal_wrapped(|ui| {
         ui.label("Time");
         for (i, f) in FACTORS.iter().enumerate() {
             if ui
-                .selectable_label(*factor == i, format!("{f:.0}×"))
+                .selectable_label(clock.factor == i, format!("{f:.0}×"))
                 .on_hover_text(format!(
-                    "Speeds up the {what} only: relays and timers keep the clock"
+                    "Speeds up the {what} and the relays, timers and programs of the drawing. Motor \
+protection keeps the clock."
                 ))
                 .clicked()
             {
-                *factor = i;
+                clock.factor = i;
             }
         }
     });

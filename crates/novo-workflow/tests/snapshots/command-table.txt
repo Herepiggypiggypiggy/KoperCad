@@ -282,6 +282,7 @@ CommandInfo { id: "sim.plc_program", label: "Simulate PLC program", group: "View
 CommandInfo { id: "sim.factory", label: "Factory builder", group: "View", keywords: ["factory", "factory builder", "site", "site plan", "machine site", "place machines", "plant layout"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "sim.cogs", label: "Cogs: device behaviour", group: "View", keywords: ["cog", "cogs", "device model", "behaviour model", "behavior model", "safety relay", "timed relay", "pnoz", "phase monitor", "ats", "fault output", "assign model"], verbs: [], arguments: [], needs: Page }
 CommandInfo { id: "sim.pit", label: "Pump pit: water level", group: "View", keywords: ["pump", "pump pit", "pit", "wet well", "water level", "tank level", "float switch", "inflow", "pump station", "starts per hour"], verbs: [], arguments: [], needs: Page }
+CommandInfo { id: "sim.filter_plant", label: "Filter plant: backwash", group: "View", keywords: ["water treatment", "sand filter", "filter", "backwash", "pressure drop", "dosing", "uv", "turbidity", "rinse", "filter bed"], verbs: [], arguments: [], needs: Page }
 CommandInfo { id: "sim.air_unit", label: "Air unit: temperature", group: "View", keywords: ["air handling unit", "ventilation", "supply air", "damper", "fan", "frost", "filter", "heater", "thermostat", "ahu"], verbs: [], arguments: [], needs: Page }
 CommandInfo { id: "sim.faults", label: "Simulate fault scenarios", group: "View", keywords: ["short circuit", "fault", "trip", "breaker", "selectivity", "protection", "waveform", "timing", "overload"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "sim.hoist", label: "Simulate hoist run", group: "View", keywords: ["hoist", "crane", "hook", "lift", "brake", "limit switch", "two speed", "fine coarse", "pole change"], verbs: [], arguments: [], needs: Project }
@@ -722,6 +723,7 @@ Aliases { command: "view.commissioning", verbs: ["inbedrijfstelling"], words: ["
 Aliases { command: "sim.live", verbs: [], words: ["simuleer live potentialen", "live potentialen tonen", "contacten sluiten", "spanning"] }
 Aliases { command: "sim.factory", verbs: ["fabrieksbouwer"], words: ["fabriek", "terrein", "machines plaatsen", "terreinplan"] }
 Aliases { command: "sim.pit", verbs: ["pompput: waterniveau"], words: ["pompput", "waterniveau", "vlotter", "gemaal", "toeloop"] }
+Aliases { command: "sim.filter_plant", verbs: ["filterinstallatie: spoelen"], words: ["waterbehandeling", "zandfilter", "terugspoelen", "drukverschil", "dosering", "filterbed"] }
 Aliases { command: "sim.air_unit", verbs: ["luchtbehandeling: lucht en temperatuur"], words: ["luchtbehandeling", "ventilatie", "luchtklep", "vorst", "toevoerlucht"] }
 Aliases { command: "sim.cogs", verbs: ["cogs: apparaatgedrag"], words: ["cog", "apparaatmodel", "gedragsmodel", "veiligheidsrelais", "tijdrelais", "faseguard", "storingsuitgang"] }
 Aliases { command: "sim.recorder", verbs: ["signaalrecorder"], words: ["oscilloscoop", "tijddiagram", "signalen opnemen", "schakelvolgorde"] }

@@ -923,6 +923,11 @@ pub const TABLE: &[Presentation] = &[
     row("sim.plc_program", d(&drawn::PLC), "Simulate PLC program"),
     row("sim.factory", p(icons::FACTORY), "Factory builder"),
     row("sim.cogs", p(icons::GEAR_SIX), "Cogs: device behaviour"),
+    row(
+        "sim.filter_plant",
+        p(icons::FUNNEL),
+        "Filter plant: backwash",
+    ),
     row("sim.air_unit", p(icons::FAN), "Air unit: temperature"),
     row("sim.pit", p(icons::DROP), "Pump pit: water level"),
     row("sim.faults", d(&drawn::FAULT), "Simulate fault scenarios"),

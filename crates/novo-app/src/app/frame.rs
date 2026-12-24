@@ -466,6 +466,7 @@ impl NovoApp {
         self.motor_freq_window(&ctx);
         self.pump_pit_window(&ctx);
         self.air_unit_window(&ctx);
+        self.filter_plant_window(&ctx);
         self.add_fault_window(&ctx);
         self.calculations_window(&ctx);
         self.design_review_window(&ctx);

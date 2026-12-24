@@ -319,21 +319,16 @@ impl NovoApp {
             project,
             dt,
         );
-        crate::app::pump_pit::advance(
-            &mut self.wb.sim_windows.pump_pit,
+        let solve_dt = crate::app::process_sim::advance(
+            &mut self.wb.sim_windows,
             &mut self.wb.live,
             project,
             dt,
-        );
-        crate::app::air_unit::advance(
-            &mut self.wb.sim_windows.air_unit,
-            &mut self.wb.live,
-            project,
-            dt,
+            running,
         );
         let live = &mut self.wb.live;
         let masked = live.defects.any_masked();
-        live.solved(project, if running { 0.0 } else { dt });
+        live.solved(project, solve_dt);
         let solved = live.solved.as_ref().expect("solved above");
         let states = novo_sim::device_states(project, &solved.netlist, &solved.settled);
         let analysis = self

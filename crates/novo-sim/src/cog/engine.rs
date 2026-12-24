@@ -29,8 +29,10 @@ const MAX_PROBLEMS: usize = 64;
 const MAX_LOOKUPS: usize = 32;
 /// Longest problem text kept.
 const MAX_TEXT: usize = 200;
-/// Longest controller time of one scan, seconds.
+/// Longest controller time of one scan, seconds. A longer step is scanned in parts.
 const MAX_SCAN: f64 = 0.1;
+/// Most scans of one step: more time than these cover is dropped.
+const MAX_SCANS: f64 = 10.0;
 
 /// Something a person should look at on a device with a model.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -314,7 +316,8 @@ impl Bound {
         for (&address, &value) in &self.inputs {
             self.runtime.set_input(address, Plc::Bool(value));
         }
-        let micros = (dt.clamp(0.0, MAX_SCAN) * 1e6).round() as i64;
+        let scans = (dt / MAX_SCAN - 1e-6).ceil().clamp(1.0, MAX_SCANS);
+        let micros = ((dt / scans).clamp(0.0, MAX_SCAN) * 1e6).round() as i64;
         let before: Vec<bool> = self
             .model
             .spec
@@ -322,7 +325,7 @@ impl Bound {
             .keys()
             .map(|&a| self.on(a))
             .collect();
-        match self.runtime.scan(micros) {
+        match (0..scans as usize).try_for_each(|_| self.runtime.scan(micros)) {
             Ok(()) => {
                 self.fault = None;
                 self.live = true;

@@ -48,13 +48,12 @@ fn bound(d: &Drive) -> &Bound {
 fn minutes(d: &mut Drive, minutes: f64) {
     let app = &mut d.app;
     let project = app.backend.document().unwrap().project();
-    app.wb.sim_windows.pump_pit.factor = 2;
     for _ in 0..(minutes * 10.0) as usize {
         assert!(advance(
             &mut app.wb.sim_windows.pump_pit,
             &mut app.wb.live,
             project,
-            0.1
+            6.0
         ));
         app.wb.live.solved(project, 0.1);
     }

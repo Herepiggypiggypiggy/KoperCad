@@ -17,6 +17,7 @@
 pub mod air;
 pub mod air_unit;
 pub mod duty;
+pub mod filter;
 pub mod hydraulics;
 pub mod pit;
 pub mod sizing;

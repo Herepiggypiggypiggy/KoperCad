@@ -12,6 +12,10 @@ pub(crate) struct SimWindows {
     pub(in crate::app) drive_run: crate::app::drive_run::DriveRun,
     /// The Winch scenarios window (`sim.winches`) and its last run.
     pub(in crate::app) winches: crate::app::winch_scenarios::WinchScenarios,
+    /// How fast the process windows below and the circuit run.
+    pub(in crate::app) process: crate::app::process_sim::ProcessClock,
+    /// The Filter plant window (`sim.filter_plant`) and its water.
+    pub(in crate::app) filter_plant: crate::app::filter_plant::FilterPlant,
     /// The Air unit window (`sim.air_unit`) and its air.
     pub(in crate::app) air_unit: crate::app::air_unit::AirUnitWindow,
     /// The Pump pit window (`sim.pit`) and its water.

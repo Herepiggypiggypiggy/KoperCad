@@ -14,7 +14,7 @@ use novo_theme::kit::{NumberField, SimRunState, SimSection, sim_run_bar, sim_sec
 use novo_theme::tokens;
 
 use super::live::LiveView;
-use super::process_sim::{self, FACTORS, Sensor, TREND_MIN, Trend, motor_word, short, speed, text};
+use super::process_sim::{self, Sensor, TREND_MIN, Trend, motor_word, short, speed, text};
 use super::state::NovoApp;
 
 #[cfg(test)]
@@ -48,8 +48,6 @@ struct Bound {
 pub(crate) struct PumpPit {
     pub(super) open: bool,
     running: bool,
-    /// Index into [`FACTORS`].
-    factor: usize,
     bound: Option<Result<Bound, String>>,
 }
 
@@ -98,6 +96,10 @@ Process and pumping kit: it brings the pit along."
 }
 
 impl PumpPit {
+    pub(super) fn runs(&self) -> bool {
+        self.open && self.running
+    }
+
     /// Binds to the project when it changed. The water stays where it is while the pit and the
     /// number of pumps are the same.
     fn sync(&mut self, project: &Project) {
@@ -130,19 +132,18 @@ impl PumpPit {
     }
 }
 
-/// Lets the water run for one frame: the motors of the last solution pump, and the floats take the
+/// Lets the water run for `dt` seconds: the motors of the last solution pump, and the floats take the
 /// position the new level gives them, for the next solution. True while it runs.
 pub(super) fn advance(
     window: &mut PumpPit,
     live: &mut LiveView,
     project: &Project,
-    frame_dt: f64,
+    dt: f64,
 ) -> bool {
-    if !(window.open && window.running && live.on) {
+    if !(window.runs() && live.on) {
         return false;
     }
     window.sync(project);
-    let factor = FACTORS[window.factor.min(FACTORS.len() - 1)];
     let Some(Ok(b)) = &mut window.bound else {
         return false;
     };
@@ -152,7 +153,7 @@ pub(super) fn advance(
         pump.run = motors.get(&pump.motor).copied();
         speeds.push(speed(pump.run));
     }
-    b.pit.step(frame_dt.clamp(0.0, 0.1) * factor, &speeds);
+    b.pit.step(dt, &speeds);
     for f in &b.floats {
         f.sensor.hold(live, b.pit.is_up(f.float));
     }
@@ -186,6 +187,7 @@ impl NovoApp {
             return;
         };
         let live_on = self.wb.live.on;
+        let clock = &mut self.wb.sim_windows.process;
         let state = &mut self.wb.sim_windows.pump_pit;
         state.sync(doc.project());
         let mut open = true;
@@ -199,7 +201,6 @@ the float switches of the drawing. The pump curve is a planning curve through th
 pit's shape is a planning value, and motors reach full speed at once: an estimate, not a measurement.",
                 );
                 let running = state.running && live_on;
-                let factor = &mut state.factor;
                 let bound = match state.bound.as_mut() {
                     Some(Ok(b)) => b,
                     Some(Err(why)) => {
@@ -233,7 +234,7 @@ pit's shape is a planning value, and motors reach full speed at once: an estimat
                                 .unit("m³/h"),
                         );
                     });
-                    process_sim::factor_row(ui, "water", factor);
+                    process_sim::factor_row(ui, "water", clock);
                 });
                 sim_section(ui, "pump_pit", SimSection::Result, true, |ui| {
                     results(ui, bound);
