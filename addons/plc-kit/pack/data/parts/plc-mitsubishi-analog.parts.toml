@@ -12,8 +12,7 @@ keywords = ["plc", "mitsubishi", "melsec", "ai"]
 dimensions = { width_mm = 27.8, height_mm = 106.0, depth_mm = 131.0 }
 data = { plc_role = "ai", plc_family = "mitsubishi-iq-r", backplane_current_a = 0.23, backplane_voltage_v = 5.0, "plc.channels" = "AI8", power_loss_w = 1.2 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", "plc.channels" = "maker_datasheet", power_loss_w = "estimated" }
-not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric A/D converter module manual (Startup), page 17: https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh081232eng/sh081232enge.pdf Estimated, not stated there: heat, added up from 0.23 A at 5 V. Size (width, height, depth) is from the same manual. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric A/D converter module manual (Startup), page 17: https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh081232eng/sh081232enge.pdf Estimated, not stated there: heat, added up from 0.23 A at 5 V. Size (width, height, depth) is from the same manual. A second reader compared the currents and the size with the Mitsubishi manual." }
 
 [[part]]
 manufacturer = "Mitsubishi Electric"
@@ -25,8 +24,7 @@ keywords = ["plc", "mitsubishi", "melsec", "ai"]
 dimensions = { width_mm = 27.8, height_mm = 106.0, depth_mm = 131.0 }
 data = { plc_role = "ai", plc_family = "mitsubishi-iq-r", backplane_current_a = 0.22, backplane_voltage_v = 5.0, "plc.channels" = "AI8", power_loss_w = 1.1 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", "plc.channels" = "maker_datasheet", power_loss_w = "estimated" }
-not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric A/D converter module manual (Startup), page 18: https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh081232eng/sh081232enge.pdf Estimated, not stated there: heat, added up from 0.22 A at 5 V. Size (width, height, depth) is from the same manual. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric A/D converter module manual (Startup), page 18: https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh081232eng/sh081232enge.pdf Estimated, not stated there: heat, added up from 0.22 A at 5 V. Size (width, height, depth) is from the same manual. A second reader compared the currents and the size with the Mitsubishi manual." }
 
 [[part]]
 manufacturer = "Mitsubishi Electric"
@@ -38,8 +36,7 @@ keywords = ["plc", "mitsubishi", "melsec", "ao"]
 dimensions = { width_mm = 27.8, height_mm = 106.0, depth_mm = 131.0 }
 data = { plc_role = "ao", plc_family = "mitsubishi-iq-r", backplane_current_a = 0.16, backplane_voltage_v = 5.0, "plc.channels" = "AQ8", field_supply_current_a = 0.16, power_loss_w = 4.6 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", "plc.channels" = "maker_datasheet", field_supply_current_a = "maker_datasheet", power_loss_w = "estimated" }
-not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric D/A converter module manual (Startup), page 17: https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh081235eng/sh081235engd.pdf Estimated, not stated there: heat, added up from 0.16 A at 5 V plus 0.16 A of external 24 V supply. Size (width, height, depth) is from the same manual. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric D/A converter module manual (Startup), page 17: https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh081235eng/sh081235engd.pdf Estimated, not stated there: heat, added up from 0.16 A at 5 V plus 0.16 A of external 24 V supply. Size (width, height, depth) is from the same manual. A second reader compared the currents and the size with the Mitsubishi manual." }
 
 [[part]]
 manufacturer = "Mitsubishi Electric"
@@ -51,5 +48,4 @@ keywords = ["plc", "mitsubishi", "melsec", "ao"]
 dimensions = { width_mm = 27.8, height_mm = 106.0, depth_mm = 131.0 }
 data = { plc_role = "ao", plc_family = "mitsubishi-iq-r", backplane_current_a = 0.16, backplane_voltage_v = 5.0, "plc.channels" = "AQ8", field_supply_current_a = 0.26, power_loss_w = 7.0 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", "plc.channels" = "maker_datasheet", field_supply_current_a = "maker_datasheet", power_loss_w = "estimated" }
-not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric D/A converter module manual (Startup), page 18: https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh081235eng/sh081235engd.pdf Estimated, not stated there: heat, added up from 0.16 A at 5 V plus 0.26 A of external 24 V supply. Size (width, height, depth) is from the same manual. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric D/A converter module manual (Startup), page 18: https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh081235eng/sh081235engd.pdf Estimated, not stated there: heat, added up from 0.16 A at 5 V plus 0.26 A of external 24 V supply. Size (width, height, depth) is from the same manual. A second reader compared the currents and the size with the Mitsubishi manual." }

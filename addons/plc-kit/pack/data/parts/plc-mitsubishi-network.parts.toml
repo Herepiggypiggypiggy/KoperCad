@@ -11,8 +11,7 @@ keywords = ["plc", "mitsubishi", "melsec", "coupler"]
 dimensions = { width_mm = 27.8, height_mm = 106.0, depth_mm = 110.0 }
 data = { plc_role = "coupler", plc_family = "mitsubishi-iq-r", backplane_current_a = 0.75, backplane_voltage_v = 5.0, power_loss_w = 3.8, bus_protocol = "cc-link-ie-field" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", bus_protocol = "maker_datasheet" }
-not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric remote head, network and simple motion modules manual (Startup), page 20: https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh081614eng/sh081614engh.pdf Estimated, not stated there: heat, the 0.75 A at 5 V. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric remote head, network and simple motion modules manual (Startup), page 20: https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh081614eng/sh081614engh.pdf Estimated, not stated there: heat, worked out from 0.75 A at 5 V. A second reader compared the current and the size with the Mitsubishi manual." }
 
 [[part]]
 manufacturer = "Mitsubishi Electric"
@@ -24,8 +23,7 @@ keywords = ["plc", "mitsubishi", "melsec", "comm"]
 dimensions = { width_mm = 27.8, height_mm = 106.0, depth_mm = 110.0 }
 data = { plc_role = "comm", plc_family = "mitsubishi-iq-r", backplane_current_a = 0.82, backplane_voltage_v = 5.0, power_loss_w = 4.1, bus_protocol = "ethernet" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", bus_protocol = "maker_datasheet" }
-not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric network module manual (Startup), page 38: https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh081256eng/sh081256engz.pdf Estimated, not stated there: heat, the 0.82 A at 5 V. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric network module manual (Startup), page 38: https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh081256eng/sh081256engz.pdf Estimated, not stated there: heat, worked out from 0.82 A at 5 V. A second reader compared the current and the size with the Mitsubishi manual." }
 
 [[part]]
 manufacturer = "Mitsubishi Electric"
@@ -37,8 +35,7 @@ keywords = ["plc", "mitsubishi", "melsec", "comm"]
 dimensions = { width_mm = 27.8, height_mm = 106.0, depth_mm = 110.0 }
 data = { plc_role = "comm", plc_family = "mitsubishi-iq-r", backplane_current_a = 0.82, backplane_voltage_v = 5.0, power_loss_w = 4.1, bus_protocol = "cc-link-ie-field" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", bus_protocol = "maker_datasheet" }
-not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric network module manual (Startup), page 38: https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh081256eng/sh081256engz.pdf Estimated, not stated there: heat, the 0.82 A at 5 V. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric network module manual (Startup), page 38: https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh081256eng/sh081256engz.pdf Estimated, not stated there: heat, worked out from 0.82 A at 5 V. A second reader compared the current and the size with the Mitsubishi manual." }
 
 [[part]]
 manufacturer = "Mitsubishi Electric"
@@ -50,8 +47,7 @@ keywords = ["plc", "mitsubishi", "melsec", "comm"]
 dimensions = { width_mm = 27.8, height_mm = 106.0, depth_mm = 110.0 }
 data = { plc_role = "comm", plc_family = "mitsubishi-iq-r", backplane_current_a = 1.0, backplane_voltage_v = 5.0, power_loss_w = 5.0, bus_protocol = "sscnet" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", bus_protocol = "maker_datasheet" }
-not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric simple motion module manual (Startup), pages 22 and 23: https://dl.mitsubishielectric.com/dl/fa/document/manual/ssc/ib0300245eng/ib0300245engk.pdf Estimated, not stated there: heat, the 1.0 A at 5 V. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric simple motion module manual (Startup), pages 22 and 23: https://dl.mitsubishielectric.com/dl/fa/document/manual/ssc/ib0300245eng/ib0300245engk.pdf Estimated, not stated there: heat, worked out from 1.0 A at 5 V. A second reader compared the current with the Mitsubishi manual; the size has had no independent check." }
 
 [[part]]
 manufacturer = "Mitsubishi Electric"
@@ -63,8 +59,7 @@ keywords = ["plc", "mitsubishi", "melsec", "comm"]
 dimensions = { width_mm = 27.8, height_mm = 106.0, depth_mm = 110.0 }
 data = { plc_role = "comm", plc_family = "mitsubishi-iq-r", backplane_current_a = 1.0, backplane_voltage_v = 5.0, power_loss_w = 5.0, bus_protocol = "sscnet" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", bus_protocol = "maker_datasheet" }
-not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric simple motion module manual (Startup), pages 22 and 23: https://dl.mitsubishielectric.com/dl/fa/document/manual/ssc/ib0300245eng/ib0300245engk.pdf Estimated, not stated there: heat, the 1.0 A at 5 V. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric simple motion module manual (Startup), pages 22 and 23: https://dl.mitsubishielectric.com/dl/fa/document/manual/ssc/ib0300245eng/ib0300245engk.pdf Estimated, not stated there: heat, worked out from 1.0 A at 5 V. A second reader compared the current with the Mitsubishi manual; the size has had no independent check." }
 
 [[part]]
 manufacturer = "Mitsubishi Electric"
@@ -76,8 +71,7 @@ keywords = ["plc", "mitsubishi", "melsec", "comm"]
 dimensions = { width_mm = 27.8, height_mm = 106.0, depth_mm = 110.0 }
 data = { plc_role = "comm", plc_family = "mitsubishi-iq-r", backplane_current_a = 1.0, backplane_voltage_v = 5.0, power_loss_w = 5.0, bus_protocol = "sscnet" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", bus_protocol = "maker_datasheet" }
-not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric simple motion module manual (Startup), pages 22 and 23: https://dl.mitsubishielectric.com/dl/fa/document/manual/ssc/ib0300245eng/ib0300245engk.pdf Estimated, not stated there: heat, the 1.0 A at 5 V. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric simple motion module manual (Startup), pages 22 and 23: https://dl.mitsubishielectric.com/dl/fa/document/manual/ssc/ib0300245eng/ib0300245engk.pdf Estimated, not stated there: heat, worked out from 1.0 A at 5 V. A second reader compared the current with the Mitsubishi manual; the size has had no independent check." }
 
 [[part]]
 manufacturer = "Mitsubishi Electric"
@@ -89,8 +83,7 @@ keywords = ["plc", "mitsubishi", "melsec", "comm"]
 dimensions = { width_mm = 27.8, height_mm = 106.0, depth_mm = 110.0 }
 data = { plc_role = "comm", plc_family = "mitsubishi-iq-r", backplane_current_a = 1.0, backplane_voltage_v = 5.0, power_loss_w = 5.0, bus_protocol = "sscnet" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", bus_protocol = "maker_datasheet" }
-not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric simple motion module manual (Startup), pages 22 and 23: https://dl.mitsubishielectric.com/dl/fa/document/manual/ssc/ib0300245eng/ib0300245engk.pdf Estimated, not stated there: heat, the 1.0 A at 5 V. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric simple motion module manual (Startup), pages 22 and 23: https://dl.mitsubishielectric.com/dl/fa/document/manual/ssc/ib0300245eng/ib0300245engk.pdf Estimated, not stated there: heat, worked out from 1.0 A at 5 V. A second reader compared the current with the Mitsubishi manual; the size has had no independent check." }
 
 [[part]]
 manufacturer = "Mitsubishi Electric"
@@ -102,8 +95,7 @@ keywords = ["plc", "mitsubishi", "melsec", "comm"]
 dimensions = { width_mm = 27.8, height_mm = 106.0, depth_mm = 110.0 }
 data = { plc_role = "comm", plc_family = "mitsubishi-iq-r", backplane_current_a = 1.1, backplane_voltage_v = 5.0, power_loss_w = 5.5, bus_protocol = "cc-link-ie-field" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", bus_protocol = "maker_datasheet" }
-not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric simple motion module manual (Startup), page 24: https://dl.mitsubishielectric.com/dl/fa/document/manual/ssc/ib0300245eng/ib0300245engk.pdf Estimated, not stated there: heat, the 1.1 A at 5 V. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric simple motion module manual (Startup), page 24: https://dl.mitsubishielectric.com/dl/fa/document/manual/ssc/ib0300245eng/ib0300245engk.pdf Estimated, not stated there: heat, worked out from 1.1 A at 5 V. A second reader compared the current with the Mitsubishi manual; the size has had no independent check." }
 
 [[part]]
 manufacturer = "Mitsubishi Electric"
@@ -115,8 +107,7 @@ keywords = ["plc", "mitsubishi", "melsec", "comm"]
 dimensions = { width_mm = 27.8, height_mm = 106.0, depth_mm = 110.0 }
 data = { plc_role = "comm", plc_family = "mitsubishi-iq-r", backplane_current_a = 1.1, backplane_voltage_v = 5.0, power_loss_w = 5.5, bus_protocol = "cc-link-ie-field" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", bus_protocol = "maker_datasheet" }
-not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric simple motion module manual (Startup), page 24: https://dl.mitsubishielectric.com/dl/fa/document/manual/ssc/ib0300245eng/ib0300245engk.pdf Estimated, not stated there: heat, the 1.1 A at 5 V. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric simple motion module manual (Startup), page 24: https://dl.mitsubishielectric.com/dl/fa/document/manual/ssc/ib0300245eng/ib0300245engk.pdf Estimated, not stated there: heat, worked out from 1.1 A at 5 V. A second reader compared the current with the Mitsubishi manual; the size has had no independent check." }
 
 [[part]]
 manufacturer = "Mitsubishi Electric"
@@ -128,5 +119,4 @@ keywords = ["plc", "mitsubishi", "melsec", "comm"]
 dimensions = { width_mm = 27.8, height_mm = 106.0, depth_mm = 110.0 }
 data = { plc_role = "comm", plc_family = "mitsubishi-iq-r", backplane_current_a = 1.1, backplane_voltage_v = 5.0, power_loss_w = 5.5, bus_protocol = "cc-link-ie-field" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", bus_protocol = "maker_datasheet" }
-not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric simple motion module manual (Startup), page 24: https://dl.mitsubishielectric.com/dl/fa/document/manual/ssc/ib0300245eng/ib0300245engk.pdf Estimated, not stated there: heat, the 1.1 A at 5 V. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric simple motion module manual (Startup), page 24: https://dl.mitsubishielectric.com/dl/fa/document/manual/ssc/ib0300245eng/ib0300245engk.pdf Estimated, not stated there: heat, worked out from 1.1 A at 5 V. A second reader compared the current with the Mitsubishi manual; the size has had no independent check." }

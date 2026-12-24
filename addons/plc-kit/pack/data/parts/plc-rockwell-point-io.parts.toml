@@ -11,8 +11,7 @@ keywords = ["plc", "rockwell", "allen-bradley", "di"]
 dimensions = { width_mm = 12.1, height_mm = 56.6, depth_mm = 77.5 }
 data = { plc_role = "di", plc_family = "rockwell-point-io", "plc.channels" = "DI2", backplane_current_a = 0.075, backplane_voltage_v = 5.0, power_loss_w = 0.7, max_ambient_c = 55.0 }
 sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
-not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from Rockwell Automation installation instructions 1734-IN051, pages 12 and 13 (power dissipation at 28.8 V DC, POINTBus current, size): https://literature.rockwellautomation.com/idc/groups/literature/documents/in/1734-in051_-en-e.pdf No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation installation instructions 1734-IN051, pages 12 and 13 (power dissipation at 28.8 V DC, POINTBus current, size): https://literature.rockwellautomation.com/idc/groups/literature/documents/in/1734-in051_-en-e.pdf A second reader compared the current, heat, size and ambient limit with Rockwell's publication." }
 
 [[part]]
 manufacturer = "Rockwell Automation"
@@ -24,8 +23,7 @@ keywords = ["plc", "rockwell", "allen-bradley", "di"]
 dimensions = { width_mm = 12.1, height_mm = 56.6, depth_mm = 77.5 }
 data = { plc_role = "di", plc_family = "rockwell-point-io", "plc.channels" = "DI4", backplane_current_a = 0.075, backplane_voltage_v = 5.0, power_loss_w = 1.0, max_ambient_c = 55.0 }
 sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
-not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from Rockwell Automation installation instructions 1734-IN051, pages 12 and 13 (power dissipation at 28.8 V DC, POINTBus current, size): https://literature.rockwellautomation.com/idc/groups/literature/documents/in/1734-in051_-en-e.pdf No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation installation instructions 1734-IN051, pages 12 and 13 (power dissipation at 28.8 V DC, POINTBus current, size): https://literature.rockwellautomation.com/idc/groups/literature/documents/in/1734-in051_-en-e.pdf A second reader compared the current, heat, size and ambient limit with Rockwell's publication." }
 
 [[part]]
 manufacturer = "Rockwell Automation"
@@ -37,8 +35,7 @@ keywords = ["plc", "rockwell", "allen-bradley", "di"]
 dimensions = { width_mm = 12.1, height_mm = 56.6, depth_mm = 77.5 }
 data = { plc_role = "di", plc_family = "rockwell-point-io", "plc.channels" = "DI8", backplane_current_a = 0.075, backplane_voltage_v = 5.0, power_loss_w = 1.6, max_ambient_c = 55.0 }
 sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
-not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from Rockwell Automation installation instructions 1734-IN051, pages 12 and 13 (power dissipation at 28.8 V DC, POINTBus current, size): https://literature.rockwellautomation.com/idc/groups/literature/documents/in/1734-in051_-en-e.pdf No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation installation instructions 1734-IN051, pages 12 and 13 (power dissipation at 28.8 V DC, POINTBus current, size): https://literature.rockwellautomation.com/idc/groups/literature/documents/in/1734-in051_-en-e.pdf A second reader compared the current, heat, size and ambient limit with Rockwell's publication." }
 
 [[part]]
 manufacturer = "Rockwell Automation"
