@@ -331,8 +331,7 @@ struct Search<'a> {
 impl Search<'_> {
     /// Cost of a set of tweaks, with its plan; `None` when it places fewer
     /// devices than the rules do.
-    fn eval(&mut self, tw: &Tweaks) -> Option<(f64, f64, Plan, Explanation)> {
-        self.tried += 1;
+    fn eval(&self, tw: &Tweaks) -> Option<(f64, f64, Plan, Explanation)> {
         let (plan, why) = plan_around(
             self.plate,
             self.specs,
@@ -438,6 +437,7 @@ pub(crate) fn optimise(
                 tw.rank.insert(s.id, n as u32);
             }
         }
+        search.tried += 1;
         let Some((mut cost, mut score, mut plan, mut why)) = search.eval(&tw) else {
             continue;
         };
@@ -612,37 +612,20 @@ fn best_move(
             .find(|(_, m)| m.iter().any(|s| s.id == id))
             .map(|(k, _)| k.clone())
     };
-    let mut best: Option<Move> = None;
-    let mut consider = |search: &mut Search<'_>, next: Tweaks, touched: Vec<u64>| {
-        if search.tried >= search.budget {
-            return;
-        }
-        if let Some((c, score, plan, why)) = search.eval(&next) {
-            let bar = best.as_ref().map_or(cost * 0.995, |b| b.cost);
-            if c < bar {
-                best = Some(Move {
-                    cost: c,
-                    score,
-                    plan,
-                    why,
-                    tweaks: next,
-                    touched,
-                });
-            }
-        }
-    };
+    let mut moves: Vec<(Tweaks, Vec<u64>)> = Vec::new();
+    let mut consider = |next: Tweaks, touched: Vec<u64>| moves.push((next, touched));
     for (id, _) in picked {
         // Slides along the rail.
         let pad = tw.pad.get(&id).copied().unwrap_or(0.0);
         for step in SLIDES {
             let mut next = tw.clone();
             next.pad.insert(id, pad + step);
-            consider(search, next, vec![id]);
+            consider(next, vec![id]);
         }
         if pad > 0.0 {
             let mut next = tw.clone();
             next.pad.remove(&id);
-            consider(search, next, vec![id]);
+            consider(next, vec![id]);
         }
         // Swaps with up to eight same-kind devices of its group, spread over it.
         let Some(key) = zone_of_id(id) else { continue };
@@ -658,10 +641,53 @@ fn best_move(
             let mut next = tw.clone();
             next.rank.insert(id, b);
             next.rank.insert(other.id, a);
-            consider(search, next, vec![id, other.id]);
+            consider(next, vec![id, other.id]);
+        }
+    }
+    moves.truncate(search.budget.saturating_sub(search.tried));
+    search.tried += moves.len();
+    let mut best: Option<Move> = None;
+    for ((tweaks, touched), found) in moves.iter().zip(try_all(search, &moves)) {
+        let Some((c, score, plan, why)) = found else {
+            continue;
+        };
+        if c < best.as_ref().map_or(cost * 0.995, |b| b.cost) {
+            best = Some(Move {
+                cost: c,
+                score,
+                plan,
+                why,
+                tweaks: tweaks.clone(),
+                touched: touched.clone(),
+            });
         }
     }
     best
+}
+
+type Tried = Option<(f64, f64, Plan, Explanation)>;
+
+/// Every move's answer, in the order of the moves. A move is a whole plan of the plate and depends
+/// on nothing but its own tweaks, so they are shared out over the machine's cores.
+fn try_all(search: &Search<'_>, moves: &[(Tweaks, Vec<u64>)]) -> Vec<Tried> {
+    let cores = std::thread::available_parallelism().map_or(1, usize::from);
+    let share = moves.len().div_ceil(cores).max(8);
+    let run = |part: &[(Tweaks, Vec<u64>)]| -> Vec<Tried> {
+        part.iter().map(|(tw, _)| search.eval(tw)).collect()
+    };
+    if moves.len() <= share {
+        return run(moves);
+    }
+    std::thread::scope(|scope| {
+        let parts: Vec<_> = moves
+            .chunks(share)
+            .map(|part| scope.spawn(move || run(part)))
+            .collect();
+        parts
+            .into_iter()
+            .flat_map(|t| t.join().unwrap_or_else(|e| std::panic::resume_unwind(e)))
+            .collect()
+    })
 }
 
 #[cfg(test)]

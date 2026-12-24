@@ -708,6 +708,9 @@ fn finish_derived(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<Vec<SectionBuilt>
         tx.update::<novo_core::Structure>(id, |s| s.description = sec.description.into())?;
         ids.push(id);
     }
+    if all.len() > 1 {
+        warm_cooling(tx.project(), spec, &all, &ids);
+    }
     for (sec, cab) in all.iter().zip(&ids) {
         built.push(finish_section(tx, spec, sec, *cab)?);
     }
@@ -734,6 +737,30 @@ fn finish_derived(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<Vec<SectionBuilt>
         )?;
     }
     Ok(built)
+}
+
+/// Plans every section on its own copy of the project, side by side, and throws the copies away.
+/// The planning's costly part, the cooling answer of each trial layout, is remembered
+/// (`gallery::cooled_scenario`), so the real pass that follows finds it ready.
+fn warm_cooling(
+    project: &novo_core::Project,
+    spec: &Spec,
+    sections: &[Section<'_>],
+    ids: &[novo_core::StructureId],
+) {
+    std::thread::scope(|scope| {
+        for (sec, cab) in sections.iter().zip(ids) {
+            let mut copy = Document::new(project.clone());
+            std::thread::Builder::new()
+                .stack_size(64 << 20)
+                .spawn_scoped(scope, move || {
+                    // A failure is the real pass's to report.
+                    let _ =
+                        copy.transact("Warm", |tx| finish_section(tx, spec, sec, *cab).map(drop));
+                })
+                .ok();
+        }
+    });
 }
 
 fn finish_section(
