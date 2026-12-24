@@ -62,11 +62,11 @@ id = "cut"
 title = "The cut list"
 title_nl = "De knippelijst"
 text = """
-Wires are grouped by cross-section and colour, with a tick box and strip lengths. A wire that is a core of a cable shows the cable's length.
+Wires are grouped by cross-section and colour, with the strip length for each end. The printed list also has a tick box for each wire. A wire that is a core of a cable shows the cable's length.
 The cut length is the route plus an allowance at each end. A **~** means an estimate: that wire was never routed.
 """
 text_nl = """
-Draden staan gegroepeerd per doorsnede en kleur, met een vinkvakje en striplengtes. Een draad die een ader van een kabel is toont de lengte van de kabel.
+Draden staan gegroepeerd per doorsnede en kleur, met de striplengte voor elk uiteinde. De geprinte lijst heeft ook een vinkvakje per draad. Een draad die een ader van een kabel is toont de lengte van de kabel.
 De afkortlengte is de route plus een toeslag aan elk uiteinde. Een **~** is een schatting: die draad is nooit gerouteerd.
 """
 point = { ui = "bench.tab.cut" }

@@ -1122,6 +1122,7 @@ fn cut_table(ui: &mut egui::Ui, jobs: &[WireCutJob]) {
         col("Colour", TableAlign::Left),
         col("From", TableAlign::Left),
         col("To", TableAlign::Left),
+        col("Strip mm", TableAlign::Right),
         col("Cut mm", TableAlign::Right),
         col("Basis", TableAlign::Left),
         col("Bundle", TableAlign::Left),
@@ -1130,7 +1131,7 @@ fn cut_table(ui: &mut egui::Ui, jobs: &[WireCutJob]) {
     let bar = ui.spacing().scroll.allocated_width() + 4.0;
     let widths = column_widths_min(
         ui.available_width() - bar,
-        &[1.4, 0.8, 1.2, 3.0, 3.0, 1.4, 1.6, 1.1, 1.3],
+        &[1.4, 0.8, 1.2, 3.0, 3.0, 1.2, 1.4, 1.6, 1.1, 1.3],
         &header_min_widths(ui, &columns),
     );
     table_header(ui, &columns, &widths, None);
@@ -1141,13 +1142,14 @@ fn cut_table(ui: &mut egui::Ui, jobs: &[WireCutJob]) {
         .show_rows(ui, ROW_HEIGHT + 1.0, jobs.len(), |ui, range| {
             for i in range {
                 let j = &jobs[i];
-                let texts = cut_row_texts(j);
+                let mut texts = cut_row_texts(j).to_vec();
+                texts.insert(5, strip_text(j));
                 let cells: Vec<TableCell<'_>> = texts
                     .iter()
                     .enumerate()
                     .map(|(c, text)| TableCell {
                         text,
-                        numeric: c == 1 || c == 5,
+                        numeric: matches!(c, 1 | 5 | 6),
                     })
                     .collect();
                 let state = if is_estimate(&j.basis) {
@@ -1158,6 +1160,12 @@ fn cut_table(ui: &mut egui::Ui, jobs: &[WireCutJob]) {
                 table_row(ui, &columns, &widths, &cells, state, ("bench_cut", i));
             }
         });
+}
+
+/// What to strip at each end, `end A / end B` in millimetres (R2B36-2).
+fn strip_text(j: &WireCutJob) -> String {
+    let mm = |v: Option<f64>| v.map_or_else(|| "-".to_owned(), |v| format!("{v}"));
+    format!("{} / {}", mm(j.end_a.strip_mm), mm(j.end_b.strip_mm))
 }
 
 /// The nine cells of one cut-list row: wire, mm², colour, from, to, cut
