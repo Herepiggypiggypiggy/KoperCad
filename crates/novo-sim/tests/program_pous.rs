@@ -239,8 +239,8 @@ fn mistakes_in_user_blocks_are_reported_with_their_place() {
         "FUNCTION_BLOCK B\nVAR x : B; END_VAR\nEND_FUNCTION_BLOCK\nPROGRAM P\nVAR b : B; END_VAR\nEND_PROGRAM",
     );
     assert!(e.contains("nested"), "{e}");
-    let e = err("TYPE T : STRUCT x : INT; END_STRUCT END_TYPE\nPROGRAM P\nEND_PROGRAM");
-    assert!(e.contains("not supported yet"), "{e}");
+    let e = err("TYPE T : (a, b);\nEND_TYPE\nPROGRAM P\nEND_PROGRAM");
+    assert!(e.contains("only STRUCT"), "{e}");
     let e = err("PROGRAM P\nVAR a : ARRAY [1..0] OF INT; END_VAR\nEND_PROGRAM");
     assert!(e.contains("1 to 4096"), "{e}");
 }

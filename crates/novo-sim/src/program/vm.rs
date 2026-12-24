@@ -198,7 +198,12 @@ impl Runtime {
     /// A variable (`count`) or a block parameter (`t1.Q`) as a value.
     pub fn value_of(&self, name: &str) -> Option<Value> {
         if let Some((block, field)) = name.split_once('.') {
-            return self.block_value(block.trim(), field.trim());
+            let found = self.block_value(block.trim(), field.trim());
+            if found.is_some() {
+                return found;
+            }
+            // A field of a structure or a variable of a user block instance is a variable of
+            // its own, named with the dot.
         }
         match self.cells.get(self.program.slot(name)?)? {
             Cell::Val(_, v) => Some(*v),
@@ -217,13 +222,13 @@ impl Runtime {
     /// A value of a variable (`count`, or a block parameter `t1.Q`) as a number, for a trend: bool
     /// 0/1, time in seconds.
     pub fn number(&self, name: &str) -> Option<f64> {
-        if let Some((block, field)) = name.split_once('.') {
-            return self
-                .block_value(block.trim(), field.trim())
-                .map(|v| match v {
-                    Value::Time(t) => t as f64 / 1e6,
-                    v => v.as_real(),
-                });
+        if let Some((block, field)) = name.split_once('.')
+            && let Some(v) = self.block_value(block.trim(), field.trim())
+        {
+            return Some(match v {
+                Value::Time(t) => t as f64 / 1e6,
+                v => v.as_real(),
+            });
         }
         match self.cells.get(self.program.slot(name)?)? {
             Cell::Val(_, Value::Time(t)) => Some(*t as f64 / 1e6),

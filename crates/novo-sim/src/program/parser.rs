@@ -79,6 +79,8 @@ pub fn parse(source: &str) -> Res<Program> {
         members: HashMap::new(),
         insts: HashMap::new(),
         arrays: HashMap::new(),
+        structs: HashMap::new(),
+        struct_vars: BTreeSet::new(),
         bodies: Vec::new(),
         funcs: HashMap::new(),
         compiling: Vec::new(),
@@ -118,6 +120,10 @@ struct Parser<'a> {
     /// User block instances by lower-case path: the index of their body.
     insts: HashMap<String, usize>,
     arrays: HashMap<String, ArrayInfo>,
+    /// `TYPE name : STRUCT ... END_STRUCT` definitions by lower-case name.
+    structs: HashMap<String, Vec<StructField>>,
+    /// Variables of a structure type, by key; their fields are in `members`.
+    struct_vars: BTreeSet<String>,
     bodies: Vec<Vec<Stmt>>,
     /// Compiled functions by lower-case name: body, input slots by lower-case name, result slot.
     funcs: HashMap<String, Compiled>,
@@ -127,6 +133,14 @@ struct Parser<'a> {
     il: bool,
     il_labels: HashMap<String, i64>,
     charts: Vec<crate::program::model::SfcChart>,
+}
+
+/// One field of a `STRUCT`: an elementary type with its initial value.
+#[derive(Clone)]
+struct StructField {
+    name: String,
+    ty: DataType,
+    init: Value,
 }
 
 /// Deepest nesting the parser accepts, and most operators in one
@@ -365,6 +379,9 @@ impl Parser<'_> {
         if type_name.eq_ignore_ascii_case("ARRAY") {
             return self.array_declaration(class, names, constant, retain, line);
         }
+        if let Some(fields) = self.structs.get(&type_name.to_ascii_lowercase()).cloned() {
+            return self.struct_declaration(class, names, &fields, address, constant, retain, line);
+        }
         if self
             .pous
             .get(&type_name.to_ascii_lowercase())
@@ -475,6 +492,7 @@ impl Parser<'_> {
         if self.names.contains_key(&lower)
             || self.insts.contains_key(&self.key(name))
             || self.arrays.contains_key(&self.key(name))
+            || self.struct_vars.contains(&self.key(name))
         {
             return Err(ParseError::new(
                 line,
@@ -494,7 +512,8 @@ impl Parser<'_> {
             } else if self.is_kw("FUNCTION") {
                 true
             } else if self.is_kw("TYPE") {
-                return self.err("TYPE (structures and enumerations) is not supported yet");
+                self.type_definition()?;
+                continue;
             } else {
                 return Ok(());
             };
@@ -541,6 +560,110 @@ impl Parser<'_> {
                 },
             );
         }
+    }
+
+    /// `TYPE name : STRUCT a, b : INT := 1; END_STRUCT END_TYPE`: elementary fields only.
+    fn type_definition(&mut self) -> Res<()> {
+        self.advance();
+        let name = self.ident("a type name")?;
+        self.expect(&Tok::Colon)?;
+        if !self.is_kw("STRUCT") {
+            return self.err(format!(
+                "`{name}`: only STRUCT types are supported, not enumerations or aliases"
+            ));
+        }
+        self.advance();
+        let mut fields: Vec<StructField> = Vec::new();
+        while !self.is_kw("END_STRUCT") {
+            if *self.tok() == Tok::Eof {
+                return self.err(format!("`{name}` is never closed with END_STRUCT"));
+            }
+            let mut names = vec![self.ident("a field name")?];
+            while self.accept(&Tok::Comma) {
+                names.push(self.ident("a field name")?);
+            }
+            self.expect(&Tok::Colon)?;
+            let t = self.ident("a field type")?;
+            let Some(ty) = DataType::parse(&t) else {
+                return self.err(format!(
+                    "a field holds an elementary type (BOOL, INT, REAL, ...), not `{t}`"
+                ));
+            };
+            let mut init = ty.zero();
+            if self.accept(&Tok::Assign) {
+                let e = self.expr()?;
+                let v = self.fold(&e)?;
+                init = ops::store(ty, v).or_else(|m| self.err(m))?;
+            }
+            self.expect(&Tok::Semi)?;
+            for n in names {
+                if fields.iter().any(|f| f.name.eq_ignore_ascii_case(&n)) {
+                    return self.err(format!("field `{n}` is declared twice in `{name}`"));
+                }
+                fields.push(StructField { name: n, ty, init });
+            }
+        }
+        self.advance();
+        self.accept(&Tok::Semi);
+        self.expect_kw("END_TYPE")?;
+        self.accept(&Tok::Semi);
+        if fields.is_empty() {
+            return self.err(format!("`{name}` has no fields"));
+        }
+        if fields.len() > MAX_ARRAY {
+            return self.err(format!("`{name}` has more than {MAX_ARRAY} fields"));
+        }
+        let lower = name.to_ascii_lowercase();
+        if DataType::parse(&name).is_some()
+            || FbKind::parse(&name).is_some()
+            || self.pous.contains_key(&lower)
+            || self.structs.contains_key(&lower)
+        {
+            return self.err(format!("`{name}` is a standard name or defined twice"));
+        }
+        self.structs.insert(lower, fields);
+        Ok(())
+    }
+
+    /// `p : Point;` Each field becomes a variable `p.x`, found through the member table.
+    #[allow(clippy::too_many_arguments)]
+    fn struct_declaration(
+        &mut self,
+        class: VarClass,
+        names: Vec<(u32, u32, String)>,
+        fields: &[StructField],
+        address: Option<Address>,
+        constant: bool,
+        retain: bool,
+        line: u32,
+    ) -> Res<()> {
+        if address.is_some() {
+            return self
+                .err("a structure cannot sit at an address; place its fields in the program");
+        }
+        self.expect(&Tok::Semi)?;
+        for (l, c, name) in names {
+            self.check_new_name(&name, l, c)?;
+            self.struct_vars.insert(self.key(&name));
+            for f in fields {
+                let slot = self.vars.len();
+                self.members
+                    .insert(self.key(&format!("{name}.{}", f.name)), (slot, class));
+                self.vars.push(VarDecl {
+                    name: format!("{}{name}.{}", self.prefix, f.name),
+                    ty: VarType::Elem(f.ty),
+                    class,
+                    address: None,
+                    init: f.init,
+                    block_init: Vec::new(),
+                    constant,
+                    retain,
+                    hidden: false,
+                    line,
+                });
+            }
+        }
+        Ok(())
     }
 
     /// Reads a user block's declarations and body with `prefix` in front of its variable names.

@@ -7,9 +7,10 @@
 //! detectors (`R_TRIG`, `F_TRIG`) and bistables (`RS`, `SR`); the usual
 //! numeric functions; direct addresses (`%IX0.0`, `%QX0.1`, `%QW2`, `%MX1.0`).
 //! Also: `FUNCTION_BLOCK` and `FUNCTION` definitions with instances and calls, one-dimensional
-//! `ARRAY [lo..hi] OF` an elementary type, `VAR RETAIN`, Instruction List (`IL ... END_IL`) and a
+//! `ARRAY [lo..hi] OF` an elementary type, `TYPE name : STRUCT ... END_STRUCT END_TYPE` with
+//! elementary fields (read as `p.x`), `VAR RETAIN`, Instruction List (`IL ... END_IL`) and a
 //! text netlist of Function Block Diagram (`FBD ... END_FBD`), Sequential Function Chart (`SFC ... END_SFC`). Each is documented in its parser
-//! module. Not in the subset yet: structures (`TYPE`), strings, arrays of blocks, backward jumps
+//! module. Not in the subset yet: enumerations and nested structures, strings, arrays of blocks, backward jumps
 //! in IL (use `WHILE`), `VAR_IN_OUT`, pointers and maker-specific instructions; the parser says so
 //! when it meets one.
 

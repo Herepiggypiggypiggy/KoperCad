@@ -15,3 +15,7 @@
 - Window: app/plc/hmi_ui.rs, section "Operator panel and alarms"; buttons hold their input address while pressed. Scenario 3312.
 - Not built: T24 bus timing (needs the fieldbus parts of T7), alarm history file, numeric entry fields on the panel.
 - T24 bus timing (same branch): `novo_sim::program::bus` (BUS/DEVICE script, Modbus RTU, PROFIBUS DP, CANopen, AS-i, EtherCAT, PROFINET RT; estimate; findings against the scan period) and window section "Bus timing" (app/plc/bus_ui.rs), scenario 3313. Input is its own script now; next: read the stored topology (`novo_examples::lineup::Topology::read`, from the PLC family thread, in progress) instead.
+
+## 2026-12-24 bundle 4: language gaps (branch claude/plc-lang-gaps, stacked on 3544)
+- STRUCT types: `TYPE n : STRUCT f : INT := 1; END_STRUCT END_TYPE`, elementary fields, variables `p.x` also inside user blocks (per instance). `Runtime::value_of/number("p.x")` now find them. Tests program_struct.rs.
+- Still missing: enumerations, nested structs, STRING, VAR_IN_OUT, backward IL jumps.
