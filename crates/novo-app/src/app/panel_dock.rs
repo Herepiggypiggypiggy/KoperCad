@@ -359,7 +359,9 @@ fn last_opened(ctx: &egui::Context) -> Option<String> {
 }
 
 fn register(ctx: &egui::Context, slot: Slot, name: &str) {
-    if !shown_before(ctx, slot).iter().any(|n| n == name) {
+    // The Inspector docks itself whenever something is selected: that is not the person opening a
+    // pane they want room for, so it never counts as the newest pane (it folds first instead).
+    if name != "inspector" && !shown_before(ctx, slot).iter().any(|n| n == name) {
         ctx.data_mut(|d| d.insert_temp(last_opened_id(), name.to_owned()));
     }
     ctx.data_mut(|d| {
@@ -1015,19 +1017,23 @@ fn pin_rule_keep(
     // split what is left.
     let mut left = budget;
     let mut rest: Vec<usize> = Vec::new();
-    // The pane just opened is served first: it is the one the person is looking for.
-    let mut served = open.clone();
-    served.sort_by_key(|i| Some(*i) != keep);
-    for (k, i) in served.iter().enumerate() {
-        let need = need_of(*i);
-        if need > 0.0 {
-            let after = (served.len() - k - 1) as f32 * PANE_MIN_HEIGHT;
-            let got = need.min(left - after).max(PANE_MIN_HEIGHT);
-            out[*i].0 = out[*i].0.min(got);
-            left -= got;
-        } else {
-            rest.push(*i);
-        }
+    // Panes that state a need share what is left in proportion to it when it is not enough for
+    // all (a Live card and a PLC program under a lesson card): none of them gets squeezed to
+    // its minimum while another keeps all it asked for. A pane that was just opened is spared
+    // when panes fold (above) but takes no more than its share.
+    let needy: Vec<usize> = open.iter().copied().filter(|i| need_of(*i) > 0.0).collect();
+    rest.extend(open.iter().copied().filter(|i| need_of(*i) == 0.0));
+    let avail = (left - rest.len() as f32 * PANE_MIN_HEIGHT).max(0.0);
+    let sum: f32 = needy.iter().map(|i| need_of(*i)).sum();
+    let scale = if sum > avail && sum > 0.0 {
+        avail / sum
+    } else {
+        1.0
+    };
+    for i in &needy {
+        let got = (need_of(*i) * scale).max(PANE_MIN_HEIGHT);
+        out[*i].0 = out[*i].0.min(got);
+        left -= got;
     }
     if !rest.is_empty() {
         let each = (left / rest.len() as f32).max(PANE_MIN_HEIGHT);
