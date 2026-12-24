@@ -730,6 +730,16 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
     ),
     verb(
         cmd(
+            "file.import_pages",
+            "Insert pages from another project",
+            "Project",
+            &["copy pages", "reuse", "merge projects", "import pages"],
+            Needs::Project,
+        ),
+        &["insert pages", "import pages"],
+    ),
+    verb(
+        cmd(
             "file.import_dxf_background",
             "Import DXF as background",
             "Project",

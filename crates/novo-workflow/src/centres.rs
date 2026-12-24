@@ -280,8 +280,9 @@ pub const IMPORT_SECTIONS: &[Section] = &[
     },
     Section {
         name: "Projects",
-        about: "Another tool's project or plant, brought in as pages and devices.",
+        about: "Pages of another KoperCAD project, or another tool's project or plant.",
         ids: &[
+            "file.import_pages",
             "file.import_eplan",
             "file.eplan_export_script",
             "file.import_crane",
@@ -457,6 +458,7 @@ pub fn describe(id: &str) -> &'static str {
         "export.eplan" => "The project as an EPLAN PXF file. Not verified with EPLAN.",
         "export.aml" => "The plant as AutomationML.",
         "file.import_dxf_background" => "A DXF drawing behind the page, to trace over.",
+        "file.import_pages" => "Pages of another KoperCAD project, with their devices and wires.",
         "file.import_dwg" => "A DWG drawing behind the page, through a free converter.",
         "file.choose_dwg_converter" => "Pick the program that turns DWG into DXF.",
         "file.remove_background" => "Takes the DXF drawing away from this page.",
@@ -589,7 +591,7 @@ mod tests {
             assert!(seen.insert(id), "{id} is in two sections");
             assert!(!in_export_centre(id), "{id} is in both centres");
         }
-        assert_eq!(seen.len(), 15);
+        assert_eq!(seen.len(), 16);
     }
 
     #[test]

@@ -70,6 +70,11 @@ pub(super) const ENTRIES: &[Aliases] = &[
     nl("check.next_problem", &[], &["volgend probleem"]),
     nl("check.previous_problem", &[], &["vorig probleem"]),
     nl(
+        "file.import_pages",
+        &["pagina's invoegen"],
+        &["pagina's uit ander project", "projecten samenvoegen"],
+    ),
+    nl(
         "file.import_dxf_background",
         &["importeer dxf"],
         &["achtergrond", "onderlegger", "tekening"],
