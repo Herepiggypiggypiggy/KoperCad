@@ -68,6 +68,21 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
     ),
     verb(
         cmd(
+            "edit.swap_symbol",
+            "Swap symbol...",
+            "Edit",
+            &[
+                "replace symbol",
+                "change symbol",
+                "other symbol",
+                "exchange",
+            ],
+            Needs::Selection,
+        ),
+        &["swap"],
+    ),
+    verb(
+        cmd(
             "edit.find_replace",
             "Find and replace...",
             "Edit",

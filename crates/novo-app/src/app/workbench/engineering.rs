@@ -30,6 +30,8 @@ pub(crate) struct EngineeringWindows {
     pub(in crate::app) find_replace: Option<crate::app::find_replace::FindReplace>,
     /// The Frames and lines window, while it is open.
     pub(in crate::app) shapes: Option<crate::app::shapes::ShapesWindow>,
+    /// The Swap symbol window, while it is open.
+    pub(in crate::app) swap_symbol: Option<crate::app::swap_symbol::SwapSymbol>,
     /// The Line up window, while it is open.
     pub(in crate::app) arrange: Option<crate::app::arrange::ArrangeWindow>,
     /// The Tidy page window, while it is open.

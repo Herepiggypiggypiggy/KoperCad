@@ -142,6 +142,7 @@ mod status_bar;
 #[cfg(test)]
 mod strip_grouping_tests;
 mod supply_feeds;
+mod swap_symbol;
 mod symbol_folder;
 mod symbol_preview;
 mod system_open;

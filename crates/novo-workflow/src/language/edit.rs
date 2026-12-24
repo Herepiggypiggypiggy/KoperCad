@@ -39,6 +39,11 @@ pub(super) const ENTRIES: &[Aliases] = &[
         &["pagina als plaatje", "schermafdruk"],
     ),
     nl(
+        "edit.swap_symbol",
+        &["symbool wisselen"],
+        &["ander symbool", "symbool vervangen"],
+    ),
+    nl(
         "edit.arrange",
         &["uitlijnen"],
         &["verdelen", "op een lijn", "gelijke afstand"],

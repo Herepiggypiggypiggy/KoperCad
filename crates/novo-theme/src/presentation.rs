@@ -529,6 +529,7 @@ pub const TABLE: &[Presentation] = &[
     row("edit.paste_in_place", p(icons::CLIPBOARD), "Paste in place"),
     row("edit.copy_picture", p(icons::IMAGE), "Copy page as picture"),
     row("edit.duplicate", p(icons::COPY_SIMPLE), "Duplicate"),
+    row("edit.swap_symbol", p(icons::SWAP), "Swap symbol"),
     row("edit.arrange", p(icons::ALIGN_LEFT), "Line up"),
     row(
         "edit.find_replace",
