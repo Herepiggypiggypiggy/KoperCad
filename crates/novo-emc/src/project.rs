@@ -962,6 +962,10 @@ pub fn apply(tx: &mut Tx<'_>, fix: &Fix) -> Result<String> {
     }
 }
 
+/// How much farther from a duct than the nearest free place a new hinge loop is still tried.
+const LOOP_SLACK_MM: f64 = 60.0;
+const LOOP_TRIES: usize = 12;
+
 /// A second (or third) hinge loop for `class`, at least the planning distance from the loops
 /// the door has, both on the plate and on the door.
 fn add_hinge_loop(tx: &mut Tx<'_>, plate: u64, class: EmcClass) -> Result<String> {
@@ -997,16 +1001,27 @@ fn add_hinge_loop(tx: &mut Tx<'_>, plate: u64, class: EmcClass) -> Result<String
             (at.0 - x).hypot(at.1 - y) - (dia + l.dia_mm) / 2.0 >= need
         })
     };
-    let spot = novo_layout::openings::free_spots(&layout, dia)
+    let mut places: Vec<(f64, f64, f64)> = novo_layout::openings::free_spots(&layout, dia)
         .into_iter()
         .filter(|(_, x, y)| apart(*x, *y, false))
-        .min_by(|a, b| a.0.total_cmp(&b.0));
-    let Some((_, x, y)) = spot else {
+        .collect();
+    places.sort_by(|a, b| a.0.total_cmp(&b.0));
+    if places.is_empty() {
         return Err(refuse(format!(
             "no free place on the plate is {} mm from the loop the door has: make room on the plate, or bring these signals to the door through a separate terminal block",
             need.round() as i64
         )));
-    };
+    }
+    // A few places about as near a duct as the nearest, spread over the plate, are weighed below.
+    let near = places[0].0 + LOOP_SLACK_MM;
+    places.retain(|p| p.0 <= near);
+    let step = places.len().div_ceil(LOOP_TRIES).max(1);
+    let places: Vec<(f64, f64)> = places
+        .into_iter()
+        .step_by(step)
+        .map(|(_, x, y)| (x, y))
+        .collect();
+
     // The door end: the free point nearest the door devices whose wires move to this loop.
     let movers: Vec<u64> = report
         .runs
@@ -1065,12 +1080,12 @@ fn add_hinge_loop(tx: &mut Tx<'_>, plate: u64, class: EmcClass) -> Result<String
         name = format!("loop-{}-{n}", class.id());
         n += 1;
     }
-    let new = Opening {
+    let mut new = Opening {
         name,
         surface: novo_layout::surfaces::MAIN_PLATE.to_owned(),
         shape: OpeningShape::Round { dia },
-        x,
-        y,
+        x: places[0].0,
+        y: places[0].1,
         keep: DEFAULT_KEEP_MM,
         exit: Some(Exit {
             surface: "door".to_owned(),
@@ -1079,11 +1094,26 @@ fn add_hinge_loop(tx: &mut Tx<'_>, plate: u64, class: EmcClass) -> Result<String
         }),
         carries: vec![class.id().to_owned()],
     };
-    tx.set_property(
-        id,
-        novo_layout::openings::key(&new.name),
-        Some(Value::Text(new.text())),
-    )?;
+    let key = novo_layout::openings::key(&new.name);
+    // The loom runs from the opening, so its place decides which wires it lies beside: the one
+    // with the lowest wiring separation score is taken.
+    let mut best: Option<(u32, (f64, f64))> = None;
+    for (x, y) in places {
+        (new.x, new.y) = (x, y);
+        tx.set_property(id, key.clone(), Some(Value::Text(new.text())))?;
+        let score = analyse_project(tx.project())
+            .runs
+            .iter()
+            .map(|r| r.points)
+            .sum();
+        if best.is_none_or(|(b, _)| score < b) {
+            best = Some((score, (x, y)));
+        }
+    }
+    if let Some((_, at)) = best {
+        (new.x, new.y) = at;
+    }
+    tx.set_property(id, key, Some(Value::Text(new.text())))?;
     Ok(format!(
         "Added the hinge loop {} for {} wires, at least {} mm from the other. The wires are routed again, so cut lengths change, and the opening is drilled anew: print the wire list, cut list and drilling plan again",
         new.name,
