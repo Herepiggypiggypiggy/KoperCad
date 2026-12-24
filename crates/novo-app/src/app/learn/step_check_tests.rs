@@ -312,3 +312,31 @@ fn a_good_macro_import_ticks_the_import_step() {
     lv.frames(3);
     assert!(lv.d.app.learn.run.as_ref().unwrap().is_done("import"));
 }
+
+/// Laptop walk of 24 December: a cancelled file window ticked "open the file in the import
+/// preview", and the next step then asked the learner to read a window that was not there.
+#[test]
+fn a_cancelled_import_does_not_tick_the_import_step() {
+    for (lesson, command) in [
+        ("alu-316-eplan", "file.import_eplan"),
+        ("alu-316-aml", "file.import_aml"),
+        ("alu-316-dxf", "file.import_dxf_background"),
+        ("alu-316-parts-table", "parts.import_table"),
+    ] {
+        let mut lv = Lv::start(lesson);
+        let step = if lesson == "alu-316-dxf" {
+            "import-background"
+        } else {
+            "open-import"
+        };
+        skip_to(&mut lv, step);
+        let ctx = lv.d.ctx.clone();
+        // In a unit test the file window answers "cancelled".
+        lv.d.app.run_command(&ctx, command, None);
+        lv.frames(3);
+        assert!(
+            !lv.d.app.learn.run.as_ref().unwrap().is_done(step),
+            "{lesson}: a cancelled import ticked `{step}`"
+        );
+    }
+}
