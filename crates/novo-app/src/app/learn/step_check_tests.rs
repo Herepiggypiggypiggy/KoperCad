@@ -261,6 +261,18 @@ fn stop_must_stop_does_not_tick_from_the_edit_alone() {
     }
 }
 
+/// B7-22: the Problems button on the bottom bar ticks the step that waits for Problems.
+#[test]
+fn the_problems_button_of_the_bar_ticks_the_problems_step() {
+    let mut lv = Lv::start("alu-selfcheck-faults");
+    skip_to(&mut lv, "run-checks");
+    lv.not_yet("run-checks");
+    let ctx = lv.d.ctx.clone();
+    lv.d.app.rail_click(&ctx, "check.problems");
+    lv.frames(3);
+    assert!(lv.d.app.learn.run.as_ref().unwrap().is_done("run-checks"));
+}
+
 /// NEW-IMPORT-TICK: a file the import refuses leaves the import step unticked.
 #[test]
 fn a_failed_macro_import_does_not_tick_the_import_step() {

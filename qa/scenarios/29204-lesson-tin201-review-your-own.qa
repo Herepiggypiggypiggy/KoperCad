@@ -49,6 +49,7 @@ shot 04-severity-card
 wait 12
 shot 04-severity-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 5 next
@@ -65,6 +66,7 @@ shot 06-decide-card
 wait 12
 shot 06-decide-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 7 done

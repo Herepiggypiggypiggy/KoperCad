@@ -15,6 +15,7 @@ pub(in crate::app) mod card;
 mod cpu;
 mod link;
 pub(in crate::app) mod list;
+pub(in crate::app) mod plant;
 pub(in crate::app) mod run;
 pub(in crate::app) mod style;
 

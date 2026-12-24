@@ -1,0 +1,732 @@
+[[article]]
+id = "SD-3P-40A"
+description = "Switch-disconnector 3 pole, 40 A, lockable handle"
+size = [54.0, 90.0, 70.0]
+loss_w = 6.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+poles = 3.0
+rated_current_a = 40.0
+
+[[article]]
+id = "SD-3P-63A"
+description = "Switch-disconnector 3 pole, 63 A, lockable handle"
+size = [54.0, 90.0, 70.0]
+loss_w = 9.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+poles = 3.0
+rated_current_a = 63.0
+
+[[article]]
+id = "MCB-2P-C6"
+description = "Miniature circuit breaker 2 pole, C 6 A, 6 kA"
+size = [36.0, 90.0, 70.0]
+loss_w = 3.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+poles = 2.0
+rated_current_a = 6.0
+
+[[article]]
+id = "SD-3P-125A"
+description = "Switch-disconnector 3 pole, 125 A, lockable handle"
+size = [90.0, 150.0, 100.0]
+loss_w = 25.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+poles = 3.0
+rated_current_a = 125.0
+
+[[article]]
+id = "CABLE-5G35"
+description = "Power cable 5G35 mm²"
+size = [0.0, 0.0, 0.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[[article]]
+id = "CABLE-5G10"
+description = "Power cable 5G10 mm²"
+size = [0.0, 0.0, 0.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[[article]]
+id = "CABLE-5G16"
+description = "Power cable 5G16 mm²"
+size = [0.0, 0.0, 0.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[[article]]
+id = "ESTOP-22MM-2NC"
+description = "Emergency stop mushroom 22 mm, twist release, 2 NC"
+size = [40.0, 60.0, 60.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+
+[[article]]
+id = "MPCB-20-25A"
+description = "Motor protection circuit breaker, 20 to 25 A"
+size = [55.0, 97.0, 97.0]
+loss_w = 12.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+poles = 3.0
+rated_current_a = 25.0
+
+[[article]]
+id = "CONT-3P-25A-24VDC"
+description = "Contactor 3 pole, AC-3 25 A / 11 kW at 400 V, coil 24 V DC"
+size = [45.0, 85.0, 93.0]
+loss_w = 5.5
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+ac3_current_a = 25.0
+poles = 3.0
+rated_power_kw = 11.0
+
+[[article]]
+id = "TIMER-ON-24VDC"
+description = "Time relay, on-delay 0.5 to 30 s, 24 V DC, 1 changeover"
+size = [22.5, 78.0, 100.0]
+loss_w = 1.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+
+[[article]]
+id = "MOTOR-11KW-4P-IE3"
+description = "Three phase induction motor 11 kW, 4 pole, IE3, 400/690 V, 6 terminals"
+size = [260.0, 220.0, 400.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+rated_current_a = 21.5
+rated_power_kw = 11.0
+
+[[article]]
+id = "CABLE-7G6"
+description = "Motor cable 7G6 mm² (6 cores and PE for star-delta)"
+size = [0.0, 0.0, 0.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[[article]]
+id = "CABLE-4G1.5-SCREENED"
+description = "Motor cable 4G1.5 mm², screened, for frequency drives"
+size = [0.0, 0.0, 0.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[[article]]
+id = "CABLE-4G6-SCREENED"
+description = "Motor cable 4G6 mm² plus screen, for frequency drives"
+size = [0.0, 0.0, 0.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[[article]]
+id = "MPCB-4A"
+description = "Motor protection circuit breaker, up to 4 A (planning value, to be checked)"
+size = [45.0, 97.0, 97.0]
+loss_w = 3.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+poles = 3.0
+rated_current_a = 4.0
+
+[[article]]
+id = "CONT-3P-9A-24VDC"
+description = "Contactor 3 pole, AC-3 9 A at 400 V, coil 24 V DC (planning value, to be checked)"
+size = [45.0, 85.0, 93.0]
+loss_w = 1.98
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+ac3_current_a = 9.0
+poles = 3.0
+
+[[article]]
+id = "MOTOR-1.5KW-4P-IE3"
+description = "Three phase induction motor 1.5 kW, 4 pole, IE3, 400 V (planning value, to be checked)"
+size = [170.0, 160.0, 300.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+rated_current_a = 3.4
+rated_power_kw = 1.5
+
+[[article]]
+id = "CABLE-4G1.5"
+description = "Motor cable 4G1.5 mm² (planning value, to be checked)"
+size = [0.0, 0.0, 0.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[[article]]
+id = "RELAY-4CO-24VDC"
+description = "Control relay 4 changeover, 24 V DC coil"
+size = [27.0, 78.0, 70.0]
+loss_w = 1.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+
+[[article]]
+id = "SEL-22MM-HAND"
+description = "Selector switch 22 mm, 2 position, 1 make contact"
+size = [40.0, 60.0, 60.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+
+[[article]]
+id = "PB-22MM-RESET"
+description = "Push button 22 mm, blue, 1 make contact"
+size = [40.0, 60.0, 60.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+
+[[article]]
+id = "CABLE-2X0.75"
+description = "Sensor cable 2x0.75 mm²"
+size = [0.0, 0.0, 0.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[[article]]
+id = "CABLE-3X0.75"
+description = "Actuator cable 3x0.75 mm²"
+size = [0.0, 0.0, 0.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[[article]]
+id = "ACTUATOR-24V"
+description = "Damper actuator 24 V DC, open/close, spring return"
+size = [100.0, 200.0, 80.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[[article]]
+id = "DAMPER-END-SWITCH"
+description = "Damper end switch, make contact, closed while the damper is open"
+size = [80.0, 100.0, 80.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[[article]]
+id = "AIR-DP-SWITCH"
+description = "Differential pressure switch for air, adjustable, 1 make contact"
+size = [80.0, 100.0, 80.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[[article]]
+id = "FROST-THERMOSTAT"
+description = "Frost thermostat with capillary, contact open below the set point"
+size = [80.0, 100.0, 80.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[[article]]
+id = "BMS-RUN-CONTACT"
+description = "Run contact of the building control, volt-free (by others)"
+size = [80.0, 100.0, 80.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[[article]]
+id = "DUCT-THERMOSTAT"
+description = "Duct thermostat, adjustable, contact open above the set point"
+size = [80.0, 100.0, 80.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[[article]]
+id = "MCB-3P-C10"
+description = "Miniature circuit breaker 3 pole, C 10 A (planning value, to be checked)"
+size = [54.0, 90.0, 70.0]
+loss_w = 3.5999999999999996
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+poles = 3.0
+rated_current_a = 10.0
+
+[[article]]
+id = "CONT-3P-AC1-10A-24VDC"
+description = "Contactor 3 pole, AC-1 10 A, coil 24 V DC (planning value, to be checked)"
+size = [45.0, 85.0, 93.0]
+loss_w = 2.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+poles = 3.0
+
+[[article]]
+id = "CABLE-4G1.5-LOAD"
+description = "Cable 4G1.5 mm² (planning value, to be checked)"
+size = [0.0, 0.0, 0.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[[article]]
+id = "LOAD-4.5KW-3P"
+description = "Heater stage 1 4.5 kW (planning value, to be checked)"
+size = [300.0, 300.0, 200.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[[article]]
+id = "TIMER-OFF-24VDC"
+description = "Time relay, off-delay 1 to 300 s, 24 V DC, 1 changeover"
+size = [22.5, 78.0, 100.0]
+loss_w = 1.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+
+[[article]]
+id = "OVERHEAT-LIMITER"
+description = "Safety temperature limiter in the heater, manual reset, contact open when too hot"
+size = [80.0, 100.0, 80.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[[device]]
+tag = "=AH+CAB-Q0"
+description = "Main switch 40 A"
+article = "SD-3P-40A"
+
+[[device]]
+tag = "=AH+CAB-Q10"
+description = "Control supply breaker"
+article = "MCB-2P-C6"
+
+[[device]]
+tag = "=AH+CAB-G1"
+description = "24 V DC power supply"
+catalog = ["Generic", "GEN-PSU-24V20A"]
+
+[[device]]
+tag = "=AH+CAB-Q11"
+description = "Supply fan motor protection"
+article = "MPCB-4A"
+
+[[device]]
+tag = "=AH+CAB-K11"
+description = "Supply fan contactor"
+article = "CONT-3P-9A-24VDC"
+
+[[device]]
+tag = "=AH+FLD-M11"
+description = "Supply fan"
+article = "MOTOR-1.5KW-4P-IE3"
+
+[[device]]
+tag = "=AH+CAB-Q12"
+description = "Extract fan motor protection"
+article = "MPCB-4A"
+
+[[device]]
+tag = "=AH+CAB-K12"
+description = "Extract fan contactor"
+article = "CONT-3P-9A-24VDC"
+
+[[device]]
+tag = "=AH+FLD-M12"
+description = "Extract fan"
+article = "MOTOR-1.5KW-4P-IE3"
+
+[[device]]
+tag = "=AH+CAB-Q13"
+description = "Heater stage 1 breaker"
+article = "MCB-3P-C10"
+
+[[device]]
+tag = "=AH+CAB-K13"
+description = "Heater stage 1 contactor"
+article = "CONT-3P-AC1-10A-24VDC"
+
+[[device]]
+tag = "=AH+FLD-E13"
+description = "Heater stage 1"
+article = "LOAD-4.5KW-3P"
+[device.props]
+power_kw = 4.5
+
+[[device]]
+tag = "=AH+CAB-Q14"
+description = "Heater stage 2 breaker"
+article = "MCB-3P-C10"
+
+[[device]]
+tag = "=AH+CAB-K14"
+description = "Heater stage 2 contactor"
+article = "CONT-3P-AC1-10A-24VDC"
+
+[[device]]
+tag = "=AH+FLD-E14"
+description = "Heater stage 2"
+article = "LOAD-4.5KW-3P"
+[device.props]
+power_kw = 4.5
+
+[[device]]
+tag = "=AH+FLD-B1"
+description = "Fire damper open"
+article = "DAMPER-END-SWITCH"
+
+[[device]]
+tag = "=AH+FLD-B2"
+description = "Frost thermostat after the heater"
+article = "FROST-THERMOSTAT"
+
+[[device]]
+tag = "=AH+FLD-B20"
+description = "Run command of the building control"
+article = "BMS-RUN-CONTACT"
+
+[[device]]
+tag = "=AH+CAB-K96"
+description = "Release latch: fire damper open and no frost"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=AH+CAB-K91"
+description = "No frost"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=AH+CAB-K89"
+description = "Run command of the building control"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=AH+CAB-K93"
+description = "Unit demand"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=AH+CAB-S91"
+description = "Reset after a fire or frost alarm"
+article = "PB-22MM-RESET"
+[device.text_props]
+"mounting_site" = "door"
+
+[[device]]
+tag = "=AH+CAB-S90"
+description = "Unit on, local"
+article = "SEL-22MM-HAND"
+[device.text_props]
+"mounting_site" = "door"
+
+[[device]]
+tag = "=AH+CAB-H90"
+description = "Fire damper or frost alarm"
+catalog = ["Generic", "GEN-LAMP-22-R"]
+[device.text_props]
+"mounting_site" = "door"
+
+[[device]]
+tag = "=AH+CAB-H91"
+description = "Fan motor tripped"
+catalog = ["Generic", "GEN-LAMP-22-R"]
+[device.text_props]
+"mounting_site" = "door"
+
+[[device]]
+tag = "=AH+FLD-Y1"
+description = "Outdoor air damper"
+article = "ACTUATOR-24V"
+
+[[device]]
+tag = "=AH+FLD-Y2"
+description = "Exhaust air damper"
+article = "ACTUATOR-24V"
+
+[[device]]
+tag = "=AH+FLD-B3"
+description = "Outdoor air damper open"
+article = "DAMPER-END-SWITCH"
+
+[[device]]
+tag = "=AH+FLD-B4"
+description = "Exhaust air damper open"
+article = "DAMPER-END-SWITCH"
+
+[[device]]
+tag = "=AH+CAB-K90"
+description = "Dampers open: fans released"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=AH+FLD-B5"
+description = "Supply fan airflow"
+article = "AIR-DP-SWITCH"
+
+[[device]]
+tag = "=AH+FLD-B6"
+description = "Supply filter dirty"
+article = "AIR-DP-SWITCH"
+
+[[device]]
+tag = "=AH+CAB-H93"
+description = "Supply filter: change it"
+catalog = ["Generic", "GEN-LAMP-22-A"]
+[device.text_props]
+"mounting_site" = "door"
+
+[[device]]
+tag = "=AH+FLD-B7"
+description = "Extract filter dirty"
+article = "AIR-DP-SWITCH"
+
+[[device]]
+tag = "=AH+CAB-H94"
+description = "Extract filter: change it"
+catalog = ["Generic", "GEN-LAMP-22-A"]
+[device.text_props]
+"mounting_site" = "door"
+
+[[device]]
+tag = "=AH+CAB-K92"
+description = "Airflow proven"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=AH+CAB-K97"
+description = "Airflow missing, delay"
+article = "TIMER-ON-24VDC"
+[device.props]
+delay = 15.0
+
+[[device]]
+tag = "=AH+CAB-H92"
+description = "No airflow"
+catalog = ["Generic", "GEN-LAMP-22-R"]
+[device.text_props]
+"mounting_site" = "door"
+
+[[device]]
+tag = "=AH+FLD-B8"
+description = "Heater overheat limiter"
+article = "OVERHEAT-LIMITER"
+
+[[device]]
+tag = "=AH+FLD-B9"
+description = "Thermostat of stage 1"
+article = "DUCT-THERMOSTAT"
+
+[[device]]
+tag = "=AH+CAB-H13"
+description = "Heater stage 1 on"
+catalog = ["Generic", "GEN-LAMP-22-G"]
+[device.text_props]
+"mounting_site" = "door"
+
+[[device]]
+tag = "=AH+FLD-B10"
+description = "Thermostat of stage 2"
+article = "DUCT-THERMOSTAT"
+
+[[device]]
+tag = "=AH+CAB-H14"
+description = "Heater stage 2 on"
+catalog = ["Generic", "GEN-LAMP-22-G"]
+[device.text_props]
+"mounting_site" = "door"
+
+[[device]]
+tag = "=AH+CAB-K99"
+description = "Fan run-on after heating"
+article = "TIMER-OFF-24VDC"
+[device.props]
+delay = 120.0
+
+[[device]]
+tag = "=AH+CAB-K98"
+description = "Dampers and fans, with run-on"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=AH+CAB-K88"
+description = "Heater released: airflow and no overheating"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=AH+CAB-S01"
+description = "Emergency stop of the unit"
+article = "ESTOP-22MM-2NC"
+[device.text_props]
+"mounting_site" = "door"
+
+[[device]]
+tag = "=AH+CAB-S111"
+description = "Supply fan service switch"
+article = "SEL-22MM-HAND"
+[device.text_props]
+"mounting_site" = "door"
+
+[[device]]
+tag = "=AH+CAB-H11"
+description = "Supply fan running"
+catalog = ["Generic", "GEN-LAMP-22-G"]
+[device.text_props]
+"mounting_site" = "door"
+
+[[device]]
+tag = "=AH+CAB-S121"
+description = "Extract fan service switch"
+article = "SEL-22MM-HAND"
+[device.text_props]
+"mounting_site" = "door"
+
+[[device]]
+tag = "=AH+CAB-H12"
+description = "Extract fan running"
+catalog = ["Generic", "GEN-LAMP-22-G"]
+[device.text_props]
+"mounting_site" = "door"
+
+[[cable_part]]
+tag = "=AH-W0"
+article = "CABLE-5G10"
+
+[[cable_part]]
+tag = "=AH-W11"
+article = "CABLE-4G1.5"
+
+[[cable_part]]
+tag = "=AH-W12"
+article = "CABLE-4G1.5"
+
+[[cable_part]]
+tag = "=AH-W13"
+article = "CABLE-4G1.5-LOAD"
+
+[[cable_part]]
+tag = "=AH-W14"
+article = "CABLE-4G1.5-LOAD"
+
+[[cable_part]]
+tag = "=AH-W81"
+article = "CABLE-2X0.75"
+
+[[cable_part]]
+tag = "=AH-W82"
+article = "CABLE-2X0.75"
+
+[[cable_part]]
+tag = "=AH-W100"
+article = "CABLE-2X0.75"
+
+[[cable_part]]
+tag = "=AH-W61"
+article = "CABLE-3X0.75"
+
+[[cable_part]]
+tag = "=AH-W62"
+article = "CABLE-3X0.75"
+
+[[cable_part]]
+tag = "=AH-W83"
+article = "CABLE-2X0.75"
+
+[[cable_part]]
+tag = "=AH-W84"
+article = "CABLE-2X0.75"
+
+[[cable_part]]
+tag = "=AH-W85"
+article = "CABLE-2X0.75"
+
+[[cable_part]]
+tag = "=AH-W86"
+article = "CABLE-2X0.75"
+
+[[cable_part]]
+tag = "=AH-W87"
+article = "CABLE-2X0.75"
+
+[[cable_part]]
+tag = "=AH-W88"
+article = "CABLE-2X0.75"
+
+[[cable_part]]
+tag = "=AH-W89"
+article = "CABLE-2X0.75"
+
+[[cable_part]]
+tag = "=AH-W90"
+article = "CABLE-2X0.75"

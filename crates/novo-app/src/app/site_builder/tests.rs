@@ -695,3 +695,58 @@ fn only_the_board_where_the_mains_comes_in_may_go_without_a_feeder() {
         1
     );
 }
+
+/// The findings above Info, with the appended structure taken out of the tags again.
+fn findings_of(project: &novo_core::Project) -> Vec<String> {
+    let mut out: Vec<String> = novo_checks::check(project)
+        .into_iter()
+        .filter(|p| p.severity != novo_checks::Severity::Info)
+        .map(|p| p.message.replace("=B1", ""))
+        .collect();
+    out.sort();
+    out
+}
+
+#[test]
+fn a_generator_appended_to_a_project_checks_as_it_does_on_its_own() {
+    use novo_core::{DeviceTag, Document};
+    // A project with parts of the same order numbers but without their sizes.
+    // Opening upgrades an old file in place, so work on a copy.
+    let dir = std::env::temp_dir().join(format!("kopercad-append-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let file = dir.join("base.novo");
+    std::fs::copy(
+        concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../novo-tests/tests/golden/v0.1-motor-starter.novo"
+        ),
+        &file,
+    )
+    .unwrap();
+    let base = novo_storage::ProjectFile::open(&file)
+        .unwrap()
+        .load()
+        .unwrap();
+    std::fs::remove_dir_all(&dir).unwrap();
+    let before = findings_of(&base);
+    let tag = DeviceTag {
+        function: vec!["B1".into()],
+        location: Vec::new(),
+        product: Vec::new(),
+    };
+    let ids = novo_addons::kit_content::generators::GENERATORS
+        .iter()
+        .filter(|g| g.into_site)
+        .map(|g| g.id);
+    for id in ids {
+        let source = super::machine::build(id).unwrap();
+        let mut doc = Document::new(base.clone());
+        doc.transact("append", |tx| {
+            novo_workflow::append::append_project(tx, source.project(), &tag)
+        })
+        .unwrap();
+        let mut want = [before.clone(), findings_of(source.project())].concat();
+        want.sort();
+        assert_eq!(findings_of(doc.project()), want, "{id}");
+    }
+}

@@ -19,7 +19,6 @@ finding SB-01 Warning Filling MCC: Its generator generate.mcc_lineup exists, but
 finding SB-01 Warning Labeller: Its generator generate.packaging_cell is not in this program version: Generate makes a placeholder page for this machine, with no schematics.
 finding SB-01 Warning Palletiser: Its generator generate.packaging_cell is not in this program version: Generate makes a placeholder page for this machine, with no schematics.
 finding SB-01 Warning Water MCC: Its generator generate.mcc_lineup exists, but the Factory builder does not run it yet: Generate makes a placeholder page for this machine.
-finding SB-01 Warning Water treatment: Its generator generate.water_treatment is not in this program version: Generate makes a placeholder page for this machine, with no schematics.
 finding SITE-04 Info Case packer is a placeholder for conveyor-kit (not installed)
 finding SITE-04 Info Conveyor is a placeholder for conveyor-kit (not installed)
 finding SITE-04 Info E-stop is a placeholder for core (not installed)
@@ -85,7 +84,7 @@ page -P2 Water PLC (13 lines)
 page -P3 Line PLC (15 lines)
 page -ES1 E-stop (6 lines)
 page -B1 Intake pumps (9 lines)
-page -U1 Water treatment (14 lines)
+page -U1 Water treatment (11 lines)
 page -FW1 Filler (13 lines)
 page -B2 Conveyor (10 lines)
 page Site Example (51 lines)
