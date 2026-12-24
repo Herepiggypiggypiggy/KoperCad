@@ -49,6 +49,10 @@ text_nl = "Juist."
 text = "Not quite."
 text_nl = "Niet helemaal."
 
+[predict_again]
+text = "Choose again"
+text_nl = "Kies opnieuw"
+
 [hint]
 text = "Hint"
 text_nl = "Hint"

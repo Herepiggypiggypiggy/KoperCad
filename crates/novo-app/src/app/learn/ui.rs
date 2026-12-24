@@ -29,6 +29,8 @@ enum CardAction {
     Open(String),
     Hint,
     Predict(usize),
+    /// After a wrong answer: a misclick can be put right.
+    PredictAgain,
     OpenFinished,
     BackToMine,
     /// Back to a skipped step, from the Done card (B5-42).
@@ -124,6 +126,7 @@ struct Words {
     solved: String,
     predict_right: String,
     predict_wrong: String,
+    predict_again: String,
     shown: String,
     open_finished: String,
     back_to_mine: String,
@@ -299,6 +302,7 @@ impl NovoApp {
             Some(CardAction::Predict(choice)) => {
                 let _ = self.learn_predict(choice);
             }
+            Some(CardAction::PredictAgain) => self.learn.predicted = None,
             Some(CardAction::OpenFinished) => {
                 self.learn_open_finished_asking();
             }
@@ -355,6 +359,7 @@ impl NovoApp {
             solved: say("challenge_solved"),
             predict_right: say("predict_right"),
             predict_wrong: say("predict_wrong"),
+            predict_again: say("predict_again"),
             shown: say("challenge_shown"),
             open_finished: say("open_finished"),
             back_to_mine: say("back_to_mine"),
@@ -719,6 +724,9 @@ impl NovoApp {
                         }),
                     );
                     self.markup(ui, &predict.why);
+                    if !right && ui.small_button(&card.words.predict_again).clicked() {
+                        action = Some(CardAction::PredictAgain);
+                    }
                 }
             }
             if card.hints_open.len() < card.hints_total {

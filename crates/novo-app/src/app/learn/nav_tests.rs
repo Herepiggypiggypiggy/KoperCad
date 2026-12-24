@@ -292,3 +292,15 @@ fn a_step_with_close_drawer_closes_the_drawer() {
     lv.frames(2);
     assert!(lv.d.app.wb.drawer.is_none());
 }
+
+/// B7-07: one click on the wrong answer (a misclick) can be put right.
+#[test]
+fn a_wrong_prediction_can_be_chosen_again() {
+    let mut lv = Lv::start("predict-the-starter");
+    let ctx = lv.d.ctx.clone();
+    lv.d.app.run_command(&ctx, "sim.live", None);
+    lv.frames(5);
+    lv.d.app.learn_predict(0).unwrap();
+    click(&mut lv, "choose again");
+    assert_eq!(lv.d.app.card().unwrap().predict.unwrap().chosen, None);
+}
