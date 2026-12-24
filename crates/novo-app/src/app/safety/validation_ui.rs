@@ -55,6 +55,28 @@ pub(in crate::app) const REVEALED: [&str; 17] = [
     "safety.export_validation",
 ];
 
+/// A row just unfolded moves to the top of the view, so what it holds is in sight without
+/// scrolling (R2B43-5). Its body grows over a few frames, so it is asked for that long; a person
+/// who scrolls is left alone.
+fn bring_up(ui: &egui::Ui, header: egui::Rect, id: egui::Id, opened: bool) {
+    let key = id.with("bring_up");
+    let ctx = ui.ctx();
+    let left: u8 = if opened {
+        16
+    } else {
+        ctx.data(|d| d.get_temp(key)).unwrap_or(0)
+    };
+    if left == 0 {
+        return;
+    }
+    let scrolled = ui.input(|i| i.smooth_scroll_delta != egui::Vec2::ZERO);
+    if !scrolled {
+        ui.scroll_to_rect(header, Some(egui::Align::TOP));
+        ctx.request_repaint();
+    }
+    ctx.data_mut(|d| d.insert_temp(key, if scrolled { 0 } else { left - 1 }));
+}
+
 /// Scrolls the window to `rect` when a lesson step points at `id` and the control is clipped.
 /// Gives up after a few hundred frames so it never fights the person's scrolling.
 pub(in crate::app) fn reveal(
@@ -333,6 +355,8 @@ pub(in crate::app) fn section(
             });
             state.dirty |= changed;
         });
+    let opened = header.header_response.clicked() && !was_open;
+    bring_up(ui, header.header_response.rect, header.header_response.id, opened);
     reveal(
         ui,
         &mut state.reveal,
@@ -497,6 +521,8 @@ fn test_ui(
             }
             state.reveal = slot;
         });
+    let opened = shown.header_response.clicked() && !was_open;
+    bring_up(ui, shown.header_response.rect, shown.header_response.id, opened);
     if shown.header_response.clicked() {
         if shown.body_returned.is_some() {
             state.focus = Some(test.id.clone());
