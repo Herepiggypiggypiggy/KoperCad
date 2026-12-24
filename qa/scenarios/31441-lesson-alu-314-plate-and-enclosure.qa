@@ -54,8 +54,10 @@ check_layout
 try click_text "Next"
 wait 12
 note step 6 try
-expect "Try it and read the result"
+expect "Predict: wider ducts"
 shot 06-try-card
+click_text "It grows" Button
+wait 8
 wait 12
 shot 06-try-after
 check_layout

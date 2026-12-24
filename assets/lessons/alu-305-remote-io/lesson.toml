@@ -176,11 +176,11 @@ De eigen ingangskaart van de kast begint op byte 0. Wat krijgt het eerste kanaal
 """
 how = [
   "Press {key:view.command_palette}, type **io list** and press Enter.",
-  "Find the section Station RIO1.",
+  "Scroll to the end of the list: the last section is headed PLC station RIO1.",
 ]
 how_nl = [
   "Druk op {key:view.command_palette}, typ **io list** en druk op Enter.",
-  "Zoek de sectie Station RIO1.",
+  "Scroll naar het einde van de lijst: de laatste sectie heet PLC station RIO1.",
 ]
 point = { ui = "palette.button" }
 expect = { predicted = true }

@@ -40,7 +40,7 @@ wait 12
 shot 03-add-option-after
 check_layout
 note step 4 select-motor
-expect "Select the new motor"
+expect "Select the motor"
 shot 04-select-motor-card
 click_device -M1
 wait 6

@@ -33,18 +33,18 @@ id = "save-as"
 title = "Save the project as a file"
 title_nl = "Bewaar het project als bestand"
 text = """
-A script needs a file on disk. The example lives in memory until you save it. Put it in your Documents folder under the name mcc.
+A script needs a file on disk. The example lives in memory until you save it. Make a new folder **KoperCAD-lesson** inside your Documents folder and save it there as mcc, so that nothing of yours is overwritten.
 """
 text_nl = """
-Een script heeft een bestand op schijf nodig. Het voorbeeld leeft in het geheugen tot je het bewaart. Zet het in je map Documenten onder de naam mcc.
+Een script heeft een bestand op schijf nodig. Het voorbeeld leeft in het geheugen tot je het bewaart. Maak in je map Documenten een nieuwe map **KoperCAD-lesson** en bewaar het daar als mcc, zodat niets van jou wordt overschreven.
 """
 how = [
   "Press {key:view.command_palette}, type **save as** and press Enter.",
-  "Type **mcc** as the file name, choose your Documents folder and press Save.",
+  "Go to your Documents folder, make a new folder **KoperCAD-lesson** and open it. Type **mcc** as the file name and press Save.",
 ]
 how_nl = [
   "Druk op {key:view.command_palette}, typ **save as** en druk op Enter.",
-  "Typ **mcc** als bestandsnaam, kies je map Documenten en druk op Opslaan.",
+  "Ga naar je map Documenten, maak een nieuwe map **KoperCAD-lesson** en open die. Typ **mcc** als bestandsnaam en druk op Opslaan.",
 ]
 point = { ui = "palette.button" }
 expect = { command = "file.save_as" }
@@ -103,11 +103,11 @@ text_nl = """
 Dezelfde controles als het menu Check, zonder het programma te openen.
 """
 how = [
-  "Run: **.\\kopercad-cli check $HOME\\Documents\\mcc.kopercad**",
+  "Run: **.\\kopercad-cli check $HOME\\Documents\\KoperCAD-lesson\\mcc.kopercad**",
   "Read the answer, then run **echo $LASTEXITCODE** to see the code.",
 ]
 how_nl = [
-  "Draai: **.\\kopercad-cli check $HOME\\Documents\\mcc.kopercad**",
+  "Draai: **.\\kopercad-cli check $HOME\\Documents\\KoperCAD-lesson\\mcc.kopercad**",
   "Lees het antwoord en draai daarna **echo $LASTEXITCODE** om de code te zien.",
 ]
 manual = "A terminal is outside the program."
@@ -123,11 +123,11 @@ text_nl = """
 De vraagtaal van Mijn rapporten werkt ook vanaf de opdrachtregel. Voeg -o toe met een bestandsnaam op .csv of .xlsx om het antwoord als bestand te krijgen.
 """
 how = [
-  "Run: **.\\kopercad-cli query $HOME\\Documents\\mcc.kopercad \"SELECT location, count(*) AS devices FROM devices GROUP BY location\"**",
+  "Run: **.\\kopercad-cli query $HOME\\Documents\\KoperCAD-lesson\\mcc.kopercad \"SELECT location, count(*) AS devices FROM devices GROUP BY location\"**",
   "The table shows one row per location.",
 ]
 how_nl = [
-  "Draai: **.\\kopercad-cli query $HOME\\Documents\\mcc.kopercad \"SELECT location, count(*) AS devices FROM devices GROUP BY location\"**",
+  "Draai: **.\\kopercad-cli query $HOME\\Documents\\KoperCAD-lesson\\mcc.kopercad \"SELECT location, count(*) AS devices FROM devices GROUP BY location\"**",
   "De tabel toont een rij per locatie.",
 ]
 manual = "A terminal is outside the program."
@@ -143,11 +143,11 @@ text_nl = """
 Elke uitvoer van de app heeft een opdracht: export bom, wires, cutlist, terminals, labels, pdf, plate, step en meer. Een script kan ze allemaal schrijven na elke wijziging.
 """
 how = [
-  "Run: **.\\kopercad-cli export bom $HOME\\Documents\\mcc.kopercad -o $HOME\\Documents\\mcc-bom.xlsx**",
+  "Run: **.\\kopercad-cli export bom $HOME\\Documents\\KoperCAD-lesson\\mcc.kopercad -o $HOME\\Documents\\KoperCAD-lesson\\mcc-bom.xlsx**",
   "Open mcc-bom.xlsx in Excel: every part with its quantity, and the devices that have no part.",
 ]
 how_nl = [
-  "Draai: **.\\kopercad-cli export bom $HOME\\Documents\\mcc.kopercad -o $HOME\\Documents\\mcc-bom.xlsx**",
+  "Draai: **.\\kopercad-cli export bom $HOME\\Documents\\KoperCAD-lesson\\mcc.kopercad -o $HOME\\Documents\\KoperCAD-lesson\\mcc-bom.xlsx**",
   "Open mcc-bom.xlsx in Excel: elk onderdeel met zijn aantal, en de apparaten zonder onderdeel.",
 ]
 manual = "A terminal is outside the program."

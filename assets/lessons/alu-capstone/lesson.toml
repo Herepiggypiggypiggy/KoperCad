@@ -30,7 +30,7 @@ title = "The brief"
 title_nl = "De opdracht"
 text = """
 The conveyor line is drawn, laid out in its cabinet and passes its design checks. It has an emergency stop button, but no safety function, and its circuits lack the values the calculations need.
-Make it a design you can hand over. The engine grades five gates and lists the open ones. There are no hints, and Skip cannot finish this lesson.
+Make it a design you can hand over. The engine grades five gates and lists the open ones. There is no Hint button, and Skip cannot finish this lesson.
 """
 text_nl = """
 De transportlijn is getekend, ingedeeld in zijn kast en haalt de ontwerpcontroles. Hij heeft een noodstopknop, maar geen veiligheidsfunctie, en de groepen missen de waarden die de berekeningen nodig hebben.

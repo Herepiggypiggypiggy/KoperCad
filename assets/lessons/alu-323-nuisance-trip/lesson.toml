@@ -214,8 +214,8 @@ The direct row now takes about 2 s, the rotor heat is 13 % and the Result says *
 text_nl = """
 De directe rij duurt nu ongeveer 2 s, de rotorwarmte is 13 % en het Result zegt **Too many starts**: 35 starts per uur zijn toegestaan, het proces vraagt er 60. Alleen de driverij slaagt nog.
 """
-how = ["If the Calculations window opened on the Circuits tab again, click the Motor starters tab.", "Look at the Direct on line row: Start time, Rotor heat, Starts/h and Result.", "Look at the line under the table: the winding temperature against its limit."]
-how_nl = ["Opende het venster Calculations weer op het tabblad Circuits, klik dan op het tabblad Motor starters.", "Kijk naar de rij Direct on line: Start time, Rotor heat, Starts/h en Result.", "Kijk naar de regel onder de tabel: de wikkeltemperatuur tegen zijn grens."]
+how = ["If the Calculations window is closed, open {ui:menu.Check} and choose {ui:cmd.check.calculations}. Click the Motor starters tab if another tab shows.", "Look at the Direct on line row: Start time, Rotor heat, Starts/h and Result.", "Look at the line under the table: the winding temperature against its limit."]
+how_nl = ["Is het venster Calculations dicht, open dan {ui:menu.Check} en kies {ui:cmd.check.calculations}. Klik op het tabblad Motor starters als er een ander tabblad voor staat.", "Kijk naar de rij Direct on line: Start time, Rotor heat, Starts/h en Result.", "Kijk naar de regel onder de tabel: de wikkeltemperatuur tegen zijn grens."]
 manual = "a reading step: the numbers are on the Calculations window, which has no signal to tick on"
 
 [[step]]

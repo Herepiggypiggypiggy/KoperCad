@@ -72,13 +72,13 @@ solve = [ { options = { define = "Retrofit" } } ]
 
 [[step]]
 id = "select-motor"
-title = "Select the new motor"
-title_nl = "Selecteer de nieuwe motor"
+title = "Select the motor"
+title_nl = "Selecteer de motor"
 text = """
-The window acts on what is selected. The new motor should exist only after the retrofit.
+The window acts on what is selected. In this exercise the motor **-M1** plays the new motor: it should exist only after the retrofit.
 """
 text_nl = """
-Het venster werkt op wat geselecteerd is. De nieuwe motor hoort er pas na de retrofit te zijn.
+Het venster werkt op wat geselecteerd is. In deze oefening speelt de motor **-M1** de nieuwe motor: die hoort er pas na de retrofit te zijn.
 """
 how = [
   "Click the motor **-M1** at the bottom of the page.",
@@ -101,11 +101,11 @@ text_nl = """
 Gekoppeld aan Retrofit komt de motor alleen in de documenten zolang Retrofit aan staat. In de tekening waar je aan werkt blijft hij zichtbaar.
 """
 how = [
-  "The Inspector now shares the side with the window. Press the button Float this window in the title of the window, so that all of it shows.",
+  "The Inspector now shares the side with the window. In the title bar of the window, press the button with four outward corners (its tooltip says Float this window), so that all of it shows.",
   "Under Tie the selection, press the button Retrofit.",
 ]
 how_nl = [
-  "De Inspecteur deelt nu de zijkant met het venster. Druk in de titelbalk van het venster op de knop Float this window, zodat alles zichtbaar is.",
+  "De Inspecteur deelt nu de zijkant met het venster. Druk in de titelbalk van het venster op de knop met vier hoeken naar buiten (de tooltip zegt Float this window), zodat alles zichtbaar is.",
   "Druk onder Tie the selection op de knop Retrofit.",
 ]
 hints = ["The line under Tie the selection then says that the motor appears only with Retrofit."]
@@ -175,10 +175,10 @@ id = "compare"
 title = "Compare the two states"
 title_nl = "Vergelijk de twee toestanden"
 text = """
-The comparison names what the current choice adds to the other one. Here it is the new motor and the parts that come with it.
+The comparison names what the current choice adds to the other one. Here it is the motor **-M1** that you tied to Retrofit, listed under Devices added, with the parts that come with it.
 """
 text_nl = """
-De vergelijking noemt wat de huidige keuze toevoegt aan de andere. Hier is dat de nieuwe motor en de onderdelen die erbij horen.
+De vergelijking noemt wat de huidige keuze toevoegt aan de andere. Hier is dat de motor **-M1** die je aan Retrofit koppelde, onder Devices added, met de onderdelen die erbij horen.
 """
 how = [
   "Press Compare next to As found and read what the window says the current choice adds.",
