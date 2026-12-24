@@ -35,6 +35,8 @@ struct State {
     live: bool,
     /// "Why?" is waiting for its click: that click asks, it does not operate.
     why: bool,
+    /// The command field was opened and still waits: a device is picked by typing its tag.
+    palette: bool,
     /// The Measure card is open in the live view.
     measuring: bool,
     /// The Defects card is open.
@@ -90,6 +92,7 @@ fn op_lines(
             if c.command == "tool.connect" {
                 st.wiring = true;
             }
+            st.palette = c.command == "view.command_palette";
             if c.command == "sim.why" {
                 st.live = true;
                 st.why = true;
@@ -223,6 +226,11 @@ fn op_lines(
             }
             // In the live view a person selects a device by its tag, a click on its middle
             // would switch it.
+            if st.palette && !s.add && !s.select.contains(':') {
+                st.palette = false;
+                let _ = writeln!(out, "text {}\nwait 6\nkey Enter\nwait 8", quote(&s.select));
+                return Ok(());
+            }
             // While "Why?" waits for its click, the click on the device itself is what asks.
             if st.why && !s.add && !s.select.contains(':') {
                 st.why = false;

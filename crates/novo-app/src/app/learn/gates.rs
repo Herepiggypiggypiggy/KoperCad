@@ -27,11 +27,13 @@ pub(in crate::app) fn measure(project: &Project, wanted: &[String]) -> BTreeMap<
         .collect()
 }
 
-/// Design checks report no error and no warning.
+/// The project has something drawn and the design checks report no error and
+/// no warning. A blank page has nothing to check, so it does not pass.
 fn checks(project: &Project) -> bool {
-    novo_checks::check(project)
-        .iter()
-        .all(|p| p.severity == novo_checks::Severity::Info)
+    project.symbols().next().is_some()
+        && novo_checks::check(project)
+            .iter()
+            .all(|p| p.severity == novo_checks::Severity::Info)
 }
 
 /// At least one safety function, and every one reaches its required level.
@@ -90,4 +92,15 @@ fn calcs(project: &Project) -> bool {
         && !sheet.circuits.is_empty()
         && sheet.needing_inputs() == 0
         && sheet.failing() == 0
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_blank_project_does_not_pass_the_checks_gate() {
+        let met = measure(&Project::new("blank"), &["checks".to_owned()]);
+        assert_eq!(met.get("checks"), Some(&false));
+    }
 }
