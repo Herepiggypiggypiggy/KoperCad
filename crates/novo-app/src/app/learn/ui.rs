@@ -1533,14 +1533,12 @@ mod note_place_tests {
         let sign = egui::Rect::from_center_size(egui::pos2(177.0, 307.0), egui::Vec2::splat(14.0));
         let lead = egui::Rect::from_min_max(egui::pos2(184.0, 290.0), egui::pos2(186.0, 307.0));
         let ring = ring_at_pin(end, egui::vec2(0.0, -1.0), &[name]).expand(4.0);
-        assert!(!ring.expand(2.0).intersects(name), "{ring:?}");
+        assert_eq!(hidden_area(ring, &[name]), 0.0, "{ring:?}");
         assert!(ring.contains(end), "{ring:?}");
         let spot = egui::Rect::from_center_size(end, egui::Vec2::splat(8.0));
         let at = badge_position(ring, &[name, sign, spot], &[lead]);
         let dot = egui::Rect::from_center_size(at, egui::Vec2::splat(2.0 * BADGE_RADIUS));
-        for keep in [name, sign, spot] {
-            assert!(!dot.intersects(keep), "{dot:?} on {keep:?}");
-        }
+        assert_eq!(hidden_area(dot, &[name, sign, spot]), 0.0, "{dot:?}");
         assert!(at.distance(ring.center()) < 45.0, "{at:?}");
         // With the name past the end the ring keeps to the symbol's side.
         let past = name.translate(egui::vec2(0.0, 14.0));
