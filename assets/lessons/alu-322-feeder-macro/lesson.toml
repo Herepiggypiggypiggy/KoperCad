@@ -14,7 +14,7 @@ minutes = 9
 topics = ["macro", "reuse", "library", "feeder"]
 needs = ["alu-322-duplicate-a-starter"]
 next = ["alu-323-two-faults"]
-project = "project.json"
+project = "@example:template-motor-control-centre"
 finished = "finished.json"
 page = "Feeder 1"
 
@@ -35,10 +35,10 @@ id = "select-all"
 title = "Select the whole feeder"
 title_nl = "Selecteer de hele groep"
 text = """
-Everything on this page is the feeder: breaker, contactor, motor and their wires. Select all of it.
+Everything on this page is the feeder: breaker, contactor, motor, the two buttons and their wires. Select all of it.
 """
 text_nl = """
-Alles op deze pagina is de groep: automaat, contactor, motor en hun draden. Selecteer alles.
+Alles op deze pagina is de groep: automaat, contactor, motor, de twee knoppen en hun draden. Selecteer alles.
 """
 how = [
   "Click empty canvas, then press {key:edit.select_all}.",
@@ -58,10 +58,10 @@ id = "save"
 title = "Save it as a macro"
 title_nl = "Bewaar het als macro"
 text = """
-Give it a name that says what it is. The file goes into your own profile, one file per macro.
+Give it a name that says what it is. The file goes into your own profile, one file per macro. The supply symbols stay behind: they belong to the project.
 """
 text_nl = """
-Geef het een naam die zegt wat het is. Het bestand komt in je eigen profiel, een bestand per macro.
+Geef het een naam die zegt wat het is. Het bestand komt in je eigen profiel, een bestand per macro. De voedingssymbolen blijven achter: die horen bij het project.
 """
 how = [
   "Right-click one of the selected devices and choose the row that saves them as a macro (or press {key:view.command_palette}, type **save as macro** and press Enter).",
@@ -138,7 +138,7 @@ how_nl = [
 hints = ["Place picks the circuit up; nothing lands until you click the sheet."]
 hints_nl = ["Place pakt het schema op; er landt niets tot je op het blad klikt."]
 point = { ui = "macro.place" }
-expect = { count = { kind = "symbol", page = "Feeder 4", at_least = 10 } }
+expect = { count = { kind = "symbol", page = "Feeder 4", at_least = 22 } }
 manual = "Place picks the circuit up on the pointer and a click on the sheet drops it: a canvas click the replay cannot make."
 
 [[step]]

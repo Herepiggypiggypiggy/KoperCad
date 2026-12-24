@@ -146,3 +146,54 @@ fn alu_322_several_pages_makes_three_cabinets_of_two_pages() {
         assert_eq!(panel.groups[0].to_string(), "=PLANT");
     }
 }
+
+#[test]
+fn alu_322_feeder_macro_saves_the_connected_feeder_without_its_supply() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = crate::app::gate1_tests::Drive::new(&dir.path().join("untitled"));
+    d.app.wb.macro_windows.place = crate::app::macros::actions::PlaceWindow::new(Some(
+        novo_parts::MacroLibrary::new(dir.path().join("Macros"), "user"),
+    ));
+    d.app.learn.reload();
+    d.app.learn.use_progress_file(dir.path().join("learn.json"));
+    d.app.learn.advance_after = std::time::Duration::ZERO;
+    // The replay stops at "drop": that step is a click on the sheet.
+    d.replay_lesson("alu-322-feeder-macro");
+    d.app.solve_page("Feeder 4").unwrap();
+    d.frame();
+    let on_page = |d: &crate::app::gate1_tests::Drive| {
+        let p = d.doc().project();
+        let page = p.pages().find(|g| g.title == "Feeder 4").unwrap().id;
+        p.symbols().filter(|s| s.page == page).count()
+    };
+    let before = on_page(&d);
+    // "Select all of it" and save: the feeds and arrows stay behind.
+    let ctx = d.ctx.clone();
+    d.app.run_command(&ctx, "edit.select_all", None);
+    d.frame();
+    d.app.open_macro_save(Some("feeder-dol"));
+    d.frame();
+    if let Some(draft) = d.app.wb.macro_windows.save.take() {
+        d.app.submit_macro_save(draft);
+    }
+    let refused = d.app.wb.macro_windows.save.as_ref().and_then(|w| w.error.clone());
+    assert_eq!(refused, None);
+    d.frame();
+    d.app.open_macro_place(Some("feeder-dol"));
+    d.frame();
+    d.frame();
+    d.app.place_picked_macro();
+    d.frame();
+    // "the drop step ticks at 22 symbols": the page alone stays below it.
+    assert!(before < 22 && on_page(&d) >= 22, "{before} {}", on_page(&d));
+    // "The inspector shows =MCC+F4-Q2."
+    assert!(has_tag(d.doc().project(), "=MCC+F4-Q2"));
+    // `WRITE_FINISHED=1` rewrites what "Open finished version" shows.
+    if std::env::var_os("WRITE_FINISHED").is_some() {
+        let path = concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../assets/lessons/alu-322-feeder-macro/finished.json"
+        );
+        std::fs::write(path, d.doc().project().to_json()).unwrap();
+    }
+}
