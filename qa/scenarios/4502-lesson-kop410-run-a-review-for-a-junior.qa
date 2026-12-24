@@ -58,6 +58,7 @@ shot 05-project-card
 wait 12
 shot 05-project-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 6 sweep
@@ -74,6 +75,7 @@ shot 07-file-card
 wait 12
 shot 07-file-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 8 score

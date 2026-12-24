@@ -3,8 +3,9 @@
 //! drawing feeds each of them. The model side is `novo_checks::plan`.
 
 use eframe::egui;
-use novo_checks::plan::{self, cable, review, route};
+use novo_checks::plan::{self, cable, lines, review, route, switching};
 use novo_core::{AnyId, Command, DeviceId, PageId, Point, SymbolId, Value};
+use novo_editor::LineKind;
 use novo_interop::underlay as bg;
 
 use super::{Level, NovoApp};
@@ -51,6 +52,10 @@ enum Ask {
     Rename(DeviceId, String),
     Rating(DeviceId, Option<f64>),
     Section(DeviceId, Option<f64>),
+    Edit(&'static str, Vec<Command>),
+    DrawWall,
+    MoveCorner,
+    RemoveWall,
 }
 
 impl NovoApp {
@@ -85,6 +90,10 @@ impl NovoApp {
             .map(|s| s.id)
             .collect();
 
+        let walls = self
+            .current_page
+            .and_then(|p| project.page(p))
+            .map_or(0, |p| lines::walls(p).len());
         // Only circuits with a drawn route have lengths to show.
         let mut runs = route::runs(project);
         runs.retain(|_, r| r.drawn_m > 0.0);
@@ -161,6 +170,13 @@ impl NovoApp {
                             ask = Some(Ask::Place(symbol));
                         }
                     }
+                    let wall = ui.button("Draw wall");
+                    if wall
+                        .on_hover_text("Click its corners, then Enter; for a plan with no drawing")
+                        .clicked()
+                    {
+                        ask = Some(Ask::DrawWall);
+                    }
                 });
                 // One table to choose the circuit and to read the counts,
                 // with its buttons under it, so that all of it stays in
@@ -188,8 +204,21 @@ impl NovoApp {
                             ask = Some(Ask::Assign(selected.clone(), None));
                         }
                         ui.label(format!("{} selected", selected.len()));
+                        if switching::can_link(project, &selected) {
+                            let link = ui.button("Switch these lights");
+                            if link
+                                .on_hover_text("Gives the selected switches and lights the same letter")
+                                .clicked()
+                            {
+                                ask = Some(Ask::Edit(
+                                    "Link switches and lights",
+                                    switching::link(project, &selected),
+                                ));
+                            }
+                        }
                     });
                 }
+
                 if !loose.is_empty() {
                     ui.horizontal_wrapped(|ui| {
                         ui.label(count(loose.len(), "point without a circuit"));
@@ -356,18 +385,31 @@ impl NovoApp {
                 if !notes.is_empty() {
                     super::dialog_ui::section(ui, "To look at", false);
                     for note in &notes {
-                        let points = circuits
-                            .iter()
-                            .find(|c| c.device == note.circuit)
-                            .map(|c| c.points.clone())
-                            .unwrap_or_default();
                         let link = ui.add(egui::Label::new(&note.text).wrap().sense(egui::Sense::click()));
-                        if link.on_hover_text("Select the circuit's points").clicked() {
-                            ask = Some(Ask::Select(points));
+                        if link.on_hover_text("Select these points").clicked() {
+                            ask = Some(Ask::Select(note.points.clone()));
                         }
                     }
                 }
 
+                if !selected.is_empty() {
+                    super::dialog_ui::section(ui, "Selected points", false);
+                    selected_points(ui, project, &selected, &mut ask);
+                }
+                super::dialog_ui::section(ui, "Walls and corners", false);
+                ui.horizontal_wrapped(|ui| {
+                    let remove = ui.add_enabled(walls > 0, egui::Button::new("Remove last wall"));
+                    if remove.clicked() {
+                        ask = Some(Ask::RemoveWall);
+                    }
+                    let move_corner = ui.button("Move a corner");
+                    if move_corner
+                        .on_hover_text("Of a wall or cable route: click it, then where it goes")
+                        .clicked()
+                    {
+                        ask = Some(Ask::MoveCorner);
+                    }
+                });
                 if !circuits.is_empty() {
                     let save = ui.button("Save circuit list (CSV)");
                     if save
@@ -392,12 +434,11 @@ impl NovoApp {
             Some(Ask::Place(symbol)) => self.begin_place(symbol, None),
             Some(Ask::Assign(points, circuit)) => self.assign_points(&points, circuit),
             Some(Ask::Select(points)) => self.select_points(&points),
-            Some(Ask::DrawRoute) => {
-                if let Some(view) = self.canvas.schematic() {
-                    view.editor.route_lines = true;
-                    view.editor.begin_cable();
-                }
-            }
+            Some(Ask::DrawRoute) => self.begin_plan_line(LineKind::Cable),
+            Some(Ask::DrawWall) => self.begin_plan_line(LineKind::Wall),
+            Some(Ask::MoveCorner) => self.begin_plan_line(LineKind::MoveCorner),
+            Some(Ask::RemoveWall) => self.remove_last_wall(),
+            Some(Ask::Edit(label, commands)) => self.plan_edit(label, commands),
             Some(Ask::SuggestRoute) => self.suggest_route(),
             Some(Ask::RemoveRoutes) => self.remove_routes(),
             Some(Ask::Drop(metres)) => self.set_floor_plan_drop(metres),
@@ -433,9 +474,65 @@ impl NovoApp {
             view.editor.route_lines = plan;
             view.editor.take_route_request()
         });
-        if let Some(corners) = drawn {
-            self.add_route(&corners);
+        if let Some((kind, corners)) = drawn {
+            match kind {
+                LineKind::Cable => self.add_route(&corners),
+                LineKind::Wall => self.add_wall(&corners),
+                LineKind::MoveCorner => self.move_plan_corner(&corners),
+            }
         }
+    }
+
+    fn begin_plan_line(&mut self, kind: LineKind) {
+        if let Some(view) = self.canvas.schematic() {
+            view.editor.route_lines = true;
+            view.editor.begin_plan_line(kind);
+        }
+    }
+
+    pub(super) fn add_wall(&mut self, corners: &[Point]) {
+        let Some((page, mut walls)) = self.walls_to_edit() else {
+            return;
+        };
+        walls.push(corners.iter().map(|p| (p.x, p.y)).collect());
+        self.plan_edit("Draw wall", vec![lines::set_walls(page, &walls)]);
+    }
+
+    fn remove_last_wall(&mut self) {
+        let Some((page, mut walls)) = self.walls_to_edit() else {
+            return;
+        };
+        if walls.pop().is_some() {
+            self.plan_edit("Remove wall", vec![lines::set_walls(page, &walls)]);
+        }
+    }
+
+    fn walls_to_edit(&self) -> Option<(PageId, Vec<lines::Wall>)> {
+        let (page, _, _) = self.current_plan()?;
+        let project = self.backend.document()?.project();
+        Some((page, lines::walls(project.page(page)?)))
+    }
+
+    /// Moves the corner at the first click to the second.
+    pub(super) fn move_plan_corner(&mut self, clicks: &[Point]) {
+        let [from, to] = clicks else {
+            return;
+        };
+        let Some((page, _, _)) = self.current_plan() else {
+            return;
+        };
+        let Some(project) = self.backend.document().map(|d| d.project()) else {
+            return;
+        };
+        let Some(page) = project.page(page) else {
+            return;
+        };
+        let commands = lines::move_corner(page, (from.x, from.y), (to.x, to.y));
+        if commands.is_empty() {
+            self.message(Level::Info, "No corner of a wall or route there");
+            return;
+        }
+        self.plan_edit("Move corner", commands);
     }
 
     /// Puts a drawn route on the chosen circuit.
@@ -816,6 +913,45 @@ fn circuit_name(tag: &str, name: &str) -> String {
 }
 
 /// `1 point without a circuit`, `3 points without a circuit`.
+/// What the selected points can be told: which of them switch each other,
+/// and how high they are mounted.
+fn selected_points(
+    ui: &mut egui::Ui,
+    project: &novo_core::Project,
+    selected: &[SymbolId],
+    ask: &mut Option<Ask>,
+) {
+    ui.horizontal_wrapped(|ui| {
+        let unlink = switching::unlink(project, selected);
+        if !unlink.is_empty() && ui.button("Remove letter").clicked() {
+            *ask = Some(Ask::Edit("Remove switch letter", unlink));
+        }
+    });
+    ui.horizontal_wrapped(|ui| {
+        ui.label("Height above floor, mm");
+        let mut heights = selected
+            .iter()
+            .map(|&s| project.symbol(s).and_then(switching::height_of));
+        let first = heights.next().flatten();
+        let same = heights.all(|h| h == first);
+        let shown = first.filter(|_| same).unwrap_or(0.0);
+        let mut value = shown;
+        let r = ui.add(
+            novo_theme::kit::NumberField::new(&mut value)
+                .range(0.0..=5000.0)
+                .decimals(0)
+                .width(64.0),
+        );
+        if novo_theme::kit::number_committed(ui, &r) && value != shown {
+            let mm = (value > 0.0).then_some(value);
+            *ask = Some(Ask::Edit(
+                "Set mounting height",
+                switching::set_height(selected, mm),
+            ));
+        }
+    });
+}
+
 fn count(n: usize, what: &str) -> String {
     match what.split_once(' ') {
         Some((noun, rest)) if n != 1 => format!("{n} {noun}s {rest}"),

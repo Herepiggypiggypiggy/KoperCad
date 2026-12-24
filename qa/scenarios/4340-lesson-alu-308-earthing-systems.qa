@@ -36,6 +36,7 @@ wait 8
 wait 12
 shot 03-who-protects-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 4 open-inputs
@@ -66,6 +67,7 @@ shot 06-control-method-card
 wait 12
 shot 06-control-method-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 7 tt-puzzle

@@ -43,6 +43,7 @@ shot 04-read-names-card
 wait 12
 shot 04-read-names-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 5 one-writer

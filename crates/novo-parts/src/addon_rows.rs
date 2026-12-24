@@ -101,6 +101,9 @@ pub fn parse_parts_file(text: &str) -> Result<Vec<CatalogPart>, PartsFileError> 
                 )));
             }
         }
+        if part.dimensions.is_none() && part.dimensions_source != DataSource::Unknown {
+            return Err(row("dimensions_source is given, but no dimensions".into()));
+        }
         if let Some(stray) = part.sources.keys().find(|k| !part.data.contains_key(*k)) {
             return Err(row(format!(
                 "a source is given for {stray}, which has no value"
@@ -156,6 +159,23 @@ sources = { rated_current_a = "maker_datasheet", poles = "typed" }
 dimensions = { width_mm = 45, height_mm = 80, depth_mm = 90 }
 provenance = { source = "authored", licence_note = "test" }
 "#;
+
+    #[test]
+    fn a_size_says_where_it_came_from_and_no_mark_is_unknown() {
+        let rows = parse_parts_file(GOOD).unwrap();
+        assert_eq!(rows[0].dimensions_source, DataSource::Unknown);
+        let marked = GOOD.replace(
+            "provenance =",
+            "dimensions_source = \"estimated\"\nprovenance =",
+        );
+        let rows = parse_parts_file(&marked).unwrap();
+        assert_eq!(rows[0].dimensions_source, DataSource::Estimated);
+        let no_size = marked.replace(
+            "dimensions = { width_mm = 45, height_mm = 80, depth_mm = 90 }\n",
+            "",
+        );
+        assert!(parse_parts_file(&no_size).is_err());
+    }
 
     #[test]
     fn a_good_file_reads() {

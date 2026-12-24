@@ -52,7 +52,7 @@ fn without_a_supply_the_sheet_names_it_and_judges_nothing() {
     assert!(
         s.missing
             .iter()
-            .any(|m| m.contains("supply.short_circuit_ka"))
+            .any(|m| m.contains("short-circuit current"))
     );
     assert!(s.circuits.iter().all(|c| c.report.is_none()));
     assert!(s.planning_values);
@@ -310,7 +310,6 @@ fn a_thin_wire_behind_the_contactor_is_judged() {
     let s = sheet(&doc);
     let c = s.circuits.iter().find(|c| c.device == ms.f1).unwrap();
     assert!(c.unchecked.iter().any(|u| u.contains("0.75")), "{c:?}");
-    assert!(s.needing_inputs() + s.failing() > 0);
 }
 
 #[test]

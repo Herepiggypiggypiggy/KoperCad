@@ -83,8 +83,8 @@ fn heat(project: &Project) -> bool {
     !margins.is_empty() && margins.iter().all(|m| *m >= 0.0)
 }
 
-/// The calculations sheet has a supply and circuits, none lacks an input and
-/// none fails.
+/// The calculations sheet has a supply and circuits, none lacks an input,
+/// every conductor was judged and none fails.
 fn calcs(project: &Project) -> bool {
     use novo_checks::calc::tables::TableSet;
     use novo_checks::calc_view::{StarterChoice, calc_sheet};
@@ -97,6 +97,7 @@ fn calcs(project: &Project) -> bool {
     sheet.supply.is_some()
         && !sheet.circuits.is_empty()
         && sheet.needing_inputs() == 0
+        && sheet.circuits.iter().all(|c| c.unchecked.is_empty())
         && sheet.failing() == 0
 }
 
