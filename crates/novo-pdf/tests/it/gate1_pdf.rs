@@ -389,12 +389,11 @@ fn the_bookmarks_end_with_every_device_by_tag() {
         }
         out
     };
-    let tags = titles(&PdfOptions::default());
+    let tags = titles(&PdfOptions {
+        device_bookmarks: true,
+        ..PdfOptions::default()
+    });
     assert_eq!(tags.len(), doc.project().devices().count(), "{tags:?}");
     assert!(tags.iter().any(|t| t.ends_with("-K1")), "{tags:?}");
-    let without = PdfOptions {
-        device_bookmarks: false,
-        ..PdfOptions::default()
-    };
-    assert!(titles(&without).is_empty());
+    assert!(titles(&PdfOptions::default()).is_empty());
 }

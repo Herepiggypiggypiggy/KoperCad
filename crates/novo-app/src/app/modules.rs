@@ -123,6 +123,7 @@ mod revisions;
 mod safety;
 mod scene_dump;
 mod selection_sheet;
+mod shapes;
 mod sheet_import;
 mod sheets;
 mod shortcuts_sheet;

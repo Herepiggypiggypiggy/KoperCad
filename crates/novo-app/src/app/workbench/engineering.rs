@@ -28,6 +28,8 @@ pub(crate) struct EngineeringWindows {
     pub(in crate::app) device_renumber: Option<crate::app::device_renumber::DeviceRenumber>,
     /// The Find and replace window, while it is open.
     pub(in crate::app) find_replace: Option<crate::app::find_replace::FindReplace>,
+    /// The Frames and lines window, while it is open.
+    pub(in crate::app) shapes: Option<crate::app::shapes::ShapesWindow>,
     /// The Line up window, while it is open.
     pub(in crate::app) arrange: Option<crate::app::arrange::ArrangeWindow>,
     /// The Tidy page window, while it is open.

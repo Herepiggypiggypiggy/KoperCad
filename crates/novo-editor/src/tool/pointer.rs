@@ -88,6 +88,10 @@ impl Editor {
                 self.notice = None;
                 Clicked::Step
             }
+            Tool::Text if self.shape.is_some() => match self.shape.take() {
+                Some(hand) => self.shape_click(doc, page, hand, at),
+                None => Clicked::Unhandled,
+            },
             Tool::Text => {
                 self.text_request = Some(at);
                 self.tool = Tool::Select;
