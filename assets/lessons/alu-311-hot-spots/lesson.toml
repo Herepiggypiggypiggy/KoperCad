@@ -1,9 +1,9 @@
 # ALU-311 EMC deep dive, lesson 3. Base: the spec-built EMC example. Reads the hot spots, one card, the
-# four levels of a result and the field estimate. The numbers (107 uT, 12.6 uT) are read back in
+# four levels of a result and the field estimate. The numbers (89 uT, 12.6 uT) are read back in
 # claims_alu_tests.rs. Model, not a measurement: the text says so.
 format = 1
 id = "alu-311-hot-spots"
-version = 1
+version = 2
 status = "ready"
 title = "Hot spots and the field estimate"
 title_nl = "Hotspots en de veldschatting"
@@ -110,10 +110,10 @@ id = "field"
 title = "The field and its planning value"
 title_nl = "Het veld en zijn planningswaarde"
 text = """
-The exposure map draws the magnetic field of the currents in the drawn wires. The PLC CPU sits in a field of about 107 µT, the planning value of KoperCAD is 12.6 µT, so rule EMC-19 reports it. The planning value is a house value, not one from a standard.
+The exposure map draws the magnetic field of the currents in the drawn wires. The PLC CPU sits in a field of about 89 µT, the planning value of KoperCAD is 12.6 µT, so rule EMC-19 reports it. The planning value is a house value, not one from a standard.
 """
 text_nl = """
-De blootstellingskaart tekent het magnetische veld van de stromen in de getekende draden. De PLC-CPU zit in een veld van ongeveer 107 µT, de planningswaarde van KoperCAD is 12,6 µT, dus regel EMC-19 meldt het. De planningswaarde is een eigen waarde, geen waarde uit een norm.
+De blootstellingskaart tekent het magnetische veld van de stromen in de getekende draden. De PLC-CPU zit in een veld van ongeveer 89 µT, de planningswaarde van KoperCAD is 12,6 µT, dus regel EMC-19 meldt het. De planningswaarde is een eigen waarde, geen waarde uit een norm.
 """
 
 [[step]]

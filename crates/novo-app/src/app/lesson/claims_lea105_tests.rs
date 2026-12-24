@@ -84,8 +84,8 @@ fn the_starter_reports_one_warning_and_three_infos_as_first_checks_says() {
         "the warning is about the door of +CAB: {messages:?}"
     );
     assert!(
-        messages.iter().any(|m| m.starts_with("21 wires")),
-        "the note the lesson waives starts with 21 wires: {messages:?}"
+        messages.iter().any(|m| m.starts_with("20 wires")),
+        "the note the lesson waives starts with 20 wires: {messages:?}"
     );
     assert!(messages.iter().any(|m| m.contains("=A1-W0 has no part")));
 }
