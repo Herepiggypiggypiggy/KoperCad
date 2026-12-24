@@ -179,13 +179,13 @@ how_nl = [
   "Kies een soort en druk op {ui:review.add}.",
 ]
 hints = [
-  "Open {ui:cmd.check.calculations} and read each cable against the load it feeds.",
-  "Open the Cabinet with {ui:cmd.nav.show_cabinet} and see whether every device has a place.",
+  "Open {ui:cmd.report.cable_schedule} and read each cable against the load it feeds.",
+  "Open the {ui:switcher.cabinet} with {key:view.cabinet} and see whether every device has a place.",
   "A device with no place on the plate cannot be built.",
 ]
 hints_nl = [
-  "Open {ui:cmd.check.calculations} en lees elke kabel tegen de belasting die hij voedt.",
-  "Open de kast met {ui:cmd.nav.show_cabinet} en kijk of elk apparaat een plek heeft.",
+  "Open {ui:cmd.report.cable_schedule} en lees elke kabel tegen de belasting die hij voedt.",
+  "Open de {ui:switcher.cabinet} met {key:view.cabinet} en kijk of elk apparaat een plek heeft.",
   "Een apparaat zonder plek op de plaat kan niet worden gebouwd.",
 ]
 expect = { clicked = "review.add" }

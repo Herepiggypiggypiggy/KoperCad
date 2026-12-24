@@ -62,7 +62,8 @@ wait 12
 note step 6 cabinet
 expect "Open the cabinet"
 shot 06-cabinet-card
-wait 12
+key ctrl+2
+wait 60
 shot 06-cabinet-after
 check_layout
 try click_text "Next"

@@ -40,9 +40,14 @@ check_layout
 try click_text "Next"
 wait 12
 note step 4 emc
-expect "Open the EMC check"
+expect "Read the problems list"
 shot 04-emc-card
-wait 12
+key ctrl+k
+wait 4
+text "Problems"
+wait 6
+key Enter
+wait 60
 shot 04-emc-after
 check_layout
 try click_text "Next"
@@ -68,11 +73,18 @@ check_layout
 try click_text "Next"
 wait 12
 note step 7 bom
-expect "Read the parts list"
+expect "Read the device list"
 shot 07-bom-card
-wait 12
+key ctrl+k
+wait 4
+text "Device list"
+wait 6
+key Enter
+wait 60
 shot 07-bom-after
 check_layout
+key ctrl+1
+wait 10
 try click_text "Next"
 wait 12
 note step 8 f-doc
