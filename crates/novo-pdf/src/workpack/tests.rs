@@ -555,6 +555,7 @@ fn wiring_opening_cards_stay_inside_their_half_page() {
         y: 200.0,
         keep: 5.0,
         exit: None,
+        carries: Vec::new(),
     };
     l.openings = vec![
         mk(OpeningShape::Round { dia: 25.0 }, "plate"),

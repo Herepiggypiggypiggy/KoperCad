@@ -161,13 +161,13 @@ solve = [ { choose = 0 } ]
 [step.predict]
 options = [
   "0 Contents: it is written last and names everything that was left out",
-  "The drawing set: it is the biggest file",
-  "The wire list: it has the most rows",
+  "The drawing set: it is the biggest file, so whatever is not drawn in it was left out of the job",
+  "The wire list: it has the most rows, so it shows every part of the job that was actually delivered",
 ]
 options_nl = [
   "0 Contents: het wordt als laatste geschreven en noemt alles wat is weggelaten",
-  "De tekeningenset: het is het grootste bestand",
-  "De draadlijst: die heeft de meeste rijen",
+  "De tekeningenset: het grootste bestand, dus wat daar niet getekend is, is uit de opdracht weggelaten",
+  "De draadlijst: die heeft de meeste rijen en toont dus elk deel van de opdracht dat echt geleverd is",
 ]
 answer = 0
 why = "The contents file is written last, so it describes what really happened, including the files that were left out and the open problems. It is the map to the rest."

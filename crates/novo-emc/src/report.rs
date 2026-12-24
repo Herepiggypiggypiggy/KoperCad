@@ -130,6 +130,9 @@ pub enum Fix {
     /// State that the door is bonded to the frame with a short strap
     /// (`emc.door_bonded`), a requirement for the build (EMC-12).
     BondDoor { plate: u64 },
+    /// Add a hinge loop on the door for this wire class, the planning
+    /// distance from the loops it has (EMC-12).
+    AddHingeLoop { plate: u64, class: EmcClass },
     /// State that a drive or filter case is bonded to the plate with a
     /// strap or metal-to-metal contact (`emc.bonded`).
     BondDevice { device: u64 },
@@ -186,6 +189,9 @@ impl Fix {
             Fix::BarePlate { .. } => {
                 "Scrape the mounting area bare or use a galvanised plate.".to_owned()
             }
+            Fix::AddHingeLoop { class, .. } => {
+                format!("Add a second hinge loop for the {} wires.", class.label())
+            }
             Fix::BondDoor { .. } => {
                 "Bond the door to the frame with a short strap (flat braid).".to_owned()
             }
@@ -209,6 +215,7 @@ impl Fix {
                 | Fix::BarePlate { .. }
                 | Fix::BondDevice { .. }
                 | Fix::BondDoor { .. }
+                | Fix::AddHingeLoop { .. }
                 | Fix::ShortenPigtail { .. }
                 | Fix::AvoidDuct { .. }
                 | Fix::KeepClear { .. }

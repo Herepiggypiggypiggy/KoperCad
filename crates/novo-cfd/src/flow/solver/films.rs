@@ -206,7 +206,7 @@ impl FlowSolver {
                 v += w;
             }
         }
-        (v > 0.0).then(|| (tv / v, t_air / w_air, speed / w_air))
+        (v > 0.0).then_some((tv / v, t_air / w_air, speed / w_air))
     }
 
     /// Area of the faces between device `slot` and air that carry its film, m2.

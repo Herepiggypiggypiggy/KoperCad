@@ -463,7 +463,7 @@ fn shell_report(scn: &Scenario, s: &Setup, st: &State) -> crate::shell::ShellRep
             tsum += s.plate_frac[i] * st.t_plate[i];
         }
     }
-    let plate_rear = (wsum > 0.0).then(|| tsum / wsum);
+    let plate_rear = (wsum > 0.0).then_some(tsum / wsum);
     crate::shell::report(
         &s.shell,
         &scn.enclosure,

@@ -75,6 +75,25 @@ fn step(d: &Drive) -> String {
 }
 
 #[test]
+fn an_old_refusal_leaves_when_the_next_lesson_starts() {
+    let (_dir, mut d) = drive();
+    d.app.start_lesson("tiny");
+    d.frame();
+    d.app
+        .message(crate::app::Level::Error, "Could not rename: already used");
+    d.app.start_lesson("tiny");
+    d.app.answer_save_changes(&d.ctx.clone(), Some(false));
+    d.frame();
+    assert!(d.app.learn_active());
+    let shown = d
+        .app
+        .messages()
+        .iter()
+        .any(|m| !m.dismissed && m.text.contains("Could not rename"));
+    assert!(!shown, "the old refusal is still on screen");
+}
+
+#[test]
 fn a_lesson_opens_its_own_project_marked_saved() {
     let (_dir, mut d) = drive();
     d.app.start_lesson("tiny");
@@ -2037,4 +2056,26 @@ fn a_lesson_resumes_after_a_restart_with_the_learners_drawing() {
     d.frame();
     assert_eq!(step(&d), "hello", "Restart is fresh");
     assert_eq!(d.doc().project().symbols().count(), 0);
+}
+
+/// The lists stay sorted, so that two pull requests adding entries touch different lines.
+#[test]
+fn anchor_signal_and_label_lists_are_sorted() {
+    use crate::app::learn::labels::ANCHOR_LABELS;
+    use crate::app::learn::{ANCHORS, SIGNALS};
+    let labels: Vec<&str> = ANCHOR_LABELS.iter().map(|(id, _)| *id).collect();
+    for (name, list) in [
+        ("ANCHORS", ANCHORS),
+        ("SIGNALS", SIGNALS),
+        ("ANCHOR_LABELS", &labels[..]),
+    ] {
+        for pair in list.windows(2) {
+            assert!(
+                pair[0] < pair[1],
+                "{name}: keep the list sorted, `{}` goes before `{}`",
+                pair[1],
+                pair[0]
+            );
+        }
+    }
 }

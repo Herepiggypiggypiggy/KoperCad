@@ -39,7 +39,7 @@ impl DemoRun {
         }
         let period = f64::from(self.demo.duration() + novo_learn::demo::END_HOLD_SECS);
         let elapsed = now - self.started?;
-        (elapsed < period * PLAYS).then(|| (elapsed % period) as f32)
+        (elapsed < period * PLAYS).then_some((elapsed % period) as f32)
     }
 }
 
