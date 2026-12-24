@@ -53,6 +53,9 @@ pub struct Message {
     /// A file this message is about (an export): its toast offers to open
     /// the folder and stays up longer than a plain info message.
     pub file: Option<PathBuf>,
+    /// How many more files written in the same burst into the same folder this toast stands for
+    /// (a workshop pack writes several: one toast says so instead of stacking three).
+    pub more_files: u32,
     /// A button the toast offers, if any.
     pub action: Option<MessageAction>,
 }
@@ -79,12 +82,17 @@ impl Message {
 
 /// How long an info toast stays up.
 pub(super) const TOAST_INFO: Duration = Duration::from_secs(5);
+/// How long a result stays on the status bar while a lesson runs: the learner reads the card
+/// first, and a step may ask what the message said.
+pub(super) const LESSON_INFO: Duration = Duration::from_secs(30);
 /// How long the toast for a written file stays up.
 pub(super) const TOAST_FILE: Duration = Duration::from_secs(12);
 /// How long a warning stays up; it is still in the log afterwards.
 pub(super) const TOAST_WARNING: Duration = Duration::from_secs(15);
 /// How long an error stays up unless clicked away.
 pub(super) const TOAST_ERROR: Duration = Duration::from_secs(30);
+/// Files written within this time of each other into one folder share one toast.
+pub(super) const FILE_BURST: Duration = Duration::from_secs(4);
 /// An error raised within this time of the one before replaces it on screen.
 pub(super) const REFUSAL_BURST: Duration = Duration::from_secs(10);
 /// Most toasts shown at once; older ones wait in [`NovoApp::messages`].
@@ -209,6 +217,8 @@ pub struct NovoApp {
     /// Panel positions of a layout just put back, handed over next frame.
     pub(super) panel_pending: Option<std::collections::BTreeMap<String, [i32; 2]>>,
     pub(super) cabinet: cabinet::CabinetState,
+    /// Several views at once (app/split).
+    pub(super) split: super::split::SplitState,
     pub(super) reports_view: reports::view::ReportsView,
     pub(super) single_line_view: single_line_view::SingleLineView,
     pub(super) view3d: view3d::View3dMode,

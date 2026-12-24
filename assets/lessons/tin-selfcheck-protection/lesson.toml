@@ -17,6 +17,7 @@ programme = "tin"
 order = 982
 level = "intermediate"
 minutes = 20
+next = ["tin-capstone"]
 topics = ["self-check", "calculations", "protection"]
 project = "@example:motor-control-centre"
 

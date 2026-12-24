@@ -571,6 +571,14 @@ pub struct CabinetFile {
     /// Named cable entries (glands and holes), placed on the plate edge once the size is derived.
     #[serde(default, rename = "entry", skip_serializing_if = "Vec::is_empty")]
     pub entries: Vec<EntrySpec>,
+    /// The first section's enclosure chosen by name from the standard sizes (an own choice);
+    /// empty means the smallest size that fits.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub size: String,
+    /// With `size`: keep the chosen size even when it is too small for the parts. The parts that
+    /// do not fit stay unplaced and the build reports it, instead of refusing.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub allow_small: bool,
     /// The sections after the first (`+CAB2`, `+CAB3`, ...) of a cabinet that is several bays
     /// bolted together. Each is its own enclosure, sized and placed on its own parts; the first
     /// section is the example's `cabinet` and takes the settings above.
@@ -585,6 +593,9 @@ pub struct CabinetFile {
 pub struct SectionSpec {
     /// The section's location (`+CAB2`).
     pub location: String,
+    /// A separate enclosure elsewhere (a remote I/O box), not bolted to the others.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub standalone: bool,
     /// What the section holds, for the description of its structure.
     #[serde(default)]
     pub description: String,
@@ -678,6 +689,8 @@ impl Default for CabinetFile {
             note: String::new(),
             auto_entries: false,
             entries: Vec::new(),
+            size: String::new(),
+            allow_small: false,
             sections: Vec::new(),
         }
     }

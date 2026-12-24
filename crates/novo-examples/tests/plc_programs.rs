@@ -166,10 +166,7 @@ fn the_plc_cabinet_program_runs_the_conveyor_and_mixer() {
 #[test]
 fn the_filling_line_program_runs_the_line_and_the_fill_cycle() {
     let mut r = Rig::new("bottle-filling-line");
-    // The motor protection breakers are switched on: their auxiliary contacts report "ok".
-    for q in 1..=5 {
-        r.hold(&format!("=FIL+CAB-Q{q}"), true);
-    }
+    // At rest the motor protection breakers are on, so their 13-14 contacts report "ok" (B5-64).
     r.run(0.5);
     for a in ["%QX0.0", "%QX0.4", "%QX0.6", "%QX0.7"] {
         assert!(!r.out(a), "at rest {a} is off");
@@ -213,4 +210,17 @@ fn the_filling_line_program_runs_the_line_and_the_fill_cycle() {
     r.hold("=FIL+OP-S0", false);
     r.run(0.5);
     assert!(!r.out("%QX0.0"), "released: still stopped until START");
+
+    // A breaker switched off takes its "ok" away and the line stops.
+    r.hold("=FIL+OP-S1", true);
+    r.run(0.3);
+    r.hold("=FIL+OP-S1", false);
+    r.run(0.5);
+    assert!(
+        r.out("%QX0.0"),
+        "running before the breaker is switched off"
+    );
+    r.hold("=FIL+CAB-Q1", true);
+    r.run(0.5);
+    assert!(!r.out("%QX0.0"), "Q1 off stops the line");
 }

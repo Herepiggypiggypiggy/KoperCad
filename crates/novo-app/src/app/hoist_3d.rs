@@ -954,57 +954,28 @@ impl NovoApp {
                                 j.outreach_m = j.outreach_m.min(j.reach_m);
                             } else {
                                 ui.label(if g.bridge_axis.is_some() { "Bridge start" } else { "Bridge" });
-                                ui.add(
-                                    egui::DragValue::new(&mut g.bridge_m)
-                                        .range(0.0..=bridge_end)
-                                        .speed(0.05)
-                                        .suffix(" m"),
-                                );
+                                number_f32(ui, &mut g.bridge_m, 0.0..=bridge_end, "m");
                                 ui.label("Bridge driven by");
                                 axis_picker(ui, "hoist3d_bridge_axis", &axes, &mut g.bridge_axis);
                                 ui.end_row();
                                 ui.label(if g.trolley_axis.is_some() { "Trolley start" } else { "Trolley" });
-                                ui.add(
-                                    egui::DragValue::new(&mut g.trolley_m)
-                                        .range(0.0..=trolley_end)
-                                        .speed(0.05)
-                                        .suffix(" m"),
-                                );
+                                number_f32(ui, &mut g.trolley_m, 0.0..=trolley_end, "m");
                                 ui.label("Trolley driven by");
                                 axis_picker(ui, "hoist3d_trolley_axis", &axes, &mut g.trolley_axis);
                                 ui.end_row();
                                 if !model_on {
                                     ui.label("Runway");
-                                    refit |= ui
-                                        .add(
-                                            egui::DragValue::new(&mut g.layout.runway_m)
-                                                .range(4.0..=80.0)
-                                                .suffix(" m"),
-                                        )
+                                    refit |= number_f32(ui, &mut g.layout.runway_m, 4.0..=80.0, "m")
                                         .changed();
                                     ui.label("Span");
-                                    refit |= ui
-                                        .add(
-                                            egui::DragValue::new(&mut g.layout.span_m)
-                                                .range(2.0..=40.0)
-                                                .suffix(" m"),
-                                        )
+                                    refit |= number_f32(ui, &mut g.layout.span_m, 2.0..=40.0, "m")
                                         .changed();
                                     ui.end_row();
                                     ui.label("Rail height");
-                                    refit |= ui
-                                        .add(
-                                            egui::DragValue::new(&mut g.layout.rail_m)
-                                                .range(3.0..=30.0)
-                                                .suffix(" m"),
-                                        )
+                                    refit |= number_f32(ui, &mut g.layout.rail_m, 3.0..=30.0, "m")
                                         .changed();
                                     ui.label("Hook start");
-                                    ui.add(
-                                        egui::DragValue::new(&mut g.layout.hook_start_m)
-                                            .range(0.5..=25.0)
-                                            .suffix(" m"),
-                                    )
+                                    number_f32(ui, &mut g.layout.hook_start_m, 0.5..=25.0, "m")
                                     .on_hover_text(
                                         "Height of the top of the hook block above the floor at hook height 0",
                                     );
@@ -1356,6 +1327,8 @@ const STATUS_SLOTS: usize = 6;
 
 /// The least height of the picture in Hoist in 3D, px: the controls above it scroll instead.
 const PICTURE_MIN_PX: f32 = 320.0;
+/// The width of the number fields in Hoist in 3D, px.
+const NUMBER_WIDTH: f32 = 60.0;
 
 /// The lines that come and go with the run, in the order of what matters: the hook line, the end
 /// note, the limits not drawn, the axis states, the swing. Never more than `STATUS_SLOTS`.
@@ -1596,7 +1569,9 @@ fn number_f32(
     let r = ui.add(
         novo_theme::kit::NumberField::new(&mut v)
             .range(f64::from(*range.start())..=f64::from(*range.end()))
-            .unit(unit),
+            .unit(unit)
+            // One width for every field, so both columns of the Setup grid line up.
+            .width(NUMBER_WIDTH),
     );
     if r.changed() {
         *value = v as f32;

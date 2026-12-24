@@ -224,6 +224,23 @@ fn a_hidden_fault_is_not_announced_by_the_status_bar_or_the_title() {
 }
 
 #[test]
+fn the_header_of_a_planting_lesson_never_says_fix_it_not_even_after_the_repair() {
+    let (_dir, mut d) = drive();
+    open_at(&mut d, "fault-start-dead", "repair");
+    let before = d.app.card_header().unwrap_or_default();
+    let ctx = d.ctx.clone();
+    d.app.learn_skip(&ctx);
+    d.frame();
+    d.frame();
+    assert!(d.app.learn_facts().faults.is_empty(), "the fault is out");
+    let after = d.app.card_header().unwrap_or_default();
+    assert!(
+        !before.contains("Fix it") && !after.contains("Fix it"),
+        "{before} / {after}"
+    );
+}
+
+#[test]
 fn do_it_for_me_repairs_a_planted_fault_on_the_repair_step() {
     let (_dir, mut d) = drive();
     open_at(&mut d, "fault-start-dead", "repair");
@@ -258,4 +275,64 @@ fn repair_all_takes_out_a_welded_contact_fault_too() {
         .unwrap()
         .unwrap();
     assert!(d.app.learn_facts().faults.is_empty());
+}
+
+/// B5-44, B5-38: after Repair the plant is as drawn, so start then stop leaves the motor
+/// without voltage (a welded pole used to stay closed in the live circuit after its row was
+/// repaired).
+#[test]
+fn after_repairing_a_welded_contactor_stop_leaves_the_motor_dead() {
+    let (_dir, mut d) = drive();
+    open_at(&mut d, "fault-welded-contactor", "repair");
+    d.replay_op(&op(r#"{"page": "Control circuit"}"#)).unwrap();
+    d.frame();
+    d.frame();
+    press(&mut d, "-S1");
+    press(&mut d, "-S0");
+    assert!(lit(&mut d, "-M1:U1"), "the welded poles keep the motor fed");
+    let ctx = d.ctx.clone();
+    d.app
+        .solve_op(&ctx, &op(r#"{"repair": "*"}"#))
+        .unwrap()
+        .unwrap();
+    d.frame();
+    d.frame();
+    assert!(!lit(&mut d, "-M1:U1"), "the repaired poles let go (B5-44)");
+    assert!(d.app.learn_facts().faults.is_empty(), "repaired");
+    assert!(!coil_on(&mut d), "nothing is latched in after the repair");
+    press(&mut d, "-S1");
+    assert!(coil_on(&mut d), "start pulls the coil in");
+    assert!(lit(&mut d, "-M1:U1"), "and the motor runs");
+    press(&mut d, "-S0");
+    assert!(!coil_on(&mut d), "stop drops the coil");
+    assert!(!lit(&mut d, "-M1:U1"), "and the motor is dead (B5-44)");
+}
+
+/// B5-38: a coil that was latched on before the repair does not stay on after it.
+#[test]
+fn a_coil_latched_on_before_the_repair_is_off_after_it() {
+    let (_dir, mut d) = drive();
+    open_at(&mut d, "fault-wont-stop", "repair");
+    press(&mut d, "-S1");
+    assert!(coil_on(&mut d), "the fault keeps the coil in");
+    let ctx = d.ctx.clone();
+    d.app
+        .solve_op(&ctx, &op(r#"{"repair": "*"}"#))
+        .unwrap()
+        .unwrap();
+    d.frame();
+    d.frame();
+    assert!(
+        !coil_on(&mut d),
+        "the repair left the coil latched on (B5-38)"
+    );
+}
+
+#[test]
+fn the_first_save_of_a_lesson_copy_takes_the_file_name() {
+    let (dir, mut d) = drive();
+    open_at(&mut d, "fault-start-dead", "try");
+    d.app.project_path = None;
+    assert!(d.app.name_and_save(&dir.path().join("My motor.kopercad")));
+    assert_eq!(d.app.project_name().as_deref(), Some("My motor"));
 }

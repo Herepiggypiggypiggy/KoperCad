@@ -18,7 +18,8 @@ expect "Fan inside, right (model)"
 expect "Off the plate"
 shot fan-inside-added
 check_layout
-scroll 170 560 -400
+# Scroll the Heat pane itself, so the fan form's Remove button is inside it.
+scroll 1750 800 -400
 wait 10
 click_text "Remove"
 wait 10

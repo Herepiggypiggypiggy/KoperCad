@@ -1,0 +1,14 @@
+@title Earth faults: Issues names the circuit that does not disconnect in time
+@area Schematic
+# -Q1 feeds its socket over 250 m and fails; -Q2 over 20 m passes. Check > Issues.
+open qa/fixtures/earth-fault.novo
+wait 30
+shot drawing
+key ctrl+k
+text "Issues"
+wait 10
+key Return
+wait 20
+expect "on an earth fault"
+shot issues
+check_layout

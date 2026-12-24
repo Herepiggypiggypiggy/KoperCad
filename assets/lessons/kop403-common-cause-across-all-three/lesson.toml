@@ -20,7 +20,7 @@ level = "advanced"
 minutes = 14
 topics = ["safety", "common cause", "ccf", "koper"]
 needs = ["kop403-safety-meets-supply"]
-next = ["kop401-review-capstone"]
+next = ["kop404-site-brief"]
 project = "@example:bottle-filling-line"
 
 [[step]]

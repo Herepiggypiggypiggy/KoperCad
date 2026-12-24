@@ -24,13 +24,31 @@ pub(in crate::app) const MOVE_ID: &str = "bar.to_left";
 /// What a click on the rail's matching foot button asks for.
 pub(in crate::app) const TO_BOTTOM_ID: &str = "bar.to_bottom";
 
-/// Whether words fit beside the icons: the width the labelled row needs,
-/// from the text itself.
-pub(in crate::app) fn words_fit(ui: &egui::Ui, rail: &Rail) -> bool {
+/// What stands beside the icons of the bar.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(in crate::app) enum Words {
+    Full,
+    Short,
+    None,
+}
+
+/// The longest words that fit beside the icons.
+pub(in crate::app) fn words_that_fit(ui: &egui::Ui, rail: &Rail) -> Words {
+    if fits(ui, rail, false) {
+        Words::Full
+    } else if fits(ui, rail, true) {
+        Words::Short
+    } else {
+        Words::None
+    }
+}
+
+/// The width the labelled row needs, from the text itself.
+fn fits(ui: &egui::Ui, rail: &Rail, short: bool) -> bool {
     let font = egui::TextStyle::Button.resolve(ui.style());
     let mut need = 24.0;
     let mut zones = 0;
-    for zone in [&rail.tools, &rail.assists, &rail.panels] {
+    for zone in [&rail.tools, &rail.assists, &rail.analysis, &rail.panels] {
         if zone.is_empty() {
             continue;
         }
@@ -39,7 +57,7 @@ pub(in crate::app) fn words_fit(ui: &egui::Ui, rail: &Rail) -> bool {
             let text = ui
                 .painter()
                 .layout_no_wrap(
-                    entry.label.clone(),
+                    super::bar_word(entry, short).to_owned(),
                     font.clone(),
                     egui::Color32::PLACEHOLDER,
                 )
@@ -52,9 +70,9 @@ pub(in crate::app) fn words_fit(ui: &egui::Ui, rail: &Rail) -> bool {
     ui.available_width() >= need
 }
 
-/// Draws the bar as the panel above the status bar. `words` puts a word
-/// beside each icon (the setting, or what fits).
-pub(in crate::app) fn show(ui: &mut egui::Ui, rail: &Rail, words: bool) -> Shown {
+/// Draws the bar as the panel above the status bar, with `words` beside the
+/// icons (the setting, or what fits).
+pub(in crate::app) fn show(ui: &mut egui::Ui, rail: &Rail, words: Words) -> Shown {
     let pal = ui_palette();
     // A card left open by another workspace's rail is shut, not carried over.
     if let Some(open) = super::open_flyout(ui.ctx())
@@ -62,6 +80,7 @@ pub(in crate::app) fn show(ui: &mut egui::Ui, rail: &Rail, words: bool) -> Shown
             .tools
             .iter()
             .chain(&rail.assists)
+            .chain(&rail.analysis)
             .chain(&rail.panels)
             .any(|e| e.id == open && !e.flyout.is_empty())
     {
@@ -82,9 +101,11 @@ pub(in crate::app) fn show(ui: &mut egui::Ui, rail: &Rail, words: bool) -> Shown
         .stroke(Stroke::new(1.0, pal.border_subtle))
         .inner_margin(egui::Margin::symmetric(8, 4));
     let look = Look {
-        words,
+        words: words != Words::None,
+        short: words == Words::Short,
         key: false,
         row: true,
+        height: super::ENTRY,
     };
     let panel = egui::Panel::bottom("tool_bar")
         .exact_size(HEIGHT)
@@ -97,7 +118,7 @@ pub(in crate::app) fn show(ui: &mut egui::Ui, rail: &Rail, words: bool) -> Shown
             ui.horizontal_centered(|ui| {
                 ui.spacing_mut().item_spacing = Vec2::new(2.0, 0.0);
                 let mut first = true;
-                for zone in [&rail.tools, &rail.assists, &rail.panels] {
+                for zone in [&rail.tools, &rail.assists, &rail.analysis, &rail.panels] {
                     if zone.is_empty() {
                         continue;
                     }

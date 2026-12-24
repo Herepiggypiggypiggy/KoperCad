@@ -14,6 +14,7 @@ level = "advanced"
 minutes = 14
 topics = ["safety", "validation", "technical file", "documentation", "alu-304"]
 needs = ["alu-304-faults"]
+next = ["alu-305-analog-loop"]
 project = "@example"
 
 [[step]]

@@ -37,6 +37,8 @@ pub(in crate::app) struct StopInputs {
     logic_ms: f64,
     output_ms: f64,
     wear_percent: f64,
+    /// Where the Wear % field was drawn last, for the lesson anchor.
+    pub(in crate::app) wear_rect: Option<egui::Rect>,
     pub(in crate::app) installed_mm: f64,
     coding: Coding,
     lock: Lock,
@@ -101,6 +103,7 @@ impl Default for StopInputs {
             logic_ms: 20.0,
             output_ms: 60.0,
             wear_percent: 20.0,
+            wear_rect: None,
             installed_mm: 2500.0,
             coding: Coding::High,
             lock: Lock::SpringLocked,
@@ -251,14 +254,32 @@ impl StopInputs {
     }
 }
 
-fn num(ui: &mut egui::Ui, label: &str, v: &mut f64, range: std::ops::RangeInclusive<f64>) {
+fn num(
+    ui: &mut egui::Ui,
+    label: &str,
+    v: &mut f64,
+    range: std::ops::RangeInclusive<f64>,
+) -> egui::Rect {
     ui.horizontal(|ui| {
         ui.label(label);
-        ui.add(NumberField::new(v).range(range).decimals(4));
-    });
+        ui.add(NumberField::new(v).range(range).decimals(4)).rect
+    })
+    .inner
 }
 
-pub(super) fn section(ui: &mut egui::Ui, s: &mut StopInputs, copy: &mut Option<String>) {
+impl StopInputs {
+    /// Whether the Wear % input reads `percent`.
+    pub(super) fn wear_is(&self, percent: f64) -> bool {
+        (self.wear_percent - percent).abs() < 0.001
+    }
+}
+
+pub(super) fn section(
+    ui: &mut egui::Ui,
+    s: &mut StopInputs,
+    copy: &mut Option<String>,
+    anchors: &mut Vec<(&'static str, egui::Rect, &'static str)>,
+) {
     widgets::section_label(ui, "Safe distance and safe stop (estimate)");
     // After a run the inputs fold, so Run and the result stay in view in a docked window.
     let fold = if s.measured.is_some() {
@@ -272,7 +293,7 @@ pub(super) fn section(ui: &mut egui::Ui, s: &mut StopInputs, copy: &mut Option<S
         novo_theme::kit::SimSection::Setup,
         s.measured.is_none(),
         |ui| {
-            ui.horizontal(|ui| {
+            let drive_stop = ui.horizontal(|ui| {
                 ui.label("Drive stop");
                 let mut i = usize::from(s.function == Function::Ss1);
                 if widgets::segmented(ui, &mut i, &["STO", "SS1"]) {
@@ -282,6 +303,11 @@ pub(super) fn section(ui: &mut egui::Ui, s: &mut StopInputs, copy: &mut Option<S
                     num(ui, "Ramp s", &mut s.ramp_s, 0.05..=60.0);
                 }
             });
+            anchors.push((
+                "safety.stop.function",
+                drive_stop.response.rect,
+                "Drive stop",
+            ));
             // Short fixed rows: nothing wraps, so no label is parted from its field.
             ui.horizontal(|ui| {
                 num(ui, "Inertia kg m2", &mut s.axis.inertia_kg_m2, 1e-6..=1e5);
@@ -315,7 +341,7 @@ pub(super) fn section(ui: &mut egui::Ui, s: &mut StopInputs, copy: &mut Option<S
                 num(ui, "Sensor ms", &mut s.sensor_ms, 0.0..=5000.0);
                 num(ui, "Logic ms", &mut s.logic_ms, 0.0..=5000.0);
                 num(ui, "Output ms", &mut s.output_ms, 0.0..=5000.0);
-                num(ui, "Wear %", &mut s.wear_percent, 0.0..=200.0);
+                s.wear_rect = Some(num(ui, "Wear %", &mut s.wear_percent, 0.0..=200.0));
             });
             if s.device == Device::Guard {
                 ui.horizontal(|ui| {
@@ -387,9 +413,12 @@ pub(super) fn section(ui: &mut egui::Ui, s: &mut StopInputs, copy: &mut Option<S
     });
     novo_theme::kit::sim_section(ui, fold, novo_theme::kit::SimSection::Result, true, |ui| {
         let palette = crate::theme::ui_palette();
+        let mut shown = egui::Rect::NOTHING;
         for (ok, line) in s.lines() {
-            ui.colored_label(if ok { palette.success } else { palette.error }, line);
+            let color = if ok { palette.success } else { palette.error };
+            shown = shown.union(ui.colored_label(color, line).rect);
         }
+        anchors.push(("safety.stop.result", shown, "Result of the safe stop"));
         ui.weak("Planning values: confirm in licensed editions");
         if ui.button("Copy as text").clicked() {
             *copy = Some(
@@ -602,6 +631,7 @@ impl StopInputs {
             logic_ms: fin(s.logic_ms, 0.0, 5000.0, d.logic_ms),
             output_ms: fin(s.output_ms, 0.0, 5000.0, d.output_ms),
             wear_percent: fin(s.wear_percent, 0.0, 200.0, d.wear_percent),
+            wear_rect: None,
             installed_mm: fin(s.installed_mm, 0.0, 20_000.0, d.installed_mm),
             coding: match s.coding.as_str() {
                 "low" => Coding::Low,

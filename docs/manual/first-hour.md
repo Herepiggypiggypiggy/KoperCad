@@ -12,6 +12,7 @@ This page takes you from a first start to a saved and printed drawing. Nothing h
 ![The command search](images/command-search.png)
 3. Press **?** on the drawing for the list of keys, or **F1** for the manual page that fits what is in front of you.
 4. Switch workspace with the buttons in the top bar: Schematic, Cabinet, 3D, Reports, Commissioning. **Ctrl+1** is the schematic, **Ctrl+2** the cabinet, **Ctrl+6** the 3D view, **Ctrl+7** commissioning.
+   To see two views at once, drag one of those buttons onto the drawing: drop it near an edge to open it beside what is there, or in the middle to show it instead. Up to four views fit, the same one twice too (two 3D views, one with temperature and one with airflow). Each keeps its own page, zoom, camera and display switches; click a view to work in it, drag the line between two to resize them, and the cross closes one. A device picked in one lights up in the others.
 5. Right-click anywhere for the commands that fit what you clicked.
 
 ![The Help menu: User manual, Help for this panel (F1), Learn](images/help-menu.png)

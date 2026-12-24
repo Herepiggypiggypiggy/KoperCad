@@ -18,7 +18,7 @@ level = "advanced"
 minutes = 8
 topics = ["cost", "standardisation", "parts library", "duplicates", "price"]
 needs = ["alu-314-buying-list", "parts-library"]
-next = []
+next = ["alu-315-options"]
 project = "@blank"
 
 [[step]]

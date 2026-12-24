@@ -52,6 +52,9 @@ pub struct Progress {
     /// The completion record: programme id to the `YYYY-MM-DD` it was earned.
     #[serde(default)]
     pub programmes: BTreeMap<String, String>,
+    /// The lesson recorded last, which Continue goes back to.
+    #[serde(default)]
+    pub last: Option<String>,
 }
 
 impl Default for Progress {
@@ -61,6 +64,7 @@ impl Default for Progress {
             lessons: BTreeMap::new(),
             grades: BTreeMap::new(),
             programmes: BTreeMap::new(),
+            last: None,
         }
     }
 }
@@ -142,6 +146,7 @@ impl Progress {
     /// just finished.
     pub fn record(&mut self, run: &Run, today: &str) {
         let lesson = run.lesson();
+        self.last = Some(lesson.id.clone());
         let previous = self.lessons.get(&lesson.id);
         // A capstone or self-check is passed by its own checks: a skipped
         // step ("Do it for me") never completes it.
@@ -190,6 +195,7 @@ impl Progress {
         self.lessons.clear();
         self.grades.clear();
         self.programmes.clear();
+        self.last = None;
     }
 }
 

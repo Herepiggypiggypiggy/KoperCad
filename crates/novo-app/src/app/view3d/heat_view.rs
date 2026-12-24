@@ -196,6 +196,13 @@ pub(in crate::app) fn show(
                         if let Some(sol) = state.solution() {
                             jump = verdict_line(ui, &sol.snapshot, tag_of, stale, state.running());
                             let running = state.running();
+                            crate::app::heat::cooling::show(
+                                ui,
+                                &sol,
+                                &mut state.cooling,
+                                stale,
+                                running,
+                            );
                             proposal_rect = ui
                                 .scope(|ui| {
                                     crate::app::view3d::vents::proposal(
@@ -207,13 +214,6 @@ pub(in crate::app) fn show(
                                 })
                                 .response
                                 .rect;
-                            crate::app::heat::cooling::show(
-                                ui,
-                                &sol,
-                                &mut state.cooling,
-                                stale,
-                                running,
-                            );
                         } else if let Some(saved) = state.saved.clone() {
                             let out_of_date = state
                                 .live
@@ -484,9 +484,24 @@ fn choice_row<T: PartialEq + Copy>(
     label: &str,
     current: &mut T,
     options: &[(T, &str, &str)],
+    indented: bool,
 ) {
     ui.horizontal_wrapped(|ui| {
-        ui.label(label);
+        // The label column of Setup. Quality stands outside a fold, so it adds the fold's
+        // indent; its control then starts at the same x as the fields below.
+        let width = if indented { 0.0 } else { ui.spacing().indent };
+        ui.allocate_ui_with_layout(
+            egui::vec2(
+                crate::app::heat::SETUP_LABEL_W + width,
+                // As tall as the pill track beside it, so the name sits level with its choices.
+                ui.spacing().interact_size.y + 6.0,
+            ),
+            egui::Layout::left_to_right(egui::Align::Center),
+            |ui| {
+                ui.set_min_width(crate::app::heat::SETUP_LABEL_W + width);
+                ui.label(label);
+            },
+        );
         let names: Vec<&str> = options.iter().map(|o| o.1).collect();
         let mut index = options.iter().position(|o| o.0 == *current).unwrap_or(0);
         let (_, rects) = novo_theme::widgets::segmented_with_rects(ui, &mut index, &names);
@@ -500,11 +515,17 @@ fn choice_row<T: PartialEq + Copy>(
 
 /// The quality levels on one row under the Simulate buttons.
 fn quality_row(ui: &mut egui::Ui, state: &mut HeatState) {
-    choice_row(ui, "Quality", &mut state.settings.top, &LEVELS);
+    choice_row(ui, "Quality", &mut state.settings.top, &LEVELS, false);
 }
 
 fn turbulence_row(ui: &mut egui::Ui, state: &mut HeatState) {
-    choice_row(ui, "Turbulence", &mut state.settings.turbulence, &MODELS);
+    choice_row(
+        ui,
+        "Turbulence",
+        &mut state.settings.turbulence,
+        &MODELS,
+        true,
+    );
 }
 
 /// One section of the panel under the shared simulation header.

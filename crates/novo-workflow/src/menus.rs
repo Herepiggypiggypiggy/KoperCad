@@ -101,6 +101,7 @@ const PLACEMENTS: &[(&str, MenuPlace)] = &[
     // Draw
     ("xref.link", at("Draw")),
     ("draw.text", at("Draw")),
+    ("draw.floor_plan", at("Draw")),
     ("edit.snap_to_grid", at("Draw")),
     ("net.select", under("Edit", "Net")),
     ("net.trace", under("Edit", "Net")),
@@ -247,6 +248,10 @@ const PALETTE_ONLY: &[(&str, &str)] = &[
     (
         "sim.protection",
         "the \"Protection...\" button on the Live potentials card and the command field; the Simulate menu is at its row ceiling",
+    ),
+    (
+        "sim.recorder",
+        "the Live view flyout on the tool rail, the \"Recorder\" button on the Live potentials card and the command field; the Simulate menu is at its row ceiling",
     ),
     (
         "report.distribution",
@@ -914,6 +919,19 @@ mod tests {
         );
     }
 
+    /// R2B39-1: the lessons say "Reports, then Bench output"; the row is in the menu.
+    #[test]
+    fn the_reports_menu_offers_bench_output() {
+        let has = |menu: &str| {
+            drawn(menu).iter().any(|i| match i {
+                MenuItem::Command(c) => c.id == "view.bench",
+                MenuItem::Submenu { items, .. } => items.iter().any(|c| c.id == "view.bench"),
+                _ => false,
+            })
+        };
+        assert!(has("Reports"), "Bench output is not in the Reports menu");
+    }
+
     /// A menu stays short enough for a 768 px window: the schematic-side
     /// menus show at most 14 plain rows and a submenu at most 12. View and
     /// the Export submenus (capped at 10 by their own test) are left out.
@@ -954,7 +972,9 @@ mod tests {
             // 13: "Create custom device" needs a menu row. It was reachable only from the
             // palette and the empty-search button, which the feature tests found
             // undiscoverable (PRT-G-02); no rail or panel holds it.
-            ("Draw", 14),
+            // 15: "Floor plan" (installation plan pages) needs a menu row; it opens its own
+            // panel, and no rail holds it.
+            ("Draw", 15),
             ("View", 53),
             // 12: "Risk assessment" (hazard register) sits beside Safety functions; no rail or
             // panel holds it.
@@ -987,7 +1007,7 @@ mod tests {
                 "{menu} has no ceiling"
             );
         }
-        assert!(total <= 178, "the menus hold {total} rows");
+        assert!(total <= 179, "the menus hold {total} rows");
     }
 
     /// The formats are listed in the Export centre, not in the menus: File

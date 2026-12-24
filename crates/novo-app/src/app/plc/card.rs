@@ -10,6 +10,7 @@ use std::collections::BTreeMap;
 use eframe::egui;
 use novo_core::{DeviceTag, Project, Value};
 use novo_editor::naming::next_device_tag;
+use novo_parts::{Catalog, CatalogPart, find_project_part};
 use novo_plc::card::start_key;
 use novo_plc::commands::{NewCardLayout, add_card};
 use novo_plc::{AddressStyle, CardLayout, ChannelType, PlcIndex, Space, cards, next_start};
@@ -31,6 +32,11 @@ pub(crate) struct PlcCardForm {
     /// How the project writes its addresses; applied with the card.
     pub style: AddressStyle,
     pub problem: Option<String>,
+    /// PLC modules of the catalogue (an add-on such as the PLC kit brings them); empty
+    /// without one, and then the dialog has no module row.
+    pub modules: Vec<CatalogPart>,
+    /// The module picked, 1-based; 0 for a card with typed channels.
+    pub module: usize,
 }
 
 /// A few common cards to start from.
@@ -42,6 +48,38 @@ const PRESETS: &[(&str, [u16; 5])] = &[
     ("AI4", [0, 0, 0, 4, 0]),
     ("AQ2", [0, 0, 0, 0, 2]),
 ];
+
+/// The catalogue's PLC modules that have channels, by maker and order number.
+fn modules_of(catalog: &Catalog) -> Vec<CatalogPart> {
+    let mut found: Vec<CatalogPart> = catalog
+        .parts()
+        .iter()
+        .filter(|p| p.data.contains_key("plc_role") && p.data.contains_key("plc.channels"))
+        .cloned()
+        .collect();
+    found.sort_by(|a, b| {
+        (&a.manufacturer, &a.order_number).cmp(&(&b.manufacturer, &b.order_number))
+    });
+    found
+}
+
+fn channels_of(part: &CatalogPart) -> &str {
+    match part.data.get("plc.channels") {
+        Some(Value::Text(t)) => t,
+        _ => "",
+    }
+}
+
+/// A module in the list: what people search for first, then what tells two apart.
+fn module_label(part: &CatalogPart) -> String {
+    format!(
+        "{} \u{b7} {} {} \u{b7} {}",
+        channels_of(part),
+        part.manufacturer,
+        part.type_number,
+        part.order_number
+    )
+}
 
 /// What a checked form asks for: layout, slot, chosen starts.
 type Checked = (CardLayout, Option<u16>, [Option<u32>; 2]);
@@ -56,6 +94,11 @@ impl PlcCardForm {
             .map(|(k, n)| format!("{}{n}", k.code()))
             .collect::<Vec<_>>()
             .join(" ")
+    }
+
+    /// The module picked in the list, if any.
+    pub(crate) fn picked(&self) -> Option<&CatalogPart> {
+        self.module.checked_sub(1).and_then(|i| self.modules.get(i))
     }
 
     fn start_of(text: &str, what: &str) -> Result<Option<u32>, String> {
@@ -73,7 +116,11 @@ impl PlcCardForm {
     /// does not overlap another card of the station. Returns the layout and
     /// the starts to set.
     pub(crate) fn check(&self, project: &Project) -> Result<Checked, String> {
-        let layout: CardLayout = self.layout_text().parse().map_err(|e| format!("{e}"))?;
+        let text = match self.picked() {
+            Some(part) => channels_of(part).to_owned(),
+            None => self.layout_text(),
+        };
+        let layout: CardLayout = text.parse().map_err(|e| format!("{e}"))?;
         let slot = match self.slot.trim() {
             "" => None,
             s => Some(s.parse::<u16>().map_err(|_| "the slot must be a number")?),
@@ -131,19 +178,23 @@ impl NovoApp {
             self.message(Level::Info, "Open a page to add a PLC card to");
             return;
         }
+        let modules = modules_of(&Catalog::load_default().unwrap_or_default());
         self.wb.plc.card = Some(PlcCardForm {
             counts: [16, 8, 0, 0, 0],
             style: self.plc_address_style(),
+            modules,
             ..PlcCardForm::default()
         });
     }
 
     /// Adds a card with `layout` on the current page: the next free `-K`
     /// tag, the station and slot given, and the chosen start addresses
-    /// where the person set one (the next free ones otherwise).
+    /// where the person set one (the next free ones otherwise). With a `module` the card
+    /// takes that catalogue part and its channels, in the same undo step.
     pub(crate) fn plc_add_card_with(
         &mut self,
         layout: CardLayout,
+        module: Option<&CatalogPart>,
         station: &str,
         slot: Option<u16>,
         starts: [Option<u32>; 2],
@@ -157,14 +208,16 @@ impl NovoApp {
         };
         let result = doc.transact("Add PLC card", |tx| {
             let tag: DeviceTag = next_device_tag(tx.project(), page, "A");
-            let card = add_card(
-                tx,
-                tag.clone(),
-                "",
-                NewCardLayout::Typed(layout),
-                station,
-                slot,
-            )?;
+            let source = match module {
+                Some(part) => {
+                    NewCardLayout::Part(match find_project_part(tx.project(), &part.key()) {
+                        Some(id) => id,
+                        None => tx.insert(|id| part.to_model(id))?,
+                    })
+                }
+                None => NewCardLayout::Typed(layout),
+            };
+            let card = add_card(tx, tag.clone(), "", source, station, slot)?;
             for space in Space::ALL {
                 if let Some(start) = starts[space as usize] {
                     tx.set_property(card, start_key(space), Some(Value::Int(i64::from(start))))?;
@@ -175,6 +228,10 @@ impl NovoApp {
         match result {
             Ok(((_, tag), changes)) => {
                 self.changed_outside_canvas(&changes);
+                let text = match module {
+                    Some(p) => format!("{} {}, {text}", p.manufacturer, p.order_number),
+                    None => text,
+                };
                 self.message(
                     Level::Info,
                     format!(
@@ -202,7 +259,13 @@ impl NovoApp {
         match form.check(doc.project()) {
             Ok((layout, slot, starts)) => {
                 self.wb.plc.card = None;
-                let added = self.plc_add_card_with(layout, form.station.trim(), slot, starts);
+                let added = self.plc_add_card_with(
+                    layout,
+                    form.picked(),
+                    form.station.trim(),
+                    slot,
+                    starts,
+                );
                 if added {
                     self.set_plc_address_style(form.style);
                 }
@@ -225,7 +288,9 @@ impl NovoApp {
         // What the next free start would be, shown as the box's hint.
         let hints: [String; 2] = match (
             self.backend.document(),
-            form.layout_text().parse::<CardLayout>(),
+            form.picked()
+                .map_or_else(|| form.layout_text(), |p| channels_of(p).to_owned())
+                .parse::<CardLayout>(),
         ) {
             (Some(doc), Ok(layout)) => Space::ALL.map(|space| {
                 next_start(doc.project(), form.station.trim(), &layout, space, None)
@@ -241,13 +306,35 @@ impl NovoApp {
 the next free one, shown in the box.",
             );
             ui.add_space(4.0);
-            ui.horizontal_wrapped(|ui| {
-                ui.label("Start from");
-                for (name, counts) in PRESETS {
-                    if ui.small_button(*name).clicked() {
-                        form.counts = *counts;
-                    }
+            if !form.modules.is_empty() {
+                let mut names = vec!["No module: type the channels".to_owned()];
+                names.extend(form.modules.iter().map(module_label));
+                let names: Vec<&str> = names.iter().map(String::as_str).collect();
+                ui.horizontal(|ui| {
+                    ui.label("Module");
+                    novo_theme::kit::dropdown_sized(
+                        ui,
+                        "plc_card_module",
+                        &mut form.module,
+                        &names,
+                        320.0,
+                    );
+                });
+                if let Some(part) = form.picked() {
+                    ui.weak(module_note(part));
                 }
+                ui.add_space(4.0);
+            }
+            let typed = form.picked().is_none();
+            ui.add_enabled_ui(typed, |ui| {
+                ui.horizontal_wrapped(|ui| {
+                    ui.label("Start from");
+                    for (name, counts) in PRESETS {
+                        if ui.small_button(*name).clicked() {
+                            form.counts = *counts;
+                        }
+                    }
+                })
             });
             ui.add_space(4.0);
             egui::Grid::new("plc_card_grid")
@@ -255,6 +342,9 @@ the next free one, shown in the box.",
                 .spacing([10.0, 6.0])
                 .show(ui, |ui| {
                     for (kind, count) in ChannelType::ALL.iter().zip(form.counts.iter_mut()) {
+                        if !typed {
+                            continue;
+                        }
                         ui.label(match kind {
                             ChannelType::DigitalInput => "Digital inputs (DI)",
                             ChannelType::DigitalOutput => "Digital outputs (DQ)",
@@ -292,7 +382,9 @@ the next free one, shown in the box.",
                     ui.end_row();
                 });
             ui.add_space(4.0);
-            let layout = form.layout_text();
+            let layout = form
+                .picked()
+                .map_or_else(|| form.layout_text(), |p| channels_of(p).to_owned());
             ui.weak(if layout.is_empty() {
                 "Layout: no channels yet".to_owned()
             } else {
@@ -319,6 +411,21 @@ the next free one, shown in the box.",
             self.wb.plc.card = None;
         }
     }
+}
+
+/// The line under a picked module: its size and heat, and what has to be ordered with it.
+fn module_note(part: &CatalogPart) -> String {
+    let mut note = Vec::new();
+    if let Some(d) = part.dimensions {
+        note.push(format!("{} mm wide", d.width_mm));
+    }
+    if let Some(Value::Float(w)) = part.data.get("power_loss_w") {
+        note.push(format!("{w} W heat"));
+    }
+    for a in &part.accessories {
+        note.push(format!("needs {}", a.part.order_number));
+    }
+    note.join(", ")
 }
 
 fn layout_string(layout: &CardLayout) -> String {
@@ -539,6 +646,21 @@ mod tests {
         };
         assert_eq!(f.layout_text(), "DI16 DQ8 AI2");
         assert_eq!(PlcCardForm::default().layout_text(), "");
+    }
+
+    #[test]
+    fn a_picked_module_gives_the_channels_whatever_the_counts_say() {
+        let mut part = CatalogPart::new("Acme", "M-1");
+        part.data.insert("plc_role".into(), Value::from("di"));
+        part.data.insert("plc.channels".into(), Value::from("DI32"));
+        let f = PlcCardForm {
+            counts: [4, 0, 0, 0, 0],
+            modules: vec![part],
+            module: 1,
+            ..PlcCardForm::default()
+        };
+        let (layout, ..) = f.check(&Project::new("t")).unwrap();
+        assert_eq!(layout_string(&layout), "DI32");
     }
 
     #[test]

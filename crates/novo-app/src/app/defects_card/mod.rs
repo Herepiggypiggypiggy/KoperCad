@@ -32,9 +32,6 @@ pub(super) const PROPERTY: &str = "walkthroughs.project";
 #[derive(Default)]
 pub(crate) struct DefectsLive {
     pub(super) open: bool,
-    /// The Live card was folded by opening this card: closing it unfolds the Live card again
-    /// (walk AC-26), unless the person had folded it themselves.
-    pub(in crate::app) folded_live: bool,
     set: DefectSet,
     /// Counts every change of the defect set, so the live solution knows to solve again.
     generation: u64,
@@ -569,12 +566,17 @@ impl NovoApp {
         self.wb.live.defects.open ^= true;
     }
 
+    /// Ends the recording, as Stop and keep does; a lesson step waits for a kept one.
+    fn keep_walkthrough(&mut self) {
+        if self.wb.live.defects.stop_recording() {
+            self.learn_signal("walkthrough_saved");
+        } else {
+            self.message(Level::Info, "Nothing was recorded");
+        }
+    }
+
     /// The Defects card and the banner, drawn over the live view.
     pub(super) fn defects_card(&mut self, ctx: &egui::Context, canvas: egui::Rect) {
-        if self.wb.live.defects.folded_live && !self.wb.live.defects.open {
-            crate::app::panel_dock::set_folded(ctx, "live_card", false);
-            self.wb.live.defects.folded_live = false;
-        }
         if !self.wb.live.on {
             return;
         }
@@ -650,11 +652,7 @@ impl NovoApp {
                     self.wb.live.defects.start_recording(&poles);
                 }
                 CardAction::Import => self.walkthrough_import(),
-                CardAction::StopRecord => {
-                    if !self.wb.live.defects.stop_recording() {
-                        self.message(Level::Info, "Nothing was recorded");
-                    }
-                }
+                CardAction::StopRecord => self.keep_walkthrough(),
             }
         }
         self.defects_save();
@@ -975,6 +973,14 @@ fn pin_pick(ui: &mut egui::Ui, project: &Project, d: &mut DefectsLive, anchors: 
     };
 }
 
+/// What the card says after "Repair this device" found nothing on what was typed.
+fn missed_line(typed: &str) -> String {
+    match typed.trim() {
+        "" => "Type the tag of the device first, as the drawing writes it.".to_owned(),
+        tag => format!("No hidden fault sits on {tag}. Look again at what the circuit does."),
+    }
+}
+
 /// What a lesson's faults turned out to be, once each is repaired.
 fn repaired_rows(ui: &mut egui::Ui, d: &DefectsLive) {
     for was in &d.revealed {
@@ -997,11 +1003,24 @@ fn active_list(ui: &mut egui::Ui, d: &mut DefectsLive, project: &Project, anchor
         let typed = ui
             .horizontal(|ui| {
                 ui.label("Faulty device");
-                ui.add(
+                let field = ui.add(
                     egui::TextEdit::singleline(&mut d.guess)
-                        .hint_text("its tag, for example -K1")
+                        .hint_text("tag as drawn")
                         .desired_width(170.0),
-                )
+                );
+                // Clicking into it selects the old answer, so typing replaces it (B5-39).
+                if field.gained_focus()
+                    && let Some(mut state) = egui::TextEdit::load_state(ui.ctx(), field.id)
+                {
+                    state
+                        .cursor
+                        .set_char_range(Some(egui::text::CCursorRange::two(
+                            egui::text::CCursor::new(0),
+                            egui::text::CCursor::new(d.guess.chars().count()),
+                        )));
+                    state.store(ui.ctx(), field.id);
+                }
+                field
             })
             .inner;
         anchors.push(("defects.guess", typed.rect, "Faulty device"));
@@ -1025,18 +1044,22 @@ fn active_list(ui: &mut egui::Ui, d: &mut DefectsLive, project: &Project, anchor
             }
         }
         if let Some(m) = &d.missed {
-            ui.add(
-                egui::Label::new(format!(
-                    "No hidden fault sits on {m}. Look again at what the circuit does."
-                ))
-                .wrap(),
-            );
+            ui.add(egui::Label::new(missed_line(m)).wrap());
         }
     }
+    // One line for the hidden ones, with the count: identical rows said nothing (RW-40).
+    let left = d.masked.len();
+    if left > 0 {
+        let all = left + d.revealed.len();
+        ui.add(
+            egui::Label::new(format!(
+                "Hidden fault: {left} of {all} left, named once repaired"
+            ))
+            .wrap(),
+        );
+    }
     for defect in d.set.defects() {
-        let hidden = d.is_masked(defect);
-        if hidden {
-            ui.add(egui::Label::new("Hidden fault: named once it is repaired").wrap());
+        if d.is_masked(defect) {
             continue;
         }
         ui.horizontal(|ui| {
@@ -1049,12 +1072,8 @@ fn active_list(ui: &mut egui::Ui, d: &mut DefectsLive, project: &Project, anchor
             if button.clicked() {
                 repair = Some(defect.clone());
             }
-            if hidden {
-                ui.add(egui::Label::new("Hidden fault: named once it is repaired").wrap());
-            } else {
-                ui.add(egui::Label::new(defect.label()).wrap())
-                    .on_hover_text(defect.meaning());
-            }
+            ui.add(egui::Label::new(defect.label()).wrap())
+                .on_hover_text(defect.meaning());
         });
     }
     repaired_rows(ui, d);
@@ -1179,7 +1198,7 @@ fn report_view(ui: &mut egui::Ui, report: &Report) {
         }
         for g in &step.gone {
             ui.add(
-                egui::Label::new(egui::RichText::new(format!("    ← back to normal: {g}")).small())
+                egui::Label::new(egui::RichText::new(format!("    ← no longer: {g}")).small())
                     .wrap(),
             );
         }
@@ -1243,3 +1262,17 @@ pub(super) fn run_walkthrough(project: &novo_core::Project, w: &Walkthrough) -> 
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod missed_line_tests {
+    use super::missed_line;
+
+    #[test]
+    fn repair_with_nothing_typed_asks_for_the_tag() {
+        assert_eq!(
+            missed_line("  "),
+            "Type the tag of the device first, as the drawing writes it."
+        );
+        assert!(missed_line(" -K1 ").starts_with("No hidden fault sits on -K1."));
+    }
+}

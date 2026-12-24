@@ -1,0 +1,16 @@
+@title Split view: a device picked in the schematic lights up on the plate
+@area Workspaces
+open_starter_example
+wait 20
+hold_text "Cabinet" #1
+move 700 300
+move 700 100
+mouse_up 700 100
+wait 30
+# Back to the schematic pane, then pick the contactor there.
+click_text "Schematic" #1
+wait 10
+click_device -K1
+wait 20
+shot picked-both
+check_layout

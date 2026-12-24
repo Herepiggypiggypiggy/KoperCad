@@ -17,7 +17,7 @@ const IDS: [&str; 7] = [
     "two-crane-runway",
 ];
 
-/// Examples the crane generator wrote (`crane_profile::run`): spec files and a README, no goldens.
+/// Examples the crane generator wrote (`crane_profile::run`): spec files, a README and goldens.
 const GENERATED: [&str; 1] = ["default-crane"];
 
 fn root() -> PathBuf {
@@ -82,6 +82,22 @@ fn the_generated_kit_examples_build_and_are_on_the_scorecard() {
             doc.project().devices().count() > 50,
             "{id}: too few devices"
         );
+        // The goldens are what the pack builds now (`example update-golden`).
+        let mut committed: Vec<String> = std::fs::read_dir(kit.join("golden"))
+            .unwrap()
+            .flatten()
+            .map(|e| e.file_name().to_string_lossy().into_owned())
+            .collect();
+        committed.sort();
+        let now = novo_examples::gates::golden_files(doc.project());
+        assert_eq!(committed, now.keys().cloned().collect::<Vec<_>>(), "{id}");
+        for (name, text) in now {
+            let golden = std::fs::read_to_string(kit.join("golden").join(&name)).unwrap();
+            assert!(
+                golden.replace("\r\n", "\n") == text,
+                "{id}: golden/{name} is out of date: example update-golden {id}"
+            );
+        }
         let ids: Vec<&str> = novo_examples::all_examples(&root())
             .iter()
             .map(|s| s.id)

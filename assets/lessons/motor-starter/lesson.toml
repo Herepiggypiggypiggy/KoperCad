@@ -49,12 +49,12 @@ De motorbeveiliging beschermt de motor tegen overbelasting en kortsluiting, dus 
 """
 how = [
   "Tap {key:tool.place}, type **mpcb** and press Enter. The motor protection breaker hangs on your pointer.",
-  "Click just under the three feeds. It is wired to them and gets the tag **-Q1**.",
+  "Click just under the left feed, **L1**: the breaker hangs on the pointer by its left pole. It is wired to all three feeds and gets the tag **-Q1**.",
   "Press {key:edit.escape} to put the part down.",
 ]
 how_nl = [
   "Tik op {key:tool.place}, typ **mpcb** en druk op Enter. De motorbeveiliging hangt aan je aanwijzer.",
-  "Klik net onder de drie feeds. Hij wordt met de feeds verbonden en krijgt de tag **-Q1**.",
+  "Klik net onder de linker feed, **L1**: de beveiliging hangt met de linker pool aan de aanwijzer. Hij wordt met alle drie de feeds verbonden en krijgt de tag **-Q1**.",
   "Druk op {key:edit.escape} om het onderdeel los te laten.",
 ]
 demo = [
@@ -83,12 +83,12 @@ De contactor schakelt de motor in en uit. Zijn drie hoofdcontacten voeren de mot
 """
 how = [
   "Tap {key:tool.place}, type **main** and press Enter. The three main contacts hang on your pointer.",
-  "Click under the breaker. The three wires between breaker and contacts, and the three wires down to the motor, are drawn for you. The device gets the tag **-K1**.",
+  "Click under the left pole of the breaker. The three wires between breaker and contacts, and the three wires down to the motor, are drawn for you. The device gets the tag **-K1**.",
   "Press {key:edit.escape} to put the part down.",
 ]
 how_nl = [
   "Tik op {key:tool.place}, typ **main** en druk op Enter. De drie hoofdcontacten hangen aan je aanwijzer.",
-  "Klik onder de motorbeveiliging. De drie draden tussen beveiliging en contacten, en de drie draden omlaag naar de motor, worden voor je getekend. Het apparaat krijgt de tag **-K1**.",
+  "Klik onder de linker pool van de motorbeveiliging. De drie draden tussen beveiliging en contacten, en de drie draden omlaag naar de motor, worden voor je getekend. Het apparaat krijgt de tag **-K1**.",
   "Druk op {key:edit.escape} om het onderdeel los te laten.",
 ]
 demo = [
