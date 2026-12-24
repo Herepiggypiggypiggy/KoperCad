@@ -680,6 +680,7 @@ impl NovoApp {
             self.anchor(id, rect, label);
         }
         if do_examples {
+            self.learn_event(novo_learn::Event::Clicked("cogs.add_examples".to_owned()));
             self.cogs_add_examples();
         }
         if do_addon_cogs {

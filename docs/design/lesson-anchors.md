@@ -264,9 +264,9 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `safety.logic.dc`: {ui:safety.logic.dc} shows **DCavg %**
 - `safety.logic.value`: {ui:safety.logic.value} shows **Reliability value**
 - `safety.new_function`: {ui:safety.new_function} shows **New safety function**
-- `safety.record_by`: {ui:safety.record_by} shows **Tester name box**
-- `safety.record_measured`: {ui:safety.record_measured} shows **Measured value box**
-- `safety.record_note`: {ui:safety.record_note} shows **Result note box**
+- `safety.record_by`: {ui:safety.record_by} shows **By box**
+- `safety.record_measured`: {ui:safety.record_measured} shows **Measured box**
+- `safety.record_note`: {ui:safety.record_note} shows **Note box**
 - `safety.reset.auto`: {ui:safety.reset.auto} shows **auto**
 - `safety.reset.manual`: {ui:safety.reset.manual} shows **manual**
 - `safety.restart_on_reset`: {ui:safety.restart_on_reset} shows **Restarts on reset**
