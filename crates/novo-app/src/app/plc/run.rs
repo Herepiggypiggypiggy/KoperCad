@@ -264,20 +264,17 @@ impl NovoApp {
         let text = match std::fs::read_to_string(&path) {
             Ok(t) => t,
             Err(e) => {
-                self.message(Level::Error, format!("Could not read the file: {e}"));
+                self.wb.live.plc.error = Some(format!("Could not read the file: {e}"));
                 return;
             }
         };
         match novo_sim::program::plcopen::read(&text) {
             Ok(imported) => {
                 let Some(source) = imported.program_source(None) else {
-                    self.message(
-                        Level::Error,
-                        format!(
-                            "The file holds no program unit I can read. {}",
-                            imported.skipped.join("; ")
-                        ),
-                    );
+                    self.wb.live.plc.error = Some(format!(
+                        "The file holds no program unit I can read. {}",
+                        imported.skipped.join("; ")
+                    ));
                     return;
                 };
                 let plc = &mut self.wb.live.plc;
@@ -298,14 +295,9 @@ impl NovoApp {
                         imported.skipped.join("; ")
                     )
                 };
-                let level = if imported.skipped.is_empty() {
-                    Level::Info
-                } else {
-                    Level::Warning
-                };
-                self.message(level, msg);
+                self.message(Level::Info, msg);
             }
-            Err(e) => self.message(Level::Error, format!("Not a PLCopen file: {e}")),
+            Err(e) => self.wb.live.plc.error = Some(format!("Not a PLCopen file: {e}")),
         }
     }
 
@@ -314,7 +306,7 @@ impl NovoApp {
         let xml = match novo_sim::program::plcopen::write(&self.wb.live.plc.text) {
             Ok(x) => x,
             Err(e) => {
-                self.message(Level::Error, format!("Cannot export this program: {e}"));
+                self.wb.live.plc.error = Some(format!("Cannot export this program: {e}"));
                 return;
             }
         };
@@ -327,7 +319,7 @@ impl NovoApp {
         };
         match std::fs::write(&path, xml) {
             Ok(()) => self.message(Level::Info, format!("Saved {}", path.display())),
-            Err(e) => self.message(Level::Error, format!("Could not save the file: {e}")),
+            Err(e) => self.wb.live.plc.error = Some(format!("Could not save the file: {e}")),
         }
     }
 
