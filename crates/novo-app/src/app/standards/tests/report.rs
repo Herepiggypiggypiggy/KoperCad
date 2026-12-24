@@ -122,7 +122,7 @@ fn the_notice_has_its_own_section_and_no_cell_is_cut() {
 }
 
 #[test]
-fn simulate_commands_live_in_the_simulate_menu_and_leave_cabinet_for_the_schematic() {
+fn simulate_commands_live_in_the_simulate_menu_and_only_live_stays_in_the_cabinet() {
     use novo_workflow::menus;
     let ids: Vec<_> = menus::entries("Simulate")
         .iter()
@@ -144,11 +144,15 @@ fn simulate_commands_live_in_the_simulate_menu_and_leave_cabinet_for_the_schemat
         .switch_workspace(crate::app::workspace::Workspace::Cabinet);
     d.app.run_command(&ctx, "sim.live", None);
     d.frame();
+    assert_eq!(d.app.workspace(), crate::app::workspace::Workspace::Cabinet);
+    assert!(d.app.wb.live.on);
+    // The others open over the drawing.
+    d.app.run_command(&ctx, "sim.plc_program", None);
+    d.frame();
     assert_eq!(
         d.app.workspace(),
         crate::app::workspace::Workspace::Schematic
     );
-    assert!(d.app.wb.live.on);
 }
 
 #[test]

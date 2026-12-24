@@ -166,9 +166,13 @@ impl NovoApp {
                 m.dismissed = true;
             }
         }
-        // The live view draws only over the schematic; it does not wait
-        // switched on for the next visit.
-        if workspace != Workspace::Schematic {
+        // The live view draws over the schematic, the plate and the 3D view, and
+        // stays on between them; elsewhere it does not wait switched on for the
+        // next visit.
+        if !matches!(
+            workspace,
+            Workspace::Schematic | Workspace::Cabinet | Workspace::View3d
+        ) {
             self.wb.live.leave();
         }
         self.store_layout();
