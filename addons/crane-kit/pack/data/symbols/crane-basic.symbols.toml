@@ -240,7 +240,7 @@ pool = true
 pass = [["in", "out"]]
 [plug_multipole]
 connector = true
-symbol = "iec/modules/module_box_8"
+symbol = "iec/modules/socket_box_8"
 pool = true
 [blackbox_feed]
 symbol = "iec/modules/module_box_8"

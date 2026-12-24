@@ -9,7 +9,7 @@ properties = { "crane.explanation" = true }
 kind = "symbol"
 page = "1"
 id = "p1_XP"
-symbol = "iec/modules/module_box_20"
+symbol = "iec/modules/socket_box_20"
 at = [96.0, 218.0]
 tag = "=QPND+A1P1-X01c"
 

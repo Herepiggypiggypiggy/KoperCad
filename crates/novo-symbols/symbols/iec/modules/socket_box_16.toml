@@ -1,0 +1,56 @@
+format = 1
+id = "iec/modules/socket_box_16"
+name = "Socket box, 16 pins on top"
+description = "Plug or socket half with every pin on top, so nothing is wired below it."
+standard = "IEC 60617"
+category = "modules"
+function = "module.box"
+keywords = ["module", "box", "socket", "plug"]
+aliases = []
+
+connections = [
+  { id = "1", at = [0, 0], dir = "up" },
+  { id = "2", at = [4, 0], dir = "up" },
+  { id = "3", at = [8, 0], dir = "up" },
+  { id = "4", at = [12, 0], dir = "up" },
+  { id = "5", at = [16, 0], dir = "up" },
+  { id = "6", at = [20, 0], dir = "up" },
+  { id = "7", at = [24, 0], dir = "up" },
+  { id = "8", at = [28, 0], dir = "up" },
+  { id = "9", at = [32, 0], dir = "up" },
+  { id = "10", at = [36, 0], dir = "up" },
+  { id = "11", at = [40, 0], dir = "up" },
+  { id = "12", at = [44, 0], dir = "up" },
+  { id = "13", at = [48, 0], dir = "up" },
+  { id = "14", at = [52, 0], dir = "up" },
+  { id = "15", at = [56, 0], dir = "up" },
+  { id = "16", at = [60, 0], dir = "up" },
+]
+
+anchors = [
+  { role = "tag", at = [-6, 10], align = "right" },
+]
+
+graphics = [
+  { kind = "line", from = [0, 0], to = [0, 4] },
+  { kind = "line", from = [4, 0], to = [4, 4] },
+  { kind = "line", from = [8, 0], to = [8, 4] },
+  { kind = "line", from = [12, 0], to = [12, 4] },
+  { kind = "line", from = [16, 0], to = [16, 4] },
+  { kind = "line", from = [20, 0], to = [20, 4] },
+  { kind = "line", from = [24, 0], to = [24, 4] },
+  { kind = "line", from = [28, 0], to = [28, 4] },
+  { kind = "line", from = [32, 0], to = [32, 4] },
+  { kind = "line", from = [36, 0], to = [36, 4] },
+  { kind = "line", from = [40, 0], to = [40, 4] },
+  { kind = "line", from = [44, 0], to = [44, 4] },
+  { kind = "line", from = [48, 0], to = [48, 4] },
+  { kind = "line", from = [52, 0], to = [52, 4] },
+  { kind = "line", from = [56, 0], to = [56, 4] },
+  { kind = "line", from = [60, 0], to = [60, 4] },
+  { kind = "rect", at = [-2, 4], size = [64, 12] },
+  { kind = "text", at = [30, 10.5], text = "PLUG", size = 2.2 },
+]
+
+[behavior]
+kind = "none"

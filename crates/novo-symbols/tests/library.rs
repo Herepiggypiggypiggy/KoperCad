@@ -839,3 +839,25 @@ fn the_junction_columns_keep_their_tag_clear_of_the_pins() {
         }
     }
 }
+
+/// The one-sided plug boxes of the crane kit (`modules/socket_box_N`): every pin on top at a 4 mm
+/// pitch and the tag left of the pins. They are kept out of the text stress matrix (one shape at
+/// many widths), so this checks what they share.
+#[test]
+fn the_socket_boxes_have_every_pin_on_top_and_a_clear_tag() {
+    let lib = builtin();
+    for pack in ["iec"] {
+        for n in (1..=32).chain([40, 48, 64]) {
+            let id = format!("{pack}/modules/socket_box_{n}");
+            let s = lib.get(&id).unwrap_or_else(|| panic!("{id} is missing"));
+            assert_eq!(s.connections.len(), n, "{id}");
+            assert!(
+                s.connections
+                    .iter()
+                    .all(|c| c.dir == novo_symbols::Direction::Up && c.at[1] == 0.0),
+                "{id}"
+            );
+            assert!(s.anchors.iter().all(|a| a.at[0] < 0.0), "{id}");
+        }
+    }
+}
