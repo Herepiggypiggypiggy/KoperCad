@@ -11,13 +11,42 @@ wait 30
 expect "Main circuit"
 shot supply-page
 check_layout
-# Its cables are listed with the cores of the short ones below the overview, on one sheet.
-key ctrl+k
-wait 6
-text cable diagram
+# Its five cables share one generated sheet: the overview and below it the cores of each cable that fits.
+key PageDown
+wait 3
+key PageDown
+wait 3
+key PageDown
+wait 3
+key PageDown
+wait 3
+key PageDown
+wait 3
+key PageDown
+wait 3
+key PageDown
+wait 3
+key PageDown
+wait 3
+key PageDown
+wait 3
+key PageDown
+wait 3
+key PageDown
+wait 3
+key PageDown
+wait 3
+key PageDown
+wait 3
+key PageDown
+wait 3
+key PageDown
+wait 3
+key PageDown
+wait 3
+# The last page is the I/O list; the cable sheets come just before it.
+key PageUp
 wait 8
-key Enter
-wait 20
-expect "Cable diagram"
+expect "50a"
 shot cable-sheet
 check_layout
