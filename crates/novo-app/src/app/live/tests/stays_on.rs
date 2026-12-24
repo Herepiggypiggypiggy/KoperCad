@@ -189,3 +189,15 @@ fn escape_tool(d: &mut Drive) {
         escape(d);
     }
 }
+
+/// B7-23: a Live card folded up earlier opens again when the person switches Live on.
+#[test]
+fn switching_live_on_opens_its_folded_card() {
+    let (_dir, mut d) = started();
+    let ctx = d.ctx.clone();
+    d.app.toggle_live();
+    crate::app::panel_dock::set_folded(&ctx, "live_card", true);
+    d.app.run_command(&ctx, "sim.live", None);
+    d.frame_with(Vec::new());
+    assert!(!crate::app::panel_dock::is_folded(&ctx, "live_card"));
+}
