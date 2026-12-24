@@ -17,6 +17,7 @@
 //! `novo-editor` re-exports every module, so `novo_editor::edit::place` and
 //! `novo_wiring::edit::place` are the same function.
 
+pub mod arrange;
 pub mod catalog;
 pub mod clash;
 pub mod edit;

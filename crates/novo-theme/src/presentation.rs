@@ -527,6 +527,12 @@ pub const TABLE: &[Presentation] = &[
     ),
     row("edit.paste_in_place", p(icons::CLIPBOARD), "Paste in place"),
     row("edit.duplicate", p(icons::COPY_SIMPLE), "Duplicate"),
+    row("edit.arrange", p(icons::ALIGN_LEFT), "Line up"),
+    row(
+        "edit.find_replace",
+        p(icons::MAGNIFYING_GLASS),
+        "Find and replace",
+    ),
     row("edit.snap_to_grid", p(icons::MAGNET), "Snap"),
     row("macro.save", d(&drawn::MACRO), "Save selection as macro"),
     row("macro.place", d(&drawn::MACRO), "Place macro"),

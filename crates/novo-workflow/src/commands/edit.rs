@@ -46,6 +46,29 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         ],
         Needs::Page,
     ),
+    verb(
+        with_arguments(
+            cmd(
+                "edit.arrange",
+                "Line up selection",
+                "Edit",
+                &["align", "arrange", "distribute", "spread", "even spacing"],
+                Needs::Selection,
+            ),
+            &["column", "row", "across", "down"],
+        ),
+        &["line up", "align"],
+    ),
+    verb(
+        cmd(
+            "edit.find_replace",
+            "Find and replace...",
+            "Edit",
+            &["search", "change text", "rename all", "find text"],
+            Needs::Project,
+        ),
+        &["find", "replace"],
+    ),
     cmd(
         "edit.duplicate",
         "Duplicate",
