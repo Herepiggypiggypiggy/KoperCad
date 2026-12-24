@@ -991,6 +991,28 @@ pub(crate) fn add_door_passage(
         }
         tx.set_property(cab, key, opening(chosen.0, chosen.1))?;
     }
+    if weigh {
+        split_hinge_loops(tx, cab)?;
+    }
+    Ok(())
+}
+
+/// Takes the EMC check's offer of a second hinge loop until it has none left: a shipped example
+/// does not cross classes that need separation in one loom. A door with no room for another loop
+/// keeps the warning.
+fn split_hinge_loops(tx: &mut Tx<'_>, cab: novo_core::StructureId) -> ModelResult<()> {
+    for _ in 0..HINGE_LOOPS_MAX {
+        let offer = novo_emc::project::analyse_project(tx.project())
+            .findings
+            .iter()
+            .flat_map(|f| f.fixes.iter())
+            .find(|f| matches!(f, novo_emc::Fix::AddHingeLoop { plate, .. } if *plate == cab.raw()))
+            .cloned();
+        let Some(fix) = offer else { break };
+        if novo_emc::project::apply(tx, &fix).is_err() {
+            break;
+        }
+    }
     Ok(())
 }
 
@@ -998,6 +1020,8 @@ pub(crate) fn add_door_passage(
 const PASSAGE_SLACK_MM: f64 = 30.0;
 /// How many places spread over the plate are weighed for a door opening.
 const PASSAGE_TRIES: usize = 8;
+/// More hinge loops than this on one door are not tried.
+const HINGE_LOOPS_MAX: usize = 4;
 
 /// The section's main busbar: copper, three bars of 30 x 10 mm, rated `amps`, on the first free
 /// place of the plate (the place the Cabinet workspace's Add busbar picks). Sections that all carry
