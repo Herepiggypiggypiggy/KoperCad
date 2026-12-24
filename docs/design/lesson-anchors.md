@@ -68,6 +68,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `calc.tab.sccr`: {ui:calc.tab.sccr} shows **Panel SCCR tab**
 - `calc.tab.starters`: {ui:calc.tab.starters} shows **Motor starters tab**
 - `cogs.add_examples`: {ui:cogs.add_examples} shows **Add examples**
+- `cogs.allow`: {ui:cogs.allow} shows **Allow**
 - `cogs.import`: {ui:cogs.import} shows **Import…**
 - `commissioning.fail`: {ui:commissioning.fail} shows **Fail button**
 - `commissioning.field_export`: {ui:commissioning.field_export} shows **Export field results item**

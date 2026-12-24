@@ -396,6 +396,13 @@ fn a_reopened_project_runs_its_embedded_cog_without_a_library_and_a_hostile_file
     assert_eq!(d.app.wb.live.cogs.pending.len(), 1);
     assert!(d.app.wb.live.cogs.window, "the Cogs window opens to ask");
     assert_eq!(d.app.wb.live.cogs.bench_mut().issues().len(), 1);
+    // Live folds Setup, so the question stands outside it: the button must be on screen.
+    d.frame();
+    d.frame();
+    assert!(
+        d.app.learn_drawn("cogs.allow").is_some(),
+        "Allow is not drawn"
+    );
     let id = d.app.wb.live.cogs.pending[0].1.clone();
     d.app.wb.live.cogs.folder = None; // no trust file is written by the test
     d.app.wb.live.cogs.allow(&id);

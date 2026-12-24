@@ -600,6 +600,54 @@ two-crane-runway	9 Heat and airflow	done
 two-crane-runway	10 Simulation	done
 two-crane-runway	11 Norms and checks	done
 two-crane-runway	12 Outputs and teaching	done
+ahu-electric-heater	G-build	done
+ahu-electric-heater	G-checks	done
+ahu-electric-heater	G-wiring	done
+ahu-electric-heater	G-parts	done
+ahu-electric-heater	G-cabinet	done
+ahu-electric-heater	G-heat	done
+ahu-electric-heater	G-sim	done
+ahu-electric-heater	G-plc	n/a
+ahu-electric-heater	G-golden	done
+ahu-electric-heater	G-outputs	done
+ahu-electric-heater	G-visual	partial
+ahu-electric-heater	G-docs	done
+ahu-electric-heater	1 Structure	done
+ahu-electric-heater	2 Pages	partial
+ahu-electric-heater	3 Symbols and devices	done
+ahu-electric-heater	4 Wiring	done
+ahu-electric-heater	5 Terminals and cables	done
+ahu-electric-heater	6 PLC and I/O	n/a
+ahu-electric-heater	7 Parts	done
+ahu-electric-heater	8 Cabinet	done
+ahu-electric-heater	9 Heat and airflow	done
+ahu-electric-heater	10 Simulation	done
+ahu-electric-heater	11 Norms and checks	done
+ahu-electric-heater	12 Outputs and teaching	done
+ahu-water-coil	G-build	done
+ahu-water-coil	G-checks	done
+ahu-water-coil	G-wiring	done
+ahu-water-coil	G-parts	done
+ahu-water-coil	G-cabinet	done
+ahu-water-coil	G-heat	done
+ahu-water-coil	G-sim	done
+ahu-water-coil	G-plc	n/a
+ahu-water-coil	G-golden	done
+ahu-water-coil	G-outputs	done
+ahu-water-coil	G-visual	partial
+ahu-water-coil	G-docs	done
+ahu-water-coil	1 Structure	done
+ahu-water-coil	2 Pages	partial
+ahu-water-coil	3 Symbols and devices	done
+ahu-water-coil	4 Wiring	done
+ahu-water-coil	5 Terminals and cables	done
+ahu-water-coil	6 PLC and I/O	n/a
+ahu-water-coil	7 Parts	done
+ahu-water-coil	8 Cabinet	done
+ahu-water-coil	9 Heat and airflow	done
+ahu-water-coil	10 Simulation	done
+ahu-water-coil	11 Norms and checks	done
+ahu-water-coil	12 Outputs and teaching	done
 booster-set	G-build	done
 booster-set	G-checks	done
 booster-set	G-wiring	done
@@ -672,3 +720,27 @@ sump-pit-duplex	9 Heat and airflow	done
 sump-pit-duplex	10 Simulation	done
 sump-pit-duplex	11 Norms and checks	done
 sump-pit-duplex	12 Outputs and teaching	done
+treatment-skid	G-build	done
+treatment-skid	G-checks	done
+treatment-skid	G-wiring	done
+treatment-skid	G-parts	done
+treatment-skid	G-cabinet	done
+treatment-skid	G-heat	done
+treatment-skid	G-sim	done
+treatment-skid	G-plc	n/a
+treatment-skid	G-golden	done
+treatment-skid	G-outputs	done
+treatment-skid	G-visual	partial
+treatment-skid	G-docs	done
+treatment-skid	1 Structure	done
+treatment-skid	2 Pages	partial
+treatment-skid	3 Symbols and devices	done
+treatment-skid	4 Wiring	done
+treatment-skid	5 Terminals and cables	done
+treatment-skid	6 PLC and I/O	n/a
+treatment-skid	7 Parts	done
+treatment-skid	8 Cabinet	done
+treatment-skid	9 Heat and airflow	done
+treatment-skid	10 Simulation	done
+treatment-skid	11 Norms and checks	done
+treatment-skid	12 Outputs and teaching	done
