@@ -53,16 +53,29 @@ pub fn is_crane_kit_symbol(id: &str) -> bool {
     CRANE_KIT_SYMBOLS.lines().any(|l| l.trim() == id)
 }
 
-/// The analog loop symbols of the PLC kit (3 and 4-wire transmitter, signal isolator). Like the
-/// junction columns they come after every other symbol, so no other symbol changes cell.
-fn is_late_symbol(id: &str) -> bool {
-    [
+/// The analog loop symbols of the PLC kit, in the order they came. Like the junction columns they
+/// come after every other symbol, and each batch after the one before, so no symbol changes cell.
+const LATE_SYMBOLS: [&[&str]; 2] = [
+    &[
         "/transmitter_3wire",
         "/transmitter_4wire",
         "/signal_isolator",
-    ]
-    .iter()
-    .any(|end| id.ends_with(end))
+    ],
+    &[
+        "/analog_input_pair",
+        "/rtd_2wire",
+        "/rtd_3wire",
+        "/rtd_4wire",
+        "/thermocouple",
+    ],
+];
+
+/// 0 for an ordinary symbol, else the batch of [`LATE_SYMBOLS`] it belongs to.
+fn late_batch(id: &str) -> usize {
+    LATE_SYMBOLS
+        .iter()
+        .position(|b| b.iter().any(|end| id.ends_with(end)))
+        .map_or(0, |i| i + 1)
 }
 
 /// The point symbols of floor plan pages (ids, one per line). They are not part of the general
@@ -103,7 +116,7 @@ fn library_ids(b: &Builder<'_, '_>, crane: bool) -> Vec<String> {
         .filter(|id| !is_installation_symbol(id))
         .filter(|id| !WIDE_SYMBOLS.contains(&id.as_str()))
         .collect();
-    ids.sort_by_key(|id| (is_late_symbol(id), id.contains("/junction_col_")));
+    ids.sort_by_key(|id| (late_batch(id), id.contains("/junction_col_")));
     ids
 }
 
@@ -694,7 +707,7 @@ pub fn matrix(doc: &mut Document) -> Result<Vec<PageId>> {
         // their neighbours (the same reason junction columns are not packed in `crane_matrix`).
         let dense: Vec<String> = ids
             .iter()
-            .filter(|id| !is_late_symbol(id))
+            .filter(|id| late_batch(id) == 0)
             .cloned()
             .collect();
         for pitch in [32.0, 24.0, 16.0, 10.0] {

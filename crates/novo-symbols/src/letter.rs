@@ -350,6 +350,7 @@ mod tests {
             ("sensor.rain", Some("B")),
             ("sensor.smoke", Some("B")),
             ("sensor.temperature.rtd", Some("B")),
+            ("sensor.temperature.thermocouple", Some("B")),
             ("sensor.transmitter", Some("B")),
             ("sensor.visibility", Some("B")),
             ("sensor.wind", Some("B")),
