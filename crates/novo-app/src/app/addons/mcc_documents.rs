@@ -77,4 +77,50 @@ The articles are those of the project; values come from the parts, a blank cell 
         self.wb.addons.sizing_title = Some("Lineup documents");
         self.wb.addons.sizing_report = Some(report);
     }
+
+    /// The way back from Excel: a feeder schedule file becomes a new lineup through the same path
+    /// as the configurator's table. A file that cannot be read or drawn is refused in words.
+    pub(super) fn run_mcc_lineup_import(&mut self, get: &dyn Fn(&str) -> serde_json::Value) {
+        use novo_examples::lineup::{SupplyInput, feeder_rows_from_table};
+        let path = get("file")
+            .as_str()
+            .unwrap_or("")
+            .trim()
+            .trim_matches('"')
+            .to_owned();
+        if path.is_empty() {
+            self.message(
+                Level::Info,
+                "Type the path of the feeder schedule file first.",
+            );
+            return;
+        }
+        let bytes = match std::fs::read(&path) {
+            Ok(b) => b,
+            Err(e) => {
+                self.message(Level::Error, format!("Could not read {path}: {e}"));
+                return;
+            }
+        };
+        let rows = novo_reports::lineup_docs::read_table(&bytes)
+            .and_then(|t| feeder_rows_from_table(&t).map_err(|e| e.0));
+        let rows = match rows {
+            Ok(r) => r,
+            Err(why) => {
+                self.message(
+                    Level::Error,
+                    format!("The feeder schedule could not be used: {why}"),
+                );
+                return;
+            }
+        };
+        let supply = SupplyInput {
+            id: "mcc-lineup".into(),
+            name: "Motor control centre (imported)".into(),
+            plant: "=MCC".into(),
+            short_circuit_ka: get("short_circuit_ka").as_f64().unwrap_or(25.0),
+            diversity: get("diversity").as_f64().unwrap_or(0.7),
+        };
+        self.new_mcc_lineup(&rows, &supply);
+    }
 }
