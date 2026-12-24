@@ -162,6 +162,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "calc.tab.sccr",
     "calc.tab.starters",
     "cogs.add_examples",
+    "cogs.allow",
     "cogs.import",
     "commissioning.fail",
     "commissioning.field_export",
