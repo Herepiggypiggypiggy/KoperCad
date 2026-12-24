@@ -5,7 +5,7 @@ page list under the folder "Contents and reports", are not drawn by hand, follow
 report needs more than one sheet (DESIGN.md section 8).
 
 Project: the pump starter (Gate 1 fixture) polished, with its generated pages (`crates/novo-tests/tests/lessons/documents.rs`). Start = 2 drawn
-pages + 6 generated pages (sheets 0a 0b 10 20 30 40 50a 50b). Finished = the same plus an unwired green lamp -P1.
+pages + 6 generated pages (sheets 0a 0b 10 20 30 40 50). Finished = the same plus an unwired green lamp -P1.
 
 Verification: `crates/novo-app/src/app/lesson/verify_outputs_tests.rs` (`generated_pages_every_step_works_from_its_own_start`, `..._solve_scripts_replay`,
 `the_menu_routes_and_the_page_list_click_work`). The first drives every instruction from the start project.
@@ -18,7 +18,7 @@ Verified path per step
 - place-lamp: palette place field "lamp green" + click at 104/168 mm (test: `palette_place`, real pointer click); the lamp is `=A1+CAB-P1`.
 - open-device-list: Page Down twice (10 Bill of materials, 20 Device list).
 - new-row: device list row 5 = lamp, column "Drawn at" `=A1+CAB/2.3` (asserted), pointers y=59.
-- sheet-names: sheets 0a 0b 10a 10b 20 30 40 50a 50b after the lamp (asserted).
+- sheet-names: sheets 0a 0b 10a 10b 20 30 40 50 after the lamp (asserted).
 - what-you-edit: Rename and Delete page are off for generated pages (outline_tree.rs).
 
 Fixed since the first version: open-outline was true on a wide window (now a different first action: open the contents page); the page tree and the

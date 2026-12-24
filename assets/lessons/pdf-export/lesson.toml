@@ -161,11 +161,11 @@ title_nl = "Controleer de bladwijzers"
 # latest revision. If design checks still have problems a "Design checks"
 # page is appended (pdf.rs checks_appendix).
 text = """
-In the PDF viewer the bookmark panel lists every page: **1  Main circuit**, **2  Control circuit**, then the written sheets such as **50b  Cable diagram**.
+In the PDF viewer the bookmark panel lists every page: **1  Main circuit**, **2  Control circuit**, then the written sheets such as **50  Cable diagram**.
 A dot in front of a page means it changed since the last issue. If the drawing still has problems, a **Design checks** page follows at the end.
 """
 text_nl = """
-In de PDF-lezer toont het bladwijzerpaneel elke pagina: **1  Main circuit**, **2  Control circuit**, daarna de geschreven bladen zoals **50b  Cable diagram**.
+In de PDF-lezer toont het bladwijzerpaneel elke pagina: **1  Main circuit**, **2  Control circuit**, daarna de geschreven bladen zoals **50  Cable diagram**.
 Een stip voor een pagina betekent: gewijzigd sinds de laatste uitgifte. Zijn er nog problemen in de tekening, dan volgt achteraan een pagina **Design checks**.
 """
 

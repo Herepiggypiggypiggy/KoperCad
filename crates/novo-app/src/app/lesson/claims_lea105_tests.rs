@@ -91,7 +91,7 @@ fn the_starter_reports_one_warning_and_three_infos_as_first_checks_says() {
 }
 
 #[test]
-fn the_contents_lists_twelve_pages_and_thirteen_after_a_new_page() {
+fn the_contents_lists_ten_pages_and_eleven_after_a_new_page() {
     let (_dir, mut d) = example_with_checks();
     let toc = report(&d, "toc");
     let rows = texts(&toc);
@@ -99,15 +99,15 @@ fn the_contents_lists_twelve_pages_and_thirteen_after_a_new_page() {
     assert_eq!(
         pages,
         [
-            "0", "1", "2", "10a", "10b", "20", "30", "40a", "40b", "50a", "50b", "50c"
+            "0", "1", "2", "10a", "10b", "20", "30", "40a", "40b", "50"
         ],
-        "12 pages: 1 and 2 drawn, the rest written"
+        "10 pages: 1 and 2 drawn, the rest written"
     );
     let ctx = d.ctx.clone();
     d.app.run_command(&ctx, "page.new", None);
     d.frame();
     let rows = texts(&report(&d, "toc"));
-    assert_eq!(rows.len(), 13, "13 pages after adding one");
+    assert_eq!(rows.len(), 11, "11 pages after adding one");
     assert!(
         rows.iter().any(|r| r[0] == "1a"),
         "the new page is 1a: {rows:?}"
