@@ -452,7 +452,19 @@ struct RawPage {
     devices: Vec<DeviceRow>,
 }
 
-/// Builds the pages of all instances, sorted by function code (then crane, then template order),
+/// The page groups that open a crane's drawing set, the incoming supply first and then the control
+/// supply. Every other group follows by its code.
+pub(super) const GROUPS_FIRST: [&str; 2] = ["WSUP", "WCTL"];
+
+fn group_rank(function: &str) -> usize {
+    let code = function.trim_start_matches('=');
+    GROUPS_FIRST
+        .iter()
+        .position(|g| *g == code)
+        .unwrap_or(GROUPS_FIRST.len())
+}
+
+/// Builds the pages of all instances, sorted by [`GROUPS_FIRST`], then function code, crane and template order,
 /// numbered from 1, devices tagged by page and column, interruption points paired.
 pub fn build_pages(
     set: &ModuleSet,
@@ -687,7 +699,8 @@ pub fn build_pages(
         }
     }
     // Stable sort keeps template order inside one function code and crane.
-    raw.sort_by(|a, b| (&a.page.function, a.page.crane).cmp(&(&b.page.function, b.page.crane)));
+    let key = |p: &Page| (group_rank(&p.function), p.function.clone(), p.crane);
+    raw.sort_by_key(|r| key(&r.page));
     let mut out = Vec::with_capacity(raw.len());
     let mut all_points: Vec<Point> = Vec::new();
     let mut point_scope: Vec<(u32, u32)> = Vec::new();

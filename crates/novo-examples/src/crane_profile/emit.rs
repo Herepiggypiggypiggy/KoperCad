@@ -747,6 +747,10 @@ pub fn emit(
             .entry(novo_reports::front_keys::CONTROL.to_owned())
             .or_insert_with(|| v.replace("V_", " V "));
     }
+    // The program sorts pages by group code; this keeps the supply in front, as numbered.
+    properties
+        .entry(novo_core::PAGE_GROUP_ORDER.to_owned())
+        .or_insert_with(|| super::pages::GROUPS_FIRST.join(","));
     // The design report travels with the project; a generated page lays it out.
     properties
         .entry(novo_reports::DESIGN_REPORT_PROPERTY.to_owned())
