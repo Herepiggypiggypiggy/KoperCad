@@ -549,6 +549,7 @@ const BLOCKS: &[(&str, &[&[&str]])] = &[
             &["proposal.accept", "proposal.accept_all"],
             &[
                 "draw.tidy",
+                "draw.tidy_page",
                 "edit.move_to_page",
                 "edit.snap_to_grid",
                 "xref.link",

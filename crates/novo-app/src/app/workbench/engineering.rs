@@ -26,6 +26,8 @@ pub(crate) struct EngineeringWindows {
     pub(in crate::app) number_prompt: Option<String>,
     /// The Renumber devices window, while it is open.
     pub(in crate::app) device_renumber: Option<crate::app::device_renumber::DeviceRenumber>,
+    /// The Tidy page window, while it is open.
+    pub(in crate::app) tidy_page: Option<crate::app::tidy_page::TidyPage>,
     /// The Move to page window, while it is open.
     pub(in crate::app) move_to_page: Option<crate::app::move_to_page::MoveToPage>,
     /// The net trace window (`net.trace`), while it is open.

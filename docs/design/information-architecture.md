@@ -33,6 +33,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `device.create` | Create custom device | Draw |  |
 | `draw.text` | Add text | Draw | Shift+T |
 | `draw.tidy` | Tidy routes | Draw |  |
+| `draw.tidy_page` | Tidy page | Draw |  |
 | `edit.move_to_page` | Move to page | Draw |  |
 | `edit.mirror` | Mirror | Edit | X |
 | `edit.reset_note` | Reset note position | Draw |  |

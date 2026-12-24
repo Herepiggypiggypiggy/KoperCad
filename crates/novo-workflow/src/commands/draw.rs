@@ -333,6 +333,22 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
     ),
     verb(
         cmd(
+            "draw.tidy_page",
+            "Tidy page...",
+            "Draw",
+            &[
+                "straighten",
+                "line up",
+                "align",
+                "even spacing",
+                "clean up drawing",
+            ],
+            Needs::Page,
+        ),
+        &["tidy page"],
+    ),
+    verb(
+        cmd(
             "edit.move_to_page",
             "Move to page...",
             "Draw",
