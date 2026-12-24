@@ -15,14 +15,14 @@ wait 5
 click_device -Q1
 wait 8
 shot 02-picked
-scroll 1750 850 -300 line
+scroll 1750 800 -900
 wait 8
-click_text "Calculation inputs"
+click 1662 997
 wait 10
-scroll 1750 850 -4 line
+scroll 1750 800 -300
 wait 8
 shot 03-inspector
-click 1731 848
+click 1787 567
 key ctrl+a
 text "10"
 key Enter
@@ -33,7 +33,7 @@ wait 15
 click_text "Simulate"
 wait 15
 shot 04-simulate-menu
-click 270 477
+click_text "Protection: curves, selectivity, rating"
 wait 25
 shot 04-protection-open
 wait 120
@@ -44,19 +44,23 @@ wait 120
 click_text "Next"
 wait 4
 shot 07-rated-16-card
-click 1785 837
+click 1787 541
 key ctrl+a
 text "16"
 key Enter
 wait 20
+expect "MPCB class 10 @ 16"
+# The lesson card says "Fails" too, so also need the verdict rows: two labels that read just "Fails".
 expect "Fails"
+move_text "Fails" #2
 shot 07-rated-16-typed
-click 1785 853
+click 1787 557
 key ctrl+a
 text "6"
 key Enter
 wait 20
-expect "OK"
+expect "MPCB class 10 @ 6"
+expect_not "Fails"
 shot 08-rated-6-typed
 expect "What you can do now"
 shot 09-done

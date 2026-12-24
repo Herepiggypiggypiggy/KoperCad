@@ -55,6 +55,14 @@ fn tally_text(r: &ComplianceReport, set: StandardSet) -> String {
     parts.join(", ")
 }
 
+/// A clause number as numbers, so `7.8` sorts before `13.2.1` (B5-72).
+fn clause_key(clause: &str) -> Vec<u32> {
+    clause
+        .split('.')
+        .map(|p| p.trim().parse::<u32>().unwrap_or(u32::MAX))
+        .collect()
+}
+
 /// The report as `(bold, text)` lines for a printed appendix. Empty when no
 /// standard is selected.
 pub fn lines(project: &Project, report: &ComplianceReport) -> Vec<(bool, String)> {
@@ -70,7 +78,9 @@ pub fn lines(project: &Project, report: &ComplianceReport) -> Vec<(bool, String)
         out.push((true, format!("{}: {}", set.short(), set.title())));
         out.push((false, format!("Edition: {}", set.edition())));
         out.push((false, tally_text(report, *set)));
-        for r in report.of(*set) {
+        let mut rules: Vec<_> = report.of(*set).collect();
+        rules.sort_by_cached_key(|r| clause_key(r.rule.clause));
+        for r in rules {
             out.push((
                 false,
                 format!(
@@ -323,4 +333,19 @@ pub fn to_csv(project: &Project, report: &ComplianceReport) -> String {
         }
     }
     csv
+}
+
+#[cfg(test)]
+mod clause_order_tests {
+    use super::clause_key;
+
+    #[test]
+    fn clauses_sort_by_number_not_by_text() {
+        let mut v = vec!["13.2.1", "7.8", "5.3", "9.4.3.1", "7.7", "12.4", "17.1"];
+        v.sort_by_cached_key(|c| clause_key(c));
+        assert_eq!(
+            v,
+            ["5.3", "7.7", "7.8", "9.4.3.1", "12.4", "13.2.1", "17.1"]
+        );
+    }
 }

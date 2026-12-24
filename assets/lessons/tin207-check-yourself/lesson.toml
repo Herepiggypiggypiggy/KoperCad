@@ -29,13 +29,13 @@ how = ["Which wire of the loop breaks the stop?"]
 how_nl = ["Welke draad van de lus breekt de stop?"]
 expect = { predicted = true }
 pause = true
-solve = [ { choose = 0 } ]
+solve = [ { choose = 1 } ]
 [step.predict]
-options = ["Nothing: the stop signal can no longer arrive", "The machine stops anyway", "The machine stops, and the fault shows"]
-options_nl = ["Niets: het stopsignaal kan niet meer aankomen", "De machine stopt toch", "De machine stopt en de storing wordt getoond"]
-answer = 0
-why = "A stop that works by closing a contact depends on every wire in its path being whole. A break contact works the other way round: a cut wire looks like a pressed button and stops the machine. That is why the emergency stop must be a break contact, and the report checks it."
-why_nl = "Een noodstop met een sluitcontact dat sluit om te stoppen hangt ervan af dat elke draad in het pad heel is. Een verbreekcontact werkt andersom: een gebroken draad lijkt op een ingedrukte knop en stopt de machine. Daarom moet de noodstop een verbreekcontact zijn, en het rapport controleert dat."
+options = ["The machine stops anyway, because a cut wire looks like a pressed button", "Nothing happens: the stop signal can no longer arrive", "The machine stops, and the fault shows on the panel"]
+options_nl = ["De machine stopt toch, want een doorgesneden draad lijkt op een ingedrukte knop", "Er gebeurt niets: het stopsignaal kan niet meer aankomen", "De machine stopt en de storing wordt op het paneel getoond"]
+answer = 1
+why = "A stop that works by closing a contact depends on every wire in its path being whole. A break contact works the other way round: a cut wire looks like a pressed button and stops the machine. That is why the stop must be a break contact. The first answer describes a break contact, but this stop closes to stop, so the cut wire cannot work the same way. Showing the fault would need extra monitoring that this circuit does not have."
+why_nl = "Een stop die werkt door een contact te sluiten hangt ervan af dat elke draad in zijn pad heel is. Een verbreekcontact werkt andersom: een doorgesneden draad lijkt op een ingedrukte knop en stopt de machine. Daarom moet de stop een verbreekcontact zijn. Het eerste antwoord beschrijft een verbreekcontact, maar deze stop sluit om te stoppen, dus de doorgesneden draad kan niet hetzelfde doen. Een storingsmelding zou extra bewaking vragen die dit circuit niet heeft."
 
 [[step]]
 id = "first"
@@ -65,13 +65,13 @@ how = ["Think about which element sits across the contact."]
 how_nl = ["Denk aan welk element over het contact staat."]
 expect = { predicted = true }
 pause = true
-solve = [ { choose = 0 } ]
+solve = [ { choose = 1 } ]
 [step.predict]
-options = ["It fails: a button across the contact overrides the stop", "It passes: the button is a normal operating device", "It does not judge such a button"]
-options_nl = ["Hij faalt: een knop over het contact overrult de stop", "Hij slaagt: de knop is een gewoon bedieningsapparaat", "Hij beoordeelt zo'n knop niet"]
-answer = 0
-why = "The rule looks for a two-terminal switching element wired across the emergency stop contact. A button there would let a start command override the stop, which the emergency stop must never allow."
-why_nl = "De regel zoekt een schakelend element met twee klemmen dat over het noodstopcontact staat. Een knop daar laat een startopdracht de stop overrulen, en dat mag een noodstop nooit toestaan."
+options = ["It passes: the button is a normal operating device", "It fails: a button across the contact overrides the stop", "It does not judge such a button, only switches and relays"]
+options_nl = ["Het slaagt: de knop is een gewoon bedieningstoestel", "Het faalt: een knop over het contact heen overheerst de stop", "Het beoordeelt zo'n knop niet, alleen schakelaars en relais"]
+answer = 1
+why = "The rule looks for a two-terminal switching element wired across the emergency stop contact. A button there would let a start command override the stop, which the emergency stop must never allow. It is not exempt for being an operating device: that is exactly the kind of device the rule is about. And the check does judge it, because it reads the drawing for anything wired across the contact."
+why_nl = "De regel zoekt naar een schakelelement met twee klemmen dat over het noodstopcontact is geschakeld. Een knop daar zou een startopdracht de stop laten overheersen, wat een noodstop nooit mag toestaan. Hij is niet vrijgesteld omdat het een bedieningstoestel is: dat is precies het soort toestel waar de regel over gaat. En de controle beoordeelt hem wel, want ze leest de tekening op alles wat over het contact is geschakeld."
 
 [[step]]
 id = "category"
@@ -83,13 +83,13 @@ how = ["Which document decides it?"]
 how_nl = ["Welk document beslist het?"]
 expect = { predicted = true }
 pause = true
-solve = [ { choose = 0 } ]
+solve = [ { choose = 2 } ]
 [step.predict]
-options = ["From the risk assessment of the machine", "From the default in the program", "From the colour of the button"]
-options_nl = ["Uit de risicobeoordeling van de machine", "Uit de standaardwaarde van het programma", "Uit de kleur van de knop"]
-answer = 0
-why = "Category 0 removes the power at once and category 1 stops under control first. Which one is safe depends on the machine, for instance whether removing the power at once drops a load. That is a result of the risk assessment, so the program asks and never fills it in."
-why_nl = "Categorie 0 haalt de energie direct weg en categorie 1 stopt eerst gecontroleerd. Welke veilig is hangt van de machine af, bijvoorbeeld of het direct wegnemen van de energie een last laat vallen. Dat volgt uit de risicobeoordeling, dus het programma vraagt het en vult het nooit zelf in."
+options = ["From the default in the program, which assumes category 1", "From the colour of the button", "From the risk assessment of the machine"]
+options_nl = ["Uit de standaardwaarde van het programma, die categorie 1 aanneemt", "Uit de kleur van de knop", "Uit de risicobeoordeling van de machine"]
+answer = 2
+why = "Category 0 removes the power at once and category 1 stops under control first. Which one is safe depends on the machine, for instance whether removing the power at once drops a load. That is a result of the risk assessment, not of the drawing. The program does not assume a category for you, and a red button says nothing about how the machine must stop."
+why_nl = "Categorie 0 haalt de stroom meteen weg en categorie 1 stopt eerst gecontroleerd. Welke veilig is hangt van de machine af, bijvoorbeeld of het meteen wegnemen van de stroom een last laat vallen. Dat is een uitkomst van de risicobeoordeling, niet van de tekening. Het programma neemt geen categorie voor je aan en een rode knop zegt niets over hoe de machine moet stoppen."
 
 [[step]]
 id = "proof"
@@ -101,13 +101,13 @@ how = ["Say what the report can and cannot see."]
 how_nl = ["Zeg wat het rapport wel en niet kan zien."]
 expect = { predicted = true }
 pause = true
-solve = [ { choose = 0 } ]
+solve = [ { choose = 1 } ]
 [step.predict]
-options = ["That the drawing meets the rules it can read, not that the stop works", "That the emergency stop works on the machine", "That the machine is safe"]
-options_nl = ["Dat de tekening de regels haalt die hij kan lezen, niet dat de stop werkt", "Dat de noodstop op de machine werkt", "Dat de machine veilig is"]
-answer = 0
-why = "The rules read the drawing: a break contact, nothing across it, a station, a label. They do not see the wiring on the machine, the stopping time, the logic of a safety relay or the risk. A passing report assists the engineer; it does not certify."
-why_nl = "De regels lezen de tekening: een verbreekcontact, niets erover, een bedieningsplaats, een label. Ze zien de bedrading op de machine niet, de stoptijd, de logica van een veiligheidsrelais of het risico. Een geslaagd rapport helpt de ingenieur; het certificeert niet."
+options = ["That the emergency stop works as built on the machine", "That the drawing meets the rules it can check", "That the machine is safe to run"]
+options_nl = ["Dat de noodstop zoals gebouwd op de machine werkt", "Dat de tekening voldoet aan de regels die ze kan controleren", "Dat de machine veilig te gebruiken is"]
+answer = 1
+why = "The rules read the drawing: a break contact, nothing across it, a station, a label. They do not see the wiring on the machine, the stopping time, the logic of a safety relay or the risk. A passing report is a good sign about the drawing and nothing more. It does not prove the stop works on the machine, and it does not make the machine safe."
+why_nl = "De regels lezen de tekening: een verbreekcontact, niets erover, een station, een label. Ze zien de bedrading op de machine niet, de stoptijd, de logica van een veiligheidsrelais of het risico. Een geslaagd rapport is een goed teken over de tekening en niets meer. Het bewijst niet dat de stop op de machine werkt en het maakt de machine niet veilig."
 
 [[step]]
 id = "done"
