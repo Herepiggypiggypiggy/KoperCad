@@ -346,10 +346,18 @@ pub fn lineup_from_rows(rows: &[FeederRow], supply: &SupplyInput) -> Result<From
                     }
                 }
             }
-            ("reversing" | "soft", _) => {
+            ("soft", kw) => match sizing::kind(Starter::Soft, kw) {
+                Some(kind) => kind,
+                None => {
+                    return Err(LineupError(format!(
+                        "{at}: {kw} kW is not a standard motor size; the planning model sizes {} kW",
+                        sizing::sizes_text()
+                    )));
+                }
+            },
+            ("reversing", _) => {
                 return Err(LineupError(format!(
-                    "{at}: the {} starter is not built yet (direct-on-line and drive are)",
-                    r.starter
+                    "{at}: the reversing starter is not built yet (direct-on-line, soft starter, star-delta and drive are)"
                 )));
             }
             ("star-delta", 11.0) if sectioned => star_delta_11(),

@@ -67,7 +67,8 @@ struct Size {
     cable_screened: Article,
     /// Seven cores (six motor terminals and PE) for a star-delta feeder.
     cable_sd: Article,
-    keys: [&'static str; 7],
+    soft: Article,
+    keys: [&'static str; 8],
 }
 
 fn leak(text: String) -> &'static str {
@@ -178,6 +179,16 @@ fn build(i: usize) -> Size {
         loss_w: 0.0,
         props: vec![],
     };
+    let soft = Article {
+        id: format!("SOFT-{id}KW-400V"),
+        description: format!(
+            "Soft starter {} kW, 400 V, voltage ramp with bypass (planning value, to be checked)",
+            num(kw)
+        ),
+        size: drive_size,
+        loss_w: 2.0 * kw,
+        props: vec![("rated_power_kw", kw)],
+    };
     let cable_sd = Article {
         id: format!("CABLE-7G{}", num(mm2)),
         description: format!(
@@ -196,6 +207,7 @@ fn build(i: usize) -> Size {
         leak(format!("{ART}{}", cable.id)),
         leak(format!("{ART}{}", cable_screened.id)),
         leak(format!("{ART}{}", cable_sd.id)),
+        leak(format!("{ART}{}", soft.id)),
     ];
     Size {
         kw,
@@ -208,6 +220,7 @@ fn build(i: usize) -> Size {
         cable,
         cable_screened,
         cable_sd,
+        soft,
         keys,
     }
 }
@@ -251,6 +264,15 @@ pub fn kind(starter: Starter, kw: f64) -> Option<FeederKind> {
             motor: s.keys[2],
             cable: s.keys[5],
             drive: Some(s.keys[3]),
+            motor_mm2: s.mm2,
+        }),
+        Starter::Soft => Some(FeederKind {
+            starter,
+            mpcb: s.keys[0],
+            contactor: s.keys[1],
+            motor: s.keys[2],
+            cable: s.keys[4],
+            drive: Some(s.keys[7]),
             motor_mm2: s.mm2,
         }),
         Starter::StarDelta => Some(FeederKind {
@@ -314,6 +336,7 @@ pub(super) fn register(s: &mut Draft, kinds: &[&FeederKind]) {
                 &size.cable,
                 &size.cable_screened,
                 &size.cable_sd,
+                &size.soft,
             ][size.keys.iter().position(|k| *k == key).unwrap_or(0)];
             if s.articles.iter().any(|x| x.id == a.id) {
                 continue;

@@ -206,7 +206,7 @@ fn spares_and_unbuilt_options_are_said_in_plain_words() {
         |rows: Vec<lineup::FeederRow>| lineup::lineup_from_rows(&rows, &supply()).unwrap_err().0;
     assert!(err(vec![row("M", 1, 5.0, "dol")]).contains("standard motor size"));
     assert!(err(vec![row("M", 1, 45.0, "dol")]).contains("standard motor size"));
-    assert!(err(vec![row("M", 1, 4.0, "soft")]).contains("not built yet"));
+    assert!(err(vec![row("M", 1, 4.0, "reversing")]).contains("not built yet"));
     assert!(err(vec![row("M", 1, 11.0, "star-delta")]).contains("sections"));
     assert!(err(vec![row("M", 0, 4.0, "dol")]).contains("count"));
     assert!(err(vec![]).contains("at least one feeder"));
@@ -435,4 +435,24 @@ fn star_delta_feeders_come_in_every_standard_size_not_only_11_kw() {
     .unwrap_err()
     .0
     .contains("standard motor size"));
+}
+
+#[test]
+fn a_soft_starter_feeder_is_drawn_with_the_soft_starter_between_contactor_and_motor() {
+    let got = lineup::lineup_from_rows(
+        &[row("Crusher", 1, 15.0, "soft"), row("Fan", 1, 4.0, "dol")],
+        &supply(),
+    )
+    .unwrap();
+    got.lineup.check().unwrap();
+    let spec = got.lineup.build_spec().unwrap();
+    assert!(spec.articles.iter().any(|a| a.id == "SOFT-15KW-400V"));
+    let mut doc = Document::default();
+    novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+    let soft = doc
+        .project()
+        .symbols()
+        .filter(|s| s.symbol.0 == "iec/drives/soft_starter")
+        .count();
+    assert_eq!(soft, 1, "one soft starter symbol for the one soft feeder");
 }

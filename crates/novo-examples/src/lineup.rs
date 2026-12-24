@@ -41,6 +41,10 @@ pub enum Starter {
     Dol,
     /// Frequency drive behind the line contactor, screened motor cable.
     Drive,
+    /// Soft starter behind the line contactor: voltage ramp, unscreened motor cable. The unit is
+    /// kept in [`FeederKind::drive`] (the article of the device that sits between the contactor
+    /// and the motor).
+    Soft,
     /// Star-delta starter: mains, star and delta contactors with a changeover timer, six motor
     /// terminals. It takes a power page and a control page of its own.
     StarDelta,
@@ -930,6 +934,69 @@ fn power_column(
             );
         }
         (cable, vec!["BK", "BN", "GY", "GNYE"], vec![])
+    } else if starter == Starter::Soft {
+        let u = s.sym(
+            page,
+            "iec/drives/soft_starter",
+            (x0, 120.0),
+            s.tag(&format!("U{n}")),
+        );
+        for (i, pin) in ["1L1", "3L2", "5L3"].iter().enumerate() {
+            s.wire(
+                page,
+                &format!("{k}:{}", 2 * i + 2),
+                &format!("{u}:{pin}"),
+                mm2_in,
+                &[],
+                None,
+            );
+        }
+        let fpe = s.feed(page, "PE", (x0 + 24.0, 100.0), true);
+        let ty = 168.0;
+        let mut t: Vec<String> = "UVW"
+            .chars()
+            .enumerate()
+            .map(|(i, c)| {
+                s.term(
+                    page,
+                    strip,
+                    &format!("{n}{c}"),
+                    (x0 + 8.0 * i as f64, ty),
+                    false,
+                )
+            })
+            .collect();
+        t.push(s.term(page, strip, &format!("{n}PE"), (x0 + 24.0, ty), true));
+        let m = s.sym(page, "iec/motors/motor_3ph", (x0, 224.0), motor_tag);
+        for (i, pin) in ["2T1", "4T2", "6T3"].iter().enumerate() {
+            s.wire(
+                page,
+                &format!("{u}:{pin}"),
+                &format!("{}:1", t[i]),
+                mm2_motor,
+                &[],
+                None,
+            );
+        }
+        s.wire(
+            page,
+            &format!("{fpe}:1"),
+            &format!("{}:1", t[3]),
+            mm2_motor,
+            &[(x0 + 24.0, 140.0)],
+            None,
+        );
+        for (i, pin) in ["U1", "V1", "W1", "PE"].iter().enumerate() {
+            s.wire(
+                page,
+                &format!("{}:2", t[i]),
+                &format!("{m}:{pin}"),
+                mm2_motor,
+                &[],
+                Some(&cable),
+            );
+        }
+        (cable, vec!["BK", "BN", "GY", "GNYE"], vec![])
     } else {
         let u = s.sym(
             page,
@@ -1142,7 +1209,14 @@ fn feeder_devices(s: &mut Draft, n: usize, k: &FeederKind, name: &str) -> Result
     if let Some(d) = k.drive {
         s.device(
             s.tag(&format!("U{n}")),
-            format!("{name} frequency drive"),
+            format!(
+                "{name} {}",
+                if k.starter == Starter::Soft {
+                    "soft starter"
+                } else {
+                    "frequency drive"
+                }
+            ),
             part(d)?,
         );
     }
@@ -1318,9 +1392,9 @@ impl Lineup {
             {
                 return Err(LineupError(format!("unknown drive {d} in {}", g.name)));
             }
-            if g.kind.starter == Starter::Drive && g.kind.drive.is_none() {
+            if matches!(g.kind.starter, Starter::Drive | Starter::Soft) && g.kind.drive.is_none() {
                 return Err(LineupError(format!(
-                    "{} is on a drive but names none",
+                    "{} is on a drive or soft starter but names none",
                     g.name
                 )));
             }
