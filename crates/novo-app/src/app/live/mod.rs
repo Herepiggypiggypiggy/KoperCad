@@ -2464,7 +2464,15 @@ impl NovoApp {
                 }
             }
             if let Some(a) = answer {
-                ui.add(egui::Label::new(egui::RichText::new(&a.title).strong()).wrap());
+                let title = ui.add(egui::Label::new(egui::RichText::new(&a.title).strong()).wrap());
+                // A new answer scrolls into view in the (squeezed) Live card, so the learner
+                // who clicked Why? sees it without scrolling by hand (KOP-408 step 4).
+                let seen = egui::Id::new("live_why_seen");
+                let key = (a.title.clone(), a.lines.len());
+                if ui.data(|d| d.get_temp::<(String, usize)>(seen)).as_ref() != Some(&key) {
+                    title.scroll_to_me(Some(egui::Align::Min));
+                    ui.data_mut(|d| d.insert_temp(seen, key));
+                }
                 for line in &a.lines {
                     if let Some(symbol) = line.symbol {
                         if ui
