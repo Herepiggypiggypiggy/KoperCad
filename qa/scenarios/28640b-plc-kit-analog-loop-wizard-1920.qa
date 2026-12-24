@@ -1,0 +1,55 @@
+@title (1920x1080) PLC kit analog loop wizard: pasted loops are drawn to the analog card with cables, screens and isolators, and the loop budget window reports voltage, burden and cable error
+@area Add-ons
+@sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# PLC kit T8 (handoff/kits/plc-kit-plan.md). Fails on main, which has no analog loop wizard.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/plc-kit-analog-0.3.0.kcaddon
+key ctrl+k
+wait 6
+text Analog loop wizard
+wait 8
+key Enter
+wait 10
+expect "Loops"
+shot wizard
+click_text "Paste rows"
+wait 4
+shot paste-open
+click 1700 241
+text Tank level;ma;2;no;200;0.75;0;5;m
+key Enter
+text Flow;ma;2;yes;120;0.75;0;100;m3/h
+key Enter
+text Valve position;v;3;yes;60;0.75;0;100;%
+key Enter
+text Pressure;ma;4;no;80;0.75;0;10;bar
+wait 2
+shot pasted-text
+click_text "Add pasted rows"
+wait 4
+shot rows-added
+click_text "Draw the loops"
+wait 40
+expect "Analog loop budget"
+shot budget
+key Escape
+wait 6
+expect_scene "=ANA"
+shot drawn
+check_layout
+key PageDown
+wait 6
+shot branch
+key PageDown
+wait 6
+shot card-supplies
+key PageDown
+wait 6
+shot loops-1-2
+check_layout
+key PageDown
+wait 6
+shot loops-3-4
+check_layout

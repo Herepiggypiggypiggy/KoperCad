@@ -228,6 +228,7 @@ mod tests {
             ("converter.mppt", Some("T")),
             ("converter.pv_inverter", Some("T")),
             ("converter.redundancy", Some("T")),
+            ("converter.signal_isolator", Some("T")),
             ("converter.soft_starter", Some("T")),
             ("converter.vfd", Some("T")),
             ("distribution.pdu", Some("A")),
