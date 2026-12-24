@@ -219,6 +219,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "safety.doc_pack",
     "numbering.window",
     "numbering.apply",
+    "numbering.scheme",
     "renumber.devices_window",
     "renumber.devices_apply",
     "terminal.renumber_window",
@@ -397,6 +398,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "issues.restore",
     "macro.place",
     "macros.window",
+    "macros.export",
     "macros.place_search",
     "cogs.import",
     "cogs.add_examples",
@@ -1836,6 +1838,37 @@ impl NovoApp {
     }
 
     /// Where a canvas target is on its page, in millimetres.
+    /// What the step's rings point at on the page shown, in page units:
+    /// only what the learner can see ringed, never the answer of a step.
+    pub(in crate::app) fn learn_pointed_area(&self) -> novo_canvas::Aabb {
+        let mut area = novo_canvas::Aabb::EMPTY;
+        let Some(run) = self.learn.run.as_ref() else {
+            return area;
+        };
+        let Some(step) = run.step() else {
+            return area;
+        };
+        if run.phase() == novo_learn::Phase::Ticked {
+            return area;
+        }
+        let point = step.point.as_ref().filter(|_| !self.learn_point_hidden());
+        for target in point.into_iter().chain(step.note.iter().map(|n| &n.target)) {
+            if target.ui.is_some() {
+                continue;
+            }
+            let Some(spot) = self.learn_canvas_spot(target) else {
+                continue;
+            };
+            if self.current_page == Some(spot.page) {
+                area = area.union(&novo_canvas::Aabb::new(
+                    novo_canvas::vec2(spot.min.0 as f32, spot.min.1 as f32),
+                    novo_canvas::vec2(spot.max.0 as f32, spot.max.1 as f32),
+                ));
+            }
+        }
+        area
+    }
+
     pub(in crate::app) fn learn_canvas_spot(&self, target: &novo_learn::Target) -> Option<Spot> {
         let project = self.backend.document()?.project();
         let page_named = |name: &str| -> Option<PageId> {

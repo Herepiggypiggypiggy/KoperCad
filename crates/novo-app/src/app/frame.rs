@@ -546,6 +546,10 @@ impl NovoApp {
             self.update_marks();
             self.update_sheet();
             self.update_underlay();
+            let pointed = self.learn_pointed_area();
+            if let Some(view) = self.canvas.schematic() {
+                view.canvas.set_pointed(pointed);
+            }
             let open = self
                 .current_page
                 .and_then(|page| OpenPage::new(&mut *self.backend, page));
