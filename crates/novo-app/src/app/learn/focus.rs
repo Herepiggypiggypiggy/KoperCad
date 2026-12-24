@@ -1,0 +1,82 @@
+//! Which pane of the right-hand stack a lesson step works in, so the stack gives that pane its room
+//! first and shrinks the others (never the Learn card). Taken from what the step already says: the
+//! anchor it points at, else what it expects.
+
+use novo_learn::{Check, Step};
+
+const LIVE: &str = "live_card";
+const PLC: &str = "window:PLC program";
+
+fn pane_of_anchor(id: &str) -> Option<&'static str> {
+    if id == "live" || id.starts_with("live.") {
+        Some(LIVE)
+    } else if id.starts_with("plc.") {
+        Some(PLC)
+    } else {
+        None
+    }
+}
+
+fn pane_of_check(check: &Check) -> Option<&'static str> {
+    match check {
+        Check::Clicked(id) => pane_of_anchor(id),
+        Check::Signal(s) if s.starts_with("plc_") => Some(PLC),
+        Check::Signal(s) if s.starts_with("live_") => Some(LIVE),
+        Check::Command(c) if c == "sim.plc_program" => Some(PLC),
+        Check::Lit(_) | Check::PoleClosed(_) | Check::CoilOn(_) => Some(LIVE),
+        Check::All(list) | Check::Any(list) => list.iter().find_map(pane_of_check),
+        Check::Not(inner) => pane_of_check(inner),
+        _ => None,
+    }
+}
+
+/// The pane name (as the pane stack knows it) the step works in, if it works in one.
+pub(in crate::app) fn pane_of_step(step: &Step) -> Option<&'static str> {
+    step.point
+        .as_ref()
+        .and_then(|t| t.ui.as_ref())
+        .and_then(|u| u.ids().into_iter().find_map(pane_of_anchor))
+        .or_else(|| step.expect.as_ref().and_then(pane_of_check))
+}
+
+fn asks_a_question(check: &Check) -> bool {
+    match check {
+        Check::Predicted(_) => true,
+        Check::All(list) | Check::Any(list) => list.iter().any(asks_a_question),
+        Check::Not(inner) => asks_a_question(inner),
+        _ => false,
+    }
+}
+
+/// The pane to give room to for this step: its own pane, or the Learn card for a step that asks a
+/// question with answers to pick (they must not be cut at the card's foot).
+pub(in crate::app) fn focus_of_step(step: &Step) -> Option<&'static str> {
+    pane_of_step(step).or_else(|| {
+        step.expect
+            .as_ref()
+            .is_some_and(asks_a_question)
+            .then_some("lesson_card")
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_step_works_in_the_pane_of_its_anchor_or_of_what_it_expects() {
+        assert_eq!(pane_of_anchor("plc.text"), Some(PLC));
+        assert_eq!(pane_of_anchor("live.current_paths"), Some(LIVE));
+        assert_eq!(pane_of_anchor("inspector.tag"), None);
+        let hold = Check::All(vec![
+            Check::Lit("-H1:X1".into()),
+            Check::Not(Box::new(Check::PoleClosed("-S1".into()))),
+        ]);
+        assert_eq!(pane_of_check(&hold), Some(LIVE));
+        assert_eq!(
+            pane_of_check(&Check::Signal("plc_program_run".into())),
+            Some(PLC)
+        );
+        assert_eq!(pane_of_check(&Check::Page("x".into())), None);
+    }
+}

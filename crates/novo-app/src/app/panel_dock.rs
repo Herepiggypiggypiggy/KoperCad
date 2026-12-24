@@ -348,6 +348,28 @@ fn shown_id(slot: Slot, previous: bool) -> egui::Id {
     egui::Id::new(("dock_shown", slot.code(), previous))
 }
 
+fn focus_id() -> egui::Id {
+    egui::Id::new("dock_lesson_focus")
+}
+
+/// The pane the running lesson step works in (set by the lesson card each frame, `None` for a
+/// step that points at no pane).
+pub(super) fn set_lesson_focus(ctx: &egui::Context, pane: Option<&'static str>) {
+    ctx.data_mut(|d| {
+        if let Some(p) = pane {
+            d.insert_temp(focus_id(), p.to_owned());
+        } else {
+            d.remove::<String>(focus_id());
+        }
+    });
+}
+
+/// The lesson's pane, only while the lesson card is docked in the stack.
+fn lesson_focus(ctx: &egui::Context) -> Option<String> {
+    slot_of(ctx, "lesson_card")?;
+    ctx.data(|d| d.get_temp::<String>(focus_id()))
+}
+
 fn last_opened_id() -> egui::Id {
     egui::Id::new("dock_last_opened")
 }
@@ -941,7 +963,7 @@ fn pin_rule(
     pin_want: f32,
     needs: &[f32],
 ) -> (Vec<(f32, bool)>, Vec<bool>) {
-    pin_rule_keep(total, items, pin_want, needs, None)
+    pin_rule_keep(total, items, pin_want, needs, None, false)
 }
 
 /// [`pin_rule`] that spares the pane at index `keep` (the one just opened) when it folds panes.
@@ -951,12 +973,16 @@ fn pin_rule_keep(
     pin_want: f32,
     needs: &[f32],
     keep: Option<usize>,
+    focused: bool,
 ) -> (Vec<(f32, bool)>, Vec<bool>) {
     let plain = || items.iter().map(|(h, f, _)| (*h, *f)).collect::<Vec<_>>();
     let none = vec![false; items.len()];
     let Some(pin) = items.iter().position(|(_, f, p)| *p && !*f) else {
         return (need_rule(total, items, needs), none);
     };
+    // A step that works in the Learn card itself (a question with answers to pick) gives the card
+    // its full height first: the other panes need no more than their minimum for now.
+    let card_step = focused && keep == Some(pin);
     let header = HEADER + 1.0;
     // The pinned pane keeps its minimum, and what its content needs (up to three quarters
     // of the slot): a card with three answer options must not be cut at the bottom by the
@@ -978,7 +1004,7 @@ fn pin_rule_keep(
     let others_need: f32 = (0..items.len())
         .filter(|i| *i != pin && !items[*i].1)
         .map(|i| match need_of(i) {
-            n if n > 0.0 => n,
+            n if n > 0.0 && !card_step => n,
             _ => PANE_MIN_HEIGHT,
         })
         .sum();
@@ -1023,17 +1049,38 @@ fn pin_rule_keep(
     // when panes fold (above) but takes no more than its share.
     let needy: Vec<usize> = open.iter().copied().filter(|i| need_of(*i) > 0.0).collect();
     rest.extend(open.iter().copied().filter(|i| need_of(*i) == 0.0));
-    let avail = (left - rest.len() as f32 * PANE_MIN_HEIGHT).max(0.0);
-    let sum: f32 = needy.iter().map(|i| need_of(*i)).sum();
-    let scale = if sum > avail && sum > 0.0 {
-        avail / sum
-    } else {
-        1.0
-    };
-    for i in &needy {
-        let got = (need_of(*i) * scale).max(PANE_MIN_HEIGHT);
-        out[*i].0 = out[*i].0.min(got);
+    let mut avail = (left - rest.len() as f32 * PANE_MIN_HEIGHT).max(0.0);
+    // The pane the lesson step works in is served first and in full; the others share the rest.
+    let mut needy = needy;
+    if let Some(f) = keep.filter(|k| focused && needy.contains(k)) {
+        let others_min = (needy.len() - 1) as f32 * PANE_MIN_HEIGHT;
+        let got = need_of(f).min(avail - others_min).max(PANE_MIN_HEIGHT);
+        out[f].0 = out[f].0.min(got);
         left -= got;
+        avail = (avail - got).max(0.0);
+        needy.retain(|i| *i != f);
+    }
+    if focused {
+        // A lesson runs: the panes the step does not work in share what is left in proportion.
+        let sum: f32 = needy.iter().map(|i| need_of(*i)).sum();
+        let scale = if sum > avail && sum > 0.0 {
+            avail / sum
+        } else {
+            1.0
+        };
+        for i in &needy {
+            let got = (need_of(*i) * scale).max(PANE_MIN_HEIGHT);
+            out[*i].0 = out[*i].0.min(got);
+            left -= got;
+        }
+    } else {
+        // No lesson: in stack order, each pane gets its need before the next one.
+        for (k, i) in needy.iter().enumerate() {
+            let after = (needy.len() - k - 1) as f32 * PANE_MIN_HEIGHT;
+            let got = need_of(*i).min(left - after).max(PANE_MIN_HEIGHT);
+            out[*i].0 = out[*i].0.min(got);
+            left -= got;
+        }
     }
     if !rest.is_empty() {
         let each = (left / rest.len() as f32).max(PANE_MIN_HEIGHT);
@@ -1340,10 +1387,20 @@ pub(super) fn show_docked<R>(
         } else {
             order.iter().map(|n| stated_need(ctx, n)).collect()
         };
-        let keep = last_opened(ctx)
-            .and_then(|l| order.iter().position(|n| *n == l))
-            .filter(|_| !order.is_empty());
-        let (items, auto) = pin_rule_keep(slot_area.height(), &raw, pin_want, &needs, keep);
+        let focus = lesson_focus(ctx).and_then(|f| order.iter().position(|n| *n == f));
+        let keep = focus.or_else(|| {
+            last_opened(ctx)
+                .and_then(|l| order.iter().position(|n| *n == l))
+                .filter(|_| !order.is_empty())
+        });
+        let (items, auto) = pin_rule_keep(
+            slot_area.height(),
+            &raw,
+            pin_want,
+            &needs,
+            keep,
+            focus.is_some(),
+        );
         if auto.get(at).copied().unwrap_or(false) {
             is_fold = true;
             auto_folded = true;
