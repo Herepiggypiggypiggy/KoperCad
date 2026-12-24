@@ -362,7 +362,12 @@ pub(in crate::app) fn metres(mm: f64) -> String {
 }
 
 /// The hover card of a wire, beside the pointer.
-pub(in crate::app) fn hover_card(ctx: &egui::Context, at: egui::Pos2, f: &WireFacts) {
+pub(in crate::app) fn hover_card(
+    ctx: &egui::Context,
+    at: egui::Pos2,
+    f: &WireFacts,
+    live: Option<&str>,
+) {
     egui::Area::new(egui::Id::new("view3d_wire_hover"))
         .order(egui::Order::Tooltip)
         .interactable(false)
@@ -370,6 +375,9 @@ pub(in crate::app) fn hover_card(ctx: &egui::Context, at: egui::Pos2, f: &WireFa
         .show(ctx, |ui| {
             egui::Frame::popup(ui.style()).show(ui, |ui| {
                 ui.strong(f.name());
+                if let Some(live) = live {
+                    ui.label(format!("Now {live}"));
+                }
                 for (n, line) in f.lines().iter().enumerate() {
                     if n == 1 {
                         ui.label(line);

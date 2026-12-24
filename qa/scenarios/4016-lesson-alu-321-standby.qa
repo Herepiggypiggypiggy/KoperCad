@@ -18,7 +18,7 @@ wait 12
 note step 2 idle-sum
 expect "Predict a year of idle power"
 shot 02-idle-sum-card
-click_text "About 525 kWh"
+click_text "About 525 kWh" Button
 wait 8
 wait 12
 shot 02-idle-sum-after

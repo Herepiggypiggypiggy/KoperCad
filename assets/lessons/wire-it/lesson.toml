@@ -15,7 +15,7 @@ level = "intermediate"
 minutes = 8
 topics = ["3d", "wiring", "workshop", "wire list"]
 needs = ["build-order-3d"]
-next = []
+next = ["work-cards"]
 project = "@example"
 
 [[step]]

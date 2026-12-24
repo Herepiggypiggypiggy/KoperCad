@@ -18,7 +18,7 @@ wait 12
 note step 2 pick
 expect "Which reason survives a review?"
 shot 02-pick-card
-click_text "13.2.4: core of a cable, colour set by the maker; wires carry numbers; decided XX 2026-01-15"
+click_text "13.2.4: core of a cable, colour set by the maker; wires carry numbers; decided XX 2026-01-15" Button
 wait 8
 wait 12
 shot 02-pick-after

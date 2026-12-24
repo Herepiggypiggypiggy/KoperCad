@@ -411,7 +411,7 @@ impl NovoApp {
                     if ui
                         .button("PDF")
                         .on_hover_text(
-                            "Write the whole report as a PDF next to the project, through the \
+                            "Write the whole report as a PDF next to the project (Documents\\KoperCAD until the project is saved), through the \
                              template picked next to Export (ignores the filter and sort)",
                         )
                         .clicked()
@@ -422,7 +422,7 @@ impl NovoApp {
                     if ui
                         .button("Excel")
                         .on_hover_text(
-                            "Write the whole report as an Excel file next to the project \
+                            "Write the whole report as an Excel file next to the project (Documents\\KoperCAD until the project is saved) \
                              (ignores the filter and sort)",
                         )
                         .clicked()

@@ -12,6 +12,7 @@
 //! generator; until then its page is a placeholder that says so.
 
 mod logic;
+mod machine;
 mod view;
 
 use eframe::egui;
@@ -221,7 +222,14 @@ impl NovoApp {
             return;
         }
         let accept = Accept::all(&plan);
-        let mut generator = logic::PageGen { pages };
+        let projects = match logic::build_projects(&win.site, &plan) {
+            Ok(p) => p,
+            Err(why) => {
+                win.notice = Some(why);
+                return;
+            }
+        };
+        let mut generator = logic::PageGen { pages, projects };
         let Some(doc) = self.backend.document_mut() else {
             return;
         };

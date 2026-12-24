@@ -322,7 +322,7 @@ in the documentation.",
                 );
                 ui.horizontal_wrapped(|ui| {
                     for (i, (label, hint)) in [
-                        ("Export documentation pack (PDF)", "<project> safety documentation.pdf next to the project file, in the project's report language. Also part of the handover package"),
+                        ("Export documentation pack (PDF)", "<project> safety documentation.pdf next to the project file (Documents\\KoperCAD until the project is saved), in the project's report language. Also part of the handover package"),
                         ("Export exchange file (CSV)", "KoperCAD's own layout: every function, block and part with the numbers SISTEMA asks for"),
                         ("Import exchange file (CSV)", "Functions in the file replace functions of the same name; others stay"),
                         ("Import parts data (CSV)", "Columns name or device, b10d_cycles, mttfd_years, response_ms: sets the value and the response time (ms) on matching parts"),
@@ -371,8 +371,10 @@ in the documentation.",
                     win.bound.anchors.push((id, rect, name));
                 }
                 ui.separator();
+                win.stopping.wear_rect = None;
                 if win.view == 1 {
-                    stopping::section(ui, &mut win.stopping, &mut copy);
+                    stopping::section(ui, &mut win.stopping, &mut copy, &mut win.bound.anchors);
+                    win.bound.reveal_lesson_target(ui);
                 } else {
                     functions::section(ui, &project, &mut win.bound, &mut copy, &mut export);
                     win.bound.reveal_lesson_target(ui);
@@ -383,6 +385,13 @@ in the documentation.",
             });
         for (id, rect, name) in std::mem::take(&mut win.bound.anchors) {
             self.anchor(id, rect, name);
+        }
+        if let Some(rect) = win.stopping.wear_rect {
+            self.anchor("safety.wear", rect, "Wear %");
+        }
+        // A lesson step asks for Wear % 50 on the second tab.
+        if win.view == 1 && win.stopping.wear_is(50.0) {
+            self.learn_signal("safety_wear_50");
         }
         for id in std::mem::take(&mut win.bound.clicked)
             .into_iter()

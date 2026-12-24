@@ -5,15 +5,18 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use novo_addons::AddonSet;
-use novo_core::{AnyId, Result as CoreResult, Tx, Value};
+use novo_core::{AnyId, DeviceTag, Document, Result as CoreResult, Tx, Value};
 use novo_site::interface::ModuleDescriptor;
-use novo_site::model::regen::{Desired, Generator, Owner};
+use novo_site::model::regen::{Action, Desired, Generator, Owner, Plan};
 use novo_site::model::{
     AreaId, AreaKind, DescriptorSnapshot, Finding, Instance, InstanceId, LinkId, NewInstance,
     Placement, PortKind, PortRef, Rect, Site,
 };
 use novo_site::plan::PlanData;
 use novo_site::standin::{catalog::core_descriptors, site_model::snapshot_of};
+use novo_workflow::append::append_project;
+
+use super::machine;
 
 /// One machine type the palette offers.
 #[derive(Debug, Clone, PartialEq)]
@@ -205,12 +208,14 @@ pub(in crate::app) fn port_spots(inst: &Instance) -> Vec<(String, PortKind, (f64
         .collect()
 }
 
-/// In words, why a machine gets a placeholder page instead of its own schematics (`None` when
-/// its descriptor names no generator). The builder does not run a kit's generator yet, so a
-/// machine always gets the placeholder; the sentence says whether the program even has the
-/// generator the descriptor names.
+/// In words, why a machine gets only its summary page and no schematics (`None` when its
+/// descriptor names no generator, or names one the builder runs). The sentence says whether the
+/// program even has the generator the descriptor names.
 pub(in crate::app) fn generator_note(inst: &Instance) -> Option<String> {
     let g = inst.wizard.get("generator")?;
+    if machine::runnable(g) {
+        return None;
+    }
     Some(
         if novo_addons::kit_content::generators::generator(g).is_some() {
             format!(
@@ -285,9 +290,12 @@ fn describe(site: &Site, inst: &Instance) -> String {
     )
 }
 
-/// What Generate wants in the project: one overview page for the site and one page for each
-/// machine. The pages carry the machine's identity and links; the machine's own schematics come
-/// from its kit's generator when that kit is installed, and replace the placeholder then.
+/// The key of the drawings a machine's generator adds, beside its summary page.
+pub(in crate::app) const PROJECT_KEY: &str = "machine-project";
+
+/// What Generate wants in the project: one overview page for the site, one summary page for each
+/// machine, and the schematics of each machine whose generator the builder runs. Those are made
+/// once and are then the user's: a later Generate leaves them as they are.
 pub(in crate::app) fn desired(site: &Site) -> (Vec<Desired>, BTreeMap<String, (String, String)>) {
     let mut want = Vec::new();
     let mut pages = BTreeMap::new();
@@ -312,6 +320,14 @@ pub(in crate::app) fn desired(site: &Site) -> (Vec<Desired>, BTreeMap<String, (S
             format!("{}:{}", i.id, key),
             (format!("{} {}", i.tag_prefix, i.name), text),
         );
+        if let Some(g) = i.wizard.get("generator").filter(|g| machine::runnable(g)) {
+            want.push(Desired::new(
+                Owner::Instance(i.id),
+                PROJECT_KEY,
+                "machines",
+                g,
+            ));
+        }
     }
     (want, pages)
 }
@@ -320,6 +336,33 @@ pub(in crate::app) fn desired(site: &Site) -> (Vec<Desired>, BTreeMap<String, (S
 /// title, and for an instance the key is `<instance id>:<key>`.
 pub(in crate::app) struct PageGen {
     pub pages: BTreeMap<String, (String, String)>,
+    /// What each new machine's generator built, and the structure it goes under.
+    pub projects: BTreeMap<InstanceId, (Document, DeviceTag)>,
+}
+
+/// The generated projects `plan` will create, built before anything is changed, so a generator
+/// that fails leaves the project untouched.
+pub(in crate::app) fn build_projects(
+    site: &Site,
+    plan: &Plan,
+) -> Result<BTreeMap<InstanceId, (Document, DeviceTag)>, String> {
+    let mut out = BTreeMap::new();
+    for e in &plan.entries {
+        let (Owner::Instance(id), PROJECT_KEY, Action::Create) =
+            (e.key.0, e.key.1.as_str(), e.action)
+        else {
+            continue;
+        };
+        let Some(inst) = site.instances.get(&id) else {
+            continue;
+        };
+        let Some(g) = inst.wizard.get("generator") else {
+            continue;
+        };
+        let doc = machine::build(g).map_err(|why| format!("{}: {why}", inst.name))?;
+        out.insert(id, (doc, machine::structure(site, inst)));
+    }
+    Ok(out)
 }
 
 impl PageGen {
@@ -334,14 +377,40 @@ impl PageGen {
 
 impl Generator for PageGen {
     fn create(&mut self, tx: &mut Tx<'_>, d: &Desired) -> CoreResult<AnyId> {
+        if d.key == PROJECT_KEY
+            && let Owner::Instance(id) = d.owner
+            && let Some((doc, structure)) = self.projects.get(&id)
+        {
+            let done = append_project(tx, doc.project(), structure)?;
+            // The first page it added stands for the machine's drawings.
+            if let Some(page) = done.ids.iter().find(|i| matches!(i, AnyId::Page(_))) {
+                return Ok(*page);
+            }
+        }
         let (name, title) = self.find(d);
         let p = tx.add_page(name)?;
         tx.set_property(p, "title", Some(Value::Text(title)))?;
         Ok(p.into())
     }
     fn update(&mut self, tx: &mut Tx<'_>, id: AnyId, d: &Desired) -> CoreResult<()> {
+        if d.key == PROJECT_KEY {
+            return Ok(());
+        }
         let (_, title) = self.find(d);
         tx.set_property(id, "title", Some(Value::Text(title)))
+    }
+    fn remove(&mut self, tx: &mut Tx<'_>, id: AnyId) -> CoreResult<()> {
+        // A removed machine's summary page goes; its drawings are the user's and stay.
+        // Summary pages belong to no structure; a machine's drawings are under its own.
+        if let AnyId::Page(p) = id
+            && tx
+                .project()
+                .page(p)
+                .is_some_and(|p| !p.structure.is_empty())
+        {
+            return Ok(());
+        }
+        tx.remove(id)
     }
 }
 

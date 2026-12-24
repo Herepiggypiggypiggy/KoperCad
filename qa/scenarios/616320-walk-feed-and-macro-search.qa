@@ -1,0 +1,50 @@
+@title A selected feed has an Inspector; Place macro has a Search label; one Do it for me
+@area Learn
+@sizes 1366x768 1920x1080
+# B5-86, B5-36, B5-61, B5-05, B5-67 (lesson walks).
+click_text "New project"
+wait 20
+key q
+text "potential feed"
+key Return
+click 500 200
+wait 10
+key Escape
+wait 5
+click 500 205
+wait 10
+shot feed-inspector
+expect "Potential"
+expect "Enter renames what this feed supplies, like F2 on the drawing."
+check_layout
+key Escape
+wait 5
+key ctrl+k
+wait 4
+text "place macro"
+wait 5
+key Enter
+wait 10
+shot macro-search
+expect "Search"
+check_layout
+key Escape
+wait 5
+key ctrl+k
+wait 4
+text "A motor starter"
+wait 6
+key Enter
+wait 20
+# The new project has a feed on it, so the lesson asks first.
+click_text "Don't save"
+wait 40
+expect "The plan"
+wait 12
+click_text "Next"
+wait 12
+expect "Place the motor breaker"
+wait_s 2
+shot one-do-it
+expect "Do it for me"
+check_layout

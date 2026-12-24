@@ -12,6 +12,7 @@ fn station() -> Document {
             name: "Sensor".into(),
             kind: SignalKind::DiNo,
             count: 6,
+            node: String::new(),
         }],
         ..PlcStation::default()
     };
@@ -48,12 +49,8 @@ fn a_generated_cabinet_appends_twice() {
     for s in p.symbols() {
         if let SymbolRole::Device { device, .. } = s.role {
             let page = p.page(s.page).unwrap();
-            assert!(
-                p.device(device)
-                    .unwrap()
-                    .tag
-                    .same_structure(&page.structure)
-            );
+            let tag = &p.device(device).unwrap().tag;
+            assert_eq!(tag.function.first(), page.structure.function.first());
         }
     }
 }

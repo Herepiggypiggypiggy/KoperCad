@@ -189,7 +189,7 @@ text_nl = """
 """
 how = [
   "Press {key:view.command_palette}, type defects and press Enter.",
-  "In the Defects card, type the tag of the device you found in the field Faulty device (for example -K1) and press Repair this device under it.",
+  "In the Defects card, type the tag of the device you found in the field Faulty device and press Repair this device under it.",
 ]
 how_nl = [
   "Druk op {key:view.command_palette}, typ defects en druk op Enter.",

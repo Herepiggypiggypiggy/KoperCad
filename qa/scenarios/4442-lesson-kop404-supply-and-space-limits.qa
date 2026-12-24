@@ -18,7 +18,7 @@ wait 12
 note step 2 decide
 expect "What do you do with 550 A?"
 shot 02-decide-card
-click_text "Say how many run together, as a factor, and see whether 250 A holds"
+click_text "Say how many run together, as a factor, and see whether 250 A holds" Button
 wait 8
 wait 12
 shot 02-decide-after

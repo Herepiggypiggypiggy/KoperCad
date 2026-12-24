@@ -1,0 +1,21 @@
+# Siemens S7-1200 (family profile, docs/parts/plc-modules.md). The limits are those of the CPU 1214C;
+# smaller CPUs take fewer modules.
+format = 1
+
+[family]
+id = "siemens-s7-1200"
+name = "Siemens S7-1200"
+maker = "Siemens"
+address_style = "siemens"
+tag_format = "tia"
+bus = "profinet"
+
+[limits]
+max_modules_per_rack = 12
+backplane_current_a = 1.6
+max_bus_nodes = 16
+
+[sources]
+max_modules_per_rack = "Siemens data sheet 6ES7214-1AG40-0XB0 (CPU 1214C): CPU with 8 signal modules and 3 communication modules"
+backplane_current_a = "Siemens data sheet 6ES7214-1AG40-0XB0: 1600 mA of 5 V DC for signal and communication modules"
+max_bus_nodes = "Siemens data sheet 6ES7214-1AG40-0XB0: 16 PROFINET IO devices"

@@ -327,6 +327,7 @@ fn interruption_names(d: &Drive, ids: &[SymbolId]) -> Vec<String> {
 }
 
 mod keys;
+mod lesson_walk;
 mod pages;
 mod plc;
 mod revisions;
