@@ -48,12 +48,12 @@ text_nl = "Plaats je een macro opnieuw, dan krijgen de apparaten tags die vrij z
 how = [
   "Right-click one of the selected devices and choose Save as macro. The command field offers it as Save selection as macro: type macro and pick it.",
   "The name box is already filled in. Clear it ({key:edit.select_all}) and type **dol-starter**. The description may stay empty.",
-  "Press **Save** (or Enter). If you saved **dol-starter** before, the window says that a macro called dol-starter already exists: press **Replace**.",
+  "Press **Save** (or Enter). If you saved **dol-starter** before, the window says that a macro called dol-starter already exists: press the Replace button.",
 ]
 how_nl = [
   "Klik met rechts op een van de geselecteerde apparaten en kies Save as macro. Het opdrachtveld biedt het aan als Save selection as macro: typ macro en kies het.",
   "Het naamvak is al ingevuld. Maak het leeg ({key:edit.select_all}) en typ **dol-starter**. De beschrijving mag leeg blijven.",
-  "Druk op **Save** (of op Enter). Heb je **dol-starter** al eens bewaard, dan meldt het venster A macro called dol-starter already exists: druk op **Replace**.",
+  "Druk op **Save** (of op Enter). Heb je **dol-starter** al eens bewaard, dan meldt het venster A macro called dol-starter already exists: druk op de knop Replace.",
 ]
 expect = { signal = "macro_saved" }
 manual = "The step ticks when the macro is written to the library; the replay has no macro folder on the machine, so it cannot save one."
