@@ -1090,6 +1090,33 @@ fn the_command_field_finds_a_lesson_by_its_course_code() {
 }
 
 #[test]
+fn a_step_that_opens_while_the_mouse_is_held_moves_the_drawing_on_release() {
+    use eframe::egui;
+    let (_dir, mut d) = drive();
+    let ctx = d.ctx.clone();
+    d.app
+        .run_target(&ctx, novo_workflow::palette::Target::Lesson("tiny".into()));
+    d.frame();
+    d.frame();
+    let shown = d.app.learn.revealed.clone();
+    let at = egui::pos2(5.0, 5.0);
+    let button = |pressed| egui::Event::PointerButton {
+        pos: at,
+        button: egui::PointerButton::Primary,
+        pressed,
+        modifiers: egui::Modifiers::NONE,
+    };
+    d.frame_with(vec![egui::Event::PointerMoved(at), button(true)]);
+    d.app.run_command(&ctx, "learn.next", None);
+    d.frame_with(Vec::new());
+    assert_eq!(step(&d), "place");
+    assert_eq!(d.app.learn.revealed, shown, "not while held");
+    d.frame_with(vec![button(false)]);
+    d.frame_with(Vec::new());
+    assert_ne!(d.app.learn.revealed, shown, "after the release");
+}
+
+#[test]
 fn a_panel_chip_names_the_lesson_for_its_topic_and_steps_aside_when_it_runs() {
     let (_dir, mut d) = drive();
     let mut files = files();
