@@ -16,7 +16,7 @@ level = "intermediate"
 minutes = 8
 topics = ["emc", "shield", "plate", "bonding"]
 needs = ["emc-net-classes"]
-next = ["commissioning"]
+next = ["alu-312-walk"]
 project = "@example:pump-station"
 
 [[step]]

@@ -4,11 +4,14 @@
 
 use novo_learn::{Check, Step};
 
+const DEFECTS: &str = "defects_card";
 const LIVE: &str = "live_card";
 const PLC: &str = "window:PLC program";
 
 fn pane_of_anchor(id: &str) -> Option<&'static str> {
-    if id == "live" || id.starts_with("live.") {
+    if id == "defects" || id.starts_with("defects.") {
+        Some(DEFECTS)
+    } else if id == "live" || id.starts_with("live.") {
         Some(LIVE)
     } else if id.starts_with("plc.") {
         Some(PLC)
@@ -24,7 +27,17 @@ fn pane_of_check(check: &Check) -> Option<&'static str> {
         Check::Signal(s) if s.starts_with("live_") => Some(LIVE),
         Check::Command(c) if c == "sim.plc_program" => Some(PLC),
         Check::Lit(_) | Check::PoleClosed(_) | Check::CoilOn(_) => Some(LIVE),
-        Check::All(list) | Check::Any(list) => list.iter().find_map(pane_of_check),
+        // Putting a fault in is done on the Defects card, though what it then does shows live.
+        Check::Fault(_) | Check::FaultsLeft(_) => Some(DEFECTS),
+        Check::Signal(s) if s.starts_with("walkthrough_") => Some(DEFECTS),
+        Check::All(list) | Check::Any(list) => {
+            let panes: Vec<_> = list.iter().filter_map(pane_of_check).collect();
+            panes
+                .iter()
+                .find(|p| **p == DEFECTS)
+                .or_else(|| panes.first())
+                .copied()
+        }
         Check::Not(inner) => pane_of_check(inner),
         _ => None,
     }
@@ -79,5 +92,10 @@ mod tests {
             Some(PLC)
         );
         assert_eq!(pane_of_check(&Check::Page("x".into())), None);
+        let inject = Check::All(vec![
+            Check::Not(Box::new(Check::CoilOn("-K1".into()))),
+            Check::Fault("-K1".into()),
+        ]);
+        assert_eq!(pane_of_check(&inject), Some(DEFECTS));
     }
 }
