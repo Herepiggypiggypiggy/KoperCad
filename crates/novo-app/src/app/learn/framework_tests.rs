@@ -1072,6 +1072,24 @@ fn the_command_field_finds_and_starts_a_lesson() {
 }
 
 #[test]
+fn the_command_field_finds_a_lesson_by_its_course_code() {
+    let (_dir, mut d) = drive();
+    let mut files = files();
+    files.insert(
+        "tiny/lesson.toml".into(),
+        LESSON.replace(
+            "project = \"@blank\"",
+            "project = \"@blank\"\npaths = [{ id = \"xyz-404\", order = 1 }]",
+        ),
+    );
+    d.app.learn.use_files(files);
+    let words = d.app.learn.palette_entries()[0].words.clone();
+    for code in ["xyz-404", "xyz404"] {
+        assert!(words.contains(code), "{code} in {words}");
+    }
+}
+
+#[test]
 fn a_panel_chip_names_the_lesson_for_its_topic_and_steps_aside_when_it_runs() {
     let (_dir, mut d) = drive();
     let mut files = files();
