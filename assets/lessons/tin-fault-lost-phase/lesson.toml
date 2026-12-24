@@ -77,21 +77,13 @@ how_nl = [
 ]
 pause = true
 expect = { predicted = true }
-solve = [ { choose = 0 } ]
+solve = [ { choose = 1 } ]
 [step.predict]
-options = [
-  "V1 dead: phase on the -K1 input, none on its output",
-  "U1 dead: no phase before the fuses",
-  "Motor terminals all live",
-]
-options_nl = [
-  "V1 dood: fase op de ingang van -K1, geen op de uitgang",
-  "U1 dood: geen fase voor de zekeringen",
-  "Motorklemmen alle onder spanning",
-]
-answer = 0
-why = "V1 is the dead terminal and its phase arrives at the contactor pole but does not leave it. A phase missing before the fuses would be dead on the input pin too."
-why_nl = "V1 is de dode klem en zijn fase komt bij de contactorpool aan maar gaat er niet uit. Een fase die voor de zekeringen ontbreekt, zou ook op de ingangspen dood zijn."
+options = ["U1 dead: no phase before the fuses, so nothing after them is live either", "V1 dead: phase present on the -K1 input, none on its output side", "V1 live but weak: the voltage is low on all three terminals"]
+options_nl = ["U1 dood: geen fase voor de zekeringen, dus erna is ook niets onder spanning", "V1 dood: fase aanwezig op de ingang van -K1, geen op de uitgangskant", "V1 onder spanning maar zwak: de spanning is laag op alle drie de klemmen"]
+answer = 1
+why = "V1 is the dead terminal and its phase arrives at the contactor pole but does not leave it. A phase missing before the fuses would be dead on the input pin too, so U1 dead cannot be the answer. A weak voltage on all three is not what a lost phase looks like: a lost phase is missing completely on one terminal while the others stay normal."
+why_nl = "V1 is de dode klem en zijn fase komt wel bij de contactorpool aan maar gaat er niet uit. Een fase die voor de zekeringen ontbreekt, zou ook op de ingangspen dood zijn, dus U1 dood kan het niet zijn. Een lage spanning op alle drie is niet hoe een verloren fase eruitziet: een verloren fase ontbreekt helemaal op een klem terwijl de andere normaal blijven."
 
 [[step]]
 id = "kind"
@@ -111,23 +103,13 @@ how_nl = [
 ]
 expect = { predicted = true }
 pause = true
-solve = [ { choose = 0 } ]
+solve = [ { choose = 3 } ]
 [step.predict]
-options = [
-  "A power contact of the contactor does not close",
-  "A fuse in the cabinet has blown",
-  "The coil is open",
-  "A contact is welded closed",
-]
-options_nl = [
-  "Een hoofdcontact van de contactor sluit niet",
-  "Een zekering in de kast is doorgebrand",
-  "De spoel is onderbroken",
-  "Een contact is vastgelast",
-]
-answer = 0
-why = "The phase is present on the input pin of the contactor pole and gone on its output pin, while the coil pulled in. A blown fuse would be dead on its output pin, and an open coil would not pull in at all."
-why_nl = "De fase is aanwezig op de ingangspen van de contactorpool en weg op zijn uitgangspen, terwijl de spoel aantrok. Een doorgebrande zekering is dood op zijn uitgangspen en een onderbroken spoel trekt helemaal niet aan."
+options = ["A fuse in the cabinet has blown, so the phase is gone before the contactor", "The coil is open, so the contactor never pulls in", "A contact is welded closed, so a phase stays live after stop", "A power contact of the contactor does not close when the coil pulls in"]
+options_nl = ["Een zekering in de kast is doorgebrand, dus de fase is al weg voor de contactor", "De spoel is onderbroken, dus de contactor trekt nooit aan", "Een contact is vastgelast, dus een fase blijft onder spanning na stop", "Een vermogenscontact van de contactor sluit niet als de spoel aantrekt"]
+answer = 3
+why = "The phase is present on the input pin of the contactor pole and gone on its output pin, while the coil pulled in. A blown fuse would be dead on its output pin, and an open coil would not pull in at all. A welded contact does the opposite of this: it keeps a phase live when it should be off, it does not lose one."
+why_nl = "De fase is aanwezig op de ingangspen van de contactorpool en weg op zijn uitgangspen, terwijl de spoel aantrok. Een doorgebrande zekering zou op zijn uitgangspen dood zijn, en een onderbroken spoel zou helemaal niet aantrekken. Een vastgelast contact doet het tegenovergestelde: het houdt een fase onder spanning terwijl die uit hoort te zijn, het verliest er geen."
 
 [[step]]
 id = "find"
