@@ -23,7 +23,7 @@ letter_codes = ["A"]
 keywords = ["plc", "rockwell", "controller", "cpu"]
 dimensions = { width_mm = 98.1, height_mm = 143.97, depth_mm = 136.81 }
 data = { plc_role = "cpu", plc_family = "rockwell-compact-5000", supply_voltage_v = 24.0, supply_current_a = 0.45, power_loss_w = 8.5, bus_protocol = "ethernet-ip" }
-sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", bus_protocol = "maker_datasheet" }
+sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "estimated", supply_current_a = "estimated", power_loss_w = "estimated", bus_protocol = "estimated" }
 not_confirmed = true
 provenance = { source = "authored", licence_note = "Values read from a copy of Rockwell Automation publication 5069-TD002 and not yet compared with Rockwell's own document: https://literature.rockwellautomation.com/idc/groups/literature/documents/td/5069-td002_-en-p.pdf Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
 
@@ -36,7 +36,7 @@ letter_codes = ["A"]
 keywords = ["plc", "rockwell", "controller", "cpu"]
 dimensions = { width_mm = 98.1, height_mm = 143.97, depth_mm = 136.81 }
 data = { plc_role = "cpu", plc_family = "rockwell-compact-5000", supply_voltage_v = 24.0, supply_current_a = 0.45, power_loss_w = 8.5, bus_protocol = "ethernet-ip" }
-sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", bus_protocol = "maker_datasheet" }
+sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "estimated", supply_current_a = "estimated", power_loss_w = "estimated", bus_protocol = "estimated" }
 not_confirmed = true
 provenance = { source = "authored", licence_note = "Values read from a copy of Rockwell Automation publication 5069-TD002 and not yet compared with Rockwell's own document: https://literature.rockwellautomation.com/idc/groups/literature/documents/td/5069-td002_-en-p.pdf Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
 
@@ -49,7 +49,7 @@ letter_codes = ["A"]
 keywords = ["plc", "rockwell", "controller", "cpu"]
 dimensions = { width_mm = 98.1, height_mm = 143.97, depth_mm = 136.81 }
 data = { plc_role = "cpu", plc_family = "rockwell-compact-5000", supply_voltage_v = 24.0, supply_current_a = 0.45, power_loss_w = 8.5, bus_protocol = "ethernet-ip" }
-sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", bus_protocol = "maker_datasheet" }
+sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "estimated", supply_current_a = "estimated", power_loss_w = "estimated", bus_protocol = "estimated" }
 not_confirmed = true
 provenance = { source = "authored", licence_note = "Values read from a copy of Rockwell Automation publication 5069-TD002 and not yet compared with Rockwell's own document: https://literature.rockwellautomation.com/idc/groups/literature/documents/td/5069-td002_-en-p.pdf Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
 
@@ -62,7 +62,7 @@ letter_codes = ["A"]
 keywords = ["plc", "rockwell", "controller", "cpu"]
 dimensions = { width_mm = 98.1, height_mm = 143.97, depth_mm = 136.81 }
 data = { plc_role = "cpu", plc_family = "rockwell-compact-5000", supply_voltage_v = 24.0, supply_current_a = 0.45, power_loss_w = 8.5, bus_protocol = "ethernet-ip" }
-sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", bus_protocol = "maker_datasheet" }
+sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "estimated", supply_current_a = "estimated", power_loss_w = "estimated", bus_protocol = "estimated" }
 not_confirmed = true
 provenance = { source = "authored", licence_note = "Values read from a copy of Rockwell Automation publication 5069-TD002 and not yet compared with Rockwell's own document: https://literature.rockwellautomation.com/idc/groups/literature/documents/td/5069-td002_-en-p.pdf Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
 
@@ -75,7 +75,7 @@ letter_codes = ["A"]
 keywords = ["plc", "rockwell", "controller", "cpu"]
 dimensions = { width_mm = 98.1, height_mm = 143.97, depth_mm = 136.81 }
 data = { plc_role = "cpu", plc_family = "rockwell-compact-5000", supply_voltage_v = 24.0, supply_current_a = 0.45, power_loss_w = 8.5, bus_protocol = "ethernet-ip" }
-sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", bus_protocol = "maker_datasheet" }
+sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "estimated", supply_current_a = "estimated", power_loss_w = "estimated", bus_protocol = "estimated" }
 not_confirmed = true
 provenance = { source = "authored", licence_note = "Values read from a copy of Rockwell Automation publication 5069-TD002 and not yet compared with Rockwell's own document: https://literature.rockwellautomation.com/idc/groups/literature/documents/td/5069-td002_-en-p.pdf Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
 
@@ -88,7 +88,7 @@ letter_codes = ["A"]
 keywords = ["plc", "rockwell", "controller", "cpu"]
 dimensions = { width_mm = 98.1, height_mm = 143.97, depth_mm = 136.81 }
 data = { plc_role = "cpu", plc_family = "rockwell-compact-5000", supply_voltage_v = 24.0, supply_current_a = 0.45, power_loss_w = 8.5, bus_protocol = "ethernet-ip" }
-sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", bus_protocol = "maker_datasheet" }
+sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "estimated", supply_current_a = "estimated", power_loss_w = "estimated", bus_protocol = "estimated" }
 not_confirmed = true
 provenance = { source = "authored", licence_note = "Values read from a copy of Rockwell Automation publication 5069-TD002 and not yet compared with Rockwell's own document: https://literature.rockwellautomation.com/idc/groups/literature/documents/td/5069-td002_-en-p.pdf Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
 
@@ -101,7 +101,7 @@ letter_codes = ["A"]
 keywords = ["plc", "rockwell", "controller", "cpu"]
 dimensions = { width_mm = 98.1, height_mm = 143.97, depth_mm = 136.81 }
 data = { plc_role = "cpu", plc_family = "rockwell-compact-5000", supply_voltage_v = 24.0, supply_current_a = 0.45, power_loss_w = 8.5, bus_protocol = "ethernet-ip" }
-sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", bus_protocol = "maker_datasheet" }
+sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "estimated", supply_current_a = "estimated", power_loss_w = "estimated", bus_protocol = "estimated" }
 not_confirmed = true
 provenance = { source = "authored", licence_note = "Values read from a copy of Rockwell Automation publication 5069-TD002 and not yet compared with Rockwell's own document: https://literature.rockwellautomation.com/idc/groups/literature/documents/td/5069-td002_-en-p.pdf Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
 
@@ -114,7 +114,7 @@ letter_codes = ["A"]
 keywords = ["plc", "rockwell", "controller", "cpu"]
 dimensions = { width_mm = 98.1, height_mm = 143.97, depth_mm = 136.81 }
 data = { plc_role = "cpu", plc_family = "rockwell-compact-5000", supply_voltage_v = 24.0, supply_current_a = 0.45, power_loss_w = 8.5, bus_protocol = "ethernet-ip" }
-sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", bus_protocol = "maker_datasheet" }
+sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "estimated", supply_current_a = "estimated", power_loss_w = "estimated", bus_protocol = "estimated" }
 not_confirmed = true
 provenance = { source = "authored", licence_note = "Values read from a copy of Rockwell Automation publication 5069-TD002 and not yet compared with Rockwell's own document: https://literature.rockwellautomation.com/idc/groups/literature/documents/td/5069-td002_-en-p.pdf Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
 
@@ -127,7 +127,7 @@ letter_codes = ["A"]
 keywords = ["plc", "rockwell", "controller", "cpu"]
 dimensions = { width_mm = 98.1, height_mm = 143.97, depth_mm = 136.81 }
 data = { plc_role = "cpu", plc_family = "rockwell-compact-5000", supply_voltage_v = 24.0, supply_current_a = 0.45, power_loss_w = 8.5, bus_protocol = "ethernet-ip" }
-sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", bus_protocol = "maker_datasheet" }
+sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "estimated", supply_current_a = "estimated", power_loss_w = "estimated", bus_protocol = "estimated" }
 not_confirmed = true
 provenance = { source = "authored", licence_note = "Values read from a copy of Rockwell Automation publication 5069-TD002 and not yet compared with Rockwell's own document: https://literature.rockwellautomation.com/idc/groups/literature/documents/td/5069-td002_-en-p.pdf Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
 
@@ -140,7 +140,7 @@ letter_codes = ["A"]
 keywords = ["plc", "rockwell", "controller", "cpu"]
 dimensions = { width_mm = 98.1, height_mm = 143.97, depth_mm = 136.81 }
 data = { plc_role = "cpu", plc_family = "rockwell-compact-5000", supply_voltage_v = 24.0, supply_current_a = 0.45, power_loss_w = 8.5, bus_protocol = "ethernet-ip" }
-sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", bus_protocol = "maker_datasheet" }
+sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "estimated", supply_current_a = "estimated", power_loss_w = "estimated", bus_protocol = "estimated" }
 not_confirmed = true
 provenance = { source = "authored", licence_note = "Values read from a copy of Rockwell Automation publication 5069-TD002 and not yet compared with Rockwell's own document: https://literature.rockwellautomation.com/idc/groups/literature/documents/td/5069-td002_-en-p.pdf Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
 
@@ -153,7 +153,7 @@ letter_codes = ["A"]
 keywords = ["plc", "rockwell", "controller", "cpu"]
 dimensions = { width_mm = 98.1, height_mm = 143.97, depth_mm = 136.81 }
 data = { plc_role = "cpu", plc_family = "rockwell-compact-5000", supply_voltage_v = 24.0, supply_current_a = 0.45, power_loss_w = 8.5, bus_protocol = "ethernet-ip" }
-sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", bus_protocol = "maker_datasheet" }
+sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "estimated", supply_current_a = "estimated", power_loss_w = "estimated", bus_protocol = "estimated" }
 not_confirmed = true
 provenance = { source = "authored", licence_note = "Values read from a copy of Rockwell Automation publication 5069-TD002 and not yet compared with Rockwell's own document: https://literature.rockwellautomation.com/idc/groups/literature/documents/td/5069-td002_-en-p.pdf Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
 
@@ -166,7 +166,7 @@ letter_codes = ["A"]
 keywords = ["plc", "rockwell", "controller", "cpu"]
 dimensions = { width_mm = 98.1, height_mm = 143.97, depth_mm = 136.81 }
 data = { plc_role = "cpu", plc_family = "rockwell-compact-5000", supply_voltage_v = 24.0, supply_current_a = 0.45, power_loss_w = 8.5, bus_protocol = "ethernet-ip" }
-sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", bus_protocol = "maker_datasheet" }
+sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "estimated", supply_current_a = "estimated", power_loss_w = "estimated", bus_protocol = "estimated" }
 not_confirmed = true
 provenance = { source = "authored", licence_note = "Values read from a copy of Rockwell Automation publication 5069-TD002 and not yet compared with Rockwell's own document: https://literature.rockwellautomation.com/idc/groups/literature/documents/td/5069-td002_-en-p.pdf Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
 
@@ -179,7 +179,7 @@ letter_codes = ["A"]
 keywords = ["plc", "rockwell", "controller", "cpu"]
 dimensions = { width_mm = 98.1, height_mm = 143.97, depth_mm = 136.81 }
 data = { plc_role = "cpu", plc_family = "rockwell-compact-5000", supply_voltage_v = 24.0, supply_current_a = 0.45, power_loss_w = 8.5, bus_protocol = "ethernet-ip" }
-sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", bus_protocol = "maker_datasheet" }
+sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "estimated", supply_current_a = "estimated", power_loss_w = "estimated", bus_protocol = "estimated" }
 not_confirmed = true
 provenance = { source = "authored", licence_note = "Values read from a copy of Rockwell Automation publication 5069-TD002 and not yet compared with Rockwell's own document: https://literature.rockwellautomation.com/idc/groups/literature/documents/td/5069-td002_-en-p.pdf Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
 
@@ -192,7 +192,7 @@ letter_codes = ["A"]
 keywords = ["plc", "rockwell", "controller", "cpu"]
 dimensions = { width_mm = 98.1, height_mm = 143.97, depth_mm = 136.81 }
 data = { plc_role = "cpu", plc_family = "rockwell-compact-5000", supply_voltage_v = 24.0, supply_current_a = 0.45, power_loss_w = 8.5, bus_protocol = "ethernet-ip" }
-sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", bus_protocol = "maker_datasheet" }
+sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "estimated", supply_current_a = "estimated", power_loss_w = "estimated", bus_protocol = "estimated" }
 not_confirmed = true
 provenance = { source = "authored", licence_note = "Values read from a copy of Rockwell Automation publication 5069-TD002 and not yet compared with Rockwell's own document: https://literature.rockwellautomation.com/idc/groups/literature/documents/td/5069-td002_-en-p.pdf Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
 
@@ -205,7 +205,7 @@ letter_codes = ["A"]
 keywords = ["plc", "rockwell", "controller", "cpu"]
 dimensions = { width_mm = 98.1, height_mm = 143.97, depth_mm = 136.81 }
 data = { plc_role = "cpu", plc_family = "rockwell-compact-5000", supply_voltage_v = 24.0, supply_current_a = 0.45, power_loss_w = 8.5, bus_protocol = "ethernet-ip" }
-sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", bus_protocol = "maker_datasheet" }
+sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "estimated", supply_current_a = "estimated", power_loss_w = "estimated", bus_protocol = "estimated" }
 not_confirmed = true
 provenance = { source = "authored", licence_note = "Values read from a copy of Rockwell Automation publication 5069-TD002 and not yet compared with Rockwell's own document: https://literature.rockwellautomation.com/idc/groups/literature/documents/td/5069-td002_-en-p.pdf Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
 
@@ -230,7 +230,7 @@ letter_codes = ["A"]
 keywords = ["plc", "rockwell", "controller", "cpu"]
 dimensions = { width_mm = 98.1, height_mm = 143.97, depth_mm = 136.81 }
 data = { plc_role = "cpu", plc_family = "rockwell-compact-5000", supply_voltage_v = 24.0, supply_current_a = 0.475, power_loss_w = 9.0, bus_protocol = "ethernet-ip" }
-sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", bus_protocol = "maker_datasheet" }
+sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "estimated", supply_current_a = "estimated", power_loss_w = "estimated", bus_protocol = "estimated" }
 not_confirmed = true
 provenance = { source = "authored", licence_note = "Values read from a copy of Rockwell Automation publication 5069-TD002 and not yet compared with Rockwell's own document: https://literature.rockwellautomation.com/idc/groups/literature/documents/td/5069-td002_-en-p.pdf Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
 
@@ -243,7 +243,7 @@ letter_codes = ["A"]
 keywords = ["plc", "rockwell", "controller", "cpu"]
 dimensions = { width_mm = 98.1, height_mm = 143.97, depth_mm = 136.81 }
 data = { plc_role = "cpu", plc_family = "rockwell-compact-5000", supply_voltage_v = 24.0, supply_current_a = 0.475, power_loss_w = 9.0, bus_protocol = "ethernet-ip" }
-sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", bus_protocol = "maker_datasheet" }
+sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "estimated", supply_current_a = "estimated", power_loss_w = "estimated", bus_protocol = "estimated" }
 not_confirmed = true
 provenance = { source = "authored", licence_note = "Values read from a copy of Rockwell Automation publication 5069-TD002 and not yet compared with Rockwell's own document: https://literature.rockwellautomation.com/idc/groups/literature/documents/td/5069-td002_-en-p.pdf Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
 
@@ -256,7 +256,7 @@ letter_codes = ["A"]
 keywords = ["plc", "rockwell", "controller", "cpu"]
 dimensions = { width_mm = 98.1, height_mm = 143.97, depth_mm = 136.81 }
 data = { plc_role = "cpu", plc_family = "rockwell-compact-5000", supply_voltage_v = 24.0, supply_current_a = 0.475, power_loss_w = 9.0, bus_protocol = "ethernet-ip" }
-sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", bus_protocol = "maker_datasheet" }
+sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "estimated", supply_current_a = "estimated", power_loss_w = "estimated", bus_protocol = "estimated" }
 not_confirmed = true
 provenance = { source = "authored", licence_note = "Values read from a copy of Rockwell Automation publication 5069-TD002 and not yet compared with Rockwell's own document: https://literature.rockwellautomation.com/idc/groups/literature/documents/td/5069-td002_-en-p.pdf Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
 
@@ -269,7 +269,7 @@ letter_codes = ["A"]
 keywords = ["plc", "rockwell", "controller", "cpu"]
 dimensions = { width_mm = 98.1, height_mm = 143.97, depth_mm = 136.81 }
 data = { plc_role = "cpu", plc_family = "rockwell-compact-5000", supply_voltage_v = 24.0, supply_current_a = 0.475, power_loss_w = 9.0, bus_protocol = "ethernet-ip" }
-sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", bus_protocol = "maker_datasheet" }
+sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "estimated", supply_current_a = "estimated", power_loss_w = "estimated", bus_protocol = "estimated" }
 not_confirmed = true
 provenance = { source = "authored", licence_note = "Values read from a copy of Rockwell Automation publication 5069-TD002 and not yet compared with Rockwell's own document: https://literature.rockwellautomation.com/idc/groups/literature/documents/td/5069-td002_-en-p.pdf Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
 
@@ -282,7 +282,7 @@ letter_codes = ["A"]
 keywords = ["plc", "rockwell", "controller", "cpu"]
 dimensions = { width_mm = 98.1, height_mm = 143.97, depth_mm = 136.81 }
 data = { plc_role = "cpu", plc_family = "rockwell-compact-5000", supply_voltage_v = 24.0, supply_current_a = 0.475, power_loss_w = 9.0, bus_protocol = "ethernet-ip" }
-sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", bus_protocol = "maker_datasheet" }
+sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "estimated", supply_current_a = "estimated", power_loss_w = "estimated", bus_protocol = "estimated" }
 not_confirmed = true
 provenance = { source = "authored", licence_note = "Values read from a copy of Rockwell Automation publication 5069-TD002 and not yet compared with Rockwell's own document: https://literature.rockwellautomation.com/idc/groups/literature/documents/td/5069-td002_-en-p.pdf Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
 
@@ -295,7 +295,7 @@ letter_codes = ["A"]
 keywords = ["plc", "rockwell", "controller", "cpu"]
 dimensions = { width_mm = 98.1, height_mm = 143.97, depth_mm = 136.81 }
 data = { plc_role = "cpu", plc_family = "rockwell-compact-5000", supply_voltage_v = 24.0, supply_current_a = 0.475, power_loss_w = 9.0, bus_protocol = "ethernet-ip" }
-sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", bus_protocol = "maker_datasheet" }
+sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "estimated", supply_current_a = "estimated", power_loss_w = "estimated", bus_protocol = "estimated" }
 not_confirmed = true
 provenance = { source = "authored", licence_note = "Values read from a copy of Rockwell Automation publication 5069-TD002 and not yet compared with Rockwell's own document: https://literature.rockwellautomation.com/idc/groups/literature/documents/td/5069-td002_-en-p.pdf Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
 
@@ -308,7 +308,7 @@ letter_codes = ["A"]
 keywords = ["plc", "rockwell", "controller", "cpu"]
 dimensions = { width_mm = 98.1, height_mm = 143.97, depth_mm = 136.81 }
 data = { plc_role = "cpu", plc_family = "rockwell-compact-5000", supply_voltage_v = 24.0, supply_current_a = 0.475, power_loss_w = 9.0, bus_protocol = "ethernet-ip" }
-sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", bus_protocol = "maker_datasheet" }
+sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "estimated", supply_current_a = "estimated", power_loss_w = "estimated", bus_protocol = "estimated" }
 not_confirmed = true
 provenance = { source = "authored", licence_note = "Values read from a copy of Rockwell Automation publication 5069-TD002 and not yet compared with Rockwell's own document: https://literature.rockwellautomation.com/idc/groups/literature/documents/td/5069-td002_-en-p.pdf Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
 
@@ -333,7 +333,7 @@ letter_codes = ["A"]
 keywords = ["plc", "rockwell", "controller", "cpu"]
 dimensions = { width_mm = 153.5, height_mm = 143.71, depth_mm = 136.81 }
 data = { plc_role = "cpu", plc_family = "rockwell-compact-5000", supply_voltage_v = 24.0, supply_current_a = 0.95, power_loss_w = 18.0, bus_protocol = "ethernet-ip" }
-sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", bus_protocol = "maker_datasheet" }
+sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "estimated", supply_current_a = "estimated", power_loss_w = "estimated", bus_protocol = "estimated" }
 not_confirmed = true
 provenance = { source = "authored", licence_note = "Values read from a copy of Rockwell Automation publication 5069-TD002 and not yet compared with Rockwell's own document: https://literature.rockwellautomation.com/idc/groups/literature/documents/td/5069-td002_-en-p.pdf Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
 
@@ -346,7 +346,7 @@ letter_codes = ["A"]
 keywords = ["plc", "rockwell", "controller", "cpu"]
 dimensions = { width_mm = 153.5, height_mm = 143.71, depth_mm = 136.81 }
 data = { plc_role = "cpu", plc_family = "rockwell-compact-5000", supply_voltage_v = 24.0, supply_current_a = 0.95, power_loss_w = 18.0, bus_protocol = "ethernet-ip" }
-sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", bus_protocol = "maker_datasheet" }
+sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "estimated", supply_current_a = "estimated", power_loss_w = "estimated", bus_protocol = "estimated" }
 not_confirmed = true
 provenance = { source = "authored", licence_note = "Values read from a copy of Rockwell Automation publication 5069-TD002 and not yet compared with Rockwell's own document: https://literature.rockwellautomation.com/idc/groups/literature/documents/td/5069-td002_-en-p.pdf Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
 
@@ -359,7 +359,7 @@ letter_codes = ["A"]
 keywords = ["plc", "rockwell", "controller", "cpu"]
 dimensions = { width_mm = 153.5, height_mm = 143.71, depth_mm = 136.81 }
 data = { plc_role = "cpu", plc_family = "rockwell-compact-5000", supply_voltage_v = 24.0, supply_current_a = 0.95, power_loss_w = 18.0, bus_protocol = "ethernet-ip" }
-sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", bus_protocol = "maker_datasheet" }
+sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "estimated", supply_current_a = "estimated", power_loss_w = "estimated", bus_protocol = "estimated" }
 not_confirmed = true
 provenance = { source = "authored", licence_note = "Values read from a copy of Rockwell Automation publication 5069-TD002 and not yet compared with Rockwell's own document: https://literature.rockwellautomation.com/idc/groups/literature/documents/td/5069-td002_-en-p.pdf Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
 
@@ -372,7 +372,7 @@ letter_codes = ["A"]
 keywords = ["plc", "rockwell", "controller", "cpu"]
 dimensions = { width_mm = 153.5, height_mm = 143.71, depth_mm = 136.81 }
 data = { plc_role = "cpu", plc_family = "rockwell-compact-5000", supply_voltage_v = 24.0, supply_current_a = 0.95, power_loss_w = 18.0, bus_protocol = "ethernet-ip" }
-sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", bus_protocol = "maker_datasheet" }
+sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "estimated", supply_current_a = "estimated", power_loss_w = "estimated", bus_protocol = "estimated" }
 not_confirmed = true
 provenance = { source = "authored", licence_note = "Values read from a copy of Rockwell Automation publication 5069-TD002 and not yet compared with Rockwell's own document: https://literature.rockwellautomation.com/idc/groups/literature/documents/td/5069-td002_-en-p.pdf Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
 
@@ -397,7 +397,7 @@ letter_codes = ["A"]
 keywords = ["plc", "rockwell", "analog", "ao"]
 dimensions = { width_mm = 22.0, height_mm = 144.57, depth_mm = 105.42 }
 data = { plc_role = "ao", plc_family = "rockwell-compact-5000", supply_voltage_v = 24.0, supply_current_a = 0.075, power_loss_w = 3.3, "plc.channels" = "AQ4", bus_protocol = "ethernet-ip", field_supply_current_a = 0.15 }
-sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", bus_protocol = "maker_datasheet", field_supply_current_a = "maker_datasheet" }
+sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "estimated", supply_current_a = "estimated", power_loss_w = "estimated", "plc.channels" = "estimated", bus_protocol = "estimated", field_supply_current_a = "estimated" }
 not_confirmed = true
 provenance = { source = "authored", licence_note = "Values read from a copy of Rockwell Automation publication 5069-TD001 and not yet compared with Rockwell's own document: https://literature.rockwellautomation.com/idc/groups/literature/documents/td/5069-td001_-en-p.pdf Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
 
@@ -410,7 +410,7 @@ letter_codes = ["A"]
 keywords = ["plc", "rockwell", "analog", "ao"]
 dimensions = { width_mm = 22.0, height_mm = 144.57, depth_mm = 105.42 }
 data = { plc_role = "ao", plc_family = "rockwell-compact-5000", supply_voltage_v = 24.0, supply_current_a = 0.075, power_loss_w = 3.3, "plc.channels" = "AQ4", bus_protocol = "ethernet-ip", field_supply_current_a = 0.15 }
-sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", bus_protocol = "maker_datasheet", field_supply_current_a = "maker_datasheet" }
+sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "estimated", supply_current_a = "estimated", power_loss_w = "estimated", "plc.channels" = "estimated", bus_protocol = "estimated", field_supply_current_a = "estimated" }
 not_confirmed = true
 provenance = { source = "authored", licence_note = "Values read from a copy of Rockwell Automation publication 5069-TD001 and not yet compared with Rockwell's own document: https://literature.rockwellautomation.com/idc/groups/literature/documents/td/5069-td001_-en-p.pdf Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
 
@@ -423,7 +423,7 @@ letter_codes = ["A"]
 keywords = ["plc", "rockwell", "analog", "ao"]
 dimensions = { width_mm = 22.0, height_mm = 144.57, depth_mm = 105.42 }
 data = { plc_role = "ao", plc_family = "rockwell-compact-5000", supply_voltage_v = 24.0, supply_current_a = 0.075, power_loss_w = 5.3, "plc.channels" = "AQ8", bus_protocol = "ethernet-ip", field_supply_current_a = 0.25 }
-sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", bus_protocol = "maker_datasheet", field_supply_current_a = "maker_datasheet" }
+sources = { plc_role = "typed", plc_family = "typed", supply_voltage_v = "estimated", supply_current_a = "estimated", power_loss_w = "estimated", "plc.channels" = "estimated", bus_protocol = "estimated", field_supply_current_a = "estimated" }
 not_confirmed = true
 provenance = { source = "authored", licence_note = "Values read from a copy of Rockwell Automation publication 5069-TD001 and not yet compared with Rockwell's own document: https://literature.rockwellautomation.com/idc/groups/literature/documents/td/5069-td001_-en-p.pdf Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
 
