@@ -106,8 +106,14 @@ pub fn build_spec(doc: &mut Document, spec: &Spec) -> Result<Built, BuildError> 
                         _ => {}
                     }
                 }
-                // A crane without plugs still shows the plug overview (it lists none).
-                if !specs.iter().any(|g| g.generator == "plugs") {
+                // A documentation set in a page group of its own (a crane's) shows the plug overview
+                // even without plugs, listing none; a distribution board has no such page to show.
+                let documentation = spec
+                    .example
+                    .pages
+                    .iter()
+                    .any(|p| !p.structure.starts_with(&spec.example.plant));
+                if documentation && !specs.iter().any(|g| g.generator == "plugs") {
                     let next = specs
                         .iter()
                         .filter_map(|g| g.name.parse::<u32>().ok())
