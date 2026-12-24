@@ -543,6 +543,10 @@ impl NovoApp {
                         .issue_ui
                         .row_heights
                         .insert(p.message.clone(), row.rect.height());
+                    let row = match &p.detail {
+                        Some(detail) => row.on_hover_text(detail),
+                        None => row,
+                    };
                     self.problem_flash(ui, *i, &row);
                     self.learn_row("issues.list", &p.message, row.rect);
                     if row.clicked() {

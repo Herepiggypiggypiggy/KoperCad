@@ -68,6 +68,7 @@ try scroll_text "Defects and walk-throughs" -220
 wait 6
 click_anchor defects.guess
 wait 8
+key ctrl+a
 text "-K1"
 wait 8
 click_anchor defects.repair_device
@@ -84,6 +85,8 @@ text "Control circuit"
 wait 6
 key Enter
 wait 10
+hold_device -S0
+wait 12
 hold_device -S1
 wait 12
 wait 12

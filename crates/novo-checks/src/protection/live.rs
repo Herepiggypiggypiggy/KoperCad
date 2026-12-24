@@ -262,6 +262,8 @@ pub enum RcdType {
     Ac,
     /// Also pulsating direct current.
     A,
+    /// Also composite waveforms of single-phase loads with drives.
+    F,
     /// Also smooth direct current.
     B,
 }
@@ -270,7 +272,8 @@ impl RcdType {
     pub fn parse(text: &str) -> Option<RcdType> {
         match text.trim().to_ascii_uppercase().as_str() {
             "AC" => Some(RcdType::Ac),
-            "A" | "F" => Some(RcdType::A),
+            "A" => Some(RcdType::A),
+            "F" => Some(RcdType::F),
             "B" => Some(RcdType::B),
             _ => None,
         }
@@ -280,6 +283,7 @@ impl RcdType {
         match self {
             RcdType::Ac => "AC",
             RcdType::A => "A",
+            RcdType::F => "F",
             RcdType::B => "B",
         }
     }
@@ -712,27 +716,11 @@ impl Bench {
                     guards.len() - 1
                 });
                 let g = &mut guards[idx];
-                if g.rcd.is_none() {
-                    let ma = lookup(project, device, |p| number(p, "rcd_ma")).filter(|m| *m > 0.0);
-                    let idn = ma.unwrap_or_else(|| {
-                        g.assumed
-                            .push("rated residual current not entered, 30 mA assumed".to_string());
-                        30.0
-                    }) / 1000.0;
-                    let kind = lookup(project, device, |p| text(p, "rcd_type"))
-                        .and_then(|t| RcdType::parse(&t))
-                        .unwrap_or_else(|| {
-                            g.assumed
-                                .push("RCD type not entered, type A assumed".to_string());
-                            RcdType::A
-                        });
-                    let selective = lookup(project, device, |p| text(p, "rcd_selective"))
-                        .is_some_and(|t| {
-                            matches!(
-                                t.to_ascii_lowercase().as_str(),
-                                "s" | "yes" | "true" | "1" | "ja"
-                            )
-                        });
+                if g.rcd.is_none()
+                    && let Some(spec) = super::rcd::read(project, symbol, device)
+                {
+                    g.assumed.extend(spec.assumed);
+                    let (idn, kind, selective) = (spec.idn_ma / 1000.0, spec.kind, spec.selective);
                     g.assumed.push(
                         "break times and trip band are typical data-sheet values (IEC 61008-1 and 61009-1 are not held)"
                             .to_string(),

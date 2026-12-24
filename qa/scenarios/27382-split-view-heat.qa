@@ -1,0 +1,39 @@
+@title Split view: two 3D views with their own heat layers, the controls folded to one row
+@area Workspaces
+open qa/fixtures/cabinet-cooling-advice.novo
+wait 20
+click_text 3D #1
+wait 30
+click_text Heat #1
+wait 20
+wait_s 90
+# Drag the 3D chip to the top edge: a second 3D view above the first.
+hold_text "3D" #1
+move 700 300
+move 700 100
+mouse_up 700 100
+wait 30
+# And the lower one beside a third, then the upper one beside a fourth: four views.
+click_text "3D ⏷" #1
+wait 5
+click_text "Split right"
+wait 40
+shot three-views
+expect "More"
+check_layout
+click_text "3D ⏷" #3
+wait 5
+click_text "Split right"
+wait 40
+shot four-views
+check_layout
+click_text "Off" #3
+wait 5
+click_text Streamlines
+wait 30
+shot temperature-and-airflow
+click_text More #2
+wait 10
+shot more-open
+expect "Less"
+check_layout

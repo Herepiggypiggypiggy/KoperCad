@@ -335,6 +335,10 @@ impl NovoApp {
     /// of the canvas where the long-refusal card used to be. A click opens the
     /// popover.
     pub(in crate::app) fn flag_corner(&mut self, ctx: &egui::Context) {
+        // An unfocused pane of a split view shows no floating controls.
+        if crate::app::panel::is_bare(ctx) {
+            return;
+        }
         let Some((_, canvas)) = self.wb.pointer.canvas_area else {
             return;
         };
