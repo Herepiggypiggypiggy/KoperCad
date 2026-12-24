@@ -11,7 +11,7 @@ name = "Heavy roller conveyor section"
 kit = "conveyor-kit"
 kit_version = "0.1.0"
 domain = "conveyor"
-generator = "generate.conveyor_line"
+generator = "generate.conveyor_section"
 
 [[module.variants]]
 id = "direct"

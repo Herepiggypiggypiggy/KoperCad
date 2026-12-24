@@ -537,7 +537,12 @@ impl NovoApp {
             }
             "rail.show_references" => self.toggle_references_shown(),
             "rail.pages" => self.show_pages(true),
-            "check.problems" => self.show_issues(true),
+            "check.problems" => {
+                // Opening Problems from the bar is the same command as from the menu, so a lesson
+                // step that waits for it ticks.
+                self.learn_command(id);
+                self.show_issues(true);
+            }
             other => self.wb.queued.push(other),
         }
         ctx.request_repaint();

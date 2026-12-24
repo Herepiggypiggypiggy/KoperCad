@@ -2,5 +2,5 @@
 # Each entry is `<path from the repo root>::<test function>`; repo_lessons.rs checks that both exist.
 tests = [
   "crates/novo-app/src/app/lesson/claims_alu323_tests.rs::the_door_motor_turns_forward_on_up_and_reverse_on_down",
-  "crates/novo-checks/tests/standards/iec.rs::phase_sequence_needs_a_monitor_or_a_stated_no_risk",
+  "crates/novo-checks/tests/it/standards/iec.rs::phase_sequence_needs_a_monitor_or_a_stated_no_risk",
 ]

@@ -348,13 +348,35 @@ fn shown_id(slot: Slot, previous: bool) -> egui::Id {
     egui::Id::new(("dock_shown", slot.code(), previous))
 }
 
+fn entered_id() -> egui::Id {
+    egui::Id::new("dock_lesson_entered")
+}
+
 fn focus_id() -> egui::Id {
     egui::Id::new("dock_lesson_focus")
 }
 
 /// The pane the running lesson step works in (set by the lesson card each frame, `None` for a
-/// step that points at no pane).
-pub(super) fn set_lesson_focus(ctx: &egui::Context, pane: Option<&'static str>) {
+/// step that points at no pane). A new step opens its pane if it was folded; the person can fold
+/// it again while the step runs.
+pub(super) fn set_lesson_focus(
+    ctx: &egui::Context,
+    step: Option<&str>,
+    pane: Option<&'static str>,
+) {
+    let now = step.map(str::to_owned).zip(pane.map(str::to_owned));
+    let before = ctx.data(|d| d.get_temp::<(String, String)>(entered_id()));
+    if now != before {
+        if let Some((_, p)) = &now {
+            set_folded(ctx, p, false);
+        }
+        ctx.data_mut(|d| match now {
+            Some(n) => {
+                d.insert_temp(entered_id(), n);
+            }
+            None => d.remove::<(String, String)>(entered_id()),
+        });
+    }
     ctx.data_mut(|d| {
         if let Some(p) = pane {
             d.insert_temp(focus_id(), p.to_owned());
@@ -525,6 +547,12 @@ fn scrolls_id(name: &str) -> egui::Id {
 /// the height of its body used last pass plus its chrome. 0 for a pane that scrolls
 /// and is not content sized (a long form shares the room instead) or that has not been shown yet.
 fn clipped_need(ctx: &egui::Context, name: &str) -> f32 {
+    // The Defects card scrolls, but its injector (kind, device, Inject) must be on screen:
+    // without a stated need it was squeezed to its title and disclaimer (walk rows AL-11, KOP-402).
+    if name == "defects_card" {
+        let want = wanted(ctx, name).map_or(0.0, |w| w.y + FORM_CHROME);
+        return want.min(DEFECTS_NEED_CAP);
+    }
     let scrolls = ctx
         .data(|d| d.get_temp::<bool>(scrolls_id(name)))
         .unwrap_or(true);
@@ -537,6 +565,9 @@ fn clipped_need(ctx: &egui::Context, name: &str) -> f32 {
 /// The most a docked form (a `modal:` pane such as Macros) asks the other panes to leave it:
 /// its action rows (list, Export, Place) must be reachable, the rest scrolls inside the pane.
 const FORM_NEED_CAP: f32 = 200.0;
+
+/// The room the Defects card asks for: its injector with the choices open below the heading.
+const DEFECTS_NEED_CAP: f32 = 260.0;
 
 /// The cap for a long report just opened under a docked lesson card: it is being read now.
 const FORM_NEED_CAP_UNDER_LESSON: f32 = 360.0;
@@ -2450,6 +2481,23 @@ mod tests {
             y = r.bottom();
         }
         assert!(y <= out.canvas.bottom() + 1.0, "stack ends at {y}");
+    }
+
+    #[test]
+    fn a_new_lesson_step_unfolds_its_pane_once() {
+        let ctx = egui::Context::default();
+        set_folded(&ctx, "defects_card", true);
+        set_lesson_focus(&ctx, Some("repair"), Some("defects_card"));
+        assert!(!is_folded(&ctx, "defects_card"), "the step opens its pane");
+        // The person folds it while the step runs: it stays folded.
+        set_folded(&ctx, "defects_card", true);
+        set_lesson_focus(&ctx, Some("repair"), Some("defects_card"));
+        assert!(is_folded(&ctx, "defects_card"));
+        set_lesson_focus(&ctx, Some("repair-again"), Some("defects_card"));
+        assert!(
+            !is_folded(&ctx, "defects_card"),
+            "the next step opens it again"
+        );
     }
 
     #[test]

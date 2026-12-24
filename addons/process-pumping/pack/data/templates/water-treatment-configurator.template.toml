@@ -1,0 +1,8 @@
+format = 1
+
+[template]
+id = "water-treatment-configurator"
+name = "Water treatment configurator"
+description = "Enter flow, dosing and UV; a filter plant is drawn with a backwash sequence that runs in the live view and a sized cabinet (estimate)."
+wizard = "configure-water-treatment"
+keywords = ["water treatment", "filter", "backwash", "dosing", "uv", "configurator"]
