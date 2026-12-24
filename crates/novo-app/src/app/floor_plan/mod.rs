@@ -3,7 +3,7 @@
 //! drawing feeds each of them. The model side is `novo_checks::plan`.
 
 use eframe::egui;
-use novo_checks::plan::{self, cable, lines, review, rooms, route, switching};
+use novo_checks::plan::{self, cable, lines, review, rooms, route, switching, wet};
 use novo_core::{AnyId, Command, DeviceId, PageId, Point, SymbolId, Value};
 use novo_editor::LineKind;
 use novo_interop::underlay as bg;
@@ -60,6 +60,8 @@ enum Ask {
     RenameRoom(usize, String),
     RemoveRoom(usize),
     SaveRooms,
+    DrawWet(LineKind),
+    RemoveWet,
 }
 
 impl NovoApp {
@@ -102,6 +104,10 @@ impl NovoApp {
             .into_iter()
             .filter(|s| Some(s.page) == self.current_page)
             .collect();
+        let wet_count = self
+            .current_page
+            .and_then(|p| project.page(p))
+            .map_or(0, |p| wet::wet(p).len());
         let walls = self
             .current_page
             .and_then(|p| project.page(p))
@@ -441,6 +447,26 @@ impl NovoApp {
                         ask = Some(Ask::SaveRooms);
                     }
                 }
+                super::dialog_ui::section(ui, "Bathroom", false);
+                ui.horizontal_wrapped(|ui| {
+                    let tray = ui.button("Bath or tray");
+                    if tray
+                        .on_hover_text("Click two opposite corners; draws zones 1 and 2")
+                        .clicked()
+                    {
+                        ask = Some(Ask::DrawWet(LineKind::Tray));
+                    }
+                    let open = ui.button("Open shower");
+                    if open
+                        .on_hover_text("No tray: click the water outlet; draws zone 1")
+                        .clicked()
+                    {
+                        ask = Some(Ask::DrawWet(LineKind::OpenShower));
+                    }
+                    if wet_count > 0 && ui.button("Remove last bath").clicked() {
+                        ask = Some(Ask::RemoveWet);
+                    }
+                });
                 super::dialog_ui::section(ui, "Walls and corners", false);
                 ui.horizontal_wrapped(|ui| {
                     let remove = ui.add_enabled(walls > 0, egui::Button::new("Remove last wall"));
@@ -501,6 +527,10 @@ impl NovoApp {
             Some(Ask::UseLengths) => self.use_plan_lengths(),
             Some(Ask::SaveList) => self.save_circuit_list(),
             Some(Ask::SaveRooms) => self.save_room_list(),
+            Some(Ask::DrawWet(kind)) => self.begin_plan_line(kind),
+            Some(Ask::RemoveWet) => self.edit_wet("Remove bath or shower", |all| {
+                all.pop();
+            }),
             Some(Ask::Example) => self.add_example_floor_plan(),
             Some(Ask::AddBreaker) => self.add_circuit_breaker(),
             Some(Ask::Rating(circuit, amps)) => self.plan_edit(
@@ -537,6 +567,8 @@ impl NovoApp {
                 LineKind::Wall => self.add_wall(&corners),
                 LineKind::Room => self.add_room(&corners),
                 LineKind::MoveCorner => self.move_plan_corner(&corners),
+                LineKind::Tray => self.add_tray(&corners),
+                LineKind::OpenShower => self.add_open_shower(&corners),
             }
         }
     }
@@ -546,6 +578,40 @@ impl NovoApp {
             view.editor.route_lines = true;
             view.editor.begin_plan_line(kind);
         }
+    }
+
+    pub(super) fn add_tray(&mut self, corners: &[Point]) {
+        let [a, b] = corners else {
+            return;
+        };
+        let tray = wet::Wet::Tray {
+            a: (a.x, a.y),
+            b: (b.x, b.y),
+        };
+        self.edit_wet("Place bath or tray", |all| all.push(tray));
+    }
+
+    pub(super) fn add_open_shower(&mut self, clicks: &[Point]) {
+        let [at] = clicks else {
+            return;
+        };
+        let shower = wet::Wet::Open { at: (at.x, at.y) };
+        self.edit_wet("Place open shower", |all| all.push(shower));
+    }
+
+    fn edit_wet(&mut self, label: &str, edit: impl FnOnce(&mut Vec<wet::Wet>)) {
+        let Some((page, _, _)) = self.current_plan() else {
+            return;
+        };
+        let Some(project) = self.backend.document().map(|d| d.project()) else {
+            return;
+        };
+        let Some(shown) = project.page(page) else {
+            return;
+        };
+        let mut all = wet::wet(shown);
+        edit(&mut all);
+        self.plan_edit(label, vec![wet::set_wet(page, &all)]);
     }
 
     pub(super) fn add_room(&mut self, corners: &[Point]) {
@@ -1033,12 +1099,10 @@ fn selected_points(
     selected: &[SymbolId],
     ask: &mut Option<Ask>,
 ) {
-    ui.horizontal_wrapped(|ui| {
-        let unlink = switching::unlink(project, selected);
-        if !unlink.is_empty() && ui.button("Remove letter").clicked() {
-            *ask = Some(Ask::Edit("Remove switch letter", unlink));
-        }
-    });
+    let unlink = switching::unlink(project, selected);
+    if !unlink.is_empty() && ui.button("Remove letter").clicked() {
+        *ask = Some(Ask::Edit("Remove switch letter", unlink));
+    }
     ui.horizontal_wrapped(|ui| {
         ui.label("Height above floor, mm");
         let mut heights = selected

@@ -398,7 +398,7 @@ impl Editor {
         let points = std::mem::take(&mut c.points);
         let kind = c.kind;
         if self.route_lines {
-            if points.len() < 2 {
+            if points.len() < kind.clicks().unwrap_or(2) {
                 self.notice = Some("Click two or more corners of the route, then Enter".into());
                 return false;
             }

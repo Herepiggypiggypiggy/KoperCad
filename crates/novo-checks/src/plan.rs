@@ -19,6 +19,7 @@ pub mod review;
 pub mod rooms;
 pub mod route;
 pub mod switching;
+pub mod wet;
 
 /// Page property of a plan page: the drawing scale as `n` in 1:n.
 pub const KEY_SCALE: &str = "plan.scale";

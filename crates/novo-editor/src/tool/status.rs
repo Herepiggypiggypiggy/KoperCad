@@ -131,6 +131,16 @@ impl Editor {
             Tool::Cable(c) if c.kind == LineKind::Room && c.points.is_empty() => {
                 "Room: click its corners, Enter; the outline closes by itself".into()
             }
+            Tool::Cable(c) if c.kind == LineKind::Tray => {
+                if c.points.is_empty() {
+                    "Bath or tray: click one corner".into()
+                } else {
+                    "Click the opposite corner · Esc cancels".into()
+                }
+            }
+            Tool::Cable(c) if c.kind == LineKind::OpenShower => {
+                "Open shower: click where the water comes out".into()
+            }
             Tool::Cable(c) if c.kind == LineKind::MoveCorner => {
                 if c.points.is_empty() {
                     "Move a corner: click the corner of a route or wall".into()

@@ -439,3 +439,45 @@ fn the_example_has_its_rooms_and_switching() {
     let csv = super::list::room_list(project);
     assert!(csv.lines().any(|l| l.contains("Kitchen,12.0,")), "{csv}");
 }
+
+#[test]
+fn a_bath_marks_what_may_not_stand_around_it() {
+    use novo_checks::plan::{review, switching};
+    let (_dir, mut d) = drive();
+    d.app.add_example_floor_plan();
+    d.frame();
+    let at = Point::new;
+    // Around the double socket at (24, 96) in the living room.
+    d.app.add_tray(&[at(16.0, 100.0), at(50.0, 120.0)]);
+    d.frame();
+    let texts = |d: &Drive| -> Vec<String> {
+        review::notes(d.doc().project())
+            .into_iter()
+            .map(|n| n.text)
+            .collect()
+    };
+    let notes = texts(&d);
+    assert!(
+        notes
+            .iter()
+            .any(|t| t.starts_with("XS1: zone 2, no socket outlet")),
+        "{notes:?}"
+    );
+    assert!(
+        notes
+            .iter()
+            .any(|t| t.starts_with("F1: feeds a bathroom without an RCD")),
+        "{notes:?}"
+    );
+    // Mounted above the zones it is no longer marked.
+    let first = plan::circuits(d.doc().project())[0].points.clone();
+    for command in switching::set_height(&first, Some(2300.0)) {
+        assert!(matches!(d.app.execute(command), Some(Ok(_))));
+    }
+    d.frame();
+    let notes = texts(&d);
+    assert!(
+        !notes.iter().any(|t| t.contains("zone 2, no socket")),
+        "{notes:?}"
+    );
+}

@@ -173,6 +173,26 @@ fn cable_of(device: &novo_core::Device) -> String {
     out
 }
 
+/// One stored bath or shower; novo-checks `plan::wet::Wet` writes it.
+#[derive(serde::Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+enum PlanWet {
+    Tray { a: (f64, f64), b: (f64, f64) },
+    Open { at: (f64, f64) },
+}
+
+/// The outline `r` outside a rectangle given clockwise from its top left.
+fn rounded(rect: &[Vec2], r: f32) -> Vec<Vec2> {
+    let mut out = Vec::new();
+    for (corner, from) in rect.iter().zip([180.0_f32, 270.0, 0.0, 90.0]) {
+        for step in 0..=8 {
+            let t = (from + step as f32 * 90.0 / 8.0).to_radians();
+            out.push(*corner + Vec2::new(t.cos(), t.sin()) * r);
+        }
+    }
+    out
+}
+
 /// One stored room; novo-checks `plan::rooms::Room` writes it.
 #[derive(serde::Deserialize)]
 struct PlanRoom {
@@ -262,7 +282,11 @@ impl PageScene {
         let rooms: Vec<PlanRoom> = stored("plan.rooms")
             .and_then(|json| serde_json::from_str(json).ok())
             .unwrap_or_default();
-        if routes.is_empty() && walls.is_empty() && rooms.is_empty() {
+        // Baths and showers with their zones (novo-checks `plan::wet`).
+        let wet: Vec<PlanWet> = stored("plan.wet")
+            .and_then(|json| serde_json::from_str(json).ok())
+            .unwrap_or_default();
+        if routes.is_empty() && walls.is_empty() && rooms.is_empty() && wet.is_empty() {
             return;
         }
         let mut item = Item::new(self.layers.underlay).unselectable();
@@ -276,6 +300,48 @@ impl PageScene {
                 _ => None,
             })
             .unwrap_or(50.0) as f32;
+        for w in &wet {
+            let mm = |room_mm: f32| room_mm / scale;
+            let (shapes, at, name): (Vec<Vec<Vec2>>, Vec2, &str) = match *w {
+                PlanWet::Tray { a, b } => {
+                    let low = Vec2::new(a.0.min(b.0) as f32, a.1.min(b.1) as f32);
+                    let high = Vec2::new(a.0.max(b.0) as f32, a.1.max(b.1) as f32);
+                    let inner = vec![
+                        low,
+                        Vec2::new(high.x, low.y),
+                        high,
+                        Vec2::new(low.x, high.y),
+                    ];
+                    // Zone 2: 0.6 m out, round at the corners.
+                    let outer = rounded(&inner, mm(600.0));
+                    (vec![inner, outer], (low + high) * 0.5, "bath / shower")
+                }
+                PlanWet::Open { at } => {
+                    let at = Vec2::new(at.0 as f32, at.1 as f32);
+                    let r = mm(1200.0);
+                    let circle = (0..48)
+                        .map(|i| {
+                            let t = i as f32 / 48.0 * std::f32::consts::TAU;
+                            at + Vec2::new(t.cos(), t.sin()) * r
+                        })
+                        .collect();
+                    (vec![circle], at, "shower, zone 1")
+                }
+            };
+            for corners in shapes {
+                for (i, &a) in corners.iter().enumerate() {
+                    let b = corners[(i + 1) % corners.len()];
+                    item.primitives
+                        .push(Primitive::stroked(Shape::line(a, b), thin));
+                }
+            }
+            item.labels.push(
+                Label::new(at, name.to_owned(), 2.5)
+                    .anchored(Anchor::Center)
+                    .colored(self.style.sheet_text_color)
+                    .secondary(),
+            );
+        }
         for room in &rooms {
             let corners: Vec<Vec2> = room
                 .points

@@ -196,8 +196,23 @@ pub enum LineKind {
     Wall,
     /// The outline of a room.
     Room,
+    /// Two clicks: opposite corners of a bath or shower tray.
+    Tray,
+    /// One click: the water outlet of a shower without a tray.
+    OpenShower,
     /// Two clicks: a corner of a route or wall, and where it goes.
     MoveCorner,
+}
+
+impl LineKind {
+    /// How many clicks finish the line on their own; `None` waits for Enter.
+    pub(crate) fn clicks(self) -> Option<usize> {
+        match self {
+            LineKind::MoveCorner | LineKind::Tray => Some(2),
+            LineKind::OpenShower => Some(1),
+            _ => None,
+        }
+    }
 }
 
 impl Tool {

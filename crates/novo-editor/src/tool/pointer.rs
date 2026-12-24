@@ -206,8 +206,8 @@ impl Editor {
                     };
                 }
                 c.points.push(at);
-                // The second click says where the corner goes.
-                let done = c.kind == LineKind::MoveCorner && c.points.len() == 2;
+                // Some lines are complete after a set number of clicks.
+                let done = c.kind.clicks() == Some(c.points.len());
                 self.tool = Tool::Cable(c);
                 self.notice = None;
                 if done {
