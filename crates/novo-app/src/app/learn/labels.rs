@@ -303,6 +303,7 @@ pub(crate) const ANCHOR_LABELS: &[(&str, &str)] = &[
     ("macro.place", "Place macro"),
     ("macro.save_confirm", "Save macro"),
     ("macros.window", "Macros"),
+    ("macros.export", "Export..."),
     ("macros.place_search", "Search macros"),
     ("cogs.import", "Import…"),
     ("cogs.add_examples", "Add examples"),

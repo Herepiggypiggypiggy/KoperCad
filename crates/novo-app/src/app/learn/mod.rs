@@ -396,6 +396,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "issues.restore",
     "macro.place",
     "macros.window",
+    "macros.export",
     "macros.place_search",
     "cogs.import",
     "cogs.add_examples",

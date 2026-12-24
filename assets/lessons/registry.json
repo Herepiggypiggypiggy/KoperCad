@@ -988,6 +988,7 @@
     "macro.place",
     "macro.place_button",
     "macro.save_confirm",
+    "macros.export",
     "macros.place_search",
     "macros.window",
     "menu.Check",
