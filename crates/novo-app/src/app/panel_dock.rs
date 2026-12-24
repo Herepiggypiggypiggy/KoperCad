@@ -495,6 +495,27 @@ fn clipped_need(ctx: &egui::Context, name: &str) -> f32 {
 /// its action rows (list, Export, Place) must be reachable, the rest scrolls inside the pane.
 const FORM_NEED_CAP: f32 = 200.0;
 
+/// The height the form or Inspector just opened beside the pinned lesson card gets: enough for
+/// the part a step sends the person to. The card keeps [`PINNED_MIN`] and scrolls the rest.
+const OPENED_NEED: f32 = 360.0;
+
+fn room_id(name: &str) -> egui::Id {
+    egui::Id::new(("dock_room", name))
+}
+
+/// Called each pass by a body that shows a long form in a pane that is not one
+/// by name (the Inspector's plate setup): it gets [`OPENED_NEED`] beside the card.
+pub(super) fn ask_room(ctx: &egui::Context, name: &str) {
+    let pass = ctx.cumulative_pass_nr();
+    ctx.data_mut(|d| d.insert_temp(room_id(name), pass));
+}
+
+fn asked_room(ctx: &egui::Context, name: &str) -> bool {
+    let now = ctx.cumulative_pass_nr();
+    ctx.data(|d| d.get_temp::<u64>(room_id(name)))
+        .is_some_and(|pass| pass + 1 >= now)
+}
+
 /// Docked dialogs (`window:` panes) and modal forms (`modal:` panes): the forms with action rows.
 fn is_form(name: &str) -> bool {
     name.starts_with("window:") || name.starts_with("modal:")
@@ -1357,6 +1378,15 @@ pub(super) fn show_docked<R>(
         let keep = last_opened(ctx)
             .and_then(|l| order.iter().position(|n| *n == l))
             .filter(|_| !order.is_empty());
+        let (mut raw, mut needs) = (raw, needs);
+        if order.iter().any(|n| is_pinned(n)) {
+            for (k, n) in order.iter().enumerate() {
+                if (is_form(n) && keep == Some(k)) || asked_room(ctx, n) {
+                    raw[k].0 = raw[k].0.max(OPENED_NEED);
+                    needs[k] = needs[k].max(OPENED_NEED);
+                }
+            }
+        }
         let (items, auto) = pin_rule_keep(slot_area.height(), &raw, pin_want, &needs, keep);
         if auto.get(at).copied().unwrap_or(false) {
             is_fold = true;

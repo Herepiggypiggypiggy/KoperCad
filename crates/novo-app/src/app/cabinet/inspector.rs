@@ -348,6 +348,7 @@ fn show(
             used_percent,
             placed,
         } => {
+            crate::app::panel_dock::ask_room(ui.ctx(), "cabinet_inspector");
             widgets::section_label(ui, "Mounting plate (mm)");
             ui.weak("Select a device to see its data");
             ui.add_space(6.0);

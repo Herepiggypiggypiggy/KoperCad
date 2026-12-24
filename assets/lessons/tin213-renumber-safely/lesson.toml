@@ -87,6 +87,8 @@ On the Preview tab, 14 to 19 become 2.1 to 2.6. The line above says 6 would be r
 text_nl = """
 Op het tabblad Preview worden 14 tot 19 nu 2.1 tot 2.6. De regel erboven zegt dat 6 hernummerd worden en 13 ongewijzigd blijven: de 13 netten van pagina 1 blijven onaangeroerd.
 """
+how = ["If the Preview list is out of view, click the **Scheme and mode** heading to fold that part of the window."]
+how_nl = ["Staat de Preview-lijst buiten beeld, klik dan op de kop **Scheme and mode** om dat deel van het venster in te klappen."]
 manual = "A reading step: the window has no anchor to tick on."
 
 [[step]]
