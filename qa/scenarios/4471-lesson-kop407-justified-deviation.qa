@@ -18,7 +18,7 @@ wait 12
 note step 2 sort
 expect "Which one can carry a deviation?"
 shot 02-sort-card
-click_text "A power wire is brown where the rule says black"
+click_text "A power wire is brown where the rule says black" Button
 wait 8
 wait 12
 shot 02-sort-after

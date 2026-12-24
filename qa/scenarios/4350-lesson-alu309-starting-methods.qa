@@ -38,7 +38,7 @@ check_layout
 note step 4 guess
 expect "Predict: the gentlest start"
 shot 04-guess-card
-click_text "Drive"
+click_text "Drive" Button
 wait 8
 wait 12
 shot 04-guess-after

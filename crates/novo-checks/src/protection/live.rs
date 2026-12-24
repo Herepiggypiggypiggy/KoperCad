@@ -25,7 +25,8 @@
 //! | Relay cooling 2.5 times slower than heating, reset below 75 % of the trip state | estimate (typical bimetal behaviour), listed in the card |
 //! | RCD trips between 50 % and 100 % of `IΔn` | typical data-sheet values; IEC 61008-1 / 61009-1 are **not held** |
 //! | RCD maximum break times 0.3 s at `IΔn`, 0.15 s at 2 `IΔn`, 0.04 s at 5 `IΔn`; selective type 0.5/0.2/0.15 s and at least 0.13 s | typical data-sheet values, not read from the norm; shown as estimates |
-//! | Earth loop impedance and fault resistance | project values (`plant.earth_loop_ohm`) or a stated default per earthing system (estimate) |
+//! | Earth loop impedance | the circuit's calculated loop ([`earth_fault`](super::earth_fault)) when its data is complete |
+//! | Loop without that data, and fault resistance | project values (`plant.earth_loop_ohm`) or a stated default per earthing system (estimate) |
 //! | 30 mA as additional protection, `RA x IΔn <= 50 V`, disconnection times | NEN 1010 411.3, 415.1 (held, summary `nen-1010-ch41-43.md`) |
 //!
 //! Nothing here is a type test of a real device: it rehearses what the drawing would do, with
@@ -582,6 +583,9 @@ pub struct Bench {
     pub clock_s: f64,
     /// Protective devices on the pages that cannot be modelled (tag, reason).
     pub not_modelled: Vec<(String, String)>,
+    /// The calculated earth fault loop at each pin that has one, ohm
+    /// ([`earth_fault::loops`](super::earth_fault::loops)).
+    pub loops: BTreeMap<Endpoint, f64>,
 }
 
 /// A problem that is not a guard's own: shown once above the list.
@@ -784,6 +788,7 @@ impl Bench {
             guards,
             clock_s: 0.0,
             not_modelled,
+            loops: super::earth_fault::loops(project, netlist),
         }
     }
 
@@ -1055,7 +1060,7 @@ pub fn flows(
         .filter_map(|(end, ohms)| {
             let net = netlist.net_of(*end)?.0 as usize;
             let reading = analysis.net(NetId(net as u32));
-            let z = ohms.max(0.0) + loop_ohm;
+            let z = ohms.max(0.0) + bench.loops.get(end).copied().unwrap_or(loop_ohm);
             Some((net, reading.ac * (1.0 / z), reading.dc / z))
         })
         .collect();
@@ -1163,6 +1168,7 @@ mod tests {
             guards,
             clock_s: 0.0,
             not_modelled: Vec::new(),
+            loops: BTreeMap::new(),
         }
     }
 

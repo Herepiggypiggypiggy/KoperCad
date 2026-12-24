@@ -18,7 +18,7 @@ wait 12
 note step 2 colour
 expect "How firm is the colour rule?"
 shot 02-colour-card
-click_text "A recommendation: cable cores may deviate"
+click_text "A recommendation: cable cores may deviate" Button
 wait 8
 wait 12
 shot 02-colour-after
@@ -28,7 +28,7 @@ wait 12
 note step 3 method
 expect "Several ways to the same purpose"
 shot 03-method-card
-click_text "Any of four methods that keeps one insulation fault from starting or blocking the machine"
+click_text "Any of four methods that keeps one insulation fault from starting or blocking the machine" Button
 wait 8
 wait 12
 shot 03-method-after
