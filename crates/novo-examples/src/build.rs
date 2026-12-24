@@ -737,6 +737,46 @@ fn finish_derived(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<Vec<SectionBuilt>
     Ok(built)
 }
 
+/// Crane designs (the crane kit and its generator) keep their operator devices on the plate for
+/// now: their move to the door is a change of crane content and ships on its own. Told by the
+/// plant tags those designs use.
+fn keeps_pilots_on_the_plate(spec: &Spec) -> bool {
+    ["=CRN", "=GNT", "=MRH"].contains(&spec.example.plant.as_str())
+}
+
+/// States "on the plate" for the buttons, switches and lamps of the cabinet that have no stated site.
+fn pilots_to_the_plate(tx: &mut Tx<'_>, cab: novo_core::StructureId) -> ModelResult<()> {
+    let location = tx
+        .project()
+        .structures()
+        .find(|s| s.id == cab)
+        .map(|s| s.tag.location.clone());
+    let Some(location) = location else {
+        return Ok(());
+    };
+    let pilots: Vec<_> = tx
+        .project()
+        .devices()
+        .filter(|d| {
+            d.tag.location == location
+                && matches!(
+                    d.tag.letter_code().to_ascii_uppercase().as_str(),
+                    "S" | "H" | "P"
+                )
+                && novo_layout::site::stated_site(tx.project(), d).is_none()
+        })
+        .map(|d| d.id)
+        .collect();
+    for pilot in pilots {
+        tx.set_property(
+            pilot,
+            novo_layout::site::SITE_KEY,
+            Some(novo_core::Value::Text("plate".into())),
+        )?;
+    }
+    Ok(())
+}
+
 /// The sections are planned one after the other, with a little slack on the duct fill for the
 /// wires still to come. With the whole line-up in place no duct may be over its limit: one that
 /// is gets the next duct depth that holds its wires (depth costs no plate area).
@@ -801,6 +841,9 @@ fn finish_section(
     // The busbar goes in first, so the sizing and Place all plan around it and its keep-out.
     if let Some(amps) = sec.busbar_a {
         add_busbar(tx, cab, amps)?;
+    }
+    if keeps_pilots_on_the_plate(spec) {
+        pilots_to_the_plate(tx, cab)?;
     }
     crate::gallery::plan_cabinet_choice(tx, cab, &request, sec.size)?;
     let left_out = unplaced(tx, cab);
