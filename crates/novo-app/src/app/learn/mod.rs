@@ -2884,6 +2884,8 @@ mod project_field_tests;
 #[cfg(test)]
 mod replay;
 #[cfg(test)]
+mod search_steps;
+#[cfg(test)]
 mod step_check_tests;
 
 /// The computed rating of every stored safety function, for `safety` checks
