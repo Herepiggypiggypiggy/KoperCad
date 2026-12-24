@@ -10,6 +10,7 @@ pub mod big;
 mod build;
 pub mod closed_winch;
 pub mod distribution;
+pub mod example_texts;
 pub mod heat_cabinet;
 pub mod hoist;
 pub mod hoist_drive;

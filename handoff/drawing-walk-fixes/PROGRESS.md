@@ -6,3 +6,8 @@
 List in DRAWING-AUDIT.md (pictures on the project mount). H1 and H3 fixed: an interruption name with
 more than four partners prints its neighbours only, and a contact table takes a place inside the frame
 first. Next: H2, H4, H5.
+
+Later on 2026-12-24: the other open rows of DRAWING-AUDIT.md in one bundle. Texts over something in the 23
+non-crane examples went from 463 to 2 (a cable tag that touches the terminal name L1 beside it). Traps: an
+example spec refuses unknown fields, so a new field in a kit's example would stop older versions of the
+program from opening it; a build started without CARGO_PROFILE_DEV_DEBUG=0 recompiles every library.
