@@ -2791,7 +2791,8 @@ impl NovoApp {
         // A control that is folded away or inside a closed menu is pointed
         // at through the one that opens it.
         let mut id = id.to_owned();
-        for _ in 0..3 {
+        // Longest chain: an export format, the Export centre's row, its menu, the menu button.
+        for _ in 0..4 {
             if let Some(rect) = self.learn_drawn(&id) {
                 return Some(rect);
             }
