@@ -315,6 +315,9 @@ fn the_pumping_line_example_loads_without_errors_and_generates() {
         kit!("process-pumping", "tank.process"),
         kit!("process-pumping", "pump-station.duplex"),
         kit!("conveyor-kit", "packaging.filler-oil"),
+        kit!("conveyor-kit", "packaging.filler-drum"),
+        kit!("conveyor-kit", "packaging.filler-ibc"),
+        kit!("conveyor-kit", "conveyor.heavy-roller"),
         kit!("conveyor-kit", "conveyor.belt"),
         kit!("conveyor-kit", "packaging.labeller"),
         kit!("conveyor-kit", "packaging.case-packer"),
@@ -402,4 +405,62 @@ fn generate_draws_the_machines_and_links_on_the_pages() {
         .filter(|t| t.starts_with("-P1 Renamed:"))
         .count();
     assert_eq!(listed, 0);
+}
+
+#[test]
+fn the_water_bottling_example_loads_without_errors_and_generates() {
+    use novo_core::Document;
+    use novo_site::interface::ModuleDescriptor;
+    use novo_site::model::regen::Accept;
+    use novo_site::model::{Severity, store};
+    let mut entries = palette(None).0;
+    let mut site = Site::new("Water");
+    assert!(super::example::water_bottling(&mut site, &entries).is_err());
+    assert!(site.instances.is_empty() && site.areas.is_empty());
+    macro_rules! kit {
+        ($kit:literal, $id:literal) => {
+            include_str!(concat!(
+                "../../../../../addons/",
+                $kit,
+                "/pack/data/modules/",
+                $id,
+                ".module.toml"
+            ))
+        };
+    }
+    for text in [
+        kit!("process-pumping", "pump-station.booster"),
+        kit!("process-pumping", "water-treatment.unit"),
+        kit!("conveyor-kit", "packaging.filler-water"),
+        kit!("conveyor-kit", "conveyor.belt"),
+        kit!("conveyor-kit", "packaging.labeller"),
+        kit!("conveyor-kit", "packaging.case-packer"),
+        kit!("conveyor-kit", "packaging.palletiser"),
+        kit!("mcc-kit", "mcc-lineup"),
+    ] {
+        entries.push(entry_of(&ModuleDescriptor::from_toml(text).unwrap()));
+    }
+    super::example::water_bottling(&mut site, &entries).unwrap();
+    let outside: Vec<_> = site
+        .instances
+        .values()
+        .filter(|i| i.area.is_none())
+        .map(|i| i.name.clone())
+        .collect();
+    assert_eq!(outside, Vec::<String>::new());
+    let found = findings(&site, &Default::default());
+    for f in &found {
+        println!("WATER {} {:?} {}", f.code, f.severity, f.message);
+    }
+    assert!(found.iter().all(|f| f.severity != Severity::Error));
+    let mut doc = Document::default();
+    doc.transact("site", |tx| store::save_in(tx, &site))
+        .unwrap();
+    let (want, pages) = desired(&site);
+    let plan = store::plan(doc.project(), &want, &scope(&site)).unwrap();
+    let projects = build_projects(&site, &plan).unwrap();
+    let mut generator = PageGen { pages, projects };
+    let accept = Accept::all(&plan);
+    store::apply(&mut doc, "Generate", &plan, &want, &accept, &mut generator).unwrap();
+    assert!(doc.project().pages().count() > site.instances.len());
 }

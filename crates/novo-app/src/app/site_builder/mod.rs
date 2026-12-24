@@ -108,6 +108,7 @@ struct Acts {
     add_area: bool,
     load_example: bool,
     load_line: bool,
+    load_water: bool,
 }
 
 impl NovoApp {
@@ -162,8 +163,10 @@ impl NovoApp {
                 );
                 view::body(ui, &mut win, &mut acts);
             });
-        if acts.load_example || acts.load_line {
-            let load = if acts.load_line {
+        if acts.load_example || acts.load_line || acts.load_water {
+            let load = if acts.load_water {
+                example::water_bottling
+            } else if acts.load_line {
                 example::pumping_line
             } else {
                 example::warehouse

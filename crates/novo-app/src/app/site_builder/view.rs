@@ -114,6 +114,12 @@ pub(super) fn body(ui: &mut egui::Ui, win: &mut SiteBuilder, acts: &mut Acts) {
         {
             acts.load_line = true;
         }
+        if win.site.instances.is_empty()
+            && win.site.areas.is_empty()
+            && ui.button("Load water bottling example").clicked()
+        {
+            acts.load_water = true;
+        }
         if ui.button("Add area").clicked() {
             acts.add_area = true;
         }
