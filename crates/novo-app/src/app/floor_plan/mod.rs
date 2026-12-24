@@ -3,7 +3,7 @@
 //! drawing feeds each of them. The model side is `novo_checks::plan`.
 
 use eframe::egui;
-use novo_checks::plan::{self, cable, route};
+use novo_checks::plan::{self, cable, review, route};
 use novo_core::{AnyId, Command, DeviceId, PageId, Point, SymbolId, Value};
 use novo_interop::underlay as bg;
 
@@ -318,8 +318,7 @@ impl NovoApp {
                                 ui.label(c.tag.trim_start_matches('-'));
                                 ui.label(metres(Some(run.total_m)));
                                 ui.label(metres(run.farthest_m));
-                                let lights_only = c.lights > 0 && c.sockets == 0 && c.other == 0;
-                                drop_cell(ui, cable::of(project, c.device, Some(run), lights_only));
+                                drop_cell(ui, cable::of(project, c.device, Some(run), c.lights_only()));
                                 ui.end_row();
                             }
                         });
@@ -352,6 +351,22 @@ impl NovoApp {
                     }
                 }
 
+
+                let notes = review::notes(project);
+                if !notes.is_empty() {
+                    super::dialog_ui::section(ui, "To look at", false);
+                    for note in &notes {
+                        let points = circuits
+                            .iter()
+                            .find(|c| c.device == note.circuit)
+                            .map(|c| c.points.clone())
+                            .unwrap_or_default();
+                        let link = ui.add(egui::Label::new(&note.text).wrap().sense(egui::Sense::click()));
+                        if link.on_hover_text("Select the circuit's points").clicked() {
+                            ask = Some(Ask::Select(points));
+                        }
+                    }
+                }
 
                 if !circuits.is_empty() {
                     let save = ui.button("Save circuit list (CSV)");

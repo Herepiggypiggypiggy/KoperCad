@@ -280,3 +280,42 @@ fn the_cable_of_a_circuit_gives_a_voltage_drop_and_an_order() {
         "the breaker's wires carry the size"
     );
 }
+
+#[test]
+fn the_plan_says_what_to_look_at() {
+    use novo_checks::plan::review;
+    let (_dir, mut d) = drive();
+    d.app.add_example_floor_plan();
+    d.frame();
+    assert_eq!(
+        review::notes(d.doc().project()),
+        [],
+        "the example is in order"
+    );
+    let circuits = plan::circuits(d.doc().project());
+    let sockets = circuits[0].device;
+    // 16 A on 1.5 mm2 in conduit is too thin.
+    d.app.set_circuit_section(sockets, Some(1.5));
+    d.frame();
+    let switches: Vec<_> = circuits[1]
+        .points
+        .iter()
+        .copied()
+        .filter(|&s| {
+            let symbol = d.doc().project().symbol(s).expect("a point");
+            symbol.symbol.0.contains("switch")
+        })
+        .collect();
+    d.app.assign_points(&switches, None);
+    d.frame();
+    let texts: Vec<String> = review::notes(d.doc().project())
+        .into_iter()
+        .map(|n| n.text)
+        .collect();
+    assert_eq!(texts.len(), 2, "{texts:?}");
+    assert!(
+        texts[0].starts_with("F1: the 1.5 mm² cable carries"),
+        "{texts:?}"
+    );
+    assert_eq!(texts[1], "F2: has lights but no switch");
+}
