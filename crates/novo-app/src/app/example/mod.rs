@@ -452,6 +452,42 @@ impl NovoApp {
         }
     }
 
+    /// A project drawn from the PLC kit's analog loop table, with its budget shown and kept.
+    pub(in crate::app) fn new_plc_analog_loops(
+        &mut self,
+        project: &novo_examples::analog::AnalogProject,
+    ) {
+        let (report, spec) = match project
+            .report()
+            .and_then(|r| Ok((r, project.build_spec()?)))
+        {
+            Ok(got) => got,
+            Err(e) => {
+                self.message(Level::Error, format!("The loops could not be drawn: {e}"));
+                return;
+            }
+        };
+        self.open_built(
+            &project.name,
+            |doc| {
+                novo_examples::build::build_spec(doc, &spec)
+                    .map(|built| built.changes)
+                    .map_err(|e| novo_core::ModelError::Refused {
+                        what: "Analog loops".into(),
+                        reason: e.to_string(),
+                    })
+            },
+            "New project with your analog loops. Figures without a data sheet are estimates; the budget is in the window.",
+            false,
+        );
+        let kept = report.clone();
+        self.edit_project("Analog loop budget", |tx| {
+            novo_checks::standards::set_info_property(tx, "plc.analog.report", Some(kept.into()))
+        });
+        self.wb.addons.sizing_title = Some("Analog loop budget");
+        self.wb.addons.sizing_report = Some(report);
+    }
+
     /// File > Templates and examples > Pump station / Motor control centre.
     pub(super) fn new_plant_project(&mut self, options: super::template::plants::PlantOptions) {
         let today = super::revisions::today();

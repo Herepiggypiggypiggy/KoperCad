@@ -183,6 +183,9 @@ fn every_generator_the_program_exposes_has_a_builder() {
                 json!([{"name": "Limit", "kind": "di_no", "count": 3}]),
             );
         }
+        if spec.id == "generate.plc_analog_loops" {
+            params.insert("loops".to_owned(), json!([{"name": "Level"}]));
+        }
         d.app.run_generator(spec.id, &params, "test");
         d.frame();
         let said: Vec<_> = d.app.messages()[before..]
@@ -1038,4 +1041,27 @@ fn the_power_check_reports_the_budget_of_a_generated_cabinet() {
     let report = d.app.wb.addons.sizing_report.clone().unwrap_or_default();
     assert!(report.contains("24 V budget"), "{report}");
     assert!(report.contains("power supply carries it"), "{report}");
+}
+
+#[test]
+fn the_analog_loop_wizard_draws_the_loops_and_reports_their_budget() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.frame();
+    let mut params = std::collections::BTreeMap::new();
+    params.insert(
+        "loops".to_owned(),
+        json!([
+            {"name": "Tank level", "signal": "ma", "wiring": "2", "length_m": 200, "mm2": 0.75,
+             "low": 0, "high": 5, "unit": "m"},
+            {"name": "Valve position", "signal": "v", "wiring": "3", "isolated": true},
+        ]),
+    );
+    d.app
+        .run_generator("generate.plc_analog_loops", &params, "Analog loops");
+    d.frame();
+    let report = d.app.wb.addons.sizing_report.clone().unwrap_or_default();
+    assert!(report.contains("2 loops, 0 not OK"), "{report}");
+    assert!(report.contains("Tank level"), "{report}");
+    assert_eq!(d.app.wb.addons.sizing_title, Some("Analog loop budget"));
 }
