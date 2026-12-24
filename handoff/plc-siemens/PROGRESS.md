@@ -41,3 +41,10 @@ is partial and is labelled so in the manifest, the family name and the README.
 manuals where there is one, else estimated. **Gaps:** 18 controllers (750-8xx, no parsed currents), couplers 750-306/325/332/346/362/363/366
 (current figures not parsed), modules whose sheet gives no 5 V current, order variants (/xxx). Parsed by script; a
 second check like Schneider's and Beckhoff's is still to do.
+
+### WAGO second check (2026-12-24)
+All 286 rows re-read from a second text extraction of the data sheets: 5 V, field side, supply and coupler output
+currents, channel counts (against the order table or title), channel current and width. No value differed. Three
+widths (750-482, 753-482, 750-657) confirmed by eye. Role corrections: 750-493/494/495 power measurement changed to
+analog input (AI6, AI6, AI7, as the sheet counts measurement inputs); 750-610/611 supply modules to accessory.
+Not covered: heights and depths were not re-read.
