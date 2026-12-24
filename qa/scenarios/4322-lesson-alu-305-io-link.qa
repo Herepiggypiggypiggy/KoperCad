@@ -10,7 +10,7 @@ wait 4
 click_text "" TextInput
 text "IO-Link: one port for three sensors"
 wait 8
-click_text Start #1
+click_text Start #2
 wait 40
 note step 1 goal
 expect "What this lesson replaces"

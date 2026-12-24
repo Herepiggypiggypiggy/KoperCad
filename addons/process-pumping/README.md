@@ -19,6 +19,9 @@ sump (direct-on-line), a three-pump seed oil transfer station on drives and a th
 pass the example gates apart from visual evidence (and, for the sump, a cabinet fill just under 20 %) and
 carry a walk-through.
 
+**Safety function set** (`pack/data/safety/`): emergency stop, dry-run cut-off and high-level call, under
+Check > Safety functions > From add-on set. Starting values to confirm, not a risk assessment.
+
 Five machine modules under `pack/data/modules/` (descriptor schema 1, `docs/design/site-modules.md`). They are
 what the Factory builder reads to place a machine on a site and to connect it to the others.
 

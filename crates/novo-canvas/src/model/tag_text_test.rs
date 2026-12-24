@@ -167,11 +167,11 @@ fn the_contacts_of_a_row_show_the_tag_once_on_the_leftmost_whatever_the_order() 
     assert_eq!(repeats, [true, false, true]);
 }
 
-/// F15-1: two contacts of one device 24 mm apart (the hold-in contact and the lamp
-/// contact on another branch) are not one row: each shows its tag.
+/// F15-1, R3-5: two contacts of one device 16 mm apart or more (the hold-in contact
+/// and the lamp contact on another branch) are not one row: each shows its tag.
 #[test]
 fn contacts_of_one_device_on_separate_branches_keep_a_tag_each() {
-    let (doc, _, ids) = contact_row([0.0, 24.0, 60.0]);
+    let (doc, _, ids) = contact_row([0.0, 16.0, 40.0]);
     let p = doc.project();
     let repeats: Vec<bool> = ids
         .iter()
