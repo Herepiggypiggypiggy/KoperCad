@@ -129,8 +129,7 @@ hints = [
 hints_nl = [
   "De knop Record staat onder de kop Walk-throughs.",
 ]
-expect = { signal = "walkthrough_press_noted" }
-manual = "Only the learner can record, so the replay skips this step; it ticks when a press is in the recording."
+manual = "Record has no anchor and no check reads a running recording, so you press it and continue"
 
 [[step]]
 id = "inject-weld"
@@ -221,8 +220,7 @@ hints = [
 hints_nl = [
   "De knop Record staat onder de kop Walk-throughs.",
 ]
-expect = { signal = "walkthrough_press_noted" }
-manual = "Only the learner can record, so the replay skips this step; it ticks when a press is in the recording."
+manual = "Record has no anchor and no check reads a running recording, so you press it and continue"
 
 [[step]]
 id = "inject-phase"
@@ -311,8 +309,7 @@ hints = [
 hints_nl = [
   "De knop Record staat onder de kop Walk-throughs.",
 ]
-expect = { signal = "walkthrough_press_noted" }
-manual = "Only the learner can record, so the replay skips this step; it ticks when a press is in the recording."
+manual = "Record has no anchor and no check reads a running recording, so you press it and continue"
 
 [[step]]
 id = "inject-earth"

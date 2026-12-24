@@ -88,7 +88,6 @@ pub(crate) const SIGNALS: &[&str] = &[
     "supply_current_set",
     "terminals_bridged",
     "waiver_restored",
-    "walkthrough_press_noted",
     "walkthrough_recording",
     "walkthrough_saved",
     "walkthroughs_all_run",

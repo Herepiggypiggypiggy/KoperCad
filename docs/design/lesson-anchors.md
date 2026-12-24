@@ -399,7 +399,6 @@ For `expect = { signal = "name" }`; raised where a key does not pass through a c
 - `supply_current_set`
 - `terminals_bridged`
 - `waiver_restored`
-- `walkthrough_press_noted`
 - `walkthrough_recording`
 - `walkthrough_saved`
 - `walkthroughs_all_run`

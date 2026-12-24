@@ -595,16 +595,7 @@ impl NovoApp {
             live.defects.observe(project, &poles);
             ctx.request_repaint();
         }
-        // A press and its release are in the recording: what a lesson's record step asks for.
-        let noted = live
-            .defects
-            .rec
-            .as_ref()
-            .is_some_and(|r| r.recorder.len() >= 2);
         if !live.defects.open {
-            if noted {
-                self.learn_signal("walkthrough_press_noted");
-            }
             self.defects_save();
             return;
         }
@@ -640,9 +631,6 @@ impl NovoApp {
         for (id, rect, label) in anchors {
             self.anchor(id, rect, label);
         }
-        if noted {
-            self.learn_signal("walkthrough_press_noted");
-        }
         for action in actions {
             match action {
                 CardAction::Close => self.wb.live.defects.open = false,
@@ -650,8 +638,8 @@ impl NovoApp {
                     if let Some(doc) = self.backend.document() {
                         let defects = &mut self.wb.live.defects;
                         if let Some(w) = defects.walk.get(index) {
-                            defects.report = Some(run_walkthrough(doc.project(), w));
                             defects.ran.insert(w.name.clone());
+                            defects.report = Some(run_walkthrough(doc.project(), w));
                         }
                         if defects.walk.iter().all(|w| defects.ran.contains(&w.name)) {
                             self.learn_signal("walkthroughs_all_run");
