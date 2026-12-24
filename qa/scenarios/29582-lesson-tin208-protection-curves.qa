@@ -58,6 +58,9 @@ text "16"
 key Enter
 wait 20
 expect "MPCB class 10 @ 16"
+# The lesson card says "Fails" too, so also need the verdict rows: two labels that read just "Fails".
+expect "Fails"
+move_text "Fails" #2
 shot 07-rated-16-typed
 note step 8 rated 6: the verdict turns OK
 click 1233 554
@@ -66,6 +69,7 @@ text "6"
 key Enter
 wait 20
 expect "MPCB class 10 @ 6"
+expect_not "Fails"
 shot 08-rated-6-typed
 expect "What you can do now"
 shot 09-done
