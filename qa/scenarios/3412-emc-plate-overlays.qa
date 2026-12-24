@@ -1,0 +1,30 @@
+@title EMC view on the plate: hot spot badges have their own places, keep-clear bands stay light
+@area Cabinet
+@sizes 1366x768 1920x1080
+# AL-02 and AL-04 of the Aluminium walk, on the EMC example: every numbered badge is readable, and with the
+# keep-clear bands on the devices under them can still be read.
+key ctrl+k
+wait 6
+text emc example
+wait 8
+key Enter
+wait 40
+key ctrl+2
+wait 15
+key ctrl+k
+wait 6
+text EMC view on the plate (Cabinet)
+wait 8
+key Enter
+wait 30
+expect "Indicative model"
+click_anchor emc.plate.keepclear
+wait 20
+shot keep-clear-bands
+check_layout
+click_anchor emc.plate.keepclear
+wait 8
+click_anchor emc.plate.hotspots
+wait 20
+shot hot-spot-badges
+check_layout
