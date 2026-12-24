@@ -95,7 +95,20 @@ check_layout
 note step 7 export
 expect "Share the file"
 shot 07-export-card
-click_text "Export..."
+key ctrl+k
+wait 4
+text "Macros"
+wait 6
+key Enter
+wait 10
+click_text "dol-starter  (12)"
+wait 8
+# The selected macro's buttons are at the foot of the pane.
+# one line per window size; the other one lands on the drawing or off the window
+scroll 1180 640 -2000
+scroll 1700 900 -2000
+wait 20
+click_anchor macros.export
 wait 10
 wait 12
 shot 07-export-after

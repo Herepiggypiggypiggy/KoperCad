@@ -45,7 +45,7 @@ wait 12
 note step 4 read-preview
 expect "Only six nets would change"
 shot 04-read-preview-card
-click_text "Scheme and mode"
+click_anchor numbering.scheme
 wait 8
 wait 12
 shot 04-read-preview-after
