@@ -220,16 +220,14 @@ pub(in crate::app) fn crane_preview(
         // in the order of their numbers.
         let mut drawn: Vec<_> = p.project.pages.iter().filter(|g| !g.is_slot()).collect();
         drawn.sort_by_key(|g| g.number);
-        preview
-            .pages
-            .extend(drawn.into_iter().map(|g| PreviewPage {
-                number: g.number,
-                function: g.function.clone(),
-                location: g.location.clone(),
-                title: g.title.clone(),
-                crane: g.crane,
-                project,
-            }));
+        preview.pages.extend(drawn.into_iter().map(|g| PreviewPage {
+            number: g.number,
+            function: g.function.clone(),
+            location: g.location.clone(),
+            title: g.title.clone(),
+            crane: g.crane,
+            project,
+        }));
         for d in &p.project.decisions {
             preview
                 .items
