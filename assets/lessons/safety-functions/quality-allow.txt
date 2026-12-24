@@ -1,0 +1,4 @@
+# Findings of `kopercad-cli lesson quality` this older lesson may keep. Remove a line when it is fixed; never add one for a new lesson.
+safety-functions/blocks [no-check]
+safety-functions/numbers [no-check]
+safety-functions/result [no-check]

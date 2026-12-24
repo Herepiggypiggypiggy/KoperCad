@@ -132,6 +132,7 @@ pub fn lesson_quality(lesson: &Lesson, buttons: &Buttons) -> Vec<Finding> {
         names(&mut sink, step);
         ticks(&mut sink, step);
         answer(&mut sink, step);
+        no_check(&mut sink, step);
     }
     answer_order(&mut sink);
     done(&mut sink);
@@ -636,6 +637,67 @@ fn ticks(sink: &mut Sink<'_>, step: &Step) {
     }
 }
 
+// ---------------------------------------------------------------- no-check
+
+/// The words a step's text starts a sentence with when it tells the learner to do something.
+const ACTIONS: [&str; 24] = [
+    "add",
+    "assign",
+    "choose",
+    "click",
+    "delete",
+    "double-click",
+    "drag",
+    "draw",
+    "drop",
+    "enter",
+    "export",
+    "hold",
+    "import",
+    "open",
+    "pick",
+    "place",
+    "press",
+    "rename",
+    "right-click",
+    "save",
+    "select",
+    "switch",
+    "tick",
+    "type",
+];
+
+/// Whether a sentence of `text` (also after "then") starts by telling the learner to act.
+fn asks_for_action(text: &str) -> bool {
+    text.to_lowercase()
+        .split(['.', '!', '?', ':', '\n'])
+        .flat_map(|sentence| sentence.split(" then "))
+        .filter_map(|s| {
+            s.split_whitespace().next().map(|w| {
+                w.trim_matches(|c: char| !c.is_alphanumeric())
+                    .to_lowercase()
+            })
+        })
+        .any(|w| ACTIONS.contains(&w.as_str()))
+}
+
+/// `[no-check]`: a step that asks for an action must tick on it. Without `expect` its Next is
+/// lit before the learner has done anything. `manual` states why the app cannot see it.
+fn no_check(sink: &mut Sink<'_>, step: &Step) {
+    if step.expect.is_some() || step.predict.is_some() || step.manual.is_some() {
+        return;
+    }
+    if asks_for_action(&step.text) || step.how.iter().any(|l| asks_for_action(l)) {
+        sink.add(
+            Some(step),
+            "no-check",
+            "the step asks for an action and nothing checks it, so Next is lit before the learner \
+             does anything; add an `expect`, or say in `manual` why the app cannot see it"
+                .to_owned(),
+        );
+    }
+}
+
 // ---------------------------------------------------------------- done
 
 fn placeholder(text: &str) -> bool {
@@ -752,6 +814,21 @@ mod tests {
     }
 
     const DONE: &str = "\n[[step]]\nid = \"done\"\ntitle = \"Done\"\ntext = \"You can place parts and know what each one does now.\"\n";
+
+    #[test]
+    fn a_step_that_asks_for_an_action_needs_a_check_or_a_reason() {
+        let step = |extra: &str| {
+            let l = lesson(&format!(
+                "[[step]]\nid = \"a\"\ntitle = \"Tab\"\ntext = \"Each part has a score. Then click Price.\"\n{extra}{DONE}"
+            ));
+            rules(&l).join("\n")
+        };
+        assert!(step("").contains("nothing checks it"));
+        assert!(!step("manual = \"The app cannot see it.\"\n").contains("nothing checks it"));
+        assert!(
+            !step("expect = { clicked = \"parts.gap_price\" }\n").contains("nothing checks it")
+        );
+    }
 
     #[test]
     fn a_ring_for_every_part_at_its_spot_is_clean() {

@@ -76,10 +76,10 @@ id = "read-current"
 title = "Read the rated current on a motor"
 title_nl = "Lees de nominale stroom op een motor"
 text = """
-Select a motor. Its description reads Motor 4 kW with the rated current the macro calculated, and the overload relay is set to the same value.
+Select a motor. The box under its tag in the Inspector reads **Motor 4 kW, 7.2 A**: the macro wrote the rated current it calculated into the description, and the overload relay is set to the same value.
 """
 text_nl = """
-Selecteer een motor. Zijn omschrijving luidt Motor 4 kW met de nominale stroom die de macro uitrekende, en de motorbeveiliging staat op dezelfde waarde.
+Selecteer een motor. In het vak onder zijn tag in de Inspector staat **Motor 4 kW, 7.2 A**: de macro schreef de berekende nominale stroom in de omschrijving, en de motorbeveiliging staat op dezelfde waarde.
 """
 how = [
   "Click a motor symbol on the page.",
