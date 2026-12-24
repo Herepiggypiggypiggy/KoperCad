@@ -18,7 +18,7 @@ wait 12
 note step 2 rule
 expect "Which rule gave seven cabinets?"
 shot 02-rule-card
-click_text "By process area, so each cabinet serves one part of the plant"
+click_text "By process area, so each cabinet serves one part of the plant" Button
 wait 8
 wait 12
 shot 02-rule-after

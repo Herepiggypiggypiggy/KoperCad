@@ -47,7 +47,7 @@ wait 12
 note step 5 error
 expect "Which of these is an error"
 shot 05-error-card
-click_text "The lesson names a track that is not in tracks.toml"
+click_text "The lesson names a track that is not in tracks.toml" Button
 wait 8
 wait 12
 shot 05-error-after
@@ -65,7 +65,7 @@ wait 12
 note step 7 ticks
 expect "Fix a ticks finding"
 shot 07-ticks-card
-click_text "Tick on what they found, or make it a reading step with Next"
+click_text "Tick on what they found, or make it a reading step with Next" Button
 wait 8
 wait 12
 shot 07-ticks-after
@@ -75,7 +75,7 @@ wait 12
 note step 8 stale
 expect "When the example changes under the lesson"
 shot 08-stale-card
-click_text "Fix the lesson: name the part by its tag, not by a place on the sheet"
+click_text "Fix the lesson: name the part by its tag, not by a place on the sheet" Button
 wait 8
 wait 12
 shot 08-stale-after
@@ -93,7 +93,7 @@ wait 12
 note step 10 blind
 expect "What only a real walk shows"
 shot 10-blind-card
-click_text "The replay runs commands, but a learner has to hold the button with the real mouse"
+click_text "The replay runs commands, but a learner has to hold the button with the real mouse" Button
 wait 8
 wait 12
 shot 10-blind-after

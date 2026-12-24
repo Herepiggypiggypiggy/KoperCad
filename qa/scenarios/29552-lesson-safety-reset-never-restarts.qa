@@ -40,7 +40,7 @@ check_layout
 note step 4 predict
 expect "Predict what happens when you let go"
 shot 04-predict-card
-click_text "It stays off until I press start"
+click_text "It stays off until I press start" Button
 wait 8
 wait 12
 shot 04-predict-after

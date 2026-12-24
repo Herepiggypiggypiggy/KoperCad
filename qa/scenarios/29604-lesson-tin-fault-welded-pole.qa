@@ -26,7 +26,7 @@ wait 12
 note step 3 look
 expect "Look at the motor terminals"
 shot 03-look-card
-click_text "Only V1 is live"
+click_text "Only V1 is live" Button
 wait 8
 wait 12
 shot 03-look-after
@@ -36,7 +36,7 @@ wait 12
 note step 4 kind
 expect "What kind of fault is it?"
 shot 04-kind-card
-click_text "One main contact of the contactor is welded closed"
+click_text "One main contact of the contactor is welded closed" Button
 wait 8
 wait 12
 shot 04-kind-after
@@ -46,7 +46,7 @@ wait 12
 note step 5 find
 expect "Name the device with the fault"
 shot 05-find-card
-click_text "The contactor -K1"
+click_text "The contactor -K1" Button
 wait 8
 wait 12
 shot 05-find-after
