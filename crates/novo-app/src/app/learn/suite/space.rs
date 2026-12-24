@@ -152,6 +152,20 @@ pub(super) fn layout(rows: &[Row]) -> PathLayout {
     l
 }
 
+/// The header buttons paint their own fill, which hides egui's hover look: without this a
+/// pointer over them changed nothing on screen (B6-11).
+fn hover_ring(ui: &egui::Ui, r: &egui::Response, m: &Metal) {
+    if r.hovered() {
+        ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
+        ui.painter().rect_stroke(
+            r.rect.expand(2.0),
+            egui::CornerRadius::same(5),
+            egui::Stroke::new(2.0, m.accent_light),
+            egui::StrokeKind::Outside,
+        );
+    }
+}
+
 impl NovoApp {
     /// The page the Learn fields say is open.
     pub(in crate::app) fn space_page(&self) -> Page {
@@ -345,6 +359,7 @@ impl NovoApp {
                         .fill(metal.accent)
                         .min_size(egui::vec2(110.0, 30.0)),
                 );
+                hover_ring(ui, &r, metal);
                 if r.clicked() {
                     *to_continue = true;
                 }
@@ -362,6 +377,7 @@ impl NovoApp {
                     })
                     .min_size(egui::vec2(100.0, 30.0)),
                 );
+                hover_ring(ui, &r, metal);
                 if r.clicked() && !on {
                     *to_all = true;
                 }
