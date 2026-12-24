@@ -169,6 +169,12 @@ scroll 1180 600 600 line
 wait 2
 scroll 1180 600 -250 line
 wait 4
+click_text "Calculation inputs"
+wait 4
+scroll 1180 600 600 line
+wait 2
+scroll 1180 600 -250 line
+wait 4
 shot q1-inspector
 click_text "" TextInput #1
 text 10
@@ -392,6 +398,8 @@ check_layout
 note step 10 write the rationale, a reading step
 expect "Write the rationale"
 shot 20-rationale-card
+# Next is ignored for 1.5 s after the card moved on by itself.
+wait_s 2
 click_text "Next"
 wait 12
 note step 11 everything at once
