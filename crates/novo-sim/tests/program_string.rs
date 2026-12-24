@@ -18,8 +18,7 @@ fn text(rt: &Runtime, name: &str) -> String {
 
 #[test]
 fn strings_hold_text_compare_and_join() {
-    let rt = run(
-        r#"
+    let rt = run(r#"
 PROGRAM P
 VAR
     a : STRING := 'Pump ';
@@ -35,18 +34,20 @@ same := (c = 'Pump No. 7');
 before := (a < b);
 n := LEN(c);
 END_PROGRAM
-"#,
-    );
+"#);
     assert_eq!(text(&rt, "c"), "Pump No. 7");
     assert_eq!(rt.value_of("same"), Some(Value::Bool(true)));
-    assert_eq!(rt.value_of("before"), Some(Value::Bool(false)), "'P' sorts after 'N'");
+    assert_eq!(
+        rt.value_of("before"),
+        Some(Value::Bool(false)),
+        "'P' sorts after 'N'"
+    );
     assert_eq!(rt.value_of("n"), Some(Value::Int(10)));
 }
 
 #[test]
 fn left_right_mid_and_find_count_from_one() {
-    let rt = run(
-        r#"
+    let rt = run(r#"
 PROGRAM P
 VAR
     s : STRING := 'ABCDEF';
@@ -59,8 +60,7 @@ at := FIND(s, 'DE');
 none := FIND(s, 'XY');
 empty := LEFT(s, 0);
 END_PROGRAM
-"#,
-    );
+"#);
     assert_eq!(text(&rt, "l"), "AB");
     assert_eq!(text(&rt, "r"), "DEF");
     assert_eq!(text(&rt, "m"), "BCD");
@@ -86,8 +86,12 @@ fn a_text_does_not_mix_with_numbers() {
         let mut rt = Runtime::new(p);
         rt.scan(10_000).unwrap_err().to_string()
     };
-    assert!(e("PROGRAM P\nVAR s : STRING := 'a'; b : BOOL; END_VAR\nb := s = 1;\nEND_PROGRAM")
-        .contains("text"));
-    assert!(e("PROGRAM P\nVAR s : STRING := 'a'; n : INT; END_VAR\nn := LEN(5);\nEND_PROGRAM")
-        .contains("STRING"));
+    assert!(
+        e("PROGRAM P\nVAR s : STRING := 'a'; b : BOOL; END_VAR\nb := s = 1;\nEND_PROGRAM")
+            .contains("text")
+    );
+    assert!(
+        e("PROGRAM P\nVAR s : STRING := 'a'; n : INT; END_VAR\nn := LEN(5);\nEND_PROGRAM")
+            .contains("STRING")
+    );
 }

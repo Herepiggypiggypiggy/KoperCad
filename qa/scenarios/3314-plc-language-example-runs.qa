@@ -1,0 +1,30 @@
+@title PLC program window: the Language example (enumeration, structure, VAR_IN_OUT, STRING, IL loop) runs and shows its variables
+@area Simulation
+# The Language example is a tank filler; its IL loop adds 1 to 5 each scan, so sum reads 15, and the text variable reads Ready.
+fresh
+wait 10
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text Open example: PLC cabinet
+wait 8
+key Enter
+wait 40
+key shift+l
+wait 40
+click_text "PLC program…"
+wait 30
+click_text "Language"
+wait 10
+click_anchor plc.run
+wait 40
+click_text "Live potentials"
+wait 10
+scroll 1100 500 -900
+wait 10
+expect "tank.level"
+expect "'Ready'"
+expect "sum"
+shot 01-language
+check_layout

@@ -10,9 +10,10 @@
 //! `ARRAY [lo..hi] OF` an elementary type, `TYPE name : STRUCT ... END_STRUCT END_TYPE` with
 //! elementary fields (read as `p.x`), `VAR RETAIN`, Instruction List (`IL ... END_IL`) and a
 //! text netlist of Function Block Diagram (`FBD ... END_FBD`), Sequential Function Chart (`SFC ... END_SFC`). Each is documented in its parser
-//! module. Not in the subset yet: enumerations and nested structures, strings, arrays of blocks, backward jumps
-//! in IL (use `WHILE`), `VAR_IN_OUT`, pointers and maker-specific instructions; the parser says so
-//! when it meets one.
+//! module. STRING holds up to 32 bytes (LEN, CONCAT, LEFT, RIGHT, MID, FIND, comparison). `TYPE` takes
+//! enumerations and structures of elementary fields; `VAR_IN_OUT` belongs to function blocks; an IL jump back
+//! makes a loop that the scan watchdog ends. Not in the subset yet: nested structures, arrays of blocks,
+//! pointers and maker-specific instructions; the parser says so when it meets one.
 
 mod address;
 pub mod alarms;

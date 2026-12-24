@@ -249,4 +249,25 @@ mod tests {
         assert_eq!(p.charts.len(), 1);
         assert_eq!(p.charts[0].steps.len(), 3);
     }
+
+    #[test]
+    fn the_language_example_fills_the_tank_and_loops_in_il() {
+        use novo_sim::program::{Controller, IoImage, IoValue, ScanConfig};
+        let program = Program::parse(super::super::run::EXAMPLE_LANGUAGE).unwrap();
+        let mut ctrl = Controller::running(program, ScanConfig::cyclic_ms(10));
+        let mut io = IoImage::new();
+        io.insert("%IX0.0".into(), IoValue::Bool(true));
+        for _ in 0..4 {
+            ctrl.scan(&io);
+        }
+        let rt = ctrl.runtime();
+        assert_eq!(rt.value_of("sum").map(|v| v.as_int()), Some(15));
+        assert_eq!(rt.value_of("tank.level").map(|v| v.as_int()), Some(15));
+        for _ in 0..12 {
+            ctrl.scan(&io);
+        }
+        let rt = ctrl.runtime();
+        assert_eq!(rt.value_of("tank.level").map(|v| v.as_int()), Some(50));
+        assert_eq!(rt.value_of("mode").map(|v| v.as_int()), Some(2), "done");
+    }
 }

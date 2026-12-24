@@ -42,6 +42,74 @@ RUNG \"Start with seal-in\"
 delay(IN := run, PT := T#3s);
 ";
 
+/// A tank filler that uses the rest of the language: an enumeration, a structure, a function
+/// block with VAR_IN_OUT, a STRING and an Instruction List loop. Shown by the Language button.
+pub(super) const EXAMPLE_LANGUAGE: &str = "\
+(* A tank filler: enumeration, structure, VAR_IN_OUT, STRING and an IL loop. *)
+TYPE Mode : (idle, filling, done); END_TYPE
+TYPE Tank : STRUCT
+    level : INT;
+    limit : INT := 50;
+END_STRUCT END_TYPE
+
+FUNCTION_BLOCK Filler
+VAR_INPUT step : INT; END_VAR
+VAR_IN_OUT level : INT; END_VAR
+level := level + step;
+END_FUNCTION_BLOCK
+
+PROGRAM Filling
+VAR
+    start AT %IX0.0 : BOOL;   (* push button *)
+    valve AT %QX0.0 : BOOL;   (* fill valve *)
+    mode : Mode;
+    tank : Tank;
+    fill : Filler;
+    message : STRING;
+    sum : INT;
+    i : INT;
+END_VAR
+
+CASE mode OF
+    idle:
+        message := 'Ready';
+        IF start THEN
+            mode := filling;
+        END_IF;
+    filling:
+        message := 'Filling';
+        fill(step := 5, level := tank.level);
+        IF tank.level >= tank.limit THEN
+            mode := done;
+        END_IF;
+    done:
+        message := CONCAT('Done, ', 'release start');
+        IF NOT start THEN
+            tank.level := 0;
+            mode := idle;
+        END_IF;
+END_CASE;
+valve := (mode = filling);
+
+(* The loop adds 1 + 2 + 3 + 4 + 5: an IL jump back that ends when i reaches 5. *)
+IL
+        LD  0
+        ST  sum
+        LD  0
+        ST  i
+again:  LD  i
+        ADD 1
+        ST  i
+        LD  sum
+        ADD i
+        ST  sum
+        LD  i
+        LT  5
+        JMPC again
+END_IL;
+END_PROGRAM
+";
+
 /// A sequential function chart: fill, wait, back to idle. Shown in the Sequence section.
 pub(super) const EXAMPLE_SEQUENCE: &str = "\
 (* A sequence as a chart (GRAFCET): steps, transitions and actions. *)
@@ -400,6 +468,13 @@ impl NovoApp {
                     spots.push(("plc.sequence", sequence.rect, "Sequence", sequence.clicked()));
                     if sequence.clicked() {
                         plc.text = EXAMPLE_SEQUENCE.to_owned();
+                    }
+                    if ui
+                        .button("Language")
+                        .on_hover_text("A tank filler using enumerations, structures, VAR_IN_OUT, STRING and an IL loop")
+                        .clicked()
+                    {
+                        plc.text = EXAMPLE_LANGUAGE.to_owned();
                     }
                     let mixing = ui
                         .button("Mixing line")
