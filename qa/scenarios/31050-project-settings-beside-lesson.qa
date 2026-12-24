@@ -1,0 +1,57 @@
+@title Project settings beside the lesson card: the Switch button and the information fields are reachable
+@area Learn
+@sizes 1366x768 1920x1080
+# The drawing-standard lesson up to step 5: the docked Project settings used to get a strip too short
+# for its button, so the step could not be done.
+key ctrl+k
+wait 4
+text "IEC or NFPA-style symbols: the symbol set of a project"
+wait 6
+key Enter
+wait 40
+note step 1 goal
+expect "What you will have"
+shot 01-goal-card
+wait 12
+shot 01-goal-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 open-settings
+expect "Open the Drawing standard"
+shot 02-open-settings-card
+key ctrl+k
+wait 4
+text "Drawing standard"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 02-open-settings-after
+check_layout
+note step 3 pick-nfpa
+expect "Choose the NFPA-style symbols"
+shot 03-pick-nfpa-card
+click_anchor settings.standard.nfpa
+wait 10
+wait 12
+shot 03-pick-nfpa-after
+check_layout
+note step 4 a-rule-not-a-view
+expect "It is a rule of the project"
+shot 04-a-rule-not-a-view-card
+wait 12
+shot 04-a-rule-not-a-view-after
+check_layout
+try click_text "Next"
+wait 12
+note step 5 switch-symbols
+expect "Switch the placed symbols"
+shot 05-switch-symbols-card
+click_anchor settings.standard.switch
+wait 10
+wait 12
+shot 05-switch-symbols-after
+check_layout
+expect "Look at the result"
+shot 06-switched

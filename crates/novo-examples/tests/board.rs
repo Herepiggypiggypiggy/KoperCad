@@ -265,10 +265,8 @@ fn the_tight_board_is_saved_as_a_router_test_case() {
     }
 }
 
-/// Router fix target: the tight board must route without a wire through a device. Fails today
-/// (five findings); remove `ignore` when the router or the sizing is fixed.
+/// The tight board routes without a wire through a device.
 #[test]
-#[ignore = "known router finding: five wire-through-device warnings on the 400 x 600 enclosure"]
 fn the_tight_board_routes_clean_as_asked() {
     let (inp, rows) = tight_input();
     let p = plan(&rows, &inp).unwrap();
@@ -276,9 +274,22 @@ fn the_tight_board_routes_clean_as_asked() {
     assert_eq!(novo_examples::board::router_findings(&spec).unwrap(), 0);
 }
 
+/// The house board with so many circuits in one enclosure that the router cannot wire it at the
+/// 25 % spare room asked for: the wizard grows it until it can.
+fn too_small_input() -> (BoardInput, Vec<CircuitRow>) {
+    let (mut inp, mut rows) = tight_input();
+    inp.id = "too-small-board".into();
+    for (row, count) in rows.iter_mut().zip([1, 1, 3, 6, 1, 2, 3, 6, 1, 1, 3]) {
+        row.count = count;
+    }
+    (inp, rows)
+}
+
 #[test]
 fn the_wizard_grows_a_board_the_router_cannot_wire() {
-    let (inp, rows) = tight_input();
+    let (inp, rows) = too_small_input();
+    let asked = novo_examples::board::spec(&plan(&rows, &inp).unwrap()).unwrap();
+    assert!(novo_examples::board::router_findings(&asked).unwrap() > 0);
     let built = novo_examples::board::build_clean(&rows, &inp).unwrap();
     assert!(built.grown, "the asked 25 % spare room is too tight");
     assert!(built.spare_share > 0.25);
@@ -287,8 +298,52 @@ fn the_wizard_grows_a_board_the_router_cannot_wire() {
         0
     );
     // A board that is already wireable is left as asked.
-    let (a, r) = novo_examples::board::presets::apartment();
-    let b = novo_examples::board::build_clean(&r, &a).unwrap();
-    assert!(!b.grown);
-    assert_eq!(b.spare_share, a.spare_share);
+    for (a, r) in [tight_input(), novo_examples::board::presets::apartment()] {
+        let b = novo_examples::board::build_clean(&r, &a).unwrap();
+        assert!(!b.grown);
+        assert_eq!(b.spare_share, a.spare_share);
+    }
+}
+
+/// The calculations of the program (cable, drop, breaking capacity, short circuit, disconnection,
+/// protective conductor) run on both example boards. A failing row is a real finding.
+#[test]
+fn the_calculations_pass_on_both_example_boards() {
+    use novo_checks::calc::tables::TableSet;
+    use novo_checks::calc_view::{StarterChoice, calc_sheet};
+    use novo_examples::board::presets;
+    let mut report = String::new();
+    let mut failing = 0;
+    for (inp, rows) in [presets::apartment(), presets::house_ev()] {
+        let texts = spec_texts(&plan(&rows, &inp).unwrap()).unwrap();
+        let mut doc = Document::default();
+        novo_examples::build::build_spec(&mut doc, &texts.parse().unwrap()).unwrap();
+        let project = doc.project();
+        let sheet = calc_sheet(
+            project,
+            &project.netlist(),
+            StarterChoice::default(),
+            &TableSet::builtin(),
+        );
+        report += &format!(
+            "== {}: {} circuits, {} failing, {} need inputs; missing {:?}\n",
+            inp.id,
+            sheet.circuits.len(),
+            sheet.failing(),
+            sheet.needing_inputs(),
+            sheet.missing
+        );
+        for c in &sheet.circuits {
+            if let Some(r) = &c.report {
+                if r.has_failure() || std::env::var_os("BOARD_CALC_ALL").is_some() {
+                    report += &format!("-- {}\n{}\n", c.tag, r.to_text());
+                }
+            } else {
+                report += &format!("-- {} needs {:?}\n", c.tag, c.missing);
+            }
+        }
+        failing += sheet.failing();
+    }
+    println!("{report}");
+    assert_eq!(failing, 0, "{report}");
 }

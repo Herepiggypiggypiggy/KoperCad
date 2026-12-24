@@ -1,0 +1,18 @@
+@title A folded window keeps its title clear of the title bar buttons
+@area Panels
+@sizes 1366x768 1920x1080
+# Tin walk (tin208 step 9): the help and dock icons of a folded Calculations window
+# were drawn over its title.
+click_text "New project"
+wait 20
+key ctrl+k
+wait 4
+text "Calculations"
+wait 6
+key Enter
+wait 20
+shot open
+click_text "Hide" Button
+wait 20
+shot folded
+check_layout

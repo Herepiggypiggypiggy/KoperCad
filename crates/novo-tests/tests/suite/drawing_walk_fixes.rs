@@ -351,6 +351,35 @@ fn the_safety_relay_prints_its_pin_names() {
     }
 }
 
+/// B5-65: picking the other symbol pack in Project settings (before Switch) gives the editor that
+/// pack's library. The symbols already placed keep their own drawing, on screen, in PDF and in print
+/// (all three draw through this art), and do not turn into boxes.
+#[test]
+fn a_placed_symbol_keeps_its_drawing_when_the_other_pack_is_picked() {
+    let mut doc = Document::new(Project::new("t"));
+    novo_examples::gallery::build_example(&mut doc).unwrap();
+    let project = doc.project();
+    let style = ModelStyle::default();
+    let iec = Library::builtin().unwrap();
+    let nfpa = Library::builtin_pack(novo_symbols::Pack::Nfpa).unwrap();
+    let page = project.pages().next().expect("main page").id;
+    let drawn = |lib: &Library| {
+        let art = LibraryArt::new(lib, style.symbol);
+        let scene = PageScene::new(project, page, &art);
+        project
+            .symbols()
+            .filter(|s| s.page == page)
+            .map(|s| {
+                let item = scene.scene().get(item_id(AnyId::Symbol(s.id))).unwrap();
+                (s.symbol.0.clone(), format!("{:?}", item.primitives))
+            })
+            .collect::<Vec<_>>()
+    };
+    for ((id, want), (_, got)) in drawn(&iec).into_iter().zip(drawn(&nfpa)) {
+        assert_eq!(got, want, "{id} changed its drawing under the NFPA catalog");
+    }
+}
+
 /// L4-03: the cable tag (=A1-W0) of the motor starter's main circuit stood in the band of the
 /// parallel wires' numbers (1, 5, 9) and read as one of them. No wire label touches another.
 #[test]

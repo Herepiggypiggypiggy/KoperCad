@@ -67,10 +67,9 @@ pub struct GeneratorSpec {
     pub makes: &'static str,
     /// False for a generator that only shows a report (a check) and opens no project.
     pub opens_project: bool,
-    /// True for a generator that adds its machine to the project that is already open (the
-    /// Factory builder's per-machine call): every device tag and page name starts with the
-    /// `site_tag_prefix` param, nothing existing is deleted or renamed, and the same params give
-    /// the same output. False for one that makes a new project.
+    /// True when the Factory builder can run this generator for a machine on the site: its
+    /// output in an empty project is appended under the machine's structure
+    /// (`novo_workflow::append`). The generator needs no change for that.
     pub into_site: bool,
     pub params: &'static [ParamSpec],
 }
@@ -1013,7 +1012,7 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         id: "generate.crane_configured",
         makes: "A new overhead crane project sized from the answers (rope, motors, brake, wheel loads, duty group)",
         opens_project: true,
-        into_site: false,
+        into_site: true,
         params: &[
             ParamSpec {
                 name: "capacity_kg",
@@ -1260,9 +1259,9 @@ pub const GENERATORS: &[GeneratorSpec] = &[
     },
     GeneratorSpec {
         id: "generate.pump_station",
-        makes: "A new pump station project: feeders, float-switch level control, pump alternation with standby, pages and a sized cabinet",
+        makes: "A new pump station or booster set project: feeders, float or pressure-switch control, pump alternation with standby, pages and a sized cabinet",
         opens_project: true,
-        into_site: false,
+        into_site: true,
         params: &[
             ParamSpec {
                 name: "pumps",
@@ -1291,6 +1290,29 @@ pub const GENERATORS: &[GeneratorSpec] = &[
                 kind: ParamKind::Choice {
                     values: &["water", "seed-oil"],
                     default: "water",
+                },
+            },
+            ParamSpec {
+                name: "control",
+                kind: ParamKind::Choice {
+                    values: &["level", "pressure"],
+                    default: "level",
+                },
+            },
+            ParamSpec {
+                name: "cut_in_bar",
+                kind: ParamKind::Number {
+                    min: 0.5,
+                    max: 15.0,
+                    default: 3.0,
+                },
+            },
+            ParamSpec {
+                name: "cut_out_bar",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 16.0,
+                    default: 4.5,
                 },
             },
             ParamSpec {
@@ -1519,6 +1541,108 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         ],
     },
     GeneratorSpec {
+        id: "generate.plc_analog_loops",
+        makes: "A new project with every analog loop of a list drawn (terminals, screened cable, isolator, AI channel) and a report of its loop resistance, burden and voltage budget (estimate)",
+        opens_project: true,
+        into_site: false,
+        params: &[
+            ParamSpec {
+                name: "card",
+                kind: ParamKind::Choice {
+                    values: &["generic", "siemens_ai8_hf"],
+                    default: "generic",
+                },
+            },
+            ParamSpec {
+                name: "isolator",
+                kind: ParamKind::Choice {
+                    values: &["generic", "phoenix_rpss"],
+                    default: "generic",
+                },
+            },
+            ParamSpec {
+                name: "supply_v",
+                kind: ParamKind::Number {
+                    min: 12.0,
+                    max: 30.0,
+                    default: 24.0,
+                },
+            },
+            ParamSpec {
+                name: "tolerance_pct",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 30.0,
+                    default: 10.0,
+                },
+            },
+            ParamSpec {
+                name: "ambient_c",
+                kind: ParamKind::Number {
+                    min: -25.0,
+                    max: 70.0,
+                    default: 35.0,
+                },
+            },
+            ParamSpec {
+                name: "tx_min_v",
+                kind: ParamKind::Number {
+                    min: 5.0,
+                    max: 24.0,
+                    default: 12.0,
+                },
+            },
+            ParamSpec {
+                name: "loop_max_ma",
+                kind: ParamKind::Number {
+                    min: 3.8,
+                    max: 25.0,
+                    default: 22.0,
+                },
+            },
+            ParamSpec {
+                name: "wire_break_ma",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 4.0,
+                    default: 0.0,
+                },
+            },
+            ParamSpec {
+                name: "shield",
+                kind: ParamKind::Choice {
+                    values: &["one_end", "both_ends"],
+                    default: "one_end",
+                },
+            },
+            ParamSpec {
+                name: "short_circuit_ka",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 100.0,
+                    default: 10.0,
+                },
+            },
+            ParamSpec {
+                name: "loops",
+                kind: ParamKind::Rows {
+                    columns: &[
+                        ("name", ColumnKind::Text),
+                        ("signal", ColumnKind::Text),
+                        ("wiring", ColumnKind::Text),
+                        ("isolated", ColumnKind::Bool),
+                        ("length_m", ColumnKind::Number),
+                        ("mm2", ColumnKind::Number),
+                        ("low", ColumnKind::Number),
+                        ("high", ColumnKind::Number),
+                        ("unit", ColumnKind::Text),
+                    ],
+                    max_rows: 32,
+                },
+            },
+        ],
+    },
+    GeneratorSpec {
         id: "generate.plc_station",
         makes: "A new PLC cabinet project drawn from a signal list: incoming supply, 24 V budget, CPU, I/O cards sized from the signals and a spare share, every channel drawn to its field device, and a sized cabinet",
         opens_project: true,
@@ -1569,12 +1693,21 @@ pub const GENERATORS: &[GeneratorSpec] = &[
                 },
             },
             ParamSpec {
+                name: "remote_cable_m",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 100.0,
+                    default: 20.0,
+                },
+            },
+            ParamSpec {
                 name: "signals",
                 kind: ParamKind::Rows {
                     columns: &[
                         ("name", ColumnKind::Text),
                         ("kind", ColumnKind::Text),
                         ("count", ColumnKind::Number),
+                        ("node", ColumnKind::Text),
                     ],
                     max_rows: 60,
                 },
@@ -1629,6 +1762,37 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         opens_project: false,
         into_site: false,
         params: &[],
+    },
+    GeneratorSpec {
+        id: "generate.mcc_lineup_import",
+        makes: "A new motor control centre project drawn from a feeder schedule file (the Excel workbook the lineup documents write, or a CSV table with the same headers)",
+        opens_project: true,
+        into_site: false,
+        params: &[
+            ParamSpec {
+                name: "file",
+                kind: ParamKind::Text {
+                    max_len: 400,
+                    default: "",
+                },
+            },
+            ParamSpec {
+                name: "short_circuit_ka",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 100.0,
+                    default: 25.0,
+                },
+            },
+            ParamSpec {
+                name: "diversity",
+                kind: ParamKind::Number {
+                    min: 0.1,
+                    max: 1.0,
+                    default: 0.7,
+                },
+            },
+        ],
     },
 ];
 

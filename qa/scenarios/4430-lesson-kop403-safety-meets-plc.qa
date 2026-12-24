@@ -1,6 +1,6 @@
 @title Lesson walk by real input: Safety meets the PLC (kop403-safety-meets-plc)
 @area Learn
-# Written by `kopercad-cli lesson qa kop403-safety-meets-plc` and edited by hand (W38: the walk ends on an expect of the Done card, which the generator does not write yet). "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
+# Written by `kopercad-cli lesson qa kop403-safety-meets-plc` and edited by hand (W38: the walk ends on an expect of the Done card, which the generator does not write yet). Every step is done by real input.
 key ctrl+k
 wait 4
 text "Safety meets the PLC"
@@ -18,9 +18,11 @@ wait 12
 note step 2 page
 expect "Open the emergency stop page"
 shot 02-page-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Do it for me"
-wait 25
+# By hand, as the card says: the page list is open at 1920 and behind Pages at 1366.
+ensure_visible "Filler pump drive" "Pages"
+wait 20
+click_text "Emergency stop signal and drive command"
+wait 40
 shot 02-page-after
 check_layout
 note step 3 path

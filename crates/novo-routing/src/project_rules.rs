@@ -192,6 +192,7 @@ impl WireRules {
             max_stub_mm: get(&stub),
             fill_limit: get(&fill),
             bend_mm: get(&bend),
+            way_round: true,
         };
         let (ferrule_mm, lug_mm, lug_from_mm2) = (get(&ferrule), get(&lug), get(&lug_from));
         let (estimate_min_mm, estimate_across_pages_mm) = (get(&est_min), get(&est_pages));

@@ -144,3 +144,54 @@ fn live_view_button_says_its_name_key_and_what_it_does() {
         "Live view · Shift+L\nClose and open contacts and see what every wire carries"
     );
 }
+
+#[test]
+fn a_click_on_the_live_button_while_on_switches_it_off_and_keeps_the_card_shut() {
+    let size = egui::vec2(1366.0, 768.0);
+    let (_dir, mut d) = open(size);
+    let at = d.app.learn_anchor("dock.live").unwrap().center();
+    click(&mut d, size, at);
+    click(&mut d, size, at);
+    assert!(!d.app.wb.live.on);
+    assert!(crate::app::rail::open_flyout(&d.ctx).is_none());
+}
+
+#[test]
+fn the_live_and_show_cards_hold_their_rows() {
+    let (_dir, mut d) = open(egui::vec2(1366.0, 768.0));
+    let ids = |d: &mut Drive, row: &str| -> Vec<&'static str> {
+        d.app
+            .rail_entry_shown(row)
+            .flyout
+            .iter()
+            .map(|f| f.id)
+            .collect()
+    };
+    assert_eq!(
+        ids(&mut d, "sim.live"),
+        ["sim.why", "sim.defects", "sim.recorder"]
+    );
+    assert_eq!(
+        ids(&mut d, "rail.show"),
+        [
+            "rail.show_part_numbers",
+            "rail.show_references",
+            "view.changes"
+        ]
+    );
+}
+
+#[test]
+fn show_switches_part_numbers_and_cross_references_and_brings_them_back() {
+    use crate::settings::XrefView;
+    let (_dir, mut d) = open(egui::vec2(1366.0, 768.0));
+    let ctx = d.ctx.clone();
+    d.app.settings.xref_view = XrefView::Faded.id().into();
+    d.app.rail_click(&ctx, "rail.show_references");
+    assert_eq!(d.app.settings.xref_view(), XrefView::Hidden);
+    d.app.rail_click(&ctx, "rail.show_references");
+    assert_eq!(d.app.settings.xref_view(), XrefView::Faded);
+    let was = d.app.settings.part_numbers_off;
+    d.app.rail_click(&ctx, "rail.show_part_numbers");
+    assert_eq!(d.app.settings.part_numbers_off, !was);
+}

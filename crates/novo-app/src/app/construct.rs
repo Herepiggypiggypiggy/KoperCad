@@ -84,6 +84,7 @@ impl NovoApp {
             panel_places: Default::default(),
             panel_pending: None,
             cabinet: cabinet::CabinetState::new(),
+            split: Default::default(),
             reports_view: Default::default(),
             single_line_view: Default::default(),
             view3d: Default::default(),

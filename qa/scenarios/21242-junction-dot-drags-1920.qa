@@ -39,7 +39,11 @@ key Escape
 wait 6
 shot 01-before
 expect_scene "junction at 68.0, 96.0 mm"
-drag 652 370 652 394
+mouse_down_sheet 68 96
+move_sheet 68 98
+move_sheet 68 101
+move_sheet 68 104
+mouse_up_sheet 68 104
 wait 10
 shot 02-after
 expect_scene "junction at 68.0, 104.0 mm"

@@ -71,13 +71,26 @@ pub(in crate::app) fn reveal(
     let tries: u32 = ctx.data(|d| d.get_temp(key)).unwrap_or(0);
     // The person took over the scrolling: leave it to them.
     let scrolled = ui.input(|i| i.smooth_scroll_delta != egui::Vec2::ZERO);
-    if ui.clip_rect().contains_rect(rect) || tries >= 300 || scrolled {
+    // A test opening above pushes the target on down after it came into view: it has arrived
+    // only when it is visible and has stopped moving.
+    let at = egui::Id::new(("safety_reveal_at", id));
+    let still = ctx.data(|d| d.get_temp::<egui::Rect>(at)) == Some(rect);
+    let shown = ui.clip_rect().contains_rect(rect);
+    if (shown && still) || tries >= 300 || scrolled {
         *slot = None;
-        ctx.data_mut(|d| d.remove::<u32>(key));
+        ctx.data_mut(|d| {
+            d.remove::<u32>(key);
+            d.remove::<egui::Rect>(at);
+        });
         return;
     }
-    ctx.data_mut(|d| d.insert_temp(key, tries + 1));
-    ui.scroll_to_rect(rect, Some(egui::Align::Center));
+    ctx.data_mut(|d| {
+        d.insert_temp(key, tries + 1);
+        d.insert_temp(at, rect);
+    });
+    if !shown {
+        ui.scroll_to_rect(rect, Some(egui::Align::Center));
+    }
     ctx.request_repaint();
 }
 

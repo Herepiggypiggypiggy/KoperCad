@@ -600,3 +600,75 @@ two-crane-runway	9 Heat and airflow	done
 two-crane-runway	10 Simulation	done
 two-crane-runway	11 Norms and checks	done
 two-crane-runway	12 Outputs and teaching	done
+booster-set	G-build	done
+booster-set	G-checks	done
+booster-set	G-wiring	done
+booster-set	G-parts	done
+booster-set	G-cabinet	done
+booster-set	G-heat	done
+booster-set	G-sim	done
+booster-set	G-plc	n/a
+booster-set	G-golden	done
+booster-set	G-outputs	done
+booster-set	G-visual	partial
+booster-set	G-docs	done
+booster-set	1 Structure	done
+booster-set	2 Pages	partial
+booster-set	3 Symbols and devices	done
+booster-set	4 Wiring	done
+booster-set	5 Terminals and cables	done
+booster-set	6 PLC and I/O	n/a
+booster-set	7 Parts	done
+booster-set	8 Cabinet	done
+booster-set	9 Heat and airflow	done
+booster-set	10 Simulation	done
+booster-set	11 Norms and checks	done
+booster-set	12 Outputs and teaching	done
+oil-transfer-vfd	G-build	done
+oil-transfer-vfd	G-checks	done
+oil-transfer-vfd	G-wiring	done
+oil-transfer-vfd	G-parts	done
+oil-transfer-vfd	G-cabinet	done
+oil-transfer-vfd	G-heat	done
+oil-transfer-vfd	G-sim	done
+oil-transfer-vfd	G-plc	n/a
+oil-transfer-vfd	G-golden	done
+oil-transfer-vfd	G-outputs	done
+oil-transfer-vfd	G-visual	partial
+oil-transfer-vfd	G-docs	done
+oil-transfer-vfd	1 Structure	done
+oil-transfer-vfd	2 Pages	partial
+oil-transfer-vfd	3 Symbols and devices	done
+oil-transfer-vfd	4 Wiring	done
+oil-transfer-vfd	5 Terminals and cables	done
+oil-transfer-vfd	6 PLC and I/O	n/a
+oil-transfer-vfd	7 Parts	done
+oil-transfer-vfd	8 Cabinet	done
+oil-transfer-vfd	9 Heat and airflow	done
+oil-transfer-vfd	10 Simulation	done
+oil-transfer-vfd	11 Norms and checks	done
+oil-transfer-vfd	12 Outputs and teaching	done
+sump-pit-duplex	G-build	done
+sump-pit-duplex	G-checks	done
+sump-pit-duplex	G-wiring	done
+sump-pit-duplex	G-parts	done
+sump-pit-duplex	G-cabinet	partial
+sump-pit-duplex	G-heat	done
+sump-pit-duplex	G-sim	done
+sump-pit-duplex	G-plc	n/a
+sump-pit-duplex	G-golden	done
+sump-pit-duplex	G-outputs	done
+sump-pit-duplex	G-visual	partial
+sump-pit-duplex	G-docs	done
+sump-pit-duplex	1 Structure	done
+sump-pit-duplex	2 Pages	partial
+sump-pit-duplex	3 Symbols and devices	done
+sump-pit-duplex	4 Wiring	done
+sump-pit-duplex	5 Terminals and cables	done
+sump-pit-duplex	6 PLC and I/O	n/a
+sump-pit-duplex	7 Parts	done
+sump-pit-duplex	8 Cabinet	partial
+sump-pit-duplex	9 Heat and airflow	done
+sump-pit-duplex	10 Simulation	done
+sump-pit-duplex	11 Norms and checks	done
+sump-pit-duplex	12 Outputs and teaching	done

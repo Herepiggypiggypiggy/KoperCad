@@ -73,13 +73,13 @@ pub struct Body {
 }
 
 impl Body {
-    fn contains(&self, p: Point, tol: f64) -> bool {
+    pub(crate) fn contains(&self, p: Point, tol: f64) -> bool {
         p.x >= self.x0 - tol && p.x <= self.x1 + tol && p.y >= self.y0 - tol && p.y <= self.y1 + tol
     }
 
     /// True when the segment passes through the inside of the body, a
     /// little shrunk so that running along an edge does not count.
-    fn cuts(&self, a: Point, b: Point) -> bool {
+    pub(crate) fn cuts(&self, a: Point, b: Point) -> bool {
         let m = 0.5;
         let (x0, y0, x1, y1) = (self.x0 + m, self.y0 + m, self.x1 - m, self.y1 - m);
         if x1 <= x0 || y1 <= y0 {
@@ -205,6 +205,8 @@ pub struct Network {
     pub ignored: Vec<u64>,
     /// Device footprints: a wire's stub from its terminal goes round them.
     bodies: Vec<Body>,
+    /// No search for a way round the bodies (see [`crate::Rules::way_round`]).
+    usual_stubs_only: bool,
 }
 
 /// How full the ducts already are while a wire is being routed.
@@ -348,6 +350,7 @@ impl Network {
             splits,
             ignored,
             bodies,
+            usual_stubs_only: false,
         }
     }
 
@@ -434,14 +437,14 @@ impl Network {
     }
 
     /// Nearest entry points of an anchor, best first.
-    fn entries(&self, a: &Anchor, rules: &Rules) -> Vec<Entry> {
+    fn entries(&self, a: &Anchor, rules: &Rules, round: bool) -> Vec<Entry> {
         let known =
             !self.bodies.is_empty() || self.runs.iter().any(|r| r.openings != Openings::Anywhere);
         let mut out: Vec<Entry> = if known {
-            self.nearest_entries(a)
+            self.nearest_entries(a, round)
         } else {
             (0..self.runs.len())
-                .map(|i| self.entry_of(i, a, false, &[]))
+                .map(|i| self.entry_of(i, a, false, &[], false))
                 .collect()
         };
         out.sort_by(|x, y| {
@@ -483,7 +486,7 @@ impl Network {
     /// round the devices is costly, so only the runs nearest the terminal by
     /// straight distance are tried (the nearest few ducts and rail channels);
     /// the rest only when every one of those is blocked.
-    fn nearest_entries(&self, a: &Anchor) -> Vec<Entry> {
+    fn nearest_entries(&self, a: &Anchor, round: bool) -> Vec<Entry> {
         let mut order: Vec<(f64, usize)> = self
             .runs
             .iter()
@@ -519,18 +522,18 @@ impl Network {
             .filter(|&i| self.bodies[i].contains(a.pos, 1.0))
             .collect();
         let mut out: Vec<Entry> = first
-            .into_iter()
-            .map(|i| self.entry_of(i, a, true, &own))
+            .iter()
+            .map(|&i| self.entry_of(i, a, true, &own, round))
             .collect();
         if out.iter().all(|e| e.blocked) {
-            out.extend(rest.into_iter().map(|i| self.entry_of(i, a, true, &own)));
+            out.extend(rest.iter().map(|&i| self.entry_of(i, a, true, &own, round)));
         }
         out
     }
 
     /// The entry of an anchor on run `i`. `known`: device bodies or slots
     /// are in play, so the stub is the real path round them.
-    fn entry_of(&self, i: usize, a: &Anchor, known: bool, own: &[usize]) -> Entry {
+    fn entry_of(&self, i: usize, a: &Anchor, known: bool, own: &[usize], round: bool) -> Entry {
         let r = &self.runs[i];
         let t = r.snap(match r.orient {
             Orient::H => a.pos.x,
@@ -538,7 +541,7 @@ impl Network {
         });
         let p = r.at(t);
         if known {
-            let (mut path, blocked) = self.stub_path(a, p, r, own);
+            let (mut path, blocked) = self.stub_path(a, p, r, own, round);
             let mut t = t;
             // A stub that goes round a device meets the duct's line
             // before its end: enter there, not farther along.
@@ -601,7 +604,14 @@ impl Network {
     ///
     /// Into a duct with slots the wire arrives straight at the slot, across
     /// the duct (or along it at an end), never along the side of the duct.
-    fn stub_path(&self, a: &Anchor, entry: Point, run: &Run, own: &[usize]) -> (Vec<Point>, bool) {
+    fn stub_path(
+        &self,
+        a: &Anchor,
+        entry: Point,
+        run: &Run,
+        own: &[usize],
+        round: bool,
+    ) -> (Vec<Point>, bool) {
         let off = run.width / 2.0 + GAP_MM / 2.0;
         // The point just outside the slot the wire reaches first.
         let e = match (run.openings, run.orient) {
@@ -623,14 +633,14 @@ impl Network {
                 Point::new(entry.x + s * off, entry.y)
             }
         };
-        let (mut path, blocked) = self.stub_path_to(a, e, own);
+        let (mut path, blocked) = self.stub_path_to(a, e, own, round);
         if e != entry {
             path.push(entry);
         }
         (path, blocked)
     }
 
-    fn stub_path_to(&self, a: &Anchor, e: Point, own: &[usize]) -> (Vec<Point>, bool) {
+    fn stub_path_to(&self, a: &Anchor, e: Point, own: &[usize], round: bool) -> (Vec<Point>, bool) {
         let first = stub(a, e);
         // Leaving along the device edge is the last resort: only when no way out across the edge
         // is clear (a neighbour stands right against the terminal).
@@ -698,8 +708,70 @@ impl Network {
         let best = shortest(candidates).or_else(|| shortest(vec![along]));
         match best {
             Some(path) => (path, false),
-            None => (first, true),
+            None => {
+                // No stub of the usual kinds is clear: look for a way round the bodies.
+                let found = round
+                    .then(|| crate::around::path_around(&self.bodies, own, a.pos, a.facing, e));
+                match found.flatten() {
+                    Some(path) => (path, false),
+                    None => (first, true),
+                }
+            }
         }
+    }
+
+    /// Keeps the stubs to the usual kinds when `allowed` is false.
+    pub fn with_way_round(mut self, allowed: bool) -> Self {
+        self.usual_stubs_only = !allowed;
+        self
+    }
+
+    /// The ids of the device bodies in the way of a drawn path: those it crosses and those
+    /// pressed against a terminal, not counting the device each end sits on.
+    pub(crate) fn in_the_way(&self, path: &[Point], facing: [Facing; 2]) -> Vec<u64> {
+        let (Some(&a), Some(&b)) = (path.first(), path.last()) else {
+            return Vec::new();
+        };
+        // The terminal's own device is the one it sits deepest in; a neighbour flush against it
+        // touches it too, and is in the way. On a shared edge the own device is the one behind
+        // the way the terminal faces.
+        let own = |p: Point, facing: Facing| {
+            let (dx, dy) = match facing {
+                Facing::Up => (0.0, -1.0),
+                Facing::Down => (0.0, 1.0),
+                Facing::Left => (-1.0, 0.0),
+                Facing::Right => (1.0, 0.0),
+                Facing::Any => (0.0, 0.0),
+            };
+            let weigh = |x: &Body| {
+                let depth = (p.x - x.x0).min(x.x1 - p.x).min(p.y - x.y0).min(x.y1 - p.y);
+                let behind = (p.x - (x.x0 + x.x1) / 2.0) * dx + (p.y - (x.y0 + x.y1) / 2.0) * dy;
+                (depth, behind)
+            };
+            self.bodies
+                .iter()
+                .filter(|x| x.contains(p, 1.0))
+                .max_by(|x, y| {
+                    let ((d, v), (e, w)) = (weigh(x), weigh(y));
+                    d.total_cmp(&e).then(v.total_cmp(&w))
+                })
+                .map(|x| x.id)
+        };
+        let ends = [own(a, facing[0]), own(b, facing[1])];
+        let mut ids: Vec<u64> = self
+            .bodies
+            .iter()
+            .filter(|body| !ends.contains(&Some(body.id)))
+            .filter(|body| {
+                body.contains(a, 1.0)
+                    || body.contains(b, 1.0)
+                    || path.windows(2).any(|w| body.cuts(w[0], w[1]))
+            })
+            .map(|body| body.id)
+            .collect();
+        ids.sort_unstable();
+        ids.dedup();
+        ids
     }
 
     /// True when the polyline crosses, or runs along, a duct other than `skip`.
@@ -753,10 +825,26 @@ impl Network {
 
     /// Like [`Network::route`], with the ducts' current fill steering the
     /// wire away from ducts that would pass their limit.
+    ///
+    /// A wire the usual stubs can only draw across a device is routed once more with the way
+    /// round the bodies allowed. Every other wire runs as it always did.
     pub(crate) fn route_loaded(&self, job: &Job, rules: &Rules, load: Load) -> Route {
+        let usual = self.route_by(job, rules, load, false);
+        if !usual.blocked || self.usual_stubs_only {
+            return usual;
+        }
+        let round = self.route_by(job, rules, load, true);
+        if round.kind == Kind::Ducted && !round.blocked {
+            round
+        } else {
+            usual
+        }
+    }
+
+    fn route_by(&self, job: &Job, rules: &Rules, load: Load, round: bool) -> Route {
         let mut best: Option<(f64, Entry, Entry, Path)> = None;
-        let entries_b = self.entries(&job.to, rules);
-        for ea in self.entries(&job.from, rules) {
+        let entries_b = self.entries(&job.to, rules, round);
+        for ea in self.entries(&job.from, rules, round) {
             for eb in &entries_b {
                 let Some((cost, path)) = self.shortest(&ea, eb, rules, load) else {
                     continue;
