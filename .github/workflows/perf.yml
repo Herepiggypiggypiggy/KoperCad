@@ -51,8 +51,7 @@ jobs:
       # limits (best of five runs) in the ordinary test job.
       - name: Part catalog speed budgets (release)
         run: >
-          cargo test --release -p novo-parts --lib --test schema_v2 --test fit
-          --test browser_rows --test assign_kind --
+          cargo test --release -p novo-parts --lib --test it --
           cadmatch::tests bmecat::tests schema_v2 quickly fast reasonable
           five_thousand_rows
       - uses: actions/upload-artifact@v4
