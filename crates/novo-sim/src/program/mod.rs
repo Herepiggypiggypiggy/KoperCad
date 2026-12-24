@@ -21,6 +21,7 @@ mod ast;
 mod bench;
 mod blocks;
 pub mod bus;
+pub mod check;
 mod controller;
 mod coverage;
 mod lexer;
