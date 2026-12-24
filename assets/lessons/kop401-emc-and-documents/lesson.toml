@@ -77,19 +77,19 @@ Het scherm van de motorkabel van een regelaar voert de stoorstroom terug naar de
 
 [[step]]
 id = "emc"
-title = "Open the EMC check"
-title_nl = "Open de EMC-controle"
+title = "Read the problems list"
+title_nl = "Lees de lijst met problemen"
 text = """
-Open the EMC check and read what it reports for the screened cables.
+Open the problems list and read what it reports for the screened cables.
 """
 text_nl = """
-Open de EMC-controle en lees wat hij voor de afgeschermde kabels meldt.
+Open de lijst met problemen en lees wat hij voor de afgeschermde kabels meldt.
 """
 how = [
-  "Open {ui:cmd.check.emc} from the Check menu.",
+  "Open {ui:cmd.check.problems} from the Check menu.",
 ]
 how_nl = [
-  "Open {ui:cmd.check.emc} in het menu Check.",
+  "Open {ui:cmd.check.problems} in het menu Check.",
 ]
 manual = "a looking step: the learner reads a list, nothing a script can tick"
 
@@ -137,19 +137,19 @@ Alles wat de werkplaats, de koper en de volgende engineer lezen is gebouwd uit h
 
 [[step]]
 id = "bom"
-title = "Read the parts list"
-title_nl = "Lees de stuklijst"
+title = "Read the device list"
+title_nl = "Lees de apparatenlijst"
 text = """
-Open the parts list and look for a line that says nothing about what the part is.
+Open the device list and read down the description column for a row that says nothing about what the device is for.
 """
 text_nl = """
-Open de stuklijst en zoek een regel die niets zegt over wat het onderdeel is.
+Open de apparatenlijst en lees de kolom met omschrijvingen af. Zoek een regel die niet zegt waar het apparaat voor dient.
 """
 how = [
-  "Open {ui:cmd.report.bom} from the Reports menu.",
+  "Open {ui:cmd.report.devices} from the Reports menu.",
 ]
 how_nl = [
-  "Open {ui:cmd.report.bom} in het menu Reports.",
+  "Open {ui:cmd.report.devices} in het menu Reports.",
 ]
 manual = "a looking step: the learner reads a list, nothing a script can tick"
 
@@ -203,12 +203,12 @@ how_nl = [
   "Kies een soort en druk op {ui:review.add}.",
 ]
 hints = [
-  "Open {ui:cmd.check.calculations} and read the fan cables.",
+  "Open {ui:cmd.report.cable_schedule} and read the fan cables.",
   "Compare the two fan cables: one has thinner cores for a longer run.",
   "It is W12.",
 ]
 hints_nl = [
-  "Open {ui:cmd.check.calculations} en lees de ventilatorkabels.",
+  "Open {ui:cmd.report.cable_schedule} en lees de ventilatorkabels.",
   "Vergelijk de twee ventilatorkabels: een heeft dunnere aders voor een langere weg.",
   "Het is W12.",
 ]

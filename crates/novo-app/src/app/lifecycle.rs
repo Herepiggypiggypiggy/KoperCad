@@ -506,6 +506,7 @@ impl NovoApp {
         // A new project is not a fix: the issue count starts over.
         self.wb.issue_ui.last_total = None;
         self.wb.issue_ui.problems = None;
+        self.wb.issue_ui.waived = None;
         self.wb.drawer = None;
         self.wb.plc.renumber = None;
         self.wb.recovered = None;

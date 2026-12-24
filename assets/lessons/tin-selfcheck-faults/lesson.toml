@@ -41,8 +41,8 @@ solve = [ { command = "sim.live" } ]
 id = "report"
 title = "The report"
 title_nl = "De melding"
-text = "The operator reports that the line does not behave: two faults, in two places. You are not told where."
-text_nl = "De bediener meldt dat de lijn zich niet gedraagt: twee storingen, op twee plaatsen. Je hoort niet waar."
+text = "The operator reports that the roller door does not behave: two faults, in two places. You are not told where."
+text_nl = "De bediener meldt dat de roldeur zich niet goed gedraagt: twee storingen, op twee plaatsen. Je hoort niet waar."
 plant = [
   { defect = "coil_open", device = "-K1" },
   { defect = "contact_welded", device = "-K2", pin = "1" },
