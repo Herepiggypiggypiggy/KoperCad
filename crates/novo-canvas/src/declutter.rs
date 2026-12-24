@@ -81,6 +81,19 @@ pub struct Candidate {
     pub fixed: bool,
     /// The box of the same text in two lines, for a note that may be broken.
     pub wrapped: Option<Aabb>,
+    /// The box of the first part of the text with an ellipsis, for a note that may be cut.
+    pub cut: Option<Aabb>,
+}
+
+/// How the text of a label is drawn.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Form {
+    #[default]
+    Whole,
+    /// In two lines ([`Candidate::wrapped`]).
+    TwoLines,
+    /// Its first part ([`Candidate::cut`]).
+    Cut,
 }
 
 impl Candidate {
@@ -97,8 +110,7 @@ pub struct Placed {
     pub boost: f32,
     /// How far it is moved from its anchor; zero for text at its own size.
     pub shift: Vec2,
-    /// Drawn in two lines ([`Candidate::wrapped`]).
-    pub wrapped: bool,
+    pub form: Form,
     /// Where it lies.
     pub bounds: Aabb,
 }
@@ -137,18 +149,28 @@ pub fn plan_clear(
     let mut taken = Boxes::default();
     // Where the texts still to come stand at their own size: laid over one of them, a label would
     // take its place (a part number in two lines hid the first row of the contact list under it).
+    // A note gives way to the size they will have, with the gap around it.
     let mut own = Boxes::default();
+    let mut grown = Boxes::default();
     for l in &labels {
         own.add(l.key, l.bounds);
+        let b = scaled(l.anchor, &l.bounds, boost_to(l, floor));
+        grown.add(
+            l.key,
+            Aabb::new(b.min - Vec2::splat(PAD), b.max + Vec2::splat(PAD)),
+        );
     }
-    let covers = |l: &Candidate, at: &Aabb| (covers(l, at), own.count_others(l.key, at));
+    let covers = |l: &Candidate, at: &Aabb| {
+        let texts = if l.note || l.cut.is_some() {
+            &grown
+        } else {
+            &own
+        };
+        (covers(l, at), texts.count_others(l.key, at))
+    };
     let mut out = Vec::with_capacity(labels.len());
     for l in labels {
-        let boost = if l.size >= floor {
-            1.0
-        } else {
-            (floor / l.size.max(1e-3)).min(l.max_boost.max(1.0))
-        };
+        let boost = boost_to(&l, floor);
         if boost > 1.0 {
             if l.priority == Priority::Secondary && boost > SECONDARY_MAX_BOOST {
                 continue;
@@ -174,17 +196,27 @@ pub fn plan_clear(
     out
 }
 
+/// How much a label is enlarged to reach `floor`.
+fn boost_to(l: &Candidate, floor: f32) -> f32 {
+    if l.size >= floor {
+        1.0
+    } else {
+        (floor / l.size.max(1e-3)).min(l.max_boost.max(1.0))
+    }
+}
+
 fn at_own_size(l: &Candidate) -> Placed {
     Placed {
         key: l.key,
         boost: 1.0,
         shift: Vec2::ZERO,
-        wrapped: false,
+        form: Form::Whole,
         bounds: l.bounds,
     }
 }
 
-/// The best free place for an enlarged label: in one line, or in two when that covers less.
+/// The best free place for an enlarged label: in one line, in two when that covers less, or cut when
+/// that covers less still.
 fn place(
     l: &Candidate,
     boost: f32,
@@ -193,7 +225,11 @@ fn place(
 ) -> Option<Placed> {
     // Cost, lines covered, place.
     let mut best: Option<(u32, u32, Placed)> = None;
-    for (wrapped, own) in [(false, Some(l.bounds)), (true, l.wrapped)] {
+    for (form, own) in [
+        (Form::Whole, Some(l.bounds)),
+        (Form::TwoLines, l.wrapped),
+        (Form::Cut, l.cut),
+    ] {
         let Some(own) = own else { continue };
         let b = scaled(l.anchor, &own, boost);
         // As far as it grew, so it can step back from what it grew into. The text of a cell or a field stays put.
@@ -226,7 +262,7 @@ fn place(
                         key: l.key,
                         boost,
                         shift,
-                        wrapped,
+                        form,
                         bounds: at,
                     },
                 ));
@@ -316,6 +352,7 @@ mod tests {
             note: false,
             fixed: false,
             wrapped: None,
+            cut: None,
         }
     }
 

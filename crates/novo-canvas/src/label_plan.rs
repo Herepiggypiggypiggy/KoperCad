@@ -8,7 +8,7 @@
 
 use glam::Vec2;
 
-use crate::declutter::{Candidate, MIN_TEXT_PX, candidate_size, plan_clear};
+use crate::declutter::{Candidate, Form, MIN_TEXT_PX, candidate_size, plan_clear};
 use crate::geom::Aabb;
 use crate::scene::{ItemId, Scene};
 use crate::text::{Label, wrap_lines};
@@ -43,7 +43,7 @@ pub struct DrawnLabel {
     /// How far it is moved from its anchor, in screen points.
     pub shift: Vec2,
     /// What is drawn when it is not the label's own text: a note in two lines where one line would
-    /// run over something, or a table cell cut to the letters that can be read.
+    /// run over something, or a note or table cell cut to the letters that can be read.
     pub text: Option<String>,
     /// Its box on screen.
     pub bounds: Aabb,
@@ -136,12 +136,8 @@ pub fn layout(
                     .map_or(f32::INFINITY, |w| w * zoom / bounds.size().x.max(1e-3)),
                 note: is_note(l),
                 fixed: furniture(scene, todo[key].1),
-                wrapped: two_lines(l).map(|t| {
-                    on_screen(&Label {
-                        text: t,
-                        ..l.clone()
-                    })
-                }),
+                wrapped: two_lines(l).map(|text| on_screen(&Label { text, ..l.clone() })),
+                cut: cut_note(l).map(|text| on_screen(&Label { text, ..l.clone() })),
             })
         })
         .collect();
@@ -159,9 +155,10 @@ pub fn layout(
     out.sort_by_key(|p| p.key);
     out.into_iter()
         .map(|p| {
-            let text = label(p.key).and_then(|l| match p.wrapped {
-                true => two_lines(l),
-                false => cut_cell(l, zoom, limits),
+            let text = label(p.key).and_then(|l| match p.form {
+                Form::Whole => cut_cell(l, zoom, limits),
+                Form::TwoLines => two_lines(l),
+                Form::Cut => cut_note(l),
             });
             drawn(p.key, p.boost, p.shift, text, p.bounds)
         })
@@ -188,6 +185,23 @@ fn is_note(l: &Label) -> bool {
 /// A note such as `Siemens 3RT2016` in two lines; `None` for other text.
 fn two_lines(l: &Label) -> Option<String> {
     is_note(l).then(|| wrap_lines(&l.text, 2)).flatten()
+}
+
+/// The first two thirds of a long note such as `CONT-3P-25A-24VDC`, in one line also where the page
+/// has it in two; `None` for other text.
+fn cut_note(l: &Label) -> Option<String> {
+    let upright = l.rotation.abs() < 1e-6;
+    if !(l.note && upright && l.fit_width.is_none()) {
+        return None;
+    }
+    // A break after a hyphen belongs to the word, any other stands for a space.
+    let text = l.text.replace("-\n", "-").replace('\n', " ");
+    let n = text.chars().count();
+    if n < 12 {
+        return None;
+    }
+    let kept: String = text.chars().take(n * 2 / 3).collect();
+    Some(format!("{}…", kept.trim_end_matches([' ', '-'])))
 }
 
 /// The text of a table cell that is only legible when it is cut; `None` when it fits.
@@ -317,6 +331,35 @@ mod tests {
         let out = drawn(&s);
         assert_eq!(out[0].text.as_deref(), Some("Siemens\n3RT2016"));
         assert_eq!(over_lines(&s, &view(), &out), Vec::new());
+    }
+
+    #[test]
+    fn a_note_is_cut_rather_than_hide_the_contact_list_under_it() {
+        // Where the page has it in one line, and where the page broke it already.
+        for text in ["CONT-3P-25A-24VDC", "CONT-3P-\n25A-24VDC"] {
+            let (mut s, layer) = page();
+            // The frame on the left, the coil's wire on the right, the tag above, the list below.
+            line(&mut s, layer, 1, vec2(5.0, 10.0), vec2(5.0, 287.0));
+            line(&mut s, layer, 3, vec2(41.5, 100.0), vec2(41.5, 180.0));
+            let note = Label::new(vec2(40.0, 140.0), text, 2.0)
+                .anchored(Anchor::TopRight)
+                .as_note();
+            let tag = Label::new(vec2(40.0, 138.5), "-K4", 2.5).anchored(Anchor::BottomRight);
+            s.insert(ItemId(2), Item::new(layer).with_label(note));
+            s.insert(ItemId(4), Item::new(layer).with_label(tag));
+            for (i, row) in ["1", "3", "5"].into_iter().enumerate() {
+                let at = vec2(28.0, 149.0 + 6.0 * i as f32);
+                let l = Label::new(at, row, 2.0)
+                    .anchored(Anchor::Center)
+                    .secondary();
+                s.insert(ItemId(10 + i as u64), Item::new(layer).with_label(l));
+            }
+            let out = drawn(&s);
+            assert_eq!(out.len(), 5, "{out:?}");
+            assert_eq!(over_lines(&s, &view(), &out), Vec::new());
+            let note = out.iter().find(|d| d.item == ItemId(2)).unwrap();
+            assert_eq!(note.text.as_deref(), Some("CONT-3P-25A…"));
+        }
     }
 
     #[test]
