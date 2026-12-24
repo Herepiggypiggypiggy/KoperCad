@@ -125,10 +125,12 @@ Vervang elke TODO. Houd elke staptekst op ongeveer drie regels en noem een bedie
 """
 how = [
   "Make the lesson teach one command, for example switching the live view on with {key:sim.live}.",
+  "Give the lesson the title **Live first**, so that you can find it in the Learn window later.",
   "Give the lesson a **summary** of one real sentence: the done card shows it.",
 ]
 how_nl = [
   "Laat de les één opdracht leren, bijvoorbeeld de live-weergave aanzetten met {key:sim.live}.",
+  "Geef de les de titel **Live first**, zodat je hem later in het Learn-venster terugvindt.",
   "Geef de les een **summary** van één echte zin: de afrondkaart toont hem.",
 ]
 hints = [
@@ -182,10 +184,12 @@ text_nl = """
 Geef elke actiestap een **solve**, zodat Show me how en de replaytest hem kunnen doen. Waar geen script de stap kan doen, schrijf je een `manual`-reden. Geef nooit beide.
 """
 how = [
+  "In that step change **tool.place** in the **expect** line to **sim.live**: the skeleton ticks on placing a symbol.",
   "For the live view step write a **solve** list with one **command** entry that names **sim.live**.",
   "Run **kopercad-cli lesson steps live-first --dir .** in the same folder and read the last column.",
 ]
 how_nl = [
+  "Verander in die stap **tool.place** in de **expect**-regel in **sim.live**: het skelet vinkt op het plaatsen van een symbool.",
   "Schrijf voor de live-stap een **solve**-lijst met één **command**-regel die **sim.live** noemt.",
   "Voer **kopercad-cli lesson steps live-first --dir .** in dezelfde map uit en lees de laatste kolom.",
 ]
