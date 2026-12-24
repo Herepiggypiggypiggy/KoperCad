@@ -178,7 +178,7 @@ solve = [ { place = { symbol = "iec/connectivity/potential_feed", page = "1", x 
 
 [[step]]
 id = "where-it-goes"
-title = "See where L1 goes"
+title = "Light up where L1 goes"
 title_nl = "Zie waar L1 heen gaat"
 text = """
 On a busy page you want to know what a supply reaches. One menu entry lights every wire and pin that carries it.
@@ -200,7 +200,8 @@ demo = [
 ]
 point = { at = { feed = "L1" } }
 pause = true
-manual = "A context menu entry that only lights the path; nothing persists to check."
+expect = { signal = "where_shown" }
+solve = [ { show_where = "L1" } ]
 
 [[step]]
 id = "done"

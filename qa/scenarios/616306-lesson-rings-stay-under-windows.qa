@@ -1,0 +1,83 @@
+# The lesson's rings and notes on the drawing lie under an open window, and so do badge tooltips.
+@title Lesson rings stay under the Safety functions window
+@area Learn
+key ctrl+k
+wait 4
+text "What a safety function is"
+wait 6
+key Enter
+wait 40
+note step 1 idea
+expect "Something that can hurt, something that stops it"
+shot 01-idea-card
+wait 12
+shot 01-idea-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 sensor
+expect "Find the sensor"
+shot 02-sensor-card
+click_device -S0
+wait 6
+wait 12
+shot 02-sensor-after
+check_layout
+note step 3 actuator
+expect "Find the actuator"
+shot 03-actuator-card
+click_device -K1
+wait 6
+wait 12
+shot 03-actuator-after
+check_layout
+note step 4 live
+expect "Switch the live view on"
+shot 04-live-card
+key shift+l
+wait 6
+wait 12
+shot 04-live-after
+check_layout
+note step 5 start
+expect "Start the motor"
+shot 05-start-card
+key ctrl+k
+wait 4
+text "Control circuit"
+wait 6
+key Enter
+wait 10
+hold_device -S1
+wait 12
+wait 12
+shot 05-start-after
+check_layout
+note step 6 stop
+expect "Stop it with the sensor"
+shot 06-stop-card
+hold_device -S0
+wait 12
+wait 12
+shot 06-stop-after
+check_layout
+note step 7 window
+expect "Open the Safety functions window"
+shot 07-window-card
+key ctrl+k
+wait 4
+text "Safety functions"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 07-window-after
+check_layout
+try click_text "Next"
+wait 12
+note step 8 read
+expect "Read the function"
+shot 08-read-card
+wait 12
+shot under-window
+check_layout
