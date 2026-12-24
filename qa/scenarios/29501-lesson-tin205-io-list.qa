@@ -30,7 +30,7 @@ check_layout
 note step 3 predict-row
 expect "One row, four questions"
 shot 03-predict-row-card
-click_text "The panel builder wires to the terminal; the field engineer connects pin 14 of the switch"
+click_text "The panel builder wires the terminal; the engineer, pin 14"
 wait 8
 wait 12
 shot 03-predict-row-after

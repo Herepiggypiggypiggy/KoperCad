@@ -313,9 +313,12 @@ impl NovoApp {
             "generate.pump_station" => self.run_pump_station(&get),
             "generate.mcc_lineup" => self.run_mcc_lineup(&get),
             "generate.mcc_lineup_check" => self.run_mcc_lineup_check(&get),
+            "generate.mcc_lineup_import" => self.run_mcc_lineup_import(&get),
             "generate.board_from_room_list" => self.run_board_from_room_list(&get),
             "generate.board_check" => self.run_board_check(&get),
+            "generate.conveyor_line" => self.run_conveyor_line(&get),
             "generate.plc_station" => self.run_plc_station(&get),
+            "generate.plc_analog_loops" => self.run_plc_analog_loops(&get),
             "generate.plc_power_check" => self.run_plc_power_check(&get),
             "generate.mcc_lineup_documents" => self.run_mcc_lineup_documents(),
             "generate.plant_project" => {
@@ -456,6 +459,47 @@ Create the board with the board wizard of the Building kit.",
         self.wb.addons.sizing_report = Some(report);
     }
 
+    /// The Conveyor kit's line configurator: the belt table becomes a sized project through
+    /// `novo_examples::lineup::conveyor`. A table it cannot draw is refused in plain words.
+    fn run_conveyor_line(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_examples::lineup::{BeltRow, LineInput};
+        let text = |row: &Value, key: &str| {
+            row.get(key)
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .to_owned()
+        };
+        let number = |row: &Value, key: &str| row.get(key).and_then(Value::as_f64).unwrap_or(0.0);
+        let rows: Vec<BeltRow> = get("belts")
+            .as_array()
+            .map(|rows| {
+                rows.iter()
+                    .map(|r| BeltRow {
+                        name: text(r, "name"),
+                        length_m: number(r, "length_m"),
+                        width_mm: number(r, "width_mm"),
+                        speed_m_s: number(r, "speed_m_s"),
+                        load_kg_per_m: number(r, "load_kg_m"),
+                        incline_deg: number(r, "incline_deg"),
+                        support: text(r, "support"),
+                        drive: text(r, "drive"),
+                        motor_kw: number(r, "motor_kw"),
+                        sensor: r.get("sensor").and_then(Value::as_bool).unwrap_or(false),
+                        cable_m: number(r, "cable_m"),
+                    })
+                    .collect()
+            })
+            .unwrap_or_default();
+        let input = LineInput {
+            id: "conveyor-line".into(),
+            name: "Conveyor line (configured)".into(),
+            plant: "=CNV".into(),
+            short_circuit_ka: get("short_circuit_ka").as_f64().unwrap_or(10.0),
+            start_delay_s: get("start_delay_s").as_f64().unwrap_or(3.0),
+        };
+        self.new_conveyor_line(&rows, &input);
+    }
+
     /// The PLC kit's I/O wizard: the signal table and the card choices become a project through
     /// `novo_examples::lineup::PlcStation`. Input the generator cannot draw is refused in words.
     fn run_plc_station(&mut self, get: &dyn Fn(&str) -> Value) {
@@ -533,6 +577,85 @@ Create the board with the board wizard of the Building kit.",
         });
         self.wb.addons.sizing_title = Some("24 V budget");
         self.wb.addons.sizing_report = Some(report);
+    }
+
+    /// The PLC kit's analog loop wizard: the loop table becomes a drawn project through
+    /// `novo_examples::analog::AnalogProject`, and its budget is shown and kept with the project.
+    fn run_plc_analog_loops(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_examples::analog::{AnalogCard, AnalogProject, Isolator, LoopSpec, Setup};
+        let number = |v: &Value| {
+            v.as_f64()
+                .or_else(|| v.as_str().and_then(|s| s.trim().parse().ok()))
+        };
+        let mut loops = Vec::new();
+        for (i, row) in get("loops").as_array().into_iter().flatten().enumerate() {
+            let text = |k: &str| row.get(k).and_then(Value::as_str).unwrap_or("").trim();
+            let or = |k: &str, d: f64| row.get(k).and_then(number).unwrap_or(d);
+            let name = match text("name") {
+                "" => format!("Loop {}", i + 1),
+                n => n.to_owned(),
+            };
+            let pick = |k: &str, d: &'static str| match text(k) {
+                "" => d,
+                w => w,
+            };
+            let Some((signal, wiring)) = LoopSpec::words(pick("signal", "ma"), pick("wiring", "2"))
+            else {
+                self.message(
+                    Level::Error,
+                    format!(
+                        "The loops could not be drawn: {name} needs a signal ma or v and 2, 3 or 4 wires"
+                    ),
+                );
+                return;
+            };
+            loops.push(LoopSpec {
+                name,
+                signal,
+                wiring,
+                isolated: row
+                    .get("isolated")
+                    .and_then(Value::as_bool)
+                    .unwrap_or(false),
+                length_m: or("length_m", 50.0),
+                mm2: or("mm2", 0.75),
+                low: or("low", 0.0),
+                high: or("high", 100.0),
+                unit: match text("unit") {
+                    "" => "%".to_owned(),
+                    u => u.to_owned(),
+                },
+            });
+        }
+        let defaults = Setup::default();
+        let project = AnalogProject {
+            short_circuit_ka: get("short_circuit_ka").as_f64().unwrap_or(10.0),
+            setup: Setup {
+                card: get("card")
+                    .as_str()
+                    .and_then(AnalogCard::from_word)
+                    .unwrap_or(defaults.card),
+                isolator: get("isolator")
+                    .as_str()
+                    .and_then(Isolator::from_word)
+                    .unwrap_or(defaults.isolator),
+                supply_v: get("supply_v").as_f64().unwrap_or(defaults.supply_v),
+                tolerance_pct: get("tolerance_pct")
+                    .as_f64()
+                    .unwrap_or(defaults.tolerance_pct),
+                ambient_c: get("ambient_c").as_f64().unwrap_or(defaults.ambient_c),
+                tx_min_v: get("tx_min_v").as_f64().unwrap_or(defaults.tx_min_v),
+                loop_max_ma: get("loop_max_ma").as_f64().unwrap_or(defaults.loop_max_ma),
+                wire_break_ma: get("wire_break_ma")
+                    .as_f64()
+                    .unwrap_or(defaults.wire_break_ma),
+                shield_both_ends: get("shield").as_str() == Some("both_ends"),
+                ..defaults
+            },
+            loops,
+            ..AnalogProject::default()
+        };
+        self.new_plc_analog_loops(&project);
     }
 
     /// The template of an add-on that was asked for (a card, Ctrl K) and the wizard window.

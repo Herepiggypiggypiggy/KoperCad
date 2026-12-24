@@ -1,0 +1,18 @@
+@title The open Issues list leaves the lesson's answers clickable
+@area Learn
+# The list searched for waived problems twice every frame, running all the checks: on a big
+# project each frame took over a second and a click on a lesson answer was lost.
+key ctrl+k
+wait 4
+text "Defend the split"
+wait 6
+key Enter
+wait 40
+click_text "No issues"
+wait 20
+expect "A reviewer wants two cabinets merged"
+click_text "Add the two fills first: they do not fit one plate, and a bigger enclosure costs what you save" Button
+wait 20
+expect "54 % plus 60 % is 114 %"
+shot answered-with-the-list-open
+check_layout

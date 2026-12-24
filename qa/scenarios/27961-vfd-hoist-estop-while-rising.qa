@@ -42,7 +42,7 @@ key_down up
 wait 400
 expect "running"
 shot rising
-click_text "Emergency stop"
+key x
 wait 100
 shot after-estop
 expect "0.0 Hz · 0.0 A · 0.0 m/min"

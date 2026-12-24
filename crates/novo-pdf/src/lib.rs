@@ -453,6 +453,11 @@ pub fn draw_sheets(
         let mut style = options.style;
         style.cable_sheath = Color::TRANSPARENT;
         scene.set_style(style, project, art);
+        // The drawing under a floor plan is what the plan is about, so it
+        // prints; other background drawings are for tracing and do not.
+        if page.properties.contains_key("plan.scale") {
+            scene.set_underlay(novo_interop::underlay::underlay_of(&page.properties));
+        }
         if let Some(notes) = options.notes.get(&page.id) {
             scene.set_notes(project, notes.iter().cloned(), art);
         }

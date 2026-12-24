@@ -55,11 +55,11 @@ title_nl = "Geef zijn schakelvermogen"
 text = "Scroll the Inspector to **Calculation inputs**, type 6 in the Breaking capacity box and press Enter. 6 kA is a common rating for a small breaker like this."
 text_nl = "Scrol de Inspector naar **Calculation inputs**, typ 6 in het vak Breaking capacity en druk op Enter. 6 kA is een gangbare waarde voor een kleine automaat als deze."
 how = [
-  "Scroll the Inspector down until Calculation inputs shows, and click the Breaking capacity box.",
+  "Scroll the Inspector down until Calculation inputs shows. Click that header to unfold it, then click the Breaking capacity box.",
   "Type 6 and press Enter.",
 ]
 how_nl = [
-  "Scrol de Inspector omlaag tot Calculation inputs verschijnt en klik op het vak Breaking capacity.",
+  "Scrol de Inspector omlaag tot Calculation inputs verschijnt. Klik op die kop om hem uit te klappen en klik dan op het vak Breaking capacity.",
   "Typ 6 en druk op Enter.",
 ]
 hints = ["Breaking capacity is the second row of Calculation inputs, in kA."]

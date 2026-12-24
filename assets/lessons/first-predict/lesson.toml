@@ -130,13 +130,13 @@ Nu sluit je **-F3** weer en raak je niets anders aan. Start de motor uit zichzel
 """
 expect = { predicted = true }
 pause = true
-solve = [ { choose = 1 } ]
+solve = [ { choose = 2 } ]
 [step.predict]
-options = ["Yes, it was running before", "No, it stays off until I press start", "Only after I press start twice"]
-options_nl = ["Ja, hij draaide eerst", "Nee, hij blijft uit tot ik op start druk", "Alleen als ik twee keer op start druk"]
-answer = 1
-why = "When the coil dropped, the holding contact opened with it, and the start button is open. Nothing feeds the coil, so the motor stays off. A starter that cannot restart by itself is what keeps people safe after a power cut."
-why_nl = "Toen de spoel afviel, ging het houdcontact mee open en de startknop is open. Niets voedt de spoel, dus de motor blijft uit. Een starter die niet uit zichzelf herstart houdt mensen veilig na een stroomuitval."
+options = ["Yes, the holding contact remembers that it was running", "Yes, but only once the relay is reset", "No, it stays off until I press start again"]
+options_nl = ["Ja, het houdcontact onthoudt dat hij draaide", "Ja, maar pas als het relais is gereset", "Nee, hij blijft uit tot ik weer op start druk"]
+answer = 2
+why = "When the coil dropped, the holding contact opened with it, and the start button is open. Nothing feeds the coil, so the motor stays off. A contact has no memory: it only follows its coil. The overload relay never tripped, so there is nothing to reset. A starter that cannot restart by itself keeps people safe after a power cut."
+why_nl = "Toen de spoel afviel, ging het houdcontact mee open en de startknop is open. Niets voedt de spoel, dus de motor blijft uit. Een contact heeft geen geheugen: het volgt alleen zijn spoel. Het motorbeveiligingsrelais is niet uitgeschakeld, dus er valt niets te resetten. Een starter die niet uit zichzelf herstart houdt mensen veilig na een stroomuitval."
 
 [[step]]
 id = "see-return"

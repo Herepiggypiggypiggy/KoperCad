@@ -128,10 +128,10 @@ text_nl = """
 Open de kast en vergelijk het aantal apparaten op de plaat met dat in de tekening.
 """
 how = [
-  "Open {ui:cmd.nav.show_cabinet} from the View menu.",
+  "Press {key:view.cabinet}, or choose the {ui:switcher.cabinet}.",
 ]
 how_nl = [
-  "Open {ui:cmd.nav.show_cabinet} in het menu View.",
+  "Druk op {key:view.cabinet}, of kies de {ui:switcher.cabinet}.",
 ]
 manual = "a looking step: the learner reads a list, nothing a script can tick"
 

@@ -219,6 +219,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "safety.doc_pack",
     "numbering.window",
     "numbering.apply",
+    "numbering.scheme",
     "renumber.devices_window",
     "renumber.devices_apply",
     "terminal.renumber_window",
@@ -397,6 +398,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "issues.restore",
     "macro.place",
     "macros.window",
+    "macros.export",
     "macros.place_search",
     "cogs.import",
     "cogs.add_examples",
@@ -949,6 +951,34 @@ impl LearnState {
             .or_else(|| self.offered())
     }
 
+    /// Whether the offered lesson was begun: on the card, or left part way.
+    fn offer_begun(&self, entry: &Entry) -> bool {
+        self.running() == Some(entry.lesson.id.as_str())
+            || matches!(
+                self.progress.standing(&entry.lesson),
+                novo_learn::Standing::InProgress { .. }
+            )
+    }
+
+    /// The word on the Learn button for the offered lesson.
+    pub(in crate::app) fn offer_word(&self, entry: &Entry) -> String {
+        self.say(if self.offer_begun(entry) {
+            "continue"
+        } else {
+            "start"
+        })
+    }
+
+    /// The line that names the offered lesson, above the levels.
+    pub(in crate::app) fn offer_line(&self, entry: &Entry) -> String {
+        let key = if self.offer_begun(entry) {
+            "offer_begun"
+        } else {
+            "offer_next"
+        };
+        self.say_with(key, &[("title", entry.lesson.title(self.lang))])
+    }
+
     /// The lessons the command field searches: title, and the summary, the
     /// topics in both languages, the lesson id and the course it belongs to
     /// (`kop404`, `LEA-101`) as the words a person may type.
@@ -1489,7 +1519,11 @@ impl NovoApp {
             self.learn.record();
         }
         self.learn_keep_drawing();
-        self.learn_reveal();
+        // Not while the mouse is held: a step that ticks during a push of a button must not
+        // move the drawing under the person's hand (walk finding RW-93). It moves on release.
+        if !ctx.input(|i| i.pointer.any_down()) {
+            self.learn_reveal();
+        }
     }
 
     /// When a step opens: the readings taken and the log rows marked so far no longer count
@@ -1808,6 +1842,37 @@ impl NovoApp {
     }
 
     /// Where a canvas target is on its page, in millimetres.
+    /// What the step's rings point at on the page shown, in page units:
+    /// only what the learner can see ringed, never the answer of a step.
+    pub(in crate::app) fn learn_pointed_area(&self) -> novo_canvas::Aabb {
+        let mut area = novo_canvas::Aabb::EMPTY;
+        let Some(run) = self.learn.run.as_ref() else {
+            return area;
+        };
+        let Some(step) = run.step() else {
+            return area;
+        };
+        if run.phase() == novo_learn::Phase::Ticked {
+            return area;
+        }
+        let point = step.point.as_ref().filter(|_| !self.learn_point_hidden());
+        for target in point.into_iter().chain(step.note.iter().map(|n| &n.target)) {
+            if target.ui.is_some() {
+                continue;
+            }
+            let Some(spot) = self.learn_canvas_spot(target) else {
+                continue;
+            };
+            if self.current_page == Some(spot.page) {
+                area = area.union(&novo_canvas::Aabb::new(
+                    novo_canvas::vec2(spot.min.0 as f32, spot.min.1 as f32),
+                    novo_canvas::vec2(spot.max.0 as f32, spot.max.1 as f32),
+                ));
+            }
+        }
+        area
+    }
+
     pub(in crate::app) fn learn_canvas_spot(&self, target: &novo_learn::Target) -> Option<Spot> {
         let project = self.backend.document()?.project();
         let page_named = |name: &str| -> Option<PageId> {
@@ -2771,6 +2836,10 @@ fn pin_spot(project: &Project, pin: PinRef) -> Option<(PageId, (f64, f64))> {
     let at = symbol.pin_position(pin.pin)?;
     Some((symbol.page, (at.x, at.y)))
 }
+
+#[cfg(test)]
+mod capstone_tests;
+mod focus;
 
 #[cfg(any(debug_assertions, test))]
 mod embed_check;

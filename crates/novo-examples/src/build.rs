@@ -1094,7 +1094,7 @@ fn unplaced(tx: &Tx<'_>, cab: novo_core::StructureId) -> usize {
 
 /// Takes away the rails, ducts and placements of an earlier try, so the next size is planned from
 /// the same empty plate.
-fn clear_plan(tx: &mut Tx<'_>, cab: novo_core::StructureId) -> ModelResult<()> {
+pub fn clear_plan(tx: &mut Tx<'_>, cab: novo_core::StructureId) -> ModelResult<()> {
     let placements: Vec<_> = tx
         .project()
         .all::<novo_core::CabinetPlacement>()

@@ -37,14 +37,23 @@ shot 03-numbers-card
 wait 12
 shot 03-numbers-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 4 calc
-expect "Open the calculations"
+expect "Read the cable schedule"
 shot 04-calc-card
-wait 12
+key ctrl+k
+wait 4
+text "Cable schedule"
+wait 6
+key Enter
+wait 60
 shot 04-calc-after
 check_layout
+key ctrl+1
+wait 10
+wait_s 2
 try click_text "Next"
 wait 12
 note step 5 f-calc
@@ -65,6 +74,7 @@ shot 06-earth-card
 wait 12
 shot 06-earth-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 7 f-earth
@@ -85,6 +95,7 @@ shot 08-bond-card
 wait 12
 shot 08-bond-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 9 emc
@@ -93,6 +104,7 @@ shot 09-emc-card
 wait 12
 shot 09-emc-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 10 f-emc
@@ -120,6 +132,7 @@ shot 12-done-card
 wait 12
 shot 12-done-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 expect "Done"
