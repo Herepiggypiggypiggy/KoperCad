@@ -1,15 +1,132 @@
-# PLC module rows, Mitsubishi MELSEC iQ-R remote head module (schema: docs/parts/plc-modules.md).
+# PLC module rows, Mitsubishi MELSEC iQ-R remote head, network and simple motion modules (schema: docs/parts/plc-modules.md).
 format = 1
 
 [[part]]
 manufacturer = "Mitsubishi Electric"
 order_number = "RJ72GF15-T2"
 type_number = "RJ72GF15-T2"
-description = "MELSEC iQ-R RJ72GF15-T2, CC-Link IE Field remote head module"
+description = "MELSEC iQ-R RJ72GF15-T2, CC-Link IE Field remote head, network and simple motion modules"
 letter_codes = ["A"]
 keywords = ["plc", "mitsubishi", "melsec", "coupler"]
 dimensions = { width_mm = 27.8, height_mm = 106.0, depth_mm = 110.0 }
 data = { plc_role = "coupler", plc_family = "mitsubishi-iq-r", backplane_current_a = 0.75, backplane_voltage_v = 5.0, power_loss_w = 3.8, bus_protocol = "cc-link-ie-field" }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", bus_protocol = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric remote head module manual (Startup), page 20: https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh081614eng/sh081614engh.pdf Estimated, not stated there: heat, the 0.75 A at 5 V. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric remote head, network and simple motion modules manual (Startup), page 20: https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh081614eng/sh081614engh.pdf Estimated, not stated there: heat, the 0.75 A at 5 V. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "RJ71EN71"
+type_number = "RJ71EN71"
+description = "MELSEC iQ-R RJ71EN71, Ethernet module"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "melsec", "comm"]
+dimensions = { width_mm = 27.8, height_mm = 106.0, depth_mm = 110.0 }
+data = { plc_role = "comm", plc_family = "mitsubishi-iq-r", backplane_current_a = 0.82, backplane_voltage_v = 5.0, power_loss_w = 4.1, bus_protocol = "ethernet" }
+sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", bus_protocol = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric network module manual (Startup), page 38: https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh081256eng/sh081256engz.pdf Estimated, not stated there: heat, the 0.82 A at 5 V. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "RJ71GF11-T2"
+type_number = "RJ71GF11-T2"
+description = "MELSEC iQ-R RJ71GF11-T2, CC-Link IE Field master/local module"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "melsec", "comm"]
+dimensions = { width_mm = 27.8, height_mm = 106.0, depth_mm = 110.0 }
+data = { plc_role = "comm", plc_family = "mitsubishi-iq-r", backplane_current_a = 0.82, backplane_voltage_v = 5.0, power_loss_w = 4.1, bus_protocol = "cc-link-ie-field" }
+sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", bus_protocol = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric network module manual (Startup), page 38: https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh081256eng/sh081256engz.pdf Estimated, not stated there: heat, the 0.82 A at 5 V. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "RD77MS2"
+type_number = "RD77MS2"
+description = "MELSEC iQ-R RD77MS2, simple motion module, 2 axes"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "melsec", "comm"]
+dimensions = { width_mm = 27.8, height_mm = 106.0, depth_mm = 110.0 }
+data = { plc_role = "comm", plc_family = "mitsubishi-iq-r", backplane_current_a = 1.0, backplane_voltage_v = 5.0, power_loss_w = 5.0, bus_protocol = "sscnet" }
+sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", bus_protocol = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric simple motion module manual (Startup), pages 22 and 23: https://dl.mitsubishielectric.com/dl/fa/document/manual/ssc/ib0300245eng/ib0300245engk.pdf Estimated, not stated there: heat, the 1.0 A at 5 V. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "RD77MS4"
+type_number = "RD77MS4"
+description = "MELSEC iQ-R RD77MS4, simple motion module, 4 axes"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "melsec", "comm"]
+dimensions = { width_mm = 27.8, height_mm = 106.0, depth_mm = 110.0 }
+data = { plc_role = "comm", plc_family = "mitsubishi-iq-r", backplane_current_a = 1.0, backplane_voltage_v = 5.0, power_loss_w = 5.0, bus_protocol = "sscnet" }
+sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", bus_protocol = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric simple motion module manual (Startup), pages 22 and 23: https://dl.mitsubishielectric.com/dl/fa/document/manual/ssc/ib0300245eng/ib0300245engk.pdf Estimated, not stated there: heat, the 1.0 A at 5 V. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "RD77MS8"
+type_number = "RD77MS8"
+description = "MELSEC iQ-R RD77MS8, simple motion module, 8 axes"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "melsec", "comm"]
+dimensions = { width_mm = 27.8, height_mm = 106.0, depth_mm = 110.0 }
+data = { plc_role = "comm", plc_family = "mitsubishi-iq-r", backplane_current_a = 1.0, backplane_voltage_v = 5.0, power_loss_w = 5.0, bus_protocol = "sscnet" }
+sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", bus_protocol = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric simple motion module manual (Startup), pages 22 and 23: https://dl.mitsubishielectric.com/dl/fa/document/manual/ssc/ib0300245eng/ib0300245engk.pdf Estimated, not stated there: heat, the 1.0 A at 5 V. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "RD77MS16"
+type_number = "RD77MS16"
+description = "MELSEC iQ-R RD77MS16, simple motion module, 16 axes"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "melsec", "comm"]
+dimensions = { width_mm = 27.8, height_mm = 106.0, depth_mm = 110.0 }
+data = { plc_role = "comm", plc_family = "mitsubishi-iq-r", backplane_current_a = 1.0, backplane_voltage_v = 5.0, power_loss_w = 5.0, bus_protocol = "sscnet" }
+sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", bus_protocol = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric simple motion module manual (Startup), pages 22 and 23: https://dl.mitsubishielectric.com/dl/fa/document/manual/ssc/ib0300245eng/ib0300245engk.pdf Estimated, not stated there: heat, the 1.0 A at 5 V. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "RD77GF4"
+type_number = "RD77GF4"
+description = "MELSEC iQ-R RD77GF4, simple motion module, 4 axes, CC-Link IE Field"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "melsec", "comm"]
+dimensions = { width_mm = 27.8, height_mm = 106.0, depth_mm = 110.0 }
+data = { plc_role = "comm", plc_family = "mitsubishi-iq-r", backplane_current_a = 1.1, backplane_voltage_v = 5.0, power_loss_w = 5.5, bus_protocol = "cc-link-ie-field" }
+sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", bus_protocol = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric simple motion module manual (Startup), page 24: https://dl.mitsubishielectric.com/dl/fa/document/manual/ssc/ib0300245eng/ib0300245engk.pdf Estimated, not stated there: heat, the 1.1 A at 5 V. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "RD77GF8"
+type_number = "RD77GF8"
+description = "MELSEC iQ-R RD77GF8, simple motion module, 8 axes, CC-Link IE Field"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "melsec", "comm"]
+dimensions = { width_mm = 27.8, height_mm = 106.0, depth_mm = 110.0 }
+data = { plc_role = "comm", plc_family = "mitsubishi-iq-r", backplane_current_a = 1.1, backplane_voltage_v = 5.0, power_loss_w = 5.5, bus_protocol = "cc-link-ie-field" }
+sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", bus_protocol = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric simple motion module manual (Startup), page 24: https://dl.mitsubishielectric.com/dl/fa/document/manual/ssc/ib0300245eng/ib0300245engk.pdf Estimated, not stated there: heat, the 1.1 A at 5 V. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "RD77GF16"
+type_number = "RD77GF16"
+description = "MELSEC iQ-R RD77GF16, simple motion module, 16 axes, CC-Link IE Field"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "melsec", "comm"]
+dimensions = { width_mm = 27.8, height_mm = 106.0, depth_mm = 110.0 }
+data = { plc_role = "comm", plc_family = "mitsubishi-iq-r", backplane_current_a = 1.1, backplane_voltage_v = 5.0, power_loss_w = 5.5, bus_protocol = "cc-link-ie-field" }
+sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", bus_protocol = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric simple motion module manual (Startup), page 24: https://dl.mitsubishielectric.com/dl/fa/document/manual/ssc/ib0300245eng/ib0300245engk.pdf Estimated, not stated there: heat, the 1.1 A at 5 V. No second reader has checked these values: not confirmed." }

@@ -53,7 +53,7 @@ Today it carries:
   Not included: NX-EC0212/EC0222 and the SSI and pulse output units, which have no I/O layout the card can use.
 - **More rows, also not yet checked by a second reader:** NJ, NX5 and NX7 CPU units and NX communication units
   (`plc-omron-nj-nx`), POINT I/O digital modules, the 5069-AENTR adapter, 1756 digital modules and the iQ-R remote
-  head RJ72GF15-T2. Sizes are missing where the document gives none.
+  head, two network modules and seven simple motion modules. Sizes are missing where the document gives none.
 - **Allen-Bradley, Mitsubishi and Omron rows** that no second reader has checked say "not confirmed" in their source note
   (`not_confirmed = true` in the row). The 1769 modules' 24 V bus draw and the 1769 power supplies' 24 V rail are recorded
   (`backplane_current_24v_a`, `backplane_supply_24v_a`) but no supply budget adds them up yet; add them by hand.
