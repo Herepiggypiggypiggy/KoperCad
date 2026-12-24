@@ -416,6 +416,9 @@ impl NovoApp {
                 }
                 if !outlines.is_empty() {
                     super::dialog_ui::section(ui, "Rooms", false);
+                    ui.label(format!(
+                        "Areas follow the drawing scale, 1:{scale:.0}."
+                    ));
                     for (i, (room, s)) in outlines.iter().zip(&summaries).enumerate() {
                         ui.horizontal(|ui| {
                             if let Some(name) = room_name(ui, i, &room.name) {

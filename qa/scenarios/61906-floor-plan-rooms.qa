@@ -27,5 +27,6 @@ wait 10
 scroll 1180 250 -1200
 wait 8
 expect "12.8 m²"
+expect "Areas follow the drawing scale"
 shot floor-plan-rooms
 check_layout
