@@ -1,0 +1,27 @@
+@title A feed dropped on a coil's lower pin hangs below it (L8-08)
+@area Parts
+@sizes 1366x768 1920x1080
+click_text "New project"
+wait 10
+key q
+wait 4
+text "coil"
+wait 6
+key Enter
+wait 6
+click_sheet 80 72
+wait 8
+key Escape
+wait 6
+key q
+wait 4
+text "feed"
+wait 6
+key Enter
+wait 6
+click_sheet 80 88
+wait 8
+key Escape
+wait 10
+shot feed-below-the-coil
+check_layout

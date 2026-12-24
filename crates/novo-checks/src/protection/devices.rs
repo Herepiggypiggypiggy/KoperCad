@@ -451,9 +451,9 @@ impl MakerTables {
                 [kind @ ("selective" | "backup"), up, down, limit, rest @ ..]
                     if !up.is_empty() && !down.is_empty() && rest.len() <= 1 =>
                 {
-                    let limit = parse_limit(limit).map_err(&err)?;
+                    let limit = parse_limit(limit).map_err(err)?;
                     let volts = match rest.first() {
-                        Some(v) => Some(parse_volts(v).map_err(&err)?),
+                        Some(v) => Some(parse_volts(v).map_err(err)?),
                         None => None,
                     };
                     let i = match t.rows.iter().position(|r| {
@@ -501,7 +501,7 @@ impl MakerTables {
                         None => None,
                     };
                     let volts = match rest.get(2) {
-                        Some(v) => Some(parse_volts(v).map_err(&err)?),
+                        Some(v) => Some(parse_volts(v).map_err(err)?),
                         None => None,
                     };
                     t.coordination.retain(|r| {

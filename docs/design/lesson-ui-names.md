@@ -116,10 +116,10 @@ Fix a step, then regenerate to shrink the list.
 - emc-on-the-plate/fix-it: `Preview` (write {ui:emc.check.preview})
 - emc-on-the-plate/fix-it: `View > EMC net classes`
 - emc-on-the-plate/shields: `Shields` (write {ui:emc.plate.shields})
-- enclosure-door-and-depth/apply-defaults: `Apply` (write {ui:emc.check.apply})
+- enclosure-door-and-depth/apply-defaults: `Apply` (write {ui:cabinet.door.apply})
 - enclosure-door-and-depth/open-panel: `Plate setup` (write {ui:cabinet.plate})
-- enclosure-door-and-depth/shallow: `Apply` (write {ui:emc.check.apply})
-- enclosure-door-and-depth/swing: `Apply` (write {ui:emc.check.apply})
+- enclosure-door-and-depth/shallow: `Apply` (write {ui:cabinet.door.apply})
+- enclosure-door-and-depth/swing: `Apply` (write {ui:cabinet.door.apply})
 - generated-pages/back-to-drawing: `Pages`
 - generated-pages/open-contents: `Pages`
 - generated-pages/open-device-list: `Device list`
