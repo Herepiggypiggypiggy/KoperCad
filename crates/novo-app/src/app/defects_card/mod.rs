@@ -63,6 +63,11 @@ pub(crate) struct DefectsLive {
     rec: Option<Rec>,
     /// Frame time in seconds, for the recorder.
     now: f64,
+    /// The tallest the plant's defects and differences have been while the card is open: the
+    /// parts below them keep their place when a Repair empties the lists (R2B51-4).
+    plant_height: f32,
+    /// Where the Walk-throughs part was drawn.
+    pub(super) walk_top: f32,
     recordings: u32,
 }
 
@@ -593,6 +598,7 @@ impl NovoApp {
             ctx.request_repaint();
         }
         if !live.defects.open {
+            live.defects.plant_height = 0.0;
             self.defects_save();
             return;
         }
@@ -781,6 +787,7 @@ fn draw_card(
         .wrap(),
     );
     ui.separator();
+    let plant_top = ui.cursor().top();
     active_list(ui, d, project, anchors);
     ui.separator();
     ui.label(egui::RichText::new("Different from a healthy plant").strong());
@@ -797,6 +804,9 @@ fn draw_card(
             ui.add(egui::Label::new(line).wrap());
         }
     }
+    let height = ui.cursor().top() - plant_top;
+    d.plant_height = d.plant_height.max(height);
+    ui.add_space(d.plant_height - height);
     ui.separator();
     walkthroughs(ui, d, poles, actions);
 }
@@ -1104,6 +1114,7 @@ fn walkthroughs(
     _poles: &PoleState,
     actions: &mut Vec<CardAction>,
 ) {
+    d.walk_top = ui.cursor().top();
     ui.label(egui::RichText::new("Walk-throughs").strong());
     if let Some(why) = d.damaged.clone() {
         problem_row(ui, true, format!("{why} The stored text is kept."));
