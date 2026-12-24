@@ -130,3 +130,62 @@ fn the_badge_of_a_vertical_pole_is_painted_left_of_the_cross_reference() {
     assert!(badge_paint_centre(target, true).x < target.x);
     assert_eq!(badge_paint_centre(target, false), target);
 }
+
+/// Coil-wont-pull-in on build 6: a wire dragged from the start button's pin also pressed the
+/// button, so the contactor pulled in and sealed with nothing pressed.
+#[test]
+fn a_wire_dragged_from_a_pushbutton_pin_does_not_press_it() {
+    let (_dir, mut d) = started();
+    let project = d.app.backend.document().unwrap().project();
+    let poles = novo_sim::rest_state(project);
+    let (page, start) = project
+        .pages()
+        .find_map(|p| {
+            operators(project, p.id, &poles)
+                .into_iter()
+                .find(|o| o.momentary && o.label.ends_with("-S1"))
+                .map(|o| (p.id, o.symbol))
+        })
+        .expect("the start button");
+    let pins: Vec<_> = (0..2)
+        .map(|i| {
+            project
+                .symbol(start)
+                .and_then(|s| s.pin_position(i))
+                .expect("two pins")
+        })
+        .collect();
+    d.app.show_page(page);
+    for _ in 0..3 {
+        d.frame_with(Vec::new());
+    }
+    for pin in pins {
+        let (_, canvas) = d.app.wb.pointer.canvas_area.expect("a canvas");
+        let view = d.app.canvas.schematic_ref().unwrap();
+        let at = view
+            .canvas
+            .viewport
+            .world_to_screen(novo_canvas::vec2(pin.x as f32, pin.y as f32));
+        let pos = canvas.min + egui::vec2(at.x as f32, at.y as f32);
+        let button = |pressed| egui::Event::PointerButton {
+            pos,
+            button: egui::PointerButton::Primary,
+            pressed,
+            modifiers: egui::Modifiers::NONE,
+        };
+        d.frame_with(vec![egui::Event::PointerMoved(pos)]);
+        d.frame_with(Vec::new());
+        d.frame_with(vec![button(true)]);
+        d.frame_with(Vec::new());
+        assert!(!d.app.wb.live.hold_is_down(), "pin press at {pin:?}");
+        d.frame_with(vec![button(false)]);
+        escape_tool(&mut d);
+    }
+}
+
+fn escape_tool(d: &mut Drive) {
+    let tool = d.app.canvas.schematic_ref().unwrap().editor.tool().clone();
+    if !matches!(tool, novo_editor::Tool::Select) {
+        escape(d);
+    }
+}
