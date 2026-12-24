@@ -47,10 +47,10 @@ id = "pull-in"
 title = "Goal: start pulls the contactor in"
 title_nl = "Doel: start trekt de contactor aan"
 text = """
-**Goal:** press and hold start (**-S2**) and the coil of **-K1** pulls in. Right now nothing happens. Find the break and repair the drawing. The wire tool only works with the live view off: press {key:sim.live} to leave it, draw, and press {key:sim.live} again to try.
+**Goal:** press and hold start (**-S2**) and the coil of **-K1** pulls in. Right now nothing happens. Find the break and repair the drawing.
 """
 text_nl = """
-**Doel:** houd start (**-S2**) ingedrukt en de spoel van **-K1** trekt aan. Nu gebeurt er niets. Zoek de onderbreking en herstel de tekening. Het draadgereedschap werkt alleen met de live-weergave uit: druk op {key:sim.live} om eruit te gaan, teken, en druk nog eens op {key:sim.live} om te proberen.
+**Doel:** houd start (**-S2**) ingedrukt en de spoel van **-K1** trekt aan. Nu gebeurt er niets. Zoek de onderbreking en herstel de tekening.
 """
 hints = [
   "Press start and look at the wires lit by the live view. The power should flow from the control breaker, through stop and start, to the coil. Where does the lit part end?",
