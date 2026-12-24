@@ -1,0 +1,174 @@
+schema = 1
+id = "plc-conveyor-remote-io"
+name = "Conveyor with remote I/O"
+description = "A conveyor whose discharge end has its own remote I/O box, fed with 24 V and PROFINET from the PLC cabinet. Card sizes, losses, cable lengths and the 24 V budget are planning values (estimate); no maker modules are chosen."
+plant = "=PLC"
+cabinet = "+CAB"
+supply_v = 400.0
+short_circuit_ka = 10.0
+default_mm2 = 0.75
+
+[[potential]]
+name = "L1"
+kind = "line"
+
+[[potential]]
+name = "L2"
+kind = "line"
+
+[[potential]]
+name = "L3"
+kind = "line"
+
+[[potential]]
+name = "N"
+kind = "neutral"
+
+[[potential]]
+name = "PE"
+kind = "protective_earth"
+
+[[potential]]
+name = "+24V"
+kind = "dc_positive"
+
+[[potential]]
+name = "0V"
+kind = "dc_negative"
+
+[[potential]]
+name = "+24V.PLC"
+kind = "dc_positive"
+
+[[potential]]
+name = "+24V.IN"
+kind = "dc_positive"
+
+[[potential]]
+name = "+24V.OUT"
+kind = "dc_positive"
+
+[[potential]]
+name = "+24V.PLC.R1"
+kind = "dc_positive"
+
+[[potential]]
+name = "+24V.IN.R1"
+kind = "dc_positive"
+
+[[potential]]
+name = "+24V.OUT.R1"
+kind = "dc_positive"
+
+[[potential]]
+name = "+24V.RIO1"
+kind = "dc_positive"
+
+[[potential]]
+name = "BUS.A"
+kind = "signal"
+
+[[potential]]
+name = "BUS.B"
+kind = "signal"
+
+[[potential]]
+name = "BUS.SH"
+kind = "signal"
+
+[[potential]]
+name = "ETH1"
+kind = "signal"
+
+[[potential]]
+name = "ETH2"
+kind = "signal"
+
+[[page]]
+name = "1"
+title = "Incoming supply and 24 V"
+structure = "=PLC+CAB"
+
+[[page]]
+name = "2"
+title = "24 V branches for the PLC"
+structure = "=PLC+CAB"
+
+[[page]]
+name = "3"
+title = "PLC CPU and bus"
+structure = "=PLC+CAB"
+
+[[page]]
+name = "4"
+title = "Card supplies 1"
+structure = "=PLC+CAB"
+
+[[page]]
+name = "5"
+title = "Digital inputs: page 1"
+structure = "=PLC+CAB"
+
+[[page]]
+name = "6"
+title = "Digital outputs: page 1"
+structure = "=PLC+CAB"
+
+[[page]]
+name = "7"
+title = "Supply of remote node Discharge"
+structure = "=PLC+CAB"
+
+[[page]]
+name = "8"
+title = "Interface module and PROFINET"
+structure = "=PLC+RIO1"
+
+[[page]]
+name = "9"
+title = "24 V branches of the remote node"
+structure = "=PLC+RIO1"
+
+[[page]]
+name = "10"
+title = "Card supplies 1"
+structure = "=PLC+RIO1"
+
+[[page]]
+name = "11"
+title = "Digital inputs: page 1"
+structure = "=PLC+RIO1"
+
+[[page]]
+name = "12"
+title = "Digital outputs: page 1"
+structure = "=PLC+RIO1"
+
+[[page]]
+name = "13"
+title = "Fieldbus topology"
+structure = "=PLC+CAB"
+
+[[strip]]
+tag = "=PLC+CAB-X0"
+blocks = 5
+
+[[strip]]
+tag = "=PLC+CAB-X2"
+blocks = 3
+
+[[strip]]
+tag = "=PLC+CAB-X1"
+blocks = 10
+
+[[strip]]
+tag = "=PLC+CAB-X3"
+blocks = 3
+
+[[strip]]
+tag = "=PLC+RIO1-X0"
+blocks = 3
+
+[[strip]]
+tag = "=PLC+RIO1-X1"
+blocks = 12

@@ -1,0 +1,11 @@
+format = 1
+
+[template]
+id = "plc-s7-1200"
+name = "PLC cabinet, Siemens S7-1200"
+description = "The I/O wizard set to Siemens S7-1200: your signal list drawn with that maker's CPU and modules and their order numbers."
+wizard = "configure-plc-station"
+keywords = ["plc", "siemens", "cabinet", "i/o"]
+
+[template.params]
+family = "siemens-s7-1200"

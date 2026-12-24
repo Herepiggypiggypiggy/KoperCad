@@ -3,6 +3,7 @@
 //! A template is one row in File > Templates and examples, under the add-on's name. It either
 //! opens one of the add-on's wizards (`wizard = "<wizard id>"`) or runs a generator at once with
 //! fixed answers (`generator = "generate.crane_project"` and a `[template.params]` table).
+//! With `wizard`, `[template.params]` are the answers the wizard starts from.
 //!
 //! ```toml
 //! format = 1
@@ -107,39 +108,13 @@ impl Template {
                 if !word(w) {
                     return Err(format!("the wizard id {w:?} is not a short lowercase word"));
                 }
-                if !self.params.is_empty() {
-                    return Err("`params` belong to a template that runs a generator".into());
-                }
             }
             (None, Some(g)) => {
                 let spec = generators
                     .iter()
                     .find(|s| s.id == *g)
                     .ok_or_else(|| format!("{g} is not a generator this program offers"))?;
-                for (name, value) in &self.params {
-                    let p = spec
-                        .param(name)
-                        .ok_or_else(|| format!("{g} has no parameter {name}"))?;
-                    let ok = match p.kind {
-                        ParamKind::Int { min, max, .. } => {
-                            value.as_i64().is_some_and(|n| (min..=max).contains(&n))
-                        }
-                        ParamKind::Number { min, max, .. } => {
-                            value.as_f64().is_some_and(|x| x >= min && x <= max)
-                        }
-                        ParamKind::Choice { values, .. } => {
-                            value.as_str().is_some_and(|s| values.contains(&s))
-                        }
-                        ParamKind::Text { max_len, .. } => {
-                            value.as_str().is_some_and(|t| t.chars().count() <= max_len)
-                        }
-                        ParamKind::Bool { .. } => value.is_boolean(),
-                        ParamKind::Rows { .. } => value.is_array(),
-                    };
-                    if !ok {
-                        return Err(format!("the value of {name} is not accepted by {g}"));
-                    }
-                }
+                check_params(spec, &self.params)?;
             }
             _ => return Err("name exactly one of `wizard` and `generator`".into()),
         }
@@ -147,10 +122,55 @@ impl Template {
     }
 }
 
+/// Every value in `params` is one the generator takes. A template that opens a wizard is checked
+/// with that wizard's generator, when the add-on's content is read.
+pub(super) fn check_params(
+    spec: &GeneratorSpec,
+    params: &BTreeMap<String, Value>,
+) -> Result<(), String> {
+    let g = spec.id;
+    for (name, value) in params {
+        let p = spec
+            .param(name)
+            .ok_or_else(|| format!("{g} has no parameter {name}"))?;
+        let ok = match p.kind {
+            ParamKind::Int { min, max, .. } => {
+                value.as_i64().is_some_and(|n| (min..=max).contains(&n))
+            }
+            ParamKind::Number { min, max, .. } => {
+                value.as_f64().is_some_and(|x| x >= min && x <= max)
+            }
+            ParamKind::Choice { values, .. } => value.as_str().is_some_and(|s| values.contains(&s)),
+            ParamKind::Text { max_len, .. } => {
+                value.as_str().is_some_and(|t| t.chars().count() <= max_len)
+            }
+            ParamKind::Bool { .. } => value.is_boolean(),
+            ParamKind::Rows { .. } => value.is_array(),
+        };
+        if !ok {
+            return Err(format!("the value of {name} is not accepted by {g}"));
+        }
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::super::generators::GENERATORS;
     use super::*;
+
+    #[test]
+    fn a_wizard_template_may_preset_answers_its_generator_takes() {
+        let text = format!("{WIZ}[template.params]\nfamily = \"wago-750\"\n");
+        let t = Template::parse(&text, GENERATORS).unwrap();
+        let spec = GENERATORS
+            .iter()
+            .find(|g| g.id == "generate.plc_station")
+            .unwrap();
+        assert!(check_params(spec, &t.params).is_ok());
+        let bad = [("family".to_owned(), Value::from("nobody"))].into();
+        assert!(check_params(spec, &bad).unwrap_err().contains("family"));
+    }
 
     const WIZ: &str =
         "format = 1\n[template]\nid = \"a\"\nname = \"A\"\ndescription = \"d\"\nwizard = \"w\"\n";
@@ -198,7 +218,8 @@ mod tests {
             &format!("name = \"{}\"", "n".repeat(41))
         )));
         assert!(bad(WIZ.replace("id = \"a\"", "id = \"Bad Id\"")));
-        assert!(bad(format!("{WIZ}params = {{ x = 1 }}\n")));
+        // `params` of a wizard template are checked when the content is loaded, against the
+        // generator of its wizard (`a_wizard_template_may_preset_answers_its_generator_takes`)
         assert!(bad(WIZ.replace("format = 1", "format = 7")));
     }
 }

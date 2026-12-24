@@ -1,0 +1,11 @@
+format = 1
+
+[template]
+id = "plc-m241"
+name = "PLC cabinet, Schneider M241"
+description = "The I/O wizard set to Schneider M241: your signal list drawn with that maker's CPU and modules and their order numbers."
+wizard = "configure-plc-station"
+keywords = ["plc", "schneider", "cabinet", "i/o"]
+
+[template.params]
+family = "schneider-m241"

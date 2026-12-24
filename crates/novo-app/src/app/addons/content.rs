@@ -109,7 +109,9 @@ impl NovoApp {
                         when: None,
                     })
                     .collect();
-                let kept = self.kept_answers(&found.wizard.generator);
+                let mut kept = self.kept_answers(&found.wizard.generator);
+                // what the card presets wins over what the open project kept
+                kept.extend(t.params.clone());
                 let workspace = found.wizard.generator == super::crane_workspace::GENERATOR;
                 let mut window = super::wizard_window::WizardWindow::new(
                     entry.addon_name.clone(),
