@@ -1780,6 +1780,89 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         }],
     },
     GeneratorSpec {
+        id: "generate.mcc_busbar_check",
+        makes: "A busbar report: current density, force between the phases, bending stress, heating in a short circuit and the smallest bar that holds (estimate with planning values, no new project)",
+        opens_project: false,
+        into_site: false,
+        params: &[
+            ParamSpec {
+                name: "material",
+                kind: ParamKind::Choice {
+                    values: &["copper", "aluminium"],
+                    default: "copper",
+                },
+            },
+            ParamSpec {
+                name: "rated_a",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 6300.0,
+                    default: 630.0,
+                },
+            },
+            ParamSpec {
+                name: "width_mm",
+                kind: ParamKind::Number {
+                    min: 5.0,
+                    max: 200.0,
+                    default: 60.0,
+                },
+            },
+            ParamSpec {
+                name: "thickness_mm",
+                kind: ParamKind::Number {
+                    min: 2.0,
+                    max: 30.0,
+                    default: 10.0,
+                },
+            },
+            ParamSpec {
+                name: "bars_per_phase",
+                kind: ParamKind::Int {
+                    min: 1,
+                    max: 4,
+                    default: 1,
+                },
+            },
+            ParamSpec {
+                name: "on_edge",
+                kind: ParamKind::Bool { default: true },
+            },
+            ParamSpec {
+                name: "phase_spacing_mm",
+                kind: ParamKind::Number {
+                    min: 10.0,
+                    max: 600.0,
+                    default: 100.0,
+                },
+            },
+            ParamSpec {
+                name: "support_spacing_mm",
+                kind: ParamKind::Number {
+                    min: 50.0,
+                    max: 2000.0,
+                    default: 500.0,
+                },
+            },
+            ParamSpec {
+                name: "short_circuit_ka",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 150.0,
+                    default: 25.0,
+                },
+            },
+            ParamSpec {
+                name: "duration_s",
+                kind: ParamKind::Number {
+                    min: 0.05,
+                    max: 3.0,
+                    default: 1.0,
+                },
+            },
+        ],
+    },
+    GeneratorSpec {
         id: "generate.conveyor_section",
         makes: "One belt conveyor section for a site: a sized motor feeder, line stop and start, an emergency stop, optional end-of-belt sensor, pages and a cabinet, drawn to be added to the open project by the Factory builder",
         opens_project: true,

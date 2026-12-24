@@ -320,6 +320,7 @@ impl NovoApp {
             }
             "generate.mcc_lineup" => self.run_mcc_lineup(&get),
             "generate.mcc_lineup_check" => self.run_mcc_lineup_check(&get),
+            "generate.mcc_busbar_check" => self.run_mcc_busbar_check(&get),
             "generate.mcc_lineup_import" => self.run_mcc_lineup_import(&get),
             "generate.board_from_room_list" => self.run_board_from_room_list(&get),
             "generate.board_check" => self.run_board_check(&get),
@@ -1313,6 +1314,48 @@ Create the lineup with the MCC lineup configurator of the MCC kit.",
         });
         self.wb.addons.sizing_title = Some("Lineup check");
         self.wb.addons.sizing_report = Some(report);
+    }
+
+    /// The busbar report: forces, stress and heating of the typed bar arrangement (estimate).
+    fn run_mcc_busbar_check(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_examples::lineup::busbar::{BusbarInput, Material, check, propose, report_text};
+        let num = |key: &str, d: f64| get(key).as_f64().unwrap_or(d);
+        let input = BusbarInput {
+            material: if get("material").as_str() == Some("aluminium") {
+                Material::Aluminium
+            } else {
+                Material::Copper
+            },
+            rated_a: num("rated_a", 630.0),
+            width_mm: num("width_mm", 60.0),
+            thickness_mm: num("thickness_mm", 10.0),
+            bars_per_phase: num("bars_per_phase", 1.0).round().clamp(1.0, 4.0) as usize,
+            on_edge: get("on_edge").as_bool().unwrap_or(true),
+            phase_spacing_mm: num("phase_spacing_mm", 100.0),
+            support_spacing_mm: num("support_spacing_mm", 500.0),
+            ik_ka: num("short_circuit_ka", 25.0),
+            duration_s: num("duration_s", 1.0),
+            start_c: 85.0,
+        };
+        let mut text = match check(&input) {
+            Ok(r) => report_text(&input, &r),
+            Err(e) => {
+                self.message(Level::Info, &e.0);
+                return;
+            }
+        };
+        match propose(&input) {
+            Some((best, r)) if !check(&input).is_ok_and(|c| c.ok()) => {
+                text.push_str(&format!(
+                    "\nSmallest standard bar that holds all three: {} x {:.0} x {:.0} mm ({:.0} mm2 per phase).\n",
+                    best.bars_per_phase, best.width_mm, best.thickness_mm, r.area_mm2
+                ));
+            }
+            None => text.push_str("\nNo bar of the standard sizes (one to four per phase) holds all three at this spacing; widen the phase spacing or shorten the support spacing.\n"),
+            _ => {}
+        }
+        self.wb.addons.sizing_title = Some("Busbar check");
+        self.wb.addons.sizing_report = Some(text);
     }
 
     /// The crane kit's duty class and motor check: from the answers the open crane project keeps

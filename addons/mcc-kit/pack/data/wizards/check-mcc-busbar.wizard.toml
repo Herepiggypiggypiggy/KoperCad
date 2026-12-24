@@ -1,0 +1,134 @@
+format = 1
+
+[wizard]
+id = "check-mcc-busbar"
+title = "Busbar check"
+generator = "generate.mcc_busbar_check"
+submit = "Check the busbar"
+help = "Current density, the force between the phases in a short circuit, bending stress and bar heating, and the smallest standard bar that holds. Estimate with planning values; the temperature rise of the system is verified by test."
+
+[[field]]
+id = "material"
+label = "Material"
+kind = "choice"
+param = "material"
+default = "copper"
+section = "Bar"
+options = [
+  { value = "copper", label = "Copper" },
+  { value = "aluminium", label = "Aluminium" },
+]
+help = "Material of the bars."
+
+[[field]]
+id = "rated_a"
+label = "Rated current"
+kind = "number"
+param = "rated_a"
+unit = "A"
+min = 1
+max = 6300
+step = 10
+default = 630
+section = "Bar"
+help = "Current the bars carry."
+
+[[field]]
+id = "width_mm"
+label = "Bar width"
+kind = "number"
+param = "width_mm"
+unit = "mm"
+min = 5
+max = 200
+step = 5
+default = 60
+section = "Bar"
+help = "Broad side of one bar."
+
+[[field]]
+id = "thickness_mm"
+label = "Bar thickness"
+kind = "number"
+param = "thickness_mm"
+unit = "mm"
+min = 2
+max = 30
+step = 1
+default = 10
+section = "Bar"
+help = "Thin side of one bar."
+
+[[field]]
+id = "bars_per_phase"
+label = "Bars per phase"
+kind = "number"
+param = "bars_per_phase"
+min = 1
+max = 4
+step = 1
+default = 1
+integer = true
+section = "Bar"
+help = "Bars side by side in one phase."
+
+[[field]]
+id = "on_edge"
+label = "On edge"
+kind = "toggle"
+param = "on_edge"
+default = true
+section = "Bar"
+help = "The bars stand on their thin side, so the broad side takes the force."
+
+[[field]]
+id = "phase_spacing_mm"
+label = "Phase spacing"
+kind = "number"
+param = "phase_spacing_mm"
+unit = "mm"
+min = 10
+max = 600
+step = 5
+default = 100
+section = "Layout"
+help = "Centre distance of two phases."
+
+[[field]]
+id = "support_spacing_mm"
+label = "Support spacing"
+kind = "number"
+param = "support_spacing_mm"
+unit = "mm"
+min = 50
+max = 2000
+step = 10
+default = 500
+section = "Layout"
+help = "Distance between two supports along the bar."
+
+[[field]]
+id = "short_circuit_ka"
+label = "Short-circuit current"
+kind = "number"
+param = "short_circuit_ka"
+unit = "kA"
+min = 1
+max = 150
+step = 1
+default = 25
+section = "Fault"
+help = "Prospective current, rms."
+
+[[field]]
+id = "duration_s"
+label = "Duration"
+kind = "number"
+param = "duration_s"
+unit = "s"
+min = 0.05
+max = 3
+step = 0.05
+default = 1
+section = "Fault"
+help = "How long the fault lasts."
