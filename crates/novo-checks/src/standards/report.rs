@@ -183,6 +183,12 @@ pub fn lines(project: &Project, report: &ComplianceReport) -> Vec<(bool, String)
             ));
         }
     }
+    // The texts mark setting names with backticks, which only Markdown draws (AL-26).
+    for (_, text) in &mut out {
+        if text.contains('`') {
+            *text = text.replace('`', "");
+        }
+    }
     out
 }
 
