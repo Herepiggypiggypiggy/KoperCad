@@ -676,6 +676,35 @@ fn link_interruption_points() {
 }
 
 #[test]
+fn many_interruption_points_of_one_name_print_their_neighbours() {
+    let mut doc = Document::default();
+    let (arrows, _) = doc
+        .transact("Draw", |tx| {
+            let mut arrows = Vec::new();
+            for n in 1..=6 {
+                let page = tx.add_page(n.to_string())?;
+                arrows.push(tx.place_symbol(
+                    page,
+                    "iec/connectivity/interruption",
+                    Placement::at(Point::new(10.0, 10.0)),
+                    vec![Pin::new("1", 0.0, 0.0)],
+                    SymbolRole::Interruption { name: "24V".into() },
+                )?);
+            }
+            Ok(arrows)
+        })
+        .unwrap();
+    let x = XrefIndex::build(doc.project(), &FromKey);
+    let text = |i: usize| x.label(arrows[i]).unwrap().lines.join("|");
+    // The first and the last have one neighbour, the others two.
+    assert_eq!(text(0), "2.1");
+    assert_eq!(text(2), "2.1 4.1");
+    assert_eq!(text(5), "5.1");
+    // Jumping and highlighting still reach every one.
+    assert_eq!(x.partners(arrows[2]).len(), 5);
+}
+
+#[test]
 fn link_refuses_what_makes_no_sense() {
     let mut f = fixture();
     let page = f.pages[0];
