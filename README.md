@@ -293,6 +293,8 @@ Contributions are welcome, and the project is young enough that early contributo
 4. Edits go through commands so undo, scripts and the assistant keep working. No `unsafe` code.
 5. Run `cargo fmt --all`, `scripts/fmt.sh`, `cargo clippy --workspace --all-targets -- -D warnings` and the
    tests of the crates you changed before you push; CI runs the whole suite on Linux.
+   Put the tests of a fix in a new file of their own (in a `tests/suite/` folder, add its `mod` line in
+   alphabetical order), not at the end of a shared `*_fixes.rs` file: two fixes appending there conflict.
 6. A feature pull request says **where the user finds it in the program**. Interface text stays minimal;
    estimates carry an "(estimate)" label.
 7. **Nothing may need administrator rights**, and nothing from commercial suites or customers (project

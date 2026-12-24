@@ -41,7 +41,7 @@ impl Default for Spacing {
 
 fn unit(v: (f32, f32)) -> Option<((f64, f64), f32)> {
     let s = v.0.hypot(v.1);
-    (s > 0.0 && !s.is_nan()).then(|| (((v.0 / s) as f64, (v.1 / s) as f64), s))
+    (s > 0.0 && !s.is_nan()).then_some((((v.0 / s) as f64, (v.1 / s) as f64), s))
 }
 
 /// One midpoint step along (`dir` 1.0) or against (`dir` -1.0) the flow.
