@@ -40,7 +40,8 @@ pub use dropdown::{
 pub use header::panel_header;
 pub use menu::{MAX_ROWS, MenuRow, context_menu, menu, overflow_start};
 pub use number_field::{
-    NumberField, count_field, integer_field, integer_field_sized, number_committed, number_message,
+    DragUi, NumberField, count_field, integer_field, integer_field_sized, number_committed,
+    number_message,
 };
 pub use pill::{Provenance, provenance_pill};
 pub use property_row::{LABEL_WIDTH, PropertyRow};

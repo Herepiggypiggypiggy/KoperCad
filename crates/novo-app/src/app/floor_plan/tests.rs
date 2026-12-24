@@ -163,7 +163,7 @@ fn a_breaker_lists_its_points_and_a_point_names_its_breaker() {
     let text = std::fs::read_to_string(path).unwrap();
     let row = text.lines().nth(1).expect("a circuit row");
     assert!(row.starts_with("F1,"), "{row}");
-    assert!(row.ends_with(",1,1,0,E1 XS1,,"), "{row}");
+    assert!(row.ends_with(",1,1,0,E1 XS1,,,,,"), "{row}");
 }
 
 #[test]
@@ -243,4 +243,40 @@ fn the_exported_plan_carries_its_drawing() {
     });
     assert!(matches!(hidden, Some(Ok(_))));
     assert!(export(&d) < with_drawing, "hidden: not printed");
+}
+
+#[test]
+fn the_cable_of_a_circuit_gives_a_voltage_drop_and_an_order() {
+    use novo_checks::plan::cable;
+    let (_dir, mut d) = drive();
+    d.app.add_example_floor_plan();
+    d.frame();
+    let project = d.doc().project();
+    let circuits = plan::circuits(project);
+    let runs = plan::route::runs(project);
+    let sockets = circuits[0].device;
+    let fitted = cable::of(project, sockets, runs.get(&sockets), false);
+    assert_eq!(
+        (fitted.rated_a, fitted.section_mm2),
+        (Some(16.0), Some(2.5))
+    );
+    // 2 x 16 A over the run at 2.5 mm², roughly 0.13 V a metre.
+    let length = runs[&sockets].farthest_m.unwrap();
+    let percent = fitted.drop_percent.unwrap();
+    assert!(
+        (percent - length * 0.115).abs() < 0.2,
+        "{percent} over {length} m"
+    );
+    assert!(!fitted.drop_too_high());
+    let sizes = cable::to_order(project, &runs);
+    assert_eq!(sizes.len(), 2, "{sizes:?}");
+    assert_eq!(sizes[0].0, 1.5);
+
+    d.app.set_circuit_section(sockets, Some(4.0));
+    d.frame();
+    let project = d.doc().project();
+    assert!(
+        project.wires().any(|w| w.cross_section_mm2 == Some(4.0)),
+        "the breaker's wires carry the size"
+    );
 }

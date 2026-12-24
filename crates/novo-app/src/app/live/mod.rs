@@ -1431,6 +1431,13 @@ impl NovoApp {
         };
         let at = pointer - canvas.min;
         let world = snap.viewport.screen_to_world(novo_canvas::vec2(at.x, at.y));
+        // A press on a pin, or with a drawing tool in hand, draws: it must not work the button
+        // as well, or a wire dragged from a start button seals its contactor in.
+        if !matches!(view.editor.tool(), novo_editor::Tool::Select)
+            || view.editor.pin_under_pointer().is_some()
+        {
+            return;
+        }
         if let Some(symbol) = view.symbol_at(world)
             && is_momentary(doc.project(), symbol)
             && !snap.driven.contains(&symbol)
@@ -2520,7 +2527,15 @@ impl NovoApp {
                 }
             }
             if let Some(a) = answer {
-                ui.add(egui::Label::new(egui::RichText::new(&a.title).strong()).wrap());
+                let title = ui.add(egui::Label::new(egui::RichText::new(&a.title).strong()).wrap());
+                // A new answer scrolls into view in the (squeezed) Live card, so the learner
+                // who clicked Why? sees it without scrolling by hand (KOP-408 step 4).
+                let seen = egui::Id::new("live_why_seen");
+                let key = (a.title.clone(), a.lines.len());
+                if ui.data(|d| d.get_temp::<(String, usize)>(seen)).as_ref() != Some(&key) {
+                    title.scroll_to_me(Some(egui::Align::Min));
+                    ui.data_mut(|d| d.insert_temp(seen, key));
+                }
                 for line in &a.lines {
                     if let Some(symbol) = line.symbol {
                         if ui

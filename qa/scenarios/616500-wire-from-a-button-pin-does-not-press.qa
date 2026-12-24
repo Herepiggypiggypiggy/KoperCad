@@ -1,0 +1,26 @@
+@title A wire dragged from the start button pin does not press it: the contactor stays at rest (coil-wont-pull-in)
+@area Learn
+@sizes 1366x768
+# Build 6 walk: drawing from -S2:14 to the coil pressed -S2 and sealed -K1 in.
+key ctrl+k
+wait 4
+text "The contactor never pulls in"
+wait 6
+key Enter
+wait 40
+note step 1 live
+expect "Switch the live view on"
+shot 01-live-card
+key shift+l
+wait 6
+wait 12
+shot 01-live-after
+check_layout
+note step 2 pull-in
+expect "Goal: start pulls the contactor in"
+shot 02-pull-in-card
+drag_pin -S2:14 -K1:A1 12
+wait 8
+expect "At rest"
+shot after-wire
+check_layout

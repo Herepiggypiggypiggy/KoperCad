@@ -13,6 +13,7 @@ use novo_checks::safety::{
     encode, functions, rate,
 };
 use novo_core::Project;
+use novo_theme::kit::DragUi as _;
 use novo_theme::widgets;
 
 use crate::app::NovoApp;
@@ -996,7 +997,7 @@ fn parts_ui(
                 changed = true;
             }
             if let Some(v) = p.value.as_mut() {
-                let drag = ui.add(
+                let drag = ui.add_drag(
                     egui::DragValue::new(v)
                         .range(0.0..=1.0e9)
                         .speed(1.0)
