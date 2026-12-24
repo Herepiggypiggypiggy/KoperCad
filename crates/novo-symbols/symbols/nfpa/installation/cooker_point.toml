@@ -1,0 +1,27 @@
+format = 1
+id = "nfpa/installation/cooker_point"
+name = "Cooker connection"
+description = "Installation plan symbol: cooker connection. Unverified against NFPA 79 / ANSI Y32.2."
+standard = "NFPA 79 / ANSI Y32.2"
+category = "installation"
+function = "install.cooker"
+keywords = ["cooker", "stove", "hob", "perilex", "installation", "plan"]
+aliases = ["cooker"]
+
+connections = [
+]
+
+anchors = [
+  { role = "tag", at = [-5, 6], align = "right" },
+]
+
+graphics = [
+  { kind = "rect", at = [-3.5, -3.5], size = [7, 7] },
+  { kind = "circle", center = [-1.5, -1.5], r = 0.8, fill = true },
+  { kind = "circle", center = [1.5, -1.5], r = 0.8, fill = true },
+  { kind = "circle", center = [-1.5, 1.5], r = 0.8, fill = true },
+  { kind = "circle", center = [1.5, 1.5], r = 0.8, fill = true },
+]
+
+[behavior]
+kind = "none"
