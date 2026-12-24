@@ -24,8 +24,7 @@ use novo_sim::fault::FaultKind;
 use novo_sim::protection::Band;
 use novo_sim::scenario::{EventKind, ScenarioResult};
 use novo_sim::study::{FaultWhat, Prepared, Study};
-use novo_sim::timing::{Level as Signal, TimingDiagram, format_time};
-use novo_theme::tokens;
+use novo_sim::timing::format_time;
 
 use super::{Level, NovoApp};
 
@@ -541,7 +540,14 @@ fn body(ui: &mut egui::Ui, win: &mut FaultsWindow, r: &ScenarioResult) {
             win.view = Some((a, b));
         }
     });
-    draw_timing(ui, &r.diagram(), win.view);
+    super::timing_chart::draw(
+        ui,
+        &r.diagram(),
+        win.view,
+        170.0,
+        &super::timing_chart::Marks::default(),
+        egui::Sense::hover(),
+    );
 }
 
 fn label(study: &Study, key: &str) -> String {
@@ -550,188 +556,6 @@ fn label(study: &Study, key: &str) -> String {
         .iter()
         .find(|d| d.key == key)
         .map_or_else(|| key.to_owned(), |d| d.label.clone())
-}
-
-/// The diagram with the egui painter: the same layout as the SVG export.
-fn draw_timing(ui: &mut egui::Ui, d: &TimingDiagram, window: Option<(f64, f64)>) {
-    let (t0, t1) = window.unwrap_or((0.0, d.duration));
-    let t1 = if t1 > t0 { t1 } else { t0 + 1.0 };
-    let (label_w, row_h, gap, head_h, analog_h) =
-        (170.0_f32, 20.0_f32, 6.0_f32, 16.0_f32, 52.0_f32);
-    let mut groups: Vec<(&str, Vec<&novo_sim::timing::DigitalChannel>)> = Vec::new();
-    for c in &d.channels {
-        match groups.iter_mut().find(|g| g.0 == c.group) {
-            Some(g) => g.1.push(c),
-            None => groups.push((&c.group, vec![c])),
-        }
-    }
-    let rows: usize = groups.iter().map(|g| g.1.len()).sum();
-    let height = 22.0
-        + groups.len() as f32 * head_h
-        + rows as f32 * (row_h + gap)
-        + d.analog.len() as f32 * (analog_h + gap);
-    let width = ui.available_width().max(400.0);
-    let (rect, _) = ui.allocate_exact_size(egui::vec2(width, height), egui::Sense::hover());
-    let painter = ui.painter_at(rect);
-    painter.rect_filled(rect, 4.0, crate::theme::ui_palette().panel);
-    let plot_left = rect.left() + label_w;
-    let plot_w = (rect.width() - label_w - 10.0).max(50.0);
-    let x = |t: f64| plot_left + ((t - t0) / (t1 - t0)) as f32 * plot_w;
-    let font = egui::FontId::proportional(tokens::FONT_SMALL);
-    // Time axis.
-    let step = nice_step((t1 - t0) / 8.0);
-    let mut tick = (t0 / step).ceil() * step;
-    while tick <= t1 + step * 1e-9 {
-        let px = x(tick);
-        painter.line_segment(
-            [
-                egui::pos2(px, rect.top() + 18.0),
-                egui::pos2(px, rect.bottom()),
-            ],
-            egui::Stroke::new(1.0, crate::theme::ui_palette().border_subtle),
-        );
-        painter.text(
-            egui::pos2(px, rect.top() + 3.0),
-            egui::Align2::CENTER_TOP,
-            format_time(tick),
-            font.clone(),
-            crate::theme::ui_palette().text_secondary,
-        );
-        tick += step;
-    }
-    let mut y = rect.top() + 22.0;
-    for (group, channels) in &groups {
-        painter.text(
-            egui::pos2(rect.left() + 6.0, y),
-            egui::Align2::LEFT_TOP,
-            *group,
-            font.clone(),
-            crate::theme::ui_palette().text_tertiary,
-        );
-        y += head_h;
-        for c in channels {
-            painter.text(
-                egui::pos2(plot_left - 8.0, y + row_h * 0.5),
-                egui::Align2::RIGHT_CENTER,
-                &c.name,
-                font.clone(),
-                crate::theme::ui_palette().text_primary,
-            );
-            let (hi, lo) = (y + 3.0, y + row_h - 3.0);
-            let mut prev: Option<f32> = None;
-            let mut line: Vec<egui::Pos2> = Vec::new();
-            let alarmed = c.edges.iter().any(|e| e.1 == Signal::Alarm);
-            for (a, b, level) in c.segments(d.duration) {
-                if b <= t0 || a >= t1 {
-                    continue;
-                }
-                let (a, b) = (a.max(t0), b.min(t1));
-                let ly = if level == Signal::Low { lo } else { hi };
-                if let Some(py) = prev
-                    && py != ly
-                {
-                    line.push(egui::pos2(x(a), py));
-                }
-                line.push(egui::pos2(x(a), ly));
-                line.push(egui::pos2(x(b), ly));
-                prev = Some(ly);
-                if level == Signal::Alarm {
-                    painter.rect_filled(
-                        egui::Rect::from_min_max(
-                            egui::pos2(x(a), hi),
-                            egui::pos2(x(b).max(x(a) + 1.0), lo),
-                        ),
-                        0.0,
-                        crate::theme::ui_palette().error.gamma_multiply(0.25),
-                    );
-                }
-            }
-            painter.add(egui::Shape::line(
-                line,
-                egui::Stroke::new(
-                    1.5,
-                    if alarmed {
-                        crate::theme::ui_palette().error
-                    } else {
-                        crate::theme::ui_palette().success
-                    },
-                ),
-            ));
-            y += row_h + gap;
-        }
-    }
-    for tr in &d.analog {
-        let mut w = novo_sim::trace::Trace::new(tr.name.clone(), tr.unit.clone());
-        if let Some(v) = tr.value_at(t0) {
-            w.push(t0, v);
-        }
-        for (&t, &v) in tr.t.iter().zip(&tr.v) {
-            if t > t0 && t < t1 {
-                w.push(t, v);
-            }
-        }
-        if let Some(v) = tr.value_at(t1) {
-            w.push(t1, v);
-        }
-        let w = w.decimate((plot_w as usize).max(16) * 2);
-        let (mut lo_v, mut hi_v) = (w.min().unwrap_or(0.0), w.max().unwrap_or(1.0));
-        if hi_v - lo_v < 1e-12 {
-            lo_v -= 1.0;
-            hi_v += 1.0;
-        }
-        painter.text(
-            egui::pos2(plot_left - 8.0, y + 2.0),
-            egui::Align2::RIGHT_TOP,
-            &tr.name,
-            font.clone(),
-            crate::theme::ui_palette().text_primary,
-        );
-        painter.text(
-            egui::pos2(plot_left - 8.0, y + 16.0),
-            egui::Align2::RIGHT_TOP,
-            format!("{hi_v:.4} {}", tr.unit),
-            font.clone(),
-            crate::theme::ui_palette().text_tertiary,
-        );
-        let plot =
-            egui::Rect::from_min_size(egui::pos2(plot_left, y), egui::vec2(plot_w, analog_h));
-        painter.rect_stroke(
-            plot,
-            0.0,
-            egui::Stroke::new(1.0, crate::theme::ui_palette().border_subtle),
-            egui::StrokeKind::Inside,
-        );
-        let pts: Vec<egui::Pos2> =
-            w.t.iter()
-                .zip(&w.v)
-                .map(|(&t, &v)| {
-                    egui::pos2(
-                        x(t),
-                        y + analog_h - ((v - lo_v) / (hi_v - lo_v)) as f32 * analog_h,
-                    )
-                })
-                .collect();
-        painter.add(egui::Shape::line(
-            pts,
-            egui::Stroke::new(1.2, crate::theme::ui_palette().info),
-        ));
-        y += analog_h + gap;
-    }
-}
-
-fn nice_step(raw: f64) -> f64 {
-    let raw = raw.max(1e-9);
-    let mag = 10f64.powf(raw.log10().floor());
-    let f = raw / mag;
-    mag * if f <= 1.0 {
-        1.0
-    } else if f <= 2.0 {
-        2.0
-    } else if f <= 5.0 {
-        5.0
-    } else {
-        10.0
-    }
 }
 
 // ---- Add fault: from the drawing --------------------------------------

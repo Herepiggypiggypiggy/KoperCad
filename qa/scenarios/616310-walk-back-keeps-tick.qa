@@ -1,0 +1,30 @@
+@title Back keeps a step's tick; ? opens the key sheet
+@area Learn
+@sizes 1366x768 1920x1080
+# RW-106: Back after a step that moved on by itself must show it done, with Next, not ask again.
+key ctrl+k
+wait 4
+text "A motor starter"
+wait 6
+key Enter
+wait 40
+expect "The plan"
+shot plan
+wait 12
+click_text "Next"
+wait 12
+expect "Place the motor breaker"
+wait_s 2
+click_text "Do it for me" Button
+wait_s 4
+expect "Place the main contacts"
+click_text "Back" Button
+wait 40
+shot back-shows-tick
+expect "Place the motor breaker"
+expect "Next"
+check_layout
+key shift+/
+wait 6
+shot key-sheet
+expect "Keyboard shortcuts"

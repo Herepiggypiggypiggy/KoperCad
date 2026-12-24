@@ -3,6 +3,7 @@
 //! The app's "Motor starter (example)" and the shared test fixtures in
 //! `novo-tests` use the same builders.
 
+pub mod board;
 pub mod build;
 pub mod crane_profile;
 pub mod defects;
@@ -13,6 +14,7 @@ pub mod gates;
 pub mod lineup;
 pub mod motor_starter;
 pub mod plant;
+pub mod pumping;
 pub mod registry;
 pub mod spec;
 pub mod spec_export;

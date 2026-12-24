@@ -175,9 +175,12 @@ pub struct ModelStyle {
     /// Accent (copper) colour of junction dots: true junctions only, where
     /// three or more conductors meet.
     pub joint_color: Color,
-    /// The wide sheath a cable core lies in, and the cable's tag along it.
+    /// The cable's tag along its cores.
     /// Neutral: copper means "here", not "this is a cable".
     pub cable_color: Color,
+    /// The wide sheath a cable core lies in: fainter than the tag, so the
+    /// core wire stays the line the eye follows.
+    pub cable_sheath: Color,
     /// Colour of the small dot where a wire lands on a pin (the wire
     /// colour, not the junction accent).
     pub pin_joint_color: Color,
@@ -250,6 +253,7 @@ impl Default for ModelStyle {
             junction_radius: 0.7,
             joint_color: Color::rgb(176, 104, 56),
             cable_color: Color::rgb(168, 174, 186),
+            cable_sheath: Color::rgb(198, 202, 210),
             pin_joint_color: Color::rgb(30, 70, 200),
             pin_joint_radius: 0.6,
             wire_end_color: Color::rgb(176, 104, 56),

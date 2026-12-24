@@ -50,13 +50,13 @@ pub fn black_alpha(alpha: u8) -> Color32 {
     Color32::from_black_alpha(alpha)
 }
 
-/// The tint of a lamp by its colour name (English or Dutch); amber otherwise.
+/// The tint of a lamp by its colour name or IEC 60757 code; amber otherwise.
 pub fn lamp_tint(name: Option<&str>) -> Color32 {
     match name {
-        Some("red" | "rood") => Color32::from_rgb(235, 70, 60),
-        Some("green" | "groen") => Color32::from_rgb(70, 200, 100),
-        Some("blue" | "blauw") => Color32::from_rgb(80, 140, 240),
-        Some("white" | "wit") => Color32::from_rgb(240, 240, 235),
+        Some("red" | "rood" | "rd") => Color32::from_rgb(235, 70, 60),
+        Some("green" | "groen" | "gn") => Color32::from_rgb(70, 200, 100),
+        Some("blue" | "blauw" | "bu") => Color32::from_rgb(80, 140, 240),
+        Some("white" | "wit" | "wh") => Color32::from_rgb(240, 240, 235),
         _ => Color32::from_rgb(250, 190, 60),
     }
 }

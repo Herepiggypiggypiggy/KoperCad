@@ -223,10 +223,10 @@ impl PageScene {
             None => self.wire_cables.remove(&id),
         };
         let mut item = Item::new(self.layers.wires);
-        if cable.is_some() {
+        if cable.is_some() && self.style.cable_sheath.0[3] > 0 {
             let sheath = Stroke::world(
                 (self.style.wire.width * 3.0).max(0.8),
-                self.style.cable_color,
+                self.style.cable_sheath,
             );
             item = item.with(Primitive::stroked(
                 Shape::polyline(pts.clone(), false),
@@ -313,26 +313,6 @@ impl PageScene {
                 ));
             }
         }
-        if let Some(n) = w.number.as_deref().filter(|n| !n.is_empty()) {
-            // Along the longest segment, just above (or left of) the wire.
-            let (s0, s1) = pts
-                .windows(2)
-                .map(|s| (s[0], s[1]))
-                .max_by(|x, y| x.0.distance(x.1).total_cmp(&y.0.distance(y.1)))
-                .unwrap_or((pts[0], pts[0]));
-            let mid = (s0 + s1) * 0.5;
-            let vertical = (s1 - s0).y.abs() > (s1 - s0).x.abs();
-            let label = if vertical {
-                Label::new(mid + Vec2::new(-1.0, 0.0), n, self.style.wire_number_height)
-                    .anchored(Anchor::BottomCenter)
-                    .rotated(-FRAC_PI_2)
-            } else {
-                Label::new(mid + Vec2::new(0.0, -0.8), n, self.style.wire_number_height)
-                    .anchored(Anchor::BottomCenter)
-            };
-            item.labels
-                .push(label.secondary().colored(self.style.wire.color));
-        }
         // One mark for the cable: the first of its cores drawn on this page
         // carries the tag, the others show only the sheath.
         let carries_tag = |c: &novo_core::Cable| {
@@ -342,6 +322,37 @@ impl PageScene {
                 .find(|&w| project.wire(w).is_some_and(|w| w.page == self.page))
                 == Some(id)
         };
+        if let Some(n) = w.number.as_deref().filter(|n| !n.is_empty()) {
+            // Along the longest segment, just above (or left of) the wire.
+            let (s0, s1) = pts
+                .windows(2)
+                .map(|s| (s[0], s[1]))
+                .max_by(|x, y| x.0.distance(x.1).total_cmp(&y.0.distance(y.1)))
+                .unwrap_or((pts[0], pts[0]));
+            // On the wires of a cable the number steps back along the wire, so the tag (which
+            // slides the other way) leaves a gap to every number beside it (L4-03).
+            let back = if cable.is_some() { -1.5 } else { 0.0 };
+            let mid = (s0 + s1) * 0.5;
+            let vertical = (s1 - s0).y.abs() > (s1 - s0).x.abs();
+            let label = if vertical {
+                Label::new(
+                    mid + Vec2::new(-1.0, back),
+                    n,
+                    self.style.wire_number_height,
+                )
+                .anchored(Anchor::BottomCenter)
+                .rotated(-FRAC_PI_2)
+            } else {
+                Label::new(
+                    mid + Vec2::new(back, -0.8),
+                    n,
+                    self.style.wire_number_height,
+                )
+                .anchored(Anchor::BottomCenter)
+            };
+            item.labels
+                .push(label.secondary().colored(self.style.wire.color));
+        }
         if let Some(c) = cable.filter(|c| carries_tag(c)) {
             // Under the wire number, along the longest segment.
             let (s0, s1) = pts
@@ -351,9 +362,16 @@ impl PageScene {
                 .unwrap_or((pts[0], pts[0]));
             let mid = (s0 + s1) * 0.5;
             let tag = c.tag.to_string();
-            let label = if (s1 - s0).y.abs() > (s1 - s0).x.abs() {
+            // Slid along the wire past the wire number, which stands at the middle: parallel
+            // wires keep their numbers in one band, and a tag in that band reads as one of them
+            // (L4-03). Kept inside the run.
+            let len = s0.distance(s1);
+            let text_len = tag.chars().count() as f32 * self.style.wire_number_height * 0.6;
+            let slide = (text_len * 0.5 + 1.5).min((len - text_len) * 0.5).max(0.0);
+            let vertical = (s1 - s0).y.abs() > (s1 - s0).x.abs();
+            let label = if vertical {
                 Label::new(
-                    mid + Vec2::new(1.2, 0.0),
+                    mid + Vec2::new(1.2, slide),
                     tag,
                     self.style.wire_number_height,
                 )
@@ -361,7 +379,7 @@ impl PageScene {
                 .rotated(-FRAC_PI_2)
             } else {
                 Label::new(
-                    mid + Vec2::new(0.0, 1.2),
+                    mid + Vec2::new(slide, 1.2),
                     tag,
                     self.style.wire_number_height,
                 )

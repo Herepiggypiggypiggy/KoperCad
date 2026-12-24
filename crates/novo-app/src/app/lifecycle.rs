@@ -461,6 +461,7 @@ impl NovoApp {
         // A failed job belongs to the project it failed in: Retry must not run
         // for another one.
         self.forget_jobs();
+        crate::app::safety::forget_open_rows();
         self.raise_keymap_flag();
         self.drop_commissioning_flags();
         // Flags built from the old project's problems and Cabinet rules.
@@ -470,6 +471,7 @@ impl NovoApp {
         // Inspector's Relations of a motor starter showed the roller door's.
         self.wb.xref.invalidate();
         self.canvas.document_replaced();
+        self.split_document_replaced();
         self.wb.reports = Default::default();
         // Row counts are keyed by revision, which two projects can share.
         self.reports_view.forget_counts();
@@ -649,9 +651,17 @@ impl NovoApp {
     /// takes the new file's name, then is saved there.
     pub(super) fn name_and_save(&mut self, path: &Path) -> bool {
         let old_stem = self.project_path.as_deref().and_then(file_stem);
+        // A lesson's copy is named after the lesson until its first save (F12-3).
+        let lesson_name = match self.project_path {
+            None => self.learn.project_name.clone(),
+            Some(_) => None,
+        };
         if let (Some(stem), Some(doc)) = (file_stem(path), self.backend.document_mut()) {
             let current = doc.project().info().name.clone();
-            if current != stem && (is_default_name(&current) || old_stem.as_ref() == Some(&current))
+            if current != stem
+                && (is_default_name(&current)
+                    || old_stem.as_ref() == Some(&current)
+                    || lesson_name.as_ref() == Some(&current))
             {
                 match doc.transact(format!("Name project {stem}"), |tx| {
                     tx.set_info(|info| info.name = stem.clone())

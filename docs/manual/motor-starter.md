@@ -34,7 +34,7 @@ When a wire leaves the cabinet it ends on a terminal. Terminals with the same na
 
 ## Try it live
 
-Press **Shift+L** for the live view. Hold the Start button: the contactor pulls in, the seal-in contact holds, the motor lamp lights. Use it to see why a circuit does not behave (the lessons *coil won't pull in* and *motor won't stop* use it). The motor start curve is an estimate; see [Model or exact?](numbers.md#motor-start).
+Press **Shift+L** for the live view. It also shows on the **Cabinet** and **3D** views (wires take the colour of what they carry; devices are marked on, live, off or fault), with the buttons and switches on the Live card. Hold the Start button: the contactor pulls in, the seal-in contact holds, the motor lamp lights. Use it to see why a circuit does not behave (the lessons *coil won't pull in* and *motor won't stop* use it). The motor start curve is an estimate; see [Model or exact?](numbers.md#motor-start).
 
 ## Check the design
 

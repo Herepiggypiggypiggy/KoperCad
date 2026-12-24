@@ -543,6 +543,10 @@ impl NovoApp {
                         .issue_ui
                         .row_heights
                         .insert(p.message.clone(), row.rect.height());
+                    let row = match &p.detail {
+                        Some(detail) => row.on_hover_text(detail),
+                        None => row,
+                    };
                     self.problem_flash(ui, *i, &row);
                     self.learn_row("issues.list", &p.message, row.rect);
                     if row.clicked() {
@@ -744,21 +748,29 @@ impl NovoApp {
             if self.wb.issue_ui.waiver_date.is_empty() {
                 self.wb.issue_ui.waiver_date = crate::app::revisions::today();
             }
-            ui.horizontal(|ui| {
-                ui.label("By");
-                let by = ui.add(
-                    egui::TextEdit::singleline(&mut self.wb.issue_ui.waiver_author)
-                        .hint_text("Name or initials")
-                        .desired_width(120.0),
-                );
-                self.anchor("issues.waive_author", by.rect, "Waiver author");
-                ui.label("Date");
-                let date = ui.add(
-                    egui::TextEdit::singleline(&mut self.wb.issue_ui.waiver_date)
-                        .desired_width(90.0),
-                );
-                self.anchor("issues.waive_date", date.rect, "Waiver date");
-            });
+            // One row each at a usable width: By and Date side by side shrank to a few
+            // characters in a narrow pane ("2026-" cut off).
+            let box_width = (ui.available_width() - 70.0).clamp(140.0, 360.0);
+            egui::Grid::new("waive_who_when")
+                .num_columns(2)
+                .spacing([8.0, 4.0])
+                .show(ui, |ui| {
+                    ui.label("By");
+                    let by = ui.add(
+                        egui::TextEdit::singleline(&mut self.wb.issue_ui.waiver_author)
+                            .hint_text("Name or initials")
+                            .desired_width(box_width),
+                    );
+                    self.anchor("issues.waive_author", by.rect, "Waiver author");
+                    ui.end_row();
+                    ui.label("Date");
+                    let date = ui.add(
+                        egui::TextEdit::singleline(&mut self.wb.issue_ui.waiver_date)
+                            .desired_width(box_width),
+                    );
+                    self.anchor("issues.waive_date", date.rect, "Waiver date");
+                    ui.end_row();
+                });
             let measure = ui.add(
                 egui::TextEdit::singleline(&mut self.wb.issue_ui.waiver_measure)
                     .hint_text("Compensating measure, if any")

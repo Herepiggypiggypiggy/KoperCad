@@ -24,13 +24,17 @@ use novo_sim::{
 };
 
 use self::anim::{Anim, Frame};
+use super::workspace::Workspace;
 use super::{Level, NovoApp};
 
 pub(in crate::app) mod anim;
+pub(in crate::app) mod cabinet;
 pub(in crate::app) mod flow;
 
 /// Radius of a pole badge, in screen points.
 const BADGE: f32 = 6.0;
+/// How far left of a vertical pole its badge is painted.
+const BADGE_LEAN: f32 = 3.0;
 /// How close the pointer must be to a wire to describe it, in screen points.
 const HOVER_REACH: f32 = 5.0;
 /// How far beyond a device's pins a click still asks about the device, in
@@ -76,12 +80,16 @@ pub(crate) struct LiveView {
     /// A menu or popup was open when this frame began. Escape that closes one
     /// during the frame must not also leave Live.
     pub(super) popup_at_start: bool,
+    /// A drawing tool was active as the frame began.
+    pub(super) tool_at_start: bool,
     /// What the explanation is about.
     why: Option<Target>,
     /// The PLC program window and the program running in it.
     pub(super) plc: super::plc::run::PlcRun,
     /// The virtual controllers (radio, pendant) that close the receiver's contacts.
     pub(super) ctl: super::controller::live::ControllerLive,
+    /// The signal recorder (`sim.recorder`).
+    pub(super) recorder: super::recorder::RecorderLive,
     /// Injected defects, walk-throughs and the recorder (lane F1).
     pub(super) defects: super::defects_card::DefectsLive,
     /// Devices that behave as a cog says (Simulate > Cogs).
@@ -93,16 +101,21 @@ pub(crate) struct LiveView {
     pub(super) badge_dump: Vec<(String, &'static str, usize, f64, f64)>,
     /// Breakers, fuses, overload relays and residual current devices acting in time.
     pub(super) protect: super::protect_live::ProtectLive,
+    /// The same state on the cabinet and 3D views.
+    pub(super) cabinet: cabinet::CabinetLive,
 }
 
 /// A page and the name to show for it.
 type PageName = Option<(PageId, String)>;
 
+/// Revision, page, the hand's poles and the solved ones.
+type ListKey = (u64, PageId, PoleState, PoleState);
+
 /// What the Operate card shows, remembered against the revision and page it
 /// was worked out for (the list also against the poles, since it shows state).
 #[derive(Default)]
 struct OperateCache {
-    list: Option<(u64, PageId, PoleState, std::rc::Rc<Vec<Operator>>)>,
+    list: Option<(ListKey, std::rc::Rc<Vec<Operator>>)>,
     elsewhere: Option<(u64, PageId, PageName)>,
 }
 
@@ -111,17 +124,21 @@ impl OperateCache {
         &mut self,
         project: &Project,
         page: PageId,
-        poles: &PoleState,
+        hand: &PoleState,
+        settled: &PoleState,
     ) -> std::rc::Rc<Vec<Operator>> {
-        if let Some((rev, p, ps, list)) = &self.list
+        if let Some(((rev, p, h, ps), list)) = &self.list
             && *rev == project.revision()
             && *p == page
-            && ps == poles
+            && h == hand
+            && ps == settled
         {
             return list.clone();
         }
-        let list = std::rc::Rc::new(operators(project, page, poles));
-        self.list = Some((project.revision(), page, poles.clone(), list.clone()));
+        let rest = novo_sim::rest_state(project);
+        let list = std::rc::Rc::new(operators_against(project, page, hand, settled, &rest));
+        let key = (project.revision(), page, hand.clone(), settled.clone());
+        self.list = Some((key, list.clone()));
         list
     }
 
@@ -617,6 +634,10 @@ impl LiveView {
     pub(super) fn reset_poles(&mut self, project: &Project) {
         self.poles = novo_sim::rest_state(project);
         self.held = None;
+        // At rest no coil is in: the last solution would keep a sealed-in contactor pulled in,
+        // and a coil switched by hand would stay on.
+        self.forced.clear();
+        self.solved = None;
     }
 
     /// Whether a push button is held down right now.
@@ -643,6 +664,63 @@ impl LiveView {
                         .set(member, group, before.is_closed(member, group));
                 }
             }
+        }
+    }
+}
+
+/// One row per device to work by hand: a button to hold, or one to click.
+fn operate_rows(
+    ui: &mut egui::Ui,
+    operators: &[Operator],
+    pressed: &mut Option<(SymbolId, usize)>,
+    clicked: &mut Option<(SymbolId, usize, bool)>,
+) {
+    for op in operators {
+        let response = ui
+            .horizontal(|ui| {
+                // The device name alone (-S1); the full tag is in the hover.
+                let short = match op.label.rsplit_once('-') {
+                    Some((_, name)) if !name.is_empty() => format!("-{name}"),
+                    _ => op.label.clone(),
+                };
+                ui.label(short)
+                    .on_hover_text(format!("{} · {} · {}", op.label, op.kind, op.state));
+                // An explicit id: an id from the widget count shifts
+                // when the lines above change, which drops a held press.
+                let button = ui
+                    .scope_builder(
+                        egui::UiBuilder::new()
+                            .id(egui::Id::new(("live_operate_button", op.symbol))),
+                        |ui| {
+                            // Click and drag: a plain click sense stops counting
+                            // as pressed after egui's click delay (0.8 s), so a
+                            // button held longer would spring back early.
+                            ui.add(
+                                egui::Button::new(op.action)
+                                    .selected(op.active)
+                                    .sense(egui::Sense::click_and_drag()),
+                            )
+                        },
+                    )
+                    .inner;
+                if op.active {
+                    ui.weak(op.state);
+                }
+                button
+            })
+            .inner;
+        let tip = if op.momentary {
+            "Hold the mouse button down; it springs back when you let go"
+        } else {
+            "Click to switch; it stays until you click again"
+        };
+        let response = response.on_hover_text(tip);
+        if op.momentary {
+            if response.is_pointer_button_down_on() {
+                *pressed = Some((op.symbol, 0));
+            }
+        } else if response.clicked() {
+            *clicked = Some((op.symbol, 0, true));
         }
     }
 }
@@ -682,6 +760,15 @@ pub(super) fn is_momentary(project: &Project, symbol: SymbolId) -> bool {
     project
         .symbol(symbol)
         .is_some_and(|s| novo_sim::explain::is_pushbutton_key(&s.symbol.0))
+}
+
+/// A fuse is not a switch: a click on its dot only picks it, a double-click pulls it or puts it
+/// back (walk B5-69: picking a fuse for a lesson step switched the supply off unnoticed).
+pub(super) fn is_fuse(project: &Project, symbol: SymbolId) -> bool {
+    project.symbol(symbol).is_some_and(|s| {
+        let name = s.symbol.0.rsplit('/').next().unwrap_or_default();
+        name.starts_with("fuse")
+    })
 }
 
 /// One wire of the page and what it carries.
@@ -741,6 +828,9 @@ pub(super) struct PoleBadge {
     pub closed: bool,
     /// The poles of this symbol are not all in the same state (a per-pole override).
     pub mixed: bool,
+    /// The pins are one above the other: the symbol's texts (tag, cross reference) start
+    /// just right of the line between them.
+    pub vertical: bool,
 }
 
 pub(super) fn pole_badges(project: &Project, page: PageId, poles: &PoleState) -> Vec<PoleBadge> {
@@ -764,7 +854,9 @@ pub(super) fn pole_badges(project: &Project, page: PageId, poles: &PoleState) ->
             let n = at.len() as f64;
             let x = at.iter().map(|p| p.x).sum::<f64>() / n;
             let y = at.iter().map(|p| p.y).sum::<f64>() / n;
+            let vertical = at.iter().all(|p| (p.x - x).abs() < 0.01);
             badges.push(PoleBadge {
+                vertical,
                 symbol: symbol.id,
                 group,
                 at: egui::vec2(x as f32, y as f32),
@@ -794,15 +886,41 @@ pub(super) struct Operator {
 /// The push buttons, selectors, emergency stops and breakers of the page that
 /// no coil drives, one row per device, in tag order.
 pub(super) fn operators(project: &Project, page: PageId, poles: &PoleState) -> Vec<Operator> {
-    operators_against(project, page, poles, &novo_sim::rest_state(project))
+    operators_against(project, page, poles, poles, &novo_sim::rest_state(project))
+}
+
+/// `settled` with the contacts of hand buttons and switches put as the person left them, so
+/// that a defect in one of them is not drawn. Breakers keep what they did.
+fn handle_poles(
+    project: &Project,
+    page: PageId,
+    hand: &PoleState,
+    settled: &PoleState,
+) -> PoleState {
+    let mut shown = settled.clone();
+    for op in operators(project, page, hand) {
+        if op.kind == "breaker" {
+            continue;
+        }
+        for member in together(project, op.symbol) {
+            for group in 0..project.symbol(member).map_or(0, |s| s.pass_through.len()) {
+                shown.set(member, group, hand.is_closed(member, group));
+            }
+        }
+    }
+    shown
 }
 
 /// [`operators`] with the rest state worked out by the caller, so a scan over
-/// many pages computes it once.
+/// many pages computes it once. `hand` is where the person left each handle and
+/// button, `settled` what the contacts do with any defect in them: a button
+/// whose contact is burnt is not "pressed" (B5-11), while a tripped breaker's
+/// handle does show off.
 fn operators_against(
     project: &Project,
     page: PageId,
-    poles: &PoleState,
+    hand: &PoleState,
+    settled: &PoleState,
     rest: &PoleState,
 ) -> Vec<Operator> {
     use novo_sim::explain::{HandKind, hand_kind};
@@ -829,11 +947,16 @@ fn operators_against(
         if s.device().is_some_and(|d| !seen.insert(d)) {
             continue;
         }
+        let kind = hand_kind(key);
+        let poles = if kind == HandKind::Protective {
+            settled
+        } else {
+            hand
+        };
         let active = together(project, s.id).iter().any(|&m| {
             (0..project.symbol(m).map_or(0, |x| x.pass_through.len()))
                 .any(|g| poles.is_closed(m, g) != rest.is_closed(m, g))
         });
-        let kind = hand_kind(key);
         let (kind_text, state, action) = match (kind, active) {
             (HandKind::Pushbutton, false) => ("push button", "released", "Hold to press"),
             (HandKind::Pushbutton, true) => ("push button", "pressed", "Hold to press"),
@@ -866,7 +989,7 @@ pub(super) fn operator_page(project: &Project, current: PageId) -> Option<(PageI
         .into_iter()
         .filter(|p| p.id != current)
         .find(|p| {
-            operators_against(project, p.id, &rest, &rest)
+            operators_against(project, p.id, &rest, &rest, &rest)
                 .iter()
                 .any(|o| o.momentary)
         })
@@ -1048,6 +1171,9 @@ fn live_status(supply: bool, badges: bool) -> &'static str {
     }
 }
 
+/// The status line when Live switches on over the plate or the 3D view.
+const CABINET_STATUS: &str = "Live potentials: wires take the colour of what they carry, devices are on, live or off. Work the buttons and switches on the Live card";
+
 /// What one frame of the live view works out and then draws and shows.
 struct Snap {
     page: PageId,
@@ -1084,6 +1210,8 @@ struct Hands {
     clicked: Option<(SymbolId, usize, bool)>,
     pressed: Option<(SymbolId, usize)>,
     coil_clicked: Option<(SymbolId, bool)>,
+    /// A badge that only picks its device (a fuse).
+    picked: Option<SymbolId>,
     pole_rect: Option<egui::Rect>,
     coil_rect: Option<egui::Rect>,
     output_rect: Option<egui::Rect>,
@@ -1102,6 +1230,7 @@ struct CardOut {
     open_motor: Option<SymbolId>,
     toggle_why: bool,
     toggle_measure: bool,
+    toggle_recorder: bool,
     measure_rect: Option<egui::Rect>,
     reset_rect: Option<egui::Rect>,
     toggle_flow: bool,
@@ -1139,6 +1268,7 @@ impl NovoApp {
                 self.wb.live.reset_poles(doc.project());
             }
             self.wb.live.cogs.reset();
+            self.wb.live.recorder.restart();
             self.tour_tick("live");
             let (supply, badges) = match (self.current_page, self.backend.document()) {
                 (Some(page), Some(doc)) => {
@@ -1151,7 +1281,11 @@ impl NovoApp {
                 }
                 _ => (true, true),
             };
-            self.message(Level::Info, live_status(supply, badges));
+            let status = match self.workspace() {
+                Workspace::Cabinet | Workspace::View3d => CABINET_STATUS,
+                _ => live_status(supply, badges),
+            };
+            self.message(Level::Info, status);
         }
     }
 
@@ -1228,6 +1362,7 @@ impl NovoApp {
         }
         let out = self.live_card(ctx, canvas, &snap, &mut hands);
         self.live_apply(ctx, canvas, &snap, out, hands);
+        self.recorder_window(ctx, canvas);
     }
 
     /// A push button is pressed by its symbol too, not only by its round badge: the mouse button
@@ -1303,11 +1438,23 @@ impl NovoApp {
             && !ctx.text_edit_focused()
             && !egui::Popup::is_any_open(ctx)
             && !self.wb.live.popup_at_start
+            && !self.wb.live.tool_at_start
             && !super::panel::dialog_on_top(ctx)
             && self.wb.live.escaped_in != Some(ctx.cumulative_frame_nr())
         {
             self.wb.live.escaped_in = Some(ctx.cumulative_frame_nr());
-            self.wb.live.escape();
+            self.live_step_back();
+        }
+    }
+
+    /// Escape in the live view: one level back, and a word when that switched the view off.
+    pub(super) fn live_step_back(&mut self) {
+        self.wb.live.escape();
+        if !self.wb.live.on {
+            self.message(
+                Level::Info,
+                "Live view off. Press Shift+L to switch it on again",
+            );
         }
     }
 
@@ -1321,7 +1468,10 @@ impl NovoApp {
         let project = doc.project();
         let live = &mut self.wb.live;
         live.plc.sync(project, view.editor.catalog.library());
-        let dt = f64::from(ctx.input(|i| i.stable_dt));
+        let dt = live.cabinet.claim(
+            ctx.cumulative_frame_nr(),
+            f64::from(ctx.input(|i| i.stable_dt)),
+        );
         // A hoist run steps the circuit itself, in small fixed ticks; the frame only reads it.
         let running = super::hoist_run::advance(
             &mut self.wb.sim_windows.hoist,
@@ -1355,7 +1505,14 @@ impl NovoApp {
             &solved.netlist,
             &solved.settled.solution,
         );
-        let badges = pole_badges(project, page, &solved.settled.poles);
+        // A hidden fault must not show on the handle: the dot of a burnt button contact is
+        // drawn as its button stands (B5-11).
+        let badges = if live.defects.any_masked() {
+            let shown = handle_poles(project, page, &live.poles, &solved.settled.poles);
+            pole_badges(project, page, &shown)
+        } else {
+            pole_badges(project, page, &solved.settled.poles)
+        };
         let mut driven = solved.settled.driven.clone();
         driven.extend(controller_driven);
         let energized = solved.settled.energized.clone();
@@ -1377,7 +1534,8 @@ impl NovoApp {
             project,
             &solved.settled,
             &states,
-            &|s| symbol_name(project, s),
+            // Named as the drawing in view prints it (SO-31).
+            &|s| name_on_page(project, page, s),
             live.defects.any_masked(),
         );
         // Normal use names the injected defect on the card; a hidden-fault lesson does not.
@@ -1467,6 +1625,16 @@ impl NovoApp {
             .sim
             .analysis(project, &solved.netlist, &solved.settled.poles)
             .clone();
+        if live.recorder.open {
+            let currents: Vec<(SymbolId, f64)> = states
+                .motors
+                .keys()
+                .map(|&m| (m, analysis.load(m).map_or(0.0, |f| f.current)))
+                .collect();
+            live.recorder
+                .rec
+                .sample(project, &solved.netlist, &solved.settled, &currents, dt);
+        }
         let glows = load_glows(project, page, &solved.netlist, &solved.settled.solution);
         let sinks: BTreeSet<SymbolId> =
             loads_on(project, &solved.netlist, &solved.settled.solution)
@@ -1843,6 +2011,10 @@ impl NovoApp {
                             egui::Sense::click_and_drag(),
                         );
                     let p = ui.painter();
+                    // Painted a little left of a vertical pole, clear of the cross reference
+                    // beside it; the click target stays centred.
+                    let lean = if badge.vertical { BADGE_LEAN } else { 0.0 };
+                    let centre = rect.center() - egui::vec2(lean, 0.0);
                     if break_symbols.contains(&badge.symbol) {
                         // The open contact a "Why?" answer points at.
                         let pulse = if reduced {
@@ -1851,24 +2023,24 @@ impl NovoApp {
                             0.6 + 0.4 * (time * 5.0).sin().abs() as f32
                         };
                         p.circle_stroke(
-                            rect.center(),
+                            centre,
                             BADGE + 4.0 * pulse,
                             egui::Stroke::new(2.5, crate::theme::ui_palette().warning),
                         );
                     }
                     if badge.mixed {
                         p.circle_stroke(
-                            rect.center(),
+                            centre,
                             BADGE + 2.0,
                             egui::Stroke::new(1.5, crate::theme::ui_palette().warning),
                         );
                     }
                     if badge.closed {
-                        p.circle_filled(rect.center(), BADGE, crate::theme::ui_palette().success);
+                        p.circle_filled(centre, BADGE, crate::theme::ui_palette().success);
                     } else {
-                        p.circle_filled(rect.center(), BADGE, crate::theme::ui_palette().panel);
+                        p.circle_filled(centre, BADGE, crate::theme::ui_palette().panel);
                         p.circle_stroke(
-                            rect.center(),
+                            centre,
                             BADGE,
                             egui::Stroke::new(1.5, crate::theme::ui_palette().text_secondary),
                         );
@@ -1883,6 +2055,11 @@ impl NovoApp {
                     };
                     let tip = if driven.contains(&badge.symbol) {
                         format!("{name} · {state}, follows its coil")
+                    } else if is_fuse(project, badge.symbol) {
+                        format!(
+                            "{name} · {state} · click to pick it, double-click to {}",
+                            if badge.closed { "pull the fuse" } else { "put it back" },
+                        )
                     } else {
                         format!(
                             "{name} · {state} · click to {} every pole, Shift+click for this pole only",
@@ -1894,8 +2071,13 @@ impl NovoApp {
                     if momentary && response.is_pointer_button_down_on() {
                         hands.pressed = Some((badge.symbol, badge.group));
                     }
-                    if response.on_hover_text(tip).clicked() && !momentary {
-                        hands.clicked = Some((badge.symbol, badge.group, !shift));
+                    let response = response.on_hover_text(tip);
+                    if response.clicked() && !momentary {
+                        if is_fuse(project, badge.symbol) && !response.double_clicked() {
+                            hands.picked = Some(badge.symbol);
+                        } else {
+                            hands.clicked = Some((badge.symbol, badge.group, !shift));
+                        }
                     }
                 });
         }
@@ -2042,6 +2224,8 @@ impl NovoApp {
         let mut open_motor: Option<SymbolId> = None;
         let mut toggle_why = false;
         let mut toggle_measure = false;
+        let mut toggle_recorder = false;
+        let recorder_on = self.wb.live.recorder.open;
         let mut measure_rect: Option<egui::Rect> = None;
         let measure_on = self.wb.live.measure.on;
         let mut toggle_flow = false;
@@ -2059,7 +2243,11 @@ impl NovoApp {
         let mut clear_why = false;
         let mut follow: Option<SymbolId> = None;
         let why_mode = self.wb.live.why_mode;
-        let operators = self.wb.live.operate.list(project, page, poles);
+        let operators = self
+            .wb
+            .live
+            .operate
+            .list(project, page, &self.wb.live.poles, poles);
         let mut go_to: Option<PageId> = None;
         let mut place_feed = false;
         let mut add_supply = false;
@@ -2193,6 +2381,15 @@ impl NovoApp {
                     if measuring.clicked() {
                         toggle_measure = true;
                     }
+                    if ui
+                        .selectable_label(recorder_on, "Recorder")
+                        .on_hover_text(
+                            "A time chart of buttons, coils, contacts, lamps and motors, with two measuring cursors and a trigger",
+                        )
+                        .clicked()
+                    {
+                        toggle_recorder = true;
+                    }
                     if answer.is_some() && ui.small_button("Clear").clicked() {
                         clear_why = true;
                     }
@@ -2210,57 +2407,7 @@ impl NovoApp {
                     .auto_shrink([false, true])
                     .id_salt("live_operate")
                     .show(ui, |ui| {
-                        for op in operators.iter() {
-                            let response = ui.horizontal(|ui| {
-                                // The device name alone (-S1); the full tag is in the hover.
-                                let short = match op.label.rsplit_once('-') {
-                                    Some((_, name)) if !name.is_empty() => format!("-{name}"),
-                                    _ => op.label.clone(),
-                                };
-                                ui.label(short).on_hover_text(format!(
-                                    "{} · {} · {}",
-                                    op.label, op.kind, op.state
-                                ));
-                                // An explicit id: an id from the widget count shifts
-                                // when the lines above change, which drops a held press.
-                                let button = ui
-                                    .scope_builder(
-                                        egui::UiBuilder::new().id(egui::Id::new((
-                                            "live_operate_button",
-                                            op.symbol,
-                                        ))),
-                                        |ui| {
-                                            // Click and drag: a plain click sense stops counting
-                                            // as hands.pressed after egui's click delay (0.8 s), so a
-                                            // button held longer would spring back early.
-                                            ui.add(
-                                                egui::Button::new(op.action)
-                                                    .selected(op.active)
-                                                    .sense(egui::Sense::click_and_drag()),
-                                            )
-                                        },
-                                    )
-                                    .inner;
-                                if op.active {
-                                    ui.weak(op.state);
-                                }
-                                button
-                            })
-                            .inner;
-                            let tip = if op.momentary {
-                                "Hold the mouse button down; it springs back when you let go"
-                            } else {
-                                "Click to switch; it stays until you click again"
-                            };
-                            let response = response.on_hover_text(tip);
-                            if op.momentary {
-                                if response.is_pointer_button_down_on() {
-                                    hands.pressed = Some((op.symbol, 0));
-                                }
-                            } else if response.clicked() {
-                                hands.clicked = Some((op.symbol, 0, true));
-                            }
-                        }
+                        operate_rows(ui, &operators, &mut hands.pressed, &mut hands.clicked);
                     });
             }
             ui.horizontal(|ui| {
@@ -2375,6 +2522,7 @@ impl NovoApp {
             open_motor,
             toggle_why,
             toggle_measure,
+            toggle_recorder,
             measure_rect,
             reset_rect,
             toggle_flow,
@@ -2413,6 +2561,7 @@ impl NovoApp {
             open_motor,
             toggle_why,
             toggle_measure,
+            toggle_recorder,
             measure_rect,
             reset_rect,
             toggle_flow,
@@ -2432,6 +2581,7 @@ impl NovoApp {
             clicked,
             pressed,
             coil_clicked,
+            picked,
             pole_rect,
             coil_rect,
             output_rect,
@@ -2469,6 +2619,9 @@ impl NovoApp {
             }
         }
         // Draws again only when something changed; egui repaints on input.
+        if toggle_recorder {
+            self.toggle_recorder(ctx);
+        }
         if open_all {
             self.learn_signal("live_reset");
         }
@@ -2486,6 +2639,7 @@ impl NovoApp {
             || open_all
             || toggle_why
             || toggle_measure
+            || toggle_recorder
             || toggle_flow
             || asked.is_some()
             || follow.is_some()
@@ -2545,17 +2699,44 @@ impl NovoApp {
             self.wb.live.leave();
         }
         if open_all {
-            if let Some(doc) = self.backend.document() {
-                self.wb.live.reset_poles(doc.project());
-            }
-            self.wb.live.forced.clear();
-            self.wb.live.clock.reset();
-            self.wb.live.ctl.reset_state();
-            self.wb.live.cogs.reset();
+            self.live_reset();
         }
         if let Some((coil, output)) = coil_clicked {
             self.live_coil_clicked(coil, output);
         }
+        self.live_hold(ctx, pressed, driven);
+        if let Some((symbol, group, together)) = clicked
+            && !driven.contains(&symbol)
+        {
+            self.live_pole_clicked(symbol, group, together);
+        }
+        if let Some(symbol) = picked {
+            self.live_select(symbol);
+        }
+        self.controller_card(ctx, canvas);
+        self.defects_card(ctx, canvas);
+        self.measure_card(ctx, canvas);
+        self.protect_card(ctx, canvas);
+    }
+
+    /// Back to the plant at rest.
+    fn live_reset(&mut self) {
+        if let Some(doc) = self.backend.document() {
+            self.wb.live.reset_poles(doc.project());
+        }
+        self.wb.live.forced.clear();
+        self.wb.live.clock.reset();
+        self.wb.live.ctl.reset_state();
+        self.wb.live.cogs.reset();
+    }
+
+    /// Presses the button held this frame and lets it go when the mouse button comes up.
+    fn live_hold(
+        &mut self,
+        ctx: &egui::Context,
+        pressed: Option<(SymbolId, usize)>,
+        driven: &BTreeSet<SymbolId>,
+    ) {
         match pressed {
             Some((symbol, group)) if !driven.contains(&symbol) => {
                 self.live_pole_pressed(symbol, group);
@@ -2574,20 +2755,11 @@ impl NovoApp {
             }
             _ => {}
         }
-        if let Some((symbol, group, together)) = clicked
-            && !driven.contains(&symbol)
-        {
-            self.live_pole_clicked(symbol, group, together);
-        }
-        self.controller_card(ctx, canvas);
-        self.defects_card(ctx, canvas);
-        self.measure_card(ctx, canvas);
-        self.protect_card(ctx, canvas);
     }
 
     /// A click on a badge works the device and also selects it, as a click on the device does
     /// (AC-17: selecting devices in the live view is allowed).
-    fn live_select(&mut self, symbol: SymbolId) {
+    pub(super) fn live_select(&mut self, symbol: SymbolId) {
         if let Some(view) = self.canvas.schematic() {
             view.select_ids(&[novo_core::AnyId::Symbol(symbol)]);
         }
@@ -2627,10 +2799,35 @@ impl NovoApp {
         } else {
             self.wb.live.flip(symbol, group);
         }
+        // Pulling a fuse kills what it feeds: say so, and how to undo it (walk B5-69).
+        if let Some(doc) = self.backend.document()
+            && is_fuse(doc.project(), symbol)
+        {
+            let name = symbol_name(doc.project(), symbol);
+            let text = if self.wb.live.poles.is_closed(symbol, group) {
+                format!("{name} is back in")
+            } else {
+                format!(
+                    "{name} is pulled: what it feeds is dead. Double-click its dot to put it back"
+                )
+            };
+            self.message(Level::Info, text);
+        }
     }
 }
 
 /// A symbol's name for a tooltip: its device tag, else its library name.
+fn name_on_page(project: &Project, page: PageId, symbol: SymbolId) -> String {
+    project
+        .symbol(symbol)
+        .and_then(|s| s.device())
+        .and_then(|d| project.device(d))
+        .map_or_else(
+            || symbol_name(project, symbol),
+            |d| novo_canvas::model::drawn_tag(project, page, &d.tag),
+        )
+}
+
 fn symbol_name(project: &Project, symbol: SymbolId) -> String {
     let Some(s) = project.symbol(symbol) else {
         return String::new();
@@ -2647,7 +2844,9 @@ fn symbol_name(project: &Project, symbol: SymbolId) -> String {
 mod tests {
     mod dock_resize;
     mod hold;
+    mod planted;
     mod select;
+    mod stays_on;
 
     #[test]
     fn the_stop_button_drawn_in_two_rungs_moves_as_one_button() {
@@ -3114,6 +3313,11 @@ mod tests {
         let ops = operators(project, page, &pressed);
         assert_eq!((ops[0].state, ops[0].active), ("pressed", true));
         assert!(ops[0].momentary);
+        // B5-11: a contact that differs because of a defect is not a press.
+        let ops = operators_against(project, page, &rest, &pressed, &rest);
+        assert_eq!((ops[0].state, ops[0].active), ("released", false));
+        let shown = handle_poles(project, page, &rest, &pressed);
+        assert_eq!(shown.is_closed(start, 0), rest.is_closed(start, 0));
     }
 }
 

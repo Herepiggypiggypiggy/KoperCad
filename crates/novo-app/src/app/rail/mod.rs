@@ -29,6 +29,8 @@ pub(super) const WIDTH: f32 = 48.0;
 pub(super) const WIDTH_EXPANDED: f32 = 228.0;
 /// The height of one entry (a 24 pt icon with room around it).
 pub(super) const ENTRY: f32 = 34.0;
+/// The height of one entry of a rail too short for full ones.
+const ENTRY_COMPACT: f32 = 28.0;
 /// The side of the icon inside an entry.
 const ICON: f32 = 20.0;
 /// At most this many entries in one zone (design doc section 2, count test).
@@ -46,6 +48,10 @@ pub(super) struct Look {
     pub key: bool,
     /// The entry is as wide as its icon and word, not as the column.
     pub row: bool,
+    /// The height of the entry.
+    pub height: f32,
+    /// The bar is tight: paint the short word ([`bar_word`]).
+    pub short: bool,
 }
 
 impl Look {
@@ -54,7 +60,45 @@ impl Look {
             words: expanded,
             key: expanded,
             row: false,
+            height: ENTRY,
+            short: false,
         }
+    }
+}
+
+/// The word painted beside an icon when the bottom bar is too narrow for
+/// full names. The tooltip and the accessible name stay the full one.
+pub(super) fn bar_word(entry: &Entry, short: bool) -> &str {
+    match entry.id {
+        _ if !short => &entry.label,
+        "tool.place" => "Place",
+        "draw.text" => "Text",
+        "proposal.accept_all" => "Accept",
+        "draw.tidy" => "Tidy",
+        "xref.link" => "Link",
+        "macro.place" => "Macro",
+        "sim.live" => "Live",
+        "sim.faults" => "Faults",
+        "check.next_problem" => "Jump",
+        _ => &entry.label,
+    }
+}
+
+/// The entry height that lets `rail` stand in `free` points without
+/// scrolling: full when it fits, compact when it does not.
+pub(super) fn entry_height(rail: &Rail, free: f32) -> f32 {
+    let zones = [&rail.tools, &rail.assists, &rail.analysis, &rail.panels];
+    let rows: usize = zones.iter().map(|z| z.len()).sum();
+    let lines = zones
+        .iter()
+        .filter(|z| !z.is_empty())
+        .count()
+        .saturating_sub(1);
+    let need = rows as f32 * (ENTRY + 2.0) + lines as f32 * 9.0;
+    if need + foot_height(rail.history.len(), ENTRY) <= free {
+        ENTRY
+    } else {
+        ENTRY_COMPACT
     }
 }
 
@@ -111,6 +155,7 @@ pub(super) struct Entry {
 pub(super) struct Rail {
     pub tools: Vec<Entry>,
     pub assists: Vec<Entry>,
+    pub analysis: Vec<Entry>,
     pub panels: Vec<Entry>,
     pub history: Vec<Entry>,
 }
@@ -139,15 +184,15 @@ pub(super) struct Shown {
 
 /// The height of the foot: the expand button, the history entries and the
 /// hairline above them, with the spacing between.
-pub(super) fn foot_height(history: usize) -> f32 {
-    (history as f32 + 1.0) * (ENTRY + 2.0) + 9.0
+pub(super) fn foot_height(history: usize, entry: f32) -> f32 {
+    (history as f32 + 1.0) * (entry + 2.0) + 9.0
 }
 
 /// Splits the free area of the rail into the scrolling zones above and the
 /// foot below. The foot always gets its full height, so it never sits over
 /// the zones; the zones get what is left and scroll.
-fn split(free: Rect, history: usize) -> (Rect, Rect) {
-    let foot = foot_height(history).min(free.height());
+fn split(free: Rect, history: usize, entry: f32) -> (Rect, Rect) {
+    let foot = foot_height(history, entry).min(free.height());
     let foot_rect = Rect::from_min_max(egui::pos2(free.left(), free.bottom() - foot), free.max);
     let zones_rect = Rect::from_min_max(
         free.min,
@@ -202,6 +247,7 @@ pub(super) fn show(ui: &mut egui::Ui, rail: &Rail, expanded: &mut bool) -> Shown
             .tools
             .iter()
             .chain(&rail.assists)
+            .chain(&rail.analysis)
             .chain(&rail.panels)
             .chain(&rail.history)
             .any(|e| e.id == open && !e.flyout.is_empty())
@@ -236,7 +282,12 @@ pub(super) fn show(ui: &mut egui::Ui, rail: &Rail, expanded: &mut bool) -> Shown
             // what is left; the zones scroll rather than clip on a short
             // window.
             let free = ui.available_rect_before_wrap();
-            let (zones_rect, foot_rect) = split(free, rail.history.len());
+            let height = entry_height(rail, free.height());
+            let look = Look {
+                height,
+                ..Look::rail(*expanded)
+            };
+            let (zones_rect, foot_rect) = split(free, rail.history.len(), height);
             shown.zones = zones_rect;
             shown.foot = foot_rect;
             let mut used = 0.0;
@@ -249,7 +300,7 @@ pub(super) fn show(ui: &mut egui::Ui, rail: &Rail, expanded: &mut bool) -> Shown
                         egui::scroll_area::ScrollBarVisibility::VisibleWhenNeeded,
                     )
                     .show(ui, |ui| {
-                        let zones = [&rail.tools, &rail.assists, &rail.panels];
+                        let zones = [&rail.tools, &rail.assists, &rail.analysis, &rail.panels];
                         let mut first = true;
                         for zone in zones {
                             if zone.is_empty() {
@@ -264,12 +315,12 @@ pub(super) fn show(ui: &mut egui::Ui, rail: &Rail, expanded: &mut bool) -> Shown
                                 let (rect, clicked) = entry_button(
                                     ui,
                                     entry,
-                                    Look::rail(*expanded),
+                                    look,
                                     open.as_deref(),
                                     &mut order,
                                     &mut shown.asked,
                                 );
-                                used += ENTRY + 2.0;
+                                used += height + 2.0;
                                 if let Some(a) = entry.anchor {
                                     shown.spots.push((a, rect, clicked));
                                 }
@@ -320,7 +371,10 @@ pub(super) fn show(ui: &mut egui::Ui, rail: &Rail, expanded: &mut bool) -> Shown
                 let (_, clicked) = entry_button(
                     ui,
                     &toggle,
-                    Look::rail(*expanded),
+                    Look {
+                        height,
+                        ..Look::rail(*expanded)
+                    },
                     None,
                     &mut order,
                     &mut shown.asked,
@@ -332,7 +386,10 @@ pub(super) fn show(ui: &mut egui::Ui, rail: &Rail, expanded: &mut bool) -> Shown
                     let (rect, clicked) = entry_button(
                         ui,
                         entry,
-                        Look::rail(*expanded),
+                        Look {
+                            height,
+                            ..Look::rail(*expanded)
+                        },
                         open.as_deref(),
                         &mut order,
                         &mut shown.asked,
@@ -393,6 +450,7 @@ pub(super) fn is_flyout_row(rail: &Rail, id: &str) -> bool {
     rail.tools
         .iter()
         .chain(&rail.assists)
+        .chain(&rail.analysis)
         .chain(&rail.panels)
         .chain(&rail.history)
         .any(|e| e.flyout.iter().any(|f| f.id == id))
@@ -457,7 +515,7 @@ pub(super) fn entry_button(
         let text = if expanded {
             ui.painter()
                 .layout_no_wrap(
-                    entry.label.clone(),
+                    bar_word(entry, look.short).to_owned(),
                     egui::TextStyle::Button.resolve(ui.style()),
                     egui::Color32::PLACEHOLDER,
                 )
@@ -467,9 +525,9 @@ pub(super) fn entry_button(
         } else {
             0.0
         };
-        Vec2::new(ENTRY + text, ENTRY)
+        Vec2::new(ENTRY + text, look.height)
     } else {
-        Vec2::new(if expanded { width } else { ENTRY.min(width) }, ENTRY)
+        Vec2::new(if expanded { width } else { ENTRY.min(width) }, look.height)
     };
     let sense = if entry.enabled {
         Sense::click()
@@ -541,6 +599,9 @@ pub(super) fn entry_button(
                 Stroke::NONE,
             ));
         }
+        if entry.active && is_switch(entry.id) {
+            tick(painter, icon_rect.right_top());
+        }
         if let Some(badge) = entry.badge.filter(|b| b.count > 0) {
             badge_pill(painter, icon_rect.right_top(), badge, ui);
         }
@@ -557,7 +618,7 @@ pub(super) fn entry_button(
             painter.text(
                 egui::pos2(x, rect.center().y),
                 egui::Align2::LEFT_CENTER,
-                &entry.label,
+                bar_word(entry, look.short),
                 font,
                 text_color,
             );
@@ -594,7 +655,9 @@ pub(super) fn entry_button(
     let ask = !entry.flyout.is_empty()
         && entry.enabled
         && (response.secondary_clicked()
-            || (response.clicked() && (entry.active || opened || on_notch)));
+            || (response.clicked() && on_notch)
+            // A switch that is on is clicked to switch it off, not for its card.
+            || (response.clicked() && (entry.active || opened) && !is_switch(entry.id)));
     if ask {
         *asked = Some(entry.id);
     }
@@ -605,6 +668,25 @@ pub(super) fn entry_button(
         response.surrender_focus();
     }
     (rect, clicked)
+}
+
+/// Rows that switch a mode on and off. While on they carry a tick as well as
+/// the wash and the copper bar, so the state does not rest on colour.
+pub(super) fn is_switch(id: &str) -> bool {
+    id == "sim.live"
+}
+
+fn tick(painter: &egui::Painter, at: egui::Pos2) {
+    let pal = ui_palette();
+    let centre = at + Vec2::new(2.0, -1.0);
+    painter.circle_filled(centre, 6.0, pal.accent);
+    painter.text(
+        centre,
+        egui::Align2::CENTER_CENTER,
+        novo_theme::icons::CHECK,
+        egui::FontId::proportional(10.0),
+        pal.on_accent,
+    );
 }
 
 fn badge_pill(painter: &egui::Painter, at: egui::Pos2, badge: Badge, ui: &egui::Ui) {

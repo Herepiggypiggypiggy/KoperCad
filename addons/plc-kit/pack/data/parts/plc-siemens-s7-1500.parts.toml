@@ -1,0 +1,1063 @@
+# PLC module rows, Siemens S7-1500 and ET 200MP (schema: docs/parts/plc-modules.md).
+# Every technical value was read from the Siemens data sheet named in the row; nothing is estimated.
+# A value a data sheet does not state is left out. Lifecycle "phasing_out" is what the sheet marks as spare part.
+format = 1
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7511-1AK02-0AB0"
+type_number = "CPU 1511-1 PN"
+description = "SIMATIC S7-1500, CPU 1511-1 PN, central processing unit with work memory 150 KB for program and 1 MB for data, 1st interface: PROFINET IRT with 2-port switch"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "CPU"]
+dimensions = { width_mm = 35.0, height_mm = 147.0, depth_mm = 129.0 }
+data = { plc_role = "cpu", plc_family = "siemens-s7-1500", supply_current_a = 0.7, supply_voltage_v = 24.0, supply_current_max_a = 0.95, backplane_power_w = 5.5, backplane_supply_w = 10.0, power_loss_w = 5.7, max_ambient_c = 60.0, max_nodes = 128, max_modules = 32, bus_protocol = "profinet" }
+sources = { plc_role = "typed", plc_family = "typed", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_power_w = "maker_datasheet", backplane_supply_w = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", max_nodes = "maker_datasheet", max_modules = "maker_datasheet", bus_protocol = "maker_datasheet" }
+lifecycle = "phasing_out"
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7511-1AK02-0AB0 dated 5/20/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7511-1AK02-0AB0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7511-1AL03-0AB0"
+type_number = "CPU 1511-1 PN"
+description = "SIMATIC S7-1500, CPU 1511-1 PN, central processing unit with work memory 300 KB for program and 1.5 MB for data, 1st interface: PROFINET IRT with 2-port switch"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "CPU"]
+dimensions = { width_mm = 35.0, height_mm = 147.0, depth_mm = 129.0 }
+data = { plc_role = "cpu", plc_family = "siemens-s7-1500", supply_current_a = 0.56, supply_voltage_v = 24.0, supply_current_max_a = 0.9, backplane_power_w = 5.5, backplane_supply_w = 10.0, power_loss_w = 3.4, max_ambient_c = 60.0, max_nodes = 128, max_modules = 32, bus_protocol = "profinet" }
+sources = { plc_role = "typed", plc_family = "typed", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_power_w = "maker_datasheet", backplane_supply_w = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", max_nodes = "maker_datasheet", max_modules = "maker_datasheet", bus_protocol = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7511-1AL03-0AB0 dated 9/24/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7511-1AL03-0AB0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7511-1CK01-0AB0"
+type_number = "CPU 1511C-1 PN"
+description = "SIMATIC S7-1500 compact CPU CPU 1511C-1 PN, central processing unit with work memory 175 KB for program and 1 MB for data, 16 digital inputs, 16 digital outputs, 5 analog inputs"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "CPU"]
+dimensions = { width_mm = 85.0, height_mm = 147.0, depth_mm = 129.0 }
+data = { plc_role = "cpu", plc_family = "siemens-s7-1500", "plc.channels" = "DI16 DQ16 AI5 AQ2", supply_current_a = 0.8, supply_voltage_v = 24.0, supply_current_max_a = 1.0, backplane_power_w = 8.5, backplane_supply_w = 10.0, channel_current_a = 0.5, group_current_a = 8.0, power_loss_w = 11.8, max_ambient_c = 60.0, max_nodes = 128, max_modules = 32, bus_protocol = "profinet" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_power_w = "maker_datasheet", backplane_supply_w = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", max_nodes = "maker_datasheet", max_modules = "maker_datasheet", bus_protocol = "maker_datasheet" }
+lifecycle = "phasing_out"
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7511-1CK01-0AB0 dated 5/20/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7511-1CK01-0AB0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7511-1FK02-0AB0"
+type_number = "CPU 1511F-1 PN"
+description = "SIMATIC S7-1500F, CPU 1511F-1 PN, central processing unit with work memory 225 KB for program and 1 MB for data, 1st interface: PROFINET IRT with 2-port switch"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "fail-safe", "CPU"]
+dimensions = { width_mm = 35.0, height_mm = 147.0, depth_mm = 129.0 }
+data = { plc_role = "cpu", plc_family = "siemens-s7-1500", supply_current_a = 0.7, supply_voltage_v = 24.0, supply_current_max_a = 0.95, backplane_power_w = 5.5, backplane_supply_w = 10.0, power_loss_w = 5.7, max_ambient_c = 60.0, max_nodes = 128, max_modules = 32, bus_protocol = "profinet" }
+sources = { plc_role = "typed", plc_family = "typed", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_power_w = "maker_datasheet", backplane_supply_w = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", max_nodes = "maker_datasheet", max_modules = "maker_datasheet", bus_protocol = "maker_datasheet" }
+lifecycle = "phasing_out"
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7511-1FK02-0AB0 dated 10/2/2025: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7511-1FK02-0AB0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7511-1FL03-0AB0"
+type_number = "CPU 1511F-1 PN"
+description = "SIMATIC S7-1500F, CPU 1511F-1 PN, central processing unit with work memory 450 KB for program and 1.5 MB for data, 1st interface: PROFINET IRT with 2-port switch"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "fail-safe", "CPU"]
+dimensions = { width_mm = 35.0, height_mm = 147.0, depth_mm = 129.0 }
+data = { plc_role = "cpu", plc_family = "siemens-s7-1500", supply_current_a = 0.56, supply_voltage_v = 24.0, supply_current_max_a = 0.9, backplane_power_w = 5.5, backplane_supply_w = 10.0, power_loss_w = 3.4, max_ambient_c = 60.0, max_nodes = 128, max_modules = 32, bus_protocol = "profinet" }
+sources = { plc_role = "typed", plc_family = "typed", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_power_w = "maker_datasheet", backplane_supply_w = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", max_nodes = "maker_datasheet", max_modules = "maker_datasheet", bus_protocol = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7511-1FL03-0AB0 dated 5/20/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7511-1FL03-0AB0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7511-1TK01-0AB0"
+type_number = "CPU 1511T-1 PN"
+description = "SIMATIC S7-1500T, CPU 1511T-1 PN, central processing unit with work memory 225 KB for program and 1 MB for data, 1st interface: PROFINET IRT with 2-port switch"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "CPU"]
+dimensions = { width_mm = 35.0, height_mm = 147.0, depth_mm = 129.0 }
+data = { plc_role = "cpu", plc_family = "siemens-s7-1500", supply_current_a = 0.7, supply_voltage_v = 24.0, backplane_power_w = 5.5, backplane_supply_w = 10.0, power_loss_w = 5.7, max_ambient_c = 60.0, max_nodes = 128, max_modules = 32, bus_protocol = "profinet" }
+sources = { plc_role = "typed", plc_family = "typed", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", backplane_power_w = "maker_datasheet", backplane_supply_w = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", max_nodes = "maker_datasheet", max_modules = "maker_datasheet", bus_protocol = "maker_datasheet" }
+lifecycle = "phasing_out"
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7511-1TK01-0AB0 dated 7/1/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7511-1TK01-0AB0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7511-1UL03-0AB0"
+type_number = "CPU 1511TF-1 PN"
+description = "SIMATIC S7-1500T, CPU 1511TF-1 PN, central processing unit with work memory 450 KB for program and 1.5 MB for data, 1st interface: PROFINET IRT with 2-port switch"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "fail-safe", "CPU"]
+dimensions = { width_mm = 35.0, height_mm = 147.0, depth_mm = 129.0 }
+data = { plc_role = "cpu", plc_family = "siemens-s7-1500", supply_current_a = 0.56, supply_voltage_v = 24.0, supply_current_max_a = 0.94, backplane_power_w = 5.5, backplane_supply_w = 10.0, power_loss_w = 3.4, max_ambient_c = 60.0, max_nodes = 128, max_modules = 32, bus_protocol = "profinet" }
+sources = { plc_role = "typed", plc_family = "typed", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_power_w = "maker_datasheet", backplane_supply_w = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", max_nodes = "maker_datasheet", max_modules = "maker_datasheet", bus_protocol = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7511-1UL03-0AB0 dated 9/24/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7511-1UL03-0AB0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7513-1AL02-0AB0"
+type_number = "CPU 1513-1 PN"
+description = "SIMATIC S7-1500, CPU 1513-1 PN, central processing unit with work memory 300 KB for program and 1.5 MB for data, 1st interface: PROFINET IRT with 2-port switch"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "CPU"]
+dimensions = { width_mm = 35.0, height_mm = 147.0, depth_mm = 129.0 }
+data = { plc_role = "cpu", plc_family = "siemens-s7-1500", supply_current_a = 0.7, supply_voltage_v = 24.0, supply_current_max_a = 0.95, backplane_power_w = 5.5, backplane_supply_w = 10.0, power_loss_w = 5.7, max_ambient_c = 60.0, max_nodes = 128, max_modules = 32, bus_protocol = "profinet" }
+sources = { plc_role = "typed", plc_family = "typed", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_power_w = "maker_datasheet", backplane_supply_w = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", max_nodes = "maker_datasheet", max_modules = "maker_datasheet", bus_protocol = "maker_datasheet" }
+lifecycle = "phasing_out"
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7513-1AL02-0AB0 dated 12/8/2024: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7513-1AL02-0AB0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7513-1AM03-0AB0"
+type_number = "CPU 1513-1 PN"
+description = "SIMATIC S7-1500, CPU 1513-1 PN, central processing unit with work memory 600 KB for program and 2.5 MB for data, 1st interface: PROFINET IRT with 2-port switch"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "CPU"]
+dimensions = { width_mm = 35.0, height_mm = 147.0, depth_mm = 129.0 }
+data = { plc_role = "cpu", plc_family = "siemens-s7-1500", supply_current_a = 0.56, supply_voltage_v = 24.0, supply_current_max_a = 0.9, backplane_power_w = 5.5, backplane_supply_w = 10.0, power_loss_w = 3.4, max_ambient_c = 60.0, max_nodes = 128, max_modules = 32, bus_protocol = "profinet" }
+sources = { plc_role = "typed", plc_family = "typed", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_power_w = "maker_datasheet", backplane_supply_w = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", max_nodes = "maker_datasheet", max_modules = "maker_datasheet", bus_protocol = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7513-1AM03-0AB0 dated 9/24/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7513-1AM03-0AB0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7513-1FL02-0AB0"
+type_number = "CPU 1513F-1 PN"
+description = "SIMATIC S7-1500F, CPU 1513F-1 PN, central processing unit with work memory 450 KB for program and 1.5 MB for data, 1st interface: PROFINET IRT with 2-port switch"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "fail-safe", "CPU"]
+dimensions = { width_mm = 35.0, height_mm = 147.0, depth_mm = 129.0 }
+data = { plc_role = "cpu", plc_family = "siemens-s7-1500", supply_current_a = 0.7, supply_voltage_v = 24.0, supply_current_max_a = 0.95, backplane_power_w = 5.5, backplane_supply_w = 10.0, power_loss_w = 5.7, max_ambient_c = 60.0, max_nodes = 128, max_modules = 32, bus_protocol = "profinet" }
+sources = { plc_role = "typed", plc_family = "typed", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_power_w = "maker_datasheet", backplane_supply_w = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", max_nodes = "maker_datasheet", max_modules = "maker_datasheet", bus_protocol = "maker_datasheet" }
+lifecycle = "phasing_out"
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7513-1FL02-0AB0 dated 12/8/2024: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7513-1FL02-0AB0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7513-1FM03-0AB0"
+type_number = "CPU 1513F-1 PN"
+description = "SIMATIC S7-1500F, CPU 1513F-1 PN, central processing unit with work memory 900 KB for program and 2.5 MB for data, 1st interface: PROFINET IRT with 2-port switch"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "fail-safe", "CPU"]
+dimensions = { width_mm = 35.0, height_mm = 147.0, depth_mm = 129.0 }
+data = { plc_role = "cpu", plc_family = "siemens-s7-1500", supply_current_a = 0.56, supply_voltage_v = 24.0, supply_current_max_a = 0.9, backplane_power_w = 5.5, backplane_supply_w = 10.0, power_loss_w = 3.4, max_ambient_c = 60.0, max_nodes = 128, max_modules = 32, bus_protocol = "profinet" }
+sources = { plc_role = "typed", plc_family = "typed", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_power_w = "maker_datasheet", backplane_supply_w = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", max_nodes = "maker_datasheet", max_modules = "maker_datasheet", bus_protocol = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7513-1FM03-0AB0 dated 5/20/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7513-1FM03-0AB0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7513-1RM03-0AB0"
+type_number = "CPU 1513R-1 PN"
+description = "SIMATIC S7-1500R, CPU 1513R-1PN, central processing unit with work memory 600 KB for program and 2.5 MB for data, 1st interface: PROFINET RT with 2-port switch"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "CPU"]
+dimensions = { width_mm = 35.0, height_mm = 147.0, depth_mm = 129.0 }
+data = { plc_role = "cpu", plc_family = "siemens-s7-1500", supply_current_a = 0.56, supply_voltage_v = 24.0, supply_current_max_a = 0.87, backplane_power_w = 5.5, backplane_supply_w = 10.0, power_loss_w = 3.4, max_ambient_c = 60.0, max_nodes = 64, max_modules = 5, bus_protocol = "profinet" }
+sources = { plc_role = "typed", plc_family = "typed", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_power_w = "maker_datasheet", backplane_supply_w = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", max_nodes = "maker_datasheet", max_modules = "maker_datasheet", bus_protocol = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7513-1RM03-0AB0 dated 9/16/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7513-1RM03-0AB0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7515-2AM02-0AB0"
+type_number = "CPU 1515-2 PN"
+description = "SIMATIC S7-1500, CPU 1515-2 PN, central processing unit with work memory 500 KB for program and 3 MB for data, 1st interface: PROFINET IRT with 2-port switch"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "CPU"]
+dimensions = { width_mm = 70.0, height_mm = 147.0, depth_mm = 129.0 }
+data = { plc_role = "cpu", plc_family = "siemens-s7-1500", supply_current_a = 0.8, supply_voltage_v = 24.0, supply_current_max_a = 1.1, backplane_power_w = 6.2, backplane_supply_w = 12.0, power_loss_w = 6.3, max_ambient_c = 60.0, max_nodes = 256, max_modules = 32, bus_protocol = "profinet" }
+sources = { plc_role = "typed", plc_family = "typed", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_power_w = "maker_datasheet", backplane_supply_w = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", max_nodes = "maker_datasheet", max_modules = "maker_datasheet", bus_protocol = "maker_datasheet" }
+lifecycle = "phasing_out"
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7515-2AM02-0AB0 dated 7/31/2025: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7515-2AM02-0AB0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7515-2AN03-0AB0"
+type_number = "CPU 1515-2 PN"
+description = "SIMATIC S7-1500, CPU 1515-2 PN, central processing unit with work memory 1 MB for program and 4.5 MB for data, 1st interface: PROFINET IRT with 2-port switch"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "CPU"]
+dimensions = { width_mm = 70.0, height_mm = 147.0, depth_mm = 129.0 }
+data = { plc_role = "cpu", plc_family = "siemens-s7-1500", supply_current_a = 0.65, supply_voltage_v = 24.0, supply_current_max_a = 1.03, backplane_power_w = 6.2, backplane_supply_w = 12.0, power_loss_w = 3.6, max_ambient_c = 60.0, max_nodes = 256, max_modules = 32, bus_protocol = "profinet" }
+sources = { plc_role = "typed", plc_family = "typed", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_power_w = "maker_datasheet", backplane_supply_w = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", max_nodes = "maker_datasheet", max_modules = "maker_datasheet", bus_protocol = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7515-2AN03-0AB0 dated 9/24/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7515-2AN03-0AB0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7515-2FM02-0AB0"
+type_number = "CPU 1515F-2 PN"
+description = "SIMATIC S7-1500F, CPU 1515F-2 PN, central processing unit with work memory 750 KB for program and 3 MB for data, 1st interface: PROFINET IRT with 2-port switch"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "fail-safe", "CPU"]
+dimensions = { width_mm = 70.0, height_mm = 147.0, depth_mm = 129.0 }
+data = { plc_role = "cpu", plc_family = "siemens-s7-1500", supply_current_a = 0.8, supply_voltage_v = 24.0, supply_current_max_a = 1.1, backplane_power_w = 6.2, backplane_supply_w = 12.0, power_loss_w = 6.3, max_ambient_c = 60.0, max_nodes = 256, max_modules = 32, bus_protocol = "profinet" }
+sources = { plc_role = "typed", plc_family = "typed", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_power_w = "maker_datasheet", backplane_supply_w = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", max_nodes = "maker_datasheet", max_modules = "maker_datasheet", bus_protocol = "maker_datasheet" }
+lifecycle = "phasing_out"
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7515-2FM02-0AB0 dated 7/31/2025: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7515-2FM02-0AB0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7515-2TM01-0AB0"
+type_number = "CPU 1515T-2 PN"
+description = "SIMATIC S7-1500T, CPU 1515T-2 PN, central processing unit with work memory 750 KB for program and 3 MB for data, 1st interface: PROFINET IRT with 2-port switch, 2nd interface"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "CPU"]
+dimensions = { width_mm = 70.0, height_mm = 147.0, depth_mm = 129.0 }
+data = { plc_role = "cpu", plc_family = "siemens-s7-1500", supply_current_a = 0.8, supply_voltage_v = 24.0, backplane_power_w = 6.2, backplane_supply_w = 12.0, power_loss_w = 6.3, max_ambient_c = 60.0, max_nodes = 256, max_modules = 32, bus_protocol = "profinet" }
+sources = { plc_role = "typed", plc_family = "typed", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", backplane_power_w = "maker_datasheet", backplane_supply_w = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", max_nodes = "maker_datasheet", max_modules = "maker_datasheet", bus_protocol = "maker_datasheet" }
+lifecycle = "phasing_out"
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7515-2TM01-0AB0 dated 7/1/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7515-2TM01-0AB0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7516-3AN02-0AB0"
+type_number = "CPU 1516-3 PN/DP"
+description = "SIMATIC S7-1500, CPU 1516-3 PN/DP, central processing unit with work memory 1 MB for program and 5 MB for data, 1st interface: PROFINET IRT with 2-port switch"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "CPU"]
+dimensions = { width_mm = 70.0, height_mm = 147.0, depth_mm = 129.0 }
+data = { plc_role = "cpu", plc_family = "siemens-s7-1500", supply_current_a = 0.85, supply_voltage_v = 24.0, supply_current_max_a = 1.1, backplane_power_w = 6.7, backplane_supply_w = 12.0, power_loss_w = 7.0, max_ambient_c = 60.0, max_nodes = 256, max_modules = 32, bus_protocol = "profinet" }
+sources = { plc_role = "typed", plc_family = "typed", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_power_w = "maker_datasheet", backplane_supply_w = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", max_nodes = "maker_datasheet", max_modules = "maker_datasheet", bus_protocol = "maker_datasheet" }
+lifecycle = "phasing_out"
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7516-3AN02-0AB0 dated 4/18/2025: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7516-3AN02-0AB0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7516-3AP03-0AB0"
+type_number = "CPU 1516-3 PN/DP"
+description = "SIMATIC S7-1500, CPU 1516-3 PN/DP, central processing unit with 2 MB work memory for program and 7.5 MB for data 1st interface: PROFINET IRT with 2-port switch"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "CPU"]
+dimensions = { width_mm = 70.0, height_mm = 147.0, depth_mm = 129.0 }
+data = { plc_role = "cpu", plc_family = "siemens-s7-1500", supply_current_a = 0.69, supply_voltage_v = 24.0, supply_current_max_a = 1.08, backplane_power_w = 6.7, backplane_supply_w = 12.0, power_loss_w = 4.1, max_ambient_c = 60.0, max_nodes = 256, max_modules = 32, bus_protocol = "profinet" }
+sources = { plc_role = "typed", plc_family = "typed", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_power_w = "maker_datasheet", backplane_supply_w = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", max_nodes = "maker_datasheet", max_modules = "maker_datasheet", bus_protocol = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7516-3AP03-0AB0 dated 9/24/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7516-3AP03-0AB0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7516-3FN02-0AB0"
+type_number = "CPU 1516F-3 PN/DP"
+description = "SIMATIC S7-1500F, CPU 1516F-3 PN/DP, central processing unit with work memory 1.5 MB for program and 5 MB for data, 1st interface: PROFINET IRT with 2-port switch"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "fail-safe", "CPU"]
+dimensions = { width_mm = 70.0, height_mm = 147.0, depth_mm = 129.0 }
+data = { plc_role = "cpu", plc_family = "siemens-s7-1500", supply_current_a = 0.85, supply_voltage_v = 24.0, supply_current_max_a = 1.1, backplane_power_w = 6.7, backplane_supply_w = 12.0, power_loss_w = 7.0, max_ambient_c = 60.0, max_nodes = 256, max_modules = 32, bus_protocol = "profinet" }
+sources = { plc_role = "typed", plc_family = "typed", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_power_w = "maker_datasheet", backplane_supply_w = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", max_nodes = "maker_datasheet", max_modules = "maker_datasheet", bus_protocol = "maker_datasheet" }
+lifecycle = "phasing_out"
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7516-3FN02-0AB0 dated 7/31/2025: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7516-3FN02-0AB0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7517-3AP00-0AB0"
+type_number = "CPU 1517-3 PN/DP"
+description = "SIMATIC S7-1500, CPU 1517-3 PN/DP, central processing unit with work memory 2 MB for program and 8 MB for data, 1st interface: PROFINET IRT with 2-port switch"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "CPU"]
+dimensions = { width_mm = 175.0, height_mm = 147.0, depth_mm = 129.0 }
+data = { plc_role = "cpu", plc_family = "siemens-s7-1500", supply_current_a = 1.55, supply_voltage_v = 24.0, supply_current_max_a = 1.9, backplane_power_w = 30.0, backplane_supply_w = 12.0, power_loss_w = 24.0, max_ambient_c = 60.0, max_nodes = 512, max_modules = 32, bus_protocol = "profinet" }
+sources = { plc_role = "typed", plc_family = "typed", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_power_w = "maker_datasheet", backplane_supply_w = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", max_nodes = "maker_datasheet", max_modules = "maker_datasheet", bus_protocol = "maker_datasheet" }
+lifecycle = "phasing_out"
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7517-3AP00-0AB0 dated 5/21/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7517-3AP00-0AB0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7517-3AQ10-0AB0"
+type_number = "CPU 1517-3 PN"
+description = "SIMATIC S7-1500, CPU 1517-3 PN, central processing unit with 4 MB work memory for program and 50 MB for data, 1st interface: PROFINET IRT with 2-port switch"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "CPU"]
+dimensions = { width_mm = 175.0, height_mm = 147.0, depth_mm = 129.0 }
+data = { plc_role = "cpu", plc_family = "siemens-s7-1500", supply_current_a = 1.07, supply_voltage_v = 24.0, supply_current_max_a = 1.5, backplane_power_w = 30.0, backplane_supply_w = 12.0, power_loss_w = 13.6, max_ambient_c = 60.0, max_nodes = 512, max_modules = 32, bus_protocol = "profinet" }
+sources = { plc_role = "typed", plc_family = "typed", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_power_w = "maker_datasheet", backplane_supply_w = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", max_nodes = "maker_datasheet", max_modules = "maker_datasheet", bus_protocol = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7517-3AQ10-0AB0 dated 9/24/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7517-3AQ10-0AB0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7518-4AP00-0AB0"
+type_number = "CPU 1518-4 PN/DP"
+description = "SIMATIC S7-1500, CPU 1518-4 PN/DP, central processing unit with 6 MB work memory for program and 60 MB for data, 1st interface: PROFINET IRT with 2-port switch"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "CPU"]
+dimensions = { width_mm = 175.0, height_mm = 147.0, depth_mm = 129.0 }
+data = { plc_role = "cpu", plc_family = "siemens-s7-1500", supply_current_a = 1.55, supply_voltage_v = 24.0, backplane_power_w = 30.0, backplane_supply_w = 12.0, power_loss_w = 24.0, max_ambient_c = 60.0, max_nodes = 512, max_modules = 32, bus_protocol = "profinet" }
+sources = { plc_role = "typed", plc_family = "typed", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", backplane_power_w = "maker_datasheet", backplane_supply_w = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", max_nodes = "maker_datasheet", max_modules = "maker_datasheet", bus_protocol = "maker_datasheet" }
+lifecycle = "phasing_out"
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7518-4AP00-0AB0 dated 5/21/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7518-4AP00-0AB0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7518-4AX00-1AB0"
+type_number = "CPU 1518-4 PN/DP MFP"
+description = "SIMATIC S7-1500, CPU 1518-4 PN/DP MFP, central processing unit with C/C++ Runtime preinstalled, 6 MB work memory for program and 60 MB for data"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "CPU"]
+dimensions = { width_mm = 175.0, height_mm = 147.0, depth_mm = 129.0 }
+data = { plc_role = "cpu", plc_family = "siemens-s7-1500", supply_current_a = 1.7, supply_voltage_v = 24.0, supply_current_max_a = 2.0, backplane_power_w = 35.0, backplane_supply_w = 12.0, power_loss_w = 29.0, max_ambient_c = 60.0, max_nodes = 512, max_modules = 32, bus_protocol = "profinet" }
+sources = { plc_role = "typed", plc_family = "typed", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_power_w = "maker_datasheet", backplane_supply_w = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", max_nodes = "maker_datasheet", max_modules = "maker_datasheet", bus_protocol = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7518-4AX00-1AB0 dated 12/8/2024: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7518-4AX00-1AB0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6EP1332-4BA00"
+type_number = "PM 1507"
+description = "SIMATIC PM 1507/1AC/24VDC/3A SIMATIC PM 1507 24 V/3 A stabilized power supply for SIMATIC S7-1500 input: 120/230 V AC output: 24 V DC/3 A without Ex approval"
+letter_codes = ["T"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "power supply"]
+dimensions = { width_mm = 50.0, height_mm = 147.0, depth_mm = 129.0 }
+data = { plc_role = "psu", plc_family = "siemens-s7-1500", output_current_a = 3.0, output_voltage_v = 24.0, power_loss_w = 11.0 }
+sources = { plc_role = "typed", plc_family = "typed", output_current_a = "maker_datasheet", output_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6EP1332-4BA00 dated 8/29/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6EP1332-4BA00&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6EP1333-4BA00"
+type_number = "PM 1507"
+description = "SIMATIC PM 1507/1AC/24VDC/8A SIMATIC PM 1507 24 V/8 A stabilized power supply for SIMATIC S7-1500 input: 120/230 V AC output: 24 V DC/8 A without Ex approval"
+letter_codes = ["T"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "power supply"]
+dimensions = { width_mm = 75.0, height_mm = 147.0, depth_mm = 129.0 }
+data = { plc_role = "psu", plc_family = "siemens-s7-1500", output_current_a = 8.0, output_voltage_v = 24.0, power_loss_w = 21.0 }
+sources = { plc_role = "typed", plc_family = "typed", output_current_a = "maker_datasheet", output_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6EP1333-4BA00 dated 8/29/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6EP1333-4BA00&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7505-0KA00-0AB0"
+type_number = "PS 25W 24VDC"
+description = "SIMATIC S7-1500, System power supply PS 25W 24 V DC, supplies the backplane bus of the S7-1500 with operating voltage"
+letter_codes = ["T"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "power supply"]
+dimensions = { width_mm = 35.0, height_mm = 147.0, depth_mm = 129.0 }
+data = { plc_role = "psu", plc_family = "siemens-s7-1500", backplane_supply_w = 25.0, power_loss_w = 6.2, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", backplane_supply_w = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7505-0KA00-0AB0 dated 9/23/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7505-0KA00-0AB0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7505-0RA00-0AB0"
+type_number = "PS 60 W 24/48/60 V DC"
+description = "SIMATIC S7-1500, System power supply PS 60W 24/48/60 V DC, supplies the backplane bus of the S7-1500 with operating voltage"
+letter_codes = ["T"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "power supply"]
+dimensions = { width_mm = 70.0, height_mm = 147.0, depth_mm = 129.0 }
+data = { plc_role = "psu", plc_family = "siemens-s7-1500", backplane_supply_w = 60.0, power_loss_w = 12.0, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", backplane_supply_w = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7505-0RA00-0AB0 dated 9/23/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7505-0RA00-0AB0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7505-0RB00-0AB0"
+type_number = "PS 60 W 24/48/60 V DC HF"
+description = "SIMATIC S7-1500, System power supply with buffer functionality PS 60W 24/48/60V DC HF"
+letter_codes = ["T"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "power supply"]
+dimensions = { width_mm = 105.0, height_mm = 147.0, depth_mm = 129.0 }
+data = { plc_role = "psu", plc_family = "siemens-s7-1500", backplane_supply_w = 60.0, power_loss_w = 12.0, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", backplane_supply_w = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7505-0RB00-0AB0 dated 9/23/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7505-0RB00-0AB0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7507-0RA00-0AB0"
+type_number = "PS 60 W 120/230 V AC/DC"
+description = "SIMATIC S7-1500, system power supply PS 60W 120/230V AC/DC, supplies the backplane bus of S7-1500 with operating voltage"
+letter_codes = ["T"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "power supply"]
+dimensions = { width_mm = 70.0, height_mm = 147.0, depth_mm = 129.0 }
+data = { plc_role = "psu", plc_family = "siemens-s7-1500", backplane_supply_w = 60.0, power_loss_w = 12.0 }
+sources = { plc_role = "typed", plc_family = "typed", backplane_supply_w = "maker_datasheet", power_loss_w = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7507-0RA00-0AB0 dated 9/23/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7507-0RA00-0AB0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7521-1BH00-0AB0"
+type_number = "DI 16x24VDC HF"
+description = "SIMATIC S7-1500/ET 200MP, digital input module, DI 16x24 V DC HF (35 mm)"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "digital input module"]
+dimensions = { width_mm = 35.0, height_mm = 147.0, depth_mm = 129.0 }
+data = { plc_role = "di", plc_family = "siemens-s7-1500", "plc.channels" = "DI16", supply_current_a = 0.02, supply_voltage_v = 24.0, supply_current_max_a = 0.02, backplane_power_w = 1.1, power_loss_w = 2.6, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_power_w = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+accessories = [{ part = { manufacturer = "Siemens", order_number = "6ES7592-1BM00-0XB0" }, quantity = 1 }]
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7521-1BH00-0AB0 dated 10/23/2025: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7521-1BH00-0AB0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7521-1BH10-0AA0"
+type_number = "DI 16 x 24 V DC BA"
+description = "SIMATIC S7-1500/ET 200MP, digital input module, DI 16x24 V DC BA (25 mm)"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "digital input module"]
+dimensions = { width_mm = 25.0, height_mm = 147.0, depth_mm = 129.0 }
+data = { plc_role = "di", plc_family = "siemens-s7-1500", "plc.channels" = "DI16", backplane_power_w = 1.05, power_loss_w = 1.8, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_power_w = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7521-1BH10-0AA0 dated 10/23/2025: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7521-1BH10-0AA0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7521-1BH50-0AA0"
+type_number = "DI 16x24VDC SRC BA"
+description = "SIMATIC S7-1500/ET 200MP, digital input module, DI 16x24 V DC SRC BA (35 mm)"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "digital input module"]
+dimensions = { width_mm = 35.0, height_mm = 147.0, depth_mm = 129.0 }
+data = { plc_role = "di", plc_family = "siemens-s7-1500", "plc.channels" = "DI16", backplane_power_w = 0.9, power_loss_w = 2.8, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_power_w = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+accessories = [{ part = { manufacturer = "Siemens", order_number = "6ES7592-1BM00-0XB0" }, quantity = 1 }]
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7521-1BH50-0AA0 dated 10/23/2025: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7521-1BH50-0AA0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7521-1BL00-0AB0"
+type_number = "DI 32x24VDC HF"
+description = "SIMATIC S7-1500/ET 200MP, digital input module, DI 32x24 V DC HF (35 mm)"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "digital input module"]
+dimensions = { width_mm = 35.0, height_mm = 147.0, depth_mm = 129.0 }
+data = { plc_role = "di", plc_family = "siemens-s7-1500", "plc.channels" = "DI32", supply_current_a = 0.04, supply_voltage_v = 24.0, supply_current_max_a = 0.04, backplane_power_w = 1.1, power_loss_w = 4.2, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_power_w = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+accessories = [{ part = { manufacturer = "Siemens", order_number = "6ES7592-1BM00-0XB0" }, quantity = 1 }]
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7521-1BL00-0AB0 dated 10/23/2025: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7521-1BL00-0AB0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7521-1BL10-0AA0"
+type_number = "DI 32x24VDC BA"
+description = "SIMATIC S7-1500/ET 200MP, digital input module, DI 32x24 V DC BA (25 mm)"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "digital input module"]
+dimensions = { width_mm = 25.0, height_mm = 147.0, depth_mm = 129.0 }
+data = { plc_role = "di", plc_family = "siemens-s7-1500", "plc.channels" = "DI32", backplane_power_w = 1.05, power_loss_w = 3.0, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_power_w = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7521-1BL10-0AA0 dated 10/23/2025: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7521-1BL10-0AA0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7521-1FH00-0AA0"
+type_number = "DI 16x230VAC BA"
+description = "SIMATIC S7-1500/ET 200MP, digital input module, DI 16x230 V AC BA (35 mm)"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "digital input module"]
+dimensions = { width_mm = 35.0, height_mm = 147.0, depth_mm = 129.0 }
+data = { plc_role = "di", plc_family = "siemens-s7-1500", "plc.channels" = "DI16", backplane_power_w = 1.0, power_loss_w = 4.9, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_power_w = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+accessories = [{ part = { manufacturer = "Siemens", order_number = "6ES7592-1BM00-0XB0" }, quantity = 1 }]
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7521-1FH00-0AA0 dated 3/13/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7521-1FH00-0AA0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7521-7EH00-0AB0"
+type_number = "DI 16x24 ... 125 V UC HF"
+description = "SIMATIC S7-1500/ET 200MP, digital input module, DI 16 x 24...125 V UC HF (35 mm)"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "digital input module"]
+dimensions = { width_mm = 35.0, height_mm = 147.0, depth_mm = 129.0 }
+data = { plc_role = "di", plc_family = "siemens-s7-1500", "plc.channels" = "DI16", backplane_power_w = 1.2, power_loss_w = 2.2, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_power_w = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+accessories = [{ part = { manufacturer = "Siemens", order_number = "6ES7592-1BM00-0XB0" }, quantity = 1 }]
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7521-7EH00-0AB0 dated 9/24/2025: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7521-7EH00-0AB0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7522-1BF00-0AB0"
+type_number = "DQ 8x24VDC/2A HF"
+description = "SIMATIC S7-1500/ET 200MP, digital output module, DQ 8x24 V DC/2 A HF (35 mm)"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "digital output module"]
+dimensions = { width_mm = 35.0, height_mm = 147.0, depth_mm = 129.0 }
+data = { plc_role = "dq", plc_family = "siemens-s7-1500", "plc.channels" = "DQ8", supply_current_a = 0.04, supply_voltage_v = 24.0, supply_current_max_a = 0.04, backplane_power_w = 0.9, channel_current_a = 2.0, group_current_a = 8.0, power_loss_w = 5.6 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_power_w = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", power_loss_w = "maker_datasheet" }
+accessories = [{ part = { manufacturer = "Siemens", order_number = "6ES7592-1BM00-0XB0" }, quantity = 1 }]
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7522-1BF00-0AB0 dated 10/23/2025: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7522-1BF00-0AB0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7522-1BH01-0AB0"
+type_number = "DQ 16x24VDC/0.5A HF"
+description = "SIMATIC S7-1500/ET 200MP, digital output module, DQ 16x24 V DC/0.5 A HF (35 mm)"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "digital output module"]
+dimensions = { width_mm = 35.0, height_mm = 147.0, depth_mm = 129.0 }
+data = { plc_role = "dq", plc_family = "siemens-s7-1500", "plc.channels" = "DQ16", supply_current_a = 0.03, supply_voltage_v = 24.0, supply_current_max_a = 0.03, backplane_power_w = 1.1, channel_current_a = 0.5, group_current_a = 4.0, power_loss_w = 2.0, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_power_w = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+accessories = [{ part = { manufacturer = "Siemens", order_number = "6ES7592-1BM00-0XB0" }, quantity = 1 }]
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7522-1BH01-0AB0 dated 10/23/2025: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7522-1BH01-0AB0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7522-1BH10-0AA0"
+type_number = "DQ 16x24VDC/0.5A BA"
+description = "SIMATIC S7-1500/ET 200MP, digital output module, DQ 16x24 V DC/0.5 A BA (25 mm)"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "digital output module"]
+dimensions = { width_mm = 25.0, height_mm = 147.0, depth_mm = 129.0 }
+data = { plc_role = "dq", plc_family = "siemens-s7-1500", "plc.channels" = "DQ16", supply_current_a = 0.03, supply_voltage_v = 24.0, supply_current_max_a = 0.03, backplane_power_w = 1.15, channel_current_a = 0.5, group_current_a = 4.0, power_loss_w = 2.2 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_power_w = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", power_loss_w = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7522-1BH10-0AA0 dated 2/26/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7522-1BH10-0AA0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7522-1BL01-0AB0"
+type_number = "DQ 32x24VDC/0.5A HF"
+description = "SIMATIC S7-1500/ET 200MP, digital output module, DQ 32x24 V DC/0.5 A HF (35 mm)"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "digital output module"]
+dimensions = { width_mm = 35.0, height_mm = 147.0, depth_mm = 129.0 }
+data = { plc_role = "dq", plc_family = "siemens-s7-1500", "plc.channels" = "DQ32", supply_current_a = 0.06, supply_voltage_v = 24.0, supply_current_max_a = 0.06, backplane_power_w = 1.1, channel_current_a = 0.5, group_current_a = 4.0, power_loss_w = 3.5 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_power_w = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", power_loss_w = "maker_datasheet" }
+accessories = [{ part = { manufacturer = "Siemens", order_number = "6ES7592-1BM00-0XB0" }, quantity = 1 }]
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7522-1BL01-0AB0 dated 10/23/2025: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7522-1BL01-0AB0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7522-1BL10-0AA0"
+type_number = "DQ 32x24VDC/0.5A BA"
+description = "SIMATIC S7-1500/ET 200MP, digital output module, DQ 32x24 V DC/0.5 A BA (25 mm)"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "digital output module"]
+dimensions = { width_mm = 25.0, height_mm = 147.0, depth_mm = 129.0 }
+data = { plc_role = "dq", plc_family = "siemens-s7-1500", "plc.channels" = "DQ32", supply_current_a = 0.06, supply_voltage_v = 24.0, supply_current_max_a = 0.06, backplane_power_w = 1.15, channel_current_a = 0.5, group_current_a = 4.0, power_loss_w = 3.8 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_power_w = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", power_loss_w = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7522-1BL10-0AA0 dated 10/23/2025: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7522-1BL10-0AA0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7522-5EH00-0AB0"
+type_number = "DQ 16x24 ... 48 V UC/125 V DC/0.5 A ST"
+description = "SIMATIC S7-1500/ET 200MP, digital output module, DQ 16x24...48 V UC/125 V DC/0.5 A ST (35 mm)"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "digital output module"]
+dimensions = { width_mm = 35.0, height_mm = 147.0, depth_mm = 129.0 }
+data = { plc_role = "dq", plc_family = "siemens-s7-1500", "plc.channels" = "DQ16", backplane_power_w = 2.0, channel_current_a = 0.5, group_current_a = 0.5, power_loss_w = 3.8, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_power_w = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+accessories = [{ part = { manufacturer = "Siemens", order_number = "6ES7592-1BM00-0XB0" }, quantity = 1 }]
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7522-5EH00-0AB0 dated 4/7/2025: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7522-5EH00-0AB0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7522-5FF00-0AB0"
+type_number = "DQ 8x230 V AC/2A ST (triac)"
+description = "SIMATIC S7-1500/ET 200MP, digital output module, DQ 8x230 V AC/2 A ST (triac) (35 mm)"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "digital output module"]
+dimensions = { width_mm = 35.0, height_mm = 147.0, depth_mm = 129.0 }
+data = { plc_role = "dq", plc_family = "siemens-s7-1500", "plc.channels" = "DQ8", backplane_power_w = 0.9, channel_current_a = 2.0, group_current_a = 2.0, power_loss_w = 10.8, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_power_w = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+accessories = [{ part = { manufacturer = "Siemens", order_number = "6ES7592-1BM00-0XB0" }, quantity = 1 }]
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7522-5FF00-0AB0 dated 3/13/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7522-5FF00-0AB0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7522-5FH00-0AB0"
+type_number = "DQ 16x230VAC/1A ST (Triac)"
+description = "SIMATIC S7-1500/ET 200MP, digital output module, DQ 16x230 V AC/1 A ST (triac) (35 mm)"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "digital output module"]
+dimensions = { width_mm = 35.0, height_mm = 147.0, depth_mm = 129.0 }
+data = { plc_role = "dq", plc_family = "siemens-s7-1500", "plc.channels" = "DQ16", backplane_power_w = 1.2, channel_current_a = 1.0, group_current_a = 2.0, power_loss_w = 11.1, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_power_w = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+accessories = [{ part = { manufacturer = "Siemens", order_number = "6ES7592-1BM00-0XB0" }, quantity = 1 }]
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7522-5FH00-0AB0 dated 3/13/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7522-5FH00-0AB0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7522-5HF00-0AB0"
+type_number = "DQ 8x230 V AC/5 A ST (relay)"
+description = "SIMATIC S7-1500/ET 200MP, digital output module, DQ 8x230 V AC/5 A ST (relay) (35 mm)"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "digital output module"]
+dimensions = { width_mm = 35.0, height_mm = 147.0, depth_mm = 129.0 }
+data = { plc_role = "dq", plc_family = "siemens-s7-1500", "plc.channels" = "RO8", supply_current_a = 0.08, supply_voltage_v = 24.0, supply_current_max_a = 0.08, backplane_power_w = 0.8, channel_current_a = 5.0, group_current_a = 8.0, power_loss_w = 5.0, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_power_w = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+accessories = [{ part = { manufacturer = "Siemens", order_number = "6ES7592-1BM00-0XB0" }, quantity = 1 }]
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7522-5HF00-0AB0 dated 10/23/2025: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7522-5HF00-0AB0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7522-5HH00-0AB0"
+type_number = "DQ 16x 230 V AC/2 A ST (relay)"
+description = "SIMATIC S7-1500/ET 200MP, digital output module, DQ 16x230 V AC/2 A ST (relay) (35 mm)"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "digital output module"]
+dimensions = { width_mm = 35.0, height_mm = 147.0, depth_mm = 129.0 }
+data = { plc_role = "dq", plc_family = "siemens-s7-1500", "plc.channels" = "RO16", supply_current_a = 0.185, supply_voltage_v = 24.0, supply_current_max_a = 0.185, backplane_power_w = 0.8, channel_current_a = 2.0, group_current_a = 4.0, power_loss_w = 5.0, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_power_w = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+accessories = [{ part = { manufacturer = "Siemens", order_number = "6ES7592-1BM00-0XB0" }, quantity = 1 }]
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7522-5HH00-0AB0 dated 12/1/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7522-5HH00-0AB0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7531-7KF00-0AB0"
+type_number = "AI 8xU/I/RTD/TC ST"
+description = "SIMATIC S7-1500/ET 200MP, analog input module, AI 8xU/I/RTD/TC ST (35 mm)"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "analog input module"]
+dimensions = { width_mm = 35.0, height_mm = 147.0, depth_mm = 129.0 }
+data = { plc_role = "ai", plc_family = "siemens-s7-1500", "plc.channels" = "AI8", supply_current_a = 0.25, supply_voltage_v = 24.0, supply_current_max_a = 0.25, backplane_power_w = 0.7, power_loss_w = 2.1, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_power_w = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+accessories = [{ part = { manufacturer = "Siemens", order_number = "6ES7592-1BM00-0XB0" }, quantity = 1 }]
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7531-7KF00-0AB0 dated 11/5/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7531-7KF00-0AB0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7531-7MH00-0AB0"
+type_number = "AI 16xI BA"
+description = "SIMATIC S7-1500/ET 200MP, analog input module, AI 16xI BA (35 mm)"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "analog input module"]
+dimensions = { width_mm = 35.0, height_mm = 147.0, depth_mm = 129.0 }
+data = { plc_role = "ai", plc_family = "siemens-s7-1500", "plc.channels" = "AI16", supply_current_a = 0.0, supply_voltage_v = 24.0, supply_current_max_a = 0.0, backplane_power_w = 0.85, power_loss_w = 1.2, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_power_w = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+accessories = [{ part = { manufacturer = "Siemens", order_number = "6ES7592-1BM00-0XB0" }, quantity = 1 }]
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7531-7MH00-0AB0 dated 11/5/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7531-7MH00-0AB0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7531-7NF00-0AB0"
+type_number = "AI 8xU/I HF"
+description = "SIMATIC S7-1500/ET 200MP, analog input module, AI 8xU/I HF (35 mm)"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "analog input module"]
+dimensions = { width_mm = 35.0, height_mm = 147.0, depth_mm = 129.0 }
+data = { plc_role = "ai", plc_family = "siemens-s7-1500", "plc.channels" = "AI8", supply_current_a = 0.05, supply_voltage_v = 24.0, supply_current_max_a = 0.05, backplane_power_w = 0.85, power_loss_w = 1.9, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_power_w = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+accessories = [{ part = { manufacturer = "Siemens", order_number = "6ES7592-1BM00-0XB0" }, quantity = 1 }]
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7531-7NF00-0AB0 dated 10/23/2025: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7531-7NF00-0AB0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7531-7NF10-0AB0"
+type_number = "AI 8xU/I HS"
+description = "SIMATIC S7-1500/ET 200MP, analog input module, AI 8xU/I AS (35 mm)"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "analog input module"]
+dimensions = { width_mm = 35.0, height_mm = 147.0, depth_mm = 129.0 }
+data = { plc_role = "ai", plc_family = "siemens-s7-1500", "plc.channels" = "AI8", supply_current_a = 0.24, supply_voltage_v = 24.0, supply_current_max_a = 0.24, backplane_power_w = 0.75, power_loss_w = 2.6, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_power_w = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+accessories = [{ part = { manufacturer = "Siemens", order_number = "6ES7592-1BM00-0XB0" }, quantity = 1 }]
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7531-7NF10-0AB0 dated 11/5/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7531-7NF10-0AB0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7531-7PF00-0AB0"
+type_number = "AI 8xU/R/RTD/TC HF"
+description = "SIMATIC S7-1500/ET 200MP, analog input module, AI 8 X U/R/RTD/TC HF (35 mm)"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "analog input module"]
+dimensions = { width_mm = 35.0, height_mm = 147.0, depth_mm = 129.0 }
+data = { plc_role = "ai", plc_family = "siemens-s7-1500", "plc.channels" = "AI8", supply_current_a = 0.055, supply_voltage_v = 24.0, supply_current_max_a = 0.055, backplane_power_w = 0.85, power_loss_w = 1.9, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_power_w = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+accessories = [{ part = { manufacturer = "Siemens", order_number = "6ES7592-1BM00-0XB0" }, quantity = 1 }]
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7531-7PF00-0AB0 dated 11/5/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7531-7PF00-0AB0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7531-7QD00-0AB0"
+type_number = "AI 4xU/I/RTD/TC ST"
+description = "SIMATIC S7-1500/ET 200MP, analog input module, AI 4xU/I/RTD/TC ST (25 mm)"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "analog input module"]
+dimensions = { width_mm = 25.0, height_mm = 147.0, depth_mm = 129.0 }
+data = { plc_role = "ai", plc_family = "siemens-s7-1500", "plc.channels" = "AI4", supply_current_a = 0.165, supply_voltage_v = 24.0, supply_current_max_a = 0.165, backplane_power_w = 0.45, power_loss_w = 1.6, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_power_w = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7531-7QD00-0AB0 dated 11/5/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7531-7QD00-0AB0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7531-7QF00-0AB0"
+type_number = "AI 8xU/I/R/RTD BA"
+description = "SIMATIC S7-1500/ET 200MP, analog input module, AI 8xU/I/R/RTD BA (35 mm)"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "analog input module"]
+dimensions = { width_mm = 35.0, height_mm = 147.0, depth_mm = 129.0 }
+data = { plc_role = "ai", plc_family = "siemens-s7-1500", "plc.channels" = "AI8", supply_current_a = 0.0, supply_voltage_v = 24.0, supply_current_max_a = 0.0, backplane_power_w = 0.85, power_loss_w = 0.9, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_power_w = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+accessories = [{ part = { manufacturer = "Siemens", order_number = "6ES7592-1BM00-0XB0" }, quantity = 1 }]
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7531-7QF00-0AB0 dated 11/5/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7531-7QF00-0AB0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7532-5HD00-0AB0"
+type_number = "AQ 4xU/I ST"
+description = "SIMATIC S7-1500/ET 200MP, analog output module, AQ 4xU/I ST (35 mm)"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "analog output module"]
+dimensions = { width_mm = 35.0, height_mm = 147.0, depth_mm = 129.0 }
+data = { plc_role = "ao", plc_family = "siemens-s7-1500", "plc.channels" = "AQ4", supply_current_a = 0.19, supply_voltage_v = 24.0, supply_current_max_a = 0.19, backplane_power_w = 0.6, power_loss_w = 4.0, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_power_w = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+accessories = [{ part = { manufacturer = "Siemens", order_number = "6ES7592-1BM00-0XB0" }, quantity = 1 }]
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7532-5HD00-0AB0 dated 11/5/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7532-5HD00-0AB0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7532-5HF00-0AB0"
+type_number = "AQ 8xU/I HS"
+description = "SIMATIC S7-1500/ET 200MP, analog output module, AQ 8xU/I AS (35 mm)"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "analog output module"]
+dimensions = { width_mm = 35.0, height_mm = 147.0, depth_mm = 129.0 }
+data = { plc_role = "ao", plc_family = "siemens-s7-1500", "plc.channels" = "AQ8", supply_current_a = 0.32, supply_voltage_v = 24.0, supply_current_max_a = 0.32, backplane_power_w = 1.15, power_loss_w = 7.0, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_power_w = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+accessories = [{ part = { manufacturer = "Siemens", order_number = "6ES7592-1BM00-0XB0" }, quantity = 1 }]
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7532-5HF00-0AB0 dated 11/5/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7532-5HF00-0AB0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7532-5NB00-0AB0"
+type_number = "AQ 2xU/I ST"
+description = "SIMATIC S7-1500/ET 200MP, analog output module, AQ 2xU/I ST (25 mm)"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "analog output module"]
+dimensions = { width_mm = 25.0, height_mm = 147.0, depth_mm = 129.0 }
+data = { plc_role = "ao", plc_family = "siemens-s7-1500", "plc.channels" = "AQ2", supply_current_a = 0.11, supply_voltage_v = 24.0, supply_current_max_a = 0.11, backplane_power_w = 0.65, power_loss_w = 2.7, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_power_w = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7532-5NB00-0AB0 dated 10/23/2025: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7532-5NB00-0AB0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7532-5ND00-0AB0"
+type_number = "AQ 4xU/I HF"
+description = "SIMATIC S7-1500/ET 200MP, analog output module, AQ 4xU/I HF (35 mm)"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "analog output module"]
+dimensions = { width_mm = 35.0, height_mm = 147.0, depth_mm = 129.0 }
+data = { plc_role = "ao", plc_family = "siemens-s7-1500", "plc.channels" = "AQ4", supply_current_a = 0.16, supply_voltage_v = 24.0, supply_current_max_a = 0.16, backplane_power_w = 0.95, power_loss_w = 5.0, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_power_w = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+accessories = [{ part = { manufacturer = "Siemens", order_number = "6ES7592-1BM00-0XB0" }, quantity = 1 }]
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7532-5ND00-0AB0 dated 10/23/2025: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7532-5ND00-0AB0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7523-1BL00-0AA0"
+type_number = "DI 16x24VDC / DQ16x24VDC/0.5A BA"
+description = "SIMATIC S7-1500/ET 200MP, digital input/output module, DI 16x24 V DC/DQ 16x24 V DC/0.5 A BA (25 mm)"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "digital/analog or technology module"]
+dimensions = { width_mm = 25.0, height_mm = 147.0, depth_mm = 129.0 }
+data = { plc_role = "mixed_io", plc_family = "siemens-s7-1500", "plc.channels" = "DI16 DQ16", supply_current_a = 0.03, supply_voltage_v = 24.0, supply_current_max_a = 0.03, backplane_power_w = 1.1, channel_current_a = 0.5, group_current_a = 4.0, power_loss_w = 3.45, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_power_w = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7523-1BL00-0AA0 dated 10/23/2025: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7523-1BL00-0AA0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7534-7QE00-0AB0"
+type_number = "AI 4xU/I/RTD/TC /AQ 2xU/I ST"
+description = "SIMATIC S7-1500/ET 200MP, analog input/output module, AI 4x U/I/RTD/TC / AQ 2x U/I ST (25 mm)"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "digital/analog or technology module"]
+dimensions = { width_mm = 25.0, height_mm = 147.0, depth_mm = 129.0 }
+data = { plc_role = "mixed_io", plc_family = "siemens-s7-1500", "plc.channels" = "AI4 AQ2", supply_current_a = 0.2, supply_voltage_v = 24.0, supply_current_max_a = 0.2, backplane_power_w = 0.7, power_loss_w = 3.3, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_power_w = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7534-7QE00-0AB0 dated 10/23/2025: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7534-7QE00-0AB0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7550-1AA00-0AB0"
+type_number = "TM Count 2x24V"
+description = "SIMATIC S7-1500, TM count 2x24 V counter module, 2 channels for 24 V incremental encoder or incremental position encoder 3 DI, 2 DQ per channel"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "digital/analog or technology module"]
+dimensions = { width_mm = 35.0, height_mm = 147.0, depth_mm = 129.0 }
+data = { plc_role = "mixed_io", plc_family = "siemens-s7-1500", "plc.channels" = "DI6 DQ4", supply_current_a = 0.075, supply_voltage_v = 24.0, supply_current_max_a = 0.075, backplane_power_w = 1.3, channel_current_a = 0.5, power_loss_w = 4.0, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_power_w = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+lifecycle = "phasing_out"
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7550-1AA00-0AB0 dated 10/23/2025: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7550-1AA00-0AB0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7550-1AA01-0AB0"
+type_number = "TM Count 2x24V"
+description = "SIMATIC S7-1500, TM count 2x 24 V counter module, 2 channels for 24 V incremental encoder or pulse encoder, 3 DI, 2 DQ per channel"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "digital/analog or technology module"]
+dimensions = { width_mm = 35.0, height_mm = 147.0, depth_mm = 129.0 }
+data = { plc_role = "mixed_io", plc_family = "siemens-s7-1500", "plc.channels" = "DI6 DQ4", supply_current_a = 0.075, supply_voltage_v = 24.0, supply_current_max_a = 0.075, backplane_power_w = 1.3, channel_current_a = 0.5, power_loss_w = 4.0, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_power_w = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7550-1AA01-0AB0 dated 10/2/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7550-1AA01-0AB0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7551-1AB00-0AB0"
+type_number = "TM PosInput 2"
+description = "SIMATIC S7-1500, TM PosInput 2 counter and position detection module for RS-422 incremental encoder or SSI absolute encoder, 2 channels, 2 DI, 2 DQ per channel"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "digital/analog or technology module"]
+dimensions = { width_mm = 35.0, height_mm = 147.0, depth_mm = 129.0 }
+data = { plc_role = "mixed_io", plc_family = "siemens-s7-1500", "plc.channels" = "DI4 DQ4", supply_current_a = 0.075, supply_voltage_v = 24.0, supply_current_max_a = 0.075, backplane_power_w = 1.3, channel_current_a = 0.5, power_loss_w = 5.5, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_power_w = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+lifecycle = "phasing_out"
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7551-1AB00-0AB0 dated 7/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7551-1AB00-0AB0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7551-1AB01-0AB0"
+type_number = "TM PosInput 2"
+description = "SIMATIC S7-1500, TM PosInput 2 counter and position detection module for RS- 422 incremental encoder or SSI absolute encoder, 2 channels, 2 DI, 2 DQ per channel"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "digital/analog or technology module"]
+dimensions = { width_mm = 35.0, height_mm = 147.0, depth_mm = 129.0 }
+data = { plc_role = "mixed_io", plc_family = "siemens-s7-1500", "plc.channels" = "DI4 DQ4", supply_current_a = 0.075, supply_voltage_v = 24.0, supply_current_max_a = 0.075, backplane_power_w = 1.3, channel_current_a = 0.5, power_loss_w = 5.5, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_power_w = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7551-1AB01-0AB0 dated 10/2/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7551-1AB01-0AB0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7526-1BH00-0AB0"
+type_number = "F-DI 16x24VDC"
+description = "SIMATIC S7-1500, F digital input module, F-DI 16x 24 V DC PROFIsafe; 35 mm width; up to PL E (ISO 13849-1)/ SIL 3 (IEC 61508)"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "fail-safe", "fail-safe module"]
+dimensions = { width_mm = 35.0, height_mm = 147.0, depth_mm = 129.0 }
+data = { plc_role = "safety", plc_family = "siemens-s7-1500", "plc.channels" = "DI16", supply_current_a = 0.05, supply_voltage_v = 24.0, supply_current_max_a = 0.06, backplane_power_w = 0.9, power_loss_w = 4.6, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_power_w = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7526-1BH00-0AB0 dated 10/23/2025: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7526-1BH00-0AB0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7526-2BF00-0AB0"
+type_number = "F-DQ 8x24VDC/2A PPM"
+description = "SIMATIC S7-1500, F digital output module, F-DQ 8x 24 V DC 2A PPM PROFIsafe; 35 mm width; up to PL E (ISO 13849-1)/ SIL3 (IEC 61508)"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "fail-safe", "fail-safe module"]
+dimensions = { width_mm = 35.0, height_mm = 147.0, depth_mm = 129.0 }
+data = { plc_role = "safety", plc_family = "siemens-s7-1500", "plc.channels" = "DQ8", supply_current_a = 0.11, supply_voltage_v = 24.0, supply_current_max_a = 0.13, backplane_power_w = 0.8, channel_current_a = 2.0, power_loss_w = 11.0, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_power_w = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7526-2BF00-0AB0 dated 10/23/2025: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7526-2BF00-0AB0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7540-1AB00-0AA0"
+type_number = "CM PtP RS 422 / 485 BA"
+description = "SIMATIC S7-1500, CM PTP RS422/485 BA Communication module for Serial connection RS422,RS485 Freeport, 3964 (R), USS, 19200 Kbit/s, 15-Pin D-sub socket"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "communication module"]
+dimensions = { width_mm = 35.0, height_mm = 147.0, depth_mm = 127.0 }
+data = { plc_role = "comm", plc_family = "siemens-s7-1500", backplane_power_w = 0.65, power_loss_w = 0.6, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", backplane_power_w = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7540-1AB00-0AA0 dated 10/23/2025: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7540-1AB00-0AA0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7540-1AD00-0AA0"
+type_number = "CM PtP RS 232 BA"
+description = "SIMATIC S7-1500, CM PTP RS232 BA Communication module for Serial connection RS232, Freeport, 3964 (R), USS, 19200 Kbit/s, 9-pin D-sub connector"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "communication module"]
+dimensions = { width_mm = 35.0, height_mm = 147.0, depth_mm = 127.0 }
+data = { plc_role = "comm", plc_family = "siemens-s7-1500", backplane_power_w = 0.75, power_loss_w = 0.6, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", backplane_power_w = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7540-1AD00-0AA0 dated 10/23/2025: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7540-1AD00-0AA0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7541-1AB00-0AB0"
+type_number = "CM PtP RS 422 / 485 HF"
+description = "SIMATIC S7-1500, CM PTP RS422/485 HF Communication module for Serial connection RS422 and RS485, Freeport, 3964 (R), USS, MODBUS RTU Master, Slave, 115200 Kbit/s"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "communication module"]
+dimensions = { width_mm = 35.0, height_mm = 147.0, depth_mm = 127.0 }
+data = { plc_role = "comm", plc_family = "siemens-s7-1500", backplane_power_w = 0.65, power_loss_w = 0.6, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", backplane_power_w = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7541-1AB00-0AB0 dated 10/23/2025: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7541-1AB00-0AB0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7541-1AD00-0AB0"
+type_number = "CM PtP RS 232 HF"
+description = "SIMATIC S7-1500, CM PTP RS-232 HF communications module for serial connection RS-232, Freeport, 3964 (R), USS, Modbus RTU master, device, 115200 Kbps, 9-pin D-sub plug"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "communication module"]
+dimensions = { width_mm = 35.0, height_mm = 147.0, depth_mm = 127.0 }
+data = { plc_role = "comm", plc_family = "siemens-s7-1500", backplane_power_w = 0.75, power_loss_w = 0.6, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", backplane_power_w = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+lifecycle = "phasing_out"
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7541-1AD00-0AB0 dated 10/23/2025: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7541-1AD00-0AB0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6GK7542-1AX00-0XE0"
+type_number = "CM 1542-1"
+description = "SIMATIC CM 1542-1 communication module for connection of S7-1500 to PROFINET as IO Controller or IO Device: TCP/IP, ISO-on-TCP, UDP, S7 communication, IP broadcast multicast"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "communication module"]
+dimensions = { width_mm = 35.0, height_mm = 142.0, depth_mm = 129.0 }
+data = { plc_role = "comm", plc_family = "siemens-s7-1500", backplane_current_a = 0.22, backplane_voltage_v = 15.0, power_loss_w = 3.3, max_nodes = 128, bus_protocol = "profinet" }
+sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet", max_nodes = "maker_datasheet", bus_protocol = "maker_datasheet" }
+lifecycle = "phasing_out"
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6GK7542-1AX00-0XE0 dated 8/28/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6GK7542-1AX00-0XE0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6GK7542-5DX00-0XE0"
+type_number = "CM 1542-5"
+description = "SIMATIC CM 1542-5 communication module for connection of S7-1500 to PROFIBUS DP, DP-V1 master or DP device, S7 and PG/OP communication, data record routing, time synchronization"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "communication module"]
+dimensions = { width_mm = 35.0, height_mm = 142.0, depth_mm = 129.0 }
+data = { plc_role = "comm", plc_family = "siemens-s7-1500", backplane_current_a = 0.2, backplane_voltage_v = 15.0, power_loss_w = 3.0, max_nodes = 125, bus_protocol = "profibus" }
+sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet", max_nodes = "maker_datasheet", bus_protocol = "maker_datasheet" }
+lifecycle = "phasing_out"
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6GK7542-5DX00-0XE0 dated 3/10/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6GK7542-5DX00-0XE0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6GK7542-5FX00-0XE0"
+type_number = "CP 1542-5"
+description = "SIMATIC CP 1542-5 communication module for connection of SIMATIC S7-1500 to PROFIBUS DP, DPV1 master or DP device, S7 and PG/OP communication, time synchronization, diagnostics"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "communication module"]
+dimensions = { width_mm = 35.0, height_mm = 142.0, depth_mm = 129.0 }
+data = { plc_role = "comm", plc_family = "siemens-s7-1500", backplane_current_a = 0.1, backplane_voltage_v = 15.0, power_loss_w = 1.5, max_nodes = 32, bus_protocol = "profibus" }
+sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet", max_nodes = "maker_datasheet", bus_protocol = "maker_datasheet" }
+lifecycle = "phasing_out"
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6GK7542-5FX00-0XE0 dated 11/10/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6GK7542-5FX00-0XE0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6GK7543-1AX00-0XE0"
+type_number = "CP 1543-1"
+description = "SIMATIC CP 1543-1 communication module for connection of SIMATIC S7-1500 to Industrial Ethernet"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "communication module"]
+dimensions = { width_mm = 35.0, height_mm = 142.0, depth_mm = 129.0 }
+data = { plc_role = "comm", plc_family = "siemens-s7-1500", backplane_current_a = 0.35, backplane_voltage_v = 15.0, power_loss_w = 5.3 }
+sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet" }
+lifecycle = "phasing_out"
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6GK7543-1AX00-0XE0 dated 8/28/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6GK7543-1AX00-0XE0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7155-5AA00-0AA0"
+type_number = "IM 155-5 PN BA"
+description = "SIMATIC ET 200MP, PROFINET interface module IM 155-5 PN BA for up to 12 S7-1500/ET 200MP I/O modules; integrated 2-port switch with 2 fixed RJ45 ports; 100 Mbps"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "interface module or coupler"]
+dimensions = { width_mm = 35.0, height_mm = 147.0, depth_mm = 129.0 }
+data = { plc_role = "coupler", plc_family = "siemens-s7-1500", supply_current_a = 1.0, supply_voltage_v = 24.0, supply_current_max_a = 1.7, backplane_supply_w = 14.0, power_loss_w = 3.0, max_ambient_c = 60.0, max_modules = 12, bus_protocol = "profinet" }
+sources = { plc_role = "typed", plc_family = "typed", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_supply_w = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", max_modules = "maker_datasheet", bus_protocol = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7155-5AA00-0AA0 dated 5/20/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7155-5AA00-0AA0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7155-5AA00-0AB0"
+type_number = "IM 155-5 PN ST"
+description = "SIMATIC ET 200MP"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "interface module or coupler"]
+dimensions = { width_mm = 35.0, height_mm = 147.0, depth_mm = 129.0 }
+data = { plc_role = "coupler", plc_family = "siemens-s7-1500", supply_current_a = 0.2, supply_voltage_v = 24.0, supply_current_max_a = 1.2, backplane_power_w = 2.3, backplane_supply_w = 14.0, power_loss_w = 4.5, max_ambient_c = 60.0, max_modules = 30, bus_protocol = "profinet" }
+sources = { plc_role = "typed", plc_family = "typed", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_power_w = "maker_datasheet", backplane_supply_w = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", max_modules = "maker_datasheet", bus_protocol = "maker_datasheet" }
+lifecycle = "phasing_out"
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7155-5AA00-0AB0 dated 10/25/2025: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7155-5AA00-0AB0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7155-5AA00-0AC0"
+type_number = "IM 155-5 PN HF"
+description = "SIMATIC ET 200MP, PROFINET interface module IM 155-5 PN HF for up to 30 S7-1500/ET 200MP I/O modules; integrated 2-port switch with 2 fixed RJ45 ports; 100 Mbps"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "interface module or coupler"]
+dimensions = { width_mm = 35.0, height_mm = 147.0, depth_mm = 129.0 }
+data = { plc_role = "coupler", plc_family = "siemens-s7-1500", supply_current_a = 0.2, supply_voltage_v = 24.0, supply_current_max_a = 1.2, backplane_power_w = 2.3, backplane_supply_w = 14.0, power_loss_w = 4.5, max_ambient_c = 60.0, max_modules = 30, bus_protocol = "profinet" }
+sources = { plc_role = "typed", plc_family = "typed", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_power_w = "maker_datasheet", backplane_supply_w = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", max_modules = "maker_datasheet", bus_protocol = "maker_datasheet" }
+lifecycle = "phasing_out"
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7155-5AA00-0AC0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7155-5AA00-0AC0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7155-5AA01-0AB0"
+type_number = "IM 155-5 PN ST"
+description = "SIMATIC ET 200MP, PROFINET interface module IM 155-5 PN ST for up to 30 S7-1500/ET 200MP I/O modules; integrated 2-port switch with 2 fixed RJ45 ports; 100 Mbps"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "interface module or coupler"]
+dimensions = { width_mm = 35.0, height_mm = 147.0, depth_mm = 129.0 }
+data = { plc_role = "coupler", plc_family = "siemens-s7-1500", supply_current_a = 0.2, supply_voltage_v = 24.0, supply_current_max_a = 1.2, backplane_power_w = 2.3, backplane_supply_w = 14.0, power_loss_w = 4.5, max_ambient_c = 60.0, max_modules = 30, bus_protocol = "profinet" }
+sources = { plc_role = "typed", plc_family = "typed", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_power_w = "maker_datasheet", backplane_supply_w = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", max_modules = "maker_datasheet", bus_protocol = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7155-5AA01-0AB0 dated 5/20/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7155-5AA01-0AB0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7155-5BA00-0AB0"
+type_number = "IM 155-5 DP ST"
+description = "SIMATIC ET 200MP, PROFIBUS DP interface module IM 155-5 DP ST for up to 12 S7-1500/ET 200MP I/O modules; RS485 port; 12 Mbps; including PROFIBUS connector 6ES7972-0BB70-0XA0"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "interface module or coupler"]
+dimensions = { width_mm = 35.0, height_mm = 147.0, depth_mm = 129.0 }
+data = { plc_role = "coupler", plc_family = "siemens-s7-1500", supply_current_a = 0.2, supply_voltage_v = 24.0, supply_current_max_a = 1.2, backplane_supply_w = 14.0, power_loss_w = 4.0, max_ambient_c = 60.0, max_modules = 12, bus_protocol = "profibus" }
+sources = { plc_role = "typed", plc_family = "typed", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_supply_w = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", max_modules = "maker_datasheet", bus_protocol = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7155-5BA00-0AB0 dated 2/4/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7155-5BA00-0AB0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7590-1AE80-0AA0"
+description = "SIMATIC S7-1500/ET 200MP, mounting rail with integrated DIN rail for mounting accessories such as terminals, miniature circuit breakers and relays"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "accessory"]
+dimensions = { width_mm = 482.0, height_mm = 155.0, depth_mm = 16.0 }
+data = { plc_role = "accessory", plc_family = "siemens-s7-1500" }
+sources = { plc_role = "typed", plc_family = "typed" }
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7590-1AE80-0AA0 dated 4/22/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7590-1AE80-0AA0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7590-1AF30-0AA0"
+description = "SIMATIC S7-1500/ET 200MP, mounting rail with integrated DIN rail for mounting accessories such as terminals, miniature circuit breakers and relays"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "accessory"]
+dimensions = { width_mm = 530.0, height_mm = 155.0, depth_mm = 16.0 }
+data = { plc_role = "accessory", plc_family = "siemens-s7-1500" }
+sources = { plc_role = "typed", plc_family = "typed" }
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7590-1AF30-0AA0 dated 4/22/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7590-1AF30-0AA0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7590-1AJ30-0AA0"
+description = "SIMATIC S7-1500/ET 200MP, mounting rail with integrated DIN rail for mounting accessories such as terminals, miniature circuit breakers and relays"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "accessory"]
+dimensions = { width_mm = 830.0, height_mm = 155.0, depth_mm = 16.0 }
+data = { plc_role = "accessory", plc_family = "siemens-s7-1500" }
+sources = { plc_role = "typed", plc_family = "typed" }
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7590-1AJ30-0AA0 dated 4/22/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7590-1AJ30-0AA0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7592-1AM00-0XB0"
+description = "SIMATIC S7-1500/ET 200MP, 40-pole front connector with screw-type connection technology for 35 mm wide modules; including potential bridges and cable ties"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "accessory"]
+dimensions = { width_mm = 29.8, height_mm = 130.5, depth_mm = 46.0 }
+data = { plc_role = "accessory", plc_family = "siemens-s7-1500" }
+sources = { plc_role = "typed", plc_family = "typed" }
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7592-1AM00-0XB0 dated 4/7/2025: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7592-1AM00-0XB0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7592-1BM00-0XB0"
+description = "SIMATIC S7-1500/ET 200MP, 40-pole front connector with push-in connection for 35 mm wide modules; including potential bridges and cable ties"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "accessory"]
+dimensions = { width_mm = 29.8, height_mm = 130.5, depth_mm = 46.0 }
+data = { plc_role = "accessory", plc_family = "siemens-s7-1500" }
+sources = { plc_role = "typed", plc_family = "typed" }
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7592-1BM00-0XB0 dated 4/7/2025: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7592-1BM00-0XB0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7954-8LC03-0AA0"
+description = "SIMATIC S7, memory cards for S7-1x 00 CPU/SINAMICS, 3, 3 V flash, 4 MB Storage Type of memory Flash-EPROM Memory size 4 Mbyte Number of write/delete operations, min"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7", "accessory"]
+dimensions = { width_mm = 24.0, height_mm = 32.0, depth_mm = 2.1 }
+data = { plc_role = "accessory", plc_family = "siemens-s7-1500" }
+sources = { plc_role = "typed", plc_family = "typed" }
+lifecycle = "phasing_out"
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7954-8LC03-0AA0 dated 12/16/2020: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7954-8LC03-0AA0&language=en" }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7954-8LE03-0AA0"
+description = "SIMATIC S7, memory card for S7-1x00 CPU/SINAMICS, 3, 3V flash, 12 MB Storage Type of memory Flash-EPROM Memory size 12 Mbyte Number of write/delete operations, min"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7", "accessory"]
+dimensions = { width_mm = 24.0, height_mm = 32.0, depth_mm = 2.1 }
+data = { plc_role = "accessory", plc_family = "siemens-s7-1500" }
+sources = { plc_role = "typed", plc_family = "typed" }
+lifecycle = "phasing_out"
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7954-8LE03-0AA0 dated 12/16/2020: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7954-8LE03-0AA0&language=en" }

@@ -23,7 +23,7 @@ check_layout
 note step 2 parallel
 expect "Is a plain parallel redundant?"
 shot 02-parallel-card
-click_text "The short drags the whole rail down"
+click_text "The short drags the whole rail down" Button
 wait 8
 wait 12
 shot 02-parallel-after
@@ -73,7 +73,7 @@ wait 12
 note step 6 sizing
 expect "How many supplies?"
 shot 06-sizing-card
-click_text "4 supplies"
+click_text "4 supplies" Button
 wait 8
 wait 12
 shot 06-sizing-after
@@ -83,7 +83,7 @@ wait 12
 note step 7 output-fuse
 expect "Protect each supply output"
 shot 07-output-fuse-card
-click_text "24 A, about 120 percent"
+click_text "24 A, about 120 percent" Button
 wait 8
 wait 12
 shot 07-output-fuse-after
@@ -101,7 +101,7 @@ wait 12
 note step 9 ups
 expect "A UPS is two things"
 shot 09-ups-card
-click_text "Both: it is a load upstream and a source downstream"
+click_text "Both: it is a load upstream and a source downstream" Button
 wait 8
 wait 12
 shot 09-ups-after

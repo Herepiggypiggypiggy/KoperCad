@@ -83,6 +83,9 @@ fn unconnected_pins_one_problem_per_symbol() {
     assert_eq!(free.len(), 2, "{free:#?}");
     assert_eq!(free[0].at, vec![AnyId::from(lamp)]);
     assert_eq!(free[0].message, "-H40: X2 not connected");
+    // One open pin of two: the triangle goes to it. Both open: no one pin.
+    assert!(free[0].mark_at.is_some());
+    assert!(free[1].mark_at.is_none());
     assert_eq!(free[0].severity, Severity::Warning);
     assert_eq!(free[1].at, vec![AnyId::from(k1)]);
     assert_eq!(free[1].message, "-K1: A1, A2 not connected");

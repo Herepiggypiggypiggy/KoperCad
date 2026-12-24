@@ -43,7 +43,7 @@ check_layout
 note step 4 ports
 expect "Three sensors, how many master ports?"
 shot 04-ports-card
-click_text "One: the hub is one device on one port"
+click_text "One: the hub is one device on one port" Button
 wait 8
 wait 12
 shot 04-ports-after
@@ -53,7 +53,7 @@ wait 12
 note step 5 length
 expect "Which distance is limited?"
 shot 05-length-card
-click_text "The link from the master port to the device"
+click_text "The link from the master port to the device" Button
 wait 8
 wait 12
 shot 05-length-after
@@ -63,7 +63,7 @@ wait 12
 note step 6 loop
 expect "What the cable costs in volts"
 shot 06-loop-card
-click_text "About 2.1 V, the loop is about 2.1 ohm"
+click_text "About 2.1 V, the loop is about 2.1 ohm" Button
 wait 8
 wait 12
 shot 06-loop-after
@@ -73,7 +73,7 @@ wait 12
 note step 7 class
 expect "Which port feeds the actuators?"
 shot 07-class-card
-click_text "Class B: a second isolated 24 V, with a wire for it"
+click_text "Class B: a second isolated 24 V, with a wire for it" Button
 wait 8
 wait 12
 shot 07-class-after
@@ -83,7 +83,7 @@ wait 12
 note step 8 server
 expect "A sensor is replaced"
 shot 08-server-card
-click_text "The master loads the stored settings into the new sensor"
+click_text "The master loads the stored settings into the new sensor" Button
 wait 8
 wait 12
 shot 08-server-after
@@ -93,7 +93,7 @@ wait 12
 note step 9 safety
 expect "Can the emergency stop use IO-Link?"
 shot 09-safety-card
-click_text "No: IO-Link is not a safety bus, keep safety signals on safety channels"
+click_text "No: IO-Link is not a safety bus, keep safety signals on safety channels" Button
 wait 8
 wait 12
 shot 09-safety-after

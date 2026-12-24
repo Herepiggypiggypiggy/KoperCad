@@ -1,0 +1,140 @@
+use novo_core::*;
+use novo_workflow::append::append_project;
+
+fn tag(text: &str) -> DeviceTag {
+    DeviceTag::parse(text).unwrap()
+}
+
+/// What a generator leaves: the empty first page, one drawn page, a breaker
+/// on a terminal and a cable.
+fn generated() -> Document {
+    let mut doc = Document::default();
+    doc.transact("Generate", |tx| {
+        tx.add_page("1")?;
+        let page = tx.add_page("2")?;
+        let q = tx.add_device(tag("=GEN-Q1"), "Breaker")?;
+        let strip = tx.add_terminal_strip(tag("-X1"))?;
+        let t = tx.add_terminal(strip, "1")?;
+        let pins = vec![Pin::new("1", 0.0, 5.0)];
+        let at = |x| Placement::at(Point::new(x, 20.0));
+        let a = tx.place_symbol(
+            page,
+            "x",
+            at(10.0),
+            pins.clone(),
+            SymbolRole::Device {
+                device: q,
+                main: true,
+            },
+        )?;
+        let b = tx.place_symbol(
+            page,
+            "t",
+            at(50.0),
+            pins,
+            SymbolRole::Terminal { terminals: vec![t] },
+        )?;
+        let w = tx.connect(Endpoint::pin(a, 0), Endpoint::pin(b, 0))?;
+        tx.update::<Wire>(w, |w| w.number = Some("7".into()))?;
+        let mut core = CableCore::new("1");
+        core.wire = Some(w);
+        tx.add_cable(tag("-W1"), vec![core])?;
+        Ok(())
+    })
+    .unwrap();
+    doc
+}
+
+fn append(target: &mut Document, source: &Document, structure: &str) {
+    target
+        .transact("Append", |tx| {
+            append_project(tx, source.project(), &tag(structure))
+        })
+        .unwrap();
+}
+
+fn tags(doc: &Document) -> Vec<String> {
+    let p = doc.project();
+    let mut t: Vec<String> = p
+        .devices()
+        .map(|d| d.tag.to_string())
+        .chain(p.cables().map(|c| c.tag.to_string()))
+        .collect();
+    t.sort();
+    t
+}
+
+#[test]
+fn everything_takes_the_structure_and_stays_connected() {
+    let source = generated();
+    let mut site = Document::default();
+    append(&mut site, &source, "=C1+A1");
+
+    assert_eq!(tags(&site), ["=C1+A1-W1", "=C1+A1-X1", "=C1=GEN+A1-Q1"]);
+    let p = site.project();
+    // The generator's empty first page is left behind.
+    assert_eq!(p.pages_in_order().len(), 1);
+    assert_eq!(p.pages_in_order()[0].structure, tag("=C1+A1"));
+    let wire = p.wires().next().unwrap();
+    assert_eq!(wire.number, None);
+    for end in [wire.from, wire.to] {
+        let Endpoint::Pin { symbol, .. } = end else {
+            panic!("a wire end came loose")
+        };
+        assert!(p.symbol(symbol).is_some());
+    }
+    assert_eq!(p.cables().next().unwrap().cores[0].wire, Some(wire.id));
+}
+
+#[test]
+fn two_machines_do_not_share_tags_or_strips() {
+    let source = generated();
+    let mut site = Document::default();
+    append(&mut site, &source, "=C1+A1");
+    append(&mut site, &source, "=C2+A1");
+
+    assert_eq!(
+        tags(&site),
+        [
+            "=C1+A1-W1",
+            "=C1+A1-X1",
+            "=C1=GEN+A1-Q1",
+            "=C2+A1-W1",
+            "=C2+A1-X1",
+            "=C2=GEN+A1-Q1"
+        ]
+    );
+    assert_eq!(site.project().terminals().count(), 2);
+}
+
+#[test]
+fn the_same_structure_again_gets_free_tags_and_page_names() {
+    let source = generated();
+    let mut site = Document::default();
+    append(&mut site, &source, "=C1");
+    let (done, _) = site
+        .transact("Append", |tx| {
+            append_project(tx, source.project(), &tag("=C1"))
+        })
+        .unwrap();
+
+    let mut all = tags(&site);
+    all.dedup();
+    assert_eq!(all.len(), 6);
+    assert_eq!(done.renamed.len(), 3);
+    let pages = site.project().pages_in_order();
+    assert_ne!(pages[0].name, pages[1].name);
+}
+
+#[test]
+fn one_undo_takes_all_of_it_away() {
+    let mut site = Document::default();
+    append(&mut site, &generated(), "=C1");
+    site.undo().unwrap();
+    let p = site.project();
+    assert_eq!(
+        p.devices().count() + p.symbols().count() + p.wires().count(),
+        0
+    );
+    assert_eq!(p.pages_in_order().len(), 0);
+}

@@ -1,0 +1,1159 @@
+rung = []
+block = []
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "f1"
+potential = "L1"
+at = [44.0, 28.0]
+down = false
+pe = false
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "f2"
+potential = "L2"
+at = [52.0, 28.0]
+down = false
+pe = false
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "f3"
+potential = "L3"
+at = [60.0, 28.0]
+down = false
+pe = false
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "f4"
+potential = "N"
+at = [68.0, 28.0]
+down = false
+pe = false
+
+[[element]]
+kind = "symbol"
+page = "1"
+id = "s5"
+symbol = "iec/switches/switch_disconnector_4p"
+at = [44.0, 52.0]
+tag = "=HSE+CAB-Q1"
+
+[[element]]
+kind = "junction"
+page = "1"
+id = "j6"
+at = [44.0, 84.0]
+
+[[element]]
+kind = "junction"
+page = "1"
+id = "j7"
+at = [52.0, 84.0]
+
+[[element]]
+kind = "junction"
+page = "1"
+id = "j8"
+at = [60.0, 84.0]
+
+[[element]]
+kind = "junction"
+page = "1"
+id = "j9"
+at = [68.0, 84.0]
+
+[[element]]
+kind = "symbol"
+page = "1"
+id = "s10"
+symbol = "iec/protection/rcd_4p"
+at = [100.0, 52.0]
+tag = "=HSE+CAB-F101"
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "f11"
+potential = "L1.0"
+at = [100.0, 28.0]
+down = false
+pe = false
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "f12"
+potential = "L2.0"
+at = [108.0, 28.0]
+down = false
+pe = false
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "f13"
+potential = "L3.0"
+at = [116.0, 28.0]
+down = false
+pe = false
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "f14"
+potential = "N.0"
+at = [124.0, 28.0]
+down = false
+pe = false
+
+[[element]]
+kind = "junction"
+page = "1"
+id = "j15"
+at = [100.0, 92.0]
+
+[[element]]
+kind = "junction"
+page = "1"
+id = "j16"
+at = [108.0, 92.0]
+
+[[element]]
+kind = "junction"
+page = "1"
+id = "j17"
+at = [116.0, 92.0]
+
+[[element]]
+kind = "junction"
+page = "1"
+id = "j18"
+at = [124.0, 92.0]
+
+[[element]]
+kind = "symbol"
+page = "1"
+id = "s19"
+symbol = "iec/protection/rcd_4p"
+at = [156.0, 52.0]
+tag = "=HSE+CAB-F102"
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "f20"
+potential = "L1.0"
+at = [156.0, 28.0]
+down = false
+pe = false
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "f21"
+potential = "L2.0"
+at = [164.0, 28.0]
+down = false
+pe = false
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "f22"
+potential = "L3.0"
+at = [172.0, 28.0]
+down = false
+pe = false
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "f23"
+potential = "N.0"
+at = [180.0, 28.0]
+down = false
+pe = false
+
+[[element]]
+kind = "junction"
+page = "1"
+id = "j24"
+at = [156.0, 92.0]
+
+[[element]]
+kind = "junction"
+page = "1"
+id = "j25"
+at = [164.0, 92.0]
+
+[[element]]
+kind = "junction"
+page = "1"
+id = "j26"
+at = [172.0, 92.0]
+
+[[element]]
+kind = "junction"
+page = "1"
+id = "j27"
+at = [180.0, 92.0]
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "s28"
+symbol = "iec/protection/mcb_1p_n"
+at = [44.0, 52.0]
+tag = "=HSE+CAB-F1"
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "f29"
+potential = "L1.1"
+at = [44.0, 28.0]
+down = false
+pe = false
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "f30"
+potential = "N.1"
+at = [52.0, 28.0]
+down = false
+pe = false
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "f31"
+potential = "PE"
+at = [60.0, 28.0]
+down = false
+pe = true
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "t32"
+strip = "=HSE+CAB-X1"
+name = "1L"
+symbol = "terminal"
+at = [44.0, 100.0]
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "t33"
+strip = "=HSE+CAB-X1"
+name = "1N"
+symbol = "terminal"
+at = [52.0, 100.0]
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "t34"
+strip = "=HSE+CAB-X0"
+name = "1PE"
+symbol = "terminal_pe"
+at = [60.0, 100.0]
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "s35"
+symbol = "iec/loads/load_1ph"
+at = [44.0, 140.0]
+tag = "=HSE+FLD-E1"
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "s36"
+symbol = "iec/protection/mcb_1p_n"
+at = [84.0, 52.0]
+tag = "=HSE+CAB-F2"
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "f37"
+potential = "L1.2"
+at = [84.0, 28.0]
+down = false
+pe = false
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "f38"
+potential = "N.2"
+at = [92.0, 28.0]
+down = false
+pe = false
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "f39"
+potential = "PE"
+at = [100.0, 28.0]
+down = false
+pe = true
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "t40"
+strip = "=HSE+CAB-X1"
+name = "2L"
+symbol = "terminal"
+at = [84.0, 100.0]
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "t41"
+strip = "=HSE+CAB-X1"
+name = "2N"
+symbol = "terminal"
+at = [92.0, 100.0]
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "t42"
+strip = "=HSE+CAB-X0"
+name = "2PE"
+symbol = "terminal_pe"
+at = [100.0, 100.0]
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "s43"
+symbol = "iec/loads/load_1ph"
+at = [84.0, 140.0]
+tag = "=HSE+FLD-E2"
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "s44"
+symbol = "iec/protection/mcb_1p_n"
+at = [124.0, 52.0]
+tag = "=HSE+CAB-F3"
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "f45"
+potential = "L2.1"
+at = [124.0, 28.0]
+down = false
+pe = false
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "f46"
+potential = "N.1"
+at = [132.0, 28.0]
+down = false
+pe = false
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "f47"
+potential = "PE"
+at = [140.0, 28.0]
+down = false
+pe = true
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "t48"
+strip = "=HSE+CAB-X1"
+name = "3L"
+symbol = "terminal"
+at = [124.0, 100.0]
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "t49"
+strip = "=HSE+CAB-X1"
+name = "3N"
+symbol = "terminal"
+at = [132.0, 100.0]
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "t50"
+strip = "=HSE+CAB-X0"
+name = "3PE"
+symbol = "terminal_pe"
+at = [140.0, 100.0]
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "s51"
+symbol = "iec/loads/load_1ph"
+at = [124.0, 140.0]
+tag = "=HSE+FLD-E3"
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "s52"
+symbol = "iec/protection/mcb_1p_n"
+at = [164.0, 52.0]
+tag = "=HSE+CAB-F4"
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "f53"
+potential = "L2.2"
+at = [164.0, 28.0]
+down = false
+pe = false
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "f54"
+potential = "N.2"
+at = [172.0, 28.0]
+down = false
+pe = false
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "f55"
+potential = "PE"
+at = [180.0, 28.0]
+down = false
+pe = true
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "t56"
+strip = "=HSE+CAB-X1"
+name = "4L"
+symbol = "terminal"
+at = [164.0, 100.0]
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "t57"
+strip = "=HSE+CAB-X1"
+name = "4N"
+symbol = "terminal"
+at = [172.0, 100.0]
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "t58"
+strip = "=HSE+CAB-X0"
+name = "4PE"
+symbol = "terminal_pe"
+at = [180.0, 100.0]
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "s59"
+symbol = "iec/loads/load_1ph"
+at = [164.0, 140.0]
+tag = "=HSE+FLD-E4"
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "s60"
+symbol = "iec/protection/mcb_1p_n"
+at = [204.0, 52.0]
+tag = "=HSE+CAB-F5"
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "f61"
+potential = "L3.1"
+at = [204.0, 28.0]
+down = false
+pe = false
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "f62"
+potential = "N.1"
+at = [212.0, 28.0]
+down = false
+pe = false
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "f63"
+potential = "PE"
+at = [220.0, 28.0]
+down = false
+pe = true
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "t64"
+strip = "=HSE+CAB-X1"
+name = "5L"
+symbol = "terminal"
+at = [204.0, 100.0]
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "t65"
+strip = "=HSE+CAB-X1"
+name = "5N"
+symbol = "terminal"
+at = [212.0, 100.0]
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "t66"
+strip = "=HSE+CAB-X0"
+name = "5PE"
+symbol = "terminal_pe"
+at = [220.0, 100.0]
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "s67"
+symbol = "iec/loads/load_1ph"
+at = [204.0, 140.0]
+tag = "=HSE+FLD-E5"
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "s68"
+symbol = "iec/protection/rcbo_2p"
+at = [244.0, 52.0]
+tag = "=HSE+CAB-F6"
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "f69"
+potential = "L3.0"
+at = [244.0, 28.0]
+down = false
+pe = false
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "f70"
+potential = "N.0"
+at = [252.0, 28.0]
+down = false
+pe = false
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "f71"
+potential = "PE"
+at = [260.0, 28.0]
+down = false
+pe = true
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "t72"
+strip = "=HSE+CAB-X1"
+name = "6L"
+symbol = "terminal"
+at = [244.0, 108.0]
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "t73"
+strip = "=HSE+CAB-X1"
+name = "6N"
+symbol = "terminal"
+at = [252.0, 108.0]
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "t74"
+strip = "=HSE+CAB-X0"
+name = "6PE"
+symbol = "terminal_pe"
+at = [260.0, 108.0]
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "s75"
+symbol = "iec/loads/load_1ph"
+at = [244.0, 148.0]
+tag = "=HSE+FLD-E6"
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "s76"
+symbol = "iec/protection/rcbo_2p"
+at = [284.0, 52.0]
+tag = "=HSE+CAB-F7"
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "f77"
+potential = "L3.0"
+at = [284.0, 28.0]
+down = false
+pe = false
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "f78"
+potential = "N.0"
+at = [292.0, 28.0]
+down = false
+pe = false
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "f79"
+potential = "PE"
+at = [300.0, 28.0]
+down = false
+pe = true
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "t80"
+strip = "=HSE+CAB-X1"
+name = "7L"
+symbol = "terminal"
+at = [284.0, 108.0]
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "t81"
+strip = "=HSE+CAB-X1"
+name = "7N"
+symbol = "terminal"
+at = [292.0, 108.0]
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "t82"
+strip = "=HSE+CAB-X0"
+name = "7PE"
+symbol = "terminal_pe"
+at = [300.0, 108.0]
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "s83"
+symbol = "iec/loads/load_1ph"
+at = [284.0, 148.0]
+tag = "=HSE+FLD-E7"
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "s84"
+symbol = "iec/protection/rcbo_2p"
+at = [324.0, 52.0]
+tag = "=HSE+CAB-F8"
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "f85"
+potential = "L1.0"
+at = [324.0, 28.0]
+down = false
+pe = false
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "f86"
+potential = "N.0"
+at = [332.0, 28.0]
+down = false
+pe = false
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "f87"
+potential = "PE"
+at = [340.0, 28.0]
+down = false
+pe = true
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "t88"
+strip = "=HSE+CAB-X1"
+name = "8L"
+symbol = "terminal"
+at = [324.0, 108.0]
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "t89"
+strip = "=HSE+CAB-X1"
+name = "8N"
+symbol = "terminal"
+at = [332.0, 108.0]
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "t90"
+strip = "=HSE+CAB-X0"
+name = "8PE"
+symbol = "terminal_pe"
+at = [340.0, 108.0]
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "s91"
+symbol = "iec/loads/load_1ph"
+at = [324.0, 148.0]
+tag = "=HSE+FLD-E8"
+
+[[element]]
+kind = "symbol"
+page = "3"
+id = "s92"
+symbol = "iec/protection/rcbo_2p"
+at = [44.0, 52.0]
+tag = "=HSE+CAB-F9"
+
+[[element]]
+kind = "feed"
+page = "3"
+id = "f93"
+potential = "L1.0"
+at = [44.0, 28.0]
+down = false
+pe = false
+
+[[element]]
+kind = "feed"
+page = "3"
+id = "f94"
+potential = "N.0"
+at = [52.0, 28.0]
+down = false
+pe = false
+
+[[element]]
+kind = "feed"
+page = "3"
+id = "f95"
+potential = "PE"
+at = [60.0, 28.0]
+down = false
+pe = true
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "t96"
+strip = "=HSE+CAB-X1"
+name = "9L"
+symbol = "terminal"
+at = [44.0, 108.0]
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "t97"
+strip = "=HSE+CAB-X1"
+name = "9N"
+symbol = "terminal"
+at = [52.0, 108.0]
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "t98"
+strip = "=HSE+CAB-X0"
+name = "9PE"
+symbol = "terminal_pe"
+at = [60.0, 108.0]
+
+[[element]]
+kind = "symbol"
+page = "3"
+id = "s99"
+symbol = "iec/loads/load_1ph"
+at = [44.0, 148.0]
+tag = "=HSE+FLD-E9"
+
+[[element]]
+kind = "symbol"
+page = "3"
+id = "s100"
+symbol = "iec/protection/rcbo_2p"
+at = [84.0, 52.0]
+tag = "=HSE+CAB-F10"
+
+[[element]]
+kind = "feed"
+page = "3"
+id = "f101"
+potential = "L2.0"
+at = [84.0, 28.0]
+down = false
+pe = false
+
+[[element]]
+kind = "feed"
+page = "3"
+id = "f102"
+potential = "N.0"
+at = [92.0, 28.0]
+down = false
+pe = false
+
+[[element]]
+kind = "feed"
+page = "3"
+id = "f103"
+potential = "PE"
+at = [100.0, 28.0]
+down = false
+pe = true
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "t104"
+strip = "=HSE+CAB-X1"
+name = "10L"
+symbol = "terminal"
+at = [84.0, 108.0]
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "t105"
+strip = "=HSE+CAB-X1"
+name = "10N"
+symbol = "terminal"
+at = [92.0, 108.0]
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "t106"
+strip = "=HSE+CAB-X0"
+name = "10PE"
+symbol = "terminal_pe"
+at = [100.0, 108.0]
+
+[[element]]
+kind = "symbol"
+page = "3"
+id = "s107"
+symbol = "iec/loads/load_1ph"
+at = [84.0, 148.0]
+tag = "=HSE+FLD-E10"
+
+[[element]]
+kind = "symbol"
+page = "3"
+id = "s108"
+symbol = "iec/protection/mcb_1p_n"
+at = [124.0, 52.0]
+tag = "=HSE+CAB-F11"
+
+[[element]]
+kind = "feed"
+page = "3"
+id = "f109"
+potential = "L3.2"
+at = [124.0, 28.0]
+down = false
+pe = false
+
+[[element]]
+kind = "feed"
+page = "3"
+id = "f110"
+potential = "N.2"
+at = [132.0, 28.0]
+down = false
+pe = false
+
+[[element]]
+kind = "feed"
+page = "3"
+id = "f111"
+potential = "PE"
+at = [140.0, 28.0]
+down = false
+pe = true
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "t112"
+strip = "=HSE+CAB-X1"
+name = "11L"
+symbol = "terminal"
+at = [124.0, 100.0]
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "t113"
+strip = "=HSE+CAB-X1"
+name = "11N"
+symbol = "terminal"
+at = [132.0, 100.0]
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "t114"
+strip = "=HSE+CAB-X0"
+name = "11PE"
+symbol = "terminal_pe"
+at = [140.0, 100.0]
+
+[[element]]
+kind = "symbol"
+page = "3"
+id = "s115"
+symbol = "iec/loads/load_1ph"
+at = [124.0, 140.0]
+tag = "=HSE+FLD-E11"
+
+[[element]]
+kind = "symbol"
+page = "3"
+id = "s116"
+symbol = "iec/protection/rcbo_2p"
+at = [164.0, 52.0]
+tag = "=HSE+CAB-F12"
+
+[[element]]
+kind = "feed"
+page = "3"
+id = "f117"
+potential = "L2.0"
+at = [164.0, 28.0]
+down = false
+pe = false
+
+[[element]]
+kind = "feed"
+page = "3"
+id = "f118"
+potential = "N.0"
+at = [172.0, 28.0]
+down = false
+pe = false
+
+[[element]]
+kind = "feed"
+page = "3"
+id = "f119"
+potential = "PE"
+at = [180.0, 28.0]
+down = false
+pe = true
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "t120"
+strip = "=HSE+CAB-X1"
+name = "12L"
+symbol = "terminal"
+at = [164.0, 108.0]
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "t121"
+strip = "=HSE+CAB-X1"
+name = "12N"
+symbol = "terminal"
+at = [172.0, 108.0]
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "t122"
+strip = "=HSE+CAB-X0"
+name = "12PE"
+symbol = "terminal_pe"
+at = [180.0, 108.0]
+
+[[element]]
+kind = "symbol"
+page = "3"
+id = "s123"
+symbol = "iec/loads/load_1ph"
+at = [164.0, 148.0]
+tag = "=HSE+FLD-E12"
+
+[[element]]
+kind = "symbol"
+page = "3"
+id = "s124"
+symbol = "iec/protection/rcbo_4p"
+at = [204.0, 52.0]
+tag = "=HSE+CAB-F13"
+
+[[element]]
+kind = "feed"
+page = "3"
+id = "f125"
+potential = "L1.0"
+at = [204.0, 28.0]
+down = false
+pe = false
+
+[[element]]
+kind = "feed"
+page = "3"
+id = "f126"
+potential = "L2.0"
+at = [212.0, 28.0]
+down = false
+pe = false
+
+[[element]]
+kind = "feed"
+page = "3"
+id = "f127"
+potential = "L3.0"
+at = [220.0, 28.0]
+down = false
+pe = false
+
+[[element]]
+kind = "feed"
+page = "3"
+id = "f128"
+potential = "N.0"
+at = [228.0, 28.0]
+down = false
+pe = false
+
+[[element]]
+kind = "feed"
+page = "3"
+id = "f129"
+potential = "PE"
+at = [236.0, 28.0]
+down = false
+pe = true
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "t130"
+strip = "=HSE+CAB-X2"
+name = "13L1"
+symbol = "terminal"
+at = [204.0, 108.0]
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "t131"
+strip = "=HSE+CAB-X2"
+name = "13L2"
+symbol = "terminal"
+at = [212.0, 108.0]
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "t132"
+strip = "=HSE+CAB-X2"
+name = "13L3"
+symbol = "terminal"
+at = [220.0, 108.0]
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "t133"
+strip = "=HSE+CAB-X2"
+name = "13N"
+symbol = "terminal"
+at = [228.0, 108.0]
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "t134"
+strip = "=HSE+CAB-X0"
+name = "13PE"
+symbol = "terminal_pe"
+at = [236.0, 108.0]
+
+[[element]]
+kind = "symbol"
+page = "3"
+id = "s135"
+symbol = "iec/loads/load_3ph"
+at = [204.0, 148.0]
+tag = "=HSE+FLD-E13"
+
+[[element]]
+kind = "text"
+page = "3"
+id = "x136"
+text = "6 spare way(s) kept free in the enclosure"
+at = [44.0, 276.0]

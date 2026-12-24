@@ -15,11 +15,12 @@ use eframe::egui;
 use novo_core::{AnyId, Netlist, Project, SymbolId};
 use novo_plc::{ChannelType, PlcIndex};
 use novo_sim::program::{
-    Address, Bench, ClosedLoop, Element, ElementKind, IoMap, Program, Size, Space, Value,
+    Address, Bench, ClosedLoop, Element, ElementKind, IoMap, Program, Size, Space,
 };
 use novo_sim::{Clock, PoleState, Settled};
 use novo_theme::widgets;
 
+use super::cpu::{self, CpuUi};
 use crate::app::flags::inline::note_row;
 use crate::app::{Level, NovoApp};
 use novo_flags::Severity;
@@ -61,6 +62,8 @@ pub(crate) struct PlcRun {
     map_revision: Option<u64>,
     /// Input bits held from outside the drawing (a controller panel), by address text.
     held: BTreeMap<String, bool>,
+    /// What the CPU panels (force table, trend, breakpoints, replay) remember.
+    cpu: CpuUi,
 }
 
 /// The channels of the I/O list by address, and what could not be mapped.
@@ -194,6 +197,7 @@ impl PlcRun {
             ));
         }
         self.looped = Some(ClosedLoop::new(bench));
+        self.cpu.clear();
         self.running = true;
         self.map_revision = Some(project.revision());
     }
@@ -256,7 +260,7 @@ impl NovoApp {
         // Where the controls a lesson points at were drawn this frame.
         let mut spots: Vec<(&str, egui::Rect, &str, bool)> = Vec::new();
         let plc = &mut self.wb.live.plc;
-        crate::app::panel::dialog(ctx, "PLC program", [560.0, 640.0])
+        crate::app::panel::dialog(ctx, "PLC program", [600.0, 700.0])
             .open(crate::app::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
                 ui.horizontal(|ui| {
@@ -288,19 +292,6 @@ impl NovoApp {
                         );
                     }
                 });
-                egui::ScrollArea::vertical()
-                    .id_salt("plc_text")
-                    .max_height(260.0)
-                    .show(ui, |ui| {
-                        let editor = ui.add(
-                            egui::TextEdit::multiline(&mut plc.text)
-                                .code_editor()
-                                .desired_rows(12)
-                                .desired_width(f32::INFINITY)
-                                .hint_text("Structured Text or ladder; press Example to see both"),
-                        );
-                        spots.push(("plc.text", editor.rect, "Program text", editor.clicked()));
-                    });
                 ui.horizontal(|ui| {
                     if plc.running {
                         if widgets::primary_button(ui, "■ Stop").clicked() {
@@ -335,19 +326,9 @@ impl NovoApp {
                         std::slice::from_ref(e),
                     );
                 }
-                if let Some(f) = plc
-                    .looped
-                    .as_ref()
-                    .filter(|_| plc.running)
-                    .and_then(|l| l.bench.fault())
-                {
-                    note_row(
-                        ui,
-                        Severity::Red,
-                        false,
-                        "Program fault",
-                        &[format!("Program fault, outputs held: {f}")],
-                    );
+                if let Some(looped) = plc.looped.as_mut().filter(|_| plc.running) {
+                    cpu::strip(ui, &mut looped.bench, &mut plc.cpu);
+                    cpu::forces_note(ui, &looped.bench);
                 }
                 for n in &plc.notes {
                     // The address and the reason are the row; the way out is
@@ -359,7 +340,21 @@ impl NovoApp {
                     };
                     note_row(ui, Severity::Yellow, false, n, &[fix.to_owned()]);
                 }
+                egui::ScrollArea::vertical()
+                    .id_salt("plc_text")
+                    .max_height(if plc.running { 120.0 } else { 260.0 })
+                    .show(ui, |ui| {
+                        let editor = ui.add(
+                            egui::TextEdit::multiline(&mut plc.text)
+                                .code_editor()
+                                .desired_rows(12)
+                                .desired_width(f32::INFINITY)
+                                .hint_text("Structured Text or ladder; press Example to see both"),
+                        );
+                        spots.push(("plc.text", editor.rect, "Program text", editor.clicked()));
+                    });
                 if let Some(looped) = plc.looped.as_mut().filter(|_| plc.running) {
+                    cpu::sections(ui, &mut looped.bench, &mut plc.cpu);
                     monitor(ui, looped);
                 }
             });
@@ -426,15 +421,23 @@ fn monitor(ui: &mut egui::Ui, looped: &mut ClosedLoop) {
         .copied()
         .filter(|a| a.space == Space::Input && a.size != Size::Bit)
         .collect();
+    let mut trend = None;
     egui::Grid::new("plc_watch").striped(true).show(ui, |ui| {
         for w in &watch {
             ui.label(&w.name);
             ui.weak(&w.ty);
             ui.monospace(&w.value);
             ui.weak(w.address.map(|a| a.to_string()).unwrap_or_default());
+            // A block shows all its parameters in one cell; only a plain variable has a trace.
+            if !w.value.contains('=') && ui.small_button("Trend").clicked() {
+                trend = Some(w.name.clone());
+            }
             ui.end_row();
         }
     });
+    if let Some(name) = trend {
+        looped.bench.controller_mut().trend_add(&name);
+    }
     if !words.is_empty() {
         ui.add_space(4.0);
         widgets::section_label(ui, "Analog inputs (set by hand)");
@@ -443,7 +446,7 @@ fn monitor(ui: &mut egui::Ui, looped: &mut ClosedLoop) {
             ui.horizontal(|ui| {
                 ui.monospace(a.to_string());
                 if novo_theme::kit::integer_field(ui, &mut v, "", i64::MIN..=i64::MAX).changed() {
-                    looped.bench.runtime_mut().set_input(a, Value::Int(v));
+                    looped.bench.set_analog(a, v);
                 }
             });
         }
@@ -693,6 +696,73 @@ mod tests {
         plc.run(p.doc.project(), &FromKey);
         assert!(!plc.is_running(), "the old text must not keep running");
         assert!(plc.error.is_some());
+    }
+
+    fn cpu(plc: &mut PlcRun) -> &mut novo_sim::program::Controller {
+        plc.looped
+            .as_mut()
+            .expect("the program runs")
+            .bench
+            .controller_mut()
+    }
+
+    #[test]
+    fn stopping_the_cpu_drops_the_coil_and_a_warm_start_runs_the_program_again() {
+        let p = plant();
+        let project = p.doc.project();
+        let mut plc = PlcRun {
+            text: EXAMPLE.to_owned(),
+            ..PlcRun::default()
+        };
+        plc.run(project, &FromKey);
+        let mut hand = PoleState::all_open();
+        hand.set_all(project, p.stop, true);
+        hand.set_all(project, p.start, true);
+        assert!(scans(&mut plc, &p, &hand, 0.2).energized.contains(&p.coil));
+        cpu(&mut plc).stop();
+        assert!(
+            !scans(&mut plc, &p, &hand, 0.2).energized.contains(&p.coil),
+            "STOP puts the outputs off even with the start button held"
+        );
+        cpu(&mut plc).start(novo_sim::program::Restart::Warm);
+        assert!(scans(&mut plc, &p, &hand, 0.2).energized.contains(&p.coil));
+    }
+
+    #[test]
+    fn a_forced_output_closes_the_coil_with_no_start_and_is_a_handover_finding() {
+        let p = plant();
+        let project = p.doc.project();
+        let mut plc = PlcRun {
+            text: EXAMPLE.to_owned(),
+            ..PlcRun::default()
+        };
+        plc.run(project, &FromKey);
+        let mut hand = PoleState::all_open();
+        hand.set_all(project, p.stop, true);
+        assert!(!scans(&mut plc, &p, &hand, 0.2).energized.contains(&p.coil));
+        assert!(cpu(&mut plc).handover_findings().is_empty());
+        assert!(cpu(&mut plc).force("%QX0.0", novo_sim::program::IoValue::Bool(true)));
+        assert!(scans(&mut plc, &p, &hand, 0.2).energized.contains(&p.coil));
+        assert_eq!(cpu(&mut plc).handover_findings().len(), 1);
+        cpu(&mut plc).unforce_all();
+        // The seal-in never saw the output, so releasing the force drops the coil again.
+        assert!(!scans(&mut plc, &p, &hand, 0.2).energized.contains(&p.coil));
+    }
+
+    #[test]
+    fn a_new_program_gets_a_fresh_cpu_panel() {
+        let p = plant();
+        let mut plc = PlcRun {
+            text: EXAMPLE.to_owned(),
+            ..PlcRun::default()
+        };
+        plc.run(p.doc.project(), &FromKey);
+        cpu(&mut plc).force("%QX0.0", novo_sim::program::IoValue::Bool(true));
+        plc.run(p.doc.project(), &FromKey);
+        assert!(
+            cpu(&mut plc).forces().is_empty(),
+            "forces belong to the CPU they were set on"
+        );
     }
 
     #[test]

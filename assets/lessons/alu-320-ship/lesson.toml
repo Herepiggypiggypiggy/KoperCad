@@ -16,7 +16,7 @@ level = "advanced"
 minutes = 21
 topics = ["handover", "shipping", "records", "alu-320"]
 needs = ["alu-320-labels"]
-next = []
+next = ["alu-321-plate-to-kwh"]
 project = "@example:roller-door"
 
 [[step]]

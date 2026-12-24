@@ -69,11 +69,13 @@ title_nl = "Gerouteerd"
 text = """
 Both devices are on the plate and a duct path joins them. The length is stub, duct run and stub, plus a {tip:service-loop} at each end.
 For example wire 4, from **-F2** to **-X1**, is 966 mm, and the wire between the two push buttons on the same rail, **-S0** to **-S1**, is only 210 mm.
+The schematic draws that last connection in three pieces that meet in a dot, numbered 20, 21 and 22, so its row lists all three numbers.
 That is the number the workshop cuts to.
 """
 text_nl = """
 Beide componenten staan op de plaat en een kanaalpad verbindt ze. De lengte is stub, kanaaldeel en stub, plus een {tip:service-loop} aan elk uiteinde.
 Draad 4 van **-F2** naar **-X1** is bijvoorbeeld 966 mm en de draad tussen de twee drukknoppen op dezelfde rail, **-S0** naar **-S1**, is maar 210 mm.
+Het schema tekent die laatste verbinding in drie stukken die in een punt samenkomen, genummerd 20, 21 en 22, dus de rij noemt alle drie de nummers.
 Dat is het getal waarop de werkplaats afkort.
 """
 

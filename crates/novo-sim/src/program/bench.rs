@@ -6,8 +6,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use novo_core::{Netlist, Project, SymbolId};
 
 use super::address::{Address, Space};
+use super::controller::{Controller, Fault, IoImage, IoValue, Mode, ScanConfig, ScanReport};
 use super::model::Program;
-use super::value::Value;
 use super::vm::{Runtime, RuntimeError};
 use crate::{Clock, Faults, PoleState, Settled, inputs_seen, settle_faulted};
 
@@ -67,23 +67,29 @@ pub struct Unbound {
 /// The program, its state and the last result.
 #[derive(Debug, Clone)]
 pub struct Bench {
-    runtime: Runtime,
+    controller: Controller,
     map: IoMap,
     on: BTreeSet<SymbolId>,
-    fault: Option<RuntimeError>,
     /// Input bits held by something outside the drawing (a controller panel), whatever the
     /// drawn channel of that address sees.
     overrides: BTreeMap<Address, bool>,
+    /// Word inputs set by hand (an analog value nothing is drawn for).
+    analog: BTreeMap<Address, i64>,
+    last: Option<ScanReport>,
+    step_once: bool,
 }
 
 impl Bench {
+    /// The program in a CPU that is already in RUN, scanning once per [`Bench::step`].
     pub fn new(program: Program, map: IoMap) -> Bench {
         Bench {
-            runtime: Runtime::new(program),
+            controller: Controller::running(program, ScanConfig::default()),
             map,
             on: BTreeSet::new(),
-            fault: None,
             overrides: BTreeMap::new(),
+            analog: BTreeMap::new(),
+            last: None,
+            step_once: false,
         }
     }
 
@@ -109,12 +115,22 @@ impl Bench {
     }
 
     pub fn runtime(&self) -> &Runtime {
-        &self.runtime
+        self.controller.runtime()
     }
 
-    /// For forcing a value or reading a variable on the monitor.
-    pub fn runtime_mut(&mut self) -> &mut Runtime {
-        &mut self.runtime
+    /// The CPU: modes, forces, trends, breakpoints, scan timing.
+    pub fn controller(&self) -> &Controller {
+        &self.controller
+    }
+
+    pub fn controller_mut(&mut self) -> &mut Controller {
+        &mut self.controller
+    }
+
+    /// Sets a word input from outside (an analog value set by hand); it is presented on every
+    /// scan until changed.
+    pub fn set_analog(&mut self, address: Address, value: i64) {
+        self.analog.insert(address, value);
     }
 
     pub fn map(&self) -> &IoMap {
@@ -128,7 +144,8 @@ impl Bench {
 
     /// Addresses the program names that no drawn channel answers.
     pub fn unbound(&self) -> Vec<Unbound> {
-        self.runtime
+        self.controller
+            .runtime()
             .program()
             .addresses
             .iter()
@@ -155,36 +172,58 @@ impl Bench {
         &self.on
     }
 
-    /// The fault that stopped the last scan, if any. A faulted program
-    /// keeps its outputs and tries again on the next step.
+    /// The fault that put the CPU in FAULT, if it is there. A faulted CPU puts its outputs off
+    /// and stays in FAULT until [`Controller::start`](super::Controller::start).
     pub fn fault(&self) -> Option<&RuntimeError> {
-        self.fault.as_ref()
+        match self.controller.mode() {
+            Mode::Fault(Fault::Program(e)) => Some(e),
+            _ => None,
+        }
     }
 
     /// One scan: `seen` are the input channels whose pin carries a potential;
     /// `dt` is the controller time in seconds.
     pub fn step(&mut self, seen: &BTreeSet<SymbolId>, dt: f64) -> &BTreeSet<SymbolId> {
+        let mut image = IoImage::new();
         for (&address, symbol) in &self.map.inputs {
-            self.runtime
-                .set_input(address, Value::Bool(seen.contains(symbol)));
+            image.insert(address.to_string(), IoValue::Bool(seen.contains(symbol)));
         }
         for (&address, &value) in &self.overrides {
-            self.runtime.set_input(address, Value::Bool(value));
+            image.insert(address.to_string(), IoValue::Bool(value));
         }
-        match self.runtime.scan((dt * 1e6).round() as i64) {
-            Ok(()) => {
-                self.fault = None;
-                self.on = self
-                    .map
+        for (&address, &value) in &self.analog {
+            image.insert(address.to_string(), IoValue::Int(value));
+        }
+        let period = (dt * 1e6).round() as i64;
+        let report = if std::mem::take(&mut self.step_once) {
+            self.controller.step_scan_frame(&image, period)
+        } else {
+            self.controller.scan_frame(&image, period)
+        };
+        self.on = self
+            .map
+            .outputs
+            .iter()
+            .filter(|(a, _)| {
+                report
                     .outputs
-                    .iter()
-                    .filter(|(a, _)| self.runtime.output_bool(**a))
-                    .map(|(_, s)| *s)
-                    .collect();
-            }
-            Err(e) => self.fault = Some(e),
-        }
+                    .get(&a.to_string())
+                    .is_some_and(|v| v.as_bool())
+            })
+            .map(|(_, s)| *s)
+            .collect();
+        self.last = Some(report);
         &self.on
+    }
+
+    /// What the last scan did (phases, scan time, reactions), once one has run.
+    pub fn last_report(&self) -> Option<&ScanReport> {
+        self.last.as_ref()
+    }
+
+    /// While the CPU is paused, the next [`Bench::step`] runs exactly one scan.
+    pub fn request_step(&mut self) {
+        self.step_once = true;
     }
 }
 

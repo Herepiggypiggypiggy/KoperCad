@@ -9,7 +9,20 @@ use novo_core::{Endpoint, Netlist, PotentialKind, Project, SymbolId, SymbolInsta
 use crate::Solution;
 
 /// Library names that are consumers rather than switches or windings.
-const LOADS: [&str; 5] = ["lamp", "motor", "horn", "buzzer", "valve"];
+const LOADS: [&str; 11] = [
+    "lamp",
+    "motor",
+    "horn",
+    "buzzer",
+    "valve",
+    // The generic consumers and heating elements (AC-19).
+    "heater",
+    "load_1ph",
+    "load_3ph",
+    "load_dc",
+    "ec_fan",
+    "fridge_compressor",
+];
 
 /// A device symbol that turns electricity into light, motion or sound: it
 /// has no switched poles and its library name says what it is.

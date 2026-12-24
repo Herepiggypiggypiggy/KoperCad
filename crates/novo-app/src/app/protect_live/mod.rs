@@ -91,7 +91,14 @@ impl ProtectLive {
         fresh.keep_state_of(&self.bench);
         self.bench = fresh;
         self.revision = Some(project.revision());
-        self.loop_note = earth_loop_ohm(project).1;
+        let rest = earth_loop_ohm(project).1;
+        self.loop_note = if self.bench.loops.is_empty() {
+            rest
+        } else {
+            format!(
+                "earth faults use each circuit's calculated loop; a circuit without data uses: {rest}"
+            )
+        };
     }
 
     /// Forgets everything: the live view was left.

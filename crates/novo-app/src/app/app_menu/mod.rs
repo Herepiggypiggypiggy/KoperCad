@@ -337,6 +337,11 @@ impl NovoApp {
         if open {
             egui::Popup::open_id(ui.ctx(), popup_id);
         }
+        // The command field takes the keys once it is up (Ctrl+K over an open menu), so the
+        // menu goes: otherwise its Enter ran the menu's first row, New project (RW-70).
+        if self.wb.field.is_open() {
+            egui::Popup::close_id(ui.ctx(), popup_id);
+        }
         let is_open = egui::Popup::is_id_open(ui.ctx(), popup_id);
         if is_open && !self.wb.shell.app_menu.was_open {
             let menu = &mut self.wb.shell.app_menu;

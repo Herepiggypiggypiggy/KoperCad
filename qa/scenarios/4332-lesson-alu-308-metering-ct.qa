@@ -63,7 +63,7 @@ check_layout
 note step 5 guess-ratio
 expect "Predict: the secondary current"
 shot 05-guess-ratio-card
-click_text "3 A"
+click_text "3 A" Button
 wait 8
 wait 12
 shot 05-guess-ratio-after
@@ -73,7 +73,7 @@ wait 12
 note step 6 guess-burden
 expect "Predict: the burden of the wires"
 shot 06-guess-burden-card
-click_text "About 7.1 VA"
+click_text "About 7.1 VA" Button
 wait 8
 wait 12
 shot 06-guess-burden-after
@@ -83,7 +83,7 @@ wait 12
 note step 7 guess-1a
 expect "Predict: the same run with a 1 A secondary"
 shot 07-guess-1a-card
-click_text "It falls to one twenty-fifth, about 0.29 VA"
+click_text "It falls to one twenty-fifth, about 0.29 VA" Button
 wait 8
 wait 12
 shot 07-guess-1a-after
@@ -93,7 +93,7 @@ wait 12
 note step 8 guess-open
 expect "Predict: an open secondary"
 shot 08-guess-open-card
-click_text "A dangerously high voltage appears across the open terminals and the transformer overheats"
+click_text "A dangerously high voltage appears across the open terminals and the transformer overheats" Button
 wait 8
 wait 12
 shot 08-guess-open-after

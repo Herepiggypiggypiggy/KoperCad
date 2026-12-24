@@ -1,0 +1,26 @@
+format = 1
+id = "nfpa/installation/dimmer"
+name = "Dimmer switch"
+description = "Installation plan symbol: dimmer switch. Unverified against NFPA 79 / ANSI Y32.2."
+standard = "NFPA 79 / ANSI Y32.2"
+category = "installation"
+function = "install.switch.dimmer"
+keywords = ["dimmer", "switch", "installation", "plan"]
+aliases = ["dimmerpoint"]
+
+connections = [
+]
+
+anchors = [
+  { role = "tag", at = [-5, 6], align = "right" },
+]
+
+graphics = [
+  { kind = "circle", center = [0, 0], r = 1.5 },
+  { kind = "line", from = [1.06, -1.06], to = [4.5, -4.5] },
+  { kind = "line", from = [4.5, -4.5], to = [6, -3] },
+  { kind = "polyline", points = [[-3, 3], [3, 3], [3, 5]], closed = true, fill = true },
+]
+
+[behavior]
+kind = "none"

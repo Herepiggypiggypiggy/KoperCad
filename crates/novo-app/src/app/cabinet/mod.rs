@@ -519,8 +519,13 @@ pub(super) fn rail_cell(
     marks: &std::collections::BTreeMap<u64, String>,
     rail: Option<u64>,
 ) -> String {
-    rail.map(|r| marks.get(&r).cloned().unwrap_or_else(|| format!("#{r}")))
-        .unwrap_or_default()
+    rail.map(|r| {
+        marks
+            .get(&r)
+            .cloned()
+            .unwrap_or_else(|| "A rail".to_owned())
+    })
+    .unwrap_or_default()
 }
 
 pub(super) fn cabinet_table(
@@ -962,7 +967,11 @@ impl NovoApp {
         let all_panels_button = locations.len() > 1 || (unplaced > 0 && plate_offer.is_none());
 
         let mut ask: Option<Ask> = None;
-        let place_key = self.command_shortcut_text(ui.ctx(), "cabinet.place-all");
+        // A narrow pane of a split view has no room for the key hint.
+        let narrow_pane = self.split.active() && ui.available_width() < 600.0;
+        let place_key = self
+            .command_shortcut_text(ui.ctx(), "cabinet.place-all")
+            .filter(|_| !narrow_pane);
         let plate_face = !self.cabinet.table;
         let mut anchors: Vec<cabinet_bar::Anchor> = Vec::new();
         let fold = {
@@ -1188,9 +1197,12 @@ impl NovoApp {
                             }
                         });
                     }
-                    if plate_face || !(fold.has(Foldable::Rails) && fold.has(Foldable::CutList)) {
+                    // A narrow split pane keeps Route all and Plate | Table in More.
+                    let route_group = (plate_face && !narrow_pane)
+                        || !(fold.has(Foldable::Rails) && fold.has(Foldable::CutList));
+                    if route_group {
                         cabinet_bar::group(ui, caption("Route"), |ui| {
-                            if plate_face {
+                            if plate_face && !narrow_pane {
                                 let routes = cabinet_bar::button(
                             ui,
                             icons::PATH,
@@ -1271,6 +1283,7 @@ impl NovoApp {
                             }
                         });
                     }
+                    if !narrow_pane {
                     cabinet_bar::group(ui, caption("View"), |ui| {
                         ui.scope(|ui| {
                             // One joined control: no gap between the two halves.
@@ -1298,10 +1311,30 @@ impl NovoApp {
                             cabinet_bar::note(&mut anchors, "cabinet.heat", "Heat", &heat);
                         }
                     });
-                    if fold.any() {
+                    }
+                    if fold.any() || narrow_pane {
                         cabinet_bar::group(ui, caption("More"), |ui| {
                             let more =
                                 ui.menu_button(format!("{}  More", icons::DOTS_THREE), |ui| {
+                                    if narrow_pane {
+                                        if plate_face
+                                            && cabinet_bar::button(
+                                                ui,
+                                                icons::PATH,
+                                                "Route all",
+                                                self.cabinet.routes,
+                                            )
+                                            .clicked()
+                                        {
+                                            ask = Some(Ask::ToggleRoutes);
+                                            ui.close();
+                                        }
+                                        let other = if plate_face { "Table view" } else { "Plate view" };
+                                        if ui.button(other).clicked() {
+                                            ask = Some(Ask::ToggleTable);
+                                            ui.close();
+                                        }
+                                    }
                                     if fold.has(Foldable::Rules) {
                                         let r = cabinet_bar::button(
                                             ui,
@@ -1886,7 +1919,9 @@ impl NovoApp {
                             .collect()
                     })
                     .unwrap_or_default();
-                let folded = self.cabinet.unplaced_folded;
+                // Folded at first in a narrow pane of a split view; the button still unfolds it.
+                let folded = self.cabinet.unplaced_folded
+                    ^ (self.split.active() && ui.available_width() < 600.0);
                 let mut fold_toggle = false;
                 let unplaced_panel = if folded {
                     // A thin strip: the count and a button to bring the list back.
@@ -2260,7 +2295,8 @@ impl NovoApp {
                     out.response.rect,
                     &self.cabinet.view.viewport,
                 );
-                if self.cabinet.routes
+                let live = self.wb.live.on && !has_plan && !on_surface;
+                if (self.cabinet.routes || live)
                     && let Some(s) = structure
                 {
                     let overlay = self.cabinet.routes_cache.get(project, s);
@@ -2271,7 +2307,43 @@ impl NovoApp {
                         &self.cabinet.view.viewport,
                         overlay,
                         self.cabinet.picked_wire,
+                        live.then_some(&self.wb.live.cabinet.parts),
+                        self.cabinet.routes,
                     );
+                    if live {
+                        let painter = ui.painter_at(rect);
+                        let viewport = &self.cabinet.view.viewport;
+                        let at = |x: f64, y: f64| {
+                            let s = viewport.world_to_screen(vec2(x as f32, y as f32));
+                            egui::pos2(rect.min.x + s.x, rect.min.y + s.y)
+                        };
+                        for p in &shown.placements {
+                            if let Some(state) = self.wb.live.cabinet.parts.devices.get(&p.id) {
+                                let f = p.footprint();
+                                let area = egui::Rect::from_two_pos(
+                                    at(f.x, f.y),
+                                    at(f.x + f.w, f.y + f.h),
+                                );
+                                crate::app::live::cabinet::paint_device(&painter, area, *state);
+                            }
+                        }
+                        // The tags again, so no wire runs over a device's name.
+                        let scene = self.cabinet.scene.scene();
+                        let floor = self.cabinet.view.min_text_px;
+                        for p in &shown.placements {
+                            let item = scene.get(novo_canvas::cabinet::box_item(p.id));
+                            for l in item.into_iter().flat_map(|i| &i.labels) {
+                                let f = l.anchor.fractions();
+                                crate::app::live::cabinet::paint_tag(
+                                    &painter,
+                                    at(f64::from(l.pos.x), f64::from(l.pos.y)),
+                                    egui::vec2(f.x, f.y),
+                                    &l.text,
+                                    (l.height * viewport.zoom).max(floor),
+                                );
+                            }
+                        }
+                    }
                     let clicked = ui.input(|i| {
                         i.pointer.primary_clicked()
                             && i.pointer.interact_pos().is_some_and(|p| rect.contains(p))
