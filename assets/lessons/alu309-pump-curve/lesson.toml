@@ -72,14 +72,14 @@ pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
 options = [
-  "Less than the pump needs",
+  "Less than the pump needs, so the pump slows down and stalls",
   "More than the pump needs, about half of the 23 before",
-  "The same 23 as before",
+  "The same 23 as before, since the current limit did not change",
 ]
 options_nl = [
-  "Minder dan de pomp vraagt",
+  "Minder dan de pomp vraagt, dus de pomp vertraagt en valt stil",
   "Meer dan de pomp vraagt, ongeveer de helft van de 23 van eerst",
-  "Dezelfde 23 als eerst",
+  "Dezelfde 23 als eerst, want de stroomgrens is helemaal niet veranderd",
 ]
 answer = 1
 why = "At 30 Hz the squared law gives 144 V and Within limit reads 12 N·m: half of the 23 of the straight law and still more than twice the 5.3 N·m the pump asks."
@@ -126,14 +126,14 @@ pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
 options = [
-  "Yes, with a wide margin",
+  "Yes, with a wide margin, the same as it was at 30 Hz",
   "Hardly: the motor gives about what the pump asks",
-  "No, far too little",
+  "No, far too little: the pump cannot even turn",
 ]
 options_nl = [
-  "Ja, met ruime marge",
+  "Ja, met een ruime marge, precies zoals dat ook bij 30 Hz was",
   "Nauwelijks: de motor geeft ongeveer wat de pomp vraagt",
-  "Nee, veel te weinig",
+  "Nee, veel te weinig: de pomp kan niet eens draaien",
 ]
 answer = 1
 why = "At 10 Hz the squared law gives 16 V and Within limit reads 1 N·m, against the 0.6 N·m the pump asks: the margin is gone, so a pump drive keeps a minimum frequency."

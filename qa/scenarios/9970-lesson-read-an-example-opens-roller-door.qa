@@ -11,7 +11,7 @@ text Read a shipped example
 wait 8
 shot learn-list
 check_layout
-click_text Start #1
+click_text Start #2
 wait 40
 expect "Incoming supply and 24 V"
 shot step1-door-open

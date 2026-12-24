@@ -101,7 +101,7 @@ wait 12
 note step 9 ups
 expect "A UPS is two things"
 shot 09-ups-card
-click_text "Both: it is a load upstream and a source downstream" Button
+click_text "Both: a load upstream and a source downstream" Button
 wait 8
 wait 12
 shot 09-ups-after

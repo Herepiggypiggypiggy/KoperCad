@@ -1,6 +1,0 @@
-# Findings of `kopercad-cli lesson quality` this older lesson may keep. Remove a line when it is fixed; never add one for a new lesson.
-alu-308-power-factor/guess-bank [answer]
-alu-308-power-factor/guess-motor [answer]
-alu-308-power-factor/guess-no [answer]
-alu-308-power-factor/guess-resonance [answer]
-alu-308-power-factor/guess-setting [answer]
