@@ -558,6 +558,8 @@ fn circuit_protects_cable_quotes_the_overload_row_of_the_pump_breaker() {
         .expect("the pump station example");
     let mut doc = Document::default();
     (spec.build)(&mut doc).unwrap();
+    // As a lesson opens it: without the planning values.
+    novo_examples::calc_inputs::strip(&mut doc).unwrap();
     let q1 = doc
         .project()
         .devices()

@@ -260,3 +260,55 @@ fn stop_must_stop_does_not_tick_from_the_edit_alone() {
         lv.not_yet("stop");
     }
 }
+
+/// NEW-IMPORT-TICK: a file the import refuses leaves the import step unticked.
+#[test]
+fn a_failed_macro_import_does_not_tick_the_import_step() {
+    let mut lv = Lv::start("blocks-and-macros");
+    skip_to(&mut lv, "import");
+    let broken = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../qa/fixtures/macros-broken/Broken.kcmacro");
+    // As the command and the Import button do: report the command, then take the file in.
+    lv.d.app.learn_command("macro.import");
+    lv.d.app.macro_import_file(&broken);
+    lv.frames(3);
+    assert!(
+        !lv.d.app.learn.run.as_ref().unwrap().is_done("import"),
+        "the import step ticked on a refused file"
+    );
+}
+
+/// The same for any command whose job fails while it runs, such as an export that cannot write.
+#[test]
+fn a_command_whose_job_fails_does_not_tick_its_step() {
+    let mut lv = Lv::start("blocks-and-macros");
+    skip_to(&mut lv, "import");
+    lv.d.app.learn.running = Some("macro.import".to_owned());
+    lv.d.app.learn_command("macro.import");
+    lv.d.app.job_fail(
+        "export",
+        "Export failed",
+        crate::app::Level::Error,
+        "disk full",
+    );
+    lv.d.app.learn.running = None;
+    lv.frames(3);
+    assert!(!lv.d.app.learn.run.as_ref().unwrap().is_done("import"));
+}
+
+/// The good case still ticks: the same path with a file that reads.
+#[test]
+fn a_good_macro_import_ticks_the_import_step() {
+    let mut lv = Lv::start("blocks-and-macros");
+    skip_to(&mut lv, "import");
+    let dir = tempfile::tempdir().unwrap();
+    lv.d.app.wb.macro_windows.browser = crate::app::macros::browser::MacroBrowser::with_library(
+        novo_parts::MacroLibrary::new(dir.path().join("Macros"), "user"),
+    );
+    let good = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../qa/fixtures/macros-import/colleague-heater.kcmacro");
+    lv.d.app.learn_command("macro.import");
+    lv.d.app.macro_import_file(&good);
+    lv.frames(3);
+    assert!(lv.d.app.learn.run.as_ref().unwrap().is_done("import"));
+}

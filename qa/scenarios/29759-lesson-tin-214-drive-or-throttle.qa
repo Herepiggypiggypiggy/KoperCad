@@ -22,9 +22,13 @@ shot 02-profile-card
 note typed by real input (hand-patched walk)
 click 465 762
 wait 10
-scroll 1760 700 -400
+scroll 1760 700 -150
 wait 8
-click 1733 790
+click_text "Calculation inputs"
+wait 10
+scroll 1760 700 -300
+wait 8
+click 1733 771
 wait 4
 text 1000@100, 2000@70, 1000@50
 key Enter

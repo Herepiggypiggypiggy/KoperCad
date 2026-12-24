@@ -13,11 +13,18 @@ membrane vessel volume (Boyle's law, estimate), a pump alternation controller wi
 automatic control per pump and a sized cabinet, and it runs in the live view. Sizing is in
 `novo_examples::pumping`; every number is labelled formula or estimate.
 
+**Pump documents** (version 0.2.0; template "Pump documents", generator `generate.pump_station_documents`): from
+an open pump station project it writes a pump schedule, an instrument list of the field devices and, for a
+project the configurator drew, the duty point it was sized for, as an Excel workbook.
+
 **Three example projects** (`pack/data/examples/`), the configurator's own output, kept in step by
 `cargo test -p novo-examples --test pump_station_examples` (`UPDATE_KIT=1` rewrites them): a duplex drainage
 sump (direct-on-line), a three-pump seed oil transfer station on drives and a three-pump booster set. All
 pass the example gates apart from visual evidence (and, for the sump, a cabinet fill just under 20 %) and
 carry a walk-through.
+
+**Safety function set** (`pack/data/safety/`): emergency stop, dry-run cut-off and high-level call, under
+Check > Safety functions > From add-on set. Starting values to confirm, not a risk assessment.
 
 Five machine modules under `pack/data/modules/` (descriptor schema 1, `docs/design/site-modules.md`). They are
 what the Factory builder reads to place a machine on a site and to connect it to the others.
@@ -50,6 +57,6 @@ estimate rule.
 ## Build
 
 ```
-scripts/build-site-kit-addon.sh process-pumping       # target/addons/process-pumping-0.1.0.kcaddon
-kopercad-cli addons inspect target/addons/process-pumping-0.1.0.kcaddon
+scripts/build-site-kit-addon.sh process-pumping       # target/addons/process-pumping-0.2.0.kcaddon
+kopercad-cli addons inspect target/addons/process-pumping-0.2.0.kcaddon
 ```

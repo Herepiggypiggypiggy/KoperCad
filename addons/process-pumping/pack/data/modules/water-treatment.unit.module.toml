@@ -7,7 +7,7 @@ id = "water-treatment.unit"
 version = "0.1.0"
 name = "Water treatment skid"
 kit = "process-pumping"
-kit_version = "0.1.0"
+kit_version = "0.2.0"
 domain = "pump-station"
 generator = "generate.water_treatment"
 

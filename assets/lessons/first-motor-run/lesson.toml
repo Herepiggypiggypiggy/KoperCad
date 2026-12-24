@@ -127,14 +127,16 @@ Zet de automaat uit en kijk naar de drie dingen.
 """
 how = [
   "On the card, click the button beside **-Q1**. It says Switch off.",
+  "If the card does not show **-Q1**, scroll the card, or press {key:view.fit} and click the round dot on **-Q1** in the drawing.",
   "Look at the motor, the coil **-K1** and the lamp **-H1**.",
 ]
 how_nl = [
   "Klik op de kaart op de knop naast **-Q1**. Hij zegt Switch off.",
+  "Toont de kaart **-Q1** niet, scroll dan de kaart, of druk op {key:view.fit} en klik op de ronde stip op **-Q1** in de tekening.",
   "Kijk naar de motor, de spoel **-K1** en de lamp **-H1**.",
 ]
 expect = { all = [ { not = { lit = "-M1:U1" } }, { not = { coil_on = "-K1" } } ] }
-solve = [ { live_pole = { device = "-Q1" } } ]
+solve = [ { command = "view.fit" }, { live_pole = { device = "-Q1" } } ]
 hints = ["The button beside -Q1 on the card; click it once, do not hold."]
 hints_nl = ["De knop naast -Q1 op de kaart; klik één keer, houd niet vast."]
 
@@ -170,14 +172,16 @@ Sluit de automaat weer. Je raakt niets anders aan, en de motor draait niet: het 
 """
 how = [
   "On the card, click the button beside **-Q1**. It says Switch on.",
+  "If the card does not show **-Q1**, scroll the card, or press {key:view.fit} and click the round dot on **-Q1** in the drawing.",
   "The coil stays off and the motor stays still.",
 ]
 how_nl = [
   "Klik op de kaart op de knop naast **-Q1**. Hij zegt Switch on.",
+  "Toont de kaart **-Q1** niet, scroll dan de kaart, of druk op {key:view.fit} en klik op de ronde stip op **-Q1** in de tekening.",
   "De spoel blijft uit en de motor blijft stil.",
 ]
 expect = { all = [ { pole_closed = "-Q1" }, { not = { coil_on = "-K1" } }, { not = { lit = "-M1:U1" } } ] }
-solve = [ { live_pole = { device = "-Q1" } } ]
+solve = [ { command = "view.fit" }, { live_pole = { device = "-Q1" } } ]
 hints = ["The same button on the card, once more."]
 hints_nl = ["Dezelfde knop op de kaart, nog een keer."]
 

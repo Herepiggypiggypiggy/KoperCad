@@ -1,0 +1,15 @@
+@title Calculations: a shipped example opens with every circuit calculated
+@area Calculations
+@sizes 1366x768 1920x1080
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text calculations
+wait 8
+key Enter
+wait 15
+expect "Supply: 400 V"
+expect_not "needs inputs:"
+shot circuits-tab
+check_layout

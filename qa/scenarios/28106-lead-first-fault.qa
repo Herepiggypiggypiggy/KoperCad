@@ -33,7 +33,7 @@ wait 10
 shot 06-held
 release
 wait 5
-click_text "At the top of the coil"
+click_text "At the top of the coil -K1, where the voltage stops"
 wait 10
 shot 06b-answered
 click_text "Next"
