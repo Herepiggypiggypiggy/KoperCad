@@ -35,7 +35,7 @@ fn the_hall_documents_list_every_feeder_once() {
     assert_eq!(f[0].setting, "3.5-5 A");
     assert_eq!(f[0].cable_m, Some(30.0));
     let docs = lineup_docs::lineup_documents(doc.project());
-    assert_eq!(docs.len(), 4);
+    assert_eq!(docs.len(), 5);
     assert_eq!(docs[0].sections[0].rows.len(), 21);
     let total = docs[1].sections[0].rows.last().unwrap();
     assert_eq!(total.cells[2], novo_reports::Cell::Int(21));
@@ -156,18 +156,18 @@ fn the_documents_include_test_records_and_the_busbar_schedule() {
     let made = novo_examples::lineup::lineup_from_rows(&rows, &supply).unwrap();
     let mut doc = built(made.lineup.build_spec().unwrap());
     // Without kept answers there is no busbar schedule.
-    assert_eq!(novo_examples::lineup::documents(doc.project()).len(), 4);
+    assert_eq!(novo_examples::lineup::documents(doc.project()).len(), 5);
     keep(&mut doc, &made.config);
     let docs = novo_examples::lineup::documents(doc.project());
-    assert_eq!(docs.len(), 5);
-    let records = &docs[3].sections[0];
+    assert_eq!(docs.len(), 6);
+    let records = &docs[4].sections[0];
     let items = novo_checks::assembly::routine::ITEMS.len();
     assert_eq!(records.rows.len(), 2 * items, "every section is a unit");
     assert!(
         records.rows.iter().all(|r| r.cells[5].is_empty()),
         "nothing recorded yet"
     );
-    let bus = &docs[4].sections[0];
+    let bus = &docs[5].sections[0];
     assert_eq!(bus.rows.len(), 2);
     assert_eq!(bus.text_rows()[0][0], "Pumps");
 }
@@ -198,4 +198,35 @@ fn rebalancing_evens_out_the_sections_and_never_makes_them_worse() {
     // One enclosure: refused in words.
     let one = vec![row("Fan", 2, 4.0, "dol", "")];
     assert!(rebalance(&one).unwrap_err().0.contains("one enclosure"));
+}
+
+#[test]
+fn unit_data_sheets_give_each_unit_its_facts_with_their_basis() {
+    let doc = built(novo_examples::lineup::hall().build_spec().unwrap());
+    let f = lineup_docs::feeders(doc.project());
+    let sheet = lineup_docs::unit_data_sheets(&f);
+    let rows = &sheet.sections[0].rows;
+    let first = f[0].breaker_tag.clone();
+    let mine: Vec<Vec<String>> = rows
+        .iter()
+        .map(|r| r.cells.iter().map(ToString::to_string).collect::<Vec<_>>())
+        .filter(|c| c[0] == first)
+        .collect();
+    let item = |name: &str| {
+        mine.iter()
+            .find(|c| c[2] == name)
+            .unwrap_or_else(|| panic!("{name} in {mine:?}"))
+    };
+    assert_eq!(item("Motor power")[3], "2.2");
+    assert_eq!(item("Motor power")[5], "part");
+    assert_eq!(item("Setting range")[3], "3.5-5 A");
+    assert_eq!(item("Cable length")[3], "30");
+    // The module size is our planning step and says so.
+    assert_eq!(item("Withdrawable module")[3], "Quarter module");
+    assert_eq!(item("Withdrawable module")[5], "estimate");
+    // A blank fact is left out rather than guessed.
+    assert!(mine.iter().all(|c| !c[3].is_empty()));
+    assert_eq!(lineup_docs::module_for_kw(7.5), "Quarter module");
+    assert_eq!(lineup_docs::module_for_kw(7.6), "Half module");
+    assert_eq!(lineup_docs::module_for_kw(200.1), "Triple module");
 }
