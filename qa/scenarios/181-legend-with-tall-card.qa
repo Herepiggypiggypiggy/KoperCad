@@ -29,6 +29,8 @@ wait 20
 shot legend-at-run-size
 check_blank legend-at-run-size
 expect "ambient"
+# Heat has run by itself here, so the legend says "(estimate)"; the preview note is checked by walks 290 and 2062.
+expect "(estimate)"
 resize 1280 688
 wait 60
 shot legend-squeezed
