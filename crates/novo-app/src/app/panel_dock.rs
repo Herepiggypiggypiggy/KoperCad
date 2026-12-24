@@ -1581,7 +1581,9 @@ pub(super) fn show_docked<R>(
             focus.is_some(),
             // A step that works in no other pane (reading, a question, a click in the drawing)
             // gets the whole card before the Live card gets content that can scroll.
-            lesson_focus(ctx).is_none_or(|f| f == "lesson_card"),
+            // The pane the step points at is not open yet (Repair says "open the Defects
+            // card"): the card is the pane to read now, so it gets the room too.
+            focus.is_none() || lesson_focus(ctx).is_none_or(|f| f == "lesson_card"),
             keep.filter(|k| order.get(*k).is_some_and(|n| is_form(n))),
         );
         if auto.get(at).copied().unwrap_or(false) {
