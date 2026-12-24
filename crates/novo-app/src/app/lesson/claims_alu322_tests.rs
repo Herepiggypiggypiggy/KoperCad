@@ -176,7 +176,13 @@ fn alu_322_feeder_macro_saves_the_connected_feeder_without_its_supply() {
     if let Some(draft) = d.app.wb.macro_windows.save.take() {
         d.app.submit_macro_save(draft);
     }
-    let refused = d.app.wb.macro_windows.save.as_ref().and_then(|w| w.error.clone());
+    let refused = d
+        .app
+        .wb
+        .macro_windows
+        .save
+        .as_ref()
+        .and_then(|w| w.error.clone());
     assert_eq!(refused, None);
     d.frame();
     d.app.open_macro_place(Some("feeder-dol"));
