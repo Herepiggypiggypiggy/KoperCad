@@ -615,3 +615,24 @@ fn every_walkthrough_step_finds_its_machine() {
     }
     assert!(super::walkthrough::steps_for(&Site::new("Empty")).is_none());
 }
+
+#[test]
+fn each_template_makes_rooms_that_do_not_overlap_and_only_on_an_empty_site() {
+    for t in super::template::TEMPLATES {
+        let mut site = Site::new("T");
+        super::template::apply(&mut site, t).unwrap();
+        assert_eq!(site.areas.len(), t.rooms.len(), "{}", t.name);
+        for (i, (_, _, _, a)) in t.rooms.iter().enumerate() {
+            for (_, _, _, b) in &t.rooms[i + 1..] {
+                let apart =
+                    a.0 + a.2 <= b.0 || b.0 + b.2 <= a.0 || a.1 + a.3 <= b.1 || b.1 + b.3 <= a.1;
+                assert!(apart, "{}", t.name);
+            }
+        }
+        for f in findings(&site, &Default::default()) {
+            println!("TPL {} {:?} {}", f.code, f.severity, f.message);
+            assert!(f.severity != novo_site::model::Severity::Error);
+        }
+        assert!(super::template::apply(&mut site, t).is_err());
+    }
+}

@@ -14,6 +14,7 @@
 mod example;
 mod logic;
 mod machine;
+mod template;
 mod view;
 mod walkthrough;
 
@@ -113,6 +114,7 @@ struct Acts {
     load_example: bool,
     load_line: bool,
     load_water: bool,
+    load_template: Option<usize>,
 }
 
 impl NovoApp {
@@ -179,6 +181,15 @@ impl NovoApp {
                 Ok(()) => {
                     win.fitted = false;
                     win.tour = Some(0);
+                    win.changed();
+                }
+                Err(why) => win.notice = Some(why),
+            }
+        }
+        if let Some(t) = acts.load_template.and_then(|i| template::TEMPLATES.get(i)) {
+            match template::apply(&mut win.site, t) {
+                Ok(()) => {
+                    win.fitted = false;
                     win.changed();
                 }
                 Err(why) => win.notice = Some(why),
