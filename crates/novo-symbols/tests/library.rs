@@ -801,8 +801,9 @@ fn the_three_phase_motor_has_no_slanted_leads() {
 /// taller than its cells), so this checks the anchor they share instead.
 #[test]
 fn the_junction_columns_keep_their_tag_clear_of_the_pins() {
-    let lib = builtin();
-    for pack in ["iec"] {
+    for pack in novo_symbols::Pack::ALL {
+        let lib = novo_symbols::Library::shared(pack);
+        let pack = pack.id();
         for rows in 1..=32 {
             let id = format!("{pack}/modules/junction_col_{rows}");
             let s = lib.get(&id).unwrap_or_else(|| panic!("{id} is missing"));
@@ -845,8 +846,9 @@ fn the_junction_columns_keep_their_tag_clear_of_the_pins() {
 /// many widths), so this checks what they share.
 #[test]
 fn the_socket_boxes_have_every_pin_on_top_and_a_clear_tag() {
-    let lib = builtin();
-    for pack in ["iec"] {
+    for pack in novo_symbols::Pack::ALL {
+        let lib = novo_symbols::Library::shared(pack);
+        let pack = pack.id();
         for n in (1..=32).chain([40, 48, 64]) {
             let id = format!("{pack}/modules/socket_box_{n}");
             let s = lib.get(&id).unwrap_or_else(|| panic!("{id} is missing"));

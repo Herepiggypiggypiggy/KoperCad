@@ -4,7 +4,7 @@
 3	device tag / frame line (neighbour)
 2	device tag / outside the sheet
 1	device tag / strip name (neighbour)
-332	device tag / symbol line (neighbour)
+327	device tag / symbol line (neighbour)
 44	device tag / text inside symbol art (neighbour)
 14	device tag / text inside symbol art (neighbour) [tight]
 1	free text / free text (neighbour)
