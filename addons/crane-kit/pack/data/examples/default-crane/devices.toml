@@ -308,33 +308,33 @@ description = "mushroom E-stop, two NC contact blocks (channel A and B), latchin
 article = "GEN-pushbutton"
 
 [[device]]
+tag = "=QPND+A1OP1-S06c"
+description = "two-step button up: step 1 direction, step 2 fast, interlocked with its pair"
+article = "GEN-pushbutton"
+
+[[device]]
+tag = "=QPND+A1OP1-S06d"
+description = "two-step button down: step 1 direction, step 2 fast, interlocked with its pair"
+article = "GEN-pushbutton"
+
+[[device]]
 tag = "=QPND+A1OP1-S06e"
-description = "six two-step buttons: up, down, left, right, forward, backward, step 1 direction, step 2 fast, interlocked per pair"
+description = "two-step button left: step 1 direction, step 2 fast, interlocked with its pair"
 article = "GEN-pushbutton"
 
 [[device]]
-tag = "=QPND+A1OP1-S06e2"
-description = "six two-step buttons: up, down, left, right, forward, backward, step 1 direction, step 2 fast, interlocked per pair"
+tag = "=QPND+A1OP1-S06f"
+description = "two-step button right: step 1 direction, step 2 fast, interlocked with its pair"
 article = "GEN-pushbutton"
 
 [[device]]
-tag = "=QPND+A1OP1-S06e3"
-description = "six two-step buttons: up, down, left, right, forward, backward, step 1 direction, step 2 fast, interlocked per pair"
+tag = "=QPND+A1OP1-S06g"
+description = "two-step button forward: step 1 direction, step 2 fast, interlocked with its pair"
 article = "GEN-pushbutton"
 
 [[device]]
-tag = "=QPND+A1OP1-S06e4"
-description = "six two-step buttons: up, down, left, right, forward, backward, step 1 direction, step 2 fast, interlocked per pair"
-article = "GEN-pushbutton"
-
-[[device]]
-tag = "=QPND+A1OP1-S06e5"
-description = "six two-step buttons: up, down, left, right, forward, backward, step 1 direction, step 2 fast, interlocked per pair"
-article = "GEN-pushbutton"
-
-[[device]]
-tag = "=QPND+A1OP1-S06e6"
-description = "six two-step buttons: up, down, left, right, forward, backward, step 1 direction, step 2 fast, interlocked per pair"
+tag = "=QPND+A1OP1-S06h"
+description = "two-step button backward: step 1 direction, step 2 fast, interlocked with its pair"
 article = "GEN-pushbutton"
 
 [[device]]

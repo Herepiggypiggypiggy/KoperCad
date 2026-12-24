@@ -150,8 +150,8 @@ pass_suffixes = [["_1", "_2"]]
 symbol = "iec/modules/module_box_8"
 pool = true
 [btn_horn]
-symbol = "iec/modules/module_box_8"
-pool = true
+symbol = "iec/operators/pushbutton_no"
+pins = { "1" = "13", "2" = "14" }
 [cable]
 symbol = "iec/modules/module_box_8"
 pool = true

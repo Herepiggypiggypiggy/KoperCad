@@ -453,6 +453,11 @@ struct PageState {
     asked: BTreeMap<(String, String), usize>,
     /// Terminal elements: id -> (strip, name, x, y).
     term_elems: BTreeMap<String, (String, String, f64, f64)>,
+    /// Where each device drawing on the page stands, by drawing id.
+    device_x: BTreeMap<String, f64>,
+    /// Where the pins wired to a rail or interruption point stand (`rail:R`, `ip:N` -> their x),
+    /// so the feeds are lined up in the order of what they feed and their wires do not cross.
+    partners: BTreeMap<String, Vec<f64>>,
     /// Template pins the mapped symbol does not have.
     bad_pins: BTreeSet<String>,
     /// Terminals drawn per device, for the x offset.
@@ -685,6 +690,8 @@ fn ends(
             } else {
                 format!("p{}_{}_{}", page.number, d.id, k)
             };
+            st.device_x
+                .insert(id.clone(), copy_x(d.col, k, copies, profile));
             let faces = entry.and_then(|e| {
                 if e.pool {
                     e.pool_faces.get(st.box_size.get(&id)?)?.get(pin)
@@ -1036,6 +1043,22 @@ pub fn emit(
                         continue;
                     }
                     let (mut fa, mut fb) = (end_text(a, page), end_text(b, page));
+                    for (end, other) in [(a, b), (b, a)] {
+                        let key = match end {
+                            End::Rail(r) => format!("rail:{r}"),
+                            End::Interruption(n) => format!("ip:{n}"),
+                            _ => continue,
+                        };
+                        let End::Pin { id, .. } = other else { continue };
+                        let x = st
+                            .term_elems
+                            .get(id)
+                            .map(|t| t.2)
+                            .or_else(|| st.device_x.get(id).copied());
+                        if let Some(x) = x {
+                            st.partners.entry(key).or_default().push(x);
+                        }
+                    }
                     if let (End::Rail(r), End::Interruption(n))
                     | (End::Interruption(n), End::Rail(r)) = (a, b)
                         && !st.ip_under.values().any(|u| u == r)
@@ -1204,8 +1227,18 @@ pub fn emit(
                 profile.frame.column_width_mm
             };
         out.bad_pins.extend(st.bad_pins.iter().cloned());
-        for (i, r) in st.rails.iter().enumerate() {
-            all_rails.insert(r.clone());
+        // Left to right in the order of the pins they are wired to; the rest follow by name.
+        let along = |key: String| {
+            st.partners
+                .get(&key)
+                .map_or(f64::MAX, |x| x.iter().sum::<f64>() / x.len() as f64)
+        };
+        let mut rails: Vec<&String> = st.rails.iter().collect();
+        rails.sort_by(|a, b| along(format!("rail:{a}")).total_cmp(&along(format!("rail:{b}"))));
+        let mut ips: Vec<&String> = st.ips.iter().collect();
+        ips.sort_by(|a, b| along(format!("ip:{a}")).total_cmp(&along(format!("ip:{b}"))));
+        for (i, r) in rails.iter().copied().enumerate() {
+            all_rails.insert((*r).clone());
             let pe = r == "PE";
             if let Some((x, y)) = below.get(r) {
                 // Pin at the top of the upside-down feed, under the pins it serves.
@@ -1233,7 +1266,7 @@ pub fn emit(
                 top
             );
         }
-        for (i, n) in st.ips.iter().enumerate() {
+        for (i, n) in ips.iter().copied().enumerate() {
             let _ = writeln!(
                 drawing,
                 "[[element]]\nkind = \"interruption\"\npage = {}\nid = {}\nname = {}\nat = [{:?}, {:?}]\n",
@@ -1245,7 +1278,7 @@ pub fn emit(
                     .unwrap_or_else(|| format!("{}{}-{n}", page.function, page.location))),
                 st.ip_under
                     .get(n)
-                    .and_then(|r| st.rails.iter().position(|x| x == r))
+                    .and_then(|r| rails.iter().position(|x| *x == r))
                     .filter(|_| {
                         st.ip_under
                             .get(n)

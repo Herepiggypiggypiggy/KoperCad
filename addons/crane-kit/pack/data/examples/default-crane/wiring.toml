@@ -489,66 +489,126 @@ to = "p5_X_T4_24:2"
 [[wire]]
 page = "6"
 from = "p6_PB:1"
-to = "p6_SB:1"
+to = "p6_SU:1"
+
+[[wire]]
+page = "6"
+from = "p6_SU:2"
+to = "p6_PB:2"
+
+[[wire]]
+page = "6"
+from = "p6_SU:3"
+to = "p6_PB:3"
 
 [[wire]]
 page = "6"
 from = "p6_PB:1"
-to = "p6_SB_2:1"
+to = "p6_SD:1"
+
+[[wire]]
+page = "6"
+from = "p6_SD:2"
+to = "p6_PB:4"
+
+[[wire]]
+page = "6"
+from = "p6_SD:3"
+to = "p6_PB:3"
 
 [[wire]]
 page = "6"
 from = "p6_PB:1"
-to = "p6_SB_3:1"
+to = "p6_SLE:1"
+
+[[wire]]
+page = "6"
+from = "p6_SLE:2"
+to = "p6_PB:5"
+
+[[wire]]
+page = "6"
+from = "p6_SLE:3"
+to = "p6_PB:6"
 
 [[wire]]
 page = "6"
 from = "p6_PB:1"
-to = "p6_SB_4:1"
+to = "p6_SR:1"
+
+[[wire]]
+page = "6"
+from = "p6_SR:2"
+to = "p6_PB:7"
+
+[[wire]]
+page = "6"
+from = "p6_SR:3"
+to = "p6_PB:6"
 
 [[wire]]
 page = "6"
 from = "p6_PB:1"
-to = "p6_SB_5:1"
+to = "p6_SF:1"
+
+[[wire]]
+page = "6"
+from = "p6_SF:2"
+to = "p6_PB:8"
+
+[[wire]]
+page = "6"
+from = "p6_SF:3"
+to = "p6_PB:9"
 
 [[wire]]
 page = "6"
 from = "p6_PB:1"
-to = "p6_SB_6:1"
+to = "p6_SBW:1"
 
 [[wire]]
 page = "6"
-from = "p6_PB:2"
+from = "p6_SBW:2"
+to = "p6_PB:10"
+
+[[wire]]
+page = "6"
+from = "p6_SBW:3"
+to = "p6_PB:9"
+
+[[wire]]
+page = "6"
+from = "p6_PB:11"
 to = "p6_SE:11"
 
 [[wire]]
 page = "6"
 from = "p6_SE:12"
-to = "p6_PB:3"
+to = "p6_PB:12"
 
 [[wire]]
 page = "6"
-from = "p6_PB:4"
+from = "p6_PB:13"
 to = "p6_SE:21"
 
 [[wire]]
 page = "6"
 from = "p6_SE:22"
-to = "p6_PB:5"
+to = "p6_PB:14"
 
 [[wire]]
 page = "6"
 from = "p6_PB:1"
-to = "p6_SH:1"
+to = "p6_SH:13"
 
 [[wire]]
 page = "6"
-from = "p6_SH:2"
-to = "p6_PB:6"
+from = "p6_SH:14"
+to = "p6_PB:15"
 
 [[wire]]
 page = "6"
-from = "p6_PB:7"
+from = "p6_PB:16"
 to = "p6_T4_5:2"
 cable = "=CRN+A1-WO02"
 
@@ -560,91 +620,91 @@ cable = "=CRN+A1-WO02"
 
 [[wire]]
 page = "6"
-from = "p6_PB:8"
+from = "p6_PB:17"
 to = "p6_T4_7:2"
 cable = "=CRN+A1-WO02"
 
 [[wire]]
 page = "6"
-from = "p6_PB:2"
+from = "p6_PB:11"
 to = "p6_T4_1:2"
 cable = "=CRN+A1-WO02"
 
 [[wire]]
 page = "6"
-from = "p6_PB:3"
+from = "p6_PB:12"
 to = "p6_T4_2:2"
 cable = "=CRN+A1-WO02"
 
 [[wire]]
 page = "6"
-from = "p6_PB:4"
+from = "p6_PB:13"
 to = "p6_T4_3:2"
 cable = "=CRN+A1-WO02"
 
 [[wire]]
 page = "6"
-from = "p6_PB:5"
+from = "p6_PB:14"
 to = "p6_T4_4:2"
 cable = "=CRN+A1-WO02"
 
 [[wire]]
 page = "6"
-from = "p6_PB:9"
+from = "p6_PB:2"
 to = "p6_T4_15:2"
 cable = "=CRN+A1-WO02"
 
 [[wire]]
 page = "6"
-from = "p6_PB:10"
+from = "p6_PB:4"
 to = "p6_T4_16:2"
 cable = "=CRN+A1-WO02"
 
 [[wire]]
 page = "6"
-from = "p6_PB:11"
+from = "p6_PB:3"
 to = "p6_T4_17:2"
 cable = "=CRN+A1-WO02"
 
 [[wire]]
 page = "6"
-from = "p6_PB:12"
+from = "p6_PB:5"
 to = "p6_T4_12:2"
 cable = "=CRN+A1-WO02"
 
 [[wire]]
 page = "6"
-from = "p6_PB:13"
+from = "p6_PB:7"
 to = "p6_T4_13:2"
 cable = "=CRN+A1-WO02"
 
 [[wire]]
 page = "6"
-from = "p6_PB:14"
+from = "p6_PB:6"
 to = "p6_T4_14:2"
 cable = "=CRN+A1-WO02"
 
 [[wire]]
 page = "6"
-from = "p6_PB:15"
+from = "p6_PB:8"
 to = "p6_T4_18:2"
 cable = "=CRN+A1-WO02"
 
 [[wire]]
 page = "6"
-from = "p6_PB:16"
+from = "p6_PB:10"
 to = "p6_T4_19:2"
 cable = "=CRN+A1-WO02"
 
 [[wire]]
 page = "6"
-from = "p6_PB:17"
+from = "p6_PB:9"
 to = "p6_T4_20:2"
 cable = "=CRN+A1-WO02"
 
 [[wire]]
 page = "6"
-from = "p6_PB:6"
+from = "p6_PB:15"
 to = "p6_T4_22:2"
 cable = "=CRN+A1-WO02"
 
