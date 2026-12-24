@@ -1,6 +1,5 @@
 @title The Inspector docks in a lesson although it was floated in earlier work (1366x768)
 @area Learn
-@sizes 1366x768
 # The person floated the Inspector once; that saved float must not keep it floating over the drawing while a lesson runs.
 open_starter_example
 wait 30
