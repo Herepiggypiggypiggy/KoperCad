@@ -130,12 +130,6 @@ fn bypasses(project: &novo_core::Project) -> Vec<String> {
             .and_then(|id| project.potential(id))
             .is_some_and(|p| p.name == "+24V" || p.name == "0V")
     };
-    let rail = |p: PinRef| {
-        netlist
-            .potential_of(p)
-            .and_then(|id| project.potential(id))
-            .is_some_and(|p| p.name == "+24V" || p.name == "0V")
-    };
     let mut wrong = Vec::new();
     for out in supplies.iter().flat_map(|&s| pins(s)) {
         if !ends(out, &[":L+", ":L-"]) {
