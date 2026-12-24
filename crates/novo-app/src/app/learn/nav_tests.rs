@@ -169,23 +169,22 @@ fn all_lessons_opens_the_lists_and_home_returns_to_the_tiles() {
 }
 
 #[test]
-fn a_capstone_on_a_clean_project_passes_and_records_its_gates() {
+fn a_capstone_on_a_blank_page_does_not_pass() {
     let mut lv = Lv::start("placing-parts");
     lv.d.app.learn.show_drafts = true;
     lv.d.app.start_lesson("lead-capstone");
     lv.frames(8);
     let lesson = lv.d.app.learn.run.as_ref().expect("the capstone runs");
     assert_eq!(lesson.lesson().kind, novo_learn::Kind::Capstone);
-    let record =
-        lv.d.app
+    assert!(
+        !lv.d
+            .app
             .learn
             .progress()
             .grades
-            .get("lead-capstone")
-            .cloned()
-            .expect("the grading is kept");
-    assert_eq!(record.missed, Vec::<String>::new(), "{record:?}");
-    assert_eq!(record.met, ["checks"]);
+            .contains_key("lead-capstone"),
+        "nothing was drawn, so nothing is graded as passed"
+    );
 }
 
 #[test]
