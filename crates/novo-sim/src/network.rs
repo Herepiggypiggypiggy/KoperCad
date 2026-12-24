@@ -177,6 +177,17 @@ fn text(project: &Project, symbol: &SymbolInstance, key: &str) -> Option<String>
     }
 }
 
+/// The voltage the usual names stand for, where the drawing states none: a meter that read
+/// 0 V on a live conductor would teach the wrong thing.
+fn usual_volts(p: &novo_core::Potential) -> Option<f64> {
+    match (p.kind, p.name.as_str()) {
+        (PotentialKind::Line, "L1" | "L2" | "L3") => Some(400.0),
+        (PotentialKind::Line, "L") => Some(230.0),
+        (PotentialKind::DcPositive, name) if name.starts_with("+24V") => Some(24.0),
+        _ => None,
+    }
+}
+
 /// Trailing digit of a potential's name (`L2` is 2).
 fn phase_digit(name: &str) -> Option<u32> {
     // A source output is named `<tag>:<pin>` (`-T1:115`): the digits are the
@@ -710,6 +721,9 @@ fn solve(
         three_phase,
         inrush,
     };
+    // A supply named again behind a switch or power supply is no source of its own.
+    let (_, outlets, fed) =
+        crate::settle_supplies(project, netlist, state, &[], &Default::default());
     // Sources.
     let mut source_elements: Vec<(PotentialId, usize)> = Vec::new();
     let mut ac_present = false;
@@ -722,6 +736,14 @@ fn solve(
         let Some(&id) = net.defined.first() else {
             continue;
         };
+        let n = net.id.0 as usize;
+        if !outlets.defines(n, id, &fed) {
+            for from in outlets.feeders(n, id, &fed) {
+                let (a, c) = (b.node(netlist.nets()[from].id), b.node(net.id));
+                b.circuit.resistor(a, c, 1.0e-3);
+            }
+            continue;
+        }
         if net.defined.len() > 1 {
             b.note(
                 NoteKind::Conflict,
@@ -738,7 +760,15 @@ fn solve(
         use PotentialKind::*;
         // A transformer's secondary follows the voltage its primary gets.
         let ratio = (p.kind == Line).then(|| tap_ratio(&mut b, p)).flatten();
-        let voltage = p.voltage.map(|v| v * ratio.unwrap_or(1.0));
+        let stated = p.voltage.or_else(|| {
+            let v = usual_volts(p)?;
+            let text = format!("potential {} states no voltage: {v:.0} V assumed", p.name);
+            if !b.notes.iter().any(|n| n.text == text) {
+                b.note(NoteKind::Assumed, None, text);
+            }
+            Some(v)
+        });
+        let voltage = stated.map(|v| v * ratio.unwrap_or(1.0));
         // Source impedance from the short-circuit current, when the supply
         // states one.
         let ik = [Some(&p.properties), system_of(id).map(|s| &s.properties)]
@@ -921,8 +951,17 @@ fn solve(
         notes: Vec::new(),
         ..Analysis::default()
     };
-    let dc = analog::solve_dc(&b.circuit);
-    let ac = analog::solve_ac(&b.circuit, hz);
+    let mut dc = analog::solve_dc(&b.circuit);
+    let mut ac = analog::solve_ac(&b.circuit, hz);
+    if dc.is_err() || ac.is_err() {
+        // Closed contacts that no source holds (a welded pole onto a dead motor) float: give
+        // every net the 10 megohm input of a meter to ground and solve again.
+        for n in 0..net_count {
+            b.circuit.resistor(n + 1, GROUND, 1.0e7);
+        }
+        dc = analog::solve_dc(&b.circuit);
+        ac = analog::solve_ac(&b.circuit, hz);
+    }
     out.notes = std::mem::take(&mut b.notes);
     let (Ok(dc), Ok(ac)) = (dc, ac) else {
         out.notes.push(Note {
@@ -1077,7 +1116,7 @@ fn motor_model(b: &mut Builder<'_>, symbol: &SymbolInstance) -> Option<Motor> {
             b.note(
                 NoteKind::Missing,
                 Some(symbol.id),
-                format!("motor nameplate does not fit a motor model ({e:?}): not simulated"),
+                format!("motor nameplate does not fit a motor model ({e}): not simulated"),
             );
             None
         }

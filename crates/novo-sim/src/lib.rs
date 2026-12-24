@@ -179,6 +179,17 @@ pub fn solve_with(
     drives: &[(Endpoint, PotentialId)],
     defects: &Defects,
 ) -> Solution {
+    settle_supplies(project, netlist, state, drives, defects).0
+}
+
+/// [`solve_with`], with which supply names behind a switch or power supply stand.
+fn settle_supplies(
+    project: &Project,
+    netlist: &Netlist,
+    state: &PoleState,
+    drives: &[(Endpoint, PotentialId)],
+    defects: &Defects,
+) -> (Solution, outlet::Outlets, Vec<bool>) {
     // A converter or transformer whose input is wired gives its output only while the input
     // carries something, and a supply named again behind a switch is fed through that switch
     // (see [`outlet`]): solve, see which of them are fed, solve again until it settles (a
@@ -209,7 +220,7 @@ pub fn solve_with(
             project, netlist, state, drives, defects, &gates, &active, &outlets, &fed,
         );
     }
-    solution
+    (solution, outlets, fed)
 }
 
 /// A source device whose output exists only while its input is live: the nets of its wired
