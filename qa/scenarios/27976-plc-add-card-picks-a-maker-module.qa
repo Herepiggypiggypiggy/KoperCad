@@ -1,0 +1,48 @@
+@title PLC kit installed: Add PLC card offers the Schneider and Beckhoff modules, and the picked module makes the card
+@area Add-ons
+@sizes 1366x768
+# Schneider, Beckhoff, WAGO and Phoenix libraries (PLC kit T4). Fails on main: the list has Siemens only.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/plc-kit-makers-0.3.0.kcaddon
+key ctrl+k
+wait 6
+text add plc card
+wait 8
+key Enter
+wait 10
+click_text "No module: type the channels"
+wait 6
+text EL1008
+wait 6
+expect "Beckhoff EL1008"
+shot beckhoff-search
+key Enter
+wait 8
+expect "DI8"
+shot beckhoff-picked
+check_layout
+click_text "Beckhoff EL1008"
+wait 6
+text TM3DI16
+wait 6
+expect "Schneider Electric TM3DI16"
+shot schneider-search
+key Enter
+wait 8
+shot schneider-picked
+check_layout
+click_text "Add card"
+wait 20
+expect "Added card"
+shot card-added
+key ctrl+k
+wait 6
+text plc overview
+wait 8
+key Enter
+wait 15
+# The card has the module's sixteen inputs.
+expect "-A1  DI16"
+shot overview
+check_layout

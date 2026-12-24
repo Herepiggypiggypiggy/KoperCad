@@ -1,0 +1,13 @@
+# WAGO I/O System 750/753 (family profile, docs/parts/plc-modules.md). No family-wide limits:
+# the 5 V module current limit belongs to the coupler and is on its row.
+format = 1
+
+[family]
+id = "wago-750"
+name = "WAGO 750/753 (partial library)"
+maker = "WAGO"
+address_style = "iec"
+tag_format = "plcopen"
+bus = "none"
+
+[limits]
