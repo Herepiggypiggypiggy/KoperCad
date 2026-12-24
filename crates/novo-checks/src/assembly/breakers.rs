@@ -320,7 +320,11 @@ pub fn rows(
             Row {
                 tag: d.tag.clone(),
                 rated_a: d.device.rated_a(),
-                icu_ka: d.device.icu_a.is_finite().then(|| d.device.icu_a / 1000.0),
+                icu_ka: d
+                    .device
+                    .icu_a
+                    .is_finite()
+                    .then_some(d.device.icu_a / 1000.0),
                 ics_ka: num_prop(project, d, "ics_ka"),
                 icm_ka: num_prop(project, d, "icm_ka"),
                 icw_ka: icw,

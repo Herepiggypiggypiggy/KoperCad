@@ -130,16 +130,16 @@ pause = true
 solve = [ { choose = 2 } ]
 [step.predict]
 options = [
-  "The overload relay has tripped",
-  "The motor winding is open",
+  "The overload relay has tripped and has not been reset by hand",
+  "The motor winding is open, so the coil is fed from the main side",
   "A contact that keeps the coil fed has welded closed",
-  "The stop button does not open",
+  "The stop button does not open its contact when it is pressed",
 ]
 options_nl = [
-  "Het overstroomrelais is uitgeschakeld",
-  "De motorwikkeling is onderbroken",
+  "Het overstroomrelais is uitgeschakeld en nog niet met de hand hersteld",
+  "De motorwikkeling is onderbroken en voedt de spoel via de hoofdtak",
   "Een contact dat de spoel gevoed houdt is vastgelast",
-  "De stopknop gaat niet open",
+  "De stopknop opent zijn contact niet wanneer hij wordt ingedrukt",
 ]
 answer = 2
 why = "The coil dropped while stop was held, so the stop button opens. The coil came back when it was let go with nobody pressing start, so another path feeds the coil: the holding contact, closed when it should be open."

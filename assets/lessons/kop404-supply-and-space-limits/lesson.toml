@@ -46,8 +46,8 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 2 } ]
 [step.predict]
-options = ["Fit a bigger switch and cable at once, to be safe", "Delete motors until the sum fits the switch", "Say how many run together, as a factor, and see whether 250 A holds"]
-options_nl = ["Meteen een grotere schakelaar en kabel plaatsen, voor de zekerheid", "Motoren schrappen tot de som bij de schakelaar past", "Zeggen hoeveel er samen draaien, als factor, en zien of 250 A volstaat"]
+options = ["Fit a bigger main switch and a bigger incoming cable at once, to be on the safe side", "Delete motors from the drawing until the sum fits under the rating of the switch", "Say how many run together, as a factor, and see whether 250 A holds"]
+options_nl = ["Meteen een grotere hoofdschakelaar en een grotere voedingskabel plaatsen, voor de zekerheid", "Motoren uit de tekening schrappen tot de som onder de waarde van de schakelaar past", "Zeggen hoeveel er samen draaien, als factor, en zien of 250 A volstaat"]
 answer = 2
 why = "A bigger switch costs money in every cabinet's feed and may not be needed. The honest first move is to state how the plant really runs. A process site rarely starts everything at once, but the factor is your claim about this plant and you must be able to defend it."
 why_nl = "Een grotere schakelaar kost geld in de voeding van elke kast en is misschien niet nodig. De eerlijke eerste zet is vastleggen hoe de installatie echt draait. Een procesinstallatie start zelden alles tegelijk, maar de factor is jouw bewering over deze installatie en je moet hem kunnen verdedigen."

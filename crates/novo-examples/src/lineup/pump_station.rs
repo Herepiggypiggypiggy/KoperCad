@@ -413,6 +413,13 @@ fn draw(
         &[("max_ambient_c", 55.0)],
     );
     s.article(
+        "SEL-22MM-AUTO",
+        "Selector switch 22 mm, 2 position, 1 make and 1 break contact",
+        (40.0, 60.0, 60.0),
+        0.0,
+        &[("max_ambient_c", 60.0)],
+    );
+    s.article(
         "SEL-22MM-HAND",
         "Selector switch 22 mm, 2 position, 1 make contact",
         (40.0, 60.0, 60.0),
@@ -521,11 +528,14 @@ fn draw(
             format!("Pump {} call", i + 1),
             Part::Article("CTRL-RELAY-4NO-24VDC".into()),
         );
-        for (tag, what) in [(format!("S{n}1"), "hand"), (format!("S{n}2"), "auto")] {
+        for (tag, what, article) in [
+            (format!("S{n}1"), "hand", "SEL-22MM-HAND"),
+            (format!("S{n}2"), "auto", "SEL-22MM-AUTO"),
+        ] {
             s.device(
                 s.tag(&tag),
                 format!("Pump {} {what}", i + 1),
-                Part::Article("SEL-22MM-HAND".into()),
+                Part::Article(article.into()),
             );
         }
         s.device(
@@ -725,12 +735,12 @@ fn level_page(s: &mut Draft, cable_m: f64, control: Control, pins: &mut Pins) {
     w(s, &format!("{h}:X2"), &format!("{z}:1"), &[]);
 }
 
-/// The alternation controller: supply, lead and lag calls and each pump's trip contact come in,
+/// The alternation controller: supply, lead and lag calls and each pump's "not available" signal come in,
 /// one call relay per pump goes out.
 fn controller_page(s: &mut Draft, total: usize, pins: &mut Pins) {
     let page = s.page("Pump alternation controller");
     let page = page.as_str();
-    const BOX_X: f64 = 224.0;
+    const BOX_X: f64 = 296.0;
     // Pin spacing of the controller symbol.
     const STEP: f64 = 12.0;
     const TOP: f64 = 136.0;
@@ -742,41 +752,61 @@ fn controller_page(s: &mut Draft, total: usize, pins: &mut Pins) {
     );
     let w =
         |s: &mut Draft, a: &str, b: &str, via: &[(f64, f64)]| s.wire(page, a, b, 0.75, via, None);
-    // Inputs along the top: supply, lead call, lag call, one trip contact per pump.
-    let mut inputs: Vec<(Option<String>, String)> = vec![
-        (None, "A1".into()),
-        (Some("K91".into()), "LD".into()),
-        (Some("K92".into()), "LG".into()),
-    ];
-    for i in 0..total {
-        inputs.push((Some(format!("Q{}", i + 11)), format!("T{}", i + 1)));
-    }
-    for (m, (contact, pin)) in inputs.iter().enumerate() {
-        let x = 40.0 + 20.0 * m as f64;
+    // Inputs along the top: supply, lead call, lag call, one "not available" input per pump.
+    for (m, (contact, pin)) in [(None, "A1"), (Some("K91"), "LD"), (Some("K92"), "LG")]
+        .into_iter()
+        .enumerate()
+    {
+        let x = 32.0 + 24.0 * m as f64;
         let y = 80.0 + 6.0 * m as f64;
         let px = BOX_X + STEP * m as f64;
         let f = s.feed(page, "+24V", (x, 24.0), false);
         let from = match contact {
             Some(tag) => {
-                // A pump's trip input is the breaker's trip signal, 97-98: it closes when the
-                // breaker has tripped. A 13-14 contact would be closed while the pump may run.
-                let (p13, p14) = if tag.starts_with('Q') {
-                    ("97".to_owned(), "98".to_owned())
-                } else {
-                    pins.no(tag)
-                };
-                let symbol = if tag.starts_with('Q') {
-                    "iec/contacts/thermal_no"
-                } else {
-                    "iec/contacts/no"
-                };
-                let c = s.sym(page, symbol, (x, 40.0), s.tag(tag));
+                let (p13, p14) = pins.no(tag);
+                let c = s.sym(page, "iec/contacts/no", (x, 40.0), s.tag(tag));
                 w(s, &format!("{f}:1"), &format!("{c}:{p13}"), &[]);
                 format!("{c}:{p14}")
             }
             None => format!("{f}:1"),
         };
         w(s, &from, &format!("{ctrl}:{pin}"), &[(x, y), (px, y)]);
+    }
+    // A pump is not available when its breaker has tripped (97-98, the trip signal: a 13-14
+    // contact would be closed while the pump may run) or its selector is not on automatic (the
+    // selector's break contact 11-12). The two are in parallel.
+    for i in 0..total {
+        let m = i + 3;
+        let x = 120.0 + 48.0 * i as f64;
+        let y = 80.0 + 6.0 * m as f64;
+        let px = BOX_X + STEP * m as f64;
+        let f = s.feed(page, "+24V", (x, 24.0), false);
+        let top = s.junction(page, (x, 36.0));
+        let trip = s.sym(
+            page,
+            "iec/contacts/thermal_no",
+            (x, 40.0),
+            s.tag(&format!("Q{}", i + 11)),
+        );
+        let (o1, o2) = pins.nc(&format!("S{}2", i + 11));
+        let off = s.sym(
+            page,
+            "iec/contacts/nc",
+            (x + 24.0, 40.0),
+            s.tag(&format!("S{}2", i + 11)),
+        );
+        let bottom = s.junction(page, (x, 64.0));
+        w(s, &format!("{f}:1"), &top, &[]);
+        w(s, &top, &format!("{trip}:97"), &[]);
+        w(s, &top, &format!("{off}:{o1}"), &[(x + 24.0, 36.0)]);
+        w(s, &format!("{trip}:98"), &bottom, &[]);
+        w(s, &format!("{off}:{o2}"), &bottom, &[(x + 24.0, 64.0)]);
+        w(
+            s,
+            &bottom,
+            &format!("{ctrl}:T{}", i + 1),
+            &[(x, y), (px, y)],
+        );
     }
     let n0 = s.feed_dir(page, "0V", (BOX_X - 72.0, 216.0), false, true);
     w(
@@ -893,8 +923,8 @@ fn pump_column(
 /// The controller's terminals: which input senses what and which relay each output drives.
 fn cog_toml(total: usize) -> String {
     let mut t = String::from(
-        "# Pump alternation controller: lead and lag calls and one trip contact per pump in,\n\
-         # one call relay per pump out. Simulation aid.\n[behavior]\nkind = \"plc_program\"\n\
+        "# Pump alternation controller: lead and lag calls and, per pump, \"not available\" (tripped\n\
+         # or not on automatic) in, one call relay per pump out. Simulation aid.\n[behavior]\nkind = \"plc_program\"\n\
          program = \"pump-alternation.st\"\n\n[behavior.inputs]\n",
     );
     let mut pins = vec!["A1".to_owned(), "LD".to_owned(), "LG".to_owned()];
@@ -918,7 +948,7 @@ fn cog_toml(total: usize) -> String {
 /// for all duty pumps; a tripped pump is skipped, so the standby takes over.
 fn cog_st(total: usize, duty: usize) -> String {
     let mut p = String::from(
-        "(* Pump alternation with standby takeover. Generated for this station; simulation aid. *)\n\
+        "(* Pump alternation with standby takeover: trip_n means pump n is not available (tripped or\n   not on automatic). Generated for this station; simulation aid. *)\n\
          PROGRAM PumpAlternation\nVAR\n    supply_ok AT %IX0.0 : BOOL;\n    lead_call AT %IX0.1 : BOOL;\n    \
          lag_call AT %IX0.2 : BOOL;\n",
     );
