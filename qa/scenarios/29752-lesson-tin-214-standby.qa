@@ -22,9 +22,13 @@ shot 02-standby-g1-card
 note typed by real input (hand-patched walk)
 click 523 380
 wait 10
-scroll 1180 600 -400
+scroll 1180 600 -150
 wait 8
-click 1285 565
+ensure_visible "Standby power (machine stopped)" "Calculation inputs"
+wait 10
+scroll 1180 600 -300
+wait 8
+click 1285 650
 wait 4
 text 12
 key Enter
@@ -37,9 +41,13 @@ shot 03-standby-u1-card
 note typed by real input (hand-patched walk)
 click 191 347
 wait 10
-scroll 1180 600 0
+scroll 1180 600 -150
 wait 8
-click 1285 565
+ensure_visible "Standby power (machine stopped)" "Calculation inputs"
+wait 10
+scroll 1180 600 -300
+wait 8
+click 1285 551
 wait 4
 text 20
 key Enter
@@ -52,9 +60,13 @@ shot 04-standby-u2-card
 note typed by real input (hand-patched walk)
 click 492 347
 wait 10
-scroll 1180 600 0
+scroll 1180 600 -150
 wait 8
-click 1285 565
+ensure_visible "Standby power (machine stopped)" "Calculation inputs"
+wait 10
+scroll 1180 600 -300
+wait 8
+click 1285 551
 wait 4
 text 20
 key Enter
@@ -67,9 +79,13 @@ shot 05-profile-m1-card
 note typed by real input (hand-patched walk)
 click 217 445
 wait 10
-scroll 1180 600 0
+scroll 1180 600 -150
 wait 8
-click 1180 619
+ensure_visible "Load profile" "Calculation inputs"
+wait 10
+scroll 1180 600 100
+wait 8
+click 1180 587
 wait 4
 text 4000@100
 key Enter

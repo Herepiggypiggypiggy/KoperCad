@@ -54,19 +54,11 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
-options = [
-  "About 3.2 A: power divided by the square root of 3 and 400 V",
-  "About 4.7 A: the same, also divided by the motor's efficiency and power factor",
-  "About 9.5 A: power divided by 230 V",
-]
-options_nl = [
-  "Ongeveer 3,2 A: vermogen gedeeld door wortel 3 en 400 V",
-  "Ongeveer 4,7 A: hetzelfde, ook gedeeld door het rendement en de arbeidsfactor van de motor",
-  "Ongeveer 9,5 A: vermogen gedeeld door 230 V",
-]
+options = ["About 3.2 A: power divided by √3 and 400 V, losses left out", "About 4.7 A: the same, also divided by the motor's efficiency and power factor", "About 9.5 A: power divided by 230 V, as for a single-phase socket, and nothing else"]
+options_nl = ["Ongeveer 3,2 A: vermogen gedeeld door wortel 3 en 400 V, zonder de verliezen", "Ongeveer 4,7 A: hetzelfde, ook gedeeld door het rendement en de arbeidsfactor van de motor", "Ongeveer 9,5 A: vermogen gedeeld door 230 V, zoals bij een eenfasig stopcontact, en verder niets"]
 answer = 1
-why = "I = P / (√3 · U · η · cos φ) = 2200 W / (1.732 · 400 V · 0.85 · 0.80) ≈ 4.7 A. The first answer forgets the losses; the third treats a three-phase motor as a single-phase one. The program uses 0.85 and 0.80 as typical planning values for a motor of this size, so a plate current from the maker always wins."
-why_nl = "I = P / (√3 · U · η · cos φ) = 2200 W / (1,732 · 400 V · 0,85 · 0,80) ≈ 4,7 A. Het eerste antwoord vergeet de verliezen; het derde behandelt een driefasige motor als een eenfasige. Het programma gebruikt 0,85 en 0,80 als gangbare planningswaarden voor een motor van deze grootte, dus een plaatstroom van de fabrikant gaat altijd voor."
+why = "I = P / (√3 · U · η · cos φ) = 2200 W / (1.732 · 400 V · 0.85 · 0.80) ≈ 4.7 A. The first answer forgets that the motor wastes power as heat and draws more than its shaft power suggests; the third treats a three-phase motor as a single-phase one. The program uses 0.85 and 0.80 as typical planning values for a motor of this size, so a plate current from the maker always wins."
+why_nl = "I = P / (√3 · U · η · cos φ) = 2200 W / (1,732 · 400 V · 0,85 · 0,80) ≈ 4,7 A. Het eerste antwoord vergeet dat de motor vermogen als warmte verspilt en meer trekt dan zijn asvermogen doet vermoeden; het derde behandelt een driefasige motor als een eenfasige. Het programma gebruikt 0,85 en 0,80 als gangbare planningswaarden voor een motor van deze grootte, dus een plaatstroom van de fabrikant gaat altijd voor."
 
 [[step]]
 id = "rated"

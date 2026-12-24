@@ -163,8 +163,8 @@ how_nl = [
 ]
 expect = { signal = "live_reset" }
 solve = [ { ui_click = "live.reset" } ]
-hints = ["Reset is the first button under the Close button of the card."]
-hints_nl = ["Reset is de eerste knop onder de knop Close van de kaart."]
+hints = ["Reset is the first button under the Close button of the card.", "If the card went away, press {key:sim.live} to switch the live view off, and again to bring the card back."]
+hints_nl = ["Reset is de eerste knop onder de knop Close van de kaart.", "Is de kaart weg, druk dan op {key:sim.live} om de live-weergave uit te zetten, en nog eens om de kaart terug te halen."]
 
 [[step]]
 id = "done"
