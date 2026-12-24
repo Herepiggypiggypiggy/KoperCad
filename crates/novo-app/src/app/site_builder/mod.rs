@@ -107,6 +107,7 @@ struct Acts {
     generate_apply: bool,
     add_area: bool,
     load_example: bool,
+    load_line: bool,
 }
 
 impl NovoApp {
@@ -161,8 +162,13 @@ impl NovoApp {
                 );
                 view::body(ui, &mut win, &mut acts);
             });
-        if acts.load_example {
-            match example::warehouse(&mut win.site, &win.palette) {
+        if acts.load_example || acts.load_line {
+            let load = if acts.load_line {
+                example::pumping_line
+            } else {
+                example::warehouse
+            };
+            match load(&mut win.site, &win.palette) {
                 Ok(()) => {
                     win.fitted = false;
                     win.changed();
