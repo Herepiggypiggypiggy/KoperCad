@@ -1,0 +1,99 @@
+//! A device on the door has its coordinates on the door: it takes no room on the plate.
+use novo_core::{DeviceTag, MountingPlate, Project, StructureId, Value};
+use novo_layout::autoplan::plan;
+use novo_layout::enclosure::{Door, Enclosure, Hinge};
+use novo_layout::model::{apply_plan, load, set_enclosure, set_plate};
+use novo_layout::rules::RuleSet;
+use novo_layout::surfaces::SURFACE_PROPERTY;
+
+/// A plate with room for two 100 x 100 parts, and a door.
+fn project() -> (Project, StructureId) {
+    let mut p = Project::new("t");
+    let (cab, _) = p
+        .transact("setup", |tx| {
+            let cab = tx.add_structure(DeviceTag::parse("+CAB1").unwrap(), "Cabinet", true)?;
+            let part = tx.add_part("ACME", "C1")?;
+            tx.set_property(part, "width_mm", Some(Value::Float(100.0)))?;
+            tx.set_property(part, "height_mm", Some(Value::Float(100.0)))?;
+            for n in 1..=2 {
+                let d = tx.add_device(DeviceTag::parse(&format!("=A1+CAB1-K{n}")).unwrap(), "")?;
+                tx.assign_part(d, part)?;
+            }
+            set_plate(
+                tx,
+                cab,
+                MountingPlate {
+                    width: 250.0,
+                    height: 200.0,
+                    margin: 10.0,
+                },
+            )?;
+            set_enclosure(
+                tx,
+                cab,
+                &Enclosure {
+                    width: 300.0,
+                    height: 300.0,
+                    depth: 200.0,
+                    plate_setback: 20.0,
+                    door: Some(Door {
+                        hinge: Hinge::Right,
+                        max_angle: 120.0,
+                        inner_depth: 0.0,
+                    }),
+                    front_clearance: None,
+                    hinge_side_clearance: None,
+                },
+            )?;
+            Ok(cab)
+        })
+        .unwrap();
+    (p, cab)
+}
+
+#[test]
+fn place_all_uses_the_plate_under_a_door_devices_coordinates() {
+    let (mut p, cab) = project();
+    let layout = load(&p, cab).unwrap();
+    let (first, _) = plan(&p, cab, &layout, &RuleSet::standard());
+    assert_eq!(first.placements.len(), 2, "{:?}", first.unplaced);
+    p.transact("place", |tx| apply_plan(tx, cab, &first))
+        .unwrap();
+    // -K1 moves to the door and keeps its coordinates, so the door has it where the plate had it.
+    let k1 = first.placements[0].id;
+    let stored = p
+        .all::<novo_core::CabinetPlacement>()
+        .find(|q| q.device.raw() == k1)
+        .map(|q| q.id)
+        .unwrap();
+    p.transact("door", |tx| {
+        tx.update::<novo_core::CabinetPlacement>(stored, |q| {
+            q.properties
+                .insert(SURFACE_PROPERTY.into(), Value::Text("door".into()));
+        })
+    })
+    .unwrap();
+    // -K2 comes off the plate and Place all has the whole plate for it again.
+    let mut layout = load(&p, cab).unwrap();
+    assert_eq!(layout.on_plate().len(), 1);
+    layout.placements.retain(|q| q.id == k1);
+    let (again, why) = plan(&p, cab, &layout, &RuleSet::standard());
+    assert!(again.unplaced.is_empty(), "{:?}", why.unplaced);
+    let spot = |plan: &novo_layout::plan::Plan| (plan.placements[0].x, plan.placements[0].y);
+    let alone = {
+        layout.placements.clear();
+        let (mut p2, c2) = project();
+        p2.transact("one", |tx| {
+            let d = tx
+                .project()
+                .devices()
+                .find(|d| d.tag.to_string().ends_with("-K1"))
+                .map(|d| d.id)
+                .unwrap();
+            tx.remove(d)
+        })
+        .unwrap();
+        plan(&p2, c2, &load(&p2, c2).unwrap(), &RuleSet::standard()).0
+    };
+    assert_eq!(spot(&again), spot(&alone), "planned as on an empty plate");
+}
