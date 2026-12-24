@@ -262,27 +262,34 @@ impl MacroBrowser {
         taken
     }
 
-    pub(in crate::app) fn export_selected(&mut self, dest: &Path) {
+    pub(in crate::app) fn export_selected(&mut self, dest: &Path) -> bool {
         let (Some(lib), Some(sel)) = (&self.library, &self.selected) else {
-            return;
+            return false;
         };
-        self.status = match lib.export(sel, dest) {
+        let written = lib.export(sel, dest);
+        let ok = written.is_ok();
+        self.status = match written {
             Ok(()) => format!("Exported to {}", dest.display()),
             Err(e) => format!("Export failed: {e}"),
         };
+        ok
     }
 
     /// Writes the macros shown (the whole library, or what the search
     /// matches) into one `.kcmacropack`, each with its folder.
-    pub(in crate::app) fn export_pack(&mut self, dest: &Path) {
-        let Some(lib) = &self.library else { return };
+    pub(in crate::app) fn export_pack(&mut self, dest: &Path) -> bool {
+        let Some(lib) = &self.library else {
+            return false;
+        };
         let entries = lib.search(&self.query);
         if entries.is_empty() {
             self.status = "Nothing to export: no macros match.".into();
-            return;
+            return false;
         }
         let paths: Vec<&str> = entries.iter().map(|e| e.path.as_str()).collect();
-        self.status = match lib.export_pack(&paths, dest) {
+        let written = lib.export_pack(&paths, dest);
+        let ok = written.is_ok();
+        self.status = match written {
             Ok(()) => format!(
                 "Exported {} macro(s) as a pack to {}",
                 paths.len(),
@@ -290,6 +297,7 @@ impl MacroBrowser {
             ),
             Err(e) => format!("Export failed: {e}"),
         };
+        ok
     }
 
     pub(in crate::app) fn rename_selected(&mut self, name: &str) {
@@ -360,7 +368,9 @@ impl NovoApp {
         let taken = self.wb.macro_windows.browser.import(path);
         let status = self.wb.macro_windows.browser.status.clone();
         self.message(Level::Info, status);
-        if !taken {
+        if taken {
+            self.learn_file(crate::app::learn::files::FileWork::Read, "macro.import");
+        } else {
             self.learn_command_failed("macro.import");
         }
     }
@@ -392,7 +402,9 @@ impl NovoApp {
             .set_file_name("macros.kcmacropack")
             .save_file();
         if let Some(path) = picked {
-            self.wb.macro_windows.browser.export_pack(&path);
+            if self.wb.macro_windows.browser.export_pack(&path) {
+                self.learn_file(crate::app::learn::files::FileWork::Written, "");
+            }
             let status = self.wb.macro_windows.browser.status.clone();
             self.message(Level::Info, status);
         }
@@ -723,8 +735,10 @@ impl NovoApp {
         if let Some(window) = window {
             self.anchor("macros.window", window.response.rect, "Macros");
         }
-        if let Some(dest) = export {
-            self.wb.macro_windows.browser.export_selected(&dest);
+        if let Some(dest) = export
+            && self.wb.macro_windows.browser.export_selected(&dest)
+        {
+            self.learn_file(crate::app::learn::files::FileWork::Written, "");
         }
         if import {
             self.macro_import();

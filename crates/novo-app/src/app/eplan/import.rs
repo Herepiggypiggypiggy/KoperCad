@@ -103,11 +103,8 @@ impl NovoApp {
         if let Some(dir) = projects_dir().filter(|dir| dir.is_dir()) {
             dialog = dialog.set_directory(dir);
         }
-        match dialog.pick_file() {
-            Some(path) => {
-                self.import_eplan_from(&path);
-            }
-            None => self.learn_dialog_cancelled(),
+        if let Some(path) = dialog.pick_file() {
+            self.import_eplan_from(&path);
         }
     }
 
@@ -155,6 +152,10 @@ impl NovoApp {
                     survey,
                     notes: Vec::new(),
                 });
+                self.learn_file(
+                    crate::app::learn::files::FileWork::Read,
+                    "file.import_eplan",
+                );
                 true
             }
             Err(e) => {
