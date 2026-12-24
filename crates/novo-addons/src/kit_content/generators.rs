@@ -1506,6 +1506,22 @@ pub const GENERATORS: &[GeneratorSpec] = &[
                 },
             },
             ParamSpec {
+                name: "ze_ohm",
+                kind: ParamKind::Number {
+                    min: 0.05,
+                    max: 5.0,
+                    default: 0.35,
+                },
+            },
+            ParamSpec {
+                name: "electrode_ohm",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 500.0,
+                    default: 30.0,
+                },
+            },
+            ParamSpec {
                 name: "rcd_policy",
                 kind: ParamKind::Choice {
                     values: &["group", "rcbo", "mixed"],

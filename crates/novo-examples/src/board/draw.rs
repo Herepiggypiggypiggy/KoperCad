@@ -800,6 +800,10 @@ fn draw_circuit(
             .insert("let_through_i2t_source".into(), "estimated".into());
     }
     let mut props: Vec<(&str, f64)> = Vec::new();
+    if c.length_m > 0.0 {
+        // The one-way cable length the earth-fault study reads (docs/design/earth-fault.md).
+        props.push(("circuit_length_m", c.length_m));
+    }
     let mut text: Vec<(&str, &str)> = vec![("trip_curve", c.curve)];
     if let Some(r) = &c.own_rcd {
         props.push(("rcd_ma", r.ma));

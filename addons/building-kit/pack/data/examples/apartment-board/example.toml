@@ -71,3 +71,8 @@ blocks = 9
 [[strip]]
 tag = "=APT+CAB-X1"
 blocks = 18
+
+[properties]
+"building.function" = "dwelling"
+"plant.earthing" = "TN-C-S"
+"supply.ze_ohm" = 0.35
