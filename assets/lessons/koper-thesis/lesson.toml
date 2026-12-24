@@ -21,6 +21,7 @@ minutes = 90
 topics = ["thesis", "capstone", "design-review", "safety", "calculations", "cabinet", "heat"]
 needs = ["kop401-review-capstone", "alu-capstone"]
 project = "@example:motor-control-centre"
+show_problems = true
 
 [[step]]
 id = "brief"

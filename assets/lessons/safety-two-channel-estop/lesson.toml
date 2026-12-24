@@ -1,7 +1,7 @@
 # TIN-207 Safety lesson, two-channel emergency stop. Sources held: ISO 13850:2006 4.4.4 (a fault in the
 # device: the stop command wins, reset by hand), IEC 60204-1:2018 9.4.2.2 and 9.4.2.3 (monitoring with
 # mirror contacts, redundancy). The relay behaviour is the built-in model of the simulator (PR 2990,
-# crates/novo-sim/tests/safety_relay.rs); the lesson claims no category or level.
+# crates/novo-sim/tests/it/safety_relay.rs); the lesson claims no category or level.
 format = 1
 id = "safety-two-channel-estop"
 version = 1

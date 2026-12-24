@@ -21,6 +21,7 @@ shot 02-three-papers-card
 wait 12
 shot 02-three-papers-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 3 write
@@ -41,6 +42,7 @@ shot 04-datum-card
 wait 12
 shot 04-datum-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 5 tools
@@ -77,6 +79,7 @@ shot 08-basis-card
 wait 12
 shot 08-basis-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 9 model

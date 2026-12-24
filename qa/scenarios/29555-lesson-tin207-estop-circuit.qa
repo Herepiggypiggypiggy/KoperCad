@@ -44,9 +44,12 @@ click_anchor standards.iec60204
 wait 10
 shot 04-standard-ticked
 check_layout
-click 1351 517
+click 1351 401
 wait 12
 shot 04-standard-closed
+click_text "Inspector"
+wait 8
+shot 04-inspector-open
 click_text "Next"
 wait 12
 note step 5 read (reading step, Next)

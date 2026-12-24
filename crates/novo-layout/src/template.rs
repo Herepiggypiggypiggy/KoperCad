@@ -267,7 +267,10 @@ fn sheet(
         }
     }
 
-    let (holes, cutouts) = table.on(surface);
+    let (mut holes, cutouts) = table.on(surface);
+    if *surface == Surface::Plate {
+        holes.extend(table.duct_holes.iter());
+    }
     for hr in &holes {
         let r = hr.dia / 2.0;
         m.shapes.push((
@@ -285,7 +288,7 @@ fn sheet(
             (hr.x + arm + 0.5, hr.y - 0.5),
             HAlign::Left,
             VAlign::Bottom,
-            format!("{}  \u{d8}{}", hr.no, mm(hr.dia)),
+            format!("{}  \u{d8}{}", hr.label(), mm(hr.dia)),
         );
     }
     for c in &cutouts {

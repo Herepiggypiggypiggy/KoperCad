@@ -1,0 +1,24 @@
+@title A wrong prediction can be chosen again until Next, and the first answer stays on show (B7-07)
+@area Learn
+@sizes 1366x768 1920x1080
+fresh
+wait 30
+key ctrl+k
+wait 4
+text "Predict the starter"
+wait 6
+key Enter
+wait 60
+key shift+l
+wait 40
+click_text "It drops out as soon as I let go"
+wait 20
+shot wrong-answer
+expect "Choose again"
+click_text "Choose again"
+wait 15
+click_text "It stays pulled in"
+wait 20
+shot second-answer
+check_layout
+expect "Your first answer"

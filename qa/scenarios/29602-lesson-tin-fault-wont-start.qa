@@ -21,6 +21,7 @@ shot 02-report-card
 wait 12
 shot 02-report-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 3 try
@@ -96,6 +97,7 @@ shot 08-report-back-card
 wait 12
 shot 08-report-back-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 shot 99-finished
