@@ -14,6 +14,7 @@ use novo_learn::{Phase, Step};
 
 use crate::app::cabinet::Ask;
 use crate::app::gate1_tests::Drive;
+use crate::app::learn::search_steps::SEARCH_MISSES;
 
 thread_local! {
     /// Clicks the headless window could not deliver, raised as events instead.
@@ -374,6 +375,19 @@ impl Drive {
     /// Plays every step of a lesson; one outcome per step, in order.
     pub(in crate::app) fn replay_lesson(&mut self, id: &str) -> Vec<(String, Outcome)> {
         self.app.learn.keep_save_prompt = true;
+        self.app.learn.gate.dialogs_answered = true;
+        // Macros a lesson saves stay out of the person's library (a second save of one name is
+        // refused there).
+        static RUN: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+        let macros = std::env::temp_dir().join(format!(
+            "kopercad-replay-macros-{}-{}",
+            std::process::id(),
+            RUN.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
+        ));
+        let library = novo_parts::MacroLibrary::new(macros, "user");
+        self.app.wb.macro_windows.place.library = Some(library.clone());
+        self.app.wb.macro_windows.browser =
+            crate::app::macros::browser::MacroBrowser::with_library(library);
         // Windows an earlier lesson's solve left open would sit over the
         // controls this lesson clicks.
         self.app.wb.macro_windows.browser.open = false;
@@ -466,6 +480,8 @@ impl Drive {
             let lesson_id = id_of_run(&self.app);
             let before = self.pointer_misses(&lesson_id, &step);
             let synthetic = SYNTHETIC_CLICKS.with(std::cell::Cell::get);
+            // The searches the step asks for, with the project as it is now.
+            self.check_searches(&lesson_id, &step);
             let outcome = match self.replay_step(&step) {
                 Outcome::Failed(why) => Outcome::Failed(with_drift(why, &step.id, &drifts)),
                 other => other,
@@ -975,6 +991,12 @@ fn replay_alone_shard(shard: usize, shards: usize) {
         failed.is_empty(),
         "alone on a fresh app:\n{}",
         failed.join("\n")
+    );
+    let wrong: Vec<String> = SEARCH_MISSES.with(|m| m.borrow().iter().cloned().collect());
+    assert!(
+        wrong.is_empty(),
+        "searches whose first row is not what the step needs:\n{}",
+        wrong.join("\n")
     );
 }
 

@@ -233,6 +233,10 @@ impl NovoApp {
         self.job_ok("import.dxf");
         self.message(Level::Info, summary);
         self.wb.interop.dxf = report;
+        self.learn_file(
+            crate::app::learn::files::FileWork::Read,
+            "file.import_dxf_background",
+        );
         true
     }
 
