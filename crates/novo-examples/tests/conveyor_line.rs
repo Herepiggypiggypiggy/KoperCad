@@ -297,3 +297,89 @@ fn a_generated_line_starts_in_sequence_and_the_emergency_stop_drops_it() {
         .collect();
     assert!(failed.is_empty(), "{}", failed.join("\n"));
 }
+
+fn kit_example_dir(id: &str) -> std::path::PathBuf {
+    std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../addons/conveyor-kit/pack/data/examples")
+        .join(id)
+}
+
+/// The three conveyor lines the kit ships as examples: (id, name, belts, start delay).
+fn kit_examples() -> Vec<(&'static str, &'static str, Vec<BeltRow>, f64)> {
+    let belt =
+        |name: &str, len: f64, w: f64, v: f64, kg: f64, inc: f64, kw: f64, sensor: bool| BeltRow {
+            name: name.into(),
+            length_m: len,
+            width_mm: w,
+            speed_m_s: v,
+            load_kg_per_m: kg,
+            incline_deg: inc,
+            support: "rollers".into(),
+            drive: "auto".into(),
+            motor_kw: kw,
+            sensor,
+            cable_m: 12.0,
+        };
+    vec![
+        (
+            "conveyor-line-three-belts",
+            "Conveyor line, three belts (example)",
+            vec![
+                belt("Infeed", 6.0, 500.0, 0.5, 15.0, 0.0, 0.0, true),
+                belt("Transfer", 8.0, 500.0, 0.5, 15.0, 0.0, 0.0, true),
+                belt("Discharge", 6.0, 500.0, 0.5, 15.0, 0.0, 0.0, true),
+            ],
+            3.0,
+        ),
+        (
+            "conveyor-incline-feed",
+            "Inclined feed with a drive (example)",
+            vec![
+                belt("Pick belt", 5.0, 600.0, 0.4, 20.0, 0.0, 0.0, false),
+                belt("Incline", 12.0, 600.0, 0.4, 20.0, 10.0, 0.0, true),
+            ],
+            5.0,
+        ),
+        (
+            "conveyor-long-line-six",
+            "Long line, six belts with sensors (example)",
+            (1..=6)
+                .map(|i| belt(&format!("Belt {i}"), 7.5, 650.0, 0.6, 18.0, 0.0, 0.0, true))
+                .collect(),
+            2.5,
+        ),
+    ]
+}
+
+/// The kit's example folders are what the generator writes. `CONVEYOR_KIT_WRITE=1` rewrites them.
+#[test]
+fn the_kit_examples_are_what_the_generator_writes() {
+    for (id, name, rows, delay) in kit_examples() {
+        let mut inp = input();
+        inp.id = id.into();
+        inp.name = name.into();
+        inp.start_delay_s = delay;
+        let got = conveyor_from_rows(&rows, &inp).unwrap();
+        assert_eq!(validate(&got.line.build_spec().unwrap()), vec![], "{id}");
+        let t = got.line.generate().unwrap();
+        let dir = kit_example_dir(id);
+        let files = [
+            ("example.toml", &t.example),
+            ("devices.toml", &t.devices),
+            ("drawing.toml", &t.drawing),
+            ("wiring.toml", &t.wiring),
+            ("cabinet.toml", &t.cabinet),
+        ];
+        if std::env::var_os("CONVEYOR_KIT_WRITE").is_some() {
+            std::fs::create_dir_all(&dir).unwrap();
+            for (f, text) in files {
+                std::fs::write(dir.join(f), text).unwrap();
+            }
+        }
+        for (f, text) in files {
+            let on_disk = std::fs::read_to_string(dir.join(f))
+                .unwrap_or_else(|e| panic!("{}: {e}", dir.join(f).display()));
+            assert_eq!(&on_disk, text, "{id} {f} (run with CONVEYOR_KIT_WRITE=1)");
+        }
+    }
+}
