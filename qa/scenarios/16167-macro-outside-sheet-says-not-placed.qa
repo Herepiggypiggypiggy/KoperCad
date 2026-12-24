@@ -1,0 +1,25 @@
+@title A macro dropped outside the sheet says it was not placed
+@area Schematic
+@sizes 1366x768
+# B7-35: a macro picked up with Place and clicked outside the sheet was put down without a word.
+click_text "New project"
+wait 20
+try key ctrl+k
+wait 3
+text place macro
+wait 5
+key Enter
+wait 10
+key ctrl+a
+text motor starter dol
+wait 5
+click_text "Motor starter DOL" Label
+wait 10
+click_text Place Button
+wait 20
+shot picked-up
+# The fitted sheet leaves bare canvas at its left: a click there is outside the sheet.
+click 120 400
+wait 20
+shot clicked-outside
+expect "was not placed"
