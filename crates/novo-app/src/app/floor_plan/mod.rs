@@ -60,6 +60,7 @@ enum Ask {
     RenameRoom(usize, String),
     RemoveRoom(usize),
     SaveRooms,
+    SaveMaterials,
     DrawWet(LineKind),
     RemoveWet,
 }
@@ -481,6 +482,13 @@ impl NovoApp {
                         ask = Some(Ask::MoveCorner);
                     }
                 });
+                let materials = ui.button("Save materials list (CSV)");
+                if materials
+                    .on_hover_text("Points and boxes per room, cable per size")
+                    .clicked()
+                {
+                    ask = Some(Ask::SaveMaterials);
+                }
                 if !circuits.is_empty() {
                     let save = ui.button("Save circuit list (CSV)");
                     if save
@@ -527,6 +535,11 @@ impl NovoApp {
             Some(Ask::UseLengths) => self.use_plan_lengths(),
             Some(Ask::SaveList) => self.save_circuit_list(),
             Some(Ask::SaveRooms) => self.save_room_list(),
+            Some(Ask::SaveMaterials) => {
+                if let Some(path) = ask_csv_path("Save the materials list", "materials.csv") {
+                    self.write_list(&path, list::materials_list);
+                }
+            }
             Some(Ask::DrawWet(kind)) => self.begin_plan_line(kind),
             Some(Ask::RemoveWet) => self.edit_wet("Remove bath or shower", |all| {
                 all.pop();

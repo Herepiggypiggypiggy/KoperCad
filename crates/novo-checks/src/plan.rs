@@ -15,6 +15,7 @@ use novo_symbols::Pack;
 
 pub mod cable;
 pub mod lines;
+pub mod materials;
 pub mod review;
 pub mod rooms;
 pub mod route;

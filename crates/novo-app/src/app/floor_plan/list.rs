@@ -1,7 +1,7 @@
 //! The circuit list of the floor plans as CSV: one row per circuit with its
 //! points and, where routes are drawn, its cable.
 
-use novo_checks::plan::{self, cable, rooms, route};
+use novo_checks::plan::{self, cable, materials, rooms, route};
 use novo_core::{Project, SymbolRole};
 use novo_util::csv;
 
@@ -50,6 +50,20 @@ pub(in crate::app) fn circuit_list(project: &Project) -> String {
             plain(fitted.section_mm2),
             metres(fitted.drop_percent),
         ]));
+    }
+    out
+}
+
+/// What to buy, room by room.
+pub(in crate::app) fn materials_list(project: &Project) -> String {
+    let mut out = row(["Room", "Item", "Quantity", "Unit"].map(str::to_owned));
+    for line in materials::list(project) {
+        let quantity = if line.unit == "m" {
+            format!("{:.1}", line.quantity)
+        } else {
+            format!("{:.0}", line.quantity)
+        };
+        out.push_str(&row([line.room, line.item, quantity, line.unit.into()]));
     }
     out
 }

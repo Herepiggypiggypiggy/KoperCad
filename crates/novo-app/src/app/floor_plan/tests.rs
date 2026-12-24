@@ -481,3 +481,16 @@ fn a_bath_marks_what_may_not_stand_around_it() {
         "{notes:?}"
     );
 }
+
+#[test]
+fn the_materials_list_counts_per_room_and_orders_cable() {
+    let (_dir, mut d) = drive();
+    d.app.add_example_floor_plan();
+    d.frame();
+    let csv = super::list::materials_list(d.doc().project());
+    let has = |start: &str| csv.lines().any(|l| l.starts_with(start));
+    assert!(has("Living room,Flush box (estimate),5,pieces"), "{csv}");
+    assert!(has("Kitchen,Flush box (estimate),2,pieces"), "{csv}");
+    assert!(csv.contains("All rooms,Cable 2.5 mm² (estimate),"), "{csv}");
+    assert!(!csv.contains("Not in a room"), "{csv}");
+}
