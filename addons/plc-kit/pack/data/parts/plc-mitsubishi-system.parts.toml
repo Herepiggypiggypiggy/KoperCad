@@ -96,7 +96,8 @@ keywords = ["plc", "mitsubishi", "melsec", "cpu"]
 dimensions = { width_mm = 56.0, height_mm = 106.0, depth_mm = 110.0 }
 data = { plc_role = "cpu", plc_family = "mitsubishi-iq-r", backplane_current_a = 1.49, backplane_voltage_v = 5.0, power_loss_w = 7.5 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
-provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric CPU module user's manual (startup): https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh081263eng/sh081263engac.pdf Estimated, not stated there: heat, taken as the internal 5 V draw. Size (width, height, depth) is taken from the same source and has had no independent check." }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric CPU module user's manual (startup): https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh081263eng/sh081263engac.pdf Estimated, not stated there: heat, taken as the internal 5 V draw. Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Mitsubishi Electric"
@@ -108,7 +109,8 @@ keywords = ["plc", "mitsubishi", "melsec", "cpu"]
 dimensions = { width_mm = 56.0, height_mm = 106.0, depth_mm = 110.0 }
 data = { plc_role = "cpu", plc_family = "mitsubishi-iq-r", backplane_current_a = 1.49, backplane_voltage_v = 5.0, power_loss_w = 7.5 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
-provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric CPU module user's manual (startup): https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh081263eng/sh081263engac.pdf Estimated, not stated there: heat, taken as the internal 5 V draw. Size (width, height, depth) is taken from the same source and has had no independent check." }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric CPU module user's manual (startup): https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh081263eng/sh081263engac.pdf Estimated, not stated there: heat, taken as the internal 5 V draw. Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Mitsubishi Electric"
@@ -120,7 +122,8 @@ keywords = ["plc", "mitsubishi", "melsec", "cpu"]
 dimensions = { width_mm = 56.0, height_mm = 106.0, depth_mm = 110.0 }
 data = { plc_role = "cpu", plc_family = "mitsubishi-iq-r", backplane_current_a = 1.49, backplane_voltage_v = 5.0, power_loss_w = 7.5 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
-provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric CPU module user's manual (startup): https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh081263eng/sh081263engac.pdf Estimated, not stated there: heat, taken as the internal 5 V draw. Size (width, height, depth) is taken from the same source and has had no independent check." }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric CPU module user's manual (startup): https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh081263eng/sh081263engac.pdf Estimated, not stated there: heat, taken as the internal 5 V draw. Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Mitsubishi Electric"
@@ -144,7 +147,8 @@ keywords = ["plc", "mitsubishi", "melsec", "cpu"]
 dimensions = { width_mm = 27.8, height_mm = 106.0, depth_mm = 110.0 }
 data = { plc_role = "cpu", plc_family = "mitsubishi-iq-r", backplane_current_a = 0.76, backplane_voltage_v = 5.0, power_loss_w = 3.8 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
-provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric CPU module user's manual (startup): https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh081263eng/sh081263engac.pdf Estimated, not stated there: heat, taken as the internal 5 V draw. Size (width, height, depth) is taken from the same source and has had no independent check." }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric CPU module user's manual (startup): https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh081263eng/sh081263engac.pdf Estimated, not stated there: heat, taken as the internal 5 V draw. Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Mitsubishi Electric"
@@ -156,7 +160,8 @@ keywords = ["plc", "mitsubishi", "melsec", "cpu"]
 dimensions = { width_mm = 27.8, height_mm = 106.0, depth_mm = 110.0 }
 data = { plc_role = "cpu", plc_family = "mitsubishi-iq-r", backplane_current_a = 0.76, backplane_voltage_v = 5.0, power_loss_w = 3.8 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
-provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric CPU module user's manual (startup): https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh081263eng/sh081263engac.pdf Estimated, not stated there: heat, taken as the internal 5 V draw. Size (width, height, depth) is taken from the same source and has had no independent check." }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric CPU module user's manual (startup): https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh081263eng/sh081263engac.pdf Estimated, not stated there: heat, taken as the internal 5 V draw. Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Mitsubishi Electric"
@@ -168,7 +173,8 @@ keywords = ["plc", "mitsubishi", "melsec", "cpu"]
 dimensions = { width_mm = 27.8, height_mm = 106.0, depth_mm = 110.0 }
 data = { plc_role = "cpu", plc_family = "mitsubishi-iq-r", backplane_current_a = 0.76, backplane_voltage_v = 5.0, power_loss_w = 3.8 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
-provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric CPU module user's manual (startup): https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh081263eng/sh081263engac.pdf Estimated, not stated there: heat, taken as the internal 5 V draw. Size (width, height, depth) is taken from the same source and has had no independent check." }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric CPU module user's manual (startup): https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh081263eng/sh081263engac.pdf Estimated, not stated there: heat, taken as the internal 5 V draw. Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Mitsubishi Electric"
@@ -192,7 +198,8 @@ keywords = ["plc", "mitsubishi", "melsec", "cpu"]
 dimensions = { width_mm = 27.8, height_mm = 106.0, depth_mm = 110.0 }
 data = { plc_role = "cpu", plc_family = "mitsubishi-iq-r", backplane_current_a = 0.76, backplane_voltage_v = 5.0, power_loss_w = 3.8 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
-provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric CPU module user's manual (startup): https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh081263eng/sh081263engac.pdf Estimated, not stated there: heat, taken as the internal 5 V draw. Size (width, height, depth) is taken from the same source and has had no independent check." }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric CPU module user's manual (startup): https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh081263eng/sh081263engac.pdf Estimated, not stated there: heat, taken as the internal 5 V draw. Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Mitsubishi Electric"
@@ -204,7 +211,8 @@ keywords = ["plc", "mitsubishi", "melsec", "cpu"]
 dimensions = { width_mm = 27.8, height_mm = 106.0, depth_mm = 110.0 }
 data = { plc_role = "cpu", plc_family = "mitsubishi-iq-r", backplane_current_a = 0.76, backplane_voltage_v = 5.0, power_loss_w = 3.8 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
-provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric CPU module user's manual (startup): https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh081263eng/sh081263engac.pdf Estimated, not stated there: heat, taken as the internal 5 V draw. Size (width, height, depth) is taken from the same source and has had no independent check." }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric CPU module user's manual (startup): https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh081263eng/sh081263engac.pdf Estimated, not stated there: heat, taken as the internal 5 V draw. Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Mitsubishi Electric"
@@ -216,7 +224,8 @@ keywords = ["plc", "mitsubishi", "melsec", "cpu"]
 dimensions = { width_mm = 27.8, height_mm = 106.0, depth_mm = 110.0 }
 data = { plc_role = "cpu", plc_family = "mitsubishi-iq-r", backplane_current_a = 0.76, backplane_voltage_v = 5.0, power_loss_w = 3.8 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
-provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric CPU module user's manual (startup): https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh081263eng/sh081263engac.pdf Estimated, not stated there: heat, taken as the internal 5 V draw. Size (width, height, depth) is taken from the same source and has had no independent check." }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric CPU module user's manual (startup): https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh081263eng/sh081263engac.pdf Estimated, not stated there: heat, taken as the internal 5 V draw. Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Mitsubishi Electric"
@@ -228,7 +237,8 @@ keywords = ["plc", "mitsubishi", "melsec", "safety"]
 dimensions = { width_mm = 27.8, height_mm = 106.0, depth_mm = 110.0 }
 data = { plc_role = "safety", plc_family = "mitsubishi-iq-r", backplane_current_a = 0.67, backplane_voltage_v = 5.0, power_loss_w = 3.4 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
-provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric CPU module user's manual (startup): https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh081263eng/sh081263engac.pdf Estimated, not stated there: heat, taken as the internal 5 V draw. Size (width, height, depth) is taken from the same source and has had no independent check." }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric CPU module user's manual (startup): https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh081263eng/sh081263engac.pdf Estimated, not stated there: heat, taken as the internal 5 V draw. Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Mitsubishi Electric"
@@ -264,7 +274,8 @@ keywords = ["plc", "mitsubishi", "power supply", "psu"]
 dimensions = { width_mm = 54.6, height_mm = 106.0, depth_mm = 110.0 }
 data = { plc_role = "psu", plc_family = "mitsubishi-iq-r", backplane_supply_w = 32.5, power_loss_w = 13.9 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_supply_w = "maker_datasheet", power_loss_w = "estimated" }
-provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric specification page for R63P: https://www.mitsubishielectric.com/fa/products/faspec/detail.page?kisyu=%2Fplcr&formNm=RnP_R63P_3430&lang=2&category=ex&id=spec Estimated: heat at full load, from the stated efficiency of 70 % or more. Size (width, height, depth) is read from the same page." }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric specification page for R63P: https://www.mitsubishielectric.com/fa/products/faspec/detail.page?kisyu=%2Fplcr&formNm=RnP_R63P_3430&lang=2&category=ex&id=spec Estimated: heat at full load, from the stated efficiency of 70 % or more. Size (width, height, depth) is read from the same page. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Mitsubishi Electric"
@@ -300,7 +311,8 @@ keywords = ["plc", "mitsubishi", "melsec", "accessory"]
 dimensions = { width_mm = 328.0, height_mm = 101.0, depth_mm = 32.5 }
 data = { plc_role = "accessory", plc_family = "mitsubishi-iq-r", backplane_current_a = 0.71, backplane_voltage_v = 5.0, power_loss_w = 3.5 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
-provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric specification page for R38B: https://www.mitsubishielectric.com/fa/products/faspec/detail.page?kisyu=%2Fplcr&formNm=RnB_R38B_3444&lang=2&category=ex&id=spec Estimated, not stated there: heat, taken as the internal 5 V draw. Size (width, height, depth) is read from the same page." }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric specification page for R38B: https://www.mitsubishielectric.com/fa/products/faspec/detail.page?kisyu=%2Fplcr&formNm=RnB_R38B_3444&lang=2&category=ex&id=spec Estimated, not stated there: heat, taken as the internal 5 V draw. Size (width, height, depth) is read from the same page. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Mitsubishi Electric"

@@ -48,6 +48,10 @@ Today it carries:
   ratings; the row's source note gives the other one.
   Width, height and depth carry no estimate mark in the app; each row's source note says where they come from.
   Schneider sizes are read from dimension drawings, and they and the WAGO heights and depths have had no independent check.
+- **Allen-Bradley, Mitsubishi and Omron rows** that no second reader has checked say "not confirmed" in their source note
+  (`not_confirmed = true` in the row). The 1769 modules' 24 V bus draw and the 1769 power supplies' 24 V rail are recorded
+  (`backplane_current_24v_a`, `backplane_supply_24v_a`) but no supply budget adds them up yet; add them by hand.
+  Field-side (SA) supply of the Compact 5000 inputs is not recorded.
 - **Allen-Bradley values** come from distributor-hosted copies of older publication revisions (1769-TD006G of March 2020,
   5069-TD001M of April 2022 and others); Rockwell's current revisions were not checked.
 - **Family profiles** (kind `plc-family`): `siemens-s7-1200` and `siemens-s7-1500`, limits read from the data sheets.

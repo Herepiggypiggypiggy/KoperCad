@@ -13,7 +13,7 @@ keywords = ["plc", "rockwell", "allen-bradley", "dq"]
 dimensions = { width_mm = 52.5, height_mm = 118.0, depth_mm = 87.0 }
 data = { plc_role = "dq", plc_family = "rockwell-compact-1769", power_loss_w = 4.5, "plc.channels" = "DQ32", backplane_current_a = 0.3, backplane_voltage_v = 5.1, bus_protocol = "none", channel_current_a = 0.5 }
 sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", bus_protocol = "maker_datasheet", channel_current_a = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1769-TD006G-EN-P (copy hosted by a distributor): https://media.distributordatasolutions.com/AB-Symmetrix-product/2021q1/documents/9c06963f026c9e53c0b04c03144eb74a86f671a6.pdf Size (width, height, depth) is taken from the same source and has had no independent check." }
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1769-TD006G-EN-P (copy hosted by a distributor): https://media.distributordatasolutions.com/AB-Symmetrix-product/2021q1/documents/9c06963f026c9e53c0b04c03144eb74a86f671a6.pdf Size (width, height, depth) is taken from the same source and has had no independent check. The channel current is the figure at 60 °C; the publication gives 1.0 A at 30 °C." }
 
 [[part]]
 manufacturer = "Rockwell Automation"
@@ -23,9 +23,9 @@ description = "Allen-Bradley 1769-OV16, 16 digital outputs"
 letter_codes = ["A"]
 keywords = ["plc", "rockwell", "allen-bradley", "dq"]
 dimensions = { width_mm = 35.0, height_mm = 118.0, depth_mm = 87.0 }
-data = { plc_role = "dq", plc_family = "rockwell-compact-1769", power_loss_w = 2.06, "plc.channels" = "DQ16", backplane_current_a = 0.2, backplane_voltage_v = 5.1, bus_protocol = "none", channel_current_a = 1.0 }
+data = { plc_role = "dq", plc_family = "rockwell-compact-1769", power_loss_w = 2.06, "plc.channels" = "DQ16", backplane_current_a = 0.2, backplane_voltage_v = 5.1, bus_protocol = "none", channel_current_a = 0.5 }
 sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", bus_protocol = "maker_datasheet", channel_current_a = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1769-TD006G-EN-P (copy hosted by a distributor): https://media.distributordatasolutions.com/AB-Symmetrix-product/2021q1/documents/9c06963f026c9e53c0b04c03144eb74a86f671a6.pdf Size (width, height, depth) is taken from the same source and has had no independent check." }
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1769-TD006G-EN-P (copy hosted by a distributor): https://media.distributordatasolutions.com/AB-Symmetrix-product/2021q1/documents/9c06963f026c9e53c0b04c03144eb74a86f671a6.pdf Size (width, height, depth) is taken from the same source and has had no independent check. The channel current is the figure at 60 °C; the publication gives 1.0 A at 30 °C." }
 
 [[part]]
 manufacturer = "Rockwell Automation"
@@ -35,8 +35,8 @@ description = "Allen-Bradley 1769-OW8, 8 relay outputs"
 letter_codes = ["A"]
 keywords = ["plc", "rockwell", "allen-bradley", "dq"]
 dimensions = { width_mm = 35.0, height_mm = 118.0, depth_mm = 87.0 }
-data = { plc_role = "dq", plc_family = "rockwell-compact-1769", power_loss_w = 2.83, "plc.channels" = "RO8", backplane_current_a = 0.125, backplane_voltage_v = 5.1, bus_protocol = "none", channel_current_a = 2.0 }
-sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", bus_protocol = "maker_datasheet", channel_current_a = "maker_datasheet" }
+data = { plc_role = "dq", plc_family = "rockwell-compact-1769", power_loss_w = 2.83, "plc.channels" = "RO8", backplane_current_a = 0.125, backplane_voltage_v = 5.1, bus_protocol = "none", channel_current_a = 2.0, backplane_current_24v_a = 0.1 }
+sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", bus_protocol = "maker_datasheet", channel_current_a = "maker_datasheet", backplane_current_24v_a = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1769-TD006G-EN-P (copy hosted by a distributor): https://media.distributordatasolutions.com/AB-Symmetrix-product/2021q1/documents/9c06963f026c9e53c0b04c03144eb74a86f671a6.pdf Size (width, height, depth) is taken from the same source and has had no independent check. The channel current is the 24 V DC rating, the lower one; the publication gives 2.5 A for AC and 1 A at 125 V DC." }
 
 [[part]]
@@ -47,9 +47,10 @@ description = "Allen-Bradley 1769-OF2, 2 analog outputs"
 letter_codes = ["A"]
 keywords = ["plc", "rockwell", "allen-bradley", "ao"]
 dimensions = { width_mm = 35.0, height_mm = 118.0, depth_mm = 87.0 }
-data = { plc_role = "ao", plc_family = "rockwell-compact-1769", power_loss_w = 2.63, "plc.channels" = "AQ2", backplane_current_a = 0.12, backplane_voltage_v = 5.1, bus_protocol = "none" }
-sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", bus_protocol = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1769-TD006G-EN-P (copy hosted by a distributor): https://media.distributordatasolutions.com/AB-Symmetrix-product/2021q1/documents/9c06963f026c9e53c0b04c03144eb74a86f671a6.pdf Size (width, height, depth) is taken from the same source and has had no independent check." }
+data = { plc_role = "ao", plc_family = "rockwell-compact-1769", power_loss_w = 2.63, "plc.channels" = "AQ2", backplane_current_a = 0.12, backplane_voltage_v = 5.1, bus_protocol = "none", backplane_current_24v_a = 0.12 }
+sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", bus_protocol = "maker_datasheet", backplane_current_24v_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1769-TD006G-EN-P (copy hosted by a distributor): https://media.distributordatasolutions.com/AB-Symmetrix-product/2021q1/documents/9c06963f026c9e53c0b04c03144eb74a86f671a6.pdf Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Rockwell Automation"
@@ -59,9 +60,10 @@ description = "Allen-Bradley 1769-OF4CI, 4 analog outputs"
 letter_codes = ["A"]
 keywords = ["plc", "rockwell", "allen-bradley", "ao"]
 dimensions = { width_mm = 35.0, height_mm = 118.0, depth_mm = 87.0 }
-data = { plc_role = "ao", plc_family = "rockwell-compact-1769", power_loss_w = 2.68, "plc.channels" = "AQ4", backplane_current_a = 0.12, backplane_voltage_v = 24.0, bus_protocol = "none" }
-sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", bus_protocol = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1769-TD006G-EN-P (copy hosted by a distributor): https://media.distributordatasolutions.com/AB-Symmetrix-product/2021q1/documents/9c06963f026c9e53c0b04c03144eb74a86f671a6.pdf Size (width, height, depth) is taken from the same source and has had no independent check." }
+data = { plc_role = "ao", plc_family = "rockwell-compact-1769", power_loss_w = 2.68, "plc.channels" = "AQ4", backplane_current_a = 0.145, backplane_voltage_v = 5.1, bus_protocol = "none", backplane_current_24v_a = 0.12 }
+sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", bus_protocol = "maker_datasheet", backplane_current_24v_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1769-TD006G-EN-P (copy hosted by a distributor): https://media.distributordatasolutions.com/AB-Symmetrix-product/2021q1/documents/9c06963f026c9e53c0b04c03144eb74a86f671a6.pdf Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Rockwell Automation"
@@ -71,9 +73,10 @@ description = "Allen-Bradley 1769-OF4VI, 4 analog outputs"
 letter_codes = ["A"]
 keywords = ["plc", "rockwell", "allen-bradley", "ao"]
 dimensions = { width_mm = 35.0, height_mm = 118.0, depth_mm = 87.0 }
-data = { plc_role = "ao", plc_family = "rockwell-compact-1769", power_loss_w = 2.0, "plc.channels" = "AQ4", backplane_current_a = 0.12, backplane_voltage_v = 24.0, bus_protocol = "none" }
-sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", bus_protocol = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1769-TD006G-EN-P (copy hosted by a distributor): https://media.distributordatasolutions.com/AB-Symmetrix-product/2021q1/documents/9c06963f026c9e53c0b04c03144eb74a86f671a6.pdf Size (width, height, depth) is taken from the same source and has had no independent check." }
+data = { plc_role = "ao", plc_family = "rockwell-compact-1769", power_loss_w = 2.0, "plc.channels" = "AQ4", backplane_current_a = 0.145, backplane_voltage_v = 5.1, bus_protocol = "none", backplane_current_24v_a = 0.12 }
+sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", bus_protocol = "maker_datasheet", backplane_current_24v_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1769-TD006G-EN-P (copy hosted by a distributor): https://media.distributordatasolutions.com/AB-Symmetrix-product/2021q1/documents/9c06963f026c9e53c0b04c03144eb74a86f671a6.pdf Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Rockwell Automation"
@@ -83,9 +86,10 @@ description = "Allen-Bradley 1769-OF8C, 8 analog outputs"
 letter_codes = ["A"]
 keywords = ["plc", "rockwell", "allen-bradley", "ao"]
 dimensions = { width_mm = 35.0, height_mm = 118.0, depth_mm = 87.0 }
-data = { plc_role = "ao", plc_family = "rockwell-compact-1769", power_loss_w = 2.69, "plc.channels" = "AQ8", backplane_current_a = 0.185, backplane_voltage_v = 24.0, bus_protocol = "none" }
-sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", bus_protocol = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1769-TD006G-EN-P (copy hosted by a distributor): https://media.distributordatasolutions.com/AB-Symmetrix-product/2021q1/documents/9c06963f026c9e53c0b04c03144eb74a86f671a6.pdf Size (width, height, depth) is taken from the same source and has had no independent check." }
+data = { plc_role = "ao", plc_family = "rockwell-compact-1769", power_loss_w = 2.69, "plc.channels" = "AQ8", backplane_current_a = 0.145, backplane_voltage_v = 5.1, bus_protocol = "none", backplane_current_24v_a = 0.185 }
+sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", bus_protocol = "maker_datasheet", backplane_current_24v_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1769-TD006G-EN-P (copy hosted by a distributor): https://media.distributordatasolutions.com/AB-Symmetrix-product/2021q1/documents/9c06963f026c9e53c0b04c03144eb74a86f671a6.pdf Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Rockwell Automation"
@@ -97,7 +101,8 @@ keywords = ["plc", "rockwell", "allen-bradley", "di"]
 dimensions = { width_mm = 35.0, height_mm = 118.0, depth_mm = 87.0 }
 data = { plc_role = "di", plc_family = "rockwell-compact-1769", power_loss_w = 1.81, "plc.channels" = "DI8", backplane_current_a = 0.09, backplane_voltage_v = 5.1, bus_protocol = "none" }
 sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", bus_protocol = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1769-TD006G-EN-P (copy hosted by a distributor): https://media.distributordatasolutions.com/AB-Symmetrix-product/2021q1/documents/9c06963f026c9e53c0b04c03144eb74a86f671a6.pdf Size (width, height, depth) is taken from the same source and has had no independent check." }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1769-TD006G-EN-P (copy hosted by a distributor): https://media.distributordatasolutions.com/AB-Symmetrix-product/2021q1/documents/9c06963f026c9e53c0b04c03144eb74a86f671a6.pdf Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Rockwell Automation"
@@ -119,8 +124,8 @@ description = "Allen-Bradley 1769-IF4, 4 analog inputs"
 letter_codes = ["A"]
 keywords = ["plc", "rockwell", "allen-bradley", "ai"]
 dimensions = { width_mm = 35.0, height_mm = 118.0, depth_mm = 87.0 }
-data = { plc_role = "ai", plc_family = "rockwell-compact-1769", power_loss_w = 2.52, "plc.channels" = "AI4", backplane_current_a = 0.12, backplane_voltage_v = 5.1, bus_protocol = "none" }
-sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", bus_protocol = "maker_datasheet" }
+data = { plc_role = "ai", plc_family = "rockwell-compact-1769", power_loss_w = 2.52, "plc.channels" = "AI4", backplane_current_a = 0.12, backplane_voltage_v = 5.1, bus_protocol = "none", backplane_current_24v_a = 0.06 }
+sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", bus_protocol = "maker_datasheet", backplane_current_24v_a = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1769-TD006G-EN-P (copy hosted by a distributor): https://media.distributordatasolutions.com/AB-Symmetrix-product/2021q1/documents/9c06963f026c9e53c0b04c03144eb74a86f671a6.pdf Size (width, height, depth) is taken from the same source and has had no independent check." }
 
 [[part]]
@@ -131,9 +136,10 @@ description = "Allen-Bradley 1769-IF4I, 4 analog inputs"
 letter_codes = ["A"]
 keywords = ["plc", "rockwell", "allen-bradley", "ai"]
 dimensions = { width_mm = 35.0, height_mm = 118.0, depth_mm = 87.0 }
-data = { plc_role = "ai", plc_family = "rockwell-compact-1769", power_loss_w = 3.0, "plc.channels" = "AI4", backplane_current_a = 0.11, backplane_voltage_v = 24.0, bus_protocol = "none" }
-sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", bus_protocol = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1769-TD006G-EN-P (copy hosted by a distributor): https://media.distributordatasolutions.com/AB-Symmetrix-product/2021q1/documents/9c06963f026c9e53c0b04c03144eb74a86f671a6.pdf Size (width, height, depth) is taken from the same source and has had no independent check." }
+data = { plc_role = "ai", plc_family = "rockwell-compact-1769", power_loss_w = 3.0, "plc.channels" = "AI4", backplane_current_a = 0.14, backplane_voltage_v = 5.1, bus_protocol = "none", backplane_current_24v_a = 0.11 }
+sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", bus_protocol = "maker_datasheet", backplane_current_24v_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1769-TD006G-EN-P (copy hosted by a distributor): https://media.distributordatasolutions.com/AB-Symmetrix-product/2021q1/documents/9c06963f026c9e53c0b04c03144eb74a86f671a6.pdf Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Rockwell Automation"
@@ -143,9 +149,10 @@ description = "Allen-Bradley 1769-IF8, 8 analog inputs"
 letter_codes = ["A"]
 keywords = ["plc", "rockwell", "allen-bradley", "ai"]
 dimensions = { width_mm = 52.5, height_mm = 118.0, depth_mm = 87.0 }
-data = { plc_role = "ai", plc_family = "rockwell-compact-1769", power_loss_w = 3.24, "plc.channels" = "AI8", backplane_current_a = 0.12, backplane_voltage_v = 5.1, bus_protocol = "none" }
-sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", bus_protocol = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1769-TD006G-EN-P (copy hosted by a distributor): https://media.distributordatasolutions.com/AB-Symmetrix-product/2021q1/documents/9c06963f026c9e53c0b04c03144eb74a86f671a6.pdf Size (width, height, depth) is taken from the same source and has had no independent check." }
+data = { plc_role = "ai", plc_family = "rockwell-compact-1769", power_loss_w = 3.24, "plc.channels" = "AI8", backplane_current_a = 0.12, backplane_voltage_v = 5.1, bus_protocol = "none", backplane_current_24v_a = 0.07 }
+sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", bus_protocol = "maker_datasheet", backplane_current_24v_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1769-TD006G-EN-P (copy hosted by a distributor): https://media.distributordatasolutions.com/AB-Symmetrix-product/2021q1/documents/9c06963f026c9e53c0b04c03144eb74a86f671a6.pdf Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Rockwell Automation"
@@ -155,9 +162,10 @@ description = "Allen-Bradley 1769-IF16C, 16 analog inputs"
 letter_codes = ["A"]
 keywords = ["plc", "rockwell", "allen-bradley", "ai"]
 dimensions = { width_mm = 35.0, height_mm = 118.0, depth_mm = 87.0 }
-data = { plc_role = "ai", plc_family = "rockwell-compact-1769", power_loss_w = 4.0, "plc.channels" = "AI16", backplane_current_a = 0.19, backplane_voltage_v = 5.1, bus_protocol = "none" }
-sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", bus_protocol = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1769-TD006G-EN-P (copy hosted by a distributor): https://media.distributordatasolutions.com/AB-Symmetrix-product/2021q1/documents/9c06963f026c9e53c0b04c03144eb74a86f671a6.pdf Size (width, height, depth) is taken from the same source and has had no independent check." }
+data = { plc_role = "ai", plc_family = "rockwell-compact-1769", power_loss_w = 4.0, "plc.channels" = "AI16", backplane_current_a = 0.19, backplane_voltage_v = 5.1, bus_protocol = "none", backplane_current_24v_a = 0.07 }
+sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", bus_protocol = "maker_datasheet", backplane_current_24v_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1769-TD006G-EN-P (copy hosted by a distributor): https://media.distributordatasolutions.com/AB-Symmetrix-product/2021q1/documents/9c06963f026c9e53c0b04c03144eb74a86f671a6.pdf Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Rockwell Automation"
@@ -167,9 +175,10 @@ description = "Allen-Bradley 1769-IF16V, 16 analog inputs"
 letter_codes = ["A"]
 keywords = ["plc", "rockwell", "allen-bradley", "ai"]
 dimensions = { width_mm = 35.0, height_mm = 118.0, depth_mm = 87.0 }
-data = { plc_role = "ai", plc_family = "rockwell-compact-1769", power_loss_w = 2.4, "plc.channels" = "AI16", backplane_current_a = 0.19, backplane_voltage_v = 5.1, bus_protocol = "none" }
-sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", bus_protocol = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1769-TD006G-EN-P (copy hosted by a distributor): https://media.distributordatasolutions.com/AB-Symmetrix-product/2021q1/documents/9c06963f026c9e53c0b04c03144eb74a86f671a6.pdf Size (width, height, depth) is taken from the same source and has had no independent check." }
+data = { plc_role = "ai", plc_family = "rockwell-compact-1769", power_loss_w = 2.4, "plc.channels" = "AI16", backplane_current_a = 0.19, backplane_voltage_v = 5.1, bus_protocol = "none", backplane_current_24v_a = 0.07 }
+sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", bus_protocol = "maker_datasheet", backplane_current_24v_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1769-TD006G-EN-P (copy hosted by a distributor): https://media.distributordatasolutions.com/AB-Symmetrix-product/2021q1/documents/9c06963f026c9e53c0b04c03144eb74a86f671a6.pdf Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Rockwell Automation"
@@ -181,7 +190,8 @@ keywords = ["plc", "rockwell", "allen-bradley", "di"]
 dimensions = { width_mm = 35.0, height_mm = 118.0, depth_mm = 87.0 }
 data = { plc_role = "di", plc_family = "rockwell-compact-1769", power_loss_w = 1.6, "plc.channels" = "DI16", backplane_current_a = 0.12, backplane_voltage_v = 5.1, bus_protocol = "none" }
 sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", bus_protocol = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1769-TD006G-EN-P (copy hosted by a distributor): https://media.distributordatasolutions.com/AB-Symmetrix-product/2021q1/documents/9c06963f026c9e53c0b04c03144eb74a86f671a6.pdf Size (width, height, depth) is taken from the same source and has had no independent check." }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1769-TD006G-EN-P (copy hosted by a distributor): https://media.distributordatasolutions.com/AB-Symmetrix-product/2021q1/documents/9c06963f026c9e53c0b04c03144eb74a86f671a6.pdf Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Rockwell Automation"
@@ -193,7 +203,8 @@ keywords = ["plc", "rockwell", "allen-bradley", "di"]
 dimensions = { width_mm = 35.0, height_mm = 118.0, depth_mm = 87.0 }
 data = { plc_role = "di", plc_family = "rockwell-compact-1769", power_loss_w = 3.65, "plc.channels" = "DI12", backplane_current_a = 0.1, backplane_voltage_v = 5.1, bus_protocol = "none" }
 sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", bus_protocol = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1769-TD006G-EN-P (copy hosted by a distributor): https://media.distributordatasolutions.com/AB-Symmetrix-product/2021q1/documents/9c06963f026c9e53c0b04c03144eb74a86f671a6.pdf Size (width, height, depth) is taken from the same source and has had no independent check." }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1769-TD006G-EN-P (copy hosted by a distributor): https://media.distributordatasolutions.com/AB-Symmetrix-product/2021q1/documents/9c06963f026c9e53c0b04c03144eb74a86f671a6.pdf Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Rockwell Automation"
@@ -205,7 +216,8 @@ keywords = ["plc", "rockwell", "allen-bradley", "di"]
 dimensions = { width_mm = 35.0, height_mm = 118.0, depth_mm = 87.0 }
 data = { plc_role = "di", plc_family = "rockwell-compact-1769", power_loss_w = 3.55, "plc.channels" = "DI16", backplane_current_a = 0.115, backplane_voltage_v = 5.1, bus_protocol = "none" }
 sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", bus_protocol = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1769-TD006G-EN-P (copy hosted by a distributor): https://media.distributordatasolutions.com/AB-Symmetrix-product/2021q1/documents/9c06963f026c9e53c0b04c03144eb74a86f671a6.pdf Size (width, height, depth) is taken from the same source and has had no independent check." }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1769-TD006G-EN-P (copy hosted by a distributor): https://media.distributordatasolutions.com/AB-Symmetrix-product/2021q1/documents/9c06963f026c9e53c0b04c03144eb74a86f671a6.pdf Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Rockwell Automation"
@@ -217,7 +229,8 @@ keywords = ["plc", "rockwell", "allen-bradley", "di"]
 dimensions = { width_mm = 35.0, height_mm = 118.0, depth_mm = 87.0 }
 data = { plc_role = "di", plc_family = "rockwell-compact-1769", power_loss_w = 3.55, "plc.channels" = "DI16", backplane_current_a = 0.11, backplane_voltage_v = 5.1, bus_protocol = "none" }
 sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", bus_protocol = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1769-TD006G-EN-P (copy hosted by a distributor): https://media.distributordatasolutions.com/AB-Symmetrix-product/2021q1/documents/9c06963f026c9e53c0b04c03144eb74a86f671a6.pdf Size (width, height, depth) is taken from the same source and has had no independent check." }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1769-TD006G-EN-P (copy hosted by a distributor): https://media.distributordatasolutions.com/AB-Symmetrix-product/2021q1/documents/9c06963f026c9e53c0b04c03144eb74a86f671a6.pdf Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Rockwell Automation"
@@ -241,7 +254,8 @@ keywords = ["plc", "rockwell", "allen-bradley", "di"]
 dimensions = { width_mm = 35.0, height_mm = 118.0, depth_mm = 87.0 }
 data = { plc_role = "di", plc_family = "rockwell-compact-1769", power_loss_w = 4.77, "plc.channels" = "DI32", backplane_current_a = 0.17, backplane_voltage_v = 5.1, bus_protocol = "none" }
 sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", bus_protocol = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1769-TD006G-EN-P (copy hosted by a distributor): https://media.distributordatasolutions.com/AB-Symmetrix-product/2021q1/documents/9c06963f026c9e53c0b04c03144eb74a86f671a6.pdf Size (width, height, depth) is taken from the same source and has had no independent check." }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1769-TD006G-EN-P (copy hosted by a distributor): https://media.distributordatasolutions.com/AB-Symmetrix-product/2021q1/documents/9c06963f026c9e53c0b04c03144eb74a86f671a6.pdf Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Rockwell Automation"
@@ -251,9 +265,10 @@ description = "Allen-Bradley 1769-IR6, 6 analog inputs"
 letter_codes = ["A"]
 keywords = ["plc", "rockwell", "allen-bradley", "ai"]
 dimensions = { width_mm = 35.0, height_mm = 118.0, depth_mm = 87.0 }
-data = { plc_role = "ai", plc_family = "rockwell-compact-1769", power_loss_w = 1.5, "plc.channels" = "AI6", backplane_current_a = 0.1, backplane_voltage_v = 5.1, bus_protocol = "none" }
-sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", bus_protocol = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1769-TD006G-EN-P (copy hosted by a distributor): https://media.distributordatasolutions.com/AB-Symmetrix-product/2021q1/documents/9c06963f026c9e53c0b04c03144eb74a86f671a6.pdf Size (width, height, depth) is taken from the same source and has had no independent check." }
+data = { plc_role = "ai", plc_family = "rockwell-compact-1769", power_loss_w = 1.5, "plc.channels" = "AI6", backplane_current_a = 0.1, backplane_voltage_v = 5.1, bus_protocol = "none", backplane_current_24v_a = 0.035 }
+sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", bus_protocol = "maker_datasheet", backplane_current_24v_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1769-TD006G-EN-P (copy hosted by a distributor): https://media.distributordatasolutions.com/AB-Symmetrix-product/2021q1/documents/9c06963f026c9e53c0b04c03144eb74a86f671a6.pdf Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Rockwell Automation"
@@ -265,7 +280,8 @@ keywords = ["plc", "rockwell", "allen-bradley", "dq"]
 dimensions = { width_mm = 35.0, height_mm = 118.0, depth_mm = 87.0 }
 data = { plc_role = "dq", plc_family = "rockwell-compact-1769", power_loss_w = 2.12, "plc.channels" = "DQ8", backplane_current_a = 0.145, backplane_voltage_v = 5.1, bus_protocol = "none", channel_current_a = 0.25 }
 sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", bus_protocol = "maker_datasheet", channel_current_a = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1769-TD006G-EN-P (copy hosted by a distributor): https://media.distributordatasolutions.com/AB-Symmetrix-product/2021q1/documents/9c06963f026c9e53c0b04c03144eb74a86f671a6.pdf Size (width, height, depth) is taken from the same source and has had no independent check." }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1769-TD006G-EN-P (copy hosted by a distributor): https://media.distributordatasolutions.com/AB-Symmetrix-product/2021q1/documents/9c06963f026c9e53c0b04c03144eb74a86f671a6.pdf Size (width, height, depth) is taken from the same source and has had no independent check. The channel current is the figure at 60 °C; the publication gives 0.5 A at 30 °C. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Rockwell Automation"
@@ -275,9 +291,10 @@ description = "Allen-Bradley 1769-OA16, 16 digital outputs"
 letter_codes = ["A"]
 keywords = ["plc", "rockwell", "allen-bradley", "dq"]
 dimensions = { width_mm = 35.0, height_mm = 118.0, depth_mm = 87.0 }
-data = { plc_role = "dq", plc_family = "rockwell-compact-1769", power_loss_w = 4.9, "plc.channels" = "DQ16", backplane_current_a = 0.225, backplane_voltage_v = 5.1, bus_protocol = "none", channel_current_a = 0.5 }
+data = { plc_role = "dq", plc_family = "rockwell-compact-1769", power_loss_w = 4.9, "plc.channels" = "DQ16", backplane_current_a = 0.225, backplane_voltage_v = 5.1, bus_protocol = "none", channel_current_a = 0.25 }
 sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", bus_protocol = "maker_datasheet", channel_current_a = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1769-TD006G-EN-P (copy hosted by a distributor): https://media.distributordatasolutions.com/AB-Symmetrix-product/2021q1/documents/9c06963f026c9e53c0b04c03144eb74a86f671a6.pdf Size (width, height, depth) is taken from the same source and has had no independent check." }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1769-TD006G-EN-P (copy hosted by a distributor): https://media.distributordatasolutions.com/AB-Symmetrix-product/2021q1/documents/9c06963f026c9e53c0b04c03144eb74a86f671a6.pdf Size (width, height, depth) is taken from the same source and has had no independent check. The channel current is the figure at 60 °C; the publication gives 0.5 A at 30 °C. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Rockwell Automation"
@@ -289,7 +306,8 @@ keywords = ["plc", "rockwell", "allen-bradley", "dq"]
 dimensions = { width_mm = 35.0, height_mm = 118.0, depth_mm = 87.0 }
 data = { plc_role = "dq", plc_family = "rockwell-compact-1769", power_loss_w = 2.2, "plc.channels" = "DQ8", backplane_current_a = 0.145, backplane_voltage_v = 5.1, bus_protocol = "none", channel_current_a = 2.0 }
 sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", bus_protocol = "maker_datasheet", channel_current_a = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1769-TD006G-EN-P (copy hosted by a distributor): https://media.distributordatasolutions.com/AB-Symmetrix-product/2021q1/documents/9c06963f026c9e53c0b04c03144eb74a86f671a6.pdf Size (width, height, depth) is taken from the same source and has had no independent check." }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1769-TD006G-EN-P (copy hosted by a distributor): https://media.distributordatasolutions.com/AB-Symmetrix-product/2021q1/documents/9c06963f026c9e53c0b04c03144eb74a86f671a6.pdf Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Rockwell Automation"
@@ -301,7 +319,8 @@ keywords = ["plc", "rockwell", "allen-bradley", "dq"]
 dimensions = { width_mm = 35.0, height_mm = 118.0, depth_mm = 87.0 }
 data = { plc_role = "dq", plc_family = "rockwell-compact-1769", power_loss_w = 2.11, "plc.channels" = "DQ16", backplane_current_a = 0.2, backplane_voltage_v = 5.1, bus_protocol = "none", channel_current_a = 0.5 }
 sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", bus_protocol = "maker_datasheet", channel_current_a = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1769-TD006G-EN-P (copy hosted by a distributor): https://media.distributordatasolutions.com/AB-Symmetrix-product/2021q1/documents/9c06963f026c9e53c0b04c03144eb74a86f671a6.pdf Size (width, height, depth) is taken from the same source and has had no independent check." }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1769-TD006G-EN-P (copy hosted by a distributor): https://media.distributordatasolutions.com/AB-Symmetrix-product/2021q1/documents/9c06963f026c9e53c0b04c03144eb74a86f671a6.pdf Size (width, height, depth) is taken from the same source and has had no independent check. The channel current is the figure at 60 °C; the publication gives 1.0 A at 30 °C. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Rockwell Automation"
@@ -313,7 +332,8 @@ keywords = ["plc", "rockwell", "allen-bradley", "dq"]
 dimensions = { width_mm = 35.0, height_mm = 118.0, depth_mm = 87.0 }
 data = { plc_role = "dq", plc_family = "rockwell-compact-1769", power_loss_w = 4.76, "plc.channels" = "DQ32", backplane_current_a = 0.22, backplane_voltage_v = 5.1, bus_protocol = "none", channel_current_a = 0.5 }
 sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", bus_protocol = "maker_datasheet", channel_current_a = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1769-TD006G-EN-P (copy hosted by a distributor): https://media.distributordatasolutions.com/AB-Symmetrix-product/2021q1/documents/9c06963f026c9e53c0b04c03144eb74a86f671a6.pdf Size (width, height, depth) is taken from the same source and has had no independent check." }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1769-TD006G-EN-P (copy hosted by a distributor): https://media.distributordatasolutions.com/AB-Symmetrix-product/2021q1/documents/9c06963f026c9e53c0b04c03144eb74a86f671a6.pdf Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Rockwell Automation"
@@ -323,9 +343,10 @@ description = "Allen-Bradley 1769-OF4, 4 analog outputs"
 letter_codes = ["A"]
 keywords = ["plc", "rockwell", "allen-bradley", "ao"]
 dimensions = { width_mm = 35.0, height_mm = 118.0, depth_mm = 87.0 }
-data = { plc_role = "ao", plc_family = "rockwell-compact-1769", power_loss_w = 2.86, "plc.channels" = "AQ4", backplane_current_a = 0.12, backplane_voltage_v = 5.1, bus_protocol = "none" }
-sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", bus_protocol = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1769-TD006G-EN-P (copy hosted by a distributor): https://media.distributordatasolutions.com/AB-Symmetrix-product/2021q1/documents/9c06963f026c9e53c0b04c03144eb74a86f671a6.pdf Size (width, height, depth) is taken from the same source and has had no independent check." }
+data = { plc_role = "ao", plc_family = "rockwell-compact-1769", power_loss_w = 2.86, "plc.channels" = "AQ4", backplane_current_a = 0.12, backplane_voltage_v = 5.1, bus_protocol = "none", backplane_current_24v_a = 0.17 }
+sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", bus_protocol = "maker_datasheet", backplane_current_24v_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1769-TD006G-EN-P (copy hosted by a distributor): https://media.distributordatasolutions.com/AB-Symmetrix-product/2021q1/documents/9c06963f026c9e53c0b04c03144eb74a86f671a6.pdf Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Rockwell Automation"
@@ -335,9 +356,10 @@ description = "Allen-Bradley 1769-OF8V, 8 analog outputs"
 letter_codes = ["A"]
 keywords = ["plc", "rockwell", "allen-bradley", "ao"]
 dimensions = { width_mm = 35.0, height_mm = 118.0, depth_mm = 87.0 }
-data = { plc_role = "ao", plc_family = "rockwell-compact-1769", power_loss_w = 2.16, "plc.channels" = "AQ8", backplane_current_a = 0.135, backplane_voltage_v = 24.0, bus_protocol = "none" }
-sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", bus_protocol = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1769-TD006G-EN-P (copy hosted by a distributor): https://media.distributordatasolutions.com/AB-Symmetrix-product/2021q1/documents/9c06963f026c9e53c0b04c03144eb74a86f671a6.pdf Size (width, height, depth) is taken from the same source and has had no independent check." }
+data = { plc_role = "ao", plc_family = "rockwell-compact-1769", power_loss_w = 2.16, "plc.channels" = "AQ8", backplane_current_a = 0.145, backplane_voltage_v = 5.1, bus_protocol = "none", backplane_current_24v_a = 0.135 }
+sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", bus_protocol = "maker_datasheet", backplane_current_24v_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1769-TD006G-EN-P (copy hosted by a distributor): https://media.distributordatasolutions.com/AB-Symmetrix-product/2021q1/documents/9c06963f026c9e53c0b04c03144eb74a86f671a6.pdf Size (width, height, depth) is taken from the same source and has had no independent check. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Rockwell Automation"
@@ -347,9 +369,10 @@ description = "Allen-Bradley 1769-OW8I, 8 relay outputs"
 letter_codes = ["A"]
 keywords = ["plc", "rockwell", "allen-bradley", "dq"]
 dimensions = { width_mm = 35.0, height_mm = 118.0, depth_mm = 87.0 }
-data = { plc_role = "dq", plc_family = "rockwell-compact-1769", power_loss_w = 2.83, "plc.channels" = "RO8", backplane_current_a = 0.125, backplane_voltage_v = 5.1, bus_protocol = "none", channel_current_a = 2.0 }
-sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", bus_protocol = "maker_datasheet", channel_current_a = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1769-TD006G-EN-P (copy hosted by a distributor): https://media.distributordatasolutions.com/AB-Symmetrix-product/2021q1/documents/9c06963f026c9e53c0b04c03144eb74a86f671a6.pdf Size (width, height, depth) is taken from the same source and has had no independent check. The channel current is the 24 V DC rating, the lower one; the publication gives 2.5 A for AC and 1 A at 125 V DC." }
+data = { plc_role = "dq", plc_family = "rockwell-compact-1769", power_loss_w = 2.83, "plc.channels" = "RO8", backplane_current_a = 0.125, backplane_voltage_v = 5.1, bus_protocol = "none", channel_current_a = 2.0, backplane_current_24v_a = 0.1 }
+sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", bus_protocol = "maker_datasheet", channel_current_a = "maker_datasheet", backplane_current_24v_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1769-TD006G-EN-P (copy hosted by a distributor): https://media.distributordatasolutions.com/AB-Symmetrix-product/2021q1/documents/9c06963f026c9e53c0b04c03144eb74a86f671a6.pdf Size (width, height, depth) is taken from the same source and has had no independent check. The channel current is the 24 V DC rating, the lower one; the publication gives 2.5 A for AC and 1 A at 125 V DC. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Rockwell Automation"
@@ -359,6 +382,6 @@ description = "Allen-Bradley 1769-OW16, 16 relay outputs"
 letter_codes = ["A"]
 keywords = ["plc", "rockwell", "allen-bradley", "dq"]
 dimensions = { width_mm = 52.5, height_mm = 118.0, depth_mm = 87.0 }
-data = { plc_role = "dq", plc_family = "rockwell-compact-1769", power_loss_w = 4.75, "plc.channels" = "RO16", backplane_current_a = 0.205, backplane_voltage_v = 5.1, bus_protocol = "none", channel_current_a = 2.0 }
-sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", bus_protocol = "maker_datasheet", channel_current_a = "maker_datasheet" }
+data = { plc_role = "dq", plc_family = "rockwell-compact-1769", power_loss_w = 4.75, "plc.channels" = "RO16", backplane_current_a = 0.205, backplane_voltage_v = 5.1, bus_protocol = "none", channel_current_a = 2.0, backplane_current_24v_a = 0.18 }
+sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", bus_protocol = "maker_datasheet", channel_current_a = "maker_datasheet", backplane_current_24v_a = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from Rockwell Automation publication 1769-TD006G-EN-P (copy hosted by a distributor): https://media.distributordatasolutions.com/AB-Symmetrix-product/2021q1/documents/9c06963f026c9e53c0b04c03144eb74a86f671a6.pdf Size (width, height, depth) is taken from the same source and has had no independent check. The channel current is the 24 V DC rating, the lower one; the publication gives 2.5 A for AC and 1 A at 125 V DC." }
