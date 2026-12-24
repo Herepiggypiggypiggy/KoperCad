@@ -1,14 +1,14 @@
 //! The Compare window (DESIGN §7, "any two revisions can be picked"): what
 //! changed between two states of the project, each a revision or now, as a
-//! list grouped by kind of object with old and new values. Read only; the
-//! comparison is `novo_revisions::compare`.
+//! list grouped by kind of object with old and new values, and ("Show drawing") the two drawings
+//! laid over each other or one side with its changes outlined. Read only; the comparison is
+//! `novo_revisions::compare`, the overlay `novo_canvas::model::overlay`.
 
 use eframe::egui;
 use novo_canvas::marks::{Mark, MarkKind};
-use novo_canvas::model::{PageScene, item_id};
-use novo_canvas::widget::CanvasView;
+use novo_canvas::model::{OverlayColors, OverlayCount, item_id, overlay};
+use novo_canvas::style::Color;
 use novo_core::{PageId, Project, RevisionId};
-use novo_editor::art::LibraryArt;
 use novo_revisions::{
     ChangeKind, ChangeRow, Comparison, FieldChange, Group, RestoreScope, SheetChange, Side,
     group_of,
@@ -16,6 +16,7 @@ use novo_revisions::{
 use novo_symbols::Library;
 
 use super::changes::shown_on;
+use super::page_picture::{PagePicture, scene_of};
 
 use super::{Level, NovoApp};
 
@@ -35,7 +36,19 @@ impl CompareWindow {
     /// Turns the drawing pane on, showing the To side.
     #[cfg(test)]
     pub(super) fn show_drawing(&mut self) {
-        self.drawing = Some(DrawView::new(true));
+        self.drawing = Some(DrawView::new(Look::To));
+    }
+
+    /// Turns the drawing pane on with the two sides laid over each other.
+    #[cfg(test)]
+    pub(super) fn show_overlay(&mut self) {
+        self.drawing = Some(DrawView::new(Look::Both));
+    }
+
+    /// How many objects the overlay shows in each state.
+    #[cfg(test)]
+    pub(super) fn overlay_count(&self) -> Option<OverlayCount> {
+        self.drawing.as_ref().map(|d| d.count)
     }
 
     /// The marks on the drawing pane now (None while it is off).
@@ -43,37 +56,82 @@ impl CompareWindow {
     pub(super) fn drawing_marks(&self) -> Option<&[Mark]> {
         self.drawing
             .as_ref()
-            .map(|d| d.canvas.marks.list.as_slice())
+            .map(|d| d.picture.canvas.marks.list.as_slice())
     }
 }
 
-/// A page of one side's state, drawn read only with the change marks: what
-/// was removed is outlined on the From side, what was added on the To side,
-/// what changed on both.
+/// How the drawing pane shows the two states.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Look {
+    /// The From side, with what was removed or changed outlined.
+    From,
+    /// The two laid over each other: what both have pale, the rest in the colour of its side.
+    Both,
+    /// The To side, with what was added or changed outlined.
+    To,
+}
+
+const LOOKS: [Look; 3] = [Look::From, Look::Both, Look::To];
+
+/// One side's project, kept while neither the side nor the project changes; `None` inside when
+/// the revision has no stored drawing.
+type State = Option<(u64, Side, Option<Project>)>;
+
+/// A page of the compared states, drawn read only.
 struct DrawView {
-    /// Whether the To side is shown (otherwise the From side).
-    show_to: bool,
-    /// The shown state, kept while neither side nor the project changes.
-    state: Option<(u64, Side, Project)>,
+    look: Look,
+    from: State,
+    to: State,
     page: Option<PageId>,
-    scene: Option<(PageId, PageScene)>,
-    marks_for: Option<(u64, Side, Side, bool, PageId)>,
-    canvas: CanvasView,
+    /// What is on the picture now.
+    drawn: Option<(u64, Side, Side, Look, PageId)>,
+    /// How many objects the overlay shows as removed and as added.
+    count: OverlayCount,
+    picture: PagePicture,
 }
 
 impl DrawView {
-    fn new(show_to: bool) -> Self {
-        let mut canvas = CanvasView::new();
-        canvas.style = crate::theme::canvas_style();
-        canvas.bold_family = Some(novo_theme::fonts::strong_family());
+    fn new(look: Look) -> Self {
         DrawView {
-            show_to,
-            state: None,
+            look,
+            from: None,
+            to: None,
             page: None,
-            scene: None,
-            marks_for: None,
-            canvas,
+            drawn: None,
+            count: OverlayCount::default(),
+            picture: PagePicture::new(),
         }
+    }
+}
+
+/// Reads a side again when it or the project changed.
+fn refresh(
+    state: &mut State,
+    project: &Project,
+    side: Side,
+    snapshot: impl FnOnce(RevisionId) -> Option<Project>,
+) {
+    let key = (project.revision(), side);
+    if state.as_ref().is_none_or(|(r, s, _)| (*r, *s) != key) {
+        let read = match side {
+            Side::Now => Some(project.clone()),
+            Side::Revision(id) => snapshot(id),
+        };
+        *state = Some((key.0, key.1, read));
+    }
+}
+
+fn project_of(state: &State) -> Option<&Project> {
+    state.as_ref().and_then(|(_, _, p)| p.as_ref())
+}
+
+/// The colours of the overlay: those of the change marks, solid.
+fn overlay_colors() -> OverlayColors {
+    let style = crate::theme::canvas_style();
+    OverlayColors {
+        same: crate::theme::model_style().wire.color.with_alpha(90),
+        old: style.removed.with_alpha(255),
+        new: style.added.with_alpha(255),
     }
 }
 
@@ -252,21 +310,15 @@ impl NovoApp {
             .map_err(|e| e.to_string());
             win.shown = Some((project.revision(), win.from, win.to, result));
         }
-        // Newest first, then Now.
         if let Some(d) = win.drawing.as_mut() {
-            let side = if d.show_to { win.to } else { win.from };
-            let key = (project.revision(), side);
-            if d.state.as_ref().is_none_or(|(r, s, _)| (*r, *s) != key) {
-                let state = match side {
-                    Side::Now => Some(project.clone()),
-                    Side::Revision(id) => self.backend.revision_snapshot(id),
-                };
-                d.state = state.map(|p| (key.0, key.1, p));
-                d.scene = None;
-                d.marks_for = None;
+            for (state, side) in [(&mut d.from, win.from), (&mut d.to, win.to)] {
+                refresh(state, project, side, |id| {
+                    self.backend.revision_snapshot(id)
+                });
             }
         }
         let library = self.library();
+        // Newest first, then Now.
         let mut options: Vec<Side> = project.revisions().map(|r| Side::Revision(r.id)).collect();
         options.reverse();
         options.push(Side::Now);
@@ -294,10 +346,10 @@ impl NovoApp {
                 let mut drawing_on = win.drawing.is_some();
                 if ui
                     .checkbox(&mut drawing_on, "Show drawing")
-                    .on_hover_text("Draw one side read only, with the changes outlined")
+                    .on_hover_text("Lays the two drawings over each other, or shows one side with the changes outlined")
                     .changed()
                 {
-                    win.drawing = drawing_on.then(|| DrawView::new(true));
+                    win.drawing = drawing_on.then(|| DrawView::new(Look::Both));
                 }
                 for (label, side) in [("From", win.from), ("To", win.to)] {
                     if let Side::Revision(id) = side
@@ -402,7 +454,33 @@ impl NovoApp {
     }
 }
 
-/// The drawing pane: which side and page, then the read-only canvas.
+/// The pages of either side: those of the To side in order, then those that are gone.
+fn pages_of(from: Option<&Project>, to: Option<&Project>) -> Vec<(PageId, String)> {
+    let mut out: Vec<(PageId, String)> = Vec::new();
+    for (state, gone) in [(to, false), (from, true)] {
+        for p in state.map(Project::pages_in_order).unwrap_or_default() {
+            if out.iter().all(|(id, _)| *id != p.id) {
+                let note = if gone && to.is_some() {
+                    " (removed)"
+                } else {
+                    ""
+                };
+                out.push((p.id, format!("Page {}{note}", p.name)));
+            }
+        }
+    }
+    out
+}
+
+/// A patch of `color` and what it stands for.
+fn legend(ui: &mut egui::Ui, color: Color, text: &str) {
+    let (rect, _) = ui.allocate_exact_size(egui::vec2(10.0, 10.0), egui::Sense::hover());
+    ui.painter()
+        .rect_filled(rect, 2.0, crate::theme::on_screen(color));
+    ui.weak(text);
+}
+
+/// The drawing pane: how to look and at which page, then the read-only canvas.
 fn drawing_ui(
     ui: &mut egui::Ui,
     d: &mut DrawView,
@@ -412,60 +490,80 @@ fn drawing_ui(
 ) {
     ui.horizontal(|ui| {
         ui.label("Draw");
-        let mut side = usize::from(d.show_to);
-        if novo_theme::widgets::segmented(ui, &mut side, &["From", "To"]) {
-            d.show_to = side == 1;
+        let mut at = LOOKS.iter().position(|l| *l == d.look).unwrap_or(1);
+        if novo_theme::widgets::segmented(ui, &mut at, &["From", "Both", "To"]) {
+            d.look = LOOKS[at];
+        }
+        if d.look == Look::Both {
+            let colors = overlay_colors();
+            legend(ui, colors.old, &format!("only in From: {}", d.count.old));
+            legend(ui, colors.new, &format!("only in To: {}", d.count.new));
         }
     });
-    let Some((_, _, state)) = &d.state else {
+    let (old, new) = (project_of(&d.from), project_of(&d.to));
+    let missing = match d.look {
+        Look::From => old.is_none(),
+        Look::To => new.is_none(),
+        Look::Both => old.is_none() || new.is_none(),
+    };
+    if missing {
         ui.weak("This revision has no stored drawing");
         return;
-    };
-    let pages = state.pages_in_order();
-    if d.page.is_none_or(|p| state.page(p).is_none()) {
-        d.page = pages.first().map(|p| p.id);
-        d.scene = None;
     }
-    let Some(page) = d.page else {
+    let choices = match d.look {
+        Look::From => pages_of(old, None),
+        Look::To => pages_of(None, new),
+        Look::Both => pages_of(old, new),
+    };
+    if d.page
+        .is_none_or(|p| choices.iter().all(|(id, _)| *id != p))
+    {
+        // The first page where something changed, else the first page.
+        let changed =
+            |page: PageId| comparison.is_some_and(|c| c.rows.iter().any(|r| r.page == Some(page)));
+        d.page = choices
+            .iter()
+            .find(|(id, _)| changed(*id))
+            .or(choices.first())
+            .map(|(id, _)| *id);
+    }
+    let Some(mut page) = d.page else {
         ui.weak("No pages");
         return;
     };
-    let mut picked = page;
-    let choices: Vec<(PageId, String)> = pages
-        .iter()
-        .map(|p| (p.id, format!("Page {}", p.name)))
-        .collect();
-    novo_theme::kit::dropdown_of(ui, "compare_page", &mut picked, &choices);
-    if picked != page {
-        d.page = Some(picked);
-        d.scene = None;
-        d.canvas.zoom_to_fit();
-    }
-    let page = picked;
-    if d.scene.as_ref().is_none_or(|(p, _)| *p != page) {
-        let scene = match library {
-            Some(lib) => PageScene::new(
-                state,
-                page,
-                &LibraryArt::new(lib, crate::theme::model_style().symbol),
-            ),
-            None => PageScene::new(state, page, &novo_canvas::model::PlaceholderArt),
+    let before = page;
+    novo_theme::kit::dropdown_of(ui, "compare_page", &mut page, &choices);
+    d.page = Some(page);
+    let key = (rev, from, to, d.look, page);
+    if d.drawn != Some(key) {
+        // Another way to look at the same page keeps the zoom, so the eye keeps its place.
+        let refit = d.drawn.is_none() || before != page;
+        let scene = |state: Option<&Project>| {
+            state
+                .filter(|p| p.page(page).is_some())
+                .map(|p| scene_of(p, page, library).into_scene())
         };
-        d.scene = Some((page, scene));
-        d.marks_for = None;
-        d.canvas.zoom_to_fit();
+        match d.look {
+            Look::Both => {
+                let (scene, count) =
+                    overlay(scene(old).as_ref(), scene(new).as_ref(), &overlay_colors());
+                d.count = count;
+                d.picture.set(scene, refit);
+            }
+            Look::From | Look::To => {
+                let show_to = d.look == Look::To;
+                let state = if show_to { new } else { old };
+                if let Some(scene) = scene(state) {
+                    d.picture.set(scene, refit);
+                }
+                if let (Some(c), Some(state)) = (comparison, state) {
+                    d.picture.canvas.marks.list = marks_of(c, state, page, show_to);
+                }
+            }
+        }
+        d.drawn = Some(key);
     }
-    let key = (rev, from, to, d.show_to, page);
-    if d.marks_for != Some(key) {
-        d.canvas.marks.list =
-            comparison.map_or_else(Vec::new, |c| marks_of(c, state, page, d.show_to));
-        d.marks_for = Some(key);
-    }
-    if let Some((_, scene)) = &d.scene {
-        ui.allocate_ui(egui::vec2(ui.available_width(), 300.0), |ui| {
-            d.canvas.show(ui, scene.scene());
-        });
-    }
+    d.picture.show(ui, 340.0);
 }
 
 fn counts(c: &Comparison) -> String {
