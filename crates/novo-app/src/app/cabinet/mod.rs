@@ -2305,7 +2305,9 @@ impl NovoApp {
                     &self.cabinet.view.viewport,
                 );
                 let live = self.wb.live.on && !has_plan && !on_surface;
-                if (self.cabinet.routes || live)
+                // A wire followed across the split shows its run without the routes panel.
+                let followed = self.split.active() && self.cabinet.picked_wire.is_some();
+                if (self.cabinet.routes || live || followed)
                     && let Some(s) = structure
                 {
                     let overlay = self.cabinet.routes_cache.get(project, s);

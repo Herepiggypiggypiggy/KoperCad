@@ -224,3 +224,31 @@ fn the_pointer_on_a_drawing_is_marked_in_the_other() {
     assert_eq!(hover.pane, id);
     assert!(hover.sheet.is_some());
 }
+
+#[test]
+fn a_wire_picked_in_the_drawing_is_picked_on_the_plate() {
+    let (_dir, mut d) = drive();
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::OpenStarterExample);
+    frames(&mut d);
+    d.app.open_in_split(Workspace::Cabinet, None, Zone::Right);
+    frames(&mut d);
+    let project = d.app.backend.document().unwrap().project();
+    let page = d.app.current_page;
+    let wire = project.wires().find(|w| Some(w.page) == page).unwrap().id;
+    let item = novo_canvas::model::item_id(novo_core::AnyId::Wire(wire));
+    d.app.focus_pane(1);
+    d.app
+        .canvas
+        .schematic()
+        .unwrap()
+        .canvas
+        .selection
+        .apply([item], novo_canvas::SelectOp::Replace);
+    frames(&mut d);
+    assert_eq!(d.app.cabinet.picked_wire, Some(wire.raw()));
+    assert!(!d.app.cabinet.routes, "the routes panel stays closed");
+    d.app.canvas.schematic().unwrap().canvas.selection.clear();
+    frames(&mut d);
+    assert_eq!(d.app.cabinet.picked_wire, None);
+}
