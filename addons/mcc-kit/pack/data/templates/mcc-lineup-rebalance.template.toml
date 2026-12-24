@@ -1,0 +1,9 @@
+format = 1
+
+[template]
+id = "mcc-lineup-rebalance"
+name = "MCC lineup rebalance"
+description = "Spreads the feeders of the open lineup evenly over its sections by connected kW (proposal, the project stays unchanged)."
+verb = "Rebalance lineup"
+wizard = "rebalance-mcc-lineup"
+keywords = ["mcc", "lineup", "rebalance", "balance", "sections", "load", "feeders"]

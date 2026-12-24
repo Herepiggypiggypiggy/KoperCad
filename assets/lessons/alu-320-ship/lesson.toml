@@ -64,8 +64,8 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
-options = ["Writes the folder and says nothing", "Asks first, and if you go on lists the open problems on the contents page and in the drawing set", "Refuses until every problem is closed"]
-options_nl = ["Schrijft de map en zegt niets", "Vraagt eerst, en als je doorgaat zet het de open problemen op de inhoudspagina en in de tekeningenset", "Weigert tot elk probleem gesloten is"]
+options = ["Writes the folder and says nothing about the open problems to the customer", "Asks first, then lists the open problems in the package if you go on", "Refuses until every problem is closed"]
+options_nl = ["Schrijft de map en zegt de klant niets over de open problemen", "Vraagt eerst, en zet de open problemen in het pakket als je doorgaat", "Weigert tot elk probleem gesloten is"]
 answer = 1
 why = "It asks, because a folder the customer reads as finished must not hide open problems. Fix closes the question and opens the list; Write anyway writes the package and shows the problems to the customer. An honest package beats a clean-looking one."
 why_nl = "Het vraagt, omdat een map die de klant als af leest geen open problemen mag verbergen. Fix sluit de vraag en opent de lijst; Write anyway schrijft het pakket en toont de problemen aan de klant. Een eerlijk pakket gaat boven een schoon ogend pakket."

@@ -47,6 +47,14 @@ const CABLES: &[(f64, f64)] = &[
     (25.0, 89.0),
 ];
 
+/// The smallest conductor that carries the rated current of a breaker by the table of the design
+/// check, mm2; `None` above 35 mm2.
+pub(super) fn conductor_mm2(breaker_a: f64) -> Option<f64> {
+    [1.5, 2.5, 4.0, 6.0, 10.0, 16.0, 25.0, 35.0]
+        .into_iter()
+        .find(|mm2| novo_checks::ampacity(*mm2).is_some_and(|a| a >= breaker_a))
+}
+
 struct Article {
     id: String,
     description: String,

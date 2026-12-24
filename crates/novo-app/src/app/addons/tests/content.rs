@@ -1065,3 +1065,60 @@ fn the_analog_loop_wizard_draws_the_loops_and_reports_their_budget() {
     assert!(report.contains("Tank level"), "{report}");
     assert_eq!(d.app.wb.addons.sizing_title, Some("Analog loop budget"));
 }
+
+#[test]
+fn a_lineup_project_adds_the_lineup_documents_to_the_handover_package() {
+    let (mut d, dir) = drive_with_mcc_kit();
+    let mut pumps = feeder("Pump", 3, 2.2, "drive");
+    pumps["section"] = json!("Pumps");
+    let mut params = std::collections::BTreeMap::new();
+    let mut fans = feeder("Fan", 2, 4.0, "dol");
+    fans["section"] = json!("Fans");
+    params.insert("feeders".to_owned(), json!([pumps, fans]));
+    d.app
+        .run_generator("generate.mcc_lineup", &params, "MCC lineup configurator");
+    d.frame();
+    let file = dir.path().join("Plant.novo");
+    assert!(d.app.save_to(&file));
+    d.frame();
+    let folder = dir.path().join("Plant handover");
+    assert!(d.app.export_handover_to(&folder).is_some());
+    let sheet = folder.join("13 Lineup documents.pdf");
+    assert!(sheet.exists(), "the lineup documents are in the package");
+    assert!(std::fs::read(&sheet).unwrap().starts_with(b"%PDF"));
+    // Two sections: the front elevation is in the package too.
+    let front = folder.join("14 Lineup front view.pdf");
+    assert!(front.exists(), "the front elevation is in the package");
+}
+
+#[test]
+fn rebalancing_proposes_a_balance_and_leaves_the_project_alone() {
+    let (mut d, dir) = drive_with_mcc_kit();
+    let none = std::collections::BTreeMap::new();
+    let mut mills = feeder("Mill", 4, 7.5, "drive");
+    mills["section"] = json!("A");
+    let mut pumps = feeder("Pump", 4, 2.2, "drive");
+    pumps["section"] = json!("B");
+    let mut params = std::collections::BTreeMap::new();
+    params.insert("feeders".to_owned(), json!([mills, pumps]));
+    d.app
+        .run_generator("generate.mcc_lineup", &params, "MCC lineup configurator");
+    d.frame();
+    let out = dir.path().join("out");
+    std::fs::create_dir_all(&out).unwrap();
+    d.app.set_output_folder(Some(out.clone()));
+    d.app
+        .run_generator("generate.mcc_lineup_rebalance", &none, "Rebalance");
+    d.frame();
+    let report = d.app.wb.addons.sizing_report.clone().expect("a report");
+    assert!(report.contains("A: 4 feeders 30.0 kW"), "{report}");
+    let files: Vec<_> = std::fs::read_dir(&out)
+        .unwrap()
+        .filter_map(|e| e.ok())
+        .map(|e| e.file_name().to_string_lossy().into_owned())
+        .collect();
+    assert!(
+        files.iter().any(|f| f.ends_with("rebalanced feeders.xlsx")),
+        "{files:?}"
+    );
+}
