@@ -55,12 +55,24 @@ via = [[72.0, 54.0], [56.0, 54.0]]
 [[wire]]
 page = "1"
 from = "s47:2"
+to = "jq1"
+mm2 = 6.0
+
+[[wire]]
+page = "1"
+from = "jq1"
 to = "s52:1"
 mm2 = 6.0
 
 [[wire]]
 page = "1"
 from = "s47:4"
+to = "jq2"
+mm2 = 6.0
+
+[[wire]]
+page = "1"
+from = "jq2"
 to = "s52:3"
 mm2 = 6.0
 
@@ -108,15 +120,17 @@ mm2 = 6.0
 
 [[wire]]
 page = "1"
-from = "s62:1"
+from = "jq1"
 to = "s65:1"
 mm2 = 1.5
+via = [[112.0, 88.0], [112.0, 48.0], [120.0, 48.0]]
 
 [[wire]]
 page = "1"
-from = "s63:1"
+from = "jq2"
 to = "s65:3"
 mm2 = 1.5
+via = [[104.0, 98.0], [104.0, 44.0], [128.0, 44.0]]
 
 [[wire]]
 page = "1"
@@ -305,19 +319,19 @@ mm2 = 2.5
 page = "2"
 from = "s114:2"
 to = "j145"
-mm2 = 0.75
+mm2 = 2.5
 
 [[wire]]
 page = "2"
 from = "j145"
 to = "s130:1"
-mm2 = 0.75
+mm2 = 2.5
 
 [[wire]]
 page = "2"
 from = "j145"
 to = "s148:1"
-mm2 = 0.75
+mm2 = 2.5
 
 [[wire]]
 page = "2"
@@ -329,19 +343,19 @@ mm2 = 2.5
 page = "2"
 from = "s114:4"
 to = "j152"
-mm2 = 0.75
+mm2 = 2.5
 
 [[wire]]
 page = "2"
 from = "j152"
 to = "s132:1"
-mm2 = 0.75
+mm2 = 2.5
 
 [[wire]]
 page = "2"
 from = "j152"
 to = "s155:1"
-mm2 = 0.75
+mm2 = 2.5
 
 [[wire]]
 page = "2"
@@ -353,19 +367,19 @@ mm2 = 2.5
 page = "2"
 from = "s114:6"
 to = "j159"
-mm2 = 0.75
+mm2 = 2.5
 
 [[wire]]
 page = "2"
 from = "j159"
 to = "s134:1"
-mm2 = 0.75
+mm2 = 2.5
 
 [[wire]]
 page = "2"
 from = "j159"
 to = "s162:1"
-mm2 = 0.75
+mm2 = 2.5
 
 [[wire]]
 page = "2"
@@ -440,7 +454,7 @@ cable = "=MRH-W11"
 page = "2"
 from = "s136:2"
 to = "s176:2W"
-mm2 = 0.75
+mm2 = 2.5
 via = [[110.0, 266.0], [56.0, 266.0]]
 cable = "=MRH-W11"
 
@@ -448,7 +462,7 @@ cable = "=MRH-W11"
 page = "2"
 from = "s138:2"
 to = "s176:2V"
-mm2 = 0.75
+mm2 = 2.5
 via = [[118.0, 270.0], [48.0, 270.0]]
 cable = "=MRH-W11"
 
@@ -456,7 +470,7 @@ cable = "=MRH-W11"
 page = "2"
 from = "s140:2"
 to = "s176:2U"
-mm2 = 0.75
+mm2 = 2.5
 via = [[126.0, 274.0], [40.0, 274.0]]
 cable = "=MRH-W11"
 

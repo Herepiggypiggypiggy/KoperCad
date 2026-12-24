@@ -6,6 +6,7 @@
 //! listed in `skipped_wires`.
 
 use super::assemble::CraneProject;
+use super::condition::Val;
 use super::pages::{Device, Page};
 use super::profile::StandardProfile;
 use crate::lineup::SpecTexts;
@@ -438,6 +439,97 @@ enum End {
     Unsupported,
 }
 
+/// The section of a motion's power wire, from the wire size its design derived from the protection
+/// setting (our estimate): the wire has a power pin of a breaker, contactor, drive, main switch or
+/// motor at one end and a power pin or a terminal, rail or interruption at the other. Control wires
+/// and the motor's sensor pins keep the default.
+fn power_section(
+    project: &CraneProject,
+    page: &Page,
+    map: &SymbolMap,
+    from: &str,
+    to: &str,
+) -> Option<f64> {
+    let motion = if page.module.contains("bridge") {
+        "bridge"
+    } else if page.module.contains("crab") {
+        "crab"
+    } else if page.module.contains("hoist") {
+        "hoist"
+    } else if page.module.contains("supply") || page.template == "main_contactor" {
+        "supply"
+    } else {
+        return None;
+    };
+    let mm2 = project
+        .decisions
+        .iter()
+        .find(|d| d.crane == page.crane && d.motion == motion)?
+        .decision
+        .get("wire_mm2")?
+        .number?;
+    // Some(true): a power pin; Some(false): another device pin; None: neutral (terminal, rail, point).
+    let power_end = |text: &str| -> Option<bool> {
+        let mut verdict = None;
+        for part in text.split('&') {
+            let part = part.trim().trim_end_matches(":f");
+            // The rail of a motor's winding end (`M_<motor>_<pin>`) is the motor's power pin.
+            if let Some(rail) = part.strip_prefix("rail:")
+                && let Some(pin) = rail.strip_prefix("M_").and_then(|r| r.rsplit('_').next())
+                && is_power_pin(pin)
+            {
+                verdict = Some(true);
+                continue;
+            }
+            if part.starts_with("rail:") || part.starts_with("ip:") || part.starts_with("term:") {
+                continue;
+            }
+            let (h, pin) = part.split_once('.')?;
+            let dev = page.devices.iter().find(|d| d.id == h)?;
+            if matches!(
+                dev.symbol.as_str(),
+                "terminal_strip" | "junction_block" | "junction_column"
+            ) {
+                continue;
+            }
+            let power = matches!(
+                dev.symbol.as_str(),
+                "breaker_3p_motor"
+                    | "breaker_3p"
+                    | "breaker_4p"
+                    | "contactor_3p"
+                    | "contactor_4p"
+                    | "drive_vfd"
+                    | "motor_3ph"
+                    | "motor_3ph_6"
+                    | "switch_main_3p"
+            ) && map.0.contains_key(&dev.symbol)
+                && is_power_pin(pin);
+            if !power {
+                return Some(false);
+            }
+            verdict = Some(true);
+        }
+        verdict
+    };
+    match (power_end(from), power_end(to)) {
+        (Some(false), _) | (_, Some(false)) | (None, None) => None,
+        _ => Some(mm2),
+    }
+}
+
+/// A pin name that carries power: a pole number, a phase, or a motor winding end.
+fn is_power_pin(pin: &str) -> bool {
+    matches!(
+        pin,
+        "1" | "2" | "3" | "4" | "5" | "6" | "L1" | "L2" | "L3" | "U" | "V" | "W" | "PE"
+    ) || (pin.len() == 2 || pin.len() == 3)
+        && pin.chars().filter(|c| matches!(c, 'U' | 'V' | 'W')).count() == 1
+        && pin
+            .chars()
+            .all(|c| matches!(c, 'U' | 'V' | 'W' | '1' | '2'))
+}
+
 /// What one page has drawn so far besides its devices.
 #[derive(Default)]
 struct PageState {
@@ -452,6 +544,15 @@ struct PageState {
     asked: BTreeMap<(String, String), usize>,
     /// Terminal elements: id -> (strip, name, x, y).
     term_elems: BTreeMap<String, (String, String, f64, f64)>,
+    /// Where the pins wired to each drawn terminal stand, and the terminals that also go to a rail
+    /// or interruption point (their places are settled while the wires are written).
+    term_partners: BTreeMap<String, Vec<f64>>,
+    term_fed: BTreeSet<String>,
+    /// Where each device drawing on the page stands, by drawing id.
+    device_x: BTreeMap<String, f64>,
+    /// Where the pins wired to a rail or interruption point stand (`rail:R`, `ip:N` -> their x),
+    /// so the feeds are lined up in the order of what they feed and their wires do not cross.
+    partners: BTreeMap<String, Vec<f64>>,
     /// Template pins the mapped symbol does not have.
     bad_pins: BTreeSet<String>,
     /// Terminals drawn per device, for the x offset.
@@ -470,6 +571,34 @@ struct PageState {
     /// `(strip, function, number)` of every terminal of the crane, for `term:` ends on pages
     /// that have no strip device.
     cross: Vec<(String, String, u32)>,
+}
+
+/// Deals the places of a row of terminals out again in the order of the device pins they are wired
+/// to, so their wires run down without crossing. Terminals on a rail or interruption point, and
+/// those with no device pin, stay where they are.
+fn line_up_terminals(st: &mut PageState) {
+    let mut rows: BTreeMap<i64, Vec<(f64, String)>> = BTreeMap::new();
+    for (id, at) in &st.term_partners {
+        if st.term_fed.contains(id) {
+            continue;
+        }
+        if let Some((.., y)) = st.term_elems.get(id) {
+            let mean = at.iter().sum::<f64>() / at.len() as f64;
+            rows.entry((*y * 10.0).round() as i64)
+                .or_default()
+                .push((mean, id.clone()));
+        }
+    }
+    for row in rows.values_mut() {
+        row.sort_by(|a, b| a.0.total_cmp(&b.0).then_with(|| a.1.cmp(&b.1)));
+        let mut places: Vec<f64> = row.iter().map(|(_, id)| st.term_elems[id].2).collect();
+        places.sort_by(f64::total_cmp);
+        for ((_, id), x) in row.iter().zip(places) {
+            if let Some(t) = st.term_elems.get_mut(id) {
+                t.2 = x;
+            }
+        }
+    }
 }
 
 /// The strip a terminal-strip device stands for, read from its note (`strip -T3 ...`).
@@ -684,6 +813,8 @@ fn ends(
             } else {
                 format!("p{}_{}_{}", page.number, d.id, k)
             };
+            st.device_x
+                .insert(id.clone(), copy_x(d.col, k, copies, profile));
             let faces = entry.and_then(|e| {
                 if e.pool {
                     e.pool_faces.get(st.box_size.get(&id)?)?.get(pin)
@@ -724,7 +855,7 @@ pub fn emit(
     let mut wiring = String::new();
     let _ = writeln!(
         example,
-        "schema = 1\nid = {}\nname = {}\ndescription = {}\nplant = {}\ncabinet = {}\nsupply_v = {:?}\nshort_circuit_ka = 10.0\ndefault_mm2 = 1.5\nreports = true\nsplit_fanouts = true\n",
+        "schema = 1\nid = {}\nname = {}\ndescription = {}\nplant = {}\ncabinet = {}\nsupply_v = {:?}\nshort_circuit_ka = 10.0\ndefault_mm2 = 1.5\nreports = true\nsplit_fanouts = true\nroute_detours = true\n",
         q(&info.id),
         q(&info.name),
         q(&info.description),
@@ -732,29 +863,53 @@ pub fn emit(
         q(&info.cabinet),
         info.supply_v
     );
-    if !info.properties.is_empty() {
-        let _ = writeln!(example, "[properties]");
-        for (k, v) in &info.properties {
-            let _ = writeln!(example, "{} = {}", q(k), q(v));
-        }
-        example.push('\n');
+    // What the cover sheets can be filled with from the answers: the rest is the engineer's.
+    let mut properties = info.properties.clone();
+    properties
+        .entry(novo_reports::front_keys::KIND.to_owned())
+        .or_insert_with(|| "crane".to_owned());
+    if let Some(Val::Text(v)) = project
+        .instances
+        .iter()
+        .find_map(|i| i.ctx.get("control_voltage"))
+    {
+        properties
+            .entry(novo_reports::front_keys::CONTROL.to_owned())
+            .or_insert_with(|| v.replace("V_", " V "));
     }
+    // The program sorts pages by group code; this keeps the supply in front, as numbered.
+    properties
+        .entry(novo_core::PAGE_GROUP_ORDER.to_owned())
+        .or_insert_with(|| super::pages::GROUPS_FIRST.join(","));
+    // The design report travels with the project; a generated page lays it out.
+    properties
+        .entry(novo_reports::DESIGN_REPORT_PROPERTY.to_owned())
+        .or_insert_with(|| super::report::design_markdown(project, &info.name));
+    let _ = writeln!(example, "[properties]");
+    for (k, v) in &properties {
+        let _ = writeln!(example, "{} = {}", q(k), q(v));
+    }
+    example.push('\n');
     let ipnames = interruption_names(project);
     let mut all_rails: BTreeSet<String> = BTreeSet::new();
     // Potentials that wires define themselves (`potential` on a module wire).
     let mut wire_potentials: BTreeSet<String> = BTreeSet::new();
     let mut used_cables: BTreeMap<String, (usize, String)> = BTreeMap::new();
+    let mut cable_mm2: BTreeMap<String, f64> = BTreeMap::new();
     // Per cable, the positions (in wire order) of the wires that carry protective earth: those cores are green-yellow.
     let mut term_keys: BTreeMap<String, String> = BTreeMap::new();
     let mut strip_blocks: BTreeMap<String, usize> = BTreeMap::new();
     let mut seen_tags: BTreeSet<String> = BTreeSet::new();
-    for page in &project.pages {
+    let mut sheets: Vec<_> = project.pages.iter().filter(|p| !p.is_slot()).collect();
+    sheets.sort_by_key(|p| p.number);
+    for page in sheets {
         let _ = writeln!(
             example,
-            "[[page]]\nname = {}\ntitle = {}\nstructure = {}\n",
+            "[[page]]\nname = {}\ntitle = {}\nstructure = {}\n{}\n",
             q(&page.number.to_string()),
             q(&page.title),
-            q(&format!("{}{}", page.function, page.location))
+            q(&format!("{}{}", page.function, page.location)),
+            page_facts(profile)
         );
         let pg = page.number.to_string();
         furniture(&mut drawing, &pg, &page.explain, profile);
@@ -1012,6 +1167,38 @@ pub fn emit(
                         continue;
                     }
                     let (mut fa, mut fb) = (end_text(a, page), end_text(b, page));
+                    for (end, other) in [(a, b), (b, a)] {
+                        if let End::Pin { id: term, .. } = end
+                            && st.term_elems.contains_key(term)
+                        {
+                            match other {
+                                End::Pin { id, pin } => {
+                                    if let Some(x) = st.device_x.get(id) {
+                                        // Pins of one device follow each other by number.
+                                        let at = x + pin.parse::<f64>().unwrap_or(0.0) * 1e-3;
+                                        st.term_partners.entry(term.clone()).or_default().push(at);
+                                    }
+                                }
+                                _ => {
+                                    st.term_fed.insert(term.clone());
+                                }
+                            }
+                        }
+                        let key = match end {
+                            End::Rail(r) => format!("rail:{r}"),
+                            End::Interruption(n) => format!("ip:{n}"),
+                            _ => continue,
+                        };
+                        let End::Pin { id, .. } = other else { continue };
+                        let x = st
+                            .term_elems
+                            .get(id)
+                            .map(|t| t.2)
+                            .or_else(|| st.device_x.get(id).copied());
+                        if let Some(x) = x {
+                            st.partners.entry(key).or_default().push(x);
+                        }
+                    }
                     if let (End::Rail(r), End::Interruption(n))
                     | (End::Interruption(n), End::Rail(r)) = (a, b)
                         && !st.ip_under.values().any(|u| u == r)
@@ -1087,9 +1274,20 @@ pub fn emit(
                                 }
                                 None => String::new(),
                             };
+                            let section = power_section(project, page, map, &w.from, &w.to);
+                            let mm2_line = match section {
+                                Some(mm2) => {
+                                    if let Some((tag, _)) = &cable_tag {
+                                        let e = cable_mm2.entry(tag.clone()).or_insert(mm2);
+                                        *e = e.max(mm2);
+                                    }
+                                    format!("mm2 = {mm2}\n")
+                                }
+                                None => String::new(),
+                            };
                             let _ = writeln!(
                                 wiring,
-                                "[[wire]]\npage = {}\nfrom = {}\nto = {}\n{cable_line}{potential_line}",
+                                "[[wire]]\npage = {}\nfrom = {}\nto = {}\n{mm2_line}{cable_line}{potential_line}",
                                 q(&pg),
                                 q(&fa),
                                 q(&fb)
@@ -1180,8 +1378,18 @@ pub fn emit(
                 profile.frame.column_width_mm
             };
         out.bad_pins.extend(st.bad_pins.iter().cloned());
-        for (i, r) in st.rails.iter().enumerate() {
-            all_rails.insert(r.clone());
+        // Left to right in the order of the pins they are wired to; the rest follow by name.
+        let along = |key: String| {
+            st.partners
+                .get(&key)
+                .map_or(f64::MAX, |x| x.iter().sum::<f64>() / x.len() as f64)
+        };
+        let mut rails: Vec<&String> = st.rails.iter().collect();
+        rails.sort_by(|a, b| along(format!("rail:{a}")).total_cmp(&along(format!("rail:{b}"))));
+        let mut ips: Vec<&String> = st.ips.iter().collect();
+        ips.sort_by(|a, b| along(format!("ip:{a}")).total_cmp(&along(format!("ip:{b}"))));
+        for (i, r) in rails.iter().copied().enumerate() {
+            all_rails.insert((*r).clone());
             let pe = r == "PE";
             if let Some((x, y)) = below.get(r) {
                 // Pin at the top of the upside-down feed, under the pins it serves.
@@ -1209,7 +1417,7 @@ pub fn emit(
                 top
             );
         }
-        for (i, n) in st.ips.iter().enumerate() {
+        for (i, n) in ips.iter().copied().enumerate() {
             let _ = writeln!(
                 drawing,
                 "[[element]]\nkind = \"interruption\"\npage = {}\nid = {}\nname = {}\nat = [{:?}, {:?}]\n",
@@ -1221,7 +1429,7 @@ pub fn emit(
                     .unwrap_or_else(|| format!("{}{}-{n}", page.function, page.location))),
                 st.ip_under
                     .get(n)
-                    .and_then(|r| st.rails.iter().position(|x| x == r))
+                    .and_then(|r| rails.iter().position(|x| *x == r))
                     .filter(|_| {
                         st.ip_under
                             .get(n)
@@ -1231,9 +1439,11 @@ pub fn emit(
                         || { profile.frame.origin_mm + (i + st.rails.len()) as f64 * pitch + 4.0 },
                         |at| { profile.frame.origin_mm + at as f64 * pitch + 2.0 },
                     ),
-                top + 16.0
+                // Neighbouring names are longer than the pitch, so they step down in three rows.
+                top + 16.0 + 10.0 * (i % 3) as f64
             );
         }
+        line_up_terminals(&mut st);
         for (id, (strip, name, x, y)) in &st.term_elems {
             let tag = format!(
                 "{}{}{strip}",
@@ -1283,29 +1493,28 @@ pub fn emit(
     for (tag, blocks) in &strip_blocks {
         let _ = writeln!(example, "[[strip]]\ntag = {}\nblocks = {blocks}\n", q(tag));
     }
-    // The open points page: what the engineer must look at, or none.
-    let op = if project.problems.is_empty() {
-        "None.".to_owned()
-    } else {
-        project.problems.join("\n")
-    };
-    let _ = writeln!(
-        example,
-        "[[page]]\nname = \"OP\"\ntitle = \"Open points\"\nstructure = {}\n",
-        q(&format!("{}{}", info.plant, info.cabinet))
-    );
-    let _ = writeln!(
-        drawing,
-        "[[element]]\nkind = \"text\"\npage = \"OP\"\nid = \"op_text\"\ntext = {}\nat = [{:?}, 24.0]\n",
-        q(&op),
-        profile.frame.origin_mm
-    );
-    furniture(
-        &mut drawing,
-        "OP",
-        "Points the generator could not settle; each needs a decision or a template change.",
-        profile,
-    );
+    // The open points page: what the engineer must look at. With nothing to settle there is none
+    // (it would sit ahead of the circuits saying "None.").
+    if !project.problems.is_empty() {
+        let _ = writeln!(
+            example,
+            "[[page]]\nname = \"OP\"\ntitle = \"Open points\"\nstructure = {}\n{}\n",
+            q(&format!("{}{}", info.plant, info.cabinet)),
+            page_facts(profile)
+        );
+        let _ = writeln!(
+            drawing,
+            "[[element]]\nkind = \"text\"\npage = \"OP\"\nid = \"op_text\"\ntext = {}\nat = [{:?}, 24.0]\n",
+            q(&project.problems.join("\n")),
+            profile.frame.origin_mm
+        );
+        furniture(
+            &mut drawing,
+            "OP",
+            "Points the generator could not settle; each needs a decision or a template change.",
+            profile,
+        );
+    }
     // Generic planning articles by slot: no maker part is chosen here.
     for slot in &slots {
         let _ = writeln!(
@@ -1329,9 +1538,10 @@ pub fn emit(
             .collect();
         let _ = writeln!(
             wiring,
-            "[[cable]]\ntag = {}\ncores = [{}]\nmm2 = 1.5\nlength_m = 0.0\ndescription = {}\n",
+            "[[cable]]\ntag = {}\ncores = [{}]\nmm2 = {}\nlength_m = 0.0\ndescription = {}\n",
             q(tag),
             names.join(", "),
+            cable_mm2.get(tag).copied().unwrap_or(1.5),
             q(&format!("{descr}; length to be confirmed"))
         );
     }
@@ -1357,42 +1567,54 @@ const GUIDE_NAMES: [(&str, &str); 7] = [
     ("function_text", "function-text"),
 ];
 
-/// Page furniture: the height index guides, the column titles and the explanation text.
-fn furniture(drawing: &mut String, pg: &str, explain: &str, profile: &StandardProfile) {
-    for (name, role) in GUIDE_NAMES {
-        let Some((_, y)) = profile.frame.guides.iter().find(|(r, _)| r == role) else {
-            continue;
-        };
-        let _ = writeln!(
-            drawing,
-            "[[element]]\nkind = \"text\"\npage = {}\ntext = {}\nat = [2.0, {:?}]\nproperties = {{ \"crane.guide\" = {} }}\n",
-            q(pg),
-            q(name),
-            y,
-            q(name)
-        );
-    }
-    let letters: Vec<String> = (0..profile.frame.ruler_columns)
-        .map(|i| char::from(b'A' + (i % 26) as u8).to_string())
+/// The longest line of an explanation: wider would run into the title block or off the sheet.
+const EXPLAIN_COLUMNS: usize = 150;
+
+/// The page properties the crane checks read: the height index guides the profile places and the
+/// column titles. They are facts about the sheet, not drawing, so nothing of them is drawn.
+fn page_facts(profile: &StandardProfile) -> String {
+    let guides: Vec<&str> = GUIDE_NAMES
+        .iter()
+        .filter(|(_, role)| profile.frame.guides.iter().any(|(r, _)| r == role))
+        .map(|(name, _)| *name)
         .collect();
+    format!(
+        "properties = {{ \"crane.guides\" = {}, \"crane.column_titles\" = true }}\n",
+        q(&guides.join(" "))
+    )
+}
+
+/// `text` in lines of at most `columns` characters, broken between words.
+fn wrap(text: &str, columns: usize) -> Vec<String> {
+    let mut lines: Vec<String> = Vec::new();
+    for word in text.split_whitespace() {
+        match lines.last_mut() {
+            Some(l) if l.chars().count() + 1 + word.chars().count() <= columns => {
+                l.push(' ');
+                l.push_str(word);
+            }
+            _ => lines.push(word.to_owned()),
+        }
+    }
+    lines
+}
+
+/// The explanation text of a sheet, wrapped, in the function-text band.
+fn furniture(drawing: &mut String, pg: &str, explain: &str, profile: &StandardProfile) {
+    let lines = wrap(explain, EXPLAIN_COLUMNS);
+    if lines.is_empty() {
+        return;
+    }
+    // Further lines move the block up, so its last line stays where one line would sit.
+    let y = y_of("function-text", profile) + 6.0 - 4.0 * (lines.len() - 1) as f64;
     let _ = writeln!(
         drawing,
-        "[[element]]\nkind = \"text\"\npage = {}\ntext = {}\nat = [{:?}, 6.0]\nproperties = {{ \"crane.column_titles\" = true }}\n",
+        "[[element]]\nkind = \"text\"\npage = {}\ntext = {}\nat = [{:?}, {:?}]\nproperties = {{ \"crane.explanation\" = true }}\n",
         q(pg),
-        q(&letters.join(" ")),
-        profile.frame.origin_mm
+        q(&lines.join("\n")),
+        profile.frame.origin_mm,
+        y
     );
-    if !explain.is_empty() {
-        let y = y_of("function-text", profile) + 6.0;
-        let _ = writeln!(
-            drawing,
-            "[[element]]\nkind = \"text\"\npage = {}\ntext = {}\nat = [{:?}, {:?}]\nproperties = {{ \"crane.explanation\" = true }}\n",
-            q(pg),
-            q(explain),
-            profile.frame.origin_mm,
-            y
-        );
-    }
 }
 
 /// The full, explicit name of every interruption point: function, location and name of the first

@@ -147,11 +147,11 @@ symbol = "iec/modules/module_box_8"
 pool = true
 pass_suffixes = [["_1", "_2"]]
 [btn_2step]
-symbol = "iec/modules/module_box_8"
-pool = true
+symbol = "iec/operators/pushbutton_2step"
+pins = { "common" = "C", "1" = "1", "2" = "2" }
 [btn_horn]
-symbol = "iec/modules/module_box_8"
-pool = true
+symbol = "iec/operators/pushbutton_no"
+pins = { "1" = "13", "2" = "14" }
 [cable]
 symbol = "iec/modules/module_box_8"
 pool = true
@@ -240,7 +240,7 @@ pool = true
 pass = [["in", "out"]]
 [plug_multipole]
 connector = true
-symbol = "iec/modules/module_box_8"
+symbol = "iec/modules/socket_box_8"
 pool = true
 [blackbox_feed]
 symbol = "iec/modules/module_box_8"

@@ -249,33 +249,92 @@ impl<'a, 't> Kit<'a, 't> {
                     pts.windows(2)
                         .any(|s| (s[0].x - s[1].x).abs() > 0.01 && (s[0].y - s[1].y).abs() > 0.01)
                 });
-            let Some(w) = self.tx.project().wire(wire) else {
-                continue;
-            };
-            let (ea, eb) = (w.from, w.to);
-            let at = |e| self.tx.project().endpoint_position(e);
-            let (Some(pa), Some(pb)) = (at(ea), at(eb)) else {
-                continue;
-            };
-            if !slanted {
+            // Where detours are on, a straight wire the editor refused is also squared up: a
+            // detour drawn after it may be why it now runs along another wire.
+            if !slanted && !self.detours {
                 continue;
             }
             self.page = page;
-            if let Some(found) = self.around((ea, pa), (eb, pb)) {
-                let route = self
-                    .tx
-                    .project()
-                    .wire(found)
-                    .expect("just drawn")
-                    .route
-                    .clone();
-                let _ = self.tx.remove(found);
-                self.tx
-                    .update::<Wire>(wire, |w| w.route = route)
-                    .expect("the wire is there");
+            if !self.reroute(wire) {
+                self.rip_up_and_reroute(wire);
             }
         }
         self.page = on;
+    }
+
+    /// Gives `wire` the square route [`Kit::around`] finds for it, if it finds one.
+    fn reroute(&mut self, wire: WireId) -> bool {
+        let Some(w) = self.tx.project().wire(wire) else {
+            return false;
+        };
+        let (ea, eb) = (w.from, w.to);
+        let at = |e| self.tx.project().endpoint_position(e);
+        let (Some(pa), Some(pb)) = (at(ea), at(eb)) else {
+            return false;
+        };
+        let Some(found) = self.around((ea, pa), (eb, pb)) else {
+            return false;
+        };
+        let route = self
+            .tx
+            .project()
+            .wire(found)
+            .expect("just drawn")
+            .route
+            .clone();
+        let _ = self.tx.remove(found);
+        self.tx
+            .update::<Wire>(wire, |w| w.route = route)
+            .expect("the wire is there");
+        true
+    }
+
+    /// When every way for `wire` is taken: lifts one other wire of the page out of the way, routes
+    /// `wire`, then routes the lifted one again. Kept only when both come out square.
+    fn rip_up_and_reroute(&mut self, wire: WireId) {
+        // Only a wire with a corner near one of its pins can be in the way of the stubs out of them.
+        let project = self.tx.project();
+        let ends: Vec<Point> = project
+            .wire(wire)
+            .into_iter()
+            .flat_map(|w| [w.from, w.to])
+            .filter_map(|e| project.endpoint_position(e))
+            .collect();
+        let near = |id: WireId| {
+            novo_wiring::geometry::wire_points(project, id).is_some_and(|pts| {
+                pts.windows(2).any(|s| {
+                    ends.iter().any(|e| {
+                        e.x >= s[0].x.min(s[1].x) - 8.0
+                            && e.x <= s[0].x.max(s[1].x) + 8.0
+                            && e.y >= s[0].y.min(s[1].y) - 8.0
+                            && e.y <= s[0].y.max(s[1].y) + 8.0
+                    })
+                })
+            })
+        };
+        let others: Vec<(WireId, Vec<Point>)> = project
+            .wires()
+            .filter(|w| w.page == self.page && w.id != wire && near(w.id))
+            .map(|w| (w.id, w.route.clone()))
+            .collect();
+        let Some(slanted) = self.tx.project().wire(wire).map(|w| w.route.clone()) else {
+            return;
+        };
+        for (other, route) in others {
+            let set = |kit: &mut Self, id: WireId, route: Vec<Point>| {
+                kit.tx
+                    .update::<Wire>(id, |w| w.route = route)
+                    .expect("the wire is there");
+            };
+            set(self, other, Vec::new());
+            if self.reroute(wire) {
+                if self.reroute(other) {
+                    return;
+                }
+                set(self, wire, slanted.clone());
+            }
+            set(self, other, route);
+        }
     }
 
     /// Out of each pin a short way, across on a free column; or sideways out of a pin. Only a
@@ -290,7 +349,7 @@ impl<'a, 't> Kit<'a, 't> {
             .project()
             .page(self.page)
             .map(|p| p.format.size_mm())?;
-        const NEAR: [f64; 6] = [4.0, -4.0, 8.0, -8.0, 12.0, -12.0];
+        const NEAR: [f64; 10] = [4.0, -4.0, 8.0, -8.0, 12.0, -12.0, 16.0, -16.0, 20.0, -20.0];
         let middle = ((pa.x + pb.x) / 8.0).round() * 4.0;
         for k in 1..=30 {
             for x in [middle + 4.0 * f64::from(k), middle - 4.0 * f64::from(k)] {

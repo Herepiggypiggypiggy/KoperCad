@@ -91,6 +91,12 @@ pub fn export(project: &Project, id: &str) -> Exported {
     let pages: Vec<PageSpec> = project
         .pages()
         .map(|p| PageSpec {
+            properties: p
+                .properties
+                .iter()
+                .filter(|(k, _)| k.starts_with("crane."))
+                .map(|(k, v)| (k.clone(), v.clone()))
+                .collect(),
             name: p.name.clone(),
             title: p.title.clone(),
             structure: p.structure.to_string(),

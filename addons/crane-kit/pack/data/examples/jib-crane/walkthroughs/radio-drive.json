@@ -331,9 +331,9 @@
       "do": "inject",
       "with": {
         "defect": "phase_lost",
-        "potential": "L2"
+        "potential": "L3"
       },
-      "note": "phase L2 of the supply lost"
+      "note": "phase L3 of the supply lost (not one the control transformer hangs on, so the lamp can light)"
     },
     {
       "t": 13.5,

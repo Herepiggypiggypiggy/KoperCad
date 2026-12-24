@@ -11,210 +11,165 @@ reports = true
 split_fanouts = true
 route_detours = true
 
+[properties]
+"crane.control" = "48 V AC"
+"crane.design_report" = "# Default crane (generated)\n\n41 pages, 104 terminals, 16 cables, 1 cranes.\n\n## Design values\n\n### Crane 1, bridge\n\n| Item | Value | Basis | Reason | Table row |\n| --- | --- | --- | --- | --- |\n| protection_setting_a | 24.00 A | calculated | factor 1 x summed rated current 24.00 A |  |\n| protection_type | In 25 A | derived | smallest breaker (of the preferred frame) whose range contains the setting |  |\n| contactor | 63 A | derived | AC-3 >= 60.00 A (factor 2.5 x 2 x fast current, floor 12 A) |  |\n| contactor_set | direction pair + slow and fast contactors, no star-point contactor | derived | by drive kind and winding layout |  |\n| wire_mm2 | 4 mm2 | derived | our estimate: smallest section of the wire table for the 24.00 A protection setting; drop over the real cable length is not judged |  |\n| brake_module | none | derived | conical rotor: brake released by the motor field |  |\n| temperature_monitoring | one PTC relay with phase monitoring, PTCs of all motors in series | derived | one relay per drive (value = PTCs in series); no breaker per motor when PTC monitoring is present |  |\n\n### Crane 1, crab\n\n| Item | Value | Basis | Reason | Table row |\n| --- | --- | --- | --- | --- |\n| protection_setting_a | 12.00 A | calculated | factor 1 x summed rated current 12.00 A |  |\n| protection_type | In 16 A | derived | smallest breaker (of the preferred frame) whose range contains the setting |  |\n| contactor | 32 A | derived | AC-3 >= 30.00 A (factor 2.5 x 1 x fast current, floor 12 A) |  |\n| contactor_set | direction pair + slow and fast contactors, no star-point contactor | derived | by drive kind and winding layout |  |\n| wire_mm2 | 2.5 mm2 | derived | our estimate: smallest section of the wire table for the 12.00 A protection setting; drop over the real cable length is not judged |  |\n| brake_module | none | derived | conical rotor: brake released by the motor field |  |\n| temperature_monitoring | one PTC relay with phase monitoring, PTCs of all motors in series | derived | one relay per drive (value = PTCs in series); no breaker per motor when PTC monitoring is present |  |\n\n### Crane 1, hoist\n\n| Item | Value | Basis | Reason | Table row |\n| --- | --- | --- | --- | --- |\n| protection_setting_a | 12.00 A | calculated | factor 1 x summed rated current 12.00 A |  |\n| protection_type | In 16 A | derived | smallest breaker (of the preferred frame) whose range contains the setting |  |\n| contactor | 25 A | derived | AC-3 >= 18.00 A (factor 1.5 x 1 x fast current, floor 12 A) |  |\n| contactor_small | 12 A | derived | AC-3 >= 12.00 A (count x slow current, floor 12 A) |  |\n| contactor_set | 1 small (slow winding) + 3 large contactors | derived | by drive kind and winding layout |  |\n| wire_mm2 | 2.5 mm2 | derived | our estimate: smallest section of the wire table for the 12.00 A protection setting; drop over the real cable length is not judged |  |\n| brake_module | none | derived | conical rotor: brake released by the motor field |  |\n| temperature_monitoring | one PTC relay with phase monitoring, PTCs of all motors in series | derived | one relay per drive (value = PTCs in series); no breaker per motor when PTC monitoring is present |  |\n\n### Crane 1, supply\n\n| Item | Value | Basis | Reason | Table row |\n| --- | --- | --- | --- | --- |\n| supply_current_a | 48.00 A | calculated | sum of the protection settings of all motions, no diversity |  |\n| wire_mm2 | 16 mm2 | derived | our estimate: smallest section of the wire table for the summed setting; drop over the real cable length is not judged |  |\n\n## Open points\n\nNone.\n"
+"page.group_order" = "WSUP,WCTL"
+"project.kind" = "crane"
+
 [[page]]
 name = "1"
-title = "Title page"
-structure = "=QDOC+A1"
+title = "Incoming supply and main switch"
+structure = "=WSUP+A1P1"
+properties = { "crane.guides" = "supply_rails first_component_row terminal_height cable plug relay_plc_input_row function_text", "crane.column_titles" = true }
+
 
 [[page]]
 name = "2"
-title = "Contents"
-structure = "=QDOC+A1"
+title = "Control transformer and control distribution"
+structure = "=WCTL+A1P1"
+properties = { "crane.guides" = "supply_rails first_component_row terminal_height cable plug relay_plc_input_row function_text", "crane.column_titles" = true }
+
 
 [[page]]
 name = "3"
-title = "Structure overview"
-structure = "=QDOC+A1"
+title = "Main contactor and feeders"
+structure = "=WCTL+A1P1"
+properties = { "crane.guides" = "supply_rails first_component_row terminal_height cable plug relay_plc_input_row function_text", "crane.column_titles" = true }
+
 
 [[page]]
 name = "4"
-title = "Revision control"
-structure = "=QDOC+A1"
+title = "E-stop chain, safety relay and main contactor"
+structure = "=WCTL+A1P1"
+properties = { "crane.guides" = "supply_rails first_component_row terminal_height cable plug relay_plc_input_row function_text", "crane.column_titles" = true }
+
 
 [[page]]
 name = "5"
-title = "Project data"
-structure = "=QDOC+A1"
+title = "Operator interface, crane side"
+structure = "=QPND+A1P1"
+properties = { "crane.guides" = "supply_rails first_component_row terminal_height cable plug relay_plc_input_row function_text", "crane.column_titles" = true }
+
 
 [[page]]
 name = "6"
-title = "Terminal list"
-structure = "=QDOC+A1"
+title = "Pendant, two-step"
+structure = "=QPND+A1OP1"
+properties = { "crane.guides" = "supply_rails first_component_row terminal_height cable plug relay_plc_input_row function_text", "crane.column_titles" = true }
+
 
 [[page]]
 name = "7"
-title = "Cable list"
-structure = "=QDOC+A1"
+title = "Crab travel, power, two speeds"
+structure = "=V1CRB+A1P1"
+properties = { "crane.guides" = "supply_rails first_component_row terminal_height cable plug relay_plc_input_row function_text", "crane.column_titles" = true }
+
 
 [[page]]
 name = "8"
-title = "Parts list"
-structure = "=QDOC+A1"
+title = "Crab travel, motor 1, brake and temperature"
+structure = "=V1CRB+A1H1"
+properties = { "crane.guides" = "supply_rails first_component_row terminal_height cable plug relay_plc_input_row function_text", "crane.column_titles" = true }
+
 
 [[page]]
 name = "9"
-title = "Order list"
-structure = "=QDOC+A1"
+title = "Crab travel, temperature monitoring"
+structure = "=V1CRB+A1P1"
+properties = { "crane.guides" = "supply_rails first_component_row terminal_height cable plug relay_plc_input_row function_text", "crane.column_titles" = true }
+
 
 [[page]]
 name = "10"
-title = "Rails and interruption points"
-structure = "=QDOC+A1"
+title = "Crab travel, control, two speeds"
+structure = "=V1CRB+A1P1"
+properties = { "crane.guides" = "supply_rails first_component_row terminal_height cable plug relay_plc_input_row function_text", "crane.column_titles" = true }
+
 
 [[page]]
 name = "11"
-title = "Plug pin overview"
-structure = "=QDOC+A1"
+title = "Crab travel, limits per direction"
+structure = "=V1CRB+A1P1"
+properties = { "crane.guides" = "supply_rails first_component_row terminal_height cable plug relay_plc_input_row function_text", "crane.column_titles" = true }
+
 
 [[page]]
 name = "12"
-title = "Check results"
-structure = "=QDOC+A1"
+title = "Hoist, power, two speeds"
+structure = "=V1HST+A1P1"
+properties = { "crane.guides" = "supply_rails first_component_row terminal_height cable plug relay_plc_input_row function_text", "crane.column_titles" = true }
+
 
 [[page]]
 name = "13"
-title = "Design report"
-structure = "=QDOC+A1"
+title = "Hoist, motor 1, brake and temperature"
+structure = "=V1HST+A1H1"
+properties = { "crane.guides" = "supply_rails first_component_row terminal_height cable plug relay_plc_input_row function_text", "crane.column_titles" = true }
+
 
 [[page]]
 name = "14"
-title = "Open points"
-structure = "=QDOC+A1"
+title = "Hoist, temperature monitoring"
+structure = "=V1HST+A1P1"
+properties = { "crane.guides" = "supply_rails first_component_row terminal_height cable plug relay_plc_input_row function_text", "crane.column_titles" = true }
+
 
 [[page]]
 name = "15"
-title = "Cabinet layout"
-structure = "=QDOC+A1P1"
+title = "Hoist, control, two speeds"
+structure = "=V1HST+A1P1"
+properties = { "crane.guides" = "supply_rails first_component_row terminal_height cable plug relay_plc_input_row function_text", "crane.column_titles" = true }
+
 
 [[page]]
 name = "16"
-title = "Mounting plate"
-structure = "=QDOC+A1P1"
+title = "Hoist, limits and overload"
+structure = "=V1HST+A1P1"
+properties = { "crane.guides" = "supply_rails first_component_row terminal_height cable plug relay_plc_input_row function_text", "crane.column_titles" = true }
+
 
 [[page]]
 name = "17"
-title = "Installation overview"
-structure = "=QDOC+A1"
+title = "Bridge travel, power, two speeds"
+structure = "=WTRV+A1P1"
+properties = { "crane.guides" = "supply_rails first_component_row terminal_height cable plug relay_plc_input_row function_text", "crane.column_titles" = true }
+
 
 [[page]]
 name = "18"
-title = "Cable gland table"
-structure = "=QDOC+A1"
+title = "Bridge travel, motor 1, brake and temperature"
+structure = "=WTRV+A1"
+properties = { "crane.guides" = "supply_rails first_component_row terminal_height cable plug relay_plc_input_row function_text", "crane.column_titles" = true }
+
 
 [[page]]
 name = "19"
-title = "Commissioning checklist"
-structure = "=QDOC+A1"
+title = "Bridge travel, motor 2, brake and temperature"
+structure = "=WTRV+A1"
+properties = { "crane.guides" = "supply_rails first_component_row terminal_height cable plug relay_plc_input_row function_text", "crane.column_titles" = true }
+
 
 [[page]]
 name = "20"
-title = "Operator interface, crane side"
-structure = "=QPND+A1P1"
+title = "Bridge travel, temperature monitoring"
+structure = "=WTRV+A1P1"
+properties = { "crane.guides" = "supply_rails first_component_row terminal_height cable plug relay_plc_input_row function_text", "crane.column_titles" = true }
+
 
 [[page]]
 name = "21"
-title = "Pendant, two-step"
-structure = "=QPND+A1OP1"
+title = "Bridge travel, control, two speeds"
+structure = "=WTRV+A1P1"
+properties = { "crane.guides" = "supply_rails first_component_row terminal_height cable plug relay_plc_input_row function_text", "crane.column_titles" = true }
+
 
 [[page]]
 name = "22"
-title = "Crab travel, power, two speeds"
-structure = "=V1CRB+A1P1"
-
-[[page]]
-name = "23"
-title = "Crab travel, motor 1, brake and temperature"
-structure = "=V1CRB+A1H1"
-
-[[page]]
-name = "24"
-title = "Crab travel, temperature monitoring"
-structure = "=V1CRB+A1P1"
-
-[[page]]
-name = "25"
-title = "Crab travel, control, two speeds"
-structure = "=V1CRB+A1P1"
-
-[[page]]
-name = "26"
-title = "Crab travel, limits per direction"
-structure = "=V1CRB+A1P1"
-
-[[page]]
-name = "27"
-title = "Hoist, power, two speeds"
-structure = "=V1HST+A1P1"
-
-[[page]]
-name = "28"
-title = "Hoist, motor 1, brake and temperature"
-structure = "=V1HST+A1H1"
-
-[[page]]
-name = "29"
-title = "Hoist, temperature monitoring"
-structure = "=V1HST+A1P1"
-
-[[page]]
-name = "30"
-title = "Hoist, control, two speeds"
-structure = "=V1HST+A1P1"
-
-[[page]]
-name = "31"
-title = "Hoist, limits and overload"
-structure = "=V1HST+A1P1"
-
-[[page]]
-name = "32"
-title = "Control transformer and control distribution"
-structure = "=WCTL+A1P1"
-
-[[page]]
-name = "33"
-title = "Main contactor and feeders"
-structure = "=WCTL+A1P1"
-
-[[page]]
-name = "34"
-title = "E-stop chain, safety relay and main contactor"
-structure = "=WCTL+A1P1"
-
-[[page]]
-name = "35"
-title = "Incoming supply and main switch"
-structure = "=WSUP+A1P1"
-
-[[page]]
-name = "36"
-title = "Bridge travel, power, two speeds"
-structure = "=WTRV+A1P1"
-
-[[page]]
-name = "37"
-title = "Bridge travel, motor 1, brake and temperature"
-structure = "=WTRV+A1"
-
-[[page]]
-name = "38"
-title = "Bridge travel, motor 2, brake and temperature"
-structure = "=WTRV+A1"
-
-[[page]]
-name = "39"
-title = "Bridge travel, temperature monitoring"
-structure = "=WTRV+A1P1"
-
-[[page]]
-name = "40"
-title = "Bridge travel, control, two speeds"
-structure = "=WTRV+A1P1"
-
-[[page]]
-name = "41"
 title = "Bridge travel, limits per direction"
 structure = "=WTRV+A1P1"
+properties = { "crane.guides" = "supply_rails first_component_row terminal_height cable plug relay_plc_input_row function_text", "crane.column_titles" = true }
+
 
 [[potential]]
 name = "BRK_CRB01_1"
@@ -498,7 +453,7 @@ blocks = 16
 
 [[strip]]
 tag = "=CRN+A1-T4"
-blocks = 42
+blocks = 41
 
 [[strip]]
 tag = "=CRN+A1-T7"
@@ -507,9 +462,4 @@ blocks = 32
 [[strip]]
 tag = "=CRN+A1-T8"
 blocks = 8
-
-[[page]]
-name = "OP"
-title = "Open points"
-structure = "=CRN+A1"
 
