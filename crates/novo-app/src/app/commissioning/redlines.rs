@@ -126,7 +126,7 @@ pub(in crate::app) fn redlines_tab(
             note_ctx(
                 ui.ctx(),
                 "commissioning.redline_apply",
-                "Apply button",
+                "Apply to drawing button",
                 &apply,
             );
             if apply

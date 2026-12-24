@@ -2177,7 +2177,7 @@ fn punch_tab(
         note_ctx(
             ui.ctx(),
             "commissioning.punch_add",
-            "Add punch item button",
+            "Add button",
             &add,
         );
         if add.clicked() {
@@ -2263,7 +2263,7 @@ fn punch_tab(
                     for &(label, state) in moves {
                         let button = ui.button(label);
                         if label == "Fixed" || label == "Verified" {
-                            note_ctx(ui.ctx(), "commissioning.resolve", "Resolve button", &button);
+                            note_ctx(ui.ctx(), "commissioning.resolve", "Fixed or Verified button", &button);
                         }
                         if button.clicked() && state == PunchState::Verified {
                             // Verifying is signed: the pad opens under the item.
