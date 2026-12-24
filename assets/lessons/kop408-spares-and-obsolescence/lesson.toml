@@ -174,13 +174,13 @@ solve = [ { choose = 0 } ]
 [step.predict]
 options = [
   "None: the cable has four cores and all four are used",
-  "One spare core",
-  "Two spare cores",
+  "One spare core, the earth core can double as that",
+  "Two spare cores, since a motor cable is sold with six",
 ]
 options_nl = [
   "Geen: de kabel heeft vier aders en alle vier zijn in gebruik",
-  "Eén reserveader",
-  "Twee reserveaders",
+  "Eén reserveader, want de aardader kan daar in geval van nood voor dienen",
+  "Twee reserveaders, want een motorkabel heeft er zes",
 ]
 answer = 0
 why = "The motor cable carries three phases and the protective earth in four cores, so one broken core means a new cable. A cable with a fifth core costs a little more at purchase and saves a cable pull, which is the usual trade."
