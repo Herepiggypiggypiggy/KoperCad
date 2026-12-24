@@ -372,18 +372,9 @@ impl Drive {
     pub(in crate::app) fn replay_lesson(&mut self, id: &str) -> Vec<(String, Outcome)> {
         self.app.learn.keep_save_prompt = true;
         self.app.learn.gate.dialogs_answered = true;
-        // Macros a lesson saves stay out of the person's library (a second save of one name is
-        // refused there).
-        static RUN: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
-        let macros = std::env::temp_dir().join(format!(
-            "kopercad-replay-macros-{}-{}",
-            std::process::id(),
-            RUN.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
-        ));
-        let library = novo_parts::MacroLibrary::new(macros, "user");
-        self.app.wb.macro_windows.place.library = Some(library.clone());
-        self.app.wb.macro_windows.browser =
-            crate::app::macros::browser::MacroBrowser::with_library(library);
+        // Macros a lesson saves stay out of the person's library, and each replay starts without
+        // those of the one before (a second save of one name is refused there).
+        self.empty_macro_library();
         // Windows an earlier lesson's solve left open would sit over the
         // controls this lesson clicks.
         self.app.wb.macro_windows.browser.open = false;
@@ -961,6 +952,28 @@ fn replay_alone_shard(shard: usize) {
 /// into exactly one shard. The names share one prefix, so `every_shipped_lesson_replays_alone`
 /// still selects all of them.
 const SHARDS: usize = 8;
+
+/// The macro folders of two drives, and of two replays by one drive, are different folders that
+/// go away afterwards: a macro an earlier run left behind could make a lesson's save fail.
+#[test]
+fn every_replay_has_a_macro_folder_of_its_own() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = |d: &Drive| {
+        let windows = &d.app.wb.macro_windows;
+        windows.place.library.as_ref().unwrap().root().to_owned()
+    };
+    let mut one = Drive::new(&dir.path().join("one"));
+    let two = Drive::new(&dir.path().join("two"));
+    let first = root(&one);
+    assert_ne!(first, root(&two));
+    one.replay_lesson("alu-322-feeder-macro");
+    let second = root(&one);
+    assert_ne!(first, second);
+    assert!(!first.exists(), "{first:?} is still there");
+    assert!(second.exists());
+    drop(one);
+    assert!(!second.exists(), "{second:?} is still there");
+}
 
 macro_rules! replay_alone_shards {
     ($($name:ident = $n:literal),+ $(,)?) => {

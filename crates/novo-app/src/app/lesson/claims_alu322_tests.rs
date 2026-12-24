@@ -151,13 +151,11 @@ fn alu_322_several_pages_makes_three_cabinets_of_two_pages() {
 fn alu_322_feeder_macro_saves_the_connected_feeder_without_its_supply() {
     let dir = tempfile::tempdir().unwrap();
     let mut d = crate::app::gate1_tests::Drive::new(&dir.path().join("untitled"));
-    d.app.wb.macro_windows.place = crate::app::macros::actions::PlaceWindow::new(Some(
-        novo_parts::MacroLibrary::new(dir.path().join("Macros"), "user"),
-    ));
     d.app.learn.reload();
     d.app.learn.use_progress_file(dir.path().join("learn.json"));
     d.app.learn.advance_after = std::time::Duration::ZERO;
-    // The replay stops at "drop": that step is a click on the sheet.
+    // The replay saves the feeder with the lesson's own steps ("Select all of it", Save) and stops
+    // at "drop": that step is a click on the sheet.
     d.replay_lesson("alu-322-feeder-macro");
     d.app.solve_page("Feeder 4").unwrap();
     d.frame();
@@ -167,24 +165,35 @@ fn alu_322_feeder_macro_saves_the_connected_feeder_without_its_supply() {
         p.symbols().filter(|s| s.page == page).count()
     };
     let before = on_page(&d);
-    // "Select all of it" and save: the feeds and arrows stay behind.
-    let ctx = d.ctx.clone();
-    d.app.run_command(&ctx, "edit.select_all", None);
-    d.frame();
-    d.app.open_macro_save(Some("feeder-dol"));
-    d.frame();
-    if let Some(draft) = d.app.wb.macro_windows.save.take() {
-        d.app.submit_macro_save(draft);
+    // The macro in the library: the feeder with its wires; its feeds and arrows stayed behind.
+    let library = d.app.wb.macro_windows.place.library.clone().unwrap();
+    let saved = library.load("feeder-dol.kcmacro").unwrap();
+    assert_eq!(saved.revision, 1, "saved once");
+    let members = &saved.definition.members;
+    let symbols: Vec<_> = members
+        .iter()
+        .filter_map(|m| match m {
+            novo_core::Record::Symbol(s) => Some(s),
+            _ => None,
+        })
+        .collect();
+    assert!(!symbols.is_empty());
+    for s in symbols {
+        assert!(
+            !matches!(
+                s.role,
+                novo_core::SymbolRole::PotentialFeed { .. }
+                    | novo_core::SymbolRole::Interruption { .. }
+            ),
+            "{} went along",
+            s.symbol.0
+        );
     }
-    let refused = d
-        .app
-        .wb
-        .macro_windows
-        .save
-        .as_ref()
-        .and_then(|w| w.error.clone());
-    assert_eq!(refused, None);
-    d.frame();
+    assert!(
+        members
+            .iter()
+            .any(|m| matches!(m, novo_core::Record::Wire(_)))
+    );
     d.app.open_macro_place(Some("feeder-dol"));
     d.frame();
     d.frame();
