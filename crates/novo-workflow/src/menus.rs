@@ -107,6 +107,7 @@ const PLACEMENTS: &[(&str, MenuPlace)] = &[
     ("edit.move_to_page", under("Draw", "Arrange")),
     ("draw.tidy_page", under("Draw", "Arrange")),
     ("edit.arrange", under("Draw", "Arrange")),
+    ("draw.shape", under("Draw", "Arrange")),
     ("net.select", under("Edit", "Net")),
     ("net.trace", under("Edit", "Net")),
     ("plc.add_card", at("Draw")),
@@ -984,9 +985,10 @@ mod tests {
             // undiscoverable (PRT-G-02); no rail or panel holds it.
             // 15: "Floor plan" (installation plan pages) needs a menu row; it opens its own
             // panel, and no rail holds it.
+            // 19: "Draw frame or line" stands beside them.
             // 18: "Move to page", "Tidy page" and "Line up selection" are in the Arrange submenu;
             // they work on what is drawn, and no rail or panel holds them.
-            ("Draw", 18),
+            ("Draw", 19),
             ("View", 53),
             // 12: "Risk assessment" (hazard register) sits beside Safety functions; no rail or
             // panel holds it.

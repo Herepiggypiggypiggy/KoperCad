@@ -2,6 +2,7 @@
 
 use super::*;
 use novo_core::DeviceId;
+use novo_symbols::page_shape::{Caption, PageShape, SHAPE_KEY};
 
 /// Which kind of text a label is, for rename and edit.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -234,6 +235,24 @@ pub(super) fn in_pole_row(project: &Project, sym: &SymbolInstance) -> bool {
     pole_row(project, sym).is_some_and(|row| !row.is_empty())
 }
 
+/// The shape a free text draws, if it is the caption of one.
+pub fn page_shape(text: &novo_core::Text) -> Option<PageShape> {
+    match text.properties.get(SHAPE_KEY) {
+        Some(novo_core::Value::Text(t)) => PageShape::parse(t),
+        _ => None,
+    }
+}
+
+/// Where the caption of `shape` stands once it is turned, from the place of the text.
+fn caption_of(shape: &PageShape, turned: novo_core::Rotation) -> Caption {
+    let to = turned.apply(novo_core::Point::new(shape.to[0], shape.to[1]));
+    PageShape {
+        to: [to.x, to.y],
+        ..shape.clone()
+    }
+    .caption()
+}
+
 impl PageScene {
     /// The label a pick hit, with what it belongs to and what kind of text
     /// it is, so a double click can rename a tag, a wire number or a free
@@ -336,7 +355,11 @@ impl PageScene {
             }
             _ => typed,
         };
-        let Some(pos) = project.text_position(id).filter(|_| !shown.is_empty()) else {
+        let shape = page_shape(text);
+        let Some(pos) = project
+            .text_position(id)
+            .filter(|_| !shown.is_empty() || shape.is_some())
+        else {
             self.remove(id.into());
             return;
         };
@@ -346,6 +369,37 @@ impl PageScene {
             TextContent::Literal { .. } | TextContent::Property { .. } => self.style.symbol.color,
         };
         let mut item = Item::new(self.layers.texts);
+        if let Some(shape) = shape {
+            let place = |[x, y]: [f64; 2]| {
+                vec(pos + text.placement.rotation.apply(novo_core::Point::new(x, y)))
+            };
+            let ink = shape
+                .color
+                .map_or(color, |[r, g, b]| crate::style::Color::rgb(r, g, b));
+            let stroke = Stroke::world(shape.width_mm as f32, ink);
+            for line in shape.strokes() {
+                item.primitives.push(Primitive::stroked(
+                    Shape::polyline(line.into_iter().map(place), false),
+                    stroke,
+                ));
+            }
+            if !shown.is_empty() {
+                // The words stay upright however the shape is turned.
+                let (at, anchor) = match caption_of(&shape, text.placement.rotation) {
+                    Caption::Corner(at) => (at, Anchor::TopLeft),
+                    Caption::Above(at) => (at, Anchor::BottomCenter),
+                    Caption::Middle(at) => (at, Anchor::Center),
+                };
+                let at = vec(pos + novo_core::Point::new(at[0], at[1]));
+                item.labels.push(
+                    Label::new(at, shown, text.height_mm as f32)
+                        .anchored(anchor)
+                        .colored(ink),
+                );
+            }
+            self.put(id.into(), item);
+            return;
+        }
         item.labels.push(
             Label::new(vec(pos), shown, text.height_mm as f32)
                 .anchored(anchor(text.placement.anchor))
