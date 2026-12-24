@@ -350,9 +350,9 @@ pub(in crate::app) fn wire_heat_notes(notes: &[String]) -> Vec<String> {
 }
 
 /// The verdict sentence of the shown result, its device name a button that
-/// selects the device in the view. While a run is under way the sentence is
-/// marked "Preliminary" in the warning colour (the shown numbers are not final
-/// yet); a finished result made for another layout is greyed as out of date.
+/// selects the device in the view. While a run is under way there is no verdict,
+/// only "Preliminary": a coarse first answer can read Fine and the next one Tight
+/// (B7 walk, build 8). A finished result made for another layout is greyed as out of date.
 /// Returns the device picked.
 fn verdict_line(
     ui: &mut egui::Ui,
@@ -382,6 +382,10 @@ fn verdict_line(
         ui.spacing_mut().item_spacing.x = 0.0;
         if running {
             ui.label(egui::RichText::new("Preliminary: ").strong().color(colour));
+            ui.label(
+                egui::RichText::new("no verdict until the result has settled.").color(colour),
+            );
+            return;
         }
         ui.label(egui::RichText::new(&v.lead).strong().color(colour));
         if let Some((id, tag)) = &v.device {
