@@ -2060,7 +2060,12 @@ impl NovoApp {
                     if momentary && response.is_pointer_button_down_on() {
                         hands.pressed = Some((badge.symbol, badge.group));
                     }
-                    let response = response.on_hover_text(tip);
+                    // Not under a window opened over the badge by a key, the pointer still here.
+                    let response = if response.contains_pointer() {
+                        response.on_hover_text(tip)
+                    } else {
+                        response
+                    };
                     if response.clicked() && !momentary {
                         if is_fuse(project, badge.symbol) && !response.double_clicked() {
                             hands.picked = Some(badge.symbol);
