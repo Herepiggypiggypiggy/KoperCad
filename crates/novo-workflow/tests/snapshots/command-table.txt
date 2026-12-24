@@ -109,6 +109,7 @@ CommandInfo { id: "proposal.accept_all", label: "Accept all proposals", group: "
 CommandInfo { id: "proposal.next", label: "Next proposal", group: "Draw", keywords: [], verbs: [], arguments: [], needs: Page }
 CommandInfo { id: "place.list", label: "Place devices from a pasted list...", group: "Draw", keywords: ["paste list", "parts list", "bill of materials in", "from excel", "place many", "bulk place"], verbs: ["place list", "paste list"], arguments: [], needs: Page }
 CommandInfo { id: "draw.tidy", label: "Tidy routes", group: "Draw", keywords: ["reroute"], verbs: ["tidy"], arguments: [], needs: Selection }
+CommandInfo { id: "draw.tidy_page", label: "Tidy page...", group: "Draw", keywords: ["straighten", "line up", "align", "even spacing", "clean up drawing"], verbs: ["tidy page"], arguments: [], needs: Page }
 CommandInfo { id: "edit.move_to_page", label: "Move to page...", group: "Draw", keywords: ["move circuit", "to another page", "split page", "interruption"], verbs: ["move to page"], arguments: [], needs: Selection }
 CommandInfo { id: "edit.undo", label: "Undo", group: "Edit", keywords: [], verbs: [], arguments: [], needs: Undo }
 CommandInfo { id: "edit.redo", label: "Redo", group: "Edit", keywords: [], verbs: [], arguments: [], needs: Redo }
@@ -620,6 +621,7 @@ Aliases { command: "proposal.accept", verbs: ["accepteren", "accepteer"], words:
 Aliases { command: "proposal.accept_all", verbs: ["alles accepteren", "accepteer alles"], words: ["alle voorstellen accepteren"] }
 Aliases { command: "proposal.next", verbs: [], words: ["volgend voorstel"] }
 Aliases { command: "draw.tidy", verbs: ["opruimen", "netjes"], words: ["routes opruimen"] }
+Aliases { command: "draw.tidy_page", verbs: ["pagina opruimen"], words: ["pagina uitlijnen", "netjes maken", "rechtzetten"] }
 Aliases { command: "edit.move_to_page", verbs: ["naar pagina verplaatsen"], words: ["verplaats naar pagina", "schakeling verplaatsen"] }
 Aliases { command: "place.list", verbs: ["plaats lijst"], words: ["onderdelenlijst plakken", "uit excel plaatsen"] }
 Aliases { command: "edit.undo", verbs: [], words: ["ongedaan maken", "terugdraaien"] }
