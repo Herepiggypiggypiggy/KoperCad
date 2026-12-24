@@ -13,6 +13,7 @@ shot 01-brief-card
 wait 12
 shot 01-brief-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 2 open
@@ -77,6 +78,7 @@ shot 05-writeup-card
 wait 12
 shot 05-writeup-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 6 done
@@ -85,6 +87,7 @@ shot 06-done-card
 wait 12
 shot 06-done-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 expect "Done"

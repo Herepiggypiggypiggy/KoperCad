@@ -77,19 +77,19 @@ Een kabel is goed als zijn aders de belasting met marge dragen. Begin bij de bel
 
 [[step]]
 id = "calc"
-title = "Open the calculations"
-title_nl = "Open de berekeningen"
+title = "Read the cable schedule"
+title_nl = "Lees de kabellijst"
 text = """
-Open the calculations and read the cables against the devices on either end.
+Open the cable schedule and read the core size of each cable against what the cable feeds.
 """
 text_nl = """
-Open de berekeningen en lees de kabels tegen de apparaten aan beide kanten.
+Open de kabellijst en lees de aderdoorsnede van elke kabel tegen wat de kabel voedt.
 """
 how = [
-  "Open {ui:cmd.check.calculations} from the Check menu.",
+  "Open {ui:cmd.report.cable_schedule} from the Reports menu.",
 ]
 how_nl = [
-  "Open {ui:cmd.check.calculations} in het menu Check.",
+  "Open {ui:cmd.report.cable_schedule} in het menu Reports.",
 ]
 manual = "a looking step: the learner reads a list, nothing a script can tick"
 

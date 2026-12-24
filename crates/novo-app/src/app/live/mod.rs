@@ -1235,6 +1235,8 @@ struct Snap {
 struct Hands {
     clicked: Option<(SymbolId, usize, bool)>,
     pressed: Option<(SymbolId, usize)>,
+    /// The press or click above came from a button on the card, not from the drawing.
+    from_card: bool,
     coil_clicked: Option<(SymbolId, bool)>,
     /// A badge that only picks its device (a fuse).
     picked: Option<SymbolId>,
@@ -2442,6 +2444,7 @@ impl NovoApp {
                     .auto_shrink([false, true])
                     .id_salt("live_operate")
                     .show(ui, |ui| {
+                        let before = (hands.pressed, hands.clicked);
                         operate_rows(
                             ui,
                             &operators,
@@ -2449,6 +2452,7 @@ impl NovoApp {
                             &mut hands.pressed,
                             &mut hands.clicked,
                         );
+                        hands.from_card |= before != (hands.pressed, hands.clicked);
                     });
             }
             ui.horizontal(|ui| {
@@ -2621,6 +2625,7 @@ impl NovoApp {
         let Hands {
             clicked,
             pressed,
+            from_card,
             coil_clicked,
             picked,
             pole_rect,
@@ -2745,11 +2750,17 @@ impl NovoApp {
         if let Some((coil, output)) = coil_clicked {
             self.live_coil_clicked(coil, output);
         }
-        self.live_hold(ctx, pressed, driven);
+        // A card button works the device without selecting it: a selection opens the Inspector,
+        // which squeezes the card so that the other buttons drop out of sight.
+        self.live_hold(ctx, pressed, driven, !from_card);
         if let Some((symbol, group, together)) = clicked
             && !driven.contains(&symbol)
         {
-            self.live_pole_clicked(symbol, group, together);
+            if from_card {
+                self.live_pole_flip(symbol, group, together);
+            } else {
+                self.live_pole_clicked(symbol, group, together);
+            }
         }
         if let Some(symbol) = picked {
             self.live_select(symbol);
@@ -2777,10 +2788,15 @@ impl NovoApp {
         ctx: &egui::Context,
         pressed: Option<(SymbolId, usize)>,
         driven: &BTreeSet<SymbolId>,
+        select: bool,
     ) {
         match pressed {
             Some((symbol, group)) if !driven.contains(&symbol) => {
-                self.live_pole_pressed(symbol, group);
+                if select {
+                    self.live_pole_pressed(symbol, group);
+                } else {
+                    self.live_pole_down(symbol, group);
+                }
                 ctx.request_repaint();
             }
             // A press stays down until the mouse button comes up, wherever the pointer is by now:
@@ -2820,8 +2836,15 @@ impl NovoApp {
     /// A pushbutton's badge goes down: its poles switch until it is let go.
     pub(super) fn live_pole_pressed(&mut self, symbol: SymbolId, group: usize) {
         if self.wb.live.held.is_none() {
-            self.learn_event(novo_learn::Event::Clicked("live.pole".to_owned()));
             self.live_select(symbol);
+        }
+        self.live_pole_down(symbol, group);
+    }
+
+    /// [`Self::live_pole_pressed`] without selecting the device.
+    fn live_pole_down(&mut self, symbol: SymbolId, group: usize) {
+        if self.wb.live.held.is_none() {
+            self.learn_event(novo_learn::Event::Clicked("live.pole".to_owned()));
         }
         if let Some(doc) = self.backend.document() {
             self.wb.live.press(doc.project(), symbol, group);
@@ -2869,6 +2892,11 @@ impl NovoApp {
     /// (a plain click), else this pole only (Shift+click).
     pub(super) fn live_pole_clicked(&mut self, symbol: SymbolId, group: usize, together: bool) {
         self.live_select(symbol);
+        self.live_pole_flip(symbol, group, together);
+    }
+
+    /// [`Self::live_pole_clicked`] without selecting the device.
+    fn live_pole_flip(&mut self, symbol: SymbolId, group: usize, together: bool) {
         self.learn_event(novo_learn::Event::Clicked("live.pole".to_owned()));
         if self.live_switch_on_tripped(symbol) {
             return;
