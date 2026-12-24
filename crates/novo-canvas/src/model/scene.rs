@@ -838,7 +838,7 @@ mod plan_note_tests {
             plan_note(project, project.symbol(symbol).expect("symbol"))
         };
         assert!(note(&doc).is_empty());
-        let mut set = |doc: &mut Document, key: &str, value: Value| {
+        let set = |doc: &mut Document, key: &str, value: Value| {
             doc.execute(novo_core::Command::SetProperty {
                 target: symbol.into(),
                 key: key.into(),
