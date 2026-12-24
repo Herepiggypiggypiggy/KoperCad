@@ -143,6 +143,8 @@ pub(crate) struct View3dMode {
     /// What of the heat result the view shows, and the result and settings
     /// the overlays were built for.
     pub(super) heat: Heat3d,
+    /// In a narrow split pane: the whole Heat strip is opened.
+    strip_more: bool,
     /// The probe tool and the point it reads.
     probe: ProbeState,
     heat_shown: Option<(u64, Heat3d)>,
@@ -310,6 +312,7 @@ impl Default for View3dMode {
             heat: Heat3d::default(),
             probe: ProbeState::default(),
             heat_shown: None,
+            strip_more: false,
             vent_enclosure: None,
             vent_markers: Vec::new(),
             flags: flags::Transients::default(),
@@ -778,7 +781,10 @@ impl NovoApp {
             // A selection that came from another workspace is flown to, not
             // jumped to: the camera glides to frame it (a jump with Reduce
             // motion). Nothing else is waiting for the camera.
-            if !mode.view.state.selection.is_empty() && mode.pending.is_none() {
+            if !mode.view.state.selection.is_empty()
+                && mode.pending.is_none()
+                && !self.split.active()
+            {
                 mode.pending = Some(Pending::FlyTo);
             }
         }
@@ -837,6 +843,7 @@ impl NovoApp {
         if solution.is_none()
             && heat_on
             && ui.ctx().content_rect().height() >= MIN_STRIP_ROOM_WINDOW
+            && !(self.split.active() && small_pane(ui))
         {
             heat_strip_placeholder(ui);
         }
@@ -876,6 +883,7 @@ impl NovoApp {
                     crate::app::heat::flow::through(specs, flows, loss, carried)
                 });
             let section_was = mode.heat.section_on;
+            let compact = self.split.active() && small_pane(ui);
             let heat_jump = heat_controls(
                 ui,
                 &mut mode.heat,
@@ -885,6 +893,7 @@ impl NovoApp {
                 through.as_ref(),
                 &mut mode.move_controls,
                 &tag_of,
+                (compact, &mut mode.strip_more),
             );
             if mode.heat.section_on != section_was {
                 mode.view.state.section = mode
@@ -2725,6 +2734,23 @@ fn run_heat(
 /// two colour bars fit one row; a window too narrow for that wraps them back
 /// to two rows and the strip grows past this room.
 const STRIP_HEIGHT: f32 = 110.0;
+/// Opens and closes the rest of the Heat strip in a small split pane.
+fn more_toggle(ui: &mut egui::Ui, more: &mut bool) {
+    let label = if *more { "Less" } else { "More" };
+    if ui
+        .selectable_label(*more, label)
+        .on_hover_text("All heat layers and tools")
+        .clicked()
+    {
+        *more = !*more;
+    }
+}
+
+/// Whether the room left for a 3D view is that of a small split pane, where the
+/// Heat strip folds to one row.
+fn small_pane(ui: &egui::Ui) -> bool {
+    ui.available_width() < 900.0 || ui.available_height() < 450.0
+}
 
 /// The shortest window that keeps the strip's room before the first result:
 /// below it the panels beside the view would not all fit.
@@ -2779,8 +2805,11 @@ fn heat_controls(
     through: Option<&crate::app::heat::flow::Through>,
     moving: &mut heat_modes::MoveControls,
     tag_of: &dyn Fn(u64) -> String,
+    // A narrow pane of a split view: one row, and whether "More" has opened the rest.
+    (compact, more): (bool, &mut bool),
 ) -> Option<u64> {
     use novo_heatview::cfd::Axis;
+    let full = !compact || *more;
     let range = crate::app::heat::three_d::range_for(&sol.snapshot, sol.ambient, h.scale);
     let mut jump = None;
     // Its own fill: the 3D canvas behind it is cleared black, which hid the
@@ -2789,7 +2818,8 @@ fn heat_controls(
         .fill(ui.visuals().panel_fill)
         .inner_margin(egui::Margin::symmetric(10, 4))
         .show(ui, |ui| {
-            ui.set_min_size(egui::vec2(ui.available_width(), STRIP_HEIGHT));
+            let height = if full { STRIP_HEIGHT } else { 0.0 };
+            ui.set_min_size(egui::vec2(ui.available_width(), height));
             ui.vertical(|ui| {
         let estimate = sol
             .messages
@@ -2805,6 +2835,7 @@ fn heat_controls(
         // The key text of the layers that are on, behind the "?" beside the Heat title.
         let mut key = crate::app::heat::legend::notes(h, range, top_speed, top_flux);
         key.extend(extra.iter().map(|e| (*e).to_owned()));
+        if full {
         heat_group(ui, "Heat", &key.join("\n\n"), |ui| {
         if estimate {
             ui.label(
@@ -2812,6 +2843,9 @@ fn heat_controls(
                     .small()
                     .color(crate::theme::ui_palette().info),
             );
+        }
+        if compact {
+            more_toggle(ui, more);
         }
         ui.checkbox(&mut h.plate, "Plate").on_hover_text(
             "Mounting plate sheet temperature from the solver, shown on both faces of the plate (estimate)",
@@ -2827,6 +2861,7 @@ fn heat_controls(
             ui.label(egui::RichText::new(probe.surface_text.as_str()).small());
         }
         if h.plate || h.walls || h.door {
+            keep_together(ui, 180.0);
             ui.label("Opacity");
             ui.add(
                 // ui-lint: allow raw-slider (display level)
@@ -2857,6 +2892,7 @@ fn heat_controls(
             ui.label("Position");
             // ui-lint: allow raw-slider (display level)
             ui.add(egui::Slider::new(&mut h.slice_at, 0.0..=1.0).show_value(false));
+            keep_together(ui, 150.0);
             slice_position(ui, h, &sol.snapshot);
         }
         ui.checkbox(&mut h.iso, "Shell")
@@ -2874,10 +2910,8 @@ fn heat_controls(
         // The menu is one compound widget a wrapping row does not break
         // inside: without room it starts a new row (else it hung under the
         // docked pane, out of reach of a click).
-        if ui.max_rect().right() - ui.cursor().left() < 170.0 {
-            ui.end_row();
-        }
-        if crate::app::heat::flow::control(ui, "Air flow", &mut flow_mode) {
+        keep_together(ui, 170.0);
+        if crate::app::heat::flow::control(ui, "Air flow", &mut flow_mode, true) {
             h.flow.strength = flow_mode.strength;
             h.set_flow(flow_mode.mode);
         }
@@ -2942,6 +2976,7 @@ fn heat_controls(
             }
         }
         ui.separator();
+        keep_together(ui, 190.0);
         ui.label("Heat flow");
         let mut hf = h.heat_flow;
         let flow_labels: Vec<&str> = heat_modes::HeatFlowMode::ALL.iter().map(|m| m.label()).collect();
@@ -3031,6 +3066,20 @@ fn heat_controls(
                     .on_hover_text(heat_modes::MOVING_NOTE);
             });
         }
+        } else {
+            // What is shown, at a glance; everything else is behind More.
+            heat_group(ui, "Heat", &key.join("\n\n"), |ui| {
+                let mut flow_mode = h.flow;
+                if crate::app::heat::flow::control(ui, "Air flow", &mut flow_mode, false) {
+                    h.set_flow(flow_mode.mode);
+                }
+                ui.checkbox(&mut h.slice, "Slice")
+                    .on_hover_text("A plane through the cabinet coloured by temperature");
+                ui.checkbox(&mut h.cloud, "Cloud")
+                    .on_hover_text("The cabinet volume coloured by air temperature");
+                more_toggle(ui, more);
+            });
+        }
         let cloud_range = novo_heatview::range::Range {
             lo: range.lo,
             hi: heat_cloud::air_hot_end(&sol.snapshot, range.lo),
@@ -3045,6 +3094,14 @@ fn heat_controls(
             });
         });
     jump
+}
+
+/// Starts a new row unless `width` points are left: a slider, a number field
+/// or a menu is not broken by a wrapping row, so it would be cut off.
+fn keep_together(ui: &mut egui::Ui, width: f32) {
+    if ui.max_rect().right() - ui.cursor().left() < width {
+        ui.end_row();
+    }
 }
 
 /// Width of the name column of the Heat strip rows.

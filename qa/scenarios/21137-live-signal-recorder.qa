@@ -1,0 +1,30 @@
+@title Signal recorder: the star-delta changeover as a time chart
+@area Schematic
+# The Recorder button of the live view opens a time chart under the drawing.
+# Start the star-delta starter, wait past the 8 s star time, measure the run
+# with the two cursors and stop the motor.
+open qa/fixtures/recorder-star-delta.kopercad
+wait 30
+key shift+l
+wait 20
+click_text "Recorder"
+wait 20
+expect "Signal recorder"
+expect "Recording"
+shot recorder-open
+check_layout
+click_text "Hold to press" "Button" "#2"
+wait 30
+shot recorder-star
+wait 320
+shot recorder-delta
+check_layout
+expect_scene "recorder row -K4"
+expect_scene "recorder row -M1"
+click_text "Pause"
+wait 10
+expect "Paused at"
+click_text "10 s"
+wait 10
+shot recorder-paused
+check_layout

@@ -34,6 +34,8 @@ pub(in crate::app) struct EditFlags {
     frame: u64,
     /// A refused edit, and the frame it was raised in. Goes with the next input.
     transient: Option<(FlagId, u64)>,
+    /// The words of that refusal, for the status bar.
+    said: String,
     /// The refusal of the tool in hand, and the text it was built from.
     tool: Option<(FlagId, String)>,
 }
@@ -239,8 +241,16 @@ impl NovoApp {
         if let Some((old, _)) = edit.transient.take() {
             self.wb.flags.store.clear(old);
         }
+        self.wb.flags.edit.said.clone_from(&shown);
         let id = self.wb.flags.store.set(draft(level, &shown, anchors));
         self.wb.flags.edit.transient = Some((id, born));
+    }
+
+    /// Why the last command was refused, while its triangle is up: the status bar says it in
+    /// words as well, since the triangle alone was missed (B5-47).
+    pub(in crate::app) fn refusal_words(&self) -> Option<String> {
+        let edit = &self.wb.flags.edit;
+        edit.transient.map(|_| edit.said.clone())
     }
 
     /// The flag of the refusal being shown, for tests.
@@ -325,6 +335,10 @@ impl NovoApp {
     /// of the canvas where the long-refusal card used to be. A click opens the
     /// popover.
     pub(in crate::app) fn flag_corner(&mut self, ctx: &egui::Context) {
+        // An unfocused pane of a split view shows no floating controls.
+        if crate::app::panel::is_bare(ctx) {
+            return;
+        }
         let Some((_, canvas)) = self.wb.pointer.canvas_area else {
             return;
         };

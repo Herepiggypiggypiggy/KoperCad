@@ -78,7 +78,7 @@ hints_nl = [
   "Klik op de draad van pen 11 naar pen 12 van -S1 en druk op Delete. Druk daarna opnieuw op stop.",
 ]
 point = { at = { device = "-S1" } }
-expect = { all = [ { not = { wire = { from = "-S1:11", to = "-S1:12" } } }, { not = { coil_on = "-K1" } } ] }
+expect = { all = [ { live = true }, { not = { wire = { from = "-S1:11", to = "-S1:12" } } }, { not = { pole_closed = "-S1" } }, { not = { coil_on = "-K1" } } ] }
 solve = [
   { select = "-S1:11~-S1:12" },
   { command = "edit.delete" },
