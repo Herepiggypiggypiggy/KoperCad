@@ -15,7 +15,7 @@ wait 4
 text "Walk a panel with the tick list"
 wait 6
 shot learn-list
-click_text Start #1
+click_text Start #2
 wait 40
 expect "A tick is a fact about the built machine"
 shot 01-why

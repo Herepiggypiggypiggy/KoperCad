@@ -150,5 +150,4 @@ title = "Everything at once"
 title_nl = "Alles tegelijk"
 text = "The thesis is complete when the five gates were met on your own project in the steps above and the design review is passed. Reviewing opens a different project, so the review comes last. The Programme page shows the gates still open."
 text_nl = "Het afstudeerproject is klaar als de vijf poorten op je eigen project gehaald zijn in de stappen hierboven en de ontwerpreview is gehaald. Reviewen opent een ander project, daarom komt de review als laatste. De Programmapagina toont de nog open poorten."
-expect = { review = { example = "ventilation-unit", score = 83 } }
-manual = "the gates were graded in the steps above; reviewing opens another project"
+manual = "closing reading step: the gates and the review were graded in the steps above"

@@ -49,13 +49,13 @@ pause = true
 solve = [ { choose = 2 } ]
 [step.predict]
 options = [
-  "OK",
-  "The customer accepted it",
+  "OK, checked on site and the drawing may stay the way it is now, no further action is needed for it",
+  "The customer has seen the brown wire and accepted it, so the finding can be closed without more",
   "13.2.4: core of a cable, colour set by the maker; wires carry numbers; decided XX 2026-01-15",
 ]
 options_nl = [
-  "OK",
-  "De klant heeft het geaccepteerd",
+  "OK, ter plaatse gecontroleerd en de tekening mag zo blijven, er is verder helemaal geen enkele actie voor nodig",
+  "De klant heeft de bruine draad gezien en geaccepteerd, dus de bevinding kan zonder meer dicht",
   "13.2.4: ader van een kabel, kleur door de maker bepaald; draden dragen nummers; besloten XX 2026-01-15",
 ]
 answer = 2
