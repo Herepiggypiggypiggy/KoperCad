@@ -6,7 +6,7 @@
 # from File > Templates and examples, create the default duty and standby station.
 open_starter_example
 wait 20
-install_addon qa/fixtures/addons/process-pumping-0.1.0.kcaddon
+install_addon qa/fixtures/addons/process-pumping-0.2.0.kcaddon
 # Where the other kits' configurators are: File > Templates and examples.
 click_text File #1
 wait 6

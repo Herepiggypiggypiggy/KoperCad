@@ -180,6 +180,7 @@ use novo_core::{
     TerminalId,
 };
 
+pub use checks::ampacity;
 pub use conn_points::{PointData, point_data};
 pub use contacts::{ContactKind, contact_limit_property};
 pub use waiver::{

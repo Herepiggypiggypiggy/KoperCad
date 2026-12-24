@@ -151,7 +151,7 @@ The error is not a constant, so the 2D result is not scaled: a factor fitted to 
 
 The diagnosis above (the 2D device surface coefficient stays at 9.5 to 9.7 W/m2K while the 3D one rises to 13.3) led to a term in the 2D engine: the fans' stirring is a speed at the device surfaces, `JET_SPEED_COEFFICIENT * fan flow / (inner depth * smaller inner side)` with the coefficient 3.0 (`novo-thermal/src/setup.rs`), combined with the local speed of the depth-averaged flow in the surface coefficient. Without a fan it is zero and nothing changes.
 
-It was fitted by hand on one box (600x800x300 mm, six cases: 60 and 120 W, 60 / 120 / 250 m3/h) and checked on the other two boxes without refitting (`crates/novo-thermal/tests/fan_gain.rs`, the 3D gains frozen from the sweep, the fan low in with the vent on top; the other fan position agrees within 0.25 in 3D):
+It was fitted by hand on one box (600x800x300 mm, six cases: 60 and 120 W, 60 / 120 / 250 m3/h) and checked on the other two boxes without refitting (`crates/novo-thermal/tests/it/fan_gain.rs`, the 3D gains frozen from the sweep, the fan low in with the vent on top; the other fan position agrees within 0.25 in 3D):
 
 The table is from the first sweep (the frozen fan-low gains differed from the 2026-10-26 rerun by up to 0.8 K in 12 of 18 cases and were re-frozen from it; the current row of the sweep table above is authoritative).
 
@@ -235,7 +235,7 @@ Today nothing `measured` or `licensed` exists, so the flag stays false.
 ## Forced convection and internal fans (lane H8, `novo-thermal`)
 
 Pure functions in `crates/novo-thermal/src/forced.rs`, checked in its unit tests and in
-`crates/novo-thermal/tests/circulation.rs`. "Exact" means a textbook formula reproduced to the
+`crates/novo-thermal/tests/it/circulation.rs`. "Exact" means a textbook formula reproduced to the
 stated tolerance; "model" means a planning value with no measured case behind it yet.
 
 | Piece | Check | Status |

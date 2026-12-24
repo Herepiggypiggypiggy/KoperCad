@@ -338,18 +338,24 @@ impl Prepared {
 
 type Resolved = Result<(), String>;
 
-/// The full tag text of the device a person typed: `-K1` finds `=A1+CAB-K1` when no other
-/// device ends the same way. Text that matches nothing, or more than one device, is returned as
-/// typed, so the usual "no device" or "more than one" message follows.
+/// The full tag text of the device a person typed: `-K1`, or plain `K1`, finds `=A1+CAB-K1` when
+/// no other device ends the same way. Text that matches nothing, or more than one device, is
+/// returned as typed, so the usual "no device" or "more than one" message follows.
 pub fn full_name(project: &Project, text: &str) -> String {
     let text = text.trim();
-    if device_exact(project, text).is_ok() || !text.starts_with('-') {
+    if device_exact(project, text).is_ok() {
         return text.to_owned();
     }
+    // A tag typed without its dash still means the device: `K1` is not a part of `-QK1`.
+    let dashed = match text.chars().next() {
+        Some('-') => text.to_owned(),
+        Some(c) if c.is_alphabetic() => format!("-{text}"),
+        _ => return text.to_owned(),
+    };
     let mut hits = project
         .devices()
         .map(|d| d.tag.to_string())
-        .filter(|t| t.ends_with(text));
+        .filter(|t| t.ends_with(&dashed));
     match (hits.next(), hits.next()) {
         (Some(one), None) => one,
         _ => text.to_owned(),

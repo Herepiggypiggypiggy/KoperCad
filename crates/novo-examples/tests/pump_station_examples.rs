@@ -2,7 +2,10 @@
 //! they cannot drift from it. `UPDATE_KIT=1 cargo test -p novo-examples --test
 //! pump_station_examples` rewrites them.
 
-use novo_examples::lineup::{Control, PumpStationInput, pump_station};
+use novo_examples::lineup::{
+    Control, Heater, PumpStationInput, SpecTexts, VentilationInput, WaterTreatmentInput,
+    pump_station, ventilation_unit, water_treatment,
+};
 use novo_examples::pumping::duty::Scheme;
 use novo_examples::pumping::hydraulics::{Fluid, System};
 
@@ -62,17 +65,56 @@ fn inputs() -> Vec<(&'static str, PumpStationInput)> {
     ]
 }
 
+/// Every example: its id, the id the generator gives it, and the generated files.
+fn all() -> Vec<(&'static str, &'static str, SpecTexts)> {
+    let mut out: Vec<(&str, &str, SpecTexts)> = inputs()
+        .into_iter()
+        .map(|(id, input)| {
+            let got = pump_station(&input).expect(id);
+            (id, "pump-station-configured", got.texts)
+        })
+        .collect();
+    for (id, name, vfd, heater) in [
+        (
+            "ahu-water-coil",
+            "Air handling unit with a water coil (example)",
+            true,
+            Heater::WaterCoil,
+        ),
+        (
+            "ahu-electric-heater",
+            "Air handling unit with a two-stage electric heater (example)",
+            false,
+            Heater::Electric { stages: 2 },
+        ),
+    ] {
+        let got = ventilation_unit(&VentilationInput {
+            name: name.into(),
+            vfd,
+            heater,
+            ..VentilationInput::default()
+        })
+        .expect(id);
+        out.push((id, "ventilation-unit-configured", got.texts));
+    }
+    let got = water_treatment(&WaterTreatmentInput {
+        name: "Water treatment with backwash, dosing and UV (example)".into(),
+        ..WaterTreatmentInput::default()
+    })
+    .expect("treatment-skid");
+    out.push(("treatment-skid", "water-treatment-configured", got.texts));
+    out
+}
+
 #[test]
 fn kit_example_files_match_the_generator() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../addons/process-pumping/pack/data/examples");
     let update = std::env::var_os("UPDATE_KIT").is_some();
-    for (id, input) in inputs() {
-        let mut texts = pump_station(&input).expect(id).texts;
-        texts.example = texts.example.replace(
-            "id = \"pump-station-configured\"",
-            &format!("id = \"{id}\""),
-        );
+    for (id, generated, mut texts) in all() {
+        texts.example = texts
+            .example
+            .replace(&format!("id = \"{generated}\""), &format!("id = \"{id}\""));
         let dir = root.join(id);
         for (file, text) in [
             ("example.toml", &texts.example),

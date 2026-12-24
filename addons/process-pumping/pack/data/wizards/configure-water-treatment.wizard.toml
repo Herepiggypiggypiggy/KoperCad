@@ -1,0 +1,223 @@
+format = 1
+
+[wizard]
+id = "configure-water-treatment"
+title = "Water treatment configurator"
+generator = "generate.water_treatment"
+submit = "Create water treatment"
+help = "Draws a filter with automatic backwash and rinse, dosing pumps, a UV reactor and a sized cabinet. Sizes are planning values (estimate), not a verified design. UV dose and water chemistry are not calculated."
+
+[[field]]
+id = "flow_m3h"
+label = "Design flow"
+kind = "number"
+param = "flow_m3h"
+unit = "m3/h"
+min = 0.5
+max = 500
+step = 0.5
+default = 20
+section = "Filter"
+help = "Treated water in service."
+
+[[field]]
+id = "filter_rate_mh"
+label = "Filtration rate"
+kind = "number"
+param = "filter_rate_mh"
+unit = "m/h"
+min = 1
+max = 50
+step = 0.5
+default = 10
+section = "Filter"
+help = "Flow per square metre of filter bed. Sand filters often run at 5 to 15 (estimate); take the value of the filter medium."
+
+[[field]]
+id = "backwash_rate_mh"
+label = "Backwash rate"
+kind = "number"
+param = "backwash_rate_mh"
+unit = "m/h"
+min = 5
+max = 100
+step = 1
+default = 40
+section = "Filter"
+help = "Upward flow that lifts the filter bed, from the maker of the medium."
+
+[[field]]
+id = "backwash_min"
+label = "Backwash time"
+kind = "number"
+param = "backwash_min"
+unit = "min"
+min = 0.5
+max = 30
+step = 0.5
+default = 3
+section = "Filter"
+help = "Set in the controller."
+
+[[field]]
+id = "rinse_min"
+label = "Rinse time"
+kind = "number"
+param = "rinse_min"
+unit = "min"
+min = 0.5
+max = 30
+step = 0.5
+default = 2
+section = "Filter"
+help = "First water to the drain after a backwash."
+
+[[field]]
+id = "backwash_head_m"
+label = "Backwash pump head"
+kind = "number"
+param = "backwash_head_m"
+unit = "m"
+min = 1
+max = 60
+step = 0.5
+default = 10
+section = "Backwash pump"
+help = "Pipe, bed and nozzle losses plus the height."
+
+[[field]]
+id = "efficiency"
+label = "Backwash pump efficiency"
+kind = "number"
+param = "efficiency"
+min = 0.1
+max = 0.9
+step = 0.01
+default = 0.65
+section = "Backwash pump"
+help = "From the maker curve if you have it (estimate otherwise)."
+
+[[field]]
+id = "dosing_pumps"
+label = "Dosing pumps"
+kind = "number"
+param = "dosing_pumps"
+min = 0
+max = 2
+step = 1
+default = 2
+section = "Dosing"
+help = "They run in service only, and stop on an empty tank."
+
+[[field]]
+id = "dose_1_mg_l"
+label = "Pump 1: dose"
+kind = "number"
+param = "dose_1_mg_l"
+unit = "mg/l"
+min = 0.01
+max = 200
+step = 0.1
+default = 2
+section = "Dosing"
+help = "Active substance per litre of water."
+
+[[field]]
+id = "solution_1_g_l"
+label = "Pump 1: solution strength"
+kind = "number"
+param = "solution_1_g_l"
+unit = "g/l"
+min = 0.1
+max = 1000
+step = 1
+default = 10
+section = "Dosing"
+help = "Active substance per litre of solution."
+
+[[field]]
+id = "dose_2_mg_l"
+label = "Pump 2: dose"
+kind = "number"
+param = "dose_2_mg_l"
+unit = "mg/l"
+min = 0.01
+max = 200
+step = 0.1
+default = 2
+section = "Dosing"
+help = "Not used with fewer pumps."
+
+[[field]]
+id = "solution_2_g_l"
+label = "Pump 2: solution strength"
+kind = "number"
+param = "solution_2_g_l"
+unit = "g/l"
+min = 0.1
+max = 1000
+step = 1
+default = 10
+section = "Dosing"
+help = "Not used with fewer pumps."
+
+[[field]]
+id = "uv"
+label = "UV reactor"
+kind = "toggle"
+param = "uv"
+default = true
+section = "UV"
+help = "Service waits for the lamp and stops when it fails."
+
+[[field]]
+id = "uv_kw"
+label = "UV reactor power"
+kind = "number"
+param = "uv_kw"
+unit = "kW"
+min = 0.05
+max = 5
+step = 0.05
+default = 0.5
+section = "UV"
+help = "From the maker, for the wanted dose. The program does not calculate the dose."
+
+[[field]]
+id = "uv_volume_l"
+label = "UV chamber volume"
+kind = "number"
+param = "uv_volume_l"
+unit = "l"
+min = 0.5
+max = 1000
+step = 0.5
+default = 20
+section = "UV"
+help = "Gives the time the water spends in the chamber."
+
+[[field]]
+id = "cable_m"
+label = "Cable length to the skid"
+kind = "number"
+param = "cable_m"
+unit = "m"
+min = 1
+max = 500
+step = 1
+default = 10
+section = "Electrical"
+help = "Pumps, valves and field devices."
+
+[[field]]
+id = "short_circuit_ka"
+label = "Short-circuit current at the supply"
+kind = "number"
+param = "short_circuit_ka"
+unit = "kA"
+min = 1
+max = 100
+step = 1
+default = 10
+section = "Electrical"
+help = "Prospective value."
