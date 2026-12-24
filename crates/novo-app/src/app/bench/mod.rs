@@ -19,6 +19,7 @@
 //! project" stores them (one undo step) and the exports always use what the
 //! window shows.
 
+use novo_theme::kit::DragUi as _;
 use std::path::{Path, PathBuf};
 
 use eframe::egui;
@@ -1231,7 +1232,7 @@ fn ferrule_tab(
                 );
                 let mut total = size.total_mm.unwrap_or(0.0);
                 if ui
-                    .add(
+                    .add_drag(
                         egui::DragValue::new(&mut total)
                             .speed(0.5)
                             .range(0.0..=120.0)
