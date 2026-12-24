@@ -1519,7 +1519,11 @@ impl NovoApp {
             self.learn.record();
         }
         self.learn_keep_drawing();
-        self.learn_reveal();
+        // Not while the mouse is held: a step that ticks during a push of a button must not
+        // move the drawing under the person's hand (walk finding RW-93). It moves on release.
+        if !ctx.input(|i| i.pointer.any_down()) {
+            self.learn_reveal();
+        }
     }
 
     /// When a step opens: the readings taken and the log rows marked so far no longer count
