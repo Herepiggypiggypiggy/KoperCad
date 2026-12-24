@@ -36,13 +36,17 @@ fn checks(project: &Project) -> bool {
             .all(|p| p.severity == novo_checks::Severity::Info)
 }
 
-/// At least one safety function, and every one reaches its required level.
+/// At least one safety function, and every one has an input and an output
+/// block and reaches its required level.
 fn safety(project: &Project) -> bool {
     let functions = novo_checks::safety::functions(project);
     !functions.is_empty()
         && functions
             .iter()
-            .all(|f| novo_checks::safety::rate(project, f).met() == Some(true))
+            .all(|f| {
+                novo_checks::safety::missing_parts(f).is_empty()
+                    && novo_checks::safety::rate(project, f).met() == Some(true)
+            })
 }
 
 /// The first structure with a mounting plate, and whether its cabinet gate

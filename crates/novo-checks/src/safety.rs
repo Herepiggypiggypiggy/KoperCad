@@ -783,6 +783,22 @@ pub fn rate(project: &Project, f: &SafetyFunction) -> Rating {
     }
 }
 
+/// What a function lacks to be a chain from detection to action: it needs
+/// something that detects the demand and something that removes the hazard.
+/// A logic block is not required, since a hard-wired stop has none. Each
+/// text names the missing part and not the device that would fill it.
+pub fn missing_parts(f: &SafetyFunction) -> Vec<&'static str> {
+    let has = |role| f.blocks.iter().any(|b| b.role == role);
+    let mut out = Vec::new();
+    if !has(Role::Sensor) {
+        out.push("it has no input (sensor) block, so nothing in it detects the demand");
+    }
+    if !has(Role::Actuator) {
+        out.push("it has no output (actuator) block, so nothing in it removes the hazard");
+    }
+    out
+}
+
 /// Raises the safety Problems; silent when the project has no functions.
 pub(crate) fn run(cx: &Context<'_>, out: &mut Vec<Problem>) {
     if unreadable(cx.project) {
@@ -799,6 +815,13 @@ pub(crate) fn run(cx: &Context<'_>, out: &mut Vec<Problem>) {
                 ProblemKind::SafetyBinding,
                 Vec::new(),
                 format!("Safety function \"{}\": {why}, so it is not rated", f.name),
+            ));
+        }
+        for why in missing_parts(&f) {
+            out.push(Problem::new(
+                ProblemKind::SafetyBinding,
+                Vec::new(),
+                format!("Safety function \"{}\" is incomplete: {why}", f.name),
             ));
         }
         let mut devices: Vec<AnyId> = Vec::new();
