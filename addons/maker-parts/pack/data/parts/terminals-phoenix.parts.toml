@@ -1,0 +1,50 @@
+# Phoenix Contact screw terminals UT. Read from the maker's product PDFs.
+format = 1
+
+[[part]]
+manufacturer = "Phoenix Contact"
+order_number = "3044076"
+type_number = "UT 2,5"
+description = "Feed-through terminal block UT 2,5, screw, 2.5 mm2"
+letter_codes = ["X"]
+keywords = ["terminal", "feed-through", "ut", "screw"]
+data = { rated_cross_section_mm2 = 2.5 }
+sources = { rated_cross_section_mm2 = "maker_datasheet", connection_data = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Phoenix Contact product PDF of 3044076, page 2: https://www.phoenixcontact.com/gb/products/3044076/pdf No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.14, 4.0]
+torque_nm = [0.5, 0.6]
+strip_mm = 9.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.14, 4.0]
+torque_nm = [0.5, 0.6]
+strip_mm = 9.0
+
+[[part]]
+manufacturer = "Phoenix Contact"
+order_number = "3044092"
+type_number = "UT 2,5-PE"
+description = "Protective conductor terminal block UT 2,5-PE, screw, 2.5 mm2"
+letter_codes = ["X"]
+keywords = ["terminal", "pe", "earth", "ut", "screw"]
+data = { rated_cross_section_mm2 = 2.5 }
+sources = { rated_cross_section_mm2 = "estimated", connection_data = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Connection data read from the Phoenix Contact product PDF of 3044092, page 2: https://www.phoenixcontact.com/en-us/products/ground-terminal-block-ut-25-pe-3044092?type=pdf The rated cross-section is taken from the type name. No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.14, 4.0]
+torque_nm = [0.5, 0.6]
+strip_mm = 9.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.14, 4.0]
+torque_nm = [0.5, 0.6]
+strip_mm = 9.0

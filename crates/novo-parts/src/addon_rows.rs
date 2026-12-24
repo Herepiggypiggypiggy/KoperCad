@@ -27,6 +27,7 @@ use std::sync::RwLock;
 use serde::Deserialize;
 
 use crate::catalog::{Catalog, CatalogPart};
+use crate::pins::CONNECTION_SOURCE_KEY;
 use crate::schema::DataSource;
 
 /// The newest `format` this reader understands.
@@ -104,7 +105,11 @@ pub fn parse_parts_file(text: &str) -> Result<Vec<CatalogPart>, PartsFileError> 
         if part.dimensions.is_none() && part.dimensions_source != DataSource::Unknown {
             return Err(row("dimensions_source is given, but no dimensions".into()));
         }
-        if let Some(stray) = part.sources.keys().find(|k| !part.data.contains_key(*k)) {
+        // The connection data of the terminals has one source mark of its own.
+        let terminals = !part.terminals.is_empty();
+        if let Some(stray) = part.sources.keys().find(|k| {
+            !(part.data.contains_key(*k) || terminals && k.as_str() == CONNECTION_SOURCE_KEY)
+        }) {
             return Err(row(format!(
                 "a source is given for {stray}, which has no value"
             )));
@@ -175,6 +180,20 @@ provenance = { source = "authored", licence_note = "test" }
             "",
         );
         assert!(parse_parts_file(&no_size).is_err());
+    }
+
+    #[test]
+    fn terminals_may_say_where_their_connection_data_came_from() {
+        let text = GOOD.replace(
+            r#"poles = "typed" }"#,
+            r#"poles = "typed", connection_data = "maker_datasheet" }"#,
+        );
+        assert!(
+            parse_parts_file(&text).is_err(),
+            "no terminals, so nothing to mark"
+        );
+        let text = format!("{text}[[part.terminals]]\nname = \"1\"\nwire_mm2 = [0.14, 4.0]\n");
+        assert!(parse_parts_file(&text).is_ok());
     }
 
     #[test]
