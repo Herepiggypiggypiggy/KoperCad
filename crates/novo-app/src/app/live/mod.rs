@@ -1252,7 +1252,6 @@ struct CardOut {
     go_to: Option<PageId>,
     place_feed: bool,
     add_supply: bool,
-    held_now: bool,
     head_seen: f32,
     card_rect: Option<egui::Rect>,
     flag_click: Option<(novo_flags::FlagId, egui::Pos2)>,
@@ -2284,17 +2283,9 @@ impl NovoApp {
                 egui::Id::new(("panel", "live_card")),
             ));
         }
-        let held_now = self.wb.live.held.is_some();
-        // The Defects card stands under this one: while it is open this card does not get
-        // shorter either, so Inject and Repair stay under the pointer (R2B51-4).
-        let defects_open = self.wb.live.defects.open;
-        if !held_now && !defects_open {
-            self.wb.live.head_height = 0.0;
-        } else if self.wb.live.head_height == 0.0 {
-            self.wb.live.head_height = self.wb.live.head_last;
-        } else {
-            self.wb.live.head_height = self.wb.live.head_height.max(self.wb.live.head_last);
-        }
+        self.wb.live.head_height = self.wb.live.head_height.max(self.wb.live.head_last);
+        // The block above the Operate buttons only grows while Live runs (not just while a button
+        // is held), so Reset and the other buttons never move under the pointer (B5-56).
         let head_height = self.wb.live.head_height;
         let mut head_seen = 0.0_f32;
         let card = super::panel::Panel::new(
@@ -2558,7 +2549,6 @@ impl NovoApp {
             go_to,
             place_feed,
             add_supply,
-            held_now,
             head_seen,
             card_rect: card.map(|c| c.response.rect),
             flag_click,
@@ -2597,7 +2587,6 @@ impl NovoApp {
             go_to,
             place_feed,
             add_supply,
-            held_now,
             head_seen,
             card_rect,
             flag_click,
@@ -2616,9 +2605,7 @@ impl NovoApp {
             animating,
         } = hands;
         self.wb.live.head_last = head_seen;
-        if held_now {
-            self.wb.live.head_height = self.wb.live.head_height.max(head_seen);
-        }
+        self.wb.live.head_height = self.wb.live.head_height.max(head_seen);
         // The card floats over the sheet: tell the canvas how much of its edge it takes, so a
         // drawing fitted close sits beside it, not under it.
         if let Some(rect) = card_rect
