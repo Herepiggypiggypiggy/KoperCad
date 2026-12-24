@@ -8,6 +8,7 @@ use super::{Draft, FeederKind, LineupError, Part, cat, sizing};
 
 /// Breaker, two contactors, terminals and motor. Returns the cable tag, its cores and its shield
 /// cores.
+#[allow(clippy::needless_range_loop)] // `i` picks the pin, junction and terminal of one phase
 pub(super) fn power(
     s: &mut Draft,
     page: &str,
