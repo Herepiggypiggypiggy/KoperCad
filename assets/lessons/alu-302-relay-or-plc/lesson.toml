@@ -104,8 +104,8 @@ solve = [ { command = "sim.cogs" } ]
 
 [[step]]
 id = "add-examples"
-title = "Read the relay as a program"
-title_nl = "Lees het relais als programma"
+title = "Load the relay as a program"
+title_nl = "Laad het relais als programma"
 text = """
 The command Cogs: device behaviour opened a window titled Cogs. In it, press {ui:cogs.add_examples}. The list then holds safety-relay-2ch, the two-channel safety relay as a program. A real relay has such a program inside, fixed in the factory. Here it is a model you can read.
 """
