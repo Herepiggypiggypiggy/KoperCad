@@ -336,3 +336,42 @@ fn the_first_save_of_a_lesson_copy_takes_the_file_name() {
     assert!(d.app.name_and_save(&dir.path().join("My motor.kopercad")));
     assert_eq!(d.app.project_name().as_deref(), Some("My motor"));
 }
+
+fn symbol(d: &Drive, device: &str) -> novo_core::SymbolId {
+    let p = d.app.backend.document().unwrap().project();
+    let (found, _) = p
+        .symbols()
+        .filter_map(|s| {
+            let tag = p.device(s.device()?)?.tag.to_string();
+            tag.ends_with(device)
+                .then_some((s.id, s.pass_through.len()))
+        })
+        .find(|(_, poles)| *poles > 0)
+        .unwrap_or_else(|| panic!("{device} has no contact"));
+    found
+}
+
+/// A break at the coil terminal leaves the contacts before it closed and live (B7-54).
+#[test]
+fn a_break_at_the_coil_leaves_the_contacts_before_it_closed_and_live() {
+    let (_dir, mut d) = drive();
+    open_at(&mut d, "fault-start-dead", "try");
+    let (s1, f2) = (symbol(&d, "-S1"), symbol(&d, "-F2"));
+    let project = d.app.backend.document().unwrap().project().clone();
+    // Start held down.
+    d.app.wb.live.press(&project, s1, 0);
+    assert!(d.app.wb.live.poles.is_closed(f2, 0));
+    assert!(lit(&mut d, "-F2:95") && lit(&mut d, "-F2:96"));
+    assert!(!lit(&mut d, "-K1:A1"));
+}
+
+/// Clicking a contact to select it, as the step asks, does not also switch it (B7-54).
+#[test]
+fn a_click_in_a_select_step_leaves_the_contact_as_it_is() {
+    let (_dir, mut d) = drive();
+    open_at(&mut d, "fault-start-dead", "find");
+    let f2 = symbol(&d, "-F2");
+    d.app.live_pole_clicked(f2, 0, false);
+    d.frame();
+    assert!(d.app.wb.live.poles.is_closed(f2, 0));
+}

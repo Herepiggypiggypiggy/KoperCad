@@ -1586,6 +1586,15 @@ impl NovoApp {
         }
     }
 
+    /// Whether the open lesson step is ticked by selecting a device.
+    pub(in crate::app) fn learn_asks_to_select(&self) -> bool {
+        self.learn
+            .run
+            .as_ref()
+            .and_then(|r| r.step())
+            .is_some_and(|s| matches!(s.expect, Some(novo_learn::Check::Selected(_))))
+    }
+
     /// Puts the `plant` faults of the steps that opened into the live circuit, in order,
     /// once each: a fault the learner repaired stays repaired, and a step skipped before a
     /// frame saw it still plants.
