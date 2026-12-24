@@ -14,7 +14,7 @@ minutes = 9
 topics = ["macro", "reuse", "library", "feeder"]
 needs = ["alu-322-duplicate-a-starter"]
 next = ["alu-323-two-faults"]
-project = "@example:template-motor-control-centre"
+project = "project.json"
 finished = "finished.json"
 page = "Feeder 1"
 

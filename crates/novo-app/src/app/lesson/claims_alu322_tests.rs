@@ -111,13 +111,18 @@ fn alu_322_template_start_quotes_the_motor_control_centre_template() {
 fn alu_322_duplicate_a_starter_starts_from_one_starter_in_section_f4() {
     let doc = build("template-motor-control-centre");
     let project = doc.project();
-    // "Section +F4 has one starter: -Q1, -K1, -M1"; the copy takes -K2.
+    // "Section +F4 has one starter: -Q1, -K1, -M1, with -S1 and -S2"; the copy takes -K2.
     let f4: Vec<String> = project
         .devices()
         .map(|d| d.tag.to_string())
         .filter(|t| t.starts_with("=MCC+F4-"))
         .collect();
-    assert_eq!(f4.len(), 3, "{f4:?}");
+    assert_eq!(f4.len(), 5, "{f4:?}");
+    for short in ["S1", "S2"] {
+        assert!(has_tag(project, &format!("=MCC+F4-{short}")), "{short}");
+    }
+    // "the duplicate step ticks at 28 devices": the template alone stays below it.
+    assert_eq!(project.devices().count(), 25);
     assert!(!has_tag(project, "=MCC+F4-K2"));
     assert_eq!(project.pages().count(), 6);
 }

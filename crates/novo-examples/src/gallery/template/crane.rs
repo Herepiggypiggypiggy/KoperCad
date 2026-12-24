@@ -16,6 +16,9 @@ use novo_core::{
 use novo_parts::circuit_library;
 use novo_reports::{GeneratedPageSpec, add_generated_pages, front_keys};
 
+use super::supply::{Mains, Page as Sheet};
+use crate::gallery::kit::Kit;
+
 /// What a project from this template is called until it is renamed.
 pub const CRANE_TEMPLATE_NAME: &str = "New crane project";
 
@@ -166,45 +169,47 @@ pub fn build_crane_template_on(
                 p.title = title.into();
                 p.structure = tag(structure);
             })?;
-            circuits.place(tx, page, circuit)
+            circuits.place(tx, page, circuit)?;
+            Ok::<_, ModelError>(page)
         };
-        add(
+        let supply = add(
             tx,
             "1",
             "Incoming supply and control transformer",
             "=CRN+GIR+DST",
             SUPPLY_CIRCUIT,
         )?;
-        add(
+        let main = add(
             tx,
             "2",
             "Main contactor and emergency stop",
             "=CRN+GIR+MCC",
             ESTOP_CIRCUIT,
         )?;
-        add(
+        let mut motions = vec![(add(
             tx,
             "3",
             "Bridge travel",
             "=CRN+GIR+MCC",
             options.travel_circuit(),
-        )?;
-        add(
+        )?, options.travel_drive)];
+        motions.push((add(
             tx,
             "4",
             "Crab travel",
             "=CRN+GIR+MCC",
             options.travel_circuit(),
-        )?;
+        )?, options.travel_drive));
         for unit in 1..=units {
-            add(
+            motions.push((add(
                 tx,
                 &(4 + u32::from(unit)).to_string(),
                 &format!("Hoist unit {unit}"),
                 &format!("=CRN+HU{unit}+CTL"),
                 options.hoist_circuit(),
-            )?;
+            )?, options.hoist_drive));
         }
+        connect_supply(tx, supply, main, &motions)?;
         // The cover pages open the set (page 00, ahead of the drawing).
         add_generated_pages(
             tx,
@@ -243,6 +248,111 @@ pub fn build_crane_template_on(
         })
     })?;
     Ok(changes)
+}
+
+/// The mains into the crane and the connections between its pages: the transformer on two
+/// phases, the main switch on all three, and behind the main contactor the motion pages. Their
+/// control is fed through the main contactor's contact, so the emergency stop takes it too.
+fn connect_supply(
+    tx: &mut Tx<'_>,
+    supply: novo_core::PageId,
+    main: novo_core::PageId,
+    motions: &[(novo_core::PageId, Drive)],
+) -> ModelResult<()> {
+    const CONTROL: &str = "CRANE-48V";
+    const RETURN: &str = "CRANE-0V";
+    const RELEASED: &str = "CRANE-48V-MAIN";
+    const BEHIND: [&str; 3] = ["CRANE-L1", "CRANE-L2", "CRANE-L3"];
+    let mains = Mains::add(tx)?;
+    let mut kit = Kit::new(tx, supply);
+    let mut sheet = Sheet {
+        kit: &mut kit,
+        page: supply,
+    };
+    sheet.phase(&mains, 0, "", "fuse_2p", "1")?;
+    sheet.phase(&mains, 1, "", "fuse_2p", "3")?;
+    sheet.to_below(RETURN, "", "transformer_1ph_coil", "L-")?;
+    sheet.to_below(CONTROL, "", "mcb_1p", "2")?;
+
+    kit.on(main);
+    let mut sheet = Sheet {
+        kit: &mut kit,
+        page: main,
+    };
+    for (i, (up, down)) in [("1", "2"), ("3", "4"), ("5", "6")].into_iter().enumerate() {
+        sheet.phase(&mains, i, "", "main_switch_3p", up)?;
+        sheet.to_below(BEHIND[i], "", "main_3p", down)?;
+    }
+    sheet.from_above(CONTROL, "", "mcb_1p", "1")?;
+    sheet.to_below(RETURN, "", "coils/contactor", "A2")?;
+    sheet.to_below(RETURN, "", "lamp_green", "X2")?;
+    // Behind the main contactor's auxiliary contact 23-24, beside the lamp it also feeds: the node is
+    // live exactly while the contactor is in.
+    let contact = sheet.pin("", "contacts/no", "24")?;
+    let released = sheet
+        .kit
+        .ip(RELEASED, (contact.2.x + 24.0, contact.2.y + 12.0), false);
+    sheet.kit.wire_via(
+        (released, "1"),
+        (contact.0, "24"),
+        &[(contact.2.x + 24.0, contact.2.y)],
+    );
+
+    for &(page, drive) in motions {
+        kit.on(page);
+        let mut sheet = Sheet {
+            kit: &mut kit,
+            page,
+        };
+        for (i, name) in ["1", "3", "5"].into_iter().enumerate() {
+            sheet
+                .from_above(BEHIND[i], "", "protection/mcb_3p", name)
+                .or_else(|_| sheet.from_above(BEHIND[i], "", "motor_protection_breaker", name))?;
+        }
+        sheet.earth(&mains, "", "terminal_pe", "1")?;
+        match drive {
+            Drive::Frequency => {
+                // The brake contactor's supply, the converter's ready contact and the two coils.
+                sheet.from_above(BEHIND[0], "", "main_2p", "1")?;
+                sheet.from_above(BEHIND[1], "", "main_2p", "3")?;
+                sheet.from_above(RELEASED, "", "device_pin", "RA")?;
+                let project = sheet.kit.tx().project();
+                let coils: Vec<(String, Vec<String>)> = project
+                    .symbols()
+                    .filter(|s| s.page == page && s.symbol.0.ends_with("coils/contactor"))
+                    .filter_map(|s| {
+                        let tag = project.device(s.device()?)?.tag.to_string();
+                        let open = s
+                            .pins
+                            .iter()
+                            .enumerate()
+                            .filter(|(i, _)| {
+                                let e = novo_core::Endpoint::pin(s.id, *i as u16);
+                                !project.wires().any(|w| w.from == e || w.to == e)
+                            })
+                            .map(|(_, p)| p.name.clone())
+                            .collect();
+                        Some((tag, open))
+                    })
+                    .collect();
+                for (tag, open) in coils {
+                    for name in open {
+                        if name == "A1" {
+                            sheet.from_above(RELEASED, &tag, "coils/contactor", &name)?;
+                        } else {
+                            sheet.to_below(RETURN, &tag, "coils/contactor", &name)?;
+                        }
+                    }
+                }
+            }
+            Drive::TwoSpeed => {
+                sheet.from_above(RELEASED, "", "mcb_1p", "1")?;
+                sheet.from_above(RETURN, "", "terminal_n", "1")?;
+            }
+        }
+    }
+    novo_numbering::number_new_wires(tx)?;
+    Ok(())
 }
 
 /// The circuits of the standard library by name, each adopted into the

@@ -200,7 +200,7 @@ impl NovoApp {
         self.open_built(
             super::template::crane::CRANE_TEMPLATE_NAME,
             |doc| super::template::crane::build_crane_template_on(doc, &today, options),
-            "New crane project. Each page carries a circuit; the open points in Issues are where you connect the supply. Cover pages: Project settings > Project information.",
+            "New crane project. The mains supply and the circuits are connected, so it runs in the live view; set the ratings in Issues. Cover pages: Project settings > Project information.",
             false,
         );
     }
@@ -247,7 +247,7 @@ impl NovoApp {
                 changes.merge(&more);
                 Ok(changes)
             },
-            "New crane project, sized from your answers. The sizing is an estimate: see the window and the property crane.config.report. Each page carries a circuit; the open points in Issues are where you connect the supply.",
+            "New crane project, sized from your answers. The sizing is an estimate: see the window and the property crane.config.report. The mains supply and the circuits are connected, so it runs in the live view.",
             false,
         );
         self.wb.addons.sizing_title = None;
@@ -419,7 +419,7 @@ impl NovoApp {
         self.open_built(
             options.plant.project_name(),
             |doc| super::template::plants::build_plant_template_on(doc, &today, options),
-            "New project. Each page carries a circuit; the open points in Issues are where you connect the supply and the control. Cover pages: Project settings > Project information.",
+            "New project. The mains supply and the control are connected, so it runs in the live view. Cover pages: Project settings > Project information.",
             false,
         );
     }
