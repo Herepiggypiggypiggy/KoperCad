@@ -1,0 +1,15 @@
+@title Import: insert pages and page templates are listed under Projects (1366x768)
+@area Import
+@sizes 1366x768
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text "import..."
+wait 8
+key Enter
+wait 15
+expect "Insert pages"
+expect "Page templates"
+shot 01-import
+check_layout
