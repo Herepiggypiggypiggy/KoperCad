@@ -291,6 +291,67 @@ pub fn plan_cabinet_choice(
     request: &novo_layout::sizing::SizingRequest,
     only: Option<&str>,
 ) -> ModelResult<()> {
+    let size = match only {
+        Some(name) => Some(name.to_string()),
+        None => size_with_pilots_on_the_plate(tx.project(), cab, request)?,
+    };
+    size_cabinet(tx, cab, request, size.as_deref())?;
+    Ok(())
+}
+
+/// The box an example keeps when its operator devices go on the door: the size they would take on
+/// the plate. Sized for the plate alone, several examples shrank into hotter, closer-wired boxes.
+/// `None` when the cabinet has no such devices, so there is nothing to hold the size up.
+fn size_with_pilots_on_the_plate(
+    project: &novo_core::Project,
+    cab: StructureId,
+    request: &novo_layout::sizing::SizingRequest,
+) -> ModelResult<Option<String>> {
+    let Some(location) = project
+        .structures()
+        .find(|s| s.id == cab)
+        .map(|s| s.tag.location.clone())
+    else {
+        return Ok(None);
+    };
+    let pilots: Vec<_> = project
+        .devices()
+        .filter(|d| {
+            d.tag.location == location
+                && matches!(
+                    d.tag.letter_code().to_ascii_uppercase().as_str(),
+                    "S" | "H" | "P"
+                )
+                && novo_layout::site::stated_site(project, d).is_none()
+        })
+        .map(|d| d.id)
+        .collect();
+    if pilots.is_empty() {
+        return Ok(None);
+    }
+    let mut doc = novo_core::Document::new(project.clone());
+    let mut size = None;
+    doc.transact("Box size", |t| {
+        for pilot in &pilots {
+            t.set_property(
+                *pilot,
+                novo_layout::site::SITE_KEY,
+                Some(novo_core::Value::Text("plate".into())),
+            )?;
+        }
+        size = size_cabinet(t, cab, request, None)?;
+        Ok(())
+    })?;
+    Ok(size)
+}
+
+/// Sizes the cabinet and places its devices; returns the name of the size taken.
+fn size_cabinet(
+    tx: &mut Tx<'_>,
+    cab: StructureId,
+    request: &novo_layout::sizing::SizingRequest,
+    only: Option<&str>,
+) -> ModelResult<Option<String>> {
     // The enclosure is the smallest stock size that holds the devices with their gaps, 20 percent
     // for ducts and 20 percent spare room (a planning rule, see `novo_layout::fit`), with the
     // door and front room the cabinet was prepared with.
@@ -344,7 +405,7 @@ pub fn plan_cabinet_choice(
             Cooled::Impossible => false,
         }
     };
-    novo_layout::fit::size_and_place_judged(
+    let fitted = novo_layout::fit::size_and_place_judged(
         tx,
         cab,
         &catalog,
@@ -364,7 +425,7 @@ pub fn plan_cabinet_choice(
         setup.openings = openings;
         tx.set_heat_setup(cab, setup)?;
     }
-    Ok(())
+    Ok(fitted.enclosure)
 }
 
 /// Moves a door device that touches something behind it with the door closed to the nearest free
