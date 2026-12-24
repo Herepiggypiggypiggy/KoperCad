@@ -965,6 +965,7 @@ pub fn apply(tx: &mut Tx<'_>, fix: &Fix) -> Result<String> {
 /// How much farther from a duct than the nearest free place a new hinge loop is still tried.
 const LOOP_SLACK_MM: f64 = 60.0;
 const LOOP_TRIES: usize = 12;
+const LOOP_DIA_MM: f64 = 40.0;
 
 /// A second (or third) hinge loop for `class`, at least the planning distance from the loops
 /// the door has, both on the plate and on the door.
@@ -978,11 +979,8 @@ fn add_hinge_loop(tx: &mut Tx<'_>, plate: u64, class: EmcClass) -> Result<String
     let layout = novo_layout::model::load(tx.project(), id)
         .ok_or_else(|| refuse("the cabinet has no mounting plate".to_owned()))?;
     let loops: Vec<&HingeLoop> = report.loops.iter().filter(|l| l.plate == plate).collect();
-    if loops.is_empty() {
-        return Err(refuse(
-            "the door has no wiring opening yet: add the first hinge loop by hand".to_owned(),
-        ));
-    }
+    // The door's first loop takes every class: it is a plain way across.
+    let first = loops.is_empty();
     // Far enough from every loop for every class that will not be in the new one.
     let need = EmcClass::ALL
         .into_iter()
@@ -994,7 +992,7 @@ fn add_hinge_loop(tx: &mut Tx<'_>, plate: u64, class: EmcClass) -> Result<String
         })
         .map(|other| params.distance_mm(class, other))
         .fold(0.0, f64::max);
-    let dia = loops[0].dia_mm;
+    let dia = loops.first().map_or(LOOP_DIA_MM, |l| l.dia_mm);
     let apart = |x: f64, y: f64, door: bool| {
         loops.iter().all(|l| {
             let at = if door { l.at_door } else { l.at_plate };
@@ -1033,7 +1031,10 @@ fn add_hinge_loop(tx: &mut Tx<'_>, plate: u64, class: EmcClass) -> Result<String
     let on_door: Vec<(f64, f64)> = layout
         .placements
         .iter()
-        .filter(|p| movers.contains(&p.id) && layout.off_plate.contains_key(&p.id))
+        .filter(|p| {
+            (first || movers.contains(&p.id))
+                && layout.off_plate.get(&p.id).is_some_and(|s| s == "door")
+        })
         .map(|p| (p.x + p.size.width / 2.0, p.y + p.size.height / 2.0))
         .collect();
     let k = on_door.len().max(1) as f64;
@@ -1074,10 +1075,15 @@ fn add_hinge_loop(tx: &mut Tx<'_>, plate: u64, class: EmcClass) -> Result<String
             )?;
         }
     }
-    let mut name = format!("loop-{}", class.id());
+    let stem = if first {
+        "hinge".to_owned()
+    } else {
+        format!("loop-{}", class.id())
+    };
+    let mut name = stem.clone();
     let mut n = 2;
     while layout.openings.iter().any(|o| o.name == name) {
-        name = format!("loop-{}-{n}", class.id());
+        name = format!("{stem}-{n}");
         n += 1;
     }
     let mut new = Opening {
@@ -1092,8 +1098,11 @@ fn add_hinge_loop(tx: &mut Tx<'_>, plate: u64, class: EmcClass) -> Result<String
             x: ex,
             y: ey,
         }),
-        carries: vec![class.id().to_owned()],
+        carries: Vec::new(),
     };
+    if !first {
+        new.carries.push(class.id().to_owned());
+    }
     let key = novo_layout::openings::key(&new.name);
     // The loom runs from the opening, so its place decides which wires it lies beside: the one
     // with the lowest wiring separation score is taken.
@@ -1114,6 +1123,9 @@ fn add_hinge_loop(tx: &mut Tx<'_>, plate: u64, class: EmcClass) -> Result<String
         (new.x, new.y) = at;
     }
     tx.set_property(id, key, Some(Value::Text(new.text())))?;
+    if first {
+        return Ok("Added the hinge loop to the door: the wires to the door devices run through it. Print the wire list, cut list and drilling plan again".to_owned());
+    }
     Ok(format!(
         "Added the hinge loop {} for {} wires, at least {} mm from the other. The wires are routed again, so cut lengths change, and the opening is drilled anew: print the wire list, cut list and drilling plan again",
         new.name,
