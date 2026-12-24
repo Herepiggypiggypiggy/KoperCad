@@ -13,7 +13,6 @@ use super::{Level, NovoApp};
 
 mod bench_ui;
 pub(in crate::app) mod card;
-mod bench_ui;
 mod cpu;
 mod link;
 pub(in crate::app) mod list;
