@@ -46,12 +46,13 @@ key Enter
 wait 25
 shot 05-supply
 note step 5 supply reading (auto-advanced after the tick)
+wait 80
 click_text "Next"
-wait 4
+wait 60
 note step 6 marks
 shot 06-marks
 click_text "Next"
-wait 4
+wait 60
 note step 7 compare the branches
 shot 07-compare
 click_text "Next"
