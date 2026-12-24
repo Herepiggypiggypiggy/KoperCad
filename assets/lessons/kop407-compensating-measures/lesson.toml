@@ -79,14 +79,14 @@ pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
 options = [
-  "Yes, a sign is a recognised measure",
+  "Yes, a warning sign is a recognised measure, so it can take the place of the safeguard that was removed",
   "No: information is the weakest kind and cannot stand in for a safeguard",
-  "Yes, if the sign is in two languages",
+  "Yes, as long as the sign is in two languages and the operators have signed that they read and understood it",
 ]
 options_nl = [
-  "Ja, een bord is een erkende maatregel",
+  "Ja, een waarschuwingsbord is een erkende maatregel en kan dus de plaats van de verwijderde beveiliging innemen",
   "Nee: informatie is de zwakste soort en kan een beveiliging niet vervangen",
-  "Ja, als het bord tweetalig is",
+  "Ja, zolang het bord tweetalig is en de bedieners hebben getekend dat ze het gelezen en begrepen hebben",
 ]
 answer = 1
 why = "Risk reduction goes in a fixed order: remove the hazard by design, then safeguard against it, and only then inform about what is left. Training and warnings depend on people doing the right thing, so they weigh less than a technical measure. Compensate with a measure of the same kind or a stronger one."

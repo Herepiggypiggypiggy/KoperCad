@@ -322,3 +322,76 @@ fn pressure_switches_start_and_stop_a_booster() {
         ],
     );
 }
+
+/// With one pump's selector at off (service), the others must run at once, in every scheme.
+#[test]
+fn a_pump_switched_off_never_delays_the_others() {
+    use live::{coil, op, walk};
+    let (dry, start, stop, high) = ("=PS+FLD-B1", "=PS+FLD-B2", "=PS+FLD-B3", "=PS+FLD-B4");
+    for (duty, standby) in [(1, 1), (2, 1), (3, 1), (2, 2)] {
+        let (_, doc) = station(duty, standby, false);
+        let total = duty + standby;
+        for off in 0..total {
+            let mut steps = vec![op(0.2, dry, true), op(0.2, stop, true)];
+            for i in (0..total).filter(|&i| i != off) {
+                steps.push(op(0.0, &format!("=PS+CAB-S1{}2", i + 1), true));
+            }
+            // Three fillings, so the lead comes round to every position.
+            for (cycle, t0) in [1.0, 3.0, 5.0].into_iter().enumerate() {
+                let running = |need: usize| -> Vec<usize> {
+                    (0..total)
+                        .map(|k| (cycle % total + k) % total)
+                        .filter(|&i| i != off)
+                        .take(need)
+                        .collect()
+                };
+                let mut expect = |t: f64, need: usize, note: &str| {
+                    let on = running(need);
+                    for i in 0..total {
+                        let note = format!("{duty}+{standby}, pump {} off: {note}", off + 1);
+                        steps.push(coil(
+                            t,
+                            &format!("=PS+CAB-K1{}", i + 1),
+                            on.contains(&i),
+                            &note,
+                        ));
+                    }
+                };
+                expect(t0 + 0.4, 1, "start level");
+                expect(t0 + 0.8, duty, "high level");
+                expect(t0 + 1.6, 0, "stop level");
+                steps.push(op(t0, start, true));
+                steps.push(op(t0 + 0.6, high, true));
+                for float in [start, high, stop] {
+                    steps.push(op(t0 + 1.2, float, false));
+                }
+                steps.push(op(t0 + 1.8, stop, true));
+            }
+            steps.sort_by(|a, b| a.t.total_cmp(&b.t));
+            walk(&doc, steps);
+        }
+    }
+}
+
+#[test]
+fn switching_off_the_running_pump_hands_over_at_once() {
+    use live::{coil, op, walk};
+    let (_, doc) = booster();
+    let inlet = "=PS+FLD-B1";
+    walk(
+        &doc,
+        vec![
+            op(0.0, AUTO1, true),
+            op(0.0, AUTO2, true),
+            op(0.2, inlet, true),
+            coil(0.6, K1, true, "pump 1 leads"),
+            op(0.8, AUTO1, false),
+            coil(1.2, K1, false, "switched off"),
+            coil(1.2, K2, true, "pump 2 takes over at once"),
+            op(1.4, AUTO1, true),
+            op(1.6, AUTO2, false),
+            coil(2.0, K1, true, "and back"),
+            coil(2.0, K2, false, "switched off"),
+        ],
+    );
+}
