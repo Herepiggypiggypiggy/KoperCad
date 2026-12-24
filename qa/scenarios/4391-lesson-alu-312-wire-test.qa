@@ -37,6 +37,7 @@ shot 04-count-card
 wait 12
 shot 04-count-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 5 expected
@@ -85,6 +86,7 @@ shot 09-list-card
 wait 12
 shot 09-list-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 10 pdf
@@ -101,6 +103,7 @@ shot 11-done-card
 wait 12
 shot 11-done-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 shot 99-finished

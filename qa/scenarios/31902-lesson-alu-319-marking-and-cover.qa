@@ -33,6 +33,7 @@ shot 03-fill-card
 wait 12
 shot 03-fill-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 4 what-is-required
@@ -61,6 +62,7 @@ shot 06-pick-front-card
 wait 12
 shot 06-pick-front-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 7 add-front
@@ -81,6 +83,7 @@ shot 08-cover-card
 wait 12
 shot 08-cover-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 9 done
