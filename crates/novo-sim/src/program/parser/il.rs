@@ -13,9 +13,9 @@
 //! it, and it is written to a hidden variable before anything that has an effect (a store, a call,
 //! a jump), so later instructions read the value the accumulator had, not the variable as it is
 //! by then. Supported: LD LDN ST STN S R AND OR XOR (and the N forms), NOT, ADD SUB MUL DIV MOD,
-//! GT GE EQ NE LE LT, JMP JMPC JMPCN (forward, to a label in the same group), CAL CALC CALCN with
-//! `name(args)`, RET RETC RETCN, and parenthesised operators `AND( ... )`. Backward jumps are
-//! refused: a loop is written with WHILE.
+//! GT GE EQ NE LE LT, JMP JMPC JMPCN (to a label in the same group; a jump back makes a loop that the scan watchdog ends), CAL CALC CALCN with
+//! `name(args)`, RET RETC RETCN, and parenthesised operators `AND( ... )`. A jump back to a label makes a loop;
+//! one jump back per label, and the scan watchdog stops a loop that never ends.
 
 use std::collections::HashMap;
 
@@ -121,7 +121,7 @@ impl Parser<'_> {
             stack: Vec::new(),
         };
         let len = instrs.len();
-        let stmts = self.il_range(&instrs, 0, len, &mut acc)?;
+        let stmts = self.il_range(&instrs, 0, len, &mut acc, None)?;
         out.extend(stmts);
         if !acc.stack.is_empty() {
             return self.err("an `(` of the instruction list is never closed with `)`");
@@ -337,11 +337,51 @@ impl Parser<'_> {
         lo: usize,
         hi: usize,
         acc: &mut Acc,
+        // The instruction that starts the loop being compiled: its label is not a loop again.
+        no_loop: Option<usize>,
     ) -> Res<Vec<Stmt>> {
         let mut out = Vec::new();
         let mut i = lo;
         while i < hi {
             let ins = &instrs[i];
+            if let Some(label) = ins.label.as_deref()
+                && no_loop != Some(i)
+                && let Some(j) = (i + 1..hi).rev().find(|&j| {
+                    instrs[j].op.starts_with("JMP") && self.il_jump_label(&instrs[j]) == label
+                })
+            {
+                // A backward jump: the group from the label to the jump is a loop that goes
+                // round again while the jump is taken. The scan watchdog still ends it.
+                self.il_commit(acc, ins.line, &mut out)?;
+                let again = self.hidden(VarType::Elem(DataType::Bool));
+                out.push(self.stmt(
+                    ins.line,
+                    StmtKind::Assign(Target::Var(again), Expr::Lit(Value::Bool(true))),
+                ));
+                let mut body = self.il_range(instrs, i, j, acc, Some(i))?;
+                let jump = &instrs[j];
+                self.il_commit(acc, jump.line, &mut body)?;
+                let cond = match (jump.op.as_str(), acc.cur.clone()) {
+                    ("JMP", _) => Expr::Lit(Value::Bool(true)),
+                    ("JMPC", Some(c)) => c,
+                    ("JMPCN", Some(c)) => Expr::Unary(UnOp::Not, Box::new(c)),
+                    _ => {
+                        return self.err(format!("line {}: `{}` needs LD first", jump.line, jump.op));
+                    }
+                };
+                body.insert(
+                    0,
+                    self.stmt(
+                        jump.line,
+                        StmtKind::Assign(Target::Var(again), Expr::Lit(Value::Bool(false))),
+                    ),
+                );
+                body.push(self.stmt(jump.line, StmtKind::Assign(Target::Var(again), cond)));
+                out.push(self.stmt(jump.line, StmtKind::While(Expr::Var(again), body)));
+                // After the loop the accumulator holds what it held when the jump fell through.
+                i = j + 1;
+                continue;
+            }
             if ins.op.starts_with("JMP") {
                 let Some(Expr::Lit(Value::Int(n))) = &ins.operand else {
                     unreachable!("a jump carries its label number");
@@ -360,7 +400,8 @@ impl Parser<'_> {
                 };
                 if k <= i {
                     return self.err(format!(
-                        "line {}: `{}` jumps back to `{target}`; use WHILE for a loop",
+                        "line {}: `{}` jumps back to `{target}`, which another jump back to it \
+                         or an enclosing jump already uses; a label takes one jump back",
                         ins.line, ins.op
                     ));
                 }
@@ -382,7 +423,7 @@ impl Parser<'_> {
                 let skip = self.hidden(VarType::Elem(DataType::Bool));
                 out.push(self.stmt(ins.line, StmtKind::Assign(Target::Var(skip), cond)));
                 let before = acc.cur.clone();
-                let mut inner = self.il_range(instrs, i + 1, k, acc)?;
+                let mut inner = self.il_range(instrs, i + 1, k, acc, None)?;
                 // Whichever way the program went, a later instruction reads the same hidden
                 // variable; when the group left something of another type there, the
                 // accumulator is undefined after the label and the next LD reloads it.
@@ -410,6 +451,18 @@ impl Parser<'_> {
             i += 1;
         }
         Ok(out)
+    }
+
+    /// The lower-case label a jump names.
+    fn il_jump_label(&self, ins: &Instr) -> String {
+        let Some(Expr::Lit(Value::Int(n))) = &ins.operand else {
+            return String::new();
+        };
+        self.il_labels
+            .iter()
+            .find(|(_, v)| **v == *n)
+            .map(|(k, _)| k.clone())
+            .unwrap_or_default()
     }
 
     fn il_one(&mut self, ins: &Instr, acc: &mut Acc, out: &mut Vec<Stmt>) -> Res<()> {
