@@ -257,6 +257,8 @@ impl NovoApp {
                 // the Cabinet tab) goes back to the plate drawing.
                 if self.workspace() == workspace::Workspace::Cabinet {
                     self.cabinet.table = false;
+                } else if self.workspace() == workspace::Workspace::Schematic {
+                    self.cabinet_follow_schematic();
                 }
                 self.switch_workspace(workspace::Workspace::Cabinet);
             }

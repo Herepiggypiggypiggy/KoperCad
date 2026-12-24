@@ -481,6 +481,12 @@ impl NovoApp {
         self.wb.reports = Default::default();
         // Row counts are keyed by revision, which two projects can share.
         self.reports_view.forget_counts();
+        // Heat is switched on for the project it was asked for: another one starts with it
+        // off, so no panel opens and no run starts by itself (B7-78).
+        self.cabinet.heat.on = false;
+        // The same for the EMC layer and its chips: a lesson's "Click EMC" must switch it on.
+        self.cabinet.emc = Default::default();
+        self.view3d.emc = Default::default();
         // The openings of the Heat panel belong to the project's enclosure.
         self.cabinet.heat.settings.load(Vec::new(), None);
         self.cabinet.heat.settings.stored = None;
