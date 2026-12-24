@@ -543,7 +543,7 @@ fn branch_currents(
                 // One phase: the same typical efficiency and power factor.
                 let (eta, cos) = (typical_efficiency(p), typical_cos_phi(p));
                 (facts_voltage > 0.0 && eta > 0.0 && cos > 0.0)
-                    .then(|| p * 1000.0 / (facts_voltage * eta * cos))
+                    .then_some(p * 1000.0 / (facts_voltage * eta * cos))
             } else if three_phase {
                 Some(p * 1000.0 / (3.0_f64.sqrt() * facts_voltage))
             } else {
