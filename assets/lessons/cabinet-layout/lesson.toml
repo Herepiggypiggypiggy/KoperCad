@@ -146,16 +146,16 @@ point = { ui = "cabinet.problems" }
 
 [[step]]
 id = "undo"
-how = ["Press {key:edit.undo}.", "-K1 is back in the Unplaced list and the orange outline is gone."]
-how_nl = ["Druk op {key:edit.undo}.", "-K1 staat weer in de lijst Unplaced en de oranje rand is weg."]
+how = ["Press {key:edit.undo}. If you moved -K1 after dropping it, press it once more for each move.", "-K1 is back in the Unplaced list and the orange outline is gone."]
+how_nl = ["Druk op {key:edit.undo}. Heb je -K1 na het neerzetten verschoven, druk dan voor elke verschuiving nog een keer.", "-K1 staat weer in de lijst Unplaced en de oranje rand is weg."]
 title = "Take it back"
 title_nl = "Maak het ongedaan"
 text = """
-Press {key:edit.undo}. The drop of **-K1** is undone: it returns to the Unplaced list and the orange outline is gone.
+Press {key:edit.undo} until **-K1** is back in the Unplaced list and the orange outline is gone. One press undoes the drop; every time you moved **-K1** afterwards takes one press more.
 Every drop, move, turn, removal and Place all is one undo step.
 """
 text_nl = """
-Druk op {key:edit.undo}. Het neerzetten van **-K1** wordt ongedaan gemaakt: het staat weer in de lijst Unplaced en de oranje rand is weg.
+Druk op {key:edit.undo} tot **-K1** weer in de lijst Unplaced staat en de oranje rand weg is. Eén keer drukken maakt het neerzetten ongedaan; elke keer dat je **-K1** daarna verschoof kost een druk extra.
 Elke drop, verplaatsing, draaiing, verwijdering en Place all is één stap om ongedaan te maken.
 """
 point = { ui = "cabinet.canvas" }

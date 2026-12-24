@@ -68,6 +68,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `calc.tab.sccr`: {ui:calc.tab.sccr} shows **Panel SCCR tab**
 - `calc.tab.starters`: {ui:calc.tab.starters} shows **Motor starters tab**
 - `cogs.add_examples`: {ui:cogs.add_examples} shows **Add examples**
+- `cogs.allow`: {ui:cogs.allow} shows **Allow**
 - `cogs.import`: {ui:cogs.import} shows **Import…**
 - `commissioning.fail`: {ui:commissioning.fail} shows **Fail button**
 - `commissioning.field_export`: {ui:commissioning.field_export} shows **Export field results item**
@@ -213,6 +214,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `pages.form`: {ui:pages.form} shows **New pages window**
 - `palette.button`: {ui:palette.button} shows **Search or run**
 - `palette.field`: {ui:palette.field} shows **Command field**
+- `parts.gap_price`: {ui:parts.gap_price} shows **Price gap chip**
 - `parts.quality_chips`: {ui:parts.quality_chips} shows **Gaps chips**
 - `parts.tab_duplicates`: {ui:parts.tab_duplicates} shows **Duplicates tab**
 - `parts.tab_parts`: {ui:parts.tab_parts} shows **Parts tab**
@@ -380,6 +382,7 @@ For `expect = { signal = "name" }`; raised where a key does not pass through a c
 - `commissioning_failed`
 - `device_rename_started`
 - `dol_starter_placed`
+- `labels_csv_exported`
 - `live_reset`
 - `live_why_asked`
 - `macro_parameters_saved`
@@ -394,9 +397,14 @@ For `expect = { signal = "name" }`; raised where a key does not pass through a c
 - `proposal_accept`
 - `proposal_next`
 - `renumber_project_shown`
+- `report_saved`
 - `safety_wear_50`
 - `standards_chosen`
 - `supply_current_set`
+- `template_column_removed`
+- `template_duplicated`
+- `template_pdf_exported`
+- `template_saved_in_project`
 - `terminals_bridged`
 - `waiver_restored`
 - `walkthrough_recording`

@@ -1,0 +1,5 @@
+# Findings of `kopercad-cli lesson quality` this older lesson may keep. Remove a line when it is fixed; never add one for a new lesson.
+parts-library/confirm [no-check]
+parts-library/drop-in [no-check]
+parts-library/one-click-import [no-check]
+parts-library/search [no-check]

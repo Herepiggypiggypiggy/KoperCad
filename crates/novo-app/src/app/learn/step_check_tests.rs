@@ -261,6 +261,18 @@ fn stop_must_stop_does_not_tick_from_the_edit_alone() {
     }
 }
 
+/// B7-22: the Problems button on the bottom bar ticks the step that waits for Problems.
+#[test]
+fn the_problems_button_of_the_bar_ticks_the_problems_step() {
+    let mut lv = Lv::start("alu-selfcheck-faults");
+    skip_to(&mut lv, "run-checks");
+    lv.not_yet("run-checks");
+    let ctx = lv.d.ctx.clone();
+    lv.d.app.rail_click(&ctx, "check.problems");
+    lv.frames(3);
+    assert!(lv.d.app.learn.run.as_ref().unwrap().is_done("run-checks"));
+}
+
 /// NEW-IMPORT-TICK: a file the import refuses leaves the import step unticked.
 #[test]
 fn a_failed_macro_import_does_not_tick_the_import_step() {
@@ -358,6 +370,38 @@ fn a_cancelled_import_does_not_tick_the_import_step() {
     }
 }
 
+/// R2B55-2: in the live view a click on a contact that follows its coil selects it.
+#[test]
+fn a_click_on_a_coil_driven_contact_selects_it_in_the_live_view() {
+    let mut lv = Lv::start("ctl-stop-wins");
+    skip_to(&mut lv, "find");
+    let ctx = lv.d.ctx.clone();
+    if !lv.d.app.wb.live.on {
+        lv.d.app.run_command(&ctx, "sim.live", None);
+    }
+    lv.d.app.canvas.zoom_to_sheet();
+    lv.frames(5);
+    let (contact, origin) = {
+        let p = lv.project();
+        p.symbols()
+            .find(|s| {
+                format!("{:?}", s.symbol).contains("iec/contacts/no")
+                    && novo_editor::edit::device_of(p, novo_core::AnyId::Symbol(s.id))
+                        .and_then(|d| p.device(d))
+                        .is_some_and(|d| novo_learn::check::tag_matches(&d.tag, "-K1"))
+            })
+            .map(|s| (s.id, s.placement.origin))
+            .expect("the seal-in contact of -K1")
+    };
+    lv.click_world(origin.x, origin.y + 8.0);
+    lv.frames(3);
+    assert_eq!(
+        lv.d.app.selection(),
+        vec![novo_core::AnyId::Symbol(contact)]
+    );
+    assert!(lv.d.app.learn.run.as_ref().unwrap().is_done("find"));
+}
+
 /// B7-46: a cancelled export leaves the step that waits for the pack unticked.
 #[test]
 fn a_cancelled_macro_export_does_not_tick_the_export_step() {
@@ -369,4 +413,60 @@ fn a_cancelled_macro_export_does_not_tick_the_export_step() {
     lv.d.app.run_command(&ctx, "macro.export_pack", None);
     lv.frames(3);
     assert!(!lv.d.app.learn.run.as_ref().unwrap().is_done(step));
+}
+
+/// The Parts window steps tick on the tab and chip the learner clicks, not on Next alone.
+#[test]
+fn the_parts_tab_steps_tick_on_real_clicks() {
+    let mut lv = Lv::start("alu-314-one-part-per-job");
+    skip_to(&mut lv, "quality");
+    let ctx = lv.d.ctx.clone();
+    lv.d.app.run_command(&ctx, "parts.browser", None);
+    lv.frames(5);
+    let done = |lv: &Lv, id: &str| lv.d.app.learn.run.as_ref().unwrap().is_done(id);
+    lv.click_label("Quality");
+    lv.frames(3);
+    assert!(!done(&lv, "quality"), "the tab alone is half the step");
+    // The chip's text ends in the number of parts.
+    let chip = lv
+        .widgets()
+        .into_iter()
+        .find(|(l, _)| l.starts_with("Price "))
+        .expect("the Price chip")
+        .1
+        .center();
+    lv.click_screen(chip);
+    lv.frames(3);
+    assert!(done(&lv, "quality"));
+    skip_to(&mut lv, "duplicates");
+    assert!(!done(&lv, "duplicates"));
+    lv.click_label("Duplicates");
+    lv.frames(3);
+    assert!(done(&lv, "duplicates"));
+}
+
+/// The report editor and designer steps tick on what the learner does there.
+#[test]
+fn the_report_designer_steps_tick_on_saving_and_duplicating() {
+    let mut lv = Lv::start("alu-315-report-designer");
+    let ctx = lv.d.ctx.clone();
+    let done = |lv: &Lv, id: &str| lv.d.app.learn.run.as_ref().unwrap().is_done(id);
+    skip_to(&mut lv, "write-query");
+    lv.d.app.run_command(&ctx, "report.queries", None);
+    lv.frames(3);
+    assert!(!done(&lv, "write-query"));
+    lv.d.app.reports_view.queries.name = "Devices without a part".into();
+    lv.d.app.reports_view.queries.sql =
+        "SELECT tag, description FROM devices WHERE order_number IS NULL ORDER BY tag".into();
+    lv.frames(2);
+    lv.click_label("Save report");
+    lv.frames(3);
+    assert!(done(&lv, "write-query"));
+    skip_to(&mut lv, "duplicate");
+    lv.d.app.run_command(&ctx, "report.designer", None);
+    lv.frames(5);
+    assert!(!done(&lv, "duplicate"));
+    lv.click_label("Duplicate");
+    lv.frames(3);
+    assert!(done(&lv, "duplicate"));
 }

@@ -334,6 +334,7 @@ impl NovoApp {
 
         let mut open = true;
         let mut act: Option<Act> = None;
+        let mut left_out = false;
         super::panel::dialog(ctx, "Report designer", [1040.0, 640.0])
             .open(super::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
@@ -352,12 +353,19 @@ sample rows or your project's own data.",
                         egui::ScrollArea::vertical()
                             .id_salt("designer_editor")
                             .auto_shrink([false, false])
-                            .show(ui, |ui| editor(ui, &mut state, &rendered, &mut act));
+                            .show(ui, |ui| {
+                                let before = columns_shown(&state.draft);
+                                editor(ui, &mut state, &rendered, &mut act);
+                                left_out |= columns_shown(&state.draft) < before;
+                            });
                     });
                     ui.separator();
                     ui.vertical(|ui| preview(ui, &mut state, &rendered));
                 });
             });
+        if left_out {
+            self.learn_signal("template_column_removed");
+        }
         let mut state = open.then_some(state);
         if let (Some(st), Some(act)) = (state.as_mut(), act) {
             self.designer_act(st, act);
@@ -380,7 +388,10 @@ sample rows or your project's own data.",
                     st.load(origin, t);
                 }
             }
-            Act::Duplicate => st.duplicate(),
+            Act::Duplicate => {
+                st.duplicate();
+                self.learn_signal("template_duplicated");
+            }
             Act::NewFrom(id, title) => st.new_from_report(&id, &title),
             Act::SaveUser => {
                 let Some(dir) = st.user_dir.clone() else {
@@ -462,6 +473,7 @@ sample rows or your project's own data.",
         if ok {
             self.job_ok("designer.save");
             self.message(Level::Info, format!("Saved template {name} in the project"));
+            self.learn_signal("template_saved_in_project");
         }
         ok
     }
@@ -496,6 +508,7 @@ sample rows or your project's own data.",
         match write_replacing(path, &bytes) {
             Ok(()) => {
                 self.wb.exports.sheets.insert(path.to_owned(), hash(&bytes));
+                self.learn_signal("template_pdf_exported");
                 let verb = if replaced { "Replaced" } else { "Exported" };
                 let n = rendered.problems.len();
                 let tail = if n == 0 {
@@ -520,6 +533,18 @@ sample rows or your project's own data.",
             }
         }
     }
+}
+
+/// How many columns the template's tables list, so leaving one out can be told.
+fn columns_shown(template: &Template) -> usize {
+    template
+        .elements
+        .iter()
+        .filter_map(|e| match e {
+            Element::Table(t) => Some(t.spec.columns.len()),
+            _ => None,
+        })
+        .sum()
 }
 
 fn origin_tag(o: Origin) -> &'static str {

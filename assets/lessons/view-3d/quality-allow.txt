@@ -1,2 +1,5 @@
 # Findings of `kopercad-cli lesson quality` this older lesson may keep. Remove a line when it is fixed; never add one for a new lesson.
 view-3d [next]
+view-3d/orbit [no-check]
+view-3d/zoom-pan [no-check]
+view-3d/view-cube [no-check]

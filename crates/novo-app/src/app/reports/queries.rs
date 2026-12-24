@@ -31,8 +31,8 @@ project file and print with every export.";
 pub(in crate::app) struct QueriesEditor {
     /// The saved report being edited; `None` is a new one.
     selected: Option<String>,
-    name: String,
-    sql: String,
+    pub(in crate::app) name: String,
+    pub(in crate::app) sql: String,
     builder: Option<Builder>,
     /// The tables and columns for the pickers, kept per project revision.
     schema: Option<(u64, Vec<Table>)>,
@@ -207,6 +207,7 @@ impl NovoApp {
                 Act::Save => {
                     self.reports_view.queries.selected = Some(name.clone());
                     self.message(Level::Info, format!("Saved report {name}"));
+                    self.learn_signal("report_saved");
                 }
                 Act::Delete(n) => {
                     let q = &mut self.reports_view.queries;

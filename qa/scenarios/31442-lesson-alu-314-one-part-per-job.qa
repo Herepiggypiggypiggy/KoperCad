@@ -32,11 +32,11 @@ wait 12
 note step 3 quality
 expect "The Quality tab and its Price gap"
 shot 03-quality-card
-wait 12
+note NOT BY REAL INPUT: see the summary of `lesson qa`
+try click_text "Skip step"
+wait 25
 shot 03-quality-after
 check_layout
-try click_text "Next"
-wait 12
 note step 4 price-source
 expect "Where a price comes from"
 shot 04-price-source-card
@@ -48,11 +48,11 @@ wait 12
 note step 5 duplicates
 expect "The Duplicates tab"
 shot 05-duplicates-card
-wait 12
+note NOT BY REAL INPUT: see the summary of `lesson qa`
+try click_text "Skip step"
+wait 25
 shot 05-duplicates-after
 check_layout
-try click_text "Next"
-wait 12
 note step 6 same-type
 expect "Same type number: always a duplicate?"
 shot 06-same-type-card

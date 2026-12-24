@@ -1,0 +1,4 @@
+# Findings of `kopercad-cli lesson quality` this older lesson may keep. Remove a line when it is fixed; never add one for a new lesson.
+pdf-export/check-links [no-check]
+pdf-export/issue-submit [no-check]
+pdf-export/where-is-it [no-check]

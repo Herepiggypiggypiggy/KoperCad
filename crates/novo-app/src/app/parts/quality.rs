@@ -672,10 +672,17 @@ fn quality_ui(ui: &mut egui::Ui, state: &mut QualityTab, catalog: &Catalog) -> O
         }
         for c in Criterion::ALL {
             let text = format!("{} {}", c.label(), report.count_gaps(c));
-            if ui
-                .add(egui::Button::selectable(filter == Some(c), text))
-                .clicked()
-            {
+            let chip = ui.add(egui::Button::selectable(filter == Some(c), text));
+            if c.label() == "Price" {
+                crate::app::cabinet::bar::note_rect_in(
+                    ui,
+                    "parts.gap_price",
+                    "Price gap chip",
+                    chip.rect,
+                    chip.clicked(),
+                );
+            }
+            if chip.clicked() {
                 next_filter = Some(c);
             }
         }

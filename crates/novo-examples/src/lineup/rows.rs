@@ -240,6 +240,26 @@ fn tag_ok(plant: &str) -> bool {
             .all(|c| c.is_ascii_uppercase() || c.is_ascii_digit())
 }
 
+/// The incoming switch and supply cable of one enclosure for an estimated demand in A; `None` above
+/// the largest planning size.
+pub(super) fn incomer_for(demand_a: f64) -> Option<Incomer> {
+    let (article, rated_a, supply_mm2, cable) = if demand_a <= 32.0 {
+        ("SD-3P-40A", 40, 10.0, "CABLE-5G10")
+    } else if demand_a <= 50.0 {
+        ("SD-3P-63A", 63, 16.0, "CABLE-5G16")
+    } else if demand_a <= 100.0 {
+        ("SD-3P-125A", 125, 35.0, "CABLE-5G35")
+    } else {
+        return None;
+    };
+    Some(Incomer {
+        article,
+        rated_a,
+        supply_mm2,
+        cable,
+    })
+}
+
 /// Builds a one-enclosure lineup from a feeder table.
 pub fn lineup_from_rows(rows: &[FeederRow], supply: &SupplyInput) -> Result<FromRows, LineupError> {
     if !tag_ok(&supply.plant) {
@@ -460,18 +480,13 @@ only, not a verified design.",
     }
     let groups: Vec<FeederGroup> = groups.into_iter().map(|(_, g)| g).collect();
     let feeder_total: usize = groups.iter().map(|g| g.count).sum();
-    let (article, rated_a, supply_mm2, cable) = if demand <= 32.0 {
-        ("SD-3P-40A", 40, 10.0, "CABLE-5G10")
-    } else if demand <= 50.0 {
-        ("SD-3P-63A", 63, 16.0, "CABLE-5G16")
-    } else if demand <= 100.0 {
-        ("SD-3P-125A", 125, 35.0, "CABLE-5G35")
-    } else {
-        return Err(LineupError(format!(
+    let incomer = incomer_for(demand).ok_or_else(|| {
+        LineupError(format!(
             "the demand of about {demand:.0} A is above the largest planning incoming switch (125 A); \
 split the lineup into sections"
-        )));
-    };
+        ))
+    })?;
+    let rated_a = incomer.rated_a;
     let base = hall();
     Ok(FromRows {
         lineup: Lineup {
@@ -487,12 +502,7 @@ Illustration only, not a verified design.",
             ),
             plant: supply.plant.clone(),
             short_circuit_ka: supply.short_circuit_ka,
-            incomer: Incomer {
-                article,
-                rated_a,
-                supply_mm2,
-                cable,
-            },
+            incomer,
             psu: base.psu,
             cabinet: CabinetIntent {
                 duct_allowance: 0.3,
