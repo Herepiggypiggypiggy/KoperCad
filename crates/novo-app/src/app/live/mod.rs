@@ -205,6 +205,17 @@ impl LiveView {
             .collect()
     }
 
+    /// How each motor runs in the last solution.
+    pub(super) fn motor_states(
+        &self,
+        project: &Project,
+    ) -> std::collections::BTreeMap<SymbolId, novo_sim::MotorRun> {
+        self.solved
+            .as_ref()
+            .map(|s| novo_sim::device_states(project, &s.netlist, &s.settled).motors)
+            .unwrap_or_default()
+    }
+
     /// The netlist and settled poles of the last solution, for the analog analysis.
     pub(super) fn solved_parts(&self) -> Option<(std::sync::Arc<Netlist>, PoleState)> {
         let s = self.solved.as_ref()?;
@@ -1535,6 +1546,12 @@ impl NovoApp {
             dt,
         ) | super::drive_run::advance(
             &mut self.wb.sim_windows.drive_run,
+            &mut self.wb.live,
+            project,
+            dt,
+        );
+        super::pump_pit::advance(
+            &mut self.wb.sim_windows.pump_pit,
             &mut self.wb.live,
             project,
             dt,

@@ -319,6 +319,12 @@ impl NovoApp {
             project,
             dt,
         );
+        crate::app::pump_pit::advance(
+            &mut self.wb.sim_windows.pump_pit,
+            &mut self.wb.live,
+            project,
+            dt,
+        );
         let live = &mut self.wb.live;
         let masked = live.defects.any_masked();
         live.solved(project, if running { 0.0 } else { dt });

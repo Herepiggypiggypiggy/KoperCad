@@ -107,6 +107,7 @@ mod project_settings;
 mod project_tree;
 mod protect_live;
 mod protection;
+mod pump_pit;
 mod rail;
 mod recorder;
 mod reports;

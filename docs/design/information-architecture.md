@@ -338,6 +338,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `sim.hoist3d` | Hoist in 3D | Simulate |  |
 | `sim.live` | Simulate live potentials | Simulate | Shift+L |
 | `sim.motor_curves` | Motor at variable frequency | Simulate |  |
+| `sim.pit` | Pump pit: water level | Simulate › Site |  |
 | `sim.plc_program` | Simulate PLC program | Simulate |  |
 | `sim.protection` | Protective devices in the live view | Keys |  |
 | `sim.why` | Why is this lit or dead? | Simulate |  |

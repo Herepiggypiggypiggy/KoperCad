@@ -295,6 +295,8 @@ article = "CONT-3P-9A-24VDC"
 tag = "=PS+FLD-M11"
 description = "Pump 1"
 article = "MOTOR-3KW-4P-IE3"
+[device.text_props]
+"process.pump" = "pit"
 
 [[device]]
 tag = "=PS+CAB-Q12"
@@ -310,26 +312,36 @@ article = "CONT-3P-9A-24VDC"
 tag = "=PS+FLD-M12"
 description = "Pump 2"
 article = "MOTOR-3KW-4P-IE3"
+[device.text_props]
+"process.pump" = "pit"
 
 [[device]]
 tag = "=PS+FLD-B1"
 description = "Low level: dry-run float"
 article = "FLOAT-NO-10M"
+[device.text_props]
+"process.float" = "dry"
 
 [[device]]
 tag = "=PS+FLD-B3"
 description = "Stop level float"
 article = "FLOAT-NO-10M"
+[device.text_props]
+"process.float" = "stop"
 
 [[device]]
 tag = "=PS+FLD-B2"
 description = "Start level float"
 article = "FLOAT-NO-10M"
+[device.text_props]
+"process.float" = "start"
 
 [[device]]
 tag = "=PS+FLD-B4"
 description = "High level float"
 article = "FLOAT-NO-10M"
+[device.text_props]
+"process.float" = "high"
 
 [[device]]
 tag = "=PS+CAB-S01"

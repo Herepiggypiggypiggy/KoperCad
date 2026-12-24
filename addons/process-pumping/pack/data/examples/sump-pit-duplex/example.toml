@@ -148,3 +148,21 @@ IF turn = 2 THEN
 END_IF;
 END_PROGRAM
 '''
+"process.pit" = '''area_m2 = 0.9
+height_m = 2.3
+inlet_m = 0.2
+dry_m = 0.3
+stop_m = 0.5
+start_m = 1.5
+high_m = 1.8
+pump_flow_m3h = 36.0
+pump_head_m = 14.6397
+efficiency = 0.65
+static_head_m = 12.0
+pipe_length_m = 120.0
+pipe_diameter_mm = 100.0
+pipe_roughness_mm = 0.046
+pipe_minor_k = 8.0
+temp_c = 15.0
+seed_oil = false
+'''

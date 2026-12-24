@@ -17,6 +17,7 @@
 pub mod air;
 pub mod duty;
 pub mod hydraulics;
+pub mod pit;
 pub mod sizing;
 pub mod treatment;
 pub mod water;

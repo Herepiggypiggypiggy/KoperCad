@@ -1,0 +1,58 @@
+@title Pump pit: the water of the sump example runs the drawn control (1920)
+@area Live
+@sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# Simulate > Site > Pump pit. The water lifts the drawn floats, the controller picks a pump, the pump
+# empties the pit and the stop float lets go. Nothing is clicked once the switches stand on automatic.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/process-pumping-0.2.0.kcaddon
+click_text File #1
+wait 6
+click_text "Templates and examples..."
+wait 12
+click_text "Drainage sump, two pumps (example)"
+wait 30
+expect "Incoming supply"
+key shift+l
+wait 30
+expect "Came with this project"
+click_text "Allow"
+wait 20
+key PageDown
+wait 10
+key PageDown
+wait 10
+key PageDown
+wait 10
+key PageDown
+wait 15
+key f
+wait 10
+click_badge -S112
+wait 10
+click_badge -S122
+wait 10
+shot a-on-automatic
+click_text Simulate #1
+wait 6
+click_text "Site"
+wait 6
+shot b-menu
+click_text "Pump pit: water level"
+wait 30
+expect "Pump pit"
+expect "Inflow"
+expect "Estimate: planning pump curve"
+expect "off"
+shot c-pit-opened
+check_layout
+click_text "60×"
+wait 60
+expect "Water runs"
+shot d-running
+wait 450
+shot e-later
+expect "Starts/h"
+expect_not "The pit ran over"
+check_layout

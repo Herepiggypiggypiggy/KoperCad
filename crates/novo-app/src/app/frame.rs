@@ -464,6 +464,7 @@ impl NovoApp {
         self.drive_run_window(&ctx);
         self.winch_scenarios_window(&ctx);
         self.motor_freq_window(&ctx);
+        self.pump_pit_window(&ctx);
         self.add_fault_window(&ctx);
         self.calculations_window(&ctx);
         self.design_review_window(&ctx);
