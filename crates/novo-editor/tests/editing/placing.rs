@@ -634,7 +634,11 @@ fn a_dragged_row_of_feeds_shows_the_names_the_drop_gives() {
         .into_iter()
         .map(|(_, n)| n)
         .collect();
-    assert_eq!(doc.project().symbols().count(), 0, "looking changes nothing");
+    assert_eq!(
+        doc.project().symbols().count(),
+        0,
+        "looking changes nothing"
+    );
     assert_eq!(editor.end_row(&mut doc, page), Clicked::Edited);
     let mut dropped: Vec<(f64, String)> = doc
         .project()
