@@ -559,6 +559,8 @@ pub(crate) struct LearnState {
     pub(in crate::app) labels: BTreeMap<String, String>,
     /// The step whose target was last revealed: lesson and step id.
     revealed: Option<(String, String)>,
+    /// The last jump of the drawing, kept while the panes around it may still be opening.
+    jump: Option<Jump>,
     ticked_at: Option<Instant>,
     /// The step whose tick `ticked_at` times: the pending advance belongs to it and does nothing
     /// once another step is open.
@@ -669,6 +671,7 @@ impl LearnState {
             seen: BTreeMap::new(),
             labels: BTreeMap::new(),
             revealed: None,
+            jump: None,
             ticked_at: None,
             ticked_index: 0,
             keep_save_prompt: false,
@@ -1748,9 +1751,11 @@ impl NovoApp {
         };
         let key = (run.lesson().id.clone(), step.id.clone());
         if self.learn.revealed.as_ref() == Some(&key) {
+            self.learn_jump_again();
             return;
         }
         self.learn.revealed = Some(key);
+        self.learn.jump = None;
         self.wb.emc_sch.reveal = None;
         self.cabinet.emc.reveal = None;
         self.emc.reveal = None;
@@ -1876,14 +1881,38 @@ impl NovoApp {
         {
             bounds = novo_canvas::Aabb::new(bounds.center(), bounds.center());
         }
-        let readable = view.canvas.reveal_zoom;
-        let margin = view.canvas.reveal_margin;
-        view.canvas.viewport.reveal(&bounds, margin, readable);
-        // A step near the sheet's edge centres on empty paper: keep the view inside the sheet,
-        // so no black band shows beside it.
-        if let Some(sheet) = view.scene().map(|s| s.scene().bounds()) {
-            view.canvas.keep_in_sheet(&sheet);
+        self.learn.jump = Some(Jump {
+            page: spot.page,
+            bounds,
+            size: view.canvas.viewport.size,
+            until: Instant::now() + JUMP_SETTLES,
+        });
+        show_jump(view, &bounds);
+    }
+
+    /// The panes open a frame or more after the step: the jump was measured on a canvas as wide
+    /// as the window, and what it centred ended up under a pane or past the edge (F8-3). While
+    /// the canvas is still changing size, show the same spot again.
+    fn learn_jump_again(&mut self) {
+        let Some(jump) = self.learn.jump else {
+            return;
+        };
+        if Instant::now() > jump.until {
+            self.learn.jump = None;
+            return;
         }
+        if self.current_page != Some(jump.page) {
+            return;
+        }
+        let Some(view) = self.canvas.schematic() else {
+            return;
+        };
+        let size = view.canvas.viewport.size;
+        if size == jump.size {
+            return;
+        }
+        self.learn.jump = Some(Jump { size, ..jump });
+        show_jump(view, &jump.bounds);
     }
 
     /// Where a canvas target is on its page, in millimetres.
@@ -2842,6 +2871,30 @@ pub(crate) enum Move {
     Skip,
 }
 
+/// How long after a step opens its jump follows the canvas when panes open around it.
+const JUMP_SETTLES: Duration = Duration::from_millis(1500);
+
+/// A jump of the drawing to the step's target.
+#[derive(Clone, Copy)]
+struct Jump {
+    page: PageId,
+    bounds: novo_canvas::Aabb,
+    /// The canvas size the view was measured on.
+    size: novo_canvas::Vec2,
+    until: Instant,
+}
+
+/// Brings `bounds` into view and keeps the view on the sheet.
+fn show_jump(view: &mut novo_editor::view::SchematicView, bounds: &novo_canvas::Aabb) {
+    let (margin, readable) = (view.canvas.reveal_margin, view.canvas.reveal_zoom);
+    view.canvas.viewport.reveal(bounds, margin, readable);
+    // A step near the sheet's edge centres on empty paper: keep the view inside the sheet,
+    // so no black band shows beside it.
+    if let Some(sheet) = view.scene().map(|s| s.scene().bounds()) {
+        view.canvas.keep_in_sheet(&sheet);
+    }
+}
+
 /// A place on a page, in millimetres: a point has `min == max`.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) struct Spot {
@@ -2911,6 +2964,8 @@ mod embed_check;
 mod fault_tests;
 #[cfg(test)]
 mod framework_tests;
+#[cfg(test)]
+mod jump_tests;
 #[cfg(test)]
 mod nav_tests;
 #[cfg(test)]
