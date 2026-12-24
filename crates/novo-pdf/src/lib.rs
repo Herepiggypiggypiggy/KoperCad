@@ -34,6 +34,7 @@ pub mod drill_plan;
 mod font;
 mod inter;
 pub mod lineup;
+mod links;
 pub use inter::set_fallback_fonts;
 mod picture;
 pub mod plate;
@@ -83,8 +84,11 @@ pub struct PdfOptions {
     pub style: ModelStyle,
     /// One bookmark per page (`1  Main circuit`), shown when the PDF opens.
     pub bookmarks: bool,
+    /// With `bookmarks`: one more, folded, with every device by tag under it.
+    pub device_bookmarks: bool,
     /// Clickable links from a device's parts to its other parts on other
-    /// pages, and between interruption points.
+    /// pages, between interruption points, from every printed cross
+    /// reference and from the rows of generated lists to the drawing.
     pub links: bool,
     /// Document title; the project name when `None`.
     pub title: Option<String>,
@@ -233,6 +237,7 @@ impl Default for PdfOptions {
             pages: PageSet::All,
             style: print_style(),
             bookmarks: true,
+            device_bookmarks: true,
             links: true,
             title: None,
             notes: BTreeMap::new(),
@@ -416,6 +421,8 @@ pub struct DrawnSheet {
     /// Page label: the page name, or the sheet name of a generated page,
     /// or the appendix title.
     pub name: String,
+    /// The project page it shows; `None` for a picture or a text page.
+    pub page: Option<PageId>,
     /// The bookmark text, with the change dot when the page has changed.
     pub bookmark: String,
     /// Size of the sheet in mm, before any print setup.
@@ -466,7 +473,7 @@ pub fn draw_sheets(
         if let Some(revisions) = options.title_revisions.get(&page.id) {
             scene.set_revisions(project, Some(revisions.clone()));
         }
-        // The rows of a generated page that describe a page (the contents page) lead to it.
+        // The rows of a generated page lead to what they describe: a device, a wire, a page.
         let mut row_links: Vec<DrawnLink> = Vec::new();
         if let Some(number) = sheet.number {
             let layout = sheet
@@ -476,10 +483,11 @@ pub fn draw_sheets(
                 .unwrap_or_default();
             if options.links {
                 for row in &layout.rows {
-                    let Some(target) = row.sources.iter().find_map(|s| match s {
-                        AnyId::Page(p) => index_of.get(p).copied(),
-                        _ => None,
-                    }) else {
+                    let Some(target) = row
+                        .sources
+                        .iter()
+                        .find_map(|s| links::place_of(project, *s, &index_of))
+                    else {
                         continue;
                     };
                     let (x, y) = (row.x as f32, row.y as f32);
@@ -488,7 +496,7 @@ pub fn draw_sheets(
                             min: Vec2::new(x, y),
                             max: Vec2::new(x + row.width as f32, y + row.height as f32),
                         },
-                        target: (target, (0.0, 0.0)),
+                        target,
                     });
                 }
             }
@@ -556,10 +564,23 @@ pub fn draw_sheets(
                 };
                 links.push(DrawnLink { bounds, target });
             }
+            // After the symbols: the last link under the pointer wins, so a printed reference
+            // goes to its own target and the rest of the symbol to the first one.
+            for (id, item) in &items {
+                let Some(model) = scene.model_id(*id) else {
+                    continue;
+                };
+                links.extend(
+                    links::reference_links(project, &scene, model, item, &index_of)
+                        .into_iter()
+                        .map(|(bounds, target)| DrawnLink { bounds, target }),
+                );
+            }
         }
         links.extend(row_links);
         let (w, h) = page.format.size_mm();
         out.push(DrawnSheet {
+            page: Some(page.id),
             name: sheet.name.clone(),
             bookmark: bookmark_text(sheet, options),
             size_mm: (w as f32, h as f32),
@@ -574,6 +595,7 @@ pub fn draw_sheets(
         out.push(DrawnSheet {
             name: picture.name.clone(),
             bookmark: picture.title.clone(),
+            page: None,
             size_mm: PICTURE_PAGE_MM,
             ops: picture.ops(),
             image: Some(SheetImage {
@@ -617,6 +639,7 @@ pub fn draw_sheets(
             out.push(DrawnSheet {
                 name: appendix.title.clone(),
                 bookmark: appendix.title.clone(),
+                page: None,
                 size_mm: APPENDIX_PAGE_MM,
                 ops,
                 image: None,
@@ -801,8 +824,7 @@ pub fn export_pdf_with_reports(
                     place.to_paper((link.bounds.min.x, link.bounds.min.y)),
                     place.to_paper((link.bounds.max.x, link.bounds.max.y)),
                 );
-                let target = places[ti];
-                let at = target.to_paper(((to.0 - 40.0).max(0.0), (to.1 - 40.0).max(0.0)));
+                let (x, y) = landing(&places[ti], to);
                 let id = alloc();
                 let mut a = pdf.annotation(id);
                 a.subtype(AnnotationType::Link)
@@ -818,7 +840,7 @@ pub fn export_pdf_with_reports(
                     .action_type(ActionType::GoTo)
                     .destination()
                     .page(out[ti].page)
-                    .xyz(at.0 * PT_PER_MM, (target.paper.1 - at.1) * PT_PER_MM, None);
+                    .xyz(x, y, None);
                 a.finish();
                 annotations.push(id);
             }
@@ -875,25 +897,67 @@ pub fn export_pdf_with_reports(
     }
 
     if options.bookmarks && !label_ids.is_empty() {
-        let items: Vec<Ref> = label_ids.iter().map(|_| alloc()).collect();
+        let mut index_of: HashMap<PageId, usize> = HashMap::new();
+        for (i, sheet) in sheets.iter().enumerate() {
+            if let Some(page) = sheet.page {
+                index_of.entry(page).or_insert(i);
+            }
+        }
+        let devices = if options.device_bookmarks {
+            links::device_bookmarks(project, &index_of)
+        } else {
+            Vec::new()
+        };
+        let mut items: Vec<Ref> = label_ids.iter().map(|_| alloc()).collect();
+        let group = (!devices.is_empty()).then(&mut alloc);
+        items.extend(group);
         pdf.outline(outline_id)
             .first(items[0])
             .last(items[items.len() - 1])
             .count(items.len() as i32);
-        for i in 0..items.len() {
-            let mut item = pdf.outline_item(items[i]);
-            item.parent(outline_id).title(TextStr(&sheets[i].bookmark));
+        let device_ids: Vec<Ref> = devices.iter().map(|_| alloc()).collect();
+        for (i, id) in items.iter().enumerate() {
+            let mut item = pdf.outline_item(*id);
+            item.parent(outline_id);
             if i > 0 {
                 item.prev(items[i - 1]);
             }
-            if i + 1 < items.len() {
-                item.next(items[i + 1]);
+            if let Some(next) = items.get(i + 1) {
+                item.next(*next);
             }
-            item.dest().page(out[i].page).fit();
+            if let Some(sheet) = sheets.get(i) {
+                item.title(TextStr(&sheet.bookmark));
+                item.dest().page(out[i].page).fit();
+            } else {
+                // Folded (a negative count), so the pages stay in sight.
+                item.title(TextStr("Devices"))
+                    .first(device_ids[0])
+                    .last(device_ids[device_ids.len() - 1])
+                    .count(-(device_ids.len() as i32));
+            }
+        }
+        for (i, ((tag, to), id)) in devices.iter().zip(&device_ids).enumerate() {
+            let mut item = pdf.outline_item(*id);
+            item.parent(group.unwrap_or(outline_id)).title(TextStr(tag));
+            if i > 0 {
+                item.prev(device_ids[i - 1]);
+            }
+            if let Some(next) = device_ids.get(i + 1) {
+                item.next(*next);
+            }
+            let (x, y) = landing(&places[to.0], to.1);
+            item.dest().page(out[to.0].page).xyz(x, y, None);
         }
     }
 
     Ok(pdf.finish())
+}
+
+/// The top left of the view (points) that shows the point `to` of a placed sheet with some of the
+/// drawing round it.
+fn landing(place: &Placement, to: (f32, f32)) -> (f32, f32) {
+    let at = place.to_paper(((to.0 - 40.0).max(0.0), (to.1 - 40.0).max(0.0)));
+    (at.0 * PT_PER_MM, (place.paper.1 - at.1) * PT_PER_MM)
 }
 
 /// The pages to export, in project order.
@@ -984,10 +1048,7 @@ fn sheet_bookmark(sheet: &Sheet) -> String {
 /// Interruption points link to their first partner on another page. A
 /// device tag text links like the symbol it belongs to. Targets outside the
 /// exported pages are left out.
-///
-/// TODO(WS-10): once cross-reference labels (`2.4` under a contact, the
-/// contact image under a coil) are drawn, link each reference entry to its
-/// own target instead of the whole symbol to the first one.
+/// Each printed reference has a link of its own on top ([`links::reference_links`]).
 fn link_target(
     project: &Project,
     scene: &PageScene,
