@@ -439,6 +439,97 @@ enum End {
     Unsupported,
 }
 
+/// The section of a motion's power wire, from the wire size its design derived from the protection
+/// setting (our estimate): the wire has a power pin of a breaker, contactor, drive, main switch or
+/// motor at one end and a power pin or a terminal, rail or interruption at the other. Control wires
+/// and the motor's sensor pins keep the default.
+fn power_section(
+    project: &CraneProject,
+    page: &Page,
+    map: &SymbolMap,
+    from: &str,
+    to: &str,
+) -> Option<f64> {
+    let motion = if page.module.contains("bridge") {
+        "bridge"
+    } else if page.module.contains("crab") {
+        "crab"
+    } else if page.module.contains("hoist") {
+        "hoist"
+    } else if page.module.contains("supply") || page.template == "main_contactor" {
+        "supply"
+    } else {
+        return None;
+    };
+    let mm2 = project
+        .decisions
+        .iter()
+        .find(|d| d.crane == page.crane && d.motion == motion)?
+        .decision
+        .get("wire_mm2")?
+        .number?;
+    // Some(true): a power pin; Some(false): another device pin; None: neutral (terminal, rail, point).
+    let power_end = |text: &str| -> Option<bool> {
+        let mut verdict = None;
+        for part in text.split('&') {
+            let part = part.trim().trim_end_matches(":f");
+            // The rail of a motor's winding end (`M_<motor>_<pin>`) is the motor's power pin.
+            if let Some(rail) = part.strip_prefix("rail:")
+                && let Some(pin) = rail.strip_prefix("M_").and_then(|r| r.rsplit('_').next())
+                && is_power_pin(pin)
+            {
+                verdict = Some(true);
+                continue;
+            }
+            if part.starts_with("rail:") || part.starts_with("ip:") || part.starts_with("term:") {
+                continue;
+            }
+            let (h, pin) = part.split_once('.')?;
+            let dev = page.devices.iter().find(|d| d.id == h)?;
+            if matches!(
+                dev.symbol.as_str(),
+                "terminal_strip" | "junction_block" | "junction_column"
+            ) {
+                continue;
+            }
+            let power = matches!(
+                dev.symbol.as_str(),
+                "breaker_3p_motor"
+                    | "breaker_3p"
+                    | "breaker_4p"
+                    | "contactor_3p"
+                    | "contactor_4p"
+                    | "drive_vfd"
+                    | "motor_3ph"
+                    | "motor_3ph_6"
+                    | "switch_main_3p"
+            ) && map.0.contains_key(&dev.symbol)
+                && is_power_pin(pin);
+            if !power {
+                return Some(false);
+            }
+            verdict = Some(true);
+        }
+        verdict
+    };
+    match (power_end(from), power_end(to)) {
+        (Some(false), _) | (_, Some(false)) | (None, None) => None,
+        _ => Some(mm2),
+    }
+}
+
+/// A pin name that carries power: a pole number, a phase, or a motor winding end.
+fn is_power_pin(pin: &str) -> bool {
+    matches!(
+        pin,
+        "1" | "2" | "3" | "4" | "5" | "6" | "L1" | "L2" | "L3" | "U" | "V" | "W" | "PE"
+    ) || (pin.len() == 2 || pin.len() == 3)
+        && pin.chars().filter(|c| matches!(c, 'U' | 'V' | 'W')).count() == 1
+        && pin
+            .chars()
+            .all(|c| matches!(c, 'U' | 'V' | 'W' | '1' | '2'))
+}
+
 /// What one page has drawn so far besides its devices.
 #[derive(Default)]
 struct PageState {
@@ -804,6 +895,7 @@ pub fn emit(
     // Potentials that wires define themselves (`potential` on a module wire).
     let mut wire_potentials: BTreeSet<String> = BTreeSet::new();
     let mut used_cables: BTreeMap<String, (usize, String)> = BTreeMap::new();
+    let mut cable_mm2: BTreeMap<String, f64> = BTreeMap::new();
     // Per cable, the positions (in wire order) of the wires that carry protective earth: those cores are green-yellow.
     let mut term_keys: BTreeMap<String, String> = BTreeMap::new();
     let mut strip_blocks: BTreeMap<String, usize> = BTreeMap::new();
@@ -1182,9 +1274,20 @@ pub fn emit(
                                 }
                                 None => String::new(),
                             };
+                            let section = power_section(project, page, map, &w.from, &w.to);
+                            let mm2_line = match section {
+                                Some(mm2) => {
+                                    if let Some((tag, _)) = &cable_tag {
+                                        let e = cable_mm2.entry(tag.clone()).or_insert(mm2);
+                                        *e = e.max(mm2);
+                                    }
+                                    format!("mm2 = {mm2}\n")
+                                }
+                                None => String::new(),
+                            };
                             let _ = writeln!(
                                 wiring,
-                                "[[wire]]\npage = {}\nfrom = {}\nto = {}\n{cable_line}{potential_line}",
+                                "[[wire]]\npage = {}\nfrom = {}\nto = {}\n{mm2_line}{cable_line}{potential_line}",
                                 q(&pg),
                                 q(&fa),
                                 q(&fb)
@@ -1435,9 +1538,10 @@ pub fn emit(
             .collect();
         let _ = writeln!(
             wiring,
-            "[[cable]]\ntag = {}\ncores = [{}]\nmm2 = 1.5\nlength_m = 0.0\ndescription = {}\n",
+            "[[cable]]\ntag = {}\ncores = [{}]\nmm2 = {}\nlength_m = 0.0\ndescription = {}\n",
             q(tag),
             names.join(", "),
+            cable_mm2.get(tag).copied().unwrap_or(1.5),
             q(&format!("{descr}; length to be confirmed"))
         );
     }
