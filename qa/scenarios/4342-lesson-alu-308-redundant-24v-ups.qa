@@ -55,7 +55,7 @@ text "red24"
 wait 6
 key Enter
 wait 6
-click_sheet 160 156
+click_sheet 152 156
 wait 8
 key Escape
 wait 6
