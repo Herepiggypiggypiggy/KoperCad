@@ -402,7 +402,7 @@ impl NovoApp {
     /// picked on the drawing by one of its cores (walk KOP-401: the defect is cable W1).
     fn selected_review_subject(&self) -> Option<String> {
         let project = self.backend.document()?.project();
-        match self.selection().as_slice() {
+        match self.selection_or_picked_wire().as_slice() {
             [AnyId::Symbol(s)] => {
                 let symbol = project.symbol(*s)?;
                 // A terminal is named by its strip.
