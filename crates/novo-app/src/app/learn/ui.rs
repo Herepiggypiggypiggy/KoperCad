@@ -887,10 +887,16 @@ impl NovoApp {
         });
     }
 
-    /// The ring round a pin is small and leans from the pin's end towards its own symbol, so it
-    /// does not run through the pin's name, which stands past the end (R2B41-4). `None` for
-    /// anything that is not a pin.
-    fn pin_ring(&self, target: &Target, at: egui::Rect, canvas: egui::Rect) -> Option<egui::Rect> {
+    /// The ring round a pin is small and leans from the pin's end towards its own symbol, or the
+    /// other way where the pin's name (one of `texts`) stands on that side: it does not run
+    /// through the name (R2B41-4, R2B71-4). `None` for anything that is not a pin.
+    fn pin_ring(
+        &self,
+        target: &Target,
+        at: egui::Rect,
+        canvas: egui::Rect,
+        texts: &[egui::Rect],
+    ) -> Option<egui::Rect> {
         if target.ui.is_some() {
             return None;
         }
@@ -909,10 +915,7 @@ impl NovoApp {
         } else {
             egui::vec2(d.x.signum(), 0.0)
         };
-        Some(egui::Rect::from_center_size(
-            at.center() + towards * 6.0,
-            egui::vec2(8.0, 8.0),
-        ))
+        Some(ring_at_pin(at.center(), towards, texts))
     }
 
     /// The ring over the step's target and its notes.
@@ -962,6 +965,7 @@ impl NovoApp {
             egui::Order::Foreground,
             egui::Id::new("lesson_pointer"),
         ));
+        let ink = self.drawing_ink(canvas);
         // Every ring first, so a note can keep clear of all of them and of the notes before it.
         let mut on_sheet: Vec<egui::Rect> = Vec::new();
         let covers = sheet_covers(ctx);
@@ -970,7 +974,11 @@ impl NovoApp {
             .filter_map(|(n, t, text)| {
                 let sheet = t.ui.is_none();
                 let rect = self.target_rect(&t, canvas)?;
-                let rect = self.pin_ring(&t, rect, canvas).unwrap_or(rect);
+                let pin = self.pin_ring(&t, rect, canvas, &ink.texts);
+                // The end of a pin is what the person clicks: nothing may lie on it.
+                let end =
+                    pin.map(|_| egui::Rect::from_center_size(rect.center(), egui::vec2(8.0, 8.0)));
+                let rect = pin.unwrap_or(rect);
                 // A menu or the search field lies over the sheet: a ring under it would draw
                 // across its rows (B7-30, R2B41-1).
                 if sheet && covers.iter().any(|c| c.intersects(rect.expand(12.0))) {
@@ -979,19 +987,45 @@ impl NovoApp {
                 if t.ui.is_none() {
                     on_sheet.push(rect);
                 }
-                Some((n, rect.expand(4.0), text, sheet))
+                Some((n, rect.expand(4.0), text, sheet, end))
             })
             .collect();
         let at = step.id.clone();
         self.close_flyout_over(ctx, &at, &on_sheet);
-        let rings: Vec<egui::Rect> = shown.iter().map(|(_, r, _, _)| *r).collect();
+        let rings: Vec<egui::Rect> = shown.iter().map(|(_, r, ..)| *r).collect();
         let screen = ctx.content_rect();
-        let ink = self.drawing_ink(canvas);
         let drawing = self.symbol_rects(canvas);
+        // Then every number, so no note covers one and no number another.
+        let mut hides: Vec<egui::Rect> = ink.texts.iter().chain(&ink.marks).copied().collect();
+        hides.extend(shown.iter().filter_map(|(.., end)| *end));
+        let mut badges: Vec<egui::Rect> = Vec::new();
+        for (number, ring, _, sheet, _) in &shown {
+            if number.is_none() {
+                continue;
+            }
+            // Off the neighbouring rings: it sat on the button beside (F30-5).
+            let mut keep_off: Vec<egui::Rect> =
+                rings.iter().copied().filter(|r| r != ring).collect();
+            keep_off.extend_from_slice(&badges);
+            let at = if *sheet {
+                keep_off.extend_from_slice(&hides);
+                badge_position(*ring, &keep_off, &ink.lines)
+            } else {
+                badge_position(*ring, &keep_off, &[])
+            };
+            badges.push(egui::Rect::from_center_size(
+                at,
+                egui::Vec2::splat(2.0 * BADGE_RADIUS),
+            ));
+        }
+        let rings: Vec<egui::Rect> = rings.into_iter().chain(badges.iter().copied()).collect();
+        let mut numbers = badges.iter().map(egui::Rect::center);
+        let ink: Vec<egui::Rect> = hides.into_iter().chain(ink.lines).collect();
         let mut taken: Vec<egui::Rect> = Vec::new();
         // What is drawn for a spot on the sheet lies under the floating windows, not over them.
         let windows = floating_windows(ctx);
-        for (number, ring, note, sheet) in shown {
+        for (number, ring, note, sheet, _) in shown {
+            let badge = number.and_then(|n| Some((n, numbers.next()?)));
             let clips = if sheet {
                 uncovered(screen, &windows)
             } else {
@@ -1008,15 +1042,7 @@ impl NovoApp {
                     egui::Stroke::new(2.0, color),
                     egui::StrokeKind::Outside,
                 );
-                if let Some(n) = number {
-                    let badge = if sheet {
-                        badge_position(ring, &ink, &drawing)
-                    } else {
-                        // Off the neighbouring rings: it sat on the button beside (F30-5).
-                        let others: Vec<egui::Rect> =
-                            rings.iter().copied().filter(|r| *r != ring).collect();
-                        badge_position(ring, &others, &[])
-                    };
+                if let Some((n, badge)) = badge {
                     piece.circle_filled(badge, BADGE_RADIUS, crate::theme::ui_palette().accent);
                     piece.text(
                         badge,
@@ -1067,14 +1093,14 @@ impl NovoApp {
         }
     }
 
-    /// Where the shown page has symbols, wires and texts, in screen points:
-    /// a note keeps off them when it can, so it does not hide a pin number.
-    fn drawing_ink(&self, canvas: egui::Rect) -> Vec<egui::Rect> {
+    /// Where the shown page has texts, lines and warning signs, in screen points:
+    /// a callout keeps off them when it can, so it does not hide a pin number.
+    fn drawing_ink(&self, canvas: egui::Rect) -> Ink {
         let Some(view) = self.canvas.schematic_ref() else {
-            return Vec::new();
+            return Ink::default();
         };
         let Some(model) = view.scene() else {
-            return Vec::new();
+            return Ink::default();
         };
         let frame = model.layers().frame;
         let scene = model.scene();
@@ -1082,13 +1108,46 @@ impl NovoApp {
             let s = view.canvas.viewport.world_to_screen(p);
             egui::pos2(canvas.left() + s.x, canvas.top() + s.y)
         };
-        scene
+        let on_screen = |b: novo_canvas::Aabb| {
+            let r = egui::Rect::from_two_pos(to_screen(b.min), to_screen(b.max));
+            r.expand(1.0).intersects(canvas).then_some(r)
+        };
+        let zoom = view.canvas.viewport.zoom;
+        let mut ink = Ink::default();
+        for (_, item) in scene.iter().filter(|(_, item)| item.layer != frame) {
+            ink.lines.extend(
+                item.primitives
+                    .iter()
+                    .filter_map(|p| on_screen(p.shape.bounds()))
+                    .map(|r| r.expand(1.0)),
+            );
+            ink.texts.extend(item.labels.iter().filter_map(|l| {
+                let r = on_screen(l.bounds())?;
+                // Small text is drawn larger than the sheet asks, growing from its anchor.
+                let grow = novo_canvas::declutter::MIN_TEXT_PX / (l.height * zoom).max(0.1);
+                if !(1.0..=novo_canvas::declutter::SECONDARY_MAX_BOOST).contains(&grow) {
+                    return Some(r);
+                }
+                let anchor = to_screen(l.pos);
+                Some(egui::Rect::from_min_max(
+                    anchor + (r.min - anchor) * grow,
+                    anchor + (r.max - anchor) * grow,
+                ))
+            }));
+        }
+        ink.marks = novo_canvas::marks::layout(&view.canvas.marks, scene, &view.canvas.viewport)
             .iter()
-            .filter(|(_, item)| item.layer != frame)
-            .filter_map(|(id, _)| scene.item_bounds(id))
-            .map(|b| egui::Rect::from_two_pos(to_screen(b.min), to_screen(b.max)))
-            .filter(|r| r.intersects(canvas))
-            .collect()
+            .filter_map(|placed| match placed {
+                novo_canvas::marks::Placed::Glyph { pos, .. } => {
+                    Some(egui::Rect::from_center_size(
+                        canvas.min + egui::vec2(pos.x, pos.y),
+                        egui::Vec2::splat(novo_canvas::marks::GLYPH_SIZE),
+                    ))
+                }
+                _ => None,
+            })
+            .collect();
+        ink
     }
 
     /// Where the parts of the page shown are on the screen: a note keeps off them.
@@ -1288,14 +1347,46 @@ fn note_size(text: &str) -> egui::Vec2 {
 
 const BADGE_RADIUS: f32 = 9.0;
 
+/// What is drawn on the page shown, in screen points.
+#[derive(Default)]
+struct Ink {
+    texts: Vec<egui::Rect>,
+    lines: Vec<egui::Rect>,
+    /// The warning signs.
+    marks: Vec<egui::Rect>,
+}
+
+/// The ring at the end `at` of a pin whose symbol lies `towards`: on that side, else past the
+/// end, whichever hides the least of the texts.
+fn ring_at_pin(at: egui::Pos2, towards: egui::Vec2, texts: &[egui::Rect]) -> egui::Rect {
+    let ring =
+        |lean: f32| egui::Rect::from_center_size(at + towards * lean, egui::Vec2::splat(8.0));
+    // The drawn ring is 4 wider all round, with a line of 2.
+    if hidden_area(ring(6.0).expand(6.0), texts) <= hidden_area(ring(-6.0).expand(6.0), texts) {
+        ring(6.0)
+    } else {
+        ring(-6.0)
+    }
+}
+
+/// How much of `rects` lies under `cover`, in square points.
+fn hidden_area(cover: egui::Rect, rects: &[egui::Rect]) -> f32 {
+    rects
+        .iter()
+        .map(|r| r.intersect(cover))
+        .filter(egui::Rect::is_positive)
+        .map(|r| r.area())
+        .sum()
+}
+
 /// Where a callout's number can sit round its ring: the corners, the usual one first, then
-/// further out from the middle of each side.
-fn badge_spots(ring: egui::Rect) -> [egui::Pos2; 8] {
+/// further out from the middle of each side, then two steps away from the ring on every side.
+fn badge_spots(ring: egui::Rect) -> Vec<egui::Pos2> {
     let (l, r) = (ring.left() - 2.0, ring.right() + 2.0);
     let (t, b) = (ring.top() - 2.0, ring.bottom() + 2.0);
     let c = ring.center();
     let out = BADGE_RADIUS - 2.0;
-    [
+    let mut spots = vec![
         egui::pos2(l, t),
         egui::pos2(r, t),
         egui::pos2(l, b),
@@ -1304,28 +1395,43 @@ fn badge_spots(ring: egui::Rect) -> [egui::Pos2; 8] {
         egui::pos2(c.x, b + out),
         egui::pos2(l - out, c.y),
         egui::pos2(r + out, c.y),
-    ]
+    ];
+    for step in [9.0, 18.0] {
+        let (x, y) = (
+            ring.width() / 2.0 + BADGE_RADIUS + step,
+            ring.height() / 2.0 + BADGE_RADIUS + step,
+        );
+        for (dx, dy) in [
+            (-1.0, 0.0),
+            (1.0, 0.0),
+            (0.0, -1.0),
+            (0.0, 1.0),
+            (-1.0, -1.0),
+            (1.0, -1.0),
+            (-1.0, 1.0),
+            (1.0, 1.0),
+        ] {
+            spots.push(c + egui::vec2(dx * x, dy * y));
+        }
+    }
+    spots
 }
 
-/// The spot where the number hides the least of the drawing (R1-4b: it sat on a pin number).
-/// Wires and texts count far more than the box of a part, which a ring on a pin lies inside.
-fn badge_position(ring: egui::Rect, ink: &[egui::Rect], parts: &[egui::Rect]) -> egui::Pos2 {
-    let hidden = |at: egui::Pos2| {
-        let dot = egui::Rect::from_center_size(at, egui::Vec2::splat(2.0 * BADGE_RADIUS));
-        let area = |rects: &[egui::Rect]| {
-            rects
-                .iter()
-                .map(|r| r.intersect(dot))
-                .filter(egui::Rect::is_positive)
-                .map(|r| r.area())
-                .sum::<f32>()
-        };
-        10.0 * area(ink) + area(parts)
-    };
+/// The spot where the number hides the least of the drawing (R1-4b: it sat on a pin number;
+/// R2B71-3: on the end of the pin, where a "1" read as the pin's name). What must stay readable
+/// (`ink`: texts, warning signs, pin ends, other callouts) counts far more than a line, and of
+/// spots as good as each other the one nearest the ring wins.
+fn badge_position(ring: egui::Rect, ink: &[egui::Rect], lines: &[egui::Rect]) -> egui::Pos2 {
     let spots = badge_spots(ring);
+    let cost = |at: &egui::Pos2| {
+        let dot = egui::Rect::from_center_size(*at, egui::Vec2::splat(2.0 * BADGE_RADIUS));
+        let away = (at.distance(ring.center()) - spots[0].distance(ring.center())).max(0.0);
+        10.0 * hidden_area(dot, ink) + hidden_area(dot, lines) + away
+    };
     spots
-        .into_iter()
-        .min_by(|a, b| hidden(*a).total_cmp(&hidden(*b)))
+        .iter()
+        .copied()
+        .min_by(|a, b| cost(a).total_cmp(&cost(b)))
         .unwrap_or(spots[0])
 }
 
@@ -1444,9 +1550,30 @@ mod note_place_tests {
         assert_eq!(badge_position(ring, &[pin], &[]), badge_spots(ring)[1]);
         // Every spot equally covered: the usual corner.
         assert_eq!(
-            badge_position(ring, &[ring.expand(30.0)], &[]),
+            badge_position(ring, &[ring.expand(80.0)], &[]),
             badge_spots(ring)[0]
         );
+    }
+
+    #[test]
+    fn the_ring_and_number_of_a_pin_leave_its_name_and_its_end_free() {
+        // The lower pin of a breaker: its name right of the lead, above the end, and a warning
+        // sign left of it, as in the design checks lesson (R2B71-3, R2B71-4).
+        let end = egui::pos2(185.0, 307.0);
+        let name = egui::Rect::from_min_size(egui::pos2(189.0, 294.0), egui::vec2(6.0, 11.0));
+        let sign = egui::Rect::from_center_size(egui::pos2(177.0, 307.0), egui::Vec2::splat(14.0));
+        let lead = egui::Rect::from_min_max(egui::pos2(184.0, 290.0), egui::pos2(186.0, 307.0));
+        let ring = ring_at_pin(end, egui::vec2(0.0, -1.0), &[name]).expand(4.0);
+        assert_eq!(hidden_area(ring, &[name]), 0.0, "{ring:?}");
+        assert!(ring.contains(end), "{ring:?}");
+        let spot = egui::Rect::from_center_size(end, egui::Vec2::splat(8.0));
+        let at = badge_position(ring, &[name, sign, spot], &[lead]);
+        let dot = egui::Rect::from_center_size(at, egui::Vec2::splat(2.0 * BADGE_RADIUS));
+        assert_eq!(hidden_area(dot, &[name, sign, spot]), 0.0, "{dot:?}");
+        assert!(at.distance(ring.center()) < 45.0, "{at:?}");
+        // With the name past the end the ring keeps to the symbol's side.
+        let past = name.translate(egui::vec2(0.0, 14.0));
+        assert!(ring_at_pin(end, egui::vec2(0.0, -1.0), &[past]).center().y < end.y);
     }
 
     #[test]
