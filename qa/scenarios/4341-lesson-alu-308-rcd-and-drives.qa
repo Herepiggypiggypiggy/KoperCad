@@ -10,7 +10,7 @@ wait 4
 click_text "" TextInput
 text "RCDs and drives: detection and leakage"
 wait 8
-click_text Start #1
+click_text Start #2
 wait 40
 note step 1 why
 expect "A drive leaks on purpose"

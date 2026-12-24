@@ -96,8 +96,8 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 0 } ]
 [step.predict]
-options = ["Keeps rising a few centimetres, then stops", "Falls at once", "Stops dead"]
-options_nl = ["Stijgt nog enkele centimeters en staat dan stil", "Valt meteen", "Staat meteen stil"]
+options = ["Keeps rising a few centimetres, then stops", "Falls at once, since nothing holds it up any more", "Stops dead, because the torque that lifted it is gone"]
+options_nl = ["Stijgt nog enkele centimeters en staat dan stil", "Valt meteen, want niets houdt hem meer omhoog", "Staat meteen stil, omdat het hijsende koppel weg is"]
 answer = 0
 why = "The torque is gone but the brake needs 0.2 s to bite, so the hook climbs on a little with its speed before the load and the brake stop it."
 why_nl = "Het koppel is weg maar de rem heeft 0,2 s nodig om te pakken, dus de haak stijgt met zijn snelheid nog een stukje voordat de last en de rem hem stoppen."

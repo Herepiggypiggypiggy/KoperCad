@@ -613,20 +613,25 @@ impl LiveView {
         self.poles.set(symbol, group, !closed);
     }
 
-    /// Switches every pole of a symbol (one device, poles joined by its
-    /// mechanical link) to the opposite of the pole that was clicked. After a
-    /// per-pole override this puts the poles back in step.
+    /// Works a device by hand: every pole of it (one device, poles joined by its mechanical link)
+    /// goes away from rest, or back to rest when the clicked pole was away from it. So a make and
+    /// a break contact on one switch change over together. After a per-pole override this puts the
+    /// poles back in step.
     pub(super) fn flip_together(&mut self, project: &Project, symbol: SymbolId, group: usize) {
-        let closed = self.poles.is_closed(symbol, group);
+        let rest = novo_sim::rest_state(project);
+        let worked = self.poles.is_closed(symbol, group) == rest.is_closed(symbol, group);
         for member in together(project, symbol) {
-            self.poles.set_all(project, member, !closed);
+            for g in 0..project.symbol(member).map_or(0, |s| s.pass_through.len()) {
+                self.poles
+                    .set(member, g, rest.is_closed(member, g) != worked);
+            }
         }
     }
 
     /// Switches the live view off and drops what it was asking.
     pub(super) fn leave(&mut self) {
         self.on = false;
-        self.defects.repair_all();
+        self.defects.leave();
         self.protect.leave();
         self.why_mode = false;
         self.why = None;
@@ -761,19 +766,21 @@ pub(super) fn together(project: &Project, symbol: SymbolId) -> Vec<SymbolId> {
     };
     let mut members = vec![symbol];
     if let Some(device) = this.device() {
+        let drawn = project.symbols_of_device(device);
+        // A push button or switch drawn with one more contact block elsewhere (the stop button in
+        // two coil rungs) is still one device: its contact blocks are drawn as plain contacts and
+        // move with it, whichever of its drawings is clicked.
+        let by_hand = drawn.iter().any(|s| s.symbol.0.contains("/operators/"));
+        let moves = |s: &novo_core::SymbolInstance| {
+            s.symbol.0.contains("/operators/") || s.symbol.0.contains("/contacts/")
+        };
         members.extend(
-            project
-                .symbols_of_device(device)
+            drawn
                 .into_iter()
                 .filter(|s| {
                     s.id != symbol
                         && !s.pass_through.is_empty()
-                        && (s.symbol == this.symbol
-                            // A push button drawn with one more contact block elsewhere (the stop
-                            // button in two coil rungs) is still one button: its contact blocks
-                            // are drawn as plain contacts and move with it.
-                            || (this.symbol.0.contains("/operators/")
-                                && s.symbol.0.contains("/contacts/")))
+                        && (s.symbol == this.symbol || (by_hand && moves(this) && moves(s)))
                 })
                 .map(|s| s.id),
         );
@@ -866,15 +873,19 @@ pub(super) fn badge_paint_centre(target: egui::Pos2, vertical: bool) -> egui::Po
 }
 
 pub(super) fn pole_badges(project: &Project, page: PageId, poles: &PoleState) -> Vec<PoleBadge> {
+    let rest = novo_sim::rest_state(project);
     let mut badges = Vec::new();
     for symbol in project.symbols().filter(|s| s.page == page) {
-        let (mut closed_poles, mut all_poles) = (0, 0);
+        // In step means all at rest or all away from it: a make and a break contact differ.
+        let (mut worked_poles, mut all_poles) = (0, 0);
         for member in together(project, symbol.id) {
             let n = project.symbol(member).map_or(0, |m| m.pass_through.len());
             all_poles += n;
-            closed_poles += (0..n).filter(|&g| poles.is_closed(member, g)).count();
+            worked_poles += (0..n)
+                .filter(|&g| poles.is_closed(member, g) != rest.is_closed(member, g))
+                .count();
         }
-        let mixed = closed_poles != 0 && closed_poles != all_poles;
+        let mixed = worked_poles != 0 && worked_poles != all_poles;
         for (group, pins) in symbol.pass_through.iter().enumerate() {
             let at: Vec<_> = pins
                 .iter()
@@ -1431,6 +1442,13 @@ impl NovoApp {
         };
         let at = pointer - canvas.min;
         let world = snap.viewport.screen_to_world(novo_canvas::vec2(at.x, at.y));
+        // A press on a pin, or with a drawing tool in hand, draws: it must not work the button
+        // as well, or a wire dragged from a start button seals its contactor in.
+        if !matches!(view.editor.tool(), novo_editor::Tool::Select)
+            || view.editor.pin_under_pointer().is_some()
+        {
+            return;
+        }
         if let Some(symbol) = view.symbol_at(world)
             && is_momentary(doc.project(), symbol)
             && !snap.driven.contains(&symbol)
@@ -2109,6 +2127,9 @@ impl NovoApp {
                             "{name} · {state} · click to pick it, double-click to {}",
                             if badge.closed { "pull the fuse" } else { "put it back" },
                         )
+                    } else if is_momentary(project, badge.symbol) {
+                        // Short: a wide tooltip lay over the next contact (R2B53-4).
+                        format!("{name} · hold to press")
                     } else {
                         format!(
                             "{name} · {state} · click to {} every pole, Shift+click for this pole only",
@@ -2329,6 +2350,7 @@ impl NovoApp {
         self.wb.live.head_height = self.wb.live.head_height.max(self.wb.live.head_last);
         // The block above the Operate buttons only grows while Live runs (not just while a button
         // is held), so Reset and the other buttons never move under the pointer (B5-56).
+        let defects_open = self.wb.live.defects.open;
         let head_height = self.wb.live.head_height;
         let mut head_seen = 0.0_f32;
         let card = super::panel::Panel::new(
@@ -2516,7 +2538,15 @@ impl NovoApp {
                 }
             }
             if let Some(a) = answer {
-                ui.add(egui::Label::new(egui::RichText::new(&a.title).strong()).wrap());
+                let title = ui.add(egui::Label::new(egui::RichText::new(&a.title).strong()).wrap());
+                // A new answer scrolls into view in the (squeezed) Live card, so the learner
+                // who clicked Why? sees it without scrolling by hand (KOP-408 step 4).
+                let seen = egui::Id::new("live_why_seen");
+                let key = (a.title.clone(), a.lines.len());
+                if ui.data(|d| d.get_temp::<(String, usize)>(seen)).as_ref() != Some(&key) {
+                    title.scroll_to_me(Some(egui::Align::Min));
+                    ui.data_mut(|d| d.insert_temp(seen, key));
+                }
                 for line in &a.lines {
                     if let Some(symbol) = line.symbol {
                         if ui
@@ -2543,7 +2573,7 @@ impl NovoApp {
                     "Follows potentials, not currents: no direction of flow is modelled.",
                 );
             }
-            if !flow.is_empty() || hide_flow {
+            if !flow.is_empty() || hide_flow || defects_open {
                 let mut shown = !hide_flow;
                 let check = ui.checkbox(&mut shown, "Current paths").on_hover_text(
                     "Bold dashes on the wires that lie on a route to a device drawing current, as the model works it out from the closed contacts. They show where, not how much or which way",
@@ -2975,6 +3005,7 @@ fn symbol_name(project: &Project, symbol: SymbolId) -> String {
 
 #[cfg(test)]
 mod tests {
+    mod changeover;
     mod dock_resize;
     mod hold;
     mod operator_list;

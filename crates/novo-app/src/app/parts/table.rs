@@ -259,6 +259,10 @@ impl NovoApp {
             saved_path,
             today(),
         ));
+        self.learn_file(
+            crate::app::learn::files::FileWork::Read,
+            "parts.import_table",
+        );
         true
     }
 

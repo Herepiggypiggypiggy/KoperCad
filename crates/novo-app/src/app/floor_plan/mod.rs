@@ -3,7 +3,7 @@
 //! drawing feeds each of them. The model side is `novo_checks::plan`.
 
 use eframe::egui;
-use novo_checks::plan::{self, route};
+use novo_checks::plan::{self, cable, review, route};
 use novo_core::{AnyId, Command, DeviceId, PageId, Point, SymbolId, Value};
 use novo_interop::underlay as bg;
 
@@ -49,6 +49,8 @@ enum Ask {
     Example,
     AddBreaker,
     Rename(DeviceId, String),
+    Rating(DeviceId, Option<f64>),
+    Section(DeviceId, Option<f64>),
 }
 
 impl NovoApp {
@@ -243,6 +245,23 @@ impl NovoApp {
                     {
                         ask = Some(Ask::Rename(c.device, name));
                     }
+                    if let Some(device) = chosen {
+                        let now = cable::of(project, device, None);
+                        ui.horizontal_wrapped(|ui| {
+                            ui.label("Breaker");
+                            if let Some(a) =
+                                pick(ui, "plan_breaker", now.rated_a, &cable::RATINGS_A, "A")
+                            {
+                                ask = Some(Ask::Rating(device, a));
+                            }
+                            ui.label("Cable");
+                            if let Some(mm2) =
+                                pick(ui, "plan_cable", now.section_mm2, &cable::SECTIONS_MM2, "mm²")
+                            {
+                                ask = Some(Ask::Section(device, mm2));
+                            }
+                        });
+                    }
                 }
                 if !circuits.is_empty() {
                     super::dialog_ui::section(ui, "Cable of that circuit", false);
@@ -285,10 +304,10 @@ impl NovoApp {
                 if !runs.is_empty() {
                     super::dialog_ui::section(ui, "Cable lengths (estimate)", false);
                     egui::Grid::new("floor_plan_lengths")
-                        .num_columns(3)
+                        .num_columns(4)
                         .striped(true)
                         .show(ui, |ui| {
-                            for head in ["Circuit", "To order", "To farthest"] {
+                            for head in ["Circuit", "To order", "To farthest", "Drop"] {
                                 ui.strong(head);
                             }
                             ui.end_row();
@@ -299,9 +318,18 @@ impl NovoApp {
                                 ui.label(c.tag.trim_start_matches('-'));
                                 ui.label(metres(Some(run.total_m)));
                                 ui.label(metres(run.farthest_m));
+                                drop_cell(ui, cable::of(project, c.device, Some(run)));
                                 ui.end_row();
                             }
                         });
+                    let sizes = cable::to_order(project, &runs);
+                    if !sizes.is_empty() {
+                        let list: Vec<String> = sizes
+                            .iter()
+                            .map(|(mm2, m)| format!("{mm2} mm²: {m:.1} m"))
+                            .collect();
+                        ui.label(format!("To order: {}", list.join(", ")));
+                    }
                     let unreached: usize = runs.values().map(|r| r.unreached).sum();
                     if unreached > 0 {
                         ui.label(format!(
@@ -323,6 +351,22 @@ impl NovoApp {
                     }
                 }
 
+
+                let notes = review::notes(project);
+                if !notes.is_empty() {
+                    super::dialog_ui::section(ui, "To look at", false);
+                    for note in &notes {
+                        let points = circuits
+                            .iter()
+                            .find(|c| c.device == note.circuit)
+                            .map(|c| c.points.clone())
+                            .unwrap_or_default();
+                        let link = ui.add(egui::Label::new(&note.text).wrap().sense(egui::Sense::click()));
+                        if link.on_hover_text("Select the circuit's points").clicked() {
+                            ask = Some(Ask::Select(points));
+                        }
+                    }
+                }
 
                 if !circuits.is_empty() {
                     let save = ui.button("Save circuit list (CSV)");
@@ -361,6 +405,15 @@ impl NovoApp {
             Some(Ask::SaveList) => self.save_circuit_list(),
             Some(Ask::Example) => self.add_example_floor_plan(),
             Some(Ask::AddBreaker) => self.add_circuit_breaker(),
+            Some(Ask::Rating(circuit, amps)) => self.plan_edit(
+                "Set breaker rating",
+                vec![Command::SetProperty {
+                    target: circuit.into(),
+                    key: cable::KEY_RATED.into(),
+                    value: amps.map(Value::Float),
+                }],
+            ),
+            Some(Ask::Section(circuit, mm2)) => self.set_circuit_section(circuit, mm2),
             Some(Ask::Rename(circuit, name)) => self.plan_edit(
                 "Name circuit",
                 vec![Command::SetProperty {
@@ -544,6 +597,17 @@ impl NovoApp {
         }
     }
 
+    /// Sets the cable of a circuit, on the breaker and its wires.
+    pub(super) fn set_circuit_section(&mut self, circuit: DeviceId, mm2: Option<f64>) {
+        let Some(doc) = self.backend.document_mut() else {
+            return;
+        };
+        match doc.transact("Set cable size", |tx| cable::set_section(tx, circuit, mm2)) {
+            Ok(((), changes)) => self.changed_outside_canvas(&changes),
+            Err(e) => self.message(Level::Error, format!("Could not set the cable: {e}")),
+        }
+    }
+
     /// Asks where to save the circuit list and writes it.
     fn save_circuit_list(&mut self) {
         let Some(path) = crate::dialogs::FileDialog::new()
@@ -688,6 +752,45 @@ fn name_field(ui: &mut egui::Ui, circuit: DeviceId, name: &str) -> Option<String
     ui.data_mut(|d| d.remove::<String>(id));
     let escaped = ui.input(|i| i.key_pressed(egui::Key::Escape));
     (!escaped && text.trim() != name).then(|| text.trim().to_owned())
+}
+
+/// A list of standard values with "-" for not chosen; the pick, when one is
+/// made.
+fn pick(
+    ui: &mut egui::Ui,
+    id: &str,
+    now: Option<f64>,
+    values: &[f64],
+    unit: &str,
+) -> Option<Option<f64>> {
+    let text = |v: Option<f64>| v.map_or_else(|| "-".to_owned(), |v| format!("{v} {unit}"));
+    let mut picked = None;
+    egui::ComboBox::from_id_salt(id)
+        .selected_text(text(now))
+        .width(64.0)
+        .show_ui(ui, |ui| {
+            for value in std::iter::once(None).chain(values.iter().copied().map(Some)) {
+                if ui.selectable_label(value == now, text(value)).clicked() && value != now {
+                    picked = Some(value);
+                }
+            }
+        });
+    picked
+}
+
+/// The voltage drop in the lengths table, flagged in words when over.
+fn drop_cell(ui: &mut egui::Ui, cable: cable::Cable) {
+    let Some(percent) = cable.drop_percent else {
+        ui.label("-")
+            .on_hover_text("Choose the breaker and the cable of the circuit");
+        return;
+    };
+    let over = if cable.drop_too_high() { " high" } else { "" };
+    ui.label(format!("{percent:.1} %{over}"))
+        .on_hover_text(format!(
+            "An estimate with the full breaker current to the farthest point. NEN 1010 525 allows {} % for the whole installation.",
+            cable.limit_percent
+        ));
 }
 
 /// The length the checks should be told for a circuit, to 0.1 m, when its

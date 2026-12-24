@@ -93,16 +93,16 @@ pause = true
 solve = [ { choose = 2 } ]
 [step.predict]
 options = [
-  "The coil is open",
-  "A contact is welded closed",
+  "The contactor coil is open in one of its turns",
+  "A power contact of the contactor is welded closed",
   "A phase is lost in the main circuit",
-  "The stop button is stuck",
+  "The stop button is stuck in the closed position",
 ]
 options_nl = [
-  "De spoel is onderbroken",
-  "Een contact is vastgelast",
+  "De contactorspoel is onderbroken in een winding",
+  "Een vermogenscontact van de contactor is vastgelast",
   "Een fase is verloren in het hoofdcircuit",
-  "De stopknop zit vast",
+  "De stopknop zit vast in de gesloten stand",
 ]
 answer = 2
 why = "The coil pulled in, so control works. Only two of the three motor terminals carry voltage: a phase is lost somewhere between the supply and the motor."

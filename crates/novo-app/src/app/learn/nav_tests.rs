@@ -180,6 +180,9 @@ fn a_capstone_on_a_clean_project_passes_and_records_its_gates() {
     // checks takes its place, as the learner's own drawing would.
     lv.d.app.open_live_demo_example();
     lv.frames(8);
+    // The order is a reading step: Next goes on to the drawing, and the run is recorded.
+    lv.d.app.learn_move(crate::app::learn::Move::Next);
+    lv.frames(8);
     let record =
         lv.d.app
             .learn
@@ -288,4 +291,24 @@ fn a_step_with_close_drawer_closes_the_drawer() {
     assert!(run.skip() && run.skip());
     lv.frames(2);
     assert!(lv.d.app.wb.drawer.is_none());
+}
+
+/// B7-07: one click on the wrong answer (a misclick) can be put right.
+#[test]
+fn a_wrong_prediction_can_be_chosen_again() {
+    let mut lv = Lv::start("predict-the-starter");
+    let ctx = lv.d.ctx.clone();
+    lv.d.app.run_command(&ctx, "sim.live", None);
+    lv.frames(5);
+    lv.d.app.learn_predict(0).unwrap();
+    click(&mut lv, "choose again");
+    assert_eq!(lv.d.app.card().unwrap().predict.unwrap().chosen, None);
+    let answer = lv.d.app.card().unwrap().predict.unwrap().answer;
+    lv.d.app.learn_predict(answer).unwrap();
+    // The first answer stays on show, and the step does not count as answered right.
+    let predict = lv.d.app.card().unwrap().predict.unwrap();
+    assert_eq!(predict.chosen, Some(predict.answer));
+    assert_eq!(predict.first, Some(0));
+    let line = predict.first_line.expect("the first answer is shown");
+    assert!(line.contains(&predict.options[0]), "{line}");
 }

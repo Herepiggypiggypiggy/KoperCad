@@ -34,6 +34,7 @@ pub(in crate::app) mod entries;
 pub(in crate::app) mod flags;
 pub(in crate::app) mod group;
 pub(in crate::app) mod heat_panel;
+pub(in crate::app) mod hinge_loops;
 pub(in crate::app) mod inspector;
 pub(in crate::app) mod maker_plate;
 pub(in crate::app) mod menu;
@@ -342,6 +343,10 @@ pub(super) enum Ask {
     EntryPropose(StructureId),
     EntryAssign(StructureId),
     EntryMoveCable(StructureId, String, Option<String>),
+    /// Hinge loops (Entries tab): change what one carries, take one away, add one for a class.
+    HingeLoopSet(StructureId, novo_layout::openings::Opening),
+    HingeLoopRemove(StructureId, String),
+    HingeLoopAdd(StructureId, novo_emc::EmcClass),
     ExportWireProduction,
     OpenBench,
     /// The chips' fixes: the same windows, with the next step said.
@@ -2309,6 +2314,7 @@ impl NovoApp {
                         self.cabinet.picked_wire,
                         live.then_some(&self.wb.live.cabinet.parts),
                         self.cabinet.routes,
+                        out.response.hover_pos(),
                     );
                     if live {
                         let painter = ui.painter_at(rect);
@@ -3778,6 +3784,29 @@ impl NovoApp {
             Ask::SetEntryOutside(plate, mm) => {
                 self.cabinet_edit("Wire outside the cabinet entry", move |tx| {
                     novo_routing::entry::set_outside_mm(tx, plate, mm)
+                });
+            }
+            Ask::HingeLoopSet(s, o) => {
+                self.cabinet_edit("Hinge loop", move |tx| {
+                    tx.set_property(
+                        s,
+                        novo_layout::openings::key(&o.name),
+                        Some(novo_core::Value::Text(o.text())),
+                    )
+                });
+            }
+            Ask::HingeLoopRemove(s, name) => {
+                self.cabinet_edit("Remove hinge loop", move |tx| {
+                    tx.set_property(s, novo_layout::openings::key(&name), None)
+                });
+            }
+            Ask::HingeLoopAdd(s, class) => {
+                self.cabinet_edit("Add hinge loop", move |tx| {
+                    let fix = novo_emc::Fix::AddHingeLoop {
+                        plate: s.raw(),
+                        class,
+                    };
+                    novo_emc::project::apply(tx, &fix).map(|_| ())
                 });
             }
             Ask::EntrySet(s, e) => {

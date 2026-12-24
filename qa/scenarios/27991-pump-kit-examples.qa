@@ -5,7 +5,7 @@
 # The kit's two example projects (configurator output), under File > Templates and examples.
 open_starter_example
 wait 20
-install_addon qa/fixtures/addons/process-pumping-0.1.0.kcaddon
+install_addon qa/fixtures/addons/process-pumping-0.2.0.kcaddon
 click_text File #1
 wait 6
 click_text "Templates and examples..."
@@ -22,6 +22,17 @@ check_layout
 click_text "Problems"
 wait 8
 shot sump-problems
+# The controller page: each pump's "not available" input has the trip and the selector contact.
+key PageDown
+wait 12
+key PageDown
+wait 12
+key PageDown
+wait 12
+key f
+wait 8
+shot sump-controller
+check_layout
 click_text File #1
 wait 6
 click_text "Templates and examples..."

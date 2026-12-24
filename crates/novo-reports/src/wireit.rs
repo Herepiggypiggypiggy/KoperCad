@@ -489,7 +489,7 @@ fn build(project: &Project) -> WireItPlan {
             used.insert(d, after);
             let c = count.entry(d).or_insert(0);
             *c += 1;
-            let ratio = |v: f64| (cap > 0.0).then(|| v / cap);
+            let ratio = |v: f64| (cap > 0.0).then_some(v / cap);
             ducts.push(DuctStep {
                 duct: d,
                 name: names

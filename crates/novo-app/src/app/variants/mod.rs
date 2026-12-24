@@ -116,6 +116,8 @@ pub(super) struct CabinetHeat {
     pub watts: f64,
     /// Cabinet devices with no loss figure (counted as 0 W).
     pub without_figure: usize,
+    /// Devices whose figure no second reader has checked.
+    pub unconfirmed: usize,
 }
 
 /// Heat inside the cabinets when the machine is built as `assignment`: the
@@ -124,15 +126,21 @@ pub(super) struct CabinetHeat {
 /// temperature; the Heat view does that.
 pub(super) fn cabinet_heat(project: &Project, assignment: &Assignment) -> Option<CabinetHeat> {
     let made = options::variant_project(project, assignment).ok()?;
-    let (mut watts, mut without_figure) = (0.0, 0);
+    let (mut watts, mut without_figure, mut unconfirmed) = (0.0, 0, 0);
     for structure in made.structures().filter(|s| s.enclosure) {
         let devices = novo_layout::sizing_model::sizing_devices(&made, structure.id);
         watts += novo_layout::sizing::total_loss(&devices);
         without_figure += devices.iter().filter(|d| d.power_loss <= 0.0).count();
+        let off = novo_layout::model::off_plate_devices(&made, structure.id);
+        unconfirmed += novo_layout::model::belonging(&made, structure.id)
+            .into_iter()
+            .filter(|d| !off.contains(&d.id.raw()) && novo_parts::loss_unconfirmed(&made, d))
+            .count();
     }
     Some(CabinetHeat {
         watts,
         without_figure,
+        unconfirmed,
     })
 }
 
@@ -490,7 +498,7 @@ devices and wires (or the page, when nothing is selected) then appear only with 
             }
         }
         if let Some(rect) = tie_first {
-            self.anchor("options.tie_first", rect, "Tie to the option");
+            self.anchor("options.tie_first", rect, "the first value");
         }
         if let Some((name_rect, save_rect)) = variant_rects {
             self.anchor("variants.name", name_rect, "Name of this choice");
@@ -1180,6 +1188,12 @@ fn configuration_section(ui: &mut egui::Ui, shown: &Shown, compare: &str) {
              reads them. It is what the devices put in, not a temperature: the Heat view \
              works that out.",
         );
+        if h.unconfirmed > 0 {
+            ui.weak(format!(
+                "{} loss figures are not confirmed: no second reader has checked them",
+                h.unconfirmed
+            ));
+        }
         if h.without_figure > 0 {
             ui.weak(format!(
                 "{} cabinet devices have no loss figure and count as 0 W",

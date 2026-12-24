@@ -394,13 +394,12 @@ pub fn positions(
                 ..placement
             },
         );
-        let origin = lifted.origin;
         let here = bounds_on_page(symbol, &lifted);
         let size = project.page(page).map(|p| p.format.size_mm());
         if others.iter().any(|o| overlaps(here, *o))
             || size.is_some_and(|(w, h)| off_sheet((w, h), here).is_some())
         {
-            return (out, Some(origin));
+            return (out, Some(lifted.origin));
         }
         out.push(origin);
     }

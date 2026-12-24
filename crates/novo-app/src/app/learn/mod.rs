@@ -11,6 +11,8 @@
 
 pub(in crate::app) mod demo;
 pub(in crate::app) mod gates;
+#[cfg(test)]
+mod label_text_tests;
 pub(in crate::app) mod labels;
 pub(in crate::app) mod solve;
 pub(in crate::app) mod suite;
@@ -48,53 +50,53 @@ const TICK_SHOWN: Duration = Duration::from_millis(500);
 
 /// Signals the shell raises for things that do not pass through a command.
 pub(crate) const SIGNALS: &[&str] = &[
-    "cogs_examples_added",
-    "where_shown",
-    "safety_wear_50",
-    "walkthrough_saved",
-    "live_reset",
-    "option_tied",
-    "cog_imported",
     "addon_installed",
-    "macro_parameters_saved",
-    "wheel_opened",
-    "place_opened",
-    "wheel_closed",
-    "proposal_next",
-    "proposal_accept",
-    "problem_waived",
-    "waiver_restored",
-    "cabinet_dropped",
-    "cabinet_rotated",
-    "cabinet_removed",
-    "cabinet_plan_accepted",
+    "autopilot_applied",
+    "bench_ferrules",
+    "bench_kitting",
+    "bench_labels",
+    "build_problem_raised",
+    "build_step_done",
     "cabinet_device_picked",
+    "cabinet_dropped",
+    "cabinet_plan_accepted",
+    "cabinet_removed",
+    "cabinet_rotated",
+    "cabinet_spacing_warned",
     "cabinet_table_closed",
     "cabinet_unplaced",
-    "cabinet_spacing_warned",
-    "renumber_project_shown",
-    "wire_cut_exported",
-    "standards_chosen",
-    "bench_ferrules",
-    "bench_labels",
-    "bench_kitting",
-    "build_step_done",
-    "build_problem_raised",
+    "cog_imported",
+    "cogs_examples_added",
     "commissioning_failed",
-    "supply_current_set",
-    "autopilot_applied",
-    "terminals_bridged",
-    "outline_rename_started",
     "device_rename_started",
-    "outline_renamed",
-    "macro_saved",
-    "macro_placed",
-    "wire_number_refused",
+    "live_reset",
     "live_why_asked",
+    "macro_parameters_saved",
+    "macro_placed",
+    "macro_saved",
+    "option_tied",
+    "outline_rename_started",
+    "outline_renamed",
+    "place_opened",
+    "plc_program_run",
+    "problem_waived",
+    "proposal_accept",
+    "proposal_next",
+    "renumber_project_shown",
+    "safety_wear_50",
+    "standards_chosen",
+    "supply_current_set",
+    "terminals_bridged",
+    "waiver_restored",
+    "walkthrough_saved",
+    "wheel_closed",
+    "wheel_opened",
+    "where_shown",
+    "wire_cut_exported",
+    "wire_number_refused",
     "wire_numbering_closed",
     "wire_numbers_applied",
     "wire_numbers_project",
-    "plc_program_run",
 ];
 
 /// Every control a lesson may point at. A control joins this list when its
@@ -102,339 +104,340 @@ pub(crate) const SIGNALS: &[&str] = &[
 /// generated from it. A lesson naming an id that is not here shows as
 /// "Coming soon" instead of breaking.
 pub(crate) const ANCHORS: &[&str] = &[
-    "start.learn",
-    "plc.example",
-    "plc.mixing",
-    "plc.run",
-    "plc.text",
-    "macro.save_confirm",
-    "menu.project",
-    "palette.button",
-    "dock.select",
-    "dock.place",
-    "dock.connect",
-    "dock.cable",
-    "dock.live",
-    "dock.undo",
-    "dock.redo",
-    "dock.corners",
-    "dock.lines",
-    "dock.hint",
-    "dock.proposals",
-    "palette.field",
-    "issue.pill",
-    "inspector.description",
-    "inspector.rated_current",
-    "wire.length",
-    "wire.section",
-    "wire.load",
-    "job.pill",
-    "whats_new.pill",
-    "help.button",
-    "drawer.terminals",
-    "drawer.terminals.tab",
-    "drawer.terminals.accept",
-    "drawer.cables",
-    "drawer.cables.tab",
-    "drawer.cables.accept",
-    "drawer.devices",
-    "drawer.devices.tab",
-    "live.card",
-    "live.reset",
-    "live.protection",
-    "live.protection.speed",
-    "live.protection.reset",
-    "live.protection.test",
-    "live.protection.cool",
-    "live.controller",
-    "live.controller.gamepad",
-    "live.pole",
-    "live.coil",
-    "live.output",
-    "live.current_paths",
-    "live.measure",
-    "live.measure.card",
-    "live.measure.voltage",
-    "live.measure.resistance",
-    "live.measure.current",
-    "log.pane",
-    "defects.kind",
-    "defects.device",
-    "defects.pin_device",
-    "defects.pin",
-    "defects.wire",
-    "defects.supply",
-    "defects.touches",
-    "defects.inject",
-    "defects.guess",
-    "defects.repair_device",
-    "defects.repair",
-    "variants.name",
-    "variants.save",
-    "cabinet.place_all",
-    "cabinet.accept",
-    "cabinet.rules",
-    "cabinet.plate",
-    "cable.list",
-    "electrical.earthing",
-    "electrical.zone",
-    "electrical.building_function",
-    "cable.shields",
-    "cable.add_shield",
-    "issues.waive_author",
-    "issues.waive_date",
-    "issues.waive_measure",
-    "cabinet.plate_width",
-    "cabinet.plate_height",
-    "cabinet.plate_apply",
-    "cabinet.plate_check",
-    "sizing.free_space",
-    "sizing.ducts",
-    "sizing.ambient_max",
-    "sizing.inside_max",
-    "sizing.enclosures",
-    "parts.tab_parts",
-    "parts.tab_quality",
-    "parts.tab_duplicates",
-    "parts.tab_review",
-    "parts.quality_chips",
-    "safety.wear",
-    "options.tie_first",
-    "safety.validation_plan",
-    "safety.run_pretests",
-    "safety.result",
-    "safety.result.pass",
-    "safety.result.fail",
-    "safety.result.na",
-    "safety.record_by",
-    "safety.record_measured",
-    "safety.record_note",
-    "safety.test.trigger",
-    "safety.test.reset",
-    "safety.test.response",
-    "safety.test.fault",
-    "safety.test.fault_weld",
-    "safety.test.drive",
-    "safety.export_validation",
-    "safety.doc_pack",
-    "numbering.window",
-    "numbering.apply",
-    "numbering.scheme",
-    "renumber.devices_window",
-    "renumber.devices_apply",
-    "terminal.renumber_window",
-    "terminal.renumber_apply",
-    "macro.place_button",
-    "cabinet.routes",
-    "cabinet.emc",
-    "build_order.previous",
-    "build_order.next",
-    "build_order.show_all",
-    "build_order.work_cards",
-    "build_order.print_step",
-    "wire_it.previous",
-    "wire_it.next",
-    "wire_it.run",
-    "wire_it.next_open",
-    "wire_it.print",
-    "wire_it.show_all",
-    "emc.plate.classes",
-    "emc.plate.keepclear",
-    "emc.plate.hotspots",
-    "emc.plate.exposure",
-    "emc.hotspot.worst",
     "assembly.design.temperature",
     "assembly.heat.keep",
-    "emc.plate.bonding",
-    "emc.plate.shields",
-    "emc.nets.motor",
-    "emc.nets.preview",
-    "emc.nets.apply",
-    "emc.nets.set_control",
-    "emc.nets.close",
-    "emc.check.preview",
-    "emc.check.apply",
-    "emc.check.show_plate",
-    "emc.whatif.before",
-    "emc.whatif.after",
-    "emc.whatif.apply",
-    "cabinet.cutlist",
-    "cabinet.table",
-    "cabinet.heat",
-    "heat.chips",
-    "heat.legend",
-    "heat.simulate",
-    "heat.cooling_advice",
-    "heat.cooling_whatif",
-    "heat.layout.apply",
-    "heat.cooler_layout",
-    "heat.advice.add",
-    "heat.selection.add",
-    "heat.whatif.go",
-    "heat.whatif.apply",
+    "autopilot.accept_all",
+    "autopilot.window",
+    "bench.tab.cut",
+    "bench.tab.ferrules",
+    "bench.tab.kitting",
+    "bench.tab.labels",
+    "bench.window",
+    "build.done",
+    "build.problem",
+    "build.raise",
+    "build.screen",
+    "build_order.next",
+    "build_order.previous",
+    "build_order.print_step",
+    "build_order.show_all",
+    "build_order.work_cards",
+    "cabinet.accept",
     "cabinet.canvas",
-    "workspace.view3d",
-    "view3d.heat",
-    "switcher.schematic",
-    "switcher.cabinet",
-    "switcher.view3d",
-    "switcher.reports",
-    "switcher.commissioning",
-    "switcher.learn",
-    "outline.pages",
-    "outline.toggle",
-    "outline.rows",
-    "outline.new",
-    "pages.form",
-    "outline.filter",
-    "page.switcher",
-    "commissioning.who",
-    "commissioning.who_name",
-    "settings.standard.nfpa",
-    "settings.standard.switch",
-    "commissioning.punch",
-    "commissioning.redlines",
-    "commissioning.test",
-    "commissioning.test_ohm",
-    "commissioning.test_open",
-    "commissioning.test_mohm",
-    "commissioning.test_record",
-    "commissioning.reset",
-    "commissioning.test_pdf",
-    "commissioning.redline_apply",
-    "commissioning.report",
-    "commissioning.photo",
-    "commissioning.photo_view",
-    "commissioning.sign",
+    "cabinet.cutlist",
+    "cabinet.door",
+    "cabinet.door.apply",
+    "cabinet.door.depth",
+    "cabinet.emc",
+    "cabinet.entries_panel",
+    "cabinet.heat",
+    "cabinet.inspector",
+    "cabinet.more",
+    "cabinet.place_all",
+    "cabinet.plate",
+    "cabinet.plate_apply",
+    "cabinet.plate_check",
+    "cabinet.plate_drawing",
+    "cabinet.plate_height",
+    "cabinet.plate_width",
+    "cabinet.problems",
+    "cabinet.rails",
+    "cabinet.routes",
+    "cabinet.routes_panel",
+    "cabinet.rules",
+    "cabinet.sizing",
+    "cabinet.surface",
+    "cabinet.table",
+    "cabinet.unplaced",
+    "cabinet.wire_rules",
+    "cable.add_shield",
+    "cable.list",
+    "cable.shields",
+    "calc.tab.assembly_heat",
+    "calc.tab.busbar_heat",
+    "calc.tab.busbar_impedance",
+    "calc.tab.circuits",
+    "calc.tab.energy",
+    "calc.tab.mechanical",
+    "calc.tab.sccr",
+    "calc.tab.starters",
+    "cogs.add_examples",
+    "cogs.allow",
+    "cogs.import",
+    "commissioning.fail",
     "commissioning.field_export",
     "commissioning.field_import",
     "commissioning.next_open",
     "commissioning.pass",
-    "commissioning.fail",
-    "commissioning.resolve",
-    "commissioning.punch_title",
+    "commissioning.photo",
+    "commissioning.photo_view",
+    "commissioning.punch",
     "commissioning.punch_add",
-    "commissioning.sign_name",
+    "commissioning.punch_title",
+    "commissioning.redline_add",
+    "commissioning.redline_apply",
     "commissioning.redline_change",
     "commissioning.redline_text",
-    "commissioning.redline_add",
-    "cabinet.unplaced",
-    "cabinet.problems",
-    "cabinet.inspector",
-    "cabinet.door",
-    "cabinet.surface",
-    "cabinet.door.depth",
-    "cabinet.door.apply",
-    "cabinet.routes_panel",
-    "cabinet.entries_panel",
-    "cabinet.wire_rules",
-    "cabinet.sizing",
-    "cabinet.rails",
-    "cabinet.plate_drawing",
-    "cabinet.more",
+    "commissioning.redlines",
+    "commissioning.report",
+    "commissioning.reset",
+    "commissioning.resolve",
+    "commissioning.sign",
+    "commissioning.sign_name",
+    "commissioning.test",
+    "commissioning.test_mohm",
+    "commissioning.test_ohm",
+    "commissioning.test_open",
+    "commissioning.test_pdf",
+    "commissioning.test_record",
+    "commissioning.who",
+    "commissioning.who_name",
+    "defects.device",
+    "defects.guess",
+    "defects.inject",
+    "defects.kind",
+    "defects.pin",
+    "defects.pin_device",
+    "defects.repair",
+    "defects.repair_device",
+    "defects.supply",
+    "defects.touches",
+    "defects.wire",
+    "dock.cable",
+    "dock.connect",
+    "dock.corners",
+    "dock.hint",
+    "dock.lines",
+    "dock.live",
+    "dock.place",
+    "dock.proposals",
+    "dock.redo",
+    "dock.select",
+    "dock.undo",
+    "drawer.cables",
+    "drawer.cables.accept",
+    "drawer.cables.tab",
+    "drawer.devices",
+    "drawer.devices.tab",
+    "drawer.terminals",
+    "drawer.terminals.accept",
+    "drawer.terminals.tab",
+    "electrical.building_function",
+    "electrical.earthing",
+    "electrical.zone",
+    "emc.check.apply",
+    "emc.check.preview",
+    "emc.check.show_plate",
+    "emc.hotspot.worst",
+    "emc.nets.apply",
+    "emc.nets.close",
+    "emc.nets.motor",
+    "emc.nets.preview",
+    "emc.nets.set_control",
+    "emc.plate.bonding",
+    "emc.plate.classes",
+    "emc.plate.exposure",
+    "emc.plate.hotspots",
+    "emc.plate.keepclear",
+    "emc.plate.shields",
+    "emc.whatif.after",
+    "emc.whatif.apply",
+    "emc.whatif.before",
+    "handover.anyway",
+    "handover.fix",
+    "heat.advice.add",
+    "heat.chips",
+    "heat.cooler_layout",
+    "heat.cooling_advice",
+    "heat.cooling_whatif",
+    "heat.layout.apply",
+    "heat.legend",
+    "heat.selection.add",
+    "heat.simulate",
+    "heat.whatif.apply",
+    "heat.whatif.go",
+    "help.button",
+    "inspector.description",
+    "inspector.rated_current",
+    "issue.pill",
     "issues.list",
-    "safety.new_function",
-    "safety.from_drawing",
-    "safety.severity.s1",
-    "safety.severity.s2",
-    "safety.exposure.f1",
-    "safety.exposure.f2",
-    "safety.avoidance.p1",
-    "safety.avoidance.p2",
-    "safety.route.pl",
-    "safety.route.sil",
-    "safety.stop.function",
-    "safety.stop.result",
-    "safety.stop.estop",
-    "safety.stop.protective",
-    "safety.stop.other",
-    "safety.stop.category",
-    "safety.stop.category.none",
-    "safety.stop.category.c0",
-    "safety.stop.category.c1",
-    "safety.stop.category.c2",
-    "safety.reset.manual",
-    "safety.reset.auto",
-    "safety.latching",
-    "safety.restart_on_reset",
-    "safety.tab.functions",
-    "safety.tab.distance",
-    "safety.sensor.category.b",
-    "safety.sensor.category.1",
-    "safety.sensor.category.2",
-    "safety.sensor.category.3",
-    "safety.sensor.category.4",
-    "safety.sensor.dc",
-    "safety.sensor.ccf",
-    "safety.sensor.value",
-    "safety.logic.category.b",
-    "safety.logic.category.1",
-    "safety.logic.category.2",
-    "safety.logic.category.3",
-    "safety.logic.category.4",
-    "safety.logic.dc",
-    "safety.logic.ccf",
-    "safety.logic.value",
-    "safety.actuator.category.b",
+    "issues.restore",
+    "issues.waive",
+    "issues.waive_author",
+    "issues.waive_date",
+    "issues.waive_measure",
+    "issues.waive_reason",
+    "job.pill",
+    "kitting.export",
+    "live.card",
+    "live.coil",
+    "live.controller",
+    "live.controller.gamepad",
+    "live.current_paths",
+    "live.measure",
+    "live.measure.card",
+    "live.measure.current",
+    "live.measure.resistance",
+    "live.measure.voltage",
+    "live.output",
+    "live.pole",
+    "live.protection",
+    "live.protection.cool",
+    "live.protection.reset",
+    "live.protection.speed",
+    "live.protection.test",
+    "live.reset",
+    "log.pane",
+    "macro.place",
+    "macro.place_button",
+    "macro.save_confirm",
+    "macros.export",
+    "macros.place_search",
+    "macros.window",
+    "menu.project",
+    "numbering.apply",
+    "numbering.scheme",
+    "numbering.window",
+    "options.tie_first",
+    "outline.filter",
+    "outline.new",
+    "outline.pages",
+    "outline.rows",
+    "outline.toggle",
+    "page.switcher",
+    "pages.form",
+    "palette.button",
+    "palette.field",
+    "parts.quality_chips",
+    "parts.tab_duplicates",
+    "parts.tab_parts",
+    "parts.tab_quality",
+    "parts.tab_review",
+    "plc.example",
+    "plc.mixing",
+    "plc.run",
+    "plc.text",
+    "protection.supply",
+    "protection.tab.curves",
+    "protection.tab.map",
+    "protection.tab.rating",
+    "protection.tab.selectivity",
+    "renumber.devices_apply",
+    "renumber.devices_window",
+    "review.add",
+    "review.copy",
+    "review.grade",
+    "review.open",
+    "review.subject",
+    "review.use_selection",
+    "safety.achieved",
     "safety.actuator.category.1",
     "safety.actuator.category.2",
     "safety.actuator.category.3",
     "safety.actuator.category.4",
-    "safety.actuator.dc",
+    "safety.actuator.category.b",
     "safety.actuator.ccf",
+    "safety.actuator.dc",
     "safety.actuator.value",
-    "safety.duty.cycle",
-    "safety.achieved",
-    "safety.limited_by",
+    "safety.avoidance.p1",
+    "safety.avoidance.p2",
     "safety.copy",
-    "issues.waive_reason",
-    "issues.waive",
-    "review.open",
-    "review.subject",
-    "review.use_selection",
-    "review.add",
-    "review.grade",
-    "review.copy",
-    "issues.restore",
-    "macro.place",
-    "macros.window",
-    "macros.export",
-    "macros.place_search",
-    "cogs.import",
-    "cogs.add_examples",
-    "standards.iec60204",
-    "standards.nfpa79",
-    "standards.ul508a",
-    "standards.inputs",
+    "safety.doc_pack",
+    "safety.duty.cycle",
+    "safety.export_validation",
+    "safety.exposure.f1",
+    "safety.exposure.f2",
+    "safety.from_drawing",
+    "safety.latching",
+    "safety.limited_by",
+    "safety.logic.category.1",
+    "safety.logic.category.2",
+    "safety.logic.category.3",
+    "safety.logic.category.4",
+    "safety.logic.category.b",
+    "safety.logic.ccf",
+    "safety.logic.dc",
+    "safety.logic.value",
+    "safety.new_function",
+    "safety.record_by",
+    "safety.record_measured",
+    "safety.record_note",
+    "safety.reset.auto",
+    "safety.reset.manual",
+    "safety.restart_on_reset",
+    "safety.result",
+    "safety.result.fail",
+    "safety.result.na",
+    "safety.result.pass",
+    "safety.route.pl",
+    "safety.route.sil",
+    "safety.run_pretests",
+    "safety.sensor.category.1",
+    "safety.sensor.category.2",
+    "safety.sensor.category.3",
+    "safety.sensor.category.4",
+    "safety.sensor.category.b",
+    "safety.sensor.ccf",
+    "safety.sensor.dc",
+    "safety.sensor.value",
+    "safety.severity.s1",
+    "safety.severity.s2",
+    "safety.stop.category",
+    "safety.stop.category.c0",
+    "safety.stop.category.c1",
+    "safety.stop.category.c2",
+    "safety.stop.category.none",
+    "safety.stop.estop",
+    "safety.stop.function",
+    "safety.stop.other",
+    "safety.stop.protective",
+    "safety.stop.result",
+    "safety.tab.distance",
+    "safety.tab.functions",
+    "safety.test.drive",
+    "safety.test.fault",
+    "safety.test.fault_weld",
+    "safety.test.reset",
+    "safety.test.response",
+    "safety.test.trigger",
+    "safety.validation_plan",
+    "safety.wear",
+    "settings.standard.nfpa",
+    "settings.standard.switch",
+    "sizing.ambient_max",
+    "sizing.ducts",
+    "sizing.enclosures",
+    "sizing.free_space",
+    "sizing.inside_max",
     "standards.calculations",
+    "standards.iec60204",
+    "standards.inputs",
+    "standards.nfpa79",
     "standards.save_pdf",
-    "bench.window",
-    "bench.tab.cut",
-    "bench.tab.ferrules",
-    "bench.tab.labels",
-    "bench.tab.kitting",
-    "kitting.export",
-    "build.screen",
-    "build.done",
-    "build.problem",
-    "build.raise",
-    "handover.fix",
-    "handover.anyway",
-    "protection.tab.curves",
-    "protection.tab.selectivity",
-    "protection.tab.map",
-    "protection.tab.rating",
-    "protection.supply",
-    "calc.tab.circuits",
-    "calc.tab.starters",
-    "calc.tab.sccr",
-    "calc.tab.busbar_impedance",
-    "calc.tab.mechanical",
-    "calc.tab.busbar_heat",
-    "calc.tab.assembly_heat",
-    "calc.tab.energy",
-    "autopilot.window",
-    "autopilot.accept_all",
+    "standards.ul508a",
+    "start.learn",
+    "switcher.cabinet",
+    "switcher.commissioning",
+    "switcher.learn",
+    "switcher.reports",
+    "switcher.schematic",
+    "switcher.view3d",
+    "terminal.renumber_apply",
+    "terminal.renumber_window",
+    "variants.name",
+    "variants.save",
+    "view3d.heat",
+    "whats_new.pill",
+    "wire.length",
+    "wire.load",
+    "wire.section",
+    "wire_it.next",
+    "wire_it.next_open",
+    "wire_it.previous",
+    "wire_it.print",
+    "wire_it.run",
+    "wire_it.show_all",
+    "workspace.view3d",
 ];
 
 /// A frame the replay gate draws between two editor calls.
@@ -454,6 +457,8 @@ pub(crate) struct LearnState {
     where_open: bool,
     /// The command being run right now: a refusal during it takes its tick back.
     pub(in crate::app) running: Option<String>,
+    /// Commands and buttons waiting for their file.
+    pub(in crate::app) gate: files::FileGate,
     files: Files,
     /// Lesson packs of running add-ons (add-on kind `lesson-pack`), merged at every reload.
     packs: Vec<novo_learn::Pack>,
@@ -508,6 +513,9 @@ pub(crate) struct LearnState {
     pub(in crate::app) helped: bool,
     /// The answer given to a prediction step: lesson, step, option index.
     pub(in crate::app) predicted: Option<(String, String, usize)>,
+    /// The first answer given to each prediction step of this run, by lesson and step: a
+    /// second answer never counts as a right first one.
+    first_answers: BTreeMap<(String, String), usize>,
     /// Lesson id and how many of its steps have had their `plant` faults put in; set so a
     /// repaired fault is not planted again on the next frame.
     pub(in crate::app) planted: Option<(String, usize)>,
@@ -516,6 +524,9 @@ pub(crate) struct LearnState {
     /// Whether a defect was in the plant at the last look: when the last one is repaired during
     /// a lesson the poles go back to rest, so a latched coil does not carry on (B5-38, B5-44).
     faults_were_active: bool,
+    /// Another project took the lesson's unrepaired faults away. No step ticks until the
+    /// lesson's own drawing is back and they are planted again: an empty plant is no repair.
+    faults_dropped: bool,
     /// The id of the lesson log the log pane shows (`show_log` of a step, or the learner's
     /// own reopening), and the rows marked in it as `log/row`.
     pub(in crate::app) log_open: Option<String>,
@@ -548,6 +559,8 @@ pub(crate) struct LearnState {
     pub(in crate::app) labels: BTreeMap<String, String>,
     /// The step whose target was last revealed: lesson and step id.
     revealed: Option<(String, String)>,
+    /// The last jump of the drawing, kept while the panes around it may still be opening.
+    jump: Option<Jump>,
     ticked_at: Option<Instant>,
     /// The step whose tick `ticked_at` times: the pending advance belongs to it and does nothing
     /// once another step is open.
@@ -605,6 +618,7 @@ impl LearnState {
             rename_open: false,
             where_open: false,
             running: None,
+            gate: files::FileGate::default(),
             files: Files::new(),
             packs: Vec::new(),
             pack_reports: Vec::new(),
@@ -636,9 +650,11 @@ impl LearnState {
             point_asked: None,
             helped: false,
             predicted: None,
+            first_answers: BTreeMap::new(),
             planted: None,
             planted_any: false,
             faults_were_active: false,
+            faults_dropped: false,
             log_open: None,
             log_marked: BTreeSet::new(),
             log_row: None,
@@ -655,6 +671,7 @@ impl LearnState {
             seen: BTreeMap::new(),
             labels: BTreeMap::new(),
             revealed: None,
+            jump: None,
             ticked_at: None,
             ticked_index: 0,
             keep_save_prompt: false,
@@ -1164,8 +1181,21 @@ impl NovoApp {
 
     /// Something the person did, for the running lesson.
     pub(in crate::app) fn learn_event(&mut self, event: Event) {
+        let Some(event) = self.learn.gate.report(event) else {
+            return;
+        };
         if let Some(run) = self.learn.run.as_mut() {
             run.event(event);
+        }
+    }
+
+    /// File work was done: the steps that waited for it hear their command or button now.
+    pub(in crate::app) fn learn_file(&mut self, work: files::FileWork, which: &'static str) {
+        let ready = self.learn.gate.did(work, which);
+        if let Some(run) = self.learn.run.as_mut() {
+            for event in ready {
+                run.event(event);
+            }
         }
     }
 
@@ -1177,6 +1207,7 @@ impl NovoApp {
     /// A command that was reported by `learn_command` could not do its job (it said so in the
     /// status bar). A step that waits for the command must not tick on it.
     pub(in crate::app) fn learn_command_failed(&mut self, id: &str) {
+        self.learn.gate.failed(id);
         if let Some(run) = self.learn.run.as_mut() {
             run.retract(&Event::Command(id.to_owned()));
         }
@@ -1469,6 +1500,11 @@ impl NovoApp {
     /// Once per frame, late: looks at the drawing, ticks and advances the
     /// step, and reveals its target.
     pub(in crate::app) fn learn_step(&mut self, ctx: &egui::Context) {
+        for event in self.learn.gate.end_frame(crate::dialogs::take_cancelled()) {
+            if let Some(run) = self.learn.run.as_mut() {
+                run.event(event);
+            }
+        }
         if self.learn.run.is_none() {
             return;
         }
@@ -1487,6 +1523,7 @@ impl NovoApp {
         let mut changed = false;
         let was_finished = run.phase() == Phase::Finished;
         if let Some(doc) = self.backend.document()
+            && !self.learn.faults_dropped
             && run.update(doc.project(), &facts).is_some()
         {
             self.learn.ticked_at = Some(Instant::now());
@@ -1655,6 +1692,13 @@ impl NovoApp {
             .map(|(_, _, choice)| *choice)
     }
 
+    /// The first answer this run gave to the open step's prediction question.
+    pub(in crate::app) fn learn_first_answer(&self) -> Option<usize> {
+        let run = self.learn.run.as_ref()?;
+        let key = (run.lesson().id.clone(), run.step()?.id.clone());
+        self.learn.first_answers.get(&key).copied()
+    }
+
     /// The card's answer to a prediction question.
     pub(in crate::app) fn learn_predict(&mut self, choice: usize) -> Result<(), String> {
         let run = self.learn.run.as_ref().ok_or("no lesson is open")?;
@@ -1663,6 +1707,10 @@ impl NovoApp {
         if choice >= predict.options.len() {
             return Err("there is no such option".into());
         }
+        self.learn
+            .first_answers
+            .entry((run.lesson().id.clone(), step.id.clone()))
+            .or_insert(choice);
         self.learn.predicted = Some((run.lesson().id.clone(), step.id.clone(), choice));
         Ok(())
     }
@@ -1703,9 +1751,11 @@ impl NovoApp {
         };
         let key = (run.lesson().id.clone(), step.id.clone());
         if self.learn.revealed.as_ref() == Some(&key) {
+            self.learn_jump_again();
             return;
         }
         self.learn.revealed = Some(key);
+        self.learn.jump = None;
         self.wb.emc_sch.reveal = None;
         self.cabinet.emc.reveal = None;
         self.emc.reveal = None;
@@ -1831,14 +1881,38 @@ impl NovoApp {
         {
             bounds = novo_canvas::Aabb::new(bounds.center(), bounds.center());
         }
-        let readable = view.canvas.reveal_zoom;
-        let margin = view.canvas.reveal_margin;
-        view.canvas.viewport.reveal(&bounds, margin, readable);
-        // A step near the sheet's edge centres on empty paper: keep the view inside the sheet,
-        // so no black band shows beside it.
-        if let Some(sheet) = view.scene().map(|s| s.scene().bounds()) {
-            view.canvas.keep_in_sheet(&sheet);
+        self.learn.jump = Some(Jump {
+            page: spot.page,
+            bounds,
+            size: view.canvas.viewport.size,
+            until: Instant::now() + JUMP_SETTLES,
+        });
+        show_jump(view, &bounds);
+    }
+
+    /// The panes open a frame or more after the step: the jump was measured on a canvas as wide
+    /// as the window, and what it centred ended up under a pane or past the edge (F8-3). While
+    /// the canvas is still changing size, show the same spot again.
+    fn learn_jump_again(&mut self) {
+        let Some(jump) = self.learn.jump else {
+            return;
+        };
+        if Instant::now() > jump.until {
+            self.learn.jump = None;
+            return;
         }
+        if self.current_page != Some(jump.page) {
+            return;
+        }
+        let Some(view) = self.canvas.schematic() else {
+            return;
+        };
+        let size = view.canvas.viewport.size;
+        if size == jump.size {
+            return;
+        }
+        self.learn.jump = Some(Jump { size, ..jump });
+        show_jump(view, &jump.bounds);
     }
 
     /// Where a canvas target is on its page, in millimetres.
@@ -2031,6 +2105,8 @@ impl NovoApp {
         // Opening a lesson replaces the open project (after the question
         // about unsaved changes); the notice below says where to find it.
         let left = self.left_behind();
+        // Messages about the work before are not about this lesson (B6-13).
+        self.dismiss_toasts();
         // An example still building for something else is dropped: this lesson's project replaces it.
         self.example_job = None;
         self.learn.opening = true;
@@ -2123,6 +2199,7 @@ impl NovoApp {
             Run::new(entry.lesson.clone())
         });
         self.learn.away = false;
+        self.learn.faults_dropped = false;
         self.learn.kept = None;
         self.show_lesson_page();
         // The drawing kept for "Back to my work" belonged to the lesson before.
@@ -2138,6 +2215,7 @@ impl NovoApp {
         self.learn.point_asked = None;
         self.learn.helped = false;
         self.learn.predicted = None;
+        self.learn.first_answers.clear();
         self.learn.hints_for.clear();
         self.learn.hints_shown = 0;
         self.learn.hidden = false;
@@ -2325,6 +2403,7 @@ impl NovoApp {
             self.learn.away = true;
             self.learn.my_work = None;
             // A lesson's faults never reach the other project.
+            self.learn.faults_dropped |= self.wb.live.defects.any_masked();
             self.wb.live.measure.reset();
             if std::mem::take(&mut self.learn.planted_any) {
                 self.wb.live.defects.repair_all();
@@ -2342,6 +2421,8 @@ impl NovoApp {
     fn learn_end(&mut self) {
         if self.learn.run.is_some() {
             self.learn.record();
+            // What the lesson's work said (a refusal) is over with it (B6-13).
+            self.dismiss_toasts();
         }
         self.learn.run = None;
         self.learn.planted = None;
@@ -2362,6 +2443,7 @@ impl NovoApp {
         self.learn.point_asked = None;
         self.learn.helped = false;
         self.learn.predicted = None;
+        self.learn.first_answers.clear();
     }
 
     /// The card's Hint: opens the next hint of the open step.
@@ -2770,7 +2852,8 @@ impl NovoApp {
         // A control that is folded away or inside a closed menu is pointed
         // at through the one that opens it.
         let mut id = id.to_owned();
-        for _ in 0..3 {
+        // Longest chain: an export format, the Export centre's row, its menu, the menu button.
+        for _ in 0..4 {
             if let Some(rect) = self.learn_drawn(&id) {
                 return Some(rect);
             }
@@ -2786,6 +2869,30 @@ pub(crate) enum Move {
     Next,
     Back,
     Skip,
+}
+
+/// How long after a step opens its jump follows the canvas when panes open around it.
+const JUMP_SETTLES: Duration = Duration::from_millis(1500);
+
+/// A jump of the drawing to the step's target.
+#[derive(Clone, Copy)]
+struct Jump {
+    page: PageId,
+    bounds: novo_canvas::Aabb,
+    /// The canvas size the view was measured on.
+    size: novo_canvas::Vec2,
+    until: Instant,
+}
+
+/// Brings `bounds` into view and keeps the view on the sheet.
+fn show_jump(view: &mut novo_editor::view::SchematicView, bounds: &novo_canvas::Aabb) {
+    let (margin, readable) = (view.canvas.reveal_margin, view.canvas.reveal_zoom);
+    view.canvas.viewport.reveal(bounds, margin, readable);
+    // A step near the sheet's edge centres on empty paper: keep the view inside the sheet,
+    // so no black band shows beside it.
+    if let Some(sheet) = view.scene().map(|s| s.scene().bounds()) {
+        view.canvas.keep_in_sheet(&sheet);
+    }
 }
 
 /// A place on a page, in millimetres: a point has `min == max`.
@@ -2848,6 +2955,7 @@ fn pin_spot(project: &Project, pin: PinRef) -> Option<(PageId, (f64, f64))> {
 
 #[cfg(test)]
 mod capstone_tests;
+pub(in crate::app) mod files;
 mod focus;
 
 #[cfg(any(debug_assertions, test))]
@@ -2857,11 +2965,15 @@ mod fault_tests;
 #[cfg(test)]
 mod framework_tests;
 #[cfg(test)]
+mod jump_tests;
+#[cfg(test)]
 mod nav_tests;
 #[cfg(test)]
 mod project_field_tests;
 #[cfg(test)]
 mod replay;
+#[cfg(test)]
+mod search_steps;
 #[cfg(test)]
 mod step_check_tests;
 

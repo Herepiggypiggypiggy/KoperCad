@@ -13,6 +13,7 @@ key Enter
 wait 15
 click_text "Add example floor plan"
 wait 30
+expect "Breaker"
 shot floor-plan-example
 check_layout
 click_sheet 24 96

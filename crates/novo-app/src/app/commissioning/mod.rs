@@ -1007,6 +1007,10 @@ impl NovoApp {
         }
         self.unpack_field_photos(&package);
         self.job_ok(job::FIELD_IMPORT);
+        self.learn_file(
+            crate::app::learn::files::FileWork::Read,
+            "commissioning.field_import",
+        );
         let other_project = report.mismatched_targets > 0
             && !package.project.trim().is_empty()
             && self
@@ -2174,12 +2178,7 @@ fn punch_tab(
         );
         let can_add = !mode.punch_title.trim().is_empty();
         let add = ui.add_enabled(can_add, egui::Button::new("Add"));
-        note_ctx(
-            ui.ctx(),
-            "commissioning.punch_add",
-            "Add punch item button",
-            &add,
-        );
+        note_ctx(ui.ctx(), "commissioning.punch_add", "Add button", &add);
         if add.clicked() {
             mode.store.add_punch(PunchItem {
                 id: 0,
@@ -2263,7 +2262,12 @@ fn punch_tab(
                     for &(label, state) in moves {
                         let button = ui.button(label);
                         if label == "Fixed" || label == "Verified" {
-                            note_ctx(ui.ctx(), "commissioning.resolve", "Resolve button", &button);
+                            note_ctx(
+                                ui.ctx(),
+                                "commissioning.resolve",
+                                "Fixed or Verified button",
+                                &button,
+                            );
                         }
                         if button.clicked() && state == PunchState::Verified {
                             // Verifying is signed: the pad opens under the item.

@@ -1,0 +1,60 @@
+@title (1920x1080) PLC kit installed: Add PLC card offers the Allen-Bradley, Mitsubishi and Omron modules
+@area Add-ons
+@sizes 1920x1080
+# Allen-Bradley, Mitsubishi and Omron libraries (PLC kit T4). Fails without them: the search finds nothing.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/plc-kit-makers-0.3.0.kcaddon
+key ctrl+k
+wait 6
+text add plc card
+wait 8
+key Enter
+wait 10
+click_text "No module: type the channels"
+wait 6
+text 5069-IB16
+wait 6
+expect "Rockwell Automation 5069-IB16"
+shot rockwell-search
+key Enter
+wait 8
+expect "DI16"
+expect "22 mm wide"
+shot rockwell-picked
+check_layout
+click_text "Rockwell Automation 5069-IB16"
+wait 6
+text RX40C7
+wait 6
+expect "Mitsubishi Electric RX40C7"
+shot mitsubishi-search
+key Enter
+wait 8
+expect "DI16"
+shot mitsubishi-picked
+check_layout
+click_text "Mitsubishi Electric RX40C7"
+wait 6
+text NX-ID3317
+wait 6
+expect "Omron NX-ID3317"
+shot omron-search
+key Enter
+wait 8
+expect "12 mm wide"
+shot omron-picked
+check_layout
+click_text "Add card"
+wait 20
+expect "Added card"
+shot card-added
+key ctrl+k
+wait 6
+text plc overview
+wait 8
+key Enter
+wait 15
+expect "-A1  DI4"
+shot overview
+check_layout
