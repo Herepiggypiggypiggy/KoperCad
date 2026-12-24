@@ -210,7 +210,7 @@ jobs:
     # Pull request: only when novo-cfd itself changed (or label full-ci), not on a draft (the slow physics runs
     # wait for ready_for_review). Main pushes never; the nightly and manual runs always.
     if: >-
-      always() && needs.changes.result == 'success' && github.event.pull_request.draft != true &&
+      !cancelled() && needs.changes.result == 'success' && github.event.pull_request.draft != true &&
       (github.event_name == 'pull_request' && needs.changes.outputs.cfd == 'true' ||
        github.event_name != 'pull_request' && needs.gate.outputs.run == 'true')
     runs-on: ubuntu-latest
@@ -249,7 +249,7 @@ jobs:
     name: controllers add-on
     needs: [changes, gate]
     if: >-
-      always() && needs.changes.result == 'success' &&
+      !cancelled() && needs.changes.result == 'success' &&
       (github.event_name == 'pull_request' && needs.changes.outputs.addon == 'true' ||
        github.event_name != 'pull_request' && needs.gate.outputs.run == 'true')
     runs-on: ubuntu-latest
@@ -292,7 +292,7 @@ jobs:
     name: add-on versions (report)
     needs: [changes, gate]
     if: >-
-      always() && needs.changes.result == 'success' &&
+      !cancelled() && needs.changes.result == 'success' &&
       github.event_name != 'pull_request' && needs.gate.outputs.run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -306,7 +306,7 @@ jobs:
     name: crane kit add-on
     needs: [changes, gate]
     if: >-
-      always() && needs.changes.result == 'success' &&
+      !cancelled() && needs.changes.result == 'success' &&
       (github.event_name == 'pull_request' && needs.changes.outputs.addon == 'true' ||
        github.event_name != 'pull_request' && needs.gate.outputs.run == 'true')
     runs-on: ubuntu-latest
@@ -331,7 +331,7 @@ jobs:
     name: MCC kit add-on
     needs: [changes, gate]
     if: >-
-      always() && needs.changes.result == 'success' &&
+      !cancelled() && needs.changes.result == 'success' &&
       (github.event_name == 'pull_request' && needs.changes.outputs.addon == 'true' ||
        github.event_name != 'pull_request' && needs.gate.outputs.run == 'true')
     runs-on: ubuntu-latest
@@ -356,7 +356,7 @@ jobs:
     name: Conveyor kit add-on
     needs: [changes, gate]
     if: >-
-      always() && needs.changes.result == 'success' &&
+      !cancelled() && needs.changes.result == 'success' &&
       (github.event_name == 'pull_request' && needs.changes.outputs.addon == 'true' ||
        github.event_name != 'pull_request' && needs.gate.outputs.run == 'true')
     runs-on: ubuntu-latest
@@ -381,7 +381,7 @@ jobs:
     name: Building kit add-on
     needs: [changes, gate]
     if: >-
-      always() && needs.changes.result == 'success' &&
+      !cancelled() && needs.changes.result == 'success' &&
       (github.event_name == 'pull_request' && needs.changes.outputs.addon == 'true' ||
        github.event_name != 'pull_request' && needs.gate.outputs.run == 'true')
     runs-on: ubuntu-latest
@@ -403,6 +403,29 @@ jobs:
 
   # Decides whether the heavy jobs (Windows, novo-cfd, add-ons) run outside pull requests: the nightly run when main
   # moved since the last green CI run, and manual runs. A push to main never starts them. Pull requests: see `changes`.
+  # One commit status, "tests", says whether the tests really ran: tests-status.yml sets it to
+  # pending, and only this job turns it green, after lint and all three shards passed. A skipped
+  # or cancelled one is not a pass. Own branches only: a fork's token cannot write statuses.
+  # No checkout, so nothing from the pull request runs with the write permission.
+  tests-status:
+    name: tests status
+    needs: [lint, test]
+    if: >-
+      !cancelled() && github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      statuses: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+          STATE: ${{ needs.lint.result == 'success' && needs.test.result == 'success' && 'success' || 'failure' }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: >
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$SHA" -f context=tests -f state="$STATE" -f target_url="$RUN"
+          -f description="lint and the three test shards: $STATE"
+
   gate:
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest

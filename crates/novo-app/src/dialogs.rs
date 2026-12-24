@@ -16,6 +16,23 @@ struct Harness {
 
 static HARNESS: Mutex<Option<Harness>> = Mutex::new(None);
 
+thread_local! {
+    /// A dialog on this (window) thread was closed without a choice.
+    static CANCELLED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+/// True once after a dialog was cancelled.
+pub fn take_cancelled() -> bool {
+    CANCELLED.replace(false)
+}
+
+fn noted<T>(answer: Option<T>) -> Option<T> {
+    if answer.is_none() {
+        CANCELLED.set(true);
+    }
+    answer
+}
+
 /// Switches dialogs to the test user's answers (control mode).
 pub fn enable_harness() {
     if let Ok(mut h) = HARNESS.lock() {
@@ -236,58 +253,66 @@ impl FileDialog {
     }
 
     pub fn pick_file(self) -> Option<PathBuf> {
-        match harness(
-            "open file",
-            &self.title,
-            &self.dir,
-            &self.name,
-            &self.filters,
-        ) {
-            Some(a) => a.into_iter().next(),
-            None => native_done(self.inner.pick_file()),
-        }
+        noted(
+            match harness(
+                "open file",
+                &self.title,
+                &self.dir,
+                &self.name,
+                &self.filters,
+            ) {
+                Some(a) => a.into_iter().next(),
+                None => native_done(self.inner.pick_file()),
+            },
+        )
     }
 
     pub fn pick_files(self) -> Option<Vec<PathBuf>> {
-        match harness(
-            "open files",
-            &self.title,
-            &self.dir,
-            &self.name,
-            &self.filters,
-        ) {
-            Some(a) => Some(a).filter(|a| !a.is_empty()),
-            None => native_done(self.inner.pick_files()),
-        }
+        noted(
+            match harness(
+                "open files",
+                &self.title,
+                &self.dir,
+                &self.name,
+                &self.filters,
+            ) {
+                Some(a) => Some(a).filter(|a| !a.is_empty()),
+                None => native_done(self.inner.pick_files()),
+            },
+        )
     }
 
     pub fn pick_folder(self) -> Option<PathBuf> {
-        match harness(
-            "choose folder",
-            &self.title,
-            &self.dir,
-            &self.name,
-            &self.filters,
-        ) {
-            Some(a) => a.into_iter().next(),
-            None => native_done(self.inner.pick_folder()),
-        }
+        noted(
+            match harness(
+                "choose folder",
+                &self.title,
+                &self.dir,
+                &self.name,
+                &self.filters,
+            ) {
+                Some(a) => a.into_iter().next(),
+                None => native_done(self.inner.pick_folder()),
+            },
+        )
     }
 
     pub fn save_file(mut self) -> Option<PathBuf> {
         if let Some(dir) = start_dir(&self.dir, output_dir()) {
             self = self.set_directory(dir);
         }
-        match harness(
-            "save file",
-            &self.title,
-            &self.dir,
-            &self.name,
-            &self.filters,
-        ) {
-            Some(a) => a.into_iter().next(),
-            None => native_done(self.inner.save_file()),
-        }
+        noted(
+            match harness(
+                "save file",
+                &self.title,
+                &self.dir,
+                &self.name,
+                &self.filters,
+            ) {
+                Some(a) => a.into_iter().next(),
+                None => native_done(self.inner.save_file()),
+            },
+        )
     }
 }
 

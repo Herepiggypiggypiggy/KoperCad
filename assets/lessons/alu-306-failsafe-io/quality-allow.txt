@@ -1,3 +1,0 @@
-# Findings of `kopercad-cli lesson quality` this older lesson may keep. Remove a line when it is fixed; never add one for a new lesson.
-alu-306-failsafe-io/predict-float [answer]
-alu-306-failsafe-io/predict-stop [answer]
