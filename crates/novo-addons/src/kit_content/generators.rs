@@ -1672,6 +1672,13 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         into_site: false,
         params: &[
             ParamSpec {
+                name: "family",
+                kind: ParamKind::Choice {
+                    values: &["generic", "siemens-s7-1200", "siemens-s7-1500"],
+                    default: "generic",
+                },
+            },
+            ParamSpec {
                 name: "short_circuit_ka",
                 kind: ParamKind::Number {
                     min: 1.0,

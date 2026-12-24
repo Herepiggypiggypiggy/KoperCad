@@ -543,7 +543,21 @@ Create the board with the board wizard of the Building kit.",
                     .to_owned(),
             });
         }
+        let family = match get("family").as_str() {
+            None | Some("") | Some("generic") => None,
+            Some(id) => match self.station_family(id) {
+                Ok(f) => Some(f),
+                Err(e) => {
+                    self.message(
+                        Level::Error,
+                        format!("The PLC cabinet could not be made: {e}"),
+                    );
+                    return;
+                }
+            },
+        };
         let station = PlcStation {
+            family,
             name: "PLC cabinet (configured)".into(),
             id: "plc-station".into(),
             short_circuit_ka: get("short_circuit_ka").as_f64().unwrap_or(10.0),
@@ -557,6 +571,20 @@ Create the board with the board wizard of the Building kit.",
             ..PlcStation::default()
         };
         self.new_plc_station(&station);
+    }
+
+    /// The modules of an installed PLC family, from its profile and the add-on parts.
+    fn station_family(&self, id: &str) -> Result<novo_examples::lineup::StationFamily, String> {
+        let profile = self
+            .wb
+            .addons
+            .content
+            .kit_texts("plc-family")
+            .into_iter()
+            .filter_map(|t| novo_plc::family::parse_family(t).ok())
+            .find(|p| p.id == id)
+            .ok_or_else(|| format!("no installed add-on has the family {id}"))?;
+        novo_examples::lineup::StationFamily::from_profile(&profile, &novo_parts::addon_parts())
     }
 
     /// The PLC kit's 24 V budget of the open project, from its PLC cards and drawn channels.

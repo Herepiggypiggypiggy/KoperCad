@@ -58,6 +58,20 @@ section = "Cards"
 help = "Reserve per card type, in per cent of its signals. Whole cards are added until the reserve fits."
 
 [[field]]
+id = "family"
+label = "PLC family"
+kind = "choice"
+param = "family"
+default = "generic"
+section = "Cards"
+help = "A maker family draws its real CPU, I/O modules and interface module, with their order numbers, losses and 24 V draw. A card size the family lacks becomes the next one it has."
+options = [
+  { value = "generic", label = "Planning values" },
+  { value = "siemens-s7-1200", label = "Siemens S7-1200" },
+  { value = "siemens-s7-1500", label = "Siemens S7-1500" },
+]
+
+[[field]]
 id = "di_card"
 label = "Digital input card"
 kind = "choice"

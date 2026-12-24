@@ -113,6 +113,7 @@ impl Content {
                         | "module-set"
                         | "rule-set"
                         | "symbol-map"
+                        | "plc-family"
                 ) {
                     continue;
                 }
@@ -157,12 +158,14 @@ impl Content {
                         }),
                         Err(why) => out.problems.push(format!("{name}: {}: {why}", c.file)),
                     },
-                    "module-set" | "rule-set" | "symbol-map" => out.kit.push(KitText {
-                        addon_id: e.id.clone(),
-                        kind: kind.to_owned(),
-                        file: c.file.clone(),
-                        text,
-                    }),
+                    "module-set" | "rule-set" | "symbol-map" | "plc-family" => {
+                        out.kit.push(KitText {
+                            addon_id: e.id.clone(),
+                            kind: kind.to_owned(),
+                            file: c.file.clone(),
+                            text,
+                        })
+                    }
                     _ => out.parts.push(PartsText {
                         addon_id: e.id.clone(),
                         addon_name: name.clone(),

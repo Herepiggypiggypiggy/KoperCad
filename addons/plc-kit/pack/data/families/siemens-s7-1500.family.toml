@@ -19,3 +19,22 @@ max_bus_nodes = 128
 max_modules_per_rack = "Siemens data sheet 6ES7511-1AL03-0AB0 (CPU 1511-1 PN): 32 modules per rack, CPU and 31 modules"
 coupler_max_modules = "Siemens data sheet 6ES7155-6AU01-0BN0 (IM 155-6 PN ST): up to 32 I/O modules (the HF interface takes 64)"
 max_bus_nodes = "Siemens data sheet 6ES7511-1AL03-0AB0: 128 PROFINET IO devices (bigger CPUs take more)"
+
+[station]
+cpu = "6ES7511-1AL03-0AB0"
+coupler = "6ES7155-6AU01-0BN0"
+rack_cards_max = 31
+remote_cards_max = 32
+cards = [
+  "6ES7521-1BH10-0AA0", "6ES7521-1BL10-0AA0",
+  "6ES7522-1BF00-0AB0", "6ES7522-1BH10-0AA0", "6ES7522-1BL10-0AA0",
+  "6ES7531-7QD00-0AB0", "6ES7531-7KF00-0AB0",
+  "6ES7532-5NB00-0AB0", "6ES7532-5HD00-0AB0",
+]
+remote_cards = [
+  "6ES7131-6BF01-0BA0", "6ES7131-6BH01-0BA0",
+  "6ES7132-6BF01-0BA0", "6ES7132-6BH01-0BA0",
+  "6ES7134-6GB00-0BA1", "6ES7134-6GD01-0BA1", "6ES7134-6GF00-0AA1",
+  "6ES7135-6HB00-0CA1", "6ES7135-6HD00-0BA1",
+]
+source = "Siemens data sheets 6ES7511-1AL03-0AB0 (CPU and 31 modules) and 6ES7155-6AU01-0BN0 (32 modules)"

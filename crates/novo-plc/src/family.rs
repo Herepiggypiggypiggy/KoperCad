@@ -58,6 +58,28 @@ struct File {
     limits: Limits,
     #[serde(default)]
     sources: BTreeMap<String, String>,
+    #[serde(default)]
+    station: Option<StationModules>,
+}
+
+/// The maker modules the I/O wizard builds a station of this family from, by order number. The
+/// part data (channels, losses, draw, size) comes from the add-on's parts rows.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct StationModules {
+    pub cpu: String,
+    /// The interface module of a remote I/O node.
+    pub coupler: String,
+    /// Signal modules the CPU rack takes, the CPU not counted.
+    pub rack_cards_max: u32,
+    /// Signal modules one interface module serves.
+    pub remote_cards_max: u32,
+    /// Modules of the CPU rack.
+    pub cards: Vec<String>,
+    /// Modules behind the interface module.
+    pub remote_cards: Vec<String>,
+    /// Where the two card limits come from.
+    pub source: String,
 }
 
 #[derive(Deserialize)]
@@ -118,6 +140,7 @@ pub struct FamilyProfile {
     pub limits: Limits,
     /// Where each stated limit comes from.
     pub sources: BTreeMap<String, String>,
+    pub station: Option<StationModules>,
 }
 
 impl FamilyProfile {
@@ -215,6 +238,21 @@ pub fn parse_family(text: &str) -> Result<FamilyProfile, FamilyError> {
     if file.limits.backplane_current_a.is_some_and(|a| a <= 0.0) {
         return bad(format!("{}: the backplane current must be above 0", h.id));
     }
+    if let Some(st) = &file.station {
+        let words = [&st.cpu, &st.coupler, &st.source];
+        if words.iter().any(|w| w.trim().is_empty())
+            || st.cards.is_empty()
+            || st.remote_cards.is_empty()
+        {
+            return bad(format!(
+                "{}: [station] needs a cpu, a coupler, cards, remote_cards and a source",
+                h.id
+            ));
+        }
+        if st.rack_cards_max == 0 || st.remote_cards_max == 0 {
+            return bad(format!("{}: a card limit of 0 leaves no card", h.id));
+        }
+    }
     Ok(FamilyProfile {
         id: h.id,
         name: h.name,
@@ -224,6 +262,7 @@ pub fn parse_family(text: &str) -> Result<FamilyProfile, FamilyError> {
         bus: h.bus,
         limits: file.limits,
         sources: file.sources,
+        station: file.station,
     })
 }
 

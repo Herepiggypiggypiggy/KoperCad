@@ -165,6 +165,9 @@ pub struct CardSpec {
     pub channels: String,
     /// The order number of the card's part.
     pub order: String,
+    /// The maker of a real module: the part is the catalogue's, not a planning article.
+    #[serde(default)]
+    pub maker: String,
     #[serde(default)]
     pub part_description: String,
     #[serde(default)]

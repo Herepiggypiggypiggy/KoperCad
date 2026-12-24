@@ -19,3 +19,22 @@ max_bus_nodes = 16
 max_modules_per_rack = "Siemens data sheet 6ES7214-1AG40-0XB0 (CPU 1214C): CPU with 8 signal modules and 3 communication modules"
 backplane_current_a = "Siemens data sheet 6ES7214-1AG40-0XB0: 1600 mA of 5 V DC for signal and communication modules"
 max_bus_nodes = "Siemens data sheet 6ES7214-1AG40-0XB0: 16 PROFINET IO devices"
+
+[station]
+cpu = "6ES7214-1AG40-0XB0"
+coupler = "6ES7155-6AU01-0BN0"
+rack_cards_max = 8
+remote_cards_max = 32
+cards = [
+  "6ES7221-1BF32-0XB0", "6ES7221-1BH32-0XB0",
+  "6ES7222-1BF32-0XB0", "6ES7222-1BH32-0XB0",
+  "6ES7231-4HD32-0XB0", "6ES7231-4HF32-0XB0",
+  "6ES7232-4HB32-0XB0", "6ES7232-4HD32-0XB0",
+]
+remote_cards = [
+  "6ES7131-6BF01-0BA0", "6ES7131-6BH01-0BA0",
+  "6ES7132-6BF01-0BA0", "6ES7132-6BH01-0BA0",
+  "6ES7134-6GB00-0BA1", "6ES7134-6GD01-0BA1", "6ES7134-6GF00-0AA1",
+  "6ES7135-6HB00-0CA1", "6ES7135-6HD00-0BA1",
+]
+source = "Siemens data sheets 6ES7214-1AG40-0XB0 (8 signal modules) and 6ES7155-6AU01-0BN0 (32 modules)"

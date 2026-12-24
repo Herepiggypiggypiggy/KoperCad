@@ -23,6 +23,7 @@ mod safety;
 pub mod sizing;
 mod star_delta;
 mod station;
+mod station_family;
 
 pub use bus::{BusDevice, BusKind, BusLine, BusPlan, PlacedDevice};
 pub use conveyor::{
@@ -35,6 +36,7 @@ pub use rows::{
     SupplyInput, lineup_from_rows,
 };
 pub use station::{PlcStation, SignalGroup, SignalKind, StationPlan};
+pub use station_family::{StationFamily, StationModule};
 
 /// How a feeder starts its motor.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -460,6 +462,8 @@ struct Article {
 enum Part {
     Article(String),
     Catalog(Catalog),
+    /// A catalogue part named at run time: maker and order number.
+    Named(String, String),
 }
 
 struct Device {
@@ -486,8 +490,10 @@ struct Card {
     station: String,
     description: String,
     channels: &'static str,
-    order: &'static str,
-    part_description: &'static str,
+    /// The maker of a real module; empty for a planning card.
+    maker: String,
+    order: String,
+    part_description: String,
     loss_w: f64,
     slot: usize,
 }
@@ -1777,6 +1783,7 @@ fn part_line(part: &Part) -> String {
     match part {
         Part::Article(a) => format!("article = {}", q(a)),
         Part::Catalog((maker, order)) => format!("catalog = [{}, {}]", q(maker), q(order)),
+        Part::Named(maker, order) => format!("catalog = [{}, {}]", q(maker), q(order)),
     }
 }
 
@@ -1835,13 +1842,16 @@ fn devices_text(s: &Draft) -> String {
             format!("tag = {}", q(&c.tag)),
             format!("description = {}", q(&c.description)),
             format!("channels = {}", q(c.channels)),
-            format!("order = {}", q(c.order)),
-            format!("part_description = {}", q(c.part_description)),
+            format!("order = {}", q(&c.order)),
+            format!("part_description = {}", q(&c.part_description)),
             format!("loss_w = {}", num(c.loss_w)),
             format!("station = {}", q(&c.station)),
             format!("slot = {}", c.slot),
-            String::new(),
         ]);
+        if !c.maker.is_empty() {
+            out.push(format!("maker = {}", q(&c.maker)));
+        }
+        out.extend([String::new()]);
     }
     for (tag, part) in &s.cable_parts {
         out.extend([

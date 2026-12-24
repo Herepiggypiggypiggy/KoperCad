@@ -451,7 +451,11 @@ impl NovoApp {
                         reason: e.to_string(),
                     })
             },
-            "New PLC cabinet from your signal list. Card sizes, losses and the 24 V load are planning values; no maker modules are chosen.",
+            if station.family.is_some() {
+                "New PLC cabinet from your signal list with maker modules. The 24 V budget and cables are planning values."
+            } else {
+                "New PLC cabinet from your signal list. Card sizes, losses and the 24 V load are planning values; no maker modules are chosen."
+            },
             false,
         );
         for note in plan.notes {

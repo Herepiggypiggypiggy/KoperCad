@@ -174,6 +174,11 @@ pub fn export(project: &Project, id: &str) -> Exported {
             description: d.description.clone(),
             channels,
             order: part.order_number.clone(),
+            maker: if part.manufacturer == "Generic" {
+                String::new()
+            } else {
+                part.manufacturer.clone()
+            },
             part_description: part.description.clone(),
             loss_w: part
                 .properties
