@@ -1,0 +1,19 @@
+@title Design review: Use selection takes the cable of a clicked wire
+@area Learn
+# Walk KOP-401: the defect is cable W1, and clicking its wire then Use selection filed nothing.
+click_text "Learn…"
+wait 15
+click_text "All lessons"
+wait 15
+click_text "Design review"
+wait 10
+click_text "Open flawed project"
+wait 40
+click_sheet 40 188
+wait 5
+click_text "Use selection"
+wait 5
+shot cable-subject
+expect "Add finding"
+expect "=A1-W1"
+check_layout
