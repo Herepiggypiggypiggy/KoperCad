@@ -512,6 +512,10 @@ impl NovoApp {
                     self.toggle_controller_panel();
                 } else if id == "sim.defects" {
                     self.toggle_defects_panel();
+                    // A card left folded from before would make the command seem to do nothing.
+                    if self.wb.live.defects.open {
+                        crate::app::panel_dock::set_folded(ctx, "defects_card", false);
+                    }
                     // The Live card stays open where the stack has room for both; the stack
                     // folds panes itself (Inspector first) when it has not (R2B72-4).
                 } else if id == "sim.protection" {

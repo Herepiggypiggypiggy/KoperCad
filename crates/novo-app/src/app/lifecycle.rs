@@ -266,6 +266,12 @@ impl NovoApp {
                         ""
                     };
                     self.message(Level::Info, format!("{note}Opened {}{how}", path.display()));
+                    if read_only {
+                        self.learn_file(
+                            crate::app::learn::files::FileWork::Read,
+                            "file.open_read_only",
+                        );
+                    }
                 }
                 if let Some(aside) = report.set_aside {
                     self.message(
@@ -699,6 +705,7 @@ impl NovoApp {
                     }
                 }
                 self.message(Level::Info, format!("Saved {}", path.display()));
+                self.learn_file(crate::app::learn::files::FileWork::Saved, "");
                 true
             }
             Err(e) => {
