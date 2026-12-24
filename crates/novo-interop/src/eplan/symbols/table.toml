@@ -1847,3 +1847,147 @@ names = ["installation ev charging point", "car charging point", "laadpunt auto"
 symbol = "installation/distribution_board"
 letters = ["A"]
 names = ["installation distribution board", "consumer unit", "groepenkast", "unterverteilung installation"]
+[[entry]]
+symbol = "modules/socket_box_1"
+letters = ["X"]
+names = ["socket box, 1 pin on top", "socket box 1", "stekkerdoos 1", "steckdosenkasten 1"]
+[[entry]]
+symbol = "modules/socket_box_2"
+letters = ["X"]
+names = ["socket box, 2 pins on top", "socket box 2", "stekkerdoos 2", "steckdosenkasten 2"]
+[[entry]]
+symbol = "modules/socket_box_3"
+letters = ["X"]
+names = ["socket box, 3 pins on top", "socket box 3", "stekkerdoos 3", "steckdosenkasten 3"]
+[[entry]]
+symbol = "modules/socket_box_4"
+letters = ["X"]
+names = ["socket box, 4 pins on top", "socket box 4", "stekkerdoos 4", "steckdosenkasten 4"]
+[[entry]]
+symbol = "modules/socket_box_5"
+letters = ["X"]
+names = ["socket box, 5 pins on top", "socket box 5", "stekkerdoos 5", "steckdosenkasten 5"]
+[[entry]]
+symbol = "modules/socket_box_6"
+letters = ["X"]
+names = ["socket box, 6 pins on top", "socket box 6", "stekkerdoos 6", "steckdosenkasten 6"]
+[[entry]]
+symbol = "modules/socket_box_7"
+letters = ["X"]
+names = ["socket box, 7 pins on top", "socket box 7", "stekkerdoos 7", "steckdosenkasten 7"]
+[[entry]]
+symbol = "modules/socket_box_8"
+letters = ["X"]
+names = ["socket box, 8 pins on top", "socket box 8", "stekkerdoos 8", "steckdosenkasten 8"]
+[[entry]]
+symbol = "modules/socket_box_9"
+letters = ["X"]
+names = ["socket box, 9 pins on top", "socket box 9", "stekkerdoos 9", "steckdosenkasten 9"]
+[[entry]]
+symbol = "modules/socket_box_10"
+letters = ["X"]
+names = ["socket box, 10 pins on top", "socket box 10", "stekkerdoos 10", "steckdosenkasten 10"]
+[[entry]]
+symbol = "modules/socket_box_11"
+letters = ["X"]
+names = ["socket box, 11 pins on top", "socket box 11", "stekkerdoos 11", "steckdosenkasten 11"]
+[[entry]]
+symbol = "modules/socket_box_12"
+letters = ["X"]
+names = ["socket box, 12 pins on top", "socket box 12", "stekkerdoos 12", "steckdosenkasten 12"]
+[[entry]]
+symbol = "modules/socket_box_13"
+letters = ["X"]
+names = ["socket box, 13 pins on top", "socket box 13", "stekkerdoos 13", "steckdosenkasten 13"]
+[[entry]]
+symbol = "modules/socket_box_14"
+letters = ["X"]
+names = ["socket box, 14 pins on top", "socket box 14", "stekkerdoos 14", "steckdosenkasten 14"]
+[[entry]]
+symbol = "modules/socket_box_15"
+letters = ["X"]
+names = ["socket box, 15 pins on top", "socket box 15", "stekkerdoos 15", "steckdosenkasten 15"]
+[[entry]]
+symbol = "modules/socket_box_16"
+letters = ["X"]
+names = ["socket box, 16 pins on top", "socket box 16", "stekkerdoos 16", "steckdosenkasten 16"]
+[[entry]]
+symbol = "modules/socket_box_17"
+letters = ["X"]
+names = ["socket box, 17 pins on top", "socket box 17", "stekkerdoos 17", "steckdosenkasten 17"]
+[[entry]]
+symbol = "modules/socket_box_18"
+letters = ["X"]
+names = ["socket box, 18 pins on top", "socket box 18", "stekkerdoos 18", "steckdosenkasten 18"]
+[[entry]]
+symbol = "modules/socket_box_19"
+letters = ["X"]
+names = ["socket box, 19 pins on top", "socket box 19", "stekkerdoos 19", "steckdosenkasten 19"]
+[[entry]]
+symbol = "modules/socket_box_20"
+letters = ["X"]
+names = ["socket box, 20 pins on top", "socket box 20", "stekkerdoos 20", "steckdosenkasten 20"]
+[[entry]]
+symbol = "modules/socket_box_21"
+letters = ["X"]
+names = ["socket box, 21 pins on top", "socket box 21", "stekkerdoos 21", "steckdosenkasten 21"]
+[[entry]]
+symbol = "modules/socket_box_22"
+letters = ["X"]
+names = ["socket box, 22 pins on top", "socket box 22", "stekkerdoos 22", "steckdosenkasten 22"]
+[[entry]]
+symbol = "modules/socket_box_23"
+letters = ["X"]
+names = ["socket box, 23 pins on top", "socket box 23", "stekkerdoos 23", "steckdosenkasten 23"]
+[[entry]]
+symbol = "modules/socket_box_24"
+letters = ["X"]
+names = ["socket box, 24 pins on top", "socket box 24", "stekkerdoos 24", "steckdosenkasten 24"]
+[[entry]]
+symbol = "modules/socket_box_25"
+letters = ["X"]
+names = ["socket box, 25 pins on top", "socket box 25", "stekkerdoos 25", "steckdosenkasten 25"]
+[[entry]]
+symbol = "modules/socket_box_26"
+letters = ["X"]
+names = ["socket box, 26 pins on top", "socket box 26", "stekkerdoos 26", "steckdosenkasten 26"]
+[[entry]]
+symbol = "modules/socket_box_27"
+letters = ["X"]
+names = ["socket box, 27 pins on top", "socket box 27", "stekkerdoos 27", "steckdosenkasten 27"]
+[[entry]]
+symbol = "modules/socket_box_28"
+letters = ["X"]
+names = ["socket box, 28 pins on top", "socket box 28", "stekkerdoos 28", "steckdosenkasten 28"]
+[[entry]]
+symbol = "modules/socket_box_29"
+letters = ["X"]
+names = ["socket box, 29 pins on top", "socket box 29", "stekkerdoos 29", "steckdosenkasten 29"]
+[[entry]]
+symbol = "modules/socket_box_30"
+letters = ["X"]
+names = ["socket box, 30 pins on top", "socket box 30", "stekkerdoos 30", "steckdosenkasten 30"]
+[[entry]]
+symbol = "modules/socket_box_31"
+letters = ["X"]
+names = ["socket box, 31 pins on top", "socket box 31", "stekkerdoos 31", "steckdosenkasten 31"]
+[[entry]]
+symbol = "modules/socket_box_32"
+letters = ["X"]
+names = ["socket box, 32 pins on top", "socket box 32", "stekkerdoos 32", "steckdosenkasten 32"]
+[[entry]]
+symbol = "modules/socket_box_40"
+letters = ["X"]
+names = ["socket box, 40 pins on top", "socket box 40", "stekkerdoos 40", "steckdosenkasten 40"]
+[[entry]]
+symbol = "modules/socket_box_48"
+letters = ["X"]
+names = ["socket box, 48 pins on top", "socket box 48", "stekkerdoos 48", "steckdosenkasten 48"]
+[[entry]]
+symbol = "modules/socket_box_64"
+letters = ["X"]
+names = ["socket box, 64 pins on top", "socket box 64", "stekkerdoos 64", "steckdosenkasten 64"]
+[[entry]]
+symbol = "operators/pushbutton_2step"
+letters = ["S"]
+names = ["two-step pushbutton", "pushbutton two step", "tweetraps drukknop", "zweistufiger taster"]
