@@ -642,8 +642,6 @@ impl NovoApp {
             let title = egui::RichText::new(format!("{mark} {}", card.step_title)).strong();
             ui.label(if right {
                 title.color(crate::theme::ui_palette().success)
-            } else if wrong {
-                title.color(crate::theme::ui_palette().warning)
             } else {
                 title
             });
