@@ -5,6 +5,7 @@
 
 pub mod cables;
 pub mod load;
+pub mod sld;
 
 use std::collections::BTreeMap;
 

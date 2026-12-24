@@ -20,4 +20,7 @@ click_text "Cable schedule"
 wait 10
 expect "Metres per size"
 shot cables
+click_text "Single line"
+wait 10
+shot single-line
 check_layout
