@@ -79,7 +79,10 @@ fn a_ladder_body_becomes_a_working_seal_in() {
     r.scan(10_000).unwrap();
     r.set_input_bool(a("%IX0.0"), false);
     r.scan(10_000).unwrap();
-    assert!(r.output_bool(a("%QX0.0")), "held by its own contact:\n{src}");
+    assert!(
+        r.output_bool(a("%QX0.0")),
+        "held by its own contact:\n{src}"
+    );
     r.set_input_bool(a("%IX0.1"), true);
     r.scan(10_000).unwrap();
     assert!(!r.output_bool(a("%QX0.0")));
@@ -100,7 +103,11 @@ fn what_cannot_be_read_is_listed_with_the_reason_not_dropped() {
     let imp = plcopen::read(xml).unwrap();
     assert_eq!(imp.pous.len(), 1);
     assert_eq!(imp.skipped.len(), 3);
-    assert!(imp.skipped[0].contains("FBD body is not read yet"), "{:?}", imp.skipped);
+    assert!(
+        imp.skipped[0].contains("FBD body is not read yet"),
+        "{:?}",
+        imp.skipped
+    );
     assert!(imp.skipped[1].contains("edge contact"), "{:?}", imp.skipped);
     assert!(imp.skipped[2].contains("STRING"), "{:?}", imp.skipped);
 }
@@ -119,7 +126,12 @@ fn damaged_files_are_refused_with_a_line() {
         assert!(e.contains(needle), "{xml:?}: {e}");
     }
     let deep = format!("{}{}", "<a>".repeat(200), "</a>".repeat(200));
-    assert!(plcopen::read(&deep).unwrap_err().to_string().contains("deeper"));
+    assert!(
+        plcopen::read(&deep)
+            .unwrap_err()
+            .to_string()
+            .contains("deeper")
+    );
 }
 
 #[test]
@@ -151,6 +163,8 @@ fn a_program_written_and_read_back_runs_the_same() {
 
 #[test]
 fn writing_refuses_what_it_cannot_carry() {
-    let e = plcopen::write("PROGRAM P\nVAR\n  a AT %IX0.0 : BOOL;\nEND_VAR\nRUNG \"r\"\n  [a];\nEND_PROGRAM\n");
+    let e = plcopen::write(
+        "PROGRAM P\nVAR\n  a AT %IX0.0 : BOOL;\nEND_VAR\nRUNG \"r\"\n  [a];\nEND_PROGRAM\n",
+    );
     assert!(e.is_err());
 }
