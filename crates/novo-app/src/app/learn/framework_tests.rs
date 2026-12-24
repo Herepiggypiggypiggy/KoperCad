@@ -1916,6 +1916,21 @@ fn the_done_card_goes_back_to_a_skipped_step() {
     assert_eq!(step(&d), "place");
 }
 
+#[test]
+fn a_lesson_start_closes_the_windows_left_open() {
+    let (_dir, mut d) = drive();
+    let ctx = d.ctx.clone();
+    d.app.start_lesson("tiny");
+    d.frame();
+    d.app.run_command(&ctx, "wires.numbering", None);
+    d.frame();
+    assert!(d.app.wb.engineering.numbering.is_some());
+    d.app.start_lesson("tiny");
+    d.app.answer_save_changes(&ctx, Some(false));
+    d.frame();
+    assert!(d.app.wb.engineering.numbering.is_none());
+}
+
 /// Walk batches 51 and 61: a lesson left part way comes back after a restart at its step with the
 /// learner's own drawing, and opening another file keeps the lesson and its card.
 #[test]

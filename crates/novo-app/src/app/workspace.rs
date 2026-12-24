@@ -150,6 +150,13 @@ impl NovoApp {
             self.message(super::Level::Info, reason);
             return;
         }
+        if self.split.active() {
+            if super::split::splittable(workspace) {
+                self.go_to_in_split(workspace);
+                return;
+            }
+            self.end_split();
+        }
         let left_commissioning = self.workspace == Workspace::Commissioning;
         // A warning or an error is about the work done where it was raised; it
         // does not follow the person to the next workspace (it stays in the
@@ -159,9 +166,13 @@ impl NovoApp {
                 m.dismissed = true;
             }
         }
-        // The live view draws only over the schematic; it does not wait
-        // switched on for the next visit.
-        if workspace != Workspace::Schematic {
+        // The live view draws over the schematic, the plate and the 3D view, and
+        // stays on between them; elsewhere it does not wait switched on for the
+        // next visit.
+        if !matches!(
+            workspace,
+            Workspace::Schematic | Workspace::Cabinet | Workspace::View3d
+        ) {
             self.wb.live.leave();
         }
         self.store_layout();
@@ -204,6 +215,7 @@ impl NovoApp {
             self.switch_workspace(last);
         }
         self.land_on_cabinet_when_only_cabinet();
+        self.restore_split();
     }
 
     /// A project that holds a cabinet and no schematic page opens in Cabinet
@@ -297,7 +309,7 @@ impl NovoApp {
             let (rect, response) = ui.allocate_exact_size(
                 egui::vec2(width, height),
                 if reason.is_none() {
-                    egui::Sense::click()
+                    egui::Sense::click_and_drag()
                 } else {
                     egui::Sense::hover()
                 },
@@ -361,6 +373,24 @@ impl NovoApp {
                 );
             }
             right = rect.right();
+            // Dragged onto the work area, a view splits it (app/split).
+            if let Some(w) = chip.filter(|w| super::split::splittable(*w))
+                && reason.is_none()
+            {
+                if response.drag_started_by(egui::PointerButton::Primary) {
+                    self.split.dragging = Some(w);
+                }
+                response.context_menu(|ui| {
+                    if ui.button("Open to the right").clicked() {
+                        self.open_in_split(w, None, super::split::layout::Zone::Right);
+                        ui.close();
+                    }
+                    if ui.button("Open below").clicked() {
+                        self.open_in_split(w, None, super::split::layout::Zone::Bottom);
+                        ui.close();
+                    }
+                });
+            }
             if response.clicked() {
                 match chip {
                     Some(w) => {

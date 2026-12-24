@@ -17,7 +17,7 @@ level = "advanced"
 minutes = 14
 topics = ["honest numbers", "documentation", "limits", "koper"]
 needs = ["kop406-heat-and-cfd-limits"]
-next = []
+next = ["kop407-read-for-intent"]
 project = "@example"
 page = "Control circuit"
 

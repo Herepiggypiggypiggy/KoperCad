@@ -19,7 +19,7 @@ level = "intermediate"
 minutes = 12
 topics = ["safety", "emergency stop", "iec 60204-1", "stop category", "reset"]
 needs = []
-next = []
+next = ["tin207-check-yourself"]
 project = "@example:hoist-basic"
 page = "Control: up, down, emergency stop"
 

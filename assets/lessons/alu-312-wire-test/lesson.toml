@@ -153,10 +153,10 @@ id = "pdf"
 title = "Print the sheet for the bench"
 title_nl = "Print het blad voor de werkbank"
 text = """
-Write test sheet PDF puts a sheet next to the project file with the wires in wiring order and their expected values, for a meter and a pen. The same rule holds: planning values, not a test record.
+Write test sheet PDF puts a sheet next to the project file (in Documents\\KoperCAD until the project is saved) with the wires in wiring order and their expected values, for a meter and a pen. The same rule holds: planning values, not a test record.
 """
 text_nl = """
-Write test sheet PDF zet een blad naast het projectbestand met de draden in bedradingsvolgorde en hun verwachte waarden, voor een meter en een pen. Dezelfde regel geldt: planwaarden, geen keuringsrapport.
+Write test sheet PDF zet een blad naast het projectbestand (in Documenten\\KoperCAD zolang het project niet is opgeslagen) met de draden in bedradingsvolgorde en hun verwachte waarden, voor een meter en een pen. Dezelfde regel geldt: planwaarden, geen keuringsrapport.
 """
 how = ["Click {ui:commissioning.test_pdf}."]
 how_nl = ["Klik op {ui:commissioning.test_pdf}."]

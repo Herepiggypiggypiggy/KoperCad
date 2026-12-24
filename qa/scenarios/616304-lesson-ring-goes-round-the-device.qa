@@ -1,0 +1,13 @@
+# The ring of a lesson step that points at a device goes round the whole symbol (M2-10): the
+# motor of the first step was marked by a small square over the top right of its circle.
+@title Lesson ring goes round the device it points at
+@area Learn
+key ctrl+k
+wait 4
+text "A motor starter"
+wait 6
+key Enter
+wait 40
+expect "The plan"
+shot ring-round-the-motor
+check_layout

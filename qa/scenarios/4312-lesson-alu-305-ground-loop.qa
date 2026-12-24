@@ -43,7 +43,7 @@ wait 12
 note step 4 predict-which
 expect "Which loop can have a ground loop?"
 shot 04-predict-which-card
-click_text "Earthed in the field and in the cabinet"
+click_text "Earthed in the field and in the cabinet" Button
 wait 8
 wait 12
 shot 04-predict-which-after
@@ -53,7 +53,7 @@ wait 12
 note step 5 predict-size
 expect "How big is the error?"
 shot 05-predict-size-card
-click_text "2 mA, 12.5 percent of the span"
+click_text "2 mA, 12.5 percent of the span" Button
 wait 8
 wait 12
 shot 05-predict-size-after
@@ -63,7 +63,7 @@ wait 12
 note step 6 predict-fix
 expect "Choose the repair"
 shot 06-predict-fix-card
-click_text "Galvanic isolation in the loop"
+click_text "Galvanic isolation in the loop" Button
 wait 8
 wait 12
 shot 06-predict-fix-after

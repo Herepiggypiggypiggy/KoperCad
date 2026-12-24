@@ -8,8 +8,8 @@
 //! maker module is chosen (the kit's family libraries do that later).
 
 use super::{
-    Block, Card, Draft, ExampleHead, LineupError, Part, SpecTexts, devices_text, drawing_text,
-    example_text, num, wiring_text,
+    Block, CableRow, Card, Draft, ExampleHead, LineupError, Part, SpecTexts, devices_text,
+    drawing_text, example_text, num, wiring_text,
 };
 
 /// What a signal group is wired to: the channel type and the field device drawn on it.
@@ -110,14 +110,6 @@ impl Family {
         }
     }
 
-    /// The branch that feeds the card and its field devices.
-    fn branch(self) -> &'static str {
-        match self {
-            Family::Dq => "+24V.OUT",
-            _ => "+24V.IN",
-        }
-    }
-
     /// Channels a card of this family can have.
     fn sizes(self) -> &'static [u16] {
         match self {
@@ -142,6 +134,8 @@ pub struct SignalGroup {
     pub name: String,
     pub kind: SignalKind,
     pub count: usize,
+    /// The remote I/O node these signals are wired at; empty for the main cabinet.
+    pub node: String,
 }
 
 /// A whole station: the signals and how the cards are cut.
@@ -161,6 +155,8 @@ pub struct PlcStation {
     pub dq_per_card: u16,
     pub ai_per_card: u16,
     pub ao_per_card: u16,
+    /// One-way length of the cable from the main cabinet to each remote node, m (planning value).
+    pub remote_cable_m: f64,
 }
 
 /// A station with the usual choices: 16 digital channels, 4 analog inputs, 2 analog outputs per
@@ -180,6 +176,7 @@ impl Default for PlcStation {
             dq_per_card: 8,
             ai_per_card: 4,
             ao_per_card: 2,
+            remote_cable_m: 20.0,
         }
     }
 }
@@ -206,7 +203,66 @@ pub struct StationPlan {
     /// The three 24 V branches `(potential, estimated load A with margin, breaker A)`: CPU and
     /// card supplies, inputs and analog, outputs.
     pub branches: Vec<(&'static str, f64, u32)>,
+    /// The remote I/O nodes, in the order their first signal appears.
+    pub remotes: Vec<RemotePlan>,
     pub notes: Vec<String>,
+}
+
+/// A remote I/O node: its own enclosure with an interface module and cards, fed with 24 V and
+/// PROFINET from the main cabinet.
+#[derive(Debug, Clone, PartialEq)]
+pub struct RemotePlan {
+    pub name: String,
+    /// `+RIO1`.
+    pub location: String,
+    pub cards: Vec<PlannedStationCard>,
+    pub branches: Vec<(&'static str, f64, u32)>,
+    /// Estimated 24 V load in A, with the margin; the main cabinet's breaker for the node.
+    pub load_a: f64,
+    pub breaker_a: u32,
+    /// Cross-section of the 24 V supply cores and the estimated voltage drop over the cable.
+    pub cable_mm2: f64,
+    pub drop_v: f64,
+}
+
+/// One cabinet's share of the plan.
+struct Unit {
+    cards: Vec<PlannedStationCard>,
+    branches: Vec<(&'static str, f64, u32)>,
+    /// Load without the margin, A.
+    raw_a: f64,
+    notes: Vec<String>,
+}
+
+/// Most remote nodes one station takes.
+const MAX_NODES: usize = 4;
+
+/// Largest 24 V drop accepted on the node supply cable (5 %).
+const MAX_DROP_V: f64 = 1.2;
+
+fn breaker_for(what: &str, amps: f64) -> Result<u32, LineupError> {
+    [2u32, 4, 6, 10]
+        .into_iter()
+        .find(|a| f64::from(*a) >= amps)
+        .ok_or_else(|| {
+            LineupError(format!(
+                "the {what} would carry about {amps:.1} A, more than the largest planning branch breaker (10 A); split the signals into stations"
+            ))
+        })
+}
+
+/// Copper cross-section and voltage drop of a two-core 24 V run of `length` m carrying `amps`
+/// (copper 56 m/(ohm mm2), there and back).
+fn supply_cable(length: f64, amps: f64) -> Result<(f64, f64), LineupError> {
+    [1.5, 2.5, 4.0, 6.0]
+        .into_iter()
+        .map(|mm2: f64| (mm2, 2.0 * length * amps / (56.0 * mm2)))
+        .find(|(_, du)| *du <= MAX_DROP_V)
+        .ok_or_else(|| {
+            LineupError(format!(
+                "{length:.0} m of 24 V cable at {amps:.1} A drops more than {MAX_DROP_V} V even at 6 mm2; shorten the run or give the node its own supply"
+            ))
+        })
 }
 
 /// Planning part of a card: `(order, description, loss W)`.
@@ -295,6 +351,8 @@ const MAX_SIGNALS: usize = 256;
 struct Signal {
     name: String,
     kind: SignalKind,
+    /// 0 for the main cabinet, else the remote node number.
+    node: usize,
     /// Index of the card among the cards of its family, and the channel on it.
     card: usize,
     channel: usize,
@@ -334,48 +392,87 @@ impl PlcStation {
                 )));
             }
         }
+        if self.nodes().len() > MAX_NODES {
+            return Err(LineupError(format!(
+                "a station takes at most {MAX_NODES} remote I/O nodes"
+            )));
+        }
+        if !(1.0..=100.0).contains(&self.remote_cable_m) {
+            return Err(LineupError(
+                "the remote node cable is 1 to 100 m (the PROFINET copper limit)".into(),
+            ));
+        }
         if !(0.0..=100.0).contains(&self.spare_percent) {
             return Err(LineupError("spare channels are 0 to 100 per cent".into()));
         }
         Ok(())
     }
 
-    /// Signals in order of the groups, with the card and channel each one lands on, per family.
+    /// The remote node names, in the order their first signal appears.
+    fn nodes(&self) -> Vec<&str> {
+        let mut out: Vec<&str> = Vec::new();
+        for g in self.groups.iter().filter(|g| g.count > 0) {
+            let n = g.node.trim();
+            if !n.is_empty() && !out.contains(&n) {
+                out.push(n);
+            }
+        }
+        out
+    }
+
+    /// Signals in order of the groups, with the card and channel each one lands on, per cabinet
+    /// and family. Numbering of equal names runs on across cabinets.
     fn signals(&self) -> Vec<Signal> {
+        let nodes = self.nodes();
         let mut out = Vec::new();
-        for f in Family::ALL {
-            let size = usize::from(self.size_of(f));
-            let mut n = 0;
-            for g in self.groups.iter().filter(|g| g.kind.family() == f) {
-                for i in 0..g.count {
-                    out.push(Signal {
-                        name: if g.count > 1 {
-                            format!("{} {}", g.name, i + 1)
-                        } else {
-                            g.name.clone()
-                        },
-                        kind: g.kind,
-                        card: n / size,
-                        channel: n % size,
-                    });
-                    n += 1;
+        for node in 0..=nodes.len() {
+            for f in Family::ALL {
+                let size = usize::from(self.size_of(f));
+                let mut n = 0;
+                for g in self.groups.iter().filter(|g| {
+                    g.kind.family() == f
+                        && node
+                            == nodes
+                                .iter()
+                                .position(|x| *x == g.node.trim())
+                                .map_or(0, |i| i + 1)
+                }) {
+                    for i in 0..g.count {
+                        out.push(Signal {
+                            name: if g.count > 1 {
+                                format!("{} {}", g.name, i + 1)
+                            } else {
+                                g.name.clone()
+                            },
+                            kind: g.kind,
+                            node,
+                            card: n / size,
+                            channel: n % size,
+                        });
+                        n += 1;
+                    }
                 }
             }
         }
         out
     }
 
-    /// The cards and the 24 V budget, without drawing anything.
-    pub fn plan(&self) -> Result<StationPlan, LineupError> {
-        self.check()?;
-        let signals = self.signals();
+    /// Cards and branches of one cabinet. `head_a` is the draw of its CPU or interface module,
+    /// `first` the number of its first card, `pots` the names of its three branches.
+    fn unit(
+        &self,
+        signals: &[&Signal],
+        head_a: f64,
+        first: usize,
+        pots: [&'static str; 3],
+    ) -> Result<Unit, LineupError> {
         let mut cards = Vec::new();
         let mut notes = Vec::new();
-        let mut index = 2; // A1 is the CPU
-        let mut load = 0.7; // CPU (estimate)
+        let mut index = first;
+        let mut raw = head_a;
         for f in Family::ALL {
             let size = usize::from(self.size_of(f));
-            let mine: Vec<&Signal> = signals.iter().filter(|s| s.kind.family() == f).collect();
+            let mine: Vec<&&Signal> = signals.iter().filter(|s| s.kind.family() == f).collect();
             if mine.is_empty() {
                 continue;
             }
@@ -390,7 +487,7 @@ impl PlcStation {
                     spares: size - used,
                 });
                 index += 1;
-                load += 0.05; // backplane draw of a card (estimate)
+                raw += 0.05; // backplane draw of a card (estimate)
             }
             let spare = n_cards * size - mine.len();
             notes.push(format!(
@@ -404,7 +501,7 @@ impl PlcStation {
                 self.spare_percent
             ));
         }
-        let cpu_branch = 0.7 + 0.05 * cards.len() as f64;
+        let head_branch = head_a + 0.05 * cards.len() as f64;
         let branch_of = |out: bool| -> f64 {
             signals
                 .iter()
@@ -413,23 +510,60 @@ impl PlcStation {
                 .sum()
         };
         let mut branches = Vec::new();
-        for (pot, amps) in [
-            ("+24V.PLC", cpu_branch),
-            ("+24V.IN", branch_of(false)),
-            ("+24V.OUT", branch_of(true)),
-        ] {
-            let with_margin = (amps * 1.25 * 100.0).round() / 100.0;
-            let breaker = [2u32, 4, 6, 10]
-                .into_iter()
-                .find(|a| f64::from(*a) >= with_margin)
-                .ok_or_else(|| {
-                    LineupError(format!(
-                        "the {pot} branch would carry about {with_margin:.1} A, more than the largest planning branch breaker (10 A); split the signals into stations"
-                    ))
-                })?;
-            branches.push((pot, with_margin, breaker));
+        for (pot, amps) in pots
+            .into_iter()
+            .zip([head_branch, branch_of(false), branch_of(true)])
+        {
+            let with_margin = (amps * 1.25 * 100.0).round() / 100.0 + 0.0; // no "-0.0"
+            branches.push((
+                pot,
+                with_margin,
+                breaker_for(&format!("{pot} branch"), with_margin)?,
+            ));
         }
-        load += signals.iter().map(|s| s.kind.amps()).sum::<f64>();
+        raw += signals.iter().map(|s| s.kind.amps()).sum::<f64>();
+        Ok(Unit {
+            cards,
+            branches,
+            raw_a: raw,
+            notes,
+        })
+    }
+
+    /// The cards and the 24 V budget, without drawing anything.
+    pub fn plan(&self) -> Result<StationPlan, LineupError> {
+        self.check()?;
+        let signals = self.signals();
+        let of =
+            |node: usize| -> Vec<&Signal> { signals.iter().filter(|s| s.node == node).collect() };
+        let main = self.unit(&of(0), 0.7, 2, pots(0))?; // A1 is the CPU
+        let mut notes = main.notes;
+        let mut load = main.raw_a;
+        let mut remotes = Vec::new();
+        for (i, name) in self.nodes().into_iter().enumerate() {
+            let k = i + 1;
+            // A1 is the interface module (0.4 A, estimate)
+            let unit = self.unit(&of(k), 0.4, 2, pots(k))?;
+            load += unit.raw_a;
+            let load_a = (unit.raw_a * 1.25 * 100.0).round() / 100.0;
+            let breaker_a = breaker_for(&format!("supply of remote node {name}"), load_a)?;
+            let (cable_mm2, drop_v) = supply_cable(self.remote_cable_m, load_a)?;
+            notes.extend(unit.notes.iter().map(|n| format!("Node {name}: {n}")));
+            notes.push(format!(
+                "Node {name} (+RIO{k}): about {load_a:.1} A on a {breaker_a} A breaker; {cable_mm2} mm2 supply cable of {:.0} m drops about {drop_v:.2} V (estimate)",
+                self.remote_cable_m
+            ));
+            remotes.push(RemotePlan {
+                name: name.to_owned(),
+                location: format!("+RIO{k}"),
+                cards: unit.cards,
+                branches: unit.branches,
+                load_a,
+                breaker_a,
+                cable_mm2,
+                drop_v,
+            });
+        }
         let load_a = (load * 1.25 * 100.0).round() / 100.0;
         let psu_a = [5u32, 10, 20]
             .into_iter()
@@ -442,16 +576,30 @@ impl PlcStation {
         notes.push(format!(
             "24 V load about {load_a:.1} A with a quarter margin (estimate); {psu_a} A supply chosen"
         ));
-        let list: Vec<String> = branches
+        let list: Vec<String> = main
+            .branches
             .iter()
             .map(|(p, a, b)| format!("{p} {a:.1} A on {b} A"))
             .collect();
         notes.push(format!("Branch breakers (estimate): {}", list.join(", ")));
+        if !remotes.is_empty() {
+            let list: Vec<String> = remotes
+                .iter()
+                .map(|r: &RemotePlan| {
+                    format!(
+                        "{} ({}) {:.1} A on {} A, {} mm2, {:.2} V drop",
+                        r.name, r.location, r.load_a, r.breaker_a, r.cable_mm2, r.drop_v
+                    )
+                })
+                .collect();
+            notes.push(format!("Remote nodes (estimate): {}", list.join("; ")));
+        }
         Ok(StationPlan {
-            cards,
+            cards: main.cards,
             load_a,
             psu_a,
-            branches,
+            branches: main.branches,
+            remotes,
             notes,
         })
     }
@@ -462,8 +610,13 @@ impl PlcStation {
         let signals = self.signals();
         let cab = format!("{}+CAB", self.plant);
         let mut s = Draft::new(self.plant.clone(), cab);
-        for pot in ["+24V.PLC", "+24V.IN", "+24V.OUT"] {
-            s.potential(pot, "dc_positive");
+        for k in 0..=plan.remotes.len() {
+            for pot in pots(k) {
+                s.potential(pot, "dc_positive");
+            }
+        }
+        for k in 1..=plan.remotes.len() {
+            s.potential(source_pot(k), "dc_positive");
         }
         for pot in ["BUS.A", "BUS.B", "BUS.SH", "ETH1", "ETH2"] {
             s.potential(pot, "signal");
@@ -506,53 +659,32 @@ impl PlcStation {
             Part::Article("CABLE-5G10".into()),
         ));
 
-        branches_page(&mut s, &plan);
-        let card_tags: Vec<String> = plan.cards.iter().map(|c| s.tag(&c.tag)).collect();
-        for (c, tag) in plan.cards.iter().zip(&card_tags) {
-            let (family, size) = family_of(&c.layout);
-            let (order, pdesc, loss) = card_part(family, size);
-            s.cards.push(Card {
-                tag: tag.clone(),
-                description: format!(
-                    "{} card {}",
-                    family.title(),
-                    c.tag.trim_start_matches('A').parse::<usize>().unwrap_or(0) - 1
-                ),
-                channels: layout_word(family, size),
-                order,
-                part_description: pdesc,
-                loss_w: loss,
-                slot: c.tag.trim_start_matches('A').parse::<usize>().unwrap_or(1) - 1,
-            });
-        }
-        cpu_and_supplies(&mut s, &plan, &card_tags);
+        branches_page(&mut s, &plan.branches, 0);
+        let card_tags = add_cards(&mut s, &plan.cards, "");
+        cpu_page(&mut s, &plan);
+        card_supplies(&mut s, &plan.cards, &card_tags, 0);
         s.device(
             s.tag("A1"),
             "PLC CPU".into(),
             Part::Article("PLC-CPU-24VDC".into()),
         );
 
-        let x1 = s.strip(1);
         let mut counters = Counters::default();
-        for f in Family::ALL {
-            let mine: Vec<&Signal> = signals.iter().filter(|g| g.kind.family() == f).collect();
-            if mine.is_empty() {
-                continue;
-            }
-            // the tags of this family's cards, in order
-            let first = plan
-                .cards
-                .iter()
-                .position(|c| family_of(&c.layout).0 == f)
-                .unwrap_or(0);
-            for (pi, chunk) in mine.chunks(f.per_page()).enumerate() {
-                let page = s.page(&format!("{}: page {}", f.title(), pi + 1));
-                for (j, sig) in chunk.iter().enumerate() {
-                    let card = &card_tags[first + sig.card];
-                    draw_signal(&mut s, &page, &x1, card, f, j, sig, &mut counters);
-                }
-            }
+        draw_signals(&mut s, &signals, 0, &plan.cards, &card_tags, &mut counters);
+
+        let main_location = s.cur.clone();
+        for (i, r) in plan.remotes.iter().enumerate() {
+            let k = i + 1;
+            s.cur = main_location.clone();
+            node_supply(&mut s, r, k, self.remote_cable_m);
+            s.cur = format!("{}{}", self.plant, r.location);
+            node_interface(&mut s, &plan, k);
+            branches_page(&mut s, &r.branches, k);
+            let card_tags = add_cards(&mut s, &r.cards, &r.name);
+            card_supplies(&mut s, &r.cards, &card_tags, k);
+            draw_signals(&mut s, &signals, k, &r.cards, &card_tags, &mut counters);
         }
+        s.cur = main_location;
 
         let head = ExampleHead {
             id: &self.id,
@@ -563,6 +695,14 @@ impl PlcStation {
             supply_v: 400.0,
             short_circuit_ka: self.short_circuit_ka,
         };
+        let mut sections = String::new();
+        for r in &plan.remotes {
+            sections.push_str(&format!(
+                "\n[[section]]\nlocation = {}\ndescription = {}\nstandalone = true\nauto_entries = true\n",
+                super::q(&r.location),
+                super::q(&format!("Remote I/O node {}", r.name)),
+            ));
+        }
         Ok(SpecTexts {
             example: example_text(&s, &head),
             devices: devices_text(&s),
@@ -575,7 +715,7 @@ impl PlcStation {
                 num(35.0),
                 num(40.0),
                 num(1000.0)
-            ),
+            ) + &sections,
         })
     }
 
@@ -657,8 +797,43 @@ fn articles(s: &mut Draft, signals: &[Signal], plan: &StationPlan) {
         6.0,
         &[("max_ambient_c", 60.0)],
     );
+    if !plan.remotes.is_empty() {
+        s.article(
+            "PLC-IM-PN",
+            "PROFINET interface module for a remote I/O node, 2 ports",
+            (50.0, 117.0, 75.0),
+            4.0,
+            &[("max_ambient_c", 60.0)],
+        );
+        s.article(
+            "CABLE-PROFINET",
+            "Industrial Ethernet cable, shielded, for PROFINET",
+            (0.0, 0.0, 0.0),
+            0.0,
+            &[],
+        );
+        let mut sizes: Vec<f64> = plan.remotes.iter().map(|r| r.cable_mm2).collect();
+        sizes.sort_by(f64::total_cmp);
+        sizes.dedup();
+        for mm2 in sizes {
+            s.article(
+                &format!("CABLE-3G{mm2}"),
+                &format!("Control cable 3G{mm2} mm\u{b2}"),
+                (0.0, 0.0, 0.0),
+                0.0,
+                &[],
+            );
+        }
+    }
+    let used: Vec<u32> = plan
+        .branches
+        .iter()
+        .chain(plan.remotes.iter().flat_map(|r| &r.branches))
+        .map(|(_, _, b)| *b)
+        .chain(plan.remotes.iter().map(|r| r.breaker_a))
+        .collect();
     for amps in [2u32, 4, 6, 10] {
-        if plan.branches.iter().any(|(_, _, b)| *b == amps) {
+        if used.contains(&amps) {
             s.article(
                 &format!("MCB-1P-C{amps}-DC"),
                 &format!("Miniature circuit breaker 1 pole, C {amps} A, 24 V DC"),
@@ -715,38 +890,153 @@ fn field_article(kind: SignalKind) -> Option<(&'static str, &'static str, f64)> 
     })
 }
 
-/// The three 24 V branches: CPU, inputs and analog, outputs.
-fn branches_page(s: &mut Draft, plan: &StationPlan) {
-    let page = s.page("24 V branches for the PLC");
-    for (i, (pot, desc)) in [
-        ("+24V.PLC", "CPU"),
-        ("+24V.IN", "inputs and analog"),
-        ("+24V.OUT", "outputs"),
-    ]
-    .iter()
-    .enumerate()
-    {
+/// The names of the three 24 V branches of cabinet `node` (0 is the main cabinet).
+fn pots(node: usize) -> [&'static str; 3] {
+    match node {
+        0 => ["+24V.PLC", "+24V.IN", "+24V.OUT"],
+        1 => ["+24V.PLC.R1", "+24V.IN.R1", "+24V.OUT.R1"],
+        2 => ["+24V.PLC.R2", "+24V.IN.R2", "+24V.OUT.R2"],
+        3 => ["+24V.PLC.R3", "+24V.IN.R3", "+24V.OUT.R3"],
+        _ => ["+24V.PLC.R4", "+24V.IN.R4", "+24V.OUT.R4"],
+    }
+}
+
+/// The 24 V feed a cabinet's branches are tapped from.
+fn source_pot(node: usize) -> &'static str {
+    ["+24V", "+24V.RIO1", "+24V.RIO2", "+24V.RIO3", "+24V.RIO4"][node.min(4)]
+}
+
+/// The three 24 V branches of a cabinet: head (CPU or interface module), inputs and analog,
+/// outputs.
+fn branches_page(s: &mut Draft, branches: &[(&'static str, f64, u32)], node: usize) {
+    let head = if node == 0 { "CPU" } else { "interface module" };
+    let page = s.page(if node == 0 {
+        "24 V branches for the PLC"
+    } else {
+        "24 V branches of the remote node"
+    });
+    for (i, desc) in [head, "inputs and analog", "outputs"].iter().enumerate() {
         let x = 40.0 + 24.0 * i as f64;
-        let f = s.feed(&page, "+24V", (x, 24.0), false);
+        let f = s.feed(&page, source_pot(node), (x, 24.0), false);
         let q = s.sym(
             &page,
             "iec/protection/mcb_1p",
             (x, 52.0),
             s.tag(&format!("Q10{}", i + 1)),
         );
-        let o = s.feed_dir(&page, pot, (x, 92.0), false, true);
+        let o = s.feed_dir(&page, branches[i].0, (x, 92.0), false, true);
         s.wire(&page, &format!("{f}:1"), &format!("{q}:1"), 1.5, &[], None);
         s.wire(&page, &format!("{q}:2"), &format!("{o}:1"), 1.5, &[], None);
         s.device(
             s.tag(&format!("Q10{}", i + 1)),
             format!("24 V branch: {desc}"),
-            Part::Article(format!("MCB-1P-C{}-DC", plan.branches[i].2)),
+            Part::Article(format!("MCB-1P-C{}-DC", branches[i].2)),
         );
     }
 }
 
-/// The CPU with its bus terminals and the supply symbol of every card, six to a page.
-fn cpu_and_supplies(s: &mut Draft, plan: &StationPlan, card_tags: &[String]) {
+/// The supply of a remote node: its breaker and terminals in the main cabinet, the cable, and the
+/// terminals where it arrives in the node.
+fn node_supply(s: &mut Draft, r: &RemotePlan, k: usize, length_m: f64) {
+    let main = s.cur.clone();
+    let node = format!("{}{}", s.plant, r.location);
+    let page = s.page(&format!("Supply of remote node {}", r.name));
+    let cable = format!("{}-W1{k:02}", s.plant);
+    let x3 = s.strip(3);
+    s.cur = node;
+    let x0 = s.strip(0);
+    s.cur = main;
+
+    let q = format!("Q2{k}");
+    let tag = s.tag(&q);
+    let f = s.feed(&page, "+24V", (40.0, 24.0), false);
+    let b = s.sym(&page, "iec/protection/mcb_1p", (40.0, 44.0), tag.clone());
+    s.wire(
+        &page,
+        &format!("{f}:1"),
+        &format!("{b}:1"),
+        r.cable_mm2,
+        &[],
+        None,
+    );
+    s.device(
+        tag,
+        format!("24 V supply of remote node {}", r.name),
+        Part::Article(format!("MCB-1P-C{}-DC", r.breaker_a)),
+    );
+    for (i, (name, pot, pe)) in [
+        ("24V", "+24V", false),
+        ("0V", "0V", false),
+        ("PE", "PE", true),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let x = 40.0 + 48.0 * i as f64;
+        let name = format!("{name}-{k}");
+        let out = s.term(&page, &x3, &name, (x, 68.0), pe);
+        let inn = s.term(&page, &x0, &name, (x, 108.0), pe);
+        let from = if i == 0 {
+            format!("{b}:2")
+        } else {
+            let f = s.feed(&page, pot, (x, 48.0), pe);
+            format!("{f}:1")
+        };
+        s.wire(&page, &from, &format!("{out}:1"), r.cable_mm2, &[], None);
+        s.wire(
+            &page,
+            &format!("{out}:2"),
+            &format!("{inn}:1"),
+            r.cable_mm2,
+            &[],
+            Some(&cable),
+        );
+        let arrive = if i == 0 { source_pot(k) } else { pot };
+        let down = s.feed_dir(&page, arrive, (x, 140.0), pe, true);
+        s.wire(
+            &page,
+            &format!("{inn}:2"),
+            &format!("{down}:1"),
+            r.cable_mm2,
+            &[],
+            None,
+        );
+    }
+    s.cables.push(CableRow {
+        tag: cable.clone(),
+        cores: vec!["1", "2", "PE"],
+        mm2: r.cable_mm2,
+        length_m,
+        description: format!("24 V supply cable to remote node {}", r.name),
+        shields: Vec::new(),
+    });
+    s.cable_parts
+        .push((cable, Part::Article(format!("CABLE-3G{}", r.cable_mm2))));
+}
+
+/// Registers the card parts of one cabinet and returns their tags.
+fn add_cards(s: &mut Draft, cards: &[PlannedStationCard], station: &str) -> Vec<String> {
+    let tags: Vec<String> = cards.iter().map(|c| s.tag(&c.tag)).collect();
+    for (c, tag) in cards.iter().zip(&tags) {
+        let (family, size) = family_of(&c.layout);
+        let (order, pdesc, loss) = card_part(family, size);
+        let number: usize = c.tag.trim_start_matches('A').parse().unwrap_or(1);
+        s.cards.push(Card {
+            tag: tag.clone(),
+            station: station.to_owned(),
+            description: format!("{} card {}", family.title(), number.saturating_sub(1)),
+            channels: layout_word(family, size),
+            order,
+            part_description: pdesc,
+            loss_w: loss,
+            slot: number.saturating_sub(1),
+        });
+    }
+    tags
+}
+
+/// The CPU with its bus terminals, and the PROFINET line through the remote nodes.
+fn cpu_page(s: &mut Draft, plan: &StationPlan) {
     let page = s.page("PLC CPU and bus");
     let x2 = s.strip(2);
     let f1 = s.feed(&page, "+24V.PLC", (40.0, 24.0), false);
@@ -785,7 +1075,6 @@ fn cpu_and_supplies(s: &mut Draft, plan: &StationPlan, card_tags: &[String]) {
         s.wire(&page, &format!("{t}:2"), &format!("{d}:1"), 0.75, &[], None);
     }
     let e1 = s.feed(&page, "ETH1", (96.0, 64.0), false);
-    let e2 = s.feed_dir(&page, "ETH2", (96.0, 80.0), false, true);
     s.wire(
         &page,
         &format!("{cpu}:P1"),
@@ -794,20 +1083,127 @@ fn cpu_and_supplies(s: &mut Draft, plan: &StationPlan, card_tags: &[String]) {
         &[],
         None,
     );
-    s.wire(
+    if plan.remotes.is_empty() {
+        let e2 = s.feed_dir(&page, "ETH2", (96.0, 80.0), false, true);
+        s.wire(
+            &page,
+            &format!("{cpu}:P2"),
+            &format!("{e2}:1"),
+            0.75,
+            &[],
+            None,
+        );
+        return;
+    }
+    // the first PROFINET hop leaves the CPU and arrives on the first node's own page
+    let hop = link(s, &page, (96.0, 80.0), "PN1", false);
+    bus_cable(
+        s,
         &page,
         &format!("{cpu}:P2"),
-        &format!("{e2}:1"),
-        0.75,
+        &format!("{hop}:1"),
+        1,
+        &plan.remotes[0].name,
+    );
+}
+
+/// A continuation point of the PROFINET line, joined by name to the one on the other page.
+fn link(s: &mut Draft, page: &str, at: (f64, f64), name: &str, leaves_down: bool) -> String {
+    let mut e = s.base("interruption", 'f', page, at);
+    e.name = Some(name.to_owned());
+    e.leaves_down = leaves_down;
+    let id = e.id.clone();
+    s.elements.push(e);
+    id
+}
+
+/// PROFINET hop `k`: the cable that reaches node `k`, drawn where it leaves.
+fn bus_cable(s: &mut Draft, page: &str, from: &str, to: &str, k: usize, name: &str) {
+    let cable = format!("{}-W2{k:02}", s.plant);
+    s.wire(page, from, to, 0.34, &[], Some(&cable));
+    s.cables.push(CableRow {
+        tag: cable.clone(),
+        cores: vec!["1"],
+        mm2: 0.34,
+        length_m: 20.0,
+        description: format!("PROFINET cable to {name}"),
+        shields: Vec::new(),
+    });
+    s.cable_parts
+        .push((cable, Part::Article("CABLE-PROFINET".into())));
+}
+
+/// The interface module of node `k` with its 24 V supply and the PROFINET line through it.
+fn node_interface(s: &mut Draft, plan: &StationPlan, k: usize) {
+    let r = &plan.remotes[k - 1];
+    let page = s.page("Interface module and PROFINET");
+    let tag = s.tag("A1");
+    let im = s.sym(&page, "iec/plc/remote_io", (64.0, 60.0), tag);
+    let f1 = s.feed(&page, pots(k)[0], (64.0, 28.0), false);
+    let f2 = s.feed(&page, "0V", (72.0, 28.0), false);
+    let f3 = s.feed(&page, "PE", (80.0, 28.0), true);
+    for (feed, pin) in [(&f1, "L+"), (&f2, "M"), (&f3, "PE")] {
+        s.wire(
+            &page,
+            &format!("{feed}:1"),
+            &format!("{im}:{pin}"),
+            1.5,
+            &[],
+            None,
+        );
+    }
+    let arrive = link(s, &page, (128.0, 72.0), &format!("PN{k}"), false);
+    s.wire(
+        &page,
+        &format!("{arrive}:1"),
+        &format!("{im}:P1"),
+        0.34,
         &[],
         None,
     );
-    for (pi, chunk) in plan.cards.chunks(6).enumerate() {
+    match plan.remotes.get(k) {
+        Some(next) => {
+            let hop = link(s, &page, (128.0, 96.0), &format!("PN{}", k + 1), true);
+            bus_cable(
+                s,
+                &page,
+                &format!("{im}:P2"),
+                &format!("{hop}:1"),
+                k + 1,
+                &next.name,
+            );
+        }
+        None => {
+            let end = s.feed_dir(&page, "ETH2", (128.0, 96.0), false, true);
+            s.wire(
+                &page,
+                &format!("{im}:P2"),
+                &format!("{end}:1"),
+                0.34,
+                &[],
+                None,
+            );
+        }
+    }
+    s.device(
+        s.tag("A1"),
+        format!("PROFINET interface module, {}", r.name),
+        Part::Article("PLC-IM-PN".into()),
+    );
+}
+
+/// The supply symbol of every card of a cabinet, six to a page.
+fn card_supplies(s: &mut Draft, cards: &[PlannedStationCard], card_tags: &[String], node: usize) {
+    for (pi, chunk) in cards.chunks(6).enumerate() {
         let page = s.page(&format!("Card supplies {}", pi + 1));
         for (i, c) in chunk.iter().enumerate() {
             let (family, _) = family_of(&c.layout);
             let x = 40.0 + 40.0 * i as f64;
-            let a = s.feed(&page, family.branch(), (x, 24.0), false);
+            let branch = match family {
+                Family::Dq => pots(node)[2],
+                _ => pots(node)[1],
+            };
+            let a = s.feed(&page, branch, (x, 24.0), false);
             let b = s.feed(&page, "0V", (x + 8.0, 24.0), false);
             let tag = &card_tags[pi * 6 + i];
             let ps = s.sym(&page, "iec/plc/power_supply", (x, 56.0), tag.clone());
@@ -824,6 +1220,42 @@ fn cpu_and_supplies(s: &mut Draft, plan: &StationPlan, card_tags: &[String]) {
     }
 }
 
+/// The channel pages of one cabinet.
+fn draw_signals(
+    s: &mut Draft,
+    signals: &[Signal],
+    node: usize,
+    cards: &[PlannedStationCard],
+    card_tags: &[String],
+    counters: &mut Counters,
+) {
+    if !signals.iter().any(|g| g.node == node) {
+        return;
+    }
+    let x1 = s.strip(1);
+    for f in Family::ALL {
+        let mine: Vec<&Signal> = signals
+            .iter()
+            .filter(|g| g.node == node && g.kind.family() == f)
+            .collect();
+        if mine.is_empty() {
+            continue;
+        }
+        // the tags of this family's cards, in order
+        let first = cards
+            .iter()
+            .position(|c| family_of(&c.layout).0 == f)
+            .unwrap_or(0);
+        for (pi, chunk) in mine.chunks(f.per_page()).enumerate() {
+            let page = s.page(&format!("{}: page {}", f.title(), pi + 1));
+            for (j, sig) in chunk.iter().enumerate() {
+                let card = &card_tags[first + sig.card];
+                draw_signal(s, &page, &x1, card, f, j, sig, pots(node)[1], counters);
+            }
+        }
+    }
+}
+
 /// One signal on its page: the field device, its terminals and the channel symbol of the card.
 #[allow(clippy::too_many_arguments)]
 fn draw_signal(
@@ -834,6 +1266,7 @@ fn draw_signal(
     family: Family,
     j: usize,
     sig: &Signal,
+    supply: &str,
     counters: &mut Counters,
 ) {
     let ch_name = format!("{} {}", family.code(), sig.channel);
@@ -847,7 +1280,7 @@ fn draw_signal(
             let x = 40.0 + 36.0 * j as f64;
             let n = counters.next('B');
             let tg = s.tag(&format!("B{n}"));
-            let f = s.feed(page, "+24V.IN", (x, 24.0), false);
+            let f = s.feed(page, supply, (x, 24.0), false);
             let t1 = s.term(page, x1, &format!("B{n}.1"), (x, 44.0), false);
             let b = s.sym(page, symbol, (x, 72.0), tg.clone());
             let t2 = s.term(page, x1, &format!("B{n}.2"), (x, 108.0), false);
@@ -915,7 +1348,7 @@ fn draw_signal(
             let x = 60.0 + 80.0 * j as f64;
             let n = counters.next('B');
             let tg = s.tag(&format!("B{n}"));
-            let f = s.feed(page, "+24V.IN", (x, 24.0), false);
+            let f = s.feed(page, supply, (x, 24.0), false);
             let tp = s.term(page, x1, &format!("B{n}+"), (x, 44.0), false);
             let tr = s.sym(page, "iec/sensors/transmitter", (x, 76.0), tg.clone());
             let tm = s.term(page, x1, &format!("B{n}-"), (x + 24.0, 100.0), false);

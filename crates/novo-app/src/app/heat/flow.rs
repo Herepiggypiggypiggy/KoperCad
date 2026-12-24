@@ -595,7 +595,8 @@ impl Through {
 // The control and the legend.
 
 /// The Flow control of the Heat strip: mode and strength. True when changed.
-pub(crate) fn control(ui: &mut egui::Ui, name: &str, view: &mut FlowView) -> bool {
+/// `strength` adds the slider for how much is drawn.
+pub(crate) fn control(ui: &mut egui::Ui, name: &str, view: &mut FlowView, strength: bool) -> bool {
     let before = *view;
     ui.label(name);
     let labels: Vec<&str> = FlowMode::ALL.iter().map(|m| m.label()).collect();
@@ -615,7 +616,7 @@ pub(crate) fn control(ui: &mut egui::Ui, name: &str, view: &mut FlowView) -> boo
     if changed {
         view.mode = FlowMode::ALL[index];
     }
-    if view.mode != FlowMode::Off {
+    if strength && view.mode != FlowMode::Off {
         ui.label("Strength");
         ui.add(
             // ui-lint: allow raw-slider (display level)

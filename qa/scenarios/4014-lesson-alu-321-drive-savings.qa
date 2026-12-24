@@ -18,7 +18,7 @@ wait 12
 note step 2 eighty
 expect "Predict the power at 80 % speed"
 shot 02-eighty-card
-click_text "51 %"
+click_text "51 %" Button
 wait 8
 wait 12
 shot 02-eighty-after
@@ -28,7 +28,7 @@ wait 12
 note step 3 half
 expect "Predict the power at half speed"
 shot 03-half-card
-click_text "12.5 %"
+click_text "12.5 %" Button
 wait 8
 wait 12
 shot 03-half-after

@@ -1,0 +1,60 @@
+format = 1
+id = "nfpa/controllers/pump_alternation"
+name = "Pump alternation controller"
+description = "Programmable relay that shares the running of duty and standby pumps: A1/A2 supply, LD lead call, LG lag call, T1-T4 trip contact of each pump, Q1-Q4 call output of each pump. Drawing symbol; its program is a simulation aid. Manufacturer-neutral block symbol: the box and pin layout are not defined by NFPA 79 or ANSI Y32.2. Unverified against NFPA 79 / ANSI Y32.2: the standard texts are not held."
+standard = "NFPA 79 / ANSI Y32.2"
+category = "controllers"
+function = "controller.pump"
+keywords = ["pump", "alternation", "duty", "standby", "controller"]
+aliases = ["pumpctrl"]
+
+connections = [
+  { id = "A1", at = [0, 0], dir = "up" },
+  { id = "LD", at = [12, 0], dir = "up" },
+  { id = "LG", at = [24, 0], dir = "up", optional = true },
+  { id = "T1", at = [36, 0], dir = "up" },
+  { id = "T2", at = [48, 0], dir = "up", optional = true },
+  { id = "T3", at = [60, 0], dir = "up", optional = true },
+  { id = "T4", at = [72, 0], dir = "up", optional = true },
+  { id = "A2", at = [0, 32], dir = "down" },
+  { id = "Q1", at = [12, 32], dir = "down" },
+  { id = "Q2", at = [24, 32], dir = "down", optional = true },
+  { id = "Q3", at = [36, 32], dir = "down", optional = true },
+  { id = "Q4", at = [48, 32], dir = "down", optional = true },
+]
+
+anchors = [
+  { role = "tag", at = [-6, 16], align = "right" },
+]
+
+graphics = [
+  { kind = "line", from = [0, 0], to = [0, 4] },
+  { kind = "text", at = [0, 8], text = "A1", size = 2.0 },
+  { kind = "line", from = [12, 0], to = [12, 4] },
+  { kind = "text", at = [12, 8], text = "LD", size = 2.0 },
+  { kind = "line", from = [24, 0], to = [24, 4] },
+  { kind = "text", at = [24, 8], text = "LG", size = 2.0 },
+  { kind = "line", from = [36, 0], to = [36, 4] },
+  { kind = "text", at = [36, 8], text = "T1", size = 2.0 },
+  { kind = "line", from = [48, 0], to = [48, 4] },
+  { kind = "text", at = [48, 8], text = "T2", size = 2.0 },
+  { kind = "line", from = [60, 0], to = [60, 4] },
+  { kind = "text", at = [60, 8], text = "T3", size = 2.0 },
+  { kind = "line", from = [72, 0], to = [72, 4] },
+  { kind = "text", at = [72, 8], text = "T4", size = 2.0 },
+  { kind = "line", from = [0, 28], to = [0, 32] },
+  { kind = "text", at = [0, 25], text = "A2", size = 2.0 },
+  { kind = "line", from = [12, 28], to = [12, 32] },
+  { kind = "text", at = [12, 25], text = "Q1", size = 2.0 },
+  { kind = "line", from = [24, 28], to = [24, 32] },
+  { kind = "text", at = [24, 25], text = "Q2", size = 2.0 },
+  { kind = "line", from = [36, 28], to = [36, 32] },
+  { kind = "text", at = [36, 25], text = "Q3", size = 2.0 },
+  { kind = "line", from = [48, 28], to = [48, 32] },
+  { kind = "text", at = [48, 25], text = "Q4", size = 2.0 },
+  { kind = "rect", at = [-6, 4], size = [84, 24] },
+  { kind = "text", at = [36, 17], text = "PUMP ALTERNATION", size = 2.6 },
+]
+
+[behavior]
+kind = "none"

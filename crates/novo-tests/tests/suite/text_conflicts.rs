@@ -211,3 +211,24 @@ fn kit_and_engine_audit_agree_on_the_motor_starter() {
         assert_eq!(kit, engine, "kit {kit} vs engine {engine}");
     }
 }
+
+/// The symbols kept out of the matrix are exactly the floor plan points of the IEC library: a
+/// new one has to be listed, and nothing else can hide behind the list.
+#[test]
+fn only_floor_plan_points_are_kept_out_of_the_matrix() {
+    let catalog = Catalog::builtin();
+    let mut in_library: Vec<String> = catalog
+        .library()
+        .iter()
+        .map(|s| s.id.clone())
+        .filter(|id| id.contains("/installation/"))
+        .collect();
+    in_library.sort();
+    let listed: Vec<String> = in_library
+        .iter()
+        .filter(|id| novo_tests::text_stress::is_installation_symbol(id))
+        .cloned()
+        .collect();
+    assert_eq!(listed, in_library, "list it in installation_symbols.txt");
+    assert_eq!(in_library.len(), 21);
+}

@@ -213,23 +213,7 @@ impl NovoApp {
             );
             return;
         };
-        // Every parameter is the generator's default unless the answers set it.
-        let get = |key: &str| -> Value {
-            params
-                .get(key)
-                .cloned()
-                .or_else(|| {
-                    spec.param(key).map(|p| match p.kind {
-                        ParamKind::Int { default, .. } => json!(default),
-                        ParamKind::Number { default, .. } => json!(default),
-                        ParamKind::Choice { default, .. } => json!(default),
-                        ParamKind::Bool { default } => json!(default),
-                        ParamKind::Text { default, .. } => json!(default),
-                        ParamKind::Rows { .. } => json!([]),
-                    })
-                })
-                .unwrap_or(Value::Null)
-        };
+        let get = |key: &str| param_value(spec, params, key);
         let drive = |key: &str| {
             if get(key).as_str() == Some("frequency") {
                 Drive::Frequency
@@ -321,19 +305,12 @@ impl NovoApp {
                     days_per_year: 250.0,
                     years: num("years"),
                 };
-                let options = CraneOptions {
-                    hoist_units: get("hoist_units")
-                        .as_str()
-                        .and_then(|n| n.parse().ok())
-                        .or_else(|| get("hoist_units").as_u64().map(|n| n as u8))
-                        .unwrap_or(1),
-                    hoist_drive: drive("hoist_drive"),
-                    travel_drive: drive("travel_drive"),
-                };
+                let options = crane_configured_options(&get);
                 self.new_crane_configured(options, &inputs);
             }
             "generate.crane_duty_check" => self.run_crane_duty_check(&get),
             "generate.crane_handover" => self.run_crane_handover(&get),
+            "generate.pump_station" => self.run_pump_station(&get),
             "generate.mcc_lineup" => self.run_mcc_lineup(&get),
             "generate.mcc_lineup_check" => self.run_mcc_lineup_check(&get),
             "generate.board_from_room_list" => self.run_board_from_room_list(&get),
@@ -514,6 +491,12 @@ Create the board with the board wizard of the Building kit.",
                     .and_then(Value::as_f64)
                     .unwrap_or(1.0)
                     .max(0.0) as usize,
+                node: row
+                    .get("node")
+                    .and_then(Value::as_str)
+                    .unwrap_or("")
+                    .trim()
+                    .to_owned(),
             });
         }
         let station = PlcStation {
@@ -526,6 +509,7 @@ Create the board with the board wizard of the Building kit.",
             ai_per_card: per_card("ai_per_card", 4),
             ao_per_card: per_card("ao_per_card", 2),
             groups,
+            remote_cable_m: get("remote_cable_m").as_f64().unwrap_or(20.0),
             ..PlcStation::default()
         };
         self.new_plc_station(&station);
@@ -555,9 +539,7 @@ Create the board with the board wizard of the Building kit.",
     /// The PLC kit's analog loop wizard: the loop table becomes a drawn project through
     /// `novo_examples::analog::AnalogProject`, and its budget is shown and kept with the project.
     fn run_plc_analog_loops(&mut self, get: &dyn Fn(&str) -> Value) {
-        use novo_examples::analog::{
-            AnalogCard, AnalogProject, Isolator, LoopSpec, Setup,
-        };
+        use novo_examples::analog::{AnalogCard, AnalogProject, Isolator, LoopSpec, Setup};
         let number = |v: &Value| {
             v.as_f64()
                 .or_else(|| v.as_str().and_then(|s| s.trim().parse().ok()))
@@ -574,8 +556,7 @@ Create the board with the board wizard of the Building kit.",
                 "" => d,
                 w => w,
             };
-            let Some((signal, wiring)) =
-                LoopSpec::words(pick("signal", "ma"), pick("wiring", "2"))
+            let Some((signal, wiring)) = LoopSpec::words(pick("signal", "ma"), pick("wiring", "2"))
             else {
                 self.message(
                     Level::Error,
@@ -589,7 +570,10 @@ Create the board with the board wizard of the Building kit.",
                 name,
                 signal,
                 wiring,
-                isolated: row.get("isolated").and_then(Value::as_bool).unwrap_or(false),
+                isolated: row
+                    .get("isolated")
+                    .and_then(Value::as_bool)
+                    .unwrap_or(false),
                 length_m: or("length_m", 50.0),
                 mm2: or("mm2", 0.75),
                 low: or("low", 0.0),
@@ -618,9 +602,7 @@ Create the board with the board wizard of the Building kit.",
                     .unwrap_or(defaults.tolerance_pct),
                 ambient_c: get("ambient_c").as_f64().unwrap_or(defaults.ambient_c),
                 tx_min_v: get("tx_min_v").as_f64().unwrap_or(defaults.tx_min_v),
-                loop_max_ma: get("loop_max_ma")
-                    .as_f64()
-                    .unwrap_or(defaults.loop_max_ma),
+                loop_max_ma: get("loop_max_ma").as_f64().unwrap_or(defaults.loop_max_ma),
                 shield_both_ends: get("shield").as_str() == Some("both_ends"),
                 ..defaults
             },
@@ -760,6 +742,48 @@ Create the board with the board wizard of the Building kit.",
             }
         }
         entries.len()
+    }
+}
+
+/// A generator's parameter: what the answers set, else its default.
+pub(in crate::app) fn param_value(
+    spec: &generators::GeneratorSpec,
+    params: &BTreeMap<String, Value>,
+    key: &str,
+) -> Value {
+    params
+        .get(key)
+        .cloned()
+        .or_else(|| {
+            spec.param(key).map(|p| match p.kind {
+                ParamKind::Int { default, .. } => json!(default),
+                ParamKind::Number { default, .. } => json!(default),
+                ParamKind::Choice { default, .. } => json!(default),
+                ParamKind::Bool { default } => json!(default),
+                ParamKind::Text { default, .. } => json!(default),
+                ParamKind::Rows { .. } => json!([]),
+            })
+        })
+        .unwrap_or(Value::Null)
+}
+
+/// The drawing choices of `generate.crane_configured` from its answers.
+pub(in crate::app) fn crane_configured_options(get: &dyn Fn(&str) -> Value) -> CraneOptions {
+    let drive = |key: &str| {
+        if get(key).as_str() == Some("frequency") {
+            Drive::Frequency
+        } else {
+            Drive::TwoSpeed
+        }
+    };
+    CraneOptions {
+        hoist_units: get("hoist_units")
+            .as_str()
+            .and_then(|n| n.parse().ok())
+            .or_else(|| get("hoist_units").as_u64().map(|n| n as u8))
+            .unwrap_or(1),
+        hoist_drive: drive("hoist_drive"),
+        travel_drive: drive("travel_drive"),
     }
 }
 

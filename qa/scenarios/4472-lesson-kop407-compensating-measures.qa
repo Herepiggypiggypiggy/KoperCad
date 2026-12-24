@@ -38,7 +38,7 @@ wait 12
 note step 4 sign
 expect "Does a sign compensate?"
 shot 04-sign-card
-click_text "No: information is the weakest kind and cannot stand in for a safeguard"
+click_text "No: information is the weakest kind and cannot stand in for a safeguard" Button
 wait 8
 wait 12
 shot 04-sign-after

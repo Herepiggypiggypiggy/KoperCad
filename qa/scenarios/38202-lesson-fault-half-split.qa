@@ -34,7 +34,7 @@ wait 12
 note step 4 middle
 expect "Read the middle first"
 shot 04-middle-card
-click_text "Yes, it carries voltage"
+click_text "Yes, it carries voltage" Button
 wait 8
 wait 12
 shot 04-middle-after
@@ -44,7 +44,7 @@ wait 12
 note step 5 half
 expect "Which half is left?"
 shot 05-half-card
-click_text "-S0 pin 12, the middle of what is left"
+click_text "-S0 pin 12, the middle of what is left" Button
 wait 8
 wait 12
 shot 05-half-after
@@ -54,7 +54,7 @@ wait 12
 note step 6 second
 expect "Read -S0 pin 12"
 shot 06-second-card
-click_text "No, it carries no voltage"
+click_text "No, it carries no voltage" Button
 wait 8
 wait 12
 shot 06-second-after
@@ -64,7 +64,7 @@ wait 12
 note step 7 device
 expect "Name the device"
 shot 07-device-card
-click_text "-S0, the stop button"
+click_text "-S0, the stop button" Button
 wait 8
 wait 12
 shot 07-device-after
@@ -86,6 +86,7 @@ try scroll_text "Defects and walk-throughs" -220
 wait 6
 click_anchor defects.guess
 wait 8
+key ctrl+a
 text "-S0"
 wait 8
 click_anchor defects.repair_device

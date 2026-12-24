@@ -81,6 +81,7 @@ crates/novo-app/src/actions.rs full
 crates/novo-app/src/keys.rs    full
 crates/novo-app/src/theme.rs   full
 crates/novo-app/src/display.rs full
+crates/novo-app/src/app/split/*   @frame
 crates/novo-app/src/app/modules.rs   core
 crates/novo-app/src/app/state.rs     full
 crates/novo-app/src/app/test_support.rs  none
@@ -234,6 +235,8 @@ crates/novo-app/src/app/project_rules.rs  @check
 crates/novo-app/src/app/commissioning/*   Commissioning Check
 crates/novo-app/src/app/sim/*             @sim Schematic
 crates/novo-app/src/app/live/*            @sim
+crates/novo-app/src/app/recorder/*        @sim
+crates/novo-app/src/app/timing_chart.rs   @sim Check
 crates/novo-app/src/app/measure/*          @sim Learn
 crates/novo-app/src/app/hoist_run.rs      @sim
 crates/novo-app/src/app/drive_run.rs      @sim
@@ -267,6 +270,7 @@ crates/novo-app/src/app/revisions.rs      @reports
 crates/novo-app/src/app/title_revisions.rs  @reports
 crates/novo-app/src/app/interop.rs        Import Fixtures Files Reports
 crates/novo-app/src/app/dxf.rs            Import Fixtures Files
+crates/novo-app/src/app/floor_plan/*       Schematic Import
 crates/novo-app/src/app/eplan/*           Import Fixtures Files Reports
 crates/novo-app/src/app/sheet_import.rs   Import Fixtures Files
 crates/novo-app/src/app/wire/*            Schematic Editor Macros

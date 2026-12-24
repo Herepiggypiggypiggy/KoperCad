@@ -30,7 +30,7 @@ pub(crate) struct Anim {
     /// Rotation angle (radians) and eased spin factor (-1..1, times speed).
     motors: HashMap<SymbolId, (f32, f32)>,
     /// 0..1 travel of a contact blade from its drawn rest position.
-    blades: HashMap<SymbolId, f32>,
+    blades: HashMap<(SymbolId, usize), f32>,
     /// Seconds since the first frame, for shake and pulsing.
     time: f32,
 }
@@ -97,22 +97,38 @@ struct Blade {
     closed_at_rest: bool,
 }
 
-/// Finds the blade in the artwork of a make or break contact: the slanted
-/// line with one end on the pole axis (the pivot) and one off it (the tip).
-/// A make contact swings its tip onto the axis, a break contact to the
-/// other side.
-fn blade(library: Option<&Library>, symbol: &SymbolInstance) -> Option<Blade> {
-    if symbol.pass_through.len() != 1 || symbol.pass_through[0].len() != 2 {
+/// Finds the blade of one pole in the artwork of a make or break contact, a
+/// breaker or an isolator: the slanted line with one end on the pole axis (the
+/// pivot) and one off it (the tip). A make contact, a breaker and an isolator
+/// swing the tip onto the axis, a break contact to the other side.
+fn blade(library: Option<&Library>, symbol: &SymbolInstance, group: usize) -> Option<Blade> {
+    let pins = symbol.pass_through.get(group)?;
+    if pins.len() != 2 {
         return None;
     }
     let name = symbol.symbol.0.rsplit('/').next().unwrap_or("");
     let base = name.split("_delay_").next().unwrap_or(name);
     let normally_closed = base == "nc" || base.ends_with("_nc");
-    if !(normally_closed || base == "no" || base.ends_with("_no")) {
+    // Drawn open, one blade to a pole (F8-4: switched off looked like on).
+    let switchgear = [
+        "mcb_",
+        "motor_protection_breaker",
+        "motor_circuit_protector",
+        "rcbo_",
+        "rcd_",
+        "main_switch_",
+        "switch_disconnector_",
+        "disconnector_",
+    ]
+    .iter()
+    .any(|prefix| base.starts_with(prefix));
+    let contact = normally_closed || base == "no" || base.ends_with("_no");
+    // A contact symbol with several poles is a changeover or a block: not one blade.
+    if !(switchgear || contact && symbol.pass_through.len() == 1) {
         return None;
     }
     let def = library?.get(&symbol.symbol.0)?;
-    let [a, b] = [symbol.pass_through[0][0], symbol.pass_through[0][1]];
+    let [a, b] = [pins[0], pins[1]];
     let pa = symbol.pins.get(usize::from(a))?.offset;
     let pb = symbol.pins.get(usize::from(b))?.offset;
     let axis = pa.x;
@@ -120,11 +136,13 @@ fn blade(library: Option<&Library>, symbol: &SymbolInstance) -> Option<Blade> {
         return None;
     }
     let on_axis = |p: [f64; 2]| (p[0] - axis).abs() < 0.01;
+    // This pole's own blade, not the neighbour's.
+    let near = |p: [f64; 2]| (p[0] - axis).abs() < 5.0;
     let (pivot, rest) = def.graphics.iter().find_map(|g| match g {
         Graphic::Line { from, to, .. } if (from[1] - to[1]).abs() > 0.5 => {
             match (on_axis(*from), on_axis(*to)) {
-                (true, false) => Some((*from, *to)),
-                (false, true) => Some((*to, *from)),
+                (true, false) if near(*to) => Some((*from, *to)),
+                (false, true) if near(*from) => Some((*to, *from)),
                 _ => None,
             }
         }
@@ -199,8 +217,12 @@ impl Anim {
                 moving |= self.paint_motor(f, &pen, symbol);
             } else if is_coil(symbol) {
                 moving |= self.paint_coil(f, &pen, symbol);
-            } else if let Some(blade) = blade(f.library, symbol) {
-                moving |= self.paint_blade(f, &pen, symbol, &blade);
+            } else {
+                for group in 0..symbol.pass_through.len() {
+                    if let Some(blade) = blade(f.library, symbol, group) {
+                        moving |= self.paint_blade(f, &pen, symbol, group, &blade);
+                    }
+                }
             }
         }
         moving
@@ -397,14 +419,15 @@ impl Anim {
         f: &Frame<'_>,
         pen: &Pen,
         symbol: &SymbolInstance,
+        group: usize,
         blade: &Blade,
     ) -> bool {
         let to_screen = f.to_screen;
         let mut moving = false;
         // Operated when the pole differs from its drawn rest state.
-        let closed = f.poles.is_closed(symbol.id, 0);
+        let closed = f.poles.is_closed(symbol.id, group);
         let target = f32::from(u8::from(closed != blade.closed_at_rest));
-        let k = self.blade_ease(symbol.id, target, pen.ease_dt);
+        let k = self.blade_ease((symbol.id, group), target, pen.ease_dt);
         moving |= k != target;
         if k == 0.0 {
             return moving;
@@ -431,7 +454,7 @@ impl Anim {
         moving
     }
 
-    fn blade_ease(&mut self, id: SymbolId, target: f32, dt: f32) -> f32 {
+    fn blade_ease(&mut self, id: (SymbolId, usize), target: f32, dt: f32) -> f32 {
         let v = self.blades.entry(id).or_insert(0.0);
         *v += (target - *v) * (1.0 - (-EASE * dt).exp());
         if (*v - target).abs() < 0.01 {
@@ -503,7 +526,7 @@ mod tests {
     #[test]
     fn a_make_contact_swings_its_blade_onto_the_axis() {
         let library = Library::builtin().unwrap();
-        let b = blade(Some(&library), &placed("iec/contacts/no", 0.0, 0.0)).unwrap();
+        let b = blade(Some(&library), &placed("iec/contacts/no", 0.0, 0.0), 0).unwrap();
         assert_eq!(b.pivot, [0.0, 11.0]);
         assert_eq!(b.rest, [-4.0, 4.0]);
         assert_eq!(b.operated, [0.0, 5.0]);
@@ -513,12 +536,38 @@ mod tests {
     #[test]
     fn a_break_contact_swings_its_blade_to_the_other_side() {
         let library = Library::builtin().unwrap();
-        let b = blade(Some(&library), &placed("iec/contacts/nc", 0.0, 0.0)).unwrap();
+        let b = blade(Some(&library), &placed("iec/contacts/nc", 0.0, 0.0), 0).unwrap();
         assert_eq!(b.rest, [4.0, 4.0]);
         assert_eq!(b.operated, [-4.0, 4.0]);
         assert!(b.closed_at_rest);
         // Changeovers and non-contacts have no single blade.
-        assert!(blade(Some(&library), &placed("iec/contacts/changeover", 0.0, 0.0)).is_none());
-        assert!(blade(Some(&library), &lamp_at(0.0, 0.0)).is_none());
+        assert!(
+            blade(
+                Some(&library),
+                &placed("iec/contacts/changeover", 0.0, 0.0),
+                0
+            )
+            .is_none()
+        );
+        assert!(blade(Some(&library), &lamp_at(0.0, 0.0), 0).is_none());
+    }
+
+    #[test]
+    fn each_pole_of_a_breaker_has_a_blade_that_closes_onto_its_axis() {
+        let library = Library::builtin().unwrap();
+        let mut breaker = placed("iec/protection/mcb_3p", 0.0, 0.0);
+        let def = library.get(&breaker.symbol.0).unwrap();
+        breaker.pins = def
+            .connections
+            .iter()
+            .map(|c| novo_core::Pin::new(&c.id, c.at[0], c.at[1]))
+            .collect();
+        breaker.pass_through = vec![vec![0, 1], vec![2, 3], vec![4, 5]];
+        for (group, x) in [0.0, 8.0, 16.0].into_iter().enumerate() {
+            let b = blade(Some(&library), &breaker, group).unwrap();
+            assert_eq!(b.pivot, [x, 11.0]);
+            assert_eq!(b.operated, [x, 5.0]);
+            assert!(!b.closed_at_rest);
+        }
     }
 }

@@ -159,10 +159,10 @@ id = "report"
 title = "Write the report"
 title_nl = "Schrijf het rapport"
 text = """
-Back on **Checks**, open the {ui:commissioning.who} and choose {ui:commissioning.report} or the CSV report. The commissioning report is written next to the project file, with the results of the checks and the punch list.
+Back on **Checks**, open the {ui:commissioning.who} and choose {ui:commissioning.report} or the CSV report. The commissioning report is written next to the project file (in Documents\\KoperCAD until the project is saved), with the results of the checks and the punch list.
 """
 text_nl = """
-Open het {ui:commissioning.who} en kies {ui:commissioning.report} of het CSV-rapport. Het inbedrijfstellingsrapport wordt naast het projectbestand geschreven, met de resultaten van de controles en de puntenlijst.
+Open het {ui:commissioning.who} en kies {ui:commissioning.report} of het CSV-rapport. Het inbedrijfstellingsrapport wordt naast het projectbestand (in Documenten\\KoperCAD zolang het project niet is opgeslagen) geschreven, met de resultaten van de controles en de puntenlijst.
 """
 point = { ui = "commissioning.report" }
 
