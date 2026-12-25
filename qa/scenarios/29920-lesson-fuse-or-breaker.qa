@@ -27,6 +27,7 @@ note step 3 rated
 expect "Give them a rating"
 shot 03-rated-card
 note NOT BY REAL INPUT: see the summary of `lesson qa`
+wait_s 1
 try click_text "Skip step"
 wait 25
 shot 03-rated-after
@@ -49,6 +50,7 @@ shot 05-band-card
 wait 12
 shot 05-band-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 6 overload
