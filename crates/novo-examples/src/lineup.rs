@@ -124,6 +124,15 @@ impl Default for CabinetIntent {
     }
 }
 
+/// The description of the control supply breaker: a breaking capacity the supply does not exceed.
+fn control_breaker(supply_ka: f64) -> String {
+    let ka = [10.0, 15.0, 25.0, 36.0, 50.0]
+        .into_iter()
+        .find(|k| *k >= supply_ka)
+        .unwrap_or(100.0);
+    format!("Miniature circuit breaker 2 pole, C 6 A, {ka} kA")
+}
+
 /// A whole one-enclosure lineup.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Lineup {
@@ -1473,7 +1482,7 @@ impl Lineup {
             );
             s.article(
                 "MCB-2P-C6",
-                "Miniature circuit breaker 2 pole, C 6 A, 6 kA",
+                &control_breaker(self.short_circuit_ka),
                 (36.0, 90.0, 70.0),
                 3.0,
                 &[
@@ -1520,7 +1529,7 @@ impl Lineup {
             }
             s.article(
                 "MCB-2P-C6",
-                "Miniature circuit breaker 2 pole, C 6 A, 6 kA",
+                &control_breaker(self.short_circuit_ka),
                 (36.0, 90.0, 70.0),
                 3.0,
                 &[
