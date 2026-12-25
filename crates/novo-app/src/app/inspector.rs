@@ -323,7 +323,7 @@ fn visible_inputs<'a>(
 fn input_hint(key: &str, typical: &str) -> String {
     if matches!(
         key,
-        "trip_curve" | "vector_group" | "start_method" | "rcd_type" | "rcd_selective"
+        "trip_curve" | "vector_group" | "rcd_type" | "rcd_selective"
     ) {
         typical.to_owned()
     } else {
