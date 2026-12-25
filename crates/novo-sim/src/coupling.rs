@@ -336,6 +336,8 @@ pub struct Settled {
     pub timing: bool,
     /// Seconds until the last running timer is done; 0 when none runs.
     pub remaining: f64,
+    /// Motors whose direction is reversed by crossed cores ([`Faults::phases_swapped`]).
+    pub phases_swapped: BTreeSet<SymbolId>,
 }
 
 /// Solves `manual` poles with the coils coupled to their contacts, with
@@ -441,6 +443,8 @@ pub struct Faults {
     pub earth_paths: Vec<(Endpoint, f64)>,
     /// Loads that draw a multiple of what the circuit analysis says (an overloaded motor).
     pub load_factor: std::collections::BTreeMap<SymbolId, f64>,
+    /// Motors with two supply cores crossed at their terminals: they turn the other way.
+    pub phases_swapped: BTreeSet<SymbolId>,
 }
 
 impl Faults {
@@ -542,6 +546,7 @@ pub fn settle_faulted(
         driven,
         timing: remaining > 0.0,
         remaining,
+        phases_swapped: faults.phases_swapped.clone(),
     }
 }
 
