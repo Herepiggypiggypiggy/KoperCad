@@ -930,6 +930,12 @@ pub const TABLE: &[Presentation] = &[
     ),
     row("sim.air_unit", p(icons::FAN), "Air unit: temperature"),
     row("sim.pit", p(icons::DROP), "Pump pit: water level"),
+    row("sim.booster", p(icons::GAUGE), "Booster set: pressure"),
+    row(
+        "sim.pump_curves",
+        p(icons::CHART_LINE),
+        "Pump curves: energy",
+    ),
     row("sim.faults", d(&drawn::FAULT), "Simulate fault scenarios"),
     row("sim.add_fault", d(&drawn::FAULT), "Add fault to selection"),
     row(

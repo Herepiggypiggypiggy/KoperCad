@@ -14,10 +14,11 @@ use super::{
 };
 use crate::pumping::{
     Basis,
+    booster::{self, BoosterSpec},
     duty::{Scheme, wet_well_volume_m3},
-    hydraulics::{self, Fluid, System},
+    hydraulics::{self, Fluid, PumpCurve, System},
     pit::{self, PitSpec},
-    sizing::pick_motor,
+    sizing::{MOTOR_KW, pick_motor},
 };
 
 /// Most pumps one station draws (the alternation controller has four outputs).
@@ -185,6 +186,34 @@ fn pit_spec(input: &PumpStationInput, report: &PumpStationReport) -> PitSpec {
         pipe_minor_k: s.minor_k,
         temp_c: s.temp_c,
         seed_oil: s.fluid == Fluid::SeedOil,
+        curve: Vec::new(),
+    }
+}
+
+/// The set the live view keeps under pressure.
+fn booster_spec(
+    input: &PumpStationInput,
+    report: &PumpStationReport,
+    (cut_in_bar, cut_out_bar): (f64, f64),
+) -> BoosterSpec {
+    let s = &input.system;
+    BoosterSpec {
+        cut_in_bar,
+        cut_out_bar,
+        lag_bar: rounded(cut_in_bar - PRECHARGE_BELOW_CUT_IN_BAR),
+        vessel_m3: rounded(report.vessel_m3),
+        precharge_bar: rounded(cut_in_bar - PRECHARGE_BELOW_CUT_IN_BAR),
+        starts_per_hour: input.starts_per_hour,
+        inlet_level_m: input.suction_level_m,
+        pump_flow_m3h: rounded(report.flow_per_pump_m3h),
+        pump_head_m: rounded(report.head_m),
+        efficiency: input.efficiency,
+        pipe_length_m: s.length_m,
+        pipe_diameter_mm: s.diameter_mm,
+        pipe_roughness_mm: s.roughness_mm,
+        pipe_minor_k: s.minor_k,
+        temp_c: s.temp_c,
+        curve: Vec::new(),
     }
 }
 
@@ -250,16 +279,41 @@ pub fn pump_station(input: &PumpStationInput) -> Result<PumpStation, LineupError
     );
     let texts = lineup.generate_with(|s| {
         draw(s, &lineup, input.scheme, input.control)?;
-        if input.control == Control::Level {
-            let pit = pit_spec(input, &report);
-            s.properties.push((pit::PIT_KEY.into(), pit.to_toml()));
-        }
+        s.properties.push(match input.control {
+            Control::Level => (pit::PIT_KEY.into(), pit_spec(input, &report).to_toml()),
+            Control::Pressure {
+                cut_in_bar,
+                cut_out_bar,
+            } => (
+                booster::BOOSTER_KEY.into(),
+                booster_spec(input, &report, (cut_in_bar, cut_out_bar)).to_toml(),
+            ),
+        });
         Ok(())
     })?;
     Ok(PumpStation {
         lineup,
         texts,
         report,
+    })
+}
+
+/// The most one pump takes at the shaft with its planning curve: alone on the pipe, and with a booster
+/// at the cut-in pressure.
+fn most_shaft_kw(i: &PumpStationInput, q_pump: f64, head: f64, design_kw: f64) -> f64 {
+    let static_head_m = match i.control {
+        Control::Level => i.system.static_head_m - START_ABOVE_STOP_M,
+        Control::Pressure { cut_in_bar, .. } => {
+            cut_in_bar * 1e5 / (i.system.fluid.density(i.system.temp_c) * G) - i.suction_level_m
+        }
+    };
+    let easy = System {
+        static_head_m: static_head_m.max(0.0),
+        ..i.system.clone()
+    };
+    let curve = PumpCurve::planning(q_pump, head);
+    hydraulics::duty_point(&curve, &easy).map_or(design_kw, |(q, _)| {
+        design_kw * hydraulics::planning_power_share(q / q_pump).max(1.0)
     })
 }
 
@@ -306,14 +360,22 @@ fn size(i: &PumpStationInput) -> Result<PumpStationReport, LineupError> {
     };
     let shaft = hydraulics::shaft_power_kw(q_pump, head, i.efficiency, s.fluid.density(s.temp_c));
     let pick = pick_motor(shaft);
+    // Alone on the pipe, or at the cut-in pressure, a pump gives more water and takes more power.
+    let most_shaft = most_shaft_kw(i, q_pump, head, shaft);
     let motor_kw = pick
         .motor_kw
+        .and_then(|kw| {
+            MOTOR_KW
+                .iter()
+                .copied()
+                .find(|m| *m >= kw && *m >= most_shaft)
+        })
         .filter(|kw| *kw <= 37.0)
         .ok_or_else(|| {
             LineupError(format!(
                 "a pump needs about {:.1} kW at the shaft; the planning model draws motors up to \
                  37 kW. Use more duty pumps or a lower head.",
-                shaft
+                shaft.max(most_shaft)
             ))
         })?
         .max(0.37);
@@ -349,6 +411,15 @@ fn size(i: &PumpStationInput) -> Result<PumpStationReport, LineupError> {
             Basis::Estimate,
         ),
     ];
+    if most_shaft > 1.02 * shaft {
+        notes.push((
+            format!(
+                "One pump alone on the easy pipe takes up to {most_shaft:.2} kW at the shaft; the \
+                 motor covers that too"
+            ),
+            Basis::Estimate,
+        ));
+    }
     if vessel > 0.0 {
         notes.push((
             format!(
@@ -583,8 +654,12 @@ fn draw(
         if code.starts_with('H') || code.starts_with('S') {
             d.text_props.push(("mounting_site", "door"));
         }
-        if control == Control::Level && code.starts_with('M') {
-            d.text_props.push((pit::PUMP_KEY, "pit"));
+        if code.starts_with('M') {
+            let place = match control {
+                Control::Level => "pit",
+                Control::Pressure { .. } => "booster",
+            };
+            d.text_props.push((pit::PUMP_KEY, place));
         }
     }
     s.device_with(
@@ -693,9 +768,15 @@ fn sensor_loop(
         3 => pit::Float::Stop,
         _ => pit::Float::High,
     };
+    let watch = match n {
+        1 => booster::Watch::Inlet,
+        2 => booster::Watch::CutIn,
+        3 => booster::Watch::CutOut,
+        _ => booster::Watch::Lag,
+    };
     let props: &[(&str, &str)] = match control {
         Control::Level => &[(pit::FLOAT_KEY, float.key())],
-        Control::Pressure { .. } => &[],
+        Control::Pressure { .. } => &[(booster::WATCH_KEY, watch.key())],
     };
     s.device_with(tag, what, Part::Article(article.into()), props);
     (format!("{a}:1"), format!("{b}:2"))

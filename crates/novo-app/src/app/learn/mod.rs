@@ -328,6 +328,8 @@ pub(crate) const ANCHORS: &[&str] = &[
     "protection.tab.map",
     "protection.tab.rating",
     "protection.tab.selectivity",
+    "pump_curves.add",
+    "pump_curves.use",
     "renumber.devices_apply",
     "renumber.devices_window",
     "review.add",
@@ -2219,6 +2221,8 @@ impl NovoApp {
         let sim = &mut self.wb.sim_windows;
         sim.process = Default::default();
         sim.pump_pit = Default::default();
+        sim.booster_set = Default::default();
+        sim.pump_curves = Default::default();
         sim.air_unit = Default::default();
         sim.filter_plant = Default::default();
         if entry.lesson.page.is_none() && self.workspace() != Workspace::Schematic {
