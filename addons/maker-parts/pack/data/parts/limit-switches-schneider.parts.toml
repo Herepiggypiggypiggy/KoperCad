@@ -1,0 +1,306 @@
+# Schneider Electric / Telemecanique XC limit switches
+format = 1
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XCKD2102P16"
+type_number = "XCKD"
+description = "Limit switch XCKD2102P16, spring return roller plunger metal, 1 NC + 1 NO"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "xck", "telemecanique"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+dimensions = { width_mm = 31.0, height_mm = 65.0, depth_mm = 30.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet of XCKD2102P16, pages 1 to 2: https://download.schneider-electric.com/files?p_Doc_Ref=XCKD2102P16_DATASHEET&p_File_Name=XCKD2102P16_DATASHEET_US_en-US.pdf&p_enDocType=Product+Data+Sheet . The data sheet marks the product obsolete or end of commercialisation. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XCKD2110P16"
+type_number = "XCKD"
+description = "Limit switch XCKD2110P16, spring return plunger metal, 1 NC + 1 NO"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "xck", "telemecanique"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+dimensions = { width_mm = 31.0, height_mm = 65.0, depth_mm = 30.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet of XCKD2110P16, pages 1 to 2: https://download.schneider-electric.com/files?p_Doc_Ref=XCKD2110P16_DATASHEET&p_File_Name=XCKD2110P16_DATASHEET_US_en-US.pdf&p_enDocType=Product+Data+Sheet . The data sheet marks the product obsolete or end of commercialisation. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XCKD2118P16"
+type_number = "XCKD"
+description = "Limit switch XCKD2118P16, spring return roller lever thermoplastic, 1 NC + 1 NO"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "xck", "telemecanique"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+dimensions = { width_mm = 31.0, height_mm = 65.0, depth_mm = 30.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet of XCKD2118P16, pages 1 to 2: https://download.schneider-electric.com/files?p_Doc_Ref=XCKD2118P16_DATASHEET&p_File_Name=XCKD2118P16_DATASHEET_US_en-US.pdf&p_enDocType=Product+Data+Sheet . The data sheet marks the product obsolete or end of commercialisation. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XCKD2121P16"
+type_number = "XCKD"
+description = "Limit switch XCKD2121P16, spring return roller lever plunger thermoplastic, 1 NC + 1 NO"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "xck", "telemecanique"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+dimensions = { width_mm = 31.0, height_mm = 65.0, depth_mm = 30.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet of XCKD2121P16, pages 1 to 2: https://download.schneider-electric.com/files?p_Doc_Ref=XCKD2121P16_DATASHEET&p_File_Name=XCKD2121P16_DATASHEET_US_en-US.pdf&p_enDocType=Product+Data+Sheet . The data sheet marks the product obsolete or end of commercialisation. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XCKJ10511"
+type_number = "XCKJ"
+description = "Limit switch XCKJ10511, spring return roller lever thermoplastic, 1 NC + 1 NO"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "xck", "telemecanique"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+dimensions = { width_mm = 40.0, height_mm = 77.0, depth_mm = 44.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet of XCKJ10511, pages 1 to 2: https://download.schneider-electric.com/files?p_Doc_Ref=XCKJ10511_DATASHEET&p_File_Name=XCKJ10511_DATASHEET_US_en-US.pdf&p_enDocType=Product+Data+Sheet . The data sheet marks the product obsolete or end of commercialisation. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XCKJ10513"
+type_number = "XCKJ"
+description = "Limit switch XCKJ10513, spring return roller lever metal, 1 NC + 1 NO"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "xck", "telemecanique"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+dimensions = { width_mm = 40.0, height_mm = 77.0, depth_mm = 44.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet of XCKJ10513, pages 1 to 2: https://download.schneider-electric.com/files?p_Doc_Ref=XCKJ10513_DATASHEET&p_File_Name=XCKJ10513_DATASHEET_US_en-US.pdf&p_enDocType=Product+Data+Sheet . The data sheet marks the product obsolete or end of commercialisation. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XCKJ10541"
+type_number = "XCKJ"
+description = "Limit switch XCKJ10541, spring return roller lever thermoplastic variable length, 1 NC + 1 NO"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "xck", "telemecanique"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+dimensions = { width_mm = 40.0, height_mm = 77.0, depth_mm = 44.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet of XCKJ10541, pages 1 to 2: https://download.schneider-electric.com/files?p_Doc_Ref=XCKJ10541_DATASHEET&p_File_Name=XCKJ10541_DATASHEET_US_en-US.pdf&p_enDocType=Product+Data+Sheet . The data sheet marks the product obsolete or end of commercialisation. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XCKJ161"
+type_number = "XCKJ"
+description = "Limit switch XCKJ161, spring return plunger metal, 1 NC + 1 NO"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "xck", "telemecanique"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+dimensions = { width_mm = 40.0, height_mm = 77.0, depth_mm = 44.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet of XCKJ161, pages 1 to 2: https://download.schneider-electric.com/files?p_Doc_Ref=XCKJ161_DATASHEET&p_File_Name=XCKJ161_DATASHEET_US_en-US.pdf&p_enDocType=Product+Data+Sheet . The data sheet marks the product obsolete or end of commercialisation. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XCKJ167"
+type_number = "XCKJ"
+description = "Limit switch XCKJ167, spring return roller plunger metal reinforced, 1 NC + 1 NO"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "xck", "telemecanique"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+dimensions = { width_mm = 40.0, height_mm = 77.0, depth_mm = 44.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet of XCKJ167, pages 1 to 2: https://download.schneider-electric.com/files?p_Doc_Ref=XCKJ167_DATASHEET&p_File_Name=XCKJ167_DATASHEET_US_en-US.pdf&p_enDocType=Product+Data+Sheet . The data sheet marks the product obsolete or end of commercialisation. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XCKL102"
+type_number = "XCKL"
+description = "Limit switch XCKL102, spring return roller plunger metal, 1 NC + 1 NO"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "xck", "telemecanique"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+dimensions = { width_mm = 52.0, height_mm = 72.0, depth_mm = 30.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet of XCKL102, pages 1 to 2: https://download.schneider-electric.com/files?p_Doc_Ref=XCKL102_DATASHEET&p_File_Name=XCKL102_DATASHEET_US_en-US.pdf&p_enDocType=Product+Data+Sheet . The data sheet marks the product obsolete or end of commercialisation. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XCKM102"
+type_number = "XCKM"
+description = "Limit switch XCKM102, spring return roller plunger metal, 1 NC + 1 NO"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "xck", "telemecanique"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+dimensions = { width_mm = 64.0, height_mm = 64.0, depth_mm = 30.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet of XCKM102, pages 1 to 2: https://download.schneider-electric.com/files?p_Doc_Ref=XCKM102_DATASHEET&p_File_Name=XCKM102_DATASHEET_US_en-US.pdf&p_enDocType=Product+Data+Sheet . The data sheet marks the product obsolete or end of commercialisation. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XCKM115"
+type_number = "XCKM"
+description = "Limit switch XCKM115, spring return roller lever thermoplastic, 1 NC + 1 NO"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "xck", "telemecanique"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+dimensions = { width_mm = 64.0, height_mm = 64.0, depth_mm = 30.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet of XCKM115, pages 1 to 2: https://download.schneider-electric.com/files?p_Doc_Ref=XCKM115_DATASHEET&p_File_Name=XCKM115_DATASHEET_US_en-US.pdf&p_enDocType=Product+Data+Sheet . The data sheet marks the product obsolete or end of commercialisation. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XCKM121"
+type_number = "XCKM"
+description = "Limit switch XCKM121, spring return roller lever plunger thermoplastic, 1 NC + 1 NO"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "xck", "telemecanique"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+dimensions = { width_mm = 64.0, height_mm = 64.0, depth_mm = 30.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet of XCKM121, pages 1 to 2: https://download.schneider-electric.com/files?p_Doc_Ref=XCKM121_DATASHEET&p_File_Name=XCKM121_DATASHEET_US_en-US.pdf&p_enDocType=Product+Data+Sheet . The data sheet marks the product obsolete or end of commercialisation. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XCKN2110P20"
+type_number = "XCKN"
+description = "Limit switch XCKN2110P20, spring return plunger metal, 1 NC + 1 NO"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "xck", "telemecanique"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+dimensions = { width_mm = 30.0, height_mm = 75.0, depth_mm = 30.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet of XCKN2110P20, pages 1 to 2: https://download.schneider-electric.com/files?p_Doc_Ref=XCKN2110P20_DATASHEET&p_File_Name=XCKN2110P20_DATASHEET_US_en-US.pdf&p_enDocType=Product+Data+Sheet . The data sheet marks the product obsolete or end of commercialisation. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XCKN2118P20"
+type_number = "XCKN"
+description = "Limit switch XCKN2118P20, spring return roller lever thermoplastic, 1 NC + 1 NO"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "xck", "telemecanique"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+dimensions = { width_mm = 30.0, height_mm = 108.0, depth_mm = 44.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet of XCKN2118P20, pages 1 to 2: https://download.schneider-electric.com/files?p_Doc_Ref=XCKN2118P20_DATASHEET&p_File_Name=XCKN2118P20_DATASHEET_US_en-US.pdf&p_enDocType=Product+Data+Sheet . The data sheet marks the product obsolete or end of commercialisation. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XCKN2121P20"
+type_number = "XCKN"
+description = "Limit switch XCKN2121P20, spring return roller lever plunger thermoplastic, 1 NC + 1 NO"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "xck", "telemecanique"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+dimensions = { width_mm = 30.0, height_mm = 94.0, depth_mm = 30.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet of XCKN2121P20, pages 1 to 2: https://download.schneider-electric.com/files?p_Doc_Ref=XCKN2121P20_DATASHEET&p_File_Name=XCKN2121P20_DATASHEET_US_en-US.pdf&p_enDocType=Product+Data+Sheet . The data sheet marks the product obsolete or end of commercialisation. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XCKN2145P20"
+type_number = "XCKN"
+description = "Limit switch XCKN2145P20, spring return roller lever thermoplastic variable length, 1 NC + 1 NO"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "xck", "telemecanique"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet of XCKN2145P20, pages 1 to 2: https://download.schneider-electric.com/files?p_Doc_Ref=XCKN2145P20_DATASHEET&p_File_Name=XCKN2145P20_DATASHEET_US_en-US.pdf&p_enDocType=Product+Data+Sheet . The data sheet marks the product obsolete or end of commercialisation. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XCKS101"
+type_number = "XCKS"
+description = "Limit switch XCKS101, spring return plunger metal, 1 NC + 1 NO"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "xck", "telemecanique"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+dimensions = { width_mm = 40.0, height_mm = 104.0, depth_mm = 37.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet of XCKS101, pages 1 to 2: https://download.schneider-electric.com/files?p_Doc_Ref=XCKS101_DATASHEET&p_File_Name=XCKS101_DATASHEET_US_en-US.pdf&p_enDocType=Product+Data+Sheet . The data sheet marks the product obsolete or end of commercialisation. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XCKS102"
+type_number = "XCKS"
+description = "Limit switch XCKS102, spring return roller plunger metal, 1 NC + 1 NO"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "xck", "telemecanique"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+dimensions = { width_mm = 40.0, height_mm = 117.0, depth_mm = 37.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet of XCKS102, pages 1 to 2: https://download.schneider-electric.com/files?p_Doc_Ref=XCKS102_DATASHEET&p_File_Name=XCKS102_DATASHEET_US_en-US.pdf&p_enDocType=Product+Data+Sheet . The data sheet marks the product obsolete or end of commercialisation. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XCKS141"
+type_number = "XCKS"
+description = "Limit switch XCKS141, spring return roller lever thermoplastic variable length, 1 NC + 1 NO"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "xck", "telemecanique"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet of XCKS141, pages 1 to 2: https://download.schneider-electric.com/files?p_Doc_Ref=XCKS141_DATASHEET&p_File_Name=XCKS141_DATASHEET_US_en-US.pdf&p_enDocType=Product+Data+Sheet . The data sheet marks the product obsolete or end of commercialisation. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XCKT2118P16"
+type_number = "XCKT"
+description = "Limit switch XCKT2118P16, spring return roller lever thermoplastic, 1 NC + 1 NO"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "xck", "telemecanique"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+dimensions = { width_mm = 58.0, height_mm = 51.0, depth_mm = 30.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet of XCKT2118P16, pages 1 to 2: https://download.schneider-electric.com/files?p_Doc_Ref=XCKT2118P16_DATASHEET&p_File_Name=XCKT2118P16_DATASHEET_US_en-US.pdf&p_enDocType=Product+Data+Sheet . The data sheet marks the product obsolete or end of commercialisation. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XCMD2110L1"
+type_number = "XCMD"
+description = "Limit switch XCMD2110L1, spring return plunger metal, 1 NC + 1 NO"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "xck", "telemecanique"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 1.5, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+dimensions = { width_mm = 30.0, height_mm = 50.0, depth_mm = 16.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet of XCMD2110L1, pages 1 to 2: https://download.schneider-electric.com/files?p_Doc_Ref=XCMD2110L1_DATASHEET&p_File_Name=XCMD2110L1_DATASHEET_US_en-US.pdf&p_enDocType=Product+Data+Sheet . The data sheet marks the product obsolete or end of commercialisation. No second reader has checked these values: not confirmed." }

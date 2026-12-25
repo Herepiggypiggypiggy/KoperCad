@@ -1,0 +1,3278 @@
+# ABB Jokab safety relays, safety switches and safety devices. Read from the ABB product list.
+format = 1
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA010040R0000"
+type_number = "Sentry BSR10 24VDC"
+description = "ABB Jokab safety expansion relay Sentry BSR10 24VDC"
+letter_codes = ["K"]
+keywords = ["safety", "bsr"]
+data = { contacts = "3 NO + 1 NC", supply_voltage = "24 VDC" }
+sources = { contacts = "maker_datasheet", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA010040R0001"
+type_number = "Sentry BSR10P 24VDC"
+description = "ABB Jokab safety expansion relay Sentry BSR10P 24VDC"
+letter_codes = ["K"]
+keywords = ["safety", "bsr"]
+data = { contacts = "3 NO + 1 NC", supply_voltage = "24 VDC" }
+sources = { contacts = "maker_datasheet", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA010040R0200"
+type_number = "Sentry BSR11 24VDC"
+description = "ABB Jokab safety expansion relay Sentry BSR11 24VDC"
+letter_codes = ["K"]
+keywords = ["safety", "bsr"]
+data = { contacts = "4 NO", supply_voltage = "24 VDC" }
+sources = { contacts = "maker_datasheet", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA010040R0201"
+type_number = "Sentry BSR11P 24VDC"
+description = "ABB Jokab safety expansion relay Sentry BSR11P 24VDC"
+letter_codes = ["K"]
+keywords = ["safety", "bsr"]
+data = { contacts = "4 NO", supply_voltage = "24 VDC" }
+sources = { contacts = "maker_datasheet", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA010041R0600"
+type_number = "Sentry BSR23 24VDC"
+description = "ABB Jokab safety expansion relay Sentry BSR23 24VDC"
+letter_codes = ["K"]
+keywords = ["safety", "bsr"]
+data = { contacts = "4 NO + 1 NC", supply_voltage = "24 VDC" }
+sources = { contacts = "maker_datasheet", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA010041R0601"
+type_number = "Sentry BSR23P 24VDC"
+description = "ABB Jokab safety expansion relay Sentry BSR23P 24VDC"
+letter_codes = ["K"]
+keywords = ["safety", "bsr"]
+data = { contacts = "4 NO + 1 NC", supply_voltage = "24 VDC" }
+sources = { contacts = "maker_datasheet", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA010050R0000"
+type_number = "Sentry SSR10 24VDC"
+description = "ABB Jokab safety relay Sentry SSR10 24VDC"
+letter_codes = ["K"]
+keywords = ["safety", "ssr"]
+data = { contacts = "3 NO + 1 NC", supply_voltage = "24 VDC" }
+sources = { contacts = "maker_datasheet", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA010050R0001"
+type_number = "Sentry SSR10P 24VDC"
+description = "ABB Jokab safety relay Sentry SSR10P 24VDC"
+letter_codes = ["K"]
+keywords = ["safety", "ssr"]
+data = { contacts = "3 NO + 1 NC", supply_voltage = "24 VDC" }
+sources = { contacts = "maker_datasheet", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA010050R0100"
+type_number = "Sentry SSR10M VAC/VDC"
+description = "ABB Jokab safety relay Sentry SSR10M VAC/VDC"
+letter_codes = ["K"]
+keywords = ["safety", "ssr"]
+data = { contacts = "3 NO + 1 NC", supply_voltage = "85 to 265 VAC (50/60 Hz) or 120 to 375 VDC" }
+sources = { contacts = "maker_datasheet", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA010050R0101"
+type_number = "Sentry SSR10MP VAC/VDC"
+description = "ABB Jokab safety relay Sentry SSR10MP VAC/VDC"
+letter_codes = ["K"]
+keywords = ["safety", "ssr"]
+data = { contacts = "3 NO + 1 NC", supply_voltage = "85 to 265 VAC (50/60 Hz) or 120 to 375 VDC" }
+sources = { contacts = "maker_datasheet", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA010051R0000"
+type_number = "Sentry SSR20 24VDC"
+description = "ABB Jokab safety relay Sentry SSR20 24VDC"
+letter_codes = ["K"]
+keywords = ["safety", "ssr"]
+data = { contacts = "3 NO + 1 NC", supply_voltage = "24 VDC" }
+sources = { contacts = "maker_datasheet", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA010051R0001"
+type_number = "Sentry SSR20P 24VDC"
+description = "ABB Jokab safety relay Sentry SSR20P 24VDC"
+letter_codes = ["K"]
+keywords = ["safety", "ssr"]
+data = { contacts = "3 NO + 1 NC", supply_voltage = "24 VDC" }
+sources = { contacts = "maker_datasheet", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA010051R0100"
+type_number = "Sentry SSR20M VAC/VDC"
+description = "ABB Jokab safety relay Sentry SSR20M VAC/VDC"
+letter_codes = ["K"]
+keywords = ["safety", "ssr"]
+data = { contacts = "3 NO + 1 NC", supply_voltage = "85 to 265 VAC (50/60 Hz) or 120 to 375 VDC" }
+sources = { contacts = "maker_datasheet", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA010051R0101"
+type_number = "Sentry SSR20MP VAC/VDC"
+description = "ABB Jokab safety relay Sentry SSR20MP VAC/VDC"
+letter_codes = ["K"]
+keywords = ["safety", "ssr"]
+data = { contacts = "3 NO + 1 NC", supply_voltage = "85 to 265 VAC (50/60 Hz) or 120 to 375 VDC" }
+sources = { contacts = "maker_datasheet", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA010052R0400"
+type_number = "Sentry SSR32 24VDC"
+description = "ABB Jokab safety relay Sentry SSR32 24VDC"
+letter_codes = ["K"]
+keywords = ["safety", "ssr"]
+data = { contacts = "2 NO + 2 delayed NO", supply_voltage = "24 VDC" }
+sources = { contacts = "maker_datasheet", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA010052R0401"
+type_number = "Sentry SSR32P 24VDC"
+description = "ABB Jokab safety relay Sentry SSR32P 24VDC"
+letter_codes = ["K"]
+keywords = ["safety", "ssr"]
+data = { contacts = "2 NO + 2 delayed NO", supply_voltage = "24 VDC" }
+sources = { contacts = "maker_datasheet", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA010053R0400"
+type_number = "Sentry SSR42 24VDC"
+description = "ABB Jokab safety relay Sentry SSR42 24VDC"
+letter_codes = ["K"]
+keywords = ["safety", "ssr"]
+data = { contacts = "2 NO + 2 delayed NO", supply_voltage = "24 VDC" }
+sources = { contacts = "maker_datasheet", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA010053R0401"
+type_number = "Sentry SSR42P 24VDC"
+description = "ABB Jokab safety relay Sentry SSR42P 24VDC"
+letter_codes = ["K"]
+keywords = ["safety", "ssr"]
+data = { contacts = "2 NO + 2 delayed NO", supply_voltage = "24 VDC" }
+sources = { contacts = "maker_datasheet", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA010060R0000"
+type_number = "Sentry TSR10 24VDC"
+description = "ABB Jokab safety timer relay Sentry TSR10 24VDC"
+letter_codes = ["K"]
+keywords = ["safety", "tsr"]
+data = { contacts = "3 NO + 1 NC", supply_voltage = "24 VDC" }
+sources = { contacts = "maker_datasheet", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA010060R0001"
+type_number = "Sentry TSR10P 24VDC"
+description = "ABB Jokab safety timer relay Sentry TSR10P 24VDC"
+letter_codes = ["K"]
+keywords = ["safety", "tsr"]
+data = { contacts = "3 NO + 1 NC", supply_voltage = "24 VDC" }
+sources = { contacts = "maker_datasheet", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA010061R0000"
+type_number = "Sentry TSR20 24VDC"
+description = "ABB Jokab safety timer relay Sentry TSR20 24VDC"
+letter_codes = ["K"]
+keywords = ["safety", "tsr"]
+data = { contacts = "3 NO + 1 NC", supply_voltage = "24 VDC" }
+sources = { contacts = "maker_datasheet", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA010061R0001"
+type_number = "Sentry TSR20P 24VDC"
+description = "ABB Jokab safety timer relay Sentry TSR20P 24VDC"
+letter_codes = ["K"]
+keywords = ["safety", "tsr"]
+data = { contacts = "3 NO + 1 NC", supply_voltage = "24 VDC" }
+sources = { contacts = "maker_datasheet", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA010061R0100"
+type_number = "Sentry TSR20M VAC/VDC"
+description = "ABB Jokab safety timer relay Sentry TSR20M VAC/VDC"
+letter_codes = ["K"]
+keywords = ["safety", "tsr"]
+data = { contacts = "3 NO + 1 NC", supply_voltage = "85 to 265 VAC (50/60 Hz) or 120 to 375 VDC" }
+sources = { contacts = "maker_datasheet", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA010061R0101"
+type_number = "Sentry TSR20MP VAC/VDC"
+description = "ABB Jokab safety timer relay Sentry TSR20MP VAC/VDC"
+letter_codes = ["K"]
+keywords = ["safety", "tsr"]
+data = { contacts = "3 NO + 1 NC", supply_voltage = "85 to 265 VAC (50/60 Hz) or 120 to 375 VDC" }
+sources = { contacts = "maker_datasheet", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA010070R0000"
+type_number = "Sentry USR10 24VDC"
+description = "ABB Jokab universal safety relay Sentry USR10 24VDC"
+letter_codes = ["K"]
+keywords = ["safety", "usr"]
+data = { contacts = "3 NO + 1 NC", supply_voltage = "24 VDC" }
+sources = { contacts = "maker_datasheet", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA010070R0001"
+type_number = "Sentry USR10P 24VDC"
+description = "ABB Jokab universal safety relay Sentry USR10P 24VDC"
+letter_codes = ["K"]
+keywords = ["safety", "usr"]
+data = { contacts = "3 NO + 1 NC", supply_voltage = "24 VDC" }
+sources = { contacts = "maker_datasheet", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA010070R0400"
+type_number = "Sentry USR22 24VDC"
+description = "ABB Jokab universal safety relay Sentry USR22 24VDC"
+letter_codes = ["K"]
+keywords = ["safety", "usr"]
+data = { contacts = "2 NO", supply_voltage = "24 VDC" }
+sources = { contacts = "maker_datasheet", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA010070R0401"
+type_number = "Sentry USR22P 24VDC"
+description = "ABB Jokab universal safety relay Sentry USR22P 24VDC"
+letter_codes = ["K"]
+keywords = ["safety", "usr"]
+data = { contacts = "2 NO", supply_voltage = "24 VDC" }
+sources = { contacts = "maker_datasheet", supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA020052R1000"
+type_number = "Vital 1"
+description = "ABB Jokab safety module Vital 1"
+letter_codes = ["K"]
+keywords = ["safety", "vital"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA023001R0000"
+type_number = "HD5-S-102"
+description = "ABB Jokab three-position enabling device HD5-S-102"
+letter_codes = ["S"]
+keywords = ["safety", "hd5"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA023001R0100"
+type_number = "HD5-S-111"
+description = "ABB Jokab three-position enabling device HD5-S-111"
+letter_codes = ["S"]
+keywords = ["safety", "hd5"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA023001R0200"
+type_number = "HD5-S-104"
+description = "ABB Jokab three-position enabling device HD5-S-104"
+letter_codes = ["S"]
+keywords = ["safety", "hd5"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA920502R0003"
+type_number = "HD5-B-101"
+description = "ABB Jokab three-position enabling device HD5-B-101"
+letter_codes = ["S"]
+keywords = ["safety", "hd5"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA920502R0004"
+type_number = "HD5-B-102"
+description = "ABB Jokab three-position enabling device HD5-B-102"
+letter_codes = ["S"]
+keywords = ["safety", "hd5"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA020001R1000"
+type_number = "JSHD2C type E"
+description = "ABB Jokab three-position pushbutton JSHD2C type E"
+letter_codes = ["S"]
+keywords = ["safety", "jshd2"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA020001R1100"
+type_number = "JSHD2C type A"
+description = "ABB Jokab three-position pushbutton JSHD2C type A"
+letter_codes = ["S"]
+keywords = ["safety", "jshd2"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA020001R1300"
+type_number = "JSHD2C type K"
+description = "ABB Jokab three-position pushbutton JSHD2C type K"
+letter_codes = ["S"]
+keywords = ["safety", "jshd2"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA020001R1400"
+type_number = "JSHD2C type F"
+description = "ABB Jokab three-position pushbutton JSHD2C type F"
+letter_codes = ["S"]
+keywords = ["safety", "jshd2"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA020002R0200"
+type_number = "JSHD4H2A 0,15m"
+description = "ABB Jokab three-position control device JSHD4H2A 0,15m"
+letter_codes = ["S"]
+keywords = ["safety", "jshd4h2"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA020002R0210"
+type_number = "JSHD4H2B 0,15m"
+description = "ABB Jokab three-position control device JSHD4H2B 0,15m"
+letter_codes = ["S"]
+keywords = ["safety", "jshd4h2"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA020002R3100"
+type_number = "JSHD4H2 0,15m"
+description = "ABB Jokab three-position control device JSHD4H2 0,15m"
+letter_codes = ["S"]
+keywords = ["safety", "jshd4h2"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA020002R4500"
+type_number = "JSHD4H2 1,2m"
+description = "ABB Jokab three-position control device JSHD4H2 1,2m"
+letter_codes = ["S"]
+keywords = ["safety", "jshd4h2"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA020007R3000"
+type_number = "JSTD1-A"
+description = "ABB Jokab two-hand control device JSTD1-A"
+letter_codes = ["S"]
+keywords = ["safety", "jstd1"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA020007R3100"
+type_number = "JSTD1-B"
+description = "ABB Jokab two-hand control device JSTD1-B"
+letter_codes = ["S"]
+keywords = ["safety", "jstd1"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA020007R3200"
+type_number = "JSTD1-C"
+description = "ABB Jokab two-hand control device JSTD1-C"
+letter_codes = ["S"]
+keywords = ["safety", "jstd1"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA020007R3400"
+type_number = "JSTD1-E"
+description = "ABB Jokab two-hand control device JSTD1-E"
+letter_codes = ["S"]
+keywords = ["safety", "jstd1"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA020007R6000"
+type_number = "JSTD25F"
+description = "ABB Jokab two-hand control unit JSTD25F"
+letter_codes = ["S"]
+keywords = ["safety", "jstd25"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA020007R6300"
+type_number = "JSTD25H"
+description = "ABB Jokab two-hand control unit JSTD25H"
+letter_codes = ["S"]
+keywords = ["safety", "jstd25"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA020007R6900"
+type_number = "JSTD25K"
+description = "ABB Jokab two-hand control unit JSTD25K"
+letter_codes = ["S"]
+keywords = ["safety", "jstd25"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA020046R0800"
+type_number = "Eva General code"
+description = "ABB Jokab actuator for Eden safety sensor Eva General code"
+letter_codes = ["S"]
+keywords = ["safety", "eden"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA020046R0900"
+type_number = "Eva Unique code"
+description = "ABB Jokab actuator for Eden safety sensor Eva Unique code"
+letter_codes = ["S"]
+keywords = ["safety", "eden"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA020046R0801"
+type_number = "EVA C GENERAL"
+description = "ABB Jokab actuator for Eden safety sensor EVA C GENERAL"
+letter_codes = ["S"]
+keywords = ["safety", "eden"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA020046R0901"
+type_number = "EVA C UNIQUE CODE"
+description = "ABB Jokab actuator for Eden safety sensor EVA C UNIQUE CODE"
+letter_codes = ["S"]
+keywords = ["safety", "eden"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA020051R5100"
+type_number = "Adam DYN-Info M12-"
+description = "ABB Jokab non-contact safety sensor Adam DYN-Info M12-"
+letter_codes = ["B"]
+keywords = ["safety", "eden"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA020051R5200"
+type_number = "Adam DYN-Status"
+description = "ABB Jokab non-contact safety sensor Adam DYN-Status"
+letter_codes = ["B"]
+keywords = ["safety", "eden"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA020051R5300"
+type_number = "Adam DYN-Reset M12-"
+description = "ABB Jokab non-contact safety sensor Adam DYN-Reset M12-"
+letter_codes = ["B"]
+keywords = ["safety", "eden"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA020051R5400"
+type_number = "Adam OSSD-Info M12-"
+description = "ABB Jokab non-contact safety sensor Adam OSSD-Info M12-"
+letter_codes = ["B"]
+keywords = ["safety", "eden"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA020051R5600"
+type_number = "Adam OSSD-Reset"
+description = "ABB Jokab non-contact safety sensor Adam OSSD-Reset"
+letter_codes = ["B"]
+keywords = ["safety", "eden"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA020051R5700"
+type_number = "Adam OSSD-Info M12-"
+description = "ABB Jokab non-contact safety sensor Adam OSSD-Info M12-"
+letter_codes = ["B"]
+keywords = ["safety", "eden"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA020051R5900"
+type_number = "Adam OSSD-Reset"
+description = "ABB Jokab non-contact safety sensor Adam OSSD-Reset"
+letter_codes = ["B"]
+keywords = ["safety", "eden"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA020051R5101"
+type_number = "ADAM C DYN-INFO M12-"
+description = "ABB Jokab non-contact safety sensor ADAM C DYN-INFO M12-"
+letter_codes = ["B"]
+keywords = ["safety", "eden"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA020051R5401"
+type_number = "ADAM C OSSD-INFO"
+description = "ABB Jokab non-contact safety sensor ADAM C OSSD-INFO"
+letter_codes = ["B"]
+keywords = ["safety", "eden"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA020051R5701"
+type_number = "ADAM C OSSD-INFO"
+description = "ABB Jokab non-contact safety sensor ADAM C OSSD-INFO"
+letter_codes = ["B"]
+keywords = ["safety", "eden"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA020070R4500"
+type_number = "Pluto A20 v2"
+description = "ABB Jokab safety PLC Pluto A20 v2"
+letter_codes = ["K"]
+keywords = ["safety", "pluto"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA020070R4600"
+type_number = "Pluto B20 v2"
+description = "ABB Jokab safety PLC Pluto B20 v2"
+letter_codes = ["K"]
+keywords = ["safety", "pluto"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA020070R1700"
+type_number = "Pluto B46 v2"
+description = "ABB Jokab safety PLC Pluto B46 v2"
+letter_codes = ["K"]
+keywords = ["safety", "pluto"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA020070R4700"
+type_number = "Pluto S20 v2"
+description = "ABB Jokab safety PLC Pluto S20 v2"
+letter_codes = ["K"]
+keywords = ["safety", "pluto"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA020070R4800"
+type_number = "Pluto B22"
+description = "ABB Jokab safety PLC Pluto B22"
+letter_codes = ["K"]
+keywords = ["safety", "pluto"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA020070R6400"
+type_number = "Pluto D20"
+description = "ABB Jokab safety PLC Pluto D20"
+letter_codes = ["K"]
+keywords = ["safety", "pluto"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA020070R6600"
+type_number = "Pluto D45"
+description = "ABB Jokab safety PLC Pluto D45"
+letter_codes = ["K"]
+keywords = ["safety", "pluto"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA020070R6601"
+type_number = "Pluto D45 (Harsh"
+description = "ABB Jokab safety PLC Pluto D45 (Harsh"
+letter_codes = ["K"]
+keywords = ["safety", "pluto"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA020070R8500"
+type_number = "Pluto O2"
+description = "ABB Jokab safety PLC Pluto O2"
+letter_codes = ["K"]
+keywords = ["safety", "pluto"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA020070R1800"
+type_number = "Pluto S46 v2"
+description = "ABB Jokab safety PLC Pluto S46 v2"
+letter_codes = ["K"]
+keywords = ["safety", "pluto"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA022300R0000"
+type_number = "Orion1-4-14-015-B"
+description = "ABB Jokab safety light curtain or grid Orion1-4-14-015-B"
+letter_codes = ["B"]
+keywords = ["safety", "orion1 base"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA022300R0100"
+type_number = "Orion1-4-14-030-B"
+description = "ABB Jokab safety light curtain or grid Orion1-4-14-030-B"
+letter_codes = ["B"]
+keywords = ["safety", "orion1 base"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA022300R0200"
+type_number = "Orion1-4-14-045-B"
+description = "ABB Jokab safety light curtain or grid Orion1-4-14-045-B"
+letter_codes = ["B"]
+keywords = ["safety", "orion1 base"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA022300R0300"
+type_number = "Orion1-4-14-060-B"
+description = "ABB Jokab safety light curtain or grid Orion1-4-14-060-B"
+letter_codes = ["B"]
+keywords = ["safety", "orion1 base"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA022300R0400"
+type_number = "Orion1-4-14-075-B"
+description = "ABB Jokab safety light curtain or grid Orion1-4-14-075-B"
+letter_codes = ["B"]
+keywords = ["safety", "orion1 base"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA022300R0500"
+type_number = "Orion1-4-14-090-B"
+description = "ABB Jokab safety light curtain or grid Orion1-4-14-090-B"
+letter_codes = ["B"]
+keywords = ["safety", "orion1 base"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA022300R0600"
+type_number = "Orion1-4-14-105-B"
+description = "ABB Jokab safety light curtain or grid Orion1-4-14-105-B"
+letter_codes = ["B"]
+keywords = ["safety", "orion1 base"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA022300R0700"
+type_number = "Orion1-4-14-120-B"
+description = "ABB Jokab safety light curtain or grid Orion1-4-14-120-B"
+letter_codes = ["B"]
+keywords = ["safety", "orion1 base"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA022300R0800"
+type_number = "Orion1-4-14-135-B"
+description = "ABB Jokab safety light curtain or grid Orion1-4-14-135-B"
+letter_codes = ["B"]
+keywords = ["safety", "orion1 base"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA022300R0900"
+type_number = "Orion1-4-14-150-B"
+description = "ABB Jokab safety light curtain or grid Orion1-4-14-150-B"
+letter_codes = ["B"]
+keywords = ["safety", "orion1 base"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA022300R1000"
+type_number = "Orion1-4-14-165-B"
+description = "ABB Jokab safety light curtain or grid Orion1-4-14-165-B"
+letter_codes = ["B"]
+keywords = ["safety", "orion1 base"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA022300R1100"
+type_number = "Orion1-4-14-180-B"
+description = "ABB Jokab safety light curtain or grid Orion1-4-14-180-B"
+letter_codes = ["B"]
+keywords = ["safety", "orion1 base"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA022301R0100"
+type_number = "Orion1-4-14-030-E"
+description = "ABB Jokab safety light curtain or grid Orion1-4-14-030-E"
+letter_codes = ["B"]
+keywords = ["safety", "orion1 extended safety light curtain"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA022301R0200"
+type_number = "Orion1-4-14-045-E"
+description = "ABB Jokab safety light curtain or grid Orion1-4-14-045-E"
+letter_codes = ["B"]
+keywords = ["safety", "orion1 extended safety light curtain"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA022301R0300"
+type_number = "Orion1-4-14-060-E"
+description = "ABB Jokab safety light curtain or grid Orion1-4-14-060-E"
+letter_codes = ["B"]
+keywords = ["safety", "orion1 extended safety light curtain"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA022301R0400"
+type_number = "Orion1-4-14-075-E"
+description = "ABB Jokab safety light curtain or grid Orion1-4-14-075-E"
+letter_codes = ["B"]
+keywords = ["safety", "orion1 extended safety light curtain"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA022301R0500"
+type_number = "Orion1-4-14-090-E"
+description = "ABB Jokab safety light curtain or grid Orion1-4-14-090-E"
+letter_codes = ["B"]
+keywords = ["safety", "orion1 extended safety light curtain"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA022301R0600"
+type_number = "Orion1-4-14-105-E"
+description = "ABB Jokab safety light curtain or grid Orion1-4-14-105-E"
+letter_codes = ["B"]
+keywords = ["safety", "orion1 extended safety light curtain"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA022301R0700"
+type_number = "Orion1-4-14-120-E"
+description = "ABB Jokab safety light curtain or grid Orion1-4-14-120-E"
+letter_codes = ["B"]
+keywords = ["safety", "orion1 extended safety light curtain"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA022301R0800"
+type_number = "Orion1-4-14-135-E"
+description = "ABB Jokab safety light curtain or grid Orion1-4-14-135-E"
+letter_codes = ["B"]
+keywords = ["safety", "orion1 extended safety light curtain"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA022301R0900"
+type_number = "Orion1-4-14-150-E"
+description = "ABB Jokab safety light curtain or grid Orion1-4-14-150-E"
+letter_codes = ["B"]
+keywords = ["safety", "orion1 extended safety light curtain"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA022301R1000"
+type_number = "Orion1-4-14-165-E"
+description = "ABB Jokab safety light curtain or grid Orion1-4-14-165-E"
+letter_codes = ["B"]
+keywords = ["safety", "orion1 extended safety light curtain"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA022301R1100"
+type_number = "Orion1-4-14-180-E"
+description = "ABB Jokab safety light curtain or grid Orion1-4-14-180-E"
+letter_codes = ["B"]
+keywords = ["safety", "orion1 extended safety light curtain"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA022302R0000"
+type_number = "Orion1-4-30-015-B"
+description = "ABB Jokab safety light curtain or grid Orion1-4-30-015-B"
+letter_codes = ["B"]
+keywords = ["safety", "orion1 base"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA022302R0100"
+type_number = "Orion1-4-30-030-B"
+description = "ABB Jokab safety light curtain or grid Orion1-4-30-030-B"
+letter_codes = ["B"]
+keywords = ["safety", "orion1 base"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA022302R0200"
+type_number = "Orion1-4-30-045-B"
+description = "ABB Jokab safety light curtain or grid Orion1-4-30-045-B"
+letter_codes = ["B"]
+keywords = ["safety", "orion1 base"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA022302R0300"
+type_number = "Orion1-4-30-060-B"
+description = "ABB Jokab safety light curtain or grid Orion1-4-30-060-B"
+letter_codes = ["B"]
+keywords = ["safety", "orion1 base"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA022302R0400"
+type_number = "Orion1-4-30-075-B"
+description = "ABB Jokab safety light curtain or grid Orion1-4-30-075-B"
+letter_codes = ["B"]
+keywords = ["safety", "orion1 base"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA022302R0500"
+type_number = "Orion1-4-30-090-B"
+description = "ABB Jokab safety light curtain or grid Orion1-4-30-090-B"
+letter_codes = ["B"]
+keywords = ["safety", "orion1 base"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA022302R0600"
+type_number = "Orion1-4-30-105-B"
+description = "ABB Jokab safety light curtain or grid Orion1-4-30-105-B"
+letter_codes = ["B"]
+keywords = ["safety", "orion1 base"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA022302R0700"
+type_number = "Orion1-4-30-120-B"
+description = "ABB Jokab safety light curtain or grid Orion1-4-30-120-B"
+letter_codes = ["B"]
+keywords = ["safety", "orion1 base"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA022302R0800"
+type_number = "Orion1-4-30-135-B"
+description = "ABB Jokab safety light curtain or grid Orion1-4-30-135-B"
+letter_codes = ["B"]
+keywords = ["safety", "orion1 base"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA022302R0900"
+type_number = "Orion1-4-30-150-B"
+description = "ABB Jokab safety light curtain or grid Orion1-4-30-150-B"
+letter_codes = ["B"]
+keywords = ["safety", "orion1 base"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA022302R1000"
+type_number = "Orion1-4-30-165-B"
+description = "ABB Jokab safety light curtain or grid Orion1-4-30-165-B"
+letter_codes = ["B"]
+keywords = ["safety", "orion1 base"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA022302R1100"
+type_number = "Orion1-4-30-180-B"
+description = "ABB Jokab safety light curtain or grid Orion1-4-30-180-B"
+letter_codes = ["B"]
+keywords = ["safety", "orion1 base"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA022303R0100"
+type_number = "Orion1-4-30-030-E"
+description = "ABB Jokab safety light curtain or grid Orion1-4-30-030-E"
+letter_codes = ["B"]
+keywords = ["safety", "orion1 extended safety light curtain"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA022303R0200"
+type_number = "Orion1-4-30-045-E"
+description = "ABB Jokab safety light curtain or grid Orion1-4-30-045-E"
+letter_codes = ["B"]
+keywords = ["safety", "orion1 extended safety light curtain"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA022303R0300"
+type_number = "Orion1-4-30-060-E"
+description = "ABB Jokab safety light curtain or grid Orion1-4-30-060-E"
+letter_codes = ["B"]
+keywords = ["safety", "orion1 extended safety light curtain"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA022303R0400"
+type_number = "Orion1-4-30-075-E"
+description = "ABB Jokab safety light curtain or grid Orion1-4-30-075-E"
+letter_codes = ["B"]
+keywords = ["safety", "orion1 extended safety light curtain"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA022303R0500"
+type_number = "Orion1-4-30-090-E"
+description = "ABB Jokab safety light curtain or grid Orion1-4-30-090-E"
+letter_codes = ["B"]
+keywords = ["safety", "orion1 extended safety light curtain"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA022303R0600"
+type_number = "Orion1-4-30-105-E"
+description = "ABB Jokab safety light curtain or grid Orion1-4-30-105-E"
+letter_codes = ["B"]
+keywords = ["safety", "orion1 extended safety light curtain"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA022303R0700"
+type_number = "Orion1-4-30-120-E"
+description = "ABB Jokab safety light curtain or grid Orion1-4-30-120-E"
+letter_codes = ["B"]
+keywords = ["safety", "orion1 extended safety light curtain"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA022303R0800"
+type_number = "Orion1-4-30-135-E"
+description = "ABB Jokab safety light curtain or grid Orion1-4-30-135-E"
+letter_codes = ["B"]
+keywords = ["safety", "orion1 extended safety light curtain"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA022303R0900"
+type_number = "Orion1-4-30-150-E"
+description = "ABB Jokab safety light curtain or grid Orion1-4-30-150-E"
+letter_codes = ["B"]
+keywords = ["safety", "orion1 extended safety light curtain"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA022303R1000"
+type_number = "Orion1-4-30-165-E"
+description = "ABB Jokab safety light curtain or grid Orion1-4-30-165-E"
+letter_codes = ["B"]
+keywords = ["safety", "orion1 extended safety light curtain"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA022303R1100"
+type_number = "Orion1-4-30-180-E"
+description = "ABB Jokab safety light curtain or grid Orion1-4-30-180-E"
+letter_codes = ["B"]
+keywords = ["safety", "orion1 extended safety light curtain"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA022304R0000"
+type_number = "Orion2-4-K2-050-B"
+description = "ABB Jokab safety light curtain or grid Orion2-4-K2-050-B"
+letter_codes = ["B"]
+keywords = ["safety", "orion2 base"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA022304R0100"
+type_number = "Orion2-4-K3-080-B"
+description = "ABB Jokab safety light curtain or grid Orion2-4-K3-080-B"
+letter_codes = ["B"]
+keywords = ["safety", "orion2 base"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA022304R0200"
+type_number = "Orion2-4-K4-090-B"
+description = "ABB Jokab safety light curtain or grid Orion2-4-K4-090-B"
+letter_codes = ["B"]
+keywords = ["safety", "orion2 base"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA022304R0300"
+type_number = "Orion2-4-K4-120-B"
+description = "ABB Jokab safety light curtain or grid Orion2-4-K4-120-B"
+letter_codes = ["B"]
+keywords = ["safety", "orion2 base"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA022305R0000"
+type_number = "Orion2-4-K2-050-E"
+description = "ABB Jokab safety light curtain or grid Orion2-4-K2-050-E"
+letter_codes = ["B"]
+keywords = ["safety", "orion2 extended safety light grid"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA022305R0100"
+type_number = "Orion2-4-K3-080-E"
+description = "ABB Jokab safety light curtain or grid Orion2-4-K3-080-E"
+letter_codes = ["B"]
+keywords = ["safety", "orion2 extended safety light grid"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA022305R0200"
+type_number = "Orion2-4-K4-090-E"
+description = "ABB Jokab safety light curtain or grid Orion2-4-K4-090-E"
+letter_codes = ["B"]
+keywords = ["safety", "orion2 extended safety light grid"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA022305R0300"
+type_number = "Orion2-4-K4-120-E"
+description = "ABB Jokab safety light curtain or grid Orion2-4-K4-120-E"
+letter_codes = ["B"]
+keywords = ["safety", "orion2 extended safety light grid"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA022306R0000"
+type_number = "Orion3-4-K1C-050-B"
+description = "ABB Jokab safety light curtain or grid Orion3-4-K1C-050-B"
+letter_codes = ["B"]
+keywords = ["safety", "orion3 base"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA022306R0100"
+type_number = "Orion3-4-K2C-080-B"
+description = "ABB Jokab safety light curtain or grid Orion3-4-K2C-080-B"
+letter_codes = ["B"]
+keywords = ["safety", "orion3 base"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA022306R0200"
+type_number = "Orion3-4-K2C-090-B"
+description = "ABB Jokab safety light curtain or grid Orion3-4-K2C-090-B"
+letter_codes = ["B"]
+keywords = ["safety", "orion3 base"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA022306R0300"
+type_number = "Orion3-4-K2C-120-B"
+description = "ABB Jokab safety light curtain or grid Orion3-4-K2C-120-B"
+letter_codes = ["B"]
+keywords = ["safety", "orion3 base"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA022306R1000"
+type_number = "Orion3-4-M1C-050"
+description = "ABB Jokab safety light curtain or grid Orion3-4-M1C-050"
+letter_codes = ["B"]
+keywords = ["safety", "orion3 passive"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA022306R1100"
+type_number = "Orion3-4-M2C-080"
+description = "ABB Jokab safety light curtain or grid Orion3-4-M2C-080"
+letter_codes = ["B"]
+keywords = ["safety", "orion3 passive"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA022306R1300"
+type_number = "Orion3-4-M2C-090"
+description = "ABB Jokab safety light curtain or grid Orion3-4-M2C-090"
+letter_codes = ["B"]
+keywords = ["safety", "orion3 passive"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA022306R1400"
+type_number = "Orion3-4-M2C-120"
+description = "ABB Jokab safety light curtain or grid Orion3-4-M2C-120"
+letter_codes = ["B"]
+keywords = ["safety", "orion3 passive"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA022307R0000"
+type_number = "Orion3-4-K1C-050-E"
+description = "ABB Jokab safety light curtain or grid Orion3-4-K1C-050-E"
+letter_codes = ["B"]
+keywords = ["safety", "orion3 extended safety light grid -"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA022307R0100"
+type_number = "Orion3-4-K2C-080-E"
+description = "ABB Jokab safety light curtain or grid Orion3-4-K2C-080-E"
+letter_codes = ["B"]
+keywords = ["safety", "orion3 extended safety light grid -"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA022307R0200"
+type_number = "Orion3-4-K2C-090-E"
+description = "ABB Jokab safety light curtain or grid Orion3-4-K2C-090-E"
+letter_codes = ["B"]
+keywords = ["safety", "orion3 extended safety light grid -"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA022307R0300"
+type_number = "Orion3-4-K2C-120-E"
+description = "ABB Jokab safety light curtain or grid Orion3-4-K2C-120-E"
+letter_codes = ["B"]
+keywords = ["safety", "orion3 extended safety light grid -"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA022312R0000"
+type_number = "Orion Stand 060"
+description = "ABB Jokab safety light curtain or grid Orion Stand 060"
+letter_codes = ["B"]
+keywords = ["safety", "orion stand"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA022312R0100"
+type_number = "Orion Stand 100"
+description = "ABB Jokab safety light curtain or grid Orion Stand 100"
+letter_codes = ["B"]
+keywords = ["safety", "orion stand"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA022312R0200"
+type_number = "Orion Stand 120"
+description = "ABB Jokab safety light curtain or grid Orion Stand 120"
+letter_codes = ["B"]
+keywords = ["safety", "orion stand"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA022312R0300"
+type_number = "Orion Stand 165"
+description = "ABB Jokab safety light curtain or grid Orion Stand 165"
+letter_codes = ["B"]
+keywords = ["safety", "orion stand"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA022312R0400"
+type_number = "Orion Stand 190"
+description = "ABB Jokab safety light curtain or grid Orion Stand 190"
+letter_codes = ["B"]
+keywords = ["safety", "orion stand"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA022316R0000"
+type_number = "M12-3R"
+description = "ABB Jokab safety light curtain or grid M12-3R"
+letter_codes = ["B"]
+keywords = ["safety", "orion accessory"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA022316R3000"
+type_number = "Smile 11RO1"
+description = "ABB Jokab emergency stop button Smile 11RO1"
+letter_codes = ["S"]
+keywords = ["safety", "smile", "emergency stop"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA022316R3100"
+type_number = "Smile 11RO2"
+description = "ABB Jokab emergency stop button Smile 11RO2"
+letter_codes = ["S"]
+keywords = ["safety", "smile", "emergency stop"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA022316R3200"
+type_number = "Smile 11RO3"
+description = "ABB Jokab emergency stop button Smile 11RO3"
+letter_codes = ["S"]
+keywords = ["safety", "smile", "emergency stop"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA030050R0000"
+type_number = "Smile 11 EA Tina"
+description = "ABB Jokab emergency stop button Smile 11 EA Tina"
+letter_codes = ["S"]
+keywords = ["safety", "smile", "emergency stop"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA030050R0100"
+type_number = "Smile 11 EAR Tina"
+description = "ABB Jokab emergency stop button Smile 11 EAR Tina"
+letter_codes = ["S"]
+keywords = ["safety", "smile", "emergency stop"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA030050R0200"
+type_number = "Smile 12 EA Tina"
+description = "ABB Jokab emergency stop button Smile 12 EA Tina"
+letter_codes = ["S"]
+keywords = ["safety", "smile", "emergency stop"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA030050R0400"
+type_number = "Smile 10 EA Tina"
+description = "ABB Jokab emergency stop button Smile 10 EA Tina"
+letter_codes = ["S"]
+keywords = ["safety", "smile", "emergency stop"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA030050R0500"
+type_number = "Smile 11 SA Tina"
+description = "ABB Jokab emergency stop button Smile 11 SA Tina"
+letter_codes = ["S"]
+keywords = ["safety", "smile", "emergency stop"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA030050R0900"
+type_number = "Smile 11 EC Tina"
+description = "ABB Jokab emergency stop button Smile 11 EC Tina"
+letter_codes = ["S"]
+keywords = ["safety", "smile", "emergency stop"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA030051R0000"
+type_number = "Smile 11 EA"
+description = "ABB Jokab emergency stop button Smile 11 EA"
+letter_codes = ["S"]
+keywords = ["safety", "smile", "emergency stop"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA030051R0100"
+type_number = "Smile 11 EAR"
+description = "ABB Jokab emergency stop button Smile 11 EAR"
+letter_codes = ["S"]
+keywords = ["safety", "smile", "emergency stop"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA030051R0200"
+type_number = "Smile 12 EA"
+description = "ABB Jokab emergency stop button Smile 12 EA"
+letter_codes = ["S"]
+keywords = ["safety", "smile", "emergency stop"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA030051R0400"
+type_number = "Smile 10 EA"
+description = "ABB Jokab emergency stop button Smile 10 EA"
+letter_codes = ["S"]
+keywords = ["safety", "smile", "emergency stop"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA030051R0600"
+type_number = "Smile 10 EK"
+description = "ABB Jokab emergency stop button Smile 10 EK"
+letter_codes = ["S"]
+keywords = ["safety", "smile", "emergency stop"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA030051R0900"
+type_number = "Smile 11 SA"
+description = "ABB Jokab emergency stop button Smile 11 SA"
+letter_codes = ["S"]
+keywords = ["safety", "smile", "emergency stop"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA030053R0000"
+type_number = "Smile 11 RA"
+description = "ABB Jokab emergency stop button Smile 11 RA"
+letter_codes = ["S"]
+keywords = ["safety", "smile", "emergency stop"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA030053R0100"
+type_number = "Smile 11 RB"
+description = "ABB Jokab emergency stop button Smile 11 RB"
+letter_codes = ["S"]
+keywords = ["safety", "smile", "emergency stop"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA030053R2600"
+type_number = "Smile 12 RF M12-5"
+description = "ABB Jokab emergency stop button Smile 12 RF M12-5"
+letter_codes = ["S"]
+keywords = ["safety", "smile", "emergency stop"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA030053R2700"
+type_number = "Smile 12 RG M12-8"
+description = "ABB Jokab emergency stop button Smile 12 RG M12-8"
+letter_codes = ["S"]
+keywords = ["safety", "smile", "emergency stop"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA030054R0010"
+type_number = "INCA 1 Tina V2"
+description = "ABB Jokab emergency stop button INCA 1 Tina V2"
+letter_codes = ["S"]
+keywords = ["safety", "inca", "emergency stop"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA030054R0100"
+type_number = "INCA 1"
+description = "ABB Jokab emergency stop button INCA 1"
+letter_codes = ["S"]
+keywords = ["safety", "inca", "emergency stop"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA030054R0210"
+type_number = "INCA 1S Tina V2"
+description = "ABB Jokab emergency stop button INCA 1S Tina V2"
+letter_codes = ["S"]
+keywords = ["safety", "inca", "emergency stop"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA030054R0300"
+type_number = "INCA 1S"
+description = "ABB Jokab emergency stop button INCA 1S"
+letter_codes = ["S"]
+keywords = ["safety", "inca", "emergency stop"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA042022R2700"
+type_number = "Magne 3X M12-5"
+description = "ABB Jokab magnetic process lock Magne 3X M12-5"
+letter_codes = ["S"]
+keywords = ["safety", "magne"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA042022R3000"
+type_number = "Magne 4X DYN M12-5"
+description = "ABB Jokab magnetic process lock Magne 4X DYN M12-5"
+letter_codes = ["S"]
+keywords = ["safety", "magne"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA042022R3400"
+type_number = "Magne 4 DYN-Info"
+description = "ABB Jokab magnetic process lock Magne 4 DYN-Info"
+letter_codes = ["S"]
+keywords = ["safety", "magne"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA042022R3410"
+type_number = "Magne 4 DYN-2Info"
+description = "ABB Jokab magnetic process lock Magne 4 DYN-2Info"
+letter_codes = ["S"]
+keywords = ["safety", "magne"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA042022R4600"
+type_number = "Magne 4 OSSD-Info"
+description = "ABB Jokab magnetic process lock Magne 4 OSSD-Info"
+letter_codes = ["S"]
+keywords = ["safety", "magne"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050200R1030"
+type_number = "LineStrong1"
+description = "ABB Jokab rope pull emergency stop switch LineStrong1"
+letter_codes = ["S"]
+keywords = ["safety", "linestrong", "emergency stop"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050202R1030"
+type_number = "LineStrong2"
+description = "ABB Jokab rope pull emergency stop switch LineStrong2"
+letter_codes = ["S"]
+keywords = ["safety", "linestrong", "emergency stop"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050202R1332"
+type_number = "LineStrong2"
+description = "ABB Jokab rope pull emergency stop switch LineStrong2"
+letter_codes = ["S"]
+keywords = ["safety", "linestrong", "emergency stop"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050202R1120"
+type_number = "LineStrong2Z"
+description = "ABB Jokab rope pull emergency stop switch LineStrong2Z"
+letter_codes = ["S"]
+keywords = ["safety", "linestrong", "emergency stop"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050202R0322"
+type_number = "LineStrong2Z"
+description = "ABB Jokab rope pull emergency stop switch LineStrong2Z"
+letter_codes = ["S"]
+keywords = ["safety", "linestrong", "emergency stop"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050202R1322"
+type_number = "LineStrong2Z"
+description = "ABB Jokab rope pull emergency stop switch LineStrong2Z"
+letter_codes = ["S"]
+keywords = ["safety", "linestrong", "emergency stop"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050204R1233"
+type_number = "LineStrong3D"
+description = "ABB Jokab rope pull emergency stop switch LineStrong3D"
+letter_codes = ["S"]
+keywords = ["safety", "linestrong", "emergency stop"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050204R1332"
+type_number = "LineStrong3D"
+description = "ABB Jokab rope pull emergency stop switch LineStrong3D"
+letter_codes = ["S"]
+keywords = ["safety", "linestrong", "emergency stop"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050204R1030"
+type_number = "LINESTRONG3D"
+description = "ABB Jokab rope pull emergency stop switch LINESTRONG3D"
+letter_codes = ["S"]
+keywords = ["safety", "linestrong", "emergency stop"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050206R1233"
+type_number = "LineStrong3L"
+description = "ABB Jokab rope pull emergency stop switch LineStrong3L"
+letter_codes = ["S"]
+keywords = ["safety", "linestrong", "emergency stop"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050208R1233"
+type_number = "LineStrong3R"
+description = "ABB Jokab rope pull emergency stop switch LineStrong3R"
+letter_codes = ["S"]
+keywords = ["safety", "linestrong", "emergency stop"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050208R1030"
+type_number = "LineStrong3R"
+description = "ABB Jokab rope pull emergency stop switch LineStrong3R"
+letter_codes = ["S"]
+keywords = ["safety", "linestrong", "emergency stop"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050210R4020"
+type_number = "Wire Tensioner, SS"
+description = "ABB Jokab rope pull emergency stop switch Wire Tensioner, SS"
+letter_codes = ["S"]
+keywords = ["safety", "linestrong", "emergency stop"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050210R4030"
+type_number = "Wire Tensioner, Ga"
+description = "ABB Jokab rope pull emergency stop switch Wire Tensioner, Ga"
+letter_codes = ["S"]
+keywords = ["safety", "linestrong", "emergency stop"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050210R6020"
+type_number = "Corner pulley, SS"
+description = "ABB Jokab rope pull emergency stop switch Corner pulley, SS"
+letter_codes = ["S"]
+keywords = ["safety", "linestrong", "emergency stop"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050210R6030"
+type_number = "Corner pulley, Gal"
+description = "ABB Jokab rope pull emergency stop switch Corner pulley, Gal"
+letter_codes = ["S"]
+keywords = ["safety", "linestrong", "emergency stop"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050211R0004"
+type_number = "Spring, 220mm, SS"
+description = "ABB Jokab rope pull emergency stop switch Spring, 220mm, SS"
+letter_codes = ["S"]
+keywords = ["safety", "linestrong", "emergency stop"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050210R8030"
+type_number = "Eyebolt M8x1.25,"
+description = "ABB Jokab rope pull emergency stop switch Eyebolt M8x1.25,"
+letter_codes = ["S"]
+keywords = ["safety", "linestrong", "emergency stop"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050210R8020"
+type_number = "Eyebolt M8x1.25, SS"
+description = "ABB Jokab rope pull emergency stop switch Eyebolt M8x1.25, SS"
+letter_codes = ["S"]
+keywords = ["safety", "linestrong", "emergency stop"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050211R0005"
+type_number = "LineStrong E-Stop"
+description = "ABB Jokab rope pull emergency stop switch LineStrong E-Stop"
+letter_codes = ["S"]
+keywords = ["safety", "linestrong", "emergency stop"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050211R0001"
+type_number = "LineStrong LED, 24VDC"
+description = "ABB Jokab rope pull emergency stop switch LineStrong LED, 24VDC"
+letter_codes = ["S"]
+keywords = ["safety", "linestrong", "emergency stop"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050211R0002"
+type_number = "LineStrong LED,"
+description = "ABB Jokab rope pull emergency stop switch LineStrong LED,"
+letter_codes = ["S"]
+keywords = ["safety", "linestrong", "emergency stop"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050211R0003"
+type_number = "LineStrong LED,"
+description = "ABB Jokab rope pull emergency stop switch LineStrong LED,"
+letter_codes = ["S"]
+keywords = ["safety", "linestrong", "emergency stop"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050210R0130"
+type_number = "10M Wire Kit, Gal"
+description = "ABB Jokab rope pull emergency stop switch 10M Wire Kit, Gal"
+letter_codes = ["S"]
+keywords = ["safety", "linestrong", "emergency stop"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050210R0330"
+type_number = "20M Wire Kit, Gal"
+description = "ABB Jokab rope pull emergency stop switch 20M Wire Kit, Gal"
+letter_codes = ["S"]
+keywords = ["safety", "linestrong", "emergency stop"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050210R0430"
+type_number = "30M Wire Kit, Gal"
+description = "ABB Jokab rope pull emergency stop switch 30M Wire Kit, Gal"
+letter_codes = ["S"]
+keywords = ["safety", "linestrong", "emergency stop"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050210R0630"
+type_number = "80M Wire Kit, Gal"
+description = "ABB Jokab rope pull emergency stop switch 80M Wire Kit, Gal"
+letter_codes = ["S"]
+keywords = ["safety", "linestrong", "emergency stop"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050210R0120"
+type_number = "10M Wire Kit, SS"
+description = "ABB Jokab rope pull emergency stop switch 10M Wire Kit, SS"
+letter_codes = ["S"]
+keywords = ["safety", "linestrong", "emergency stop"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050210R0420"
+type_number = "30M Wire Kit, SS"
+description = "ABB Jokab rope pull emergency stop switch 30M Wire Kit, SS"
+letter_codes = ["S"]
+keywords = ["safety", "linestrong", "emergency stop"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050210R0520"
+type_number = "50M Wire Kit, SS"
+description = "ABB Jokab rope pull emergency stop switch 50M Wire Kit, SS"
+letter_codes = ["S"]
+keywords = ["safety", "linestrong", "emergency stop"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050210R0720"
+type_number = "100M Wire Kit, SS"
+description = "ABB Jokab rope pull emergency stop switch 100M Wire Kit, SS"
+letter_codes = ["S"]
+keywords = ["safety", "linestrong", "emergency stop"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050210R2320"
+type_number = "30M ROPE ONLY"
+description = "ABB Jokab rope pull emergency stop switch 30M ROPE ONLY"
+letter_codes = ["S"]
+keywords = ["safety", "linestrong", "emergency stop"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050210R2820"
+type_number = "500M ROPE ONLY"
+description = "ABB Jokab rope pull emergency stop switch 500M ROPE ONLY"
+letter_codes = ["S"]
+keywords = ["safety", "linestrong", "emergency stop"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050240R0103"
+type_number = "Con Block 2NC/2NO"
+description = "ABB Jokab rope pull emergency stop switch Con Block 2NC/2NO"
+letter_codes = ["S"]
+keywords = ["safety", "linestrong", "emergency stop"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050021R1100"
+type_number = "Mkey1"
+description = "ABB Jokab safety interlock switch Mkey1"
+letter_codes = ["S"]
+keywords = ["safety", "mkey"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050021R1300"
+type_number = "Mkey1"
+description = "ABB Jokab safety interlock switch Mkey1"
+letter_codes = ["S"]
+keywords = ["safety", "mkey"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050001R1100"
+type_number = "Mkey4"
+description = "ABB Jokab safety interlock switch Mkey4"
+letter_codes = ["S"]
+keywords = ["safety", "mkey"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050001R1101"
+type_number = "Mkey4+"
+description = "ABB Jokab safety interlock switch Mkey4+"
+letter_codes = ["S"]
+keywords = ["safety", "mkey"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050003R1100"
+type_number = "Mkey5"
+description = "ABB Jokab safety interlock switch Mkey5"
+letter_codes = ["S"]
+keywords = ["safety", "mkey"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050003R1101"
+type_number = "MKey5+"
+description = "ABB Jokab safety interlock switch MKey5+"
+letter_codes = ["S"]
+keywords = ["safety", "mkey"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050005R1130"
+type_number = "MKey6"
+description = "ABB Jokab safety interlock switch MKey6"
+letter_codes = ["S"]
+keywords = ["safety", "mkey"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050003R0120"
+type_number = "MKey5Z"
+description = "ABB Jokab safety interlock switch MKey5Z"
+letter_codes = ["S"]
+keywords = ["safety", "mkey"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050005R1431"
+type_number = "MKey6+"
+description = "ABB Jokab safety interlock switch MKey6+"
+letter_codes = ["S"]
+keywords = ["safety", "mkey"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050011R1132"
+type_number = "MKey8 24VDC"
+description = "ABB Jokab safety interlock switch MKey8 24VDC"
+letter_codes = ["S"]
+keywords = ["safety", "mkey"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050011R1133"
+type_number = "MKey8 110VAC"
+description = "ABB Jokab safety interlock switch MKey8 110VAC"
+letter_codes = ["S"]
+keywords = ["safety", "mkey"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050011R2132"
+type_number = "MKey8 24VDC"
+description = "ABB Jokab safety interlock switch MKey8 24VDC"
+letter_codes = ["S"]
+keywords = ["safety", "mkey"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050011R1122"
+type_number = "MKey8Z 24VDC"
+description = "ABB Jokab safety interlock switch MKey8Z 24VDC"
+letter_codes = ["S"]
+keywords = ["safety", "mkey"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050013R1132"
+type_number = "MKey8M 24VDC"
+description = "ABB Jokab safety interlock switch MKey8M 24VDC"
+letter_codes = ["S"]
+keywords = ["safety", "mkey"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050015R1132"
+type_number = "MKey8ER 24VDC"
+description = "ABB Jokab safety interlock switch MKey8ER 24VDC"
+letter_codes = ["S"]
+keywords = ["safety", "mkey"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050015R0122"
+type_number = "Mkey8ERZ 24VDC"
+description = "ABB Jokab safety interlock switch Mkey8ERZ 24VDC"
+letter_codes = ["S"]
+keywords = ["safety", "mkey"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050007R1112"
+type_number = "MKey9 24VDC"
+description = "ABB Jokab safety interlock switch MKey9 24VDC"
+letter_codes = ["S"]
+keywords = ["safety", "mkey"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050007R0602"
+type_number = "MKey9RF Plastic M20"
+description = "ABB Jokab RFID locking safety switch MKey9RF Plastic M20"
+letter_codes = ["S"]
+keywords = ["safety", "mkey rfid"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050007R2602"
+type_number = "MKey9RFQC Plastic"
+description = "ABB Jokab RFID locking safety switch MKey9RFQC Plastic"
+letter_codes = ["S"]
+keywords = ["safety", "mkey rfid"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050011R2612"
+type_number = "MKey8RFQC Die-cast"
+description = "ABB Jokab RFID locking safety switch MKey8RFQC Die-cast"
+letter_codes = ["S"]
+keywords = ["safety", "mkey rfid"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050011R2622"
+type_number = "MKey8ZRFQC SS M12"
+description = "ABB Jokab RFID locking safety switch MKey8ZRFQC SS M12"
+letter_codes = ["S"]
+keywords = ["safety", "mkey rfid"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050012R0612"
+type_number = "MKey10RF Die-cast"
+description = "ABB Jokab RFID locking safety switch MKey10RF Die-cast"
+letter_codes = ["S"]
+keywords = ["safety", "mkey rfid"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050012R0652"
+type_number = "MKey10RFER Die-cast"
+description = "ABB Jokab RFID locking safety switch MKey10RFER Die-cast"
+letter_codes = ["S"]
+keywords = ["safety", "mkey rfid"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050040R0240"
+type_number = "Standard MKey RFID"
+description = "ABB Jokab RFID locking safety switch Standard MKey RFID"
+letter_codes = ["S"]
+keywords = ["safety", "mkey rfid"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050040R0241"
+type_number = "Flexible MKey RFID"
+description = "ABB Jokab RFID locking safety switch Flexible MKey RFID"
+letter_codes = ["S"]
+keywords = ["safety", "mkey rfid"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050040R0503"
+type_number = "MKey RFID bolt L Bolt"
+description = "ABB Jokab RFID locking safety switch MKey RFID bolt L Bolt"
+letter_codes = ["S"]
+keywords = ["safety", "mkey rfid"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050040R0504"
+type_number = "MKey RFID bolt R Bolt"
+description = "ABB Jokab RFID locking safety switch MKey RFID bolt R Bolt"
+letter_codes = ["S"]
+keywords = ["safety", "mkey rfid"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050040R0505"
+type_number = "MKey10RF/ER bolt L"
+description = "ABB Jokab RFID locking safety switch MKey10RF/ER bolt L"
+letter_codes = ["S"]
+keywords = ["safety", "mkey rfid"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050040R0506"
+type_number = "MKey10RF/ER bolt R"
+description = "ABB Jokab RFID locking safety switch MKey10RF/ER bolt R"
+letter_codes = ["S"]
+keywords = ["safety", "mkey rfid"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050040R0600"
+type_number = "MKey RFID L handle"
+description = "ABB Jokab RFID locking safety switch MKey RFID L handle"
+letter_codes = ["S"]
+keywords = ["safety", "mkey rfid"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050040R0601"
+type_number = "MKey RFID R handle"
+description = "ABB Jokab RFID locking safety switch MKey RFID R handle"
+letter_codes = ["S"]
+keywords = ["safety", "mkey rfid"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050040R0602"
+type_number = "MKey RFID SS L"
+description = "ABB Jokab RFID locking safety switch MKey RFID SS L"
+letter_codes = ["S"]
+keywords = ["safety", "mkey rfid"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050040R0603"
+type_number = "MKey RFID SS R"
+description = "ABB Jokab RFID locking safety switch MKey RFID SS R"
+letter_codes = ["S"]
+keywords = ["safety", "mkey rfid"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050040R0604"
+type_number = "MKey10 RFID L"
+description = "ABB Jokab RFID locking safety switch MKey10 RFID L"
+letter_codes = ["S"]
+keywords = ["safety", "mkey rfid"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050040R0605"
+type_number = "MKey10 RFID R"
+description = "ABB Jokab RFID locking safety switch MKey10 RFID R"
+letter_codes = ["S"]
+keywords = ["safety", "mkey rfid"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050040R0610"
+type_number = "MKey DCREL handle"
+description = "ABB Jokab RFID locking safety switch MKey DCREL handle"
+letter_codes = ["S"]
+keywords = ["safety", "mkey rfid"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050040R0612"
+type_number = "MKey DCRER handle"
+description = "ABB Jokab RFID locking safety switch MKey DCRER handle"
+letter_codes = ["S"]
+keywords = ["safety", "mkey rfid"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050040R0611"
+type_number = "MKey SSREL handle"
+description = "ABB Jokab RFID locking safety switch MKey SSREL handle"
+letter_codes = ["S"]
+keywords = ["safety", "mkey rfid"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050040R0613"
+type_number = "MKey SSRER handle"
+description = "ABB Jokab RFID locking safety switch MKey SSRER handle"
+letter_codes = ["S"]
+keywords = ["safety", "mkey rfid"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050050R6107"
+type_number = "SENSE 1 10M Left"
+description = "ABB Jokab magnetic non-contact safety sensor SENSE 1 10M Left"
+letter_codes = ["B"]
+keywords = ["safety", "sense"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050050R6108"
+type_number = "SENSE 1 10M Right"
+description = "ABB Jokab magnetic non-contact safety sensor SENSE 1 10M Right"
+letter_codes = ["B"]
+keywords = ["safety", "sense"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050072R6120"
+type_number = "Sense 4Z 10M"
+description = "ABB Jokab magnetic non-contact safety sensor Sense 4Z 10M"
+letter_codes = ["B"]
+keywords = ["safety", "sense"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050072R2120"
+type_number = "Sense 4Z QC"
+description = "ABB Jokab magnetic non-contact safety sensor Sense 4Z QC"
+letter_codes = ["B"]
+keywords = ["safety", "sense"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050054R5120"
+type_number = "Sense 5Z 5M"
+description = "ABB Jokab magnetic non-contact safety sensor Sense 5Z 5M"
+letter_codes = ["B"]
+keywords = ["safety", "sense"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050054R6120"
+type_number = "Sense 5Z 10M"
+description = "ABB Jokab magnetic non-contact safety sensor Sense 5Z 10M"
+letter_codes = ["B"]
+keywords = ["safety", "sense"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050074R2120"
+type_number = "Sense 6Z QC"
+description = "ABB Jokab magnetic non-contact safety sensor Sense 6Z QC"
+letter_codes = ["B"]
+keywords = ["safety", "sense"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050056R4100"
+type_number = "Sense 7 2M"
+description = "ABB Jokab magnetic non-contact safety sensor Sense 7 2M"
+letter_codes = ["B"]
+keywords = ["safety", "sense"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050056R5100"
+type_number = "Sense 7 5M"
+description = "ABB Jokab magnetic non-contact safety sensor Sense 7 5M"
+letter_codes = ["B"]
+keywords = ["safety", "sense"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050056R6100"
+type_number = "Sense 7 10M"
+description = "ABB Jokab magnetic non-contact safety sensor Sense 7 10M"
+letter_codes = ["B"]
+keywords = ["safety", "sense"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050056R2100"
+type_number = "Sense 7 QC"
+description = "ABB Jokab magnetic non-contact safety sensor Sense 7 QC"
+letter_codes = ["B"]
+keywords = ["safety", "sense"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050056R5120"
+type_number = "Sense7Z 5M"
+description = "ABB Jokab magnetic non-contact safety sensor Sense7Z 5M"
+letter_codes = ["B"]
+keywords = ["safety", "sense"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050056R6120"
+type_number = "Sense7Z 10M"
+description = "ABB Jokab magnetic non-contact safety sensor Sense7Z 10M"
+letter_codes = ["B"]
+keywords = ["safety", "sense"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050056R2120"
+type_number = "Sense 7Z QC"
+description = "ABB Jokab magnetic non-contact safety sensor Sense 7Z QC"
+letter_codes = ["B"]
+keywords = ["safety", "sense"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050076R4100"
+type_number = "Sense 8 2M"
+description = "ABB Jokab magnetic non-contact safety sensor Sense 8 2M"
+letter_codes = ["B"]
+keywords = ["safety", "sense"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050076R5100"
+type_number = "Sense 8 5M"
+description = "ABB Jokab magnetic non-contact safety sensor Sense 8 5M"
+letter_codes = ["B"]
+keywords = ["safety", "sense"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050060R5100"
+type_number = "Sense 11 5M"
+description = "ABB Jokab magnetic non-contact safety sensor Sense 11 5M"
+letter_codes = ["B"]
+keywords = ["safety", "sense"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050080R6120"
+type_number = "Sense 12Z 10M"
+description = "ABB Jokab magnetic non-contact safety sensor Sense 12Z 10M"
+letter_codes = ["B"]
+keywords = ["safety", "sense"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050040R0212"
+type_number = "Sense7Z Key SS"
+description = "ABB Jokab magnetic non-contact safety sensor Sense7Z Key SS"
+letter_codes = ["B"]
+keywords = ["safety", "sense"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050220R1020"
+type_number = "EstrongZ"
+description = "ABB Jokab emergency stop button EstrongZ"
+letter_codes = ["S"]
+keywords = ["safety", "estrong", "emergency stop"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050220R0222"
+type_number = "EstrongZ"
+description = "ABB Jokab emergency stop button EstrongZ"
+letter_codes = ["S"]
+keywords = ["safety", "estrong", "emergency stop"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050220R1222"
+type_number = "EstrongZ"
+description = "ABB Jokab emergency stop button EstrongZ"
+letter_codes = ["S"]
+keywords = ["safety", "estrong", "emergency stop"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050220R1422"
+type_number = "EstrongZ"
+description = "ABB Jokab emergency stop button EstrongZ"
+letter_codes = ["S"]
+keywords = ["safety", "estrong", "emergency stop"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050220R1223"
+type_number = "EstrongZ"
+description = "ABB Jokab emergency stop button EstrongZ"
+letter_codes = ["S"]
+keywords = ["safety", "estrong", "emergency stop"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050220R1224"
+type_number = "EstrongZ"
+description = "ABB Jokab emergency stop button EstrongZ"
+letter_codes = ["S"]
+keywords = ["safety", "estrong", "emergency stop"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050304R0002"
+type_number = "GKey4 RU"
+description = "ABB Jokab safety interlock switch GKey4 RU"
+letter_codes = ["S"]
+keywords = ["safety", "gkey"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2TLA050310R0032"
+type_number = "FHS GKey4"
+description = "ABB Jokab safety interlock switch FHS GKey4"
+letter_codes = ["S"]
+keywords = ["safety", "gkey"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB Jokab Safety product list 2024 Q3 (the row of this order code): https://library.e.abb.com/public/77de23cf7f114896bb3c5c9216269233/Product+list+-+ABB+Jokab+Safety+-+2024+Q3.pdf No second reader has checked these values: not confirmed." }

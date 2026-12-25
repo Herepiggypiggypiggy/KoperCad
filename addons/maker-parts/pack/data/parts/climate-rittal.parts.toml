@@ -1,0 +1,1400 @@
+# Rittal filter fans, heaters, thermostats and cooling units. Read from Rittal's per-model data sheets.
+format = 1
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3237.700"
+type_number = "SK 3237.700"
+description = "Filter fan 20 m3/h (Blue e+ filter fan)"
+letter_codes = ["M", "E"]
+keywords = ["rittal", "filter fan", "fan", "cooling"]
+data = { air_flow_m3h = 20, power_consumption_w = 13, supply_voltage = "230 V, 1~, 50 Hz/60 Hz" }
+sources = { air_flow_m3h = "maker_datasheet", power_consumption_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 116.5, height_mm = 116.5, depth_mm = 64.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3237.700, page 2,3: https://www.rittal.com/pdf-creator/variant/com-en/3237700 Air flow is the unimpeded figure (first stated, 50 Hz where split by frequency). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3237.708"
+type_number = "SK 3237.708"
+description = "Filter fan 20 m3/h (Blue e+ filter fan)"
+letter_codes = ["M", "E"]
+keywords = ["rittal", "filter fan", "fan", "cooling"]
+data = { air_flow_m3h = 20, power_consumption_w = 13, supply_voltage = "230 V, 1~, 50 Hz/60 Hz" }
+sources = { air_flow_m3h = "maker_datasheet", power_consumption_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 116.5, height_mm = 116.5, depth_mm = 64.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3237.708, page 2,3: https://www.rittal.com/pdf-creator/variant/com-en/3237708 Air flow is the unimpeded figure (first stated, 50 Hz where split by frequency). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3237.710"
+type_number = "SK 3237.710"
+description = "Filter fan 20 m3/h (Blue e+ filter fan)"
+letter_codes = ["M", "E"]
+keywords = ["rittal", "filter fan", "fan", "cooling"]
+data = { air_flow_m3h = 20, power_consumption_w = 12, supply_voltage = "115 V, 1~, 50 Hz/60 Hz" }
+sources = { air_flow_m3h = "maker_datasheet", power_consumption_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 116.5, height_mm = 116.5, depth_mm = 64.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3237.710, page 2,3: https://www.rittal.com/pdf-creator/variant/com-en/3237710 Air flow is the unimpeded figure (first stated, 50 Hz where split by frequency). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3237.718"
+type_number = "SK 3237.718"
+description = "Filter fan 20 m3/h (Blue e+ filter fan)"
+letter_codes = ["M", "E"]
+keywords = ["rittal", "filter fan", "fan", "cooling"]
+data = { air_flow_m3h = 20, power_consumption_w = 12, supply_voltage = "115 V, 1~, 50 Hz/60 Hz" }
+sources = { air_flow_m3h = "maker_datasheet", power_consumption_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 116.5, height_mm = 116.5, depth_mm = 64.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3237.718, page 2,3: https://www.rittal.com/pdf-creator/variant/com-en/3237718 Air flow is the unimpeded figure (first stated, 50 Hz where split by frequency). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3237.724"
+type_number = "SK 3237.724"
+description = "Filter fan 20 m3/h (Blue e+ filter fan)"
+letter_codes = ["M", "E"]
+keywords = ["rittal", "filter fan", "fan", "cooling"]
+data = { air_flow_m3h = 20, power_consumption_w = 1.4, supply_voltage = "24 V (DC)" }
+sources = { air_flow_m3h = "maker_datasheet", power_consumption_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 116.5, height_mm = 116.5, depth_mm = 64.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3237.724, page 2,3: https://www.rittal.com/pdf-creator/variant/com-en/3237724 Air flow is the unimpeded figure (first stated, 50 Hz where split by frequency). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3238.700"
+type_number = "SK 3238.700"
+description = "Filter fan 53 m3/h (Blue e+ filter fan)"
+letter_codes = ["M", "E"]
+keywords = ["rittal", "filter fan", "fan", "cooling"]
+data = { air_flow_m3h = 53, power_consumption_w = 14.7, supply_voltage = "230 V, 1~, 50 Hz/60 Hz" }
+sources = { air_flow_m3h = "maker_datasheet", power_consumption_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 148.5, height_mm = 148.5, depth_mm = 82.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3238.700, page 3: https://www.rittal.com/pdf-creator/variant/com-en/3238700 Air flow is the unimpeded figure (first stated, 50 Hz where split by frequency). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3238.708"
+type_number = "SK 3238.708"
+description = "Filter fan 53 m3/h (Blue e+ filter fan)"
+letter_codes = ["M", "E"]
+keywords = ["rittal", "filter fan", "fan", "cooling"]
+data = { air_flow_m3h = 53, power_consumption_w = 14.7, supply_voltage = "230 V, 1~, 50 Hz/60 Hz" }
+sources = { air_flow_m3h = "maker_datasheet", power_consumption_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 148.5, height_mm = 148.5, depth_mm = 82.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3238.708, page 3: https://www.rittal.com/pdf-creator/variant/com-en/3238708 Air flow is the unimpeded figure (first stated, 50 Hz where split by frequency). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3238.710"
+type_number = "SK 3238.710"
+description = "Filter fan 53 m3/h (Blue e+ filter fan)"
+letter_codes = ["M", "E"]
+keywords = ["rittal", "filter fan", "fan", "cooling"]
+data = { air_flow_m3h = 53, power_consumption_w = 15.4, supply_voltage = "115 V, 1~, 50 Hz/60 Hz" }
+sources = { air_flow_m3h = "maker_datasheet", power_consumption_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 148.5, height_mm = 148.5, depth_mm = 82.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3238.710, page 3: https://www.rittal.com/pdf-creator/variant/com-en/3238710 Air flow is the unimpeded figure (first stated, 50 Hz where split by frequency). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3238.718"
+type_number = "SK 3238.718"
+description = "Filter fan 53 m3/h (Blue e+ filter fan)"
+letter_codes = ["M", "E"]
+keywords = ["rittal", "filter fan", "fan", "cooling"]
+data = { air_flow_m3h = 53, power_consumption_w = 15.4, supply_voltage = "115 V, 1~, 50 Hz/60 Hz" }
+sources = { air_flow_m3h = "maker_datasheet", power_consumption_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 148.5, height_mm = 148.5, depth_mm = 82.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3238.718, page 3: https://www.rittal.com/pdf-creator/variant/com-en/3238718 Air flow is the unimpeded figure (first stated, 50 Hz where split by frequency). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3238.724"
+type_number = "SK 3238.724"
+description = "Filter fan 53 m3/h (Blue e+ filter fan)"
+letter_codes = ["M", "E"]
+keywords = ["rittal", "filter fan", "fan", "cooling"]
+data = { air_flow_m3h = 53, power_consumption_w = 5.7, supply_voltage = "24 V (DC)" }
+sources = { air_flow_m3h = "maker_datasheet", power_consumption_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 148.5, height_mm = 148.5, depth_mm = 82.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3238.724, page 3: https://www.rittal.com/pdf-creator/variant/com-en/3238724 Air flow is the unimpeded figure (first stated, 50 Hz where split by frequency). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3239.700"
+type_number = "SK 3239.700"
+description = "Filter fan 100 m3/h (Blue e+ filter fan)"
+letter_codes = ["M", "E"]
+keywords = ["rittal", "filter fan", "fan", "cooling"]
+data = { air_flow_m3h = 100, power_consumption_w = 14.7, supply_voltage = "230 V, 1~, 50 Hz/60 Hz" }
+sources = { air_flow_m3h = "maker_datasheet", power_consumption_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 204, height_mm = 204, depth_mm = 105 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3239.700, page 3: https://www.rittal.com/pdf-creator/variant/com-en/3239700 Air flow is the unimpeded figure (first stated, 50 Hz where split by frequency). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3239.708"
+type_number = "SK 3239.708"
+description = "Filter fan 100 m3/h (Blue e+ filter fan)"
+letter_codes = ["M", "E"]
+keywords = ["rittal", "filter fan", "fan", "cooling"]
+data = { air_flow_m3h = 100, power_consumption_w = 14.7, supply_voltage = "230 V, 1~, 50 Hz/60 Hz" }
+sources = { air_flow_m3h = "maker_datasheet", power_consumption_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 204, height_mm = 204, depth_mm = 105 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3239.708, page 3: https://www.rittal.com/pdf-creator/variant/com-en/3239708 Air flow is the unimpeded figure (first stated, 50 Hz where split by frequency). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3239.710"
+type_number = "SK 3239.710"
+description = "Filter fan 100 m3/h (Blue e+ filter fan)"
+letter_codes = ["M", "E"]
+keywords = ["rittal", "filter fan", "fan", "cooling"]
+data = { air_flow_m3h = 100, power_consumption_w = 15.4, supply_voltage = "115 V, 1~, 50 Hz/60 Hz" }
+sources = { air_flow_m3h = "maker_datasheet", power_consumption_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 204, height_mm = 204, depth_mm = 105 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3239.710, page 3: https://www.rittal.com/pdf-creator/variant/com-en/3239710 Air flow is the unimpeded figure (first stated, 50 Hz where split by frequency). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3239.718"
+type_number = "SK 3239.718"
+description = "Filter fan 100 m3/h (Blue e+ filter fan)"
+letter_codes = ["M", "E"]
+keywords = ["rittal", "filter fan", "fan", "cooling"]
+data = { air_flow_m3h = 100, power_consumption_w = 15.4, supply_voltage = "115 V, 1~, 50 Hz/60 Hz" }
+sources = { air_flow_m3h = "maker_datasheet", power_consumption_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 204, height_mm = 204, depth_mm = 105 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3239.718, page 3: https://www.rittal.com/pdf-creator/variant/com-en/3239718 Air flow is the unimpeded figure (first stated, 50 Hz where split by frequency). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3239.724"
+type_number = "SK 3239.724"
+description = "Filter fan 100 m3/h (Blue e+ filter fan)"
+letter_codes = ["M", "E"]
+keywords = ["rittal", "filter fan", "fan", "cooling"]
+data = { air_flow_m3h = 100, power_consumption_w = 5.7, supply_voltage = "24 V (DC)" }
+sources = { air_flow_m3h = "maker_datasheet", power_consumption_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 204, height_mm = 204, depth_mm = 105 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3239.724, page 3: https://www.rittal.com/pdf-creator/variant/com-en/3239724 Air flow is the unimpeded figure (first stated, 50 Hz where split by frequency). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3240.700"
+type_number = "SK 3240.700"
+description = "Filter fan 175 m3/h (Blue e+ filter fan)"
+letter_codes = ["M", "E"]
+keywords = ["rittal", "filter fan", "fan", "cooling"]
+data = { air_flow_m3h = 175, power_consumption_w = 33.1, supply_voltage = "230 V, 1~, 50 Hz/60 Hz" }
+sources = { air_flow_m3h = "maker_datasheet", power_consumption_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 255, height_mm = 255, depth_mm = 129 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3240.700, page 3: https://www.rittal.com/pdf-creator/variant/com-en/3240700 Air flow is the unimpeded figure (first stated, 50 Hz where split by frequency). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3240.708"
+type_number = "SK 3240.708"
+description = "Filter fan 175 m3/h (Blue e+ filter fan)"
+letter_codes = ["M", "E"]
+keywords = ["rittal", "filter fan", "fan", "cooling"]
+data = { air_flow_m3h = 175, power_consumption_w = 33.1, supply_voltage = "230 V, 1~, 50 Hz/60 Hz" }
+sources = { air_flow_m3h = "maker_datasheet", power_consumption_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 255, height_mm = 255, depth_mm = 129 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3240.708, page 3: https://www.rittal.com/pdf-creator/variant/com-en/3240708 Air flow is the unimpeded figure (first stated, 50 Hz where split by frequency). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3240.710"
+type_number = "SK 3240.710"
+description = "Filter fan 175 m3/h (Blue e+ filter fan)"
+letter_codes = ["M", "E"]
+keywords = ["rittal", "filter fan", "fan", "cooling"]
+data = { air_flow_m3h = 175, power_consumption_w = 35.5, supply_voltage = "115 V, 1~, 50 Hz/60 Hz" }
+sources = { air_flow_m3h = "maker_datasheet", power_consumption_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 255, height_mm = 255, depth_mm = 129 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3240.710, page 3: https://www.rittal.com/pdf-creator/variant/com-en/3240710 Air flow is the unimpeded figure (first stated, 50 Hz where split by frequency). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3240.718"
+type_number = "SK 3240.718"
+description = "Filter fan 175 m3/h (Blue e+ filter fan)"
+letter_codes = ["M", "E"]
+keywords = ["rittal", "filter fan", "fan", "cooling"]
+data = { air_flow_m3h = 175, power_consumption_w = 35.5, supply_voltage = "115 V, 1~, 50 Hz/60 Hz" }
+sources = { air_flow_m3h = "maker_datasheet", power_consumption_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 255, height_mm = 255, depth_mm = 129 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3240.718, page 3: https://www.rittal.com/pdf-creator/variant/com-en/3240718 Air flow is the unimpeded figure (first stated, 50 Hz where split by frequency). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3240.724"
+type_number = "SK 3240.724"
+description = "Filter fan 175 m3/h (Blue e+ filter fan)"
+letter_codes = ["M", "E"]
+keywords = ["rittal", "filter fan", "fan", "cooling"]
+data = { air_flow_m3h = 175, power_consumption_w = 10.1, supply_voltage = "24 V (DC)" }
+sources = { air_flow_m3h = "maker_datasheet", power_consumption_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 255, height_mm = 255, depth_mm = 129 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3240.724, page 3: https://www.rittal.com/pdf-creator/variant/com-en/3240724 Air flow is the unimpeded figure (first stated, 50 Hz where split by frequency). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3241.700"
+type_number = "SK 3241.700"
+description = "Filter fan 225 m3/h (Blue e+ filter fan)"
+letter_codes = ["M", "E"]
+keywords = ["rittal", "filter fan", "fan", "cooling"]
+data = { air_flow_m3h = 225, power_consumption_w = 43.2, supply_voltage = "230 V, 1~, 50 Hz/60 Hz" }
+sources = { air_flow_m3h = "maker_datasheet", power_consumption_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 255, height_mm = 255, depth_mm = 129 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3241.700, page 3: https://www.rittal.com/pdf-creator/variant/com-en/3241700 Air flow is the unimpeded figure (first stated, 50 Hz where split by frequency). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3241.708"
+type_number = "SK 3241.708"
+description = "Filter fan 225 m3/h (Blue e+ filter fan)"
+letter_codes = ["M", "E"]
+keywords = ["rittal", "filter fan", "fan", "cooling"]
+data = { air_flow_m3h = 225, power_consumption_w = 43.2, supply_voltage = "230 V, 1~, 50 Hz/60 Hz" }
+sources = { air_flow_m3h = "maker_datasheet", power_consumption_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 255, height_mm = 255, depth_mm = 129 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3241.708, page 3: https://www.rittal.com/pdf-creator/variant/com-en/3241708 Air flow is the unimpeded figure (first stated, 50 Hz where split by frequency). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3241.710"
+type_number = "SK 3241.710"
+description = "Filter fan 225 m3/h (Blue e+ filter fan)"
+letter_codes = ["M", "E"]
+keywords = ["rittal", "filter fan", "fan", "cooling"]
+data = { air_flow_m3h = 225, power_consumption_w = 43.4, supply_voltage = "115 V, 1~, 50 Hz/60 Hz" }
+sources = { air_flow_m3h = "maker_datasheet", power_consumption_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 255, height_mm = 255, depth_mm = 129 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3241.710, page 3: https://www.rittal.com/pdf-creator/variant/com-en/3241710 Air flow is the unimpeded figure (first stated, 50 Hz where split by frequency). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3241.718"
+type_number = "SK 3241.718"
+description = "Filter fan 225 m3/h (Blue e+ filter fan)"
+letter_codes = ["M", "E"]
+keywords = ["rittal", "filter fan", "fan", "cooling"]
+data = { air_flow_m3h = 225, power_consumption_w = 43.4, supply_voltage = "115 V, 1~, 50 Hz/60 Hz" }
+sources = { air_flow_m3h = "maker_datasheet", power_consumption_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 255, height_mm = 255, depth_mm = 129 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3241.718, page 3: https://www.rittal.com/pdf-creator/variant/com-en/3241718 Air flow is the unimpeded figure (first stated, 50 Hz where split by frequency). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3241.724"
+type_number = "SK 3241.724"
+description = "Filter fan 225 m3/h (Blue e+ filter fan)"
+letter_codes = ["M", "E"]
+keywords = ["rittal", "filter fan", "fan", "cooling"]
+data = { air_flow_m3h = 225, power_consumption_w = 19.1, supply_voltage = "24 V (DC)" }
+sources = { air_flow_m3h = "maker_datasheet", power_consumption_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 255, height_mm = 255, depth_mm = 129 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3241.724, page 3: https://www.rittal.com/pdf-creator/variant/com-en/3241724 Air flow is the unimpeded figure (first stated, 50 Hz where split by frequency). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3243.700"
+type_number = "SK 3243.700"
+description = "Filter fan 540 m3/h (Blue e+ filter fan)"
+letter_codes = ["M", "E"]
+keywords = ["rittal", "filter fan", "fan", "cooling"]
+data = { air_flow_m3h = 540, power_consumption_w = 77.7, supply_voltage = "230 V, 1~, 50 Hz/60 Hz" }
+sources = { air_flow_m3h = "maker_datasheet", power_consumption_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 323, height_mm = 323, depth_mm = 144.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3243.700, page 3: https://www.rittal.com/pdf-creator/variant/com-en/3243700 Air flow is the unimpeded figure (first stated, 50 Hz where split by frequency). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3243.708"
+type_number = "SK 3243.708"
+description = "Filter fan 540 m3/h (Blue e+ filter fan)"
+letter_codes = ["M", "E"]
+keywords = ["rittal", "filter fan", "fan", "cooling"]
+data = { air_flow_m3h = 540, power_consumption_w = 77.7, supply_voltage = "230 V, 1~, 50 Hz/60 Hz" }
+sources = { air_flow_m3h = "maker_datasheet", power_consumption_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 323, height_mm = 323, depth_mm = 144.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3243.708, page 3: https://www.rittal.com/pdf-creator/variant/com-en/3243708 Air flow is the unimpeded figure (first stated, 50 Hz where split by frequency). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3243.710"
+type_number = "SK 3243.710"
+description = "Filter fan 540 m3/h (Blue e+ filter fan)"
+letter_codes = ["M", "E"]
+keywords = ["rittal", "filter fan", "fan", "cooling"]
+data = { air_flow_m3h = 540, power_consumption_w = 78.7, supply_voltage = "115 V, 1~, 50 Hz/60 Hz" }
+sources = { air_flow_m3h = "maker_datasheet", power_consumption_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 323, height_mm = 323, depth_mm = 144.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3243.710, page 3: https://www.rittal.com/pdf-creator/variant/com-en/3243710 Air flow is the unimpeded figure (first stated, 50 Hz where split by frequency). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3243.718"
+type_number = "SK 3243.718"
+description = "Filter fan 540 m3/h (Blue e+ filter fan)"
+letter_codes = ["M", "E"]
+keywords = ["rittal", "filter fan", "fan", "cooling"]
+data = { air_flow_m3h = 540, power_consumption_w = 78.7, supply_voltage = "115 V, 1~, 50 Hz/60 Hz" }
+sources = { air_flow_m3h = "maker_datasheet", power_consumption_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 323, height_mm = 323, depth_mm = 144.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3243.718, page 3: https://www.rittal.com/pdf-creator/variant/com-en/3243718 Air flow is the unimpeded figure (first stated, 50 Hz where split by frequency). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3244.700"
+type_number = "SK 3244.700"
+description = "Filter fan 700 m3/h (Blue e+ filter fan)"
+letter_codes = ["M", "E"]
+keywords = ["rittal", "filter fan", "fan", "cooling"]
+data = { air_flow_m3h = 700, power_consumption_w = 114.4, supply_voltage = "230 V, 1~, 50 Hz/60 Hz" }
+sources = { air_flow_m3h = "maker_datasheet", power_consumption_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 323, height_mm = 323, depth_mm = 156 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3244.700, page 3: https://www.rittal.com/pdf-creator/variant/com-en/3244700 Air flow is the unimpeded figure (first stated, 50 Hz where split by frequency). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3244.708"
+type_number = "SK 3244.708"
+description = "Filter fan 700 m3/h (Blue e+ filter fan)"
+letter_codes = ["M", "E"]
+keywords = ["rittal", "filter fan", "fan", "cooling"]
+data = { air_flow_m3h = 700, power_consumption_w = 114.4, supply_voltage = "230 V, 1~, 50 Hz/60 Hz" }
+sources = { air_flow_m3h = "maker_datasheet", power_consumption_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 323, height_mm = 323, depth_mm = 156 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3244.708, page 3: https://www.rittal.com/pdf-creator/variant/com-en/3244708 Air flow is the unimpeded figure (first stated, 50 Hz where split by frequency). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3244.710"
+type_number = "SK 3244.710"
+description = "Filter fan 700 m3/h (Blue e+ filter fan)"
+letter_codes = ["M", "E"]
+keywords = ["rittal", "filter fan", "fan", "cooling"]
+data = { air_flow_m3h = 700, power_consumption_w = 120.7, supply_voltage = "115 V, 1~, 50 Hz/60 Hz" }
+sources = { air_flow_m3h = "maker_datasheet", power_consumption_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 323, height_mm = 323, depth_mm = 156 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3244.710, page 3: https://www.rittal.com/pdf-creator/variant/com-en/3244710 Air flow is the unimpeded figure (first stated, 50 Hz where split by frequency). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3244.718"
+type_number = "SK 3244.718"
+description = "Filter fan 700 m3/h (Blue e+ filter fan)"
+letter_codes = ["M", "E"]
+keywords = ["rittal", "filter fan", "fan", "cooling"]
+data = { air_flow_m3h = 700, power_consumption_w = 120.7, supply_voltage = "115 V, 1~, 50 Hz/60 Hz" }
+sources = { air_flow_m3h = "maker_datasheet", power_consumption_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 323, height_mm = 323, depth_mm = 156 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3244.718, page 3: https://www.rittal.com/pdf-creator/variant/com-en/3244718 Air flow is the unimpeded figure (first stated, 50 Hz where split by frequency). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3244.740"
+type_number = "SK 3244.740"
+description = "Filter fan 700 m3/h (Blue e+ filter fan)"
+letter_codes = ["M", "E"]
+keywords = ["rittal", "filter fan", "fan", "cooling"]
+data = { air_flow_m3h = 700, power_consumption_w = 116.9, supply_voltage = "400 V, 3~, 50 Hz/60 Hz; 460 V, 3~, 60 Hz" }
+sources = { air_flow_m3h = "maker_datasheet", power_consumption_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 323, height_mm = 323, depth_mm = 156 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3244.740, page 3: https://www.rittal.com/pdf-creator/variant/com-en/3244740 Air flow is the unimpeded figure (first stated, 50 Hz where split by frequency). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3240.900"
+type_number = "SK 3240.900"
+description = "Filter fan 218 m3/h (Blue e+ filter fan)"
+letter_codes = ["M", "E"]
+keywords = ["rittal", "filter fan", "fan", "cooling"]
+data = { air_flow_m3h = 218, power_consumption_w = 13.4, supply_voltage = "100 V - 240 V, 1~, 50 Hz/60 Hz" }
+sources = { air_flow_m3h = "maker_datasheet", power_consumption_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 255, height_mm = 255, depth_mm = 137.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3240.900, page 3: https://www.rittal.com/pdf-creator/variant/com-en/3240900 Air flow is the unimpeded figure (first stated, 50 Hz where split by frequency). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3241.900"
+type_number = "SK 3241.900"
+description = "Filter fan 272 m3/h (Blue e+ filter fan)"
+letter_codes = ["M", "E"]
+keywords = ["rittal", "filter fan", "fan", "cooling"]
+data = { air_flow_m3h = 272, power_consumption_w = 19.8, supply_voltage = "100 V - 240 V, 1~, 50 Hz/60 Hz" }
+sources = { air_flow_m3h = "maker_datasheet", power_consumption_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 255, height_mm = 255, depth_mm = 137.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3241.900, page 3: https://www.rittal.com/pdf-creator/variant/com-en/3241900 Air flow is the unimpeded figure (first stated, 50 Hz where split by frequency). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3243.900"
+type_number = "SK 3243.900"
+description = "Filter fan 625 m3/h (Blue e+ filter fan)"
+letter_codes = ["M", "E"]
+keywords = ["rittal", "filter fan", "fan", "cooling"]
+data = { air_flow_m3h = 625, power_consumption_w = 55.1, supply_voltage = "100 V - 240 V, 1~, 50 Hz/60 Hz" }
+sources = { air_flow_m3h = "maker_datasheet", power_consumption_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 323, height_mm = 323, depth_mm = 156.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3243.900, page 3: https://www.rittal.com/pdf-creator/variant/com-en/3243900 Air flow is the unimpeded figure (first stated, 50 Hz where split by frequency). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3244.900"
+type_number = "SK 3244.900"
+description = "Filter fan 867 m3/h (Blue e+ filter fan)"
+letter_codes = ["M", "E"]
+keywords = ["rittal", "filter fan", "fan", "cooling"]
+data = { air_flow_m3h = 867, power_consumption_w = 116.4, supply_voltage = "100 V - 240 V, 1~, 50 Hz/60 Hz" }
+sources = { air_flow_m3h = "maker_datasheet", power_consumption_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 323, height_mm = 323, depth_mm = 161 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3244.900, page 3: https://www.rittal.com/pdf-creator/variant/com-en/3244900 Air flow is the unimpeded figure (first stated, 50 Hz where split by frequency). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3245.900"
+type_number = "SK 3245.900"
+description = "Filter fan 931 m3/h (Blue e+ filter fan)"
+letter_codes = ["M", "E"]
+keywords = ["rittal", "filter fan", "fan", "cooling"]
+data = { air_flow_m3h = 931, power_consumption_w = 173.5, supply_voltage = "200 V - 240 V, 1~, 50 Hz/60 Hz" }
+sources = { air_flow_m3h = "maker_datasheet", power_consumption_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 323, height_mm = 323, depth_mm = 161 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3245.900, page 3: https://www.rittal.com/pdf-creator/variant/com-en/3245900 Air flow is the unimpeded figure (first stated, 50 Hz where split by frequency). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3245.908"
+type_number = "SK 3245.908"
+description = "Filter fan 931 m3/h (Blue e+ filter fan)"
+letter_codes = ["M", "E"]
+keywords = ["rittal", "filter fan", "fan", "cooling"]
+data = { air_flow_m3h = 931, power_consumption_w = 173.5, supply_voltage = "200 V - 240 V, 1~, 50 Hz/60 Hz" }
+sources = { air_flow_m3h = "maker_datasheet", power_consumption_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 323, height_mm = 323, depth_mm = 161 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3245.908, page 3: https://www.rittal.com/pdf-creator/variant/com-en/3245908 Air flow is the unimpeded figure (first stated, 50 Hz where split by frequency). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3245.910"
+type_number = "SK 3245.910"
+description = "Filter fan 1161 m3/h (Blue e+ filter fan)"
+letter_codes = ["M", "E"]
+keywords = ["rittal", "filter fan", "fan", "cooling"]
+data = { air_flow_m3h = 1161, power_consumption_w = 174.6, supply_voltage = "100 V - 130 V, 1~, 50 Hz/60 Hz" }
+sources = { air_flow_m3h = "maker_datasheet", power_consumption_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 323, height_mm = 323, depth_mm = 156 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3245.910, page 2,3: https://www.rittal.com/pdf-creator/variant/com-en/3245910 Air flow is the unimpeded figure (first stated, 50 Hz where split by frequency). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3245.918"
+type_number = "SK 3245.918"
+description = "Filter fan 1161 m3/h (Blue e+ filter fan)"
+letter_codes = ["M", "E"]
+keywords = ["rittal", "filter fan", "fan", "cooling"]
+data = { air_flow_m3h = 1161, power_consumption_w = 174.6, supply_voltage = "100 V - 130 V, 1~, 50 Hz/60 Hz" }
+sources = { air_flow_m3h = "maker_datasheet", power_consumption_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 323, height_mm = 323, depth_mm = 156 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3245.918, page 2,3: https://www.rittal.com/pdf-creator/variant/com-en/3245918 Air flow is the unimpeded figure (first stated, 50 Hz where split by frequency). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3105.310"
+type_number = "SK 3105.310"
+description = "Enclosure heater 10 W, without fan"
+letter_codes = ["E"]
+keywords = ["rittal", "heater", "enclosure heater"]
+data = { heating_power_w = 10, supply_voltage = "110 V - 240 V, 1~, 50 Hz/60 Hz" }
+sources = { heating_power_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 45, height_mm = 120, depth_mm = 46 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3105.310, page 3: https://www.rittal.com/pdf-creator/variant/com-en/3105310 Heating power is the upper end of the stated range 8-10 W at 10 degC. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3105.320"
+type_number = "SK 3105.320"
+description = "Enclosure heater 20 W, without fan"
+letter_codes = ["E"]
+keywords = ["rittal", "heater", "enclosure heater"]
+data = { heating_power_w = 20, supply_voltage = "110 V - 240 V, 1~, 50 Hz/60 Hz" }
+sources = { heating_power_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 45, height_mm = 120, depth_mm = 46 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3105.320, page 3: https://www.rittal.com/pdf-creator/variant/com-en/3105320 Heating power is the upper end of the stated range 18-20 W at 10 degC. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3105.330"
+type_number = "SK 3105.330"
+description = "Enclosure heater 30 W, without fan"
+letter_codes = ["E"]
+keywords = ["rittal", "heater", "enclosure heater"]
+data = { heating_power_w = 30, supply_voltage = "110 V - 240 V, 1~, 50 Hz/60 Hz" }
+sources = { heating_power_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 64, height_mm = 155, depth_mm = 56 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3105.330, page 3: https://www.rittal.com/pdf-creator/variant/com-en/3105330 Heating power is the upper end of the stated range 23-30 W at 10 degC. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3105.340"
+type_number = "SK 3105.340"
+description = "Enclosure heater 50 W, without fan"
+letter_codes = ["E"]
+keywords = ["rittal", "heater", "enclosure heater"]
+data = { heating_power_w = 50, supply_voltage = "110 V - 240 V, 1~, 50 Hz/60 Hz" }
+sources = { heating_power_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 64, height_mm = 155, depth_mm = 56 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3105.340, page 3: https://www.rittal.com/pdf-creator/variant/com-en/3105340 Heating power is the upper end of the stated range 49-50 W at 10 degC. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3105.350"
+type_number = "SK 3105.350"
+description = "Enclosure heater 75 W, without fan"
+letter_codes = ["E"]
+keywords = ["rittal", "heater", "enclosure heater"]
+data = { heating_power_w = 75, supply_voltage = "110 V - 240 V, 1~, 50 Hz/60 Hz" }
+sources = { heating_power_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 64, height_mm = 230, depth_mm = 56 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3105.350, page 3: https://www.rittal.com/pdf-creator/variant/com-en/3105350 Heating power is the upper end of the stated range 63-75 W at 10 degC. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3105.360"
+type_number = "SK 3105.360"
+description = "Enclosure heater 100 W, without fan"
+letter_codes = ["E"]
+keywords = ["rittal", "heater", "enclosure heater"]
+data = { heating_power_w = 100, supply_voltage = "110 V - 240 V, 1~, 50 Hz/60 Hz" }
+sources = { heating_power_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 90, height_mm = 165, depth_mm = 75 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3105.360, page 3: https://www.rittal.com/pdf-creator/variant/com-en/3105360 Heating power is the upper end of the stated range 86-100 W at 10 degC. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3105.370"
+type_number = "SK 3105.370"
+description = "Enclosure heater 150 W, without fan"
+letter_codes = ["E"]
+keywords = ["rittal", "heater", "enclosure heater"]
+data = { heating_power_w = 150, supply_voltage = "110 V - 240 V, 1~, 50 Hz/60 Hz" }
+sources = { heating_power_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 90, height_mm = 180, depth_mm = 75 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3105.370, page 3: https://www.rittal.com/pdf-creator/variant/com-en/3105370 Heating power is the upper end of the stated range 130-150 W at 10 degC. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3105.380"
+type_number = "SK 3105.380"
+description = "Enclosure heater 265 W, without fan"
+letter_codes = ["E"]
+keywords = ["rittal", "heater", "enclosure heater"]
+data = { heating_power_w = 265, supply_voltage = "230 V, 1~, 50 Hz/60 Hz" }
+sources = { heating_power_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 103, height_mm = 200, depth_mm = 103 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3105.380, page 3: https://www.rittal.com/pdf-creator/variant/com-en/3105380 Heating power is the upper end of the stated range 250-265 W at 10 degC. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3105.390"
+type_number = "SK 3105.390"
+description = "Enclosure heater 415 W, without fan"
+letter_codes = ["E"]
+keywords = ["rittal", "heater", "enclosure heater"]
+data = { heating_power_w = 415, supply_voltage = "230 V, 1~, 50 Hz/60 Hz" }
+sources = { heating_power_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 103, height_mm = 200, depth_mm = 103 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3105.390, page 3: https://www.rittal.com/pdf-creator/variant/com-en/3105390 Heating power is the upper end of the stated range 400-415 W at 10 degC. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3105.400"
+type_number = "SK 3105.400"
+description = "Enclosure heater 870 W, without fan"
+letter_codes = ["E"]
+keywords = ["rittal", "heater", "enclosure heater"]
+data = { heating_power_w = 870, supply_voltage = "230 V, 1~, 50 Hz/60 Hz" }
+sources = { heating_power_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 103, height_mm = 200, depth_mm = 103 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3105.400, page 3: https://www.rittal.com/pdf-creator/variant/com-en/3105400 Heating power is the upper end of the stated range 800-870 W at 10 degC. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3105.410"
+type_number = "SK 3105.410"
+description = "Enclosure heater 250 W, without fan"
+letter_codes = ["E"]
+keywords = ["rittal", "heater", "enclosure heater"]
+data = { heating_power_w = 250, supply_voltage = "115 V, 1~, 50 Hz/60 Hz" }
+sources = { heating_power_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 103, height_mm = 200, depth_mm = 103 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3105.410, page 3: https://www.rittal.com/pdf-creator/variant/com-en/3105410 Heating power is the upper end of the stated range 235-250 W at 10 degC. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3105.420"
+type_number = "SK 3105.420"
+description = "Enclosure heater 400 W, without fan"
+letter_codes = ["E"]
+keywords = ["rittal", "heater", "enclosure heater"]
+data = { heating_power_w = 400, supply_voltage = "115 V, 1~, 50 Hz/60 Hz" }
+sources = { heating_power_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 103, height_mm = 200, depth_mm = 103 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3105.420, page 3: https://www.rittal.com/pdf-creator/variant/com-en/3105420 Heating power is the upper end of the stated range 355-400 W at 10 degC. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3105.430"
+type_number = "SK 3105.430"
+description = "Enclosure heater 800 W, without fan"
+letter_codes = ["E"]
+keywords = ["rittal", "heater", "enclosure heater"]
+data = { heating_power_w = 800, supply_voltage = "115 V, 1~, 50 Hz/60 Hz" }
+sources = { heating_power_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 103, height_mm = 200, depth_mm = 103 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3105.430, page 3: https://www.rittal.com/pdf-creator/variant/com-en/3105430 Heating power is the upper end of the stated range 710-800 W at 10 degC. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3110.000"
+type_number = "SK 3110.000"
+description = "Thermostat"
+letter_codes = ["B", "S"]
+keywords = ["rittal", "thermostat", "temperature"]
+data = { supply_voltage = "24 V - 230 V, 1~; 24 V - 60 V (DC)" }
+sources = { supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 71, height_mm = 71, depth_mm = 33.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3110.000, page 2: https://www.rittal.com/pdf-creator/variant/com-en/3110000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3114.200"
+type_number = "SK 3114.200"
+description = "Digital enclosure internal"
+letter_codes = ["B", "S"]
+keywords = ["rittal", "thermostat", "temperature"]
+data = { supply_voltage = "100 V - 230 V, 1~, 50 Hz/60 Hz; 24 V - 60 V (DC)" }
+sources = { supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3114.200, page 2: https://www.rittal.com/pdf-creator/variant/com-en/3114200 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3185.330"
+type_number = "SK 3185.330"
+description = "Wall-mounted cooling unit Blue e+, 1500 W at L35 L35"
+letter_codes = ["E"]
+keywords = ["rittal", "cooling unit", "air conditioner"]
+data = { cooling_capacity_w = 1500, power_consumption_w = 570, supply_voltage = "110 V - 240 V, 1~, 50 Hz/60 Hz; 380 V - 480 V, 3~, 50 Hz/60 Hz" }
+sources = { cooling_capacity_w = "maker_datasheet", power_consumption_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 415, height_mm = 990, depth_mm = 280 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3185.330, page 3,4: https://www.rittal.com/pdf-creator/variant/com-en/3185330 Cooling and power values are at L35 L35, 50 Hz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3186.330"
+type_number = "SK 3186.330"
+description = "Wall-mounted cooling unit Blue e+, 2000 W at L35 L35"
+letter_codes = ["E"]
+keywords = ["rittal", "cooling unit", "air conditioner"]
+data = { cooling_capacity_w = 2000, power_consumption_w = 700, supply_voltage = "110 V - 240 V, 1~, 50 Hz/60 Hz; 380 V - 480 V, 3~, 50 Hz/60 Hz" }
+sources = { cooling_capacity_w = "maker_datasheet", power_consumption_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 465, height_mm = 1640, depth_mm = 260 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3186.330, page 3,4: https://www.rittal.com/pdf-creator/variant/com-en/3186330 Cooling and power values are at L35 L35, 50 Hz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3187.330"
+type_number = "SK 3187.330"
+description = "Wall-mounted cooling unit Blue e+, 2500 W at L35 L35"
+letter_codes = ["E"]
+keywords = ["rittal", "cooling unit", "air conditioner"]
+data = { cooling_capacity_w = 2500, power_consumption_w = 1080, supply_voltage = "110 V - 240 V, 1~, 50 Hz/60 Hz; 380 V - 480 V, 3~, 50 Hz/60 Hz" }
+sources = { cooling_capacity_w = "maker_datasheet", power_consumption_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 465, height_mm = 1640, depth_mm = 260 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3187.330, page 3,4: https://www.rittal.com/pdf-creator/variant/com-en/3187330 Cooling and power values are at L35 L35, 50 Hz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3188.340"
+type_number = "SK 3188.340"
+description = "Wall-mounted cooling unit Blue e+, 3700 W at L35 L35"
+letter_codes = ["E"]
+keywords = ["rittal", "cooling unit", "air conditioner"]
+data = { cooling_capacity_w = 3700, power_consumption_w = 1550, supply_voltage = "380 V - 480 V, 3~, 50 Hz/60 Hz" }
+sources = { cooling_capacity_w = "maker_datasheet", power_consumption_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 465, height_mm = 1640, depth_mm = 360 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3188.340, page 3: https://www.rittal.com/pdf-creator/variant/com-en/3188340 Cooling and power values are at L35 L35, 50 Hz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3189.340"
+type_number = "SK 3189.340"
+description = "Wall-mounted cooling unit Blue e+, 4900 W at L35 L35"
+letter_codes = ["E"]
+keywords = ["rittal", "cooling unit", "air conditioner"]
+data = { cooling_capacity_w = 4900, power_consumption_w = 2350, supply_voltage = "380 V - 480 V, 3~, 50 Hz/60 Hz" }
+sources = { cooling_capacity_w = "maker_datasheet", power_consumption_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 465, height_mm = 1640, depth_mm = 360 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3189.340, page 3: https://www.rittal.com/pdf-creator/variant/com-en/3189340 Cooling and power values are at L35 L35, 50 Hz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3485.330"
+type_number = "SK 3485.330"
+description = "Wall-mounted cooling unit Blue e+, 1500 W at L35 L35"
+letter_codes = ["E"]
+keywords = ["rittal", "cooling unit", "air conditioner"]
+data = { cooling_capacity_w = 1500, power_consumption_w = 650, supply_voltage = "110 V - 240 V, 1~, 50 Hz/60 Hz; 380 V - 480 V, 3~, 50 Hz/60 Hz" }
+sources = { cooling_capacity_w = "maker_datasheet", power_consumption_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 415, height_mm = 990, depth_mm = 280 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3485.330, page 3,4: https://www.rittal.com/pdf-creator/variant/com-en/3485330 Cooling and power values are at L35 L35, 50 Hz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3486.330"
+type_number = "SK 3486.330"
+description = "Wall-mounted cooling unit Blue e+, 2000 W at L35 L35"
+letter_codes = ["E"]
+keywords = ["rittal", "cooling unit", "air conditioner"]
+data = { cooling_capacity_w = 2000, power_consumption_w = 700, supply_voltage = "110 V - 240 V, 1~, 50 Hz/60 Hz; 380 V - 480 V, 3~, 50 Hz/60 Hz" }
+sources = { cooling_capacity_w = "maker_datasheet", power_consumption_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 450, height_mm = 1640, depth_mm = 260 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3486.330, page 3,4: https://www.rittal.com/pdf-creator/variant/com-en/3486330 Cooling and power values are at L35 L35, 50 Hz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3487.330"
+type_number = "SK 3487.330"
+description = "Wall-mounted cooling unit Blue e+, 2500 W at L35 L35"
+letter_codes = ["E"]
+keywords = ["rittal", "cooling unit", "air conditioner"]
+data = { cooling_capacity_w = 2500, power_consumption_w = 1080, supply_voltage = "110 V - 240 V, 1~, 50 Hz/60 Hz; 380 V - 480 V, 3~, 50 Hz/60 Hz" }
+sources = { cooling_capacity_w = "maker_datasheet", power_consumption_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 465, height_mm = 1640, depth_mm = 260 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3487.330, page 3,4: https://www.rittal.com/pdf-creator/variant/com-en/3487330 Cooling and power values are at L35 L35, 50 Hz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3488.340"
+type_number = "SK 3488.340"
+description = "Wall-mounted cooling unit Blue e+, 3700 W at L35 L35"
+letter_codes = ["E"]
+keywords = ["rittal", "cooling unit", "air conditioner"]
+data = { cooling_capacity_w = 3700, power_consumption_w = 1650, supply_voltage = "380 V - 480 V, 3~, 50 Hz/60 Hz" }
+sources = { cooling_capacity_w = "maker_datasheet", power_consumption_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 465, height_mm = 1640, depth_mm = 360 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3488.340, page 3: https://www.rittal.com/pdf-creator/variant/com-en/3488340 Cooling and power values are at L35 L35, 50 Hz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3489.340"
+type_number = "SK 3489.340"
+description = "Wall-mounted cooling unit Blue e+, 4550 W at L35 L35"
+letter_codes = ["E"]
+keywords = ["rittal", "cooling unit", "air conditioner"]
+data = { cooling_capacity_w = 4550, power_consumption_w = 2350, supply_voltage = "380 V - 480 V, 3~, 50 Hz/60 Hz" }
+sources = { cooling_capacity_w = "maker_datasheet", power_consumption_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 465, height_mm = 1640, depth_mm = 360 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3489.340, page 3: https://www.rittal.com/pdf-creator/variant/com-en/3489340 Cooling and power values are at L35 L35, 50 Hz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3303.508"
+type_number = "SK 3303.508"
+description = "TopTherm wall-mounted cooling, 440 W at L35 L35"
+letter_codes = ["E"]
+keywords = ["rittal", "cooling unit", "air conditioner"]
+data = { cooling_capacity_w = 440, power_consumption_w = 350, supply_voltage = "230 V, 1~, 50 Hz/60 Hz" }
+sources = { cooling_capacity_w = "maker_datasheet", power_consumption_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 285, height_mm = 620, depth_mm = 298 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3303.508, page 3,4: https://www.rittal.com/pdf-creator/variant/com-en/3303508 Cooling and power values are at L35 L35, 50 Hz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3303.518"
+type_number = "SK 3303.518"
+description = "TopTherm wall-mounted cooling"
+letter_codes = ["E"]
+keywords = ["rittal", "cooling unit", "air conditioner"]
+data = { supply_voltage = "115 V, 1~, 60 Hz" }
+sources = { supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 285, height_mm = 620, depth_mm = 298 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3303.518, page 3: https://www.rittal.com/pdf-creator/variant/com-en/3303518 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3304.508"
+type_number = "SK 3304.508"
+description = "TopTherm wall-mounted cooling, 1100 W at L35 L35"
+letter_codes = ["E"]
+keywords = ["rittal", "cooling unit", "air conditioner"]
+data = { cooling_capacity_w = 1100, supply_voltage = "230 V, 1~, 50 Hz/60 Hz" }
+sources = { cooling_capacity_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 405, height_mm = 1020, depth_mm = 358 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3304.508, page 3: https://www.rittal.com/pdf-creator/variant/com-en/3304508 Cooling and power values are at L35 L35, 50 Hz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3304.518"
+type_number = "SK 3304.518"
+description = "TopTherm wall-mounted cooling, 1100 W at L35 L35"
+letter_codes = ["E"]
+keywords = ["rittal", "cooling unit", "air conditioner"]
+data = { cooling_capacity_w = 1100, supply_voltage = "115 V, 1~, 50 Hz/60 Hz" }
+sources = { cooling_capacity_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 405, height_mm = 1020, depth_mm = 358 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3304.518, page 3: https://www.rittal.com/pdf-creator/variant/com-en/3304518 Cooling and power values are at L35 L35, 50 Hz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3304.548"
+type_number = "SK 3304.548"
+description = "TopTherm wall-mounted cooling, 1100 W at L35 L35"
+letter_codes = ["E"]
+keywords = ["rittal", "cooling unit", "air conditioner"]
+data = { cooling_capacity_w = 1100, supply_voltage = "400 V, 3~, 50 Hz; 460 V, 3~, 60 Hz" }
+sources = { cooling_capacity_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 405, height_mm = 1020, depth_mm = 358 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3304.548, page 3: https://www.rittal.com/pdf-creator/variant/com-en/3304548 Cooling and power values are at L35 L35, 50 Hz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3305.508"
+type_number = "SK 3305.508"
+description = "TopTherm wall-mounted cooling, 1600 W at L35 L35"
+letter_codes = ["E"]
+keywords = ["rittal", "cooling unit", "air conditioner"]
+data = { cooling_capacity_w = 1600, supply_voltage = "230 V, 1~, 50 Hz/60 Hz" }
+sources = { cooling_capacity_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 405, height_mm = 1020, depth_mm = 358 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3305.508, page 3: https://www.rittal.com/pdf-creator/variant/com-en/3305508 Cooling and power values are at L35 L35, 50 Hz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3305.518"
+type_number = "SK 3305.518"
+description = "TopTherm wall-mounted cooling, 1600 W at L35 L35"
+letter_codes = ["E"]
+keywords = ["rittal", "cooling unit", "air conditioner"]
+data = { cooling_capacity_w = 1600, supply_voltage = "115 V, 1~, 50 Hz/60 Hz" }
+sources = { cooling_capacity_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 405, height_mm = 1020, depth_mm = 358 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3305.518, page 3: https://www.rittal.com/pdf-creator/variant/com-en/3305518 Cooling and power values are at L35 L35, 50 Hz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3305.548"
+type_number = "SK 3305.548"
+description = "TopTherm wall-mounted cooling, 1600 W at L35 L35"
+letter_codes = ["E"]
+keywords = ["rittal", "cooling unit", "air conditioner"]
+data = { cooling_capacity_w = 1600, supply_voltage = "400 V, 3~, 50 Hz; 460 V, 3~, 60 Hz" }
+sources = { cooling_capacity_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 405, height_mm = 1020, depth_mm = 358 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3305.548, page 3: https://www.rittal.com/pdf-creator/variant/com-en/3305548 Cooling and power values are at L35 L35, 50 Hz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3329.508"
+type_number = "SK 3329.508"
+description = "TopTherm wall-mounted cooling, 2550 W at L35 L35"
+letter_codes = ["E"]
+keywords = ["rittal", "cooling unit", "air conditioner"]
+data = { cooling_capacity_w = 2550, supply_voltage = "230 V, 1~, 50 Hz/60 Hz" }
+sources = { cooling_capacity_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 405, height_mm = 1650, depth_mm = 388 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3329.508, page 3: https://www.rittal.com/pdf-creator/variant/com-en/3329508 Cooling and power values are at L35 L35, 50 Hz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3329.518"
+type_number = "SK 3329.518"
+description = "TopTherm wall-mounted cooling, 2550 W at L35 L35"
+letter_codes = ["E"]
+keywords = ["rittal", "cooling unit", "air conditioner"]
+data = { cooling_capacity_w = 2550, supply_voltage = "115 V, 1~, 50 Hz/60 Hz" }
+sources = { cooling_capacity_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 405, height_mm = 1650, depth_mm = 388 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3329.518, page 3: https://www.rittal.com/pdf-creator/variant/com-en/3329518 Cooling and power values are at L35 L35, 50 Hz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3329.548"
+type_number = "SK 3329.548"
+description = "TopTherm wall-mounted cooling, 2550 W at L35 L35"
+letter_codes = ["E"]
+keywords = ["rittal", "cooling unit", "air conditioner"]
+data = { cooling_capacity_w = 2550, supply_voltage = "400 V, 3~, 50 Hz; 460 V, 3~, 60 Hz" }
+sources = { cooling_capacity_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 405, height_mm = 1650, depth_mm = 388 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3329.548, page 3: https://www.rittal.com/pdf-creator/variant/com-en/3329548 Cooling and power values are at L35 L35, 50 Hz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3185.530"
+type_number = "SK 3185.530"
+description = "Wall-mounted cooling unit Blue e+, 1600 W at L35 L35"
+letter_codes = ["E"]
+keywords = ["rittal", "cooling unit", "air conditioner"]
+data = { cooling_capacity_w = 1600, power_consumption_w = 540, supply_voltage = "110 V - 240 V, 1~, 50 Hz/60 Hz; 380 V - 480 V, 3~, 50 Hz/60 Hz" }
+sources = { cooling_capacity_w = "maker_datasheet", power_consumption_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 400, height_mm = 950, depth_mm = 310 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3185.530, page 3,4: https://www.rittal.com/pdf-creator/variant/com-en/3185530 Cooling and power values are at L35 L35, 50 Hz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3185.830"
+type_number = "SK 3185.830"
+description = "Wall-mounted cooling unit Blue e+, 1600 W at L35 L35"
+letter_codes = ["E"]
+keywords = ["rittal", "cooling unit", "air conditioner"]
+data = { cooling_capacity_w = 1600, power_consumption_w = 540, supply_voltage = "110 V - 240 V, 1~, 50 Hz/60 Hz; 380 V - 480 V, 3~, 50 Hz/60 Hz" }
+sources = { cooling_capacity_w = "maker_datasheet", power_consumption_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 400, height_mm = 950, depth_mm = 310 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3185.830, page 3,4: https://www.rittal.com/pdf-creator/variant/com-en/3185830 Cooling and power values are at L35 L35, 50 Hz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3186.630"
+type_number = "SK 3186.630"
+description = "Wall-mounted cooling unit Blue e+, 2000 W at L35 L35"
+letter_codes = ["E"]
+keywords = ["rittal", "cooling unit", "air conditioner"]
+data = { cooling_capacity_w = 2000, power_consumption_w = 620, supply_voltage = "110 V - 240 V, 1~, 50 Hz/60 Hz; 380 V - 480 V, 3~, 50 Hz/60 Hz" }
+sources = { cooling_capacity_w = "maker_datasheet", power_consumption_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 450, height_mm = 1600, depth_mm = 294 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3186.630, page 3,4: https://www.rittal.com/pdf-creator/variant/com-en/3186630 Cooling and power values are at L35 L35, 50 Hz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3186.930"
+type_number = "SK 3186.930"
+description = "Wall-mounted cooling unit Blue e+, 2000 W at L35 L35"
+letter_codes = ["E"]
+keywords = ["rittal", "cooling unit", "air conditioner"]
+data = { cooling_capacity_w = 2000, power_consumption_w = 620, supply_voltage = "110 V - 240 V, 1~, 50 Hz/60 Hz; 380 V - 480 V, 3~, 50 Hz/60 Hz" }
+sources = { cooling_capacity_w = "maker_datasheet", power_consumption_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 450, height_mm = 1600, depth_mm = 294 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3186.930, page 3,4: https://www.rittal.com/pdf-creator/variant/com-en/3186930 Cooling and power values are at L35 L35, 50 Hz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3187.630"
+type_number = "SK 3187.630"
+description = "Wall-mounted cooling unit Blue e+, 2600 W at L35 L35"
+letter_codes = ["E"]
+keywords = ["rittal", "cooling unit", "air conditioner"]
+data = { cooling_capacity_w = 2600, power_consumption_w = 990, supply_voltage = "110 V - 240 V, 1~, 50 Hz/60 Hz; 380 V - 480 V, 3~, 50 Hz/60 Hz" }
+sources = { cooling_capacity_w = "maker_datasheet", power_consumption_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 450, height_mm = 1600, depth_mm = 294 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3187.630, page 3,4: https://www.rittal.com/pdf-creator/variant/com-en/3187630 Cooling and power values are at L35 L35, 50 Hz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3187.930"
+type_number = "SK 3187.930"
+description = "Wall-mounted cooling unit Blue e+, 2600 W at L35 L35"
+letter_codes = ["E"]
+keywords = ["rittal", "cooling unit", "air conditioner"]
+data = { cooling_capacity_w = 2600, power_consumption_w = 990, supply_voltage = "110 V - 240 V, 1~, 50 Hz/60 Hz; 380 V - 480 V, 3~, 50 Hz/60 Hz" }
+sources = { cooling_capacity_w = "maker_datasheet", power_consumption_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 450, height_mm = 1600, depth_mm = 294 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3187.930, page 3,4: https://www.rittal.com/pdf-creator/variant/com-en/3187930 Cooling and power values are at L35 L35, 50 Hz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3188.640"
+type_number = "SK 3188.640"
+description = "Wall-mounted cooling unit Blue e+, 4000 W at L35 L35"
+letter_codes = ["E"]
+keywords = ["rittal", "cooling unit", "air conditioner"]
+data = { cooling_capacity_w = 4000, power_consumption_w = 1300, supply_voltage = "380 V - 480 V, 3~, 50 Hz/60 Hz" }
+sources = { cooling_capacity_w = "maker_datasheet", power_consumption_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 450, height_mm = 1600, depth_mm = 393 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3188.640, page 3,4: https://www.rittal.com/pdf-creator/variant/com-en/3188640 Cooling and power values are at L35 L35, 50 Hz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3188.940"
+type_number = "SK 3188.940"
+description = "Wall-mounted cooling unit Blue e+, 4000 W at L35 L35"
+letter_codes = ["E"]
+keywords = ["rittal", "cooling unit", "air conditioner"]
+data = { cooling_capacity_w = 4000, power_consumption_w = 1300, supply_voltage = "380 V - 480 V, 3~, 50 Hz/60 Hz" }
+sources = { cooling_capacity_w = "maker_datasheet", power_consumption_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 450, height_mm = 1600, depth_mm = 393 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3188.940, page 3,4: https://www.rittal.com/pdf-creator/variant/com-en/3188940 Cooling and power values are at L35 L35, 50 Hz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3189.640"
+type_number = "SK 3189.640"
+description = "Wall-mounted cooling unit Blue e+, 5500 W at L35 L35"
+letter_codes = ["E"]
+keywords = ["rittal", "cooling unit", "air conditioner"]
+data = { cooling_capacity_w = 5500, power_consumption_w = 2200, supply_voltage = "380 V - 480 V, 3~, 50 Hz/60 Hz" }
+sources = { cooling_capacity_w = "maker_datasheet", power_consumption_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 450, height_mm = 1600, depth_mm = 393 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3189.640, page 3,4: https://www.rittal.com/pdf-creator/variant/com-en/3189640 Cooling and power values are at L35 L35, 50 Hz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3189.940"
+type_number = "SK 3189.940"
+description = "Wall-mounted cooling unit Blue e+, 5500 W at L35 L35"
+letter_codes = ["E"]
+keywords = ["rittal", "cooling unit", "air conditioner"]
+data = { cooling_capacity_w = 5500, power_consumption_w = 2200, supply_voltage = "380 V - 480 V, 3~, 50 Hz/60 Hz" }
+sources = { cooling_capacity_w = "maker_datasheet", power_consumption_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 450, height_mm = 1600, depth_mm = 393 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3189.940, page 3,4: https://www.rittal.com/pdf-creator/variant/com-en/3189940 Cooling and power values are at L35 L35, 50 Hz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3485.530"
+type_number = "SK 3485.530"
+description = "Wall-mounted cooling unit Blue e+, 1600 W at L35 L35"
+letter_codes = ["E"]
+keywords = ["rittal", "cooling unit", "air conditioner"]
+data = { cooling_capacity_w = 1600, power_consumption_w = 540, supply_voltage = "110 V - 240 V, 1~, 50 Hz/60 Hz; 380 V - 480 V, 3~, 50 Hz/60 Hz" }
+sources = { cooling_capacity_w = "maker_datasheet", power_consumption_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 400, height_mm = 950, depth_mm = 310 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3485.530, page 3,4: https://www.rittal.com/pdf-creator/variant/com-en/3485530 Cooling and power values are at L35 L35, 50 Hz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3485.830"
+type_number = "SK 3485.830"
+description = "Wall-mounted cooling unit Blue e+, 1600 W at L35 L35"
+letter_codes = ["E"]
+keywords = ["rittal", "cooling unit", "air conditioner"]
+data = { cooling_capacity_w = 1600, power_consumption_w = 540, supply_voltage = "110 V - 240 V, 1~, 50 Hz/60 Hz; 380 V - 480 V, 3~, 50 Hz/60 Hz" }
+sources = { cooling_capacity_w = "maker_datasheet", power_consumption_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 400, height_mm = 950, depth_mm = 310 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3485.830, page 3,4: https://www.rittal.com/pdf-creator/variant/com-en/3485830 Cooling and power values are at L35 L35, 50 Hz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3486.630"
+type_number = "SK 3486.630"
+description = "Wall-mounted cooling unit Blue e+, 2000 W at L35 L35"
+letter_codes = ["E"]
+keywords = ["rittal", "cooling unit", "air conditioner"]
+data = { cooling_capacity_w = 2000, power_consumption_w = 620, supply_voltage = "110 V - 240 V, 1~, 50 Hz/60 Hz; 380 V - 480 V, 3~, 50 Hz/60 Hz" }
+sources = { cooling_capacity_w = "maker_datasheet", power_consumption_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 450, height_mm = 1600, depth_mm = 294 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3486.630, page 3,4: https://www.rittal.com/pdf-creator/variant/com-en/3486630 Cooling and power values are at L35 L35, 50 Hz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3486.930"
+type_number = "SK 3486.930"
+description = "Wall-mounted cooling unit Blue e+, 2000 W at L35 L35"
+letter_codes = ["E"]
+keywords = ["rittal", "cooling unit", "air conditioner"]
+data = { cooling_capacity_w = 2000, power_consumption_w = 620, supply_voltage = "110 V - 240 V, 1~, 50 Hz/60 Hz; 380 V - 480 V, 3~, 50 Hz/60 Hz" }
+sources = { cooling_capacity_w = "maker_datasheet", power_consumption_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 450, height_mm = 1600, depth_mm = 294 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3486.930, page 3,4: https://www.rittal.com/pdf-creator/variant/com-en/3486930 Cooling and power values are at L35 L35, 50 Hz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3487.630"
+type_number = "SK 3487.630"
+description = "Wall-mounted cooling unit Blue e+, 2600 W at L35 L35"
+letter_codes = ["E"]
+keywords = ["rittal", "cooling unit", "air conditioner"]
+data = { cooling_capacity_w = 2600, power_consumption_w = 990, supply_voltage = "110 V - 240 V, 1~, 50 Hz/60 Hz; 380 V - 480 V, 3~, 50 Hz/60 Hz" }
+sources = { cooling_capacity_w = "maker_datasheet", power_consumption_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 450, height_mm = 1600, depth_mm = 294 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3487.630, page 3,4: https://www.rittal.com/pdf-creator/variant/com-en/3487630 Cooling and power values are at L35 L35, 50 Hz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3487.930"
+type_number = "SK 3487.930"
+description = "Wall-mounted cooling unit Blue e+, 2600 W at L35 L35"
+letter_codes = ["E"]
+keywords = ["rittal", "cooling unit", "air conditioner"]
+data = { cooling_capacity_w = 2600, power_consumption_w = 990, supply_voltage = "110 V - 240 V, 1~, 50 Hz/60 Hz; 380 V - 480 V, 3~, 50 Hz/60 Hz" }
+sources = { cooling_capacity_w = "maker_datasheet", power_consumption_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 450, height_mm = 1600, depth_mm = 294 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3487.930, page 3,4: https://www.rittal.com/pdf-creator/variant/com-en/3487930 Cooling and power values are at L35 L35, 50 Hz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3488.640"
+type_number = "SK 3488.640"
+description = "Wall-mounted cooling unit Blue e+, 4000 W at L35 L35"
+letter_codes = ["E"]
+keywords = ["rittal", "cooling unit", "air conditioner"]
+data = { cooling_capacity_w = 4000, power_consumption_w = 1300, supply_voltage = "380 V - 480 V, 3~, 50 Hz/60 Hz" }
+sources = { cooling_capacity_w = "maker_datasheet", power_consumption_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 450, height_mm = 1600, depth_mm = 393 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3488.640, page 3,4: https://www.rittal.com/pdf-creator/variant/com-en/3488640 Cooling and power values are at L35 L35, 50 Hz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3488.940"
+type_number = "SK 3488.940"
+description = "Wall-mounted cooling unit Blue e+, 4000 W at L35 L35"
+letter_codes = ["E"]
+keywords = ["rittal", "cooling unit", "air conditioner"]
+data = { cooling_capacity_w = 4000, power_consumption_w = 1300, supply_voltage = "380 V - 480 V, 3~, 50 Hz/60 Hz" }
+sources = { cooling_capacity_w = "maker_datasheet", power_consumption_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 450, height_mm = 1600, depth_mm = 393 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3488.940, page 3,4: https://www.rittal.com/pdf-creator/variant/com-en/3488940 Cooling and power values are at L35 L35, 50 Hz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3489.640"
+type_number = "SK 3489.640"
+description = "Wall-mounted cooling unit Blue e+, 5500 W at L35 L35"
+letter_codes = ["E"]
+keywords = ["rittal", "cooling unit", "air conditioner"]
+data = { cooling_capacity_w = 5500, power_consumption_w = 2300, supply_voltage = "380 V - 480 V, 3~, 50 Hz/60 Hz" }
+sources = { cooling_capacity_w = "maker_datasheet", power_consumption_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 450, height_mm = 1600, depth_mm = 393 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3489.640, page 3,4: https://www.rittal.com/pdf-creator/variant/com-en/3489640 Cooling and power values are at L35 L35, 50 Hz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3489.940"
+type_number = "SK 3489.940"
+description = "Wall-mounted cooling unit Blue e+, 5500 W at L35 L35"
+letter_codes = ["E"]
+keywords = ["rittal", "cooling unit", "air conditioner"]
+data = { cooling_capacity_w = 5500, power_consumption_w = 2300, supply_voltage = "380 V - 480 V, 3~, 50 Hz/60 Hz" }
+sources = { cooling_capacity_w = "maker_datasheet", power_consumption_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 450, height_mm = 1600, depth_mm = 393 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3489.940, page 3,4: https://www.rittal.com/pdf-creator/variant/com-en/3489940 Cooling and power values are at L35 L35, 50 Hz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3185.730"
+type_number = "SK 3185.730"
+description = "Blue e+ roof-mounted cooling unit, 1300 W at L35 L35"
+letter_codes = ["E"]
+keywords = ["rittal", "cooling unit", "air conditioner"]
+data = { cooling_capacity_w = 1300, power_consumption_w = 670, supply_voltage = "110 V - 240 V, 1~, 50 Hz/60 Hz; 380 V - 480 V, 3~, 50 Hz/60 Hz" }
+sources = { cooling_capacity_w = "maker_datasheet", power_consumption_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 700, height_mm = 308, depth_mm = 560 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3185.730, page 3,4: https://www.rittal.com/pdf-creator/variant/com-en/3185730 Cooling and power values are at L35 L35, 50 Hz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "3185.835"
+type_number = "SK 3185.835"
+description = "Wall-mounted cooling unit Blue e+, 1600 W at L35 L35"
+letter_codes = ["E"]
+keywords = ["rittal", "cooling unit", "air conditioner"]
+data = { cooling_capacity_w = 1600, power_consumption_w = 540, supply_voltage = "110 V - 240 V, 1~, 50 Hz/60 Hz; 380 V - 480 V, 3~, 50 Hz/60 Hz" }
+sources = { cooling_capacity_w = "maker_datasheet", power_consumption_w = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 400, height_mm = 950, depth_mm = 310 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 3185.835, page 3,4: https://www.rittal.com/pdf-creator/variant/com-en/3185835 Cooling and power values are at L35 L35, 50 Hz. No second reader has checked these values: not confirmed." }

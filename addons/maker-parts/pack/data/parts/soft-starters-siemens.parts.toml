@@ -1,0 +1,758 @@
+# Siemens SIRIUS 3RW40 and 3RW44 soft starters. Read from Siemens' 2019 catalogue chapter.
+format = 1
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3RW4024-1BB14"
+type_number = "3RW40"
+description = "SIRIUS 3RW40 soft starter, 11 A (Class 10 rating)"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "soft starter", "3rw40"]
+data = { rated_current_a = 11 }
+sources = { rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens Industrial Controls Product Catalog 2019, soft starter chapter, page 31 of the PDF: https://assets.new.siemens.com/siemens/assets/api/uuid:81640670-6424-4d6d-881c-1654fdce6003/chapter-7-soft-starters.pdf The current is the Class 10 light duty operating current of the selection table. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3RW4026-1BB14"
+type_number = "3RW40"
+description = "SIRIUS 3RW40 soft starter, 23 A (Class 10 rating)"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "soft starter", "3rw40"]
+data = { rated_current_a = 23 }
+sources = { rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens Industrial Controls Product Catalog 2019, soft starter chapter, page 31 of the PDF: https://assets.new.siemens.com/siemens/assets/api/uuid:81640670-6424-4d6d-881c-1654fdce6003/chapter-7-soft-starters.pdf The current is the Class 10 light duty operating current of the selection table. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3RW4027-1BB14"
+type_number = "3RW40"
+description = "SIRIUS 3RW40 soft starter, 29 A (Class 10 rating)"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "soft starter", "3rw40"]
+data = { rated_current_a = 29 }
+sources = { rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens Industrial Controls Product Catalog 2019, soft starter chapter, page 31 of the PDF: https://assets.new.siemens.com/siemens/assets/api/uuid:81640670-6424-4d6d-881c-1654fdce6003/chapter-7-soft-starters.pdf The current is the Class 10 light duty operating current of the selection table. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3RW4028-1BB14"
+type_number = "3RW40"
+description = "SIRIUS 3RW40 soft starter, 34 A (Class 10 rating)"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "soft starter", "3rw40"]
+data = { rated_current_a = 34 }
+sources = { rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens Industrial Controls Product Catalog 2019, soft starter chapter, page 31 of the PDF: https://assets.new.siemens.com/siemens/assets/api/uuid:81640670-6424-4d6d-881c-1654fdce6003/chapter-7-soft-starters.pdf The current is the Class 10 light duty operating current of the selection table. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3RW4036-1BB14"
+type_number = "3RW40"
+description = "SIRIUS 3RW40 soft starter, 42 A (Class 10 rating)"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "soft starter", "3rw40"]
+data = { rated_current_a = 42 }
+sources = { rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens Industrial Controls Product Catalog 2019, soft starter chapter, page 31 of the PDF: https://assets.new.siemens.com/siemens/assets/api/uuid:81640670-6424-4d6d-881c-1654fdce6003/chapter-7-soft-starters.pdf The current is the Class 10 light duty operating current of the selection table. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3RW4037-1BB14"
+type_number = "3RW40"
+description = "SIRIUS 3RW40 soft starter, 58 A (Class 10 rating)"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "soft starter", "3rw40"]
+data = { rated_current_a = 58 }
+sources = { rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens Industrial Controls Product Catalog 2019, soft starter chapter, page 31 of the PDF: https://assets.new.siemens.com/siemens/assets/api/uuid:81640670-6424-4d6d-881c-1654fdce6003/chapter-7-soft-starters.pdf The current is the Class 10 light duty operating current of the selection table. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3RW4038-1BB14"
+type_number = "3RW40"
+description = "SIRIUS 3RW40 soft starter, 62 A (Class 10 rating)"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "soft starter", "3rw40"]
+data = { rated_current_a = 62 }
+sources = { rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens Industrial Controls Product Catalog 2019, soft starter chapter, page 31 of the PDF: https://assets.new.siemens.com/siemens/assets/api/uuid:81640670-6424-4d6d-881c-1654fdce6003/chapter-7-soft-starters.pdf The current is the Class 10 light duty operating current of the selection table. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3RW4046-1BB14"
+type_number = "3RW40"
+description = "SIRIUS 3RW40 soft starter, 73 A (Class 10 rating)"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "soft starter", "3rw40"]
+data = { rated_current_a = 73 }
+sources = { rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens Industrial Controls Product Catalog 2019, soft starter chapter, page 31 of the PDF: https://assets.new.siemens.com/siemens/assets/api/uuid:81640670-6424-4d6d-881c-1654fdce6003/chapter-7-soft-starters.pdf The current is the Class 10 light duty operating current of the selection table. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3RW4047-1BB14"
+type_number = "3RW40"
+description = "SIRIUS 3RW40 soft starter, 98 A (Class 10 rating)"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "soft starter", "3rw40"]
+data = { rated_current_a = 98 }
+sources = { rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens Industrial Controls Product Catalog 2019, soft starter chapter, page 31 of the PDF: https://assets.new.siemens.com/siemens/assets/api/uuid:81640670-6424-4d6d-881c-1654fdce6003/chapter-7-soft-starters.pdf The current is the Class 10 light duty operating current of the selection table. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3RW4055-6BB34"
+type_number = "3RW40"
+description = "SIRIUS 3RW40 soft starter, 117 A (Class 10 rating)"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "soft starter", "3rw40"]
+data = { rated_current_a = 117 }
+sources = { rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens Industrial Controls Product Catalog 2019, soft starter chapter, page 32 of the PDF: https://assets.new.siemens.com/siemens/assets/api/uuid:81640670-6424-4d6d-881c-1654fdce6003/chapter-7-soft-starters.pdf The current is the Class 10 light duty operating current of the selection table. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3RW4056-6BB34"
+type_number = "3RW40"
+description = "SIRIUS 3RW40 soft starter, 145 A (Class 10 rating)"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "soft starter", "3rw40"]
+data = { rated_current_a = 145 }
+sources = { rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens Industrial Controls Product Catalog 2019, soft starter chapter, page 32 of the PDF: https://assets.new.siemens.com/siemens/assets/api/uuid:81640670-6424-4d6d-881c-1654fdce6003/chapter-7-soft-starters.pdf The current is the Class 10 light duty operating current of the selection table. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3RW4073-6BB34"
+type_number = "3RW40"
+description = "SIRIUS 3RW40 soft starter, 205 A (Class 10 rating)"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "soft starter", "3rw40"]
+data = { rated_current_a = 205 }
+sources = { rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens Industrial Controls Product Catalog 2019, soft starter chapter, page 32 of the PDF: https://assets.new.siemens.com/siemens/assets/api/uuid:81640670-6424-4d6d-881c-1654fdce6003/chapter-7-soft-starters.pdf The current is the Class 10 light duty operating current of the selection table. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3RW4074-6BB34"
+type_number = "3RW40"
+description = "SIRIUS 3RW40 soft starter, 248 A (Class 10 rating)"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "soft starter", "3rw40"]
+data = { rated_current_a = 248 }
+sources = { rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens Industrial Controls Product Catalog 2019, soft starter chapter, page 32 of the PDF: https://assets.new.siemens.com/siemens/assets/api/uuid:81640670-6424-4d6d-881c-1654fdce6003/chapter-7-soft-starters.pdf The current is the Class 10 light duty operating current of the selection table. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3RW4075-6BB34"
+type_number = "3RW40"
+description = "SIRIUS 3RW40 soft starter, 315 A (Class 10 rating)"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "soft starter", "3rw40"]
+data = { rated_current_a = 315 }
+sources = { rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens Industrial Controls Product Catalog 2019, soft starter chapter, page 32 of the PDF: https://assets.new.siemens.com/siemens/assets/api/uuid:81640670-6424-4d6d-881c-1654fdce6003/chapter-7-soft-starters.pdf The current is the Class 10 light duty operating current of the selection table. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3RW4076-6BB34"
+type_number = "3RW40"
+description = "SIRIUS 3RW40 soft starter, 385 A (Class 10 rating)"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "soft starter", "3rw40"]
+data = { rated_current_a = 385 }
+sources = { rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens Industrial Controls Product Catalog 2019, soft starter chapter, page 32 of the PDF: https://assets.new.siemens.com/siemens/assets/api/uuid:81640670-6424-4d6d-881c-1654fdce6003/chapter-7-soft-starters.pdf The current is the Class 10 light duty operating current of the selection table. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3RW4055-6BB35"
+type_number = "3RW40"
+description = "SIRIUS 3RW40 soft starter, 117 A (Class 10 rating)"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "soft starter", "3rw40"]
+data = { rated_current_a = 117 }
+sources = { rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens Industrial Controls Product Catalog 2019, soft starter chapter, page 32 of the PDF: https://assets.new.siemens.com/siemens/assets/api/uuid:81640670-6424-4d6d-881c-1654fdce6003/chapter-7-soft-starters.pdf The current is the Class 10 light duty operating current of the selection table. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3RW4056-6BB35"
+type_number = "3RW40"
+description = "SIRIUS 3RW40 soft starter, 145 A (Class 10 rating)"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "soft starter", "3rw40"]
+data = { rated_current_a = 145 }
+sources = { rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens Industrial Controls Product Catalog 2019, soft starter chapter, page 32 of the PDF: https://assets.new.siemens.com/siemens/assets/api/uuid:81640670-6424-4d6d-881c-1654fdce6003/chapter-7-soft-starters.pdf The current is the Class 10 light duty operating current of the selection table. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3RW4073-6BB35"
+type_number = "3RW40"
+description = "SIRIUS 3RW40 soft starter, 205 A (Class 10 rating)"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "soft starter", "3rw40"]
+data = { rated_current_a = 205 }
+sources = { rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens Industrial Controls Product Catalog 2019, soft starter chapter, page 32 of the PDF: https://assets.new.siemens.com/siemens/assets/api/uuid:81640670-6424-4d6d-881c-1654fdce6003/chapter-7-soft-starters.pdf The current is the Class 10 light duty operating current of the selection table. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3RW4074-6BB35"
+type_number = "3RW40"
+description = "SIRIUS 3RW40 soft starter, 248 A (Class 10 rating)"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "soft starter", "3rw40"]
+data = { rated_current_a = 248 }
+sources = { rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens Industrial Controls Product Catalog 2019, soft starter chapter, page 32 of the PDF: https://assets.new.siemens.com/siemens/assets/api/uuid:81640670-6424-4d6d-881c-1654fdce6003/chapter-7-soft-starters.pdf The current is the Class 10 light duty operating current of the selection table. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3RW4075-6BB35"
+type_number = "3RW40"
+description = "SIRIUS 3RW40 soft starter, 315 A (Class 10 rating)"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "soft starter", "3rw40"]
+data = { rated_current_a = 315 }
+sources = { rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens Industrial Controls Product Catalog 2019, soft starter chapter, page 32 of the PDF: https://assets.new.siemens.com/siemens/assets/api/uuid:81640670-6424-4d6d-881c-1654fdce6003/chapter-7-soft-starters.pdf The current is the Class 10 light duty operating current of the selection table. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3RW4076-6BB35"
+type_number = "3RW40"
+description = "SIRIUS 3RW40 soft starter, 385 A (Class 10 rating)"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "soft starter", "3rw40"]
+data = { rated_current_a = 385 }
+sources = { rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens Industrial Controls Product Catalog 2019, soft starter chapter, page 32 of the PDF: https://assets.new.siemens.com/siemens/assets/api/uuid:81640670-6424-4d6d-881c-1654fdce6003/chapter-7-soft-starters.pdf The current is the Class 10 light duty operating current of the selection table. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3RW4422-1BC34"
+type_number = "3RW44"
+description = "SIRIUS 3RW44 soft starter, 26 A (Class 10 rating)"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "soft starter", "3rw44"]
+data = { rated_current_a = 26 }
+sources = { rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens Industrial Controls Product Catalog 2019, soft starter chapter, page 37 of the PDF: https://assets.new.siemens.com/siemens/assets/api/uuid:81640670-6424-4d6d-881c-1654fdce6003/chapter-7-soft-starters.pdf The current is the Class 10 light duty operating current of the selection table. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3RW4423-1BC34"
+type_number = "3RW44"
+description = "SIRIUS 3RW44 soft starter, 32 A (Class 10 rating)"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "soft starter", "3rw44"]
+data = { rated_current_a = 32 }
+sources = { rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens Industrial Controls Product Catalog 2019, soft starter chapter, page 37 of the PDF: https://assets.new.siemens.com/siemens/assets/api/uuid:81640670-6424-4d6d-881c-1654fdce6003/chapter-7-soft-starters.pdf The current is the Class 10 light duty operating current of the selection table. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3RW4424-1BC34"
+type_number = "3RW44"
+description = "SIRIUS 3RW44 soft starter, 42 A (Class 10 rating)"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "soft starter", "3rw44"]
+data = { rated_current_a = 42 }
+sources = { rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens Industrial Controls Product Catalog 2019, soft starter chapter, page 37 of the PDF: https://assets.new.siemens.com/siemens/assets/api/uuid:81640670-6424-4d6d-881c-1654fdce6003/chapter-7-soft-starters.pdf The current is the Class 10 light duty operating current of the selection table. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3RW4425-1BC34"
+type_number = "3RW44"
+description = "SIRIUS 3RW44 soft starter, 51 A (Class 10 rating)"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "soft starter", "3rw44"]
+data = { rated_current_a = 51 }
+sources = { rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens Industrial Controls Product Catalog 2019, soft starter chapter, page 37 of the PDF: https://assets.new.siemens.com/siemens/assets/api/uuid:81640670-6424-4d6d-881c-1654fdce6003/chapter-7-soft-starters.pdf The current is the Class 10 light duty operating current of the selection table. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3RW4426-1BC34"
+type_number = "3RW44"
+description = "SIRIUS 3RW44 soft starter, 68 A (Class 10 rating)"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "soft starter", "3rw44"]
+data = { rated_current_a = 68 }
+sources = { rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens Industrial Controls Product Catalog 2019, soft starter chapter, page 37 of the PDF: https://assets.new.siemens.com/siemens/assets/api/uuid:81640670-6424-4d6d-881c-1654fdce6003/chapter-7-soft-starters.pdf The current is the Class 10 light duty operating current of the selection table. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3RW4427-1BC34"
+type_number = "3RW44"
+description = "SIRIUS 3RW44 soft starter, 82 A (Class 10 rating)"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "soft starter", "3rw44"]
+data = { rated_current_a = 82 }
+sources = { rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens Industrial Controls Product Catalog 2019, soft starter chapter, page 37 of the PDF: https://assets.new.siemens.com/siemens/assets/api/uuid:81640670-6424-4d6d-881c-1654fdce6003/chapter-7-soft-starters.pdf The current is the Class 10 light duty operating current of the selection table. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3RW4434-6BC34"
+type_number = "3RW44"
+description = "SIRIUS 3RW44 soft starter, 100 A (Class 10 rating)"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "soft starter", "3rw44"]
+data = { rated_current_a = 100 }
+sources = { rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens Industrial Controls Product Catalog 2019, soft starter chapter, page 37 of the PDF: https://assets.new.siemens.com/siemens/assets/api/uuid:81640670-6424-4d6d-881c-1654fdce6003/chapter-7-soft-starters.pdf The current is the Class 10 light duty operating current of the selection table. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3RW4435-6BC34"
+type_number = "3RW44"
+description = "SIRIUS 3RW44 soft starter, 117 A (Class 10 rating)"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "soft starter", "3rw44"]
+data = { rated_current_a = 117 }
+sources = { rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens Industrial Controls Product Catalog 2019, soft starter chapter, page 37 of the PDF: https://assets.new.siemens.com/siemens/assets/api/uuid:81640670-6424-4d6d-881c-1654fdce6003/chapter-7-soft-starters.pdf The current is the Class 10 light duty operating current of the selection table. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3RW4436-6BC34"
+type_number = "3RW44"
+description = "SIRIUS 3RW44 soft starter, 145 A (Class 10 rating)"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "soft starter", "3rw44"]
+data = { rated_current_a = 145 }
+sources = { rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens Industrial Controls Product Catalog 2019, soft starter chapter, page 37 of the PDF: https://assets.new.siemens.com/siemens/assets/api/uuid:81640670-6424-4d6d-881c-1654fdce6003/chapter-7-soft-starters.pdf The current is the Class 10 light duty operating current of the selection table. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3RW4443-6BC34"
+type_number = "3RW44"
+description = "SIRIUS 3RW44 soft starter, 180 A (Class 10 rating)"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "soft starter", "3rw44"]
+data = { rated_current_a = 180 }
+sources = { rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens Industrial Controls Product Catalog 2019, soft starter chapter, page 37 of the PDF: https://assets.new.siemens.com/siemens/assets/api/uuid:81640670-6424-4d6d-881c-1654fdce6003/chapter-7-soft-starters.pdf The current is the Class 10 light duty operating current of the selection table. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3RW4444-6BC34"
+type_number = "3RW44"
+description = "SIRIUS 3RW44 soft starter, 215 A (Class 10 rating)"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "soft starter", "3rw44"]
+data = { rated_current_a = 215 }
+sources = { rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens Industrial Controls Product Catalog 2019, soft starter chapter, page 37 of the PDF: https://assets.new.siemens.com/siemens/assets/api/uuid:81640670-6424-4d6d-881c-1654fdce6003/chapter-7-soft-starters.pdf The current is the Class 10 light duty operating current of the selection table. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3RW4445-6BC34"
+type_number = "3RW44"
+description = "SIRIUS 3RW44 soft starter, 280 A (Class 10 rating)"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "soft starter", "3rw44"]
+data = { rated_current_a = 280 }
+sources = { rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens Industrial Controls Product Catalog 2019, soft starter chapter, page 37 of the PDF: https://assets.new.siemens.com/siemens/assets/api/uuid:81640670-6424-4d6d-881c-1654fdce6003/chapter-7-soft-starters.pdf The current is the Class 10 light duty operating current of the selection table. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3RW4446-6BC34"
+type_number = "3RW44"
+description = "SIRIUS 3RW44 soft starter, 315 A (Class 10 rating)"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "soft starter", "3rw44"]
+data = { rated_current_a = 315 }
+sources = { rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens Industrial Controls Product Catalog 2019, soft starter chapter, page 37 of the PDF: https://assets.new.siemens.com/siemens/assets/api/uuid:81640670-6424-4d6d-881c-1654fdce6003/chapter-7-soft-starters.pdf The current is the Class 10 light duty operating current of the selection table. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3RW4447-6BC34"
+type_number = "3RW44"
+description = "SIRIUS 3RW44 soft starter, 385 A (Class 10 rating)"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "soft starter", "3rw44"]
+data = { rated_current_a = 385 }
+sources = { rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens Industrial Controls Product Catalog 2019, soft starter chapter, page 37 of the PDF: https://assets.new.siemens.com/siemens/assets/api/uuid:81640670-6424-4d6d-881c-1654fdce6003/chapter-7-soft-starters.pdf The current is the Class 10 light duty operating current of the selection table. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3RW4453-6BC34"
+type_number = "3RW44"
+description = "SIRIUS 3RW44 soft starter, 494 A (Class 10 rating)"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "soft starter", "3rw44"]
+data = { rated_current_a = 494 }
+sources = { rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens Industrial Controls Product Catalog 2019, soft starter chapter, page 37 of the PDF: https://assets.new.siemens.com/siemens/assets/api/uuid:81640670-6424-4d6d-881c-1654fdce6003/chapter-7-soft-starters.pdf The current is the Class 10 light duty operating current of the selection table. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3RW4454-6BC34"
+type_number = "3RW44"
+description = "SIRIUS 3RW44 soft starter, 551 A (Class 10 rating)"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "soft starter", "3rw44"]
+data = { rated_current_a = 551 }
+sources = { rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens Industrial Controls Product Catalog 2019, soft starter chapter, page 37 of the PDF: https://assets.new.siemens.com/siemens/assets/api/uuid:81640670-6424-4d6d-881c-1654fdce6003/chapter-7-soft-starters.pdf The current is the Class 10 light duty operating current of the selection table. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3RW4455-6BC34"
+type_number = "3RW44"
+description = "SIRIUS 3RW44 soft starter, 615 A (Class 10 rating)"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "soft starter", "3rw44"]
+data = { rated_current_a = 615 }
+sources = { rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens Industrial Controls Product Catalog 2019, soft starter chapter, page 37 of the PDF: https://assets.new.siemens.com/siemens/assets/api/uuid:81640670-6424-4d6d-881c-1654fdce6003/chapter-7-soft-starters.pdf The current is the Class 10 light duty operating current of the selection table. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3RW4456-6BC34"
+type_number = "3RW44"
+description = "SIRIUS 3RW44 soft starter, 693 A (Class 10 rating)"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "soft starter", "3rw44"]
+data = { rated_current_a = 693 }
+sources = { rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens Industrial Controls Product Catalog 2019, soft starter chapter, page 37 of the PDF: https://assets.new.siemens.com/siemens/assets/api/uuid:81640670-6424-4d6d-881c-1654fdce6003/chapter-7-soft-starters.pdf The current is the Class 10 light duty operating current of the selection table. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3RW4457-6BC34"
+type_number = "3RW44"
+description = "SIRIUS 3RW44 soft starter, 780 A (Class 10 rating)"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "soft starter", "3rw44"]
+data = { rated_current_a = 780 }
+sources = { rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens Industrial Controls Product Catalog 2019, soft starter chapter, page 37 of the PDF: https://assets.new.siemens.com/siemens/assets/api/uuid:81640670-6424-4d6d-881c-1654fdce6003/chapter-7-soft-starters.pdf The current is the Class 10 light duty operating current of the selection table. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3RW4465-6BC34"
+type_number = "3RW44"
+description = "SIRIUS 3RW44 soft starter, 970 A (Class 10 rating)"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "soft starter", "3rw44"]
+data = { rated_current_a = 970 }
+sources = { rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens Industrial Controls Product Catalog 2019, soft starter chapter, page 37 of the PDF: https://assets.new.siemens.com/siemens/assets/api/uuid:81640670-6424-4d6d-881c-1654fdce6003/chapter-7-soft-starters.pdf The current is the Class 10 light duty operating current of the selection table. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3RW4466-6BC34"
+type_number = "3RW44"
+description = "SIRIUS 3RW44 soft starter, 1076 A (Class 10 rating)"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "soft starter", "3rw44"]
+data = { rated_current_a = 1076 }
+sources = { rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens Industrial Controls Product Catalog 2019, soft starter chapter, page 37 of the PDF: https://assets.new.siemens.com/siemens/assets/api/uuid:81640670-6424-4d6d-881c-1654fdce6003/chapter-7-soft-starters.pdf The current is the Class 10 light duty operating current of the selection table. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3RW4422-1BC35"
+type_number = "3RW44"
+description = "SIRIUS 3RW44 soft starter, 26 A (Class 10 rating)"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "soft starter", "3rw44"]
+data = { rated_current_a = 26 }
+sources = { rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens Industrial Controls Product Catalog 2019, soft starter chapter, page 37 of the PDF: https://assets.new.siemens.com/siemens/assets/api/uuid:81640670-6424-4d6d-881c-1654fdce6003/chapter-7-soft-starters.pdf The current is the Class 10 light duty operating current of the selection table. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3RW4423-1BC35"
+type_number = "3RW44"
+description = "SIRIUS 3RW44 soft starter, 32 A (Class 10 rating)"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "soft starter", "3rw44"]
+data = { rated_current_a = 32 }
+sources = { rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens Industrial Controls Product Catalog 2019, soft starter chapter, page 37 of the PDF: https://assets.new.siemens.com/siemens/assets/api/uuid:81640670-6424-4d6d-881c-1654fdce6003/chapter-7-soft-starters.pdf The current is the Class 10 light duty operating current of the selection table. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3RW4424-1BC35"
+type_number = "3RW44"
+description = "SIRIUS 3RW44 soft starter, 42 A (Class 10 rating)"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "soft starter", "3rw44"]
+data = { rated_current_a = 42 }
+sources = { rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens Industrial Controls Product Catalog 2019, soft starter chapter, page 37 of the PDF: https://assets.new.siemens.com/siemens/assets/api/uuid:81640670-6424-4d6d-881c-1654fdce6003/chapter-7-soft-starters.pdf The current is the Class 10 light duty operating current of the selection table. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3RW4425-1BC35"
+type_number = "3RW44"
+description = "SIRIUS 3RW44 soft starter, 51 A (Class 10 rating)"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "soft starter", "3rw44"]
+data = { rated_current_a = 51 }
+sources = { rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens Industrial Controls Product Catalog 2019, soft starter chapter, page 37 of the PDF: https://assets.new.siemens.com/siemens/assets/api/uuid:81640670-6424-4d6d-881c-1654fdce6003/chapter-7-soft-starters.pdf The current is the Class 10 light duty operating current of the selection table. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3RW4426-1BC35"
+type_number = "3RW44"
+description = "SIRIUS 3RW44 soft starter, 68 A (Class 10 rating)"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "soft starter", "3rw44"]
+data = { rated_current_a = 68 }
+sources = { rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens Industrial Controls Product Catalog 2019, soft starter chapter, page 37 of the PDF: https://assets.new.siemens.com/siemens/assets/api/uuid:81640670-6424-4d6d-881c-1654fdce6003/chapter-7-soft-starters.pdf The current is the Class 10 light duty operating current of the selection table. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3RW4427-1BC35"
+type_number = "3RW44"
+description = "SIRIUS 3RW44 soft starter, 82 A (Class 10 rating)"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "soft starter", "3rw44"]
+data = { rated_current_a = 82 }
+sources = { rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens Industrial Controls Product Catalog 2019, soft starter chapter, page 37 of the PDF: https://assets.new.siemens.com/siemens/assets/api/uuid:81640670-6424-4d6d-881c-1654fdce6003/chapter-7-soft-starters.pdf The current is the Class 10 light duty operating current of the selection table. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3RW4434-6BC35"
+type_number = "3RW44"
+description = "SIRIUS 3RW44 soft starter, 100 A (Class 10 rating)"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "soft starter", "3rw44"]
+data = { rated_current_a = 100 }
+sources = { rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens Industrial Controls Product Catalog 2019, soft starter chapter, page 37 of the PDF: https://assets.new.siemens.com/siemens/assets/api/uuid:81640670-6424-4d6d-881c-1654fdce6003/chapter-7-soft-starters.pdf The current is the Class 10 light duty operating current of the selection table. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3RW4435-6BC35"
+type_number = "3RW44"
+description = "SIRIUS 3RW44 soft starter, 117 A (Class 10 rating)"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "soft starter", "3rw44"]
+data = { rated_current_a = 117 }
+sources = { rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens Industrial Controls Product Catalog 2019, soft starter chapter, page 37 of the PDF: https://assets.new.siemens.com/siemens/assets/api/uuid:81640670-6424-4d6d-881c-1654fdce6003/chapter-7-soft-starters.pdf The current is the Class 10 light duty operating current of the selection table. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3RW4436-6BC35"
+type_number = "3RW44"
+description = "SIRIUS 3RW44 soft starter, 145 A (Class 10 rating)"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "soft starter", "3rw44"]
+data = { rated_current_a = 145 }
+sources = { rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens Industrial Controls Product Catalog 2019, soft starter chapter, page 37 of the PDF: https://assets.new.siemens.com/siemens/assets/api/uuid:81640670-6424-4d6d-881c-1654fdce6003/chapter-7-soft-starters.pdf The current is the Class 10 light duty operating current of the selection table. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3RW4443-6BC35"
+type_number = "3RW44"
+description = "SIRIUS 3RW44 soft starter, 180 A (Class 10 rating)"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "soft starter", "3rw44"]
+data = { rated_current_a = 180 }
+sources = { rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens Industrial Controls Product Catalog 2019, soft starter chapter, page 37 of the PDF: https://assets.new.siemens.com/siemens/assets/api/uuid:81640670-6424-4d6d-881c-1654fdce6003/chapter-7-soft-starters.pdf The current is the Class 10 light duty operating current of the selection table. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3RW4444-6BC35"
+type_number = "3RW44"
+description = "SIRIUS 3RW44 soft starter, 215 A (Class 10 rating)"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "soft starter", "3rw44"]
+data = { rated_current_a = 215 }
+sources = { rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens Industrial Controls Product Catalog 2019, soft starter chapter, page 37 of the PDF: https://assets.new.siemens.com/siemens/assets/api/uuid:81640670-6424-4d6d-881c-1654fdce6003/chapter-7-soft-starters.pdf The current is the Class 10 light duty operating current of the selection table. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3RW4445-6BC35"
+type_number = "3RW44"
+description = "SIRIUS 3RW44 soft starter, 280 A (Class 10 rating)"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "soft starter", "3rw44"]
+data = { rated_current_a = 280 }
+sources = { rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens Industrial Controls Product Catalog 2019, soft starter chapter, page 37 of the PDF: https://assets.new.siemens.com/siemens/assets/api/uuid:81640670-6424-4d6d-881c-1654fdce6003/chapter-7-soft-starters.pdf The current is the Class 10 light duty operating current of the selection table. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3RW4446-6BC35"
+type_number = "3RW44"
+description = "SIRIUS 3RW44 soft starter, 315 A (Class 10 rating)"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "soft starter", "3rw44"]
+data = { rated_current_a = 315 }
+sources = { rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens Industrial Controls Product Catalog 2019, soft starter chapter, page 37 of the PDF: https://assets.new.siemens.com/siemens/assets/api/uuid:81640670-6424-4d6d-881c-1654fdce6003/chapter-7-soft-starters.pdf The current is the Class 10 light duty operating current of the selection table. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3RW4447-6BC35"
+type_number = "3RW44"
+description = "SIRIUS 3RW44 soft starter, 385 A (Class 10 rating)"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "soft starter", "3rw44"]
+data = { rated_current_a = 385 }
+sources = { rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens Industrial Controls Product Catalog 2019, soft starter chapter, page 37 of the PDF: https://assets.new.siemens.com/siemens/assets/api/uuid:81640670-6424-4d6d-881c-1654fdce6003/chapter-7-soft-starters.pdf The current is the Class 10 light duty operating current of the selection table. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3RW4453-6BC35"
+type_number = "3RW44"
+description = "SIRIUS 3RW44 soft starter, 494 A (Class 10 rating)"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "soft starter", "3rw44"]
+data = { rated_current_a = 494 }
+sources = { rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens Industrial Controls Product Catalog 2019, soft starter chapter, page 37 of the PDF: https://assets.new.siemens.com/siemens/assets/api/uuid:81640670-6424-4d6d-881c-1654fdce6003/chapter-7-soft-starters.pdf The current is the Class 10 light duty operating current of the selection table. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3RW4454-6BC35"
+type_number = "3RW44"
+description = "SIRIUS 3RW44 soft starter, 551 A (Class 10 rating)"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "soft starter", "3rw44"]
+data = { rated_current_a = 551 }
+sources = { rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens Industrial Controls Product Catalog 2019, soft starter chapter, page 37 of the PDF: https://assets.new.siemens.com/siemens/assets/api/uuid:81640670-6424-4d6d-881c-1654fdce6003/chapter-7-soft-starters.pdf The current is the Class 10 light duty operating current of the selection table. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3RW4455-6BC35"
+type_number = "3RW44"
+description = "SIRIUS 3RW44 soft starter, 615 A (Class 10 rating)"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "soft starter", "3rw44"]
+data = { rated_current_a = 615 }
+sources = { rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens Industrial Controls Product Catalog 2019, soft starter chapter, page 37 of the PDF: https://assets.new.siemens.com/siemens/assets/api/uuid:81640670-6424-4d6d-881c-1654fdce6003/chapter-7-soft-starters.pdf The current is the Class 10 light duty operating current of the selection table. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3RW4456-6BC35"
+type_number = "3RW44"
+description = "SIRIUS 3RW44 soft starter, 693 A (Class 10 rating)"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "soft starter", "3rw44"]
+data = { rated_current_a = 693 }
+sources = { rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens Industrial Controls Product Catalog 2019, soft starter chapter, page 37 of the PDF: https://assets.new.siemens.com/siemens/assets/api/uuid:81640670-6424-4d6d-881c-1654fdce6003/chapter-7-soft-starters.pdf The current is the Class 10 light duty operating current of the selection table. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3RW4457-6BC35"
+type_number = "3RW44"
+description = "SIRIUS 3RW44 soft starter, 780 A (Class 10 rating)"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "soft starter", "3rw44"]
+data = { rated_current_a = 780 }
+sources = { rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens Industrial Controls Product Catalog 2019, soft starter chapter, page 37 of the PDF: https://assets.new.siemens.com/siemens/assets/api/uuid:81640670-6424-4d6d-881c-1654fdce6003/chapter-7-soft-starters.pdf The current is the Class 10 light duty operating current of the selection table. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3RW4465-6BC35"
+type_number = "3RW44"
+description = "SIRIUS 3RW44 soft starter, 970 A (Class 10 rating)"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "soft starter", "3rw44"]
+data = { rated_current_a = 970 }
+sources = { rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens Industrial Controls Product Catalog 2019, soft starter chapter, page 37 of the PDF: https://assets.new.siemens.com/siemens/assets/api/uuid:81640670-6424-4d6d-881c-1654fdce6003/chapter-7-soft-starters.pdf The current is the Class 10 light duty operating current of the selection table. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3RW4466-6BC35"
+type_number = "3RW44"
+description = "SIRIUS 3RW44 soft starter, 1076 A (Class 10 rating)"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "soft starter", "3rw44"]
+data = { rated_current_a = 1076 }
+sources = { rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens Industrial Controls Product Catalog 2019, soft starter chapter, page 37 of the PDF: https://assets.new.siemens.com/siemens/assets/api/uuid:81640670-6424-4d6d-881c-1654fdce6003/chapter-7-soft-starters.pdf The current is the Class 10 light duty operating current of the selection table. No second reader has checked these values: not confirmed." }

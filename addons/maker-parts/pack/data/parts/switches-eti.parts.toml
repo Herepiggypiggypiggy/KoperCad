@@ -1,0 +1,422 @@
+# ETI load break switches CLBS and LBS. Read from the ETI catalogue.
+format = 1
+
+[[part]]
+manufacturer = "ETI"
+order_number = "004661400"
+type_number = "CLBS 16 3P"
+description = "Load break switch CLBS, 3P, 16 A"
+letter_codes = ["Q"]
+keywords = ["switch", "main switch", "load break", "eti", "clbs"]
+data = { rated_current_a = 16, poles = 3 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, rated current and poles read from the ETI building installation equipment catalogue (BIE_ENG), PDF page 455: https://www.etigroup.eu/images/userfiles/en-GB/documents/products/building_industry/BIE_ENG.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ETI"
+order_number = "004661401"
+type_number = "CLBS 25 3P"
+description = "Load break switch CLBS, 3P, 25 A"
+letter_codes = ["Q"]
+keywords = ["switch", "main switch", "load break", "eti", "clbs"]
+data = { rated_current_a = 25, poles = 3 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, rated current and poles read from the ETI building installation equipment catalogue (BIE_ENG), PDF page 455: https://www.etigroup.eu/images/userfiles/en-GB/documents/products/building_industry/BIE_ENG.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ETI"
+order_number = "004661402"
+type_number = "CLBS 40 3P"
+description = "Load break switch CLBS, 3P, 40 A"
+letter_codes = ["Q"]
+keywords = ["switch", "main switch", "load break", "eti", "clbs"]
+data = { rated_current_a = 40, poles = 3 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, rated current and poles read from the ETI building installation equipment catalogue (BIE_ENG), PDF page 455: https://www.etigroup.eu/images/userfiles/en-GB/documents/products/building_industry/BIE_ENG.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ETI"
+order_number = "004661403"
+type_number = "CLBS 63 3P"
+description = "Load break switch CLBS, 3P, 63 A"
+letter_codes = ["Q"]
+keywords = ["switch", "main switch", "load break", "eti", "clbs"]
+data = { rated_current_a = 63, poles = 3 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, rated current and poles read from the ETI building installation equipment catalogue (BIE_ENG), PDF page 455: https://www.etigroup.eu/images/userfiles/en-GB/documents/products/building_industry/BIE_ENG.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ETI"
+order_number = "004661404"
+type_number = "CLBS 80 3P"
+description = "Load break switch CLBS, 3P, 80 A"
+letter_codes = ["Q"]
+keywords = ["switch", "main switch", "load break", "eti", "clbs"]
+data = { rated_current_a = 80, poles = 3 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, rated current and poles read from the ETI building installation equipment catalogue (BIE_ENG), PDF page 455: https://www.etigroup.eu/images/userfiles/en-GB/documents/products/building_industry/BIE_ENG.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ETI"
+order_number = "004661405"
+type_number = "CLBS 100 3P"
+description = "Load break switch CLBS, 3P, 100 A"
+letter_codes = ["Q"]
+keywords = ["switch", "main switch", "load break", "eti", "clbs"]
+data = { rated_current_a = 100, poles = 3 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, rated current and poles read from the ETI building installation equipment catalogue (BIE_ENG), PDF page 455: https://www.etigroup.eu/images/userfiles/en-GB/documents/products/building_industry/BIE_ENG.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ETI"
+order_number = "004661406"
+type_number = "CLBS 125 3P"
+description = "Load break switch CLBS, 3P, 125 A"
+letter_codes = ["Q"]
+keywords = ["switch", "main switch", "load break", "eti", "clbs"]
+data = { rated_current_a = 125, poles = 3 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, rated current and poles read from the ETI building installation equipment catalogue (BIE_ENG), PDF page 455: https://www.etigroup.eu/images/userfiles/en-GB/documents/products/building_industry/BIE_ENG.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ETI"
+order_number = "004661910"
+type_number = "CLBSCD 63 3P"
+description = "Load break switch CLBSCD, 3P, 63 A"
+letter_codes = ["Q"]
+keywords = ["switch", "main switch", "load break", "eti", "clbscd"]
+data = { rated_current_a = 63, poles = 3 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, rated current and poles read from the ETI building installation equipment catalogue (BIE_ENG), PDF page 455: https://www.etigroup.eu/images/userfiles/en-GB/documents/products/building_industry/BIE_ENG.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ETI"
+order_number = "004661911"
+type_number = "CLBSCD 100 3P"
+description = "Load break switch CLBSCD, 3P, 100 A"
+letter_codes = ["Q"]
+keywords = ["switch", "main switch", "load break", "eti", "clbscd"]
+data = { rated_current_a = 100, poles = 3 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, rated current and poles read from the ETI building installation equipment catalogue (BIE_ENG), PDF page 455: https://www.etigroup.eu/images/userfiles/en-GB/documents/products/building_industry/BIE_ENG.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ETI"
+order_number = "004661450"
+type_number = "LBS 160 3P"
+description = "Load break switch LBS, 3P, 160 A"
+letter_codes = ["Q"]
+keywords = ["switch", "main switch", "load break", "eti", "lbs"]
+data = { rated_current_a = 160, poles = 3, rated_voltage_v = 415 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rated_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, rated current and poles read from the ETI building installation equipment catalogue (BIE_ENG), PDF page 464: https://www.etigroup.eu/images/userfiles/en-GB/documents/products/building_industry/BIE_ENG.pdf Rated voltage is the series design voltage in the text. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ETI"
+order_number = "004661451"
+type_number = "LBS 250 3P"
+description = "Load break switch LBS, 3P, 250 A"
+letter_codes = ["Q"]
+keywords = ["switch", "main switch", "load break", "eti", "lbs"]
+data = { rated_current_a = 250, poles = 3, rated_voltage_v = 415 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rated_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, rated current and poles read from the ETI building installation equipment catalogue (BIE_ENG), PDF page 464: https://www.etigroup.eu/images/userfiles/en-GB/documents/products/building_industry/BIE_ENG.pdf Rated voltage is the series design voltage in the text. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ETI"
+order_number = "004661452"
+type_number = "LBS 400 3P"
+description = "Load break switch LBS, 3P, 400 A"
+letter_codes = ["Q"]
+keywords = ["switch", "main switch", "load break", "eti", "lbs"]
+data = { rated_current_a = 400, poles = 3, rated_voltage_v = 415 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rated_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, rated current and poles read from the ETI building installation equipment catalogue (BIE_ENG), PDF page 464: https://www.etigroup.eu/images/userfiles/en-GB/documents/products/building_industry/BIE_ENG.pdf Rated voltage is the series design voltage in the text. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ETI"
+order_number = "004661453"
+type_number = "LBS 630 3P"
+description = "Load break switch LBS, 3P, 630 A"
+letter_codes = ["Q"]
+keywords = ["switch", "main switch", "load break", "eti", "lbs"]
+data = { rated_current_a = 630, poles = 3, rated_voltage_v = 415 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rated_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, rated current and poles read from the ETI building installation equipment catalogue (BIE_ENG), PDF page 464: https://www.etigroup.eu/images/userfiles/en-GB/documents/products/building_industry/BIE_ENG.pdf Rated voltage is the series design voltage in the text. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ETI"
+order_number = "004661454"
+type_number = "LBS 800 3P"
+description = "Load break switch LBS, 3P, 800 A"
+letter_codes = ["Q"]
+keywords = ["switch", "main switch", "load break", "eti", "lbs"]
+data = { rated_current_a = 800, poles = 3, rated_voltage_v = 415 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rated_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, rated current and poles read from the ETI building installation equipment catalogue (BIE_ENG), PDF page 464: https://www.etigroup.eu/images/userfiles/en-GB/documents/products/building_industry/BIE_ENG.pdf Rated voltage is the series design voltage in the text. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ETI"
+order_number = "004661455"
+type_number = "LBS 1000 3P"
+description = "Load break switch LBS, 3P, 1000 A"
+letter_codes = ["Q"]
+keywords = ["switch", "main switch", "load break", "eti", "lbs"]
+data = { rated_current_a = 1000, poles = 3, rated_voltage_v = 415 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rated_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, rated current and poles read from the ETI building installation equipment catalogue (BIE_ENG), PDF page 464: https://www.etigroup.eu/images/userfiles/en-GB/documents/products/building_industry/BIE_ENG.pdf Rated voltage is the series design voltage in the text. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ETI"
+order_number = "004661456"
+type_number = "LBS 1250 3P"
+description = "Load break switch LBS, 3P, 1250 A"
+letter_codes = ["Q"]
+keywords = ["switch", "main switch", "load break", "eti", "lbs"]
+data = { rated_current_a = 1250, poles = 3, rated_voltage_v = 415 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rated_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, rated current and poles read from the ETI building installation equipment catalogue (BIE_ENG), PDF page 464: https://www.etigroup.eu/images/userfiles/en-GB/documents/products/building_industry/BIE_ENG.pdf Rated voltage is the series design voltage in the text. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ETI"
+order_number = "004661457"
+type_number = "LBS 1600 3P"
+description = "Load break switch LBS, 3P, 1600 A"
+letter_codes = ["Q"]
+keywords = ["switch", "main switch", "load break", "eti", "lbs"]
+data = { rated_current_a = 1600, poles = 3, rated_voltage_v = 415 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rated_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, rated current and poles read from the ETI building installation equipment catalogue (BIE_ENG), PDF page 464: https://www.etigroup.eu/images/userfiles/en-GB/documents/products/building_industry/BIE_ENG.pdf Rated voltage is the series design voltage in the text. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ETI"
+order_number = "004661458"
+type_number = "LBS 2000 3P"
+description = "Load break switch LBS, 3P, 2000 A"
+letter_codes = ["Q"]
+keywords = ["switch", "main switch", "load break", "eti", "lbs"]
+data = { rated_current_a = 2000, poles = 3, rated_voltage_v = 415 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rated_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, rated current and poles read from the ETI building installation equipment catalogue (BIE_ENG), PDF page 464: https://www.etigroup.eu/images/userfiles/en-GB/documents/products/building_industry/BIE_ENG.pdf Rated voltage is the series design voltage in the text. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ETI"
+order_number = "004661459"
+type_number = "LBS 2500 3P"
+description = "Load break switch LBS, 3P, 2500 A"
+letter_codes = ["Q"]
+keywords = ["switch", "main switch", "load break", "eti", "lbs"]
+data = { rated_current_a = 2500, poles = 3, rated_voltage_v = 415 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rated_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, rated current and poles read from the ETI building installation equipment catalogue (BIE_ENG), PDF page 464: https://www.etigroup.eu/images/userfiles/en-GB/documents/products/building_industry/BIE_ENG.pdf Rated voltage is the series design voltage in the text. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ETI"
+order_number = "004661460"
+type_number = "LBS 3200 3P"
+description = "Load break switch LBS, 3P, 3200 A"
+letter_codes = ["Q"]
+keywords = ["switch", "main switch", "load break", "eti", "lbs"]
+data = { rated_current_a = 3200, poles = 3, rated_voltage_v = 415 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rated_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, rated current and poles read from the ETI building installation equipment catalogue (BIE_ENG), PDF page 464: https://www.etigroup.eu/images/userfiles/en-GB/documents/products/building_industry/BIE_ENG.pdf Rated voltage is the series design voltage in the text. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ETI"
+order_number = "004661461"
+type_number = "LBS 160 4P"
+description = "Load break switch LBS, 4P, 160 A"
+letter_codes = ["Q"]
+keywords = ["switch", "main switch", "load break", "eti", "lbs"]
+data = { rated_current_a = 160, poles = 4, rated_voltage_v = 415 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rated_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, rated current and poles read from the ETI building installation equipment catalogue (BIE_ENG), PDF page 464: https://www.etigroup.eu/images/userfiles/en-GB/documents/products/building_industry/BIE_ENG.pdf Rated voltage is the series design voltage in the text. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ETI"
+order_number = "004661462"
+type_number = "LBS 250 4P"
+description = "Load break switch LBS, 4P, 250 A"
+letter_codes = ["Q"]
+keywords = ["switch", "main switch", "load break", "eti", "lbs"]
+data = { rated_current_a = 250, poles = 4, rated_voltage_v = 415 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rated_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, rated current and poles read from the ETI building installation equipment catalogue (BIE_ENG), PDF page 464: https://www.etigroup.eu/images/userfiles/en-GB/documents/products/building_industry/BIE_ENG.pdf Rated voltage is the series design voltage in the text. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ETI"
+order_number = "004661463"
+type_number = "LBS 400 4P"
+description = "Load break switch LBS, 4P, 400 A"
+letter_codes = ["Q"]
+keywords = ["switch", "main switch", "load break", "eti", "lbs"]
+data = { rated_current_a = 400, poles = 4, rated_voltage_v = 415 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rated_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, rated current and poles read from the ETI building installation equipment catalogue (BIE_ENG), PDF page 464: https://www.etigroup.eu/images/userfiles/en-GB/documents/products/building_industry/BIE_ENG.pdf Rated voltage is the series design voltage in the text. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ETI"
+order_number = "004661464"
+type_number = "LBS 630 4P"
+description = "Load break switch LBS, 4P, 630 A"
+letter_codes = ["Q"]
+keywords = ["switch", "main switch", "load break", "eti", "lbs"]
+data = { rated_current_a = 630, poles = 4, rated_voltage_v = 415 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rated_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, rated current and poles read from the ETI building installation equipment catalogue (BIE_ENG), PDF page 464: https://www.etigroup.eu/images/userfiles/en-GB/documents/products/building_industry/BIE_ENG.pdf Rated voltage is the series design voltage in the text. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ETI"
+order_number = "004661465"
+type_number = "LBS 800 4P"
+description = "Load break switch LBS, 4P, 800 A"
+letter_codes = ["Q"]
+keywords = ["switch", "main switch", "load break", "eti", "lbs"]
+data = { rated_current_a = 800, poles = 4, rated_voltage_v = 415 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rated_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, rated current and poles read from the ETI building installation equipment catalogue (BIE_ENG), PDF page 464: https://www.etigroup.eu/images/userfiles/en-GB/documents/products/building_industry/BIE_ENG.pdf Rated voltage is the series design voltage in the text. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ETI"
+order_number = "004661466"
+type_number = "LBS 1250 4P"
+description = "Load break switch LBS, 4P, 1250 A"
+letter_codes = ["Q"]
+keywords = ["switch", "main switch", "load break", "eti", "lbs"]
+data = { rated_current_a = 1250, poles = 4, rated_voltage_v = 415 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rated_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, rated current and poles read from the ETI building installation equipment catalogue (BIE_ENG), PDF page 464: https://www.etigroup.eu/images/userfiles/en-GB/documents/products/building_industry/BIE_ENG.pdf Rated voltage is the series design voltage in the text. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ETI"
+order_number = "004661467"
+type_number = "LBS 1600 4P"
+description = "Load break switch LBS, 4P, 1600 A"
+letter_codes = ["Q"]
+keywords = ["switch", "main switch", "load break", "eti", "lbs"]
+data = { rated_current_a = 1600, poles = 4, rated_voltage_v = 415 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rated_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, rated current and poles read from the ETI building installation equipment catalogue (BIE_ENG), PDF page 464: https://www.etigroup.eu/images/userfiles/en-GB/documents/products/building_industry/BIE_ENG.pdf Rated voltage is the series design voltage in the text. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ETI"
+order_number = "004661468"
+type_number = "LBS 2500 4P"
+description = "Load break switch LBS, 4P, 2500 A"
+letter_codes = ["Q"]
+keywords = ["switch", "main switch", "load break", "eti", "lbs"]
+data = { rated_current_a = 2500, poles = 4, rated_voltage_v = 415 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rated_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, rated current and poles read from the ETI building installation equipment catalogue (BIE_ENG), PDF page 464: https://www.etigroup.eu/images/userfiles/en-GB/documents/products/building_industry/BIE_ENG.pdf Rated voltage is the series design voltage in the text. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ETI"
+order_number = "004661469"
+type_number = "LBS 3200 4P"
+description = "Load break switch LBS, 4P, 3200 A"
+letter_codes = ["Q"]
+keywords = ["switch", "main switch", "load break", "eti", "lbs"]
+data = { rated_current_a = 3200, poles = 4, rated_voltage_v = 415 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rated_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, rated current and poles read from the ETI building installation equipment catalogue (BIE_ENG), PDF page 464: https://www.etigroup.eu/images/userfiles/en-GB/documents/products/building_industry/BIE_ENG.pdf Rated voltage is the series design voltage in the text. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ETI"
+order_number = "004661912"
+type_number = "LBSCD 200 3P"
+description = "Load break switch LBSCD, 3P, 200 A"
+letter_codes = ["Q"]
+keywords = ["switch", "main switch", "load break", "eti", "lbscd"]
+data = { rated_current_a = 200, poles = 3, rated_voltage_v = 415 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rated_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, rated current and poles read from the ETI building installation equipment catalogue (BIE_ENG), PDF page 464: https://www.etigroup.eu/images/userfiles/en-GB/documents/products/building_industry/BIE_ENG.pdf Rated voltage is the series design voltage in the text. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ETI"
+order_number = "004661913"
+type_number = "LBSCD 315 3P"
+description = "Load break switch LBSCD, 3P, 315 A"
+letter_codes = ["Q"]
+keywords = ["switch", "main switch", "load break", "eti", "lbscd"]
+data = { rated_current_a = 315, poles = 3, rated_voltage_v = 415 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rated_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, rated current and poles read from the ETI building installation equipment catalogue (BIE_ENG), PDF page 464: https://www.etigroup.eu/images/userfiles/en-GB/documents/products/building_industry/BIE_ENG.pdf Rated voltage is the series design voltage in the text. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ETI"
+order_number = "004661914"
+type_number = "LBSCD 400 3P"
+description = "Load break switch LBSCD, 3P, 400 A"
+letter_codes = ["Q"]
+keywords = ["switch", "main switch", "load break", "eti", "lbscd"]
+data = { rated_current_a = 400, poles = 3, rated_voltage_v = 415 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rated_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, rated current and poles read from the ETI building installation equipment catalogue (BIE_ENG), PDF page 464: https://www.etigroup.eu/images/userfiles/en-GB/documents/products/building_industry/BIE_ENG.pdf Rated voltage is the series design voltage in the text. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ETI"
+order_number = "004661915"
+type_number = "LBSCD 200 4P"
+description = "Load break switch LBSCD, 4P, 200 A"
+letter_codes = ["Q"]
+keywords = ["switch", "main switch", "load break", "eti", "lbscd"]
+data = { rated_current_a = 200, poles = 4, rated_voltage_v = 415 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rated_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, rated current and poles read from the ETI building installation equipment catalogue (BIE_ENG), PDF page 464: https://www.etigroup.eu/images/userfiles/en-GB/documents/products/building_industry/BIE_ENG.pdf Rated voltage is the series design voltage in the text. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ETI"
+order_number = "004661916"
+type_number = "LBSCD 315 4P"
+description = "Load break switch LBSCD, 4P, 315 A"
+letter_codes = ["Q"]
+keywords = ["switch", "main switch", "load break", "eti", "lbscd"]
+data = { rated_current_a = 315, poles = 4, rated_voltage_v = 415 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rated_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, rated current and poles read from the ETI building installation equipment catalogue (BIE_ENG), PDF page 464: https://www.etigroup.eu/images/userfiles/en-GB/documents/products/building_industry/BIE_ENG.pdf Rated voltage is the series design voltage in the text. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ETI"
+order_number = "004661917"
+type_number = "LBSCD 400 4P"
+description = "Load break switch LBSCD, 4P, 400 A"
+letter_codes = ["Q"]
+keywords = ["switch", "main switch", "load break", "eti", "lbscd"]
+data = { rated_current_a = 400, poles = 4, rated_voltage_v = 415 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rated_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, rated current and poles read from the ETI building installation equipment catalogue (BIE_ENG), PDF page 464: https://www.etigroup.eu/images/userfiles/en-GB/documents/products/building_industry/BIE_ENG.pdf Rated voltage is the series design voltage in the text. No second reader has checked these values: not confirmed." }

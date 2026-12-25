@@ -1,0 +1,128 @@
+# Omron NB programmable terminals
+format = 1
+
+[[part]]
+manufacturer = "Omron"
+order_number = "NB3Q-TW00B"
+type_number = "NB3Q-TW00B"
+description = "HMI panel NB3Q-TW00B, 3.5 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "operator", "omron", "nb"]
+data = { display_inch = 3.5, supply_voltage = "24 V DC", cutout_width_mm = 119.0, cutout_height_mm = 93.0, power_consumption_w = 5 }
+sources = { display_inch = "maker_datasheet", supply_voltage = "maker_datasheet", cutout_width_mm = "maker_datasheet", cutout_height_mm = "maker_datasheet", power_consumption_w = "maker_datasheet" }
+dimensions = { width_mm = 129.8, height_mm = 103.8, depth_mm = 52.8 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron NB series data sheet, pages 2 to 5: https://assets.omron.com/m/49748108769ab09b/original/NB-Series-Data-Sheet.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "NB3Q-TW01B"
+type_number = "NB3Q-TW01B"
+description = "HMI panel NB3Q-TW01B, 3.5 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "operator", "omron", "nb"]
+data = { display_inch = 3.5, supply_voltage = "24 V DC", cutout_width_mm = 119.0, cutout_height_mm = 93.0, power_consumption_w = 9 }
+sources = { display_inch = "maker_datasheet", supply_voltage = "maker_datasheet", cutout_width_mm = "maker_datasheet", cutout_height_mm = "maker_datasheet", power_consumption_w = "maker_datasheet" }
+dimensions = { width_mm = 129.8, height_mm = 103.8, depth_mm = 52.8 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron NB series data sheet, pages 2 to 5: https://assets.omron.com/m/49748108769ab09b/original/NB-Series-Data-Sheet.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "NB5Q-TW00B"
+type_number = "NB5Q-TW00B"
+description = "HMI panel NB5Q-TW00B, 5.6 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "operator", "omron", "nb"]
+data = { display_inch = 5.6, supply_voltage = "24 V DC", cutout_width_mm = 172.4, cutout_height_mm = 131.0, power_consumption_w = 6 }
+sources = { display_inch = "maker_datasheet", supply_voltage = "maker_datasheet", cutout_width_mm = "maker_datasheet", cutout_height_mm = "maker_datasheet", power_consumption_w = "maker_datasheet" }
+dimensions = { width_mm = 184, height_mm = 142, depth_mm = 46 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron NB series data sheet, pages 2 to 5: https://assets.omron.com/m/49748108769ab09b/original/NB-Series-Data-Sheet.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "NB5Q-TW01B"
+type_number = "NB5Q-TW01B"
+description = "HMI panel NB5Q-TW01B, 5.6 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "operator", "omron", "nb"]
+data = { display_inch = 5.6, supply_voltage = "24 V DC", cutout_width_mm = 172.4, cutout_height_mm = 131.0, power_consumption_w = 10 }
+sources = { display_inch = "maker_datasheet", supply_voltage = "maker_datasheet", cutout_width_mm = "maker_datasheet", cutout_height_mm = "maker_datasheet", power_consumption_w = "maker_datasheet" }
+dimensions = { width_mm = 184, height_mm = 142, depth_mm = 46 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron NB series data sheet, pages 2 to 5: https://assets.omron.com/m/49748108769ab09b/original/NB-Series-Data-Sheet.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "NB7W-TW00B"
+type_number = "NB7W-TW00B"
+description = "HMI panel NB7W-TW00B, 7 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "operator", "omron", "nb"]
+data = { display_inch = 7, supply_voltage = "24 V DC", cutout_width_mm = 191.0, cutout_height_mm = 137.0, power_consumption_w = 7 }
+sources = { display_inch = "maker_datasheet", supply_voltage = "maker_datasheet", cutout_width_mm = "maker_datasheet", cutout_height_mm = "maker_datasheet", power_consumption_w = "maker_datasheet" }
+dimensions = { width_mm = 202, height_mm = 148, depth_mm = 46 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron NB series data sheet, pages 2 to 5: https://assets.omron.com/m/49748108769ab09b/original/NB-Series-Data-Sheet.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "NB7W-TW01B"
+type_number = "NB7W-TW01B"
+description = "HMI panel NB7W-TW01B, 7 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "operator", "omron", "nb"]
+data = { display_inch = 7, supply_voltage = "24 V DC", cutout_width_mm = 191.0, cutout_height_mm = 137.0, power_consumption_w = 11 }
+sources = { display_inch = "maker_datasheet", supply_voltage = "maker_datasheet", cutout_width_mm = "maker_datasheet", cutout_height_mm = "maker_datasheet", power_consumption_w = "maker_datasheet" }
+dimensions = { width_mm = 202, height_mm = 148, depth_mm = 46 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron NB series data sheet, pages 2 to 5: https://assets.omron.com/m/49748108769ab09b/original/NB-Series-Data-Sheet.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "NB7W-TW10B"
+type_number = "NB7W-TW10B"
+description = "HMI panel NB7W-TW10B, 7 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "operator", "omron", "nb"]
+data = { display_inch = 7, supply_voltage = "24 V DC", cutout_width_mm = 191.0, cutout_height_mm = 137.0, power_consumption_w = 7 }
+sources = { display_inch = "maker_datasheet", supply_voltage = "maker_datasheet", cutout_width_mm = "maker_datasheet", cutout_height_mm = "maker_datasheet", power_consumption_w = "estimated" }
+dimensions = { width_mm = 202, height_mm = 148, depth_mm = 46 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron NB series data sheet, pages 2 to 5: https://assets.omron.com/m/49748108769ab09b/original/NB-Series-Data-Sheet.pdf . The consumption column of the NB7W-TW10B is not clear in the text, so it is estimated. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "NB7W-TW11B"
+type_number = "NB7W-TW11B"
+description = "HMI panel NB7W-TW11B, 7 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "operator", "omron", "nb"]
+data = { display_inch = 7, supply_voltage = "24 V DC", cutout_width_mm = 191.0, cutout_height_mm = 137.0, power_consumption_w = 6 }
+sources = { display_inch = "maker_datasheet", supply_voltage = "maker_datasheet", cutout_width_mm = "maker_datasheet", cutout_height_mm = "maker_datasheet", power_consumption_w = "maker_datasheet" }
+dimensions = { width_mm = 202, height_mm = 148, depth_mm = 46 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron NB series data sheet, pages 2 to 5: https://assets.omron.com/m/49748108769ab09b/original/NB-Series-Data-Sheet.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "NB10W-TW01B"
+type_number = "NB10W-TW01B"
+description = "HMI panel NB10W-TW01B, 10.1 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "operator", "omron", "nb"]
+data = { display_inch = 10.1, supply_voltage = "24 V DC", cutout_width_mm = 258.0, cutout_height_mm = 200.0, power_consumption_w = 14 }
+sources = { display_inch = "maker_datasheet", supply_voltage = "maker_datasheet", cutout_width_mm = "maker_datasheet", cutout_height_mm = "maker_datasheet", power_consumption_w = "maker_datasheet" }
+dimensions = { width_mm = 268.8, height_mm = 210.8, depth_mm = 54.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron NB series data sheet, pages 2 to 5: https://assets.omron.com/m/49748108769ab09b/original/NB-Series-Data-Sheet.pdf . No second reader has checked these values: not confirmed." }

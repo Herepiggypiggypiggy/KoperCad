@@ -1,0 +1,1598 @@
+# ABB CR-P and CR-M pluggable interface relays (without socket). Read from ABB data sheets.
+format = 1
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405600R4000"
+type_number = "CR-P012DC1"
+description = "ABB CR-P plug-in interface relay CR-P012DC1, 1 CO 16 A, coil 12 V DC"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-p"]
+dimensions = { width_mm = 12.7, height_mm = 29.0, depth_mm = 15.7 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 12.0, supply_voltage = "12 V DC", rated_current_a = 16.0, contacts = "1 CO", max_ambient_c = 85.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-P pluggable interface relays, pages 2 (order codes), 6-8 (ratings, size, ambient): https://library.e.abb.com/public/21386f78909eacf8c1257aad00554665/2CDC117001D0204.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405600R1000"
+type_number = "CR-P024DC1"
+description = "ABB CR-P plug-in interface relay CR-P024DC1, 1 CO 16 A, coil 24 V DC"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-p"]
+dimensions = { width_mm = 12.7, height_mm = 29.0, depth_mm = 15.7 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 24.0, supply_voltage = "24 V DC", rated_current_a = 16.0, contacts = "1 CO", max_ambient_c = 85.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-P pluggable interface relays, pages 2 (order codes), 6-8 (ratings, size, ambient): https://library.e.abb.com/public/21386f78909eacf8c1257aad00554665/2CDC117001D0204.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405600R6000"
+type_number = "CR-P048DC1"
+description = "ABB CR-P plug-in interface relay CR-P048DC1, 1 CO 16 A, coil 48 V DC"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-p"]
+dimensions = { width_mm = 12.7, height_mm = 29.0, depth_mm = 15.7 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 48.0, supply_voltage = "48 V DC", rated_current_a = 16.0, contacts = "1 CO", max_ambient_c = 85.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-P pluggable interface relays, pages 2 (order codes), 6-8 (ratings, size, ambient): https://library.e.abb.com/public/21386f78909eacf8c1257aad00554665/2CDC117001D0204.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405600R8000"
+type_number = "CR-P110DC1"
+description = "ABB CR-P plug-in interface relay CR-P110DC1, 1 CO 16 A, coil 110 V DC"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-p"]
+dimensions = { width_mm = 12.7, height_mm = 29.0, depth_mm = 15.7 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 110.0, supply_voltage = "110 V DC", rated_current_a = 16.0, contacts = "1 CO", max_ambient_c = 85.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-P pluggable interface relays, pages 2 (order codes), 6-8 (ratings, size, ambient): https://library.e.abb.com/public/21386f78909eacf8c1257aad00554665/2CDC117001D0204.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405600R0000"
+type_number = "CR-P024AC1"
+description = "ABB CR-P plug-in interface relay CR-P024AC1, 1 CO 16 A, coil 24 V AC"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-p"]
+dimensions = { width_mm = 12.7, height_mm = 29.0, depth_mm = 15.7 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 24.0, supply_voltage = "24 V AC", rated_current_a = 16.0, contacts = "1 CO", max_ambient_c = 70.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-P pluggable interface relays, pages 2 (order codes), 6-8 (ratings, size, ambient): https://library.e.abb.com/public/21386f78909eacf8c1257aad00554665/2CDC117001D0204.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405600R5000"
+type_number = "CR-P048AC1"
+description = "ABB CR-P plug-in interface relay CR-P048AC1, 1 CO 16 A, coil 48 V AC"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-p"]
+dimensions = { width_mm = 12.7, height_mm = 29.0, depth_mm = 15.7 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 48.0, supply_voltage = "48 V AC", rated_current_a = 16.0, contacts = "1 CO", max_ambient_c = 70.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-P pluggable interface relays, pages 2 (order codes), 6-8 (ratings, size, ambient): https://library.e.abb.com/public/21386f78909eacf8c1257aad00554665/2CDC117001D0204.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405600R7000"
+type_number = "CR-P110AC1"
+description = "ABB CR-P plug-in interface relay CR-P110AC1, 1 CO 16 A, coil 110 V AC"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-p"]
+dimensions = { width_mm = 12.7, height_mm = 29.0, depth_mm = 15.7 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 110.0, supply_voltage = "110 V AC", rated_current_a = 16.0, contacts = "1 CO", max_ambient_c = 70.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-P pluggable interface relays, pages 2 (order codes), 6-8 (ratings, size, ambient): https://library.e.abb.com/public/21386f78909eacf8c1257aad00554665/2CDC117001D0204.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405600R2000"
+type_number = "CR-P120AC1"
+description = "ABB CR-P plug-in interface relay CR-P120AC1, 1 CO 16 A, coil 120 V AC"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-p"]
+dimensions = { width_mm = 12.7, height_mm = 29.0, depth_mm = 15.7 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 120.0, supply_voltage = "120 V AC", rated_current_a = 16.0, contacts = "1 CO", max_ambient_c = 70.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-P pluggable interface relays, pages 2 (order codes), 6-8 (ratings, size, ambient): https://library.e.abb.com/public/21386f78909eacf8c1257aad00554665/2CDC117001D0204.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405600R3000"
+type_number = "CR-P230AC1"
+description = "ABB CR-P plug-in interface relay CR-P230AC1, 1 CO 16 A, coil 230 V AC"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-p"]
+dimensions = { width_mm = 12.7, height_mm = 29.0, depth_mm = 15.7 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 230.0, supply_voltage = "230 V AC", rated_current_a = 16.0, contacts = "1 CO", max_ambient_c = 70.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-P pluggable interface relays, pages 2 (order codes), 6-8 (ratings, size, ambient): https://library.e.abb.com/public/21386f78909eacf8c1257aad00554665/2CDC117001D0204.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405601R4000"
+type_number = "CR-P012DC2"
+description = "ABB CR-P plug-in interface relay CR-P012DC2, 2 CO 8 A, coil 12 V DC"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-p"]
+dimensions = { width_mm = 12.7, height_mm = 29.0, depth_mm = 15.7 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 12.0, supply_voltage = "12 V DC", rated_current_a = 8.0, contacts = "2 CO", max_ambient_c = 85.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-P pluggable interface relays, pages 2 (order codes), 6-8 (ratings, size, ambient): https://library.e.abb.com/public/21386f78909eacf8c1257aad00554665/2CDC117001D0204.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405601R1000"
+type_number = "CR-P024DC2"
+description = "ABB CR-P plug-in interface relay CR-P024DC2, 2 CO 8 A, coil 24 V DC"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-p"]
+dimensions = { width_mm = 12.7, height_mm = 29.0, depth_mm = 15.7 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 24.0, supply_voltage = "24 V DC", rated_current_a = 8.0, contacts = "2 CO", max_ambient_c = 85.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-P pluggable interface relays, pages 2 (order codes), 6-8 (ratings, size, ambient): https://library.e.abb.com/public/21386f78909eacf8c1257aad00554665/2CDC117001D0204.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405601R6000"
+type_number = "CR-P048DC2"
+description = "ABB CR-P plug-in interface relay CR-P048DC2, 2 CO 8 A, coil 48 V DC"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-p"]
+dimensions = { width_mm = 12.7, height_mm = 29.0, depth_mm = 15.7 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 48.0, supply_voltage = "48 V DC", rated_current_a = 8.0, contacts = "2 CO", max_ambient_c = 85.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-P pluggable interface relays, pages 2 (order codes), 6-8 (ratings, size, ambient): https://library.e.abb.com/public/21386f78909eacf8c1257aad00554665/2CDC117001D0204.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405601R8000"
+type_number = "CR-P110DC2"
+description = "ABB CR-P plug-in interface relay CR-P110DC2, 2 CO 8 A, coil 110 V DC"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-p"]
+dimensions = { width_mm = 12.7, height_mm = 29.0, depth_mm = 15.7 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 110.0, supply_voltage = "110 V DC", rated_current_a = 8.0, contacts = "2 CO", max_ambient_c = 85.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-P pluggable interface relays, pages 2 (order codes), 6-8 (ratings, size, ambient): https://library.e.abb.com/public/21386f78909eacf8c1257aad00554665/2CDC117001D0204.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405601R0000"
+type_number = "CR-P024AC2"
+description = "ABB CR-P plug-in interface relay CR-P024AC2, 2 CO 8 A, coil 24 V AC"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-p"]
+dimensions = { width_mm = 12.7, height_mm = 29.0, depth_mm = 15.7 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 24.0, supply_voltage = "24 V AC", rated_current_a = 8.0, contacts = "2 CO", max_ambient_c = 70.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-P pluggable interface relays, pages 2 (order codes), 6-8 (ratings, size, ambient): https://library.e.abb.com/public/21386f78909eacf8c1257aad00554665/2CDC117001D0204.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405601R5000"
+type_number = "CR-P048AC2"
+description = "ABB CR-P plug-in interface relay CR-P048AC2, 2 CO 8 A, coil 48 V AC"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-p"]
+dimensions = { width_mm = 12.7, height_mm = 29.0, depth_mm = 15.7 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 48.0, supply_voltage = "48 V AC", rated_current_a = 8.0, contacts = "2 CO", max_ambient_c = 70.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-P pluggable interface relays, pages 2 (order codes), 6-8 (ratings, size, ambient): https://library.e.abb.com/public/21386f78909eacf8c1257aad00554665/2CDC117001D0204.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405601R7000"
+type_number = "CR-P110AC2"
+description = "ABB CR-P plug-in interface relay CR-P110AC2, 2 CO 8 A, coil 110 V AC"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-p"]
+dimensions = { width_mm = 12.7, height_mm = 29.0, depth_mm = 15.7 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 110.0, supply_voltage = "110 V AC", rated_current_a = 8.0, contacts = "2 CO", max_ambient_c = 70.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-P pluggable interface relays, pages 2 (order codes), 6-8 (ratings, size, ambient): https://library.e.abb.com/public/21386f78909eacf8c1257aad00554665/2CDC117001D0204.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405601R2000"
+type_number = "CR-P120AC2"
+description = "ABB CR-P plug-in interface relay CR-P120AC2, 2 CO 8 A, coil 120 V AC"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-p"]
+dimensions = { width_mm = 12.7, height_mm = 29.0, depth_mm = 15.7 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 120.0, supply_voltage = "120 V AC", rated_current_a = 8.0, contacts = "2 CO", max_ambient_c = 70.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-P pluggable interface relays, pages 2 (order codes), 6-8 (ratings, size, ambient): https://library.e.abb.com/public/21386f78909eacf8c1257aad00554665/2CDC117001D0204.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405601R3000"
+type_number = "CR-P230AC2"
+description = "ABB CR-P plug-in interface relay CR-P230AC2, 2 CO 8 A, coil 230 V AC"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-p"]
+dimensions = { width_mm = 12.7, height_mm = 29.0, depth_mm = 15.7 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 230.0, supply_voltage = "230 V AC", rated_current_a = 8.0, contacts = "2 CO", max_ambient_c = 70.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-P pluggable interface relays, pages 2 (order codes), 6-8 (ratings, size, ambient): https://library.e.abb.com/public/21386f78909eacf8c1257aad00554665/2CDC117001D0204.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405606R1000"
+type_number = "CR-P024DC2G"
+description = "ABB CR-P plug-in interface relay CR-P024DC2G, 2 CO 8 A, coil 24 V DC, gold contacts"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-p"]
+dimensions = { width_mm = 12.7, height_mm = 29.0, depth_mm = 15.7 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 24.0, supply_voltage = "24 V DC", rated_current_a = 8.0, contacts = "2 CO", max_ambient_c = 85.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-P pluggable interface relays, pages 2 (order codes), 6-8 (ratings, size, ambient): https://library.e.abb.com/public/21386f78909eacf8c1257aad00554665/2CDC117001D0204.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405606R0000"
+type_number = "CR-P024AC2G"
+description = "ABB CR-P plug-in interface relay CR-P024AC2G, 2 CO 8 A, coil 24 V AC, gold contacts"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-p"]
+dimensions = { width_mm = 12.7, height_mm = 29.0, depth_mm = 15.7 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 24.0, supply_voltage = "24 V AC", rated_current_a = 8.0, contacts = "2 CO", max_ambient_c = 70.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-P pluggable interface relays, pages 2 (order codes), 6-8 (ratings, size, ambient): https://library.e.abb.com/public/21386f78909eacf8c1257aad00554665/2CDC117001D0204.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405606R7000"
+type_number = "CR-P110AC2G"
+description = "ABB CR-P plug-in interface relay CR-P110AC2G, 2 CO 8 A, coil 110 V AC, gold contacts"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-p"]
+dimensions = { width_mm = 12.7, height_mm = 29.0, depth_mm = 15.7 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 110.0, supply_voltage = "110 V AC", rated_current_a = 8.0, contacts = "2 CO", max_ambient_c = 70.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-P pluggable interface relays, pages 2 (order codes), 6-8 (ratings, size, ambient): https://library.e.abb.com/public/21386f78909eacf8c1257aad00554665/2CDC117001D0204.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405606R3000"
+type_number = "CR-P230AC2G"
+description = "ABB CR-P plug-in interface relay CR-P230AC2G, 2 CO 8 A, coil 230 V AC, gold contacts"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-p"]
+dimensions = { width_mm = 12.7, height_mm = 29.0, depth_mm = 15.7 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 230.0, supply_voltage = "230 V AC", rated_current_a = 8.0, contacts = "2 CO", max_ambient_c = 70.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-P pluggable interface relays, pages 2 (order codes), 6-8 (ratings, size, ambient): https://library.e.abb.com/public/21386f78909eacf8c1257aad00554665/2CDC117001D0204.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405611R4000"
+type_number = "CR-M012DC2"
+description = "ABB CR-M plug-in interface relay CR-M012DC2, 2 CO 12 A, coil 12 V DC"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 12.0, supply_voltage = "12 V DC", rated_current_a = 12.0, contacts = "2 CO", max_ambient_c = 70.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405611R1000"
+type_number = "CR-M024DC2"
+description = "ABB CR-M plug-in interface relay CR-M024DC2, 2 CO 12 A, coil 24 V DC"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 24.0, supply_voltage = "24 V DC", rated_current_a = 12.0, contacts = "2 CO", max_ambient_c = 70.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405611R6000"
+type_number = "CR-M048DC2"
+description = "ABB CR-M plug-in interface relay CR-M048DC2, 2 CO 12 A, coil 48 V DC"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 48.0, supply_voltage = "48 V DC", rated_current_a = 12.0, contacts = "2 CO", max_ambient_c = 70.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405611R4200"
+type_number = "CR-M060DC2"
+description = "ABB CR-M plug-in interface relay CR-M060DC2, 2 CO 12 A, coil 60 V DC"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 60.0, supply_voltage = "60 V DC", rated_current_a = 12.0, contacts = "2 CO", max_ambient_c = 70.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405611R8000"
+type_number = "CR-M110DC2"
+description = "ABB CR-M plug-in interface relay CR-M110DC2, 2 CO 12 A, coil 110 V DC"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 110.0, supply_voltage = "110 V DC", rated_current_a = 12.0, contacts = "2 CO", max_ambient_c = 70.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405611R8200"
+type_number = "CR-M125DC2"
+description = "ABB CR-M plug-in interface relay CR-M125DC2, 2 CO 12 A, coil 125 V DC"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 125.0, supply_voltage = "125 V DC", rated_current_a = 12.0, contacts = "2 CO", max_ambient_c = 70.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405611R9000"
+type_number = "CR-M220DC2"
+description = "ABB CR-M plug-in interface relay CR-M220DC2, 2 CO 12 A, coil 220 V DC"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 220.0, supply_voltage = "220 V DC", rated_current_a = 12.0, contacts = "2 CO", max_ambient_c = 70.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405611R0000"
+type_number = "CR-M024AC2"
+description = "ABB CR-M plug-in interface relay CR-M024AC2, 2 CO 12 A, coil 24 V AC"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 24.0, supply_voltage = "24 V AC", rated_current_a = 12.0, contacts = "2 CO", max_ambient_c = 55.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405611R5000"
+type_number = "CR-M048AC2"
+description = "ABB CR-M plug-in interface relay CR-M048AC2, 2 CO 12 A, coil 48 V AC"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 48.0, supply_voltage = "48 V AC", rated_current_a = 12.0, contacts = "2 CO", max_ambient_c = 55.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405611R7000"
+type_number = "CR-M110AC2"
+description = "ABB CR-M plug-in interface relay CR-M110AC2, 2 CO 12 A, coil 110 V AC"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 110.0, supply_voltage = "110 V AC", rated_current_a = 12.0, contacts = "2 CO", max_ambient_c = 55.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405611R2000"
+type_number = "CR-M120AC2"
+description = "ABB CR-M plug-in interface relay CR-M120AC2, 2 CO 12 A, coil 120 V AC"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 120.0, supply_voltage = "120 V AC", rated_current_a = 12.0, contacts = "2 CO", max_ambient_c = 55.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405611R3000"
+type_number = "CR-M230AC2"
+description = "ABB CR-M plug-in interface relay CR-M230AC2, 2 CO 12 A, coil 230 V AC"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 230.0, supply_voltage = "230 V AC", rated_current_a = 12.0, contacts = "2 CO", max_ambient_c = 55.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405612R4000"
+type_number = "CR-M012DC3"
+description = "ABB CR-M plug-in interface relay CR-M012DC3, 3 CO 10 A, coil 12 V DC"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 12.0, supply_voltage = "12 V DC", rated_current_a = 10.0, contacts = "3 CO", max_ambient_c = 70.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405612R1000"
+type_number = "CR-M024DC3"
+description = "ABB CR-M plug-in interface relay CR-M024DC3, 3 CO 10 A, coil 24 V DC"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 24.0, supply_voltage = "24 V DC", rated_current_a = 10.0, contacts = "3 CO", max_ambient_c = 70.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405612R6000"
+type_number = "CR-M048DC3"
+description = "ABB CR-M plug-in interface relay CR-M048DC3, 3 CO 10 A, coil 48 V DC"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 48.0, supply_voltage = "48 V DC", rated_current_a = 10.0, contacts = "3 CO", max_ambient_c = 70.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405612R4200"
+type_number = "CR-M060DC3"
+description = "ABB CR-M plug-in interface relay CR-M060DC3, 3 CO 10 A, coil 60 V DC"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 60.0, supply_voltage = "60 V DC", rated_current_a = 10.0, contacts = "3 CO", max_ambient_c = 70.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405612R8000"
+type_number = "CR-M110DC3"
+description = "ABB CR-M plug-in interface relay CR-M110DC3, 3 CO 10 A, coil 110 V DC"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 110.0, supply_voltage = "110 V DC", rated_current_a = 10.0, contacts = "3 CO", max_ambient_c = 70.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405612R8200"
+type_number = "CR-M125DC3"
+description = "ABB CR-M plug-in interface relay CR-M125DC3, 3 CO 10 A, coil 125 V DC"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 125.0, supply_voltage = "125 V DC", rated_current_a = 10.0, contacts = "3 CO", max_ambient_c = 70.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405612R9000"
+type_number = "CR-M220DC3"
+description = "ABB CR-M plug-in interface relay CR-M220DC3, 3 CO 10 A, coil 220 V DC"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 220.0, supply_voltage = "220 V DC", rated_current_a = 10.0, contacts = "3 CO", max_ambient_c = 70.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405612R0000"
+type_number = "CR-M024AC3"
+description = "ABB CR-M plug-in interface relay CR-M024AC3, 3 CO 10 A, coil 24 V AC"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 24.0, supply_voltage = "24 V AC", rated_current_a = 10.0, contacts = "3 CO", max_ambient_c = 55.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405612R5000"
+type_number = "CR-M048AC3"
+description = "ABB CR-M plug-in interface relay CR-M048AC3, 3 CO 10 A, coil 48 V AC"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 48.0, supply_voltage = "48 V AC", rated_current_a = 10.0, contacts = "3 CO", max_ambient_c = 55.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405612R5200"
+type_number = "CR-M060AC3"
+description = "ABB CR-M plug-in interface relay CR-M060AC3, 3 CO 10 A, coil 60 V AC"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 60.0, supply_voltage = "60 V AC", rated_current_a = 10.0, contacts = "3 CO", max_ambient_c = 55.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405612R7000"
+type_number = "CR-M110AC3"
+description = "ABB CR-M plug-in interface relay CR-M110AC3, 3 CO 10 A, coil 110 V AC"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 110.0, supply_voltage = "110 V AC", rated_current_a = 10.0, contacts = "3 CO", max_ambient_c = 55.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405612R2000"
+type_number = "CR-M120AC3"
+description = "ABB CR-M plug-in interface relay CR-M120AC3, 3 CO 10 A, coil 120 V AC"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 120.0, supply_voltage = "120 V AC", rated_current_a = 10.0, contacts = "3 CO", max_ambient_c = 55.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405612R3000"
+type_number = "CR-M230AC3"
+description = "ABB CR-M plug-in interface relay CR-M230AC3, 3 CO 10 A, coil 230 V AC"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 230.0, supply_voltage = "230 V AC", rated_current_a = 10.0, contacts = "3 CO", max_ambient_c = 55.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405613R4000"
+type_number = "CR-M012DC4"
+description = "ABB CR-M plug-in interface relay CR-M012DC4, 4 CO 6 A, coil 12 V DC"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 12.0, supply_voltage = "12 V DC", rated_current_a = 6.0, contacts = "4 CO", max_ambient_c = 70.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405613R1000"
+type_number = "CR-M024DC4"
+description = "ABB CR-M plug-in interface relay CR-M024DC4, 4 CO 6 A, coil 24 V DC"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 24.0, supply_voltage = "24 V DC", rated_current_a = 6.0, contacts = "4 CO", max_ambient_c = 70.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405613R6000"
+type_number = "CR-M048DC4"
+description = "ABB CR-M plug-in interface relay CR-M048DC4, 4 CO 6 A, coil 48 V DC"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 48.0, supply_voltage = "48 V DC", rated_current_a = 6.0, contacts = "4 CO", max_ambient_c = 70.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405613R4200"
+type_number = "CR-M060DC4"
+description = "ABB CR-M plug-in interface relay CR-M060DC4, 4 CO 6 A, coil 60 V DC"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 60.0, supply_voltage = "60 V DC", rated_current_a = 6.0, contacts = "4 CO", max_ambient_c = 70.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405613R8000"
+type_number = "CR-M110DC4"
+description = "ABB CR-M plug-in interface relay CR-M110DC4, 4 CO 6 A, coil 110 V DC"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 110.0, supply_voltage = "110 V DC", rated_current_a = 6.0, contacts = "4 CO", max_ambient_c = 70.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405613R8200"
+type_number = "CR-M125DC4"
+description = "ABB CR-M plug-in interface relay CR-M125DC4, 4 CO 6 A, coil 125 V DC"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 125.0, supply_voltage = "125 V DC", rated_current_a = 6.0, contacts = "4 CO", max_ambient_c = 70.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405613R9000"
+type_number = "CR-M220DC4"
+description = "ABB CR-M plug-in interface relay CR-M220DC4, 4 CO 6 A, coil 220 V DC"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 220.0, supply_voltage = "220 V DC", rated_current_a = 6.0, contacts = "4 CO", max_ambient_c = 70.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405613R0000"
+type_number = "CR-M024AC4"
+description = "ABB CR-M plug-in interface relay CR-M024AC4, 4 CO 6 A, coil 24 V AC"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 24.0, supply_voltage = "24 V AC", rated_current_a = 6.0, contacts = "4 CO", max_ambient_c = 55.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405613R5000"
+type_number = "CR-M048AC4"
+description = "ABB CR-M plug-in interface relay CR-M048AC4, 4 CO 6 A, coil 48 V AC"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 48.0, supply_voltage = "48 V AC", rated_current_a = 6.0, contacts = "4 CO", max_ambient_c = 55.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405613R7000"
+type_number = "CR-M110AC4"
+description = "ABB CR-M plug-in interface relay CR-M110AC4, 4 CO 6 A, coil 110 V AC"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 110.0, supply_voltage = "110 V AC", rated_current_a = 6.0, contacts = "4 CO", max_ambient_c = 55.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405613R2000"
+type_number = "CR-M120AC4"
+description = "ABB CR-M plug-in interface relay CR-M120AC4, 4 CO 6 A, coil 120 V AC"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 120.0, supply_voltage = "120 V AC", rated_current_a = 6.0, contacts = "4 CO", max_ambient_c = 55.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405613R3000"
+type_number = "CR-M230AC4"
+description = "ABB CR-M plug-in interface relay CR-M230AC4, 4 CO 6 A, coil 230 V AC"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 230.0, supply_voltage = "230 V AC", rated_current_a = 6.0, contacts = "4 CO", max_ambient_c = 55.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405611R4100"
+type_number = "CR-M012DC2L"
+description = "ABB CR-M plug-in interface relay CR-M012DC2L, 2 CO 12 A, coil 12 V DC, LED"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 12.0, supply_voltage = "12 V DC", rated_current_a = 12.0, contacts = "2 CO", max_ambient_c = 70.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405611R1100"
+type_number = "CR-M024DC2L"
+description = "ABB CR-M plug-in interface relay CR-M024DC2L, 2 CO 12 A, coil 24 V DC, LED"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 24.0, supply_voltage = "24 V DC", rated_current_a = 12.0, contacts = "2 CO", max_ambient_c = 70.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405611R6100"
+type_number = "CR-M048DC2L"
+description = "ABB CR-M plug-in interface relay CR-M048DC2L, 2 CO 12 A, coil 48 V DC, LED"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 48.0, supply_voltage = "48 V DC", rated_current_a = 12.0, contacts = "2 CO", max_ambient_c = 70.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405611R4300"
+type_number = "CR-M060DC2L"
+description = "ABB CR-M plug-in interface relay CR-M060DC2L, 2 CO 12 A, coil 60 V DC, LED"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 60.0, supply_voltage = "60 V DC", rated_current_a = 12.0, contacts = "2 CO", max_ambient_c = 70.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405611R8100"
+type_number = "CR-M110DC2L"
+description = "ABB CR-M plug-in interface relay CR-M110DC2L, 2 CO 12 A, coil 110 V DC, LED"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 110.0, supply_voltage = "110 V DC", rated_current_a = 12.0, contacts = "2 CO", max_ambient_c = 70.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405611R8300"
+type_number = "CR-M125DC2L"
+description = "ABB CR-M plug-in interface relay CR-M125DC2L, 2 CO 12 A, coil 125 V DC, LED"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 125.0, supply_voltage = "125 V DC", rated_current_a = 12.0, contacts = "2 CO", max_ambient_c = 70.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405611R9100"
+type_number = "CR-M220DC2L"
+description = "ABB CR-M plug-in interface relay CR-M220DC2L, 2 CO 12 A, coil 220 V DC, LED"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 220.0, supply_voltage = "220 V DC", rated_current_a = 12.0, contacts = "2 CO", max_ambient_c = 70.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405611R0100"
+type_number = "CR-M024AC2L"
+description = "ABB CR-M plug-in interface relay CR-M024AC2L, 2 CO 12 A, coil 24 V AC, LED"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 24.0, supply_voltage = "24 V AC", rated_current_a = 12.0, contacts = "2 CO", max_ambient_c = 55.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405611R5100"
+type_number = "CR-M048AC2L"
+description = "ABB CR-M plug-in interface relay CR-M048AC2L, 2 CO 12 A, coil 48 V AC, LED"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 48.0, supply_voltage = "48 V AC", rated_current_a = 12.0, contacts = "2 CO", max_ambient_c = 55.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405611R7100"
+type_number = "CR-M110AC2L"
+description = "ABB CR-M plug-in interface relay CR-M110AC2L, 2 CO 12 A, coil 110 V AC, LED"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 110.0, supply_voltage = "110 V AC", rated_current_a = 12.0, contacts = "2 CO", max_ambient_c = 55.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405611R2100"
+type_number = "CR-M120AC2L"
+description = "ABB CR-M plug-in interface relay CR-M120AC2L, 2 CO 12 A, coil 120 V AC, LED"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 120.0, supply_voltage = "120 V AC", rated_current_a = 12.0, contacts = "2 CO", max_ambient_c = 55.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405611R3100"
+type_number = "CR-M230AC2L"
+description = "ABB CR-M plug-in interface relay CR-M230AC2L, 2 CO 12 A, coil 230 V AC, LED"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 230.0, supply_voltage = "230 V AC", rated_current_a = 12.0, contacts = "2 CO", max_ambient_c = 55.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405612R4100"
+type_number = "CR-M012DC3L"
+description = "ABB CR-M plug-in interface relay CR-M012DC3L, 3 CO 10 A, coil 12 V DC, LED"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 12.0, supply_voltage = "12 V DC", rated_current_a = 10.0, contacts = "3 CO", max_ambient_c = 70.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405612R1100"
+type_number = "CR-M024DC3L"
+description = "ABB CR-M plug-in interface relay CR-M024DC3L, 3 CO 10 A, coil 24 V DC, LED"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 24.0, supply_voltage = "24 V DC", rated_current_a = 10.0, contacts = "3 CO", max_ambient_c = 70.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405612R6100"
+type_number = "CR-M048DC3L"
+description = "ABB CR-M plug-in interface relay CR-M048DC3L, 3 CO 10 A, coil 48 V DC, LED"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 48.0, supply_voltage = "48 V DC", rated_current_a = 10.0, contacts = "3 CO", max_ambient_c = 70.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405612R4300"
+type_number = "CR-M060DC3L"
+description = "ABB CR-M plug-in interface relay CR-M060DC3L, 3 CO 10 A, coil 60 V DC, LED"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 60.0, supply_voltage = "60 V DC", rated_current_a = 10.0, contacts = "3 CO", max_ambient_c = 70.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405612R8100"
+type_number = "CR-M110DC3L"
+description = "ABB CR-M plug-in interface relay CR-M110DC3L, 3 CO 10 A, coil 110 V DC, LED"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 110.0, supply_voltage = "110 V DC", rated_current_a = 10.0, contacts = "3 CO", max_ambient_c = 70.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405612R8300"
+type_number = "CR-M125DC3L"
+description = "ABB CR-M plug-in interface relay CR-M125DC3L, 3 CO 10 A, coil 125 V DC, LED"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 125.0, supply_voltage = "125 V DC", rated_current_a = 10.0, contacts = "3 CO", max_ambient_c = 70.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405612R9100"
+type_number = "CR-M220DC3L"
+description = "ABB CR-M plug-in interface relay CR-M220DC3L, 3 CO 10 A, coil 220 V DC, LED"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 220.0, supply_voltage = "220 V DC", rated_current_a = 10.0, contacts = "3 CO", max_ambient_c = 70.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405612R0100"
+type_number = "CR-M024AC3L"
+description = "ABB CR-M plug-in interface relay CR-M024AC3L, 3 CO 10 A, coil 24 V AC, LED"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 24.0, supply_voltage = "24 V AC", rated_current_a = 10.0, contacts = "3 CO", max_ambient_c = 55.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405612R5100"
+type_number = "CR-M048AC3L"
+description = "ABB CR-M plug-in interface relay CR-M048AC3L, 3 CO 10 A, coil 48 V AC, LED"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 48.0, supply_voltage = "48 V AC", rated_current_a = 10.0, contacts = "3 CO", max_ambient_c = 55.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405612R7100"
+type_number = "CR-M110AC3L"
+description = "ABB CR-M plug-in interface relay CR-M110AC3L, 3 CO 10 A, coil 110 V AC, LED"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 110.0, supply_voltage = "110 V AC", rated_current_a = 10.0, contacts = "3 CO", max_ambient_c = 55.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405612R2100"
+type_number = "CR-M120AC3L"
+description = "ABB CR-M plug-in interface relay CR-M120AC3L, 3 CO 10 A, coil 120 V AC, LED"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 120.0, supply_voltage = "120 V AC", rated_current_a = 10.0, contacts = "3 CO", max_ambient_c = 55.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405612R3100"
+type_number = "CR-M230AC3L"
+description = "ABB CR-M plug-in interface relay CR-M230AC3L, 3 CO 10 A, coil 230 V AC, LED"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 230.0, supply_voltage = "230 V AC", rated_current_a = 10.0, contacts = "3 CO", max_ambient_c = 55.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405613R4100"
+type_number = "CR-M012DC4L"
+description = "ABB CR-M plug-in interface relay CR-M012DC4L, 4 CO 6 A, coil 12 V DC, LED"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 12.0, supply_voltage = "12 V DC", rated_current_a = 6.0, contacts = "4 CO", max_ambient_c = 70.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405613R1100"
+type_number = "CR-M024DC4L"
+description = "ABB CR-M plug-in interface relay CR-M024DC4L, 4 CO 6 A, coil 24 V DC, LED"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 24.0, supply_voltage = "24 V DC", rated_current_a = 6.0, contacts = "4 CO", max_ambient_c = 70.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405613R6100"
+type_number = "CR-M048DC4L"
+description = "ABB CR-M plug-in interface relay CR-M048DC4L, 4 CO 6 A, coil 48 V DC, LED"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 48.0, supply_voltage = "48 V DC", rated_current_a = 6.0, contacts = "4 CO", max_ambient_c = 70.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405613R4300"
+type_number = "CR-M060DC4L"
+description = "ABB CR-M plug-in interface relay CR-M060DC4L, 4 CO 6 A, coil 60 V DC, LED"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 60.0, supply_voltage = "60 V DC", rated_current_a = 6.0, contacts = "4 CO", max_ambient_c = 70.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405613R8100"
+type_number = "CR-M110DC4L"
+description = "ABB CR-M plug-in interface relay CR-M110DC4L, 4 CO 6 A, coil 110 V DC, LED"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 110.0, supply_voltage = "110 V DC", rated_current_a = 6.0, contacts = "4 CO", max_ambient_c = 70.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405613R8300"
+type_number = "CR-M125DC4L"
+description = "ABB CR-M plug-in interface relay CR-M125DC4L, 4 CO 6 A, coil 125 V DC, LED"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 125.0, supply_voltage = "125 V DC", rated_current_a = 6.0, contacts = "4 CO", max_ambient_c = 70.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405613R9100"
+type_number = "CR-M220DC4L"
+description = "ABB CR-M plug-in interface relay CR-M220DC4L, 4 CO 6 A, coil 220 V DC, LED"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 220.0, supply_voltage = "220 V DC", rated_current_a = 6.0, contacts = "4 CO", max_ambient_c = 70.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405613R0100"
+type_number = "CR-M024AC4L"
+description = "ABB CR-M plug-in interface relay CR-M024AC4L, 4 CO 6 A, coil 24 V AC, LED"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 24.0, supply_voltage = "24 V AC", rated_current_a = 6.0, contacts = "4 CO", max_ambient_c = 55.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405613R5100"
+type_number = "CR-M048AC4L"
+description = "ABB CR-M plug-in interface relay CR-M048AC4L, 4 CO 6 A, coil 48 V AC, LED"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 48.0, supply_voltage = "48 V AC", rated_current_a = 6.0, contacts = "4 CO", max_ambient_c = 55.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405613R7100"
+type_number = "CR-M110AC4L"
+description = "ABB CR-M plug-in interface relay CR-M110AC4L, 4 CO 6 A, coil 110 V AC, LED"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 110.0, supply_voltage = "110 V AC", rated_current_a = 6.0, contacts = "4 CO", max_ambient_c = 55.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405613R2100"
+type_number = "CR-M120AC4L"
+description = "ABB CR-M plug-in interface relay CR-M120AC4L, 4 CO 6 A, coil 120 V AC, LED"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 120.0, supply_voltage = "120 V AC", rated_current_a = 6.0, contacts = "4 CO", max_ambient_c = 55.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405613R3100"
+type_number = "CR-M230AC4L"
+description = "ABB CR-M plug-in interface relay CR-M230AC4L, 4 CO 6 A, coil 230 V AC, LED"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 230.0, supply_voltage = "230 V AC", rated_current_a = 6.0, contacts = "4 CO", max_ambient_c = 55.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405614R1100"
+type_number = "CR-M024DC4LD"
+description = "ABB CR-M plug-in interface relay CR-M024DC4LD, 4 CO 6 A, coil 24 V DC, LED, free wheeling diode"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 24.0, supply_voltage = "24 V DC", rated_current_a = 6.0, contacts = "4 CO", max_ambient_c = 70.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405618R1000"
+type_number = "CR-M024DC4G"
+description = "ABB CR-M plug-in interface relay CR-M024DC4G, 4 CO 6 A, coil 24 V DC, gold contacts"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 24.0, supply_voltage = "24 V DC", rated_current_a = 6.0, contacts = "4 CO", max_ambient_c = 70.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405618R0000"
+type_number = "CR-M024AC4G"
+description = "ABB CR-M plug-in interface relay CR-M024AC4G, 4 CO 6 A, coil 24 V AC, gold contacts"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 24.0, supply_voltage = "24 V AC", rated_current_a = 6.0, contacts = "4 CO", max_ambient_c = 55.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405618R7000"
+type_number = "CR-M110AC4G"
+description = "ABB CR-M plug-in interface relay CR-M110AC4G, 4 CO 6 A, coil 110 V AC, gold contacts"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 110.0, supply_voltage = "110 V AC", rated_current_a = 6.0, contacts = "4 CO", max_ambient_c = 55.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405618R3000"
+type_number = "CR-M230AC4G"
+description = "ABB CR-M plug-in interface relay CR-M230AC4G, 4 CO 6 A, coil 230 V AC, gold contacts"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 230.0, supply_voltage = "230 V AC", rated_current_a = 6.0, contacts = "4 CO", max_ambient_c = 55.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405618R4100"
+type_number = "CR-M012DC4LG"
+description = "ABB CR-M plug-in interface relay CR-M012DC4LG, 4 CO 6 A, coil 12 V DC, LED, gold contacts"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 12.0, supply_voltage = "12 V DC", rated_current_a = 6.0, contacts = "4 CO", max_ambient_c = 70.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405618R1100"
+type_number = "CR-M024DC4LG"
+description = "ABB CR-M plug-in interface relay CR-M024DC4LG, 4 CO 6 A, coil 24 V DC, LED, gold contacts"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 24.0, supply_voltage = "24 V DC", rated_current_a = 6.0, contacts = "4 CO", max_ambient_c = 70.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405618R6100"
+type_number = "CR-M048DC4LG"
+description = "ABB CR-M plug-in interface relay CR-M048DC4LG, 4 CO 6 A, coil 48 V DC, LED, gold contacts"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 48.0, supply_voltage = "48 V DC", rated_current_a = 6.0, contacts = "4 CO", max_ambient_c = 70.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405618R4300"
+type_number = "CR-M060DC4LG"
+description = "ABB CR-M plug-in interface relay CR-M060DC4LG, 4 CO 6 A, coil 60 V DC, LED, gold contacts"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 60.0, supply_voltage = "60 V DC", rated_current_a = 6.0, contacts = "4 CO", max_ambient_c = 70.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405618R8100"
+type_number = "CR-M110DC4LG"
+description = "ABB CR-M plug-in interface relay CR-M110DC4LG, 4 CO 6 A, coil 110 V DC, LED, gold contacts"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 110.0, supply_voltage = "110 V DC", rated_current_a = 6.0, contacts = "4 CO", max_ambient_c = 70.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405618R8300"
+type_number = "CR-M125DC4LG"
+description = "ABB CR-M plug-in interface relay CR-M125DC4LG, 4 CO 6 A, coil 125 V DC, LED, gold contacts"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 125.0, supply_voltage = "125 V DC", rated_current_a = 6.0, contacts = "4 CO", max_ambient_c = 70.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405618R9100"
+type_number = "CR-M220DC4LG"
+description = "ABB CR-M plug-in interface relay CR-M220DC4LG, 4 CO 6 A, coil 220 V DC, LED, gold contacts"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 220.0, supply_voltage = "220 V DC", rated_current_a = 6.0, contacts = "4 CO", max_ambient_c = 70.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405618R0100"
+type_number = "CR-M024AC4LG"
+description = "ABB CR-M plug-in interface relay CR-M024AC4LG, 4 CO 6 A, coil 24 V AC, LED, gold contacts"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 24.0, supply_voltage = "24 V AC", rated_current_a = 6.0, contacts = "4 CO", max_ambient_c = 55.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405618R5100"
+type_number = "CR-M048AC4LG"
+description = "ABB CR-M plug-in interface relay CR-M048AC4LG, 4 CO 6 A, coil 48 V AC, LED, gold contacts"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 48.0, supply_voltage = "48 V AC", rated_current_a = 6.0, contacts = "4 CO", max_ambient_c = 55.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405618R7100"
+type_number = "CR-M110AC4LG"
+description = "ABB CR-M plug-in interface relay CR-M110AC4LG, 4 CO 6 A, coil 110 V AC, LED, gold contacts"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 110.0, supply_voltage = "110 V AC", rated_current_a = 6.0, contacts = "4 CO", max_ambient_c = 55.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405618R2100"
+type_number = "CR-M120AC4LG"
+description = "ABB CR-M plug-in interface relay CR-M120AC4LG, 4 CO 6 A, coil 120 V AC, LED, gold contacts"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 120.0, supply_voltage = "120 V AC", rated_current_a = 6.0, contacts = "4 CO", max_ambient_c = 55.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405618R3100"
+type_number = "CR-M230AC4LG"
+description = "ABB CR-M plug-in interface relay CR-M230AC4LG, 4 CO 6 A, coil 230 V AC, LED, gold contacts"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 230.0, supply_voltage = "230 V AC", rated_current_a = 6.0, contacts = "4 CO", max_ambient_c = 55.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405618R4400"
+type_number = "CR-M012DC4LDG"
+description = "ABB CR-M plug-in interface relay CR-M012DC4LDG, 4 CO 6 A, coil 12 V DC, LED, free wheeling diode, gold contacts"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 12.0, supply_voltage = "12 V DC", rated_current_a = 6.0, contacts = "4 CO", max_ambient_c = 70.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SVR405618R1400"
+type_number = "CR-M024DC4LDG"
+description = "ABB CR-M plug-in interface relay CR-M024DC4LDG, 4 CO 6 A, coil 24 V DC, LED, free wheeling diode, gold contacts"
+letter_codes = ["K"]
+keywords = ["relay", "interface relay", "abb", "cr-m"]
+dimensions = { width_mm = 21.2, height_mm = 27.5, depth_mm = 35.6 }
+dimensions_source = "maker_datasheet"
+data = { coil_voltage_v = 24.0, supply_voltage = "24 V DC", rated_current_a = 6.0, contacts = "4 CO", max_ambient_c = 70.0 }
+sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB data sheet of the CR-M pluggable interface relays, pages 2-4 (order codes), 7-9 (ratings, size, ambient): https://library.e.abb.com/public/6db68569dccfb0fec1257a3d002fa4ad/2CDC117002D0205.pdf Size is of the relay without socket. No second reader has checked these values: not confirmed." }

@@ -1,0 +1,986 @@
+# Schneider Electric Harmony XVU and XVB signal tower units. Read from the maker's catalogues.
+format = 1
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVUC23"
+type_number = "XVUC23"
+description = "Harmony XVU tower light unit XVUC23, green, 24 V"
+letter_codes = ["P"]
+keywords = ["signal tower", "tower light", "schneider", "harmony", "xvu"]
+data = { supply_voltage = "24 V", colour = "Green", power_w = 2.5 }
+sources = { supply_voltage = "maker_datasheet", colour = "maker_datasheet", power_w = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Harmony XVU catalogue (DIA5ED2130407EN), PDF page 13: https://download.schneider-electric.com/files?p_Doc_Ref=DIA5ED2130407EN&target=new . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVUC24"
+type_number = "XVUC24"
+description = "Harmony XVU tower light unit XVUC24, red, 24 V"
+letter_codes = ["P"]
+keywords = ["signal tower", "tower light", "schneider", "harmony", "xvu"]
+data = { supply_voltage = "24 V", colour = "Red", power_w = 2 }
+sources = { supply_voltage = "maker_datasheet", colour = "maker_datasheet", power_w = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Harmony XVU catalogue (DIA5ED2130407EN), PDF page 13: https://download.schneider-electric.com/files?p_Doc_Ref=DIA5ED2130407EN&target=new . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVUC25"
+type_number = "XVUC25"
+description = "Harmony XVU tower light unit XVUC25, orange, 24 V"
+letter_codes = ["P"]
+keywords = ["signal tower", "tower light", "schneider", "harmony", "xvu"]
+data = { supply_voltage = "24 V", colour = "Orange", power_w = 2 }
+sources = { supply_voltage = "maker_datasheet", colour = "maker_datasheet", power_w = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Harmony XVU catalogue (DIA5ED2130407EN), PDF page 13: https://download.schneider-electric.com/files?p_Doc_Ref=DIA5ED2130407EN&target=new . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVUC26"
+type_number = "XVUC26"
+description = "Harmony XVU tower light unit XVUC26, blue, 24 V"
+letter_codes = ["P"]
+keywords = ["signal tower", "tower light", "schneider", "harmony", "xvu"]
+data = { supply_voltage = "24 V", colour = "Blue", power_w = 2.5 }
+sources = { supply_voltage = "maker_datasheet", colour = "maker_datasheet", power_w = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Harmony XVU catalogue (DIA5ED2130407EN), PDF page 13: https://download.schneider-electric.com/files?p_Doc_Ref=DIA5ED2130407EN&target=new . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVUC27"
+type_number = "XVUC27"
+description = "Harmony XVU tower light unit XVUC27, white, 24 V"
+letter_codes = ["P"]
+keywords = ["signal tower", "tower light", "schneider", "harmony", "xvu"]
+data = { supply_voltage = "24 V", colour = "White", power_w = 2.5 }
+sources = { supply_voltage = "maker_datasheet", colour = "maker_datasheet", power_w = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Harmony XVU catalogue (DIA5ED2130407EN), PDF page 13: https://download.schneider-electric.com/files?p_Doc_Ref=DIA5ED2130407EN&target=new . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVUC28"
+type_number = "XVUC28"
+description = "Harmony XVU tower light unit XVUC28, yellow, 24 V"
+letter_codes = ["P"]
+keywords = ["signal tower", "tower light", "schneider", "harmony", "xvu"]
+data = { supply_voltage = "24 V", colour = "Yellow", power_w = 2.5 }
+sources = { supply_voltage = "maker_datasheet", colour = "maker_datasheet", power_w = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Harmony XVU catalogue (DIA5ED2130407EN), PDF page 13: https://download.schneider-electric.com/files?p_Doc_Ref=DIA5ED2130407EN&target=new . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVUC43"
+type_number = "XVUC43"
+description = "Harmony XVU tower light unit XVUC43, green, 24 V"
+letter_codes = ["P"]
+keywords = ["signal tower", "tower light", "schneider", "harmony", "xvu"]
+data = { supply_voltage = "24 V", colour = "Green", power_w = 1.2 }
+sources = { supply_voltage = "maker_datasheet", colour = "maker_datasheet", power_w = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Harmony XVU catalogue (DIA5ED2130407EN), PDF page 13: https://download.schneider-electric.com/files?p_Doc_Ref=DIA5ED2130407EN&target=new . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVUC44"
+type_number = "XVUC44"
+description = "Harmony XVU tower light unit XVUC44, red, 24 V"
+letter_codes = ["P"]
+keywords = ["signal tower", "tower light", "schneider", "harmony", "xvu"]
+data = { supply_voltage = "24 V", colour = "Red", power_w = 0.9 }
+sources = { supply_voltage = "maker_datasheet", colour = "maker_datasheet", power_w = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Harmony XVU catalogue (DIA5ED2130407EN), PDF page 13: https://download.schneider-electric.com/files?p_Doc_Ref=DIA5ED2130407EN&target=new . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVUC45"
+type_number = "XVUC45"
+description = "Harmony XVU tower light unit XVUC45, orange, 24 V"
+letter_codes = ["P"]
+keywords = ["signal tower", "tower light", "schneider", "harmony", "xvu"]
+data = { supply_voltage = "24 V", colour = "Orange", power_w = 0.9 }
+sources = { supply_voltage = "maker_datasheet", colour = "maker_datasheet", power_w = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Harmony XVU catalogue (DIA5ED2130407EN), PDF page 13: https://download.schneider-electric.com/files?p_Doc_Ref=DIA5ED2130407EN&target=new . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVUC46"
+type_number = "XVUC46"
+description = "Harmony XVU tower light unit XVUC46, blue, 24 V"
+letter_codes = ["P"]
+keywords = ["signal tower", "tower light", "schneider", "harmony", "xvu"]
+data = { supply_voltage = "24 V", colour = "Blue", power_w = 1.2 }
+sources = { supply_voltage = "maker_datasheet", colour = "maker_datasheet", power_w = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Harmony XVU catalogue (DIA5ED2130407EN), PDF page 13: https://download.schneider-electric.com/files?p_Doc_Ref=DIA5ED2130407EN&target=new . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVUC47"
+type_number = "XVUC47"
+description = "Harmony XVU tower light unit XVUC47, white, 24 V"
+letter_codes = ["P"]
+keywords = ["signal tower", "tower light", "schneider", "harmony", "xvu"]
+data = { supply_voltage = "24 V", colour = "White", power_w = 1.2 }
+sources = { supply_voltage = "maker_datasheet", colour = "maker_datasheet", power_w = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Harmony XVU catalogue (DIA5ED2130407EN), PDF page 13: https://download.schneider-electric.com/files?p_Doc_Ref=DIA5ED2130407EN&target=new . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVUC48"
+type_number = "XVUC48"
+description = "Harmony XVU tower light unit XVUC48, yellow, 24 V"
+letter_codes = ["P"]
+keywords = ["signal tower", "tower light", "schneider", "harmony", "xvu"]
+data = { supply_voltage = "24 V", colour = "Yellow", power_w = 1.2 }
+sources = { supply_voltage = "maker_datasheet", colour = "maker_datasheet", power_w = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Harmony XVU catalogue (DIA5ED2130407EN), PDF page 13: https://download.schneider-electric.com/files?p_Doc_Ref=DIA5ED2130407EN&target=new . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVUC63"
+type_number = "XVUC63"
+description = "Harmony XVU tower light unit XVUC63, green, 24 V"
+letter_codes = ["P"]
+keywords = ["signal tower", "tower light", "schneider", "harmony", "xvu"]
+data = { supply_voltage = "24 V", colour = "Green", power_w = 2.9 }
+sources = { supply_voltage = "maker_datasheet", colour = "maker_datasheet", power_w = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Harmony XVU catalogue (DIA5ED2130407EN), PDF page 13: https://download.schneider-electric.com/files?p_Doc_Ref=DIA5ED2130407EN&target=new . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVUC64"
+type_number = "XVUC64"
+description = "Harmony XVU tower light unit XVUC64, red, 24 V"
+letter_codes = ["P"]
+keywords = ["signal tower", "tower light", "schneider", "harmony", "xvu"]
+data = { supply_voltage = "24 V", colour = "Red", power_w = 2.8 }
+sources = { supply_voltage = "maker_datasheet", colour = "maker_datasheet", power_w = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Harmony XVU catalogue (DIA5ED2130407EN), PDF page 13: https://download.schneider-electric.com/files?p_Doc_Ref=DIA5ED2130407EN&target=new . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVUC65"
+type_number = "XVUC65"
+description = "Harmony XVU tower light unit XVUC65, orange, 24 V"
+letter_codes = ["P"]
+keywords = ["signal tower", "tower light", "schneider", "harmony", "xvu"]
+data = { supply_voltage = "24 V", colour = "Orange", power_w = 2.9 }
+sources = { supply_voltage = "maker_datasheet", colour = "maker_datasheet", power_w = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Harmony XVU catalogue (DIA5ED2130407EN), PDF page 13: https://download.schneider-electric.com/files?p_Doc_Ref=DIA5ED2130407EN&target=new . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVUC66"
+type_number = "XVUC66"
+description = "Harmony XVU tower light unit XVUC66, blue, 24 V"
+letter_codes = ["P"]
+keywords = ["signal tower", "tower light", "schneider", "harmony", "xvu"]
+data = { supply_voltage = "24 V", colour = "Blue", power_w = 2.8 }
+sources = { supply_voltage = "maker_datasheet", colour = "maker_datasheet", power_w = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Harmony XVU catalogue (DIA5ED2130407EN), PDF page 13: https://download.schneider-electric.com/files?p_Doc_Ref=DIA5ED2130407EN&target=new . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVUC67"
+type_number = "XVUC67"
+description = "Harmony XVU tower light unit XVUC67, white, 24 V"
+letter_codes = ["P"]
+keywords = ["signal tower", "tower light", "schneider", "harmony", "xvu"]
+data = { supply_voltage = "24 V", colour = "White", power_w = 2.8 }
+sources = { supply_voltage = "maker_datasheet", colour = "maker_datasheet", power_w = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Harmony XVU catalogue (DIA5ED2130407EN), PDF page 13: https://download.schneider-electric.com/files?p_Doc_Ref=DIA5ED2130407EN&target=new . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVUC68"
+type_number = "XVUC68"
+description = "Harmony XVU tower light unit XVUC68, yellow, 24 V"
+letter_codes = ["P"]
+keywords = ["signal tower", "tower light", "schneider", "harmony", "xvu"]
+data = { supply_voltage = "24 V", colour = "Yellow", power_w = 2.8 }
+sources = { supply_voltage = "maker_datasheet", colour = "maker_datasheet", power_w = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Harmony XVU catalogue (DIA5ED2130407EN), PDF page 13: https://download.schneider-electric.com/files?p_Doc_Ref=DIA5ED2130407EN&target=new . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVUC9S"
+type_number = "XVUC9S"
+description = "Harmony XVU tower light unit XVUC9S, black, 24 V"
+letter_codes = ["P"]
+keywords = ["signal tower", "tower light", "schneider", "harmony", "xvu"]
+data = { supply_voltage = "24 V", colour = "Black", power_w = 1.7 }
+sources = { supply_voltage = "maker_datasheet", colour = "maker_datasheet", power_w = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Harmony XVU catalogue (DIA5ED2130407EN), PDF page 14: https://download.schneider-electric.com/files?p_Doc_Ref=DIA5ED2130407EN&target=new . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVUC9SQ"
+type_number = "XVUC9SQ"
+description = "Harmony XVU tower light unit XVUC9SQ, silver"
+letter_codes = ["P"]
+keywords = ["signal tower", "tower light", "schneider", "harmony", "xvu"]
+data = { colour = "Silver" }
+sources = { colour = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Harmony XVU catalogue (DIA5ED2130407EN), PDF page 14: https://download.schneider-electric.com/files?p_Doc_Ref=DIA5ED2130407EN&target=new . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVUC9V"
+type_number = "XVUC9V"
+description = "Harmony XVU tower light unit XVUC9V, black, 24 V"
+letter_codes = ["P"]
+keywords = ["signal tower", "tower light", "schneider", "harmony", "xvu"]
+data = { supply_voltage = "24 V", colour = "Black", power_w = 1.7 }
+sources = { supply_voltage = "maker_datasheet", colour = "maker_datasheet", power_w = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Harmony XVU catalogue (DIA5ED2130407EN), PDF page 14: https://download.schneider-electric.com/files?p_Doc_Ref=DIA5ED2130407EN&target=new . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVUC9VP"
+type_number = "XVUC9VP"
+description = "Harmony XVU tower light unit XVUC9VP, black, 24 V"
+letter_codes = ["P"]
+keywords = ["signal tower", "tower light", "schneider", "harmony", "xvu"]
+data = { supply_voltage = "24 V", colour = "Black", power_w = 4.1 }
+sources = { supply_voltage = "maker_datasheet", colour = "maker_datasheet", power_w = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Harmony XVU catalogue (DIA5ED2130407EN), PDF page 14: https://download.schneider-electric.com/files?p_Doc_Ref=DIA5ED2130407EN&target=new . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVUC21B"
+type_number = "XVUC21B"
+description = "Harmony XVU tower light unit XVUC21B, black"
+letter_codes = ["P"]
+keywords = ["signal tower", "tower light", "schneider", "harmony", "xvu"]
+data = { colour = "Black" }
+sources = { colour = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Harmony XVU catalogue (DIA5ED2130407EN), PDF page 14: https://download.schneider-electric.com/files?p_Doc_Ref=DIA5ED2130407EN&target=new . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVUC21BQ"
+type_number = "XVUC21BQ"
+description = "Harmony XVU tower light unit XVUC21BQ, silver"
+letter_codes = ["P"]
+keywords = ["signal tower", "tower light", "schneider", "harmony", "xvu"]
+data = { colour = "Silver" }
+sources = { colour = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Harmony XVU catalogue (DIA5ED2130407EN), PDF page 14: https://download.schneider-electric.com/files?p_Doc_Ref=DIA5ED2130407EN&target=new . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVUC21M"
+type_number = "XVUC21M"
+description = "Harmony XVU tower light unit XVUC21M, black"
+letter_codes = ["P"]
+keywords = ["signal tower", "tower light", "schneider", "harmony", "xvu"]
+data = { colour = "Black" }
+sources = { colour = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Harmony XVU catalogue (DIA5ED2130407EN), PDF page 14: https://download.schneider-electric.com/files?p_Doc_Ref=DIA5ED2130407EN&target=new . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVUC21MP"
+type_number = "XVUC21MP"
+description = "Harmony XVU tower light unit XVUC21MP, black"
+letter_codes = ["P"]
+keywords = ["signal tower", "tower light", "schneider", "harmony", "xvu"]
+data = { colour = "Black" }
+sources = { colour = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Harmony XVU catalogue (DIA5ED2130407EN), PDF page 14: https://download.schneider-electric.com/files?p_Doc_Ref=DIA5ED2130407EN&target=new . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVUC020"
+type_number = "XVUC020"
+description = "Harmony XVU tower light unit XVUC020, black"
+letter_codes = ["P"]
+keywords = ["signal tower", "tower light", "schneider", "harmony", "xvu"]
+data = { colour = "Black" }
+sources = { colour = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Harmony XVU catalogue (DIA5ED2130407EN), PDF page 15: https://download.schneider-electric.com/files?p_Doc_Ref=DIA5ED2130407EN&target=new . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVUZ01"
+type_number = "XVUZ01"
+description = "Harmony XVU tower light unit XVUZ01, black"
+letter_codes = ["P"]
+keywords = ["signal tower", "tower light", "schneider", "harmony", "xvu"]
+data = { colour = "Black" }
+sources = { colour = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Harmony XVU catalogue (DIA5ED2130407EN), PDF page 15: https://download.schneider-electric.com/files?p_Doc_Ref=DIA5ED2130407EN&target=new . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVUZ01Q"
+type_number = "XVUZ01Q"
+description = "Harmony XVU tower light unit XVUZ01Q, silver"
+letter_codes = ["P"]
+keywords = ["signal tower", "tower light", "schneider", "harmony", "xvu"]
+data = { colour = "Silver" }
+sources = { colour = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Harmony XVU catalogue (DIA5ED2130407EN), PDF page 15: https://download.schneider-electric.com/files?p_Doc_Ref=DIA5ED2130407EN&target=new . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVUZ02"
+type_number = "XVUZ02"
+description = "Harmony XVU tower light unit XVUZ02, black"
+letter_codes = ["P"]
+keywords = ["signal tower", "tower light", "schneider", "harmony", "xvu"]
+data = { colour = "Black" }
+sources = { colour = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Harmony XVU catalogue (DIA5ED2130407EN), PDF page 15: https://download.schneider-electric.com/files?p_Doc_Ref=DIA5ED2130407EN&target=new . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVUZ02Q"
+type_number = "XVUZ02Q"
+description = "Harmony XVU tower light unit XVUZ02Q, silver"
+letter_codes = ["P"]
+keywords = ["signal tower", "tower light", "schneider", "harmony", "xvu"]
+data = { colour = "Silver" }
+sources = { colour = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Harmony XVU catalogue (DIA5ED2130407EN), PDF page 15: https://download.schneider-electric.com/files?p_Doc_Ref=DIA5ED2130407EN&target=new . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVUZ400"
+type_number = "XVUZ400"
+description = "Harmony XVU tower light unit XVUZ400, black"
+letter_codes = ["P"]
+keywords = ["signal tower", "tower light", "schneider", "harmony", "xvu"]
+data = { colour = "Black" }
+sources = { colour = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Harmony XVU catalogue (DIA5ED2130407EN), PDF page 15: https://download.schneider-electric.com/files?p_Doc_Ref=DIA5ED2130407EN&target=new . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVUZ800"
+type_number = "XVUZ800"
+description = "Harmony XVU tower light unit XVUZ800, black"
+letter_codes = ["P"]
+keywords = ["signal tower", "tower light", "schneider", "harmony", "xvu"]
+data = { colour = "Black" }
+sources = { colour = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Harmony XVU catalogue (DIA5ED2130407EN), PDF page 15: https://download.schneider-electric.com/files?p_Doc_Ref=DIA5ED2130407EN&target=new . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVUZ05"
+type_number = "XVUZ05"
+description = "Harmony XVU tower light unit XVUZ05, black"
+letter_codes = ["P"]
+keywords = ["signal tower", "tower light", "schneider", "harmony", "xvu"]
+data = { colour = "Black" }
+sources = { colour = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Harmony XVU catalogue (DIA5ED2130407EN), PDF page 15: https://download.schneider-electric.com/files?p_Doc_Ref=DIA5ED2130407EN&target=new . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVUZ06"
+type_number = "XVUZ06"
+description = "Harmony XVU tower light unit XVUZ06, black"
+letter_codes = ["P"]
+keywords = ["signal tower", "tower light", "schneider", "harmony", "xvu"]
+data = { colour = "Black" }
+sources = { colour = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Harmony XVU catalogue (DIA5ED2130407EN), PDF page 15: https://download.schneider-electric.com/files?p_Doc_Ref=DIA5ED2130407EN&target=new . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVUZ100T"
+type_number = "XVUZ100T"
+description = "Harmony XVU tower light unit XVUZ100T, black"
+letter_codes = ["P"]
+keywords = ["signal tower", "tower light", "schneider", "harmony", "xvu"]
+data = { colour = "Black" }
+sources = { colour = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Harmony XVU catalogue (DIA5ED2130407EN), PDF page 15: https://download.schneider-electric.com/files?p_Doc_Ref=DIA5ED2130407EN&target=new . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVUZ250T"
+type_number = "XVUZ250T"
+description = "Harmony XVU tower light unit XVUZ250T, black"
+letter_codes = ["P"]
+keywords = ["signal tower", "tower light", "schneider", "harmony", "xvu"]
+data = { colour = "Black" }
+sources = { colour = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Harmony XVU catalogue (DIA5ED2130407EN), PDF page 15: https://download.schneider-electric.com/files?p_Doc_Ref=DIA5ED2130407EN&target=new . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVUZ400T"
+type_number = "XVUZ400T"
+description = "Harmony XVU tower light unit XVUZ400T, black"
+letter_codes = ["P"]
+keywords = ["signal tower", "tower light", "schneider", "harmony", "xvu"]
+data = { colour = "Black" }
+sources = { colour = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Harmony XVU catalogue (DIA5ED2130407EN), PDF page 15: https://download.schneider-electric.com/files?p_Doc_Ref=DIA5ED2130407EN&target=new . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVUZ12"
+type_number = "XVUZ12"
+description = "Harmony XVU tower light unit XVUZ12, black"
+letter_codes = ["P"]
+keywords = ["signal tower", "tower light", "schneider", "harmony", "xvu"]
+data = { colour = "Black" }
+sources = { colour = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Harmony XVU catalogue (DIA5ED2130407EN), PDF page 15: https://download.schneider-electric.com/files?p_Doc_Ref=DIA5ED2130407EN&target=new . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVUZ00"
+type_number = "XVUZ00"
+description = "Harmony XVU tower light unit XVUZ00, black"
+letter_codes = ["P"]
+keywords = ["signal tower", "tower light", "schneider", "harmony", "xvu"]
+data = { colour = "Black" }
+sources = { colour = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Harmony XVU catalogue (DIA5ED2130407EN), PDF page 15: https://download.schneider-electric.com/files?p_Doc_Ref=DIA5ED2130407EN&target=new . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVBL4B3"
+type_number = "XVBL4B3"
+description = "Harmony XVB complete beacon, 1 lens unit XVBL4B3, green"
+letter_codes = ["P"]
+keywords = ["signal tower", "beacon", "schneider", "harmony", "xvb"]
+data = { colour = "Green" }
+sources = { colour = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Tower Lights and Beacons catalog (9001CT1002, 2011), PDF page 10: https://download.se.com/files?p_Doc_Ref=9001CT1002&p_File_Name=9001CT1002.pdf&p_enDocType=Catalog . This is an older edition. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVBL4B4"
+type_number = "XVBL4B4"
+description = "Harmony XVB complete beacon, 1 lens unit XVBL4B4, red"
+letter_codes = ["P"]
+keywords = ["signal tower", "beacon", "schneider", "harmony", "xvb"]
+data = { colour = "Red" }
+sources = { colour = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Tower Lights and Beacons catalog (9001CT1002, 2011), PDF page 10: https://download.se.com/files?p_Doc_Ref=9001CT1002&p_File_Name=9001CT1002.pdf&p_enDocType=Catalog . This is an older edition. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVBL4B5"
+type_number = "XVBL4B5"
+description = "Harmony XVB complete beacon, 1 lens unit XVBL4B5, orange"
+letter_codes = ["P"]
+keywords = ["signal tower", "beacon", "schneider", "harmony", "xvb"]
+data = { colour = "Orange" }
+sources = { colour = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Tower Lights and Beacons catalog (9001CT1002, 2011), PDF page 10: https://download.se.com/files?p_Doc_Ref=9001CT1002&p_File_Name=9001CT1002.pdf&p_enDocType=Catalog . This is an older edition. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVBL4B6"
+type_number = "XVBL4B6"
+description = "Harmony XVB complete beacon, 1 lens unit XVBL4B6, blue"
+letter_codes = ["P"]
+keywords = ["signal tower", "beacon", "schneider", "harmony", "xvb"]
+data = { colour = "Blue" }
+sources = { colour = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Tower Lights and Beacons catalog (9001CT1002, 2011), PDF page 10: https://download.se.com/files?p_Doc_Ref=9001CT1002&p_File_Name=9001CT1002.pdf&p_enDocType=Catalog . This is an older edition. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVBL4B7"
+type_number = "XVBL4B7"
+description = "Harmony XVB complete beacon, 1 lens unit XVBL4B7, clear"
+letter_codes = ["P"]
+keywords = ["signal tower", "beacon", "schneider", "harmony", "xvb"]
+data = { colour = "Clear" }
+sources = { colour = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Tower Lights and Beacons catalog (9001CT1002, 2011), PDF page 10: https://download.se.com/files?p_Doc_Ref=9001CT1002&p_File_Name=9001CT1002.pdf&p_enDocType=Catalog . This is an older edition. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVBL4B8"
+type_number = "XVBL4B8"
+description = "Harmony XVB complete beacon, 1 lens unit XVBL4B8, yellow"
+letter_codes = ["P"]
+keywords = ["signal tower", "beacon", "schneider", "harmony", "xvb"]
+data = { colour = "Yellow" }
+sources = { colour = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Tower Lights and Beacons catalog (9001CT1002, 2011), PDF page 10: https://download.se.com/files?p_Doc_Ref=9001CT1002&p_File_Name=9001CT1002.pdf&p_enDocType=Catalog . This is an older edition. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVBL8B3"
+type_number = "XVBL8B3"
+description = "Harmony XVB complete beacon, 1 lens unit XVBL8B3, green, 24 Vac/dc"
+letter_codes = ["P"]
+keywords = ["signal tower", "beacon", "schneider", "harmony", "xvb"]
+data = { supply_voltage = "24 Vac/dc", colour = "Green" }
+sources = { supply_voltage = "maker_datasheet", colour = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Tower Lights and Beacons catalog (9001CT1002, 2011), PDF page 10: https://download.se.com/files?p_Doc_Ref=9001CT1002&p_File_Name=9001CT1002.pdf&p_enDocType=Catalog . This is an older edition. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVBL8B4"
+type_number = "XVBL8B4"
+description = "Harmony XVB complete beacon, 1 lens unit XVBL8B4, red, 24 Vac/dc"
+letter_codes = ["P"]
+keywords = ["signal tower", "beacon", "schneider", "harmony", "xvb"]
+data = { supply_voltage = "24 Vac/dc", colour = "Red" }
+sources = { supply_voltage = "maker_datasheet", colour = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Tower Lights and Beacons catalog (9001CT1002, 2011), PDF page 10: https://download.se.com/files?p_Doc_Ref=9001CT1002&p_File_Name=9001CT1002.pdf&p_enDocType=Catalog . This is an older edition. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVBL8B5"
+type_number = "XVBL8B5"
+description = "Harmony XVB complete beacon, 1 lens unit XVBL8B5, orange, 24 Vac/dc"
+letter_codes = ["P"]
+keywords = ["signal tower", "beacon", "schneider", "harmony", "xvb"]
+data = { supply_voltage = "24 Vac/dc", colour = "Orange" }
+sources = { supply_voltage = "maker_datasheet", colour = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Tower Lights and Beacons catalog (9001CT1002, 2011), PDF page 10: https://download.se.com/files?p_Doc_Ref=9001CT1002&p_File_Name=9001CT1002.pdf&p_enDocType=Catalog . This is an older edition. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVBL8B6"
+type_number = "XVBL8B6"
+description = "Harmony XVB complete beacon, 1 lens unit XVBL8B6, blue, 24 Vac/dc"
+letter_codes = ["P"]
+keywords = ["signal tower", "beacon", "schneider", "harmony", "xvb"]
+data = { supply_voltage = "24 Vac/dc", colour = "Blue" }
+sources = { supply_voltage = "maker_datasheet", colour = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Tower Lights and Beacons catalog (9001CT1002, 2011), PDF page 10: https://download.se.com/files?p_Doc_Ref=9001CT1002&p_File_Name=9001CT1002.pdf&p_enDocType=Catalog . This is an older edition. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVBL8B7"
+type_number = "XVBL8B7"
+description = "Harmony XVB complete beacon, 1 lens unit XVBL8B7, clear, 24 Vac/dc"
+letter_codes = ["P"]
+keywords = ["signal tower", "beacon", "schneider", "harmony", "xvb"]
+data = { supply_voltage = "24 Vac/dc", colour = "Clear" }
+sources = { supply_voltage = "maker_datasheet", colour = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Tower Lights and Beacons catalog (9001CT1002, 2011), PDF page 10: https://download.se.com/files?p_Doc_Ref=9001CT1002&p_File_Name=9001CT1002.pdf&p_enDocType=Catalog . This is an older edition. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVBL8B8"
+type_number = "XVBL8B8"
+description = "Harmony XVB complete beacon, 1 lens unit XVBL8B8, yellow, 24 Vac/dc"
+letter_codes = ["P"]
+keywords = ["signal tower", "beacon", "schneider", "harmony", "xvb"]
+data = { supply_voltage = "24 Vac/dc", colour = "Yellow" }
+sources = { supply_voltage = "maker_datasheet", colour = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Tower Lights and Beacons catalog (9001CT1002, 2011), PDF page 10: https://download.se.com/files?p_Doc_Ref=9001CT1002&p_File_Name=9001CT1002.pdf&p_enDocType=Catalog . This is an older edition. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVBL8G3"
+type_number = "XVBL8G3"
+description = "Harmony XVB complete beacon, 1 lens unit XVBL8G3, green, 120 Vac"
+letter_codes = ["P"]
+keywords = ["signal tower", "beacon", "schneider", "harmony", "xvb"]
+data = { supply_voltage = "120 Vac", colour = "Green" }
+sources = { supply_voltage = "maker_datasheet", colour = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Tower Lights and Beacons catalog (9001CT1002, 2011), PDF page 10: https://download.se.com/files?p_Doc_Ref=9001CT1002&p_File_Name=9001CT1002.pdf&p_enDocType=Catalog . This is an older edition. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVBL8G4"
+type_number = "XVBL8G4"
+description = "Harmony XVB complete beacon, 1 lens unit XVBL8G4, red, 120 Vac"
+letter_codes = ["P"]
+keywords = ["signal tower", "beacon", "schneider", "harmony", "xvb"]
+data = { supply_voltage = "120 Vac", colour = "Red" }
+sources = { supply_voltage = "maker_datasheet", colour = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Tower Lights and Beacons catalog (9001CT1002, 2011), PDF page 10: https://download.se.com/files?p_Doc_Ref=9001CT1002&p_File_Name=9001CT1002.pdf&p_enDocType=Catalog . This is an older edition. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVBL8G5"
+type_number = "XVBL8G5"
+description = "Harmony XVB complete beacon, 1 lens unit XVBL8G5, orange, 120 Vac"
+letter_codes = ["P"]
+keywords = ["signal tower", "beacon", "schneider", "harmony", "xvb"]
+data = { supply_voltage = "120 Vac", colour = "Orange" }
+sources = { supply_voltage = "maker_datasheet", colour = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Tower Lights and Beacons catalog (9001CT1002, 2011), PDF page 10: https://download.se.com/files?p_Doc_Ref=9001CT1002&p_File_Name=9001CT1002.pdf&p_enDocType=Catalog . This is an older edition. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVBL8G6"
+type_number = "XVBL8G6"
+description = "Harmony XVB complete beacon, 1 lens unit XVBL8G6, blue, 120 Vac"
+letter_codes = ["P"]
+keywords = ["signal tower", "beacon", "schneider", "harmony", "xvb"]
+data = { supply_voltage = "120 Vac", colour = "Blue" }
+sources = { supply_voltage = "maker_datasheet", colour = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Tower Lights and Beacons catalog (9001CT1002, 2011), PDF page 10: https://download.se.com/files?p_Doc_Ref=9001CT1002&p_File_Name=9001CT1002.pdf&p_enDocType=Catalog . This is an older edition. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVBL8G7"
+type_number = "XVBL8G7"
+description = "Harmony XVB complete beacon, 1 lens unit XVBL8G7, clear, 120 Vac"
+letter_codes = ["P"]
+keywords = ["signal tower", "beacon", "schneider", "harmony", "xvb"]
+data = { supply_voltage = "120 Vac", colour = "Clear" }
+sources = { supply_voltage = "maker_datasheet", colour = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Tower Lights and Beacons catalog (9001CT1002, 2011), PDF page 10: https://download.se.com/files?p_Doc_Ref=9001CT1002&p_File_Name=9001CT1002.pdf&p_enDocType=Catalog . This is an older edition. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVBL8G8"
+type_number = "XVBL8G8"
+description = "Harmony XVB complete beacon, 1 lens unit XVBL8G8, yellow, 120 Vac"
+letter_codes = ["P"]
+keywords = ["signal tower", "beacon", "schneider", "harmony", "xvb"]
+data = { supply_voltage = "120 Vac", colour = "Yellow" }
+sources = { supply_voltage = "maker_datasheet", colour = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Tower Lights and Beacons catalog (9001CT1002, 2011), PDF page 10: https://download.se.com/files?p_Doc_Ref=9001CT1002&p_File_Name=9001CT1002.pdf&p_enDocType=Catalog . This is an older edition. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVBC4B3"
+type_number = "XVBC4B3"
+description = "Harmony XVB illuminated unit XVBC4B3, green"
+letter_codes = ["P"]
+keywords = ["signal tower", "beacon", "schneider", "harmony", "xvb"]
+data = { colour = "Green" }
+sources = { colour = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Tower Lights and Beacons catalog (9001CT1002, 2011), PDF page 11: https://download.se.com/files?p_Doc_Ref=9001CT1002&p_File_Name=9001CT1002.pdf&p_enDocType=Catalog . This is an older edition. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVBC4B4"
+type_number = "XVBC4B4"
+description = "Harmony XVB illuminated unit XVBC4B4, red"
+letter_codes = ["P"]
+keywords = ["signal tower", "beacon", "schneider", "harmony", "xvb"]
+data = { colour = "Red" }
+sources = { colour = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Tower Lights and Beacons catalog (9001CT1002, 2011), PDF page 11: https://download.se.com/files?p_Doc_Ref=9001CT1002&p_File_Name=9001CT1002.pdf&p_enDocType=Catalog . This is an older edition. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVBC4B5"
+type_number = "XVBC4B5"
+description = "Harmony XVB illuminated unit XVBC4B5, orange"
+letter_codes = ["P"]
+keywords = ["signal tower", "beacon", "schneider", "harmony", "xvb"]
+data = { colour = "Orange" }
+sources = { colour = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Tower Lights and Beacons catalog (9001CT1002, 2011), PDF page 11: https://download.se.com/files?p_Doc_Ref=9001CT1002&p_File_Name=9001CT1002.pdf&p_enDocType=Catalog . This is an older edition. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVBC4B6"
+type_number = "XVBC4B6"
+description = "Harmony XVB illuminated unit XVBC4B6, blue"
+letter_codes = ["P"]
+keywords = ["signal tower", "beacon", "schneider", "harmony", "xvb"]
+data = { colour = "Blue" }
+sources = { colour = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Tower Lights and Beacons catalog (9001CT1002, 2011), PDF page 11: https://download.se.com/files?p_Doc_Ref=9001CT1002&p_File_Name=9001CT1002.pdf&p_enDocType=Catalog . This is an older edition. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVBC4B7"
+type_number = "XVBC4B7"
+description = "Harmony XVB illuminated unit XVBC4B7, clear"
+letter_codes = ["P"]
+keywords = ["signal tower", "beacon", "schneider", "harmony", "xvb"]
+data = { colour = "Clear" }
+sources = { colour = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Tower Lights and Beacons catalog (9001CT1002, 2011), PDF page 11: https://download.se.com/files?p_Doc_Ref=9001CT1002&p_File_Name=9001CT1002.pdf&p_enDocType=Catalog . This is an older edition. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVBC4B8"
+type_number = "XVBC4B8"
+description = "Harmony XVB illuminated unit XVBC4B8, yellow"
+letter_codes = ["P"]
+keywords = ["signal tower", "beacon", "schneider", "harmony", "xvb"]
+data = { colour = "Yellow" }
+sources = { colour = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Tower Lights and Beacons catalog (9001CT1002, 2011), PDF page 11: https://download.se.com/files?p_Doc_Ref=9001CT1002&p_File_Name=9001CT1002.pdf&p_enDocType=Catalog . This is an older edition. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVBC4M3"
+type_number = "XVBC4M3"
+description = "Harmony XVB illuminated unit XVBC4M3, green, 48…230 Vac"
+letter_codes = ["P"]
+keywords = ["signal tower", "beacon", "schneider", "harmony", "xvb"]
+data = { supply_voltage = "48…230 Vac", colour = "Green" }
+sources = { supply_voltage = "maker_datasheet", colour = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Tower Lights and Beacons catalog (9001CT1002, 2011), PDF page 11: https://download.se.com/files?p_Doc_Ref=9001CT1002&p_File_Name=9001CT1002.pdf&p_enDocType=Catalog . This is an older edition. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVBC4M4"
+type_number = "XVBC4M4"
+description = "Harmony XVB illuminated unit XVBC4M4, red, 48…230 Vac"
+letter_codes = ["P"]
+keywords = ["signal tower", "beacon", "schneider", "harmony", "xvb"]
+data = { supply_voltage = "48…230 Vac", colour = "Red" }
+sources = { supply_voltage = "maker_datasheet", colour = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Tower Lights and Beacons catalog (9001CT1002, 2011), PDF page 11: https://download.se.com/files?p_Doc_Ref=9001CT1002&p_File_Name=9001CT1002.pdf&p_enDocType=Catalog . This is an older edition. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVBC4M5"
+type_number = "XVBC4M5"
+description = "Harmony XVB illuminated unit XVBC4M5, orange, 48…230 Vac"
+letter_codes = ["P"]
+keywords = ["signal tower", "beacon", "schneider", "harmony", "xvb"]
+data = { supply_voltage = "48…230 Vac", colour = "Orange" }
+sources = { supply_voltage = "maker_datasheet", colour = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Tower Lights and Beacons catalog (9001CT1002, 2011), PDF page 11: https://download.se.com/files?p_Doc_Ref=9001CT1002&p_File_Name=9001CT1002.pdf&p_enDocType=Catalog . This is an older edition. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVBC4M6"
+type_number = "XVBC4M6"
+description = "Harmony XVB illuminated unit XVBC4M6, blue, 48…230 Vac"
+letter_codes = ["P"]
+keywords = ["signal tower", "beacon", "schneider", "harmony", "xvb"]
+data = { supply_voltage = "48…230 Vac", colour = "Blue" }
+sources = { supply_voltage = "maker_datasheet", colour = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Tower Lights and Beacons catalog (9001CT1002, 2011), PDF page 11: https://download.se.com/files?p_Doc_Ref=9001CT1002&p_File_Name=9001CT1002.pdf&p_enDocType=Catalog . This is an older edition. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVBC4M7"
+type_number = "XVBC4M7"
+description = "Harmony XVB illuminated unit XVBC4M7, clear, 48…230 Vac"
+letter_codes = ["P"]
+keywords = ["signal tower", "beacon", "schneider", "harmony", "xvb"]
+data = { supply_voltage = "48…230 Vac", colour = "Clear" }
+sources = { supply_voltage = "maker_datasheet", colour = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Tower Lights and Beacons catalog (9001CT1002, 2011), PDF page 11: https://download.se.com/files?p_Doc_Ref=9001CT1002&p_File_Name=9001CT1002.pdf&p_enDocType=Catalog . This is an older edition. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVBC4M8"
+type_number = "XVBC4M8"
+description = "Harmony XVB illuminated unit XVBC4M8, yellow, 48…230 Vac"
+letter_codes = ["P"]
+keywords = ["signal tower", "beacon", "schneider", "harmony", "xvb"]
+data = { supply_voltage = "48…230 Vac", colour = "Yellow" }
+sources = { supply_voltage = "maker_datasheet", colour = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Tower Lights and Beacons catalog (9001CT1002, 2011), PDF page 11: https://download.se.com/files?p_Doc_Ref=9001CT1002&p_File_Name=9001CT1002.pdf&p_enDocType=Catalog . This is an older edition. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVBC8B3"
+type_number = "XVBC8B3"
+description = "Harmony XVB illuminated unit XVBC8B3, green, 24 Vdc"
+letter_codes = ["P"]
+keywords = ["signal tower", "beacon", "schneider", "harmony", "xvb"]
+data = { supply_voltage = "24 Vdc", colour = "Green" }
+sources = { supply_voltage = "maker_datasheet", colour = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Tower Lights and Beacons catalog (9001CT1002, 2011), PDF page 11: https://download.se.com/files?p_Doc_Ref=9001CT1002&p_File_Name=9001CT1002.pdf&p_enDocType=Catalog . This is an older edition. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVBC8B4"
+type_number = "XVBC8B4"
+description = "Harmony XVB illuminated unit XVBC8B4, red, 24 Vdc"
+letter_codes = ["P"]
+keywords = ["signal tower", "beacon", "schneider", "harmony", "xvb"]
+data = { supply_voltage = "24 Vdc", colour = "Red" }
+sources = { supply_voltage = "maker_datasheet", colour = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Tower Lights and Beacons catalog (9001CT1002, 2011), PDF page 11: https://download.se.com/files?p_Doc_Ref=9001CT1002&p_File_Name=9001CT1002.pdf&p_enDocType=Catalog . This is an older edition. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVBC8B5"
+type_number = "XVBC8B5"
+description = "Harmony XVB illuminated unit XVBC8B5, orange, 24 Vdc"
+letter_codes = ["P"]
+keywords = ["signal tower", "beacon", "schneider", "harmony", "xvb"]
+data = { supply_voltage = "24 Vdc", colour = "Orange" }
+sources = { supply_voltage = "maker_datasheet", colour = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Tower Lights and Beacons catalog (9001CT1002, 2011), PDF page 11: https://download.se.com/files?p_Doc_Ref=9001CT1002&p_File_Name=9001CT1002.pdf&p_enDocType=Catalog . This is an older edition. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVBC8B6"
+type_number = "XVBC8B6"
+description = "Harmony XVB illuminated unit XVBC8B6, blue, 24 Vdc"
+letter_codes = ["P"]
+keywords = ["signal tower", "beacon", "schneider", "harmony", "xvb"]
+data = { supply_voltage = "24 Vdc", colour = "Blue" }
+sources = { supply_voltage = "maker_datasheet", colour = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Tower Lights and Beacons catalog (9001CT1002, 2011), PDF page 11: https://download.se.com/files?p_Doc_Ref=9001CT1002&p_File_Name=9001CT1002.pdf&p_enDocType=Catalog . This is an older edition. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVBC8B7"
+type_number = "XVBC8B7"
+description = "Harmony XVB illuminated unit XVBC8B7, clear, 24 Vdc"
+letter_codes = ["P"]
+keywords = ["signal tower", "beacon", "schneider", "harmony", "xvb"]
+data = { supply_voltage = "24 Vdc", colour = "Clear" }
+sources = { supply_voltage = "maker_datasheet", colour = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Tower Lights and Beacons catalog (9001CT1002, 2011), PDF page 11: https://download.se.com/files?p_Doc_Ref=9001CT1002&p_File_Name=9001CT1002.pdf&p_enDocType=Catalog . This is an older edition. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVBC8B8"
+type_number = "XVBC8B8"
+description = "Harmony XVB illuminated unit XVBC8B8, yellow, 24 Vdc"
+letter_codes = ["P"]
+keywords = ["signal tower", "beacon", "schneider", "harmony", "xvb"]
+data = { supply_voltage = "24 Vdc", colour = "Yellow" }
+sources = { supply_voltage = "maker_datasheet", colour = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Tower Lights and Beacons catalog (9001CT1002, 2011), PDF page 11: https://download.se.com/files?p_Doc_Ref=9001CT1002&p_File_Name=9001CT1002.pdf&p_enDocType=Catalog . This is an older edition. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVBC8G3"
+type_number = "XVBC8G3"
+description = "Harmony XVB illuminated unit XVBC8G3, green, 120 Vac"
+letter_codes = ["P"]
+keywords = ["signal tower", "beacon", "schneider", "harmony", "xvb"]
+data = { supply_voltage = "120 Vac", colour = "Green" }
+sources = { supply_voltage = "maker_datasheet", colour = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Tower Lights and Beacons catalog (9001CT1002, 2011), PDF page 11: https://download.se.com/files?p_Doc_Ref=9001CT1002&p_File_Name=9001CT1002.pdf&p_enDocType=Catalog . This is an older edition. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVBC8G4"
+type_number = "XVBC8G4"
+description = "Harmony XVB illuminated unit XVBC8G4, red, 120 Vac"
+letter_codes = ["P"]
+keywords = ["signal tower", "beacon", "schneider", "harmony", "xvb"]
+data = { supply_voltage = "120 Vac", colour = "Red" }
+sources = { supply_voltage = "maker_datasheet", colour = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Tower Lights and Beacons catalog (9001CT1002, 2011), PDF page 11: https://download.se.com/files?p_Doc_Ref=9001CT1002&p_File_Name=9001CT1002.pdf&p_enDocType=Catalog . This is an older edition. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVBC8G5"
+type_number = "XVBC8G5"
+description = "Harmony XVB illuminated unit XVBC8G5, orange, 120 Vac"
+letter_codes = ["P"]
+keywords = ["signal tower", "beacon", "schneider", "harmony", "xvb"]
+data = { supply_voltage = "120 Vac", colour = "Orange" }
+sources = { supply_voltage = "maker_datasheet", colour = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Tower Lights and Beacons catalog (9001CT1002, 2011), PDF page 11: https://download.se.com/files?p_Doc_Ref=9001CT1002&p_File_Name=9001CT1002.pdf&p_enDocType=Catalog . This is an older edition. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVBC8G6"
+type_number = "XVBC8G6"
+description = "Harmony XVB illuminated unit XVBC8G6, blue, 120 Vac"
+letter_codes = ["P"]
+keywords = ["signal tower", "beacon", "schneider", "harmony", "xvb"]
+data = { supply_voltage = "120 Vac", colour = "Blue" }
+sources = { supply_voltage = "maker_datasheet", colour = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Tower Lights and Beacons catalog (9001CT1002, 2011), PDF page 11: https://download.se.com/files?p_Doc_Ref=9001CT1002&p_File_Name=9001CT1002.pdf&p_enDocType=Catalog . This is an older edition. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVBC8G7"
+type_number = "XVBC8G7"
+description = "Harmony XVB illuminated unit XVBC8G7, clear, 120 Vac"
+letter_codes = ["P"]
+keywords = ["signal tower", "beacon", "schneider", "harmony", "xvb"]
+data = { supply_voltage = "120 Vac", colour = "Clear" }
+sources = { supply_voltage = "maker_datasheet", colour = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Tower Lights and Beacons catalog (9001CT1002, 2011), PDF page 11: https://download.se.com/files?p_Doc_Ref=9001CT1002&p_File_Name=9001CT1002.pdf&p_enDocType=Catalog . This is an older edition. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "XVBC8G8"
+type_number = "XVBC8G8"
+description = "Harmony XVB illuminated unit XVBC8G8, yellow, 120 Vac"
+letter_codes = ["P"]
+keywords = ["signal tower", "beacon", "schneider", "harmony", "xvb"]
+data = { supply_voltage = "120 Vac", colour = "Yellow" }
+sources = { supply_voltage = "maker_datasheet", colour = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Tower Lights and Beacons catalog (9001CT1002, 2011), PDF page 11: https://download.se.com/files?p_Doc_Ref=9001CT1002&p_File_Name=9001CT1002.pdf&p_enDocType=Catalog . This is an older edition. No second reader has checked these values: not confirmed." }

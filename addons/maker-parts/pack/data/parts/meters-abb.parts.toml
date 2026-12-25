@@ -1,0 +1,686 @@
+# ABB DIN rail energy meters. Read from the maker's catalogue.
+format = 1
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2CMA241655R1000"
+type_number = "D11 15 40"
+description = "ABB energy meter D11 15 40"
+letter_codes = ["P"]
+keywords = ["energy meter", "abb", "kwh"]
+data = { accuracy_class = "1" }
+sources = { accuracy_class = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB energy meters catalogue (9AKK107492A3149), PDF page 10: https://library.e.abb.com/public/698bbc24deda4de68878e88c69e2a3f3/9AKK107492A3149_en_D_Energy%20meters%20catalogue%20_EN_%20%28PDF%29.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2CMA241645R1000"
+type_number = "D11 15-M 40"
+description = "ABB energy meter D11 15-M 40, MID"
+letter_codes = ["P"]
+keywords = ["energy meter", "abb", "kwh"]
+data = { accuracy_class = "B (class 1)", mid_approved = "yes" }
+sources = { accuracy_class = "maker_datasheet", mid_approved = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB energy meters catalogue (9AKK107492A3149), PDF page 10: https://library.e.abb.com/public/698bbc24deda4de68878e88c69e2a3f3/9AKK107492A3149_en_D_Energy%20meters%20catalogue%20_EN_%20%28PDF%29.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2CMA241675R1000"
+type_number = "D11 15 40 Modbus"
+description = "ABB energy meter D11 15 40 Modbus, Modbus RTU"
+letter_codes = ["P"]
+keywords = ["energy meter", "abb", "kwh"]
+data = { accuracy_class = "1", communication = "Modbus RTU" }
+sources = { accuracy_class = "maker_datasheet", communication = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB energy meters catalogue (9AKK107492A3149), PDF page 10: https://library.e.abb.com/public/698bbc24deda4de68878e88c69e2a3f3/9AKK107492A3149_en_D_Energy%20meters%20catalogue%20_EN_%20%28PDF%29.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2CMA241665R1000"
+type_number = "D11 15-M 40"
+description = "ABB energy meter D11 15-M 40, Modbus RTU, MID"
+letter_codes = ["P"]
+keywords = ["energy meter", "abb", "kwh"]
+data = { accuracy_class = "B (class 1)", communication = "Modbus RTU", mid_approved = "yes" }
+sources = { accuracy_class = "maker_datasheet", communication = "maker_datasheet", mid_approved = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB energy meters catalogue (9AKK107492A3149), PDF page 10: https://library.e.abb.com/public/698bbc24deda4de68878e88c69e2a3f3/9AKK107492A3149_en_D_Energy%20meters%20catalogue%20_EN_%20%28PDF%29.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2CMA241685R1000"
+type_number = "D11 15-M 40 Mbus"
+description = "ABB energy meter D11 15-M 40 Mbus, M-Bus, MID"
+letter_codes = ["P"]
+keywords = ["energy meter", "abb", "kwh"]
+data = { accuracy_class = "B (class 1)", communication = "M-Bus", mid_approved = "yes" }
+sources = { accuracy_class = "maker_datasheet", communication = "maker_datasheet", mid_approved = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB energy meters catalogue (9AKK107492A3149), PDF page 10: https://library.e.abb.com/public/698bbc24deda4de68878e88c69e2a3f3/9AKK107492A3149_en_D_Energy%20meters%20catalogue%20_EN_%20%28PDF%29.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2CMA100154R1000"
+type_number = "B21 311 - 100"
+description = "ABB energy meter B21 311 - 100, MID"
+letter_codes = ["P"]
+keywords = ["energy meter", "abb", "kwh"]
+data = { accuracy_class = "B (class 1)", mid_approved = "yes" }
+sources = { accuracy_class = "maker_datasheet", mid_approved = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB energy meters catalogue (9AKK107492A3149), PDF page 10: https://library.e.abb.com/public/698bbc24deda4de68878e88c69e2a3f3/9AKK107492A3149_en_D_Energy%20meters%20catalogue%20_EN_%20%28PDF%29.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2CMA100155R1000"
+type_number = "B21 312 - 100"
+description = "ABB energy meter B21 312 - 100, Modbus RTU, MID"
+letter_codes = ["P"]
+keywords = ["energy meter", "abb", "kwh"]
+data = { accuracy_class = "B (class 1)", communication = "Modbus RTU", mid_approved = "yes" }
+sources = { accuracy_class = "maker_datasheet", communication = "maker_datasheet", mid_approved = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB energy meters catalogue (9AKK107492A3149), PDF page 10: https://library.e.abb.com/public/698bbc24deda4de68878e88c69e2a3f3/9AKK107492A3149_en_D_Energy%20meters%20catalogue%20_EN_%20%28PDF%29.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2CMA100156R1000"
+type_number = "B21 313 - 100"
+description = "ABB energy meter B21 313 - 100, M-Bus, MID"
+letter_codes = ["P"]
+keywords = ["energy meter", "abb", "kwh"]
+data = { accuracy_class = "B (class 1)", communication = "M-Bus", mid_approved = "yes" }
+sources = { accuracy_class = "maker_datasheet", communication = "maker_datasheet", mid_approved = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB energy meters catalogue (9AKK107492A3149), PDF page 10: https://library.e.abb.com/public/698bbc24deda4de68878e88c69e2a3f3/9AKK107492A3149_en_D_Energy%20meters%20catalogue%20_EN_%20%28PDF%29.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2CMA170554R1000"
+type_number = "A41 111 - 100"
+description = "ABB energy meter A41 111 - 100, MID"
+letter_codes = ["P"]
+keywords = ["energy meter", "abb", "kwh"]
+data = { accuracy_class = "B (class 1)", mid_approved = "yes" }
+sources = { accuracy_class = "maker_datasheet", mid_approved = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB energy meters catalogue (9AKK107492A3149), PDF page 11: https://library.e.abb.com/public/698bbc24deda4de68878e88c69e2a3f3/9AKK107492A3149_en_D_Energy%20meters%20catalogue%20_EN_%20%28PDF%29.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2CMA170500R1000"
+type_number = "A41 112 - 100"
+description = "ABB energy meter A41 112 - 100, Modbus RTU, MID"
+letter_codes = ["P"]
+keywords = ["energy meter", "abb", "kwh"]
+data = { accuracy_class = "B (class 1)", communication = "Modbus RTU", mid_approved = "yes" }
+sources = { accuracy_class = "maker_datasheet", communication = "maker_datasheet", mid_approved = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB energy meters catalogue (9AKK107492A3149), PDF page 11: https://library.e.abb.com/public/698bbc24deda4de68878e88c69e2a3f3/9AKK107492A3149_en_D_Energy%20meters%20catalogue%20_EN_%20%28PDF%29.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2CMA100240R1000"
+type_number = "A41 113 - 100"
+description = "ABB energy meter A41 113 - 100, M-Bus, MID"
+letter_codes = ["P"]
+keywords = ["energy meter", "abb", "kwh"]
+data = { accuracy_class = "B (class 1)", communication = "M-Bus", mid_approved = "yes" }
+sources = { accuracy_class = "maker_datasheet", communication = "maker_datasheet", mid_approved = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB energy meters catalogue (9AKK107492A3149), PDF page 11: https://library.e.abb.com/public/698bbc24deda4de68878e88c69e2a3f3/9AKK107492A3149_en_D_Energy%20meters%20catalogue%20_EN_%20%28PDF%29.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2CMA170503R1000"
+type_number = "A41 312 - 100"
+description = "ABB energy meter A41 312 - 100, Modbus RTU, MID"
+letter_codes = ["P"]
+keywords = ["energy meter", "abb", "kwh"]
+data = { accuracy_class = "B (class 1)", communication = "Modbus RTU", mid_approved = "yes" }
+sources = { accuracy_class = "maker_datasheet", communication = "maker_datasheet", mid_approved = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB energy meters catalogue (9AKK107492A3149), PDF page 11: https://library.e.abb.com/public/698bbc24deda4de68878e88c69e2a3f3/9AKK107492A3149_en_D_Energy%20meters%20catalogue%20_EN_%20%28PDF%29.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2CMA170504R1000"
+type_number = "A41 313 - 100"
+description = "ABB energy meter A41 313 - 100, M-Bus, MID"
+letter_codes = ["P"]
+keywords = ["energy meter", "abb", "kwh"]
+data = { accuracy_class = "B (class 1)", communication = "M-Bus", mid_approved = "yes" }
+sources = { accuracy_class = "maker_datasheet", communication = "maker_datasheet", mid_approved = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB energy meters catalogue (9AKK107492A3149), PDF page 11: https://library.e.abb.com/public/698bbc24deda4de68878e88c69e2a3f3/9AKK107492A3149_en_D_Energy%20meters%20catalogue%20_EN_%20%28PDF%29.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2CMA170505R1000"
+type_number = "A41 412 - 100"
+description = "ABB energy meter A41 412 - 100, Modbus RTU, MID"
+letter_codes = ["P"]
+keywords = ["energy meter", "abb", "kwh"]
+data = { accuracy_class = "B (class 1)", communication = "Modbus RTU", mid_approved = "yes" }
+sources = { accuracy_class = "maker_datasheet", communication = "maker_datasheet", mid_approved = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB energy meters catalogue (9AKK107492A3149), PDF page 11: https://library.e.abb.com/public/698bbc24deda4de68878e88c69e2a3f3/9AKK107492A3149_en_D_Energy%20meters%20catalogue%20_EN_%20%28PDF%29.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2CMA170555R1000"
+type_number = "A42 111 - 100"
+description = "ABB energy meter A42 111 - 100, MID"
+letter_codes = ["P"]
+keywords = ["energy meter", "abb", "kwh"]
+data = { accuracy_class = "B (class 1)", mid_approved = "yes" }
+sources = { accuracy_class = "maker_datasheet", mid_approved = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB energy meters catalogue (9AKK107492A3149), PDF page 15: https://library.e.abb.com/public/698bbc24deda4de68878e88c69e2a3f3/9AKK107492A3149_en_D_Energy%20meters%20catalogue%20_EN_%20%28PDF%29.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2CMA170510R1000"
+type_number = "A42 112 - 100"
+description = "ABB energy meter A42 112 - 100, Modbus RTU, MID"
+letter_codes = ["P"]
+keywords = ["energy meter", "abb", "kwh"]
+data = { accuracy_class = "B (class 1)", communication = "Modbus RTU", mid_approved = "yes" }
+sources = { accuracy_class = "maker_datasheet", communication = "maker_datasheet", mid_approved = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB energy meters catalogue (9AKK107492A3149), PDF page 15: https://library.e.abb.com/public/698bbc24deda4de68878e88c69e2a3f3/9AKK107492A3149_en_D_Energy%20meters%20catalogue%20_EN_%20%28PDF%29.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2CMA100242R1000"
+type_number = "A42 113 - 100"
+description = "ABB energy meter A42 113 - 100, M-Bus, MID"
+letter_codes = ["P"]
+keywords = ["energy meter", "abb", "kwh"]
+data = { accuracy_class = "B (class 1)", communication = "M-Bus", mid_approved = "yes" }
+sources = { accuracy_class = "maker_datasheet", communication = "maker_datasheet", mid_approved = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB energy meters catalogue (9AKK107492A3149), PDF page 15: https://library.e.abb.com/public/698bbc24deda4de68878e88c69e2a3f3/9AKK107492A3149_en_D_Energy%20meters%20catalogue%20_EN_%20%28PDF%29.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2CMA170512R1000"
+type_number = "A42 312 - 100"
+description = "ABB energy meter A42 312 - 100, Modbus RTU, MID"
+letter_codes = ["P"]
+keywords = ["energy meter", "abb", "kwh"]
+data = { accuracy_class = "B (class 1)", communication = "Modbus RTU", mid_approved = "yes" }
+sources = { accuracy_class = "maker_datasheet", communication = "maker_datasheet", mid_approved = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB energy meters catalogue (9AKK107492A3149), PDF page 15: https://library.e.abb.com/public/698bbc24deda4de68878e88c69e2a3f3/9AKK107492A3149_en_D_Energy%20meters%20catalogue%20_EN_%20%28PDF%29.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2CMA100238R1000"
+type_number = "A42 552 - 100"
+description = "ABB energy meter A42 552 - 100, Modbus RTU, MID"
+letter_codes = ["P"]
+keywords = ["energy meter", "abb", "kwh"]
+data = { accuracy_class = "C", communication = "Modbus RTU", mid_approved = "yes" }
+sources = { accuracy_class = "maker_datasheet", communication = "maker_datasheet", mid_approved = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB energy meters catalogue (9AKK107492A3149), PDF page 15: https://library.e.abb.com/public/698bbc24deda4de68878e88c69e2a3f3/9AKK107492A3149_en_D_Energy%20meters%20catalogue%20_EN_%20%28PDF%29.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2CMA100518R1000"
+type_number = "A42 552 - 120"
+description = "ABB energy meter A42 552 - 120, Modbus RTU, MID"
+letter_codes = ["P"]
+keywords = ["energy meter", "abb", "kwh"]
+data = { accuracy_class = "C", communication = "Modbus RTU", mid_approved = "yes" }
+sources = { accuracy_class = "maker_datasheet", communication = "maker_datasheet", mid_approved = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB energy meters catalogue (9AKK107492A3149), PDF page 15: https://library.e.abb.com/public/698bbc24deda4de68878e88c69e2a3f3/9AKK107492A3149_en_D_Energy%20meters%20catalogue%20_EN_%20%28PDF%29.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2CMA100519R1000"
+type_number = "A42 553 - 120"
+description = "ABB energy meter A42 553 - 120, M-Bus, MID"
+letter_codes = ["P"]
+keywords = ["energy meter", "abb", "kwh"]
+data = { accuracy_class = "C", communication = "M-Bus", mid_approved = "yes" }
+sources = { accuracy_class = "maker_datasheet", communication = "maker_datasheet", mid_approved = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB energy meters catalogue (9AKK107492A3149), PDF page 15: https://library.e.abb.com/public/698bbc24deda4de68878e88c69e2a3f3/9AKK107492A3149_en_D_Energy%20meters%20catalogue%20_EN_%20%28PDF%29.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2CMA241725R1000"
+type_number = "D13 15 65"
+description = "ABB energy meter D13 15 65"
+letter_codes = ["P"]
+keywords = ["energy meter", "abb", "kwh"]
+data = { accuracy_class = "1" }
+sources = { accuracy_class = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB energy meters catalogue (9AKK107492A3149), PDF page 20: https://library.e.abb.com/public/698bbc24deda4de68878e88c69e2a3f3/9AKK107492A3149_en_D_Energy%20meters%20catalogue%20_EN_%20%28PDF%29.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2CMA241695R1000"
+type_number = "D13 15-M 65"
+description = "ABB energy meter D13 15-M 65, MID"
+letter_codes = ["P"]
+keywords = ["energy meter", "abb", "kwh"]
+data = { accuracy_class = "B (class 1)", mid_approved = "yes" }
+sources = { accuracy_class = "maker_datasheet", mid_approved = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB energy meters catalogue (9AKK107492A3149), PDF page 20: https://library.e.abb.com/public/698bbc24deda4de68878e88c69e2a3f3/9AKK107492A3149_en_D_Energy%20meters%20catalogue%20_EN_%20%28PDF%29.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2CMA241765R1000"
+type_number = "D13 15-M 65"
+description = "ABB energy meter D13 15-M 65, Modbus RTU, MID"
+letter_codes = ["P"]
+keywords = ["energy meter", "abb", "kwh"]
+data = { accuracy_class = "B (class 1)", communication = "Modbus RTU", mid_approved = "yes" }
+sources = { accuracy_class = "maker_datasheet", communication = "maker_datasheet", mid_approved = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB energy meters catalogue (9AKK107492A3149), PDF page 20: https://library.e.abb.com/public/698bbc24deda4de68878e88c69e2a3f3/9AKK107492A3149_en_D_Energy%20meters%20catalogue%20_EN_%20%28PDF%29.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2CMA241845R1000"
+type_number = "D13 15-M 65 Mbus"
+description = "ABB energy meter D13 15-M 65 Mbus, M-Bus, MID"
+letter_codes = ["P"]
+keywords = ["energy meter", "abb", "kwh"]
+data = { accuracy_class = "B (class 1)", communication = "M-Bus", mid_approved = "yes" }
+sources = { accuracy_class = "maker_datasheet", communication = "maker_datasheet", mid_approved = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB energy meters catalogue (9AKK107492A3149), PDF page 20: https://library.e.abb.com/public/698bbc24deda4de68878e88c69e2a3f3/9AKK107492A3149_en_D_Energy%20meters%20catalogue%20_EN_%20%28PDF%29.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2CMA100168R1000"
+type_number = "B23 311 - 100"
+description = "ABB energy meter B23 311 - 100, MID"
+letter_codes = ["P"]
+keywords = ["energy meter", "abb", "kwh"]
+data = { accuracy_class = "B (class 1)", mid_approved = "yes" }
+sources = { accuracy_class = "maker_datasheet", mid_approved = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB energy meters catalogue (9AKK107492A3149), PDF page 20: https://library.e.abb.com/public/698bbc24deda4de68878e88c69e2a3f3/9AKK107492A3149_en_D_Energy%20meters%20catalogue%20_EN_%20%28PDF%29.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2CMA100169R1000"
+type_number = "B23 312 - 100"
+description = "ABB energy meter B23 312 - 100, Modbus RTU, MID"
+letter_codes = ["P"]
+keywords = ["energy meter", "abb", "kwh"]
+data = { accuracy_class = "B (class 1)", communication = "Modbus RTU", mid_approved = "yes" }
+sources = { accuracy_class = "maker_datasheet", communication = "maker_datasheet", mid_approved = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB energy meters catalogue (9AKK107492A3149), PDF page 20: https://library.e.abb.com/public/698bbc24deda4de68878e88c69e2a3f3/9AKK107492A3149_en_D_Energy%20meters%20catalogue%20_EN_%20%28PDF%29.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2CMA100170R1000"
+type_number = "B23 313 - 100"
+description = "ABB energy meter B23 313 - 100, M-Bus, MID"
+letter_codes = ["P"]
+keywords = ["energy meter", "abb", "kwh"]
+data = { accuracy_class = "B (class 1)", communication = "M-Bus", mid_approved = "yes" }
+sources = { accuracy_class = "maker_datasheet", communication = "maker_datasheet", mid_approved = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB energy meters catalogue (9AKK107492A3149), PDF page 20: https://library.e.abb.com/public/698bbc24deda4de68878e88c69e2a3f3/9AKK107492A3149_en_D_Energy%20meters%20catalogue%20_EN_%20%28PDF%29.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2CMA170520R1000"
+type_number = "A43 111 - 100"
+description = "ABB energy meter A43 111 - 100, MID"
+letter_codes = ["P"]
+keywords = ["energy meter", "abb", "kwh"]
+data = { accuracy_class = "B (class 1)", mid_approved = "yes" }
+sources = { accuracy_class = "maker_datasheet", mid_approved = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB energy meters catalogue (9AKK107492A3149), PDF page 21: https://library.e.abb.com/public/698bbc24deda4de68878e88c69e2a3f3/9AKK107492A3149_en_D_Energy%20meters%20catalogue%20_EN_%20%28PDF%29.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2CMA100244R1000"
+type_number = "A43 112 - 100"
+description = "ABB energy meter A43 112 - 100, Modbus RTU, MID"
+letter_codes = ["P"]
+keywords = ["energy meter", "abb", "kwh"]
+data = { accuracy_class = "B (class 1)", communication = "Modbus RTU", mid_approved = "yes" }
+sources = { accuracy_class = "maker_datasheet", communication = "maker_datasheet", mid_approved = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB energy meters catalogue (9AKK107492A3149), PDF page 21: https://library.e.abb.com/public/698bbc24deda4de68878e88c69e2a3f3/9AKK107492A3149_en_D_Energy%20meters%20catalogue%20_EN_%20%28PDF%29.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2CMA100245R1000"
+type_number = "A43 113 - 100"
+description = "ABB energy meter A43 113 - 100, M-Bus, MID"
+letter_codes = ["P"]
+keywords = ["energy meter", "abb", "kwh"]
+data = { accuracy_class = "B (class 1)", communication = "M-Bus", mid_approved = "yes" }
+sources = { accuracy_class = "maker_datasheet", communication = "maker_datasheet", mid_approved = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB energy meters catalogue (9AKK107492A3149), PDF page 21: https://library.e.abb.com/public/698bbc24deda4de68878e88c69e2a3f3/9AKK107492A3149_en_D_Energy%20meters%20catalogue%20_EN_%20%28PDF%29.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2CMA170522R1000"
+type_number = "A43 212 - 100"
+description = "ABB energy meter A43 212 - 100, Modbus RTU, MID"
+letter_codes = ["P"]
+keywords = ["energy meter", "abb", "kwh"]
+data = { accuracy_class = "B (class 1)", communication = "Modbus RTU", mid_approved = "yes" }
+sources = { accuracy_class = "maker_datasheet", communication = "maker_datasheet", mid_approved = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB energy meters catalogue (9AKK107492A3149), PDF page 21: https://library.e.abb.com/public/698bbc24deda4de68878e88c69e2a3f3/9AKK107492A3149_en_D_Energy%20meters%20catalogue%20_EN_%20%28PDF%29.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2CMA170523R1000"
+type_number = "A43 213 - 100"
+description = "ABB energy meter A43 213 - 100, M-Bus, MID"
+letter_codes = ["P"]
+keywords = ["energy meter", "abb", "kwh"]
+data = { accuracy_class = "B (class 1)", communication = "M-Bus", mid_approved = "yes" }
+sources = { accuracy_class = "maker_datasheet", communication = "maker_datasheet", mid_approved = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB energy meters catalogue (9AKK107492A3149), PDF page 21: https://library.e.abb.com/public/698bbc24deda4de68878e88c69e2a3f3/9AKK107492A3149_en_D_Energy%20meters%20catalogue%20_EN_%20%28PDF%29.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2CMA170525R1000"
+type_number = "A43 312 - 100"
+description = "ABB energy meter A43 312 - 100, Modbus RTU, MID"
+letter_codes = ["P"]
+keywords = ["energy meter", "abb", "kwh"]
+data = { accuracy_class = "B (class 1)", communication = "Modbus RTU", mid_approved = "yes" }
+sources = { accuracy_class = "maker_datasheet", communication = "maker_datasheet", mid_approved = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB energy meters catalogue (9AKK107492A3149), PDF page 21: https://library.e.abb.com/public/698bbc24deda4de68878e88c69e2a3f3/9AKK107492A3149_en_D_Energy%20meters%20catalogue%20_EN_%20%28PDF%29.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2CMA170526R1000"
+type_number = "A43 313 - 100"
+description = "ABB energy meter A43 313 - 100, M-Bus, MID"
+letter_codes = ["P"]
+keywords = ["energy meter", "abb", "kwh"]
+data = { accuracy_class = "B (class 1)", communication = "M-Bus", mid_approved = "yes" }
+sources = { accuracy_class = "maker_datasheet", communication = "maker_datasheet", mid_approved = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB energy meters catalogue (9AKK107492A3149), PDF page 21: https://library.e.abb.com/public/698bbc24deda4de68878e88c69e2a3f3/9AKK107492A3149_en_D_Energy%20meters%20catalogue%20_EN_%20%28PDF%29.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2CMA170531R1000"
+type_number = "A43 512 - 100"
+description = "ABB energy meter A43 512 - 100, Modbus RTU, MID"
+letter_codes = ["P"]
+keywords = ["energy meter", "abb", "kwh"]
+data = { accuracy_class = "B (class 1)", communication = "Modbus RTU", mid_approved = "yes" }
+sources = { accuracy_class = "maker_datasheet", communication = "maker_datasheet", mid_approved = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB energy meters catalogue (9AKK107492A3149), PDF page 21: https://library.e.abb.com/public/698bbc24deda4de68878e88c69e2a3f3/9AKK107492A3149_en_D_Energy%20meters%20catalogue%20_EN_%20%28PDF%29.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2CMA170532R1000"
+type_number = "A43 513 - 100"
+description = "ABB energy meter A43 513 - 100, M-Bus, MID"
+letter_codes = ["P"]
+keywords = ["energy meter", "abb", "kwh"]
+data = { accuracy_class = "B (class 1)", communication = "M-Bus", mid_approved = "yes" }
+sources = { accuracy_class = "maker_datasheet", communication = "maker_datasheet", mid_approved = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB energy meters catalogue (9AKK107492A3149), PDF page 21: https://library.e.abb.com/public/698bbc24deda4de68878e88c69e2a3f3/9AKK107492A3149_en_D_Energy%20meters%20catalogue%20_EN_%20%28PDF%29.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2CMA100177R1000"
+type_number = "B24 111 - 100"
+description = "ABB energy meter B24 111 - 100, MID"
+letter_codes = ["P"]
+keywords = ["energy meter", "abb", "kwh"]
+data = { accuracy_class = "B (class 1)", mid_approved = "yes" }
+sources = { accuracy_class = "maker_datasheet", mid_approved = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB energy meters catalogue (9AKK107492A3149), PDF page 25: https://library.e.abb.com/public/698bbc24deda4de68878e88c69e2a3f3/9AKK107492A3149_en_D_Energy%20meters%20catalogue%20_EN_%20%28PDF%29.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2CMA100178R1000"
+type_number = "B24 112 - 100"
+description = "ABB energy meter B24 112 - 100, Modbus RTU, MID"
+letter_codes = ["P"]
+keywords = ["energy meter", "abb", "kwh"]
+data = { accuracy_class = "B (class 1)", communication = "Modbus RTU", mid_approved = "yes" }
+sources = { accuracy_class = "maker_datasheet", communication = "maker_datasheet", mid_approved = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB energy meters catalogue (9AKK107492A3149), PDF page 25: https://library.e.abb.com/public/698bbc24deda4de68878e88c69e2a3f3/9AKK107492A3149_en_D_Energy%20meters%20catalogue%20_EN_%20%28PDF%29.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2CMA100179R1000"
+type_number = "B24 113 - 100"
+description = "ABB energy meter B24 113 - 100, M-Bus, MID"
+letter_codes = ["P"]
+keywords = ["energy meter", "abb", "kwh"]
+data = { accuracy_class = "B (class 1)", communication = "M-Bus", mid_approved = "yes" }
+sources = { accuracy_class = "maker_datasheet", communication = "maker_datasheet", mid_approved = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB energy meters catalogue (9AKK107492A3149), PDF page 25: https://library.e.abb.com/public/698bbc24deda4de68878e88c69e2a3f3/9AKK107492A3149_en_D_Energy%20meters%20catalogue%20_EN_%20%28PDF%29.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2CMA100180R1000"
+type_number = "B24 212 - 100"
+description = "ABB energy meter B24 212 - 100, Modbus RTU, MID"
+letter_codes = ["P"]
+keywords = ["energy meter", "abb", "kwh"]
+data = { accuracy_class = "B (class 1)", communication = "Modbus RTU", mid_approved = "yes" }
+sources = { accuracy_class = "maker_datasheet", communication = "maker_datasheet", mid_approved = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB energy meters catalogue (9AKK107492A3149), PDF page 25: https://library.e.abb.com/public/698bbc24deda4de68878e88c69e2a3f3/9AKK107492A3149_en_D_Energy%20meters%20catalogue%20_EN_%20%28PDF%29.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2CMA100183R1000"
+type_number = "B24 352 - 100"
+description = "ABB energy meter B24 352 - 100, Modbus RTU, MID"
+letter_codes = ["P"]
+keywords = ["energy meter", "abb", "kwh"]
+data = { accuracy_class = "C", communication = "Modbus RTU", mid_approved = "yes" }
+sources = { accuracy_class = "maker_datasheet", communication = "maker_datasheet", mid_approved = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB energy meters catalogue (9AKK107492A3149), PDF page 25: https://library.e.abb.com/public/698bbc24deda4de68878e88c69e2a3f3/9AKK107492A3149_en_D_Energy%20meters%20catalogue%20_EN_%20%28PDF%29.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2CMA100184R1000"
+type_number = "B24 353 - 100"
+description = "ABB energy meter B24 353 - 100, M-Bus, MID"
+letter_codes = ["P"]
+keywords = ["energy meter", "abb", "kwh"]
+data = { accuracy_class = "C", communication = "M-Bus", mid_approved = "yes" }
+sources = { accuracy_class = "maker_datasheet", communication = "maker_datasheet", mid_approved = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB energy meters catalogue (9AKK107492A3149), PDF page 25: https://library.e.abb.com/public/698bbc24deda4de68878e88c69e2a3f3/9AKK107492A3149_en_D_Energy%20meters%20catalogue%20_EN_%20%28PDF%29.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2CMA170533R1000"
+type_number = "A44 111 - 100"
+description = "ABB energy meter A44 111 - 100, MID"
+letter_codes = ["P"]
+keywords = ["energy meter", "abb", "kwh"]
+data = { accuracy_class = "B (class 1)", mid_approved = "yes" }
+sources = { accuracy_class = "maker_datasheet", mid_approved = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB energy meters catalogue (9AKK107492A3149), PDF page 25: https://library.e.abb.com/public/698bbc24deda4de68878e88c69e2a3f3/9AKK107492A3149_en_D_Energy%20meters%20catalogue%20_EN_%20%28PDF%29.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2CMA100248R1000"
+type_number = "A44 112 - 100"
+description = "ABB energy meter A44 112 - 100, Modbus RTU, MID"
+letter_codes = ["P"]
+keywords = ["energy meter", "abb", "kwh"]
+data = { accuracy_class = "B (class 1)", communication = "Modbus RTU", mid_approved = "yes" }
+sources = { accuracy_class = "maker_datasheet", communication = "maker_datasheet", mid_approved = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB energy meters catalogue (9AKK107492A3149), PDF page 25: https://library.e.abb.com/public/698bbc24deda4de68878e88c69e2a3f3/9AKK107492A3149_en_D_Energy%20meters%20catalogue%20_EN_%20%28PDF%29.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2CMA100249R1000"
+type_number = "A44 113 - 100"
+description = "ABB energy meter A44 113 - 100, M-Bus, MID"
+letter_codes = ["P"]
+keywords = ["energy meter", "abb", "kwh"]
+data = { accuracy_class = "B (class 1)", communication = "M-Bus", mid_approved = "yes" }
+sources = { accuracy_class = "maker_datasheet", communication = "maker_datasheet", mid_approved = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB energy meters catalogue (9AKK107492A3149), PDF page 25: https://library.e.abb.com/public/698bbc24deda4de68878e88c69e2a3f3/9AKK107492A3149_en_D_Energy%20meters%20catalogue%20_EN_%20%28PDF%29.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2CMA100013R1000"
+type_number = "A44 211 - 100"
+description = "ABB energy meter A44 211 - 100, MID"
+letter_codes = ["P"]
+keywords = ["energy meter", "abb", "kwh"]
+data = { accuracy_class = "B (class 1)", mid_approved = "yes" }
+sources = { accuracy_class = "maker_datasheet", mid_approved = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB energy meters catalogue (9AKK107492A3149), PDF page 25: https://library.e.abb.com/public/698bbc24deda4de68878e88c69e2a3f3/9AKK107492A3149_en_D_Energy%20meters%20catalogue%20_EN_%20%28PDF%29.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2CMA170534R1000"
+type_number = "A44 212 - 100"
+description = "ABB energy meter A44 212 - 100, Modbus RTU, MID"
+letter_codes = ["P"]
+keywords = ["energy meter", "abb", "kwh"]
+data = { accuracy_class = "B (class 1)", communication = "Modbus RTU", mid_approved = "yes" }
+sources = { accuracy_class = "maker_datasheet", communication = "maker_datasheet", mid_approved = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB energy meters catalogue (9AKK107492A3149), PDF page 25: https://library.e.abb.com/public/698bbc24deda4de68878e88c69e2a3f3/9AKK107492A3149_en_D_Energy%20meters%20catalogue%20_EN_%20%28PDF%29.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2CMA170535R1000"
+type_number = "A44 213 - 100"
+description = "ABB energy meter A44 213 - 100, M-Bus, MID"
+letter_codes = ["P"]
+keywords = ["energy meter", "abb", "kwh"]
+data = { accuracy_class = "B (class 1)", communication = "M-Bus", mid_approved = "yes" }
+sources = { accuracy_class = "maker_datasheet", communication = "maker_datasheet", mid_approved = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB energy meters catalogue (9AKK107492A3149), PDF page 25: https://library.e.abb.com/public/698bbc24deda4de68878e88c69e2a3f3/9AKK107492A3149_en_D_Energy%20meters%20catalogue%20_EN_%20%28PDF%29.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2CMA170536R1000"
+type_number = "A44 311 - 100"
+description = "ABB energy meter A44 311 - 100, MID"
+letter_codes = ["P"]
+keywords = ["energy meter", "abb", "kwh"]
+data = { accuracy_class = "B (class 1)", mid_approved = "yes" }
+sources = { accuracy_class = "maker_datasheet", mid_approved = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB energy meters catalogue (9AKK107492A3149), PDF page 26: https://library.e.abb.com/public/698bbc24deda4de68878e88c69e2a3f3/9AKK107492A3149_en_D_Energy%20meters%20catalogue%20_EN_%20%28PDF%29.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2CMA170537R1000"
+type_number = "A44 352 - 100"
+description = "ABB energy meter A44 352 - 100, Modbus RTU, MID"
+letter_codes = ["P"]
+keywords = ["energy meter", "abb", "kwh"]
+data = { accuracy_class = "C", communication = "Modbus RTU", mid_approved = "yes" }
+sources = { accuracy_class = "maker_datasheet", communication = "maker_datasheet", mid_approved = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB energy meters catalogue (9AKK107492A3149), PDF page 26: https://library.e.abb.com/public/698bbc24deda4de68878e88c69e2a3f3/9AKK107492A3149_en_D_Energy%20meters%20catalogue%20_EN_%20%28PDF%29.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2CMA170538R1000"
+type_number = "A44 353 - 100"
+description = "ABB energy meter A44 353 - 100, M-Bus, MID"
+letter_codes = ["P"]
+keywords = ["energy meter", "abb", "kwh"]
+data = { accuracy_class = "C", communication = "M-Bus", mid_approved = "yes" }
+sources = { accuracy_class = "maker_datasheet", communication = "maker_datasheet", mid_approved = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB energy meters catalogue (9AKK107492A3149), PDF page 26: https://library.e.abb.com/public/698bbc24deda4de68878e88c69e2a3f3/9AKK107492A3149_en_D_Energy%20meters%20catalogue%20_EN_%20%28PDF%29.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2CMA170540R1000"
+type_number = "A44 452 - 100"
+description = "ABB energy meter A44 452 - 100, Modbus RTU, MID"
+letter_codes = ["P"]
+keywords = ["energy meter", "abb", "kwh"]
+data = { accuracy_class = "C", communication = "Modbus RTU", mid_approved = "yes" }
+sources = { accuracy_class = "maker_datasheet", communication = "maker_datasheet", mid_approved = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB energy meters catalogue (9AKK107492A3149), PDF page 26: https://library.e.abb.com/public/698bbc24deda4de68878e88c69e2a3f3/9AKK107492A3149_en_D_Energy%20meters%20catalogue%20_EN_%20%28PDF%29.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2CMA170545R1000"
+type_number = "A44 552 - 100"
+description = "ABB energy meter A44 552 - 100, Modbus RTU, MID"
+letter_codes = ["P"]
+keywords = ["energy meter", "abb", "kwh"]
+data = { accuracy_class = "C", communication = "Modbus RTU", mid_approved = "yes" }
+sources = { accuracy_class = "maker_datasheet", communication = "maker_datasheet", mid_approved = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB energy meters catalogue (9AKK107492A3149), PDF page 26: https://library.e.abb.com/public/698bbc24deda4de68878e88c69e2a3f3/9AKK107492A3149_en_D_Energy%20meters%20catalogue%20_EN_%20%28PDF%29.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2CMA170546R1000"
+type_number = "A44 553 - 100"
+description = "ABB energy meter A44 553 - 100, M-Bus, MID"
+letter_codes = ["P"]
+keywords = ["energy meter", "abb", "kwh"]
+data = { accuracy_class = "C", communication = "M-Bus", mid_approved = "yes" }
+sources = { accuracy_class = "maker_datasheet", communication = "maker_datasheet", mid_approved = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB energy meters catalogue (9AKK107492A3149), PDF page 26: https://library.e.abb.com/public/698bbc24deda4de68878e88c69e2a3f3/9AKK107492A3149_en_D_Energy%20meters%20catalogue%20_EN_%20%28PDF%29.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2CMA170549R1000"
+type_number = "A44 552 - 110"
+description = "ABB energy meter A44 552 - 110, Modbus RTU, MID"
+letter_codes = ["P"]
+keywords = ["energy meter", "abb", "kwh"]
+data = { accuracy_class = "C", communication = "Modbus RTU", mid_approved = "yes" }
+sources = { accuracy_class = "maker_datasheet", communication = "maker_datasheet", mid_approved = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB energy meters catalogue (9AKK107492A3149), PDF page 26: https://library.e.abb.com/public/698bbc24deda4de68878e88c69e2a3f3/9AKK107492A3149_en_D_Energy%20meters%20catalogue%20_EN_%20%28PDF%29.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "2CMA170548R1000"
+type_number = "A44 553 - 110"
+description = "ABB energy meter A44 553 - 110, M-Bus, MID"
+letter_codes = ["P"]
+keywords = ["energy meter", "abb", "kwh"]
+data = { accuracy_class = "C", communication = "M-Bus", mid_approved = "yes" }
+sources = { accuracy_class = "maker_datasheet", communication = "maker_datasheet", mid_approved = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB energy meters catalogue (9AKK107492A3149), PDF page 26: https://library.e.abb.com/public/698bbc24deda4de68878e88c69e2a3f3/9AKK107492A3149_en_D_Energy%20meters%20catalogue%20_EN_%20%28PDF%29.pdf . No second reader has checked these values: not confirmed." }

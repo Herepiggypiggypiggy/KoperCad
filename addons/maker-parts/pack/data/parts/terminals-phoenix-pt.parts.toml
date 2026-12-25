@@ -1,0 +1,290 @@
+# Phoenix Contact PT push-in terminal blocks. Read from the maker's product PDFs.
+format = 1
+
+[[part]]
+manufacturer = "Phoenix Contact"
+order_number = "3208100"
+type_number = "PT 1,5/S"
+description = "Feed-through terminal block PT 1,5/S, push-in, 1.5 mm2"
+letter_codes = ["X"]
+keywords = ["terminal", "feed-through", "pt", "push-in"]
+data = { rated_cross_section_mm2 = 1.5, rated_current_a = 17.5, rated_voltage_v = 500 }
+sources = { rated_cross_section_mm2 = "estimated", rated_current_a = "estimated", rated_voltage_v = "estimated", connection_data = "estimated" }
+dimensions = { width_mm = 3.5, height_mm = 45.0, depth_mm = 32.0 }
+dimensions_source = "estimated"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Phoenix Contact product PDF of 3208100, pages 1, 2, 3, 4, through a page-to-text fetch tool: https://www.phoenixcontact.com/gb/products/3208100/pdf The conductor range is the one for rigid conductors and the depth is for an NS 35/7,5 rail. The data sheet gives a strip length of 8 to 10 mm; the lower value is stored. The maker site refuses automated reading, so no second reading was possible and the values are marked estimated. No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.14, 1.5]
+strip_mm = 8.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.14, 1.5]
+strip_mm = 8.0
+
+[[part]]
+manufacturer = "Phoenix Contact"
+order_number = "3209510"
+type_number = "PT 2,5"
+description = "Feed-through terminal block PT 2,5, push-in, 2.5 mm2"
+letter_codes = ["X"]
+keywords = ["terminal", "feed-through", "pt", "push-in"]
+data = { rated_cross_section_mm2 = 2.5, rated_current_a = 24, rated_voltage_v = 800 }
+sources = { rated_cross_section_mm2 = "estimated", rated_current_a = "estimated", rated_voltage_v = "estimated", connection_data = "estimated" }
+dimensions = { width_mm = 5.2, height_mm = 48.6, depth_mm = 36.8 }
+dimensions_source = "estimated"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Phoenix Contact product PDF of 3209510, pages 1, 2, 4, through a page-to-text fetch tool: https://www.phoenixcontact.com/gb/products/3209510/pdf The conductor range is the one for rigid conductors and the depth is for an NS 35/7,5 rail. The data sheet gives a strip length of 8 to 10 mm; the lower value is stored. The maker site refuses automated reading, so no second reading was possible and the values are marked estimated. No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.14, 4.0]
+strip_mm = 8.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.14, 4.0]
+strip_mm = 8.0
+
+[[part]]
+manufacturer = "Phoenix Contact"
+order_number = "3209536"
+type_number = "PT 2,5-PE"
+description = "Protective conductor terminal block PT 2,5-PE, push-in, 2.5 mm2"
+letter_codes = ["X"]
+keywords = ["terminal", "pe", "pt", "push-in"]
+data = { rated_cross_section_mm2 = 2.5 }
+sources = { rated_cross_section_mm2 = "estimated", connection_data = "estimated" }
+dimensions = { width_mm = 5.2, height_mm = 48.5, depth_mm = 36.8 }
+dimensions_source = "estimated"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Phoenix Contact product PDF of 3209536, pages 1, 2, 3, through a page-to-text fetch tool: https://www.phoenixcontact.com/gb/products/3209536/pdf The conductor range is the one for rigid conductors and the depth is for an NS 35/7,5 rail. The data sheet gives a strip length of 8 to 10 mm; the lower value is stored. The maker site refuses automated reading, so no second reading was possible and the values are marked estimated. No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.14, 4.0]
+strip_mm = 8.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.14, 4.0]
+strip_mm = 8.0
+
+[[part]]
+manufacturer = "Phoenix Contact"
+order_number = "3211757"
+type_number = "PT 4"
+description = "Feed-through terminal block PT 4, push-in, 4 mm2"
+letter_codes = ["X"]
+keywords = ["terminal", "feed-through", "pt", "push-in"]
+data = { rated_cross_section_mm2 = 4, rated_current_a = 32, rated_voltage_v = 800 }
+sources = { rated_cross_section_mm2 = "estimated", rated_current_a = "estimated", rated_voltage_v = "estimated", connection_data = "estimated" }
+dimensions = { width_mm = 6.2, height_mm = 56.0, depth_mm = 36.5 }
+dimensions_source = "estimated"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Phoenix Contact product PDF of 3211757, pages 1, 2, 4, through a page-to-text fetch tool: https://www.phoenixcontact.com/gb/products/3211757/pdf The conductor range is the one for rigid conductors and the depth is for an NS 35/7,5 rail. The data sheet gives a strip length of 10 to 12 mm; the lower value is stored. The maker site refuses automated reading, so no second reading was possible and the values are marked estimated. No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.2, 6.0]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.2, 6.0]
+strip_mm = 10.0
+
+[[part]]
+manufacturer = "Phoenix Contact"
+order_number = "3211766"
+type_number = "PT 4-PE"
+description = "Protective conductor terminal block PT 4-PE, push-in, 4 mm2"
+letter_codes = ["X"]
+keywords = ["terminal", "pe", "pt", "push-in"]
+data = { rated_cross_section_mm2 = 4 }
+sources = { rated_cross_section_mm2 = "estimated", connection_data = "estimated" }
+dimensions = { width_mm = 6.2, height_mm = 56.0, depth_mm = 36.5 }
+dimensions_source = "estimated"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Phoenix Contact product PDF of 3211766, pages 1, 2, 3, through a page-to-text fetch tool: https://www.phoenixcontact.com/gb/products/3211766/pdf The conductor range is the one for rigid conductors and the depth is for an NS 35/7,5 rail. The data sheet gives a strip length of 10 to 12 mm; the lower value is stored. The maker site refuses automated reading, so no second reading was possible and the values are marked estimated. No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.2, 6.0]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.2, 6.0]
+strip_mm = 10.0
+
+[[part]]
+manufacturer = "Phoenix Contact"
+order_number = "3211813"
+type_number = "PT 6"
+description = "Feed-through terminal block PT 6, push-in, 6 mm2"
+letter_codes = ["X"]
+keywords = ["terminal", "feed-through", "pt", "push-in"]
+data = { rated_cross_section_mm2 = 6, rated_current_a = 41, rated_voltage_v = 1000 }
+sources = { rated_cross_section_mm2 = "estimated", rated_current_a = "estimated", rated_voltage_v = "estimated", connection_data = "estimated" }
+dimensions = { width_mm = 8.2, height_mm = 57.7, depth_mm = 43.5 }
+dimensions_source = "estimated"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Phoenix Contact product PDF of 3211813, pages 1, 2, 4, through a page-to-text fetch tool: https://www.phoenixcontact.com/gb/products/3211813/pdf The conductor range is the one for rigid conductors and the depth is for an NS 35/7,5 rail. The data sheet gives a strip length of 10 to 12 mm; the lower value is stored. The maker site refuses automated reading, so no second reading was possible and the values are marked estimated. No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.5, 10.0]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.5, 10.0]
+strip_mm = 10.0
+
+[[part]]
+manufacturer = "Phoenix Contact"
+order_number = "3211822"
+type_number = "PT 6-PE"
+description = "Protective conductor terminal block PT 6-PE, push-in, 6 mm2"
+letter_codes = ["X"]
+keywords = ["terminal", "pe", "pt", "push-in"]
+data = { rated_cross_section_mm2 = 6 }
+sources = { rated_cross_section_mm2 = "estimated", connection_data = "estimated" }
+dimensions = { width_mm = 8.2, height_mm = 57.7, depth_mm = 43.5 }
+dimensions_source = "estimated"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Phoenix Contact product PDF of 3211822, pages 1, 2, 3, through a page-to-text fetch tool: https://www.phoenixcontact.com/gb/products/3211822/pdf The conductor range is the one for rigid conductors and the depth is for an NS 35/7,5 rail. The data sheet gives a strip length of 10 to 12 mm; the lower value is stored. The maker site refuses automated reading, so no second reading was possible and the values are marked estimated. No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.5, 10.0]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.5, 10.0]
+strip_mm = 10.0
+
+[[part]]
+manufacturer = "Phoenix Contact"
+order_number = "3211861"
+type_number = "PT 4-HESI (5X20)"
+description = "Fuse terminal block PT 4-HESI (5X20), push-in, 4 mm2"
+letter_codes = ["X"]
+keywords = ["terminal", "fuse", "pt", "push-in"]
+data = { rated_cross_section_mm2 = 4, rated_current_a = 6.3, rated_voltage_v = 500 }
+sources = { rated_cross_section_mm2 = "estimated", rated_current_a = "estimated", rated_voltage_v = "estimated", connection_data = "estimated" }
+dimensions = { width_mm = 6.2, height_mm = 55.9, depth_mm = 64.9 }
+dimensions_source = "estimated"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Phoenix Contact product PDF of 3211861, pages 1, 2, 3, through a page-to-text fetch tool: https://www.phoenixcontact.com/gb/products/3211861/pdf The conductor range is the one for rigid conductors and the depth is for an NS 35/7,5 rail. The data sheet gives a strip length of 10 to 12 mm; the lower value is stored. The rated current depends on the fuse used. The maker site refuses automated reading, so no second reading was possible and the values are marked estimated. No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.2, 6.0]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.2, 6.0]
+strip_mm = 10.0
+
+[[part]]
+manufacturer = "Phoenix Contact"
+order_number = "3212120"
+type_number = "PT 10"
+description = "Feed-through terminal block PT 10, push-in, 10 mm2"
+letter_codes = ["X"]
+keywords = ["terminal", "feed-through", "pt", "push-in"]
+data = { rated_cross_section_mm2 = 10, rated_current_a = 57, rated_voltage_v = 1000 }
+sources = { rated_cross_section_mm2 = "estimated", rated_current_a = "estimated", rated_voltage_v = "estimated", connection_data = "estimated" }
+dimensions = { width_mm = 10.2, height_mm = 67.7, depth_mm = 50.5 }
+dimensions_source = "estimated"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Phoenix Contact product PDF of 3212120, pages 1, 2, 3, through a page-to-text fetch tool: https://www.phoenixcontact.com/gb/products/3212120/pdf The conductor range is the one for rigid conductors and the depth is for an NS 35/7,5 rail. The data sheet gives a strip length of 18 to 20 mm; the lower value is stored. The maker site refuses automated reading, so no second reading was possible and the values are marked estimated. No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.5, 16.0]
+strip_mm = 18.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.5, 16.0]
+strip_mm = 18.0
+
+[[part]]
+manufacturer = "Phoenix Contact"
+order_number = "3212131"
+type_number = "PT 10-PE"
+description = "Protective conductor terminal block PT 10-PE, push-in, 10 mm2"
+letter_codes = ["X"]
+keywords = ["terminal", "pe", "pt", "push-in"]
+data = { rated_cross_section_mm2 = 10 }
+sources = { rated_cross_section_mm2 = "estimated", connection_data = "estimated" }
+dimensions = { width_mm = 10.2, height_mm = 67.9, depth_mm = 50.3 }
+dimensions_source = "estimated"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Phoenix Contact product PDF of 3212131, pages 1, 2, 3, through a page-to-text fetch tool: https://www.phoenixcontact.com/en-us/products/ground-terminal-block-pt-10-pe-3212131?type=pdf The conductor range is the one for rigid conductors and the depth is for an NS 35/7,5 rail. The data sheet gives a strip length of 18 to 20 mm; the lower value is stored. The maker site refuses automated reading, so no second reading was possible and the values are marked estimated. No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.5, 16.0]
+strip_mm = 18.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.5, 16.0]
+strip_mm = 18.0
+
+[[part]]
+manufacturer = "Phoenix Contact"
+order_number = "3212138"
+type_number = "PT 16 N"
+description = "Feed-through terminal block PT 16 N, push-in, 16 mm2"
+letter_codes = ["X"]
+keywords = ["terminal", "feed-through", "pt", "push-in"]
+data = { rated_cross_section_mm2 = 16, rated_current_a = 76, rated_voltage_v = 1000 }
+sources = { rated_cross_section_mm2 = "estimated", rated_current_a = "estimated", rated_voltage_v = "estimated", connection_data = "estimated" }
+dimensions = { width_mm = 12.2, height_mm = 75.4, depth_mm = 52.6 }
+dimensions_source = "estimated"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Phoenix Contact product PDF of 3212138, pages 1, 2, 3, through a page-to-text fetch tool: https://www.phoenixcontact.com/gb/products/3212138/pdf The conductor range is the one for rigid conductors and the depth is for an NS 35/7,5 rail. The data sheet gives a strip length of 18 to 20 mm; the lower value is stored. The maker site refuses automated reading, so no second reading was possible and the values are marked estimated. No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.5, 25.0]
+strip_mm = 18.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.5, 25.0]
+strip_mm = 18.0
+
+[[part]]
+manufacturer = "Phoenix Contact"
+order_number = "3212147"
+type_number = "PT 16 N-PE"
+description = "Protective conductor terminal block PT 16 N-PE, push-in, 16 mm2"
+letter_codes = ["X"]
+keywords = ["terminal", "pe", "pt", "push-in"]
+data = { rated_cross_section_mm2 = 16 }
+sources = { rated_cross_section_mm2 = "estimated", connection_data = "estimated" }
+dimensions = { width_mm = 12.2, height_mm = 75.4, depth_mm = 52.6 }
+dimensions_source = "estimated"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Phoenix Contact product PDF of 3212147, pages 1, 2, 3, through a page-to-text fetch tool: https://www.phoenixcontact.com/gb/products/3212147/pdf The conductor range is the one for rigid conductors and the depth is for an NS 35/7,5 rail. The data sheet gives a strip length of 18 to 20 mm; the lower value is stored. The maker site refuses automated reading, so no second reading was possible and the values are marked estimated. No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.5, 25.0]
+strip_mm = 18.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.5, 25.0]
+strip_mm = 18.0
