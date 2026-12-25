@@ -291,6 +291,8 @@ fn every_deliberate_error_is_flagged_exactly_once() {
         ProblemKind::StarterCoordination,
         // Needs two contactors on one load; see novo-tests source_interlock.
         ProblemKind::SourceInterlock,
+        // Needs the board builder's figures; see tests/board_demand.
+        ProblemKind::BoardDemand,
         ProblemKind::SafetyLevelNotMet,
         ProblemKind::SafetyBinding,
         // Only reported once the project turns the EMC check on; see tests/emc_checks.

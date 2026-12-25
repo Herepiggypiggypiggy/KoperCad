@@ -81,6 +81,7 @@
 //! | [`PowerConverterVoltage`](ProblemKind::PowerConverterVoltage) | info | A power supply or transformer with no output voltage typed on the device or stated by its part |
 //! | [`TransformerTap`](ProblemKind::TransformerTap) | warning | A single-phase transformer supplied more than 5 % from the rating of its primary tap, or on two taps |
 //! | [`SourceInterlock`](ProblemKind::SourceInterlock) | warning | Two contactors that feed one load from different supplies (a bypass beside a drive output, a reversing pair) where the coil circuit of one does not hold a break contact of the other; a stated `mechanical_interlock` silences it (`source_interlock`) |
+//! | [`BoardDemand`](ProblemKind::BoardDemand) | warning | A board whose estimated demand is above its main fuse |
 //! | [`StarterCoordination`](ProblemKind::StarterCoordination) | warning | A motor starter whose maker-stated coordination type is below the type the project needs (default 2), or is tested only up to a current below the fault current at the starter; nothing is said when the maker states nothing |
 //! | [`TransformerRegulation`](ProblemKind::TransformerRegulation) | warning | A transformer with a rated power whose secondary sags below 95 % under the load of the drawing (every contact closed), falls below 85 % while contactor coils pull in, or is loaded beyond its rating |
 //! | [`MotorStart`](ProblemKind::MotorStart) | warning | A motor whose starting method (direct, star-delta, autotransformer, soft starter, drive) steps the busbar voltage down more than 10 %, takes it below 85 %, or leaves less torque than its stated load needs; an estimate from the supply impedance, the message names the method that passes |
@@ -124,6 +125,7 @@
 //! assert_eq!(Summary::of(&problems).pill_text(), "No issues");
 //! ```
 
+mod board_demand;
 pub mod calc;
 pub mod calc_basis;
 mod calc_checks;
@@ -480,6 +482,9 @@ pub enum ProblemKind {
     /// A chosen enclosure (its `encl.` record) lacks a number the door and
     /// depth checks need; they use the typed values, if any, and say so.
     EnclosureDataMissing,
+    /// A board whose estimated demand is above its main fuse (the info
+    /// properties the board builder writes; `board_demand`).
+    BoardDemand,
     /// An EMC design rule is not met (novo-emc). Only produced for projects
     /// that turned the EMC check on (`emc.check`). Each problem carries its
     /// rule id (`EMC-01`) in [`Problem::rule`] and its own severity.
@@ -488,7 +493,7 @@ pub enum ProblemKind {
 
 impl ProblemKind {
     /// Every kind, in the order the table in the crate docs lists them.
-    pub const ALL: [ProblemKind; 92] = [
+    pub const ALL: [ProblemKind; 93] = [
         ProblemKind::DuplicateTag,
         ProblemKind::TooManyContacts,
         ProblemKind::PotentialConflict,
@@ -581,6 +586,7 @@ impl ProblemKind {
         ProblemKind::MotorStart,
         ProblemKind::StarterCoordination,
         ProblemKind::SourceInterlock,
+        ProblemKind::BoardDemand,
     ];
 
     pub fn severity(self) -> Severity {
@@ -666,6 +672,7 @@ impl ProblemKind {
             | ProblemKind::MotorStart
             | ProblemKind::StarterCoordination
             | ProblemKind::SourceInterlock
+            | ProblemKind::BoardDemand
             | ProblemKind::Plc => Severity::Warning,
             ProblemKind::MissingPart
             | ProblemKind::UnplacedDevice
@@ -712,6 +719,7 @@ impl ProblemKind {
             ProblemKind::MotorStart => "Motor start",
             ProblemKind::StarterCoordination => "Starter coordination",
             ProblemKind::SourceInterlock => "Source interlock",
+            ProblemKind::BoardDemand => "Demand above the main fuse",
             ProblemKind::ProtectiveConductor => "Protective conductor",
             ProblemKind::ResidualCurrent => "Residual current protection",
             ProblemKind::UnplacedDevice => "Unplaced device",
@@ -810,6 +818,7 @@ impl ProblemKind {
             ProblemKind::MotorStart => "check.motor_start",
             ProblemKind::StarterCoordination => "check.starter_coordination",
             ProblemKind::SourceInterlock => "check.source_interlock",
+            ProblemKind::BoardDemand => "check.board_demand",
             ProblemKind::ProtectiveConductor => "check.protective_conductor",
             ProblemKind::ResidualCurrent => "check.residual_current",
             ProblemKind::CableRating => "check.cable_rating",
@@ -1019,6 +1028,7 @@ pub fn check_with(project: &Project, netlist: &Netlist) -> Vec<Problem> {
     checks::potential_conflicts(&cx, netlist, &mut problems);
     net_shorts::run(&cx, netlist, &mut problems);
     source_interlock::run(&cx, netlist, &mut problems);
+    board_demand::run(&cx, &mut problems);
     checks::zero_length_wires(&cx, &mut problems);
     checks::missing_parts(&cx, &mut problems);
     checks::undersized_wires(&cx, netlist, &mut problems);
