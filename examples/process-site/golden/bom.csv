@@ -16,7 +16,7 @@ Pos.,Qty,Manufacturer,Order number,Type,Description,Length (m),Used by
 14,8,Generic,GEN-VFD-7K5,VFD 7.5 kW,"Frequency converter 7.5 kW, 3 x 400 V AC input, 16.5 A output, IP20 (generic)",,"=""=PRS+CAB4-U27, =PRS+CAB4-U28, =PRS+CAB4-U29, =PRS+CAB4-U30, =PRS+CAB5-U31, =PRS+CAB5-U32, =PRS+CAB5-U33, =PRS+CAB5-U34"""
 15,4,Generic,LAMP-22MM-RED-24V,LAMP-22MM-RED-24V,"Signal lamp 22 mm, red, 24 V DC",,"=""=PRS+CAB10-H1, =PRS+CAB10-H2, =PRS+CAB10-H3, =PRS+CAB10-H4"""
 16,3,Generic,MCB-1P-C2-DC,MCB-1P-C2-DC,"Miniature circuit breaker 1 pole, C 2 A, 24 V DC",,"=""=PRS+CAB10-Q101, =PRS+CAB10-Q102, =PRS+CAB10-Q103"""
-17,1,Generic,MCB-2P-C6,MCB-2P-C6,"Miniature circuit breaker 2 pole, C 6 A, 6 kA",,"=""=PRS+CAB1-Q10"""
+17,1,Generic,MCB-2P-C6,MCB-2P-C6,"Miniature circuit breaker 2 pole, C 6 A, 50 kA",,"=""=PRS+CAB1-Q10"""
 18,3,Generic,MOTOR-11KW-4P-IE3,MOTOR-11KW-4P-IE3,"Three phase induction motor 11 kW, 4 pole, IE3, 400/690 V, 6 terminals",,"=""=PRS+FLD-M59, =PRS+FLD-M60, =PRS+FLD-M61"""
 19,11,Generic,MPCB-20-25A,MPCB-20-25A,"Motor protection circuit breaker, 20 to 25 A",,"=""=PRS+CAB4-Q27, =PRS+CAB4-Q28, =PRS+CAB4-Q29, =PRS+CAB4-Q30, =PRS+CAB5-Q31, =PRS+CAB5-Q32, =PRS+CAB5-Q33, =PRS+CAB5-Q34, =PRS+CAB9-Q59, =PRS+CAB9-Q60, =PRS+CAB9-Q61"""
 20,1,Generic,PLC-AI4-420MA,PLC-AI4-420MA,"Analog input card, 4 channels, 4 to 20 mA",,"=""=PRS+CAB10-A5"""

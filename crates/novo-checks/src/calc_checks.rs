@@ -45,8 +45,10 @@ use crate::calc::motor::{ShortCircuitDevice, Starter, check_starter};
 use crate::calc::network::{Network, SourceModel, Transformer};
 use crate::calc::pe::{check_continuity, check_pe_section, path_resistance};
 use crate::calc::short_circuit::{Trip, check_breaking_capacity};
-use crate::calc::{Finding, Insulation};
+use crate::calc::{Finding, Insulation, Rule};
 use crate::checks::protects_against_overload;
+use crate::protection::model::Study;
+use crate::protection::selectivity::{Backup, BackupBasis, Settings};
 use crate::{Context, Problem, ProblemKind, Severity};
 
 pub const LENGTH_M: &str = "length_m";
@@ -83,7 +85,7 @@ const DEFAULT_SUPPLY_VOLTAGE: f64 = 400.0;
 
 pub(crate) fn run(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
     voltage_drop(cx, netlist, out);
-    breaking_capacity(cx, out);
+    breaking_capacity(cx, netlist, out);
     disconnection_checks(cx, netlist, out);
     protected_wires_checks(cx, netlist, out);
     motor_starters(cx, netlist, out);
@@ -110,13 +112,102 @@ pub(crate) fn text<'a>(properties: &'a Properties, key: &str) -> Option<&'a str>
 /// A number on a device, else on the first of its parts that has it.
 pub(crate) fn device_number(project: &Project, device: DeviceId, key: &str) -> Option<f64> {
     let device = project.device(device)?;
-    number(&device.properties, key).or_else(|| {
+    let part = || {
         device
             .parts
             .iter()
             .filter_map(|p| project.part(*p))
             .find_map(|p| number(&p.properties, key))
+    };
+    // A planning estimate on the device never hides the assigned part's figure.
+    if is_estimate(&device.properties, key) {
+        part().or_else(|| number(&device.properties, key))
+    } else {
+        number(&device.properties, key).or_else(part)
+    }
+}
+
+/// Whether the value of `key` was written by the planner (`calc_plan`), not read from anything.
+pub(crate) fn is_estimate(properties: &Properties, key: &str) -> bool {
+    text(
+        properties,
+        &format!("{key}{}", crate::calc_plan::BASIS_SUFFIX),
+    ) == Some("estimated")
+}
+
+/// The breaking capacity of this device, kA. A figure in a part's properties counts, or a lower
+/// one entered on the device. Without it, what was entered on the device; without that, the
+/// "6 kA" in a part's description. A planning estimate is never counted.
+pub(crate) fn breaking_ka(project: &Project, device: DeviceId) -> Option<f64> {
+    let data = project.device(device)?;
+    let valid = |k: &f64| k.is_finite() && *k > 0.0;
+    let parts = || data.parts.iter().filter_map(|p| project.part(*p));
+    let stated = parts()
+        .filter_map(|p| {
+            number(&p.properties, BREAKING_CAPACITY_KA)
+                .or_else(|| number(&p.properties, "breaking_capacity_icu_ka"))
+        })
+        .filter(valid)
+        .reduce(f64::min);
+    let entered = (!is_estimate(&data.properties, BREAKING_CAPACITY_KA))
+        .then(|| number(&data.properties, BREAKING_CAPACITY_KA))
+        .flatten()
+        .filter(valid);
+    if let Some(stated) = stated {
+        return Some(entered.map_or(stated, |e| e.min(stated)));
+    }
+    let protective = project.symbols().any(|s| {
+        matches!(s.role, SymbolRole::Device { device: d, .. } if d == device) && breaks_faults(s)
+    });
+    entered.or_else(|| {
+        parts()
+            .filter(|_| protective)
+            .filter_map(|p| ka_in_description(&p.description))
+            .reduce(f64::min)
     })
+}
+
+/// A device that interrupts a short circuit itself: its description's kA is a breaking capacity.
+fn breaks_faults(symbol: &SymbolInstance) -> bool {
+    let name = symbol.symbol.0.rsplit('/').next().unwrap_or_default();
+    name.starts_with("circuit_breaker")
+        || (protects_against_overload(symbol) && !name.starts_with("overload_relay"))
+}
+
+/// The smallest "`N` kA" written in a part description.
+fn ka_in_description(description: &str) -> Option<f64> {
+    description
+        .match_indices("kA")
+        .filter_map(|(at, _)| {
+            let before = description[..at].trim_end();
+            let start = before
+                .rfind(|c: char| !(c.is_ascii_digit() || c == '.' || c == ','))
+                .map_or(0, |i| {
+                    i + before[i..].chars().next().map_or(1, char::len_utf8)
+                });
+            before[start..].replace(',', ".").parse::<f64>().ok()
+        })
+        .filter(|k| *k > 0.0)
+        .reduce(f64::min)
+}
+
+/// Devices that a maker's back-up table covers behind every device feeding them, with the name
+/// of one of those.
+pub(crate) fn backed_up(project: &Project, netlist: &Netlist) -> BTreeMap<DeviceId, String> {
+    let study = Study::read(project, netlist);
+    let (tables, _) = crate::protection::pairs::project_tables(project);
+    let report = study.report(&tables, &Settings::default());
+    let mut covered = BTreeMap::new();
+    for (i, device) in study.devices.iter().enumerate() {
+        let mut feeding = report.pairs.iter().filter(|p| p.downstream == i).peekable();
+        let Some(first) = feeding.peek().map(|p| p.upstream) else {
+            continue;
+        };
+        if feeding.all(|p| matches!(p.backup, Backup::Covered(BackupBasis::MakerTable))) {
+            covered.insert(device.id, study.devices[first].tag.clone());
+        }
+    }
+    covered
 }
 
 /// A device's let-through energy with its source. The source belongs to the
@@ -141,15 +232,19 @@ pub(crate) fn device_let_through(project: &Project, device: DeviceId) -> Option<
 
 pub(crate) fn device_text(project: &Project, device: DeviceId, key: &str) -> Option<String> {
     let device = project.device(device)?;
-    text(&device.properties, key)
-        .map(str::to_owned)
-        .or_else(|| {
-            device
-                .parts
-                .iter()
-                .filter_map(|p| project.part(*p))
-                .find_map(|p| text(&p.properties, key).map(str::to_owned))
-        })
+    let own = || text(&device.properties, key).map(str::to_owned);
+    let part = || {
+        device
+            .parts
+            .iter()
+            .filter_map(|p| project.part(*p))
+            .find_map(|p| text(&p.properties, key).map(str::to_owned))
+    };
+    if is_estimate(&device.properties, key) {
+        part().or_else(own)
+    } else {
+        own().or_else(part)
+    }
 }
 
 pub(crate) fn wire_length(project: &Project, wire: &Wire) -> Option<f64> {
@@ -384,20 +479,35 @@ fn voltage_drop(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
 
 /// A device that cannot break the supply's short-circuit current. The
 /// current is not reduced along cables, which errs on the safe side.
-fn breaking_capacity(cx: &Context<'_>, out: &mut Vec<Problem>) {
+fn breaking_capacity(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
     let project = cx.project;
     let Some(supply) = supply_max_ka(project) else {
         return;
     };
+    let mut covered = None;
     for device in project.devices() {
         if !cx.by_device.contains_key(&device.id) {
             continue;
         }
-        let Some(capacity) = device_number(project, device.id, BREAKING_CAPACITY_KA) else {
-            continue;
+        let finding = match breaking_ka(project, device.id) {
+            Some(capacity) => check_breaking_capacity(capacity, supply * 1000.0).filter(|_| {
+                !covered
+                    .get_or_insert_with(|| backed_up(project, netlist))
+                    .contains_key(&device.id)
+            }),
+            // Only an estimate is stored: say that nothing was checked.
+            None => number(&device.properties, BREAKING_CAPACITY_KA).map(|estimate| {
+                Finding::warning(
+                    Rule::BreakingCapacity,
+                    format!(
+                        "breaking capacity not known: the stored {} kA is a planning estimate and \
+                         is not counted. Enter the data-sheet value or assign a part",
+                        crate::calc::num(estimate)
+                    ),
+                )
+            }),
         };
-        if let Some(finding) = check_breaking_capacity(capacity, supply * 1000.0) {
-            let mut finding = finding;
+        if let Some(mut finding) = finding {
             finding.message = format!("{}: {}", device.tag, finding.message);
             out.push(problem(
                 ProblemKind::ShortCircuit,

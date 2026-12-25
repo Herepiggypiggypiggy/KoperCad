@@ -27,6 +27,8 @@ pub(in crate::app) struct WizardWindow {
     pub(super) flow: Flow,
     /// Set after a press of Next or Create that found problems: the page names them.
     pub(super) tried: bool,
+    /// Why the last Create was refused; cleared by the next edit.
+    pub(super) refused: Option<String>,
     /// What the form changed by itself after the last edit (a choice that no longer fits).
     pub(super) notes: Vec<String>,
     /// The parts of the running add-ons, for `pick` fields.
@@ -60,6 +62,7 @@ impl WizardWindow {
             wizard,
             flow: Flow::new(),
             tried: false,
+            refused: None,
             notes: Vec::new(),
             parts,
             profiles,
@@ -161,6 +164,7 @@ impl WizardWindow {
     /// To call after any change to `answers` made by the form (`edited` is the field the person
     /// touched, which is never reported as reset).
     pub(super) fn after_edit(&mut self, edited: &str) {
+        self.refused = None;
         let picks = CataloguePicks(Lookup {
             parts: &self.parts,
             profiles: &self.profiles,
@@ -314,6 +318,16 @@ pub(super) fn draw(
     } else {
         [novo_theme::dialog_width::MEDIUM, 0.0]
     };
+    let refused = window.refused.clone();
+    ctx.data_mut(|d| {
+        let id = super::content::refusal_id();
+        match refused {
+            Some(why) => {
+                d.insert_temp(id, why);
+            }
+            None => d.remove::<String>(id),
+        }
+    });
     let mut done = None;
     let mut run = |ui: &mut egui::Ui| draw_body(ctx, ui, window, &mut done);
     let modal = if stepped {
@@ -351,6 +365,9 @@ fn draw_body(
         .show_separator_line(false)
         .show(ui, |ui| {
             ui.add_space(8.0);
+            if let Some(why) = &window.refused {
+                ui.label(egui::RichText::new(why).color(pal.error));
+            }
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 if on_review || !stepped {
                     create = widgets::primary_button(ui, &window.wizard.submit).clicked();
