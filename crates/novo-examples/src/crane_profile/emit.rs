@@ -1629,38 +1629,44 @@ pub fn emit(
             .count();
         let ip_column =
             ips.len() >= 3 && top_rails <= 2 && ips.iter().all(|n| !st.ip_under.contains_key(*n));
+        let ip_name = |n: &String| {
+            ipnames
+                .get(&(page.number, n.clone()))
+                .cloned()
+                .unwrap_or_else(|| format!("{}{}-{n}", page.function, page.location))
+        };
+        // A name written to the right of its point must end inside the frame.
+        let edge = profile.frame.origin_mm
+            + f64::from(profile.frame.ruler_columns) * profile.frame.column_width_mm
+            - 12.0;
         for (i, n) in ips.iter().copied().enumerate() {
+            let under = st
+                .ip_under
+                .get(n)
+                .filter(|r| !(below.contains_key(*r) && !not_below.contains(*r)))
+                .and_then(|r| rails.iter().position(|x| *x == r));
+            // A point in the row of its own takes its wire straight down: its pin is below and
+            // its name to the right. Points in a column or under a feed keep the pin on top.
+            let down = !ip_column && under.is_none();
+            let x = if ip_column {
+                profile.frame.origin_mm + IP_COLUMN_MM
+            } else if let Some(at) = under {
+                profile.frame.origin_mm + at as f64 * pitch + 2.0
+            } else {
+                let slot = profile.frame.origin_mm + (i + st.rails.len()) as f64 * pitch + 4.0;
+                let name = ip_name(n).chars().count() as f64 * 1.6 + 5.0;
+                slot.min(edge - name - 8.0 * (ips.len() - 1 - i) as f64)
+                    .max(profile.frame.origin_mm + 4.0)
+            };
+            // Neighbouring names are longer than the pitch, so they step down in three rows.
+            let step = if ip_column { i } else { i % 3 };
             let _ = writeln!(
                 drawing,
-                "[[element]]\nkind = \"interruption\"\npage = {}\nid = {}\nname = {}\nat = [{:?}, {:?}]\n",
+                "[[element]]\nkind = \"interruption\"\npage = {}\nid = {}\nname = {}\nat = [{x:?}, {:?}]\nleaves_down = {down}\n",
                 q(&pg),
                 q(&format!("p{}_ip_{n}", page.number)),
-                q(&ipnames
-                    .get(&(page.number, n.clone()))
-                    .cloned()
-                    .unwrap_or_else(|| format!("{}{}-{n}", page.function, page.location))),
-                if ip_column {
-                    profile.frame.origin_mm + IP_COLUMN_MM
-                } else {
-                    st.ip_under
-                        .get(n)
-                        .and_then(|r| rails.iter().position(|x| *x == r))
-                        .filter(|_| {
-                            st.ip_under
-                                .get(n)
-                                .is_some_and(|r| !(below.contains_key(r) && !not_below.contains(r)))
-                        })
-                        .map_or_else(
-                            || profile.frame.origin_mm + (i + st.rails.len()) as f64 * pitch + 4.0,
-                            |at| profile.frame.origin_mm + at as f64 * pitch + 2.0,
-                        )
-                },
-                // Neighbouring names are longer than the pitch, so they step down in three rows.
-                if ip_column {
-                    top + 16.0 + 10.0 * i as f64
-                } else {
-                    top + 16.0 + 10.0 * (i % 3) as f64
-                }
+                q(&ip_name(n)),
+                top + 16.0 + 10.0 * step as f64
             );
         }
         line_up_terminals(&mut st, sheet_right);
