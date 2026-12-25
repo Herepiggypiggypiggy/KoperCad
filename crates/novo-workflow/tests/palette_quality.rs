@@ -1071,3 +1071,33 @@ fn a_command_named_by_the_word_comes_before_a_page_that_only_mentions_it() {
         .expect("the command is listed");
     assert!(page.is_none_or(|p| command < p), "{:?}", &rows[..5]);
 }
+
+/// Build 8 walk: after "add card" the word `plc` ran Add PLC card instead of what it runs on a
+/// fresh install. While a lesson runs, what was picked before never decides what a word does.
+#[test]
+fn recency_does_not_change_what_a_word_runs_in_a_lesson() {
+    let keymap = Keymap::workflow();
+    let in_lesson = |palette: &Palette, query: &str| {
+        let library = Library::builtin().unwrap();
+        let sources = Sources {
+            project: None,
+            library: Some(&library),
+            keymap: &keymap,
+            context: Context {
+                lesson_running: true,
+                ..context()
+            },
+            lessons: &[],
+            macros: &[],
+            addons: &[],
+        };
+        palette.search(query, &sources)[0].target.clone()
+    };
+    let fresh = Palette::default();
+    let mut used = Palette::default();
+    used.picked(Target::Command("plc.add_card"));
+    used.picked(Target::Command("edit.mirror"));
+    for query in ["plc", "m", "to plc", "add"] {
+        assert_eq!(in_lesson(&used, query), in_lesson(&fresh, query), "{query}");
+    }
+}
