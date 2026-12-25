@@ -8,8 +8,8 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | rail | 90 |
 | centre | 119 |
 | drawer toolbar | 19 |
-| panel | 42 |
-| palette only | 29 |
+| panel | 43 |
+| palette only | 30 |
 
 | Command | Palette name | Home | Shortcut |
 | --- | --- | --- | --- |
@@ -478,5 +478,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `view.toggle_marks` | Show or hide marks | View › Layers | Shift+P |
 | `view.toggle_references` | Show, fade or hide cross references | View › Cross references | Shift+X |
 | `view.top` | Top view (of the selection, if any) | View › 3D views |  |
+| `view.touch_layout` | Touch layout | View |  |
 | `view.ui_kit_gallery` | UI kit gallery | Keys |  |
-| `view.wire_colours` | Colour wires by... | View › Layers |  |
+| `view.wire_colours` | Colour wires by... | Keys |  |
+| `view.zoom_selection` | Zoom to selection | Symbol right-click menu |  |

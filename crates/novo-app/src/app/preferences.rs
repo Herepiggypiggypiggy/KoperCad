@@ -36,7 +36,6 @@ impl NovoApp {
         let mut ui_scale = self.settings.ui_scale_factor().to_bits();
         let mut status_bar = !self.settings.hide_status_bar;
         let mut tools_left = self.settings.tools_left;
-        let mut large_buttons = self.settings.large_buttons;
         let mut page_3d = self.wb.shell.preferences_3d;
         let mut prefs_3d = self.settings.view3d.clone();
         let mut trackpad = self.settings.trackpad_pans;
@@ -113,7 +112,7 @@ impl NovoApp {
                     choice(
                         ui,
                         "Density",
-                        "Compact fits more on a small screen; Touch has large controls for a tablet.",
+                        "Compact fits more on a small screen; Touch has large controls for a tablet (the same as View > Touch layout).",
                         &mut ui_density,
                         &densities,
                     );
@@ -148,13 +147,6 @@ impl NovoApp {
                         "The line at the bottom with the hint, selection, cursor and saved state. Focus mode (Ctrl+Shift+F) hides it for a moment.",
                         &mut status_bar,
                         &[(true, "Shown"), (false, "Hidden")],
-                    );
-                    choice(
-                        ui,
-                        "Buttons in Commissioning and Build mode",
-                        "Large makes them bigger for a tablet or a gloved hand. A tablet-sized window uses them anyway.",
-                        &mut large_buttons,
-                        &[(false, "Normal"), (true, "Large")],
                     );
                     choice(
                         ui,
@@ -364,7 +356,6 @@ impl NovoApp {
         }
         self.settings.hide_status_bar = !status_bar;
         self.settings.tools_left = tools_left;
-        self.settings.large_buttons = large_buttons;
         self.settings.ui_scale = (f32::from_bits(ui_scale) * 100.0).round() as u32;
         self.settings.xref_hide_spare = !show_spare;
         self.settings.part_numbers_off = !part_numbers;
