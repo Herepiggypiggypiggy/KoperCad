@@ -1115,6 +1115,65 @@ fn charging_points_are_added_in_place_and_share_what_the_main_fuse_leaves() {
 }
 
 #[test]
+fn the_inspection_report_compares_with_the_calculation_and_keeps_the_values() {
+    let (mut d, dir) = drive_with_building_kit();
+    d.app.run_generator(
+        "generate.board_from_room_list",
+        &house_params(),
+        "Board wizard",
+    );
+    d.frame();
+    let out = dir.path().join("out");
+    std::fs::create_dir_all(&out).unwrap();
+    d.app.set_output_folder(Some(out.clone()));
+    let mut params = std::collections::BTreeMap::new();
+    params.insert(
+        "measured".to_owned(),
+        json!([
+            {"way": 1, "insulation_mohm": 200.0, "zs_ohm": 0.4, "rcd_trip_ma": 0.0, "rcd_trip_ms": 0.0}
+        ]),
+    );
+    // A way that is not on the board: said in words, nothing written.
+    let mut bad = params.clone();
+    bad.insert(
+        "measured".to_owned(),
+        json!([{"way": 77, "insulation_mohm": 1.0, "zs_ohm": 0.0, "rcd_trip_ma": 0.0, "rcd_trip_ms": 0.0}]),
+    );
+    d.app
+        .run_generator("generate.board_inspection", &bad, "Inspection report");
+    d.frame();
+    assert!(d.app.wb.addons.sizing_report.is_none());
+    d.app
+        .run_generator("generate.board_inspection", &params, "Inspection report");
+    d.frame();
+    let report = d.app.wb.addons.sizing_report.clone().expect("a report");
+    assert!(report.contains("1 way(s) measured"), "{report}");
+    let files: Vec<_> = std::fs::read_dir(&out)
+        .unwrap()
+        .filter_map(|e| e.ok())
+        .map(|e| e.file_name().to_string_lossy().into_owned())
+        .collect();
+    assert!(
+        files.iter().any(|f| f.ends_with("inspection report.xlsx")),
+        "{files:?}"
+    );
+    let kept = match d
+        .app
+        .backend
+        .document()
+        .unwrap()
+        .project()
+        .info()
+        .properties
+        .get("board.inspection")
+    {
+        Some(novo_core::Value::Text(t)) => t.clone(),
+        _ => String::new(),
+    };
+    assert!(kept.starts_with("1;200;0.4"), "{kept}");
+}
+
+#[test]
 fn a_list_the_planner_cannot_draw_is_refused_and_creates_nothing() {
     let (mut d, _dir) = drive_with_building_kit();
     let before = d.app.messages().len();
