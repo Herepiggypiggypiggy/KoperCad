@@ -583,6 +583,9 @@ pub struct CabinetFile {
     /// do not fit stay unplaced and the build reports it, instead of refusing.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub allow_small: bool,
+    /// Prefer a size in which every wire runs in the ducts (a cabinet written by a generator).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub ducted_only: bool,
     /// The sections after the first (`+CAB2`, `+CAB3`, ...) of a cabinet that is several bays
     /// bolted together. Each is its own enclosure, sized and placed on its own parts; the first
     /// section is the example's `cabinet` and takes the settings above.
@@ -695,6 +698,7 @@ impl Default for CabinetFile {
             entries: Vec::new(),
             size: String::new(),
             allow_small: false,
+            ducted_only: false,
             sections: Vec::new(),
         }
     }

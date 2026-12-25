@@ -1,4 +1,5 @@
 free_space = 0.2
 duct_allowance = 0.2
 auto_entries = false
-front_clearance_mm = 1400.0
+front_clearance_mm = 1600.0
+ducted_only = true

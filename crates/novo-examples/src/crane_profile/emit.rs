@@ -1790,7 +1790,7 @@ pub fn emit(
     // The room in front is a planning assumption: a wide door (the biggest stock sizes) swings
     // through more than the default 800 mm.
     let mut cabinet =
-        "free_space = 0.2\nduct_allowance = 0.2\nauto_entries = false\nfront_clearance_mm = 1400.0\n"
+        "free_space = 0.2\nduct_allowance = 0.2\nauto_entries = false\nfront_clearance_mm = 1600.0\nducted_only = true\n"
             .to_owned();
     for location in panels.iter().skip(1) {
         let _ = writeln!(

@@ -840,7 +840,7 @@ fn finish_section(
     if let Some(amps) = sec.busbar_a {
         add_busbar(tx, cab, amps)?;
     }
-    crate::gallery::plan_cabinet_choice(tx, cab, &request, sec.size)?;
+    crate::gallery::plan_cabinet_choice(tx, cab, &request, sec.size, spec.cabinet.ducted_only)?;
     let left_out = unplaced(tx, cab);
     let kept_small = sec.size.is_some() && sec.allow_small && left_out != 0;
     if !kept_small && (left_out != 0 || !crate::gallery::routes_clean_for(tx.project(), cab)) {
@@ -1136,7 +1136,7 @@ fn one(size: &novo_layout::sizing::EnclosureSize) -> EnclosureCatalog {
 }
 
 /// How many devices of the cabinet the planner left without a place.
-fn unplaced(tx: &Tx<'_>, cab: novo_core::StructureId) -> usize {
+pub(crate) fn unplaced(tx: &Tx<'_>, cab: novo_core::StructureId) -> usize {
     let project = tx.project();
     let Some(layout) = load(project, cab) else {
         return usize::MAX;
