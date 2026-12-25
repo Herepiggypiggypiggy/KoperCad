@@ -653,12 +653,13 @@ Create the board with the board wizard of the Building kit.",
     /// The PLC kit's instrument list: list pages, a data sheet per instrument and the loop
     /// diagrams, with the loop budgets and a CSV of the list in the window.
     fn run_plc_instruments(&mut self, get: &dyn Fn(&str) -> Value) {
-        use novo_examples::analog::{Instrument, InstrumentList, LoopSpec, Measured};
+        use novo_examples::analog::{Instrument, InstrumentList, LoopSpec, Measured, Scaling};
         let number = |v: &Value| {
             v.as_f64()
                 .or_else(|| v.as_str().and_then(|s| s.trim().parse().ok()))
         };
         let parts = get("parts");
+        let scaling = get("scaling");
         let mut instruments = Vec::new();
         for (i, row) in get("instruments")
             .as_array()
@@ -704,7 +705,23 @@ Create the board with the board wizard of the Building kit.",
                     .and_then(number)
                     .filter(|v| *v > 0.0)
             };
+            // Optional figures are typed as text: an empty cell is not known.
+            let chain_row = scaling
+                .as_array()
+                .into_iter()
+                .flatten()
+                .find(|p| p.get("tag").and_then(Value::as_str).map(str::trim) == Some(&tag));
+            let figure = |k: &str| number(chain_row?.get(k)?);
             instruments.push(Instrument {
+                scaling: Scaling {
+                    sensor_low: figure("sensor_low"),
+                    sensor_high: figure("sensor_high"),
+                    plc_low: figure("plc_low"),
+                    plc_high: figure("plc_high"),
+                    normal: figure("normal"),
+                    alarm_low: figure("alarm_low"),
+                    alarm_high: figure("alarm_high"),
+                },
                 spec: LoopSpec {
                     name: String::new(),
                     signal,
@@ -730,13 +747,15 @@ Create the board with the board wizard of the Building kit.",
                 tag,
             });
         }
-        for p in parts.as_array().into_iter().flatten() {
-            let tag = p.get("tag").and_then(Value::as_str).unwrap_or("").trim();
-            if !tag.is_empty() && !instruments.iter().any(|i| i.tag == tag) {
-                self.message(
-                    Level::Warning,
-                    format!("Parts: no instrument is tagged {tag}, so that row is not used"),
-                );
+        for (table, rows) in [("Parts", &parts), ("Scaling", &scaling)] {
+            for p in rows.as_array().into_iter().flatten() {
+                let tag = p.get("tag").and_then(Value::as_str).unwrap_or("").trim();
+                if !tag.is_empty() && !instruments.iter().any(|i| i.tag == tag) {
+                    self.message(
+                        Level::Warning,
+                        format!("{table}: no instrument is tagged {tag}, so that row is not used"),
+                    );
+                }
             }
         }
         let list = InstrumentList {

@@ -5,7 +5,8 @@
 
 use super::draw::channels;
 use super::{
-    AnalogProject, Level, LoopResult, LoopSpec, Setup, Signal, TextPage, Wiring, evaluate,
+    AnalogProject, Chain, Level, LoopResult, LoopSpec, Scaling, Setup, Signal, TextPage, Wiring,
+    chain, evaluate,
 };
 use crate::lineup::LineupError;
 
@@ -68,6 +69,8 @@ pub struct Instrument {
     pub accuracy_pct: Option<f64>,
     /// Lowest terminal voltage from the data sheet; `None` takes the planning figure.
     pub tx_min_v: Option<f64>,
+    /// Sensor limits, program scaling and alarms, as far as they are known.
+    pub scaling: Scaling,
 }
 
 impl Instrument {
@@ -99,6 +102,17 @@ impl Instrument {
             Signal::Rtd(r) => format!("{}, {}", r.name(), self.spec.wiring.words()),
             Signal::Thermocouple(t) => format!("thermocouple {}", t.name()),
         }
+    }
+
+    /// The signal chain to the program's value; `None` for a temperature sensor.
+    pub fn chain(&self, setup: &Setup) -> Option<Chain> {
+        chain(
+            self.spec.signal,
+            setup.card,
+            (self.spec.low, self.spec.high),
+            &self.spec.unit,
+            &self.scaling,
+        )
     }
 
     fn range(&self) -> String {
@@ -208,7 +222,64 @@ impl InstrumentList {
     }
 
     fn sheet_count(&self) -> usize {
-        self.instruments.len().div_ceil(ROWS) + self.instruments.len()
+        let chains = self
+            .instruments
+            .iter()
+            .filter(|i| i.chain(&self.setup).is_some())
+            .count();
+        self.instruments.len().div_ceil(ROWS) + self.instruments.len() + chains
+    }
+
+    fn scaling_pages(&self) -> Vec<TextPage> {
+        const COLUMNS: [(f64, &str); 5] = [
+            (30.0, "% of range"),
+            (80.0, "Process value"),
+            (140.0, "Signal"),
+            (190.0, "Raw value"),
+            (240.0, "Program reads"),
+        ];
+        self.instruments
+            .iter()
+            .filter_map(|i| Some((i, i.chain(&self.setup)?)))
+            .map(|(i, c)| {
+                let unit = &i.spec.unit;
+                let volts = i.spec.signal == Signal::Voltage;
+                let mut texts: Vec<(f64, f64, String)> = vec![(
+                    30.0,
+                    24.0,
+                    format!("{} {}: range {}", i.tag, i.service, i.range()),
+                )];
+                texts.extend(COLUMNS.iter().map(|(x, h)| (*x, 36.0, (*h).to_owned())));
+                let mut y = 46.0;
+                for p in &c.points {
+                    let cells = [
+                        format!("{:.0}", p.percent),
+                        format!("{:.3} {unit}", p.value),
+                        format!("{:.2} {}", p.signal, if volts { "V" } else { "mA" }),
+                        p.counts.to_string(),
+                        format!("{:.3} {unit}", p.reads),
+                    ];
+                    texts.extend(COLUMNS.iter().zip(cells).map(|((x, _), t)| (*x, y, t)));
+                    y += 7.0;
+                }
+                y += 7.0;
+                let notes = c.lines.iter().cloned().chain(
+                    c.checks
+                        .iter()
+                        .map(|(l, t)| format!("[{}] {t}", verdict(*l))),
+                );
+                for note in notes {
+                    for line in wrap(note.as_str()) {
+                        texts.push((30.0, y, line));
+                        y += 7.0;
+                    }
+                }
+                TextPage {
+                    title: format!("Scaling {}", i.tag),
+                    texts,
+                }
+            })
+            .collect()
     }
 
     fn list_pages(&self) -> Vec<TextPage> {
@@ -340,6 +411,7 @@ impl InstrumentList {
         let results = self.check()?;
         let mut sheets = self.list_pages();
         sheets.extend(self.data_sheets(&results));
+        sheets.extend(self.scaling_pages());
         Ok(AnalogProject {
             id: "instrumentation".into(),
             name: self.name.clone(),
@@ -377,6 +449,20 @@ impl InstrumentList {
         for r in &results {
             out.push('\n');
             out.push_str(&r.report());
+        }
+        out.push_str("\nScaling and range checks:\n");
+        for i in &self.instruments {
+            match i.chain(&self.setup) {
+                Some(c) => {
+                    for (level, text) in &c.checks {
+                        out.push_str(&format!("{} [{}] {text}\n", i.tag, verdict(*level)));
+                    }
+                }
+                None => out.push_str(&format!(
+                    "{}: the card reports the temperature itself, no scaling in the program\n",
+                    i.tag
+                )),
+            }
         }
         out.push_str("Planning calculation, not a proof.\n");
         Ok(out)

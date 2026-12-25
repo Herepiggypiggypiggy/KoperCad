@@ -49,6 +49,26 @@ columns = [
 ]
 
 [[field]]
+id = "scaling"
+label = "Scaling and alarms"
+kind = "table"
+param = "scaling"
+min_rows = 0
+max_rows = 32
+section = "Scaling"
+help = "Optional, matched by tag: sensor limits, the range the program scales with, the normal value and alarms. Leave a cell empty when it is not known."
+columns = [
+  { id = "tag", label = "Tag", kind = "text" },
+  { id = "sensor_low", label = "Sensor low", kind = "text" },
+  { id = "sensor_high", label = "Sensor high", kind = "text" },
+  { id = "plc_low", label = "Program low", kind = "text" },
+  { id = "plc_high", label = "Program high", kind = "text" },
+  { id = "normal", label = "Normal value", kind = "text" },
+  { id = "alarm_low", label = "Alarm low", kind = "text" },
+  { id = "alarm_high", label = "Alarm high", kind = "text" },
+]
+
+[[field]]
 id = "card"
 label = "Analog input card"
 kind = "choice"

@@ -1804,6 +1804,22 @@ pub const GENERATORS: &[GeneratorSpec] = &[
                     max_rows: 32,
                 },
             },
+            ParamSpec {
+                name: "scaling",
+                kind: ParamKind::Rows {
+                    columns: &[
+                        ("tag", ColumnKind::Text),
+                        ("sensor_low", ColumnKind::Text),
+                        ("sensor_high", ColumnKind::Text),
+                        ("plc_low", ColumnKind::Text),
+                        ("plc_high", ColumnKind::Text),
+                        ("normal", ColumnKind::Text),
+                        ("alarm_low", ColumnKind::Text),
+                        ("alarm_high", ColumnKind::Text),
+                    ],
+                    max_rows: 32,
+                },
+            },
         ],
     },
     GeneratorSpec {
