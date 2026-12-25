@@ -72,6 +72,7 @@ CommandInfo { id: "revision.restore_page", label: "Restore page to revision", gr
 CommandInfo { id: "file.quit", label: "Quit", group: "Project", keywords: ["exit"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "help.about", label: "About", group: "Project", keywords: ["version", "credits", "kopervonk"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "file.import_pages", label: "Insert pages from another project", group: "Project", keywords: ["copy pages", "reuse", "merge projects", "import pages"], verbs: ["insert pages", "import pages"], arguments: [], needs: Project }
+CommandInfo { id: "page.templates", label: "Page templates", group: "Project", keywords: ["template page", "reuse page", "standard page", "keep page"], verbs: ["page templates", "page from template"], arguments: [], needs: Project }
 CommandInfo { id: "file.import_dxf_background", label: "Import DXF as background", group: "Project", keywords: ["underlay", "drawing", "dwg", "reference"], verbs: ["import dxf"], arguments: [], needs: Page }
 CommandInfo { id: "file.import_dwg", label: "Import DWG as background", group: "Project", keywords: ["autocad", "converter", "libredwg", "oda"], verbs: ["import dwg"], arguments: [], needs: Page }
 CommandInfo { id: "file.eplan_export_script", label: "Get the EPLAN export script", group: "Project", keywords: ["eplan", "export", "pxf", "epj", "migrate", "bridge", "script"], verbs: ["get eplan script"], arguments: [], needs: Nothing }
@@ -788,6 +789,7 @@ Aliases { command: "check.assembly", verbs: [], words: ["kastbouwer", "typeplaat
 Aliases { command: "check.next_problem", verbs: [], words: ["volgend probleem"] }
 Aliases { command: "check.previous_problem", verbs: [], words: ["vorig probleem"] }
 Aliases { command: "file.import_pages", verbs: ["pagina's invoegen"], words: ["pagina's uit ander project", "projecten samenvoegen"] }
+Aliases { command: "page.templates", verbs: ["paginasjablonen"], words: ["standaardpagina", "pagina hergebruiken", "sjabloon"] }
 Aliases { command: "file.import_dxf_background", verbs: ["importeer dxf"], words: ["achtergrond", "onderlegger", "tekening"] }
 Aliases { command: "view.background", verbs: [], words: ["achtergrond tonen", "achtergrond verbergen", "dxf"] }
 Aliases { command: "view.background_place", verbs: [], words: ["achtergrond verplaatsen", "achtergrond schalen", "dxf"] }

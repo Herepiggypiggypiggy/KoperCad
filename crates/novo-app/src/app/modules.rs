@@ -92,6 +92,7 @@ mod outline;
 mod outputs;
 mod page_export;
 mod page_picture;
+mod page_templates;
 mod pages;
 mod panel;
 mod panel_dock;

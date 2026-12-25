@@ -1,0 +1,21 @@
+@title Page templates: keep the page on screen and insert it again (1920x1080)
+@area Pages
+@sizes 1920x1080
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text "page templates"
+wait 8
+key Enter
+wait 15
+expect "No templates yet"
+click_text "Keep as template"
+wait 15
+expect "Insert as new page"
+shot 01-kept
+check_layout
+click_text "Insert as new page"
+wait 20
+shot 02-inserted
+check_layout
