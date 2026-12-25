@@ -15,6 +15,7 @@ mod bench_ui;
 mod bus_ui;
 pub(in crate::app) mod card;
 mod cpu;
+mod handover;
 mod hmi_ui;
 mod link;
 pub(in crate::app) mod list;
