@@ -202,13 +202,15 @@ pub enum LineKind {
     OpenShower,
     /// Two clicks: a corner of a route or wall, and where it goes.
     MoveCorner,
+    /// Two clicks on a drawing whose real distance is then typed in.
+    Calibrate,
 }
 
 impl LineKind {
     /// How many clicks finish the line on their own; `None` waits for Enter.
     pub(crate) fn clicks(self) -> Option<usize> {
         match self {
-            LineKind::MoveCorner | LineKind::Tray => Some(2),
+            LineKind::MoveCorner | LineKind::Tray | LineKind::Calibrate => Some(2),
             LineKind::OpenShower => Some(1),
             _ => None,
         }

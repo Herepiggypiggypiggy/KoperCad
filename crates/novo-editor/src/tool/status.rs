@@ -141,6 +141,13 @@ impl Editor {
             Tool::Cable(c) if c.kind == LineKind::OpenShower => {
                 "Open shower: click where the water comes out".into()
             }
+            Tool::Cable(c) if c.kind == LineKind::Calibrate => {
+                if c.points.is_empty() {
+                    "Set scale: click one end of a length you know".into()
+                } else {
+                    "Click the other end · Esc cancels".into()
+                }
+            }
             Tool::Cable(c) if c.kind == LineKind::MoveCorner => {
                 if c.points.is_empty() {
                     "Move a corner: click the corner of a route or wall".into()

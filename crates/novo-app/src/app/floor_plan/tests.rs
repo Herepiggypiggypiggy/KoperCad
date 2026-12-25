@@ -494,3 +494,26 @@ fn the_materials_list_counts_per_room_and_orders_cable() {
     assert!(csv.contains("All rooms,Cable 2.5 mm² (estimate),"), "{csv}");
     assert!(!csv.contains("Not in a room"), "{csv}");
 }
+
+#[test]
+fn a_measured_length_sets_the_drawing_scale() {
+    let (_dir, mut d) = drive();
+    d.app.add_example_floor_plan();
+    d.frame();
+    let page = d.app.current_page.unwrap();
+    let placement = |d: &Drive| {
+        let props = &d.doc().project().page(page).unwrap().properties;
+        crate::app::background_panel::Placement::of(props)
+    };
+    let before = placement(&d);
+    // The living room is 120 mm of paper, 6 m at 1:50; say it is 3 m.
+    let clicks = [Point::new(14.0, 14.0), Point::new(134.0, 14.0)];
+    d.app.wb.floor_plan_measure = Some((page, clicks));
+    d.app.set_drawing_distance(3.0);
+    d.frame();
+    let after = placement(&d);
+    assert!((after.percent - before.percent / 2.0).abs() < 1e-9);
+    // The first click has not moved.
+    assert!((after.dx - (14.0 - 0.5 * (14.0 - before.dx))).abs() < 1e-9);
+    assert!(d.app.wb.floor_plan_measure.is_none());
+}

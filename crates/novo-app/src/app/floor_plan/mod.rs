@@ -63,6 +63,8 @@ enum Ask {
     SaveMaterials,
     DrawWet(LineKind),
     RemoveWet,
+    Measure,
+    SetRealDistance(f64),
 }
 
 impl NovoApp {
@@ -105,6 +107,14 @@ impl NovoApp {
             .into_iter()
             .filter(|s| Some(s.page) == self.current_page)
             .collect();
+        let drawing = self
+            .current_page
+            .and_then(|p| project.page(p))
+            .is_some_and(|p| bg::stored_text(&p.properties).is_some());
+        let measured = self
+            .wb
+            .floor_plan_measure
+            .filter(|(page, _)| Some(*page) == self.current_page);
         let wet_count = self
             .current_page
             .and_then(|p| project.page(p))
@@ -177,7 +187,35 @@ impl NovoApp {
                     if import.on_hover_text("The floor plan to draw on").clicked() {
                         ask = Some(Ask::Import);
                     }
+                    if drawing {
+                        let measure = ui.button("Set drawing scale");
+                        if measure
+                            .on_hover_text("Click both ends of a length you know, then type it")
+                            .clicked()
+                        {
+                            ask = Some(Ask::Measure);
+                        }
+                    }
                 });
+                if measured.is_some() {
+                    ui.horizontal_wrapped(|ui| {
+                        ui.label("Real distance between the two clicks, m");
+                        let id = ui.make_persistent_id("plan_real_distance");
+                        let mut value = ui.data_mut(|d| d.get_temp::<f64>(id)).unwrap_or(0.0);
+                        let r = ui.add(
+                            novo_theme::kit::NumberField::new(&mut value)
+                                .range(0.0..=10_000.0)
+                                .decimals(2)
+                                .width(64.0),
+                        );
+                        if novo_theme::kit::number_committed(ui, &r) && value > 0.0 {
+                            ui.data_mut(|d| d.remove::<f64>(id));
+                            ask = Some(Ask::SetRealDistance(value));
+                        } else {
+                            ui.data_mut(|d| d.insert_temp(id, value));
+                        }
+                    });
+                }
 
                 super::dialog_ui::section(ui, "Place", false);
                 ui.horizontal_wrapped(|ui| {
@@ -541,6 +579,8 @@ impl NovoApp {
                 }
             }
             Some(Ask::DrawWet(kind)) => self.begin_plan_line(kind),
+            Some(Ask::Measure) => self.begin_plan_line(LineKind::Calibrate),
+            Some(Ask::SetRealDistance(metres)) => self.set_drawing_distance(metres),
             Some(Ask::RemoveWet) => self.edit_wet("Remove bath or shower", |all| {
                 all.pop();
             }),
@@ -581,6 +621,12 @@ impl NovoApp {
                 LineKind::Room => self.add_room(&corners),
                 LineKind::MoveCorner => self.move_plan_corner(&corners),
                 LineKind::Tray => self.add_tray(&corners),
+                LineKind::Calibrate => {
+                    if let (Some(page), [a, b]) = (self.current_page, corners.as_slice()) {
+                        self.wb.floor_plan_measure = Some((page, [*a, *b]));
+                        self.wb.floor_plan = true;
+                    }
+                }
                 LineKind::OpenShower => self.add_open_shower(&corners),
             }
         }
@@ -591,6 +637,45 @@ impl NovoApp {
             view.editor.route_lines = true;
             view.editor.begin_plan_line(kind);
         }
+    }
+
+    /// Scales the background drawing so that the two measured clicks are
+    /// `metres` apart at the page's scale; the first click stays where it is.
+    pub(super) fn set_drawing_distance(&mut self, metres: f64) {
+        let Some((page, [a, b])) = self.wb.floor_plan_measure.take() else {
+            return;
+        };
+        let Some((current, scale, Some(_))) = self.current_plan() else {
+            return;
+        };
+        let apart = (a.x - b.x).hypot(a.y - b.y);
+        if current != page || apart <= 0.0 || metres <= 0.0 {
+            return;
+        }
+        let factor = metres * 1000.0 / scale / apart;
+        let Some(shown) = self
+            .backend
+            .document()
+            .and_then(|d| d.project().page(page))
+            .map(|p| super::background_panel::Placement::of(&p.properties))
+        else {
+            return;
+        };
+        let to = super::background_panel::Placement {
+            dx: a.x - factor * (a.x - shown.dx),
+            dy: a.y - factor * (a.y - shown.dy),
+            percent: shown.percent * factor,
+        };
+        let commands = shown
+            .edits(to)
+            .into_iter()
+            .map(|(key, value)| Command::SetProperty {
+                target: page.into(),
+                key: key.into(),
+                value: Some(Value::Float(value)),
+            })
+            .collect();
+        self.plan_edit("Set drawing scale", commands);
     }
 
     pub(super) fn add_tray(&mut self, corners: &[Point]) {
