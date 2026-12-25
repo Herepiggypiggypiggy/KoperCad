@@ -1,0 +1,382 @@
+# Schneider Electric Harmony HMI panels
+format = 1
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "HMIGTO1300"
+type_number = "HMIGTO1300"
+description = "HMI panel HMIGTO1300, Harmony GTO, 3.5 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "harmony", "gto"]
+data = { display_inch = 3.5, supply_voltage = "24 V DC", power_consumption_w = 5.2 }
+sources = { display_inch = "maker_datasheet", supply_voltage = "maker_datasheet", power_consumption_w = "maker_datasheet" }
+dimensions = { width_mm = 132.0, height_mm = 106.0, depth_mm = 42.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet of HMIGTO1300, pages 1 to 2: https://download.schneider-electric.com/files?p_Doc_Ref=HMIGTO1300_DATASHEET&p_File_Name=HMIGTO1300_DATASHEET_US_en-US.pdf&p_enDocType=Product+Data+Sheet . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "HMIGTO1310"
+type_number = "HMIGTO1310"
+description = "HMI panel HMIGTO1310, Harmony GTO, 3.5 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "harmony", "gto"]
+data = { display_inch = 3.5, supply_voltage = "24 V DC", power_consumption_w = 5.2 }
+sources = { display_inch = "maker_datasheet", supply_voltage = "maker_datasheet", power_consumption_w = "maker_datasheet" }
+dimensions = { width_mm = 132.0, height_mm = 106.0, depth_mm = 42.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet of HMIGTO1310, pages 1 to 2: https://download.schneider-electric.com/files?p_Doc_Ref=HMIGTO1310_DATASHEET&p_File_Name=HMIGTO1310_DATASHEET_US_en-US.pdf&p_enDocType=Product+Data+Sheet . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "HMIGTO2300"
+type_number = "HMIGTO2300"
+description = "HMI panel HMIGTO2300, Harmony GTO, 5.7 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "harmony", "gto"]
+data = { display_inch = 5.7, supply_voltage = "24 V DC", power_consumption_w = 6.5 }
+sources = { display_inch = "maker_datasheet", supply_voltage = "maker_datasheet", power_consumption_w = "maker_datasheet" }
+dimensions = { width_mm = 169.5, height_mm = 137.0, depth_mm = 59.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet of HMIGTO2300, pages 1 to 2: https://download.schneider-electric.com/files?p_Doc_Ref=HMIGTO2300_DATASHEET&p_File_Name=HMIGTO2300_DATASHEET_US_en-US.pdf&p_enDocType=Product+Data+Sheet . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "HMIGTO2310"
+type_number = "HMIGTO2310"
+description = "HMI panel HMIGTO2310, Harmony GTO, 5.7 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "harmony", "gto"]
+data = { display_inch = 5.7, supply_voltage = "24 V DC", power_consumption_w = 6.5 }
+sources = { display_inch = "maker_datasheet", supply_voltage = "maker_datasheet", power_consumption_w = "maker_datasheet" }
+dimensions = { width_mm = 169.5, height_mm = 137.0, depth_mm = 59.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet of HMIGTO2310, pages 1 to 2: https://download.schneider-electric.com/files?p_Doc_Ref=HMIGTO2310_DATASHEET&p_File_Name=HMIGTO2310_DATASHEET_US_en-US.pdf&p_enDocType=Product+Data+Sheet . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "HMIGTO3510"
+type_number = "HMIGTO3510"
+description = "HMI panel HMIGTO3510, Harmony GTO, 7 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "harmony", "gto"]
+data = { display_inch = 7.0, supply_voltage = "24 V DC", power_consumption_w = 8.0 }
+sources = { display_inch = "maker_datasheet", supply_voltage = "maker_datasheet", power_consumption_w = "maker_datasheet" }
+dimensions = { width_mm = 218.0, height_mm = 173.0, depth_mm = 60.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet of HMIGTO3510, pages 1 to 2: https://download.schneider-electric.com/files?p_Doc_Ref=HMIGTO3510_DATASHEET&p_File_Name=HMIGTO3510_DATASHEET_US_en-US.pdf&p_enDocType=Product+Data+Sheet . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "HMIGTO4310"
+type_number = "HMIGTO4310"
+description = "HMI panel HMIGTO4310, Harmony GTO, 7.5 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "harmony", "gto"]
+data = { display_inch = 7.5, supply_voltage = "24 V DC", power_consumption_w = 8.0 }
+sources = { display_inch = "maker_datasheet", supply_voltage = "maker_datasheet", power_consumption_w = "maker_datasheet" }
+dimensions = { width_mm = 218.0, height_mm = 173.0, depth_mm = 60.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet of HMIGTO4310, pages 1 to 2: https://download.schneider-electric.com/files?p_Doc_Ref=HMIGTO4310_DATASHEET&p_File_Name=HMIGTO4310_DATASHEET_US_en-US.pdf&p_enDocType=Product+Data+Sheet . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "HMIGTO5310"
+type_number = "HMIGTO5310"
+description = "HMI panel HMIGTO5310, Harmony GTO, 10.4 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "harmony", "gto"]
+data = { display_inch = 10.4, supply_voltage = "24 V DC", power_consumption_w = 12.0 }
+sources = { display_inch = "maker_datasheet", supply_voltage = "maker_datasheet", power_consumption_w = "maker_datasheet" }
+dimensions = { width_mm = 272.5, height_mm = 214.5, depth_mm = 57.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet of HMIGTO5310, pages 1 to 2: https://download.schneider-electric.com/files?p_Doc_Ref=HMIGTO5310_DATASHEET&p_File_Name=HMIGTO5310_DATASHEET_US_en-US.pdf&p_enDocType=Product+Data+Sheet . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "HMIGTO6310"
+type_number = "HMIGTO6310"
+description = "HMI panel HMIGTO6310, Harmony GTO, 12.1 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "harmony", "gto"]
+data = { display_inch = 12.1, supply_voltage = "24 V DC", power_consumption_w = 12.0 }
+sources = { display_inch = "maker_datasheet", supply_voltage = "maker_datasheet", power_consumption_w = "maker_datasheet" }
+dimensions = { width_mm = 315.0, height_mm = 241.0, depth_mm = 56.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet of HMIGTO6310, pages 1 to 2: https://download.schneider-electric.com/files?p_Doc_Ref=HMIGTO6310_DATASHEET&p_File_Name=HMIGTO6310_DATASHEET_US_en-US.pdf&p_enDocType=Product+Data+Sheet . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "HMIGXU3500"
+type_number = "HMIGXU3500"
+description = "HMI panel HMIGXU3500, Harmony Easy GXU, 7 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "harmony", "easy"]
+data = { display_inch = 7.0, supply_voltage = "24 V DC", cutout_width_mm = 190.0, cutout_height_mm = 135.0 }
+sources = { display_inch = "maker_datasheet", supply_voltage = "maker_datasheet", cutout_width_mm = "maker_datasheet", cutout_height_mm = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet of HMIGXU3500, pages 1 to 2: https://download.schneider-electric.com/files?p_Doc_Ref=HMIGXU3500_DATASHEET&p_File_Name=HMIGXU3500_DATASHEET_US_en-US.pdf&p_enDocType=Product+Data+Sheet . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "HMIGXU3512"
+type_number = "HMIGXU3512"
+description = "HMI panel HMIGXU3512, Harmony Easy GXU, 7 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "harmony", "easy"]
+data = { display_inch = 7.0, supply_voltage = "24 V DC", cutout_width_mm = 190.0, cutout_height_mm = 135.0 }
+sources = { display_inch = "maker_datasheet", supply_voltage = "maker_datasheet", cutout_width_mm = "maker_datasheet", cutout_height_mm = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet of HMIGXU3512, pages 1 to 2: https://download.schneider-electric.com/files?p_Doc_Ref=HMIGXU3512_DATASHEET&p_File_Name=HMIGXU3512_DATASHEET_US_en-US.pdf&p_enDocType=Product+Data+Sheet . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "HMIGXU5500"
+type_number = "HMIGXU5500"
+description = "HMI panel HMIGXU5500, Harmony Easy GXU, 10.1 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "harmony", "easy"]
+data = { display_inch = 10.1, supply_voltage = "24 V DC", cutout_width_mm = 255.0, cutout_height_mm = 185.0 }
+sources = { display_inch = "maker_datasheet", supply_voltage = "maker_datasheet", cutout_width_mm = "maker_datasheet", cutout_height_mm = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet of HMIGXU5500, pages 1 to 2: https://download.schneider-electric.com/files?p_Doc_Ref=HMIGXU5500_DATASHEET&p_File_Name=HMIGXU5500_DATASHEET_US_en-US.pdf&p_enDocType=Product+Data+Sheet . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "HMIGXU5512"
+type_number = "HMIGXU5512"
+description = "HMI panel HMIGXU5512, Harmony Easy GXU, 10.1 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "harmony", "easy"]
+data = { display_inch = 10.1, supply_voltage = "24 V DC", cutout_width_mm = 255.0, cutout_height_mm = 185.0 }
+sources = { display_inch = "maker_datasheet", supply_voltage = "maker_datasheet", cutout_width_mm = "maker_datasheet", cutout_height_mm = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet of HMIGXU5512, pages 1 to 2: https://download.schneider-electric.com/files?p_Doc_Ref=HMIGXU5512_DATASHEET&p_File_Name=HMIGXU5512_DATASHEET_US_en-US.pdf&p_enDocType=Product+Data+Sheet . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "HMIST6200"
+type_number = "HMIST6200"
+description = "HMI panel HMIST6200, Harmony ST6, 4 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "harmony", "st6"]
+data = { display_inch = 4.0, supply_voltage = "24 V DC", power_consumption_w = 6.9, cutout_width_mm = 118.5, cutout_height_mm = 92.5 }
+sources = { display_inch = "maker_datasheet", supply_voltage = "maker_datasheet", power_consumption_w = "maker_datasheet", cutout_width_mm = "maker_datasheet", cutout_height_mm = "maker_datasheet" }
+dimensions = { width_mm = 134.5, height_mm = 108.5, depth_mm = 43.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet of HMIST6200, pages 1 to 2: https://download.schneider-electric.com/files?p_Doc_Ref=HMIST6200_DATASHEET&p_File_Name=HMIST6200_DATASHEET_US_en-US.pdf&p_enDocType=Product+Data+Sheet . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "HMIST6400"
+type_number = "HMIST6400"
+description = "HMI panel HMIST6400, Harmony ST6, 7 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "harmony", "st6"]
+data = { display_inch = 7.0, supply_voltage = "24 V DC", power_consumption_w = 9.0, cutout_width_mm = 190.0, cutout_height_mm = 135.0 }
+sources = { display_inch = "maker_datasheet", supply_voltage = "maker_datasheet", power_consumption_w = "maker_datasheet", cutout_width_mm = "maker_datasheet", cutout_height_mm = "maker_datasheet" }
+dimensions = { width_mm = 208.0, height_mm = 153.0, depth_mm = 45.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet of HMIST6400, pages 1 to 2: https://download.schneider-electric.com/files?p_Doc_Ref=HMIST6400_DATASHEET&p_File_Name=HMIST6400_DATASHEET_US_en-US.pdf&p_enDocType=Product+Data+Sheet . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "HMIST6500"
+type_number = "HMIST6500"
+description = "HMI panel HMIST6500, Harmony ST6, 10 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "harmony", "st6"]
+data = { display_inch = 10.0, supply_voltage = "24 V DC", power_consumption_w = 12.6, cutout_width_mm = 255.0, cutout_height_mm = 185.0 }
+sources = { display_inch = "maker_datasheet", supply_voltage = "maker_datasheet", power_consumption_w = "maker_datasheet", cutout_width_mm = "maker_datasheet", cutout_height_mm = "maker_datasheet" }
+dimensions = { width_mm = 273.0, height_mm = 203.0, depth_mm = 47.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet of HMIST6500, pages 1 to 2: https://download.schneider-electric.com/files?p_Doc_Ref=HMIST6500_DATASHEET&p_File_Name=HMIST6500_DATASHEET_US_en-US.pdf&p_enDocType=Product+Data+Sheet . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "HMIST6600"
+type_number = "HMIST6600"
+description = "HMI panel HMIST6600, Harmony ST6, 12 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "harmony", "st6"]
+data = { display_inch = 12.0, supply_voltage = "24 V DC", power_consumption_w = 18.4, cutout_width_mm = 295.0, cutout_height_mm = 217.0 }
+sources = { display_inch = "maker_datasheet", supply_voltage = "maker_datasheet", power_consumption_w = "maker_datasheet", cutout_width_mm = "maker_datasheet", cutout_height_mm = "maker_datasheet" }
+dimensions = { width_mm = 313.0, height_mm = 235.0, depth_mm = 50.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet of HMIST6600, pages 1 to 2: https://download.schneider-electric.com/files?p_Doc_Ref=HMIST6600_DATASHEET&p_File_Name=HMIST6600_DATASHEET_US_en-US.pdf&p_enDocType=Product+Data+Sheet . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "HMIST6700"
+type_number = "HMIST6700"
+description = "HMI panel HMIST6700, Harmony ST6, 15 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "harmony", "st6"]
+data = { display_inch = 15.0, supply_voltage = "24 V DC", power_consumption_w = 18.5, cutout_width_mm = 394.0, cutout_height_mm = 250.0 }
+sources = { display_inch = "maker_datasheet", supply_voltage = "maker_datasheet", power_consumption_w = "maker_datasheet", cutout_width_mm = "maker_datasheet", cutout_height_mm = "maker_datasheet" }
+dimensions = { width_mm = 412.0, height_mm = 268.0, depth_mm = 50.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet of HMIST6700, pages 1 to 2: https://download.schneider-electric.com/files?p_Doc_Ref=HMIST6700_DATASHEET&p_File_Name=HMIST6700_DATASHEET_US_en-US.pdf&p_enDocType=Product+Data+Sheet . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "HMISTO501"
+type_number = "HMISTO501"
+description = "HMI panel HMISTO501, Harmony STO & STU, 3.4 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "harmony", "sto"]
+data = { display_inch = 3.4, supply_voltage = "24 V DC", power_consumption_w = 5.0 }
+sources = { display_inch = "maker_datasheet", supply_voltage = "maker_datasheet", power_consumption_w = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet of HMISTO501, pages 1 to 2: https://download.schneider-electric.com/files?p_Doc_Ref=HMISTO501_DATASHEET&p_File_Name=HMISTO501_DATASHEET_US_en-US.pdf&p_enDocType=Product+Data+Sheet . The data sheet marks the product obsolete or end of commercialisation. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "HMISTO511"
+type_number = "HMISTO511"
+description = "HMI panel HMISTO511, Harmony STO & STU, 3.4 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "harmony", "sto"]
+data = { display_inch = 3.4, supply_voltage = "24 V DC", power_consumption_w = 5.0 }
+sources = { display_inch = "maker_datasheet", supply_voltage = "maker_datasheet", power_consumption_w = "maker_datasheet" }
+dimensions = { width_mm = 116.5, height_mm = 77.5, depth_mm = 36.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet of HMISTO511, pages 1 to 2: https://download.schneider-electric.com/files?p_Doc_Ref=HMISTO511_DATASHEET&p_File_Name=HMISTO511_DATASHEET_US_en-US.pdf&p_enDocType=Product+Data+Sheet . The data sheet marks the product obsolete or end of commercialisation. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "HMISTO512"
+type_number = "HMISTO512"
+description = "HMI panel HMISTO512, Harmony STO & STU, 3.4 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "harmony", "sto"]
+data = { display_inch = 3.4, supply_voltage = "24 V DC", power_consumption_w = 5.0 }
+sources = { display_inch = "maker_datasheet", supply_voltage = "maker_datasheet", power_consumption_w = "maker_datasheet" }
+dimensions = { width_mm = 116.5, height_mm = 77.5, depth_mm = 36.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet of HMISTO512, pages 1 to 2: https://download.schneider-electric.com/files?p_Doc_Ref=HMISTO512_DATASHEET&p_File_Name=HMISTO512_DATASHEET_US_en-US.pdf&p_enDocType=Product+Data+Sheet . The data sheet marks the product obsolete or end of commercialisation. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "HMISTO532"
+type_number = "HMISTO532"
+description = "HMI panel HMISTO532, Harmony STO & STU, 3.4 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "harmony", "sto"]
+data = { display_inch = 3.4, supply_voltage = "24 V DC", power_consumption_w = 5.0 }
+sources = { display_inch = "maker_datasheet", supply_voltage = "maker_datasheet", power_consumption_w = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet of HMISTO532, pages 1 to 2: https://download.schneider-electric.com/files?p_Doc_Ref=HMISTO532_DATASHEET&p_File_Name=HMISTO532_DATASHEET_US_en-US.pdf&p_enDocType=Product+Data+Sheet . The data sheet marks the product obsolete or end of commercialisation. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "HMISTU655"
+type_number = "HMISTU655"
+description = "HMI panel HMISTU655, Harmony STO & STU, 3.5 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "harmony", "sto"]
+data = { display_inch = 3.5, supply_voltage = "24 V DC", power_consumption_w = 6.5 }
+sources = { display_inch = "maker_datasheet", supply_voltage = "maker_datasheet", power_consumption_w = "maker_datasheet" }
+dimensions = { width_mm = 118.0, height_mm = 98.15, depth_mm = 55.3 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet of HMISTU655, pages 1 to 2: https://download.schneider-electric.com/files?p_Doc_Ref=HMISTU655_DATASHEET&p_File_Name=HMISTU655_DATASHEET_US_en-US.pdf&p_enDocType=Product+Data+Sheet . The data sheet marks the product obsolete or end of commercialisation. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "HMISTU855"
+type_number = "HMISTU855"
+description = "HMI panel HMISTU855, Harmony STO & STU, 5.7 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "harmony", "sto"]
+data = { display_inch = 5.7, supply_voltage = "24 V DC", power_consumption_w = 6.8 }
+sources = { display_inch = "maker_datasheet", supply_voltage = "maker_datasheet", power_consumption_w = "maker_datasheet" }
+dimensions = { width_mm = 163.0, height_mm = 129.15, depth_mm = 56.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet of HMISTU855, pages 1 to 2: https://download.schneider-electric.com/files?p_Doc_Ref=HMISTU855_DATASHEET&p_File_Name=HMISTU855_DATASHEET_US_en-US.pdf&p_enDocType=Product+Data+Sheet . The data sheet marks the product obsolete or end of commercialisation. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "HMISTW6200"
+type_number = "HMISTW6200"
+description = "HMI panel HMISTW6200, Harmony ST6, 4 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "harmony", "st6"]
+data = { display_inch = 4.0, supply_voltage = "24 V DC", power_consumption_w = 6.9, cutout_width_mm = 118.5, cutout_height_mm = 92.5 }
+sources = { display_inch = "maker_datasheet", supply_voltage = "maker_datasheet", power_consumption_w = "maker_datasheet", cutout_width_mm = "maker_datasheet", cutout_height_mm = "maker_datasheet" }
+dimensions = { width_mm = 134.5, height_mm = 108.5, depth_mm = 43.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet of HMISTW6200, pages 1 to 2: https://download.schneider-electric.com/files?p_Doc_Ref=HMISTW6200_DATASHEET&p_File_Name=HMISTW6200_DATASHEET_US_en-US.pdf&p_enDocType=Product+Data+Sheet . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "HMISTW6400"
+type_number = "HMISTW6400"
+description = "HMI panel HMISTW6400, Harmony ST6, 7 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "harmony", "st6"]
+data = { display_inch = 7.0, supply_voltage = "24 V DC", power_consumption_w = 9.0, cutout_width_mm = 190.0, cutout_height_mm = 135.0 }
+sources = { display_inch = "maker_datasheet", supply_voltage = "maker_datasheet", power_consumption_w = "maker_datasheet", cutout_width_mm = "maker_datasheet", cutout_height_mm = "maker_datasheet" }
+dimensions = { width_mm = 208.0, height_mm = 153.0, depth_mm = 45.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet of HMISTW6400, pages 1 to 2: https://download.schneider-electric.com/files?p_Doc_Ref=HMISTW6400_DATASHEET&p_File_Name=HMISTW6400_DATASHEET_US_en-US.pdf&p_enDocType=Product+Data+Sheet . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "HMISTW6500"
+type_number = "HMISTW6500"
+description = "HMI panel HMISTW6500, Harmony ST6, 10 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "harmony", "st6"]
+data = { display_inch = 10.0, supply_voltage = "24 V DC", power_consumption_w = 12.6, cutout_width_mm = 255.0, cutout_height_mm = 185.0 }
+sources = { display_inch = "maker_datasheet", supply_voltage = "maker_datasheet", power_consumption_w = "maker_datasheet", cutout_width_mm = "maker_datasheet", cutout_height_mm = "maker_datasheet" }
+dimensions = { width_mm = 273.0, height_mm = 203.0, depth_mm = 47.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet of HMISTW6500, pages 1 to 2: https://download.schneider-electric.com/files?p_Doc_Ref=HMISTW6500_DATASHEET&p_File_Name=HMISTW6500_DATASHEET_US_en-US.pdf&p_enDocType=Product+Data+Sheet . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "HMISTW6600"
+type_number = "HMISTW6600"
+description = "HMI panel HMISTW6600, Harmony ST6, 12 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "harmony", "st6"]
+data = { display_inch = 12.0, supply_voltage = "24 V DC", power_consumption_w = 18.4, cutout_width_mm = 295.0, cutout_height_mm = 217.0 }
+sources = { display_inch = "maker_datasheet", supply_voltage = "maker_datasheet", power_consumption_w = "maker_datasheet", cutout_width_mm = "maker_datasheet", cutout_height_mm = "maker_datasheet" }
+dimensions = { width_mm = 313.0, height_mm = 235.0, depth_mm = 50.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet of HMISTW6600, pages 1 to 2: https://download.schneider-electric.com/files?p_Doc_Ref=HMISTW6600_DATASHEET&p_File_Name=HMISTW6600_DATASHEET_US_en-US.pdf&p_enDocType=Product+Data+Sheet . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "HMISTW6700"
+type_number = "HMISTW6700"
+description = "HMI panel HMISTW6700, Harmony ST6, 15 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "harmony", "st6"]
+data = { display_inch = 15.0, supply_voltage = "24 V DC", power_consumption_w = 18.5, cutout_width_mm = 394.0, cutout_height_mm = 250.0 }
+sources = { display_inch = "maker_datasheet", supply_voltage = "maker_datasheet", power_consumption_w = "maker_datasheet", cutout_width_mm = "maker_datasheet", cutout_height_mm = "maker_datasheet" }
+dimensions = { width_mm = 412.0, height_mm = 268.0, depth_mm = 50.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet of HMISTW6700, pages 1 to 2: https://download.schneider-electric.com/files?p_Doc_Ref=HMISTW6700_DATASHEET&p_File_Name=HMISTW6700_DATASHEET_US_en-US.pdf&p_enDocType=Product+Data+Sheet . No second reader has checked these values: not confirmed." }
