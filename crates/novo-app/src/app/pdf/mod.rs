@@ -25,6 +25,7 @@ use crate::settings::PdfChoice;
 
 mod file_name;
 pub(in crate::app) mod options;
+pub(in crate::app) mod split;
 pub(in crate::app) mod three_d;
 
 impl NovoApp {
@@ -398,6 +399,7 @@ impl NovoApp {
         };
         let job = self.wb.exports.pdf_job.take().expect("checked above");
         self.finish_pdf_export(result, &job.path, job.replaced, &job.summary, job.appendix);
+        self.next_pdf_part();
     }
 }
 
