@@ -24,6 +24,7 @@ pub mod cells;
 pub mod demo;
 pub mod fault;
 pub mod flow;
+pub mod heating;
 pub mod io;
 pub mod lift;
 pub mod mixer;
