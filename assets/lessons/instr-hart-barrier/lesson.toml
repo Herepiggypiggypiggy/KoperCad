@@ -48,8 +48,8 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 0 } ]
 [step.predict]
-options = ["A 250 Ω resistor in the loop", "A thicker cable", "A higher card range", "A 10 µF capacitor"]
-options_nl = ["Een weerstand van 250 Ω in de lus", "Een dikkere kabel", "Een groter kaartbereik", "Een condensator van 10 µF"]
+options = ["A 250 Ω resistor in the loop", "A thicker cable for the whole loop", "A higher card range", "A 10 µF capacitor"]
+options_nl = ["Een weerstand van 250 Ω in de lus", "Een dikkere kabel voor de hele lus", "Een groter kaartbereik", "Een condensator van 10 µF"]
 answer = 0
 why = "The HART signal needs a resistance to show up across. About 70 Ω plus 250 Ω is above 230 Ω."
 why_nl = "Het HART-signaal heeft een weerstand nodig om over te verschijnen. Ongeveer 70 Ω plus 250 Ω ligt boven 230 Ω."
@@ -114,8 +114,8 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 0 } ]
 [step.predict]
-options = ["Yes: Uo may not exceed Ui", "No: Uo must be above Ui", "It does not matter", "Only with HART"]
-options_nl = ["Ja: Uo mag Ui niet overschrijden", "Nee: Uo moet boven Ui liggen", "Het maakt niet uit", "Alleen met HART"]
+options = ["Yes: Uo may not exceed Ui", "No: Uo must be above Ui", "It does not matter for this loop", "Only with HART"]
+options_nl = ["Ja: Uo mag Ui niet overschrijden", "Nee: Uo moet boven Ui liggen", "Het maakt voor deze lus helemaal niet uit", "Alleen met HART"]
 answer = 0
 why = "The source may not give more than the device may take: Uo 28 V is below Ui 30 V. Current, power, capacitance and inductance are compared the same way, and much else is not covered by these figures."
 why_nl = "De bron mag niet meer geven dan het apparaat mag krijgen: Uo 28 V ligt onder Ui 30 V. Stroom, vermogen, capaciteit en zelfinductie vergelijk je op dezelfde manier, en veel meer valt niet onder deze getallen."

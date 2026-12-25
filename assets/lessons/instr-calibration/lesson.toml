@@ -92,8 +92,8 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 2 } ]
 [step.predict]
-options = ["Remove it", "Halve it", "Nothing: it is hysteresis", "Move it to 25 %"]
-options_nl = ["Weghalen", "Halveren", "Niets: het is hysterese", "Naar 25 % verplaatsen"]
+options = ["Remove it fully", "Halve it with the zero screw", "Nothing: it is hysteresis", "Move it down to 25 %"]
+options_nl = ["Helemaal weghalen", "Halveren met het nulpunt", "Niets: het is hysterese", "Omlaag naar 25 % verplaatsen"]
 answer = 2
 why = "The difference between the directions is 1.25 % of span. Zero and span move both readings together, so the gap stays."
 why_nl = "Het verschil tussen de richtingen is 1,25 % van het bereik. Nulpunt en bereik verschuiven beide metingen samen, dus het verschil blijft."

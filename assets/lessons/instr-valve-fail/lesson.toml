@@ -47,8 +47,8 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 0 } ]
 [step.predict]
-options = ["It closes: the cooling stops", "It opens", "It holds its place", "The program moves it open"]
-options_nl = ["Hij sluit: de koeling stopt", "Hij gaat open", "Hij blijft staan", "Het programma stuurt hem open"]
+options = ["It closes: the cooling stops", "It opens", "It holds its place", "The program moves it fully open"]
+options_nl = ["Hij sluit: de koeling stopt", "Hij gaat open", "Hij blijft staan", "Het programma stuurt hem helemaal open"]
 answer = 0
 why = "With a broken wire no program value reaches the positioner. The spring decides, and here it closes. Order a fail-open valve."
 why_nl = "Bij een draadbreuk bereikt geen programmawaarde de standsteller. De veer beslist, en die sluit hier. Bestel een fail-open klep."

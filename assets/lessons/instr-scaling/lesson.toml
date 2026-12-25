@@ -114,7 +114,7 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
-options = ["0", "-32768", "32767", "-4864"]
+options = ["0", "-32768", "+32767", "-4864"]
 options_nl = ["0", "-32768", "32767", "-4864"]
 answer = 1
 why = "Underflow is -32768. A program that scales it without checking shows a large negative pressure, or clamps it to 0 bar and hides the fault."

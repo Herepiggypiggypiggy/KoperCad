@@ -24,9 +24,10 @@ fn body(ui: &mut egui::Ui, state: &mut Injector) {
         state.tag, state.loop_.low, state.loop_.high, state.loop_.unit
     ));
     ui.add(
-        egui::Slider::new(&mut state.signal, low..=high)
-            .step_by(0.01)
-            .suffix(format!(" {unit}")),
+        novo_theme::kit::NumberField::new(&mut state.signal)
+            .range(low..=high)
+            .step(0.1)
+            .unit(unit),
     );
     ui.horizontal_wrapped(|ui| {
         for percent in [0.0, 25.0, 50.0, 75.0, 100.0] {
