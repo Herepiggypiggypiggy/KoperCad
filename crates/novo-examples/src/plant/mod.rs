@@ -27,6 +27,7 @@ pub mod flow;
 pub mod io;
 pub mod lift;
 pub mod mixer;
+pub mod packline;
 pub mod pickplace;
 pub mod pneumatic;
 pub mod process;

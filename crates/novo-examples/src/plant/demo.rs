@@ -34,10 +34,11 @@ pub enum DemoKind {
     CarPark,
     Lift,
     Mixer,
+    PackLine,
 }
 
 impl DemoKind {
-    pub const ALL: [DemoKind; 11] = [
+    pub const ALL: [DemoKind; 12] = [
         DemoKind::SortingConveyor,
         DemoKind::TankAndPump,
         DemoKind::SlidingDoor,
@@ -49,6 +50,7 @@ impl DemoKind {
         DemoKind::CarPark,
         DemoKind::Lift,
         DemoKind::Mixer,
+        DemoKind::PackLine,
     ];
 
     pub fn title(self) -> &'static str {
@@ -64,6 +66,7 @@ impl DemoKind {
             DemoKind::CarPark => "Car park barrier",
             DemoKind::Lift => "Lift",
             DemoKind::Mixer => "Batch mixer",
+            DemoKind::PackLine => "Packaging line",
         }
     }
 
@@ -80,6 +83,7 @@ impl DemoKind {
             DemoKind::CarPark => Box::new(super::carpark::CarPark::new()),
             DemoKind::Lift => Box::new(super::lift::Lift::new()),
             DemoKind::Mixer => Box::new(super::mixer::Mixer::new()),
+            DemoKind::PackLine => Box::new(super::packline::PackLine::new()),
         }
     }
 }
