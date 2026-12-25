@@ -91,6 +91,11 @@ pub fn validate(site: &Site) -> Vec<Finding> {
     }
     // Every power, signal or process input is fed at most once is enforced on edit; here we
     // report inputs nobody feeds, since a generated machine will not run without them.
+    let main_board = site
+        .instances
+        .values()
+        .find(|i| i.fed_by_mains)
+        .map(|i| i.id);
     for i in site.instances.values() {
         for p in &i.snapshot.ports {
             if matches!(p.kind, PortKind::PowerIn)
@@ -99,11 +104,20 @@ pub fn validate(site: &Site) -> Vec<Finding> {
                     .values()
                     .any(|l| l.to.instance == i.id && l.to.port == p.id)
             {
-                push(
-                    "SITE-08",
-                    Severity::Warning,
-                    format!("{}.{} has no feeder", i.name, p.id),
-                );
+                // Only the one board where the mains comes in may go without a feeder.
+                if main_board == Some(i.id) {
+                    push(
+                        "SITE-08",
+                        Severity::Info,
+                        format!("{}.{} takes its supply from the site's mains", i.name, p.id),
+                    );
+                } else {
+                    push(
+                        "SITE-08",
+                        Severity::Warning,
+                        format!("{}.{} has no feeder", i.name, p.id),
+                    );
+                }
             }
         }
     }
