@@ -29,6 +29,7 @@ pub struct PageScene {
     pub(super) inner_frame: Option<crate::Aabb>,
     /// Symbols that draw their device's part number (the label after the tag).
     pub(super) part_slots: HashMap<SymbolId, NoteSlot>,
+    /// The device each drawn symbol belongs to: a part number must read as its own device's.
     /// Part labels drawn on two lines because one line found no free place.
     pub(super) part_wrapped: std::collections::HashSet<SymbolId>,
     /// The pin names of each symbol, in the scene's coordinates: not in the item until
@@ -133,6 +134,56 @@ impl PageScene {
                     .is_some_and(|label| label.text.is_empty())
             })
             .count()
+    }
+
+    /// The part numbers that stand nearer to another device than to their own, with the symbol of
+    /// the other one. A reader takes such a number for the neighbour's and orders the wrong part.
+    pub fn parts_astray(&self) -> Vec<(SymbolId, String, SymbolId)> {
+        let mut out: Vec<(SymbolId, String, SymbolId)> = self
+            .part_slots
+            .iter()
+            .filter_map(|(id, slot)| {
+                let item = self.scene.get(item_id(AnyId::Symbol(*id)))?;
+                let label = item.labels.get(slot.labels)?;
+                if label.text.is_empty() {
+                    return None;
+                }
+                let (own, other) = self.nearest_devices(*id, item, &label.bounds());
+                let (gap, symbol) = other?;
+                (gap <= own).then(|| (*id, label.text.clone(), symbol))
+            })
+            .collect();
+        out.sort();
+        out
+    }
+
+    /// Of the texts of a view, planned by [`crate::label_plan::layout`], the part numbers that
+    /// stand nearer to another device than to their own: enlarged to stay readable, a text can
+    /// stand elsewhere than on paper.
+    pub fn parts_astray_in(
+        &self,
+        view: &crate::Viewport,
+        drawn: &[crate::label_plan::DrawnLabel],
+    ) -> Vec<(SymbolId, String, SymbolId)> {
+        let mut out = Vec::new();
+        for d in drawn {
+            let Some(AnyId::Symbol(id)) = self.model_id(d.item) else {
+                continue;
+            };
+            let part = self.part_slots.get(&id).map(|slot| slot.labels);
+            let Some(item) = self.scene.get(d.item).filter(|_| part == Some(d.label)) else {
+                continue;
+            };
+            let at = crate::Aabb::from_corners(
+                view.screen_to_world(d.bounds.min),
+                view.screen_to_world(d.bounds.max),
+            );
+            let (own, other) = self.nearest_devices(id, item, &at);
+            if let Some((_, symbol)) = other.filter(|(gap, _)| *gap <= own) {
+                out.push((id, item.labels[d.label].text.clone(), symbol));
+            }
+        }
+        out
     }
 
     /// Changes the colours and sizes and redraws every item.
@@ -654,6 +705,13 @@ impl PageScene {
             .primitives
             .iter()
             .fold(crate::Aabb::EMPTY, |b, p| b.union(&p.shape.bounds()));
+        if let SymbolRole::Device { device, .. } = &sym.role {
+            item.owner = Some(crate::owner::Owner {
+                device: item_id(AnyId::Device(*device)),
+                ink: item.primitives.len(),
+                tagged: tag_slot.is_some() && !ink.is_empty(),
+            });
+        }
         // A cross reference wins; a transformer otherwise shows its part and
         // rating under the tag.
         if let Some(tag) = tag.as_ref()

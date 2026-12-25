@@ -76,6 +76,8 @@ pub struct Label {
     /// The height of the table row the label is in, in mm: lifted to the text floor it grows no
     /// higher than that, so all rows of a table are lifted alike and none covers the next.
     pub row_height: Option<f32>,
+    /// The part number of a device: it is not drawn where it would read as that of another.
+    pub names_part: bool,
     /// A pin name: another place for it if this one is taken (the other side of its lead). The
     /// page scene keeps a pin name only where it touches nothing (see `place_pin_names`).
     pub alt: Option<Box<Label>>,
@@ -100,13 +102,13 @@ pub fn advance(bold: bool) -> f32 {
     if bold { ADVANCE_BOLD } else { ADVANCE }
 }
 
-/// `text` on `lines` lines, cut at the `-` or space nearest to each equal
-/// share of its length (the dash stays on its line); `None` when there are
-/// not enough places to cut.
+/// `text` on `lines` lines, cut at the `-`, `/` or space nearest to each equal
+/// share of its length (the dash or slash stays on its line); `None` when there
+/// are not enough places to cut.
 pub(crate) fn wrap_lines(text: &str, lines: usize) -> Option<String> {
     let chars: Vec<char> = text.chars().collect();
     let spots: Vec<usize> = (1..chars.len().saturating_sub(1))
-        .filter(|&i| chars[i] == '-' || chars[i] == ' ')
+        .filter(|&i| matches!(chars[i], '-' | ' ' | '/'))
         .collect();
     let mut cuts: Vec<usize> = Vec::new();
     for k in 1..lines {
@@ -154,6 +156,7 @@ impl Label {
             note: false,
             fit_width: None,
             row_height: None,
+            names_part: false,
             alt: None,
         }
     }

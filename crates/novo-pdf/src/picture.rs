@@ -165,6 +165,7 @@ impl CabinetPicture {
                 inside: false,
                 fit_width: None,
                 row_height: None,
+                names_part: false,
                 alt: None,
             })
         };
@@ -183,6 +184,7 @@ impl CabinetPicture {
                 inside: false,
                 fit_width: None,
                 row_height: None,
+                names_part: false,
                 alt: None,
             })
         };

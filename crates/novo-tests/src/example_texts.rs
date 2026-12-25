@@ -18,6 +18,10 @@ pub struct Findings {
     pub conflicts: Vec<Conflict>,
     /// Supply arrows against the top frame line.
     pub feeds: usize,
+    /// Part numbers that stand nearer to another device than to their own, one line each.
+    pub astray: Vec<String>,
+    /// Part numbers left off a page because no place was free.
+    pub left_off: usize,
     /// One line per finding, with its page and place.
     pub lines: Vec<String>,
 }
@@ -83,6 +87,25 @@ pub fn check_project(project: &Project) -> Findings {
                 c.depth
             ));
         }
+        out.left_off += ps.parts_left_off();
+        let tag = |id| {
+            let device = project.symbol(id).and_then(|s| s.device());
+            device
+                .and_then(|d| project.device(d))
+                .map(|d| d.tag.to_string())
+                .unwrap_or_default()
+        };
+        for (own, text, other) in ps.parts_astray() {
+            let line = format!(
+                "p{} part '{}' of {} reads as that of {}",
+                page.name,
+                text.replace('\n', "/"),
+                tag(own),
+                tag(other)
+            );
+            out.lines.push(line.clone());
+            out.astray.push(line);
+        }
         // The way out of an open pin, where its wire will run and its warning sign stands.
         for pin in &open_pins {
             let Some(symbol) = project.symbol(pin.symbol).filter(|s| s.page == page.id) else {
@@ -139,6 +162,8 @@ pub struct OnScreen {
     pub shown: usize,
     /// One line per text over a line or off the sheet: its page, the text and how many lines.
     pub over: Vec<String>,
+    /// One line per part number that stands nearer to another device than to its own.
+    pub astray: Vec<String>,
 }
 
 /// The texts of each page of `project` when it is shown whole in a window. Text is enlarged there to
@@ -160,6 +185,22 @@ pub fn on_screen(project: &Project, window: [f32; 2]) -> OnScreen {
         for (text, n) in label_plan::over_lines(scene, &view, &drawn) {
             out.over
                 .push(format!("p{} '{}' {n}", page.name, text.replace('\n', "/")));
+        }
+        let tag = |id| {
+            let device = project.symbol(id).and_then(|s| s.device());
+            device
+                .and_then(|d| project.device(d))
+                .map(|d| d.tag.to_string())
+                .unwrap_or_default()
+        };
+        for (own, text, other) in ps.parts_astray_in(&view, &drawn) {
+            out.astray.push(format!(
+                "p{} part '{}' of {} reads as that of {}",
+                page.name,
+                text.replace('\n', "/"),
+                tag(own),
+                tag(other)
+            ));
         }
         out.shown += drawn.len();
     }

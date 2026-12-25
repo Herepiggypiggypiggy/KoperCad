@@ -179,6 +179,16 @@ pub const NOTE_DX: &str = "note_dx";
 
 pub const NOTE_DY: &str = "note_dy";
 
+/// How much nearer a part number stands to its own device than to another, in mm.
+const CLEARLY: f32 = 1.0;
+
+/// Air between a part number and the drawing or tag of another device, in mm: a number that runs
+/// up to the `Q` of the flow switch beside it reads as if the `Q` belonged to it.
+const FOREIGN_AIR: f32 = 1.5;
+
+/// Air between a contact table and its coil or the names of the pins, in mm.
+const TABLE_AIR: f32 = 2.0;
+
 /// Two names of one row of terminals, in mm, need this much room between
 /// them besides their own width: the terminal's body and some air.
 const NAME_ROOM: f64 = 4.6;
@@ -456,13 +466,16 @@ impl PageScene {
             bounds.extend(self.scene.item_bounds(key));
         }
         if !touched.is_empty() {
-            // Drawing a symbol again takes its pin names off: place them again, now that the
-            // note is in the way too (C3-4: a coil's contacts lost their pin numbers).
-            self.place_pin_names(Some(&bounds));
             // Drawing a symbol again puts its part text back at the
             // preferred place: place the part texts against the drawing as
             // it is now (the tables just drawn are in the way too).
-            self.place_part_labels(None);
+            bounds.extend(self.place_part_labels(None));
+            // The first table of a row found its place before the tags and part texts after it
+            // had theirs: beside its coil it lay on the tag of the next one.
+            let moved = self.refresh_notes(Some(&bounds));
+            // Drawing a symbol again takes its pin names off: place them again, now that the
+            // note is in the way too (C3-4: a coil's contacts lost their pin numbers).
+            self.place_pin_names((!moved).then_some(&bounds));
         }
         !touched.is_empty()
     }
@@ -724,7 +737,17 @@ impl PageScene {
         // table such as a contact mirror leaves the sheet only when the sheet
         // has no free place for it. A one-line reference stays beside its pole,
         // where the others of its row are.
-        for inside in [true, false] {
+        // A table beside its coil keeps some air to it and to the names of its pins, where there is
+        // room: a small screen enlarges the texts, and `13` ran into the coil and `33` into `A2`.
+        let table = matches!(slot.what, NoteWhat::Table { .. });
+        let close: Vec<crate::Aabb> = std::iter::once(slot.ink.expand(TABLE_AIR))
+            .chain(lanes.iter().map(|lane| lane.expand(TABLE_AIR)))
+            .collect();
+        // A part number likewise keeps clear of the neighbour first, and only then stands closer.
+        for (inside, airy) in [(true, true), (true, false), (false, false)] {
+            if airy && !table && !slot.off_frame {
+                continue;
+            }
             let mut places = if slot.off_frame {
                 crate::note_place::part_candidates(preferred, &slot.ink, height)
             } else {
@@ -735,10 +758,31 @@ impl PageScene {
             }
             for (i, at) in places.into_iter().enumerate() {
                 let (p, l) = self.note_parts(slot, at, false);
+                // The first two places are where a table always stands.
+                if airy
+                    && table
+                    && i > 1
+                    && l.iter()
+                        .any(|l| close.iter().any(|c| c.intersects(&l.bounds())))
+                {
+                    continue;
+                }
                 // The corner place (second) is new: it never goes onto a frame line or off the
                 // sheet, whatever kind of note this is.
                 if inside && slot.off_frame && l.iter().any(|l| on_a_lane(&l.bounds())) {
                     continue;
+                }
+                // A part number that stands as near to the neighbour reads as the neighbour's.
+                // Under its own tag it only has to be nearer; anywhere else it is clearly nearer.
+                if slot.off_frame
+                    && let [label] = l.as_slice()
+                {
+                    let (own, other) = self.nearest_devices(id, item, &label.bounds());
+                    let clear = if i == 0 { 0.0 } else { CLEARLY };
+                    let air = if airy { FOREIGN_AIR } else { 0.0 };
+                    if other.is_some_and(|(gap, _)| gap <= (own + clear).max(air)) {
+                        continue;
+                    }
                 }
                 if !on_frame(&l, (inside && l.len() > 1) || i == 1) && !obstacles.blocks(&p, &l) {
                     return (at, false);
@@ -747,6 +791,24 @@ impl PageScene {
         }
         // Nowhere is free: it stays at the preferred place, crossed.
         (preferred, true)
+    }
+
+    /// How far `label` stands from the device of `id` (drawn as `item`) and from the nearest other
+    /// device, with the symbol of that one: to the drawing of a symbol or to its tag.
+    pub(super) fn nearest_devices(
+        &self,
+        id: SymbolId,
+        item: &Item,
+        label: &crate::Aabb,
+    ) -> (f32, Option<(f32, SymbolId)>) {
+        let key = item_id(AnyId::Symbol(id));
+        let found = crate::owner::nearest(&self.scene, key, item, label);
+        let (own, other) = found.unwrap_or((0.0, None));
+        let symbol = |key| match self.ids.get(&key) {
+            Some(AnyId::Symbol(s)) => Some(*s),
+            _ => None,
+        };
+        (own, other.and_then(|(gap, key)| Some((gap, symbol(key)?))))
     }
 
     /// Settles the strip names that stand above their row: 1 mm above it, clear of the circles
@@ -1095,16 +1157,34 @@ impl PageScene {
             // across a wire or another text (the part stays in the reports).
             let mut alt = slot.clone();
             let mut wrapped = false;
-            // On two lines beside its tag rather than on one line somewhere else.
-            if at != slot.preferred
+            // On two lines beside its tag rather than on one line somewhere else, or up against the
+            // drawing of the neighbour.
+            let cramped = |s: &NoteSlot, at| {
+                let label = self.note_parts(&probe(s), at, false).1.into_iter().next();
+                label.is_some_and(|l| {
+                    let (_, other) = self.nearest_devices(id, item, &l.bounds());
+                    other.is_some_and(|(gap, _)| gap <= FOREIGN_AIR)
+                })
+            };
+            if (at != slot.preferred || cramped(slot, at))
                 && let NoteWhat::Text(base) = &slot.what
                 && let Some(text) = wrap_lines(&base.text, 2)
             {
                 let mut label = base.clone();
                 label.text = text;
                 alt.what = NoteWhat::Text(label);
-                let (a, c) = self.chosen_place(&probe(&alt), &others, id);
-                if !c && a == slot.preferred {
+                // The contact table of the same symbol looks for its place after this.
+                let mut before_note = others.clone();
+                if let Some(note) = self.note_slots.get(&id).filter(|n| !n.moved) {
+                    before_note.primitives.truncate(note.primitives);
+                    let mut at = 0;
+                    before_note.labels.retain(|l| {
+                        at += 1;
+                        at < note.labels || l.alt.is_some()
+                    });
+                }
+                let (a, c) = self.chosen_place(&probe(&alt), &before_note, id);
+                if !c && a == slot.preferred && !cramped(&alt, a) {
                     (at, crossed, wrapped) = (a, c, true);
                 }
             }
@@ -1365,7 +1445,10 @@ impl PageScene {
             .anchored(anchor)
             .as_note();
         let label = if note.anchor == NoteAnchor::Part {
-            label
+            Label {
+                names_part: true,
+                ..label
+            }
         } else {
             label.secondary()
         };
