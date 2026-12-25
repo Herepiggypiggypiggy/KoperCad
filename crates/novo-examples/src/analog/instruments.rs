@@ -6,8 +6,8 @@
 use super::draw::channels;
 use super::hart;
 use super::{
-    AnalogProject, Calibration, Chain, Level, LoopResult, LoopSpec, Scaling, Setup, Signal,
-    TextPage, Wiring, chain, evaluate,
+    AnalogProject, Calibration, Chain, Level, LoopResult, LoopSpec, Scaling, SetpointRange, Setup,
+    Signal, TextPage, Wiring, chain, evaluate,
 };
 use crate::lineup::LineupError;
 
@@ -613,4 +613,74 @@ pub(super) fn verdict(level: Level) -> &'static str {
         Level::Warn => "check",
         Level::Fail => "NOT OK",
     }
+}
+
+/// The cells of one CSV line, with quoted cells unwrapped.
+fn csv_cells(line: &str) -> Vec<String> {
+    let mut cells = vec![String::new()];
+    let mut quoted = false;
+    let mut chars = line.chars().peekable();
+    while let Some(c) = chars.next() {
+        let last = cells.len() - 1;
+        match c {
+            '"' if quoted && chars.peek() == Some(&'"') => {
+                chars.next();
+                cells[last].push('"');
+            }
+            '"' => quoted = !quoted,
+            ',' if !quoted => cells.push(String::new()),
+            _ => cells[last].push(c),
+        }
+    }
+    cells
+}
+
+/// The measuring ranges in the CSV an instrument list keeps in its project, and the tags that were
+/// left out because they are not 4-20 mA or 0-10 V.
+pub fn ranges_from_csv(csv: &str) -> (Vec<SetpointRange>, Vec<String>) {
+    let mut lines = csv.lines();
+    let header = csv_cells(lines.next().unwrap_or(""));
+    let column = |name: &str| header.iter().position(|h| h == name);
+    let (Some(tag), Some(low), Some(high), Some(unit), Some(signal)) = (
+        column("tag"),
+        column("low"),
+        column("high"),
+        column("unit"),
+        column("signal"),
+    ) else {
+        return (Vec::new(), Vec::new());
+    };
+    let mut ranges = Vec::new();
+    let mut left_out = Vec::new();
+    for line in lines {
+        let cells = csv_cells(line);
+        // text that a spreadsheet could run as a formula carries a leading quote mark
+        let text = |i: usize| {
+            cells
+                .get(i)
+                .map(|c| c.strip_prefix('\'').unwrap_or(c).to_owned())
+                .unwrap_or_default()
+        };
+        let words = text(signal);
+        let kind = if words.starts_with("4-20 mA") {
+            Some(Signal::Current)
+        } else if words.starts_with("0-10 V") {
+            Some(Signal::Voltage)
+        } else {
+            None
+        };
+        let number = |i: usize| text(i).parse::<f64>().ok();
+        match (kind, number(low), number(high)) {
+            (Some(kind), Some(lo), Some(hi)) => ranges.push(SetpointRange {
+                tag: text(tag),
+                low: lo,
+                high: hi,
+                unit: text(unit),
+                signal: kind,
+                accuracy_pct: None,
+            }),
+            _ => left_out.push(text(tag)),
+        }
+    }
+    (ranges, left_out)
 }

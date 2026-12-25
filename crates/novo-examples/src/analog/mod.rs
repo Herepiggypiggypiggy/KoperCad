@@ -29,7 +29,7 @@ pub use calibration::{Assessment, Calibration, Expected, POINTS, Reading, Row};
 pub use draw::{AnalogProject, TextPage};
 pub use hart::{HART_MAX_OHM, HART_MIN_OHM, HART_RESISTOR_OHM, HART_SOURCE};
 pub use inject::{InjectLoop, Injection};
-pub use instruments::{Instrument, InstrumentList, Measured};
+pub use instruments::{Instrument, InstrumentList, Measured, ranges_from_csv};
 pub use iolink::{IOLINK_MIN_V, IOLINK_SOURCE, IoLinkPort, PortResult, check_ports, ports_report};
 pub use junction::{
     Allocation, CableFill, FieldDevice, FieldSignal, JunctionBox, JunctionPlan, JunctionResult,

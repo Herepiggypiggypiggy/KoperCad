@@ -318,3 +318,16 @@ fn iolink_ports_are_checked_for_length_current_and_voltage() {
     assert!(ports_report(&r).contains("1 devices, 1 not OK"));
     assert!(check_ports(&[], 24.0, 10.0).is_err());
 }
+
+#[test]
+fn a_kept_csv_gives_the_ranges_back_and_names_what_it_leaves_out() {
+    let csv = "tag,service,measured,low,high,unit,signal\n\
+        LT101,\"Tank, north\",level,0,5,m,\"4-20 mA, 2-wire\"\n\
+        PT2,Header,pressure,0,10,bar,\"0-10 V, 4-wire\"\n\
+        TT3,Jacket,temperature,0,150,C,\"Pt100, 3-wire\"\n";
+    let (ranges, left_out) = novo_examples::analog::ranges_from_csv(csv);
+    assert_eq!(ranges.len(), 2);
+    assert_eq!((ranges[0].tag.as_str(), ranges[0].high), ("LT101", 5.0));
+    assert_eq!(ranges[1].signal, novo_examples::analog::Signal::Voltage);
+    assert_eq!(left_out, ["TT3"]);
+}

@@ -12,10 +12,9 @@ id = "ranges"
 label = "Measuring ranges"
 kind = "table"
 param = "ranges"
-min_rows = 1
 max_rows = 64
 section = "Instruments"
-help = "One row per instrument. Signal is ma or v. Accuracy 0 means not known."
+help = "One row per instrument. Leave empty to use the instrument list of this project. Signal is ma or v."
 columns = [
   { id = "tag", label = "Tag", kind = "text" },
   { id = "low", label = "Low", kind = "number", min = -100000, max = 100000, default = 0 },
