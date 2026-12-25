@@ -8,7 +8,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | rail | 90 |
 | centre | 119 |
 | drawer toolbar | 19 |
-| panel | 49 |
+| panel | 50 |
 | palette only | 25 |
 
 | Command | Palette name | Home | Shortcut |
@@ -83,6 +83,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `edit.escape` | Cancel | Keys | Esc |
 | `edit.find_replace` | Find and replace... | Edit | Ctrl+F |
 | `edit.flip_contact` | Make or break contact | Symbol right-click menu |  |
+| `edit.interlock` | Interlock two coils | Symbol right-click menu |  |
 | `edit.location_frame` | Location frames... | Symbol right-click menu |  |
 | `edit.make_room` | Make room... | Draw › Arrange |  |
 | `edit.numbering_centre` | Numbering... | Edit |  |

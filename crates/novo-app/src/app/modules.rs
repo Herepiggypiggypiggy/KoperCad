@@ -77,6 +77,7 @@ mod insert_pages;
 mod insert_picture;
 mod inspector;
 mod inspector_taps;
+mod interlock;
 mod interop;
 mod kitting;
 mod languages;

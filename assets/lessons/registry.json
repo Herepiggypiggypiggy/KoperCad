@@ -67,6 +67,7 @@
     "edit.escape",
     "edit.find_replace",
     "edit.flip_contact",
+    "edit.interlock",
     "edit.location_frame",
     "edit.make_room",
     "edit.mirror",
