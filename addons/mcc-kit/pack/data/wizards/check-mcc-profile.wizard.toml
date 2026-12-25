@@ -1,0 +1,74 @@
+format = 1
+
+[wizard]
+id = "check-mcc-profile"
+title = "Load profile"
+generator = "generate.mcc_profile_check"
+submit = "Show the profile"
+help = "A daily demand curve for the open lineup from the working pattern: peak, energy, load factor, and whether the diversity it shows fits the one the lineup was sized with. Estimate with planning duty factors."
+
+[[field]]
+id = "shifts"
+label = "Working pattern"
+kind = "choice"
+param = "shifts"
+default = "two"
+section = "Plant"
+options = [
+  { value = "one", label = "One shift" },
+  { value = "two", label = "Two shifts" },
+  { value = "continuous", label = "Continuous" },
+]
+help = "When the plant works."
+
+[[field]]
+id = "connected_kw"
+label = "Connected load"
+kind = "number"
+param = "connected_kw"
+unit = "kW"
+min = 0
+max = 20000
+step = 10
+default = 0
+section = "Plant"
+help = "0 takes the load the lineup was created with."
+
+[[field]]
+id = "running"
+label = "Motors running"
+kind = "number"
+param = "running"
+unit = ""
+min = 0
+max = 1
+step = 0.05
+default = 0.75
+section = "Duty"
+help = "Share of the motors running at a moment in the shift."
+
+[[field]]
+id = "loading"
+label = "Loading"
+kind = "number"
+param = "loading"
+unit = ""
+min = 0
+max = 1
+step = 0.05
+default = 0.7
+section = "Duty"
+help = "Share of its rating a running motor draws."
+
+[[field]]
+id = "standby"
+label = "Out of shift"
+kind = "number"
+param = "standby"
+unit = ""
+min = 0
+max = 1
+step = 0.05
+default = 0.1
+section = "Duty"
+help = "Share of the shift load that stays on out of shift."

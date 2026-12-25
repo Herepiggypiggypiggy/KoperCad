@@ -322,6 +322,7 @@ impl NovoApp {
             "generate.mcc_lineup_check" => self.run_mcc_lineup_check(&get),
             "generate.mcc_busbar_check" => self.run_mcc_busbar_check(&get),
             "generate.mcc_tour" => self.run_mcc_tour(),
+            "generate.mcc_profile_check" => self.run_mcc_profile_check(&get),
             "generate.mcc_start_check" => self.run_mcc_start_check(&get),
             "generate.mcc_pfc_check" => self.run_mcc_pfc_check(&get),
             "generate.mcc_transfer_check" => self.run_mcc_transfer_check(&get),
@@ -1489,6 +1490,59 @@ Create the lineup with the MCC lineup configurator of the MCC kit.",
             Ok(p) => {
                 self.wb.addons.sizing_title = Some("Motor starting");
                 self.wb.addons.sizing_report = Some(report_text(&input, &p));
+            }
+            Err(e) => self.message(Level::Info, &e.0),
+        }
+    }
+
+    /// The daily load profile of the open lineup, from the answers the configurator kept.
+    fn run_mcc_profile_check(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_examples::lineup::LineupConfig;
+        use novo_examples::lineup::profile::{ProfileInput, Shifts, profile, report_text};
+        let Some(doc) = self.backend.document() else {
+            self.message(
+                Level::Info,
+                "The load profile needs an open lineup project.",
+            );
+            return;
+        };
+        let props = &doc.project().info().properties;
+        let text = |key: &str| match props.get(&format!("mcc.config.{key}")) {
+            Some(novo_core::Value::Text(t)) => Some(t.clone()),
+            Some(novo_core::Value::Float(v)) => Some(v.to_string()),
+            Some(novo_core::Value::Int(v)) => Some(v.to_string()),
+            _ => None,
+        };
+        let config = LineupConfig::from_pairs(text);
+        let kept_kw: f64 = config
+            .as_ref()
+            .map_or(0.0, |c| c.sections.iter().map(|(_, _, kw)| kw).sum());
+        let typed = get("connected_kw").as_f64().unwrap_or(0.0);
+        let connected_kw = if typed > 0.0 { typed } else { kept_kw };
+        if connected_kw <= 0.0 {
+            self.message(
+                Level::Info,
+                "The project keeps no connected load (create it with the MCC lineup configurator); type the connected kW in the form.",
+            );
+            return;
+        }
+        let input = ProfileInput {
+            connected_kw,
+            shifts: match get("shifts").as_str() {
+                Some("one") => Shifts::One,
+                Some("continuous") => Shifts::Continuous,
+                _ => Shifts::Two,
+            },
+            running: get("running").as_f64().unwrap_or(0.75),
+            loading: get("loading").as_f64().unwrap_or(0.7),
+            standby: get("standby").as_f64().unwrap_or(0.1),
+            design_diversity: config.map_or(0.7, |c| c.diversity),
+            ..ProfileInput::default()
+        };
+        match profile(&input) {
+            Ok(r) => {
+                self.wb.addons.sizing_title = Some("Load profile");
+                self.wb.addons.sizing_report = Some(report_text(&input, &r));
             }
             Err(e) => self.message(Level::Info, &e.0),
         }
