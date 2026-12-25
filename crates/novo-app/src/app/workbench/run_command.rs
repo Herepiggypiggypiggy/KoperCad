@@ -753,6 +753,7 @@ impl NovoApp {
             "export.sheets_csv" => {
                 self.export_spreadsheet_csv();
             }
+            "page.copy_group" => self.open_copy_group(),
             "page.table" => self.toggle_page_table(),
             "project.clean_up" => self.toggle_clean_up(),
             "page.function_row" => self.function_row(argument),

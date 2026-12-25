@@ -278,6 +278,7 @@ pub(in crate::app) const APP_COMMANDS: &[&str] = &[
     "file.import_pages",
     "page.function_row",
     "page.templates",
+    "page.copy_group",
     "page.table",
     "project.clean_up",
     "view.background",
