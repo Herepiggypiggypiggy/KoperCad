@@ -1,5 +1,6 @@
 mod addons;
 mod air_unit;
+mod alarm_window;
 mod app_menu;
 mod appearance;
 mod assembly;

@@ -124,6 +124,7 @@
 //! assert_eq!(Summary::of(&problems).pill_text(), "No issues");
 //! ```
 
+pub mod alarms;
 pub mod calc;
 pub mod calc_basis;
 mod calc_checks;

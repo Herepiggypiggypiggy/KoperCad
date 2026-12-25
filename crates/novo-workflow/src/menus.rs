@@ -188,6 +188,7 @@ const PLACEMENTS: &[(&str, MenuPlace)] = &[
     ("sim.air_unit", under("Simulate", "Site")),
     ("sim.booster", under("Simulate", "Site")),
     ("sim.pump_curves", under("Simulate", "Site")),
+    ("sim.alarms", under("Simulate", "Site")),
     ("sim.filter_plant", under("Simulate", "Site")),
     ("simulate.motor-start", at("Simulate")),
     ("sim.faults", at("Simulate")),
@@ -999,7 +1000,8 @@ mod tests {
             // 27: "Air unit: temperature" is the same for an air handling unit.
             // 28: "Filter plant: backwash" is the same for a water treatment plant.
             // 30: "Booster set: pressure" and "Pump curves: energy" run and explain a pump station.
-            ("Simulate", 30),
+            // 31: "Alarms" lists the alarm lamps and trips of a running plant.
+            ("Simulate", 31),
             ("Help", 15),
         ];
         let mut total = 0;
@@ -1017,7 +1019,7 @@ mod tests {
                 "{menu} has no ceiling"
             );
         }
-        assert!(total <= 184, "the menus hold {total} rows");
+        assert!(total <= 185, "the menus hold {total} rows");
     }
 
     /// The formats are listed in the Export centre, not in the menus: File

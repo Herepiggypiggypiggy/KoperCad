@@ -487,6 +487,7 @@ impl NovoApp {
             "sim.pit" => self.toggle_pump_pit(),
             "sim.booster" => self.toggle_booster_set(),
             "sim.pump_curves" => self.toggle_pump_curves(),
+            "sim.alarms" => self.toggle_alarms(),
             "sim.air_unit" => self.toggle_air_unit(),
             "sim.filter_plant" => self.toggle_filter_plant(),
             "export.reports" => {

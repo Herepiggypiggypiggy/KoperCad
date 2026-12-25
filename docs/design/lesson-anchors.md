@@ -10,6 +10,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 
 ## Anchors
 
+- `alarms.seen`: {ui:alarms.seen} shows **Seen**
 - `assembly.design.temperature`: {ui:assembly.design.temperature} shows **Temperature rise item**
 - `assembly.heat.keep`: {ui:assembly.heat.keep} shows **Calculate heat rise and keep**
 - `autopilot.accept_all`: {ui:autopilot.accept_all} shows **Accept all button**
