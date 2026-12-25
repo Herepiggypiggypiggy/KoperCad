@@ -335,6 +335,7 @@ impl NovoApp {
             "generate.plc_power_check" => self.run_plc_power_check(&get),
             "generate.plc_bus_check" => self.run_plc_bus_check(&get),
             "generate.plc_topology" => self.run_plc_topology(&get),
+            "generate.plc_io_import" => self.run_plc_io_import(&get),
             "generate.mcc_lineup_documents" => self.run_mcc_lineup_documents(),
             "generate.pump_station_documents" => self.run_pump_station_documents(),
             "generate.plant_project" => {
@@ -758,6 +759,58 @@ Create the board with the board wizard of the Building kit.",
         }
         self.wb.addons.sizing_title = Some("Bus line check");
         self.wb.addons.sizing_report = Some(report);
+    }
+
+    /// The PLC kit's cabinet from a machine's I/O list file, read the way the program's own
+    /// I/O list import reads it, then drawn like the wizard's signals.
+    fn run_plc_io_import(&mut self, get: &dyn Fn(&str) -> Value) {
+        let path = get("file")
+            .as_str()
+            .unwrap_or("")
+            .trim()
+            .trim_matches('"')
+            .to_owned();
+        if path.is_empty() {
+            self.message(Level::Info, "Type the path of the I/O list file first.");
+            return;
+        }
+        let list = std::fs::read(&path)
+            .map_err(|e| format!("could not read {path}: {e}"))
+            .and_then(|b| novo_plc::generate::read_list(&b).map_err(|e| e.to_string()));
+        let list = match list {
+            Ok(list) if !list.items.is_empty() => list,
+            Ok(_) => {
+                self.message(Level::Error, format!("{path} has no usable signal rows"));
+                return;
+            }
+            Err(why) => {
+                self.message(Level::Error, format!("The I/O list could not be used: {why}"));
+                return;
+            }
+        };
+        let family = match get("family").as_str() {
+            None | Some("") | Some("generic") => None,
+            Some(id) => match self.station_family(id) {
+                Ok(f) => Some(f),
+                Err(e) => {
+                    self.message(Level::Error, format!("The PLC cabinet could not be made: {e}"));
+                    return;
+                }
+            },
+        };
+        let station = novo_examples::lineup::PlcStation {
+            family,
+            name: "PLC cabinet (from I/O list)".into(),
+            id: "plc-station".into(),
+            spare_percent: get("spare_percent").as_f64().unwrap_or(20.0),
+            groups: novo_examples::lineup::signal_groups(&list),
+            ..Default::default()
+        };
+        for note in &list.notes {
+            let at = note.line.map_or_else(String::new, |l| format!("Line {l}: "));
+            self.message(Level::Info, format!("{at}{}", note.text));
+        }
+        self.new_plc_station(&station);
     }
 
     /// The PLC kit's fieldbus topology: the rows are kept in the open project and drawn. It

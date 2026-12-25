@@ -1,0 +1,43 @@
+format = 1
+
+[wizard]
+id = "plc-io-import"
+title = "PLC cabinet from an I/O list"
+generator = "generate.plc_io_import"
+submit = "Draw the cabinet"
+help = "Draws a new PLC cabinet from a machine's I/O list in Excel or CSV. Headings like Tag, Description, Type (DI, DQ, AI, AQ) or Address, and Station for remote nodes. Output text with lamp or valve picks that load."
+
+[[field]]
+id = "file"
+label = "List file (path)"
+kind = "text"
+param = "file"
+section = "File"
+
+[[field]]
+id = "family"
+label = "PLC family"
+kind = "choice"
+param = "family"
+default = "generic"
+section = "Cabinet"
+options = [
+  { value = "generic", label = "Planning values" },
+  { value = "siemens-s7-1200", label = "Siemens S7-1200" },
+  { value = "siemens-s7-1500", label = "Siemens S7-1500" },
+  { value = "schneider-m241", label = "Schneider Modicon M241" },
+  { value = "schneider-m262", label = "Schneider Modicon M262" },
+  { value = "beckhoff-ethercat", label = "Beckhoff EtherCAT" },
+  { value = "wago-750", label = "WAGO 750" },
+]
+
+[[field]]
+id = "spare_percent"
+label = "Spare channels"
+kind = "number"
+param = "spare_percent"
+min = 0
+max = 100
+default = 20
+unit = "%"
+section = "Cabinet"

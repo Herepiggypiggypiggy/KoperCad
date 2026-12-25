@@ -186,6 +186,11 @@ fn every_generator_the_program_exposes_has_a_builder() {
         if spec.id == "generate.plc_analog_loops" {
             params.insert("loops".to_owned(), json!([{"name": "Level"}]));
         }
+        if spec.id == "generate.plc_io_import" {
+            let file = _dir.path().join("io.csv");
+            std::fs::write(&file, "Tag;Description;Type\nS1;Limit;DI\nY1;Valve;DQ\n").unwrap();
+            params.insert("file".to_owned(), json!(file.to_string_lossy()));
+        }
         d.app.run_generator(spec.id, &params, "test");
         d.frame();
         let said: Vec<_> = d.app.messages()[before..]

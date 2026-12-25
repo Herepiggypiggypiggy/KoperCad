@@ -17,6 +17,12 @@ use crate::app::gate1_tests::Drive;
 /// The rows a generator that draws from a table needs, since it cannot draw an empty one.
 fn rows_for(id: &str, dir: &std::path::Path) -> BTreeMap<String, Value> {
     let mut params = BTreeMap::new();
+    if id == "generate.plc_io_import" {
+        let file = dir.join("io.csv");
+        std::fs::write(&file, "Tag;Description;Type\nS1;Limit;DI\nY1;Valve;DQ\n").unwrap();
+        params.insert("file".into(), json!(file.display().to_string()));
+        return params;
+    }
     if id == "generate.mcc_lineup_import" {
         // A schedule file to read the feeders from.
         let file = dir.join("schedule.csv");
