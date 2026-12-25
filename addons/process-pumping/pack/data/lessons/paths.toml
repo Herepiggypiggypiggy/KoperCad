@@ -4,4 +4,4 @@ title = "Pumps and air"
 title_nl = "Pompen en lucht"
 summary = "From floats in a pump pit over booster pumps and cooling water to an air handling unit and a filter that washes itself."
 summary_nl = "Van vlotters in een pompput via drukverhoging en koelwater naar een luchtbehandelingskast en een filter dat zichzelf spoelt."
-lessons = ["pumping-float-control", "pump-jammed-takeover", "booster-pressure-control", "pump-from-the-library", "cooling-water-temperature", "air-handling-start-order", "filter-backwash-sequence"]
+lessons = ["pumping-float-control", "pump-jammed-takeover", "booster-pressure-control", "cooling-water-temperature", "air-handling-start-order", "filter-backwash-sequence"]

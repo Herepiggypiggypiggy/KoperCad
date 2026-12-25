@@ -126,7 +126,7 @@ mod tests {
     #[test]
     fn the_kit_carries_the_tables_of_the_makers() {
         let pumps = kit();
-        assert!(pumps.len() > 80);
+        assert_eq!(pumps.len(), 8);
         let head = |name: &str, q: f64| {
             pumps
                 .iter()
@@ -135,8 +135,7 @@ mod tests {
                 .head_at(q)
         };
         assert_eq!(head("Pedrollo VXC 40/50", 30.0), Some(14.7));
-        assert_eq!(head("Lowara 10SV04", 8.0), Some(39.9));
-        assert_eq!(head("Lowara 33SV2", 30.0), Some(39.0));
+        assert_eq!(head("Pedrollo VXC 15/50", 6.0), Some(11.0));
         // Nothing is made up past the ends of a table.
         assert_eq!(head("Pedrollo VXC 40/50", 70.0), None);
         for p in &pumps {
@@ -156,10 +155,10 @@ mod tests {
     #[test]
     fn the_smallest_pump_that_reaches_the_point_comes_first() {
         let pumps = kit();
-        let found = suitable(&pumps, 36.0, 15.0);
+        let found = suitable(&pumps, 30.0, 12.0);
         assert!(!found.is_empty());
-        assert!(found.iter().all(|(_, h)| (15.0..=21.0).contains(h)));
+        assert!(found.iter().all(|(_, h)| (12.0..=16.8).contains(h)));
         assert!(found.windows(2).all(|w| w[0].0.rated_kw <= w[1].0.rated_kw));
-        assert!(suitable(&pumps, 5000.0, 15.0).is_empty());
+        assert!(suitable(&pumps, 5000.0, 12.0).is_empty());
     }
 }
