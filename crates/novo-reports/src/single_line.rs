@@ -680,6 +680,7 @@ impl Canvas {
                 self.rect(cx, cy, 9.0, 8.0);
                 self.line((cx - 4.5, cy + 4.0), (cx + 4.5, cy - 4.0), false);
             }
+            Kind::Load => self.rect(cx, cy, 9.0, 8.0),
             Kind::Transformer => {
                 self.circle(cx, cy - 2.2, 3.0);
                 self.circle(cx, cy + 2.2, 3.0);
