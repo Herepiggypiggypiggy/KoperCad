@@ -1395,11 +1395,23 @@ impl NovoApp {
             predicted: self.learn_predicted().is_some(),
             ..Facts::default()
         };
+        // In the Reports workspace the page on screen is the one written from the shown report,
+        // not the drawing page that was open before: "open the wire list" is done by either way in.
+        let report = (self.workspace() == crate::app::workspace::Workspace::Reports)
+            .then(|| self.report_selected())
+            .flatten();
         let Some(doc) = self.backend.document() else {
             return facts;
         };
         let project = doc.project();
-        if let Some(page) = self.current_page.and_then(|p| project.page(p)) {
+        let shown = report
+            .and_then(|id| {
+                project.pages().find(|p| {
+                    matches!(&p.kind, novo_core::PageKind::Generated { generator } if *generator == id)
+                })
+            })
+            .or_else(|| self.current_page.and_then(|p| project.page(p)));
+        if let Some(page) = shown {
             facts.page = Some(page.name.clone());
             facts.page_title = Some(page.title.clone());
         }
