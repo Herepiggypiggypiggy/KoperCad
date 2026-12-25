@@ -4,8 +4,8 @@ format = 1
 id = "add-circuit"
 title = "Add a circuit to the board"
 generator = "generate.board_add_circuit"
-submit = "Draw the board again"
-help = "Adds circuits to the open board from the board wizard (it keeps the room list), plans the board again and draws it as a new project that replaces the open one: refused if you changed the open board by hand. Planning values (estimate)."
+submit = "Add to the board"
+help = "Adds circuits to the open board from the board wizard in place: one undo step, a new sheet, the least loaded phase, a place in the cabinet. Nothing you drew or moved changes. Planning values (estimate)."
 
 [[field]]
 id = "added"
@@ -34,3 +34,16 @@ columns = [
   { id = "length_m", label = "Cable", kind = "number", unit = "m", min = 1, max = 200, default = 15 },
   { id = "spare", label = "Spare", kind = "toggle" },
 ]
+
+[[field]]
+id = "join"
+label = "Residual current device"
+kind = "choice"
+param = "join"
+default = "own"
+section = "Circuits"
+options = [
+  { value = "own", label = "Own device (RCBO) where one is needed" },
+  { value = "group", label = "Join a group device that has room" },
+]
+help = "A group device must have room: current under its rating and fewer than five circuits. The messages name the groups that could take the circuit and why."

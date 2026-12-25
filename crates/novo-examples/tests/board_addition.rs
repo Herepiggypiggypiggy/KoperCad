@@ -37,8 +37,12 @@ fn a_circuit_is_added_in_one_undo_step_and_nothing_else_moves() {
         .collect();
     let devices_before = doc.project().devices().count();
     let added = [row("Hall sockets", "sockets", 1200.0, 1, 12.0)];
-    let add = plan_addition(&rows, &input, &added, &[]).unwrap();
-    assert!(add.main_ok, "{:?} demand {} main {}", add.notes, add.plan.demand_a, input.main_a);
+    let add = plan_addition(&rows, &input, &added, &[], 0).unwrap();
+    assert!(
+        add.main_ok,
+        "{:?} demand {} main {}",
+        add.notes, add.plan.demand_a, input.main_a
+    );
     assert_eq!(add.first_new, plan(&rows, &input).unwrap().circuits.len());
     let page = next_page_number(doc.project());
     let spec = spec_addition(&add.plan, add.first_new, page).unwrap();
@@ -56,11 +60,18 @@ fn a_circuit_is_added_in_one_undo_step_and_nothing_else_moves() {
         .unwrap();
     let layout = novo_layout::model::load(doc.project(), cab).unwrap();
     for d in &done.devices {
-        let on = layout.placements.iter().any(|p| novo_core::DeviceId::from(p.id) == *d);
-        let load = doc.project().get::<novo_core::Device>(*d).is_some_and(|x| x.tag.location.iter().any(|l| l == "FLD"));
+        let on = layout
+            .placements
+            .iter()
+            .any(|p| novo_core::DeviceId::from(p.id) == *d);
+        let load = doc
+            .project()
+            .get::<novo_core::Device>(*d)
+            .is_some_and(|x| x.tag.location.iter().any(|l| l == "FLD"));
         assert!(on || load, "a new cabinet device has no place");
     }
-    let study = novo_checks::protection::earth_fault::study(doc.project(), &doc.project().netlist());
+    let study =
+        novo_checks::protection::earth_fault::study(doc.project(), &doc.project().netlist());
     assert!(study.iter().any(|c| c.text.contains("Hall")) || !study.is_empty());
     let after: std::collections::BTreeMap<_, _> = doc
         .project()
@@ -82,7 +93,7 @@ fn a_circuit_can_join_a_group_device_that_has_room_and_the_reason_is_given() {
     let mut doc = drawn(&rows, &input);
     let devices_before = doc.project().devices().count();
     let added = [row("Hall sockets", "lighting", 100.0, 1, 12.0)];
-    let offered = plan_addition(&rows, &input, &added, &[]).unwrap();
+    let offered = plan_addition(&rows, &input, &added, &[], 0).unwrap();
     // Group policy: the added sockets get their own device by default and the groups with room
     // are offered, each with its reason.
     assert!(!offered.offers.is_empty(), "no group offered");
@@ -93,7 +104,7 @@ fn a_circuit_can_join_a_group_device_that_has_room_and_the_reason_is_given() {
             .all(|o| o.reason.contains("used") && o.reason.contains("Hall sockets"))
     );
     let group = offered.offers[0].group;
-    let joined = plan_addition(&rows, &input, &added, &[Some(group)]).unwrap();
+    let joined = plan_addition(&rows, &input, &added, &[Some(group)], 0).unwrap();
     let c = &joined.plan.circuits[joined.first_new];
     assert_eq!(c.group, Some(group));
     assert!(c.own_rcd.is_none());
@@ -107,14 +118,14 @@ fn a_circuit_can_join_a_group_device_that_has_room_and_the_reason_is_given() {
     // A plain breaker and the load: no new residual current device.
     assert_eq!(doc.project().devices().count(), devices_before + 2);
     // A group without room is refused with a reason.
-    assert!(plan_addition(&rows, &input, &added, &[Some(99)]).is_err());
+    assert!(plan_addition(&rows, &input, &added, &[Some(99)], 0).is_err());
 }
 
 #[test]
 fn a_circuit_that_the_main_fuse_cannot_carry_is_refused_with_the_rating_needed() {
     let (input, rows) = presets::apartment();
     let added = [row("Sauna", "appliance", 9000.0, 1, 10.0)];
-    let add = plan_addition(&rows, &input, &added, &[]).unwrap();
+    let add = plan_addition(&rows, &input, &added, &[], 0).unwrap();
     assert!(!add.main_ok);
     assert!(
         add.notes
@@ -135,6 +146,6 @@ fn the_phase_of_a_new_circuit_is_the_least_loaded_one() {
         .unwrap()
         + 1;
     let added = [row("Shed sockets", "sockets", 1500.0, 1, 20.0)];
-    let add = plan_addition(&rows, &input, &added, &[]).unwrap();
+    let add = plan_addition(&rows, &input, &added, &[], 0).unwrap();
     assert_eq!(add.plan.circuits[add.first_new].phase, least);
 }

@@ -138,6 +138,17 @@ pub fn build_spec(doc: &mut Document, spec: &Spec) -> Result<Built, BuildError> 
     })
 }
 
+/// [`append_spec`] inside a transaction of the caller, which can add its own edits to the same
+/// undo step. `spec` must be valid (`spec_validate::validate`).
+pub fn append_into(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
+    draw(tx, spec, true)?;
+    settle(tx)?;
+    if let Some(mm2) = spec.example.default_mm2 {
+        fill_sections(tx, mm2)?;
+    }
+    place_new_devices(tx, spec)
+}
+
 /// What [`append_spec`] added.
 #[derive(Debug)]
 pub struct Appended {
@@ -159,14 +170,7 @@ pub fn append_spec(doc: &mut Document, spec: &Spec) -> Result<Appended, BuildErr
     }
     let before: std::collections::BTreeSet<_> = doc.project().devices().map(|d| d.id).collect();
     let (result, changes) = doc
-        .transact("Add circuit", |tx: &mut Tx<'_>| {
-            draw(tx, spec, true)?;
-            settle(tx)?;
-            if let Some(mm2) = spec.example.default_mm2 {
-                fill_sections(tx, mm2)?;
-            }
-            place_new_devices(tx, spec)
-        })
+        .transact("Add circuit", |tx: &mut Tx<'_>| append_into(tx, spec))
         .map_err(BuildError::Model)?;
     let () = result;
     let devices = doc

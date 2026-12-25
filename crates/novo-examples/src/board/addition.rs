@@ -7,9 +7,7 @@
 //! and the main switch and supply are checked against the new total.
 
 use super::rules::{self, class_of};
-use super::{
-    BoardError, BoardInput, Circuit, CircuitRow, GROUP_MAX, Phases, Plan, RcdPolicy,
-};
+use super::{BoardError, BoardInput, Circuit, CircuitRow, GROUP_MAX, Phases, Plan, RcdPolicy};
 
 /// A group residual current device a new circuit could join, with the reason shown to the user.
 #[derive(Debug, Clone, PartialEq)]
@@ -80,12 +78,15 @@ fn circuits_of(
 }
 
 /// Plans the board of `old_rows` and puts `added` on top of it. `join` lists, per new circuit,
-/// the group it should join (`None`: its own device or none).
+/// the group it should join (`None`: its own device or none). `used_max` is the highest circuit
+/// number the open project uses (breaker `F`, load `E`, cable `W`): a new circuit never reuses one
+/// (a hand edit may have left gaps or added numbers).
 pub fn plan_addition(
     old_rows: &[CircuitRow],
     input: &BoardInput,
     added: &[CircuitRow],
     join: &[Option<usize>],
+    used_max: usize,
 ) -> Result<Addition, BoardError> {
     let mut plan = super::plan(old_rows, input)?;
     let first_new = plan.circuits.len();
@@ -100,7 +101,7 @@ pub fn plan_addition(
     }
     let mut offers = Vec::new();
     for (i, c) in fresh.iter_mut().enumerate() {
-        c.n = first_new + i + 1;
+        c.n = first_new.max(used_max) + i + 1;
         // The least loaded phase takes a single-phase circuit.
         if input.phases == Phases::One {
             c.phase = 1;
@@ -236,4 +237,22 @@ pub fn next_page_number(project: &novo_core::Project) -> usize {
         n += 1;
     }
     n
+}
+
+/// The highest circuit number the project uses: breakers `F<n>` and loads `E<n>` (below 100, the
+/// group devices are `F101` and up) and cables `W<n>`.
+pub fn used_circuit_number(project: &novo_core::Project) -> usize {
+    let number = |tag: &str, letter: char| -> Option<usize> {
+        let last = tag.rsplit(['-', '+']).next()?;
+        let digits = last.strip_prefix(letter)?;
+        digits.parse().ok().filter(|n: &usize| *n < 100)
+    };
+    let from_devices = project.devices().filter_map(|d| {
+        let t = d.tag.to_string();
+        number(&t, 'F').or_else(|| number(&t, 'E'))
+    });
+    let from_cables = project
+        .cables()
+        .filter_map(|c| number(&c.tag.to_string(), 'W'));
+    from_devices.chain(from_cables).max().unwrap_or(0)
 }

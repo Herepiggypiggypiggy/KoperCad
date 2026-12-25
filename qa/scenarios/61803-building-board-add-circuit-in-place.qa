@@ -1,8 +1,8 @@
-@title (1920x1080) Building kit circuit wizard adds a circuit to the open board and draws it again
+@title Building kit circuit wizard adds a circuit to the open board in place
 @area Add-ons
-@sizes 1920x1080
+@sizes 1366x768
 @env KOPERCAD_MENU_NAMES=1
-# Building kit 0.3.0: Add a circuit to the board reads the room list the board wizard kept and draws the board again with the new row.
+# Building kit 0.3.0: Add a circuit to the board adds the new row to the open board in place (one undo step, nothing else moves).
 # Fails on main, which has no Building kit board wizard.
 open_starter_example
 wait 20
@@ -16,7 +16,7 @@ wait 10
 expect "Room and load list"
 click_text "Paste rows"
 wait 4
-click 1600 250
+click 1000 250
 text Lighting;lighting;600;2;20;no
 key Enter
 text Sockets;sockets;2300;3;15;no
@@ -39,16 +39,16 @@ wait 10
 expect "Circuits to add"
 click_text "Paste rows"
 wait 4
-click 1600 250
-text Garage;sockets;2300;1;15;no
+click 1000 250
+text Garage;lighting;300;1;15;no
 wait 2
 click_text "Add pasted rows"
 wait 4
 shot add-form
 check_layout
-click_text "Draw the board again"
+click_text "Add to the board"
 wait 30
-expect "replaces the one that was open"
+expect "Added to the open board"
 expect_scene "=BRD"
 shot board-with-garage
 key ctrl+k
@@ -62,3 +62,15 @@ wait 8
 expect "Board check (7 circuits"
 expect "Drawing check"
 shot check-of-the-new-board
+key ctrl+z
+wait 4
+key ctrl+k
+wait 6
+text Board check
+wait 8
+key Enter
+wait 10
+click_text "Run the check"
+wait 8
+expect "Board check (6 circuits"
+shot check-after-undo

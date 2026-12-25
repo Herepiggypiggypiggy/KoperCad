@@ -905,7 +905,11 @@ fn entries(cables: &[CableSpec]) -> Vec<crate::spec::EntrySpec> {
 /// The drawing of the circuits from `first_new` on, for a board that is already drawn: one new
 /// sheet with the circuits, wired to the potentials, terminal strips and groups that exist.
 /// `page_number` is the name of the new sheet. The old circuits are not drawn again.
-pub fn spec_addition(plan: &Plan, first_new: usize, page_number: usize) -> Result<Spec, BoardError> {
+pub fn spec_addition(
+    plan: &Plan,
+    first_new: usize,
+    page_number: usize,
+) -> Result<Spec, BoardError> {
     let inp = &plan.input;
     let ph = inp.phases;
     let mut s = Sheet {
