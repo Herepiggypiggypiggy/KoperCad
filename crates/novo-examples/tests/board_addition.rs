@@ -201,3 +201,24 @@ fn a_solar_inverter_and_a_battery_are_added_without_raising_the_demand() {
     novo_examples::build::append_spec(&mut doc, &spec).unwrap();
     assert_eq!(doc.undo_depth(), 1);
 }
+
+#[test]
+fn an_induction_hob_goes_three_phase_above_the_single_phase_limit_and_says_what_is_not_held() {
+    let (mut input, rows) = presets::house_ev();
+    input.main_a = 80.0;
+    let added = [row("Induction hob", "induction", 11000.0, 1, 6.0)];
+    let add = plan_addition(&rows, &input, &added, &[], 0).unwrap();
+    let c = add.plan.circuits.last().unwrap();
+    assert_eq!(c.kind, "induction");
+    assert!(
+        c.three_phase,
+        "11 kW is above the single-phase planning limit"
+    );
+    assert!(
+        add.notes
+            .iter()
+            .any(|n| n.contains("data sheet") && n.contains("not hold")),
+        "{:?}",
+        add.notes
+    );
+}

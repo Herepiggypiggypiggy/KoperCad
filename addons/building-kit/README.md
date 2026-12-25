@@ -61,3 +61,5 @@ and copy it when anything under `addons/building-kit` changes.
 The tests of the modules are `crates/novo-site/tests/building_kit.rs`.
 
 Kinds `pv` (solar inverter, feed-in) and `battery` (battery inverter) are planned for the inverter's AC power; their current is not counted as demand. The residual current device type and the feed-in conditions depend on the inverter's data sheet and the network operator's rules, which are not held: the program says so in a note and plans no residual current device for them.
+
+Kind `induction` (induction hob) gets its own protective device and goes on three phases above 7.4 kW. Heat pump and induction rows carry a note: the residual current device type and the curve for the starting current come from the maker's data sheet, which is not held.

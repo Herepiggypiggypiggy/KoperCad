@@ -207,6 +207,19 @@ const CLASSES: &[Class] = &[
         generation: false,
     },
     Class {
+        key: "induction",
+        label: "Induction hob",
+        min_in_a: 16.0,
+        curve: "B",
+        min_mm2: 2.5,
+        rcd: Rcd30::Practice,
+        own_in_group: true,
+        own_in_mixed: true,
+        rcd_type: "A",
+        three_phase_over_kw: Some(7.4),
+        generation: false,
+    },
+    Class {
         key: "heatpump",
         label: "Heat pump",
         min_in_a: 16.0,
@@ -364,6 +377,10 @@ pub fn circuit(
         notes.push(format!(
             "{name}: planned for the inverter's AC power of {:.1} kW. The residual current device type and the feed-in conditions depend on the inverter's data sheet and on the network operator's rules, which the program does not hold: choose them there (estimate).",
             r.power_w / 1000.0
+        ));
+    } else if class.key == "heatpump" || class.key == "induction" {
+        notes.push(format!(
+            "{name}: planned for its rated power. The residual current device type (smooth direct current in the leakage of a drive or inverter) and the breaker curve for the starting current come from the maker's data sheet, which the program does not hold: check them there (estimate)."
         ));
     } else if class.rcd == Rcd30::No {
         notes.push(format!(

@@ -25,6 +25,7 @@ columns = [
     { value = "outdoor", label = "Outdoor sockets" },
     { value = "appliance", label = "Fixed appliance" },
     { value = "cooking", label = "Oven or hob" },
+    { value = "induction", label = "Induction hob" },
     { value = "heatpump", label = "Heat pump" },
     { value = "charger", label = "Vehicle charger" },
     { value = "pv", label = "Solar inverter (feed-in)" },
