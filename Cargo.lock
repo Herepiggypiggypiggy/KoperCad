@@ -3442,6 +3442,7 @@ dependencies = [
  "novo-storage",
  "novo-terminals",
  "novo-tests",
+ "novo-thermal",
  "novo-util",
  "rust_xlsxwriter",
  "serde",

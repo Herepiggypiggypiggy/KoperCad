@@ -835,6 +835,7 @@ pub const TABLE: &[Presentation] = &[
     row("view.pin_outline", p(icons::PUSH_PIN), "Pin outline"),
     row("view.full_screen", p(icons::ARROWS_OUT), "Full screen"),
     row("cabinet.place-all", p(icons::SQUARES_FOUR), "Place all"),
+    row("cabinet.layouts", p(icons::SQUARES_FOUR), "Compare layouts"),
     row(
         "cabinet.size-enclosure",
         d(&drawn::ENCLOSURE),

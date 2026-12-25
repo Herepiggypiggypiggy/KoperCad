@@ -96,6 +96,7 @@ pub mod issues;
 pub mod kitting;
 mod label_sheet;
 mod labels;
+mod layout_options;
 mod lengths;
 pub mod lineup_docs;
 pub mod pump_docs;
@@ -152,6 +153,7 @@ pub use label_sheet::{
     stock_presets,
 };
 pub use labels::{LABEL_LINES, LabelLayout, Labels, labels_csv};
+pub use layout_options::{LayoutOption, apply_layout_option, layout_options};
 pub use order::{function_of, location_of, location_text, tag_cmp};
 pub use page::{
     Line, Margins, PageLayout, PageSetup, ReportPage, RowBox, TextBox, layout_page, paginate,

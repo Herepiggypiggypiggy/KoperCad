@@ -137,6 +137,7 @@ pub(in crate::app) fn rows(
             Some(("Cooling advice…", "heat.cooling_advice")),
             Some(("Cooling what-if…", "heat.cooling_whatif")),
             Some(("Suggest a cooler layout", "heat.cooler_layout")),
+            Some(("Compare layouts…", "cabinet.layouts")),
             Some(("Table   Ctrl+T", "view.cabinet_table")),
             Some(("Show in 3D", "view.3d")),
             Some(("Zoom to fit", "view.fit")),

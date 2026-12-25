@@ -675,6 +675,11 @@ impl NovoApp {
                 self.cabinet.table = false;
                 self.cabinet.entries_open ^= true;
             }
+            "cabinet.layouts" if self.is_open() => {
+                self.switch_workspace(Workspace::Cabinet);
+                self.cabinet.table = false;
+                self.toggle_cabinet_layouts();
+            }
             "cabinet.cutlist" if self.is_open() => {
                 self.switch_workspace(Workspace::Cabinet);
                 self.cabinet.table = false;
