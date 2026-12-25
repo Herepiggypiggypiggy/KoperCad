@@ -134,9 +134,9 @@ impl NovoApp {
         match super::pdf::write_replacing(path, catalog.to_json().as_bytes()) {
             Ok(()) => {
                 self.job_ok("language.export");
-                self.message(
-                    Level::Info,
+                self.message_file(
                     format!("Wrote {} ({} texts)", path.display(), catalog.entries.len()),
+                    path,
                 );
                 Some(catalog.entries.len())
             }
