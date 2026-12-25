@@ -4,5 +4,5 @@ id = "tin-earth-faults"
 order = 905
 title = "Earth faults and two faults at once"
 title_nl = "Aardsluitingen en twee fouten tegelijk"
-summary = "Tin: find an earth fault and a short with the meter, find a leak that trips nothing, and work through two cases where the first fault hides a second."
-summary_nl = "Tin: vind een aardsluiting en een sluiting met de meter, vind een lek dat niets uitschakelt en werk twee gevallen door waar de eerste fout een tweede verbergt."
+summary = "Tin: find faults to earth with the meter, and work through a case where the first fault hides a second."
+summary_nl = "Tin: vind fouten naar aarde met de meter en werk een geval door waar de eerste fout een tweede verbergt."
