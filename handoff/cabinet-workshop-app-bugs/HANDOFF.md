@@ -23,6 +23,7 @@ R2B32-5 (fast typing into a drag value). Both need a real-window re-walk with ti
 | 3661 | spare | Spare capacity report | draft, on 3652 |
 | 3670 | build-progress | Build progress report | draft, on 3661 |
 | 3679 | spare-parts | Recommended spare parts report | draft, on 3670 |
+| 3718 | enclosure-sheet | Enclosure order sheet | draft, on 3679 |
 
 Independent, in review: 3692 (commissioning walk fixes, second even), 3708 (EMC walk fixes, Main A). Open LOW: Calculate goes from 88 to 104 objects without saying what it added.
 
