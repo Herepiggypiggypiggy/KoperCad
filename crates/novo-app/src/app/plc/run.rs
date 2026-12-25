@@ -164,6 +164,9 @@ pub(crate) struct PlcRun {
     record: super::record_ui::RecordSel,
     /// What the last online change carried over, for the line under the Run buttons.
     change_note: Option<String>,
+    /// A line the user asked to see (from a check finding or a Why? answer): the editor scrolls
+    /// to it and puts the cursor there on the next frame.
+    goto_line: Option<u32>,
     /// The cross-reference of program and drawing.
     xref: super::xref_ui::XrefUi,
     /// The Training plant window (a plant in 3D run by a program).
@@ -642,18 +645,35 @@ impl NovoApp {
                     };
                     note_row(ui, Severity::Yellow, false, n, &[fix.to_owned()]);
                 }
-                egui::ScrollArea::vertical()
+                let goto = plc.goto_line.take();
+                let mut area = egui::ScrollArea::vertical()
                     .id_salt("plc_text")
                     .min_scrolled_height(180.0)
-                    .max_height(if plc.running { 200.0 } else { 260.0 })
-                    .show(ui, |ui| {
+                    .max_height(if plc.running { 200.0 } else { 260.0 });
+                if let Some(line) = goto {
+                    let row = ui.text_style_height(&egui::TextStyle::Monospace);
+                    area = area.vertical_scroll_offset((line.saturating_sub(3)) as f32 * row);
+                }
+                area.show(ui, |ui| {
+                        let edit_id = ui.make_persistent_id("plc_text_edit");
                         let editor = ui.add(
                             egui::TextEdit::multiline(&mut plc.text)
+                                .id(edit_id)
                                 .code_editor()
                                 .desired_rows(12)
                                 .desired_width(f32::INFINITY)
                                 .hint_text("Structured Text or ladder; press Example to see both"),
                         );
+                        if let Some(line) = goto {
+                            let at = line_start_char(&plc.text, line);
+                            let mut state = egui::TextEdit::load_state(ui.ctx(), edit_id)
+                                .unwrap_or_default();
+                            state.cursor.set_char_range(Some(egui::text::CCursorRange::one(
+                                egui::text::CCursor::new(at),
+                            )));
+                            state.store(ui.ctx(), edit_id);
+                            editor.request_focus();
+                        }
                         spots.push(("plc.text", editor.rect, "Program text", editor.clicked()));
                         // A lesson's "write the program" step is done when what was
                         // typed reads as a program, not when the box was clicked.
@@ -671,7 +691,9 @@ impl NovoApp {
                     .map(|l| l.bench.controller());
                 super::hmi_ui::section(ui, &mut plc.hmi, ctrl);
                 super::bus_ui::section(ui, &mut plc.bus, ctrl);
-                super::check_ui::section(ui, &plc.text, &mut plc.check);
+                if let Some(l) = super::check_ui::section(ui, &plc.text, &mut plc.check) {
+                    plc.goto_line = Some(l);
+                }
                 super::record_ui::section(
                     ui,
                     &mut plc.record,
@@ -687,8 +709,10 @@ impl NovoApp {
                 if let Some(s) = super::xref_ui::section(ui, &plc.xref) {
                     jump = Some(s);
                 }
-                if let Some(looped) = plc.looped.as_mut().filter(|_| plc.running) {
-                    monitor(ui, looped, &mut plc.cpu, &plc.text);
+                if let Some(looped) = plc.looped.as_mut().filter(|_| plc.running)
+                    && let Some(l) = monitor(ui, looped, &mut plc.cpu, &plc.text)
+                {
+                    plc.goto_line = Some(l);
                 }
             });
         if !open {
@@ -785,11 +809,27 @@ enum PlcAction {
     Run,
 }
 
+/// The character index where 1-based `line` of `text` starts (the end of the text past the last).
+fn line_start_char(text: &str, line: u32) -> usize {
+    let mut chars = 0;
+    for (i, l) in text.split_inclusive('\n').enumerate() {
+        if i + 1 == line as usize {
+            return chars;
+        }
+        chars += l.chars().count();
+    }
+    chars
+}
+
 /// The answer of a "Why?" click: the statements that write the variable, with what they read.
-fn why_block(ui: &mut egui::Ui, rt: &novo_sim::program::Runtime, cpu: &mut CpuUi, text: &str) {
-    let Some(name) = cpu.why_name.clone() else {
-        return;
-    };
+fn why_block(
+    ui: &mut egui::Ui,
+    rt: &novo_sim::program::Runtime,
+    cpu: &mut CpuUi,
+    text: &str,
+) -> Option<u32> {
+    let mut goto = None;
+    let name = cpu.why_name.clone()?;
     let now = rt.value_of(&name).map_or(String::new(), |v| v.to_string());
     ui.horizontal(|ui| {
         ui.strong(format!("Why is {name} {now}?"));
@@ -800,10 +840,15 @@ fn why_block(ui: &mut egui::Ui, rt: &novo_sim::program::Runtime, cpu: &mut CpuUi
     let found = novo_sim::program::why::why(text, rt, &name);
     if found.is_empty() {
         ui.weak("No statement of the program writes it: it is an input, a block output or only set from outside.");
-        return;
+        return None;
     }
     for w in &found {
-        ui.weak(format!("line {}", w.line));
+        ui.horizontal(|ui| {
+            ui.weak(format!("line {}", w.line));
+            if ui.small_button("Go to line").clicked() {
+                goto = Some(w.line);
+            }
+        });
         ui.monospace(&w.text);
         if w.operands.is_empty() {
             ui.weak("reads nothing");
@@ -813,10 +858,16 @@ fn why_block(ui: &mut egui::Ui, rt: &novo_sim::program::Runtime, cpu: &mut CpuUi
         }
     }
     ui.weak("A statement inside IF or CASE only runs when its condition holds; the conditions are further up in the text.");
+    goto
 }
 
 /// The ladder with power flow, and the variables.
-fn monitor(ui: &mut egui::Ui, looped: &mut ClosedLoop, cpu: &mut CpuUi, text: &str) {
+fn monitor(
+    ui: &mut egui::Ui,
+    looped: &mut ClosedLoop,
+    cpu: &mut CpuUi,
+    text: &str,
+) -> Option<u32> {
     let runtime = looped.bench.runtime();
     let rungs = runtime.program().rungs.clone();
     if !rungs.is_empty() {
@@ -881,7 +932,7 @@ fn monitor(ui: &mut egui::Ui, looped: &mut ClosedLoop, cpu: &mut CpuUi, text: &s
     } else {
         ui.weak("Write TRUE, 12, 2.5 or T#2s by type. A written value stays until the program writes it again. It is not part of a recording, so a replay of this run can differ.");
     }
-    why_block(ui, looped.bench.runtime(), cpu, text);
+    let goto = why_block(ui, looped.bench.runtime(), cpu, text);
     let needle = cpu.watch_filter.trim().to_lowercase();
     egui::Grid::new("plc_watch").striped(true).show(ui, |ui| {
         for w in watch
@@ -933,6 +984,7 @@ fn monitor(ui: &mut egui::Ui, looped: &mut ClosedLoop, cpu: &mut CpuUi, text: &s
             });
         }
     }
+    goto
 }
 
 fn elements(ui: &mut egui::Ui, runtime: &novo_sim::program::Runtime, list: &[Element]) {
@@ -1327,5 +1379,21 @@ mod tests {
         plc.run(p.doc.project(), &FromKey);
         assert!(plc.is_running());
         assert_eq!(plc.notes.len(), 2, "{:?}", plc.notes);
+    }
+}
+
+#[cfg(test)]
+mod goto_tests {
+    use super::line_start_char;
+
+    #[test]
+    fn a_line_starts_after_the_characters_before_it() {
+        let t = "ab\ncde\n\nf";
+        assert_eq!(line_start_char(t, 1), 0);
+        assert_eq!(line_start_char(t, 2), 3);
+        assert_eq!(line_start_char(t, 3), 7);
+        assert_eq!(line_start_char(t, 4), 8);
+        assert_eq!(line_start_char(t, 99), t.chars().count(), "past the end");
+        assert_eq!(line_start_char("äö\nx", 2), 3, "characters, not bytes");
     }
 }
