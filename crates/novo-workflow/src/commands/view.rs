@@ -584,6 +584,19 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         &[],
         Needs::Nothing,
     ),
+    cmd(
+        "view.touch_layout",
+        "Touch layout",
+        "View",
+        &[
+            "tablet",
+            "touch screen",
+            "finger",
+            "large buttons",
+            "density",
+        ],
+        Needs::Nothing,
+    ),
     verb(
         cmd(
             "cabinet.place-all",
