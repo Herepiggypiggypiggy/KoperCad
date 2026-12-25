@@ -21,12 +21,13 @@ click_text "Practise"
 wait 60
 expect "Exercise: Practice"
 shot 01-practice
-scroll 1200 600 -600
-wait 5
-click_text "Hint"
+# Back to the top, then down far enough that the Hint button is in the pane.
+scroll 1200 600 2000
 wait 10
-scroll 1200 600 -600
-wait 5
+scroll 1200 600 -200
+wait 10
+click_text "Hint"
+wait 15
 click_text "Hint"
 wait 20
 expect "Hint: "
