@@ -483,6 +483,8 @@ mod tests {
             "view.bench",
             "view.build",
             "report.designer",
+            // A suite has its menu row and its card on the Start screen.
+            "sim.factory",
         ];
         let doubles: Vec<_> = COMMANDS
             .iter()

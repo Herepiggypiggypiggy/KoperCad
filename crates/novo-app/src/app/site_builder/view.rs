@@ -145,6 +145,13 @@ impl Map {
 pub(super) fn body(ui: &mut egui::Ui, win: &mut SiteBuilder, acts: &mut Acts) {
     let p = ui_palette();
     ui.horizontal_wrapped(|ui| {
+        let (mark, _) = ui.allocate_exact_size(Vec2::splat(20.0), Sense::hover());
+        novo_theme::drawn::paint(
+            ui.painter(),
+            mark,
+            &novo_theme::drawn::SUITE_FACTORY,
+            p.accent,
+        );
         ui.label(egui::RichText::new(&win.site.name).strong());
         ui.label(format!(
             "{}, {}, {}",
@@ -201,6 +208,15 @@ pub(super) fn body(ui: &mut egui::Ui, win: &mut SiteBuilder, acts: &mut Acts) {
         );
         if gen_btn.clicked() {
             acts.generate_preview = true;
+        }
+        let fill = if win.full {
+            "Small window"
+        } else {
+            "Fill window"
+        };
+        if ui.button(fill).clicked() {
+            win.full = !win.full;
+            win.fitted = false;
         }
         if let Some(n) = &win.notice {
             ui.colored_label(p.text_secondary, n);

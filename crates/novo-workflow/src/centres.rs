@@ -145,6 +145,11 @@ pub const START_CENTRE: &str = "file.start_centre";
 /// The Start centre: what File > New from template and File > Examples held.
 pub const START_SECTIONS: &[Section] = &[
     Section {
+        name: "Suites",
+        about: "A whole plant at once: place the machines, link them and generate the drawings.",
+        ids: &["sim.factory"],
+    },
+    Section {
         name: "Templates",
         about: "A new project with the pages, tags and structure of a kind of machine.",
         ids: &["file.new_mcc", "file.new_pump"],
@@ -389,7 +394,7 @@ pub const EXPORT_SECTIONS: &[Section] = &[
 
 /// The commands that keep their File menu row although the centre lists
 /// them too.
-pub const ALSO_IN_MENU: &[&str] = &["export.print_preview", "file.example"];
+pub const ALSO_IN_MENU: &[&str] = &["export.print_preview", "file.example", "sim.factory"];
 
 /// One sentence about what the export writes, for the tile and the detail
 /// pane. It says what the command's own label says, in plain words.
@@ -460,6 +465,7 @@ pub fn describe(id: &str) -> &'static str {
         "import.spreadsheet" => "Changes made in Excel or CSV, checked before they apply.",
         "plc.import_list" => "A machine's signal list as PLC cards and pages, reviewed first.",
         "plc.import_tags" => "The tags a PLC programmer wrote, matched to the I/O list.",
+        "sim.factory" => "Lay out a plant, link its machines and generate the drawings.",
         "file.new_mcc" => "A motor control centre with feeders, control supply and cabinet.",
         "file.new_pump" => "A pump station with its motor starters and control.",
         "file.example" => "Opens the Templates and examples window.",
@@ -586,7 +592,9 @@ mod tests {
             assert!(seen.insert(id), "{id} is in two sections");
             assert_eq!(Centre::of(id), Some(Centre::Start), "{id}");
         }
-        assert_eq!(seen.len(), 18);
+        assert_eq!(seen.len(), 19);
+        // A suite has its Start card and keeps its menu row.
+        assert!(!replaces_menu_row("sim.factory"));
         // Only the small example keeps its row (the Open submenu); the rest live here.
         assert!(replaces_menu_row("file.new_mcc") && replaces_menu_row("file.example_emc"));
         assert!(!replaces_menu_row("file.example"));

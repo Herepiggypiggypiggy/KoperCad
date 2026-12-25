@@ -87,6 +87,8 @@ pub(in crate::app) struct SiteBuilder {
     pub origin: (f64, f64),
     pub fitted: bool,
     pub dirty: bool,
+    /// The workspace fills the window.
+    pub full: bool,
     pub findings: Vec<Finding>,
     pub notice: Option<String>,
     pub preview: Option<Preview>,
@@ -133,6 +135,7 @@ impl SiteBuilder {
             origin: (-1000.0, -1000.0),
             fitted: false,
             dirty: false,
+            full: false,
             findings,
             notice: None,
             preview: None,
@@ -165,6 +168,101 @@ impl SiteBuilder {
     }
 }
 
+/// The plant the Start screen card shows: the largest industry template, built once by the
+/// same code a click on the template runs.
+fn card_site() -> Option<&'static Site> {
+    static SITE: std::sync::OnceLock<Option<Site>> = std::sync::OnceLock::new();
+    SITE.get_or_init(|| {
+        let (palette, _) = logic::palette(None);
+        template::TEMPLATES
+            .iter()
+            .filter_map(|t| {
+                let mut site = Site::new("Plant");
+                template::apply(&mut site, t, &palette).ok()?;
+                Some(site)
+            })
+            // The one whose plan fills the card best: several machines, not a long thin strip.
+            .filter(|s| s.instances.len() >= 4)
+            .min_by(|a, b| off_square(a).total_cmp(&off_square(b)))
+    })
+    .as_ref()
+}
+
+/// How far the plan of `site` is from the card's shape (width 1.4 times height).
+fn off_square(site: &Site) -> f64 {
+    let (mut x0, mut y0, mut x1, mut y1) = (f64::MAX, f64::MAX, f64::MIN, f64::MIN);
+    for r in site.instances.values().map(|i| i.footprint()) {
+        (x0, y0) = (x0.min(r.x), y0.min(r.y));
+        (x1, y1) = (x1.max(r.x + r.w), y1.max(r.y + r.h));
+    }
+    (((x1 - x0) / (y1 - y0).max(1.0)) / 1.4).ln().abs()
+}
+
+/// The rooms, machines and links of [`card_site`], drawn to fit `rect`.
+pub(in crate::app) fn card_picture(painter: &egui::Painter, rect: egui::Rect) {
+    let Some(site) = card_site() else {
+        return;
+    };
+    let pal = crate::theme::ui_palette();
+    let boxes = site
+        .areas
+        .values()
+        .filter_map(|a| a.outline)
+        .chain(site.instances.values().map(|i| i.footprint()));
+    let (mut x0, mut y0, mut x1, mut y1) = (f64::MAX, f64::MAX, f64::MIN, f64::MIN);
+    for r in boxes {
+        (x0, y0) = (x0.min(r.x), y0.min(r.y));
+        (x1, y1) = (x1.max(r.x + r.w), y1.max(r.y + r.h));
+    }
+    if x1 <= x0 || y1 <= y0 {
+        return;
+    }
+    let scale = (f64::from(rect.width()) / (x1 - x0)).min(f64::from(rect.height()) / (y1 - y0));
+    let off = egui::vec2(
+        ((f64::from(rect.width()) - (x1 - x0) * scale) / 2.0) as f32,
+        ((f64::from(rect.height()) - (y1 - y0) * scale) / 2.0) as f32,
+    );
+    let at = |x: f64, y: f64| {
+        rect.min + off + egui::vec2(((x - x0) * scale) as f32, ((y - y0) * scale) as f32)
+    };
+    let shape = |r: novo_site::model::Rect| {
+        egui::Rect::from_min_max(at(r.x, r.y), at(r.x + r.w, r.y + r.h))
+    };
+    for r in site.areas.values().filter_map(|a| a.outline) {
+        painter.rect_stroke(
+            shape(r),
+            3.0,
+            egui::Stroke::new(1.0, pal.border_subtle),
+            egui::StrokeKind::Inside,
+        );
+    }
+    let centre = |id: &InstanceId| {
+        site.instances
+            .get(id)
+            .map(|i| shape(i.footprint()).center())
+    };
+    for l in site.links.values() {
+        if let (Some(a), Some(b)) = (centre(&l.from.instance), centre(&l.to.instance)) {
+            let (colour, _, _) = view::link_style(l.kind);
+            let bend = egui::pos2(b.x, a.y);
+            painter.line_segment([a, bend], egui::Stroke::new(1.0, colour));
+            painter.line_segment([bend, b], egui::Stroke::new(1.0, colour));
+        }
+    }
+    for i in site.instances.values() {
+        // A small machine still reads as a box on a card.
+        let r = shape(i.footprint());
+        let r = egui::Rect::from_center_size(r.center(), r.size().max(egui::vec2(18.0, 13.0)));
+        painter.rect(
+            r,
+            3.0,
+            pal.control,
+            egui::Stroke::new(1.5, pal.text_primary),
+            egui::StrokeKind::Inside,
+        );
+    }
+}
+
 #[derive(Default)]
 struct Acts {
     generate_preview: bool,
@@ -185,7 +283,13 @@ impl NovoApp {
                     self.store_site(&win.site);
                 }
             }
-            None if self.is_open() => {
+            None => {
+                // From the Start screen with nothing open: the suite makes its own project.
+                let full = std::mem::take(&mut self.wb.engineering.site_builder_full);
+                let fresh = !self.is_open();
+                if fresh {
+                    self.new_project();
+                }
                 let Some(project) = self.backend.document().map(|d| d.project().clone()) else {
                     return;
                 };
@@ -202,9 +306,10 @@ impl NovoApp {
                     .flatten()
                     .unwrap_or_default();
                 let set = Some(&self.wb.addons.set);
-                self.wb.engineering.site_builder = Some(SiteBuilder::new(site, plan, set));
+                let mut win = SiteBuilder::new(site, plan, set);
+                win.full = full || fresh;
+                self.wb.engineering.site_builder = Some(win);
             }
-            None => {}
         }
     }
 
@@ -224,8 +329,17 @@ impl NovoApp {
         };
         let mut open = true;
         let mut acts = Acts::default();
-        super::panel::dialog(ctx, "Factory builder", [1040.0, 660.0])
-            .id(super::panel::keep_id(ctx, egui::Id::new("site_builder_window")))
+        // Full: as large as the screen allows, under an id of its own so each keeps its place.
+        let (size, id) = if win.full {
+            ([4000.0, 999.0], "site_builder_full")
+        } else {
+            ([1040.0, 660.0], "site_builder_window")
+        };
+        if win.full {
+            super::panel::keep_below_bar(ctx);
+        }
+        super::panel::dialog(ctx, "Factory builder", size)
+            .id(super::panel::keep_id(ctx, egui::Id::new(id)))
             .open(super::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
                 super::window_help::add(

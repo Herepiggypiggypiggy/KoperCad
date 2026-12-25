@@ -153,6 +153,7 @@ impl NovoApp {
             close = ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Escape));
         }
         if let Some(id) = run {
+            self.wb.engineering.site_builder_full = id == "sim.factory";
             self.settings.remember_action(id);
             self.wb.queued.push(id);
         } else if !close {
@@ -828,8 +829,13 @@ fn start_preview_block(ui: &mut egui::Ui, id: Option<&str>) {
         egui::Stroke::new(1.0, pal.border_subtle),
         egui::StrokeKind::Inside,
     );
-    if let Some(id) = id {
-        thumbnail(ui, rect.shrink(6.0), id, pal.text_tertiary);
+    match id {
+        // A suite shows the plan of a plant it builds.
+        Some("sim.factory") => {
+            crate::app::site_builder::card_picture(ui.painter(), rect.shrink(12.0))
+        }
+        Some(id) => thumbnail(ui, rect.shrink(6.0), id, pal.text_tertiary),
+        None => {}
     }
 }
 

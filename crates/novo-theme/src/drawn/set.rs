@@ -446,6 +446,62 @@ pub const BENCH: Icon = Icon {
     ],
 };
 
+pub const SUITE_FACTORY: Icon = Icon {
+    name: "suite-factory",
+    group: Group::Production,
+    title: "Factory builder",
+    shapes: &[
+        Shape::Poly(&[[3.0, 20.5], [3.0, 10.0], [8.0, 13.5], [8.0, 10.0], [13.0, 13.5], [13.0, 10.0], [16.0, 12.0], [16.0, 3.5], [20.0, 3.5], [20.0, 20.5], [3.0, 20.5]], false),
+        Shape::Line([6.5, 17.0, 8.5, 17.0]),
+        Shape::Line([11.0, 17.0, 13.0, 17.0]),
+        Shape::Line([15.5, 17.0, 17.0, 17.0]),
+    ],
+};
+
+pub const SUITE_PLC: Icon = Icon {
+    name: "suite-plc",
+    group: Group::Production,
+    title: "PLC suite",
+    shapes: &[
+        Shape::Rect { x: 2.5, y: 5.0, w: 19.0, h: 14.0, r: 1.5 },
+        Shape::Line([9.0, 5.0, 9.0, 19.0]),
+        Shape::Line([15.0, 5.0, 15.0, 19.0]),
+        Shape::Line([5.0, 15.5, 6.5, 15.5]),
+        Shape::Line([11.3, 15.5, 12.7, 15.5]),
+        Shape::Line([17.5, 15.5, 19.0, 15.5]),
+        Shape::Circle { cx: 5.75, cy: 9.0, r: 0.9, filled: true },
+        Shape::Circle { cx: 12.0, cy: 9.0, r: 0.9, filled: true },
+        Shape::Circle { cx: 18.25, cy: 9.0, r: 0.9, filled: true },
+    ],
+};
+
+pub const SUITE_CONVEYOR: Icon = Icon {
+    name: "suite-conveyor",
+    group: Group::Production,
+    title: "Conveyor suite",
+    shapes: &[
+        Shape::Circle { cx: 6.0, cy: 16.0, r: 3.5, filled: false },
+        Shape::Circle { cx: 18.0, cy: 16.0, r: 3.5, filled: false },
+        Shape::Line([6.0, 12.5, 18.0, 12.5]),
+        Shape::Line([6.0, 19.5, 18.0, 19.5]),
+        Shape::Rect { x: 8.5, y: 4.5, w: 7.0, h: 5.5, r: 0.5 },
+    ],
+};
+
+pub const SUITE_CRANE: Icon = Icon {
+    name: "suite-crane",
+    group: Group::Production,
+    title: "Crane suite",
+    shapes: &[
+        Shape::Rect { x: 2.5, y: 3.5, w: 19.0, h: 3.5, r: 0.5 },
+        Shape::Line([4.5, 7.0, 4.5, 21.0]),
+        Shape::Line([19.5, 7.0, 19.5, 21.0]),
+        Shape::Line([12.0, 9.5, 12.0, 15.0]),
+        Shape::Rect { x: 9.5, y: 7.0, w: 5.0, h: 2.5, r: 0.0 },
+        Shape::Path { start: [12.0, 15.0], segs: &[Seg::Arc { cx: 12.0, cy: 17.5, rx: 2.5, ry: 2.5, from: -FRAC_PI_2, to: 2.0 * FRAC_PI_2 }], closed: false },
+    ],
+};
+
 pub const MACRO: Icon = Icon {
     name: "macro",
     group: Group::Workflow,
@@ -505,7 +561,7 @@ pub const EMC: Icon = Icon {
 };
 
 /// Every drawn icon, in the order of the source.
-pub const ALL: [&Icon; 40] = [
+pub const ALL: [&Icon; 44] = [
     &SCHEMATIC,
     &CABINET,
     &REPORT,
@@ -541,6 +597,10 @@ pub const ALL: [&Icon; 40] = [
     &ENCLOSURE,
     &FERRULE,
     &BENCH,
+    &SUITE_FACTORY,
+    &SUITE_PLC,
+    &SUITE_CONVEYOR,
+    &SUITE_CRANE,
     &MACRO,
     &PLACE,
     &LIVE,

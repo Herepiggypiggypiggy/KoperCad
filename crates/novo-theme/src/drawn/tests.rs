@@ -41,14 +41,24 @@ const SPEC: &[(Group, &[&str])] = &[
         ],
     ),
     (Group::Cabinet, &["din-rail", "duct", "plate", "enclosure"]),
-    (Group::Production, &["ferrule", "bench"]),
+    (
+        Group::Production,
+        &[
+            "ferrule",
+            "bench",
+            "suite-factory",
+            "suite-plc",
+            "suite-conveyor",
+            "suite-crane",
+        ],
+    ),
     (Group::Workflow, &["macro", "place"]),
     (Group::Analysis, &["live", "fault", "emc"]),
 ];
 
 #[test]
-fn the_set_is_the_forty_icons_of_the_design() {
-    assert_eq!(ALL.len(), 40);
+fn the_set_is_the_forty_icons_of_the_design_and_the_four_suite_marks() {
+    assert_eq!(ALL.len(), 44);
     for (group, names) in SPEC {
         let have: Vec<&str> = Icon::of_group(*group).map(|i| i.name).collect();
         assert_eq!(&have, names, "group {}", group.id());
@@ -129,7 +139,7 @@ fn only_junction_dots_are_filled() {
     }
     assert_eq!(
         with_dots,
-        ["terminal-strip", "plc", "bridge", "live"],
+        ["terminal-strip", "plc", "bridge", "suite-plc", "live"],
         "the icons that carry junction dots"
     );
 }
@@ -373,7 +383,7 @@ fn an_add_on_icon_is_found_by_name_paints_and_unloads() {
     assert_eq!(unregister_prefix("pt-icons."), 1);
     assert_eq!(Icon::by_name("pt-icons.demo"), None);
     // The built-in set is untouched by any of this.
-    assert_eq!(ALL.len(), 40);
+    assert_eq!(ALL.len(), 44);
 }
 
 #[test]

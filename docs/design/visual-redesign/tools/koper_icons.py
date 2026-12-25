@@ -87,6 +87,15 @@ ICONS = {
     "bench": ("production", "Bench output",
         '<path d="M2.5 10h19M5 10v11M19 10v11M8 10V6h5.5v4"/>'),
     # ---- workflow
+    # ---- suite marks: one per suite, on its Start cards, window header and menu
+    "suite-factory": ("production", "Factory builder",
+        '<path d="M3 20.5V10L8 13.5V10L13 13.5V10L16 12V3.5H20V20.5H3"/><path d="M6.5 17h2M11 17h2M15.5 17h1.5"/>'),
+    "suite-plc": ("production", "PLC suite",
+        '<rect x="2.5" y="5" width="19" height="14" rx="1.5"/><path d="M9 5v14M15 5v14M5 15.5h1.5M11.3 15.5h1.4M17.5 15.5h1.5"/><circle cx="5.75" cy="9" r=".9" class="dot"/><circle cx="12" cy="9" r=".9" class="dot"/><circle cx="18.25" cy="9" r=".9" class="dot"/>'),
+    "suite-conveyor": ("production", "Conveyor suite",
+        '<circle cx="6" cy="16" r="3.5"/><circle cx="18" cy="16" r="3.5"/><path d="M6 12.5h12M6 19.5h12"/><rect x="8.5" y="4.5" width="7" height="5.5" rx=".5"/>'),
+    "suite-crane": ("production", "Crane suite",
+        '<rect x="2.5" y="3.5" width="19" height="3.5" rx=".5"/><path d="M4.5 7v14M19.5 7v14M12 9.5v5.5"/><rect x="9.5" y="7" width="5" height="2.5"/><path d="M12 15a2.5 2.5 0 1 1-2.5 2.5"/>'),
     "macro": ("workflow", "Macro",
         '<rect x="3" y="3" width="18" height="18" rx="2" stroke-dasharray="2.5 2.5"/><path d="M12 6.5v3.5M12 17.5v-3.5M12 14l-2.5-4"/>'),
     "place": ("workflow", "Place symbol",

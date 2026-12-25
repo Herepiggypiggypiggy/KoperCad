@@ -175,7 +175,7 @@ fn the_import_centre_draws_at_both_sizes_with_an_anchor_for_each_tile() {
 #[test]
 fn the_start_centre_lists_templates_and_examples_and_file_has_one_row_for_them() {
     let groups = visible(Centre::Start, "");
-    assert_eq!(groups.len(), 2);
+    assert_eq!(groups.len(), 3);
     let ids = |q: &str| -> Vec<&'static str> {
         visible(Centre::Start, q)
             .into_iter()
@@ -424,7 +424,8 @@ fn start_cards_fill_the_list_at_every_window_size() {
 
 #[test]
 fn every_template_and_example_draws_a_first_page_with_facts() {
-    for id in Centre::Start.ids() {
+    // A suite card opens a workspace: it has no first page of its own.
+    for id in Centre::Start.ids().filter(|id| *id != "sim.factory") {
         let preview = super::start_preview::compute(id).unwrap_or_else(|| panic!("{id}"));
         let sheet = preview
             .sheet
@@ -460,5 +461,29 @@ fn the_start_centre_lists_cards_and_previews_the_picked_one() {
     assert!(
         d.app.wb.shell.centre.is_some(),
         "still open with a card picked"
+    );
+}
+
+#[test]
+fn the_factory_card_opens_the_suite_filling_the_window() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = drive_with_project(dir.path());
+    let ctx = d.ctx.clone();
+    d.app.wb.engineering.site_builder_full = true;
+    d.app.run_command(&ctx, "sim.factory", None);
+    d.frame();
+    let win = d.app.wb.engineering.site_builder.as_ref().expect("open");
+    assert!(win.full);
+    // From the menu it opens as a window.
+    d.app.run_command(&ctx, "sim.factory", None);
+    d.app.run_command(&ctx, "sim.factory", None);
+    assert!(
+        !d.app
+            .wb
+            .engineering
+            .site_builder
+            .as_ref()
+            .expect("open")
+            .full
     );
 }

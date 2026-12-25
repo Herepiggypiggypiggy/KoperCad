@@ -95,7 +95,7 @@ fn running_add_ons_join_the_look_tables_and_disabled_ones_leave() {
     assert!(Icon::by_name("looktest.pendant").is_none());
     assert_eq!(presentation::of("addon.looktest.own"), None);
     // The built-in set is untouched.
-    assert_eq!(drawn::ALL.len(), 40);
+    assert_eq!(drawn::ALL.len(), 44);
     assert_eq!(presentation::short_label("file.save"), Some("Save"));
 }
 
