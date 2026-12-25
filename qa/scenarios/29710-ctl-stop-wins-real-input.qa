@@ -28,6 +28,8 @@ expect "The report"
 wait 20
 shot 04-report
 check_layout
+# Next is ignored for a moment after a card advances by itself.
+wait_s 2
 click_text "Next"
 wait 12
 note step 5 try: hold stop, then let go
@@ -62,10 +64,8 @@ wait 6
 key Enter
 wait 30
 # Opening the Defects card folds the Live card; fold the Inspector too.
-click_text "Inspector"
-wait 20
 shot 08-defects-card
-scroll 1200 620 -200
+scroll 1200 620 -100
 wait 10
 shot 08-defects-scrolled
 click_anchor defects.guess
@@ -81,6 +81,9 @@ wait 20
 shot 08-repair-after
 note step 9 verify-start: the repair left the plant at rest
 expect "Start it again"
+# The Live card is folded after the repair: open it for its buttons.
+click_text "Live potentials"
+wait 10
 click_text "Hold to press" #2
 wait 30
 shot 09-start-after
