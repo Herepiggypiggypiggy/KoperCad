@@ -356,3 +356,34 @@ fn the_generated_crane_sizes_its_power_wires_from_the_protection() {
         "motor wires stayed at the default section: {motors:?}"
     );
 }
+
+/// The cable list of the generated crane says where every motor cable goes, and prints no length
+/// nobody has stated.
+#[test]
+fn the_generated_crane_motor_cables_name_their_far_end() {
+    let id = "default-crane";
+    let kit = root().join("addons/crane-kit/pack/data/examples").join(id);
+    let read = |_: &str, path: &str| {
+        std::fs::read_to_string(kit.join(path.trim_start_matches(&format!("{id}/"))))
+            .map_err(|e| e.to_string())
+    };
+    let ex = external::load_one("crane-kit", &format!("{id}/example.toml"), &read)
+        .unwrap_or_else(|e| panic!("{id}: {e:?}"));
+    let mut doc = Document::new(Project::new(""));
+    build_spec(&mut doc, &ex.spec).unwrap_or_else(|e| panic!("{id}: {e}"));
+    let screens = novo_cables::cable_screens(doc.project());
+    let motors: Vec<_> = screens.iter().filter(|s| s.tag.contains("-WM")).collect();
+    assert!(!motors.is_empty());
+    for s in &motors {
+        assert!(
+            !s.from.is_empty() && !s.to.is_empty(),
+            "{}: {} -> {}",
+            s.tag,
+            s.from,
+            s.to
+        );
+    }
+    for s in &screens {
+        assert_ne!(s.length_m, Some(0.0), "{} has a length of 0 m", s.tag);
+    }
+}
