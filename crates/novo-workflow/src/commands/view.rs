@@ -564,6 +564,27 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         Needs::Nothing,
     ),
     cmd(
+        "view.theme_toggle",
+        "Light or dark theme",
+        "View",
+        &["light mode", "dark mode", "colours", "sunlight"],
+        Needs::Nothing,
+    ),
+    cmd(
+        "view.reduce_motion",
+        "Reduce motion on or off",
+        "View",
+        &["animation", "calm", "accessibility", "slow laptop"],
+        Needs::Nothing,
+    ),
+    cmd(
+        "view.density_next",
+        "Compact, standard or touch controls",
+        "View",
+        &["density", "tablet", "small screen", "bigger buttons"],
+        Needs::Nothing,
+    ),
+    cmd(
         "view.high_contrast",
         "High contrast on or off",
         "View",

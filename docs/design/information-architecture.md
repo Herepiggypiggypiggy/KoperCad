@@ -9,7 +9,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | centre | 107 |
 | drawer toolbar | 19 |
 | panel | 23 |
-| palette only | 26 |
+| palette only | 29 |
 
 | Command | Palette name | Home | Shortcut |
 | --- | --- | --- | --- |
@@ -405,6 +405,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `view.command_field_here` | Command field at the pointer | Keys | Space |
 | `view.command_palette` | Command field | View | Ctrl+K |
 | `view.commissioning` | Commissioning | View › Workspace | Ctrl+7 |
+| `view.density_next` | Compact, standard or touch controls | Keys |  |
 | `view.devices_drawer` | Devices | Tool rail | Ctrl+5 |
 | `view.emc` | EMC view: cable classes, keep-clear zones and hot spots (indicative model) | Tool rail |  |
 | `view.emc_nets` | EMC net classes on the schematic (indicative) | View |  |
@@ -426,11 +427,13 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `view.override_marks` | Show override marks | View › Layers | Shift+O |
 | `view.pin_outline` | Pin outline | View › Panels |  |
 | `view.protection` | Protection: curves, selectivity, rating | Simulate |  |
+| `view.reduce_motion` | Reduce motion on or off | Keys |  |
 | `view.reports` | Reports | View › Workspace |  |
 | `view.reset_panels` | Reset panel layout | View |  |
 | `view.schematic` | Schematic | View › Workspace | Ctrl+1 |
 | `view.shortcuts` | Keyboard shortcuts | Help | ? |
 | `view.terminals_drawer` | Terminals | Tool rail | Ctrl+3 |
+| `view.theme_toggle` | Light or dark theme | Keys |  |
 | `view.toggle_marks` | Show or hide marks | View › Layers | Shift+P |
 | `view.toggle_references` | Show, fade or hide cross references | View › Cross references | Shift+X |
 | `view.top` | Top view (of the selection, if any) | View › 3D views |  |

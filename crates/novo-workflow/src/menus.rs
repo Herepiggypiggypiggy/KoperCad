@@ -291,6 +291,18 @@ const PALETTE_ONLY: &[(&str, &str)] = &[
         "a design reference for the controls, opened from the command field",
     ),
     (
+        "view.theme_toggle",
+        "the same choice is in Preferences; the View menu is full",
+    ),
+    (
+        "view.reduce_motion",
+        "the same choice is in Preferences; the View menu is full",
+    ),
+    (
+        "view.density_next",
+        "the same choice is in Preferences; the View menu is full",
+    ),
+    (
         "view.high_contrast",
         "the same choice is in Preferences; the View menu is full",
     ),

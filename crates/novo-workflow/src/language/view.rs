@@ -151,6 +151,21 @@ pub(super) const ENTRIES: &[Aliases] = &[
     nl("view.devices_drawer", &[], &["apparaten", "onderdelen"]),
     nl("view.focus", &[], &["focusmodus"]),
     nl(
+        "view.theme_toggle",
+        &[],
+        &["licht thema", "donker thema", "kleuren"],
+    ),
+    nl(
+        "view.reduce_motion",
+        &[],
+        &["minder beweging", "animaties uit"],
+    ),
+    nl(
+        "view.density_next",
+        &[],
+        &["dichtheid", "compacte knoppen", "aanraakscherm"],
+    ),
+    nl(
         "view.high_contrast",
         &[],
         &["hoog contrast", "toegankelijkheid", "leesbaarheid"],

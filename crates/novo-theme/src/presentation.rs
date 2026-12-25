@@ -832,6 +832,13 @@ pub const TABLE: &[Presentation] = &[
     row("view.cables_drawer", d(&drawn::CABLE), "Cables"),
     row("view.devices_drawer", p(icons::PACKAGE), "Devices"),
     row("view.focus", p(icons::ARROWS_IN), "Focus mode"),
+    row("view.theme_toggle", p(icons::SUN), "Light or dark"),
+    row(
+        "view.reduce_motion",
+        p(icons::PAUSE_CIRCLE),
+        "Reduce motion",
+    ),
+    row("view.density_next", p(icons::ROWS), "Control density"),
     row("view.high_contrast", p(icons::CIRCLE_HALF), "High contrast"),
     row(
         "view.interface_larger",

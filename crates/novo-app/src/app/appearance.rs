@@ -21,6 +21,38 @@ pub(crate) fn next_scale(now: u32, step: i32) -> u32 {
 }
 
 impl NovoApp {
+    /// `view.theme_toggle`: from whatever shows now to the other one, so a
+    /// "System" choice flips too.
+    pub(super) fn toggle_theme(&mut self, ctx: &egui::Context) {
+        let next = if ctx.theme() == egui::Theme::Dark {
+            novo_theme::ThemeChoice::Light
+        } else {
+            novo_theme::ThemeChoice::Dark
+        };
+        self.settings.appearance_theme = next.id().into();
+    }
+
+    /// `view.reduce_motion`: the Preferences choice, flipped.
+    pub(super) fn toggle_reduce_motion(&mut self) {
+        self.settings.reduce_motion = !self.settings.reduce_motion;
+        let state = if self.settings.reduce_motion {
+            "on"
+        } else {
+            "off"
+        };
+        self.message(Level::Info, format!("Reduce motion is {state}"));
+    }
+
+    /// `view.density_next`: Compact, Standard, Touch and round again.
+    pub(super) fn next_density(&mut self) {
+        let all = novo_theme::Density::ALL;
+        let now = self.settings.density_choice();
+        let at = all.iter().position(|d| *d == now).unwrap_or(0);
+        let next = all[(at + 1) % all.len()];
+        self.settings.appearance_density = next.id().into();
+        self.message(Level::Info, format!("Density: {}", next.label()));
+    }
+
     /// `view.high_contrast`: the Contrast choice of Preferences, flipped.
     pub(super) fn toggle_high_contrast(&mut self) {
         let on = !self.settings.high_contrast();
@@ -161,5 +193,33 @@ mod tests {
         d.frame();
         assert_eq!(d.app.settings.ui_scale, 100);
         assert!(!d.app.settings.high_contrast());
+    }
+
+    #[test]
+    fn theme_motion_and_density_change_from_the_command_field() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        let run = |d: &mut Drive, id: &'static str| {
+            d.app.wb.queued.push(id);
+            d.frame();
+            d.frame();
+        };
+        run(&mut d, "view.theme_toggle");
+        assert_eq!(
+            d.app.settings.theme_choice(),
+            novo_theme::ThemeChoice::Light
+        );
+        run(&mut d, "view.theme_toggle");
+        assert_eq!(d.app.settings.theme_choice(), novo_theme::ThemeChoice::Dark);
+        run(&mut d, "view.reduce_motion");
+        assert!(d.app.settings.reduce_motion);
+        let mut seen = vec![d.app.settings.density_choice()];
+        for _ in 0..3 {
+            run(&mut d, "view.density_next");
+            seen.push(d.app.settings.density_choice());
+        }
+        assert_eq!(seen[0], seen[3]);
+        assert_ne!(seen[0], seen[1]);
+        novo_theme::set_dark(true);
     }
 }
