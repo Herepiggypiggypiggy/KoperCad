@@ -189,6 +189,15 @@ section = "Pumps"
 help = "Each pump gets its own breaker and contactor."
 
 [[field]]
+id = "monitoring"
+label = "Motor thermostat and leak sensor"
+kind = "toggle"
+param = "monitoring"
+default = false
+section = "Pumps"
+help = "For submersible pumps: a hot winding stops its pump, a leaking shaft seal lights a lamp."
+
+[[field]]
 id = "efficiency"
 label = "Pump efficiency"
 kind = "number"

@@ -30,6 +30,46 @@ pub const FLOAT_KEY: &str = "process.float";
 /// The device property of a motor that drives a pump: `pit` in a pit, `booster` in a booster set.
 pub const PUMP_KEY: &str = "process.pump";
 
+/// The device property of a sensor inside a pump: what it watches and in which one ([`PumpWatch`]).
+pub const PUMP_WATCH_KEY: &str = "process.pump_watch";
+
+/// A sensor inside a submersible pump, by the number of the pump from 1 in the order of their tags.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum PumpWatch {
+    /// The thermostat in the winding.
+    Hot(usize),
+    /// The leak sensor in the oil chamber behind the shaft seal.
+    Leak(usize),
+}
+
+impl PumpWatch {
+    /// `hot:1`, `leak:2`.
+    pub fn key(self) -> String {
+        match self {
+            PumpWatch::Hot(n) => format!("hot:{n}"),
+            PumpWatch::Leak(n) => format!("leak:{n}"),
+        }
+    }
+
+    pub fn parse(key: &str) -> Option<PumpWatch> {
+        let (what, n) = key.split_once(':')?;
+        let n = n.parse().ok().filter(|n| *n > 0)?;
+        match what {
+            "hot" => Some(PumpWatch::Hot(n)),
+            "leak" => Some(PumpWatch::Leak(n)),
+            _ => None,
+        }
+    }
+
+    /// Whether the sensor reports what it watches; not for a pump that is not there.
+    pub fn reports(self, pumps: &[PumpRun]) -> bool {
+        match self {
+            PumpWatch::Hot(n) => pumps.get(n - 1).is_some_and(|p| p.hot),
+            PumpWatch::Leak(n) => pumps.get(n - 1).is_some_and(PumpRun::leaks),
+        }
+    }
+}
+
 /// The four floats of a pump pit.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Float {
@@ -307,8 +347,11 @@ impl Pit {
             self.overflow_m3 += (self.level_m - self.spec.height_m) * self.spec.area_m2;
             self.level_m = self.spec.height_m;
         }
+        let design_kw = self.spec.shaft_kw(self.spec.pump_flow_m3h, 1.0);
         for (pump, q) in self.pumps.iter_mut().zip(each) {
-            pump.record(q, dt_s, wet, |q, speed| self.spec.shaft_kw(q, speed));
+            pump.record(q, dt_s, wet, self.spec.temp_c, design_kw, |q, speed| {
+                self.spec.shaft_kw(q, speed)
+            });
         }
         self.time_s += dt_s;
     }

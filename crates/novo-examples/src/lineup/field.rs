@@ -347,6 +347,8 @@ pub(super) struct MotorControl<'a> {
     pub zone: &'a str,
     pub release: &'a str,
     pub call: Option<&'a str>,
+    /// A relay whose make contact also has to hold in every mode: the protection of this motor alone.
+    pub guard: Option<&'a str>,
 }
 
 /// Control of motor `n`: emergency stop and release relay, then hand or automatic (the call
@@ -382,16 +384,26 @@ pub(super) fn motor_column(s: &mut Draft, page: &str, m: &MotorControl<'_>, pins
         w(s, &from, &format!("{on}:13"), &[]);
         format!("{on}:14")
     };
+    // A guard contact comes first, and the rest one row lower.
+    let (from, y) = match m.guard {
+        Some(guard) => {
+            let (g1, g2) = pins.no(guard);
+            let g = s.sym(page, "iec/contacts/no", (x0, 160.0), s.tag(guard));
+            w(s, &from, &format!("{g}:{g1}"), &[]);
+            (format!("{g}:{g2}"), 184.0)
+        }
+        None => (from, 160.0),
+    };
     let trip = format!("Q{n}");
     let (q1, q2) = pins.nc(&trip);
-    let qa = s.sym(page, "iec/contacts/nc", (x0, 160.0), s.tag(&trip));
+    let qa = s.sym(page, "iec/contacts/nc", (x0, y), s.tag(&trip));
     let coil = s.sym(
         page,
         "iec/coils/contactor",
-        (x0, 184.0),
+        (x0, y + 24.0),
         s.tag(&format!("K{n}")),
     );
-    let z = s.feed_dir(page, "0V", (x0, 208.0), false, true);
+    let z = s.feed_dir(page, "0V", (x0, y + 48.0), false, true);
     w(s, &from, &format!("{qa}:{q1}"), &[]);
     w(s, &format!("{qa}:{q2}"), &format!("{coil}:A1"), &[]);
     w(s, &format!("{coil}:A2"), &format!("{z}:1"), &[]);

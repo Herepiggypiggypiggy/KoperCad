@@ -352,10 +352,16 @@ impl Booster {
         if self.demand_m3h > 0.0 && self.pressure_bar < self.spec.lag_bar {
             self.short_s += dt_s;
         }
+        let design_kw = self.spec.shaft_kw(self.spec.pump_flow_m3h, 1.0);
         for (pump, q) in self.pumps.iter_mut().zip(each) {
-            pump.record(q, dt_s, self.inlet_water, |q, speed| {
-                self.spec.shaft_kw(q, speed)
-            });
+            pump.record(
+                q,
+                dt_s,
+                self.inlet_water,
+                self.spec.temp_c,
+                design_kw,
+                |q, speed| self.spec.shaft_kw(q, speed),
+            );
         }
         self.time_s += dt_s;
     }

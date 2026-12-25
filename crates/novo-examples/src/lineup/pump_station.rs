@@ -7,7 +7,10 @@
 //! [`crate::pumping`] and every number is labelled formula or estimate. Illustrative: not a verified
 //! design; pipe drawing, water hammer and pump curve fitting are not covered.
 
-use super::field::{MotorControl, Pins, motor_column};
+use super::field::{
+    FieldContact, FieldSide, MotorControl, Pins, Rung, lamp_device, motor_column, relay_device,
+    warning_lamp_device,
+};
 use super::{
     Draft, Feeder, FeederRow, Lineup, LineupError, Part, SpecTexts, SupplyInput, lineup_from_rows,
     power_feeder, zone_tag,
@@ -64,6 +67,8 @@ pub struct PumpStationInput {
     pub scheme: Scheme,
     /// Pumps on frequency drives; else direct-on-line.
     pub vfd: bool,
+    /// Submersible pumps with a thermostat in the winding and a leak sensor behind the shaft seal.
+    pub monitoring: bool,
     /// Starts per hour the motors and contactors may take.
     pub starts_per_hour: f64,
     /// Motor cable length in m.
@@ -99,6 +104,7 @@ impl Default for PumpStationInput {
                 standby: 1,
             },
             vfd: false,
+            monitoring: false,
             starts_per_hour: 10.0,
             cable_m: 30.0,
             short_circuit_ka: 10.0,
@@ -278,7 +284,7 @@ pub fn pump_station(input: &PumpStationInput) -> Result<PumpStation, LineupError
         },
     );
     let texts = lineup.generate_with(|s| {
-        draw(s, &lineup, input.scheme, input.control)?;
+        draw(s, &lineup, input)?;
         s.properties.push(match input.control {
             Control::Level => (pit::PIT_KEY.into(), pit_spec(input, &report).to_toml()),
             Control::Pressure {
@@ -475,12 +481,13 @@ fn size(i: &PumpStationInput) -> Result<PumpStationReport, LineupError> {
     })
 }
 
-fn draw(
-    s: &mut Draft,
-    lineup: &Lineup,
-    scheme: Scheme,
-    control: Control,
-) -> Result<(), LineupError> {
+fn draw(s: &mut Draft, lineup: &Lineup, input: &PumpStationInput) -> Result<(), LineupError> {
+    let PumpStationInput {
+        scheme,
+        control,
+        monitoring,
+        ..
+    } = *input;
     let total = scheme.total();
     s.mains_v = Some(400.0);
     s.article(
@@ -571,7 +578,10 @@ fn draw(
 
     let mut pins = Pins::default();
     level_page(s, lineup.groups[0].cable_length_m, control, &mut pins);
-    controller_page(s, total, &mut pins);
+    controller_page(s, total, monitoring, &mut pins);
+    if monitoring {
+        protection_pages(s, total, lineup.groups[0].cable_length_m, &mut pins);
+    }
     for (ci, chunk) in (0..total).collect::<Vec<_>>().chunks(3).enumerate() {
         let page = s.page(&format!(
             "Control: pumps {} to {}",
@@ -585,6 +595,7 @@ fn draw(
             Part::Article("ESTOP-22MM-2NC".into()),
         );
         for (j, &i) in chunk.iter().enumerate() {
+            let guard = temperature_relay(i);
             motor_column(
                 s,
                 &page,
@@ -594,6 +605,7 @@ fn draw(
                     zone: &zone,
                     release: "K90",
                     call: Some(&format!("K{}", 94 + i)),
+                    guard: monitoring.then_some(guard.as_str()),
                 },
                 &mut pins,
             );
@@ -854,9 +866,126 @@ fn level_page(s: &mut Draft, cable_m: f64, control: Control, pins: &mut Pins) {
     w(s, &format!("{h}:X2"), &format!("{z}:1"), &[]);
 }
 
+/// The relay that is held as long as the winding of pump `i` is cool.
+fn temperature_relay(i: usize) -> String {
+    format!("K{}", 21 + i)
+}
+
+/// The sensors inside the pumps. The thermostat holds a relay that stops its pump, lights a red lamp
+/// and tells the controller that the pump is not available; the leak sensor holds one that only
+/// lights a yellow lamp: the pump may go on until its seal is replaced. A broken wire reports too.
+fn protection_pages(s: &mut Draft, total: usize, cable_m: f64, pins: &mut Pins) {
+    const HOT: [&str; MAX_PUMPS] = ["hot:1", "hot:2", "hot:3", "hot:4"];
+    const LEAK: [&str; MAX_PUMPS] = ["leak:1", "leak:2", "leak:3", "leak:4"];
+    s.article(
+        "RELAY-4CO-24VDC",
+        "Control relay 4 changeover, 24 V DC coil",
+        (27.0, 78.0, 70.0),
+        1.0,
+        &[("max_ambient_c", 60.0)],
+    );
+    for (id, text) in [
+        (
+            "THERM-NC",
+            "Thermostat in the motor winding, opens when hot, part of the pump",
+        ),
+        (
+            "LEAK-NC",
+            "Leak sensor in the seal chamber, opens on water, part of the pump",
+        ),
+    ] {
+        s.article(id, text, (40.0, 40.0, 40.0), 0.0, &[]);
+    }
+    for (ci, chunk) in (0..total).collect::<Vec<_>>().chunks(3).enumerate() {
+        let page = s.page(&format!(
+            "Pump monitoring: pumps {} to {}",
+            ci * 3 + 1,
+            ci * 3 + chunk.len()
+        ));
+        let page = page.as_str();
+        let strip = s.strip(2);
+        let side = FieldSide {
+            strip: &strip,
+            cable_m,
+        };
+        for (j, &i) in chunk.iter().enumerate() {
+            let x0 = 40.0 + 124.0 * j as f64;
+            let pump = i + 1;
+            let hot = temperature_relay(i);
+            let leak = format!("K{}", 31 + i);
+            for (x, n, symbol, what, article, relay, watch) in [
+                (
+                    x0,
+                    5 + 2 * i,
+                    "iec/sensors/temperature_nc",
+                    format!("Pump {pump} winding thermostat"),
+                    "THERM-NC",
+                    &hot,
+                    HOT[i],
+                ),
+                (
+                    x0 + 40.0,
+                    6 + 2 * i,
+                    "iec/sensors/float_nc",
+                    format!("Pump {pump} seal leak sensor"),
+                    "LEAK-NC",
+                    &leak,
+                    LEAK[i],
+                ),
+            ] {
+                let rung = Rung::start(s, page, x).field(
+                    s,
+                    side,
+                    FieldContact {
+                        n,
+                        symbol,
+                        pins: ("21", "22"),
+                        what,
+                        article,
+                    },
+                );
+                if let Some(d) = s.devices.last_mut() {
+                    d.text_props.push((pit::PUMP_WATCH_KEY, watch));
+                }
+                rung.relay(s, relay);
+            }
+            for (x, relay, symbol, lamp) in [
+                (
+                    x0 + 72.0,
+                    &hot,
+                    "iec/signalling/lamp_red",
+                    format!("H{}", 21 + i),
+                ),
+                (
+                    x0 + 96.0,
+                    &leak,
+                    "iec/signalling/lamp_amber",
+                    format!("H{}", 31 + i),
+                ),
+            ] {
+                Rung::start(s, page, x)
+                    .nc(s, pins, relay)
+                    .load(s, symbol, &lamp, ("X1", "X2"));
+            }
+            relay_device(s, &hot, &format!("Pump {pump} winding is cool"));
+            relay_device(s, &leak, &format!("Pump {pump} seal is dry"));
+            lamp_device(
+                s,
+                &format!("H{}", 21 + i),
+                &format!("Pump {pump} motor hot"),
+            );
+            warning_lamp_device(
+                s,
+                &format!("H{}", 31 + i),
+                &format!("Pump {pump} seal leaks"),
+            );
+        }
+    }
+}
+
 /// The alternation controller: supply, lead and lag calls and each pump's "not available" signal come in,
 /// one call relay per pump goes out.
-fn controller_page(s: &mut Draft, total: usize, pins: &mut Pins) {
+fn controller_page(s: &mut Draft, total: usize, monitoring: bool, pins: &mut Pins) {
     let page = s.page("Pump alternation controller");
     let page = page.as_str();
     const BOX_X: f64 = 296.0;
@@ -893,10 +1022,11 @@ fn controller_page(s: &mut Draft, total: usize, pins: &mut Pins) {
     }
     // A pump is not available when its breaker has tripped (97-98, the trip signal: a 13-14
     // contact would be closed while the pump may run) or its selector is not on automatic (the
-    // selector's break contact 11-12). The two are in parallel.
+    // selector's break contact 11-12). The two are in parallel, with the break contact of the
+    // temperature relay beside them when the pumps have one.
     for i in 0..total {
         let m = i + 3;
-        let x = 120.0 + 48.0 * i as f64;
+        let x = 120.0 + if monitoring { 72.0 } else { 48.0 } * i as f64;
         let y = 80.0 + 6.0 * m as f64;
         let px = BOX_X + STEP * m as f64;
         let f = s.feed(page, "+24V", (x, 24.0), false);
@@ -917,9 +1047,27 @@ fn controller_page(s: &mut Draft, total: usize, pins: &mut Pins) {
         let bottom = s.junction(page, (x, 64.0));
         w(s, &format!("{f}:1"), &top, &[]);
         w(s, &top, &format!("{trip}:97"), &[]);
-        w(s, &top, &format!("{off}:{o1}"), &[(x + 24.0, 36.0)]);
-        w(s, &format!("{trip}:98"), &bottom, &[]);
-        w(s, &format!("{off}:{o2}"), &bottom, &[(x + 24.0, 64.0)]);
+        let beside = x + 24.0;
+        if monitoring {
+            w(s, &format!("{trip}:98"), &bottom, &[]);
+            // The contact of the temperature relay hangs on the same two lines, one step further.
+            let relay = temperature_relay(i);
+            let (h1, h2) = pins.nc(&relay);
+            let far = beside + 24.0;
+            let hot = s.sym(page, "iec/contacts/nc", (far, 40.0), s.tag(&relay));
+            for (from, tee_y, off_pin, hot_pin) in
+                [(&top, 36.0, &o1, &h1), (&bottom, 64.0, &o2, &h2)]
+            {
+                let tee = s.junction(page, (beside, tee_y));
+                w(s, from, &tee, &[]);
+                w(s, &tee, &format!("{off}:{off_pin}"), &[]);
+                w(s, &tee, &format!("{hot}:{hot_pin}"), &[(far, tee_y)]);
+            }
+        } else {
+            w(s, &top, &format!("{off}:{o1}"), &[(beside, 36.0)]);
+            w(s, &format!("{trip}:98"), &bottom, &[]);
+            w(s, &format!("{off}:{o2}"), &bottom, &[(beside, 64.0)]);
+        }
         w(
             s,
             &bottom,
