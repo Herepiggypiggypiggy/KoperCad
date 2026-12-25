@@ -28,6 +28,16 @@ pub(in crate::app) mod busbar;
 pub(in crate::app) mod energy;
 pub(in crate::app) mod mechanical;
 
+/// The line that names the check behind the suggested section.
+fn decided_text(entry: &calc_view::CircuitEntry) -> Option<String> {
+    let (below, failed) = entry.decided_by.as_ref()?;
+    Some(format!(
+        "Decided by {}: {} mm² would still fail it",
+        failed.join(" and ").to_lowercase(),
+        amount(*below)
+    ))
+}
+
 #[cfg(test)]
 mod window_tests;
 #[cfg(test)]
@@ -226,6 +236,9 @@ pub(super) fn sheet_text(sheet: &CalcSheet) -> String {
                 match c.smallest_section_mm2 {
                     Some(Some(s)) => {
                         let _ = writeln!(out, "  Smallest passing section: {} mm²", amount(s));
+                        if let Some(why) = decided_text(c) {
+                            let _ = writeln!(out, "  {why}");
+                        }
                     }
                     Some(None) => out.push_str(
                         "  No listed section passes: change the device, the length or the method\n",
@@ -621,6 +634,9 @@ fn circuit_body(ui: &mut egui::Ui, entry: &CircuitEntry, go: &mut Option<Vec<Any
                     );
                     badge(ui, Model::Ampacity);
                 });
+                if let Some(why) = decided_text(entry) {
+                    ui.weak(why);
+                }
             }
             (Some(None), _) => {
                 ui.colored_label(
@@ -1033,6 +1049,7 @@ mod tests {
             missing: missing.iter().map(|m| (*m).to_owned()).collect(),
             report: None,
             smallest_section_mm2: None,
+            decided_by: None,
             section_mm2: None,
         }
     }

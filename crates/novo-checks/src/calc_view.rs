@@ -21,7 +21,8 @@ use crate::Context;
 use crate::calc::Insulation;
 use crate::calc::cable::Method;
 use crate::calc::circuit::{
-    CableData, CircuitDesign, CircuitReport, Device, evaluate, smallest_passing_section,
+    CableData, CircuitDesign, CircuitReport, Device, deciding_checks, evaluate,
+    smallest_passing_section,
 };
 use crate::calc::curves::{Characteristic, McbCurve};
 use crate::calc::drop::{DEFAULT_LIMIT_PERCENT, Supply};
@@ -84,6 +85,8 @@ pub struct CircuitEntry {
     /// The smallest listed section that passes everything, when the circuit
     /// fails. `Some(None)` when no listed section does.
     pub smallest_section_mm2: Option<Option<f64>>,
+    /// What set that size: the next smaller section and the checks it fails.
+    pub decided_by: Option<(f64, Vec<&'static str>)>,
     pub section_mm2: Option<f64>,
 }
 
@@ -306,6 +309,7 @@ fn circuit_entry(
         missing: Vec::new(),
         report: None,
         smallest_section_mm2: None,
+        decided_by: None,
         section_mm2: None,
     };
     let wires: BTreeSet<WireId> = cx
@@ -493,6 +497,9 @@ fn circuit_entry(
             .has_failure()
             .then(|| smallest_passing_section(network, network.root(), &design, tables))
             .map(|r| r.map(|(s, _)| s));
+        let decided_by = smallest
+            .flatten()
+            .and_then(|s| deciding_checks(network, network.root(), &design, tables, s));
         let candidate = CircuitEntry {
             wire: Some(wire.id),
             wire_label: wire
@@ -502,6 +509,7 @@ fn circuit_entry(
                 .map_or_else(|| "unnumbered wire".to_owned(), |n| format!("wire {n}")),
             report: Some(report),
             smallest_section_mm2: smallest,
+            decided_by,
             section_mm2: Some(section),
             ..entry.clone()
         };
