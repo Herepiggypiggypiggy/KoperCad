@@ -212,6 +212,20 @@ impl NovoApp {
             });
     }
 
+    /// How big the open project is, for a slow-frame line: a slow view on a
+    /// small project is another problem than on a large one. Names nothing.
+    fn project_size(&self) -> String {
+        let Some(document) = self.backend.document() else {
+            return String::new();
+        };
+        let project = document.project();
+        format!(
+            "; project of {} pages and {} symbols",
+            project.pages().count(),
+            project.symbols().count()
+        )
+    }
+
     /// Counts the UI pass that took `took`.
     pub(crate) fn note_frame(&mut self, took: Duration) {
         let view = self.frame_view();
@@ -221,7 +235,7 @@ impl NovoApp {
         if let Ok(mut log) = LOG.lock()
             && let Some(line) = log.note(view, took, Instant::now())
         {
-            log::warn!("{line}");
+            log::warn!("{line}{}", self.project_size());
         }
     }
 }
@@ -292,5 +306,17 @@ mod tests {
             log.summary(),
             "Slow frames in Reports: 1 over 50 ms, worst 200 ms\n"
         );
+    }
+
+    #[test]
+    fn the_size_of_the_project_is_counts_only() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = crate::app::gate1_tests::Drive::new(&dir.path().join("untitled"));
+        assert_eq!(d.app.project_size(), "");
+        d.app.open_example();
+        d.frame();
+        let size = d.app.project_size();
+        assert!(size.starts_with("; project of "), "{size}");
+        assert!(size.ends_with(" symbols"), "{size}");
     }
 }
