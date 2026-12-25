@@ -388,6 +388,14 @@ impl NovoApp {
         }
     }
 
+    /// `text` and, in brackets, the command's key when it has one.
+    pub(super) fn with_key(&self, text: &str, command: &str) -> String {
+        match self.wb.keymap.shortcut_text(command) {
+            Some(key) => format!("{text} ({key})"),
+            None => text.to_owned(),
+        }
+    }
+
     /// The key shown beside a command: the keymap's first chord, else the
     /// action's own shortcut.
     pub(super) fn command_shortcut_text(&self, ctx: &egui::Context, id: &str) -> Option<String> {
@@ -403,6 +411,14 @@ impl NovoApp {
 mod tests {
     use super::*;
     use crate::app::gate1_tests::Drive;
+
+    #[test]
+    fn a_hint_carries_the_key_the_keymap_has() {
+        let dir = tempfile::tempdir().unwrap();
+        let d = Drive::new(&dir.path().join("untitled"));
+        assert_eq!(d.app.with_key("Live", "sim.live"), "Live (Shift+L)");
+        assert_eq!(d.app.with_key("Live", "no.such"), "Live");
+    }
 
     #[test]
     fn a_menu_pick_runs_the_command() {

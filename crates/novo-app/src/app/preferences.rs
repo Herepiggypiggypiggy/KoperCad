@@ -11,6 +11,14 @@ use crate::settings::{XrefFade, XrefView};
 
 impl NovoApp {
     pub(super) fn preferences_dialog(&mut self, ctx: &egui::Context) {
+        let status_bar_help = self.with_key(
+            "The line at the bottom with the hint, selection, cursor and saved state. Focus mode hides it for a moment",
+            "view.focus",
+        );
+        let references_help = self.with_key(
+            "Overlap fades only the ones that sit on a wire, a symbol or text they cannot move away from. Faded fades all of them. Hidden removes them from the screen. The ones of the selected or hovered symbol stay clear, and the PDF always prints them in full. The key steps through the four",
+            "view.toggle_references",
+        );
         if !self.wb.shell.preferences {
             return;
         }
@@ -139,7 +147,7 @@ impl NovoApp {
                     choice(
                         ui,
                         "Status bar",
-                        "The line at the bottom with the hint, selection, cursor and saved state. Focus mode (Ctrl+Shift+F) hides it for a moment.",
+                        &status_bar_help,
                         &mut status_bar,
                         &[(true, "Shown"), (false, "Hidden")],
                     );
@@ -230,7 +238,7 @@ impl NovoApp {
                     choice(
                         ui,
                         "Cross references on screen",
-                        "Overlap fades only the ones that sit on a wire, a symbol or text they cannot move away from. Faded fades all of them. Hidden removes them from the screen. The ones of the selected or hovered symbol stay clear, and the PDF always prints them in full. Shift+X steps through the four.",
+                        &references_help,
                         &mut xref_view,
                         &[
                             (XrefView::Full, "Full"),

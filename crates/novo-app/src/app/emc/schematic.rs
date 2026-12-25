@@ -326,6 +326,10 @@ impl NovoApp {
 
     /// Paints the net class overlay over the schematic and shows its panel.
     pub(in crate::app) fn emc_schematic(&mut self, ctx: &egui::Context, canvas: egui::Rect) {
+        let live_note = self.with_key(
+            "The live view is on and colours the wires by potential. Switch it off to see the classes",
+            "sim.live",
+        );
         if !self.wb.emc_sch.on {
             return;
         }
@@ -478,7 +482,7 @@ impl NovoApp {
                 ui.label(egui::RichText::new("Live view is on").small().color(pal.warning));
                 crate::app::window_help::add(
                     ui.ctx(),
-                    "The live view is on and colours the wires by potential. Switch it off (Shift+L) to see the classes.",
+                    live_note.clone(),
                 );
             }
             if total == 0 {

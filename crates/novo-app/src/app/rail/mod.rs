@@ -696,6 +696,12 @@ pub(super) fn picture_of(id: &str) -> Option<Picture> {
         "cabinet.rails" => pictures::rails,
         "view.3d_measure" => pictures::measure,
         "view.3d_section" => pictures::section,
+        "draw.text" => pictures::text,
+        "xref.link" => pictures::link,
+        "view.3d_move" => pictures::move_item,
+        "rail.align" => pictures::align,
+        "heat.toggle" => pictures::heat,
+        "sim.live" => pictures::live,
         _ => return None,
     })
 }

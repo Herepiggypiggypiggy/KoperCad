@@ -45,6 +45,14 @@ pub(super) enum DrawerAction {
     Close,
 }
 
+/// The cable list, built once per revision: it reads every cable's screen,
+/// which took a quarter of a second a frame on a large project.
+pub(super) struct CableList(pub(super) Vec<novo_cables::OverviewRow>);
+
+pub(super) fn cable_list(project: &Project) -> std::sync::Arc<CableList> {
+    project.derived(|p| CableList(novo_cables::overview(p)))
+}
+
 /// One row of the Devices tab.
 struct DeviceRow {
     id: u64,
@@ -125,8 +133,13 @@ impl NovoApp {
                         (Drawer::Cables, "Cables"),
                         (Drawer::Devices, "Devices"),
                     ] {
-                        let response = ui.selectable_label(tab == t, label);
                         let name = label.to_lowercase();
+                        let response = super::tips::rich(
+                            &self.wb.keymap,
+                            label,
+                            &format!("view.{name}_drawer"),
+                        )
+                        .show(ui.selectable_label(tab == t, label));
                         spots.push((
                             format!("drawer.{name}.tab"),
                             response.rect,
@@ -435,7 +448,8 @@ fn cables_tab(
     flags: &novo_flags::FlagStore,
     actions: &mut Vec<DrawerAction>,
 ) {
-    let overview = novo_cables::overview(project);
+    let list = cable_list(project);
+    let overview = &list.0;
     let proposed = proposals.len();
     if overview.is_empty() {
         // Scrolls like the table below: a long list of proposals must not grow
@@ -480,7 +494,7 @@ fn cables_tab(
                         ui.small(head);
                     }
                     ui.end_row();
-                    for row in &overview {
+                    for row in overview {
                         let label = ui.selectable_label(row.cable == shown, &row.tag);
                         actions.push(DrawerAction::NoteRow(
                             "cable.list",
@@ -755,5 +769,46 @@ mod tests {
         let cab = rows.iter().find(|r| r.tag == "+CAB-K1").unwrap();
         assert_eq!(cab.location, "+CAB");
         assert!(rows.iter().all(|r| r.place.is_none()), "nothing drawn");
+    }
+}
+
+#[cfg(test)]
+mod cable_list_tests {
+    use super::cable_list;
+    use crate::app::gate1_tests::Drive;
+
+    #[test]
+    fn the_cable_list_is_built_once_and_again_after_an_edit() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        d.app.open_example();
+        d.frame();
+        let doc = d.app.backend.document_mut().unwrap();
+        let first = cable_list(doc.project());
+        assert!(std::sync::Arc::ptr_eq(&first, &cable_list(doc.project())));
+        assert_eq!(first.0, novo_cables::overview(doc.project()));
+        doc.transact("Note", |tx| {
+            tx.add_structure(novo_core::DeviceTag::parse("+NEW")?, "New", true)?;
+            Ok(())
+        })
+        .unwrap();
+        assert!(!std::sync::Arc::ptr_eq(&first, &cable_list(doc.project())));
+    }
+}
+
+#[cfg(test)]
+mod tab_tip_tests {
+    #[test]
+    fn every_drawer_tab_names_a_command_with_a_key() {
+        let keymap = novo_workflow::keymap::Keymap::workflow();
+        for tab in [
+            crate::app::workbench::Drawer::Terminals,
+            crate::app::workbench::Drawer::Cables,
+            crate::app::workbench::Drawer::Devices,
+        ] {
+            let id = format!("view.{}_drawer", super::drawer_name(tab));
+            assert!(novo_workflow::commands::is_known(&id), "{id}");
+            assert!(keymap.shortcut_text(&id).is_some(), "{id}");
+        }
     }
 }
