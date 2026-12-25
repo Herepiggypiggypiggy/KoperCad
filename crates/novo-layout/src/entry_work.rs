@@ -411,6 +411,10 @@ pub fn drill_rows(
             }
         }
     }
+    problems.extend(crate::entry_space::overhangs(
+        &layout.entry_plates,
+        &layout.entries,
+    ));
 }
 
 /// Punched holes of a plate not taken by an entry, `(size, free)`; negative when entries of
