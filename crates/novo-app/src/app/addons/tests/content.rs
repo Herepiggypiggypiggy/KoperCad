@@ -1079,6 +1079,213 @@ fn the_analog_loop_wizard_draws_the_loops_and_reports_their_budget() {
 }
 
 #[test]
+fn a_lineup_project_adds_the_lineup_documents_to_the_handover_package() {
+    let (mut d, dir) = drive_with_mcc_kit();
+    let mut pumps = feeder("Pump", 3, 2.2, "drive");
+    pumps["section"] = json!("Pumps");
+    let mut params = std::collections::BTreeMap::new();
+    let mut fans = feeder("Fan", 2, 4.0, "dol");
+    fans["section"] = json!("Fans");
+    params.insert("feeders".to_owned(), json!([pumps, fans]));
+    d.app
+        .run_generator("generate.mcc_lineup", &params, "MCC lineup configurator");
+    d.frame();
+    let file = dir.path().join("Plant.novo");
+    assert!(d.app.save_to(&file));
+    d.frame();
+    let folder = dir.path().join("Plant handover");
+    assert!(d.app.export_handover_to(&folder).is_some());
+    let sheet = folder.join("13 Lineup documents.pdf");
+    assert!(sheet.exists(), "the lineup documents are in the package");
+    assert!(std::fs::read(&sheet).unwrap().starts_with(b"%PDF"));
+    // Two sections: the front elevation is in the package too.
+    let front = folder.join("14 Lineup front view.pdf");
+    assert!(front.exists(), "the front elevation is in the package");
+}
+
+#[test]
+fn rebalancing_proposes_a_balance_and_leaves_the_project_alone() {
+    let (mut d, dir) = drive_with_mcc_kit();
+    let none = std::collections::BTreeMap::new();
+    let mut mills = feeder("Mill", 4, 7.5, "drive");
+    mills["section"] = json!("A");
+    let mut pumps = feeder("Pump", 4, 2.2, "drive");
+    pumps["section"] = json!("B");
+    let mut params = std::collections::BTreeMap::new();
+    params.insert("feeders".to_owned(), json!([mills, pumps]));
+    d.app
+        .run_generator("generate.mcc_lineup", &params, "MCC lineup configurator");
+    d.frame();
+    let out = dir.path().join("out");
+    std::fs::create_dir_all(&out).unwrap();
+    d.app.set_output_folder(Some(out.clone()));
+    d.app
+        .run_generator("generate.mcc_lineup_rebalance", &none, "Rebalance");
+    d.frame();
+    let report = d.app.wb.addons.sizing_report.clone().expect("a report");
+    assert!(report.contains("A: 4 feeders 30.0 kW"), "{report}");
+    let files: Vec<_> = std::fs::read_dir(&out)
+        .unwrap()
+        .filter_map(|e| e.ok())
+        .map(|e| e.file_name().to_string_lossy().into_owned())
+        .collect();
+    assert!(
+        files.iter().any(|f| f.ends_with("rebalanced feeders.xlsx")),
+        "{files:?}"
+    );
+}
+
+#[test]
+fn the_cable_check_shows_its_report_without_a_project() {
+    let (mut d, _dir) = drive_with_crane_kit();
+    let mut params = std::collections::BTreeMap::new();
+    params.insert("carrier".to_owned(), json!("reel"));
+    params.insert("travel_m".to_owned(), json!(100));
+    params.insert("current_a".to_owned(), json!(20));
+    d.app
+        .run_generator("generate.crane_cable_run", &params, "Cable check");
+    d.frame();
+    let report = d
+        .app
+        .wb
+        .addons
+        .sizing_report
+        .clone()
+        .expect("the report is up");
+    assert!(report.contains("Carrier: cable reel"), "{report}");
+    assert!(
+        report.contains("Verdict: the drop stays within the limits"),
+        "{report}"
+    );
+    assert_eq!(
+        d.app.wb.addons.sizing_title,
+        Some("Cable reel and festoon check")
+    );
+}
+
+#[test]
+fn the_brake_check_shows_its_report_without_a_project() {
+    let (mut d, _dir) = drive_with_crane_kit();
+    let mut params = std::collections::BTreeMap::new();
+    params.insert("load_kg".to_owned(), json!(5000));
+    params.insert("speed_m_s".to_owned(), json!(0.13));
+    params.insert("stops_per_hour".to_owned(), json!(60));
+    params.insert("rating_w".to_owned(), json!(500));
+    d.app
+        .run_generator("generate.crane_brake_cycle", &params, "Brake check");
+    d.frame();
+    let report = d
+        .app
+        .wb
+        .addons
+        .sizing_report
+        .clone()
+        .expect("the report is up");
+    assert!(report.contains("Energy per stop"), "{report}");
+    assert!(report.contains("within the rating"), "{report}");
+    assert_eq!(d.app.wb.addons.sizing_title, Some("Brake heat check"));
+}
+
+#[test]
+fn the_inspection_book_lists_what_is_overdue_first() {
+    let (mut d, _dir) = drive_with_crane_kit();
+    let mut params = std::collections::BTreeMap::new();
+    params.insert(
+        "rows".to_owned(),
+        json!([
+            {"part": "Rope", "interval": 365, "since": 100, "note": ""},
+            {"part": "Brake", "interval": 90, "since": 120, "note": "lining"},
+        ]),
+    );
+    d.app
+        .run_generator("generate.crane_inspection_book", &params, "Inspection book");
+    d.frame();
+    let report = d
+        .app
+        .wb
+        .addons
+        .sizing_report
+        .clone()
+        .expect("the report is up");
+    let brake = report
+        .find("Brake: OVERDUE by 30 days (lining)")
+        .expect(&report);
+    assert!(brake < report.find("Rope: ok").expect(&report));
+    assert_eq!(d.app.wb.addons.sizing_title, Some("Inspection book"));
+}
+
+#[test]
+fn the_load_spectrum_sheet_gives_the_mean_cube_and_names_no_class() {
+    let (mut d, _dir) = drive_with_crane_kit();
+    let mut params = std::collections::BTreeMap::new();
+    params.insert("rated_kg".to_owned(), json!(1000));
+    params.insert(
+        "rows".to_owned(),
+        json!([{"load": 1000, "count": 10}, {"load": 500, "count": 10}]),
+    );
+    d.app
+        .run_generator("generate.crane_load_spectrum", &params, "Load spectrum");
+    d.frame();
+    let report = d
+        .app
+        .wb
+        .addons
+        .sizing_report
+        .clone()
+        .expect("the report is up");
+    assert!(report.contains("Mean-cube factor: 0.56"), "{report}");
+    assert!(report.contains("Class: not judged"), "{report}");
+}
+
+#[test]
+fn the_runway_check_shows_its_report_without_a_project() {
+    let (mut d, _dir) = drive_with_crane_kit();
+    let none = std::collections::BTreeMap::new();
+    d.app
+        .run_generator("generate.crane_runway_clearance", &none, "Runway check");
+    d.frame();
+    let report = d
+        .app
+        .wb
+        .addons
+        .sizing_report
+        .clone()
+        .expect("the report is up");
+    assert!(
+        report.contains("stops in front of the end stop"),
+        "{report}"
+    );
+    assert_eq!(d.app.wb.addons.sizing_title, Some("Runway end clearance"));
+}
+
+#[test]
+fn the_anti_collision_check_shows_its_report_without_a_project() {
+    let (mut d, _dir) = drive_with_crane_kit();
+    let none = std::collections::BTreeMap::new();
+    d.app.run_generator(
+        "generate.crane_anti_collision",
+        &none,
+        "Anti-collision check",
+    );
+    d.frame();
+    let report = d
+        .app
+        .wb
+        .addons
+        .sizing_report
+        .clone()
+        .expect("the report is up");
+    assert!(
+        report.contains("both cranes stop before they touch"),
+        "{report}"
+    );
+    assert_eq!(
+        d.app.wb.addons.sizing_title,
+        Some("Anti-collision distance")
+    );
+}
+
+#[test]
 fn the_instrument_list_wizard_draws_data_sheets_and_loops() {
     let dir = tempfile::tempdir().unwrap();
     let mut d = Drive::new(&dir.path().join("untitled"));
@@ -1100,4 +1307,45 @@ fn the_instrument_list_wizard_draws_data_sheets_and_loops() {
     assert!(report.contains("2 instruments, 0 loops not OK"), "{report}");
     assert!(report.contains("tag,service,measured"), "{report}");
     assert_eq!(d.app.wb.addons.sizing_title, Some("Instrument list"));
+}
+
+#[test]
+fn a_refused_wizard_stays_open_and_names_the_bad_rows() {
+    use super::super::content::row_is_named;
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.frame();
+    let source = include_str!(
+        "../../../../../../addons/plc-kit/pack/data/wizards/configure-analog-loops.wizard.toml"
+    );
+    let wizard = novo_addons::kit_content::wizard::Wizard::parse(
+        source,
+        novo_addons::kit_content::generators::GENERATORS,
+    )
+    .unwrap();
+    let window = super::super::wizard_window::WizardWindow::new(
+        "PLC kit".into(),
+        "Loops".into(),
+        wizard,
+        Vec::new(),
+        Vec::new(),
+        &Default::default(),
+    );
+    let mut params = std::collections::BTreeMap::new();
+    let rows = json!([{"name": "PT1"}, {"name": "PT1"}, {"name": "PT10"}]);
+    params.insert("loops".to_owned(), rows.clone());
+    d.app.submit_wizard(window, &params);
+    d.frame();
+    let window = d.app.wb.addons.wizard.as_ref().expect("still open");
+    let why = window.refused.clone().expect("a reason");
+    assert!(why.contains("PT1"), "{why}");
+    let columns = &window
+        .wizard
+        .fields
+        .iter()
+        .find(|f| f.id == "loops")
+        .expect("the loop table")
+        .columns;
+    assert!(row_is_named(&why, columns, 0, &rows[0]));
+    assert!(!row_is_named(&why, columns, 2, &rows[2]), "PT10 is not PT1");
 }

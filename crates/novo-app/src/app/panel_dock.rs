@@ -623,6 +623,9 @@ const FORM_NEED_CAP_UNDER_LESSON: f32 = 360.0;
 /// the part a step sends the person to. The card keeps [`PINNED_MIN`] and scrolls the rest.
 const OPENED_NEED: f32 = 360.0;
 
+/// The pane name of the add-on kit wizard (`modal:` plus the id it is drawn with).
+const WIZARD_PANE: &str = "modal:addon_wizard";
+
 fn room_id(name: &str) -> egui::Id {
     egui::Id::new(("dock_room", name))
 }
@@ -658,8 +661,13 @@ fn stated_need(ctx: &egui::Context, name: &str) -> f32 {
     let newest_under_lesson = slot_of(ctx, "lesson_card").is_some()
         && (last_opened(ctx).as_deref() == Some(name)
             || lesson_focus(ctx).as_deref() == Some(name));
+    // A kit wizard just opened from Ctrl+K has its pages and Create to reach: it is the thing the
+    // person is doing now, so it is not squeezed to a strip beside Heat or the Inspector.
+    let wizard = name == WIZARD_PANE && last_opened(ctx).as_deref() == Some(name);
     let cap = if newest_under_lesson {
         FORM_NEED_CAP_UNDER_LESSON
+    } else if wizard {
+        OPENED_NEED
     } else {
         FORM_NEED_CAP
     };
@@ -671,7 +679,7 @@ fn stated_need(ctx: &egui::Context, name: &str) -> f32 {
     }
     // The form a step works in keeps a usable height even when its content is short at the
     // moment (a program box with two lines, a library with two rows).
-    let usable = if newest_under_lesson {
+    let usable = if newest_under_lesson || wizard {
         FORM_USABLE
     } else {
         0.0
@@ -1443,10 +1451,29 @@ fn resize_handle(
 /// window, resizable by its edge (a double click on the edge resets it).
 /// Call it once per frame, after the other side panels and drawers and
 /// before the canvas, so the canvas is what is left.
+#[cfg(test)]
 pub(super) fn spacers(ui: &mut egui::Ui) {
+    spacers_of(ui, None);
+}
+
+/// The side slots, shown before the bottom drawer so they keep the whole height beside it: a
+/// Learn card docked right is not cut to the strip above an open Terminals or Cables drawer.
+pub(super) fn spacers_sides(ui: &mut egui::Ui) {
+    spacers_of(ui, Some(true));
+}
+
+/// The bottom slot, after the drawer (the side slots came first, see [`spacers_sides`]).
+pub(super) fn spacers_bottom(ui: &mut egui::Ui) {
+    spacers_of(ui, Some(false));
+}
+
+fn spacers_of(ui: &mut egui::Ui, sides_only: Option<bool>) {
     let ctx = ui.ctx().clone();
     let pal = crate::theme::ui_palette();
     for slot in Slot::ALL {
+        if sides_only.is_some_and(|sides| sides != (slot != Slot::Bottom)) {
+            continue;
+        }
         // This pass's registrations are the next pass's "before".
         let now: Vec<String> = ctx.data_mut(|d| {
             d.get_temp_mut_or_default::<Vec<String>>(shown_id(slot, false))
@@ -1612,6 +1639,12 @@ pub(super) fn show_docked<R>(
                     needs[k] = needs[k].max(OPENED_NEED);
                 }
             }
+        } else if let Some(k) = order.iter().position(|n| n == WIZARD_PANE)
+            && keep == Some(k)
+        {
+            // No lesson card: a kit wizard just opened still gets the room it asks for.
+            raw[k].0 = raw[k].0.max(OPENED_NEED);
+            needs[k] = needs[k].max(OPENED_NEED);
         }
         let (items, auto) = pin_rule_keep(
             slot_area.height(),
