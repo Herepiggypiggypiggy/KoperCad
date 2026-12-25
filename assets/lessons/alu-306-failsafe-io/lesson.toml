@@ -70,6 +70,8 @@ how_nl = [
   "Klik op een lege plek op de pagina.",
   "Druk op {key:edit.escape} om de knop neer te leggen.",
 ]
+hints = ["A break contact is drawn closed: its symbol has its own name in the search."]
+hints_nl = ["Een verbreekcontact is gesloten getekend: het symbool heeft een eigen naam bij het zoeken."]
 expect = { count = { kind = "symbol", page = "Digital inputs: machine", symbol = "iec/operators/pushbutton_nc", at_least = 1 } }
 solve = [ { place = { symbol = "iec/operators/pushbutton_nc", page = "Digital inputs: machine", x = 248, y = 48 } } ]
 

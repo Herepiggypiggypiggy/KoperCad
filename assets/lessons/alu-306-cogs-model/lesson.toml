@@ -111,6 +111,8 @@ Zet het live-beeld aan. Het relais heeft op deze lege pagina geen voeding, dus d
 """
 how = ["Press {key:sim.live}."]
 how_nl = ["Druk op {key:sim.live}."]
+hints = ["The live view switch is also in the View menu."]
+hints_nl = ["De schakelaar voor het live-beeld staat ook in het menu View."]
 expect = { live = true }
 solve = [ { command = "sim.live" } ]
 
