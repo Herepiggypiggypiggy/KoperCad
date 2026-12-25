@@ -1451,6 +1451,20 @@ pub const GENERATORS: &[GeneratorSpec] = &[
                 },
             },
             ParamSpec {
+                name: "form",
+                kind: ParamKind::Choice {
+                    values: &["1", "2a", "2b", "3a", "3b", "4a", "4b"],
+                    default: "1",
+                },
+            },
+            ParamSpec {
+                name: "mounting",
+                kind: ParamKind::Choice {
+                    values: &["fixed", "plug-in", "withdrawable"],
+                    default: "fixed",
+                },
+            },
+            ParamSpec {
                 name: "feeders",
                 kind: ParamKind::Rows {
                     columns: &[

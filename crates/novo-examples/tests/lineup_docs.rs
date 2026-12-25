@@ -283,3 +283,47 @@ fn the_hall_feeders_give_the_fault_check_its_cables() {
     assert_eq!(f[0].cable_mm2, Some(1.5));
     assert_eq!(setting_max_a(&f[0].setting), Some(5.0));
 }
+
+#[test]
+fn the_form_of_separation_is_kept_with_the_answers_and_reported() {
+    use novo_examples::lineup::LineupConfig;
+    use novo_examples::lineup::separation::{Form, Mounting};
+    let rows = vec![row("Pump", 3, 2.2, "drive", "Pumps")];
+    let supply = novo_examples::lineup::SupplyInput {
+        id: "t".into(),
+        name: "T".into(),
+        plant: "=MCC".into(),
+        short_circuit_ka: 25.0,
+        diversity: 0.7,
+    };
+    let mut made = novo_examples::lineup::lineup_from_rows(&rows, &supply).unwrap();
+    // The default says nothing about separation.
+    assert_eq!(made.config.form, Form::F1);
+    assert!(!made.config.report(None).contains("Form of separation"));
+    made.config.form = Form::F2b;
+    made.config.mounting = Mounting::Withdrawable;
+    let pairs = made.config.to_pairs();
+    let back = LineupConfig::from_pairs(|k| {
+        pairs
+            .iter()
+            .find(|(key, _)| key == k)
+            .map(|(_, v)| v.clone())
+    })
+    .unwrap();
+    assert_eq!(back.form, Form::F2b);
+    assert_eq!(back.mounting, Mounting::Withdrawable);
+    let report = back.report(None);
+    assert!(report.contains("Form of separation 2b"), "{report}");
+    // Form 2 does not separate the units from each other: working with the section live is flagged.
+    assert!(report.contains("Attention"), "{report}");
+    // Answers kept before the form existed read as the plain default.
+    let old = LineupConfig::from_pairs(|k| {
+        pairs
+            .iter()
+            .filter(|(key, _)| key != "form" && key != "mounting")
+            .find(|(key, _)| key == k)
+            .map(|(_, v)| v.clone())
+    })
+    .unwrap();
+    assert_eq!(old.form, Form::F1);
+}
