@@ -74,6 +74,9 @@ pub struct PageScene {
     /// The colours of [`ModelStyle::wire_key`].
     pub(super) coloring: Option<WireColoring>,
     pub(super) title: Option<novo_symbols::title_block::TitleBlock>,
+    /// The colours and sizes it was given, and those with the project's own look.
+    base_style: ModelStyle,
+    look: DrawingLook,
     pub style: ModelStyle,
 }
 
@@ -126,6 +129,8 @@ impl PageScene {
             wire_texts: WireTexts::default(),
             coloring: None,
             title: None,
+            base_style: ModelStyle::default(),
+            look: DrawingLook::default(),
             style: ModelStyle::default(),
         };
         s.rebuild(project, art);
@@ -199,7 +204,7 @@ impl PageScene {
 
     /// Changes the colours and sizes and redraws every item.
     pub fn set_style(&mut self, style: ModelStyle, project: &Project, art: &dyn SymbolArt) {
-        self.style = style;
+        self.base_style = style;
         self.rebuild(project, art);
     }
 
@@ -248,6 +253,8 @@ impl PageScene {
         self.pin_leads.clear();
         self.strip_tag_slots.clear();
         self.strips_above.clear();
+        self.look = DrawingLook::of_project(project);
+        self.style = self.look.on(&self.base_style);
         self.language = DrawingLanguage::of_project(project);
         self.wire_texts = WireTexts::of_project(project);
         self.coloring = (self.style.wire_key).map(|key| WireColoring::of_project(project, key));
@@ -291,9 +298,10 @@ impl PageScene {
             return changed;
         }
         if changes.info {
-            // Another language touches every text of the page.
+            // Another language or size touches every text of the page.
             if DrawingLanguage::of_project(project) != self.language
                 || WireTexts::of_project(project) != self.wire_texts
+                || DrawingLook::of_project(project) != self.look
             {
                 self.rebuild(project, art);
                 return true;
@@ -577,7 +585,13 @@ impl PageScene {
         item.primitives = local
             .primitives
             .iter()
-            .map(|p| p.transformed(&place))
+            .map(|p| {
+                let mut p = p.transformed(&place);
+                if let Some(stroke) = &mut p.stroke {
+                    stroke.width *= self.look.symbol_lines;
+                }
+                p
+            })
             .collect();
         let (pins, plain): (Vec<Label>, Vec<Label>) = local
             .labels

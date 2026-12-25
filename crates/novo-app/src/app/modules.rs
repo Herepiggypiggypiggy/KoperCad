@@ -39,6 +39,7 @@ mod dialog_ui;
 mod dock;
 mod drawers;
 mod drawing_check;
+mod drawing_style;
 mod drill_cue;
 mod drive_run;
 mod drop_file;

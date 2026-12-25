@@ -322,6 +322,7 @@ pub const TABLE: &[Presentation] = &[
     ),
     row("file.practice", p(icons::KEYBOARD), "Try the fast keys"),
     row("project.languages", p(icons::TRANSLATE), "Report languages"),
+    row("project.drawing_style", p(icons::TEXT_T), "Drawing style"),
     row("project.wire_texts", p(icons::TEXT_T), "Texts on wires"),
     row("project.title_block", p(icons::SQUARES_FOUR), "Title block"),
     row("file.save", p(icons::FLOPPY_DISK), "Save"),

@@ -580,6 +580,7 @@ impl NovoApp {
             "check.risk" => self.toggle_risk(),
             "check.assembly" => self.toggle_assembly_doc(),
             "project.languages" => self.toggle_languages(),
+            "project.drawing_style" => self.toggle_drawing_style(),
             "project.wire_texts" => self.wb.project.wire_texts ^= true,
             "project.title_block" => self.toggle_title_block(),
             "check.next_problem" => self.step_problem(true),

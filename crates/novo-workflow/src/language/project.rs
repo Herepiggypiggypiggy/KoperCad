@@ -228,6 +228,11 @@ pub(super) const ENTRIES: &[Aliases] = &[
         ],
     ),
     nl(
+        "project.drawing_style",
+        &["tekenstijl"],
+        &["tekstgrootte", "lijndikte", "letterhoogte"],
+    ),
+    nl(
         "project.wire_texts",
         &["teksten op draden"],
         &["draadkleur", "doorsnede tonen", "gekleurde draden"],
