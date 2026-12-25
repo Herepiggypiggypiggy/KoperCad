@@ -1,0 +1,304 @@
+//! What the process windows share (Pump pit, Air unit, Filter plant): a process that the motors of the live view
+//! drive and whose level or temperature works the switches of the drawing.
+
+use std::collections::{BTreeMap, VecDeque};
+
+use eframe::egui;
+use novo_core::{Device, Project, SymbolId, Value};
+use novo_sim::{Direction, MotorRun, PoleState};
+
+use super::live::LiveView;
+use super::workbench::SimWindows;
+
+/// How much faster than the clock a process and the circuit can run.
+const FACTORS: [f64; 3] = [1.0, 10.0, 60.0];
+/// Longest step between two solutions of the circuit, s: a sped up timer is late by no more.
+const SOLVE_STEP_S: f64 = 1.0;
+/// The same while a PLC program scans: longer scans it would cut short.
+const SCAN_STEP_S: f64 = 0.1;
+
+/// The time factor of the process windows: one for all of them, because the circuit they share
+/// runs on it too.
+#[derive(Default)]
+pub(super) struct ProcessClock {
+    /// Index into [`FACTORS`].
+    factor: usize,
+}
+
+#[cfg(test)]
+impl ProcessClock {
+    pub fn set_factor_for_test(&mut self, factor: f64) {
+        self.factor = FACTORS.iter().position(|f| *f == factor).expect("offered");
+    }
+}
+
+/// Lets the open processes run for one frame, each step on the last solution, and returns the time
+/// the frame's own solution has to cover. `machine_runs`: a hoist or drive run steps the circuit
+/// itself, so the processes keep its clock.
+pub(super) fn advance(
+    windows: &mut SimWindows,
+    live: &mut LiveView,
+    project: &Project,
+    dt: f64,
+    machine_runs: bool,
+) -> f64 {
+    let idle = if machine_runs { 0.0 } else { dt };
+    if !(live.on
+        && (windows.pump_pit.runs() || windows.air_unit.runs() || windows.filter_plant.runs()))
+    {
+        return idle;
+    }
+    let factor = if machine_runs {
+        1.0
+    } else {
+        FACTORS[windows.process.factor.min(FACTORS.len() - 1)]
+    };
+    let longest = if live.plc.is_running() {
+        SCAN_STEP_S
+    } else {
+        SOLVE_STEP_S
+    };
+    // A frame that took long (a dialog, a slow disk) does not make the process jump.
+    let time = dt.clamp(0.0, 0.1) * factor;
+    let steps = (time / longest).ceil().max(1.0) as usize;
+    let step = time / steps as f64;
+    for i in 0..steps {
+        if i > 0 && !machine_runs {
+            live.solved(project, step);
+        }
+        super::pump_pit::advance(&mut windows.pump_pit, live, project, step);
+        super::air_unit::advance(&mut windows.air_unit, live, project, step);
+        super::filter_plant::advance(&mut windows.filter_plant, live, project, step);
+    }
+    if machine_runs { 0.0 } else { step }
+}
+
+/// Minutes of process time a trend shows.
+pub(super) const TREND_MIN: f64 = 30.0;
+/// A trend keeps a point per this many seconds of process time.
+const TREND_STEP_S: f64 = 5.0;
+
+/// A text property, trimmed.
+pub(super) fn text<'a>(properties: &'a BTreeMap<String, Value>, key: &str) -> Option<&'a str> {
+    match properties.get(key) {
+        Some(Value::Text(t)) => Some(t.trim()),
+        _ => None,
+    }
+}
+
+/// The short form of a tag (`-M11`), as the drawing prints it.
+pub(super) fn short(tag: &str) -> &str {
+    tag.rfind('-').map_or(tag, |i| &tag[i..])
+}
+
+/// The contacts of a device that the process works.
+pub(super) struct Sensor {
+    pub tag: String,
+    /// Symbol, group and whether the contact is closed at rest.
+    contacts: Vec<(SymbolId, usize, bool)>,
+}
+
+impl Sensor {
+    pub fn of(project: &Project, device: &Device, rest: &PoleState) -> Sensor {
+        Sensor {
+            tag: device.tag.to_string(),
+            contacts: project
+                .symbols_of_device(device.id)
+                .iter()
+                .flat_map(|s| (0..s.pass_through.len()).map(|g| (s.id, g, rest.is_closed(s.id, g))))
+                .collect(),
+        }
+    }
+
+    /// Puts its contacts in the position for "what it watches is the case".
+    pub fn hold(&self, live: &mut LiveView, held: bool) {
+        for (symbol, group, rest) in &self.contacts {
+            live.poles.set(*symbol, *group, *rest != held);
+        }
+    }
+}
+
+/// The switches of the project that a process works, in the order of what they watch.
+pub(super) fn sensors<W: Ord>(
+    project: &Project,
+    key: &str,
+    parse: fn(&str) -> Option<W>,
+) -> Vec<(W, Sensor)> {
+    let rest = novo_sim::rest_state(project);
+    let mut out: Vec<(W, Sensor)> = project
+        .devices()
+        .filter_map(|d| {
+            let watch = text(&d.properties, key).and_then(parse)?;
+            Some((watch, Sensor::of(project, d, &rest)))
+        })
+        .collect();
+    out.sort_by(|a, b| a.0.cmp(&b.0));
+    out
+}
+
+/// A motor, actuator or other load of the drawing that moves the process.
+pub(super) struct Part<D> {
+    pub drive: D,
+    symbol: SymbolId,
+    pub tag: String,
+    pub run: Option<MotorRun>,
+}
+
+/// The loads of the project that move a process, in the order of what they drive.
+pub(super) fn parts<D: Ord>(
+    project: &Project,
+    key: &str,
+    parse: fn(&str) -> Option<D>,
+    is_motor: fn(&D) -> bool,
+) -> Vec<Part<D>> {
+    let mut out: Vec<Part<D>> = project
+        .devices()
+        .filter_map(|d| {
+            let drive = text(&d.properties, key).and_then(parse)?;
+            let motor = is_motor(&drive);
+            let symbol = project
+                .symbols_of_device(d.id)
+                .into_iter()
+                .find(|s| novo_sim::is_motor(s) == motor && s.pins.len() >= 2)?;
+            Some(Part {
+                drive,
+                symbol: symbol.id,
+                tag: d.tag.to_string(),
+                run: None,
+            })
+        })
+        .collect();
+    out.sort_by(|a, b| a.drive.cmp(&b.drive));
+    out
+}
+
+impl<D> Part<D> {
+    /// Whether it has voltage in the last solution.
+    pub fn is_fed(&self, live: &LiveView, project: &Project) -> bool {
+        // The common and the command of an actuator are its outer pins.
+        let outer = project
+            .symbol(self.symbol)
+            .map_or(1, |s| s.pins.len().saturating_sub(1)) as u16;
+        live.is_fed(self.symbol, 0, outer)
+    }
+
+    /// Takes over how the motor runs, and gives its share of full speed.
+    pub fn motor(&mut self, motors: &BTreeMap<SymbolId, MotorRun>) -> f64 {
+        self.run = motors.get(&self.symbol).copied();
+        speed(self.run)
+    }
+}
+
+/// Share of full speed of a motor's machine. A fan or centrifugal pump that turns backwards moves
+/// next to nothing: taken as nothing.
+pub(super) fn speed(run: Option<MotorRun>) -> f64 {
+    match run {
+        Some(MotorRun::Running {
+            direction: Direction::Forward,
+            ..
+        }) => 1.0,
+        _ => 0.0,
+    }
+}
+
+/// The state of a motor in a word, and whether it is worth a warning.
+pub(super) fn motor_word(run: Option<MotorRun>) -> (&'static str, bool) {
+    match run {
+        Some(MotorRun::Running {
+            direction: Direction::Reverse,
+            ..
+        }) => ("runs backwards", true),
+        Some(MotorRun::Running { .. }) => ("runs", false),
+        Some(MotorRun::PhaseLoss) => ("lost a phase", true),
+        Some(MotorRun::Fault) => ("fault", true),
+        Some(MotorRun::Stopped) | None => ("off", false),
+    }
+}
+
+/// A value over process time.
+#[derive(Default)]
+pub(super) struct Trend(VecDeque<(f64, f64)>);
+
+impl Trend {
+    pub fn push(&mut self, time_s: f64, value: f64) {
+        if self
+            .0
+            .back()
+            .is_none_or(|(t, _)| time_s - t >= TREND_STEP_S)
+        {
+            self.0.push_back((time_s, value));
+            while self
+                .0
+                .front()
+                .is_some_and(|(t, _)| *t < time_s - TREND_MIN * 60.0)
+            {
+                self.0.pop_front();
+            }
+        }
+    }
+
+    pub fn clear(&mut self) {
+        self.0.clear();
+    }
+
+    #[cfg(test)]
+    pub fn values(&self) -> impl Iterator<Item = f64> + '_ {
+        self.0.iter().map(|(_, v)| *v)
+    }
+
+    /// The line up to `now` in `plot`, with `y` placing a value.
+    pub fn line(&self, now: (f64, f64), plot: egui::Rect, y: impl Fn(f64) -> f32) -> egui::Shape {
+        let to = now.0.max(TREND_MIN * 60.0);
+        let from = to - TREND_MIN * 60.0;
+        let points = self
+            .0
+            .iter()
+            .copied()
+            .chain([now])
+            .filter(|(t, _)| *t >= from)
+            .map(|(t, v)| {
+                let x = plot.left() + ((t - from) / (to - from)) as f32 * plot.width();
+                egui::pos2(x, y(v))
+            })
+            .collect();
+        egui::Shape::line(
+            points,
+            egui::Stroke::new(2.0, crate::theme::ui_palette().info),
+        )
+    }
+}
+
+/// The row that picks how fast the process runs.
+pub(super) fn factor_row(ui: &mut egui::Ui, what: &str, clock: &mut ProcessClock) {
+    ui.horizontal_wrapped(|ui| {
+        ui.label("Time");
+        for (i, f) in FACTORS.iter().enumerate() {
+            if ui
+                .selectable_label(clock.factor == i, format!("{f:.0}×"))
+                .on_hover_text(format!(
+                    "Speeds up the {what} and the relays, timers and programs of the drawing. Motor \
+protection keeps the clock."
+                ))
+                .clicked()
+            {
+                clock.factor = i;
+            }
+        }
+    });
+}
+
+/// The window of a process: it opens beside the live view's card, so the drawing it runs stays in
+/// view next to it, on the layer above the live marks (like the drive run).
+pub(super) fn window<'a>(
+    ctx: &egui::Context,
+    title: &str,
+    size: [f32; 2],
+    open: &'a mut bool,
+) -> super::panel::Dialog<'a> {
+    let width = super::panel::dialog_default_size(ctx, size).map_or(size[0], |s| s.x);
+    let right = super::panel_dock::right_strip_left(ctx).unwrap_or(ctx.content_rect().max.x);
+    super::panel::dialog(ctx, title, size)
+        .default_pos([(right - width - 8.0).max(0.0), 60.0])
+        .order(egui::Order::Foreground)
+        .open(super::panel::esc(ctx, open))
+}

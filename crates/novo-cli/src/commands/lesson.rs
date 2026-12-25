@@ -384,6 +384,16 @@ fn drift(id: Option<&str>, dir: &Path, out: &mut dyn Write) -> Result<i32, Failu
     }
 }
 
+/// The example `id` of the add-on whose lessons are in `dir` (`pack/data/lessons` beside
+/// `pack/data/examples`).
+fn kit_example(dir: &Path, id: &str) -> Result<novo_core::Project, String> {
+    let spec = dir.join("../examples").join(id);
+    let spec = novo_examples::spec::Spec::load(&spec).map_err(|e| e.to_string())?;
+    let mut doc = novo_core::Document::new(novo_core::Project::new(""));
+    novo_examples::build::build_spec(&mut doc, &spec).map_err(|e| e.to_string())?;
+    Ok(doc.project().clone())
+}
+
 /// The quality checks of every lesson in `dir` against the ratchet file.
 fn quality(
     dir: &Path,
@@ -416,7 +426,9 @@ fn quality(
             .map(|&id| {
                 let files = &files;
                 scope.spawn(move || {
-                    let project = base_project(&ProjectRef::Gallery(id.clone()), files).ok()?;
+                    let project = base_project(&ProjectRef::Gallery(id.clone()), files)
+                        .or_else(|_| kit_example(dir, id))
+                        .ok()?;
                     Some((format!("@example:{id}"), project.to_json()))
                 })
             })

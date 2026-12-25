@@ -1032,7 +1032,8 @@ fn table_fields(ui: &mut egui::Ui, spec: &mut TableSpec) {
 }
 
 fn preview(ui: &mut egui::Ui, st: &mut DesignerState, rendered: &Rendered) {
-    ui.horizontal(|ui| {
+    // Wraps: in a narrow window the data tick box was cut off.
+    ui.horizontal_wrapped(|ui| {
         ui.strong("Preview");
         let pages = rendered.pages.len().max(1);
         if ui
