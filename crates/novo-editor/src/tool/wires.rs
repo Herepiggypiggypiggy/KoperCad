@@ -72,6 +72,17 @@ impl Editor {
         true
     }
 
+    /// The pointer is on a pin or a junction, where a wire can start.
+    pub fn wire_target_is_a_node(&self) -> bool {
+        matches!(
+            self.target,
+            Some(Target::Endpoint(
+                Endpoint::Pin { .. } | Endpoint::Junction { .. },
+                _
+            ))
+        )
+    }
+
     /// The open end of a wire under `raw` (within `tolerance`), if any: the
     /// wire, whether it is the wire's `from` end, and where the cap is.
     pub fn open_end_at(

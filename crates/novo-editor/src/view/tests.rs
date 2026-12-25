@@ -863,6 +863,26 @@ fn a_drag_from_a_pin_connects_without_w() {
     assert!(!h.view.editor.tool_active());
 }
 
+/// B7-56: with the wire tool in hand a drag from pin to pin did nothing at all.
+#[test]
+fn a_drag_from_pin_to_pin_with_the_wire_tool_connects_and_keeps_the_tool() {
+    let mut h = Harness::new();
+    h.view.editor.auto_connect = false;
+    h.view.editor.begin_place("iec/coils/relay", None);
+    h.click(60.0, 60.0, egui::PointerButton::Primary);
+    h.click(140.0, 120.0, egui::PointerButton::Primary);
+    h.view.editor.leave_tool();
+    let a = pin_at(&h.doc, Point::new(60.0, 60.0), "A2");
+    let b = pin_at(&h.doc, Point::new(140.0, 120.0), "A1");
+    h.view.editor.begin_wire();
+    h.frame(Vec::new());
+    h.drag((a.x, a.y), (b.x, b.y));
+    assert_eq!(h.doc.project().wires().count(), 1);
+    assert!(h.view.editor.tool_active(), "the wire tool stays in hand");
+    assert!(!h.view.editor.line_in_progress());
+    assert!(h.view.canvas.selection.is_empty());
+}
+
 #[test]
 fn a_press_just_off_a_pin_starts_a_wire_and_does_not_box_select() {
     let mut h = Harness::new();
