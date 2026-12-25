@@ -94,6 +94,11 @@ pub(super) const ENTRIES: &[Aliases] = &[
         &["tekst toevoegen", "notitie", "opmerking"],
     ),
     nl(
+        "draw.picture",
+        &["afbeelding invoegen"],
+        &["foto", "logo", "plaatje"],
+    ),
+    nl(
         "draw.shape",
         &["kader", "kader tekenen"],
         &["lijn tekenen", "pijl", "rechthoek", "ellips"],

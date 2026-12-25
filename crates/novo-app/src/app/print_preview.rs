@@ -1053,6 +1053,7 @@ fn strip_thumb(
                     );
                 }
                 DrawOp::Label(_) => {}
+                DrawOp::Photo(p) => paint_photo(&thumb, p, &map),
             }
         }
     }
@@ -1193,6 +1194,7 @@ fn paint_paper(
         match op {
             DrawOp::Primitive(p) => paint_primitive(&sheet_painter, p, &map, scale * ppm, &ink),
             DrawOp::Label(l) => paint_label(&sheet_painter, l, &map, scale * ppm, &ink),
+            DrawOp::Photo(p) => paint_photo(&sheet_painter, p, &map),
         }
     }
     // The strip under the sheet, in paper millimetres.
@@ -1208,6 +1210,43 @@ fn paint_paper(
             egui::StrokeKind::Inside,
         );
     }
+}
+
+/// A picture on the page. Its pixels stay on the graphics card while a window shows it.
+pub(crate) fn paint_photo(
+    painter: &egui::Painter,
+    photo: &novo_canvas::Photo,
+    map: &dyn Fn(Vec2) -> Pos2,
+) {
+    /// The pictures seen lately, the last used at the end.
+    type Seen = Vec<(u64, Option<egui::TextureHandle>)>;
+    const MOST: usize = 12;
+    let id = egui::Id::new("print_preview_photos");
+    let mut seen: Seen = painter.ctx().data(|d| d.get_temp(id)).unwrap_or_default();
+    let known = seen.iter().position(|(key, _)| *key == photo.key);
+    let entry = match known {
+        Some(at) => seen.remove(at),
+        None => {
+            let texture = photo.pixels().map(|p| {
+                let size = [p.width as usize, p.height as usize];
+                let picture = egui::ColorImage::from_rgba_unmultiplied(size, &p.rgba);
+                painter
+                    .ctx()
+                    .load_texture("printed picture", picture, egui::TextureOptions::LINEAR)
+            });
+            (photo.key, texture)
+        }
+    };
+    if let Some(texture) = &entry.1 {
+        let area = Rect::from_min_max(map(photo.area.min), map(photo.area.max));
+        let whole = Rect::from_min_max(Pos2::ZERO, Pos2::new(1.0, 1.0));
+        painter.image(texture.id(), area, whole, novo_theme::paper::PAPER);
+    }
+    seen.push(entry);
+    if seen.len() > MOST {
+        seen.remove(0);
+    }
+    painter.ctx().data_mut(|d| d.insert_temp(id, seen));
 }
 
 fn stroke_of(

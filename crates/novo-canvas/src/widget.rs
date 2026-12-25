@@ -255,6 +255,10 @@ pub struct CanvasView {
     /// major width and the display scale (for tests and the scene dump).
     grid_dots_drawn: std::cell::Cell<Option<[f32; 3]>>,
     labels_drawn: Vec<crate::label_plan::DrawnLabel>,
+    /// The pictures of the page on the graphics card, by [`crate::Photo::key`]; `None` for one
+    /// that cannot be read.
+    #[cfg(feature = "model")]
+    photos: std::collections::HashMap<u64, Option<egui::TextureHandle>>,
     pub viewport: Viewport,
     pub grid: Grid,
     pub snap: SnapSettings,
@@ -520,6 +524,8 @@ impl CanvasView {
             id: NEXT_CANVAS_ID.fetch_add(1, Ordering::Relaxed),
             grid_dots_drawn: std::cell::Cell::new(None),
             labels_drawn: Vec::new(),
+            #[cfg(feature = "model")]
+            photos: std::collections::HashMap::new(),
             viewport: Viewport::default(),
             grid: Grid::default(),
             snap: SnapSettings::default(),
@@ -1135,6 +1141,8 @@ impl CanvasView {
                 rect,
                 CanvasCallback { id: self.id, frame },
             ));
+            #[cfg(feature = "model")]
+            self.paint_photos(ui, rect, scene);
             self.paint_labels(ui, rect, scene);
         } else {
             ui.painter().text(
@@ -1661,6 +1669,65 @@ impl CanvasView {
             note(at(*pos + Vec2::new(10.0, 6.0)), &text.join("\n"));
         }
         marks
+    }
+
+    /// The pictures on the page, and an outline around a selected one or one under the pointer.
+    #[cfg(feature = "model")]
+    fn paint_photos(&mut self, ui: &egui::Ui, rect: egui::Rect, scene: &Scene) {
+        let shown: Vec<(ItemId, &crate::Photo)> = scene
+            .iter()
+            .filter(|(_, item)| scene.layer(item.layer).is_none_or(|l| l.visible))
+            .filter_map(|(id, item)| Some((id, item.photo.as_ref()?)))
+            .collect();
+        self.photos
+            .retain(|key, _| shown.iter().any(|(_, p)| p.key == *key));
+        let painter = ui.painter_at(rect);
+        let at = |w: Vec2| {
+            let p = self.viewport.world_to_screen(w);
+            rect.min + egui::vec2(p.x, p.y)
+        };
+        for (id, photo) in shown {
+            let texture = self.photos.entry(photo.key).or_insert_with(|| {
+                let pixels = photo.pixels()?;
+                let size = [pixels.width as usize, pixels.height as usize];
+                let picture = egui::ColorImage::from_rgba_unmultiplied(size, &pixels.rgba);
+                let options = egui::TextureOptions::LINEAR
+                    .with_mipmap_mode(Some(egui::TextureFilter::Linear));
+                Some(ui.ctx().load_texture("page picture", picture, options))
+            });
+            let area = egui::Rect::from_min_max(at(photo.area.min), at(photo.area.max));
+            match texture {
+                Some(texture) => {
+                    let whole = egui::Rect::from_min_max(egui::Pos2::ZERO, egui::pos2(1.0, 1.0));
+                    painter.image(texture.id(), area, whole, egui::Color32::WHITE);
+                }
+                None => {
+                    let color = ui.visuals().weak_text_color();
+                    let stroke = egui::Stroke::new(1.0, color);
+                    painter.rect_stroke(area, 0.0, stroke, egui::StrokeKind::Inside);
+                    painter.text(
+                        area.center(),
+                        egui::Align2::CENTER_CENTER,
+                        "Picture cannot be read",
+                        egui::FontId::proportional(12.0),
+                        color,
+                    );
+                }
+            }
+            let around = if self.selection.contains(id) {
+                Some(self.style.selection.color)
+            } else if self.hovered == Some(id) {
+                Some(self.style.hover.color)
+            } else {
+                None
+            };
+            if let Some(color) = around {
+                let [r, g, b, a] = color.0;
+                let color = egui::Color32::from_rgba_unmultiplied(r, g, b, a);
+                let stroke = egui::Stroke::new(1.5, color);
+                painter.rect_stroke(area, 0.0, stroke, egui::StrokeKind::Outside);
+            }
+        }
     }
 
     fn paint_labels(&self, ui: &egui::Ui, rect: egui::Rect, scene: &Scene) {

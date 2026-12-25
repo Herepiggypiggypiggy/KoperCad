@@ -37,6 +37,7 @@ pub mod lineup;
 mod links;
 pub mod page_image;
 pub use inter::set_fallback_fonts;
+mod photo;
 mod picture;
 pub mod plate;
 pub mod print;
@@ -393,6 +394,8 @@ fn sheets_of<'a>(project: &Project, page: &'a Page, reports: &mut LiveReports) -
 pub enum DrawOp {
     Primitive(Primitive),
     Label(Label),
+    /// A picture on the page.
+    Photo(novo_canvas::Photo),
 }
 
 /// Where one of the options' cabinet pictures is placed on a sheet (mm).
@@ -526,6 +529,7 @@ pub fn draw_sheets(
                     Stroke::world(0.3, h.color),
                 )));
             }
+            ops.extend(item.photo.iter().cloned().map(DrawOp::Photo));
             ops.extend(item.labels.iter().cloned().map(DrawOp::Label));
         }
         if sheet.generated.is_none() {
@@ -780,6 +784,8 @@ pub fn export_pdf_with_reports(
     let mut inter_ids: std::collections::BTreeMap<usize, Ref> = std::collections::BTreeMap::new();
     // Helvetica-Bold, written only when a page uses it.
     let mut bold_id: Option<Ref> = None;
+    // The pictures drawn on the pages, each written once.
+    let mut photos: BTreeMap<u64, Option<(Ref, photo::PdfPhoto)>> = BTreeMap::new();
     let mut picture_ids: Vec<Option<Ref>> = vec![None; options.cabinet_pictures.len()];
     for (i, o) in out.iter().enumerate() {
         let (paper, placement) = match places.get(i) {
@@ -790,6 +796,7 @@ pub fn export_pdf_with_reports(
         let mut writer = draw::PageWriter::new(h, &mut inter);
         let mut annotations = Vec::new();
         let mut uses_picture: Option<usize> = None;
+        let mut page_photos: BTreeSet<u64> = BTreeSet::new();
         if let (Some(sheet), Some(place)) = (sheets.get(i), placement) {
             let printing = options.print.is_some();
             if printing {
@@ -799,6 +806,17 @@ pub fn export_pdf_with_reports(
                 match op {
                     DrawOp::Primitive(p) => writer.primitive(p),
                     DrawOp::Label(l) => writer.label(l),
+                    DrawOp::Photo(p) => {
+                        let photo = photos
+                            .entry(p.key)
+                            .or_insert_with(|| Some((alloc(), photo::PdfPhoto::read(p)?)));
+                        if photo.is_some() {
+                            let (min, size) = (p.area.min, p.area.size());
+                            let name = photo::name(p.key);
+                            writer.image(Name(name.as_bytes()), min.x, min.y, size.x, size.y);
+                            page_photos.insert(p.key);
+                        }
+                    }
                 }
             }
             if let Some(img) = sheet.image.filter(|i| i.picture < picture_ids.len()) {
@@ -862,11 +880,17 @@ pub fn export_pdf_with_reports(
             fonts.pair(Name(font::BOLD_NAME), id);
         }
         fonts.finish();
-        if let Some(n) = uses_picture {
-            let id = *picture_ids[n].get_or_insert_with(&mut alloc);
-            resources
-                .x_objects()
-                .pair(Name(picture_name(n).as_bytes()), id);
+        if uses_picture.is_some() || !page_photos.is_empty() {
+            let mut objects = resources.x_objects();
+            if let Some(n) = uses_picture {
+                let id = *picture_ids[n].get_or_insert_with(&mut alloc);
+                objects.pair(Name(picture_name(n).as_bytes()), id);
+            }
+            for key in &page_photos {
+                if let Some(Some((id, _))) = photos.get(key) {
+                    objects.pair(Name(photo::name(*key).as_bytes()), *id);
+                }
+            }
         }
         resources.finish();
         if !annotations.is_empty() {
@@ -890,6 +914,9 @@ pub fn export_pdf_with_reports(
         image.color_space().device_rgb();
         image.bits_per_component(8);
         image.finish();
+    }
+    for (id, photo) in photos.values().flatten() {
+        photo.write(&mut pdf, *id);
     }
     if let Some(id) = bold_id {
         pdf.type1_font(id)

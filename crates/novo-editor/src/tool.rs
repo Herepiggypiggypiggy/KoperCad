@@ -182,6 +182,32 @@ pub struct ShapeInHand {
     /// The look of the next shape; `to` is not read.
     pub look: novo_symbols::page_shape::PageShape,
     pub from: Option<Point>,
+    /// The picture to put in, for a shape of that kind.
+    pub picture: Option<PictureInHand>,
+}
+
+/// A picture file on its way to the page.
+#[derive(Debug, Clone, PartialEq)]
+pub struct PictureInHand {
+    /// The file as base64.
+    pub data: String,
+    /// Width over height; the picture keeps it.
+    pub aspect: f64,
+}
+
+impl ShapeInHand {
+    /// The shape from the first click to `to`.
+    pub fn drawn_to(&self, from: Point, to: Point) -> novo_symbols::page_shape::PageShape {
+        let to = to - from;
+        let mut shape = novo_symbols::page_shape::PageShape {
+            to: [to.x, to.y],
+            ..self.look.clone()
+        };
+        if let Some(picture) = &self.picture {
+            shape.keep_aspect(picture.aspect);
+        }
+        shape
+    }
 }
 
 /// Drawing a cable: a line over wires (DESIGN.md, C in the keys table and

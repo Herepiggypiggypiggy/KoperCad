@@ -180,7 +180,8 @@ words, size or look here.",
                     Some((id, shape)) => {
                         widgets::section_label(ui, "Selected");
                         let mut shape = shape.clone();
-                        let mut changed = look_ui(ui, &mut shape);
+                        let picture = shape.kind == ShapeKind::Picture;
+                        let mut changed = !picture && look_ui(ui, &mut shape);
                         ui.horizontal(|ui| {
                             let names = if shape.kind.encloses() {
                                 ["Width", "Height"]
@@ -199,6 +200,11 @@ words, size or look here.",
                                 if novo_theme::kit::number_committed(ui, &field) {
                                     let mut sized = shape.clone();
                                     sized.to[i] = mm;
+                                    if picture {
+                                        // The other side follows, or the picture gets out of shape.
+                                        let [x, y] = shape.to;
+                                        sized.to[1 - i] = shape.to[1 - i] * (mm / [x, y][i]).abs();
+                                    }
                                     if mm != shape.to[i] && !sized.is_tiny() {
                                         shape = sized;
                                         changed = true;
