@@ -199,6 +199,12 @@ struct Drag {
 }
 
 impl CabinetState {
+    /// The next frame fits the plate again.
+    pub(super) fn forget_fit(&mut self) {
+        self.fitted = None;
+        self.fit_state = None;
+    }
+
     /// The theme changed: the plate view and scene take the new colours
     /// (the scene is filled again every frame).
     pub(super) fn restyle(&mut self) {
@@ -910,6 +916,8 @@ impl NovoApp {
         {
             // Raised at the start of the next frame (the document is borrowed here).
             self.cabinet.went_back = true;
+            // "Placed 8 devices" is no longer true once they are back in the list.
+            self.cabinet.result = None;
         }
         self.cabinet.last_placed = Some(placed);
         let mut open_issues = false;
@@ -2399,6 +2407,8 @@ impl NovoApp {
                             under.filter(|w| Some(*w) != self.cabinet.picked_wire);
                     }
                 }
+                // The pointer is on a mark of the EMC view (ring, badge, bond).
+                let mut on_emc_mark = false;
                 if self.cabinet.emc.on
                     && let Some(s) = structure
                 {
@@ -2424,6 +2434,7 @@ impl NovoApp {
                             &self.cabinet.view.viewport,
                             &shown,
                             dark,
+                            &mut on_emc_mark,
                         );
                         if let Some(h) = picked {
                             self.cabinet.emc.selected =
@@ -2733,6 +2744,7 @@ impl NovoApp {
                 }
                 if let Some(id) = out.hovered.and_then(novo_canvas::cabinet::box_of)
                     && !drawn.hovered
+                    && !on_emc_mark
                 {
                     let flags = match structure {
                         Some(st) if !on_surface => {

@@ -240,8 +240,12 @@ impl PageScene {
             } else {
                 (Vec2::new(gap, 0.0), Anchor::CenterLeft)
             };
-            item.labels
-                .push(Label::new(p + off, name, self.style.tag_height).anchored(anchor));
+            item.labels.push(
+                Label::new(p + off, name, self.style.tag_height)
+                    .anchored(anchor)
+                    // The default label colour is black, unreadable on the dark sheet (PW-B-069).
+                    .colored(self.style.tag_color),
+            );
         }
         self.put(id.into(), item);
     }
