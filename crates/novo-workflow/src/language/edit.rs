@@ -59,6 +59,11 @@ pub(super) const ENTRIES: &[Aliases] = &[
         &["inbouwplaats", "locatie wijzigen", "kader"],
     ),
     nl(
+        "edit.pick_only",
+        &["kies alleen"],
+        &["selectiefilter", "alleen draden", "alleen teksten"],
+    ),
+    nl(
         "edit.select_like",
         &["selecteer hetzelfde"],
         &["zelfde symbool", "hele schakeling", "gelijke selecteren"],

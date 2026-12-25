@@ -554,6 +554,7 @@ pub const TABLE: &[Presentation] = &[
         p(icons::SELECTION_ALL),
         "Location frames",
     ),
+    row("edit.pick_only", p(icons::CURSOR), "Pick only"),
     row(
         "edit.select_like",
         p(icons::SELECTION_ALL),

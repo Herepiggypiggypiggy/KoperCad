@@ -8,6 +8,7 @@
 use eframe::egui;
 use novo_core::AnyId;
 use novo_editor::select_like::{Like, select_like};
+use novo_editor::view::pick_only::PickOnly;
 
 use super::{Level, NovoApp};
 
@@ -15,6 +16,9 @@ use super::{Level, NovoApp};
 /// another still starts from what was selected first.
 pub(crate) struct SelectLike {
     seeds: Vec<AnyId>,
+    /// Opened for the choice of what a click picks, which then stands on top: docked under
+    /// another pane on a small screen the window shows a few rows only.
+    picks_first: bool,
     /// What this window selected last; another selection than this is a new start.
     chosen: Vec<AnyId>,
     /// `(revision, page)` and the finds of every row.
@@ -46,6 +50,31 @@ fn words(like: Like) -> (&'static str, &'static str, &'static str) {
     }
 }
 
+const PICKS: [(PickOnly, &str, &str); 4] = [
+    (PickOnly::Everything, "everything", "Everything"),
+    (PickOnly::Symbols, "symbols", "Symbols"),
+    (PickOnly::Wires, "wires", "Wires"),
+    (PickOnly::Texts, "texts", "Texts"),
+];
+
+/// The word for what is picked while it is not everything.
+pub(super) fn picks_only(now: PickOnly) -> Option<&'static str> {
+    let (_, word, _) = PICKS.into_iter().find(|p| p.0 == now)?;
+    (now != PickOnly::Everything).then_some(word)
+}
+
+/// The choice of what a click or a box picks.
+fn pick_row(ui: &mut egui::Ui, picks: &mut PickOnly) {
+    ui.label("A click or a box picks").on_hover_text(
+        "The rest of the page stays in sight and cannot be selected or moved by accident. The \
+         status bar says so while it is on",
+    );
+    let mut at = PICKS.iter().position(|p| p.0 == *picks).unwrap_or(0);
+    if novo_theme::widgets::segmented(ui, &mut at, &PICKS.map(|p| p.2)) {
+        *picks = PICKS[at].0;
+    }
+}
+
 fn as_set(ids: &[AnyId]) -> std::collections::BTreeSet<AnyId> {
     ids.iter().copied().collect()
 }
@@ -72,8 +101,30 @@ impl NovoApp {
         self.wb.engineering.select_like = Some(SelectLike {
             chosen: seeds.clone(),
             seeds,
+            picks_first: false,
             found: None,
         });
+    }
+
+    /// The `edit.pick_only` command: `wires`, `texts`, `symbols` or `everything`. Without a word it
+    /// goes back to everything, or opens the window with the choice.
+    pub(super) fn set_pick_only(&mut self, argument: Option<&str>) {
+        let typed = argument.map(|a| a.trim().to_lowercase());
+        let named = PICKS
+            .iter()
+            .find(|(_, word, _)| typed.as_deref() == Some(*word));
+        match named {
+            Some((pick, ..)) => self.wb.engineering.pick_only = *pick,
+            None if self.wb.engineering.pick_only != PickOnly::Everything => {
+                self.wb.engineering.pick_only = PickOnly::Everything;
+            }
+            None => {
+                self.open_select_like(None);
+                if let Some(win) = &mut self.wb.engineering.select_like {
+                    win.picks_first = true;
+                }
+            }
+        }
     }
 
     fn select_found(&mut self, ids: &[AnyId]) {
@@ -108,6 +159,7 @@ impl NovoApp {
         }
         let mut open = true;
         let mut pick = None;
+        let picks = &mut self.wb.engineering.pick_only;
         super::panel::dialog(ctx, "Select the same", [280.0, 0.0])
             .open(super::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
@@ -116,6 +168,10 @@ impl NovoApp {
                     "Counts what is like the selected symbol, wire or text on this page. Press a \
 row to select all of it, then move, line up, delete or change it together.",
                 );
+                if win.picks_first {
+                    pick_row(ui, picks);
+                    ui.separator();
+                }
                 let found = win.found.as_ref().map_or(&[][..], |f| f.2.as_slice());
                 if found.is_empty() {
                     ui.weak("Select a symbol, a wire or a text on the drawing");
@@ -129,6 +185,10 @@ row to select all of it, then move, line up, delete or change it together.",
                     if ui.add(button).on_hover_text(hint).clicked() {
                         pick = Some(i);
                     }
+                }
+                if !win.picks_first {
+                    ui.separator();
+                    pick_row(ui, picks);
                 }
             });
         if let Some(ids) = pick.and_then(|i| Some(win.found.as_ref()?.2.get(i)?.1.clone())) {
@@ -172,5 +232,37 @@ mod tests {
         let mut both = vec![first.into(), second.into()];
         both.sort();
         assert_eq!(now, both);
+    }
+    #[test]
+    fn only_texts_are_picked_until_everything_is_again() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        let ctx = d.ctx.clone();
+        d.app.run(&ctx, Action::NewProject);
+        d.frame();
+        d.place("coil", 80.0, 48.0);
+        d.frame();
+        let at = novo_canvas::Vec2::new(80.0, 48.0);
+        let picked = |d: &mut Drive| d.app.canvas.schematic().unwrap().symbol_at(at).is_some();
+        assert!(picked(&mut d));
+        d.app.run_command(&ctx, "edit.pick_only", Some("texts"));
+        d.frame();
+        d.frame();
+        assert!(!picked(&mut d), "the coil stays out of it");
+        assert_eq!(
+            super::picks_only(d.app.wb.engineering.pick_only),
+            Some("texts")
+        );
+        d.app.run_command(&ctx, "edit.pick_only", None);
+        d.frame();
+        d.frame();
+        assert!(picked(&mut d));
+        assert_eq!(super::picks_only(d.app.wb.engineering.pick_only), None);
+        // Another project starts with everything.
+        d.app.run_command(&ctx, "edit.pick_only", Some("wires"));
+        d.app.close_project();
+        d.app.run(&ctx, Action::NewProject);
+        d.frame();
+        assert_eq!(super::picks_only(d.app.wb.engineering.pick_only), None);
     }
 }

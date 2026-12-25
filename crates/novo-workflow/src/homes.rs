@@ -222,6 +222,7 @@ pub const PANEL_BUTTONS: &[(&str, &[&str])] = &[
             "wire.join",
         ],
     ),
+    ("Select the same window", &["edit.pick_only"]),
     (
         "Terminal right-click menu",
         &[
