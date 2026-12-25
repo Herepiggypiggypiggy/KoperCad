@@ -568,6 +568,16 @@ impl Controller {
         &self.runtime
     }
 
+    /// An online change: `program` replaces the running one without a restart. Variables and
+    /// blocks of the same name and type keep their state (see [`Runtime::adopt`]); the mode,
+    /// forces, trend, breakpoints and the clock are untouched. The next scan runs the new program.
+    pub fn online_change(&mut self, program: Program) -> super::vm::Adopted {
+        let mut fresh = Runtime::new(program);
+        let report = fresh.adopt(&self.runtime);
+        self.runtime = fresh;
+        report
+    }
+
     /// For writing a variable from the watch table. The write is not recorded: replay a run that
     /// uses it and the states diverge, which is what a hand edit of program memory is.
     pub fn runtime_mut(&mut self) -> &mut Runtime {

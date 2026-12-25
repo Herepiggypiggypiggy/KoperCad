@@ -162,6 +162,8 @@ pub(crate) struct PlcRun {
     /// The program check of the text in the editor.
     check: super::check_ui::CheckUi,
     record: super::record_ui::RecordSel,
+    /// What the last online change carried over, for the line under the Run buttons.
+    change_note: Option<String>,
     /// The cross-reference of program and drawing.
     xref: super::xref_ui::XrefUi,
     /// The Training plant window (a plant in 3D run by a program).
@@ -284,6 +286,33 @@ impl PlcRun {
         self.map_revision = Some(project.revision());
     }
 
+    /// Online change: the edited text replaces the running program and the state carries over
+    /// (variables and blocks of the same name and type keep their values). Text that does not read
+    /// leaves the running program as it is and says why.
+    fn apply_change(&mut self, project: &Project, functions: &dyn novo_plc::Functions) {
+        if !self.running {
+            return;
+        }
+        let Some(looped) = self.looped.as_mut() else {
+            return;
+        };
+        let program = match Program::parse(&self.text) {
+            Ok(p) => p,
+            Err(e) => {
+                self.error = Some(format!("{e} (the running program is unchanged)"));
+                return;
+            }
+        };
+        self.error = None;
+        let report = looped.bench.controller_mut().online_change(program);
+        let index = PlcIndex::build(project, functions);
+        let (map, notes) = io_map(project, &index);
+        looped.bench.set_map(map);
+        self.notes = notes;
+        self.map_revision = Some(project.revision());
+        self.change_note = Some(format!("Changes applied: {}", report.summary()));
+    }
+
     /// Reads the text and starts it; `Err` is the message to show.
     fn run(&mut self, project: &Project, functions: &dyn novo_plc::Functions) {
         let program = match Program::parse(&self.text) {
@@ -298,6 +327,7 @@ impl PlcRun {
             }
         };
         self.error = None;
+        self.change_note = None;
         let index = PlcIndex::build(project, functions);
         let (map, notes) = io_map(project, &index);
         let bench = Bench::new(program, map);
@@ -534,6 +564,12 @@ impl NovoApp {
                         if again.clicked() {
                             action = Some(PlcAction::Run);
                         }
+                        let apply = ui
+                            .button("Apply changes")
+                            .on_hover_text("Replaces the running program with the edited text and keeps the values of the variables and blocks that are still there, like an online change on a CPU");
+                        if apply.clicked() {
+                            action = Some(PlcAction::Apply);
+                        }
                     } else {
                         let run = widgets::primary_button(ui, "▶ Run");
                         spots.push(("plc.run", run.rect, "Run", run.clicked()));
@@ -552,6 +588,9 @@ impl NovoApp {
                 ui.weak(
                     "Opening this window turns the live view on, so the drawing shows what the program drives. A contactor such as -K1 can show as pulled in before you press anything when the program or the drawing holds it in; the Live potentials list names the reason.",
                 );
+                if let Some(n) = &plc.change_note {
+                    ui.weak(n);
+                }
                 if let Some(e) = &plc.error {
                     note_row(
                         ui,
@@ -664,12 +703,26 @@ impl NovoApp {
                     self.learn_signal("plc_program_run");
                 }
             }
+            Some(PlcAction::Apply) => {
+                let (Some(doc), Some(view)) =
+                    (self.backend.document(), self.canvas.schematic_ref())
+                else {
+                    return;
+                };
+                let project = doc.project();
+                self.wb
+                    .live
+                    .plc
+                    .apply_change(project, view.editor.catalog.library());
+                self.wb.live.invalidate();
+            }
             None => {}
         }
     }
 }
 
 enum PlcAction {
+    Apply,
     Open,
     Save,
     ImportXml,

@@ -62,6 +62,48 @@ pub struct Reading {
     pub addressed: bool,
 }
 
+/// What an online change did to the state, see [`Runtime::adopt`].
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Adopted {
+    /// Variables and block instances whose value or state carried over.
+    pub kept: usize,
+    /// In the new program only: they start from their initial value.
+    pub added: Vec<String>,
+    /// In the old program only: their value is gone.
+    pub removed: Vec<String>,
+    /// Same name, different type: not carried over.
+    pub retyped: Vec<String>,
+}
+
+impl Adopted {
+    /// One line for the window.
+    pub fn summary(&self) -> String {
+        let list = |v: &[String]| {
+            let shown: Vec<&str> = v.iter().take(4).map(String::as_str).collect();
+            let more = v.len().saturating_sub(4);
+            if more > 0 {
+                format!("{} and {more} more", shown.join(", "))
+            } else {
+                shown.join(", ")
+            }
+        };
+        let mut s = format!("{} variable(s) kept", self.kept);
+        if !self.added.is_empty() {
+            s.push_str(&format!("; new: {}", list(&self.added)));
+        }
+        if !self.removed.is_empty() {
+            s.push_str(&format!("; removed: {}", list(&self.removed)));
+        }
+        if !self.retyped.is_empty() {
+            s.push_str(&format!(
+                "; type changed, restarted: {}",
+                list(&self.retyped)
+            ));
+        }
+        s
+    }
+}
+
 /// A program with its state: variables, block instances, the I/O image and
 /// the clock.
 #[derive(Debug, Clone)]
@@ -136,6 +178,65 @@ impl Runtime {
             scan_budget: SCAN_BUDGET,
             cover: None,
         }
+    }
+
+    /// Takes over the state of `old`, the runtime of the program this one replaces (an online
+    /// change): every variable and block instance of the same name and type keeps its value, the
+    /// I/O image, the clock, the scan count and the watchdog limits carry over. Ladder power-flow
+    /// probes start clear. What could not be carried is listed in the answer.
+    pub fn adopt(&mut self, old: &Runtime) -> Adopted {
+        let mut report = Adopted::default();
+        let by_name: BTreeMap<&str, usize> = old
+            .program
+            .vars
+            .iter()
+            .enumerate()
+            .map(|(i, d)| (d.name.as_str(), i))
+            .collect();
+        let mut used = vec![false; old.cells.len()];
+        for (i, decl) in self.program.vars.iter().enumerate() {
+            if decl.hidden {
+                if let Some(&j) = by_name.get(decl.name.as_str()) {
+                    used[j] = true;
+                    if let (Some(Cell::Val(t1, _)), Some(Cell::Val(t2, v))) =
+                        (self.cells.get(i), old.cells.get(j))
+                        && t1 == t2
+                    {
+                        self.cells[i] = Cell::Val(*t2, *v);
+                    }
+                }
+                continue;
+            }
+            let Some(&j) = by_name.get(decl.name.as_str()) else {
+                report.added.push(decl.name.clone());
+                continue;
+            };
+            used[j] = true;
+            match (&self.cells[i], &old.cells[j]) {
+                (Cell::Val(t1, _), Cell::Val(t2, v)) if t1 == t2 => {
+                    self.cells[i] = Cell::Val(*t2, *v);
+                    report.kept += 1;
+                }
+                (Cell::Block(b1), Cell::Block(b2)) if b1.kind == b2.kind => {
+                    self.cells[i] = Cell::Block(b2.clone());
+                    report.kept += 1;
+                }
+                _ => report.retyped.push(decl.name.clone()),
+            }
+        }
+        for (j, decl) in old.program.vars.iter().enumerate() {
+            if !used[j] && !decl.hidden {
+                report.removed.push(decl.name.clone());
+            }
+        }
+        self.inputs = old.inputs.clone();
+        self.outputs = old.outputs.clone();
+        self.memory = old.memory.clone();
+        self.now_us = old.now_us;
+        self.scans = old.scans;
+        self.loop_limit = old.loop_limit;
+        self.scan_budget = old.scan_budget;
+        report
     }
 
     /// Starts recording [`Coverage`] (from nothing); [`Runtime::coverage`] reads it.
