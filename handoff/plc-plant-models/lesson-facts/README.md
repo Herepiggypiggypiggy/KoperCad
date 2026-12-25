@@ -4,4 +4,4 @@ One sheet per plant: what it does, its I/O list, the normal sequence, the planta
 
 Where learners find a plant: Simulate > PLC program > "Training plants...", pick the tab, press Run plant. "Run on the drawing's PLC" binds the plant to the drawing's program instead of the sample program. Faults are planted in the section "Plant a fault" (PR 4070 for the faults of the newer plants, PR 4080 for the oven and the tank).
 
-Sheets so far (the three that suit learners best): `tank-and-pump.md`, `oven.md`, `car-park-barrier.md`. More follow: pick and place, bottle filler, neutralisation tank.
+Sheets: `tank-and-pump.md`, `oven.md`, `car-park-barrier.md` (first three, suit learners best), `pick-and-place.md`, `bottle-filler.md`, `neutralisation-tank.md`. Faults for the oven, tank, door, press, filler, car park and lift are in PR 4080.
