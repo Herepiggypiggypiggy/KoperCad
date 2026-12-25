@@ -494,7 +494,9 @@ fn page_tree(ui: &mut egui::Ui, window: &mut WizardWindow, preview: &Result<Prev
                     ui.label(
                         egui::RichText::new(format!("{:>3}", p.number)).color(pal.text_tertiary),
                     );
-                    ui.label(&p.title);
+                    // A narrow column shortens the title with dots, never cuts it mid letter.
+                    ui.add(egui::Label::new(&p.title).truncate())
+                        .on_hover_text(&p.title);
                 });
                 if row.clicked() {
                     picked = Some((p.number, p.project));
@@ -618,6 +620,9 @@ fn parts_list(ui: &mut egui::Ui, ws: &mut Workspace, project: usize, rows: &[Par
                                 .color(pal.text_secondary),
                         );
                     }
+                    // The choice starts its own line, so a narrow column cannot push it off the
+                    // window edge.
+                    ui.end_row();
                     let shown = match (&picked, &row.current) {
                         (Some((m, o)), _) => format!("{m} {o}"),
                         (None, Some(c)) => c.clone(),
