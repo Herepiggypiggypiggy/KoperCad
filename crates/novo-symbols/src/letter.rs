@@ -115,7 +115,7 @@ pub fn letter_code_with(function: &str, rules: LetterRules) -> Option<&'static s
         "switch" => "Q",
         "motor" => "M",
         "source" => "G",
-        "converter" | "transformer" => "T",
+        "converter" | "drive" | "transformer" => "T",
         "meter" | "signal" => "P",
         "sensor" => "B",
         // A radio receiver or pendant is an assembly of its own (81346-2 class A).
@@ -220,6 +220,7 @@ mod tests {
             ("controller.outputs", Some("A")),
             ("controller.pump", Some("A")),
             ("controller.filter", Some("A")),
+            ("drive.input.analog", Some("T")),
             ("converter.ac_dc", Some("T")),
             ("converter.ac_dc.dual", Some("T")),
             ("converter.charger", Some("T")),

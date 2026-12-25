@@ -304,6 +304,16 @@ fn picture(ui: &mut egui::Ui, b: &Bound) {
             },
         );
     }
+    if let Some(bar) = spec.setpoint_bar {
+        p.hline(plot.x_range(), y(bar), egui::Stroke::new(1.0, pal.info));
+        p.text(
+            egui::pos2(plot.right(), y(bar) - 1.0),
+            egui::Align2::RIGHT_BOTTOM,
+            format!("drives {bar:.1}"),
+            font.clone(),
+            pal.info,
+        );
+    }
     p.add(b.trend.line((set.time_s, set.pressure_bar), plot, y));
     p.text(
         egui::pos2(area.right(), rect.bottom() - 1.0),
@@ -323,6 +333,18 @@ fn picture(ui: &mut egui::Ui, b: &Bound) {
 fn results(ui: &mut egui::Ui, b: &Bound) {
     let pal = crate::theme::ui_palette();
     let set = &b.set;
+    if let Some(bar) = set.spec.setpoint_bar {
+        ui.label(if !b.pumps.iter().any(|p| p.is_fed()) {
+            format!("The drives hold {bar:.1} bar when a pump runs")
+        } else if set.filling {
+            "Hardly any water is used: the drives fill the vessel and stop".into()
+        } else {
+            format!(
+                "The drives hold {bar:.1} bar at {:.0} % speed",
+                set.drive_speed * 100.0
+            )
+        });
+    }
     ui.label(format!(
         "Used {:.1} m³/h · pumped {:.1} m³/h · after {} min",
         set.taken_m3h,
