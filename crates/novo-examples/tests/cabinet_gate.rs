@@ -166,7 +166,7 @@ fn a_box_with_a_smaller_one_that_works_is_still_too_empty() {
 }
 
 #[test]
-fn the_smallest_box_that_works_says_why_the_next_size_down_does_not() {
+fn a_cabinet_in_the_smallest_stock_box_is_told_so() {
     let (doc, cab) = example("estop-machine");
     let r = run(doc.project(), cab, &Rules::default());
     assert!(!codes(&r).contains(&"fill-low"), "{}", text(&r));
@@ -174,7 +174,7 @@ fn the_smallest_box_that_works_says_why_the_next_size_down_does_not() {
     let note = note.unwrap_or_else(|| panic!("{}", text(&r)));
     assert_eq!(note.level, Level::Info);
     assert!(
-        note.message.contains("smallest stock box that does") && note.message.contains("no room"),
+        note.message.contains("no smaller stock box"),
         "{}",
         note.message
     );
@@ -189,4 +189,18 @@ fn a_caller_that_cannot_wait_keeps_the_plain_finding() {
     };
     let r = run(doc.project(), cab, &rules);
     assert!(codes(&r).contains(&"fill-low"), "{}", text(&r));
+}
+
+#[test]
+fn the_hoist_with_its_buttons_on_the_door_is_in_the_smallest_box_that_works() {
+    let (doc, cab) = example("hoist-basic");
+    let r = run(doc.project(), cab, &Rules::default());
+    assert!(!codes(&r).contains(&"fill-low"), "{}", text(&r));
+    let note = r.findings.iter().find(|f| f.code == "fill-low-smallest");
+    let note = note.unwrap_or_else(|| panic!("{}", text(&r)));
+    assert!(
+        note.message.contains("300 x 400"),
+        "the next size down is named: {}",
+        note.message
+    );
 }
