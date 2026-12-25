@@ -4,15 +4,17 @@
 //! Workshop pack. One document with a cover (contents with page numbers,
 //! what is exact and what is an estimate, which files to print at 100 %),
 //! then the cabinet build order, the cut list, the ferrules, one tick sheet
-//! per schematic page (devices to fit, wires, tests) and the terminal strip
-//! plans. The parts are the existing reports; the cover and the circuit
+//! per schematic page (devices to fit, wires, tests), the terminal strip
+//! plans, the cable entry schedule and the weight and lifting sheet. The parts are the existing reports; the cover and the circuit
 //! sheets are `novo_reports::packet`.
 
 use std::path::{Path, PathBuf};
 
+use novo_reports::entry_schedule::EntrySchedule;
 use novo_reports::packet::{
     CoverLine, SIGNOFF_SIGN_KEY, circuit_sheets, cover, cover_notes, signoff_sheet,
 };
+use novo_reports::weight::WeightSheet;
 use novo_reports::{
     AssemblyChecklist, BenchCut, FerruleTable, Report, ReportOutput, TerminalDiagram,
     wire_cut_jobs_with,
@@ -28,6 +30,7 @@ pub(in crate::app) const PACKET_FILE: &str = "0 Bench packet.pdf";
 const DRAWING: &str = "Read from the drawing";
 const ROUTED: &str = "Wires from the drawing; how each length was found: see the notes";
 const TABLE: &str = "Planning values you can edit";
+const STRIPS_LINE: &str = "Terminal strip plans";
 
 /// Row height of the tick tables, mm.
 const ROW_MM: f64 = 8.0;
@@ -170,10 +173,43 @@ impl NovoApp {
         let strips = TerminalDiagram.generate(&project);
         if strips.sections.iter().any(|s| !s.rows.is_empty()) {
             parts.push(Part {
-                what: "Terminal strip plans",
+                what: STRIPS_LINE,
                 print: "A4, any printer",
                 basis: DRAWING,
                 report: strips,
+            });
+        }
+        // For wiring the cables in and for moving the finished cabinet. The cover has no room
+        // for more lines, so they are named on the terminal strip plans' line when there is one.
+        let extra: Vec<ReportOutput> = [
+            EntrySchedule.generate(&project),
+            WeightSheet.generate(&project),
+        ]
+        .into_iter()
+        .filter(|r| {
+            r.sections
+                .iter()
+                .any(|s| s.key != "none" && !s.rows.is_empty())
+        })
+        .collect();
+        let strips_line = parts
+            .iter_mut()
+            .find(|p| p.what == STRIPS_LINE)
+            .filter(|_| !extra.is_empty());
+        let named = strips_line.is_some();
+        if let Some(line) = strips_line {
+            line.what = "Terminal strips, cable entries, weight";
+        }
+        for (i, report) in extra.into_iter().enumerate() {
+            parts.push(Part {
+                what: if i == 0 && !named {
+                    "Cable entries and weight"
+                } else {
+                    ""
+                },
+                print: "A4, any printer",
+                basis: "Cabinet layout; see notes",
+                report,
             });
         }
         if let Some(signoff) = signoff_sheet(&project, &jobs) {
