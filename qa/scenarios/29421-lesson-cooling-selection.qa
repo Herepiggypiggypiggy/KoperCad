@@ -53,6 +53,9 @@ click_text "Auto"
 wait 2
 try click_text "Cancel"
 wait 8
+# The button sits below the fold of the Heat pane at 1366.
+try scroll_text "Cooling selection" -90
+wait 8
 click_anchor heat.selection.add
 wait 90
 shot 05-add-after

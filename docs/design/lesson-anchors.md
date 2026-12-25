@@ -391,6 +391,7 @@ For `expect = { signal = "name" }`; raised where a key does not pass through a c
 - `outline_renamed`
 - `place_opened`
 - `plc_program_run`
+- `plc_program_typed`
 - `problem_waived`
 - `proposal_accept`
 - `proposal_next`

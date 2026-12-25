@@ -77,6 +77,7 @@ pub(crate) const SIGNALS: &[&str] = &[
     "outline_renamed",
     "place_opened",
     "plc_program_run",
+    "plc_program_typed",
     "problem_waived",
     "proposal_accept",
     "proposal_next",

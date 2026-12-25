@@ -74,7 +74,7 @@ how_nl = [
 hints = ["Capitals matter for the words PROGRAM, VAR, AT, BOOL and END_VAR. The percent signs belong to the addresses."]
 hints_nl = ["Hoofdletters tellen bij de woorden PROGRAM, VAR, AT, BOOL en END_VAR. De procenttekens horen bij de adressen."]
 point = { ui = "plc.text" }
-expect = { clicked = "plc.text" }
+expect = { signal = "plc_program_typed" }
 solve = [ { ui_click = "plc.text" }, { type_text = "PROGRAM Jog VAR start AT %IX0.0 : BOOL; run AT %QX0.0 : BOOL; END_VAR run := start;" } ]
 
 [[step]]

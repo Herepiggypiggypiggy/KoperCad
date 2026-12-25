@@ -260,6 +260,7 @@ impl NovoApp {
         let mut open = true;
         let mut action = None::<PlcAction>;
         // Where the controls a lesson points at were drawn this frame.
+        let mut typed = false;
         let mut spots: Vec<(&str, egui::Rect, &str, bool)> = Vec::new();
         let plc = &mut self.wb.live.plc;
         crate::app::panel::dialog(ctx, "PLC program", [600.0, 700.0])
@@ -361,6 +362,9 @@ impl NovoApp {
                                 .hint_text("Structured Text or ladder; press Example to see both"),
                         );
                         spots.push(("plc.text", editor.rect, "Program text", editor.clicked()));
+                        // A lesson's "write the program" step is done when what was
+                        // typed reads as a program, not when the box was clicked.
+                        typed = editor.changed() && Program::parse(&plc.text).is_ok();
                     });
                 if let Some(looped) = plc.looped.as_mut().filter(|_| plc.running) {
                     cpu::sections(ui, &mut looped.bench, &mut plc.cpu);
@@ -369,6 +373,9 @@ impl NovoApp {
             });
         if !open {
             self.wb.live.plc.window = false;
+        }
+        if typed {
+            self.learn_signal("plc_program_typed");
         }
         for (id, rect, label, clicked) in spots {
             self.anchor_clicked(id, rect, label, clicked);
