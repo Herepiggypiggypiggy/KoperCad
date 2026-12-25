@@ -369,3 +369,25 @@ fn a_cancelled_import_does_not_tick_the_import_step() {
         );
     }
 }
+
+/// The export step of the variants lesson ticks on a real export: the PDF is written and the
+/// message names it (it did not before, so the step never ticked).
+#[test]
+fn a_real_variant_pdf_export_ticks_the_export_step() {
+    let mut lv = Lv::start("alu-315-variants");
+    skip_to(&mut lv, "export-variant");
+    // The two choices are saved by hand in the steps before, which Skip does not do.
+    lv.d.app
+        .backend
+        .document_mut()
+        .unwrap()
+        .transact("save", |tx| {
+            novo_workflow::options::save_variant(tx, "With fan", "")
+        })
+        .unwrap();
+    let out = tempfile::tempdir().unwrap();
+    lv.d.app.set_output_folder(Some(out.path().to_owned()));
+    lv.not_yet("export-variant");
+    lv.palette("export variant with fan");
+    lv.ticked("export-variant");
+}
