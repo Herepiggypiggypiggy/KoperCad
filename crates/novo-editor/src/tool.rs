@@ -39,6 +39,7 @@ use self::helpers::{
     part_at, pending_piece, picked_part_selected, pin_of, redundant_wire_reason, segments_touch,
 };
 
+pub use self::edits::Align;
 pub use self::helpers::*;
 
 /// Placing one symbol, over and over.

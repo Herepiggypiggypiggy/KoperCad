@@ -373,6 +373,25 @@ impl SchematicView {
                     }
                                     let fault_row = !menu.wires.is_empty() || menu.symbols > 0;
                     let mut rows = |ui: &mut egui::Ui| {
+                        if menu.symbols > 1 {
+                            ui.menu_button("Align", |ui| {
+                                ui.set_width(220.0);
+                                for (label, id) in [
+                                    ("Left", "edit.align_left"),
+                                    ("Centres across", "edit.align_centre"),
+                                    ("Right", "edit.align_right"),
+                                    ("Top", "edit.align_top"),
+                                    ("Middles", "edit.align_middle"),
+                                    ("Bottom", "edit.align_bottom"),
+                                    ("Space evenly across", "edit.distribute_across"),
+                                    ("Space evenly down", "edit.distribute_down"),
+                                ] {
+                                    if menu_row(ui, &self.shortcuts, label, id) {
+                                        chosen = Some(MenuChoice::Command(id));
+                                    }
+                                }
+                            });
+                        }
                         if menu.symbols > 0 && kit_row(ui, "Save as macro", None) {
                             chosen = Some(MenuChoice::Command("macro.save"));
                         }

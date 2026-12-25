@@ -117,6 +117,14 @@ CommandInfo { id: "edit.paste", label: "Paste", group: "Edit", keywords: ["smart
 CommandInfo { id: "edit.paste_keep_tags", label: "Paste, keep the original tags", group: "Edit", keywords: [], verbs: [], arguments: [], needs: Clipboard }
 CommandInfo { id: "edit.paste_in_place", label: "Paste in place", group: "Edit", keywords: ["same position"], verbs: [], arguments: [], needs: Clipboard }
 CommandInfo { id: "edit.snap_to_grid", label: "Snap to grid", group: "Edit", keywords: ["align", "off grid", "repair", "straighten", "dog leg", "misaligned"], verbs: [], arguments: [], needs: Page }
+CommandInfo { id: "edit.align_left", label: "Align left", group: "Edit", keywords: ["align", "line up", "arrange"], verbs: [], arguments: [], needs: Selection }
+CommandInfo { id: "edit.align_centre", label: "Align centres across", group: "Edit", keywords: ["align", "line up", "arrange"], verbs: [], arguments: [], needs: Selection }
+CommandInfo { id: "edit.align_right", label: "Align right", group: "Edit", keywords: ["align", "line up", "arrange"], verbs: [], arguments: [], needs: Selection }
+CommandInfo { id: "edit.align_top", label: "Align top", group: "Edit", keywords: ["align", "line up", "arrange"], verbs: [], arguments: [], needs: Selection }
+CommandInfo { id: "edit.align_middle", label: "Align middles", group: "Edit", keywords: ["align", "line up", "arrange"], verbs: [], arguments: [], needs: Selection }
+CommandInfo { id: "edit.align_bottom", label: "Align bottom", group: "Edit", keywords: ["align", "line up", "arrange"], verbs: [], arguments: [], needs: Selection }
+CommandInfo { id: "edit.distribute_across", label: "Space evenly across", group: "Edit", keywords: ["align", "line up", "distribute"], verbs: [], arguments: [], needs: Selection }
+CommandInfo { id: "edit.distribute_down", label: "Space evenly down", group: "Edit", keywords: ["align", "line up", "distribute"], verbs: [], arguments: [], needs: Selection }
 CommandInfo { id: "edit.duplicate", label: "Duplicate", group: "Edit", keywords: ["copy", "clone"], verbs: [], arguments: [], needs: Selection }
 CommandInfo { id: "macro.save", label: "Save selection as macro", group: "Edit", keywords: ["macro", "block", "reuse", "template", "library"], verbs: ["save macro"], arguments: [], needs: Selection }
 CommandInfo { id: "macro.place", label: "Place macro", group: "Edit", keywords: ["macro", "block", "insert", "starter", "library"], verbs: ["place macro", "macro"], arguments: [], needs: Page }
@@ -626,6 +634,14 @@ Aliases { command: "edit.paste_keep_tags", verbs: [], words: ["plakken met origi
 Aliases { command: "edit.paste_in_place", verbs: [], words: ["plakken op dezelfde plek"] }
 Aliases { command: "edit.duplicate", verbs: [], words: ["dupliceren", "kopie"] }
 Aliases { command: "edit.snap_to_grid", verbs: [], words: ["op raster zetten", "uitlijnen op raster"] }
+Aliases { command: "edit.align_left", verbs: [], words: ["links uitlijnen"] }
+Aliases { command: "edit.align_centre", verbs: [], words: ["horizontaal centreren"] }
+Aliases { command: "edit.align_right", verbs: [], words: ["rechts uitlijnen"] }
+Aliases { command: "edit.align_top", verbs: [], words: ["boven uitlijnen"] }
+Aliases { command: "edit.align_middle", verbs: [], words: ["verticaal centreren"] }
+Aliases { command: "edit.align_bottom", verbs: [], words: ["onder uitlijnen"] }
+Aliases { command: "edit.distribute_across", verbs: [], words: ["gelijk verdelen horizontaal"] }
+Aliases { command: "edit.distribute_down", verbs: [], words: ["gelijk verdelen verticaal"] }
 Aliases { command: "macro.save", verbs: ["macro opslaan"], words: ["opslaan als macro"] }
 Aliases { command: "macro.edit", verbs: ["macro bewerken"], words: ["bewerk macro", "macroparameters", "parameters bewerken"] }
 Aliases { command: "macro.place", verbs: ["macro plaatsen"], words: ["plaats macro", "macro"] }

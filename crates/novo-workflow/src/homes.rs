@@ -206,7 +206,21 @@ pub const PANEL_BUTTONS: &[(&str, &[&str])] = &[
             "page.move_down",
         ],
     ),
-    ("Symbol right-click menu", &["plc.to_plc", "macro.save"]),
+    (
+        "Symbol right-click menu",
+        &[
+            "plc.to_plc",
+            "macro.save",
+            "edit.align_left",
+            "edit.align_centre",
+            "edit.align_right",
+            "edit.align_top",
+            "edit.align_middle",
+            "edit.align_bottom",
+            "edit.distribute_across",
+            "edit.distribute_down",
+        ],
+    ),
     (
         "Terminal right-click menu",
         &[

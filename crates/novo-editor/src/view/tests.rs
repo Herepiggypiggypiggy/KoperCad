@@ -1467,3 +1467,48 @@ fn a_connected_wire_flashes_once_where_it_ended() {
     assert_eq!(h.doc.project().wires().count(), 1);
     assert!(h.view.connect_flash.is_some(), "the finished wire flashes");
 }
+
+#[test]
+fn aligning_and_spreading_symbols_moves_them_in_one_undo_step() {
+    use crate::tool::Align;
+    let mut h = Harness::new();
+    h.view.editor.auto_connect = false;
+    for (x, y) in [(60.0, 60.0), (100.0, 80.0), (180.0, 100.0)] {
+        h.view.editor.begin_place("iec/coils/relay", None);
+        h.click(x, y, egui::PointerButton::Primary);
+    }
+    h.view.editor.leave_tool();
+    let ids: Vec<AnyId> = h
+        .doc
+        .project()
+        .symbols()
+        .map(|s| AnyId::Symbol(s.id))
+        .collect();
+    let origins = |doc: &Document| {
+        let mut o: Vec<Point> = doc
+            .project()
+            .symbols()
+            .map(|s| s.placement.origin)
+            .collect();
+        o.sort_by(|a, b| a.x.total_cmp(&b.x));
+        o
+    };
+    let before = origins(&h.doc);
+    let (doc, page) = (&mut h.doc, h.page);
+    let moved = h.view.editor.align_selection(doc, page, &ids, Align::Top);
+    assert_eq!(moved, Some(2));
+    assert!(origins(doc).iter().all(|p| p.y == before[0].y));
+    let _ = doc.undo();
+    assert_eq!(origins(doc), before, "one step takes it back");
+    h.view
+        .editor
+        .align_selection(doc, page, &ids, Align::Across);
+    let spread = origins(doc);
+    assert_eq!(spread[1].x - spread[0].x, spread[2].x - spread[1].x);
+    assert_eq!((spread[0].x, spread[2].x), (before[0].x, before[2].x));
+    let one = h
+        .view
+        .editor
+        .align_selection(doc, page, &ids[..1], Align::Left);
+    assert_eq!(one, None);
+}

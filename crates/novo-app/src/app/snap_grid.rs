@@ -46,3 +46,24 @@ impl NovoApp {
         );
     }
 }
+
+impl NovoApp {
+    /// Lines up or spreads out the selected symbols on the shown page.
+    pub(super) fn align_command(&mut self, how: novo_editor::Align) {
+        let Some(page) = self.current_page else {
+            self.message(Level::Info, "Open a drawing page first");
+            return;
+        };
+        let selection = self.selection();
+        let done =
+            self.with_editor(|editor, doc| editor.align_selection(doc, page, &selection, how));
+        let text = match done.flatten() {
+            None if done.is_none() => return,
+            None => format!("Select at least {} symbols on this page", how.needs()),
+            Some(0) => "They are already in line".to_owned(),
+            Some(1) => "Moved 1 symbol".to_owned(),
+            Some(n) => format!("Moved {n} symbols"),
+        };
+        self.message(Level::Info, text);
+    }
+}

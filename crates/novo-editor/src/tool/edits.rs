@@ -2,6 +2,32 @@
 
 use super::*;
 
+/// Which way [`Editor::align_selection`] lines symbols up. Positions are the symbols'
+/// own origins, so like symbols end up with their pins in line.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Align {
+    Left,
+    Centre,
+    Right,
+    Top,
+    Middle,
+    Bottom,
+    /// Even horizontal steps between the outermost two.
+    Across,
+    /// Even vertical steps between the outermost two.
+    Down,
+}
+
+impl Align {
+    /// The fewest symbols that give it something to do.
+    pub fn needs(self) -> usize {
+        match self {
+            Self::Across | Self::Down => 3,
+            _ => 2,
+        }
+    }
+}
+
 impl Editor {
     /// How far a label dragged from `from` to `to` moves: both ends snap to
     /// the grid, as a moved symbol does.
@@ -194,6 +220,93 @@ impl Editor {
                 Some(novo_core::Value::Bool(false)),
             )
         })
+    }
+
+    /// Lines up the symbols of the selection on `page` (a device stands for its symbols
+    /// there), their wires following, as one undo step. Returns how many moved; `None`
+    /// when fewer than [`Align::needs`] symbols are selected.
+    pub fn align_selection(
+        &mut self,
+        doc: &mut Document,
+        page: PageId,
+        selection: &[AnyId],
+        how: Align,
+    ) -> Option<usize> {
+        let project = doc.project();
+        let mut at: Vec<(SymbolId, Point)> = Vec::new();
+        for id in selection {
+            let found: Vec<_> = match *id {
+                AnyId::Symbol(s) => project.symbol(s).into_iter().collect(),
+                AnyId::Device(d) => project
+                    .symbols()
+                    .filter(|s| s.device() == Some(d))
+                    .collect(),
+                _ => Vec::new(),
+            };
+            for s in found {
+                if s.page == page && !at.iter().any(|(k, _)| *k == s.id) {
+                    at.push((s.id, s.placement.origin));
+                }
+            }
+        }
+        if at.len() < how.needs() {
+            return None;
+        }
+        let grid = self.grid;
+        let horizontal = matches!(
+            how,
+            Align::Left | Align::Centre | Align::Right | Align::Across
+        );
+        let coord = |p: Point| if horizontal { p.x } else { p.y };
+        let lo = at.iter().map(|a| coord(a.1)).fold(f64::INFINITY, f64::min);
+        let hi = at
+            .iter()
+            .map(|a| coord(a.1))
+            .fold(f64::NEG_INFINITY, f64::max);
+        let on_grid = |v: f64| {
+            if grid > 0.0 {
+                (v / grid).round() * grid
+            } else {
+                v
+            }
+        };
+        at.sort_by(|a, b| coord(a.1).total_cmp(&coord(b.1)).then(a.0.cmp(&b.0)));
+        let step = (hi - lo) / (at.len() - 1) as f64;
+        let moves: Vec<(SymbolId, Point)> = at
+            .iter()
+            .enumerate()
+            .filter_map(|(i, &(id, p))| {
+                let to = match how {
+                    Align::Left | Align::Top => lo,
+                    Align::Right | Align::Bottom => hi,
+                    Align::Centre | Align::Middle => on_grid((lo + hi) / 2.0),
+                    Align::Across | Align::Down => on_grid(lo + step * i as f64),
+                };
+                let by = to - coord(p);
+                let delta = if horizontal {
+                    Point::new(by, 0.0)
+                } else {
+                    Point::new(0.0, by)
+                };
+                (by.abs() > EPS).then_some((id, delta))
+            })
+            .collect();
+        let count = moves.len();
+        if count == 0 {
+            return Some(0);
+        }
+        let settle = self.auto_connect;
+        let done = self.run(doc, "Align", |tx| {
+            for &(id, delta) in &moves {
+                edit::transform_interactive(tx, &[AnyId::Symbol(id)], Transform::Move(delta))?;
+            }
+            if settle {
+                let ids: Vec<AnyId> = moves.iter().map(|m| AnyId::Symbol(m.0)).collect();
+                edit::settle(tx, &edit::symbols_in(&ids))?;
+            }
+            Ok(())
+        });
+        done.then_some(count)
     }
 
     /// Moves the selection by a distance in one step (arrow keys, scripts).

@@ -19,6 +19,18 @@ pub(super) const ENTRIES: &[Aliases] = &[
         &[],
         &["op raster zetten", "uitlijnen op raster"],
     ),
+    nl("edit.align_left", &[], &["links uitlijnen"]),
+    nl("edit.align_centre", &[], &["horizontaal centreren"]),
+    nl("edit.align_right", &[], &["rechts uitlijnen"]),
+    nl("edit.align_top", &[], &["boven uitlijnen"]),
+    nl("edit.align_middle", &[], &["verticaal centreren"]),
+    nl("edit.align_bottom", &[], &["onder uitlijnen"]),
+    nl(
+        "edit.distribute_across",
+        &[],
+        &["gelijk verdelen horizontaal"],
+    ),
+    nl("edit.distribute_down", &[], &["gelijk verdelen verticaal"]),
     nl("macro.save", &["macro opslaan"], &["opslaan als macro"]),
     nl(
         "macro.edit",
