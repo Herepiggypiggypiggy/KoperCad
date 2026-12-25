@@ -245,6 +245,10 @@ impl NovoApp {
         }
         self.sync_commissioning_workspace();
         self.open_strip_for_clicked_terminal(ui.ctx());
+        // The side docks come before the drawer, so they run the whole height beside it.
+        #[cfg(not(test))]
+        panel_dock::set_dialogs_dock_by_default(ui.ctx(), true);
+        panel_dock::spacers_sides(ui);
         if !self.learn.window {
             self.drawer(ui);
         }
