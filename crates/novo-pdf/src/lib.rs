@@ -29,6 +29,7 @@
 
 mod arabic;
 mod cable_marks;
+mod compared;
 mod draw;
 pub mod drill_plan;
 mod font;
@@ -61,6 +62,7 @@ use pdf_writer::{Finish, Name, Pdf, Rect, Ref, TextStr};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::Path;
 
+pub use compared::{ComparedSide, compared_pdf};
 pub use draw::PT_PER_MM;
 pub use novo_canvas::model::{NoteAnchor, NoteDensity, NoteGlyph, NoteRow, SymbolNote};
 pub use picture::{CabinetPicture, ColourKey, PICTURE_PAGE_MM, RENDER_NOTE, picture_aspect};
@@ -764,6 +766,11 @@ pub fn export_pdf_with_reports(
     reports: &mut LiveReports,
 ) -> Result<Vec<u8>, PdfError> {
     let sheets = draw_sheets(project, options, art, reports)?;
+    Ok(write_sheets(project, options, sheets))
+}
+
+/// Writes drawn sheets as the PDF `options` describe.
+fn write_sheets(project: &Project, options: &PdfOptions, sheets: Vec<DrawnSheet>) -> Vec<u8> {
     let total = sheets.len();
     let sizes: Vec<(f32, f32)> = sheets.iter().map(|s| s.size_mm).collect();
     let places: Vec<Placement> = match &options.print {
@@ -1074,7 +1081,7 @@ pub fn export_pdf_with_reports(
         }
     }
 
-    Ok(pdf.finish())
+    pdf.finish()
 }
 
 /// The names of the sheets on one paper: `4, 5`.
