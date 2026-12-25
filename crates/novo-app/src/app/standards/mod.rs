@@ -204,6 +204,7 @@ read the clauses in your own licensed copy.",
             self.toggle_electrical_open();
         }
         if to_calc && self.wb.engineering.calculations.is_none() {
+            self.learn_command("check.calculations");
             self.toggle_calculations();
         }
         if let Some(format) = save {

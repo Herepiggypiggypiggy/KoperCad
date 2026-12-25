@@ -564,8 +564,14 @@ route. A change applies to everything selected and is one undo step.",
         (panel.length, panel.load) = (length, load);
         (panel.sleeve, panel.size_a, panel.size_b) = (sleeve, size_a, size_b);
         match number_edit {
-            Some(Some(text)) => self.set_wire_number(Some(&text)),
-            Some(None) => self.unlock_wire_number(),
+            Some(Some(text)) => {
+                self.learn_command("wires.set_number");
+                self.set_wire_number(Some(&text));
+            }
+            Some(None) => {
+                self.learn_command("wires.unlock_number");
+                self.unlock_wire_number();
+            }
             None => {}
         }
         for edit in edits {
