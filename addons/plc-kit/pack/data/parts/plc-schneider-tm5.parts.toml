@@ -1,0 +1,284 @@
+# PLC module rows, Schneider Modicon TM5, read from Schneider product data sheets (schema: docs/parts/plc-modules.md).
+format = 1
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "TM5SDI2D"
+type_number = "TM5SDI2D"
+description = "Schneider TM5SDI2D, Discrete input module, Modicon TM5, digital 2I, 24 V DC sink, 3 wires"
+letter_codes = ["A"]
+keywords = ["plc", "schneider", "tm5", "di"]
+data = { plc_role = "di", plc_family = "schneider-tm5", "plc.channels" = "DI2", max_ambient_c = 55.0, backplane_power_w = 0.5, power_loss_w = 1.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", backplane_power_w = "estimated", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet TM5SDI2D: https://download.schneider-electric.com/files?p_Doc_Ref=TM5SDI2D_DATASHEET&p_File_Name=TM5SDI2D_DATASHEET_VN_en-GB.pdf&p_enDocType=Product+Data+Sheet Figures marked estimated are derived from the data sheet's power figure or are planning assumptions. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "TM5SDI4D"
+type_number = "TM5SDI4D"
+description = "Schneider TM5SDI4D, discrete input module, Modicon TM5, 4 DI, 24V DC sink, 3 wires"
+letter_codes = ["A"]
+keywords = ["plc", "schneider", "tm5", "di"]
+dimensions = { width_mm = 12.5, height_mm = 99.0, depth_mm = 75.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "di", plc_family = "schneider-tm5", "plc.channels" = "DI4", backplane_current_a = 0.028, backplane_voltage_v = 5.0, power_loss_w = 0.73, max_ambient_c = 55.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet TM5SDI4D: https://download.schneider-electric.com/files?p_Doc_Ref=TM5SDI4D_DATASHEET&p_File_Name=TM5SDI4D_DATASHEET_VN_en-GB.pdf&p_enDocType=Product+Data+Sheet No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "TM5SDI6D"
+type_number = "TM5SDI6D"
+description = "Schneider TM5SDI6D, discrete input module, Modicon TM5, 6 DI, 24V DC sink, 2 wires"
+letter_codes = ["A"]
+keywords = ["plc", "schneider", "tm5", "di"]
+dimensions = { width_mm = 12.5, height_mm = 99.0, depth_mm = 75.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "di", plc_family = "schneider-tm5", "plc.channels" = "DI6", backplane_current_a = 0.03, backplane_voltage_v = 5.0, power_loss_w = 1.03, max_ambient_c = 55.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet TM5SDI6D: https://download.schneider-electric.com/files?p_Doc_Ref=TM5SDI6D_DATASHEET&p_File_Name=TM5SDI6D_DATASHEET_VN_en-GB.pdf&p_enDocType=Product+Data+Sheet No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "TM5SDI12D"
+type_number = "TM5SDI12D"
+description = "Schneider TM5SDI12D, digital input module - 12I - 24V DC sink - 1 wire"
+letter_codes = ["A"]
+keywords = ["plc", "schneider", "tm5", "di"]
+dimensions = { width_mm = 12.5, height_mm = 99.0, depth_mm = 75.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "di", plc_family = "schneider-tm5", "plc.channels" = "DI12", backplane_current_a = 0.036, backplane_voltage_v = 5.0, power_loss_w = 1.93, max_ambient_c = 55.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet TM5SDI12D: https://download.schneider-electric.com/files?p_Doc_Ref=TM5SDI12D_DATASHEET&p_File_Name=TM5SDI12D_DATASHEET_VN_en-GB.pdf&p_enDocType=Product+Data+Sheet No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "TM5SDO2T"
+type_number = "TM5SDO2T"
+description = "Schneider TM5SDO2T, Discrete output module, Modicon TM5, digital 2O, 24 V DC, 0,5 A, 3 wires"
+letter_codes = ["A"]
+keywords = ["plc", "schneider", "tm5", "dq"]
+data = { plc_role = "dq", plc_family = "schneider-tm5", "plc.channels" = "DQ2", max_ambient_c = 55.0, channel_current_a = 0.5, backplane_power_w = 0.5, power_loss_w = 1.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", backplane_power_w = "estimated", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet TM5SDO2T: https://download.schneider-electric.com/files?p_Doc_Ref=TM5SDO2T_DATASHEET&p_File_Name=TM5SDO2T_DATASHEET_VN_en-GB.pdf&p_enDocType=Product+Data+Sheet Figures marked estimated are derived from the data sheet's power figure or are planning assumptions. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "TM5SDO4T"
+type_number = "TM5SDO4T"
+description = "Schneider TM5SDO4T, discrete output module, Modicon TM5, 4 DO, 24V DC, 0.5A, 3 wires"
+letter_codes = ["A"]
+keywords = ["plc", "schneider", "tm5", "dq"]
+dimensions = { width_mm = 12.5, height_mm = 99.0, depth_mm = 75.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "dq", plc_family = "schneider-tm5", "plc.channels" = "DQ4", supply_current_a = 0.02, supply_voltage_v = 24.0, power_loss_w = 0.86, max_ambient_c = 55.0, channel_current_a = 0.5 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet TM5SDO4T: https://download.schneider-electric.com/files?p_Doc_Ref=TM5SDO4T_DATASHEET&p_File_Name=TM5SDO4T_DATASHEET_VN_en-GB.pdf&p_enDocType=Product+Data+Sheet No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "TM5SDO6T"
+type_number = "TM5SDO6T"
+description = "Schneider TM5SDO6T, discrete output module, Modicon TM5, 6 DO, 24V DC, 0.5A, 2 wires"
+letter_codes = ["A"]
+keywords = ["plc", "schneider", "tm5", "dq"]
+dimensions = { width_mm = 12.5, height_mm = 99.0, depth_mm = 75.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "dq", plc_family = "schneider-tm5", "plc.channels" = "DQ6", backplane_current_a = 0.036, backplane_voltage_v = 5.0, power_loss_w = 1.2, max_ambient_c = 55.0, channel_current_a = 0.5 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet TM5SDO6T: https://download.schneider-electric.com/files?p_Doc_Ref=TM5SDO6T_DATASHEET&p_File_Name=TM5SDO6T_DATASHEET_VN_en-GB.pdf&p_enDocType=Product+Data+Sheet No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "TM5SDO12T"
+type_number = "TM5SDO12T"
+description = "Schneider TM5SDO12T, digital output module - 12O - 24V DC - 0,5A - 1 wire"
+letter_codes = ["A"]
+keywords = ["plc", "schneider", "tm5", "dq"]
+dimensions = { width_mm = 12.5, height_mm = 99.0, depth_mm = 75.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "dq", plc_family = "schneider-tm5", "plc.channels" = "DQ12", backplane_current_a = 0.052, backplane_voltage_v = 5.0, power_loss_w = 2.04, max_ambient_c = 55.0, channel_current_a = 0.5 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet TM5SDO12T: https://download.schneider-electric.com/files?p_Doc_Ref=TM5SDO12T_DATASHEET&p_File_Name=TM5SDO12T_DATASHEET_VN_en-GB.pdf&p_enDocType=Product+Data+Sheet No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "TM5SDO4R"
+type_number = "TM5SDO4R"
+description = "Schneider TM5SDO4R, discrete output module, Modicon TM5, 4 DO, 30V DC, 230V AC, 5A, relay, 4 changeover"
+letter_codes = ["A"]
+keywords = ["plc", "schneider", "tm5", "dq"]
+dimensions = { width_mm = 12.5, height_mm = 99.0, depth_mm = 75.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "dq", plc_family = "schneider-tm5", "plc.channels" = "RO4", backplane_current_a = 0.16, backplane_voltage_v = 5.0, power_loss_w = 2.3, max_ambient_c = 55.0, channel_current_a = 5.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet TM5SDO4R: https://download.schneider-electric.com/files?p_Doc_Ref=TM5SDO4R_DATASHEET&p_File_Name=TM5SDO4R_DATASHEET_VN_en-GB.pdf&p_enDocType=Product+Data+Sheet No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "TM5SDO2R"
+type_number = "TM5SDO2R"
+description = "Schneider TM5SDO2R, Discrete output module, Modicon TM5, digital 2O, 30 V DC/230 V AC, 5 A, relay, 2 C/O"
+letter_codes = ["A"]
+keywords = ["plc", "schneider", "tm5", "dq"]
+dimensions = { width_mm = 12.5, height_mm = 99.0, depth_mm = 75.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "dq", plc_family = "schneider-tm5", "plc.channels" = "RO2", backplane_current_a = 0.09, backplane_voltage_v = 5.0, power_loss_w = 2.45, max_ambient_c = 55.0, channel_current_a = 5.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet TM5SDO2R: https://download.schneider-electric.com/files?p_Doc_Ref=TM5SDO2R_DATASHEET&p_File_Name=TM5SDO2R_DATASHEET_VN_en-GB.pdf&p_enDocType=Product+Data+Sheet No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "TM5SAI2L"
+type_number = "TM5SAI2L"
+description = "Schneider TM5SAI2L, analog input module, Modicon TM5, 2I, +/-10V, 0 to 20mA, 4 to 20mA, 12bits"
+letter_codes = ["A"]
+keywords = ["plc", "schneider", "tm5", "ai"]
+data = { plc_role = "ai", plc_family = "schneider-tm5", "plc.channels" = "AI2", backplane_current_a = 0.002, backplane_voltage_v = 5.0, power_loss_w = 0.81, max_ambient_c = 55.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet TM5SAI2L: https://download.schneider-electric.com/files?p_Doc_Ref=TM5SAI2L_DATASHEET&p_File_Name=TM5SAI2L_DATASHEET_VN_en-GB.pdf&p_enDocType=Product+Data+Sheet No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "TM5SAI4L"
+type_number = "TM5SAI4L"
+description = "Schneider TM5SAI4L, analog input module - 4I - +/-10 V/0..20 mA/4..20 mA - 12 bits"
+letter_codes = ["A"]
+keywords = ["plc", "schneider", "tm5", "ai"]
+data = { plc_role = "ai", plc_family = "schneider-tm5", "plc.channels" = "AI4", backplane_current_a = 0.002, backplane_voltage_v = 5.0, power_loss_w = 1.11, max_ambient_c = 55.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet TM5SAI4L: https://download.schneider-electric.com/files?p_Doc_Ref=TM5SAI4L_DATASHEET&p_File_Name=TM5SAI4L_DATASHEET_VN_en-GB.pdf&p_enDocType=Product+Data+Sheet No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "TM5SAI2H"
+type_number = "TM5SAI2H"
+description = "Schneider TM5SAI2H, analog input module, Modicon TM5, 2I, +/-10V, 0 to 20mA, 16bits"
+letter_codes = ["A"]
+keywords = ["plc", "schneider", "tm5", "ai"]
+data = { plc_role = "ai", plc_family = "schneider-tm5", "plc.channels" = "AI2", backplane_current_a = 0.002, backplane_voltage_v = 5.0, power_loss_w = 1.21, max_ambient_c = 55.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet TM5SAI2H: https://download.schneider-electric.com/files?p_Doc_Ref=TM5SAI2H_DATASHEET&p_File_Name=TM5SAI2H_DATASHEET_VN_en-GB.pdf&p_enDocType=Product+Data+Sheet No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "TM5SAI4H"
+type_number = "TM5SAI4H"
+description = "Schneider TM5SAI4H, analog input module, Modicon TM5, 4I, +/-10V, 0 to 20mA, 16bits"
+letter_codes = ["A"]
+keywords = ["plc", "schneider", "tm5", "ai"]
+data = { plc_role = "ai", plc_family = "schneider-tm5", "plc.channels" = "AI4", backplane_current_a = 0.002, backplane_voltage_v = 5.0, power_loss_w = 1.51, max_ambient_c = 55.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet TM5SAI4H: https://download.schneider-electric.com/files?p_Doc_Ref=TM5SAI4H_DATASHEET&p_File_Name=TM5SAI4H_DATASHEET_VN_en-GB.pdf&p_enDocType=Product+Data+Sheet No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "TM5SAO2L"
+type_number = "TM5SAO2L"
+description = "Schneider TM5SAO2L, analog output module - 2O - +/-10 V/0..20 mA - 12 bits"
+letter_codes = ["A"]
+keywords = ["plc", "schneider", "tm5", "ao"]
+dimensions = { width_mm = 12.5, height_mm = 99.0, depth_mm = 75.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "ao", plc_family = "schneider-tm5", "plc.channels" = "AQ2", backplane_current_a = 0.002, backplane_voltage_v = 5.0, power_loss_w = 1.11, max_ambient_c = 55.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet TM5SAO2L: https://download.schneider-electric.com/files?p_Doc_Ref=TM5SAO2L_DATASHEET&p_File_Name=TM5SAO2L_DATASHEET_VN_en-GB.pdf&p_enDocType=Product+Data+Sheet No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "TM5SAO4L"
+type_number = "TM5SAO4L"
+description = "Schneider TM5SAO4L, analog output module, Modicon TM5, 4O, +/-10V, 0 to 20mA, 12bits"
+letter_codes = ["A"]
+keywords = ["plc", "schneider", "tm5", "ao"]
+dimensions = { width_mm = 12.5, height_mm = 99.0, depth_mm = 75.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "ao", plc_family = "schneider-tm5", "plc.channels" = "AQ4", backplane_current_a = 0.002, backplane_voltage_v = 5.0, power_loss_w = 1.51, max_ambient_c = 55.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet TM5SAO4L: https://download.schneider-electric.com/files?p_Doc_Ref=TM5SAO4L_DATASHEET&p_File_Name=TM5SAO4L_DATASHEET_VN_en-GB.pdf&p_enDocType=Product+Data+Sheet No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "TM5SAO2H"
+type_number = "TM5SAO2H"
+description = "Schneider TM5SAO2H, analog output module, Modicon TM5, 2O, +/-10V, 0 to 20mA, 16bits"
+letter_codes = ["A"]
+keywords = ["plc", "schneider", "tm5", "ao"]
+dimensions = { width_mm = 12.5, height_mm = 99.0, depth_mm = 75.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "ao", plc_family = "schneider-tm5", "plc.channels" = "AQ2", backplane_current_a = 0.002, backplane_voltage_v = 5.0, power_loss_w = 1.21, max_ambient_c = 55.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet TM5SAO2H: https://download.schneider-electric.com/files?p_Doc_Ref=TM5SAO2H_DATASHEET&p_File_Name=TM5SAO2H_DATASHEET_VN_en-GB.pdf&p_enDocType=Product+Data+Sheet No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "TM5SAO4H"
+type_number = "TM5SAO4H"
+description = "Schneider TM5SAO4H, analog output module, Modicon TM5, 4O, +/-10V, 0 to 20mA, 16bits"
+letter_codes = ["A"]
+keywords = ["plc", "schneider", "tm5", "ao"]
+dimensions = { width_mm = 12.5, height_mm = 99.0, depth_mm = 75.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "ao", plc_family = "schneider-tm5", "plc.channels" = "AQ4", backplane_current_a = 0.002, backplane_voltage_v = 5.0, power_loss_w = 1.51, max_ambient_c = 55.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet TM5SAO4H: https://download.schneider-electric.com/files?p_Doc_Ref=TM5SAO4H_DATASHEET&p_File_Name=TM5SAO4H_DATASHEET_VN_en-GB.pdf&p_enDocType=Product+Data+Sheet No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "TM5STI4ATCFS"
+type_number = "TM5STI4ATCFS"
+description = "Schneider TM5STI4ATCFS, Analog input module, Modicon TM5, FS, 2I, thermocouple J/K/N/S/R/C/T, 24 bits"
+letter_codes = ["A"]
+keywords = ["plc", "schneider", "tm5", "ai"]
+dimensions = { width_mm = 25.0, height_mm = 99.0, depth_mm = 75.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "ai", plc_family = "schneider-tm5", "plc.channels" = "AI4", backplane_current_a = 0.002, backplane_voltage_v = 5.0, power_loss_w = 0.73, max_ambient_c = 40.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet TM5STI4ATCFS: https://download.schneider-electric.com/files?p_Doc_Ref=TM5STI4ATCFS_DATASHEET&p_File_Name=TM5STI4ATCFS_DATASHEET_VN_en-GB.pdf&p_enDocType=Product+Data+Sheet No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "TM5SPS1"
+type_number = "TM5SPS1"
+description = "Schneider TM5SPS1, Power distribution module, Modicon TM5, for I/ O 24 V DC"
+letter_codes = ["A"]
+keywords = ["plc", "schneider", "tm5", "accessory"]
+dimensions = { width_mm = 12.5, height_mm = 99.0, depth_mm = 75.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "accessory", plc_family = "schneider-tm5", supply_current_a = 0.025, supply_voltage_v = 24.0, max_ambient_c = 55.0 }
+sources = { plc_role = "typed", plc_family = "typed", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet TM5SPS1: https://download.schneider-electric.com/files?p_Doc_Ref=TM5SPS1_DATASHEET&p_File_Name=TM5SPS1_DATASHEET_VN_en-GB.pdf&p_enDocType=Product+Data+Sheet No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "TM5SPS2"
+type_number = "TM5SPS2"
+description = "Schneider TM5SPS2, power distribution module, Modicon TM5, 24V DC IO with bus"
+letter_codes = ["A"]
+keywords = ["plc", "schneider", "tm5", "accessory"]
+dimensions = { width_mm = 12.5, height_mm = 99.0, depth_mm = 75.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "accessory", plc_family = "schneider-tm5", supply_current_a = 0.025, supply_voltage_v = 24.0, max_ambient_c = 55.0 }
+sources = { plc_role = "typed", plc_family = "typed", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet TM5SPS2: https://download.schneider-electric.com/files?p_Doc_Ref=TM5SPS2_DATASHEET&p_File_Name=TM5SPS2_DATASHEET_VN_en-GB.pdf&p_enDocType=Product+Data+Sheet No second reader has checked these values: not confirmed." }
