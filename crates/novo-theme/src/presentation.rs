@@ -463,6 +463,7 @@ pub const TABLE: &[Presentation] = &[
     row("edit.parts_centre", p(icons::PACKAGE), "Part tools"),
     row("file.import_crane", p(icons::CRANE), "Import crane project"),
     row("project.clean_up", p(icons::BROOM), "Clean up project"),
+    row("page.copy_group", p(icons::COPY), "Copy page group"),
     row("page.table", p(icons::TABLE), "Page table"),
     row("page.function_row", p(icons::TEXT_T), "Function row"),
     row("page.templates", p(icons::STACK), "Page templates"),

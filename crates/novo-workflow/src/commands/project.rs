@@ -796,6 +796,21 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
     ),
     verb(
         cmd(
+            "page.copy_group",
+            "Copy a group of pages...",
+            "Project",
+            &[
+                "duplicate machine",
+                "copy function",
+                "second machine",
+                "duplicate pages",
+            ],
+            Needs::Project,
+        ),
+        &["copy group"],
+    ),
+    verb(
+        cmd(
             "page.table",
             "Page table",
             "Project",
