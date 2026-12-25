@@ -186,6 +186,9 @@ fn every_generator_the_program_exposes_has_a_builder() {
         if spec.id == "generate.plc_analog_loops" {
             params.insert("loops".to_owned(), json!([{"name": "Level"}]));
         }
+        if spec.id == "generate.plc_instruments" {
+            params.insert("instruments".to_owned(), json!([{"tag": "LT101"}]));
+        }
         d.app.run_generator(spec.id, &params, "test");
         d.frame();
         let said: Vec<_> = d.app.messages()[before..]
@@ -1064,4 +1067,178 @@ fn the_analog_loop_wizard_draws_the_loops_and_reports_their_budget() {
     assert!(report.contains("2 loops, 0 not OK"), "{report}");
     assert!(report.contains("Tank level"), "{report}");
     assert_eq!(d.app.wb.addons.sizing_title, Some("Analog loop budget"));
+}
+
+#[test]
+fn the_cable_check_shows_its_report_without_a_project() {
+    let (mut d, _dir) = drive_with_crane_kit();
+    let mut params = std::collections::BTreeMap::new();
+    params.insert("carrier".to_owned(), json!("reel"));
+    params.insert("travel_m".to_owned(), json!(100));
+    params.insert("current_a".to_owned(), json!(20));
+    d.app
+        .run_generator("generate.crane_cable_run", &params, "Cable check");
+    d.frame();
+    let report = d
+        .app
+        .wb
+        .addons
+        .sizing_report
+        .clone()
+        .expect("the report is up");
+    assert!(report.contains("Carrier: cable reel"), "{report}");
+    assert!(
+        report.contains("Verdict: the drop stays within the limits"),
+        "{report}"
+    );
+    assert_eq!(
+        d.app.wb.addons.sizing_title,
+        Some("Cable reel and festoon check")
+    );
+}
+
+#[test]
+fn the_brake_check_shows_its_report_without_a_project() {
+    let (mut d, _dir) = drive_with_crane_kit();
+    let mut params = std::collections::BTreeMap::new();
+    params.insert("load_kg".to_owned(), json!(5000));
+    params.insert("speed_m_s".to_owned(), json!(0.13));
+    params.insert("stops_per_hour".to_owned(), json!(60));
+    params.insert("rating_w".to_owned(), json!(500));
+    d.app
+        .run_generator("generate.crane_brake_cycle", &params, "Brake check");
+    d.frame();
+    let report = d
+        .app
+        .wb
+        .addons
+        .sizing_report
+        .clone()
+        .expect("the report is up");
+    assert!(report.contains("Energy per stop"), "{report}");
+    assert!(report.contains("within the rating"), "{report}");
+    assert_eq!(d.app.wb.addons.sizing_title, Some("Brake heat check"));
+}
+
+#[test]
+fn the_inspection_book_lists_what_is_overdue_first() {
+    let (mut d, _dir) = drive_with_crane_kit();
+    let mut params = std::collections::BTreeMap::new();
+    params.insert(
+        "rows".to_owned(),
+        json!([
+            {"part": "Rope", "interval": 365, "since": 100, "note": ""},
+            {"part": "Brake", "interval": 90, "since": 120, "note": "lining"},
+        ]),
+    );
+    d.app
+        .run_generator("generate.crane_inspection_book", &params, "Inspection book");
+    d.frame();
+    let report = d
+        .app
+        .wb
+        .addons
+        .sizing_report
+        .clone()
+        .expect("the report is up");
+    let brake = report
+        .find("Brake: OVERDUE by 30 days (lining)")
+        .expect(&report);
+    assert!(brake < report.find("Rope: ok").expect(&report));
+    assert_eq!(d.app.wb.addons.sizing_title, Some("Inspection book"));
+}
+
+#[test]
+fn the_load_spectrum_sheet_gives_the_mean_cube_and_names_no_class() {
+    let (mut d, _dir) = drive_with_crane_kit();
+    let mut params = std::collections::BTreeMap::new();
+    params.insert("rated_kg".to_owned(), json!(1000));
+    params.insert(
+        "rows".to_owned(),
+        json!([{"load": 1000, "count": 10}, {"load": 500, "count": 10}]),
+    );
+    d.app
+        .run_generator("generate.crane_load_spectrum", &params, "Load spectrum");
+    d.frame();
+    let report = d
+        .app
+        .wb
+        .addons
+        .sizing_report
+        .clone()
+        .expect("the report is up");
+    assert!(report.contains("Mean-cube factor: 0.56"), "{report}");
+    assert!(report.contains("Class: not judged"), "{report}");
+}
+
+#[test]
+fn the_runway_check_shows_its_report_without_a_project() {
+    let (mut d, _dir) = drive_with_crane_kit();
+    let none = std::collections::BTreeMap::new();
+    d.app
+        .run_generator("generate.crane_runway_clearance", &none, "Runway check");
+    d.frame();
+    let report = d
+        .app
+        .wb
+        .addons
+        .sizing_report
+        .clone()
+        .expect("the report is up");
+    assert!(
+        report.contains("stops in front of the end stop"),
+        "{report}"
+    );
+    assert_eq!(d.app.wb.addons.sizing_title, Some("Runway end clearance"));
+}
+
+#[test]
+fn the_anti_collision_check_shows_its_report_without_a_project() {
+    let (mut d, _dir) = drive_with_crane_kit();
+    let none = std::collections::BTreeMap::new();
+    d.app.run_generator(
+        "generate.crane_anti_collision",
+        &none,
+        "Anti-collision check",
+    );
+    d.frame();
+    let report = d
+        .app
+        .wb
+        .addons
+        .sizing_report
+        .clone()
+        .expect("the report is up");
+    assert!(
+        report.contains("both cranes stop before they touch"),
+        "{report}"
+    );
+    assert_eq!(
+        d.app.wb.addons.sizing_title,
+        Some("Anti-collision distance")
+    );
+}
+
+#[test]
+fn the_instrument_list_wizard_draws_data_sheets_and_loops() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.frame();
+    let mut params = std::collections::BTreeMap::new();
+    params.insert(
+        "instruments".to_owned(),
+        json!([
+            {"tag": "LT101", "service": "Tank level", "measured": "level", "signal": "ma",
+             "wiring": "2", "length_m": 200, "low": 0, "high": 5, "unit": "m"},
+            {"tag": "TT102", "service": "Outlet", "measured": "temperature", "signal": "pt100",
+             "wiring": "3", "low": 0, "high": 100, "unit": "C"},
+        ]),
+    );
+    d.app
+        .run_generator("generate.plc_instruments", &params, "Instruments");
+    d.frame();
+    let report = d.app.wb.addons.sizing_report.clone().unwrap_or_default();
+    assert!(report.contains("2 instruments, 0 loops not OK"), "{report}");
+    assert!(report.contains("tag,service,measured"), "{report}");
+    assert_eq!(d.app.wb.addons.sizing_title, Some("Instrument list"));
 }
