@@ -120,6 +120,58 @@ pub fn use_contact(tx: &mut Tx<'_>, symbol: SymbolId, choice: &ContactChoice) ->
     Ok(())
 }
 
+/// Hands the numbers that the contacts of `device` have on the drawing to the same contacts in the
+/// order they are read: page after page, from left to right, then from top to bottom. Every kind of
+/// contact keeps its own numbers. How many contacts changed.
+pub fn order_contacts(
+    tx: &mut Tx<'_>,
+    functions: &dyn Functions,
+    device: DeviceId,
+) -> Result<usize> {
+    let project = tx.project();
+    let pages: Vec<_> = project.pages_in_order().iter().map(|p| p.id).collect();
+    let mut kinds: Vec<(ContactKind, usize, Vec<SymbolId>)> = Vec::new();
+    for s in project.symbols_of_device(device) {
+        let Some((_, kind)) = contact_of(project, functions, s.id) else {
+            continue;
+        };
+        let poles = s.pins.len();
+        match kinds.iter_mut().find(|k| (k.0, k.1) == (kind, poles)) {
+            Some(k) => k.2.push(s.id),
+            None => kinds.push((kind, poles, vec![s.id])),
+        }
+    }
+    let mut renames: Vec<(SymbolId, Vec<String>)> = Vec::new();
+    for (_, _, mut symbols) in kinds {
+        let place = |id: &SymbolId| {
+            let s = project.symbol(*id);
+            let at = s.map_or((f64::MAX, f64::MAX), |s| {
+                (s.placement.origin.x, s.placement.origin.y)
+            });
+            let page = s.and_then(|s| pages.iter().position(|p| *p == s.page));
+            (page.unwrap_or(usize::MAX), at)
+        };
+        symbols.sort_by(|a, b| {
+            let ((pa, a), (pb, b)) = (place(a), place(b));
+            pa.cmp(&pb)
+                .then(a.0.total_cmp(&b.0))
+                .then(a.1.total_cmp(&b.1))
+        });
+        let mut numbers: Vec<Vec<String>> = symbols
+            .iter()
+            .filter_map(|s| project.symbol(*s).map(sorted))
+            .collect();
+        let old = numbers.clone();
+        numbers.sort_by(|a, b| natural_cmp(&a[0], &b[0]));
+        let changed = symbols.into_iter().zip(numbers).zip(old);
+        renames.extend(changed.filter(|((_, n), o)| n != o).map(|(r, _)| r));
+    }
+    for (symbol, pins) in &renames {
+        tx.update(*symbol, |s: &mut SymbolInstance| rename(s, pins))?;
+    }
+    Ok(renames.len())
+}
+
 #[cfg(test)]
 mod tests {
     use novo_core::{DeviceTag, Document, Pin, Placement, Point, SymbolRole, Value};
@@ -218,5 +270,23 @@ mod tests {
         let _ = doc.undo();
         assert_eq!(pins(&doc, ids[0]), ["13", "14"]);
         assert_eq!(pins(&doc, ids[1]), ["24", "23"]);
+    }
+
+    #[test]
+    fn the_numbers_follow_the_reading_order_and_no_number_is_new() {
+        // Drawn from left to right with 33, 13 (upside down) and 23.
+        let (mut doc, ids) = relay(&[["33", "34"], ["14", "13"], ["23", "24"]], None);
+        let device = doc.project().symbol(ids[0]).unwrap().device().unwrap();
+        let (changed, _) = doc
+            .transact("Order", |tx| order_contacts(tx, &FromKey, device))
+            .unwrap();
+        assert_eq!(changed, 3);
+        assert_eq!(pins(&doc, ids[0]), ["13", "14"]);
+        assert_eq!(pins(&doc, ids[1]), ["24", "23"]);
+        assert_eq!(pins(&doc, ids[2]), ["33", "34"]);
+        let (again, _) = doc
+            .transact("Order", |tx| order_contacts(tx, &FromKey, device))
+            .unwrap();
+        assert_eq!(again, 0);
     }
 }

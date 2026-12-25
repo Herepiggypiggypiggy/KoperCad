@@ -84,6 +84,11 @@ pub(super) const ENTRIES: &[Aliases] = &[
         &["maakcontact", "verbreekcontact", "contact omkeren"],
     ),
     nl(
+        "edit.contacts_order",
+        &["contacten op volgorde"],
+        &["contacten hernummeren", "contacten sorteren"],
+    ),
+    nl(
         "edit.contact",
         &["ander contact"],
         &["vrij contact", "contacten wisselen", "contactnummers"],

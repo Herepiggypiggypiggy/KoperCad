@@ -565,6 +565,11 @@ pub const TABLE: &[Presentation] = &[
         p(icons::ARROWS_LEFT_RIGHT),
         "Another contact",
     ),
+    row(
+        "edit.contacts_order",
+        p(icons::LIST_NUMBERS),
+        "Contacts in order",
+    ),
     row("edit.swap_symbol", p(icons::SWAP), "Swap symbol"),
     row(
         "edit.location_frame",

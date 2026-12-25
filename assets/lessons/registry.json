@@ -55,6 +55,7 @@
     "edit.circuit_left",
     "edit.circuit_right",
     "edit.contact",
+    "edit.contacts_order",
     "edit.copies",
     "edit.copy",
     "edit.copy_picture",

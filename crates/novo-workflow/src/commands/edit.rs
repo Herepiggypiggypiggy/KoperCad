@@ -306,6 +306,20 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
     ),
     verb(
         cmd(
+            "edit.contacts_order",
+            "Contacts in reading order",
+            "Edit",
+            &[
+                "renumber contacts",
+                "sort contacts",
+                "contact numbers in order",
+            ],
+            Needs::Selection,
+        ),
+        &["contacts in order"],
+    ),
+    verb(
+        cmd(
             "edit.contact",
             "Another contact...",
             "Edit",

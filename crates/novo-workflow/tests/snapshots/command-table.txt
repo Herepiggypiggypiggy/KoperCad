@@ -158,6 +158,7 @@ CommandInfo { id: "edit.circuit_right", label: "Circuit to the right", group: "E
 CommandInfo { id: "edit.series", label: "Contact in series...", group: "Edit", keywords: ["interlock contact", "and contact", "insert contact", "contact in wire"], verbs: ["contact in series"], arguments: [], needs: Selection }
 CommandInfo { id: "edit.parallel", label: "Contact in parallel...", group: "Edit", keywords: ["seal-in contact", "holding contact", "latch contact", "or contact", "branch"], verbs: ["contact in parallel", "seal in"], arguments: [], needs: Selection }
 CommandInfo { id: "edit.flip_contact", label: "Make or break contact", group: "Edit", keywords: ["normally open", "normally closed", "NO NC", "invert contact", "toggle contact"], verbs: ["make or break contact"], arguments: [], needs: Selection }
+CommandInfo { id: "edit.contacts_order", label: "Contacts in reading order", group: "Edit", keywords: ["renumber contacts", "sort contacts", "contact numbers in order"], verbs: ["contacts in order"], arguments: [], needs: Selection }
 CommandInfo { id: "edit.contact", label: "Another contact...", group: "Edit", keywords: ["swap contacts", "free contact", "spare contact", "contact numbers", "other contact"], verbs: ["another contact", "use contact"], arguments: [], needs: Selection }
 CommandInfo { id: "edit.take_out", label: "Take out, join wires", group: "Edit", keywords: ["remove and join", "bypass", "delete and connect", "bridge"], verbs: ["take out"], arguments: [], needs: Selection }
 CommandInfo { id: "edit.delete", label: "Delete", group: "Edit", keywords: ["remove"], verbs: [], arguments: [], needs: Selection }
@@ -700,6 +701,7 @@ Aliases { command: "edit.circuit_right", verbs: ["stroomkring naar rechts"], wor
 Aliases { command: "edit.series", verbs: ["contact in serie"], words: ["vergrendelcontact", "vergrendeling"] }
 Aliases { command: "edit.parallel", verbs: ["contact parallel"], words: ["overneemcontact", "houdcontact", "zelfhoudcontact"] }
 Aliases { command: "edit.flip_contact", verbs: ["maak of verbreek"], words: ["maakcontact", "verbreekcontact", "contact omkeren"] }
+Aliases { command: "edit.contacts_order", verbs: ["contacten op volgorde"], words: ["contacten hernummeren", "contacten sorteren"] }
 Aliases { command: "edit.contact", verbs: ["ander contact"], words: ["vrij contact", "contacten wisselen", "contactnummers"] }
 Aliases { command: "edit.take_out", verbs: ["haal ertussenuit"], words: ["verwijderen en draden verbinden"] }
 Aliases { command: "edit.pick_only", verbs: ["kies alleen"], words: ["selectiefilter", "alleen draden", "alleen teksten"] }
