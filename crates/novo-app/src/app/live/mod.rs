@@ -1214,18 +1214,34 @@ fn operators_against(
     out
 }
 
-/// The first other page, in page order, that has a push button to press, with the name to show for it ("2 Control circuit").
+/// The other page to go to for the push buttons, with the name to show for it ("2 Control
+/// circuit"): the one that draws the most coils of the devices whose contacts are on this page,
+/// else the first page in page order that has a button.
 pub(super) fn operator_page(project: &Project, current: PageId) -> Option<(PageId, String)> {
     let rest = novo_sim::rest_state(project);
+    let here: BTreeSet<DeviceId> = project
+        .symbols()
+        .filter(|s| s.page == current)
+        .filter_map(|s| s.device())
+        .collect();
+    let coils_of_here = |page: PageId| {
+        project
+            .symbols()
+            .filter(|s| s.page == page && is_coil(s))
+            .filter(|s| s.device().is_some_and(|d| here.contains(&d)))
+            .count()
+    };
     project
         .pages_in_order()
         .into_iter()
         .filter(|p| p.id != current)
-        .find(|p| {
+        .filter(|p| {
             operators_against(project, p.id, &rest, &rest, &rest)
                 .iter()
                 .any(|o| o.momentary)
         })
+        // The first of the best, so page order settles a tie.
+        .min_by_key(|p| std::cmp::Reverse(coils_of_here(p.id)))
         .map(|p| {
             let name = if p.title.is_empty() {
                 p.name.clone()
@@ -1338,16 +1354,10 @@ pub(super) fn potential_color(potential: &Potential) -> egui::Color32 {
         PotentialKind::DcPositive => color(palette.dc_positive),
         PotentialKind::DcNegative => color(palette.dc_negative),
         PotentialKind::Line | PotentialKind::Signal => {
-            let slot = potential
-                .name
-                .chars()
-                .rev()
-                .find_map(|c| c.to_digit(10))
-                .map_or_else(
-                    || potential.name.bytes().map(usize::from).sum::<usize>(),
-                    |d| d.saturating_sub(1) as usize,
-                )
-                % palette.line.len();
+            let slot = novo_sim::phase_number(&potential.name).map_or_else(
+                || potential.name.bytes().map(usize::from).sum::<usize>(),
+                |d| d.saturating_sub(1) as usize,
+            ) % palette.line.len();
             color(palette.line[slot])
         }
     }
@@ -1669,7 +1679,10 @@ impl NovoApp {
         snap: &Snap,
         hands: &mut Hands,
     ) {
+        // While a lesson asks to select a device, a click on it (its tag is part of it) selects
+        // and does not work the button.
         if hands.pressed.is_some()
+            || self.learn_asks_to_select()
             || self.wb.live.measure.on
             || !ctx.input(|i| i.pointer.primary_pressed() && !i.modifiers.shift)
         {
@@ -1835,13 +1848,22 @@ impl NovoApp {
             .potentials()
             .map(|p| (p.id, (p.name.clone(), potential_color(p))))
             .collect();
-        let states = novo_sim::device_states(project, &solved.netlist, &solved.settled);
+        let mut states = novo_sim::device_states(project, &solved.netlist, &solved.settled);
+        // The story keeps the circuit's own account, so it gains no line while a button is held;
+        // it only drops "brake is shut" for a motor the drive run turns.
+        let mut told = states.clone();
+        self.wb
+            .sim_windows
+            .drive_run
+            .turn_motors(project, &mut states);
+        told.waiting.retain(|m| states.waiting.contains(m));
+        told.assumed.retain(|m| states.assumed.contains(m));
         let poles = solved.settled.poles.clone();
         // A lesson that keeps a fault hidden also keeps its cause out of this line (R-04).
         let story = novo_sim::explain::story_hiding(
             project,
             &solved.settled,
-            &states,
+            &told,
             // Named as the drawing in view prints it (SO-31).
             &|s| name_on_page(project, page, s),
             live.defects.any_masked(),
@@ -2333,7 +2355,7 @@ impl NovoApp {
             }
             let id = egui::Id::new(("live_pole", badge.symbol, badge.group));
             egui::Area::new(id)
-                .order(egui::Order::Middle)
+                .order(egui::Order::Background)
                 .pivot(egui::Align2::CENTER_CENTER)
                 .fixed_pos(at)
                 .interactable(!explaining)
@@ -2433,7 +2455,7 @@ impl NovoApp {
             }
             let id = egui::Id::new(("live_coil", badge.symbol));
             egui::Area::new(id)
-                .order(egui::Order::Middle)
+                .order(egui::Order::Background)
                 .pivot(egui::Align2::CENTER_CENTER)
                 .fixed_pos(at)
                 .interactable(!explaining)
@@ -2483,7 +2505,7 @@ impl NovoApp {
                 continue;
             }
             egui::Area::new(egui::Id::new(("live_input", n)))
-                .order(egui::Order::Middle)
+                .order(egui::Order::Background)
                 .pivot(egui::Align2::CENTER_CENTER)
                 .fixed_pos(at)
                 .interactable(false)
@@ -3816,6 +3838,35 @@ mod tests {
         assert_eq!(page, control);
         assert!(name.starts_with('2'));
         assert!(operator_page(project, control).is_none());
+    }
+
+    /// With several control pages, the one that drives this page's contacts is named (PW-B-066).
+    #[test]
+    fn the_button_page_named_is_the_one_that_drives_this_pages_contacts() {
+        let mut doc = Document::default();
+        let (out, _) = doc
+            .transact("Draw", |tx| {
+                let power = tx.add_page("1")?;
+                let pages = [tx.add_page("2")?, tx.add_page("3")?];
+                let device = |device| SymbolRole::Device { device, main: true };
+                for (page, n) in pages.into_iter().zip(1..) {
+                    let s = tx.add_device(novo_core::DeviceTag::product(format!("S{n}")), "")?;
+                    let start = part(tx, page, "iec/operators/pushbutton_no", 0.0, device(s));
+                    tx.update::<novo_core::SymbolInstance>(start, |s| {
+                        s.pass_through = vec![vec![0, 1]]
+                    })?;
+                }
+                let k2 = tx.add_device(novo_core::DeviceTag::product("K2"), "")?;
+                part(tx, pages[1], "iec/coils/relay", 40.0, device(k2));
+                part(tx, power, "iec/contacts/no", 0.0, device(k2));
+                Ok((power, pages))
+            })
+            .unwrap();
+        let (power, pages) = out;
+        let project = doc.project();
+        assert_eq!(operator_page(project, power).unwrap().0, pages[1]);
+        // A page with no contacts of theirs keeps the first page with a button.
+        assert_eq!(operator_page(project, pages[1]).unwrap().0, pages[0]);
     }
 
     /// The Operate list holds the hand devices only, with plain-words state.

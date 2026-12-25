@@ -145,7 +145,7 @@ fn motor_branch_devices_are_sized_by_type_against_full_load_current() {
     assert_unknown(
         &g,
         &id("motor-branch-size"),
-        "state its type (`protection_kind`",
+        "state its type (property “protection kind”",
     );
     // A breaker is an inverse-time breaker unless it says otherwise: 250 %.
     let f1_sym = g.f1_sym;
