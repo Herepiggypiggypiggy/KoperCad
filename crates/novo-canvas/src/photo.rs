@@ -94,10 +94,10 @@ mod base64 {
 
 #[cfg(feature = "model")]
 mod read {
+    use super::base64;
     use super::{MOST_SIDE, Photo, Pixels};
     use crate::Vec2;
     use crate::geom::Aabb;
-    use super::base64;
 
     /// A file as the text that is kept in the project.
     pub fn to_base64(file: &[u8]) -> String {
