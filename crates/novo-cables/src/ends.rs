@@ -29,6 +29,46 @@ pub fn location(project: &Project, end: Endpoint) -> Option<Vec<String>> {
     Some(project.page(symbol.page)?.structure.location.clone())
 }
 
+/// The device pin a continuation stands for: an end on an interruption point, or on the feed
+/// symbol of a signal potential, is only where the drawing goes on elsewhere. When exactly one
+/// device pin is wired to the other points of the same name, the core lands there. `None` for any
+/// other end, and when there is no such pin or more than one.
+pub(crate) fn continued(project: &Project, end: Endpoint) -> Option<Endpoint> {
+    let start = end.as_pin()?.symbol;
+    let key = continuation(project, start)?;
+    let others: std::collections::BTreeSet<_> = project
+        .symbols()
+        .filter(|s| s.id != start && continuation(project, s.id).as_ref() == Some(&key))
+        .map(|s| s.id)
+        .collect();
+    let mut found = None;
+    for wire in project.wires() {
+        for (near, far) in [(wire.from, wire.to), (wire.to, wire.from)] {
+            let on_other = near.as_pin().is_some_and(|p| others.contains(&p.symbol));
+            if !on_other || owner(project, far).is_none() {
+                continue;
+            }
+            if found.is_some_and(|f| f != far) {
+                return None;
+            }
+            found = Some(far);
+        }
+    }
+    found
+}
+
+/// What makes two symbols the same continuation.
+fn continuation(project: &Project, symbol: novo_core::SymbolId) -> Option<String> {
+    match &project.symbol(symbol)?.role {
+        SymbolRole::Interruption { name } => Some(name.clone()),
+        SymbolRole::PotentialFeed { potential } => {
+            let potential = project.potential(*potential)?;
+            (potential.kind == novo_core::PotentialKind::Signal).then(|| potential.name.clone())
+        }
+        _ => None,
+    }
+}
+
 /// A location as text: `+CAB`, `+A1+FLD`; empty for no location.
 pub fn location_text(levels: &[String]) -> String {
     DeviceTag {
@@ -67,32 +107,5 @@ pub fn target(project: &Project, end: Endpoint) -> Option<String> {
         }
         SymbolRole::Interruption { name } => Some(name.clone()),
         _ => designation(project, end),
-    }
-}
-
-/// Where a wire end really lands: an end on an interruption point is followed to the other
-/// point of the same name and the wire there, when that leads to exactly one device pin (a
-/// cable drawn on one page arrives on another). Anything else is the end itself.
-pub fn through(project: &Project, end: Endpoint) -> Endpoint {
-    let Some(pin) = end.as_pin() else {
-        return end;
-    };
-    let partners = project.interruption_partners(pin.symbol);
-    let [partner] = partners.as_slice() else {
-        return end;
-    };
-    let on = |e: Endpoint| e.as_pin().is_some_and(|p| p.symbol == partner.symbol);
-    let mut beyond = project.wires().filter_map(|w| {
-        if on(w.from) {
-            Some(w.to)
-        } else if on(w.to) {
-            Some(w.from)
-        } else {
-            None
-        }
-    });
-    match (beyond.next(), beyond.next()) {
-        (Some(far), None) if owner(project, far).is_some() => far,
-        _ => end,
     }
 }

@@ -31,8 +31,10 @@ use serde_json::{Value, json};
 
 use super::{Level, NovoApp};
 
+mod adds;
 mod catalogue_net;
 pub(super) mod content;
+mod crane_configs;
 mod crane_run;
 mod crane_workspace;
 pub(in crate::app) mod look;
@@ -1822,9 +1824,9 @@ fn details_ui(
                     any = true;
                     ui.label(format!("•  Panel: {}", panel.title));
                 }
-                for c in &manifest.contributions {
+                for line in adds::lines(manifest, |file| set.read_file(&entry.id, file).ok()) {
                     any = true;
-                    ui.label(format!("•  Data: {} ({})", c.file, c.kind));
+                    ui.label(format!("•  {line}"));
                 }
                 if !entry.icons.is_empty() {
                     any = true;

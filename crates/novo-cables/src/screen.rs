@@ -90,7 +90,10 @@ fn core_end(project: &Project, end: Endpoint) -> Option<CoreEnd> {
 /// A wire's two ends, cabinet side first.
 fn oriented(project: &Project, wire: WireId) -> Option<[Endpoint; 2]> {
     let w = project.wire(wire)?;
-    let (from, to) = (ends::through(project, w.from), ends::through(project, w.to));
+    let (from, to) = (
+        ends::continued(project, w.from).unwrap_or(w.from),
+        ends::continued(project, w.to).unwrap_or(w.to),
+    );
     let rank = |end: Endpoint| {
         ends::location(project, end).map(|l| (ends::rank(project, &l), ends::location_text(&l)))
     };

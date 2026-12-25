@@ -218,6 +218,9 @@ pub(super) fn input_applies(key: &str, letter: &str, protective: bool) -> bool {
     // A push button or selector (class S) switches a control circuit: it protects nothing
     // and carries no load of its own (finding L8-11).
     let control = letter.starts_with('S') && !protective;
+    // A motor (class M) is protected by others: no trip curve or breaking capacity of its own
+    // (walk batch 33).
+    let motor = letter.starts_with('M') && !protective;
     match key {
         "sccr_ka"
         | "setting_min_a"
@@ -258,7 +261,7 @@ pub(super) fn input_applies(key: &str, letter: &str, protective: bool) -> bool {
         | "setting_max_a"
         | "selectivity_pairs"
         | "backup_pairs"
-        | "trip_unit" => !contactor,
+        | "trip_unit" => !(contactor || motor),
         // The 4-20 mA loop budget is stated on a transmitter or sensor (class B).
         "loop_supply_v" | "loop_min_v" | "loop_max_ma" | "loop_series_ohm" => {
             letter.starts_with('B')
@@ -715,10 +718,17 @@ impl NovoApp {
             self.wb.inspector.just_placed.clear();
         }
         let quiet = !self.wb.inspector.just_placed.is_empty() && self.learn_wants_quiet_inspector();
+        // Wires picked together with devices or texts are a mixed selection: the card
+        // says what is selected instead of showing one kind's fields (PW-A-018).
+        let has_wire = selection.iter().any(|id| matches!(id, AnyId::Wire(_)));
+        let mixed = has_wire
+            && selection
+                .iter()
+                .any(|id| !matches!(id, AnyId::Wire(_) | AnyId::Junction(_)));
         let device = self
             .backend
             .document()
-            .filter(|_| !placing && !quiet)
+            .filter(|_| !placing && !quiet && !mixed)
             .and_then(|doc| selected_device(doc.project(), &selection));
         // An edit not yet committed (the field still has the cursor) is kept
         // when the selection moves off the device, or clears.
@@ -757,16 +767,16 @@ impl NovoApp {
             }
             return;
         }
-        if device.is_none() && self.wire_panel(ctx, canvas) {
+        if device.is_none() && !mixed && self.wire_panel(ctx, canvas) {
             return;
         }
-        if device.is_none() && self.feed_panel(ctx, canvas) {
+        if device.is_none() && !quiet && self.feed_panel(ctx, canvas) {
             self.wb.inspector.leaving = None;
             return;
         }
         if device.is_none() {
             let devices = self.multi_selected_devices();
-            if devices.len() >= 2 && self.multi_inspector(ctx, canvas, &devices) {
+            if (devices.len() >= 2 || mixed) && self.multi_inspector(ctx, canvas, &devices) {
                 self.wb.inspector.leaving = None;
                 return;
             }
@@ -1571,13 +1581,12 @@ fn part_row(
             (false, false) => "Change...",
         };
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-            if widgets::ghost_button(ui, label)
-                .on_hover_text(format!(
-                    "Pick this device's part from the catalog (Parts window: {}, Parts)",
-                    super::tips::key_or(ui.ctx(), "view.command_palette", "search")
-                ))
-                .clicked()
-            {
+            let button = widgets::ghost_button(ui, label).on_hover_text(format!(
+                "Pick this device's part from the catalog (Parts window: {}, Parts)",
+                super::tips::key_or(ui.ctx(), "view.command_palette", "search")
+            ));
+            super::field_anchors::note(ui.ctx(), "inspector.part", button.rect);
+            if button.clicked() {
                 state.picker.toggle();
             }
             ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
@@ -2501,10 +2510,15 @@ mod tests {
                 !input_applies(key, "KM", false),
                 "{key} on a motor contactor"
             );
-            for code in ["Q", "QF", "F", "FU", "FR", "M", "X", ""] {
+            for code in ["Q", "QF", "F", "FU", "FR", "X", ""] {
                 assert!(input_applies(key, code, false), "{key} on {code:?}");
             }
         }
+        // A motor is protected by others (walk batch 33), but keeps its power and current.
+        for key in protective {
+            assert!(!input_applies(key, "M", false), "{key} on a motor");
+        }
+        assert!(input_applies("power_w", "M", false) && input_applies("flc_a", "M", false));
         // An overload relay drawn with a K tag is still a protective device.
         for key in protective {
             assert!(input_applies(key, "K", true), "{key} on a K-tagged relay");
