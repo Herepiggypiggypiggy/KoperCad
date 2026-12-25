@@ -239,6 +239,8 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `protection.tab.rating`: {ui:protection.tab.rating} shows **Panel rating tab**
 - `protection.tab.selectivity`: {ui:protection.tab.selectivity} shows **Selectivity tab**
 - `pump_curves.add`: {ui:pump_curves.add} shows **Add point**
+- `pump_curves.library`: {ui:pump_curves.library} shows **Use**
+- `pump_curves.library_open`: {ui:pump_curves.library_open} shows **Pumps from the parts library**
 - `pump_curves.use`: {ui:pump_curves.use} shows **Use these points**
 - `pump_pit.time`: {ui:pump_pit.time} shows **10×**
 - `renumber.devices_apply`: {ui:renumber.devices_apply} shows **Renumber button**

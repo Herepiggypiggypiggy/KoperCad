@@ -11,6 +11,7 @@ use eframe::egui;
 use novo_core::{Project, Value};
 use novo_examples::pumping::booster::{BOOSTER_KEY, BoosterSpec};
 use novo_examples::pumping::cooling::{COOLING_KEY, CoolingSpec};
+use novo_examples::pumping::library::{self, LibraryPump};
 use novo_examples::pumping::pit::{PIT_KEY, PitSpec};
 use novo_examples::pumping::pump_set::{self, PumpSet, Working, Year};
 use novo_theme::kit::{NumberField, SimSection, sim_section};
@@ -40,6 +41,24 @@ impl Sizes {
             Sizes::Pit(s) => &mut s.curve,
             Sizes::Booster(s) => &mut s.curve,
             Sizes::Cooling(s) => &mut s.curve,
+        }
+    }
+
+    /// The pump of the parts library the points belong to; empty for points typed by hand.
+    fn pump(&mut self) -> &mut String {
+        match self {
+            Sizes::Pit(s) => &mut s.pump,
+            Sizes::Booster(s) => &mut s.pump,
+            Sizes::Cooling(s) => &mut s.pump,
+        }
+    }
+
+    /// Head one pump has to give at its design flow, m.
+    fn design_head_m(&self) -> f64 {
+        match self {
+            Sizes::Pit(s) => s.pump_head_m,
+            Sizes::Booster(s) => s.pump_head_m,
+            Sizes::Cooling(s) => s.pump_head_m,
         }
     }
 
@@ -123,6 +142,8 @@ pub(crate) struct PumpCurves {
     price: f64,
     /// The data sheet points being typed.
     points: Vec<(f64, f64)>,
+    /// The pumps of the parts library, read when their fold opens.
+    library: Option<Vec<LibraryPump>>,
 }
 
 impl Default for PumpCurves {
@@ -134,6 +155,7 @@ impl Default for PumpCurves {
             m3_per_day: 0.0,
             price: 0.25,
             points: Vec::new(),
+            library: None,
         }
     }
 }
@@ -208,6 +230,26 @@ guarantee.",
             });
             ui.strong("Energy in a year");
             energy(ui, &station.set, &mut state);
+            let fold = egui::CollapsingHeader::new("Pumps from the parts library")
+                .id_salt("pump_curves_library")
+                .show(ui, |ui| {
+                    let pumps = state.library.get_or_insert_with(|| {
+                        library::pumps_of(&novo_parts::Catalog::load_default().unwrap_or_default())
+                    });
+                    if let Some(points) = choose(ui, pumps, station, &mut marks) {
+                        state.points = points;
+                        keep = Some((station.key.clone(), station.sizes.to_toml()));
+                    }
+                });
+            marks.push((
+                "pump_curves.library_open",
+                fold.header_response.clone(),
+                "Pumps from the parts library",
+            ));
+            if fold.fully_closed() {
+                // Parts can change while the fold is closed.
+                state.library = None;
+            }
             egui::CollapsingHeader::new("Points of the data sheet")
                 .id_salt("pump_curves_points")
                 .show(ui, |ui| {
@@ -407,6 +449,88 @@ fn verdict(set: &PumpSet, full: &Year, drives: &Year) -> String {
     }
 }
 
+/// Rows of the parts library shown at once.
+const MOST_ROWS: usize = 8;
+
+/// The pumps that reach the design point, smallest motor first. Gives the points of the one the
+/// person takes, with the station already on them.
+fn choose(
+    ui: &mut egui::Ui,
+    pumps: &[LibraryPump],
+    station: &mut Station,
+    marks: &mut Marks,
+) -> Option<Vec<(f64, f64)>> {
+    let pal = crate::theme::ui_palette();
+    let (flow, head) = (station.set.design_flow_m3h, station.sizes.design_head_m());
+    if pumps.is_empty() {
+        ui.label(
+            "The parts library has no pump with a curve. The Process and pumping kit brings some.",
+        );
+        return None;
+    }
+    let found = library::suitable(pumps, flow, head);
+    if found.is_empty() {
+        ui.label(format!(
+            "None of the {} pumps in the parts library gives {flow:.1} m³/h at {head:.1} m.",
+            pumps.len()
+        ));
+        return None;
+    }
+    ui.label(format!(
+        "{} of {} pumps give {flow:.1} m³/h at {head:.1} m or a little more:",
+        found.len(),
+        pumps.len()
+    ));
+    let mut taken = None;
+    let now = station.sizes.pump().clone();
+    egui::Grid::new("pump_curves_library")
+        .striped(true)
+        .spacing([10.0, 4.0])
+        .show(ui, |ui| {
+            for title in ["Pump", "Head there", "Motor", ""] {
+                ui.weak(title);
+            }
+            ui.end_row();
+            for (pump, at) in found.iter().take(MOST_ROWS) {
+                ui.label(&pump.name)
+                    .on_hover_text(format!("{}\n{}", pump.description, pump.source));
+                ui.label(format!("{at:.1} m"));
+                let motor = format!("{} kW", pump.rated_kw);
+                if pump.rated_kw > station.set.motor_kw {
+                    ui.colored_label(pal.warning, motor).on_hover_text(format!(
+                        "The motor in the drawing has {} kW: its feeder has to grow with this pump",
+                        station.set.motor_kw
+                    ));
+                } else {
+                    ui.label(motor);
+                }
+                if pump.name == now {
+                    ui.colored_label(pal.success, "In use");
+                } else {
+                    let button = ui.button("Use");
+                    if button.clicked() {
+                        taken = Some(*pump);
+                    }
+                    if marks.iter().all(|m| m.0 != "pump_curves.library") {
+                        marks.push(("pump_curves.library", button, "Use"));
+                    }
+                }
+                ui.end_row();
+            }
+        });
+    if found.len() > MOST_ROWS {
+        ui.weak(format!(
+            "{} more with a larger motor",
+            found.len() - MOST_ROWS
+        ));
+    }
+    ui.weak("Heads from the makers' tables; ask the maker before you order");
+    let pump = taken?;
+    station.sizes.pump().clone_from(&pump.name);
+    station.sizes.curve().clone_from(&pump.points);
+    Some(pump.points.clone())
+}
+
 /// The points of the maker's curve. True when the project has to keep the station as it is now.
 fn points(
     ui: &mut egui::Ui,
@@ -416,10 +540,14 @@ fn points(
 ) -> bool {
     let pal = crate::theme::ui_palette();
     let used = !station.sizes.curve().is_empty();
-    ui.label(if used {
-        "The station uses these points."
+    let pump = station.sizes.pump().clone();
+    ui.label(if used && !pump.is_empty() {
+        format!("The station uses the points of the {pump}.")
+    } else if used {
+        "The station uses these points.".into()
     } else {
         "The station uses a planning curve. Read two or more points off the curve of the pump at full speed, from the head without flow to the largest flow."
+            .into()
     });
     let mut remove = None;
     egui::Grid::new("pump_curves_sheet").show(ui, |ui| {
@@ -455,12 +583,14 @@ fn points(
         );
         if take.clicked() {
             station.sizes.curve().clone_from(typed);
+            station.sizes.pump().clear();
             keep = true;
         }
         marks.push(("pump_curves.use", take, "Use these points"));
         if used && ui.button("Back to the planning curve").clicked() {
             typed.clear();
             station.sizes.curve().clear();
+            station.sizes.pump().clear();
             keep = true;
         }
     });

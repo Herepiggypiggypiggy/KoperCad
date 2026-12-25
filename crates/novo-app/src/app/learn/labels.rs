@@ -240,6 +240,8 @@ pub(crate) const ANCHOR_LABELS: &[(&str, &str)] = &[
     ("protection.tab.rating", "Panel rating tab"),
     ("protection.tab.selectivity", "Selectivity tab"),
     ("pump_curves.add", "Add point"),
+    ("pump_curves.library", "Use"),
+    ("pump_curves.library_open", "Pumps from the parts library"),
     ("pump_curves.use", "Use these points"),
     ("pump_pit.time", "10×"),
     ("renumber.devices_apply", "Renumber button"),

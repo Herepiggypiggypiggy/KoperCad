@@ -97,6 +97,9 @@ pub struct BoosterSpec {
     /// Points of the maker's curve, flow in m3/h and head in m. Empty: the planning curve.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub curve: Vec<(f64, f64)>,
+    /// Maker and type of the pump whose points these are, when it came from the parts library.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub pump: String,
 }
 
 impl BoosterSpec {
@@ -467,6 +470,7 @@ mod tests {
             pipe_minor_k: 8.0,
             temp_c: 10.0,
             curve: Vec::new(),
+            pump: String::new(),
         };
         s.vessel_m3 = wet_well_volume_m3(12.0, 10.0).0 / s.drawdown_m3(4.5, 3.0);
         s
