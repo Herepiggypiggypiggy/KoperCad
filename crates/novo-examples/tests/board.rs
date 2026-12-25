@@ -267,7 +267,7 @@ fn the_tight_board_is_saved_as_a_router_test_case() {
     }
 }
 
-/// The tight board routes without a wire through a device.
+/// The tight board routes without a wire through a device or a duct over its fill limit.
 #[test]
 fn the_tight_board_routes_clean_as_asked() {
     let (inp, rows) = tight_input();
@@ -390,4 +390,34 @@ fn the_earth_fault_study_passes_on_the_boards() {
             findings.iter().map(|f| &f.text).collect::<Vec<_>>()
         );
     }
+}
+
+/// A board of sixty circuits has no duct over its fill limit (walk finding PW-B-070).
+#[test]
+fn a_sixty_circuit_board_has_no_overfull_duct() {
+    let (mut inp, _) = tight_input();
+    inp.id = "sixty-board".into();
+    inp.main_a = 125.0;
+    let rows: Vec<CircuitRow> = (1..=60)
+        .map(|i| CircuitRow {
+            name: format!("Room {i}"),
+            kind: "sockets".into(),
+            power_w: 1500.0,
+            count: 1,
+            length_m: 12.0,
+            ..tight_input().1[0].clone()
+        })
+        .collect();
+    let built = novo_examples::board::build_clean(&rows, &inp).unwrap();
+    assert_eq!(
+        novo_examples::board::router_findings(&built.spec).unwrap(),
+        0
+    );
+    let mut doc = novo_core::Document::default();
+    novo_examples::build::build_spec(&mut doc, &built.spec).unwrap();
+    let over = novo_checks::check(doc.project())
+        .iter()
+        .filter(|p| p.kind == novo_checks::ProblemKind::OverfullDuct)
+        .count();
+    assert_eq!(over, 0, "{} spare share", built.spare_share);
 }
