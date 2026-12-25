@@ -73,9 +73,7 @@ expect "The dose arrives"
 shot 06-arrive-card
 click_anchor dosing.time
 wait 10
-wait 3000
-wait 1200
-wait 12
+wait_text "The tank leaks" 300
 shot 06-arrive-after
 check_layout
 note step 7 leak
@@ -83,9 +81,7 @@ expect "The tank leaks"
 shot 07-leak-card
 click_anchor dosing.leak
 wait 10
-wait 300
-wait 4
-wait 12
+wait_text "Repair it" 300
 shot 07-leak-after
 check_layout
 note step 8 repair
@@ -93,8 +89,7 @@ expect "Repair it"
 shot 08-repair-card
 click_anchor dosing.fill
 wait 10
-wait 6
-wait 12
+wait_text "What you can do now" 300
 shot 08-repair-after
 check_layout
 note step 9 done
