@@ -256,6 +256,7 @@ impl PlcRun {
     ) -> Option<Settled> {
         let looped = self.looped.as_mut()?;
         self.hmi.hold_buttons(&mut self.held);
+        self.hmi.apply_setpoints(looped.bench.controller_mut());
         looped.bench.clear_overrides();
         for (address, value) in &self.held {
             looped.bench.override_input(address, Some(*value));

@@ -9,7 +9,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use eframe::egui;
 use novo_sim::program::alarms::{AlarmClass, AlarmEngine, AlarmState, HmiConfig, PanelItem};
-use novo_sim::program::{Controller, Signal};
+use novo_sim::program::{Controller, Signal, Value};
 use novo_theme::widgets;
 
 /// A script for the Example program of the window (a motor with a seal-in).
@@ -22,6 +22,17 @@ PANEL \"Motor\"
     LAMP \"Stop circuit healthy\" <- stop_ok
 ";
 
+/// A panel for the Language example (the tank filler): a switch for the start button, a typed
+/// limit and a bar for the level.
+pub(super) const EXAMPLE_PANEL_TANK: &str = "\
+ALARM \"Tank full\" WHEN mode = 2 CLASS warning GROUP tank
+PANEL \"Tank\"
+    SWITCH \"Start\" -> %IX0.0
+    SETPOINT \"Limit\" -> tank.limit RANGE 10..100 UNIT \"l\"
+    BAR \"Level\" <- tank.level RANGE 0..100 UNIT \"l\"
+    LAMP \"Valve\" <- valve
+";
+
 #[derive(Default)]
 pub(super) struct HmiUi {
     script: String,
@@ -31,6 +42,12 @@ pub(super) struct HmiUi {
     /// Buttons held this frame, and those the window holds on the CPU now.
     down: BTreeSet<String>,
     applied: BTreeSet<String>,
+    /// Switches that are on (they hold their address like a held button, until switched off).
+    toggled: BTreeSet<String>,
+    /// What the operator typed into each setpoint, by target variable, and the writes waiting for
+    /// the next scan.
+    edits: BTreeMap<String, f64>,
+    pending: Vec<(String, f64)>,
 }
 
 impl HmiUi {
@@ -46,17 +63,29 @@ impl HmiUi {
     pub(super) fn restart(&mut self) {
         self.engine = None;
         self.down.clear();
+        self.toggled.clear();
+        self.edits.clear();
+        self.pending.clear();
+    }
+
+    /// Once per frame, before the scan: writes the setpoints the operator changed.
+    pub(super) fn apply_setpoints(&mut self, ctrl: &mut Controller) {
+        for (name, v) in self.pending.drain(..) {
+            ctrl.runtime_mut().set(&name, Value::Real(v));
+        }
     }
 
     /// Once per frame, before the scan: holds the buttons that are down and lets go of the rest.
     pub(super) fn hold_buttons(&mut self, held: &mut BTreeMap<String, bool>) {
-        for a in self.applied.difference(&self.down) {
+        let want: BTreeSet<String> = self.down.union(&self.toggled).cloned().collect();
+        for a in self.applied.difference(&want) {
             held.remove(a);
         }
-        for a in &self.down {
+        for a in &want {
             held.insert(a.clone(), true);
         }
-        self.applied = std::mem::take(&mut self.down);
+        self.applied = want;
+        self.down.clear();
     }
 
     /// Once per frame, after the scan.
@@ -98,11 +127,14 @@ pub(super) fn section(ui: &mut egui::Ui, st: &mut HmiUi, ctrl: Option<&Controlle
         attention,
         |ui| {
             ui.weak(
-                "Declare alarms (class, delay, group, latch) and a panel of buttons, lamps and numbers. The alarm list works as on a real panel: acknowledge, first-out, reset. Times are the CPU's simulated clock.",
+                "Declare alarms (class, delay, group, latch) and a panel of buttons, switches, lamps, numbers, bars and typed setpoints. The alarm list works as on a real panel: acknowledge, first-out, reset. Times are the CPU's simulated clock.",
             );
             ui.horizontal(|ui| {
                 if ui.button("Example panel").clicked() {
                     st.script = EXAMPLE_PANEL.to_owned();
+                }
+                if ui.button("Tank panel").clicked() {
+                    st.script = EXAMPLE_PANEL_TANK.to_owned();
                 }
                 if ui.button("Clear").clicked() {
                     st.script.clear();
@@ -113,7 +145,7 @@ pub(super) fn section(ui: &mut egui::Ui, st: &mut HmiUi, ctrl: Option<&Controlle
                     .code_editor()
                     .desired_rows(4)
                     .desired_width(f32::INFINITY)
-                    .hint_text("ALARM \"Tank high\" WHEN level >= 90 DELAY 2 s\nPANEL \"Tank\"\n    LAMP \"Run\" <- motor"),
+                    .hint_text("ALARM \"Tank high\" WHEN level >= 90 DELAY 2 s\nPANEL \"Tank\"\n    LAMP \"Run\" <- motor\n    SWITCH \"Auto\" -> %IX0.2\n    SETPOINT \"Target\" -> target RANGE 0..100\n    BAR \"Level\" <- level RANGE 0..100"),
             );
             let cfg = match st.config().clone() {
                 Ok(c) => c,
@@ -129,7 +161,13 @@ pub(super) fn section(ui: &mut egui::Ui, st: &mut HmiUi, ctrl: Option<&Controlle
                 return;
             };
             for panel in &cfg.panels {
-                panel_view(ui, panel, ctrl, &mut st.down);
+                panel_view(
+                    ui,
+                    panel,
+                    ctrl,
+                    (&mut st.down, &mut st.toggled),
+                    (&mut st.edits, &mut st.pending),
+                );
             }
             if let Some(engine) = st.engine.as_mut() {
                 alarm_list(ui, engine, ctrl.time_us());
@@ -142,7 +180,8 @@ fn panel_view(
     ui: &mut egui::Ui,
     panel: &novo_sim::program::alarms::Panel,
     ctrl: &Controller,
-    down: &mut BTreeSet<String>,
+    (down, toggled): (&mut BTreeSet<String>, &mut BTreeSet<String>),
+    (edits, pending): (&mut BTreeMap<String, f64>, &mut Vec<(String, f64)>),
 ) {
     let p = crate::theme::ui_palette();
     ui.add_space(4.0);
@@ -167,6 +206,57 @@ fn panel_view(
                         egui::Stroke::new(1.0, p.border_strong),
                     );
                     ui.label(format!("{label}{}", if on { " (on)" } else { " (off)" }));
+                    ui.add_space(8.0);
+                }
+                PanelItem::Switch { label, address } => {
+                    let mut on = toggled.contains(address);
+                    if ui.checkbox(&mut on, label).changed() {
+                        if on {
+                            toggled.insert(address.clone());
+                        } else {
+                            toggled.remove(address);
+                        }
+                    }
+                    ui.add_space(8.0);
+                }
+                PanelItem::Setpoint {
+                    label,
+                    target,
+                    lo,
+                    hi,
+                    unit,
+                } => {
+                    let value = edits
+                        .entry(target.clone())
+                        .or_insert_with(|| ctrl.read(&Signal::parse(target)).unwrap_or(*lo));
+                    ui.label(label);
+                    let r = ui.add(
+                        novo_theme::kit::NumberField::new(value)
+                            .unit(unit)
+                            .range(*lo..=*hi)
+                            .width(70.0),
+                    );
+                    if novo_theme::kit::number_committed(ui, &r) {
+                        pending.push((target.clone(), *value));
+                    }
+                    ui.add_space(8.0);
+                }
+                PanelItem::Bar {
+                    label,
+                    signal,
+                    lo,
+                    hi,
+                    unit,
+                } => {
+                    let v = ctrl.read(&Signal::parse(signal));
+                    let frac = v.map_or(0.0, |v| ((v - lo) / (hi - lo)).clamp(0.0, 1.0));
+                    let text = v.map_or("—".to_owned(), |v| format!("{v:.1} {unit}"));
+                    ui.label(label);
+                    ui.add(
+                        egui::ProgressBar::new(frac as f32)
+                            .desired_width(110.0)
+                            .text(text.trim_end().to_owned()),
+                    );
                     ui.add_space(8.0);
                 }
                 PanelItem::Numeric {
@@ -250,6 +340,13 @@ fn alarm_list(ui: &mut egui::Ui, engine: &mut AlarmEngine, now: i64) {
         egui::CollapsingHeader::new(format!("Diagnostics buffer ({})", log.len()))
             .id_salt("plc_hmi_log")
             .show(ui, |ui| {
+                if ui.small_button("Copy history").clicked() {
+                    let text: String = log
+                        .iter()
+                        .map(|e| format!("{}\t{}\n", clock(e.time_us), e.text))
+                        .collect();
+                    ui.ctx().copy_text(text);
+                }
                 for e in log.iter().rev().take(20) {
                     ui.weak(format!("{}  {}", clock(e.time_us), e.text));
                 }
@@ -283,6 +380,31 @@ mod tests {
     }
 
     #[test]
+    fn the_tank_panel_fits_the_language_example() {
+        let program = Program::parse(super::super::run::EXAMPLE_LANGUAGE).unwrap();
+        let mut ctrl = Controller::running(program, ScanConfig::cyclic_ms(10));
+        let mut ui = HmiUi {
+            script: EXAMPLE_PANEL_TANK.to_owned(),
+            ..HmiUi::default()
+        };
+        let parsed = ui.config().clone();
+        assert!(parsed.is_ok(), "{parsed:?}");
+        let cfg = ui.config().clone().unwrap();
+        assert_eq!(cfg.panels[0].items.len(), 4);
+        // The limit written by the setpoint is the one the program fills up to.
+        ui.pending.push(("tank.limit".into(), 20.0));
+        ui.apply_setpoints(&mut ctrl);
+        let mut io = IoImage::new();
+        io.insert("%IX0.0".into(), novo_sim::program::IoValue::Bool(true));
+        for _ in 0..8 {
+            ctrl.scan(&io);
+            ui.tick(&ctrl);
+        }
+        assert_eq!(ctrl.read(&Signal::parse("tank.level")), Some(20.0));
+        assert_eq!(ui.engine.as_ref().unwrap().active(), 1, "Tank full is raised");
+    }
+
+    #[test]
     fn a_broken_script_gives_no_engine_and_a_message() {
         let mut ui = HmiUi {
             script: "ALARM nope".into(),
@@ -301,5 +423,36 @@ mod tests {
         assert_eq!(held.get("%IX0.0"), Some(&true));
         ui.hold_buttons(&mut held);
         assert!(held.is_empty());
+    }
+
+    #[test]
+    fn a_switch_holds_its_address_until_switched_off() {
+        let mut ui = HmiUi::default();
+        let mut held = BTreeMap::new();
+        ui.toggled.insert("%IX0.2".into());
+        ui.hold_buttons(&mut held);
+        ui.hold_buttons(&mut held);
+        assert_eq!(held.get("%IX0.2"), Some(&true), "stays on across frames");
+        ui.toggled.clear();
+        ui.hold_buttons(&mut held);
+        assert!(held.is_empty());
+    }
+
+    #[test]
+    fn a_setpoint_is_written_to_the_variable_once() {
+        let program =
+            Program::parse("PROGRAM P\nVAR target : REAL; seen : REAL; END_VAR\nseen := target * 2.0;\nEND_PROGRAM")
+                .unwrap();
+        let mut ctrl = Controller::running(program, ScanConfig::cyclic_ms(10));
+        let mut ui = HmiUi::default();
+        ui.pending.push(("target".into(), 21.0));
+        ui.apply_setpoints(&mut ctrl);
+        assert!(ui.pending.is_empty());
+        ctrl.scan(&IoImage::new());
+        assert_eq!(ctrl.read(&Signal::parse("seen")), Some(42.0));
+        // The program owns the variable afterwards: nothing is written again.
+        ui.apply_setpoints(&mut ctrl);
+        ctrl.scan(&IoImage::new());
+        assert_eq!(ctrl.read(&Signal::parse("seen")), Some(42.0));
     }
 }

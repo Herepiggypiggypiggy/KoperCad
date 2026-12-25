@@ -1,0 +1,38 @@
+@title PLC operator panel: a switch, a typed setpoint and a level bar
+@area Simulation
+# The Tank panel for the Language example has a Start switch, a Limit field and a Level bar.
+fresh
+wait 10
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text Open example: PLC cabinet
+wait 8
+key Enter
+wait 40
+key shift+l
+wait 40
+click_text "PLC program…"
+wait 30
+click_text "Language"
+wait 10
+click_anchor plc.run
+wait 40
+click_text "Live potentials"
+wait 30
+scroll 1100 500 -900
+wait 10
+click_text "Operator panel and alarms"
+wait 20
+scroll 1100 500 -300
+wait 10
+click_text "Tank panel"
+wait 10
+scroll 1100 500 -300
+wait 20
+expect "Valve (off)"
+expect "Limit"
+expect "Start"
+shot 01-panel
+check_layout
