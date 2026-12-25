@@ -17,11 +17,11 @@ shot wizard
 click_text "Paste rows"
 wait 4
 click 1700 241
-text LT101;Tank level;level;ma;2;no;200;0.75;0;5;m
+text LT101;Tank level;level;ma;2;no;no;200;0.75;0;5;m
 key Enter
-text FT102;Feed flow;flow;ma;2;yes;120;0.75;0;100;m3/h
+text FT102;Feed flow;flow;ma;2;yes;no;120;0.75;0;100;m3/h
 key Enter
-text TT103;Jacket;temperature;pt100;3;no;60;0.75;0;150;C
+text TT103;Jacket;temperature;pt100;3;no;no;60;0.75;0;150;C
 wait 2
 click_text "Add pasted rows"
 wait 4

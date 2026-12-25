@@ -2,8 +2,8 @@
 
 use novo_core::Document;
 use novo_examples::analog::{
-    AnalogCard, Calibration, Instrument, InstrumentList, Level, LoopSpec, Measured, Reading, Rtd,
-    Scaling, Signal, Wiring, chain, counts,
+    AnalogCard, Calibration, Instrument, InstrumentList, IoLinkPort, Level, LoopSpec, Measured,
+    Reading, Rtd, Scaling, Signal, Wiring, chain, check_ports, counts, ports_report,
 };
 use novo_examples::spec_validate::validate;
 
@@ -28,6 +28,7 @@ fn instrument(tag: &str, signal: Signal, wiring: Wiring) -> Instrument {
         source: String::new(),
         accuracy_pct: None,
         tx_min_v: None,
+        hart: false,
         scaling: Scaling::default(),
     }
 }
@@ -268,4 +269,52 @@ fn the_supply_summary_adds_the_draw_and_finds_the_lowest_supply() {
     let margin = at.supply_table().unwrap()[0].margin_v.unwrap();
     assert!(margin.abs() < 1e-9, "{margin}");
     assert!(l.report().unwrap().contains("Loops draw 0.052 A"));
+}
+
+/// Planning card 250 ohm + 3 m panel: already above 230 ohm. The Siemens card's 67 ohm is not,
+/// and 250 ohm more at 22 mA costs 5.5 V.
+#[test]
+fn hart_needs_enough_loop_resistance() {
+    let mut l = list(1);
+    l.instruments[0].hart = true;
+    let r = &l.check().unwrap()[0];
+    assert_eq!(r.worst(), Level::Ok, "{:?}", r.checks);
+    l.setup.card = AnalogCard::SiemensAi8UiHf;
+    let r = &l.check().unwrap()[0];
+    assert_eq!(r.worst(), Level::Warn);
+    assert!(
+        r.checks.iter().any(|c| c.1.contains("250 ohm resistor")),
+        "{:?}",
+        r.checks
+    );
+    // With a transmitter that needs 15 V the resistor leaves too little.
+    l.instruments[0].tx_min_v = Some(15.0);
+    assert_eq!(l.check().unwrap()[0].worst(), Level::Fail);
+    l.instruments[0].spec.signal = Signal::Voltage;
+    l.instruments[0].spec.wiring = Wiring::Three;
+    assert!(l.check().unwrap_err().to_string().contains("HART"));
+}
+
+fn port(cable_m: f64, current_ma: f64) -> IoLinkPort {
+    IoLinkPort {
+        name: "Sensor".into(),
+        cable_m,
+        mm2: 0.34,
+        current_ma,
+        min_v: None,
+        class_b: false,
+    }
+}
+
+/// 20 m of 0.34 mm2 at 200 mA: 2 x 57 x 0.02 x 0.2 = 0.456 V; 21.6 - 0.456 = 21.144 V.
+#[test]
+fn iolink_ports_are_checked_for_length_current_and_voltage() {
+    let r = check_ports(&[port(20.0, 200.0)], 24.0, 10.0).unwrap();
+    assert!((r[0].drop_v - 0.456).abs() < 1e-9);
+    assert_eq!(r[0].worst(), Level::Ok);
+    let r = check_ports(&[port(21.0, 250.0)], 24.0, 10.0).unwrap();
+    assert_eq!(r[0].worst(), Level::Fail);
+    assert!(r[0].checks.iter().any(|c| c.0 == Level::Warn));
+    assert!(ports_report(&r).contains("1 devices, 1 not OK"));
+    assert!(check_ports(&[], 24.0, 10.0).is_err());
 }

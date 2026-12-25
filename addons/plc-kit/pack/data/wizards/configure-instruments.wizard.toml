@@ -15,7 +15,7 @@ param = "instruments"
 min_rows = 1
 max_rows = 32
 section = "Instruments"
-help = "One row per instrument. Paste from a spreadsheet: tag, service, measured, signal (ma, v, pt100, pt1000, tc_j, tc_k, tc_n or tc_t), wires, isolator, length in m, mm2, low, high, unit, maker, model, data sheet link, accuracy % of span, lowest voltage, sensor low and high, program low and high, normal value, alarm low and high. Leave a figure empty for the planning value."
+help = "One row per instrument. Paste from a spreadsheet: tag, service, measured, signal (ma, v, pt100, pt1000, tc_j, tc_k, tc_n or tc_t), wires, isolator, HART, length in m, mm2, low, high, unit, maker, model, data sheet link, accuracy % of span, lowest voltage, sensor low and high, program low and high, normal value, alarm low and high. Leave a figure empty for the planning value."
 columns = [
   { id = "tag", label = "Tag", kind = "text" },
   { id = "service", label = "Service", kind = "text" },
@@ -23,6 +23,7 @@ columns = [
   { id = "signal", label = "Signal", kind = "choice", default = "ma", options = [{ value = "ma", label = "4-20 mA" }, { value = "v", label = "0-10 V" }, { value = "pt100", label = "RTD Pt100" }, { value = "pt1000", label = "RTD Pt1000" }, { value = "tc_j", label = "Thermocouple J" }, { value = "tc_k", label = "Thermocouple K" }, { value = "tc_n", label = "Thermocouple N" }, { value = "tc_t", label = "Thermocouple T" }] },
   { id = "wiring", label = "Wires", kind = "choice", default = "2", options = [{ value = "2", label = "2" }, { value = "3", label = "3" }, { value = "4", label = "4" }] },
   { id = "isolated", label = "Isolator", kind = "toggle" },
+  { id = "hart", label = "HART", kind = "toggle" },
   { id = "length_m", label = "Length m", kind = "number", min = 0, max = 5000, default = 50 },
   { id = "mm2", label = "mm2", kind = "number", min = 0.5, max = 2.5, default = 0.75 },
   { id = "low", label = "Low", kind = "number", min = -100000, max = 100000, default = 0 },

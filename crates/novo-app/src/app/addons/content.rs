@@ -332,6 +332,7 @@ impl NovoApp {
             "generate.plc_analog_loops" => self.run_plc_analog_loops(&get),
             "generate.plc_instruments" => self.run_plc_instruments(&get),
             "generate.plc_calibration" => self.run_plc_calibration(&get),
+            "generate.plc_iolink_ports" => self.run_plc_iolink_ports(&get),
             "generate.plc_power_check" => self.run_plc_power_check(&get),
             "generate.plc_bus_check" => self.run_plc_bus_check(&get),
             "generate.mcc_lineup_documents" => self.run_mcc_lineup_documents(),
@@ -718,6 +719,7 @@ Create the board with the board wizard of the Building kit.",
                 },
                 service: text("service").to_owned(),
                 measured,
+                hart: row.get("hart").and_then(Value::as_bool).unwrap_or(false),
                 maker: text("maker").to_owned(),
                 model: text("model").to_owned(),
                 source: text("source").to_owned(),
@@ -791,6 +793,58 @@ Create the board with the board wizard of the Building kit.",
             });
         }
         self.wb.addons.sizing_title = Some("Calibration");
+        self.wb.addons.sizing_report = Some(report);
+    }
+
+    /// The PLC kit's IO-Link port check: length, cross section, current and voltage per port. It
+    /// needs no project; with one open the report is kept with it.
+    fn run_plc_iolink_ports(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_examples::analog::{IoLinkPort, check_ports, ports_report};
+        let number = |v: &Value| {
+            v.as_f64()
+                .or_else(|| v.as_str().and_then(|s| s.trim().parse().ok()))
+        };
+        let ports: Vec<IoLinkPort> = get("devices")
+            .as_array()
+            .into_iter()
+            .flatten()
+            .enumerate()
+            .map(|(i, row)| {
+                let cell = |k: &str| row.get(k).and_then(number);
+                IoLinkPort {
+                    name: row
+                        .get("name")
+                        .and_then(Value::as_str)
+                        .filter(|n| !n.trim().is_empty())
+                        .map_or_else(|| format!("Port {}", i + 1), str::to_owned),
+                    cable_m: cell("cable_m").unwrap_or(5.0),
+                    mm2: cell("mm2").unwrap_or(0.34),
+                    current_ma: cell("current_ma").unwrap_or(100.0),
+                    min_v: cell("min_v").filter(|v| *v > 0.0),
+                    class_b: row.get("class_b").and_then(Value::as_bool).unwrap_or(false),
+                }
+            })
+            .collect();
+        let supply = get("supply_v").as_f64().unwrap_or(24.0);
+        let tolerance = get("tolerance_pct").as_f64().unwrap_or(10.0);
+        let report = match check_ports(&ports, supply, tolerance) {
+            Ok(r) => ports_report(&r),
+            Err(e) => {
+                self.message(Level::Error, format!("The ports cannot be checked: {e}"));
+                return;
+            }
+        };
+        if self.backend.document().is_some() {
+            let kept = report.clone();
+            self.edit_project("IO-Link port check", |tx| {
+                novo_checks::standards::set_info_property(
+                    tx,
+                    "plc.iolink.report",
+                    Some(kept.into()),
+                )
+            });
+        }
+        self.wb.addons.sizing_title = Some("IO-Link port check");
         self.wb.addons.sizing_report = Some(report);
     }
 

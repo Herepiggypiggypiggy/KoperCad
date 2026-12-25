@@ -4,6 +4,7 @@
 //! A figure with no maker data sheet link is an estimate, and the data sheet says so.
 
 use super::draw::channels;
+use super::hart;
 use super::{
     AnalogProject, Calibration, Chain, Level, LoopResult, LoopSpec, Scaling, Setup, Signal,
     TextPage, Wiring, chain, evaluate,
@@ -69,6 +70,8 @@ pub struct Instrument {
     pub accuracy_pct: Option<f64>,
     /// Lowest terminal voltage from the data sheet; `None` takes the planning figure.
     pub tx_min_v: Option<f64>,
+    /// The transmitter also talks HART.
+    pub hart: bool,
     /// Sensor limits, program scaling and alarms, as far as they are known.
     pub scaling: Scaling,
 }
@@ -199,6 +202,11 @@ impl InstrumentList {
                     "{tag}: the data sheet link starts with https://"
                 )));
             }
+            if i.hart && i.spec.signal != Signal::Current {
+                return Err(LineupError(format!(
+                    "{tag}: HART rides on a 4-20 mA signal"
+                )));
+            }
             if i.accuracy_pct.is_some_and(|a| !(0.0..=20.0).contains(&a)) {
                 return Err(LineupError(format!("{tag}: accuracy is 0 to 20 %")));
             }
@@ -216,7 +224,14 @@ impl InstrumentList {
         self.check_list()?;
         self.instruments
             .iter()
-            .map(|i| evaluate(&i.loop_spec(), &i.setup(&self.setup)))
+            .map(|i| {
+                let (spec, setup) = (i.loop_spec(), i.setup(&self.setup));
+                let mut r = evaluate(&spec, &setup)?;
+                if i.hart {
+                    hart::check(&spec, &setup, &mut r);
+                }
+                Ok(r)
+            })
             .collect()
     }
 
@@ -373,6 +388,7 @@ impl InstrumentList {
                     ("Measures", i.measured.words().to_owned()),
                     ("Range", i.range()),
                     ("Signal", i.signal_words()),
+                    ("HART", if i.hart { "yes" } else { "no" }.to_owned()),
                     ("Part", part),
                     ("Data sheet", from),
                     (
@@ -558,7 +574,7 @@ impl InstrumentList {
             novo_util::csv::field(&t, ',')
         };
         let mut out = String::from(
-            "tag,service,measured,low,high,unit,signal,wires,isolator,length_m,mm2,maker,model,datasheet\n",
+            "tag,service,measured,low,high,unit,signal,wires,isolator,hart,length_m,mm2,maker,model,datasheet\n",
         );
         for i in &self.instruments {
             let cells = [
@@ -576,6 +592,7 @@ impl InstrumentList {
                 }
                 .to_owned(),
                 if i.spec.isolated { "yes" } else { "no" }.to_owned(),
+                if i.hart { "yes" } else { "no" }.to_owned(),
                 i.spec.length_m.to_string(),
                 i.spec.mm2.to_string(),
                 i.maker.clone(),

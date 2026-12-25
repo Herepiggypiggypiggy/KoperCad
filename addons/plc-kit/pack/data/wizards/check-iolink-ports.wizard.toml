@@ -1,0 +1,50 @@
+format = 1
+
+[wizard]
+id = "check-iolink-ports"
+title = "IO-Link port check"
+generator = "generate.plc_iolink_ports"
+submit = "Check the ports"
+help = "Checks every IO-Link port for cable length and cross section, current and the voltage left at the device. Port limits come from the IO-Link system description; device voltage is an estimate unless entered."
+
+[[field]]
+id = "supply_v"
+label = "Supply voltage"
+kind = "number"
+param = "supply_v"
+section = "Supply"
+unit = "V"
+min = 12
+max = 30
+step = 0.5
+default = 24
+
+[[field]]
+id = "tolerance_pct"
+label = "Supply may be low by"
+kind = "number"
+param = "tolerance_pct"
+section = "Supply"
+unit = "%"
+min = 0
+max = 30
+step = 1
+default = 10
+
+[[field]]
+id = "devices"
+label = "Devices"
+kind = "table"
+param = "devices"
+min_rows = 1
+max_rows = 64
+section = "Devices"
+help = "One row per port. Paste from a spreadsheet: name, cable m, mm2, current mA, lowest voltage (0 for the estimate), class B."
+columns = [
+  { id = "name", label = "Name", kind = "text" },
+  { id = "cable_m", label = "Cable m", kind = "number", min = 0, max = 1000, default = 5 },
+  { id = "mm2", label = "mm2", kind = "number", min = 0.34, max = 2.5, default = 0.34 },
+  { id = "current_ma", label = "mA", kind = "number", min = 0, max = 10000, default = 100 },
+  { id = "min_v", label = "Min V", kind = "number", min = 0, max = 30, default = 0 },
+  { id = "class_b", label = "Class B", kind = "toggle" },
+]

@@ -14,7 +14,7 @@ wait 10
 click_text "Paste rows"
 wait 4
 click 1100 241
-text PT101;Header;pressure;ma;2;no;40;0.75;0;10;bar;;;;;;0;10;0;16;6;1;12
+text PT101;Header;pressure;ma;2;no;no;40;0.75;0;10;bar;;;;;;0;10;0;16;6;1;12
 key Enter
 wait 2
 click_text "Add pasted rows"
