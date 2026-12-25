@@ -177,6 +177,12 @@ pub struct CardSpec {
     pub station: String,
     #[serde(default)]
     pub slot: Option<u16>,
+    /// First input and output byte, for a card whose addresses do not follow the other cards of
+    /// its station (a remote node shares the CPU's address space).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub start_input: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub start_output: Option<u32>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
