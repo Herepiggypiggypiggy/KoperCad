@@ -1184,12 +1184,29 @@ impl NovoApp {
                     .collect(),
                 panel: panel.id.clone(),
             };
+            // A controller add-on's panel talks to its own engine only, so it says so itself:
+            // installed packs do not, and nothing in the drawing would move (PW-B-102).
+            let standalone = self
+                .wb
+                .addons
+                .set
+                .get(&panel.addon_id)
+                .and_then(|e| e.manifest.as_ref())
+                .is_some_and(|m| {
+                    m.contributions
+                        .iter()
+                        .any(|c| c.kind == "controller-profile")
+                });
             let mut clicked: Vec<String> = Vec::new();
             super::panel::dialog(ctx, title, [320.0, 0.0])
                 .id(super::panel::id(&panel.id))
                 .open(&mut open)
                 .show(ctx, |ui| match &layout {
                     Ok(layout) => {
+                        if standalone {
+                            ui.label(STANDALONE_PANEL_NOTE);
+                            ui.add_space(space::S);
+                        }
                         for w in &layout.widgets {
                             widget_ui(ui, w, &env, &mut clicked);
                         }
@@ -1221,6 +1238,10 @@ impl NovoApp {
         }
     }
 }
+
+const STANDALONE_PANEL_NOTE: &str = "This panel only simulates by itself: it does not drive \
+    your drawing. To drive the drawing, start the live view and press Controller… on the Live \
+    potentials card.";
 
 /// What a panel needs to know about its add-on to draw: whether an engine can answer the
 /// buttons, and the lamp states the engine last set.
