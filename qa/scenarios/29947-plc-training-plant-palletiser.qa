@@ -1,0 +1,36 @@
+@title PLC program: the Training plants window runs a palletiser that stacks boxes in a brick pattern
+@area Simulate
+@env KOPERCAD_MENU_NAMES=1
+# Start, feed two boxes at 5x: the gantry grips, lifts, carries and sets them down in the first layer.
+fresh
+wait 10
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text Simulate PLC program
+wait 8
+key Enter
+wait 30
+click_text "Training plants…"
+wait 20
+click_text "Palletiser"
+wait 10
+click_text "▶ Run plant"
+wait 10
+click_text "5×"
+hold_text "Start"
+wait_s 0.5
+release
+hold_text "Feed box"
+wait_s 0.5
+release
+wait_s 2.0
+shot carrying
+hold_text "Feed box"
+wait_s 0.5
+release
+wait_s 6.0
+shot stacking
+expect "Boxes stacked"
+check_layout
