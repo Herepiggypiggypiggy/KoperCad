@@ -25,7 +25,7 @@ R2B32-5 (fast typing into a drag value). Both need a real-window re-walk with ti
 | 3679 | spare-parts | Recommended spare parts report | draft, on 3670 |
 | 3718 | enclosure-sheet | Enclosure order sheet | draft, on 3679 |
 | 3720 | manual-reports | Manual section for the new lists | draft |
-| next | packet-sheets | Bench packet includes cable entry schedule and weight sheet | draft |
+| 3863 | packet-sheets | Bench packet includes cable entry schedule and weight sheet | draft |
 
 Independent, in review: 3692 (commissioning walk fixes, second even), 3708 (EMC walk fixes, Main A). Open LOW: Calculate goes from 88 to 104 objects without saying what it added.
 
