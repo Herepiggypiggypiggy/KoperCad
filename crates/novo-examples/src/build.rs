@@ -144,7 +144,11 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
 
     let mut pots: BTreeMap<&str, PotentialId> = BTreeMap::new();
     for p in &ex.potentials {
-        pots.insert(&p.name, tx.add_potential(p.name.as_str(), kind(p.kind))?);
+        let id = tx.add_potential(p.name.as_str(), kind(p.kind))?;
+        if p.voltage.is_some() {
+            tx.update::<novo_core::Potential>(id, |drawn| drawn.voltage = p.voltage)?;
+        }
+        pots.insert(&p.name, id);
     }
     let mut pages = BTreeMap::new();
     for p in &ex.pages {

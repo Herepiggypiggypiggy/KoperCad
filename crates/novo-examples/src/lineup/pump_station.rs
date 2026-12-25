@@ -482,6 +482,7 @@ fn draw(
     control: Control,
 ) -> Result<(), LineupError> {
     let total = scheme.total();
+    s.mains_v = Some(400.0);
     s.article(
         "CTRL-RELAY-4NO-24VDC",
         "Control relay 24 V DC coil, up to 4 make contacts",

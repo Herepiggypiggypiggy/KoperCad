@@ -926,6 +926,7 @@ fn solve(
         notes: Vec::new(),
         ..Analysis::default()
     };
+    b.circuit.ground_islands();
     let dc = analog::solve_dc(&b.circuit);
     let ac = analog::solve_ac(&b.circuit, hz);
     out.notes = std::mem::take(&mut b.notes);
@@ -1004,6 +1005,15 @@ pub(crate) fn winding_pins(symbol: &SymbolInstance) -> Vec<usize> {
         .collect()
 }
 
+/// The power factor that goes with the current on the nameplate, when the typical one (`assumed`,
+/// which gives `typical_a`) is too far off to describe the same motor. `None` when it is close
+/// enough, or when no motor has the one it would take.
+fn power_factor_for(amps: f64, typical_a: f64, assumed: f64) -> Option<f64> {
+    let fitting = assumed * typical_a / amps;
+    let far = (fitting / assumed - 1.0).abs() > 0.025;
+    (far && (0.4..=0.95).contains(&fitting)).then_some(fitting)
+}
+
 /// The equivalent circuit of a motor from its device data, with typical
 /// values (listed in a note) for what the drawing does not say.
 fn motor_model(b: &mut Builder<'_>, symbol: &SymbolInstance) -> Option<Motor> {
@@ -1045,7 +1055,7 @@ fn motor_model(b: &mut Builder<'_>, symbol: &SymbolInstance) -> Option<Motor> {
         Some(p) if p > 0.0 && p <= 100.0 => p / 100.0,
         _ => get(&["efficiency"], eff_t, "efficiency"),
     };
-    let pf = get(&["power_factor", "cos_phi"], pf_t, "power factor");
+    let mut pf = get(&["power_factor", "cos_phi"], pf_t, "power factor");
     let slip = typical_slip(kw);
     let rpm = get(&["rpm", "rated_speed_rpm"], 1500.0 * (1.0 - slip), "speed");
     let ilr = get(
@@ -1055,6 +1065,11 @@ fn motor_model(b: &mut Builder<'_>, symbol: &SymbolInstance) -> Option<Motor> {
     );
     let amps_default = kw * 1000.0 / (3f64.sqrt() * v_ll * eff * pf);
     let amps = get(&["rated_current_a"], amps_default, "rated current");
+    if let Some(fitting) = power_factor_for(amps, amps_default, pf)
+        && assumed.iter().any(|what| what == "power factor")
+    {
+        pf = fitting;
+    }
     let connection = match text(b.project, symbol, "connection").as_deref() {
         Some("star" | "y") => Connection::Star,
         _ => Connection::Delta,
@@ -1066,17 +1081,30 @@ fn motor_model(b: &mut Builder<'_>, symbol: &SymbolInstance) -> Option<Motor> {
             format!("typical IE3 values used for: {}", assumed.join(", ")),
         );
     }
-    match Motor::from_nameplate(Nameplate {
-        power_w: kw * 1000.0,
-        v_ll,
-        hz: b.hz,
-        rpm,
-        current: amps,
-        power_factor: pf,
-        efficiency: eff,
-        lr_current_ratio: ilr,
-        connection,
-    }) {
+    let fit = |lr_current_ratio| {
+        Motor::from_nameplate(Nameplate {
+            power_w: kw * 1000.0,
+            v_ll,
+            hz: b.hz,
+            rpm,
+            current: amps,
+            power_factor: pf,
+            efficiency: eff,
+            lr_current_ratio,
+            connection,
+        })
+    };
+    // Below some 2 kW the winding resistance keeps a motor from taking seven times its current at
+    // standstill: with no value given it is the highest one a motor like this has.
+    let given = !assumed.iter().any(|what| what == "locked-rotor current");
+    let fitted = match fit(ilr) {
+        Err(why) if !given => [6.5, 6.0, 5.5, 5.0, 4.5, 4.0]
+            .into_iter()
+            .find_map(|ratio| fit(ratio).ok())
+            .ok_or(why),
+        fitted => fitted,
+    };
+    match fitted {
         Ok(m) => Some(m),
         Err(e) => {
             b.note(

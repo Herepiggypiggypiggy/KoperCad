@@ -395,3 +395,29 @@ fn switching_off_the_running_pump_hands_over_at_once() {
         ],
     );
 }
+
+/// The drawing says enough to compute the current of a pump: the voltage of the mains and the power
+/// and current of the motor. The live view needs it to let the breaker of a jammed pump trip.
+#[test]
+fn a_running_pump_draws_the_current_of_its_motor() {
+    let (_, doc) = station(1, 1, false);
+    let project = doc.project();
+    let mut poles = novo_sim::rest_state(project);
+    for symbol in project.symbols() {
+        if symbol.symbol.0.contains("contactor") {
+            poles.set_all(project, symbol.id, true);
+        }
+    }
+    let analysis = novo_sim::network::analyse(project, &project.netlist(), &poles);
+    let motors: Vec<f64> = project
+        .symbols()
+        .filter(|s| novo_sim::is_motor(s))
+        .filter_map(|s| analysis.load(s.id))
+        .map(|l| l.current)
+        .collect();
+    assert_eq!(motors.len(), 2, "{:?}", analysis.notes);
+    assert!(
+        motors.iter().all(|a| (a / 6.4 - 1.0).abs() < 0.03),
+        "{motors:?}"
+    );
+}
