@@ -28,12 +28,15 @@ pub(in crate::app) struct SwitchHistory {
     events: VecDeque<Event>,
     /// Egui time the slow play of the newest action started at.
     playing: Option<f64>,
+    /// The round of the newest action shown while stepping through it.
+    stepping: Option<usize>,
 }
 
 impl SwitchHistory {
     pub(super) fn clear(&mut self) {
         self.events.clear();
         self.playing = None;
+        self.stepping = None;
     }
 
     pub(super) fn push(
@@ -58,6 +61,7 @@ impl SwitchHistory {
         self.events.push_front(Event { steps });
         self.events.truncate(KEEP);
         self.playing = None;
+        self.stepping = None;
     }
 
     /// The numbered lines of every action kept, newest first.
@@ -68,7 +72,11 @@ impl SwitchHistory {
 
     /// The section on the Live card.
     pub(super) fn ui(&mut self, ui: &mut egui::Ui) {
-        let Self { events, playing } = self;
+        let Self {
+            events,
+            playing,
+            stepping,
+        } = self;
         egui::CollapsingHeader::new("Order of switching")
             .id_salt("live_order")
             .default_open(false)
@@ -82,11 +90,47 @@ impl SwitchHistory {
                 } else {
                     "Play slowly on the drawing"
                 };
-                if ui.small_button(label).clicked() {
-                    *playing = match playing {
-                        Some(_) => None,
-                        None => Some(ui.input(|i| i.time)),
-                    };
+                let last = rounds(first);
+                ui.horizontal_wrapped(|ui| {
+                    if ui.small_button(label).clicked() {
+                        *stepping = None;
+                        *playing = match playing {
+                            Some(_) => None,
+                            None => Some(ui.input(|i| i.time)),
+                        };
+                    }
+                    match *stepping {
+                        None => {
+                            if ui
+                                .small_button("Step through")
+                                .on_hover_text("One step at a time, on the drawing")
+                                .clicked()
+                            {
+                                *playing = None;
+                                *stepping = Some(1);
+                            }
+                        }
+                        Some(at) => {
+                            if ui
+                                .add_enabled(at > 1, egui::Button::new("Back").small())
+                                .clicked()
+                            {
+                                *stepping = Some(at - 1);
+                            }
+                            if ui
+                                .add_enabled(at < last, egui::Button::new("Next step").small())
+                                .clicked()
+                            {
+                                *stepping = Some(at + 1);
+                            }
+                            if ui.small_button("Done").clicked() {
+                                *stepping = None;
+                            }
+                        }
+                    }
+                });
+                if let Some(at) = *stepping {
+                    ui.strong(format!("Step {at} of {last}"));
                 }
                 ui.label("Last action:");
                 for line in lines(first) {
@@ -113,15 +157,21 @@ impl SwitchHistory {
         project: &Project,
         page: PageId,
     ) {
-        let (Some(start), Some(event)) = (self.playing, self.events.front()) else {
+        let Some(event) = self.events.front() else {
             return;
         };
-        let round = ((ctx.input(|i| i.time) - start) / ROUND_SECONDS) as usize + 1;
-        let last = event.steps.iter().map(|s| s.0).max().unwrap_or(0);
-        if round > last {
-            self.playing = None;
-            return;
-        }
+        let round = match (self.stepping, self.playing) {
+            (Some(at), _) => at,
+            (None, Some(start)) => {
+                let at = ((ctx.input(|i| i.time) - start) / ROUND_SECONDS) as usize + 1;
+                if at > rounds(event) {
+                    self.playing = None;
+                    return;
+                }
+                at
+            }
+            (None, None) => return,
+        };
         let painter = ctx
             .layer_painter(egui::LayerId::new(
                 egui::Order::Background,
@@ -165,8 +215,15 @@ impl SwitchHistory {
                 ink,
             );
         }
-        ctx.request_repaint();
+        if self.playing.is_some() {
+            ctx.request_repaint();
+        }
     }
+}
+
+/// How many rounds an action took.
+fn rounds(event: &Event) -> usize {
+    event.steps.iter().map(|s| s.0).max().unwrap_or(0)
 }
 
 /// "1. -S1 closes", one numbered line per round.
