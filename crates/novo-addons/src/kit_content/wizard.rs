@@ -233,6 +233,20 @@ struct Head {
     engine: Option<String>,
 }
 
+/// A ready set of answers for a common case. The fields listed in `estimates` hold planning
+/// values the person still has to confirm (a motor current to read from the nameplate).
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PresetDecl {
+    pub id: String,
+    pub title: String,
+    #[serde(default)]
+    pub help: String,
+    pub values: BTreeMap<String, Value>,
+    #[serde(default)]
+    pub estimates: Vec<String>,
+}
+
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct File {
@@ -244,6 +258,8 @@ struct File {
     field: Vec<FieldDecl>,
     #[serde(default)]
     derive: Vec<Derive>,
+    #[serde(default)]
+    preset: Vec<PresetDecl>,
 }
 
 /// A wizard that passed [`Wizard::check`].
@@ -260,6 +276,8 @@ pub struct Wizard {
     /// Empty for a single-page wizard.
     pub steps: Vec<StepDecl>,
     pub fields: Vec<FieldDecl>,
+    /// Ready answer sets the form offers to start from.
+    pub presets: Vec<PresetDecl>,
 }
 
 /// One answer that cannot be used, by field id.
@@ -336,6 +354,7 @@ impl Wizard {
             derives: file.derive,
             steps: file.step,
             fields: file.field,
+            presets: file.preset,
         };
         wizard.check(generators)?;
         Ok(wizard)
@@ -365,6 +384,7 @@ impl Wizard {
             return Err(format!("more than {MAX_FIELDS} fields"));
         }
         self.check_steps()?;
+        self.check_presets()?;
         let mut ids: Vec<&str> = Vec::new();
         let mut params: Vec<&str> = Vec::new();
         for f in &self.fields {
@@ -499,6 +519,38 @@ impl Wizard {
     /// Position of a declared step.
     pub fn step_index(&self, id: &str) -> Option<usize> {
         self.steps.iter().position(|s| s.id == id)
+    }
+
+    /// Every preset names fields of this wizard with answers those fields can take.
+    fn check_presets(&self) -> Result<(), String> {
+        let mut ids: Vec<&str> = Vec::new();
+        if self.presets.len() > 24 {
+            return Err("more than 24 presets".into());
+        }
+        for p in &self.presets {
+            let at = |why: &str| format!("preset {}: {why}", p.id);
+            if !ident_ok(&p.id) || !text_ok(&p.title, 60) || p.help.chars().count() > MAX_TEXT {
+                return Err(at("the id, title or help is not valid"));
+            }
+            if ids.contains(&p.id.as_str()) {
+                return Err(at("the id is used twice"));
+            }
+            ids.push(&p.id);
+            for (field, v) in &p.values {
+                let f = self
+                    .fields
+                    .iter()
+                    .find(|f| &f.id == field)
+                    .ok_or_else(|| at(&format!("there is no field {field}")))?;
+                if let Some((_, why)) = answer_problems(f, v, &f.options).first() {
+                    return Err(at(&format!("{field}: {why}")));
+                }
+            }
+            if let Some(e) = p.estimates.iter().find(|e| !p.values.contains_key(*e)) {
+                return Err(at(&format!("the estimate {e} has no value")));
+            }
+        }
+        Ok(())
     }
 
     /// Starts from the parameters a project kept (see [`super::generators::kept_prefix`]): each field whose parameter is among them

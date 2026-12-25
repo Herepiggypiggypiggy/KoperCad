@@ -345,3 +345,24 @@ fn a_crane_project_keeps_its_answers_and_the_wizard_starts_from_them_again() {
     );
     assert!(d.app.kept_answers("generate.crane_project").is_empty());
 }
+
+#[test]
+fn a_preset_fills_the_form_and_its_estimates_stay_marked_until_typed() {
+    let mut w = window();
+    w.wizard.presets = vec![novo_addons::kit_content::wizard::PresetDecl {
+        id: "p".into(),
+        title: "P".into(),
+        help: String::new(),
+        values: [(
+            w.wizard.fields[0].id.clone(),
+            w.answers[&w.wizard.fields[0].id].clone(),
+        )]
+        .into(),
+        estimates: vec![w.wizard.fields[0].id.clone()],
+    }];
+    assert!(w.estimated().is_empty());
+    w.apply_preset(0);
+    assert_eq!(w.estimated().len(), 1);
+    w.preset = None;
+    assert!(w.estimated().is_empty());
+}
