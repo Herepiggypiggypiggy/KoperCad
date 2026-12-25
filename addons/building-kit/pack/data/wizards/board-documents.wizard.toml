@@ -1,0 +1,8 @@
+format = 1
+
+[wizard]
+id = "board-documents"
+title = "Board documents"
+generator = "generate.board_documents"
+submit = "Write the documents"
+help = "Writes one Excel workbook of the open board next to the project: the circuit schedule, the schedule per room, the group devices and the user card for the board door. It reads the drawing, so it follows your edits."
