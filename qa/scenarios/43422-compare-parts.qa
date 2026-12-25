@@ -1,0 +1,23 @@
+@title Compare parts: add two parts from the search, rows that differ are marked
+@area Parts
+key ctrl+n
+wait 12
+key ctrl+k
+wait 4
+text "compare parts"
+wait 6
+key Enter
+wait 12
+shot 01-empty
+text "contactor"
+wait 12
+shot 02-hits
+click_text "Add Siemens" Button
+wait 8
+text "contactor"
+wait 12
+click_text "Add Schneider" Button
+wait 12
+shot 03-two-parts
+expect "Order number"
+check_layout

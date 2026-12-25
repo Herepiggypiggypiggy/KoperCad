@@ -23,6 +23,7 @@ mod cogs;
 mod commissioning;
 mod compare;
 mod controller;
+mod cost_export;
 mod count_words;
 mod crane;
 mod custom_device;
@@ -100,6 +101,9 @@ mod panel_windows_tests;
 mod part_number;
 mod part_picker;
 mod parts;
+mod parts_alternatives;
+mod parts_compare;
+mod parts_used;
 mod pdf;
 #[cfg(test)]
 mod pdf_background_tests;
@@ -138,6 +142,7 @@ mod sizing;
 mod snap_grid;
 #[cfg(test)]
 mod snap_grid_tests;
+mod spares_export;
 mod split;
 mod standards;
 mod start_screen;

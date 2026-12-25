@@ -213,6 +213,11 @@ crates/novo-app/src/settings.rs           @chrome Options Preferences Display St
 crates/novo-app/src/place_palette.rs      Schematic Palette
 crates/novo-app/src/supplier_browser/*    Parts
 crates/novo-app/src/app/parts/*           Parts Fixtures Schematic
+crates/novo-app/src/app/cost_export.rs      Parts Export Files
+crates/novo-app/src/app/spares_export.rs    Parts Export Files
+crates/novo-app/src/app/parts_alternatives.rs Parts Fixtures Schematic
+crates/novo-app/src/app/parts_compare.rs    Parts Fixtures Schematic
+crates/novo-app/src/app/parts_used.rs       Parts Fixtures Schematic
 crates/novo-app/src/app/part_picker.rs    Parts Schematic
 crates/novo-app/src/app/part_number.rs    Schematic Parts
 crates/novo-app/src/app/cabinet/*         @cabinet Heat Terminals

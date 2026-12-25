@@ -498,6 +498,12 @@ impl NovoApp {
             "export.bom" => {
                 self.export_report("bom", crate::app::reports::view::ReportFormat::Excel);
             }
+            "export.spares" => {
+                self.export_spares();
+            }
+            "export.cost" => {
+                self.export_cost();
+            }
             "sim.factory" => self.toggle_site_builder(),
             "sim.pit" => self.toggle_pump_pit(),
             "sim.air_unit" => self.toggle_air_unit(),
@@ -847,6 +853,9 @@ impl NovoApp {
             "parts.describe" => self.open_describe_recipes(),
             "parts.remove_unused" => self.remove_unused_project_parts(),
             "parts.table" => self.open_device_table(),
+            "parts.compare" => self.open_parts_compare(),
+            "parts.alternatives" => self.open_parts_alternatives(),
+            "parts.where_used" => self.open_parts_used(),
             "project.standard" => self.wb.project.settings = true,
             "project.rules" => self.wb.project.rules = true,
             "edit.renumber" => self.open_device_renumber(argument),

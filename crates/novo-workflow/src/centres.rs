@@ -256,6 +256,9 @@ pub const PARTS_SECTIONS: &[Section] = &[
             "parts.clear",
             "parts.remove_unused",
             "parts.table",
+            "parts.compare",
+            "parts.alternatives",
+            "parts.where_used",
         ],
     },
 ];
@@ -342,6 +345,8 @@ pub const EXPORT_SECTIONS: &[Section] = &[
         ids: &[
             "export.handover",
             "export.bom",
+            "export.cost",
+            "export.spares",
             "export.reports",
             "export.report_pdf",
             "export.change_report",
@@ -427,6 +432,8 @@ pub fn describe(id: &str) -> &'static str {
         "export.scale_check" => "A page with a ruler of known length to check the print scale.",
         "export.handover" => "Drawings, lists and records in one folder, with a contents page.",
         "export.bom" => "The bill of materials.",
+        "export.cost" => "Material at list price, with what has no price.",
+        "export.spares" => "What to keep on the shelf, with the rule for each.",
         "export.reports" => "Every generated report in one Excel file.",
         "export.report_pdf" => "One report as a PDF.",
         "export.change_report" => "What changed between revisions.",
@@ -522,6 +529,9 @@ pub fn describe(id: &str) -> &'static str {
         "parts.clear" => "Takes the parts off the selected devices.",
         "parts.remove_unused" => "Removes the parts no device uses any more.",
         "parts.table" => "Every device as a row to edit or paste from Excel.",
+        "parts.compare" => "Puts up to four parts side by side and marks what differs.",
+        "parts.alternatives" => "Finds what can stand in for a part you cannot get.",
+        "parts.where_used" => "Lists every part and the devices that carry it.",
         "wires.number" => "Gives every wire without a number the next free one.",
         "wires.renumber" => "Numbers all wires again, from the scheme and the locks.",
         "wires.check_numbers" => "Lists wires that share a number or break the scheme.",
@@ -642,7 +652,7 @@ mod tests {
     }
 
     #[test]
-    fn the_parts_centre_lists_the_seven_part_commands_once() {
+    fn the_parts_centre_lists_its_part_commands_once() {
         let mut seen = HashSet::new();
         for id in Centre::Parts.ids() {
             assert!(get(id).is_some(), "{id} is not a command");
@@ -650,7 +660,7 @@ mod tests {
             assert_eq!(Centre::of(id), Some(Centre::Parts), "{id}");
             assert!(replaces_menu_row(id), "{id}");
         }
-        assert_eq!(seen.len(), 7);
+        assert_eq!(seen.len(), 10);
         assert_eq!(Centre::Parts.button("parts.auto_assign"), "Assign");
         assert_eq!(Centre::Parts.button("parts.remove_unused"), "Remove");
     }

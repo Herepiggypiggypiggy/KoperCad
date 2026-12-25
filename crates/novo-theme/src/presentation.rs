@@ -580,6 +580,13 @@ pub const TABLE: &[Presentation] = &[
         "Remove unused parts",
     ),
     row("parts.table", p(icons::TABLE), "Device table"),
+    row("parts.compare", p(icons::TABLE), "Compare parts"),
+    row("parts.where_used", p(icons::TABLE), "Where parts are used"),
+    row(
+        "parts.alternatives",
+        p(icons::TABLE),
+        "Alternatives for a part",
+    ),
     row("edit.renumber", p(icons::LIST_NUMBERS), "Renumber devices"),
     row("plc.renumber_io", d(&drawn::PLC), "Renumber I/O"),
     row("xref.link", d(&drawn::XREF), "Link cross reference"),
@@ -1221,6 +1228,12 @@ pub const TABLE: &[Presentation] = &[
         "Export plate drawing as DXF",
     ),
     row("export.bom", p(icons::PACKAGE), "Export bill of materials"),
+    row("export.cost", p(icons::PACKAGE), "Export cost estimate"),
+    row(
+        "export.spares",
+        p(icons::PACKAGE),
+        "Export spare parts list",
+    ),
     row(
         "export.reports",
         p(icons::FILE_XLS),

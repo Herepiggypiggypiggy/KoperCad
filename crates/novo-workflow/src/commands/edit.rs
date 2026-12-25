@@ -202,6 +202,33 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         &["unused", "clean up", "purge", "article"],
         Needs::Project,
     ),
+    cmd(
+        "parts.compare",
+        "Compare parts",
+        "Edit",
+        &["side by side", "differences", "which part"],
+        Needs::Project,
+    ),
+    cmd(
+        "parts.alternatives",
+        "Alternatives for a part",
+        "Edit",
+        &[
+            "alternative",
+            "replacement",
+            "successor",
+            "out of stock",
+            "discontinued",
+        ],
+        Needs::Project,
+    ),
+    cmd(
+        "parts.where_used",
+        "Where parts are used",
+        "Edit",
+        &["used by", "which devices", "part usage", "where used part"],
+        Needs::Project,
+    ),
     verb(
         cmd(
             "parts.table",

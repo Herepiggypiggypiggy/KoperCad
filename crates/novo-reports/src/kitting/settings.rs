@@ -38,6 +38,8 @@ pub struct KitSettings {
     /// Order numbers for stock items, `Item name = order number`, so a stock
     /// line merges with the same article in the bill of materials.
     pub articles: String,
+    /// Who sells what, `Maker = Supplier` per line, for the purchase lists.
+    pub suppliers: String,
 }
 
 impl Default for KitSettings {
@@ -55,6 +57,7 @@ impl Default for KitSettings {
             pack_screw: 100,
             on_hand: String::new(),
             articles: String::new(),
+            suppliers: String::new(),
         }
     }
 }

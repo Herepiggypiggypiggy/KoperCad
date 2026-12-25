@@ -1,0 +1,32 @@
+@title Where parts are used: every part of the pump station with its devices, a click shows one
+@area Parts
+wait 20
+key ctrl+k
+wait 6
+text new pump station
+wait 8
+key Return
+wait 12
+click_text "Create project"
+wait 30
+key ctrl+k
+wait 6
+text "auto assign parts"
+wait 8
+key Enter
+wait 20
+shot 01-assign
+click_text "Tick all"
+wait 6
+click_text "Assign 7 parts" Button
+wait 12
+key ctrl+k
+wait 6
+text "where parts are used"
+wait 6
+key Enter
+wait 12
+shot 02-list
+expect "Where parts are used"
+expect "Used 2×"
+check_layout

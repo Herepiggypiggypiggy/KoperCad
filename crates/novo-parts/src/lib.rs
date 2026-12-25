@@ -31,6 +31,7 @@
 //! [`novo_core::Command`] the caller runs with `Document::execute`.
 
 mod addon_rows;
+mod alternatives;
 mod assign;
 mod bmecat;
 pub mod body;
@@ -39,6 +40,7 @@ mod bulk;
 mod bundle;
 mod cadmatch;
 mod catalog;
+mod compare;
 mod csv;
 pub mod custom_device;
 mod dataportal;
@@ -68,6 +70,7 @@ mod tablemap;
 mod tablepreview;
 pub mod tp_handoff;
 pub mod traceparts;
+mod used;
 pub mod wiresize;
 pub mod xlsx_guard;
 
@@ -75,12 +78,14 @@ pub use addon_rows::{
     MAX_ROWS as ADDON_PARTS_MAX_ROWS, PARTS_FILE_FORMAT, PartsFileError, addon_parts,
     parse_parts_file, set_addon_parts,
 };
+pub use alternatives::{StandIn, Why, stand_ins};
 pub use assign::{
     AssignMode, Confidence, PartCandidate, PartProposal, Suggestion, assign_cable_part,
     assign_choices, assign_part, assign_terminal_part, auto_assign_parts, catalog_entry,
-    clear_parts, find_project_part, is_terminal_block, missing_parts, missing_parts_summary,
-    propose_parts, remove_unused_parts, suggest_for_device, suggest_for_terminal,
-    suggestions_for_device, terminal_kind_of, terminal_part, unused_parts,
+    clear_parts, devices_using, find_project_part, is_terminal_block, missing_parts,
+    missing_parts_summary, propose_parts, remove_unused_parts, suggest_for_device,
+    suggest_for_terminal, suggestions_for_device, swap_part, terminal_kind_of, terminal_part,
+    unused_parts,
 };
 pub use bmecat::{
     BmecatError, BmecatRead, ECLASS_CLASS_KEY, ETIM_CLASS_KEY, ListedCadFile, import_bmecat,
@@ -103,6 +108,7 @@ pub use catalog::{
     CATALOG_FORMAT_VERSION, Catalog, CatalogError, CatalogPart, Dimensions, MergePreview, PartKey,
     catalog_saves, keys, user_catalog_path,
 };
+pub use compare::{CompareRow, compare_parts};
 pub use csv::{
     Column, DelimitedRow, ImportError, ImportReport, ParseError, column_for, import_catalog,
     parse_delimited,
@@ -190,6 +196,7 @@ pub use tablepreview::{
     Counts, Coverage, ImportPreview, Issue, PreviewRow, RepeatedPart, RowStatus, Severity,
     build_preview, build_preview_with, rows_text,
 };
+pub use used::{PartUse, where_used};
 
 /// Wall-clock budget helper shared with the integration tests (`tests/common`).
 #[cfg(test)]

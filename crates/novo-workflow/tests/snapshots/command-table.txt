@@ -138,6 +138,9 @@ CommandInfo { id: "parts.auto_assign", label: "Assign parts to all devices", gro
 CommandInfo { id: "parts.clear", label: "Remove parts from selected devices", group: "Edit", keywords: ["clear part", "unassign", "article"], verbs: [], arguments: [], needs: Selection }
 CommandInfo { id: "parts.describe", label: "Describe devices from parts", group: "Edit", keywords: ["description", "recipe", "text", "label", "bom"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "parts.remove_unused", label: "Remove unused parts", group: "Edit", keywords: ["unused", "clean up", "purge", "article"], verbs: [], arguments: [], needs: Project }
+CommandInfo { id: "parts.compare", label: "Compare parts", group: "Edit", keywords: ["side by side", "differences", "which part"], verbs: [], arguments: [], needs: Project }
+CommandInfo { id: "parts.alternatives", label: "Alternatives for a part", group: "Edit", keywords: ["alternative", "replacement", "successor", "out of stock", "discontinued"], verbs: [], arguments: [], needs: Project }
+CommandInfo { id: "parts.where_used", label: "Where parts are used", group: "Edit", keywords: ["used by", "which devices", "part usage", "where used part"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "parts.table", label: "Device table", group: "Edit", keywords: ["spreadsheet", "excel", "bulk edit", "paste", "copy table", "devices"], verbs: ["device table", "edit devices as table"], arguments: [], needs: Project }
 CommandInfo { id: "edit.parts_centre", label: "Part tools...", group: "Edit", keywords: ["parts", "catalog", "assign parts", "articles"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "edit.numbering_centre", label: "Numbering...", group: "Edit", keywords: ["numbering centre", "wire numbers", "tags", "potentials"], verbs: [], arguments: [], needs: Project }
@@ -408,6 +411,8 @@ CommandInfo { id: "heat.export_vtk", label: "Export heat result for ParaView", g
 CommandInfo { id: "heat.open_paraview", label: "Open heat result in ParaView", group: "Export", keywords: ["heat", "paraview", "vtk", "airflow", "cfd", "view result"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "export.plate_dxf", label: "Export plate drawing as DXF", group: "Export", keywords: ["mounting plate", "drill table", "cnc", "cad"], verbs: ["export plate dxf"], arguments: [], needs: Project }
 CommandInfo { id: "export.bom", label: "Export bill of materials", group: "Export", keywords: ["parts list"], verbs: ["export bom"], arguments: [], needs: Project }
+CommandInfo { id: "export.cost", label: "Export cost estimate", group: "Export", keywords: ["cost", "price", "budget", "quote", "what does it cost"], verbs: [], arguments: [], needs: Project }
+CommandInfo { id: "export.spares", label: "Export spare parts list", group: "Export", keywords: ["spares", "spare parts", "maintenance stock", "handover"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "export.reports", label: "Export all reports to Excel", group: "Export", keywords: ["excel", "xlsx", "spreadsheet", "all reports"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "export.sheets", label: "Export for bulk edit (.xlsx)", group: "Export", keywords: ["excel", "xlsx", "spreadsheet", "round trip"], verbs: ["export bulk edit", "export for editing"], arguments: [], needs: Project }
 CommandInfo { id: "export.wirecut", label: "Export wire cut list (CSV)", group: "Export", keywords: ["wire cut", "wire machine", "ferrule", "labels", "production"], verbs: ["export wire cut", "wire cut"], arguments: [], needs: Project }
@@ -596,6 +601,9 @@ Aliases { command: "edit.shared_properties", verbs: ["eigenschappen bewerken"], 
 Aliases { command: "parts.clear", verbs: ["onderdeel verwijderen"], words: ["artikel wissen", "ontkoppelen"] }
 Aliases { command: "parts.describe", verbs: ["omschrijving uit onderdelen"], words: ["omschrijving", "beschrijving", "recept"] }
 Aliases { command: "parts.remove_unused", verbs: ["ongebruikte onderdelen"], words: ["opruimen", "ongebruikt", "artikelen opruimen"] }
+Aliases { command: "parts.compare", verbs: ["onderdelen vergelijken"], words: ["naast elkaar", "verschillen"] }
+Aliases { command: "parts.alternatives", verbs: ["alternatief artikel zoeken", "alternatieven"], words: ["vervanger", "opvolger", "niet leverbaar", "uit voorraad", "vervallen"] }
+Aliases { command: "parts.where_used", verbs: ["waar onderdelen gebruikt zijn"], words: ["gebruikt door", "onderdeelgebruik"] }
 Aliases { command: "parts.table", verbs: ["apparatentabel"], words: ["tabel", "excel", "spreadsheet", "apparaten"] }
 Aliases { command: "project.standard", verbs: ["tekennorm"], words: ["norm", "standaard"] }
 Aliases { command: "project.options", verbs: ["projectopties", "varianten"], words: ["opties van het project", "uitvoeringen", "machineopties"] }
@@ -813,6 +821,8 @@ Aliases { command: "file.eplan_export_script", verbs: ["eplan script ophalen"], 
 Aliases { command: "file.choose_dwg_converter", verbs: [], words: ["dwg converter", "dwg2dxf", "omzetter"] }
 Aliases { command: "export.pdf", verbs: ["exporteer pdf", "pdf exporteren"], words: ["afdrukken"] }
 Aliases { command: "export.bom", verbs: ["exporteer stuklijst"], words: ["onderdelenlijst"] }
+Aliases { command: "export.cost", verbs: ["materiaalkosten exporteren", "kostenraming"], words: ["prijs", "begroting", "wat kost het", "offerte"] }
+Aliases { command: "export.spares", verbs: ["reserveonderdelenlijst exporteren"], words: ["reserveonderdelen", "onderhoud", "voorraad"] }
 Aliases { command: "import.spreadsheet", verbs: ["importeer spreadsheet", "importeer excel"], words: ["spreadsheet", "excel", "csv"] }
 Aliases { command: "export.change_report", verbs: ["wijzigingenrapport exporteren", "wijzigingsrapport"], words: ["wijzigingen pdf", "revisierapport"] }
 Aliases { command: "export.commissioning", verbs: ["exporteer inbedrijfstelling", "inbedrijfstellingsrapport"], words: ["restpuntenlijst", "oplevering"] }

@@ -520,6 +520,17 @@ fn at_pin(pin: &str) -> Target {
     }
 }
 
+fn at_point([x, y]: [f64; 2]) -> Target {
+    Target {
+        at: Some(At {
+            x: Some(x),
+            y: Some(y),
+            ..At::default()
+        }),
+        ..Target::default()
+    }
+}
+
 fn at_device(tag: &str) -> Target {
     Target {
         at: Some(At {
@@ -577,7 +588,11 @@ fn derive(step: &Step) -> Vec<DemoOp> {
                 out.push(DemoOp::Drag(Box::new(DragOp {
                     drag: DragArgs {
                         from: at_pin(&t.tee.from),
-                        to: at_pin(&t.tee.onto),
+                        to: t
+                            .tee
+                            .onto
+                            .as_deref()
+                            .map_or_else(|| at_point(t.tee.at), at_pin),
                     },
                 })));
             }
