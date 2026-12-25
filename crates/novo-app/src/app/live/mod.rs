@@ -2855,6 +2855,7 @@ impl NovoApp {
                 if let Some(doc) = self.backend.document() {
                     self.wb.live.release(doc.project());
                 }
+                self.learn_signal("live_button_let_go");
                 ctx.request_repaint();
             }
             _ => {}
