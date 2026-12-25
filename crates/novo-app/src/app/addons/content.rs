@@ -321,6 +321,7 @@ impl NovoApp {
             "generate.mcc_lineup" => self.run_mcc_lineup(&get),
             "generate.mcc_lineup_check" => self.run_mcc_lineup_check(&get),
             "generate.mcc_busbar_check" => self.run_mcc_busbar_check(&get),
+            "generate.mcc_tour" => self.run_mcc_tour(),
             "generate.mcc_pfc_check" => self.run_mcc_pfc_check(&get),
             "generate.mcc_transfer_check" => self.run_mcc_transfer_check(&get),
             "generate.mcc_separation_check" => self.run_mcc_separation_check(&get),
@@ -1432,6 +1433,29 @@ Create the lineup with the MCC lineup configurator of the MCC kit.",
             }
             Err(e) => self.message(Level::Info, &e.0),
         }
+    }
+
+    /// The 3D tour of the open lineup as a list of stops.
+    fn run_mcc_tour(&mut self) {
+        let Some(doc) = self.backend.document() else {
+            self.message(Level::Info, "The 3D tour needs an open lineup project.");
+            return;
+        };
+        let name = doc.project().info().name.clone();
+        let Some(stops) = novo_examples::lineup::tour::plan_for_project(
+            doc.project(),
+            35f32.to_radians(),
+            16.0 / 9.0,
+        ) else {
+            self.message(
+                Level::Info,
+                "The open project has fewer than two enclosures with a plate, so there is no lineup to tour.",
+            );
+            return;
+        };
+        self.wb.addons.sizing_title = Some("3D lineup tour");
+        self.wb.addons.sizing_report =
+            Some(novo_examples::lineup::tour::report_text(&stops, &name));
     }
 
     /// The busbar report: forces, stress and heating of the typed bar arrangement (estimate).

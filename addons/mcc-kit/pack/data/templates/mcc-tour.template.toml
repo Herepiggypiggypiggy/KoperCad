@@ -1,0 +1,9 @@
+format = 1
+
+[template]
+id = "mcc-tour"
+name = "MCC 3D lineup tour"
+description = "Camera stops of the open lineup in 3D: an overview and one stop in front of each section."
+verb = "3D lineup tour"
+wizard = "mcc-tour"
+keywords = ["mcc", "lineup", "3d", "tour", "walkthrough", "camera", "section", "door"]
