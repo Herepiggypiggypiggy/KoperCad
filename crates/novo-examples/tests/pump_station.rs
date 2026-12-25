@@ -451,7 +451,7 @@ fn a_running_pump_draws_the_current_of_its_motor() {
             poles.set_all(project, symbol.id, true);
         }
     }
-    let analysis = novo_sim::network::analyse(project, &project.netlist(), &poles);
+    let analysis = novo_sim::network::analyse_live(project, &project.netlist(), &poles);
     let motors: Vec<f64> = project
         .symbols()
         .filter(|s| novo_sim::is_motor(s))
