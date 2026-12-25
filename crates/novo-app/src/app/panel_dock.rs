@@ -398,6 +398,8 @@ pub(super) fn set_lesson_focus(
         if let Some((_, p)) = &now {
             set_folded(ctx, p, false);
         }
+        // A new step starts from its own layout.
+        ctx.data_mut(|d| d.remove::<String>(hand_opened_id()));
         ctx.data_mut(|d| match now {
             Some(n) => {
                 d.insert_temp(entered_id(), n);
@@ -431,6 +433,16 @@ pub(super) fn first_pass_of_step_in(ctx: &egui::Context, pane: &str) -> bool {
     let n = if was == step { n } else { 0 };
     ctx.data_mut(|d| d.insert_temp(seen, (step, n + 1)));
     n < 12
+}
+
+fn hand_opened_id() -> egui::Id {
+    egui::Id::new("dock_hand_opened")
+}
+
+/// The folded pane the person last unfolded by its header: a lesson card that wants the whole
+/// slot leaves it the room it needs, or the pane would fold again in the same frame.
+fn hand_opened(ctx: &egui::Context) -> Option<String> {
+    ctx.data(|d| d.get_temp(hand_opened_id()))
 }
 
 /// The lesson's pane, only while the lesson card is docked in the stack.
@@ -1626,7 +1638,10 @@ pub(super) fn show_docked<R>(
             order.iter().map(|n| stated_need(ctx, n)).collect()
         };
         let focus = lesson_focus(ctx).and_then(|f| order.iter().position(|n| *n == f));
-        let keep = focus.or_else(|| {
+        let by_hand = hand_opened(ctx)
+            .and_then(|h| order.iter().position(|n| *n == h))
+            .filter(|k| !raw[*k].1);
+        let keep = by_hand.or(focus).or_else(|| {
             last_opened(ctx)
                 .and_then(|l| order.iter().position(|n| *n == l))
                 .filter(|_| !order.is_empty())
@@ -1634,7 +1649,7 @@ pub(super) fn show_docked<R>(
         let (mut raw, mut needs) = (raw, needs);
         if order.iter().any(|n| is_pinned(n)) {
             for (k, n) in order.iter().enumerate() {
-                if (is_form(n) && keep == Some(k)) || asked_room(ctx, n) {
+                if (is_form(n) && keep == Some(k)) || by_hand == Some(k) || asked_room(ctx, n) {
                     raw[k].0 = raw[k].0.max(OPENED_NEED);
                     needs[k] = needs[k].max(OPENED_NEED);
                 }
@@ -1658,7 +1673,7 @@ pub(super) fn show_docked<R>(
             // The pane the step points at is not open yet (Repair says "open the Defects
             // card"): the card is the pane to read now, so it gets the room too.
             focus.is_none() || lesson_focus(ctx).is_none_or(|f| f == "lesson_card"),
-            keep.filter(|k| order.get(*k).is_some_and(|n| is_form(n))),
+            by_hand.or_else(|| keep.filter(|k| order.get(*k).is_some_and(|n| is_form(n)))),
         );
         if auto.get(at).copied().unwrap_or(false) {
             is_fold = true;
@@ -1881,6 +1896,9 @@ pub(super) fn show_docked<R>(
             .inner
         });
     if fold_clicked {
+        if is_fold {
+            ctx.data_mut(|d| d.insert_temp(hand_opened_id(), name.to_owned()));
+        }
         if auto_folded {
             // Folded by the pinned-pane rule: open this one and fold the other
             // unpinned panes of the stack, so it has the room it asked for.
