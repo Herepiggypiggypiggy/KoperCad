@@ -334,6 +334,38 @@ pub const GENERATORS: &[GeneratorSpec] = &[
                 },
             },
             ParamSpec {
+                name: "supply.cable_m",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 1000.0,
+                    default: 0.0,
+                },
+            },
+            ParamSpec {
+                name: "bridge.cable_m",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 1000.0,
+                    default: 0.0,
+                },
+            },
+            ParamSpec {
+                name: "crab.cable_m",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 1000.0,
+                    default: 0.0,
+                },
+            },
+            ParamSpec {
+                name: "hoist.lift_m",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 1000.0,
+                    default: 0.0,
+                },
+            },
+            ParamSpec {
                 name: "motors.bridge.count",
                 kind: ParamKind::Int {
                     min: 1,
@@ -1145,6 +1177,304 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         }],
     },
     GeneratorSpec {
+        id: "generate.crane_cable_run",
+        makes: "A cable length and voltage drop check of a festoon or cable reel run, from typed answers (no new project)",
+        opens_project: false,
+        into_site: false,
+        params: &[
+            ParamSpec {
+                name: "carrier",
+                kind: ParamKind::Choice {
+                    values: &["festoon", "reel"],
+                    default: "festoon",
+                },
+            },
+            ParamSpec {
+                name: "travel_m",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 1000.0,
+                    default: 30.0,
+                },
+            },
+            ParamSpec {
+                name: "fixed_m",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 500.0,
+                    default: 0.0,
+                },
+            },
+            ParamSpec {
+                name: "current_a",
+                kind: ParamKind::Number {
+                    min: 0.5,
+                    max: 1000.0,
+                    default: 16.0,
+                },
+            },
+            ParamSpec {
+                name: "starting_a",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 5000.0,
+                    default: 0.0,
+                },
+            },
+            ParamSpec {
+                name: "section_mm2",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 300.0,
+                    default: 0.0,
+                },
+            },
+        ],
+    },
+    GeneratorSpec {
+        id: "generate.crane_brake_cycle",
+        makes: "A brake heat check over a working cycle of a crane hoist, from typed answers (no new project)",
+        opens_project: false,
+        into_site: false,
+        params: &[
+            ParamSpec {
+                name: "load_kg",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 200000.0,
+                    default: 5000.0,
+                },
+            },
+            ParamSpec {
+                name: "speed_m_s",
+                kind: ParamKind::Number {
+                    min: 0.01,
+                    max: 2.0,
+                    default: 0.13,
+                },
+            },
+            ParamSpec {
+                name: "stop_distance_m",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 2.0,
+                    default: 0.05,
+                },
+            },
+            ParamSpec {
+                name: "lowering_share",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 1.0,
+                    default: 0.5,
+                },
+            },
+            ParamSpec {
+                name: "rotor_inertia_kg_m2",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 50.0,
+                    default: 0.02,
+                },
+            },
+            ParamSpec {
+                name: "shaft_rpm",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 6000.0,
+                    default: 1500.0,
+                },
+            },
+            ParamSpec {
+                name: "stops_per_hour",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 3600.0,
+                    default: 60.0,
+                },
+            },
+            ParamSpec {
+                name: "brake_mass_kg",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 100.0,
+                    default: 0.0,
+                },
+            },
+            ParamSpec {
+                name: "rating_w",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 50000.0,
+                    default: 0.0,
+                },
+            },
+        ],
+    },
+    GeneratorSpec {
+        id: "generate.crane_inspection_book",
+        makes: "An inspection book report of a crane: what is due or overdue from typed parts and intervals (no new project)",
+        opens_project: false,
+        into_site: false,
+        params: &[
+            ParamSpec {
+                name: "warn_days",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 365.0,
+                    default: 30.0,
+                },
+            },
+            ParamSpec {
+                name: "rows",
+                kind: ParamKind::Rows {
+                    columns: &[
+                        ("part", ColumnKind::Text),
+                        ("interval", ColumnKind::Number),
+                        ("since", ColumnKind::Number),
+                        ("note", ColumnKind::Text),
+                    ],
+                    max_rows: 60,
+                },
+            },
+        ],
+    },
+    GeneratorSpec {
+        id: "generate.crane_load_spectrum",
+        makes: "A load spectrum sheet of a crane hoist: mean-cube load factor of typed lifts (no new project)",
+        opens_project: false,
+        into_site: false,
+        params: &[
+            ParamSpec {
+                name: "rated_kg",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 500000.0,
+                    default: 5000.0,
+                },
+            },
+            ParamSpec {
+                name: "rows",
+                kind: ParamKind::Rows {
+                    columns: &[("load", ColumnKind::Number), ("count", ColumnKind::Number)],
+                    max_rows: 30,
+                },
+            },
+        ],
+    },
+    GeneratorSpec {
+        id: "generate.crane_runway_clearance",
+        makes: "A runway end clearance check of a crane travel after its limit switch, from typed answers (no new project)",
+        opens_project: false,
+        into_site: false,
+        params: &[
+            ParamSpec {
+                name: "speed_m_s",
+                kind: ParamKind::Number {
+                    min: 0.01,
+                    max: 5.0,
+                    default: 0.5,
+                },
+            },
+            ParamSpec {
+                name: "delay_s",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 5.0,
+                    default: 0.2,
+                },
+            },
+            ParamSpec {
+                name: "deceleration_m_s2",
+                kind: ParamKind::Number {
+                    min: 0.01,
+                    max: 10.0,
+                    default: 0.5,
+                },
+            },
+            ParamSpec {
+                name: "limit_to_stop_m",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 50.0,
+                    default: 1.0,
+                },
+            },
+            ParamSpec {
+                name: "buffer_stroke_m",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 2.0,
+                    default: 0.0,
+                },
+            },
+        ],
+    },
+    GeneratorSpec {
+        id: "generate.crane_anti_collision",
+        makes: "An anti-collision distance check of two cranes on one runway, from typed answers (no new project)",
+        opens_project: false,
+        into_site: false,
+        params: &[
+            ParamSpec {
+                name: "speed1_m_s",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 5.0,
+                    default: 0.5,
+                },
+            },
+            ParamSpec {
+                name: "delay1_s",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 5.0,
+                    default: 0.2,
+                },
+            },
+            ParamSpec {
+                name: "decel1_m_s2",
+                kind: ParamKind::Number {
+                    min: 0.01,
+                    max: 10.0,
+                    default: 0.5,
+                },
+            },
+            ParamSpec {
+                name: "speed2_m_s",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 5.0,
+                    default: 0.5,
+                },
+            },
+            ParamSpec {
+                name: "delay2_s",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 5.0,
+                    default: 0.2,
+                },
+            },
+            ParamSpec {
+                name: "decel2_m_s2",
+                kind: ParamKind::Number {
+                    min: 0.01,
+                    max: 10.0,
+                    default: 0.5,
+                },
+            },
+            ParamSpec {
+                name: "sensor_distance_m",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 100.0,
+                    default: 1.5,
+                },
+            },
+        ],
+    },
+    GeneratorSpec {
         id: "generate.crane_duty_check",
         makes: "A duty class and motor check report of a crane hoist, from the open crane project or from typed answers (no new project)",
         opens_project: false,
@@ -1814,16 +2144,9 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         params: &[
             ParamSpec {
                 name: "family",
-                kind: ParamKind::Choice {
-                    values: &[
-                        "generic",
-                        "siemens-s7-1200",
-                        "siemens-s7-1500",
-                        "schneider-m241",
-                        "schneider-m262",
-                        "beckhoff-ethercat",
-                        "wago-750",
-                    ],
+                // a family id, or "generic": the wizard offers only what the part library can build
+                kind: ParamKind::Text {
+                    max_len: 40,
                     default: "generic",
                 },
             },

@@ -45,9 +45,12 @@ pub struct PageScene {
     strip_heads: HashMap<SymbolId, String>,
     /// The label index of each drawn strip tag, before any cross-reference notes.
     pub(super) strip_tag_slots: HashMap<SymbolId, usize>,
+    /// The strip names that stand above their row, with the height they ask for (page y); see
+    /// `settle_strip_names`.
+    pub(super) strips_above: HashMap<SymbolId, f32>,
     /// Terminals of a crowded row that put their name on a second level
     /// (see [`terminal_levels`]): the shift along the symbol's own y axis.
-    name_levels: HashMap<SymbolId, f32>,
+    pub(super) name_levels: HashMap<SymbolId, super::notes::NameSpot>,
     /// Terminals with another strip's terminals just left of them on the
     /// row: a strip name they head goes above (see `terminal_crowds`).
     crowded: std::collections::HashSet<SymbolId>,
@@ -56,6 +59,8 @@ pub struct PageScene {
     /// Wires drawn in another colour and width than the style's; see
     /// [`Self::set_wire_looks`].
     pub(super) wire_looks: HashMap<WireId, WireLook>,
+    /// Each drawn wire number, with the place it has now.
+    pub(super) number_slots: HashMap<WireId, (super::wires::NumberSlot, Label)>,
     /// The cable each drawn wire is a core of, so a cable edit or removal
     /// redraws the wires it covered.
     pub(super) wire_cables: HashMap<WireId, novo_core::CableId>,
@@ -101,11 +106,13 @@ impl PageScene {
             revisions: None,
             strip_heads: HashMap::new(),
             strip_tag_slots: HashMap::new(),
+            strips_above: HashMap::new(),
             name_levels: HashMap::new(),
             crowded: Default::default(),
             focus: None,
             wire_looks: HashMap::new(),
             wire_cables: HashMap::new(),
+            number_slots: HashMap::new(),
             underlay: None,
             style: ModelStyle::default(),
         };
@@ -164,6 +171,7 @@ impl PageScene {
         self.art_cache.clear();
         self.wire_junctions.clear();
         self.wire_ends.clear();
+        self.number_slots.clear();
         self.text_hosts.clear();
         self.note_slots.clear();
         self.tag_slots.clear();
@@ -172,6 +180,7 @@ impl PageScene {
         self.pin_labels.clear();
         self.pin_leads.clear();
         self.strip_tag_slots.clear();
+        self.strips_above.clear();
         self.frame(project);
         self.draw_underlay();
         self.strip_heads = strip_heads(project, self.page);
@@ -191,6 +200,8 @@ impl PageScene {
         for id in contents.texts {
             self.sync_text(project, id);
         }
+        self.settle_strip_names(None);
+        self.place_wire_numbers(None);
         self.place_tags(None);
         self.place_part_labels(None);
         self.refresh_notes(None);
@@ -421,6 +432,10 @@ impl PageScene {
             }
             touched.extend(self.scene.item_bounds(key));
         }
+        let strips = self.settle_strip_names(Some(&touched));
+        touched.extend(strips);
+        let numbers = self.place_wire_numbers(Some(&touched));
+        touched.extend(numbers);
         let moved = self.place_tags(Some(&touched));
         touched.extend(moved);
         let parts = self.place_part_labels(Some(&touched));
@@ -444,6 +459,7 @@ impl PageScene {
 
     pub(super) fn sync_symbol(&mut self, project: &Project, id: SymbolId, art: &dyn SymbolArt) {
         self.strip_tag_slots.remove(&id);
+        self.strips_above.remove(&id);
         self.part_slots.remove(&id);
         self.part_wrapped.remove(&id);
         let Some(sym) = project.symbol(id).filter(|s| s.page == self.page) else {
@@ -532,27 +548,48 @@ impl PageScene {
                     .filter_map(|i| sym.pin_position(i))
                     .map(vec),
             );
-            let level = self.name_levels.get(&id).copied().unwrap_or(0.0);
+            let spot = self.name_levels.get(&id).copied();
+            let mut turn = 0.0;
             let (pos, anchor) = match art.tag_anchor(sym) {
-                // A name in a tight row of terminals: above the circle, right of the wire.
-                Some(_) if level == super::notes::ABOVE => (
-                    place.affine().transform_point2(Vec2::new(1.6, 2.4)),
-                    tag_anchor_after(Anchor::CenterLeft, &place),
-                ),
-                Some((p, a)) => (
-                    place.affine().transform_point2(p + Vec2::new(0.0, level)),
-                    tag_anchor_after(a, &place),
-                ),
+                // A name in a tight row of terminals: right of the lead.
+                Some((p, a)) => match spot {
+                    Some(NameSpot::Beside(y)) => (
+                        place.affine().transform_point2(Vec2::new(NAME_OFF_LEAD, y)),
+                        tag_anchor_after(Anchor::CenterLeft, &place),
+                    ),
+                    // Upright, read from the right side of the page like a wire number.
+                    Some(NameSpot::Upright(from, to)) => {
+                        turn = -std::f32::consts::FRAC_PI_2;
+                        let x = NAME_OFF_LEAD + self.style.tag_height * 0.5;
+                        let ends =
+                            [from, to].map(|y| place.affine().transform_point2(Vec2::new(x, y)));
+                        let low = if ends[0].y > ends[1].y {
+                            ends[0]
+                        } else {
+                            ends[1]
+                        };
+                        (low, Anchor::CenterLeft)
+                    }
+                    Some(NameSpot::Shift(by)) => (
+                        place.affine().transform_point2(p + Vec2::new(0.0, by)),
+                        tag_anchor_after(a, &place),
+                    ),
+                    None => (
+                        place.affine().transform_point2(p),
+                        tag_anchor_after(a, &place),
+                    ),
+                },
                 None if b.is_empty() => (origin + Vec2::new(5.0, 0.0), Anchor::CenterLeft),
                 None => (
                     Vec2::new(b.max.x.max(origin.x + 2.5) + 5.0, b.center().y),
                     Anchor::CenterLeft,
                 ),
             };
-            // The tag is the device's own text: always horizontal, and
-            // always the item's first label.
+            // The tag is the device's own text: horizontal (but for the name of a
+            // terminal with no room beside it), and always the item's first label.
             let label = Label::new(pos, text, self.style.tag_height)
                 .anchored(anchor)
+                .rotated(turn)
                 .colored(self.style.tag_color);
             tag = Some(label.clone());
             item.labels.insert(0, label);
@@ -601,7 +638,8 @@ impl PageScene {
             } else if crowded && !b.is_empty() {
                 // Another strip's terminals stand just left: its names
                 // would run into this one, so the name goes above.
-                Label::new(Vec2::new(x - 1.0, b.min.y - 0.5), strip.clone(), h)
+                self.strips_above.insert(id, b.min.y - 1.0);
+                Label::new(Vec2::new(x - 1.0, b.min.y - 1.0), strip.clone(), h)
                     .anchored(Anchor::BottomRight)
             } else {
                 Label::new(Vec2::new(x - 2.0, y), strip.clone(), h).anchored(Anchor::CenterRight)

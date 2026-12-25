@@ -1,5 +1,4 @@
-# Siemens S7-1500 with ET 200MP and ET 200SP (family profile, docs/parts/plc-modules.md). The limits are
-# read from the data sheet of one named device; a bigger CPU or coupler can take more.
+# Siemens S7-1500 with ET 200MP and ET 200SP (family profile, docs/parts/plc-modules.md).
 format = 1
 
 [family]
@@ -10,21 +9,24 @@ address_style = "siemens"
 tag_format = "tia"
 bus = "profinet"
 
+# Our own planning limits (estimated); check the maker's manual for the real ones.
 [limits]
-max_modules_per_rack = 32
-coupler_max_modules = 32
-max_bus_nodes = 128
+max_modules_per_rack = 24
+coupler_max_modules = 24
+max_bus_nodes = 64
 
 [sources]
-max_modules_per_rack = "Siemens data sheet 6ES7511-1AL03-0AB0 (CPU 1511-1 PN): 32 modules per rack, CPU and 31 modules"
-coupler_max_modules = "Siemens data sheet 6ES7155-6AU01-0BN0 (IM 155-6 PN ST): up to 32 I/O modules (the HF interface takes 64)"
-max_bus_nodes = "Siemens data sheet 6ES7511-1AL03-0AB0: 128 PROFINET IO devices (bigger CPUs take more)"
+max_modules_per_rack = "KoperCAD planning value (estimated), not read from a maker document"
+coupler_max_modules = "KoperCAD planning value (estimated), not read from a maker document"
+max_bus_nodes = "KoperCAD planning value (estimated), not read from a maker document"
 
+# The modules the I/O wizard builds a station from. No rows ship for them here: the wizard
+# offers this family when your part library has all of them (add your own maker data).
 [station]
 cpu = "6ES7511-1AL03-0AB0"
 coupler = "6ES7155-6AU01-0BN0"
-rack_cards_max = 31
-remote_cards_max = 32
+rack_cards_max = 24
+remote_cards_max = 24
 cards = [
   "6ES7521-1BH10-0AA0", "6ES7521-1BL10-0AA0",
   "6ES7522-1BF00-0AB0", "6ES7522-1BH10-0AA0", "6ES7522-1BL10-0AA0",
@@ -37,4 +39,4 @@ remote_cards = [
   "6ES7134-6GB00-0BA1", "6ES7134-6GD01-0BA1", "6ES7134-6GF00-0AA1",
   "6ES7135-6HB00-0CA1", "6ES7135-6HD00-0BA1",
 ]
-source = "Siemens data sheets 6ES7511-1AL03-0AB0 (CPU and 31 modules) and 6ES7155-6AU01-0BN0 (32 modules)"
+source = "Module list: order numbers only, offered when your library has them. Counts are KoperCAD planning values (estimated)."

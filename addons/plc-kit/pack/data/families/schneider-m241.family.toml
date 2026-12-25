@@ -9,17 +9,20 @@ address_style = "iec"
 tag_format = "plcopen"
 bus = "ethernet-ip"
 
+# Our own planning limits (estimated); check the maker's manual for the real ones.
 [limits]
-max_modules_per_rack = 7
+max_modules_per_rack = 6
 
 [sources]
-max_modules_per_rack = "M241 Hardware Guide EIO0000003083, maximum number of modules: 7 TM3 or TM2 expansion modules local: https://download.se.com/files?p_Doc_Ref=EIO0000003083&p_enDocType=User+guide"
+max_modules_per_rack = "KoperCAD planning value (estimated), not read from a maker document"
 
+# The modules the I/O wizard builds a station from. No rows ship for them here: the wizard
+# offers this family when your part library has all of them (add your own maker data).
 [station]
 cpu = "TM241CE24T"
 coupler = "TM3BCEIP"
-rack_cards_max = 7
-remote_cards_max = 7
+rack_cards_max = 6
+remote_cards_max = 6
 cards = [
   "TM3DI8",
   "TM3DI16",
@@ -38,4 +41,4 @@ remote_cards = [
   "TM3AQ2",
   "TM3AQ4",
 ]
-source = "Hardware Guide EIO0000003083: 7 TM3 modules local; guide EIO0000003083: a TM3 bus coupler takes 7 without transmitter and receiver"
+source = "Module list: order numbers only, offered when your library has them. Counts are KoperCAD planning values (estimated)."

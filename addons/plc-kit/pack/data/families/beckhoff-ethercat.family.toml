@@ -9,12 +9,15 @@ address_style = "iec"
 tag_format = "plcopen"
 bus = "ethercat"
 
+# Our own planning limit (estimated); check the maker's manual for the real one.
 [limits]
-backplane_current_a = 2.0
+backplane_current_a = 1.5
 
 [sources]
-backplane_current_a = "EK1100 technical data: E-bus power supply at most 2 A: https://infosys.beckhoff.com/content/1033/ek110x_ek15xx/7636174091.html"
+backplane_current_a = "KoperCAD planning value (estimated), not read from a maker document"
 
+# The modules the I/O wizard builds a station from. No rows ship for them here: the wizard
+# offers this family when your part library has all of them (add your own maker data).
 [station]
 cpu = "CX5120"
 coupler = "EK1100"
@@ -36,4 +39,4 @@ remote_cards = [
   "EL4002",
   "EL4004",
 ]
-source = "No module count stated: the 2 A E-bus supply of the CX5120 and EK1100 technical data limits each rack"
+source = "Module list: order numbers only, offered when your library has them. Counts are KoperCAD planning values (estimated)."

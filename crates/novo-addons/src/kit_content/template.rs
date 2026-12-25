@@ -168,7 +168,7 @@ mod tests {
             .find(|g| g.id == "generate.plc_station")
             .unwrap();
         assert!(check_params(spec, &t.params).is_ok());
-        let bad = [("family".to_owned(), Value::from("nobody"))].into();
+        let bad = [("family".to_owned(), Value::from(3))].into();
         assert!(check_params(spec, &bad).unwrap_err().contains("family"));
     }
 
