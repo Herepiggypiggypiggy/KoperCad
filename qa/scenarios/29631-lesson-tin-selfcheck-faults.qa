@@ -35,7 +35,7 @@ key Enter
 wait 6
 try scroll_text "Defects and walk-throughs" 800
 wait 4
-try scroll_text "Defects and walk-throughs" -220
+try scroll_text "Defects and walk-throughs" -120
 wait 6
 click_anchor defects.guess
 wait 8
@@ -52,7 +52,7 @@ expect "Repair the second fault"
 shot 04-second-card
 try scroll_text "Defects and walk-throughs" 800
 wait 4
-try scroll_text "Defects and walk-throughs" -220
+try scroll_text "Defects and walk-throughs" -120
 wait 6
 click_anchor defects.guess
 wait 8
@@ -63,7 +63,7 @@ click_anchor defects.repair_device
 wait 10
 try scroll_text "Defects and walk-throughs" 800
 wait 4
-try scroll_text "Defects and walk-throughs" -220
+try scroll_text "Defects and walk-throughs" -120
 wait 6
 click_anchor defects.guess
 wait 8

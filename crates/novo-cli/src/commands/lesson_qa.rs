@@ -450,7 +450,7 @@ fn op_lines(
                 for device in &devices {
                     let _ = writeln!(
                         out,
-                        "try scroll_text \"Defects and walk-throughs\" 800\nwait 4\ntry scroll_text \"Defects and walk-throughs\" -220\nwait 6\nclick_anchor defects.guess\nwait 8\nkey ctrl+a\ntext {}\nwait 8\nclick_anchor defects.repair_device\nwait 10",
+                        "try scroll_text \"Defects and walk-throughs\" 800\nwait 4\ntry scroll_text \"Defects and walk-throughs\" -120\nwait 6\nclick_anchor defects.guess\nwait 8\nkey ctrl+a\ntext {}\nwait 8\nclick_anchor defects.repair_device\nwait 10",
                         quote(device)
                     );
                 }
