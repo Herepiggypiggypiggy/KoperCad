@@ -11,3 +11,26 @@ tag_format = "plcopen"
 bus = "none"
 
 [limits]
+
+[station]
+cpu = "750-881"
+coupler = "750-342"
+cards = [
+  "750-430",
+  "750-1405",
+  "750-530",
+  "750-1504",
+  "750-455",
+  "750-550",
+  "750-559",
+]
+remote_cards = [
+  "750-430",
+  "750-1405",
+  "750-530",
+  "750-1504",
+  "750-455",
+  "750-550",
+  "750-559",
+]
+source = "No module count stated: the internal bus current of the controller and coupler rows limits each rack"

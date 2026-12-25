@@ -220,8 +220,9 @@ pub(super) fn plc_section(s: &mut Draft, feedback: &[String]) {
             station: String::new(),
             description: (*desc).to_owned(),
             channels: ch,
-            order,
-            part_description: pdesc,
+            maker: String::new(),
+            order: order.to_string(),
+            part_description: pdesc.to_string(),
             loss_w: *loss,
             slot: i + 1,
         });

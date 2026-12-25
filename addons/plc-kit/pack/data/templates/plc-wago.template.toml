@@ -1,0 +1,11 @@
+format = 1
+
+[template]
+id = "plc-wago"
+name = "PLC cabinet, WAGO 750"
+description = "The I/O wizard set to WAGO 750: your signal list drawn with that maker's CPU and modules and their order numbers."
+wizard = "configure-plc-station"
+keywords = ["plc", "wago", "cabinet", "i/o"]
+
+[template.params]
+family = "wago-750"

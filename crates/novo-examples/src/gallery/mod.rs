@@ -152,7 +152,7 @@ const PLATE: MountingPlate = MountingPlate {
 /// cabinet, 3D and heat have real numbers to work with. Catalog data is
 /// copied, never invented here.
 pub fn give_parts_their_data(tx: &mut Tx<'_>) -> ModelResult<()> {
-    let catalog = Catalog::starter();
+    let catalog = Catalog::starter().with_addon_rows();
     let parts: Vec<_> = tx.project().all::<Part>().map(|p| p.id).collect();
     for id in parts {
         let Some(part) = tx.project().get::<Part>(id) else {

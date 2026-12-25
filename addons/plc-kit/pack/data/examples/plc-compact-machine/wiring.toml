@@ -1,0 +1,426 @@
+[[wire]]
+page = "2"
+from = "f1:1"
+to = "s2:1"
+mm2 = 1.5
+
+[[wire]]
+page = "2"
+from = "s2:2"
+to = "f3:1"
+mm2 = 1.5
+
+[[wire]]
+page = "2"
+from = "f4:1"
+to = "s5:1"
+mm2 = 1.5
+
+[[wire]]
+page = "2"
+from = "s5:2"
+to = "f6:1"
+mm2 = 1.5
+
+[[wire]]
+page = "2"
+from = "f7:1"
+to = "s8:1"
+mm2 = 1.5
+
+[[wire]]
+page = "2"
+from = "s8:2"
+to = "f9:1"
+mm2 = 1.5
+
+[[wire]]
+page = "3"
+from = "f10:1"
+to = "s13:L+"
+mm2 = 1.5
+
+[[wire]]
+page = "3"
+from = "f11:1"
+to = "s13:M"
+mm2 = 1.5
+
+[[wire]]
+page = "3"
+from = "f12:1"
+to = "s13:PE"
+mm2 = 1.5
+
+[[wire]]
+page = "3"
+from = "s13:A"
+to = "t14:1"
+mm2 = 0.75
+
+[[wire]]
+page = "3"
+from = "t14:2"
+to = "f15:1"
+mm2 = 0.75
+
+[[wire]]
+page = "3"
+from = "s13:B"
+to = "t16:1"
+mm2 = 0.75
+
+[[wire]]
+page = "3"
+from = "t16:2"
+to = "f17:1"
+mm2 = 0.75
+
+[[wire]]
+page = "3"
+from = "s13:SH"
+to = "t18:1"
+mm2 = 0.75
+
+[[wire]]
+page = "3"
+from = "t18:2"
+to = "f19:1"
+mm2 = 0.75
+
+[[wire]]
+page = "3"
+from = "s13:P1"
+to = "f20:1"
+mm2 = 0.75
+
+[[wire]]
+page = "3"
+from = "s13:P2"
+to = "f21:1"
+mm2 = 0.75
+
+[[wire]]
+page = "4"
+from = "f22:1"
+to = "s24:L+"
+mm2 = 1.0
+
+[[wire]]
+page = "4"
+from = "f23:1"
+to = "s24:M"
+mm2 = 1.0
+
+[[wire]]
+page = "4"
+from = "f25:1"
+to = "s27:L+"
+mm2 = 1.0
+
+[[wire]]
+page = "4"
+from = "f26:1"
+to = "s27:M"
+mm2 = 1.0
+
+[[wire]]
+page = "4"
+from = "f28:1"
+to = "s30:L+"
+mm2 = 1.0
+
+[[wire]]
+page = "4"
+from = "f29:1"
+to = "s30:M"
+mm2 = 1.0
+
+[[wire]]
+page = "5"
+from = "f31:1"
+to = "t32:1"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "t32:2"
+to = "s33:13"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "s33:14"
+to = "t34:1"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "t34:2"
+to = "s35:1"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "f36:1"
+to = "t37:1"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "t37:2"
+to = "s38:13"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "s38:14"
+to = "t39:1"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "t39:2"
+to = "s40:1"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "f41:1"
+to = "t42:1"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "t42:2"
+to = "s43:13"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "s43:14"
+to = "t44:1"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "t44:2"
+to = "s45:1"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "f46:1"
+to = "t47:1"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "t47:2"
+to = "s48:13"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "s48:14"
+to = "t49:1"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "t49:2"
+to = "s50:1"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "f51:1"
+to = "t52:1"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "t52:2"
+to = "s53:21"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "s53:22"
+to = "t54:1"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "t54:2"
+to = "s55:1"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "f56:1"
+to = "t57:1"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "t57:2"
+to = "s58:21"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "s58:22"
+to = "t59:1"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "t59:2"
+to = "s60:1"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "f61:1"
+to = "t62:1"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "t62:2"
+to = "s63:21"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "s63:22"
+to = "t64:1"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "t64:2"
+to = "s65:1"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "f66:1"
+to = "t67:1"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "t67:2"
+to = "s68:21"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "s68:22"
+to = "t69:1"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "t69:2"
+to = "s70:1"
+mm2 = 0.75
+
+[[wire]]
+page = "6"
+from = "s72:A1"
+to = "s71:1"
+mm2 = 0.75
+
+[[wire]]
+page = "6"
+from = "s72:A2"
+to = "f73:1"
+mm2 = 0.75
+
+[[wire]]
+page = "6"
+from = "s75:A1"
+to = "s74:1"
+mm2 = 0.75
+
+[[wire]]
+page = "6"
+from = "s75:A2"
+to = "f76:1"
+mm2 = 0.75
+
+[[wire]]
+page = "6"
+from = "s78:X1"
+to = "s77:1"
+mm2 = 0.75
+
+[[wire]]
+page = "6"
+from = "s78:X2"
+to = "f79:1"
+mm2 = 0.75
+
+[[wire]]
+page = "6"
+from = "s81:X1"
+to = "s80:1"
+mm2 = 0.75
+
+[[wire]]
+page = "6"
+from = "s81:X2"
+to = "f82:1"
+mm2 = 0.75
+
+[[wire]]
+page = "6"
+from = "s84:X1"
+to = "s83:1"
+mm2 = 0.75
+
+[[wire]]
+page = "6"
+from = "s84:X2"
+to = "f85:1"
+mm2 = 0.75
+
+[[wire]]
+page = "6"
+from = "s87:A1"
+to = "s86:1"
+mm2 = 0.75
+
+[[wire]]
+page = "6"
+from = "s87:A2"
+to = "f88:1"
+mm2 = 0.75
+
+[[wire]]
+page = "7"
+from = "f89:1"
+to = "t90:1"
+mm2 = 0.75
+
+[[wire]]
+page = "7"
+from = "t90:2"
+to = "s91:+"
+mm2 = 0.75
+
+[[wire]]
+page = "7"
+from = "s91:-"
+to = "t92:1"
+mm2 = 0.75
+via = [[68.0, 68.0], [84.0, 68.0]]
+
+[[wire]]
+page = "7"
+from = "t92:2"
+to = "s93:1"
+mm2 = 0.75

@@ -7,6 +7,7 @@
 #   data/wizards/*.wizard.toml             kind wizard
 #   data/families/*.family.toml            kind plc-family (family profiles)
 #   data/modules/*.module.toml             kind machine-module (Factory builder machine descriptors)
+#   data/examples/<id>/example.toml  kind example (generated; crates/novo-tests/tests/plc_kit_examples.rs)
 # Used by CI and by hand; no admin rights, no network. Signing as for the controllers add-on:
 #   KOPERCAD_SIGN_KEY_ID=koper-1 KOPERCAD_SIGN_SEED_FILE=seed.hex scripts/build-plc-kit-addon.sh
 # Environment: PLC_KIT_STAGE (work folder), PLC_KIT_DIST (output folder, default target/addons),
@@ -37,6 +38,7 @@ scan parts '*.parts.toml'
 scan wizard '*.wizard.toml'
 scan plc-family '*.family.toml'
 scan machine-module '*.module.toml'
+scan example example.toml
 echo "contributions: $n"
 
 version=$(sed -n 's/^version = "\(.*\)"/\1/p' "$stage/manifest.toml" | head -1)

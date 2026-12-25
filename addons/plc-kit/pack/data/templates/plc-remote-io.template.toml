@@ -1,0 +1,33 @@
+format = 1
+
+[template]
+id = "plc-remote-io"
+name = "PLC cabinet with a remote I/O box"
+description = "The I/O wizard with starting rows for a second enclosure: interface module, its own 24 V branch, cable and topology page."
+wizard = "configure-plc-station"
+keywords = ["plc", "remote i/o", "distributed", "profinet", "node"]
+
+[[template.params.signals]]
+name = "Start button"
+kind = "di_no"
+count = 2
+node = ""
+
+[[template.params.signals]]
+name = "Box sensor"
+kind = "di_no"
+count = 4
+node = "Remote box"
+
+[[template.params.signals]]
+name = "Box valve"
+kind = "dq_valve"
+count = 2
+node = "Remote box"
+
+[[template.params.signals]]
+name = "Box lamp"
+kind = "dq_lamp"
+count = 1
+node = "Remote box"
+

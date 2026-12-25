@@ -25,6 +25,7 @@ mod safety;
 pub mod sizing;
 mod star_delta;
 mod station;
+mod station_family;
 mod treatment;
 mod ventilation;
 
@@ -39,6 +40,7 @@ pub use rows::{
     SupplyInput, lineup_from_rows,
 };
 pub use station::{PlcStation, SignalGroup, SignalKind, StationPlan};
+pub use station_family::{StationFamily, StationModule};
 pub use treatment::{
     Dosing, WaterTreatment, WaterTreatmentInput, WaterTreatmentReport, water_treatment,
 };
@@ -477,6 +479,8 @@ struct Article {
 enum Part {
     Article(String),
     Catalog(Catalog),
+    /// A catalogue part named at run time: maker and order number.
+    Named(String, String),
 }
 
 struct Device {
@@ -503,8 +507,10 @@ struct Card {
     station: String,
     description: String,
     channels: &'static str,
-    order: &'static str,
-    part_description: &'static str,
+    /// The maker of a real module; empty for a planning card.
+    maker: String,
+    order: String,
+    part_description: String,
     loss_w: f64,
     slot: usize,
 }
@@ -526,6 +532,8 @@ struct Draft {
     pages: Vec<(String, String, String)>,
     cards: Vec<Card>,
     strips: Vec<(String, u32)>,
+    /// Plain texts: page, position, words.
+    texts: Vec<(String, (f64, f64), String)>,
     elements: Vec<Elem>,
     wires: Vec<Wire>,
     cables: Vec<CableRow>,
@@ -560,6 +568,7 @@ impl Draft {
             cards: Vec::new(),
             strips: Vec::new(),
             elements: Vec::new(),
+            texts: Vec::new(),
             wires: Vec::new(),
             cables: Vec::new(),
             articles: Vec::new(),
@@ -584,6 +593,11 @@ impl Draft {
         self.pages
             .push((name.clone(), title.to_owned(), self.cur.clone()));
         name
+    }
+
+    /// A line of plain text on a page.
+    fn text(&mut self, page: &str, at: (f64, f64), text: String) {
+        self.texts.push((page.to_owned(), at, text));
     }
 
     fn potential(&mut self, name: &str, kind: &str) {
@@ -1902,6 +1916,7 @@ fn part_line(part: &Part) -> String {
     match part {
         Part::Article(a) => format!("article = {}", q(a)),
         Part::Catalog((maker, order)) => format!("catalog = [{}, {}]", q(maker), q(order)),
+        Part::Named(maker, order) => format!("catalog = [{}, {}]", q(maker), q(order)),
     }
 }
 
@@ -1960,13 +1975,16 @@ fn devices_text(s: &Draft) -> String {
             format!("tag = {}", q(&c.tag)),
             format!("description = {}", q(&c.description)),
             format!("channels = {}", q(c.channels)),
-            format!("order = {}", q(c.order)),
-            format!("part_description = {}", q(c.part_description)),
+            format!("order = {}", q(&c.order)),
+            format!("part_description = {}", q(&c.part_description)),
             format!("loss_w = {}", num(c.loss_w)),
             format!("station = {}", q(&c.station)),
             format!("slot = {}", c.slot),
-            String::new(),
         ]);
+        if !c.maker.is_empty() {
+            out.push(format!("maker = {}", q(&c.maker)));
+        }
+        out.extend([String::new()]);
     }
     for (tag, part) in &s.cable_parts {
         out.extend([
@@ -2031,6 +2049,16 @@ fn drawing_text(s: &Draft) -> String {
             out.push("pe = true".into());
         }
         out.push(String::new());
+    }
+    for (page, at, text) in &s.texts {
+        out.extend([
+            "[[element]]".into(),
+            "kind = \"text\"".into(),
+            format!("page = {}", q(page)),
+            format!("text = {}", q(text)),
+            format!("at = [{}, {}]", num(at.0), num(at.1)),
+            String::new(),
+        ]);
     }
     out.join("\n")
 }

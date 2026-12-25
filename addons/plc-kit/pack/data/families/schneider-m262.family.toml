@@ -15,3 +15,30 @@ max_modules_per_rack = 6
 
 [sources]
 max_modules_per_rack = "KoperCAD planning value (estimated), not read from a maker document"
+
+# The modules the I/O wizard builds a station from. No rows ship for them here: the wizard
+# offers this family when your part library has all of them (add your own maker data).
+[station]
+cpu = "TM262L10MESE8T"
+coupler = "TM3BCEIP"
+rack_cards_max = 6
+remote_cards_max = 6
+cards = [
+  "TM3DI8",
+  "TM3DI16",
+  "TM3DQ8T",
+  "TM3DQ16T",
+  "TM3AI4",
+  "TM3AQ2",
+  "TM3AQ4",
+]
+remote_cards = [
+  "TM3DI8",
+  "TM3DI16",
+  "TM3DQ8T",
+  "TM3DQ16T",
+  "TM3AI4",
+  "TM3AQ2",
+  "TM3AQ4",
+]
+source = "Module list: order numbers only, offered when your library has them. Counts are KoperCAD planning values (estimated)."

@@ -15,3 +15,28 @@ backplane_current_a = 1.5
 
 [sources]
 backplane_current_a = "KoperCAD planning value (estimated), not read from a maker document"
+
+# The modules the I/O wizard builds a station from. No rows ship for them here: the wizard
+# offers this family when your part library has all of them (add your own maker data).
+[station]
+cpu = "CX5120"
+coupler = "EK1100"
+cards = [
+  "EL1008",
+  "EL1809",
+  "EL2008",
+  "EL2809",
+  "EL3054",
+  "EL4002",
+  "EL4004",
+]
+remote_cards = [
+  "EL1008",
+  "EL1809",
+  "EL2008",
+  "EL2809",
+  "EL3054",
+  "EL4002",
+  "EL4004",
+]
+source = "Module list: order numbers only, offered when your library has them. Counts are KoperCAD planning values (estimated)."

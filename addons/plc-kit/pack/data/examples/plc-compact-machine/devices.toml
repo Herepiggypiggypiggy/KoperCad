@@ -1,0 +1,267 @@
+[[article]]
+id = "SD-3P-40A"
+description = "Switch-disconnector 3 pole, 40 A, lockable handle"
+size = [54.0, 90.0, 70.0]
+loss_w = 6.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+poles = 3.0
+rated_current_a = 40.0
+
+[[article]]
+id = "MCB-2P-C6"
+description = "Miniature circuit breaker 2 pole, C 6 A, 6 kA"
+size = [36.0, 90.0, 70.0]
+loss_w = 3.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+poles = 2.0
+rated_current_a = 6.0
+
+[[article]]
+id = "CABLE-5G10"
+description = "Power cable 5G10 mm²"
+size = [0.0, 0.0, 0.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[[article]]
+id = "PLC-CPU-24VDC"
+description = "PLC CPU 24 V DC, Ethernet, serial fieldbus"
+size = [45.0, 100.0, 75.0]
+loss_w = 6.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+
+[[article]]
+id = "MCB-1P-C2-DC"
+description = "Miniature circuit breaker 1 pole, C 2 A, 24 V DC"
+size = [18.0, 90.0, 70.0]
+loss_w = 1.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+poles = 1.0
+rated_current_a = 2.0
+
+[[article]]
+id = "SWITCH-NO-1"
+description = "Switch contact, 1 NO (limit switch, push button or relay contact)"
+size = [30.0, 30.0, 60.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+
+[[article]]
+id = "FLOAT-NC-10M"
+description = "Float switch, 1 NC, 10 m cable"
+size = [30.0, 30.0, 60.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+
+[[article]]
+id = "VALVE-SOLENOID-24V"
+description = "Solenoid valve coil 24 V DC, 3 W"
+size = [30.0, 30.0, 60.0]
+loss_w = 0.5
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+
+[[article]]
+id = "LAMP-22MM-RED-24V"
+description = "Signal lamp 22 mm, red, 24 V DC"
+size = [30.0, 30.0, 60.0]
+loss_w = 0.5
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+
+[[article]]
+id = "RELAY-COIL-24V"
+description = "Interface relay coil 24 V DC"
+size = [30.0, 30.0, 60.0]
+loss_w = 0.5
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+
+[[article]]
+id = "TRANSMITTER-420MA"
+description = "Process transmitter 4 to 20 mA, 2 wire, 24 V DC"
+size = [30.0, 30.0, 60.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+
+[[device]]
+tag = "=PLC+CAB-Q0"
+description = "Main switch 40 A"
+article = "SD-3P-40A"
+
+[[device]]
+tag = "=PLC+CAB-Q10"
+description = "Control supply breaker"
+article = "MCB-2P-C6"
+
+[[device]]
+tag = "=PLC+CAB-G1"
+description = "24 V DC power supply 5 A"
+catalog = ["Phoenix Contact", "2904601"]
+
+[[device]]
+tag = "=PLC+CAB-Q101"
+description = "24 V branch: CPU"
+article = "MCB-1P-C2-DC"
+
+[[device]]
+tag = "=PLC+CAB-Q102"
+description = "24 V branch: inputs and analog"
+article = "MCB-1P-C2-DC"
+
+[[device]]
+tag = "=PLC+CAB-Q103"
+description = "24 V branch: outputs"
+article = "MCB-1P-C2-DC"
+
+[[device]]
+tag = "=PLC+CAB-A1"
+description = "PLC CPU"
+article = "PLC-CPU-24VDC"
+
+[[device]]
+tag = "=PLC+CAB-B1"
+description = "Push button 1"
+article = "SWITCH-NO-1"
+
+[[device]]
+tag = "=PLC+CAB-B2"
+description = "Push button 2"
+article = "SWITCH-NO-1"
+
+[[device]]
+tag = "=PLC+CAB-B3"
+description = "Push button 3"
+article = "SWITCH-NO-1"
+
+[[device]]
+tag = "=PLC+CAB-B4"
+description = "Push button 4"
+article = "SWITCH-NO-1"
+
+[[device]]
+tag = "=PLC+CAB-B5"
+description = "Limit switch 1"
+article = "FLOAT-NC-10M"
+
+[[device]]
+tag = "=PLC+CAB-B6"
+description = "Limit switch 2"
+article = "FLOAT-NC-10M"
+
+[[device]]
+tag = "=PLC+CAB-B7"
+description = "Limit switch 3"
+article = "FLOAT-NC-10M"
+
+[[device]]
+tag = "=PLC+CAB-B8"
+description = "Limit switch 4"
+article = "FLOAT-NC-10M"
+
+[[device]]
+tag = "=PLC+CAB-Y1"
+description = "Valve 1"
+article = "VALVE-SOLENOID-24V"
+
+[[device]]
+tag = "=PLC+CAB-Y2"
+description = "Valve 2"
+article = "VALVE-SOLENOID-24V"
+
+[[device]]
+tag = "=PLC+CAB-H1"
+description = "Lamp 1"
+article = "LAMP-22MM-RED-24V"
+
+[[device]]
+tag = "=PLC+CAB-H2"
+description = "Lamp 2"
+article = "LAMP-22MM-RED-24V"
+
+[[device]]
+tag = "=PLC+CAB-H3"
+description = "Lamp 3"
+article = "LAMP-22MM-RED-24V"
+
+[[device]]
+tag = "=PLC+CAB-K1"
+description = "Motor relay"
+article = "RELAY-COIL-24V"
+
+[[device]]
+tag = "=PLC+CAB-B9"
+description = "Pressure"
+article = "TRANSMITTER-420MA"
+
+[[card]]
+tag = "=PLC+CAB-A2"
+description = "Digital inputs card 1"
+channels = "DI16"
+order = "PLC-DI16-24VDC"
+part_description = "Digital input card, 16 channels, 24 V DC"
+loss_w = 2.0
+station = ""
+slot = 1
+
+[[card]]
+tag = "=PLC+CAB-A3"
+description = "Digital outputs card 2"
+channels = "DQ8"
+order = "PLC-DQ8-24VDC"
+part_description = "Digital output card, 8 channels, 24 V DC, 0.5 A"
+loss_w = 3.0
+station = ""
+slot = 2
+
+[[card]]
+tag = "=PLC+CAB-A4"
+description = "Analog inputs card 3"
+channels = "AI4"
+order = "PLC-AI4-420MA"
+part_description = "Analog input card, 4 channels, 4 to 20 mA"
+loss_w = 2.0
+station = ""
+slot = 3
+
+[[cable_part]]
+tag = "=PLC-W0"
+article = "CABLE-5G10"

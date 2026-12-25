@@ -2143,6 +2143,14 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         into_site: false,
         params: &[
             ParamSpec {
+                name: "family",
+                // a family id, or "generic": the wizard offers only what the part library can build
+                kind: ParamKind::Text {
+                    max_len: 40,
+                    default: "generic",
+                },
+            },
+            ParamSpec {
                 name: "short_circuit_ka",
                 kind: ParamKind::Number {
                     min: 1.0,

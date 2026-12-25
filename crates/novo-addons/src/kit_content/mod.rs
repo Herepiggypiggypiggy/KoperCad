@@ -113,6 +113,7 @@ impl Content {
                         | "module-set"
                         | "rule-set"
                         | "symbol-map"
+                        | "plc-family"
                 ) {
                     continue;
                 }
@@ -157,12 +158,14 @@ impl Content {
                         }),
                         Err(why) => out.problems.push(format!("{name}: {}: {why}", c.file)),
                     },
-                    "module-set" | "rule-set" | "symbol-map" => out.kit.push(KitText {
-                        addon_id: e.id.clone(),
-                        kind: kind.to_owned(),
-                        file: c.file.clone(),
-                        text,
-                    }),
+                    "module-set" | "rule-set" | "symbol-map" | "plc-family" => {
+                        out.kit.push(KitText {
+                            addon_id: e.id.clone(),
+                            kind: kind.to_owned(),
+                            file: c.file.clone(),
+                            text,
+                        })
+                    }
                     _ => out.parts.push(PartsText {
                         addon_id: e.id.clone(),
                         addon_name: name.clone(),
@@ -215,6 +218,27 @@ impl Content {
                 ));
             }
             ok
+        });
+        // the starting answers of a wizard template must be ones its generator takes
+        self.templates.retain(|t| {
+            let Some(id) = &t.template.wizard else {
+                return true;
+            };
+            let spec = wizards
+                .iter()
+                .find(|x| x.addon_id == t.addon_id && x.wizard.id == *id)
+                .and_then(|x| GENERATORS.iter().find(|g| g.id == x.wizard.generator));
+            let Some(spec) = spec else {
+                return true;
+            };
+            template::check_params(spec, &t.template.params)
+                .map_err(|why| {
+                    notes.push(format!(
+                        "{}: template {}: {why}",
+                        t.addon_name, t.template.id
+                    ));
+                })
+                .is_ok()
         });
         self.problems.extend(notes);
     }

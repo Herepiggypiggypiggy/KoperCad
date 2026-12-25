@@ -1,0 +1,416 @@
+[[article]]
+id = "SD-3P-40A"
+description = "Switch-disconnector 3 pole, 40 A, lockable handle"
+size = [54.0, 90.0, 70.0]
+loss_w = 6.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+poles = 3.0
+rated_current_a = 40.0
+
+[[article]]
+id = "MCB-2P-C6"
+description = "Miniature circuit breaker 2 pole, C 6 A, 6 kA"
+size = [36.0, 90.0, 70.0]
+loss_w = 3.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+poles = 2.0
+rated_current_a = 6.0
+
+[[article]]
+id = "CABLE-5G10"
+description = "Power cable 5G10 mm²"
+size = [0.0, 0.0, 0.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[[article]]
+id = "PLC-CPU-24VDC"
+description = "PLC CPU 24 V DC, Ethernet, serial fieldbus"
+size = [45.0, 100.0, 75.0]
+loss_w = 6.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+
+[[article]]
+id = "PLC-IM-PN"
+description = "PROFINET interface module for a remote I/O node, 2 ports"
+size = [50.0, 117.0, 75.0]
+loss_w = 4.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+
+[[article]]
+id = "CABLE-PROFINET"
+description = "Industrial Ethernet cable, shielded, for PROFINET"
+size = [0.0, 0.0, 0.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[[article]]
+id = "CABLE-3G1.5"
+description = "Control cable 3G1.5 mm²"
+size = [0.0, 0.0, 0.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[[article]]
+id = "CABLE-3G2.5"
+description = "Control cable 3G2.5 mm²"
+size = [0.0, 0.0, 0.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[[article]]
+id = "MCB-1P-C2-DC"
+description = "Miniature circuit breaker 1 pole, C 2 A, 24 V DC"
+size = [18.0, 90.0, 70.0]
+loss_w = 1.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+poles = 1.0
+rated_current_a = 2.0
+
+[[article]]
+id = "SWITCH-NO-1"
+description = "Switch contact, 1 NO (limit switch, push button or relay contact)"
+size = [30.0, 30.0, 60.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+
+[[article]]
+id = "RELAY-COIL-24V"
+description = "Interface relay coil 24 V DC"
+size = [30.0, 30.0, 60.0]
+loss_w = 0.5
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+
+[[article]]
+id = "TRANSMITTER-420MA"
+description = "Process transmitter 4 to 20 mA, 2 wire, 24 V DC"
+size = [30.0, 30.0, 60.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+
+[[article]]
+id = "VALVE-SOLENOID-24V"
+description = "Solenoid valve coil 24 V DC, 3 W"
+size = [30.0, 30.0, 60.0]
+loss_w = 0.5
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+
+[[device]]
+tag = "=PLC+CAB-Q0"
+description = "Main switch 40 A"
+article = "SD-3P-40A"
+
+[[device]]
+tag = "=PLC+CAB-Q10"
+description = "Control supply breaker"
+article = "MCB-2P-C6"
+
+[[device]]
+tag = "=PLC+CAB-G1"
+description = "24 V DC power supply 5 A"
+catalog = ["Phoenix Contact", "2904601"]
+
+[[device]]
+tag = "=PLC+CAB-Q101"
+description = "24 V branch: CPU"
+article = "MCB-1P-C2-DC"
+
+[[device]]
+tag = "=PLC+CAB-Q102"
+description = "24 V branch: inputs and analog"
+article = "MCB-1P-C2-DC"
+
+[[device]]
+tag = "=PLC+CAB-Q103"
+description = "24 V branch: outputs"
+article = "MCB-1P-C2-DC"
+
+[[device]]
+tag = "=PLC+CAB-A1"
+description = "PLC CPU"
+article = "PLC-CPU-24VDC"
+
+[[device]]
+tag = "=PLC+CAB-B1"
+description = "Push button 1"
+article = "SWITCH-NO-1"
+
+[[device]]
+tag = "=PLC+CAB-B2"
+description = "Push button 2"
+article = "SWITCH-NO-1"
+
+[[device]]
+tag = "=PLC+CAB-B3"
+description = "Push button 3"
+article = "SWITCH-NO-1"
+
+[[device]]
+tag = "=PLC+CAB-B4"
+description = "Push button 4"
+article = "SWITCH-NO-1"
+
+[[device]]
+tag = "=PLC+CAB-K1"
+description = "Motor relay 1"
+article = "RELAY-COIL-24V"
+
+[[device]]
+tag = "=PLC+CAB-K2"
+description = "Motor relay 2"
+article = "RELAY-COIL-24V"
+
+[[device]]
+tag = "=PLC+CAB-K3"
+description = "Motor relay 3"
+article = "RELAY-COIL-24V"
+
+[[device]]
+tag = "=PLC+CAB-Q21"
+description = "24 V supply of remote node Infeed"
+article = "MCB-1P-C2-DC"
+
+[[device]]
+tag = "=PLC+RIO1-A1"
+description = "PROFINET interface module, Infeed"
+article = "PLC-IM-PN"
+
+[[device]]
+tag = "=PLC+RIO1-Q101"
+description = "24 V branch: interface module"
+article = "MCB-1P-C2-DC"
+
+[[device]]
+tag = "=PLC+RIO1-Q102"
+description = "24 V branch: inputs and analog"
+article = "MCB-1P-C2-DC"
+
+[[device]]
+tag = "=PLC+RIO1-Q103"
+description = "24 V branch: outputs"
+article = "MCB-1P-C2-DC"
+
+[[device]]
+tag = "=PLC+RIO1-B6"
+description = "Light barrier 1"
+article = "SWITCH-NO-1"
+
+[[device]]
+tag = "=PLC+RIO1-B7"
+description = "Light barrier 2"
+article = "SWITCH-NO-1"
+
+[[device]]
+tag = "=PLC+RIO1-B8"
+description = "Light barrier 3"
+article = "SWITCH-NO-1"
+
+[[device]]
+tag = "=PLC+RIO1-B9"
+description = "Weight"
+article = "TRANSMITTER-420MA"
+
+[[device]]
+tag = "=PLC+CAB-Q22"
+description = "24 V supply of remote node Sorter"
+article = "MCB-1P-C2-DC"
+
+[[device]]
+tag = "=PLC+RIO2-A1"
+description = "PROFINET interface module, Sorter"
+article = "PLC-IM-PN"
+
+[[device]]
+tag = "=PLC+RIO2-Q101"
+description = "24 V branch: interface module"
+article = "MCB-1P-C2-DC"
+
+[[device]]
+tag = "=PLC+RIO2-Q102"
+description = "24 V branch: inputs and analog"
+article = "MCB-1P-C2-DC"
+
+[[device]]
+tag = "=PLC+RIO2-Q103"
+description = "24 V branch: outputs"
+article = "MCB-1P-C2-DC"
+
+[[device]]
+tag = "=PLC+RIO2-B10"
+description = "Position sensor 1"
+article = "SWITCH-NO-1"
+
+[[device]]
+tag = "=PLC+RIO2-B11"
+description = "Position sensor 2"
+article = "SWITCH-NO-1"
+
+[[device]]
+tag = "=PLC+RIO2-B12"
+description = "Position sensor 3"
+article = "SWITCH-NO-1"
+
+[[device]]
+tag = "=PLC+RIO2-B13"
+description = "Position sensor 4"
+article = "SWITCH-NO-1"
+
+[[device]]
+tag = "=PLC+RIO2-B14"
+description = "Position sensor 5"
+article = "SWITCH-NO-1"
+
+[[device]]
+tag = "=PLC+RIO2-B15"
+description = "Position sensor 6"
+article = "SWITCH-NO-1"
+
+[[device]]
+tag = "=PLC+RIO2-Y1"
+description = "Pusher valve 1"
+article = "VALVE-SOLENOID-24V"
+
+[[device]]
+tag = "=PLC+RIO2-Y2"
+description = "Pusher valve 2"
+article = "VALVE-SOLENOID-24V"
+
+[[device]]
+tag = "=PLC+RIO2-Y3"
+description = "Pusher valve 3"
+article = "VALVE-SOLENOID-24V"
+
+[[device]]
+tag = "=PLC+RIO2-Y4"
+description = "Pusher valve 4"
+article = "VALVE-SOLENOID-24V"
+
+[[card]]
+tag = "=PLC+CAB-A2"
+description = "Digital inputs card 1"
+channels = "DI16"
+order = "PLC-DI16-24VDC"
+part_description = "Digital input card, 16 channels, 24 V DC"
+loss_w = 2.0
+station = ""
+slot = 1
+
+[[card]]
+tag = "=PLC+CAB-A3"
+description = "Digital outputs card 2"
+channels = "DQ8"
+order = "PLC-DQ8-24VDC"
+part_description = "Digital output card, 8 channels, 24 V DC, 0.5 A"
+loss_w = 3.0
+station = ""
+slot = 2
+
+[[card]]
+tag = "=PLC+CAB-A4"
+description = "Analog outputs card 3"
+channels = "AQ2"
+order = "PLC-AO2-010V"
+part_description = "Analog output card, 2 channels, 0 to 10 V"
+loss_w = 2.0
+station = ""
+slot = 3
+
+[[card]]
+tag = "=PLC+RIO1-A2"
+description = "Digital inputs card 1"
+channels = "DI16"
+order = "PLC-DI16-24VDC"
+part_description = "Digital input card, 16 channels, 24 V DC"
+loss_w = 2.0
+station = "Infeed"
+slot = 1
+
+[[card]]
+tag = "=PLC+RIO1-A3"
+description = "Analog inputs card 2"
+channels = "AI4"
+order = "PLC-AI4-420MA"
+part_description = "Analog input card, 4 channels, 4 to 20 mA"
+loss_w = 2.0
+station = "Infeed"
+slot = 2
+
+[[card]]
+tag = "=PLC+RIO2-A2"
+description = "Digital inputs card 1"
+channels = "DI16"
+order = "PLC-DI16-24VDC"
+part_description = "Digital input card, 16 channels, 24 V DC"
+loss_w = 2.0
+station = "Sorter"
+slot = 1
+
+[[card]]
+tag = "=PLC+RIO2-A3"
+description = "Digital outputs card 2"
+channels = "DQ8"
+order = "PLC-DQ8-24VDC"
+part_description = "Digital output card, 8 channels, 24 V DC, 0.5 A"
+loss_w = 3.0
+station = "Sorter"
+slot = 2
+
+[[cable_part]]
+tag = "=PLC-W0"
+article = "CABLE-5G10"
+
+[[cable_part]]
+tag = "=PLC-W201"
+article = "CABLE-PROFINET"
+
+[[cable_part]]
+tag = "=PLC-W101"
+article = "CABLE-3G1.5"
+
+[[cable_part]]
+tag = "=PLC-W202"
+article = "CABLE-PROFINET"
+
+[[cable_part]]
+tag = "=PLC-W102"
+article = "CABLE-3G2.5"

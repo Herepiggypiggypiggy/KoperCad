@@ -1,0 +1,233 @@
+schema = 1
+id = "plc-sorting-line"
+name = "Sorting line with two I/O nodes"
+description = "A sorting line with remote I/O at the infeed and at the sorter on one PROFINET line, with a topology page. Card sizes, losses, cable lengths and the 24 V budget are planning values (estimate); no maker modules are chosen."
+plant = "=PLC"
+cabinet = "+CAB"
+supply_v = 400.0
+short_circuit_ka = 10.0
+default_mm2 = 0.75
+
+[[potential]]
+name = "L1"
+kind = "line"
+
+[[potential]]
+name = "L2"
+kind = "line"
+
+[[potential]]
+name = "L3"
+kind = "line"
+
+[[potential]]
+name = "N"
+kind = "neutral"
+
+[[potential]]
+name = "PE"
+kind = "protective_earth"
+
+[[potential]]
+name = "+24V"
+kind = "dc_positive"
+
+[[potential]]
+name = "0V"
+kind = "dc_negative"
+
+[[potential]]
+name = "+24V.PLC"
+kind = "dc_positive"
+
+[[potential]]
+name = "+24V.IN"
+kind = "dc_positive"
+
+[[potential]]
+name = "+24V.OUT"
+kind = "dc_positive"
+
+[[potential]]
+name = "+24V.PLC.R1"
+kind = "dc_positive"
+
+[[potential]]
+name = "+24V.IN.R1"
+kind = "dc_positive"
+
+[[potential]]
+name = "+24V.OUT.R1"
+kind = "dc_positive"
+
+[[potential]]
+name = "+24V.PLC.R2"
+kind = "dc_positive"
+
+[[potential]]
+name = "+24V.IN.R2"
+kind = "dc_positive"
+
+[[potential]]
+name = "+24V.OUT.R2"
+kind = "dc_positive"
+
+[[potential]]
+name = "+24V.RIO1"
+kind = "dc_positive"
+
+[[potential]]
+name = "+24V.RIO2"
+kind = "dc_positive"
+
+[[potential]]
+name = "BUS.A"
+kind = "signal"
+
+[[potential]]
+name = "BUS.B"
+kind = "signal"
+
+[[potential]]
+name = "BUS.SH"
+kind = "signal"
+
+[[potential]]
+name = "ETH1"
+kind = "signal"
+
+[[potential]]
+name = "ETH2"
+kind = "signal"
+
+[[page]]
+name = "1"
+title = "Incoming supply and 24 V"
+structure = "=PLC+CAB"
+
+[[page]]
+name = "2"
+title = "24 V branches for the PLC"
+structure = "=PLC+CAB"
+
+[[page]]
+name = "3"
+title = "PLC CPU and bus"
+structure = "=PLC+CAB"
+
+[[page]]
+name = "4"
+title = "Card supplies 1"
+structure = "=PLC+CAB"
+
+[[page]]
+name = "5"
+title = "Digital inputs: page 1"
+structure = "=PLC+CAB"
+
+[[page]]
+name = "6"
+title = "Digital outputs: page 1"
+structure = "=PLC+CAB"
+
+[[page]]
+name = "7"
+title = "Analog outputs: page 1"
+structure = "=PLC+CAB"
+
+[[page]]
+name = "8"
+title = "Supply of remote node Infeed"
+structure = "=PLC+CAB"
+
+[[page]]
+name = "9"
+title = "Interface module and PROFINET"
+structure = "=PLC+RIO1"
+
+[[page]]
+name = "10"
+title = "24 V branches of the remote node"
+structure = "=PLC+RIO1"
+
+[[page]]
+name = "11"
+title = "Card supplies 1"
+structure = "=PLC+RIO1"
+
+[[page]]
+name = "12"
+title = "Digital inputs: page 1"
+structure = "=PLC+RIO1"
+
+[[page]]
+name = "13"
+title = "Analog inputs: page 1"
+structure = "=PLC+RIO1"
+
+[[page]]
+name = "14"
+title = "Supply of remote node Sorter"
+structure = "=PLC+CAB"
+
+[[page]]
+name = "15"
+title = "Interface module and PROFINET"
+structure = "=PLC+RIO2"
+
+[[page]]
+name = "16"
+title = "24 V branches of the remote node"
+structure = "=PLC+RIO2"
+
+[[page]]
+name = "17"
+title = "Card supplies 1"
+structure = "=PLC+RIO2"
+
+[[page]]
+name = "18"
+title = "Digital inputs: page 1"
+structure = "=PLC+RIO2"
+
+[[page]]
+name = "19"
+title = "Digital outputs: page 1"
+structure = "=PLC+RIO2"
+
+[[page]]
+name = "20"
+title = "Fieldbus topology"
+structure = "=PLC+CAB"
+
+[[strip]]
+tag = "=PLC+CAB-X0"
+blocks = 5
+
+[[strip]]
+tag = "=PLC+CAB-X2"
+blocks = 3
+
+[[strip]]
+tag = "=PLC+CAB-X1"
+blocks = 10
+
+[[strip]]
+tag = "=PLC+CAB-X3"
+blocks = 6
+
+[[strip]]
+tag = "=PLC+RIO1-X0"
+blocks = 3
+
+[[strip]]
+tag = "=PLC+RIO1-X1"
+blocks = 8
+
+[[strip]]
+tag = "=PLC+RIO2-X0"
+blocks = 3
+
+[[strip]]
+tag = "=PLC+RIO2-X1"
+blocks = 12

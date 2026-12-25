@@ -199,18 +199,33 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
     }
     // PLC cards come first so their channels can be drawn on the pages.
     let mut cards: BTreeMap<&str, novo_core::DeviceId> = BTreeMap::new();
+    let mut real_cards = Parts::default();
     for c in &spec.devices.cards {
-        let part = crate::gallery::plc::card_part(
-            tx,
-            &c.order,
-            if c.part_description.is_empty() {
-                &c.description
-            } else {
-                &c.part_description
-            },
-            &c.channels,
-            c.loss_w,
-        )?;
+        let part = if c.maker.is_empty() {
+            crate::gallery::plc::card_part(
+                tx,
+                &c.order,
+                if c.part_description.is_empty() {
+                    &c.description
+                } else {
+                    &c.part_description
+                },
+                &c.channels,
+                c.loss_w,
+            )?
+        } else {
+            let part = real_cards.catalog_part(tx, &c.maker, &c.order)?;
+            // The catalog fills a bare part's data only on load; the address allocation below
+            // needs the channel layout now.
+            if !c.channels.is_empty() {
+                tx.update::<novo_core::Part>(part, |p| {
+                    p.properties
+                        .entry(novo_plc::card::CHANNELS.to_owned())
+                        .or_insert_with(|| c.channels.as_str().into());
+                })?;
+            }
+            part
+        };
         let device = novo_plc::commands::add_card(
             tx,
             tag(&c.tag),
@@ -518,7 +533,7 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
             })?;
         }
     }
-    let mut parts = Parts::default();
+    let mut parts = real_cards;
     let article_part =
         |tx: &mut Tx<'_>, parts: &mut Parts, id: &str| -> ModelResult<novo_core::PartId> {
             let a = spec
