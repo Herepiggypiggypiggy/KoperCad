@@ -29,10 +29,10 @@ id = "setpoints"
 label = "Setpoints"
 kind = "table"
 param = "setpoints"
-min_rows = 1
+min_rows = 0
 max_rows = 256
 section = "Setpoints"
-help = "One row per setpoint. Limit is LL, L, H or HH. Trip means it stops equipment."
+help = "One row per setpoint. Limit is LL, L, H or HH. Trip means it stops equipment. Leave empty to check the limits kept in the project's loop list."
 columns = [
   { id = "tag", label = "Tag", kind = "text" },
   { id = "limit", label = "Limit", kind = "text" },

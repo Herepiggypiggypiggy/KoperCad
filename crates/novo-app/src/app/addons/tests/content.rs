@@ -1292,3 +1292,69 @@ fn an_empty_instrument_table_takes_the_projects_instrument_list() {
     let report = d.app.wb.addons.sizing_report.clone().unwrap_or_default();
     assert!(report.contains("PT101 ("), "{report}");
 }
+
+#[test]
+fn the_instrument_list_fills_the_loops_workspace() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.frame();
+    let mut params = std::collections::BTreeMap::new();
+    params.insert(
+        "instruments".to_owned(),
+        json!([{"tag": "PT101", "low": 0, "high": 10, "unit": "bar"}]),
+    );
+    d.app
+        .run_generator("generate.plc_instruments", &params, "Instruments");
+    d.frame();
+    let first = d.app.instrument_index().entries[0].clone();
+    assert_eq!((first.tag.as_str(), first.high), ("PT101", 10.0));
+    d.app
+        .run_generator("generate.plc_loops", &Default::default(), "Loops");
+    let loops = d.app.wb.addons.loops.as_mut().unwrap();
+    loops.selected = Some("PT101".into());
+    let mut draft = first;
+    draft.service = "Changed here".into();
+    loops.draft = Some(draft);
+    d.frame();
+    d.frame();
+    let kept = d.app.instrument_index();
+    assert_eq!(kept.entry("PT101").unwrap().service, "Changed here");
+}
+
+#[test]
+fn empty_setpoint_and_junction_tables_take_the_loop_list() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.frame();
+    let mut params = std::collections::BTreeMap::new();
+    params.insert(
+        "instruments".to_owned(),
+        json!([{"tag": "PT101", "low": 0, "high": 10, "unit": "bar"}]),
+    );
+    d.app
+        .run_generator("generate.plc_instruments", &params, "Instruments");
+    d.frame();
+    params.clear();
+    params.insert(
+        "setpoints".to_owned(),
+        json!([{"tag": "PT101", "limit": "h", "value": 8, "hysteresis": 0.2}]),
+    );
+    d.app
+        .run_generator("generate.plc_setpoints", &params, "Setpoints");
+    d.frame();
+    let mut index = d.app.instrument_index();
+    assert_eq!(index.entry("PT101").unwrap().setpoints.len(), 1);
+    index.entries[0].junction = "JB1".into();
+    d.app.keep_instrument_index("test", &index);
+    let none = std::collections::BTreeMap::new();
+    d.app
+        .run_generator("generate.plc_setpoints", &none, "Setpoints");
+    d.frame();
+    let report = d.app.wb.addons.sizing_report.take().unwrap_or_default();
+    assert!(report.contains("1 setpoints"), "{report}");
+    d.app
+        .run_generator("generate.plc_junction_boxes", &none, "Junction");
+    d.frame();
+    let report = d.app.wb.addons.sizing_report.take().unwrap_or_default();
+    assert!(report.contains("1 devices"), "{report}");
+}

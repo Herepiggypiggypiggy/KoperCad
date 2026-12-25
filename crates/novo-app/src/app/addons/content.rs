@@ -339,6 +339,7 @@ impl NovoApp {
             "generate.plc_loop_checks" => self.run_plc_loop_checks(&get),
             "generate.plc_barrier_loop" => self.run_plc_barrier_loop(&get),
             "generate.plc_injector" => self.run_plc_injector(&get),
+            "generate.plc_loops" => self.wb.addons.loops = Some(Default::default()),
             "generate.plc_power_check" => self.run_plc_power_check(&get),
             "generate.plc_bus_check" => self.run_plc_bus_check(&get),
             "generate.mcc_lineup_documents" => self.run_mcc_lineup_documents(),
@@ -774,6 +775,11 @@ Create the board with the board wizard of the Building kit.",
             ..InstrumentList::default()
         };
         self.new_plc_instruments(&list);
+        let mut index = self.instrument_index();
+        for i in &list.instruments {
+            index.upsert(index_entry(i));
+        }
+        self.keep_instrument_index("Instrument index", &index);
     }
 
     /// The PLC kit's calibration check: the expected output at five points and the judgement of
@@ -886,6 +892,12 @@ Create the board with the board wizard of the Building kit.",
                 self.message(Level::Error, format!("The list cannot be made: {why}"));
                 return;
             }
+        }
+        // an empty table takes the limits of the loop list; a filled one is kept in it
+        if list.setpoints.is_empty() {
+            list.setpoints = self.instrument_index().setpoints();
+        } else {
+            self.keep_setpoints(&list.setpoints);
         }
         let made = list
             .report()
@@ -1025,6 +1037,9 @@ Create the board with the board wizard of the Building kit.",
         let mut devices = Vec::new();
         for row in get("devices").as_array().into_iter().flatten() {
             let tag = text(row, "tag");
+            if tag.is_empty() && text(row, "box").is_empty() {
+                continue;
+            }
             let Some(signal) = FieldSignal::from_word(&text(row, "signal")) else {
                 let why = format!(
                     "The schedule cannot be made: {tag} has a signal that is not ma, rtd or di"
@@ -1039,6 +1054,19 @@ Create the board with the board wizard of the Building kit.",
                 wires: figure(row, "wires", 2.0) as u32,
                 drop_m: figure(row, "drop_m", 10.0),
             });
+        }
+        // an empty table takes the loops that name a box in the project's loop list
+        let mut boxes: Vec<JunctionBox> =
+            boxes.into_iter().filter(|b| !b.name.is_empty()).collect();
+        if devices.is_empty() {
+            let (kept, kept_boxes) = self.instrument_index().field_devices();
+            for b in kept_boxes {
+                if !boxes.iter().any(|x| x.name == b.name) {
+                    boxes.push(b);
+                }
+            }
+            boxes.retain(|b| kept.iter().any(|d| d.junction == b.name));
+            devices = kept;
         }
         let plan = JunctionPlan {
             pairs_per_cable: get("pairs").as_f64().unwrap_or(8.0) as u32,
@@ -1079,6 +1107,11 @@ Create the board with the board wizard of the Building kit.",
     /// The measuring ranges of the instrument list kept in the open project, for the wizards whose
     /// instruments table was left empty.
     fn kept_ranges(&mut self) -> Vec<novo_examples::analog::SetpointRange> {
+        let (ranges, left_out) = self.instrument_index().ranges();
+        if !ranges.is_empty() {
+            self.note_left_out(&left_out);
+            return ranges;
+        }
         let Some(csv) = self.backend.document().and_then(|d| {
             match d.project().info().properties.get("plc.instruments.csv") {
                 Some(novo_core::Value::Text(t)) => Some(t.clone()),
@@ -1088,6 +1121,33 @@ Create the board with the board wizard of the Building kit.",
             return Vec::new();
         };
         let (ranges, left_out) = novo_examples::analog::ranges_from_csv(&csv);
+        self.note_left_out(&left_out);
+        ranges
+    }
+
+    /// Puts the limits of a filled setpoint table into the loops of the same tag.
+    fn keep_setpoints(&mut self, setpoints: &[novo_examples::analog::Setpoint]) {
+        let mut index = self.instrument_index();
+        for e in &mut index.entries {
+            let found: Vec<_> = setpoints
+                .iter()
+                .filter(|s| s.tag == e.tag)
+                .map(|s| novo_examples::analog::IndexSetpoint {
+                    limit: s.limit.word().to_owned(),
+                    value: s.value,
+                    hysteresis: s.hysteresis,
+                    delay_s: s.delay_s,
+                    trip: s.trip,
+                })
+                .collect();
+            if !found.is_empty() {
+                e.setpoints = found;
+            }
+        }
+        self.keep_instrument_index("Instrument index", &index);
+    }
+
+    fn note_left_out(&mut self, left_out: &[String]) {
         if !left_out.is_empty() {
             let why = format!(
                 "From the project's instrument list, left out (not 4-20 mA or 0-10 V): {}",
@@ -1095,7 +1155,6 @@ Create the board with the board wizard of the Building kit.",
             );
             self.message(Level::Info, why);
         }
-        ranges
     }
 
     fn run_plc_loop_checks(&mut self, get: &dyn Fn(&str) -> Value) {
@@ -1377,6 +1436,7 @@ Create the board with the board wizard of the Building kit.",
             self.leave_then(ctx, Leaving::AddonExample(addon, id));
         }
         self.draw_injector(ctx);
+        self.draw_loops(ctx);
         if let Some(report) = self.wb.addons.sizing_report.take() {
             let modal = super::super::panel::modal_fill(
                 ctx,
@@ -2226,6 +2286,33 @@ fn setpoints_of(rows: &Value) -> Result<Vec<novo_examples::analog::Setpoint>, St
             })
         })
         .collect()
+}
+
+/// What the instrument index keeps of a drawn instrument.
+fn index_entry(i: &novo_examples::analog::Instrument) -> novo_examples::analog::IndexEntry {
+    use novo_examples::analog::{IndexEntry, IndexSignal, Signal, Wiring};
+    IndexEntry {
+        tag: i.tag.clone(),
+        service: i.service.clone(),
+        low: i.spec.low,
+        high: i.spec.high,
+        unit: i.spec.unit.clone(),
+        signal: match i.spec.signal {
+            Signal::Current => IndexSignal::Ma,
+            Signal::Voltage => IndexSignal::V,
+            Signal::Rtd(_) => IndexSignal::Rtd,
+            Signal::Thermocouple(_) => IndexSignal::Thermocouple,
+        },
+        wires: match i.spec.wiring {
+            Wiring::Two => 2,
+            Wiring::Three => 3,
+            Wiring::Four => 4,
+        },
+        length_m: i.spec.length_m,
+        mm2: i.spec.mm2,
+        accuracy_pct: i.accuracy_pct.unwrap_or(0.0),
+        ..IndexEntry::default()
+    }
 }
 
 /// The CSV at the end of a report, when it has one.

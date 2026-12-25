@@ -37,6 +37,7 @@ mod crane_run;
 mod crane_workspace;
 mod injector;
 pub(in crate::app) mod look;
+mod loops;
 mod mcc_documents;
 mod panel_widgets;
 pub(in crate::app) mod process_units;
@@ -83,6 +84,8 @@ pub(super) struct AddonsState {
     pub(in crate::app) sizing_title: Option<&'static str>,
     /// The loop signal injector window while it is open.
     pub(in crate::app) injector: Option<injector::Injector>,
+    /// The instrument loops workspace while it is open.
+    pub(in crate::app) loops: Option<loops::Loops>,
     pub(super) manager: Option<Manager>,
     /// The examples running add-ons carry (kind `example`, add-on API 3), and why others could not
     /// be read.

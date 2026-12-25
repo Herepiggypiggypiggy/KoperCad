@@ -2474,6 +2474,13 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         ],
     },
     GeneratorSpec {
+        id: "generate.plc_loops",
+        makes: "Opens the list of the project's instrument loops, to read and edit them (no new project)",
+        opens_project: false,
+        into_site: false,
+        params: &[],
+    },
+    GeneratorSpec {
         id: "generate.plc_injector",
         makes: "Opens a window that injects a current or voltage into a loop and shows the raw value, the program value and the state (no new project)",
         opens_project: false,

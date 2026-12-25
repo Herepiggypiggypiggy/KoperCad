@@ -1,0 +1,24 @@
+@title (1920x1080) PLC kit instrument loops: a loop is added, gets a limit and shows in the list of the project
+@area Add-ons
+@sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/plc-kit-0.4.0.kcaddon
+key ctrl+k
+wait 6
+text Instrument loops
+wait 8
+key Enter
+wait 10
+click_text "Open the loop list"
+wait 10
+expect "No loops yet"
+click_text "Add a loop"
+wait 10
+expect "Range from"
+shot added
+click_text "Add a limit"
+wait 10
+expect "Trip"
+shot limit
