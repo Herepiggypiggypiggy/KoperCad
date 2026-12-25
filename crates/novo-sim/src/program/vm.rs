@@ -180,6 +180,11 @@ impl Runtime {
         }
     }
 
+    /// Both run the same loaded program (not merely the same text).
+    pub fn same_program(&self, other: &Runtime) -> bool {
+        Arc::ptr_eq(&self.program, &other.program)
+    }
+
     /// Takes over the state of `old`, the runtime of the program this one replaces (an online
     /// change): every variable and block instance of the same name and type keeps its value, the
     /// I/O image, the clock, the scan count and the watchdog limits carry over. Ladder power-flow

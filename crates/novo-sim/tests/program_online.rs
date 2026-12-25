@@ -64,3 +64,34 @@ fn mode_forces_and_trend_are_untouched() {
     assert_eq!(c.trend().samples().count(), samples);
     assert_eq!(c.trend().channels.len(), 1);
 }
+
+#[test]
+fn a_snapshot_brings_back_values_and_timers_but_not_forces() {
+    let mut c = ctrl(V1);
+    for _ in 0..4 {
+        c.scan(&IoImage::new());
+    }
+    let snap = c.snapshot_state();
+    assert_eq!(snap.scans(), 4);
+    for _ in 0..8 {
+        c.scan(&IoImage::new());
+    }
+    assert_eq!(num(&c, "n"), 12.0);
+    assert_eq!(num(&c, "t.Q"), 1.0);
+    assert!(c.force("%IX0.0", novo_sim::program::IoValue::Bool(true)));
+    assert!(c.restore_state(&snap));
+    assert_eq!(num(&c, "n"), 4.0);
+    assert_eq!(num(&c, "t.Q"), 0.0, "the timer is back at 400 ms");
+    assert_eq!(c.forces().len(), 1, "forces are not part of a snapshot");
+    c.scan(&IoImage::new());
+    assert_eq!(num(&c, "n"), 5.0, "it runs on from there");
+}
+
+#[test]
+fn a_snapshot_of_another_program_is_refused() {
+    let mut c = ctrl(V1);
+    c.scan(&IoImage::new());
+    let snap = c.snapshot_state();
+    c.online_change(Program::parse(V2).unwrap());
+    assert!(!c.restore_state(&snap), "the program changed since");
+}

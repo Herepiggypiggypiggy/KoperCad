@@ -500,6 +500,25 @@ pub struct Replay {
     pub divergence: Option<Divergence>,
 }
 
+/// The state of a controller at one moment, see [`Controller::snapshot_state`].
+#[derive(Debug, Clone)]
+pub struct Snapshot {
+    runtime: Runtime,
+    time_us: i64,
+    scans: u64,
+}
+
+impl Snapshot {
+    /// Controller time when it was taken, microseconds.
+    pub fn time_us(&self) -> i64 {
+        self.time_us
+    }
+
+    pub fn scans(&self) -> u64 {
+        self.scans
+    }
+}
+
 // ---- the controller ----------------------------------------------------------------------------
 
 #[derive(Debug, Clone)]
@@ -566,6 +585,29 @@ impl Controller {
 
     pub fn runtime(&self) -> &Runtime {
         &self.runtime
+    }
+
+    /// A copy of the program's state (every variable, timer and block, the I/O image, the clock),
+    /// to come back to with [`Controller::restore_state`]. Forces, trend, breakpoints and the mode
+    /// are not part of it.
+    pub fn snapshot_state(&self) -> Snapshot {
+        Snapshot {
+            runtime: self.runtime.clone(),
+            time_us: self.time_us,
+            scans: self.scan_no,
+        }
+    }
+
+    /// Puts the state of `snapshot` back. The program text must be the one the snapshot was taken
+    /// from; after an online change it may not be, and `false` says nothing was restored.
+    pub fn restore_state(&mut self, snapshot: &Snapshot) -> bool {
+        if !self.runtime.same_program(&snapshot.runtime) {
+            return false;
+        }
+        self.runtime = snapshot.runtime.clone();
+        self.time_us = snapshot.time_us;
+        self.scan_no = snapshot.scans;
+        true
     }
 
     /// An online change: `program` replaces the running one without a restart. Variables and

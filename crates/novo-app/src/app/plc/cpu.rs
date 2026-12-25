@@ -33,6 +33,9 @@ pub(super) struct CpuUi {
     /// Put the cursor in the value field on the next frame (a name was just clicked).
     pub(super) watch_focus: bool,
     last_recording: Option<Recording>,
+    /// Saved states of the program, newest last, with the controller time they were taken at.
+    snapshots: Vec<novo_sim::program::Snapshot>,
+    snapshot_note: Option<String>,
     replay_note: Option<String>,
 }
 
@@ -550,6 +553,49 @@ fn record(ui: &mut egui::Ui, bench: &mut Bench, st: &mut CpuUi) {
         }
     });
     if let Some(n) = &st.replay_note {
+        ui.label(n);
+    }
+    snapshots(ui, bench, st);
+}
+
+/// Saved states: take one, go back to it later (up to five are kept).
+fn snapshots(ui: &mut egui::Ui, bench: &mut Bench, st: &mut CpuUi) {
+    ui.add_space(4.0);
+    ui.weak("A snapshot keeps every variable, timer and block as they are now. Going back to it does not touch forces, the trend or the CPU mode, and a program changed since is refused.");
+    ui.horizontal_wrapped(|ui| {
+        if ui.button("Take snapshot").clicked() {
+            if st.snapshots.len() >= 5 {
+                st.snapshots.remove(0);
+            }
+            st.snapshots.push(bench.controller().snapshot_state());
+            st.snapshot_note = None;
+        }
+        if !st.snapshots.is_empty() && ui.button("Delete all").clicked() {
+            st.snapshots.clear();
+        }
+    });
+    let mut restore = None;
+    for (i, snap) in st.snapshots.iter().enumerate() {
+        ui.horizontal(|ui| {
+            ui.label(format!(
+                "Snapshot {} at {:.2} s, scan {}",
+                i + 1,
+                snap.time_us() as f64 / 1e6,
+                snap.scans()
+            ));
+            if ui.small_button("Go back to it").clicked() {
+                restore = Some(i);
+            }
+        });
+    }
+    if let Some(i) = restore {
+        st.snapshot_note = Some(if bench.controller_mut().restore_state(&st.snapshots[i]) {
+            format!("Back at snapshot {}", i + 1)
+        } else {
+            "The program has changed since this snapshot, it cannot be restored".to_owned()
+        });
+    }
+    if let Some(n) = &st.snapshot_note {
         ui.label(n);
     }
 }
