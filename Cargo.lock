@@ -3513,6 +3513,7 @@ name = "novo-site"
 version = "0.1.0"
 dependencies = [
  "novo-addons",
+ "novo-checks",
  "novo-core",
  "serde",
  "serde_json",
