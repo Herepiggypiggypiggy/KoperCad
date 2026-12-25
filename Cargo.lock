@@ -3564,6 +3564,7 @@ dependencies = [
  "novo-cli",
  "novo-controller",
  "novo-core",
+ "novo-drive",
  "novo-editor",
  "novo-emc",
  "novo-examples",
