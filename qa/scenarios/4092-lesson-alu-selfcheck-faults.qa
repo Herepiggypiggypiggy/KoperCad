@@ -47,7 +47,7 @@ key Enter
 wait_s 5
 shot 05-defects-card
 check_layout
-scroll 1200 640 -220
+scroll 1200 640 -120
 wait 6
 shot 05b-defects-list
 click_text "" TextInput #1
