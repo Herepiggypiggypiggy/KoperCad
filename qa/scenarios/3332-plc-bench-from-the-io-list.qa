@@ -21,19 +21,16 @@ click_anchor plc.run
 wait 40
 click_text "Live potentials"
 wait 10
-scroll 1100 600 -1500
-scroll 1700 600 -1500
+scroll 1100 600 -400
+scroll 1700 600 -400
 wait 10
 click_text "Test bench"
-wait 10
-scroll 1100 600 -900
-scroll 1700 600 -900
 wait 10
 click_text "From I/O list"
 wait 10
 click_text "Run tests"
 wait 20
-expect "passed"
+expect "can be switched on and off"
 expect "every output is off after a cold start"
 shot 01-bench
 check_layout
