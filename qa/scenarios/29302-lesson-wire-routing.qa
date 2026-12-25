@@ -29,6 +29,7 @@ shot 03-summary-line-card
 wait 12
 shot 03-summary-line-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 4 table
@@ -51,6 +52,7 @@ note step 6 move-device
 expect "Move a device, the wires follow"
 shot 06-move-device-card
 note NOT BY REAL INPUT: see the summary of `lesson qa`
+wait_s 1
 try click_text "Do it for me"
 wait 25
 shot 06-move-device-after
@@ -61,6 +63,7 @@ shot 07-wire-rules-card
 wait 12
 shot 07-wire-rules-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 8 free-air

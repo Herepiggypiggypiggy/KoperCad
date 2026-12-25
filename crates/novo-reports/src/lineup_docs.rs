@@ -21,6 +21,8 @@ pub enum Starter {
     DirectOnLine,
     StarDelta,
     Drive,
+    Reversing,
+    SoftStarter,
 }
 
 impl Starter {
@@ -29,6 +31,8 @@ impl Starter {
             Starter::DirectOnLine => "Direct on line",
             Starter::StarDelta => "Star-delta",
             Starter::Drive => "Frequency drive",
+            Starter::Reversing => "Reversing",
+            Starter::SoftStarter => "Soft starter",
         }
     }
 }
@@ -126,12 +130,22 @@ pub fn feeders(project: &Project) -> Vec<Feeder> {
         };
         let plant = function_of(&q.tag);
         let get = |code: String| by_code.get(&(plant.clone(), code));
+        // The unit between contactor and motor, `-U<n>`, is a frequency drive or a soft starter
+        // (its description says which); a second contactor `-K<n>1` is the reverse contactor, or
+        // with `-K<n>2` as well the star contactor of a star-delta starter.
         let drive = get(format!("U{n}"));
         let star = get(format!("K{n}1")).is_some() && get(format!("K{n}2")).is_some();
-        let starter = if drive.is_some() {
-            Starter::Drive
+        let reversing = get(format!("K{n}1")).is_some() && !star;
+        let starter = if let Some(u) = drive {
+            if u.description.ends_with("soft starter") {
+                Starter::SoftStarter
+            } else {
+                Starter::Drive
+            }
         } else if star {
             Starter::StarDelta
+        } else if reversing {
+            Starter::Reversing
         } else {
             Starter::DirectOnLine
         };
@@ -291,6 +305,8 @@ pub fn section_schedule(feeders: &[Feeder]) -> ReportOutput {
             Column::new("dol", "Direct on line", 14.0).right(),
             Column::new("sd", "Star-delta", 12.0).right(),
             Column::new("drive", "Drives", 9.0).right(),
+            Column::new("rev", "Reversing", 10.0).right(),
+            Column::new("soft", "Soft starters", 13.0).right(),
             Column::new("kw", "Connected kW", 13.0).right(),
             Column::new("cable", "Motor cable m", 13.0).right(),
         ],
@@ -322,6 +338,8 @@ pub fn section_schedule(feeders: &[Feeder]) -> ReportOutput {
                 Cell::Int(count(Starter::DirectOnLine)),
                 Cell::Int(count(Starter::StarDelta)),
                 Cell::Int(count(Starter::Drive)),
+                Cell::Int(count(Starter::Reversing)),
+                Cell::Int(count(Starter::SoftStarter)),
                 Cell::Number((kw * 10.0).round() / 10.0),
                 Cell::Number((m * 10.0).round() / 10.0),
             ],
@@ -333,6 +351,8 @@ pub fn section_schedule(feeders: &[Feeder]) -> ReportOutput {
             Cell::text("Total"),
             Cell::Empty,
             Cell::Int(tn),
+            Cell::Empty,
+            Cell::Empty,
             Cell::Empty,
             Cell::Empty,
             Cell::Empty,

@@ -314,3 +314,43 @@ fn known_figures_of_the_phoenix_library() {
     let coupler = row("2701815");
     assert_eq!(number(&coupler, "backplane_output_current_a"), Some(2.0));
 }
+
+/// Figures checked against the Rockwell technical data publications the rows name.
+#[test]
+fn known_figures_of_the_rockwell_library() {
+    for (order, channels, key, value) in [
+        ("5069-OB8", "DQ8", "channel_current_a", 2.0),
+        ("5069-IB16", "DI16", "supply_current_a", 0.075),
+        ("1769-IQ16", "DI16", "backplane_current_a", 0.115),
+        ("1769-OB16", "DQ16", "power_loss_w", 2.11),
+    ] {
+        let r = row(order);
+        assert_eq!(
+            text(&r, "plc.channels").as_deref(),
+            Some(channels),
+            "{order}"
+        );
+        assert_eq!(number(&r, key), Some(value), "{order} {key}");
+    }
+}
+
+/// Figures checked against the Mitsubishi manual and the Omron datasheet the rows name.
+#[test]
+fn known_figures_of_the_mitsubishi_and_omron_libraries() {
+    for (order, channels, key, value) in [
+        ("RX40C7", "DI16", "backplane_current_a", 0.11),
+        ("RY10R2", "RO16", "backplane_current_a", 0.45),
+        ("RY41NT2P", "DQ32", "channel_current_a", 0.2),
+        ("NX-ID5342", "DI16", "backplane_power_w", 0.9),
+        ("NX-OD3268", "DQ4", "channel_current_a", 2.0),
+        ("NX-OC4633", "RO8", "channel_current_a", 2.0),
+    ] {
+        let r = row(order);
+        assert_eq!(
+            text(&r, "plc.channels").as_deref(),
+            Some(channels),
+            "{order}"
+        );
+        assert_eq!(number(&r, key), Some(value), "{order} {key}");
+    }
+}

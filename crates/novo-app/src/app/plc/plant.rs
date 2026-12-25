@@ -1,0 +1,298 @@
+//! Training plants in the PLC program window (`Training plants…`): a sorting conveyor, a tank
+//! with a pump or a sliding door in 3D, run by a program you can edit, on the virtual PLC.
+//!
+//! The plant models, the programs and the closed loop are `novo_examples::plant`; this file is
+//! the window. The picture is generated from the plant state every frame, and a sensor in it
+//! shows the signal the PLC reads, not what is physically in front of it.
+
+use std::sync::Arc;
+
+use eframe::egui;
+use novo_examples::plant::demo::{CoSim, DemoKind};
+use novo_theme::widgets;
+use novo_view3d::camera::{Camera, ViewPreset};
+use novo_view3d::palette::View3dTheme;
+use novo_view3d::widget::{View3d, ViewOptions};
+use novo_view3d::{Look, MeshLibrary};
+
+use crate::app::NovoApp;
+
+const VIEW_ID: u64 = 0x4801_5800;
+/// The longest stretch of plant time advanced in one frame, s (after a stall).
+const MAX_FRAME_S: f64 = 0.2;
+
+const SPEEDS: [(f64, &str); 4] = [(1.0, "1×"), (2.0, "2×"), (5.0, "5×"), (10.0, "10×")];
+
+/// What the Training plant window remembers.
+pub(in crate::app) struct PlantRun {
+    pub(in crate::app) open: bool,
+    kind: DemoKind,
+    text: String,
+    sim: Option<CoSim>,
+    running: bool,
+    speed: f64,
+    error: Option<String>,
+    view: View3d,
+    library: Arc<MeshLibrary>,
+    fit: bool,
+    /// The size the picture had when it was last fitted, to fit again when the window is resized.
+    fitted_for: egui::Vec2,
+}
+
+impl Default for PlantRun {
+    fn default() -> Self {
+        let kind = DemoKind::SortingConveyor;
+        Self {
+            open: false,
+            kind,
+            text: kind.build().program().to_owned(),
+            sim: None,
+            running: false,
+            speed: 1.0,
+            error: None,
+            view: View3d::new(VIEW_ID),
+            library: novo_examples::plant::scene::shared_library(),
+            fit: true,
+            fitted_for: egui::Vec2::ZERO,
+        }
+    }
+}
+
+impl PlantRun {
+    fn pick(&mut self, kind: DemoKind) {
+        self.kind = kind;
+        self.text = kind.build().program().to_owned();
+        self.sim = None;
+        self.running = false;
+        self.error = None;
+        self.fit = true;
+    }
+
+    /// Parse the text and start a fresh plant on it.
+    fn start(&mut self) {
+        match CoSim::with_program(self.kind, &self.text) {
+            Ok(sim) => {
+                self.sim = Some(sim);
+                self.running = true;
+                self.error = None;
+                self.fit = self.fit || self.sim.is_none();
+            }
+            Err(e) => {
+                self.error = Some(e.to_string());
+                self.running = false;
+            }
+        }
+    }
+}
+
+/// The standing camera of each plant: an angle that shows its length (belt, door) or all sides
+/// (tank), fitted so the plant fills the picture.
+fn camera_for(kind: DemoKind, bounds: &novo_view3d::Aabb, aspect: f32) -> Camera {
+    let (yaw, pitch) = ViewPreset::Iso.angles();
+    let mut cam = Camera::default();
+    match kind {
+        DemoKind::SortingConveyor => {
+            cam.yaw = yaw * 0.55;
+            cam.pitch = pitch * 0.85;
+        }
+        DemoKind::SlidingDoor => {
+            cam.yaw = yaw * 0.6;
+            cam.pitch = pitch * 0.6;
+        }
+        DemoKind::TankAndPump => {
+            cam.yaw = yaw;
+            cam.pitch = pitch;
+        }
+    }
+    cam.fit_between(bounds, aspect, 0.0, 0.0);
+    cam
+}
+
+impl NovoApp {
+    pub(in crate::app) fn plant_window(&mut self, ctx: &egui::Context) {
+        if !self.wb.live.plc.plant.open {
+            return;
+        }
+        let dark = ctx.global_style().visuals.dark_mode;
+        let reduced = self.settings.reduce_motion;
+        let mut open = true;
+        let p = &mut self.wb.live.plc.plant;
+        let frame_s = f64::from(ctx.input(|i| i.stable_dt)).min(MAX_FRAME_S);
+        if p.running
+            && let Some(sim) = p.sim.as_mut()
+        {
+            sim.advance(frame_s * p.speed);
+        }
+        crate::app::panel::dialog(ctx, "Training plant", [980.0, 820.0])
+            .open(crate::app::panel::esc(ctx, &mut open))
+            .show(ctx, |ui| {
+                ui.horizontal(|ui| {
+                    let mut chosen = None;
+                    for kind in DemoKind::ALL {
+                        if ui.selectable_label(p.kind == kind, kind.title()).clicked() {
+                            chosen = Some(kind);
+                        }
+                    }
+                    if let Some(kind) = chosen.filter(|k| *k != p.kind) {
+                        p.pick(kind);
+                    }
+                });
+                ui.horizontal(|ui| {
+                    if p.running {
+                        if widgets::primary_button(ui, "■ Stop plant").clicked() {
+                            p.running = false;
+                        }
+                    } else if widgets::primary_button(ui, "▶ Run plant").clicked() {
+                        if p.sim.is_some() && p.error.is_none() {
+                            p.running = true;
+                        } else {
+                            p.start();
+                        }
+                    }
+                    if ui
+                        .button("↻ Restart plant")
+                        .on_hover_text("Read the program text again and start the plant from its beginning")
+                        .clicked()
+                    {
+                        p.start();
+                    }
+                    ui.separator();
+                    for (s, label) in SPEEDS {
+                        if ui.selectable_label(p.speed == s, label).clicked() {
+                            p.speed = s;
+                        }
+                    }
+                    if let Some(sim) = &p.sim {
+                        ui.weak(format!("{:.1} s", sim.time_s()));
+                    }
+                });
+                if let Some(e) = &p.error {
+                    ui.colored_label(ui.visuals().error_fg_color, format!("Program not read: {e}"));
+                }
+                if let Some(sim) = p.sim.as_mut() {
+                    ui.horizontal_wrapped(|ui| {
+                        for op in sim.demo.operators() {
+                            let on = sim.inputs().bool_at(op.address);
+                            if op.momentary {
+                                let b = ui.button(op.label);
+                                // NC buttons (Stop) read TRUE while healthy: pressing opens them.
+                                let rest = sim.demo.operator_defaults().bool_at(op.address);
+                                sim.set_operator(op.address, if b.is_pointer_button_down_on() { !rest } else { rest });
+                            } else {
+                                let mut v = on;
+                                if ui.checkbox(&mut v, op.label).changed() {
+                                    sim.set_operator(op.address, v);
+                                }
+                            }
+                        }
+                    });
+                    ui.horizontal_wrapped(|ui| {
+                        for (name, value) in sim.demo.status() {
+                            ui.label(egui::RichText::new(format!("{name}: {value}")).strong());
+                        }
+                        let outs = sim
+                            .outputs()
+                            .iter()
+                            .filter(|(_, v)| v.as_bool())
+                            .map(|(k, _)| k.to_owned())
+                            .collect::<Vec<_>>();
+                        ui.weak(format!("outputs on: {}", if outs.is_empty() { "none".into() } else { outs.join(" ") }));
+                    });
+                    ui.horizontal_wrapped(|ui| {
+                        for row in sim.signals() {
+                            let (dot, colour) = if row.on {
+                                ("\u{25CF}", crate::theme::ui_palette().success)
+                            } else {
+                                ("\u{25CB}", ui.visuals().weak_text_color())
+                            };
+                            ui.label(egui::RichText::new(dot).color(colour));
+                            let kind = if row.output { "out" } else { "in" };
+                            ui.label(format!("{} {} ({kind})", row.name, row.address));
+                            ui.add_space(6.0);
+                        }
+                    });
+                    let scene = {
+                        let mut s = sim.scene();
+                        s.revision = sim.controller.runtime().scans();
+                        s.pose_revision = s.revision;
+                        Arc::new(s)
+                    };
+                    let now = ui.input(|i| i.time);
+                    let height = (ui.available_height() - 190.0).max(300.0);
+                    let size = egui::vec2(ui.available_width(), height);
+                    // Fitted to the plant at an angle; fitted again when the window is resized.
+                    if p.fit || (size - p.fitted_for).abs().max_elem() > 2.0 {
+                        p.fit = false;
+                        p.fitted_for = size;
+                        let aspect = size.x / size.y.max(1.0);
+                        p.view
+                            .go_to_camera(camera_for(p.kind, &scene.bounds(), aspect), now, reduced);
+                    }
+                    let theme = if dark { View3dTheme::Dark } else { View3dTheme::Light };
+                    ui.allocate_ui(size, |ui| {
+                        p.view.show(
+                            ui,
+                            &scene,
+                            &p.library,
+                            &Look::for_theme(theme),
+                            ViewOptions {
+                                reduced_motion: reduced,
+                            },
+                        );
+                    });
+                    ui.label(egui::RichText::new("Picture, not measurement").strong());
+                    ui.weak("A training plant: speeds, times and sizes are round numbers, products are boxes, there is no friction or slip. A sensor shows the signal the PLC reads, so a broken wire shows as clear.");
+                } else {
+                    ui.weak("Press Run plant to start the plant on the program below. The program is a teaching example, not a verified machine program.");
+                }
+                egui::ScrollArea::vertical()
+                    .id_salt("plant_text")
+                    .max_height(120.0)
+                    .show(ui, |ui| {
+                        ui.add(
+                            egui::TextEdit::multiline(&mut p.text)
+                                .code_editor()
+                                .desired_rows(5)
+                                .desired_width(f32::INFINITY),
+                        );
+                    });
+            });
+        if !open {
+            self.wb.live.plc.plant.open = false;
+        }
+        if self.wb.live.plc.plant.running {
+            ctx.request_repaint();
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_program_mistake_is_reported_and_nothing_starts() {
+        let mut p = PlantRun {
+            text: "PROGRAM Broken VAR x : BOOL; END_VAR x := ;".into(),
+            ..PlantRun::default()
+        };
+        p.start();
+        assert!(p.error.is_some());
+        assert!(!p.running && p.sim.is_none());
+    }
+
+    #[test]
+    fn each_plant_starts_on_its_own_program_and_picking_another_resets() {
+        let mut p = PlantRun::default();
+        p.start();
+        assert!(p.running && p.error.is_none());
+        let first = p.text.clone();
+        p.pick(DemoKind::SlidingDoor);
+        assert!(!p.running && p.sim.is_none());
+        assert_ne!(p.text, first);
+        p.start();
+        assert!(p.running);
+        p.sim.as_mut().unwrap().advance(0.5);
+        assert!(p.sim.as_ref().unwrap().time_s() >= 0.5);
+    }
+}

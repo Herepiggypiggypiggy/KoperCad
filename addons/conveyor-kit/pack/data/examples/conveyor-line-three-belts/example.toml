@@ -1,0 +1,74 @@
+schema = 1
+id = "conveyor-line-three-belts"
+name = "Conveyor line, three belts (example)"
+description = "Conveyor line of 3 belts (1.11 kW motors in all) drawn by the conveyor line configurator: motor feeders, end-of-belt sensors, emergency stop, line start and stop, and a start sequence from the discharge end with 3 s between belts, 24 V DC relay control, a laid-out cabinet with heat and parts list. Sizes and ratings are planning values (estimate), not a verified design."
+plant = "=CNV"
+cabinet = "+CAB"
+supply_v = 400.0
+short_circuit_ka = 10.0
+default_mm2 = 0.75
+
+[[potential]]
+name = "L1"
+kind = "line"
+
+[[potential]]
+name = "L2"
+kind = "line"
+
+[[potential]]
+name = "L3"
+kind = "line"
+
+[[potential]]
+name = "N"
+kind = "neutral"
+
+[[potential]]
+name = "PE"
+kind = "protective_earth"
+
+[[potential]]
+name = "+24V"
+kind = "dc_positive"
+
+[[potential]]
+name = "0V"
+kind = "dc_negative"
+
+[[page]]
+name = "1"
+title = "Incoming supply and 24 V"
+structure = "=CNV+CAB"
+
+[[page]]
+name = "2"
+title = "Belt motor feeders 1 to 3"
+structure = "=CNV+CAB"
+
+[[page]]
+name = "3"
+title = "Photoelectric sensors"
+structure = "=CNV+CAB"
+
+[[page]]
+name = "4"
+title = "Control: stop, start and line run"
+structure = "=CNV+CAB"
+
+[[page]]
+name = "5"
+title = "Control: belts 1 to 3"
+structure = "=CNV+CAB"
+
+[[strip]]
+tag = "=CNV+CAB-X0"
+blocks = 5
+
+[[strip]]
+tag = "=CNV+CAB-X1"
+blocks = 12
+
+[[strip]]
+tag = "=CNV+CAB-X2"
+blocks = 6

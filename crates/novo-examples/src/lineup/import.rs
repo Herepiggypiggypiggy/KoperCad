@@ -15,6 +15,8 @@ fn starter_key(text: &str) -> Option<&'static str> {
         "direct-on-line" | "dol" => Some("dol"),
         "frequency-drive" | "drive" | "vfd" => Some("drive"),
         "star-delta" | "stardelta" => Some("star-delta"),
+        "reversing" | "reverser" => Some("reversing"),
+        "soft-starter" | "soft" | "softstarter" => Some("soft"),
         _ => None,
     }
 }
