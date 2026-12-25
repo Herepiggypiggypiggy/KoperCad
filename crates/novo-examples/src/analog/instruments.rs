@@ -5,8 +5,8 @@
 
 use super::draw::channels;
 use super::{
-    AnalogProject, Chain, Level, LoopResult, LoopSpec, Scaling, Setup, Signal, TextPage, Wiring,
-    chain, evaluate,
+    AnalogProject, Calibration, Chain, Level, LoopResult, LoopSpec, Scaling, Setup, Signal,
+    TextPage, Wiring, chain, evaluate,
 };
 use crate::lineup::LineupError;
 
@@ -113,6 +113,18 @@ impl Instrument {
             &self.spec.unit,
             &self.scaling,
         )
+    }
+
+    /// The calibration of this instrument, with its accuracy as tolerance.
+    pub fn calibration(&self, setup: &Setup) -> Calibration {
+        Calibration {
+            tag: self.tag.clone(),
+            signal: self.spec.signal,
+            low: self.spec.low,
+            high: self.spec.high,
+            unit: self.spec.unit.clone(),
+            tolerance_pct: self.accuracy_pct.unwrap_or(setup.tx_accuracy_pct).max(0.01),
+        }
     }
 
     fn range(&self) -> String {
@@ -227,7 +239,7 @@ impl InstrumentList {
             .iter()
             .filter(|i| i.chain(&self.setup).is_some())
             .count();
-        self.instruments.len().div_ceil(ROWS) + self.instruments.len() + chains
+        self.instruments.len().div_ceil(ROWS) + 2 * self.instruments.len() + chains
     }
 
     fn scaling_pages(&self) -> Vec<TextPage> {
@@ -406,12 +418,68 @@ impl InstrumentList {
             .collect()
     }
 
+    /// A blank calibration sheet: the five points with their limits and room for the readings.
+    fn calibration_sheet(&self, i: &Instrument) -> Result<TextPage, LineupError> {
+        const COLUMNS: [(f64, &str); 7] = [
+            (20.0, "%"),
+            (34.0, "Apply"),
+            (80.0, "Expect"),
+            (126.0, "Limits"),
+            (196.0, "As found up"),
+            (240.0, "As found down"),
+            (290.0, "As left"),
+        ];
+        let c = i.calibration(&self.setup);
+        let out = c.output_unit().to_owned();
+        let mut texts: Vec<(f64, f64, String)> = vec![(
+            20.0,
+            24.0,
+            format!(
+                "{} {}: range {}, tolerance {} % of span",
+                i.tag,
+                i.service,
+                i.range(),
+                c.tolerance_pct
+            ),
+        )];
+        texts.extend(COLUMNS.iter().map(|(x, h)| (*x, 36.0, (*h).to_owned())));
+        for (row, e) in c.expected()?.iter().enumerate() {
+            let y = 48.0 + 12.0 * row as f64;
+            let cells = [
+                format!("{:.0}", e.percent),
+                format!("{:.3} {}", e.input, i.spec.unit),
+                format!("{:.3} {out}", e.output),
+                format!("{:.3} to {:.3}", e.min, e.max),
+                "________".to_owned(),
+                "________".to_owned(),
+                "________".to_owned(),
+            ];
+            texts.extend(COLUMNS.iter().zip(cells).map(|((x, _), t)| (*x, y, t)));
+        }
+        for (row, line) in [
+            "Reference instrument: ______________________   Certificate: ______________________",
+            "Technician: ______________________   Date: ______________   Result: PASS / FAIL",
+        ]
+        .iter()
+        .enumerate()
+        {
+            texts.push((20.0, 124.0 + 14.0 * row as f64, (*line).to_owned()));
+        }
+        Ok(TextPage {
+            title: format!("Calibration {}", i.tag),
+            texts,
+        })
+    }
+
     /// The cabinet and loop diagrams with the list and data sheets in front.
     pub fn project(&self) -> Result<AnalogProject, LineupError> {
         let results = self.check()?;
         let mut sheets = self.list_pages();
         sheets.extend(self.data_sheets(&results));
         sheets.extend(self.scaling_pages());
+        for i in &self.instruments {
+            sheets.push(self.calibration_sheet(i)?);
+        }
         Ok(AnalogProject {
             id: "instrumentation".into(),
             name: self.name.clone(),

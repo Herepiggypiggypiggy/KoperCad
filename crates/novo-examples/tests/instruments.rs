@@ -2,8 +2,8 @@
 
 use novo_core::Document;
 use novo_examples::analog::{
-    AnalogCard, Instrument, InstrumentList, Level, LoopSpec, Measured, Rtd, Scaling, Signal,
-    Wiring, chain, counts,
+    AnalogCard, Calibration, Instrument, InstrumentList, Level, LoopSpec, Measured, Reading, Rtd,
+    Scaling, Signal, Wiring, chain, counts,
 };
 use novo_examples::spec_validate::validate;
 
@@ -86,13 +86,18 @@ fn pages_are_list_then_data_sheets_then_loop_diagrams() {
             "Scaling TT102",
             "Scaling TT104",
             "Scaling TT105",
+            "Calibration TT101",
+            "Calibration TT102",
+            "Calibration TT103",
+            "Calibration TT104",
+            "Calibration TT105",
         ]
     );
-    // 10 sheets, incoming, 24 V, card supplies: the first loop page is 14.
+    // 15 sheets, incoming, 24 V, card supplies: the first loop page is 19.
     let spec = p.build_spec().unwrap();
-    assert!(spec.example.pages[13].title.starts_with("Analog loops 1"));
+    assert!(spec.example.pages[18].title.starts_with("Analog loops 1"));
     let first = &p.sheets[1].texts;
-    assert!(first.iter().any(|t| t.2 == "page 14"), "{first:?}");
+    assert!(first.iter().any(|t| t.2 == "page 19"), "{first:?}");
 }
 
 #[test]
@@ -100,7 +105,7 @@ fn a_list_longer_than_a_page_continues_on_the_next() {
     let p = list(30).project().unwrap();
     assert_eq!(p.sheets[0].title, "Instrument list 1");
     assert_eq!(p.sheets[1].title, "Instrument list 2");
-    assert_eq!(p.sheets.len(), 52);
+    assert_eq!(p.sheets.len(), 82);
 }
 
 #[test]
@@ -186,4 +191,62 @@ fn a_temperature_sensor_has_no_program_scaling() {
         )
         .is_none()
     );
+}
+
+fn calibration() -> Calibration {
+    Calibration {
+        tag: "PT101".into(),
+        signal: Signal::Current,
+        low: 0.0,
+        high: 10.0,
+        unit: "bar".into(),
+        tolerance_pct: 0.5,
+    }
+}
+
+fn reading(percent: f64, up: f64, down: f64) -> Reading {
+    Reading {
+        percent,
+        up: Some(up),
+        down: Some(down),
+    }
+}
+
+/// 0.5 % of the 16 mA span is 0.08 mA: at 50 % the output is 12 mA, 11.92 to 12.08.
+#[test]
+fn the_sheet_gives_expected_current_and_limits() {
+    let e = calibration().expected().unwrap();
+    assert_eq!(e.len(), 5);
+    assert_eq!((e[2].input, e[2].output), (5.0, 12.0));
+    assert!((e[2].min - 11.92).abs() < 1e-9 && (e[2].max - 12.08).abs() < 1e-9);
+}
+
+#[test]
+fn a_zero_shift_fails_and_says_to_adjust_the_zero() {
+    let shifted: Vec<Reading> = [0.0, 25.0, 50.0, 75.0, 100.0]
+        .iter()
+        .map(|p| {
+            let v = 4.0 + 0.16 * p + 0.16;
+            reading(*p, v, v)
+        })
+        .collect();
+    let a = calibration().assess(&shifted).unwrap();
+    assert_eq!(a.verdict, Level::Fail);
+    // 0.16 mA of 16 mA = 1 % of span
+    assert!((a.zero_pct.unwrap() - 1.0).abs() < 1e-9);
+    assert!(a.span_pct.unwrap().abs() < 1e-9);
+    assert!(a.notes.iter().any(|n| n.contains("zero")), "{:?}", a.notes);
+    assert!(!a.notes.iter().any(|n| n.contains("adjust the span")));
+}
+
+#[test]
+fn good_readings_pass_and_too_few_points_are_said() {
+    let a = calibration()
+        .assess(&[reading(0.0, 4.01, 4.0), reading(100.0, 20.01, 20.0)])
+        .unwrap();
+    assert_eq!(a.verdict, Level::Warn);
+    assert!(a.notes[0].contains("2 of the 5"), "{:?}", a.notes);
+    assert!(calibration().assess(&[]).is_err());
+    let twice = [reading(0.0, 4.0, 4.0), reading(0.0, 4.0, 4.0)];
+    assert!(calibration().assess(&twice).is_err());
 }

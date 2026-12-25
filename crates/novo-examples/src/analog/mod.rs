@@ -6,11 +6,13 @@
 //! estimate the user can change. Copper is flexible conductor (planning resistances per
 //! km at 20 C), corrected for temperature.
 
+mod calibration;
 mod draw;
 mod instruments;
 mod scaling;
 mod temperature;
 
+pub use calibration::{Assessment, Calibration, Expected, POINTS, Reading, Row};
 pub use draw::{AnalogProject, TextPage};
 pub use instruments::{Instrument, InstrumentList, Measured};
 pub use scaling::{Chain, Point, Scaling, chain, counts, signal_at};
