@@ -129,6 +129,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `drawer.terminals.accept`: {ui:drawer.terminals.accept} shows **Accept … proposed button**
 - `drawer.terminals.tab`: {ui:drawer.terminals.tab} shows **Terminals tab**
 - `electrical.building_function`: {ui:electrical.building_function} shows **Building use (turns on RCD rules)**
+- `electrical.control_method`: {ui:electrical.control_method} shows **Control circuit insulation fault method**
 - `electrical.earthing`: {ui:electrical.earthing} shows **Earthing system**
 - `electrical.zone`: {ui:electrical.zone} shows **Hazardous zone on site**
 - `emc.check.apply`: {ui:emc.check.apply} shows **Apply**
@@ -222,6 +223,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `plc.example`: {ui:plc.example} shows **Example**
 - `plc.mixing`: {ui:plc.mixing} shows **Mixing line**
 - `plc.run`: {ui:plc.run} shows **▶ Run**
+- `plc.sequence`: {ui:plc.sequence} shows **Sequence**
 - `plc.text`: {ui:plc.text} shows **Program text box**
 - `protection.supply`: {ui:protection.supply} shows **Fault current box**
 - `protection.tab.curves`: {ui:protection.tab.curves} shows **Curves tab**
@@ -399,7 +401,9 @@ For `expect = { signal = "name" }`; raised where a key does not pass through a c
 - `supply_current_set`
 - `terminals_bridged`
 - `waiver_restored`
+- `walkthrough_recording`
 - `walkthrough_saved`
+- `walkthroughs_all_run`
 - `wheel_closed`
 - `wheel_opened`
 - `where_shown`
