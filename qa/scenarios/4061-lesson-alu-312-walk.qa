@@ -1,0 +1,102 @@
+@title Lesson walk by real input: Walk a panel with the tick list (alu-312-walk)
+@area Learn
+@sizes 1920x1080
+# 1366x768 is left out: at step 9 the Commissioning panel cuts off its Fail button (an app finding).
+# Started from the output of `kopercad-cli lesson qa alu-312-walk`, then edited by hand (waits, sizes). "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
+key ctrl+k
+wait 4
+text "Walk a panel with the tick list"
+wait 6
+key Enter
+wait 40
+note step 1 why
+expect "A tick is a fact about the built machine"
+shot 01-why-card
+wait 12
+shot 01-why-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 open
+expect "Open Commissioning"
+shot 02-open-card
+key ctrl+7
+wait 6
+wait 12
+shot 02-open-after
+check_layout
+note step 3 by-menu
+expect "Open the By menu"
+shot 03-by-menu-card
+click_anchor commissioning.who
+wait 10
+wait 12
+shot 03-by-menu-after
+check_layout
+note step 4 name
+expect "Type your name"
+shot 04-name-card
+wait 12
+shot 04-name-after
+check_layout
+wait_s 2
+try click_text "Next"
+wait 12
+note step 5 next-open
+expect "Go to the first open check"
+shot 05-next-open-card
+click_anchor commissioning.next_open
+wait 10
+wait 12
+shot 05-next-open-after
+check_layout
+note step 6 order
+expect "Choose how you walk"
+shot 06-order-card
+click_text "Have both on: Wires only and By place" Button
+wait 8
+wait 12
+shot 06-order-after
+check_layout
+wait_s 2
+try click_text "Next"
+wait 12
+note step 7 pass
+expect "Pass one, with its value"
+shot 07-pass-card
+click_anchor commissioning.pass
+wait 10
+wait 12
+shot 07-pass-after
+check_layout
+note step 8 fail
+expect "Fail the next one"
+shot 08-fail-card
+click_anchor commissioning.next_open
+wait 10
+click_anchor commissioning.fail
+wait 10
+wait 12
+shot 08-fail-after
+check_layout
+note step 9 reason
+expect "Say why it failed"
+shot 09-reason-card
+text "loose at the strip"
+wait 6
+click_anchor commissioning.fail
+wait 10
+wait 12
+shot 09-reason-after
+check_layout
+note step 10 done
+expect "What you can do now"
+shot 10-done-card
+wait 12
+shot 10-done-after
+check_layout
+wait_s 2
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

@@ -1,0 +1,137 @@
+@title Lesson walk by real input: PLC Cards and I/O (plc-io)
+@area Learn
+# Started from the output of `kopercad-cli lesson qa plc-io`, then edited by hand: step 6 types "page 30" as the lesson says.
+# "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
+key ctrl+k
+wait 4
+text "PLC Cards and I/O"
+wait 6
+key Enter
+wait 40
+note step 1 goal
+expect "What you will have"
+shot 01-goal-card
+wait 12
+shot 01-goal-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 add-card
+expect "Add a PLC card"
+shot 02-add-card-card
+key ctrl+k
+wait 4
+text "add card DI16 DQ8"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 02-add-card-after
+check_layout
+note step 3 select-button
+expect "Select the start button"
+shot 03-select-button-card
+click_device -S1
+wait 6
+wait 12
+shot 03-select-button-after
+check_layout
+note step 4 button-to-plc
+expect "Send the button to the PLC"
+shot 04-button-to-plc-card
+key ctrl+k
+wait 4
+text "Send signal to PLC"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 04-button-to-plc-after
+check_layout
+note step 5 lamp-to-plc
+expect "Send the lamp to the PLC"
+shot 05-lamp-to-plc-card
+click_device -H1
+wait 6
+key ctrl+k
+wait 4
+text "Send signal to PLC"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 05-lamp-to-plc-after
+check_layout
+note step 6 io-list
+expect "Read the addresses in the I/O list"
+shot 06-io-list-card
+key ctrl+k
+wait 4
+text "page 30"
+wait 6
+key Enter
+wait 10
+wait 12
+shot 06-io-list-after
+check_layout
+note step 7 renumber
+expect "Close the gap in the addresses"
+shot 07-renumber-card
+key ctrl+k
+wait 4
+text "Renumber I/O"
+wait 6
+key Enter
+wait 6
+key Enter
+wait 6
+wait 12
+shot 07-renumber-after
+check_layout
+note step 8 back-to-drawing
+expect "Go back to the drawing"
+shot 08-back-to-drawing-card
+key ctrl+k
+wait 4
+text "Pump control"
+wait 6
+key Enter
+wait 10
+wait 12
+shot 08-back-to-drawing-after
+check_layout
+note step 9 live-on
+expect "Turn on the live view"
+shot 09-live-on-card
+key shift+l
+wait 6
+wait 12
+shot 09-live-on-after
+check_layout
+note step 10 press-button
+expect "Press the start button"
+shot 10-press-button-card
+hold_device -S1
+wait 12
+wait 12
+shot 10-press-button-after
+check_layout
+note step 11 switch-output
+expect "Switch the output on"
+shot 11-switch-output-card
+click_badge =A1+CAB-A1 output
+wait 8
+wait 12
+shot 11-switch-output-after
+check_layout
+note step 12 done
+expect "From signal to address and back"
+shot 12-done-card
+wait 12
+shot 12-done-after
+check_layout
+wait_s 2
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

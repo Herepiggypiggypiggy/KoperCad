@@ -1,0 +1,132 @@
+@title Lesson walk by real input: Where cut lengths come from (cut-lengths)
+@area Learn
+@sizes 1366x768
+# Started from the output of `kopercad-cli lesson qa cut-lengths`, then edited by hand: with the lesson card open at 1366 the
+# outline is folded behind the Pages button, and the Wire list page is at its end. "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
+key ctrl+k
+wait 4
+text "Where cut lengths come from"
+wait 6
+key Enter
+wait 40
+note step 1 open-wire-list
+expect "Open the wire list"
+shot 01-open-wire-list-card
+key ctrl+1
+wait 10
+click_text "Pages"
+wait 10
+scroll 135 500 -3000
+wait 15
+shot 01-outline
+click 140 466
+wait 10
+wait 12
+shot 01-open-wire-list-after
+check_layout
+note step 2 last-columns
+expect "Two columns at the end"
+shot 02-last-columns-card
+wait 12
+shot 02-last-columns-after
+check_layout
+wait_s 2
+try click_text "Next"
+wait 12
+note step 3 routed
+expect "Routed"
+shot 03-routed-card
+wait 12
+shot 03-routed-after
+check_layout
+try click_text "Next"
+wait 12
+note step 4 estimate
+expect "Cable length and estimate"
+shot 04-estimate-card
+wait 12
+shot 04-estimate-after
+check_layout
+try click_text "Next"
+wait 12
+note step 5 cut-list
+expect "The cut list"
+shot 05-cut-list-card
+key ctrl+k
+wait 4
+text "Cut list"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 05-cut-list-after
+check_layout
+note step 6 cut-list-rows
+expect "Reading the cut list"
+shot 06-cut-list-rows-card
+wait 12
+shot 06-cut-list-rows-after
+check_layout
+wait_s 2
+try click_text "Next"
+wait 12
+note step 7 back-to-cabinet
+expect "Back to the cabinet"
+shot 07-back-to-cabinet-card
+key ctrl+2
+wait 6
+wait 12
+shot 07-back-to-cabinet-after
+check_layout
+note step 8 move-k1
+expect "Move -K1"
+shot 08-move-k1-card
+note NOT BY REAL INPUT: see the summary of `lesson qa`
+wait_s 1
+try click_text "Do it for me"
+wait 25
+shot 08-move-k1-after
+check_layout
+note step 9 back-to-list
+expect "Back to the wire list"
+shot 09-back-to-list-card
+key ctrl+1
+wait 6
+key ctrl+k
+wait 4
+text "Wire list"
+wait 6
+key Enter
+wait 10
+wait 12
+shot 09-back-to-list-after
+check_layout
+note step 10 check-again
+expect "Read the wire list again"
+shot 10-check-again-card
+wait 12
+shot 10-check-again-after
+check_layout
+wait_s 2
+try click_text "Next"
+wait 12
+note step 11 export-cut
+expect "Export the wire cut file"
+shot 11-export-cut-card
+note NOT BY REAL INPUT: see the summary of `lesson qa`
+wait_s 1
+try click_text "Skip step"
+wait 25
+shot 11-export-cut-after
+check_layout
+note step 12 done
+expect "Lengths that follow the layout"
+shot 12-done-card
+wait 12
+shot 12-done-after
+check_layout
+wait_s 2
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout
