@@ -29,6 +29,7 @@ mod model;
 mod ops;
 mod parser;
 pub mod plcopen;
+mod plcopen_write;
 pub mod stdlib;
 mod testbench;
 mod value;
