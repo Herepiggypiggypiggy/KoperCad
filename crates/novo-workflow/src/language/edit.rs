@@ -15,6 +15,11 @@ pub(super) const ENTRIES: &[Aliases] = &[
     nl("edit.paste_in_place", &[], &["plakken op dezelfde plek"]),
     nl("edit.duplicate", &[], &["dupliceren", "kopie"]),
     nl(
+        "edit.copies",
+        &["reeks kopie", "kopie op een rij"],
+        &["herhalen", "meerdere kopieën", "reeks"],
+    ),
+    nl(
         "edit.snap_to_grid",
         &[],
         &["op raster zetten", "uitlijnen op raster"],
