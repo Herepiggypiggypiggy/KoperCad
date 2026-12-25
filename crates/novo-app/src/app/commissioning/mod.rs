@@ -156,11 +156,7 @@ pub(crate) struct CommissioningMode {
 }
 
 impl CommissioningMode {
-    fn new(store: CommissioningStore) -> Self {
-        let who = ["USERNAME", "USER"]
-            .iter()
-            .find_map(|k| std::env::var(k).ok())
-            .unwrap_or_default();
+    fn new(store: CommissioningStore, who: String) -> Self {
         CommissioningMode {
             store,
             who,
@@ -407,6 +403,20 @@ impl CommissioningMode {
     }
 }
 
+/// A stored time (`2026-10-16T09:00:00Z`) as the panel shows it. Anything
+/// else is shown as it is.
+fn shown_time(at: &str) -> String {
+    match (
+        at.get(..10),
+        at.get(10..11),
+        at.get(11..16),
+        at.ends_with('Z'),
+    ) {
+        (Some(day), Some("T"), Some(clock), true) => format!("{day} {clock} UTC"),
+        _ => at.to_owned(),
+    }
+}
+
 /// Now as ISO 8601 text, UTC.
 pub(super) fn now() -> String {
     let secs = SystemTime::now()
@@ -642,7 +652,8 @@ impl NovoApp {
                 }
             },
         };
-        self.wb.modes.commissioning = Some(CommissioningMode::new(store));
+        let who = self.settings.commissioning_name.clone();
+        self.wb.modes.commissioning = Some(CommissioningMode::new(store, who));
     }
 
     /// The project's progress as the mode counts it now: only what the
@@ -822,6 +833,9 @@ impl NovoApp {
                     field = action;
                 });
             });
+            if mode.who != self.settings.commissioning_name {
+                self.settings.commissioning_name.clone_from(&mode.who);
+            }
             if large != mode.large {
                 mode.large = large;
                 self.settings.large_buttons = large;
@@ -1353,7 +1367,14 @@ fn header_menu(
     } else {
         format!("By {}", mode.who.trim())
     };
-    let menu = ui.menu_button(format!("{name}  {}", icons::DOTS_THREE), |ui| {
+    // Only a click outside closes it: the default closes on any click that is
+    // not held, so clicking into the name box shut the menu.
+    let button = egui::containers::menu::MenuButton::new(format!("{name}  {}", icons::DOTS_THREE))
+        .config(
+            egui::containers::menu::MenuConfig::new()
+                .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside),
+        );
+    let (menu, inner) = button.ui(ui, |ui| {
         ui.set_width(220.0);
         widgets::section_label(ui, "By");
         let who = ui.add(egui::TextEdit::singleline(&mut mode.who).desired_width(f32::INFINITY));
@@ -1431,25 +1452,25 @@ fn header_menu(
     });
     // The button is the anchor open or shut, so the click that opens the menu is seen (the name box
     // inside has its own anchor). The PDF item stands in until the menu is open.
-    note_ctx(ui.ctx(), "commissioning.who", "By menu", &menu.response);
-    if menu.inner.is_none() {
+    note_ctx(ui.ctx(), "commissioning.who", "By menu", &menu);
+    if inner.is_none() {
         note_ctx(
             ui.ctx(),
             "commissioning.report",
             "Write PDF report item",
-            &menu.response,
+            &menu,
         );
         note_ctx(
             ui.ctx(),
             "commissioning.field_export",
             "Export field results item",
-            &menu.response,
+            &menu,
         );
         note_ctx(
             ui.ctx(),
             "commissioning.field_import",
             "Import field results item",
-            &menu.response,
+            &menu,
         );
     }
     (export, field)
@@ -1653,7 +1674,7 @@ fn checks_tab(
                             .copied()
                             .collect::<Vec<_>>()
                             .join(" · ");
-                        ui.weak(format!("{}, {} {detail}", r.by, r.at));
+                        ui.weak(format!("{}, {} {detail}", r.by, shown_time(&r.at)));
                     }
                 }
                 pass_all_open(ui, mode, info.target);
@@ -2303,7 +2324,7 @@ fn punch_tab(
                     signing_area(ui, mode, item.id);
                 }
                 if let Some(sig) = &item.signature {
-                    ui.weak(format!("Signed by {} · {}", sig.name, sig.at));
+                    ui.weak(format!("Signed by {} · {}", sig.name, shown_time(&sig.at)));
                     signature::preview(ui, sig);
                 }
                 if !item.photos.is_empty() {

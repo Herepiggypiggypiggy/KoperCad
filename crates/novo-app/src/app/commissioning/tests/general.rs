@@ -534,3 +534,53 @@ fn a_terminal_rename_is_marked_applied_in_one_batch_and_named_in_the_revision() 
         .expect("the revision dialog opens");
     assert!(draft.description.contains("T99"), "{}", draft.description);
 }
+
+/// The name starts empty (never the login name) and what the person typed is
+/// there the next time the mode opens.
+#[test]
+fn the_typed_name_is_remembered_and_nothing_is_prefilled() {
+    let (_dir, mut d) = example();
+    let ctx = d.ctx.clone();
+    d.app.run_command(&ctx, "view.commissioning", None);
+    d.frame();
+    assert_eq!(d.app.wb.modes.commissioning.as_ref().unwrap().who, "");
+    d.app.wb.modes.commissioning.as_mut().unwrap().who = "tv".into();
+    d.frame();
+    d.app.run_command(&ctx, "view.commissioning", None);
+    d.frame();
+    d.app.run_command(&ctx, "view.commissioning", None);
+    d.frame();
+    assert_eq!(d.app.wb.modes.commissioning.as_ref().unwrap().who, "tv");
+}
+
+/// A quick click in the name box (press and release in one frame) puts the
+/// cursor there; the menu stays open.
+#[test]
+fn a_quick_click_in_the_name_box_keeps_the_menu_open() {
+    let (_dir, mut d) = example();
+    let ctx = d.ctx.clone();
+    d.app.run_command(&ctx, "view.commissioning", None);
+    if !d.app.outline_pinned() {
+        d.app.run(&ctx, Action::PinOutline);
+    }
+    d.frame();
+    d.frame();
+    let click = |d: &mut Drive, id: &str| {
+        let pos = d.app.learn_anchor(id).expect("on screen").center();
+        d.frame_with(vec![egui::Event::PointerMoved(pos)]);
+        let button = |pressed| egui::Event::PointerButton {
+            pos,
+            button: egui::PointerButton::Primary,
+            pressed,
+            modifiers: egui::Modifiers::NONE,
+        };
+        d.frame_with(vec![button(true), button(false)]);
+        d.frame();
+        d.frame();
+    };
+    click(&mut d, "commissioning.who");
+    click(&mut d, "commissioning.who_name");
+    d.frame_with(vec![egui::Event::Text("tv".into())]);
+    d.frame();
+    assert_eq!(d.app.wb.modes.commissioning.as_ref().unwrap().who, "tv");
+}
