@@ -264,6 +264,7 @@ impl NovoApp {
             "edit.location_frame" => self.toggle_location_frame(),
             "edit.take_out" => self.take_out_selection(),
             "edit.pick_only" => self.set_pick_only(argument),
+            "edit.contact" => self.open_another_contact(argument),
             "edit.select_like" => self.open_select_like(argument),
             "edit.arrange" => self.open_arrange(argument),
             "edit.find_replace" => self.open_find_replace(),

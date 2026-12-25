@@ -553,6 +553,11 @@ pub const TABLE: &[Presentation] = &[
     row("edit.copy_picture", p(icons::IMAGE), "Copy page as picture"),
     row("edit.duplicate", p(icons::COPY_SIMPLE), "Duplicate"),
     row("draw.picture", p(icons::IMAGE), "Insert picture"),
+    row(
+        "edit.contact",
+        p(icons::ARROWS_LEFT_RIGHT),
+        "Another contact",
+    ),
     row("edit.swap_symbol", p(icons::SWAP), "Swap symbol"),
     row(
         "edit.location_frame",

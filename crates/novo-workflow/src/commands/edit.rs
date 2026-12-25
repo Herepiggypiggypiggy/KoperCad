@@ -231,6 +231,22 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
     ),
     verb(
         cmd(
+            "edit.contact",
+            "Another contact...",
+            "Edit",
+            &[
+                "swap contacts",
+                "free contact",
+                "spare contact",
+                "contact numbers",
+                "other contact",
+            ],
+            Needs::Selection,
+        ),
+        &["another contact", "use contact"],
+    ),
+    verb(
+        cmd(
             "edit.take_out",
             "Take out, join wires",
             "Edit",

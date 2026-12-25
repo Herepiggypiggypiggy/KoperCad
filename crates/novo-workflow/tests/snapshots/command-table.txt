@@ -151,6 +151,7 @@ CommandInfo { id: "macro.save", label: "Save selection as macro", group: "Edit",
 CommandInfo { id: "macro.place", label: "Place macro", group: "Edit", keywords: ["macro", "block", "insert", "starter", "library"], verbs: ["place macro", "macro"], arguments: [], needs: Page }
 CommandInfo { id: "macro.edit", label: "Edit macro parameters", group: "Edit", keywords: ["macro", "block", "parameter", "default", "author", "library"], verbs: ["edit macro"], arguments: [], needs: Nothing }
 CommandInfo { id: "edit.select_all", label: "Select all on page", group: "Edit", keywords: [], verbs: [], arguments: [], needs: Page }
+CommandInfo { id: "edit.contact", label: "Another contact...", group: "Edit", keywords: ["swap contacts", "free contact", "spare contact", "contact numbers", "other contact"], verbs: ["another contact", "use contact"], arguments: [], needs: Selection }
 CommandInfo { id: "edit.take_out", label: "Take out, join wires", group: "Edit", keywords: ["remove and join", "bypass", "delete and connect", "bridge"], verbs: ["take out"], arguments: [], needs: Selection }
 CommandInfo { id: "edit.delete", label: "Delete", group: "Edit", keywords: ["remove"], verbs: [], arguments: [], needs: Selection }
 CommandInfo { id: "edit.shared_properties", label: "Properties of the selection", group: "Edit", keywords: ["property sheet", "bulk edit", "multiple", "shared", "inspector", "fields", "edit all"], verbs: [], arguments: [], needs: Selection }
@@ -686,6 +687,7 @@ Aliases { command: "edit.rename", verbs: [], words: ["hernoemen", "tag wijzigen"
 Aliases { command: "edit.copy_picture", verbs: ["kopieer als afbeelding"], words: ["pagina als plaatje", "schermafdruk"] }
 Aliases { command: "edit.swap_symbol", verbs: ["symbool wisselen"], words: ["ander symbool", "symbool vervangen"] }
 Aliases { command: "edit.location_frame", verbs: ["locatiekader"], words: ["inbouwplaats", "locatie wijzigen", "kader"] }
+Aliases { command: "edit.contact", verbs: ["ander contact"], words: ["vrij contact", "contacten wisselen", "contactnummers"] }
 Aliases { command: "edit.take_out", verbs: ["haal ertussenuit"], words: ["verwijderen en draden verbinden"] }
 Aliases { command: "edit.pick_only", verbs: ["kies alleen"], words: ["selectiefilter", "alleen draden", "alleen teksten"] }
 Aliases { command: "edit.select_like", verbs: ["selecteer hetzelfde"], words: ["zelfde symbool", "hele schakeling", "gelijke selecteren"] }
