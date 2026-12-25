@@ -426,6 +426,13 @@ fn group_fields(
         first = false;
         let offered = window.options(i);
         super::content::field_row(ui, ctx, &f, &offered, &mut window.answers);
+        if !f.help.is_empty() {
+            ui.label(
+                egui::RichText::new(&f.help)
+                    .small()
+                    .color(pal.text_tertiary),
+            );
+        }
         for p in problems.iter().filter(|p| p.field == f.id) {
             ui.label(egui::RichText::new(&p.why).small().color(pal.error));
         }
