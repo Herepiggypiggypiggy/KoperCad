@@ -27,9 +27,10 @@ pub(in crate::app) enum Tab {
     Sheets,
     Faults,
     Variants,
+    Gaps,
 }
 
-const TABS: [(Tab, &str); 12] = [
+const TABS: [(Tab, &str); 13] = [
     (Tab::Loads, "Load balance"),
     (Tab::Cables, "Cable schedule"),
     (Tab::SingleLine, "Single line"),
@@ -42,6 +43,7 @@ const TABS: [(Tab, &str); 12] = [
     (Tab::Sheets, "Test sheets"),
     (Tab::Faults, "What if"),
     (Tab::Variants, "Variants"),
+    (Tab::Gaps, "Wire the gaps"),
 ];
 
 /// Draws the window. Returns a file name and CSV text when the user asks to save.
@@ -138,6 +140,11 @@ pub(super) fn window(ctx: &egui::Context, win: &mut SiteBuilder) -> Option<(Stri
                                 save = Some(file);
                             }
                         });
+                }
+                Tab::Gaps => {
+                    egui::ScrollArea::both()
+                        .auto_shrink([false, false])
+                        .show(ui, |ui| super::autowire::show(ui, win));
                 }
                 Tab::Energy => {
                     egui::ScrollArea::both()
