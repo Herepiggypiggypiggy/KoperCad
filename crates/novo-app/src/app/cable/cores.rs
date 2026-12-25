@@ -560,10 +560,16 @@ impl NovoApp {
         }
     }
 
-    /// `cable.delete`: deletes the cable the drawer shows.
+    /// `cable.delete`: deletes the cable the drawer shows. With the drawer
+    /// closed no cable has been picked, so it opens the drawer on one first
+    /// rather than deleting a cable nobody saw.
     pub(in crate::app) fn delete_cable_command(&mut self) {
         match self.shown_cable() {
-            Some(cable) => self.delete_cable(cable),
+            Some(cable) if self.wb.drawer == Some(Drawer::Cables) => self.delete_cable(cable),
+            Some(cable) => {
+                self.show_cable(cable);
+                self.message(Level::Info, "Run Delete cable again to delete the one shown");
+            }
             None => self.message(Level::Info, "No cable yet"),
         }
     }

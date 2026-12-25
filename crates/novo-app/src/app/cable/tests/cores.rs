@@ -157,7 +157,12 @@ fn the_cable_commands_rename_retype_delete_and_undo() {
 fn a_proposal_is_accepted_on_a_chosen_type_declined_and_restored() {
     let (mut f, _dir) = fixture();
     let ctx = f.ctx.clone();
-    // Remove the accepted cable so its wires are proposed again.
+    // Remove the accepted cable so its wires are proposed again. With the
+    // drawer closed the first Delete cable only shows it (PW-C-007).
+    f.d.app.wb.drawer = None;
+    f.d.app.run_command(&ctx, "cable.delete", None);
+    assert_eq!(f.d.app.wb.drawer, Some(Drawer::Cables));
+    assert!(f.d.doc().project().cables().next().is_some());
     f.d.app.run_command(&ctx, "cable.delete", None);
     let key = f.wires[0].raw();
     let depth = f.d.doc().undo_depth();

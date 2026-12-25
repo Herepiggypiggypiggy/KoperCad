@@ -1057,6 +1057,8 @@ fn a_greyed_command_typed_by_its_whole_name_leads() {
         addons: &[],
     };
     for (typed, id) in [
+        ("cut", "edit.cut"),
+        ("duplicate", "edit.duplicate"),
         ("Delete", "edit.delete"),
         ("Cut", "edit.cut"),
         ("Duplicate", "edit.duplicate"),
