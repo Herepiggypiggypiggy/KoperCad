@@ -145,6 +145,8 @@ pub(in crate::app) const TEMPLATES: &[Template] = &[
             ("core.tank", "Filter tank", 28000.0, 4500.0),
             ("core.tank", "Clear water tank", 37500.0, 3000.0),
             ("core.pump", "Distribution pump", 37500.0, 7000.0),
+            ("core.hmi", "Operator panel", 5000.0, 7000.0),
+            ("core.remote-io", "Remote I/O", 20000.0, 7800.0),
         ],
         path: &[(3, 5), (5, 6), (6, 7)],
     },
@@ -181,6 +183,8 @@ pub(in crate::app) const TEMPLATES: &[Template] = &[
             ("core.belt", "Capping conveyor", 30000.0, 4500.0),
             ("core.belt", "Packing conveyor", 36000.0, 4500.0),
             ("core.motor-load", "Palletiser", 42000.0, 4500.0),
+            ("core.hmi", "Operator panel", 5000.0, 7000.0),
+            ("core.remote-io", "Remote I/O", 23000.0, 7800.0),
         ],
         path: &[(4, 5), (6, 7), (7, 8)],
     },
@@ -222,6 +226,8 @@ pub(in crate::app) const TEMPLATES: &[Template] = &[
             ("core.motor-load", "Sorter drive", 30000.0, 2000.0),
             ("core.belt", "Accumulation conveyor", 34000.0, 4500.0),
             ("core.belt", "Despatch conveyor", 44000.0, 4500.0),
+            ("core.hmi", "Operator panel", 5000.0, 7000.0),
+            ("core.remote-io", "Remote I/O", 23000.0, 7800.0),
         ],
         path: &[(3, 4), (4, 5), (5, 7), (7, 8)],
     },
@@ -257,6 +263,8 @@ pub(in crate::app) const TEMPLATES: &[Template] = &[
             ("core.belt", "Infeed conveyor", 13000.0, 6500.0),
             ("core.belt", "Outfeed conveyor", 21000.0, 6500.0),
             ("core.motor-load", "Dust extraction fan", 31000.0, 4500.0),
+            ("core.hmi", "Operator panel", 5000.0, 7000.0),
+            ("core.remote-io", "Remote I/O", 10000.0, 8200.0),
         ],
         path: &[(6, 7)],
     },
@@ -299,6 +307,8 @@ pub(in crate::app) const TEMPLATES: &[Template] = &[
             ("core.belt", "Sorting conveyor", 30000.0, 4500.0),
             ("core.belt", "Transfer conveyor", 37000.0, 4500.0),
             ("core.motor-load", "Baler", 46000.0, 4500.0),
+            ("core.hmi", "Operator panel", 5000.0, 7000.0),
+            ("core.remote-io", "Remote I/O", 21000.0, 7800.0),
         ],
         path: &[(3, 5), (5, 7), (7, 8)],
     },
@@ -331,7 +341,7 @@ pub(in crate::app) fn apply(
         let id = place(site, entry(module)?, x, y, 100.0)?;
         let quiet = matches!(
             module,
-            "core.board" | "core.plc" | "core.e-stop" | "core.tank"
+            "core.board" | "core.plc" | "core.e-stop" | "core.tank" | "core.hmi" | "core.remote-io"
         );
         let inst = site.instance_mut(id).map_err(|e| e.to_string())?;
         inst.name = name.into();
@@ -392,6 +402,12 @@ fn wire(
         join((m, "run_fb"), (plc, &format!("di{ch}")))?;
     }
     join((estop, "status"), (first_plc, "di7"))?;
+    for &(id, module) in ids {
+        if matches!(module, "core.hmi" | "core.remote-io") {
+            join((board, "out24"), (id, "supply"))?;
+            join((first_plc, "net"), (id, "net"))?;
+        }
+    }
     for &(a, b) in template.path {
         let (from, fm) = ids[a];
         let (to, tm) = ids[b];

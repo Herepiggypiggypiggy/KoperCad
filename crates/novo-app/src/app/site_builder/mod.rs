@@ -67,6 +67,8 @@ pub(in crate::app) struct SiteBuilder {
     /// The step of the example walkthrough being read.
     pub tour: Option<usize>,
     pub ratings: novo_site::report::Ratings,
+    /// Link kinds left off the plan.
+    pub hidden: std::collections::BTreeSet<novo_site::model::LinkKind>,
     /// The open tab of the site report window.
     pub report: Option<report::Tab>,
     /// Length of the shift the throughput tab runs, hours.
@@ -102,6 +104,7 @@ impl SiteBuilder {
             preview: None,
             tour: None,
             ratings: logic::ratings(set),
+            hidden: Default::default(),
             report: None,
             shift_h: 8.0,
             throughput: None,

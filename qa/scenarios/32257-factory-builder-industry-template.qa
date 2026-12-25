@@ -17,6 +17,14 @@ click_text "Recycling plant"
 wait 30
 expect "4 areas"
 shot site
+click_text "Network"
+wait 10
+shot network
+click_text "Power"
+wait 10
+shot power
+click_text "Everything"
+wait 10
 click_text "Site report"
 wait 10
 expect "Site demand"

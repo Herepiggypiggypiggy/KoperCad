@@ -13,7 +13,7 @@ fn entry(id: &str) -> Entry {
 fn palette_offers_the_core_stand_ins() {
     let (p, problems) = palette(None);
     assert!(problems.is_empty());
-    assert_eq!(p.len(), 7);
+    assert_eq!(p.len(), 9);
     assert!(p.iter().all(|e| e.kit == "core" && e.snapshot.stub));
 }
 

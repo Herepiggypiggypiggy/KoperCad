@@ -1,0 +1,39 @@
+schema = 1
+
+[module]
+id = "core.hmi"
+name = "Generic operator panel"
+kit = "core"
+kit_version = "0.1.0"
+domain = "plc"
+
+[physical]
+footprint_mm = [400, 200]
+height_mm = 1400
+service_clearance_mm = 600.0
+
+[sim]
+stand_in = "core.hmi"
+startup_order = 30
+
+[[port]]
+id = "supply"
+name = "24 V supply"
+direction = "in"
+kind = "power"
+voltage_v = 24.0
+phases = 1
+current = "dc"
+rated_current_a = 1.0
+basis = "estimate"
+source = "stand-in placeholder"
+
+[[port]]
+id = "net"
+name = "PROFINET"
+direction = "both"
+kind = "bus"
+protocol = "profinet"
+role = "slave"
+basis = "estimate"
+source = "stand-in placeholder"
