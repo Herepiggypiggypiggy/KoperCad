@@ -63,6 +63,11 @@ impl NovoApp {
             ctx.set_zoom_factor(scale);
             ctx.data_mut(|d| d.insert_temp(id, scale));
         }
+        // Set every frame: a canvas made later (a split pane) takes it too.
+        let floor = self.settings.text_floor_px();
+        self.canvas.set_text_floor(floor);
+        self.cabinet.set_text_floor(floor);
+        self.split.set_text_floor(floor);
         self.sync_heat_colours(ctx);
         self.settle_dialogs_after_resize(ctx);
         if crate::theme::set_dark(ctx.theme() == egui::Theme::Dark) || restyle {
@@ -120,6 +125,20 @@ mod tests {
         assert_eq!(next_scale(100, -1), 100);
         assert_eq!(next_scale(150, -1), 125);
         assert_eq!(next_scale(150, 0), 100);
+    }
+
+    #[test]
+    fn the_smallest_text_setting_reaches_the_cabinet_canvas() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        d.frame();
+        assert_eq!(d.app.cabinet.view.min_text_px, 9.0);
+        d.app.settings.text_floor = 13;
+        d.frame();
+        assert_eq!(d.app.cabinet.view.min_text_px, 13.0);
+        d.app.settings.text_floor = 40;
+        d.frame();
+        assert_eq!(d.app.cabinet.view.min_text_px, 9.0);
     }
 
     #[test]

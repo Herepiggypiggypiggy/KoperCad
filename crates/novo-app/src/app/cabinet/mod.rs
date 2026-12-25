@@ -203,6 +203,11 @@ impl CabinetState {
         self.scene = CabinetScene::new(theme::cabinet_style());
     }
 
+    /// The smallest text on screen, in points (Preferences).
+    pub(super) fn set_text_floor(&mut self, px: f32) {
+        self.view.min_text_px = px;
+    }
+
     pub(super) fn new() -> Self {
         let mut view = CanvasView::new();
         view.style = theme::canvas_style();
