@@ -468,6 +468,7 @@ impl NovoApp {
         // for another one.
         self.forget_jobs();
         crate::app::safety::forget_open_rows();
+        self.reset_motor_curves();
         self.raise_keymap_flag();
         self.drop_commissioning_flags();
         // Flags built from the old project's problems and Cabinet rules.
