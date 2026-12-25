@@ -127,6 +127,20 @@ fn status_color(status: Status) -> egui::Color32 {
     }
 }
 
+/// The pre-test in the function's title. The orange lines inside are a loss
+/// the category allows: named, so "none would fail" is not read as "all hold".
+fn pre_summary(failing: usize, allowed: usize) -> String {
+    let fails = match failing {
+        0 => "none".to_owned(),
+        n => n.to_string(),
+    };
+    let allowed = match allowed {
+        0 => String::new(),
+        n => format!(", {n} with an allowed loss"),
+    };
+    format!("pre-test: {fails} would fail{allowed}")
+}
+
 fn pre_color(pre: &PreTest) -> egui::Color32 {
     let p = crate::theme::ui_palette();
     match pre {
@@ -187,12 +201,18 @@ pub(in crate::app) fn section(
         .pre
         .as_ref()
         .filter(|(n, b, _)| *n == function.name && *b == basis)
-        .map(|(_, _, r)| r.iter().filter(|r| r.is_problem()).count());
+        .map(|(_, _, r)| {
+            let count = |f: fn(&PreTest) -> bool| r.iter().filter(|r| f(r)).count();
+            (
+                count(PreTest::is_problem),
+                count(|r| matches!(r, PreTest::LostAllowed(_))),
+            )
+        });
     let title = match pre_failing {
-        Some(0) => format!("{title} · pre-test: none would fail"),
-        Some(n) => format!("{title} · pre-test: {n} would fail"),
+        Some((failing, allowed)) => format!("{title} · {}", pre_summary(failing, allowed)),
         None => title,
     };
+    let pre_failing = pre_failing.map(|(failing, _)| failing);
     // A failed test turns the whole title red, so it shows while the rows are folded.
     let title_color = if p.failed > 0 || pre_failing.is_some_and(|n| n > 0) {
         Some(status_color(Status::Failed))
@@ -376,9 +396,11 @@ fn test_ui(
         .default_open(false)
         .show(ui, |ui| {
             for (n, s) in test.steps.iter().enumerate() {
-                ui.label(format!("{}. {s}", n + 1));
+                let text = ui.visuals().text_color();
+                crate::app::dialog_ui::wrapped_line(ui, text, format!("{}. {s}", n + 1));
             }
-            ui.label(format!("Expected: {}", test.expected));
+            let text = ui.visuals().text_color();
+            crate::app::dialog_ui::wrapped_line(ui, text, format!("Expected: {}", test.expected));
             if let Some(pt) = pre {
                 ui.colored_label(pre_color(pt), format!("Pre-test: {}", pt.text()));
             }
@@ -657,5 +679,18 @@ impl NovoApp {
             format!("{name}, safety validation record"),
             "the validation record",
         )
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn an_allowed_loss_is_named_beside_none_would_fail() {
+        assert_eq!(super::pre_summary(0, 0), "pre-test: none would fail");
+        assert_eq!(
+            super::pre_summary(0, 1),
+            "pre-test: none would fail, 1 with an allowed loss"
+        );
+        assert_eq!(super::pre_summary(2, 0), "pre-test: 2 would fail");
     }
 }
