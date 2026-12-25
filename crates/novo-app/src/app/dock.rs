@@ -79,6 +79,7 @@ impl NovoApp {
                 .collect();
         if let Some(view) = self.canvas.schematic() {
             view.set_shortcuts(keys);
+            view.pick_only = self.wb.engineering.pick_only;
         }
     }
 

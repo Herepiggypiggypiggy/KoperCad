@@ -37,6 +37,7 @@ impl SchematicView {
                 .scene()
                 .pick(w, tol, self.canvas.viewport.zoom)
                 .is_none()
+                && self.pick_only.wires()
                 && let Some(part) = scene.wire_part_at(document.project(), w, tol)
             {
                 // The canvas began a band on the same press.
@@ -76,6 +77,7 @@ impl SchematicView {
             .viewport
             .screen_to_world_len(self.canvas.pick_tolerance);
         at.zip(self.scene.as_ref())
+            .filter(|_| self.pick_only.wires())
             .is_some_and(|(w, scene)| scene.wire_part_at(document.project(), w, tol).is_some())
     }
 
@@ -109,7 +111,7 @@ impl SchematicView {
         }
         let under = out
             .cursor_raw
-            .filter(|_| idle && out.hit.is_none())
+            .filter(|_| idle && out.hit.is_none() && self.pick_only.wires())
             .and_then(|w| scene.wire_part_at(project, w, tol));
         if idle && response.double_clicked_by(egui::PointerButton::Primary) {
             if let Some(part) = under {

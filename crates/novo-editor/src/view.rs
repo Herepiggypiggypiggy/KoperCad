@@ -35,6 +35,7 @@ mod drag;
 mod input;
 mod insert;
 mod menus;
+pub mod pick_only;
 mod rename;
 mod render;
 #[cfg(test)]
@@ -197,6 +198,8 @@ pub struct SchematicView {
     /// fills it from the keymap so the menu never names a key that is not
     /// bound.
     shortcuts: HashMap<&'static str, String>,
+    /// What a click or a box picks.
+    pub pick_only: pick_only::PickOnly,
     /// Items a release would select while a selection box is dragged.
     band_count: Option<usize>,
     /// The keys of the marks under a primary click on a mark glyph, and where
@@ -426,6 +429,7 @@ impl SchematicView {
             note_jump: None,
             menu_world: None,
             shortcuts: HashMap::new(),
+            pick_only: Default::default(),
             band_count: None,
             mark_click: None,
             move_carries: true,
@@ -981,9 +985,11 @@ impl SchematicView {
         // The wheel changes the pitch of a row in progress; it does not zoom.
         let row_wheel = self.editor.row_active();
         self.canvas.interaction.zoom = !row_wheel;
-        let Some(scene) = &self.scene else {
+        let tool = self.editor.tool_active();
+        let Some(scene) = &mut self.scene else {
             return ChangeSet::default();
         };
+        self.pick_only.apply(scene, tool);
         let out = self.canvas.show(ui, scene.scene());
         self.band_count = out.band_count;
         let mut on_flag = false;
