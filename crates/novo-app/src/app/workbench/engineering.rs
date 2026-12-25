@@ -45,6 +45,8 @@ pub(crate) struct EngineeringWindows {
     pub(in crate::app) copies: Option<crate::app::copies::CopiesWindow>,
     /// The Colour wires by window, while it is open.
     pub(in crate::app) wire_key: bool,
+    /// The Repeat on other pages window, while it is open.
+    pub(in crate::app) repeat: Option<crate::app::repeat_text::RepeatWindow>,
     /// The Table on the page window, while it is open.
     pub(in crate::app) table: Option<crate::app::table_on_page::TableWindow>,
     /// The Line up window, while it is open.

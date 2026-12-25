@@ -476,6 +476,7 @@ pub const TABLE: &[Presentation] = &[
     row("wire.mode", p(icons::ARROW_ELBOW_RIGHT_DOWN), "Wiring mode"),
     row("tool.cable", d(&drawn::CABLE), "Cable"),
     row("draw.text", p(icons::TEXT_T), "Add text"),
+    row("draw.repeat", p(icons::COPY_SIMPLE), "Repeat on pages"),
     row("wire.cut", p(icons::SCISSORS), "Cut wire"),
     row("wire.join", p(icons::LINK), "Join links"),
     row("draw.table", p(icons::TABLE), "Table"),

@@ -44,8 +44,8 @@ pub mod tool;
 // The wiring core lives in `novo-wiring`; every module keeps its old path.
 pub use novo_wiring::{
     arrange, catalog, clash, edit, feed_name, geometry, lines, link_wire, look_check, naming,
-    overlap, pages, pinkind, potential, potential_menu, relocate, row, select_like, sources, taps,
-    tidy_page,
+    overlap, pages, pinkind, potential, potential_menu, relocate, repeat, row, select_like,
+    sources, taps, tidy_page,
 };
 
 #[cfg(feature = "art")]

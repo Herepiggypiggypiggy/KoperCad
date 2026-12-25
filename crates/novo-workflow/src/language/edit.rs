@@ -119,6 +119,11 @@ pub(super) const ENTRIES: &[Aliases] = &[
         ],
     ),
     nl(
+        "draw.repeat",
+        &["herhalen op pagina's"],
+        &["elke pagina", "alle pagina's", "algemene opmerking"],
+    ),
+    nl(
         "wire.cut",
         &["draad knippen", "draad opknippen"],
         &["lange draad", "verwijzing"],

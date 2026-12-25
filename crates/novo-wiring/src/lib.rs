@@ -34,6 +34,7 @@ pub mod poles;
 pub mod potential;
 pub mod potential_menu;
 pub mod relocate;
+pub mod repeat;
 pub mod row;
 pub mod select_like;
 pub mod sources;
