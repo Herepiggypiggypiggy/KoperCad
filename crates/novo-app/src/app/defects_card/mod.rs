@@ -708,8 +708,17 @@ impl NovoApp {
             return;
         };
         match exercise::write(&path, &exercise) {
-            Ok(()) => self.message(Level::Info, format!("Saved the exercise {name}")),
-            Err(e) => self.refuse(Level::Warning, format!("Could not save the exercise: {e}")),
+            Ok(()) => {
+                self.job_ok("walkthrough.exercise");
+                self.message(Level::Info, format!("Saved the exercise {name}"));
+            }
+            Err(e) => self.job_flag(
+                "walkthrough.exercise",
+                false,
+                "Could not save the exercise",
+                e,
+                None,
+            ),
         }
     }
 
@@ -717,9 +726,12 @@ impl NovoApp {
     fn exercise_open(&mut self) {
         // A lesson's faults are not swapped for others under its feet.
         if self.wb.live.defects.any_masked() && self.learn.run.is_some() {
-            self.refuse(
-                Level::Warning,
-                "Finish or close the lesson first: its fault is in the plant".to_owned(),
+            self.job_flag(
+                "walkthrough.exercise",
+                false,
+                "Could not open the exercise",
+                "Finish or close the lesson first: its fault is in the plant",
+                None,
             );
             return;
         }
@@ -734,8 +746,15 @@ impl NovoApp {
         };
         let opened =
             exercise::read(&path).and_then(|x| self.wb.live.defects.open_exercise(&project, x));
-        if let Err(e) = opened {
-            self.refuse(Level::Warning, format!("Could not open the exercise: {e}"));
+        match opened {
+            Ok(()) => self.job_ok("walkthrough.exercise"),
+            Err(e) => self.job_flag(
+                "walkthrough.exercise",
+                false,
+                "Could not open the exercise",
+                e,
+                None,
+            ),
         }
     }
 
