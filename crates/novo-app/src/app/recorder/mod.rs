@@ -46,6 +46,8 @@ pub(super) struct RecorderLive {
     changed_only: bool,
     hidden: BTreeSet<SignalKind>,
     currents: bool,
+    /// Levels, pressures and temperatures of the process windows that run.
+    values: bool,
     filter: String,
     trigger_signal: Option<SignalKey>,
     trigger_edge: Edge,
@@ -66,6 +68,7 @@ impl Default for RecorderLive {
             changed_only: false,
             hidden: BTreeSet::new(),
             currents: true,
+            values: true,
             filter: String::new(),
             trigger_signal: None,
             trigger_edge: Edge::Rise,
@@ -117,7 +120,7 @@ impl RecorderLive {
             |symbol: SymbolId| !self.this_page || project.symbol(symbol).map(|s| s.page) == page;
         let needle = self.filter.trim().to_lowercase();
         let named = |name: &str| needle.is_empty() || name.to_lowercase().contains(&needle);
-        self.rec.diagram(
+        let (mut diagram, keys) = self.rec.diagram(
             |s| {
                 !self.hidden.contains(&s.key.kind)
                     && (!self.changed_only || s.changed())
@@ -131,7 +134,11 @@ impl RecorderLive {
                         named(&t.name) && (!self.changed_only || t.max().unwrap_or(0.0) > 0.0)
                     })
             },
-        )
+        );
+        if self.values {
+            self.rec.add_values(&mut diagram, |t| named(&t.name));
+        }
+        (diagram, keys)
     }
 
     /// The line under the toolbar.
@@ -424,6 +431,7 @@ fn toolbar(
                 }
             }
             ui.checkbox(&mut state.currents, "Motor current");
+            ui.checkbox(&mut state.values, "Process values");
             ui.separator();
             ui.checkbox(&mut state.changed_only, "Only rows that changed");
             ui.checkbox(&mut state.this_page, "Only this page");
@@ -450,6 +458,7 @@ fn toolbar(
             ui.set_max_width(280.0);
             ui.label("Click the chart to set cursor A, click again for B. Right-click removes them.");
             ui.label("Drag to look back. Ctrl and the wheel zooms. Click a row's name to select it on the drawing.");
+            ui.label("A running process window (pump pit, booster set and so on) adds its level, pressure or temperature.");
             ui.label("Changes are stamped to one screen frame and contacts switch at once: no bounce or operate time is modelled. Motor current is the modelled running current, without the starting surge.");
         });
         ui.separator();
