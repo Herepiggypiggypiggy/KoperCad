@@ -119,6 +119,7 @@ mod tests {
             terminals: Vec::new(),
             drawn_at: (!spare).then(|| ("1.1".to_owned(), AnyId::Symbol(SymbolId(1)))),
             spare,
+            safe: false,
         }
     }
 
