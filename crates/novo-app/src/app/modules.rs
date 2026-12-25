@@ -36,6 +36,7 @@ mod diagnostics;
 mod dialog_ui;
 mod dock;
 mod drawers;
+mod drawing_check;
 mod drill_cue;
 mod drive_run;
 mod duplicate;

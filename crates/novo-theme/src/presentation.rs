@@ -1123,6 +1123,7 @@ pub const TABLE: &[Presentation] = &[
     row("notes.next", p(icons::ARROW_FAT_RIGHT), "Next open note"),
     row("check.emc", d(&drawn::EMC), "EMC check"),
     row("check.standards", p(icons::SEAL_CHECK), "Standards check"),
+    row("check.drawing", p(icons::RULER), "Drawing check"),
     row("check.calculations", p(icons::CALCULATOR), "Calculations"),
     row(
         "check.electrical_inputs",

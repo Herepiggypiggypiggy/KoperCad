@@ -23,6 +23,11 @@ pub(super) const ENTRIES: &[Aliases] = &[
         &["volgende opmerking", "volgende open opmerking"],
     ),
     nl(
+        "check.drawing",
+        &["tekening nakijken"],
+        &["leesbaarheid", "overlapping", "scheve draden"],
+    ),
+    nl(
         "check.calculations",
         &[],
         &[

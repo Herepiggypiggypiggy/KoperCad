@@ -14,6 +14,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | Command | Palette name | Home | Shortcut |
 | --- | --- | --- | --- |
 | `check.assembly` | Assembly (IEC 61439) | File › Project settings |  |
+| `check.drawing` | Drawing check | Check |  |
 | `check.calculations` | Calculations | Check |  |
 | `check.electrical_inputs` | Electrical inputs | Check |  |
 | `check.emc` | EMC check | Check |  |

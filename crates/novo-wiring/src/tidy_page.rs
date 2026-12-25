@@ -123,7 +123,7 @@ impl TidyPlan {
     }
 }
 
-fn segments(project: &Project, wires: &[WireId]) -> Vec<(WireId, Point, Point)> {
+pub(crate) fn segments(project: &Project, wires: &[WireId]) -> Vec<(WireId, Point, Point)> {
     wires
         .iter()
         .flat_map(|&w| {
@@ -153,7 +153,7 @@ fn cross(a: (Point, Point), b: (Point, Point)) -> bool {
 
 /// How far the ends of `wire` are out of line across the way it runs: `(true, dx)` for one that
 /// runs up and down.
-fn out_of_line(project: &Project, wire: &Wire) -> Option<(bool, f64)> {
+pub(crate) fn out_of_line(project: &Project, wire: &Wire) -> Option<(bool, f64)> {
     owner(wire.from)?;
     owner(wire.to)?;
     let a = project.endpoint_position(wire.from)?;

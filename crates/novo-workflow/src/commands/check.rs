@@ -305,6 +305,18 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         ],
         Needs::Project,
     ),
+    verb(
+        cmd(
+            "check.drawing",
+            "Drawing check",
+            "Check",
+            &[
+                "readable", "overlap", "off grid", "slanted", "looks", "neat",
+            ],
+            Needs::Page,
+        ),
+        &["check drawing"],
+    ),
     cmd(
         "check.calculations",
         "Calculations",
