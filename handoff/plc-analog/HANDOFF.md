@@ -38,6 +38,8 @@ Second slice on branch claude/analog-rtd-tc-qfi850: RTD (Pt100/Pt1000, 2/3/4-wir
 | 13 | 3810 | claude/analog-scenarios-qfi850 | scenarios 28676 to 28678 |
 | 14 | 3892 | claude/analog-prefill-qfi850 | setpoint list and loop checks take the project's instrument list |
 | 15 | 3911 | claude/analog-lessons2-qfi850 | lessons on setpoints and valve fail positions |
+| 16 | 3919 | claude/analog-copy-report-qfi850 | Copy report and Copy CSV on report windows |
+| 17 | 3921 | claude/analog-texthint-qfi850 | no empty-page hint on text pages |
 
 Each is based on the one above it; all but the first are drafts. Where each is found: PLC kit wizards (Ctrl+K), lessons
 under Learn > PLC analog and fieldbus. Code: `novo-examples/src/analog/`, app glue `novo-app/src/app/addons/content.rs`
