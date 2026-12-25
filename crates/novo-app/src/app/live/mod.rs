@@ -31,6 +31,7 @@ pub(in crate::app) mod anim;
 pub(in crate::app) mod cabinet;
 pub(in crate::app) mod flow;
 mod soft_card;
+mod supply_card;
 
 /// Radius of a pole badge, in screen points.
 const BADGE: f32 = 6.0;
@@ -1255,6 +1256,7 @@ struct Snap {
     timers: BTreeMap<SymbolId, novo_sim::TimerProgress>,
     names: BTreeMap<SymbolId, String>,
     soft: Vec<SymbolId>,
+    psu: Vec<novo_sim::psu::SupplyLoad>,
 }
 
 /// What the badges and the card found under the pointer this frame.
@@ -1737,6 +1739,7 @@ impl NovoApp {
             viewport,
             dt,
             timing,
+            psu: novo_sim::psu::loading(project, &solved.netlist, &solved.settled, &analysis),
             soft: novo_sim::softstart::powered(project, &solved.netlist, &solved.settled),
             wires,
             legend,
@@ -2537,6 +2540,7 @@ impl NovoApp {
                 }
             });
             ramps.ui(ui, project, &snap.soft, ui.input(|i| i.time));
+            supply_card::ui(ui, project, &snap.psu);
             if why_mode && answer.is_none() {
                 ui.weak("Click a wire or a device");
                 if !supply {
