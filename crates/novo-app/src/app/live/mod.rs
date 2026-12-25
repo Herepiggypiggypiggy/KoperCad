@@ -18,6 +18,7 @@ use novo_core::{
     DeviceId, Endpoint, NetId, Netlist, PageId, PinRef, Potential, PotentialId, PotentialKind,
     Project, SymbolId, SymbolRole, WireId,
 };
+use novo_sim::inject::Defect;
 use novo_sim::{
     Clock, Live, PoleState, Settled, Solution, inputs_seen, is_coil, is_lamp, is_load, is_motor,
     is_plc_input, is_plc_output, loads_on, settle_timed,
@@ -30,6 +31,10 @@ use super::{Level, NovoApp};
 pub(in crate::app) mod anim;
 pub(in crate::app) mod cabinet;
 pub(in crate::app) mod flow;
+mod order_card;
+pub(in crate::app) mod pace;
+mod soft_card;
+mod supply_card;
 
 /// Radius of a pole badge, in screen points.
 const BADGE: f32 = 6.0;
@@ -54,6 +59,8 @@ struct Refused {
 #[derive(Default)]
 pub(crate) struct LiveView {
     pub(super) on: bool,
+    /// What the last actions switched, in order.
+    pub(in crate::app) order: order_card::SwitchHistory,
     /// Poles closed by hand. A contact whose device draws a coil follows the
     /// coil instead; a hand-set state only adds to it.
     pub(super) poles: PoleState,
@@ -72,6 +79,8 @@ pub(crate) struct LiveView {
     pushing: Option<(SymbolId, f64, bool)>,
     /// Seconds the bench has run, for timer contacts.
     clock: Clock,
+    /// Paused, slow motion or real time.
+    pub(super) pace: pace::Pace,
     /// Easing state of the device animation (lamps, motors, coils).
     anim: Anim,
     solved: Option<Solved>,
@@ -83,6 +92,8 @@ pub(crate) struct LiveView {
     pub(super) why_mode: bool,
     /// The current-path dashes are switched off (they are on by default).
     hide_flow: bool,
+    /// Soft starter ramps under way.
+    ramps: soft_card::Ramps,
     /// The frame whose Escape was handled, so a repeated pass of one frame
     /// does not step back twice.
     escaped_in: Option<u64>,
@@ -322,7 +333,12 @@ impl LiveView {
             self.protect.log.insert(0, format!("{tag}: {why}"));
             self.protect.log.truncate(6);
             self.protect.refused = None;
-            notices.push(format!("{tag} tripped: {why}"));
+            // A lesson's hidden fault: that it tripped is evidence, why it tripped is the answer.
+            notices.push(if self.defects.any_masked() {
+                format!("{tag} tripped")
+            } else {
+                format!("{tag} tripped: {why}")
+            });
         }
         notices
     }
@@ -466,10 +482,17 @@ impl LiveView {
                 || !(defects_on || s.netlist.is_current(project))
         });
         let counting = self.solved.as_ref().is_some_and(|s| s.settled.timing);
+        let before = self
+            .solved
+            .as_ref()
+            .filter(|_| changed || counting)
+            .map(|s| (s.settled.poles.clone(), s.settled.energized.clone()));
+        let mut clock_before = None;
         if counting && !changed {
             // A timer is running: time passes and the contacts may follow.
             self.clock.advance(dt);
             self.defects.advance(dt);
+            clock_before = Some(self.clock.clone());
             if let Some(s) = self.solved.as_mut() {
                 s.settled = match self.defects.settle(
                     project,
@@ -498,6 +521,7 @@ impl LiveView {
                 .as_ref()
                 .map(|s| s.settled.energized.clone())
                 .unwrap_or_default();
+            clock_before = Some(self.clock.clone());
             let settled = match self.defects.settle(
                 project,
                 &self.poles,
@@ -531,7 +555,54 @@ impl LiveView {
                 cogs: false,
             });
         }
+        if let (Some(before), Some(clock)) = (before, clock_before) {
+            self.note_order(project, before, clock);
+        }
         self.solved.as_ref().expect("solved above")
+    }
+
+    /// Adds what just switched to the order list, when something did.
+    fn note_order(
+        &mut self,
+        project: &Project,
+        (poles, coils): (PoleState, BTreeSet<SymbolId>),
+        mut clock: Clock,
+    ) {
+        let Some(solved) = self.solved.as_ref() else {
+            return;
+        };
+        if solved.settled.poles == poles && solved.settled.energized == coils {
+            return;
+        }
+        let replay =
+            |project: &Project, netlist: &Netlist, faults: &novo_sim::Faults, clock: &mut Clock| {
+                novo_sim::order::switching_order(
+                    project,
+                    netlist,
+                    &poles,
+                    &coils,
+                    &solved.poles,
+                    &solved.forced,
+                    clock,
+                    faults,
+                )
+            };
+        // A planted fault is for the learner to find: no causes are named while one is in.
+        let tell_why = !self.defects.any_masked();
+        let steps = match self.defects.prepare(project) {
+            Some(p) => replay(p.project(project), p.netlist(), p.faults(), &mut clock),
+            None => replay(
+                project,
+                &solved.netlist,
+                &novo_sim::Faults::default(),
+                &mut clock,
+            ),
+        };
+        self.order.push(project, &steps, &|step| {
+            tell_why
+                .then(|| order_card::reason(project, &solved.netlist, &solved.settled, step))
+                .flatten()
+        });
     }
 
     /// One step of the hoist run (`hoist_run`): the circuit settles over `dt` seconds and the
@@ -666,12 +737,14 @@ impl LiveView {
     /// Switches the live view off and drops what it was asking.
     pub(super) fn leave(&mut self) {
         self.on = false;
+        self.order.clear();
         self.defects.leave();
         self.protect.leave();
         self.why_mode = false;
         self.why = None;
         self.held = None;
         self.head_height = 0.0;
+        self.ramps.clear();
     }
 
     /// Escape steps back one level: the Why? click mode, then its answer,
@@ -686,6 +759,51 @@ impl LiveView {
         }
     }
 
+    /// After a repair: the circuits that depend on the repaired devices come to rest (their
+    /// buttons, hand-switched coils and sealed-in contactors), the rest of the plant keeps
+    /// running. False when that cannot be told, and the caller rests the whole plant.
+    pub(super) fn rest_circuit_of(&mut self, project: &Project, repaired: &[Defect]) -> bool {
+        let devices: Option<Vec<&str>> = repaired.iter().map(Defect::sits_on_device).collect();
+        let Some(devices) = devices.filter(|d| !d.is_empty()) else {
+            return false;
+        };
+        if self.solved.is_none() {
+            return false;
+        }
+        self.release(project);
+        let Some(solved) = self.solved.as_mut() else {
+            return false;
+        };
+        let Some(gone) = novo_sim::inject::resting_after_repair(
+            project,
+            &self.poles,
+            &self.forced,
+            &solved.settled.energized,
+            &self.clock,
+            &devices,
+        ) else {
+            return false;
+        };
+        let rest = novo_sim::rest_state(project);
+        for name in &devices {
+            let Ok(device) = novo_sim::inject::device_by_text(project, name) else {
+                continue;
+            };
+            for symbol in project.symbols_of_device(device) {
+                for group in 0..symbol.pass_through.len() {
+                    self.poles
+                        .set(symbol.id, group, rest.is_closed(symbol.id, group));
+                }
+            }
+        }
+        solved.settled.energized.retain(|coil| !gone.contains(coil));
+        self.forced.retain(|coil| !gone.contains(coil));
+        self.pushing = None;
+        // Solve again from what still holds, whether or not anything else changed.
+        solved.defects = u64::MAX;
+        true
+    }
+
     /// Puts every pole in the state of a plant at rest.
     pub(super) fn reset_poles(&mut self, project: &Project) {
         self.poles = novo_sim::rest_state(project);
@@ -695,6 +813,8 @@ impl LiveView {
         self.forced.clear();
         self.pushing = None;
         self.solved = None;
+        self.order.clear();
+        self.ramps.clear();
     }
 
     /// Whether a push button is held down right now.
@@ -723,6 +843,48 @@ impl LiveView {
             }
         }
     }
+}
+
+/// A red problem triangle on every pin whose conductor was broken on the Defects card. The
+/// wire stays coloured, because it is still live from its other end up to the break.
+fn paint_breaks(
+    ctx: &egui::Context,
+    canvas: egui::Rect,
+    to_screen: &impl Fn(egui::Vec2) -> egui::Pos2,
+    project: &Project,
+    page: PageId,
+    breaks: &[&str],
+) {
+    if breaks.is_empty() {
+        return;
+    }
+    let painter = ctx
+        .layer_painter(egui::LayerId::new(
+            egui::Order::Background,
+            egui::Id::new("live_breaks"),
+        ))
+        .with_clip_rect(canvas);
+    let palette = novo_theme::Palette::of_ctx(ctx);
+    for at in break_points(project, page, breaks) {
+        novo_theme::widgets::flag_triangle(&painter, to_screen(at), 18.0, true, false, palette);
+    }
+}
+
+/// Where on `page` the pins named in `breaks` sit, in drawing coordinates.
+pub(super) fn break_points(project: &Project, page: PageId, breaks: &[&str]) -> Vec<egui::Vec2> {
+    breaks
+        .iter()
+        .filter_map(|at| novo_sim::inject::pin_endpoints(project, at).ok())
+        .flatten()
+        .filter(|end| match end {
+            novo_core::Endpoint::Pin { symbol, .. } => {
+                project.symbol(*symbol).is_some_and(|s| s.page == page)
+            }
+            _ => false,
+        })
+        .filter_map(|end| project.endpoint_position(end))
+        .map(|p| egui::vec2(p.x as f32, p.y as f32))
+        .collect()
 }
 
 /// One row per device to work by hand: a button to hold, or one to click.
@@ -1285,6 +1447,9 @@ struct Snap {
     flow: BTreeSet<NetId>,
     timers: BTreeMap<SymbolId, novo_sim::TimerProgress>,
     names: BTreeMap<SymbolId, String>,
+    soft: Vec<SymbolId>,
+    drives: Vec<SymbolId>,
+    psu: Vec<novo_sim::psu::SupplyLoad>,
 }
 
 /// What the badges and the card found under the pointer this frame.
@@ -1355,6 +1520,7 @@ impl NovoApp {
             }
             self.wb.live.cogs.reset();
             self.wb.live.recorder.restart();
+            self.wb.live.pace = Default::default();
             self.tour_tick("live");
             let (supply, badges) = match (self.current_page, self.backend.document()) {
                 (Some(page), Some(doc)) => {
@@ -1598,6 +1764,7 @@ impl NovoApp {
             ctx.cumulative_frame_nr(),
             f64::from(ctx.input(|i| i.stable_dt)),
         );
+        let dt = live.pace.apply(dt);
         // A hoist run steps the circuit itself, in small fixed ticks; the frame only reads it.
         let running = super::hoist_run::advance(
             &mut self.wb.sim_windows.hoist,
@@ -1808,6 +1975,9 @@ impl NovoApp {
             viewport,
             dt,
             timing,
+            psu: novo_sim::psu::loading(project, &solved.netlist, &solved.settled, &analysis),
+            soft: novo_sim::softstart::powered(project, &solved.netlist, &solved.settled),
+            drives: novo_sim::softstart::drives_powered(project, &solved.netlist, &solved.settled),
             wires,
             legend,
             badges,
@@ -1867,6 +2037,18 @@ impl NovoApp {
             dt: dt as f32,
         });
 
+        paint_breaks(
+            ctx,
+            canvas,
+            &to_screen,
+            project,
+            page,
+            &self.wb.live.defects.visible_breaks(),
+        );
+        self.wb
+            .live
+            .order
+            .paint(ctx, canvas, &to_screen, project, page);
         super::hoist_run::paint_badges(
             ctx,
             canvas,
@@ -2348,6 +2530,27 @@ impl NovoApp {
         }
     }
 
+    /// Writes the order of switching to a text file the user picks.
+    fn save_timeline(&mut self) {
+        let Some(path) = crate::dialogs::FileDialog::new()
+            .add_filter("Text", &["txt"])
+            .set_file_name("switching timeline.txt")
+            .save_file()
+        else {
+            return;
+        };
+        match std::fs::write(&path, self.wb.live.order.timeline()) {
+            Ok(()) => self.job_ok("live.timeline"),
+            Err(e) => self.job_flag(
+                "live.timeline",
+                true,
+                "Could not save the timeline",
+                e.to_string(),
+                None,
+            ),
+        }
+    }
+
     /// The "Live potentials" card: story, operate buttons, legend, Why? and the values block.
     fn live_card(
         &mut self,
@@ -2381,7 +2584,17 @@ impl NovoApp {
         let mut open_controller = false;
         let mut open_protection = false;
         let plc_running = self.wb.live.plc.is_running();
+        // Only what the drawing can use: no PLC or radio buttons on a plain starter.
+        let has_plc = plc_running
+            || project
+                .symbols()
+                .any(|s| s.symbol.0.starts_with("iec/plc/"));
+        let has_receiver = self.wb.live.ctl.open
+            || !super::controller::live::stored(project).is_empty()
+            || !super::controller::live::receivers(project).is_empty();
         let mut open_motor: Option<SymbolId> = None;
+        let mut order = std::mem::take(&mut self.wb.live.order);
+        let mut save_order = false;
         let mut toggle_why = false;
         let mut toggle_measure = false;
         let mut toggle_recorder = false;
@@ -2392,6 +2605,9 @@ impl NovoApp {
         let mut flow_rect: Option<egui::Rect> = None;
         let mut flag_click = None;
         let hide_flow = self.wb.live.hide_flow;
+        let mut ramps = std::mem::take(&mut self.wb.live.ramps);
+        let mut pace = self.wb.live.pace;
+        let counts_seconds = project.symbols().any(novo_sim::is_timer_contact);
         // A lesson step that points at "Current paths" (inside Details) opens Details, so the
         // learner can reach the box.
         let details_for_lesson = self.learn.run.as_ref().is_some_and(|run| {
@@ -2455,6 +2671,9 @@ impl NovoApp {
                 .clicked()
             {
                 leave = true;
+            }
+            if pace.wanted(counts_seconds) {
+                pace.row(ui);
             }
             // Everything above the Operate buttons sits in one block that never gets shorter
             // while Live runs: the story line and the hint change length as contacts close.
@@ -2592,14 +2811,16 @@ impl NovoApp {
                     });
             }
             ui.horizontal(|ui| {
-                if ui
+                if has_plc
+                    && ui
                     .small_button("PLC program…")
                     .on_hover_text("Run a ladder or Structured Text program on the drawn I/O")
                     .clicked()
                 {
                     open_plc = true;
                 }
-                if ui
+                if has_receiver
+                    && ui
                     .small_button("Controller…")
                     .on_hover_text(
                         "A virtual radio or pendant that presses the contacts of a receiver in the drawing (Simulate > Controller panel)",
@@ -2621,6 +2842,8 @@ impl NovoApp {
                     ui.colored_label(crate::theme::ui_palette().success, "running");
                 }
             });
+            ramps.ui(ui, project, &snap.soft, &snap.drives, pace.now());
+            supply_card::ui(ui, project, &snap.psu);
             if why_mode && answer.is_none() {
                 ui.weak("Click a wire or a device");
                 if !supply {
@@ -2676,6 +2899,7 @@ impl NovoApp {
                     toggle_flow = true;
                 }
             }
+            save_order |= order.ui(ui);
             egui::CollapsingHeader::new("Details")
                 .id_salt("live_details")
                 .default_open(false)
@@ -2702,6 +2926,12 @@ impl NovoApp {
                 }
                 });
         });
+        self.wb.live.order = order;
+        if save_order {
+            self.save_timeline();
+        }
+        self.wb.live.ramps = ramps;
+        self.wb.live.pace = pace;
         CardOut {
             leave,
             open_all,

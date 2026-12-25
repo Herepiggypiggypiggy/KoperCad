@@ -50,6 +50,8 @@ pub(crate) struct DefectsLive {
     /// The device a learner names as the fault of a hidden defect, and the last wrong guess.
     guess: String,
     missed: Option<String>,
+    /// Repaired since the lesson last looked, so it can let go of just their circuits.
+    repaired: Vec<Defect>,
     /// The fault exercise opened from a file, while it is being solved.
     exercise: Option<exercise::Running>,
     /// Add form.
@@ -129,6 +131,20 @@ impl DefectsLive {
                             .and_then(|t| novo_sim::inject::device_by_text(project, t).ok())
                             == id))
         })
+    }
+
+    /// The pins the person broke a conductor at, for the mark on the drawing. A lesson's
+    /// hidden fault is left out: the mark would give it away.
+    pub(in crate::app) fn visible_breaks(&self) -> Vec<&str> {
+        self.set
+            .defects()
+            .iter()
+            .filter(|d| !self.is_masked(d))
+            .filter_map(|d| match d {
+                Defect::ConductorOpen { at } => Some(at.as_str()),
+                _ => None,
+            })
+            .collect()
     }
 
     /// Whether a lesson keeps any present defect hidden. Nothing outside the Defects card may
@@ -274,6 +290,7 @@ impl DefectsLive {
     pub(super) fn repair(&mut self, defect: &Defect) {
         let t = self.since_start();
         if self.set.clear(defect) {
+            self.repaired.push(defect.clone());
             if self.masked.contains(defect) {
                 self.revealed.push(defect.label());
             }
@@ -288,6 +305,11 @@ impl DefectsLive {
             }
             self.bump();
         }
+    }
+
+    /// The defects repaired one by one since this was last asked.
+    pub(super) fn take_repaired(&mut self) -> Vec<Defect> {
+        std::mem::take(&mut self.repaired)
     }
 
     /// What leaving the live view does: the user's own defects never linger. A lesson's hidden
@@ -318,6 +340,7 @@ impl DefectsLive {
                 rec.recorder.note(t, Action::RepairAll);
             }
             self.set.clear_all();
+            self.repaired.clear();
             self.masked.clear();
             self.revealed.clear();
             self.bump();
