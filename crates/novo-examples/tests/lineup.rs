@@ -321,7 +321,7 @@ fn the_kept_answers_round_trip_and_the_check_says_what_it_estimated() {
     odd.incomer_a = 630.0;
     assert!(
         odd.report(None)
-            .contains("no maker value read for this size"),
+            .contains("no planning figure for this size"),
         "{}",
         odd.report(None)
     );
