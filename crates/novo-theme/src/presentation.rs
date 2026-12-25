@@ -498,6 +498,7 @@ pub const TABLE: &[Presentation] = &[
     row("edit.mirror", p(icons::FLIP_HORIZONTAL), "Mirror"),
     row("plc.add_card", d(&drawn::PLC), "Add PLC card"),
     row("plc.overview", d(&drawn::PLC), "PLC overview"),
+    row("plc.workbench", d(&drawn::PLC), "PLC workbench"),
     row("plc.to_plc", d(&drawn::PLC), "Send signal to PLC"),
     row("proposal.accept", p(icons::CHECK), "Accept proposal"),
     row(
@@ -921,6 +922,7 @@ pub const TABLE: &[Presentation] = &[
     row("sim.live", d(&drawn::LIVE), "Simulate live potentials"),
     row("sim.why", p(icons::QUESTION), "Why is this lit or dead?"),
     row("sim.plc_program", d(&drawn::PLC), "Simulate PLC program"),
+    row("sim.training_plant", d(&drawn::PLC), "Training plants"),
     row("sim.factory", p(icons::FACTORY), "Factory builder"),
     row("sim.cogs", p(icons::GEAR_SIX), "Cogs: device behaviour"),
     row(

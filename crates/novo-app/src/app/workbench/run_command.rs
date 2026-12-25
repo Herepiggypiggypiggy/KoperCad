@@ -816,6 +816,11 @@ impl NovoApp {
             "parts.import_eplan" => self.import_eplan_parts(),
             "parts.import_table" => self.import_parts_table(),
             "plc.overview" => self.wb.plc.overview = true,
+            "plc.workbench" => {
+                self.wb.plc.workbench.open = true;
+                self.wb.plc.workbench.designing = false;
+            }
+            "sim.training_plant" => self.wb.live.plc.plant.open = true,
             "parts.import_folder" => self.import_parts_folder(),
             "parts.auto_assign" => self.start_auto_assign(),
             "edit.shared_properties" => self.open_selection_sheet(),

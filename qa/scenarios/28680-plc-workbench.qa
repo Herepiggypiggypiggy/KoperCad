@@ -1,0 +1,27 @@
+@title PLC workbench: pick a preset, see the preview, create the cabinet, then see what comes next
+@area PLC
+@sizes 1366x768 1920x1080
+fresh
+wait 10
+shot start-centre
+click_text "PLC"
+wait 15
+expect "Preview"
+shot pump-station
+click_text "Mixing tank"
+wait 10
+shot mixing-tank
+check_layout
+click_text "Create PLC cabinet"
+wait 40
+key ctrl+k
+wait 6
+text PLC workbench
+wait 8
+key Enter
+wait 15
+expect "Signals"
+shot next-steps
+click_text "I/O list"
+wait 20
+shot io-list

@@ -21,6 +21,7 @@ pub(in crate::app) mod list;
 pub(in crate::app) mod plant;
 pub(in crate::app) mod run;
 pub(in crate::app) mod style;
+pub(in crate::app) mod workbench;
 
 /// How far right of its signal a channel is drawn, in millimetres.
 const CHANNEL_OFFSET: f64 = 50.0;
