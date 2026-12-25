@@ -142,11 +142,11 @@ id = "apply"
 title = "Apply the fix you chose"
 title_nl = "Pas de gekozen oplossing toe"
 text = """
-Click {ui:heat.whatif.apply}. Moves are applied as one undo step. Openings and fans go into the **Vents and fans** list of the 3D Heat panel, where they are undone with that list's Undo.
+Click {ui:heat.whatif.apply}. Moves are applied as one undo step. Openings and fans go into the **Vents and fans** list of the 3D Heat panel, where its Undo takes them back. A run then starts by itself and can take many minutes: press Cancel to stop it.
 A bigger enclosure is not applied for you: it is a decision for {ui:cabinet.sizing} in the Cabinet.
 """
 text_nl = """
-Klik op {ui:heat.whatif.apply}. Verplaatsingen worden toegepast als één undo-stap. Openingen en ventilatoren komen in de lijst **Vents and fans** van het 3D Heat-paneel, waar je ze met de Undo van die lijst terugdraait.
+Klik op {ui:heat.whatif.apply}. Verplaatsingen worden toegepast als één undo-stap. Openingen en ventilatoren komen in de lijst **Vents and fans** van het 3D Heat-paneel, waar je ze met de Undo terugdraait. Dan start vanzelf een run die lang kan duren: druk op Cancel om te stoppen.
 Een grotere kast wordt niet voor je toegepast: dat is een besluit voor {ui:cabinet.sizing} in het Cabinet.
 """
 point = { ui = "heat.whatif.apply" }
