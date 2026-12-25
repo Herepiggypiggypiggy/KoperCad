@@ -114,8 +114,6 @@ pub struct Settings {
     pub ai: novo_ai::config::AiSettings,
     /// Whether the status bar is switched off (docs/design/workspaces.md §7).
     pub hide_status_bar: bool,
-    /// Commissioning's large touch buttons: a tablet user sets it once.
-    pub large_buttons: bool,
     /// The workspace shown when the app last ran (`Workspace::id`),
     /// reopened with the project when it is available again
     /// (docs/design/workspaces.md §4.1).
@@ -512,6 +510,22 @@ impl Settings {
     /// Whether the person chose high contrast.
     pub fn high_contrast(&self) -> bool {
         self.appearance_contrast == "high"
+    }
+
+    /// View > Touch layout: the Touch density, one setting that the large
+    /// buttons of Commissioning and Build mode read too.
+    pub fn touch_layout(&self) -> bool {
+        self.density_choice() == novo_theme::Density::Touch
+    }
+
+    /// Switches Touch layout. Off goes back to Standard; a Compact choice
+    /// is left alone when it is already off.
+    pub fn set_touch_layout(&mut self, on: bool) {
+        if on {
+            self.appearance_density = novo_theme::Density::Touch.id().into();
+        } else if self.touch_layout() {
+            self.appearance_density.clear();
+        }
     }
 
     /// The density the person chose; standard by default.

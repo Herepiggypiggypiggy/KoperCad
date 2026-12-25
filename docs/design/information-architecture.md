@@ -8,8 +8,8 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | rail | 90 |
 | centre | 117 |
 | drawer toolbar | 19 |
-| panel | 25 |
-| palette only | 22 |
+| panel | 26 |
+| palette only | 23 |
 
 | Command | Palette name | Home | Shortcut |
 | --- | --- | --- | --- |
@@ -33,7 +33,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `cable.retype` | Change cable type | Cables drawer |  |
 | `device.create` | Create custom device | Draw |  |
 | `draw.floor_plan` | Floor plan | Draw |  |
-| `draw.picture` | Insert picture... | Draw › Arrange |  |
+| `draw.picture` | Insert picture... | Keys |  |
 | `draw.shape` | Draw frame or line | Draw › Arrange |  |
 | `draw.text` | Add text | Draw | Shift+T |
 | `draw.text_settings` | Text settings... | Text right-click menu |  |
@@ -453,4 +453,6 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `view.toggle_marks` | Show or hide marks | View › Layers | Shift+P |
 | `view.toggle_references` | Show, fade or hide cross references | View › Cross references | Shift+X |
 | `view.top` | Top view (of the selection, if any) | View › 3D views |  |
+| `view.touch_layout` | Touch layout | View |  |
 | `view.ui_kit_gallery` | UI kit gallery | Keys |  |
+| `view.zoom_selection` | Zoom to selection | Symbol right-click menu |  |

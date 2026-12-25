@@ -108,7 +108,6 @@ const PLACEMENTS: &[(&str, MenuPlace)] = &[
     ("draw.tidy_page", under("Draw", "Arrange")),
     ("edit.arrange", under("Draw", "Arrange")),
     ("draw.shape", under("Draw", "Arrange")),
-    ("draw.picture", under("Draw", "Arrange")),
     ("wires.autopilot", under("Draw", "Arrange")),
     ("edit.swap_symbol", under("Draw", "Arrange")),
     ("net.select", under("Edit", "Net")),
@@ -240,6 +239,10 @@ const REGROUPED: &[(&str, MenuPlace)] = &[
 
 /// Commands that are a key or a pointer gesture and have no menu row.
 const PALETTE_ONLY: &[(&str, &str)] = &[
+    (
+        "draw.picture",
+        "Ctrl+K \"picture\"; the menus are at their row ceiling, and a later change gives it a shared Insert row",
+    ),
     (
         "part.numbers_show",
         "the Inspector Part row switch, Preferences > Part numbers on the drawing and the command field; the menus are at their row ceiling",
@@ -999,9 +1002,11 @@ mod tests {
             // 19: "Line up selection", and "Autopilot", which came from the Edit menu.
             // 20: "Draw frame or line".
             // 21: "Swap symbol".
-            // 22: "Insert picture".
-            ("Draw", 22),
-            ("View", 53),
+            ("Draw", 21),
+            // 54: "Touch layout" is the View entry workspaces.md section 5.3b
+            // asks for; no rail holds it and a tablet user cannot type a
+            // palette query before it is on.
+            ("View", 54),
             // 12: "Risk assessment" (hazard register) sits beside Safety functions; no rail or
             // panel holds it.
             // 13: "Drawing check" lists what makes a page hard to read; it is a check of the
@@ -1039,6 +1044,7 @@ mod tests {
                 "{menu} has no ceiling"
             );
         }
+        // 190: the 189 on main plus "Drawing check".
         assert!(total <= 190, "the menus hold {total} rows");
     }
 

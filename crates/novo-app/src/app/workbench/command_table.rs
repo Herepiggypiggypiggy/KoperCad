@@ -103,6 +103,7 @@ pub(in crate::app) const APP_COMMANDS: &[&str] = &[
     "view.cables_drawer",
     "view.devices_drawer",
     "view.toggle_marks",
+    "view.touch_layout",
     "view.grid",
     "view.toggle_references",
     "view.hide_references_page",

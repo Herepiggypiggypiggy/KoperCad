@@ -1,15 +1,12 @@
-@title Pictures on a page: Draw > Arrange lists what moves and decorates (1920x1080)
+@title Pictures on a page: Ctrl+K lists Insert picture (1920x1080)
 @area Schematic
 @sizes 1920x1080
-@env KOPERCAD_MENU_NAMES=1
 open_starter_example
 wait 20
-click_text "KoperCAD" #1
+key ctrl+k
 wait 6
-click_text "Draw"
-wait 5
-click_text "Arrange"
-wait 6
-expect "Picture"
+text "insert picture"
+wait 8
+expect "Insert picture"
 shot 01-menu
 check_layout
