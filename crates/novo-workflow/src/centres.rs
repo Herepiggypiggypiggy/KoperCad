@@ -188,6 +188,8 @@ pub const PROJECT_SECTIONS: &[Section] = &[
             "project.standard",
             "project.rules",
             "project.title_block",
+            "project.wire_texts",
+            "page.table",
             "project.languages",
         ],
     },
@@ -283,6 +285,7 @@ pub const IMPORT_SECTIONS: &[Section] = &[
         about: "Pages of another KoperCAD project, or another tool's project or plant.",
         ids: &[
             "file.import_pages",
+            "page.templates",
             "file.import_eplan",
             "file.eplan_export_script",
             "file.import_crane",
@@ -315,7 +318,9 @@ pub const EXPORT_SECTIONS: &[Section] = &[
             "export.dxf_page",
             "export.dxf_all",
             "export.svg_page",
+            "export.svg_all",
             "export.png_page",
+            "export.png_all",
             "edit.copy_picture",
             "export.plate",
             "export.plate_dxf",
@@ -410,6 +415,8 @@ pub fn describe(id: &str) -> &'static str {
         "export.dxf_page" => "The page you are on as a DXF drawing.",
         "export.dxf_all" => "Every page as DXF drawings.",
         "export.svg_page" => "The page you are on as a picture that stays sharp at every size.",
+        "export.svg_all" => "Every page as a sharp picture, in a folder.",
+        "export.png_all" => "Every page as a picture of 300 dots per inch, in a folder.",
         "export.png_page" => "The page you are on as a picture of 300 dots per inch.",
         "edit.copy_picture" => "The page you are on as a picture on the clipboard, for a mail.",
         "export.plate" => "The mounting plate drawing.",
@@ -458,6 +465,7 @@ pub fn describe(id: &str) -> &'static str {
         "export.eplan" => "The project as an EPLAN PXF file. Not verified with EPLAN.",
         "export.aml" => "The plant as AutomationML.",
         "file.import_dxf_background" => "A DXF drawing behind the page, to trace over.",
+        "page.templates" => "Pages you kept, to use again in any project.",
         "file.import_pages" => "Pages of another KoperCAD project, with their devices and wires.",
         "file.import_dwg" => "A DWG drawing behind the page, through a free converter.",
         "file.choose_dwg_converter" => "Pick the program that turns DWG into DXF.",
@@ -511,6 +519,8 @@ pub fn describe(id: &str) -> &'static str {
         "project.title_block" => {
             "What stands in the corner of every page: a template, or your own."
         }
+        "page.table" => "Number, title and paper of every page, in one list.",
+        "project.wire_texts" => "Cross-section and colour beside the wire number.",
         "project.languages" => "The languages of the reports, and of the texts in the drawings.",
         "check.assembly" => "Rating plate, design and routine verification (IEC 61439).",
         "project.options" => "Machine options and variants, and what each one draws.",
@@ -591,7 +601,7 @@ mod tests {
             assert!(seen.insert(id), "{id} is in two sections");
             assert!(!in_export_centre(id), "{id} is in both centres");
         }
-        assert_eq!(seen.len(), 16);
+        assert_eq!(seen.len(), 17);
     }
 
     #[test]
@@ -619,7 +629,7 @@ mod tests {
             assert_eq!(Centre::of(id), Some(Centre::Project), "{id}");
             assert!(replaces_menu_row(id), "{id}");
         }
-        assert_eq!(seen.len(), 8);
+        assert_eq!(seen.len(), 10);
         for id in ["project.variant", "project.option", "project.tie"] {
             assert!(!seen.contains(id), "{id} takes a name, it is not a tile");
         }

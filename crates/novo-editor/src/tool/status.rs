@@ -242,18 +242,15 @@ impl Editor {
         match &self.tool {
             Tool::Select => {}
             Tool::Text => {
-                if let Some(ShapeInHand {
-                    look,
-                    from: Some(from),
-                }) = &self.shape
+                if let Some(hand) = &self.shape
+                    && let Some(from) = &hand.from
                 {
-                    let to = cursor - *from;
-                    let drawn = novo_symbols::page_shape::PageShape {
-                        to: [to.x, to.y],
-                        ..look.clone()
+                    let drawn = hand.drawn_to(*from, cursor);
+                    let lines = match hand.picture {
+                        Some(_) => vec![drawn.outline()],
+                        None => drawn.strokes(),
                     };
-                    preview.paths = drawn
-                        .strokes()
+                    preview.paths = lines
                         .into_iter()
                         .map(|line| {
                             line.into_iter()

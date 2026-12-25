@@ -4,17 +4,18 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 
 | Home | Count |
 | --- | --- |
-| menu | 189 |
+| menu | 190 |
 | rail | 90 |
-| centre | 112 |
+| centre | 117 |
 | drawer toolbar | 19 |
-| panel | 24 |
-| palette only | 22 |
+| panel | 26 |
+| palette only | 23 |
 
 | Command | Palette name | Home | Shortcut |
 | --- | --- | --- | --- |
 | `check.assembly` | Assembly (IEC 61439) | File › Project settings |  |
 | `check.calculations` | Calculations | Check |  |
+| `check.drawing` | Drawing check | Check |  |
 | `check.electrical_inputs` | Electrical inputs | Check |  |
 | `check.emc` | EMC check | Check |  |
 | `check.next_problem` | Next problem | Check | F8 |
@@ -32,8 +33,10 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `cable.retype` | Change cable type | Cables drawer |  |
 | `device.create` | Create custom device | Draw |  |
 | `draw.floor_plan` | Floor plan | Draw |  |
+| `draw.picture` | Insert picture... | Keys |  |
 | `draw.shape` | Draw frame or line | Draw › Arrange |  |
 | `draw.text` | Add text | Draw | Shift+T |
+| `draw.text_settings` | Text settings... | Text right-click menu |  |
 | `draw.tidy` | Tidy routes | Draw |  |
 | `draw.tidy_page` | Tidy page... | Draw › Arrange |  |
 | `edit.mirror` | Mirror | Edit | X |
@@ -147,6 +150,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `export.plc_plcopen` | Export PLC tags (PLCopen XML) | File › Export |  |
 | `export.plc_studio5000` | Export PLC tags for Studio 5000 | File › Export |  |
 | `export.plc_tia` | Export PLC tags for TIA Portal | File › Export |  |
+| `export.png_all` | Export all pages as PNG | File › Export |  |
 | `export.png_page` | Export this page as PNG | File › Export |  |
 | `export.print_preview` | Print preview and plot sets... | File |  |
 | `export.punch_list` | Export punch list (open items) | File › Export |  |
@@ -160,6 +164,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `export.standards_report` | Export standards compliance report | File › Export |  |
 | `export.standards_xlsx` | Export standards compliance report (Excel) | File › Export |  |
 | `export.step` | Export the cabinet as STEP | File › Export |  |
+| `export.svg_all` | Export all pages as SVG | File › Export |  |
 | `export.svg_page` | Export this page as SVG | File › Export |  |
 | `export.variant_pdf` | Export PDF of a variant | File › Export |  |
 | `export.wirecut` | Export wire cut list (CSV) | File › Export |  |
@@ -240,6 +245,8 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `page.move_up` | Move page up | Pages list |  |
 | `page.new` | New page | Pages list |  |
 | `page.rename` | Rename page | Pages list |  |
+| `page.table` | Page table | File › Project settings |  |
+| `page.templates` | Page templates | File › Import |  |
 | `part.numbers_hide` | Hide part numbers on all devices | Keys |  |
 | `part.numbers_hide_page` | Hide part numbers on this page | Keys |  |
 | `part.numbers_show` | Write part numbers on all devices | Keys |  |
@@ -259,6 +266,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `project.title_block` | Title block... | File › Project settings |  |
 | `project.untie` | Selection always appears (untie from options) | File › Project settings |  |
 | `project.variant` | Switch variant | Keys |  |
+| `project.wire_texts` | Texts on wires... | File › Project settings |  |
 | `revision.compare` | Compare revisions | File › Revisions |  |
 | `revision.issue` | Issue revision | File › Revisions |  |
 | `revision.lock_page` | Lock page | File › Revisions |  |
@@ -335,6 +343,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `report.plugs` | Plug connection list | Reports › More reports |  |
 | `report.queries` | My reports | Reports › More reports |  |
 | `report.singleline` | Single-line diagram | Reports › More reports |  |
+| `report.symbols` | Symbols used | Reports list |  |
 | `report.terminals` | Terminal diagram | Reports |  |
 | `report.toc` | Table of contents | Reports |  |
 | `report.wirecut` | Wire production | Reports |  |

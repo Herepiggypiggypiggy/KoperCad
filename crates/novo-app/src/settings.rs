@@ -295,7 +295,7 @@ pub struct CameraBookmark {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct PdfChoice {
-    /// `"all"`, `"current"` or `"ranges"`.
+    /// `"all"`, `"current"`, `"ranges"` or `"changed"` (since the latest revision).
     pub scope: String,
     /// Page numbers for `scope == "ranges"`: `1-3, 5, 7-` (1 is the first
     /// page in the project's order).
@@ -328,6 +328,12 @@ pub struct PdfChoice {
     pub look: String,
     /// The document title; empty uses the project name.
     pub title: String,
+    /// The language of the texts in the drawing: empty as on screen, `"typed"`, or a language of
+    /// the project's table with `"+typed"` behind it to keep the typed text beside it.
+    pub language: String,
+    /// The word across every page. Never remembered: a stamp belongs to one export.
+    #[serde(skip)]
+    pub stamp: String,
 }
 
 impl Default for PdfChoice {
@@ -348,6 +354,8 @@ impl Default for PdfChoice {
             picture_heat: false,
             look: "black".into(),
             title: String::new(),
+            language: String::new(),
+            stamp: String::new(),
         }
     }
 }

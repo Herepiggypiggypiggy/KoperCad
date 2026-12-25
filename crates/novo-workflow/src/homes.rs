@@ -206,6 +206,7 @@ pub const PANEL_BUTTONS: &[(&str, &[&str])] = &[
             "page.move_down",
         ],
     ),
+    ("Text right-click menu", &["draw.text_settings"]),
     (
         "Symbol right-click menu",
         &["plc.to_plc", "macro.save", "view.zoom_selection"],
@@ -226,6 +227,8 @@ pub const PANEL_BUTTONS: &[(&str, &[&str])] = &[
         "Macros window",
         &["macro.import", "macro.export_pack", "macro.edit"],
     ),
+    // Every report has its row there.
+    ("Reports list", &["report.symbols"]),
     ("Learn window", &["help.design_review"]),
     (
         "Lesson card",

@@ -322,6 +322,7 @@ pub const TABLE: &[Presentation] = &[
     ),
     row("file.practice", p(icons::KEYBOARD), "Try the fast keys"),
     row("project.languages", p(icons::TRANSLATE), "Report languages"),
+    row("project.wire_texts", p(icons::TEXT_T), "Texts on wires"),
     row("project.title_block", p(icons::SQUARES_FOUR), "Title block"),
     row("file.save", p(icons::FLOPPY_DISK), "Save"),
     row("file.save_as", p(icons::FLOPPY_DISK_BACK), "Save as"),
@@ -454,6 +455,8 @@ pub const TABLE: &[Presentation] = &[
     row("edit.numbering_centre", p(icons::LIST_NUMBERS), "Numbering"),
     row("edit.parts_centre", p(icons::PACKAGE), "Part tools"),
     row("file.import_crane", p(icons::CRANE), "Import crane project"),
+    row("page.table", p(icons::TABLE), "Page table"),
+    row("page.templates", p(icons::STACK), "Page templates"),
     row("file.import_pages", p(icons::FILES), "Insert pages"),
     row(
         "file.import_eplan",
@@ -473,6 +476,7 @@ pub const TABLE: &[Presentation] = &[
     row("tool.cable", d(&drawn::CABLE), "Cable"),
     row("draw.text", p(icons::TEXT_T), "Add text"),
     row("draw.shape", p(icons::BOUNDING_BOX), "Frame or line"),
+    row("draw.text_settings", p(icons::TEXT_AA), "Text settings"),
     row("draw.floor_plan", p(icons::HOUSE), "Floor plan"),
     row("cable.rename", d(&drawn::CABLE), "Rename cable"),
     row("cable.delete", d(&drawn::CABLE), "Delete cable"),
@@ -530,6 +534,7 @@ pub const TABLE: &[Presentation] = &[
     row("edit.paste_in_place", p(icons::CLIPBOARD), "Paste in place"),
     row("edit.copy_picture", p(icons::IMAGE), "Copy page as picture"),
     row("edit.duplicate", p(icons::COPY_SIMPLE), "Duplicate"),
+    row("draw.picture", p(icons::IMAGE), "Insert picture"),
     row("edit.swap_symbol", p(icons::SWAP), "Swap symbol"),
     row("edit.arrange", p(icons::ALIGN_LEFT), "Line up"),
     row(
@@ -1116,6 +1121,7 @@ pub const TABLE: &[Presentation] = &[
         d(&drawn::SCHEMATIC),
         "Single-line diagram",
     ),
+    row("report.symbols", d(&drawn::SCHEMATIC), "Symbols used"),
     row("report.queries", p(icons::FILE_TEXT), "My reports"),
     row(
         "report.add_page",
@@ -1128,6 +1134,7 @@ pub const TABLE: &[Presentation] = &[
     row("notes.next", p(icons::ARROW_FAT_RIGHT), "Next open note"),
     row("check.emc", d(&drawn::EMC), "EMC check"),
     row("check.standards", p(icons::SEAL_CHECK), "Standards check"),
+    row("check.drawing", p(icons::RULER), "Drawing check"),
     row("check.calculations", p(icons::CALCULATOR), "Calculations"),
     row(
         "check.electrical_inputs",
@@ -1162,6 +1169,8 @@ pub const TABLE: &[Presentation] = &[
         p(icons::FILE_PNG),
         "Export this page as PNG",
     ),
+    row("export.svg_all", p(icons::FILES), "Export all pages as SVG"),
+    row("export.png_all", p(icons::FILES), "Export all pages as PNG"),
     row("export.dxf_all", p(icons::FILES), "Export all pages as DXF"),
     row("export.step", p(icons::CUBE), "Export cabinet as STEP"),
     row("export.glb", p(icons::CUBE), "Export cabinet as GLB"),

@@ -1,6 +1,6 @@
 //! Page frame, title block, revision table and the imported underlay.
 
-use novo_symbols::title_block::{TITLE_BLOCK_KEY, TitleBlock, fill};
+use novo_symbols::title_block::{LOGO_FIELD, LOGO_KEY, TITLE_BLOCK_KEY, TitleBlock, fill};
 
 use super::*;
 
@@ -196,6 +196,24 @@ struct PlanRoute {
     points: Vec<(f64, f64)>,
 }
 
+/// A text or whole number of a property bag; empty for anything else.
+fn stored(props: &novo_core::Properties, key: &str) -> String {
+    match props.get(key) {
+        Some(novo_core::Value::Text(t)) => t.clone(),
+        Some(novo_core::Value::Int(i)) => i.to_string(),
+        _ => String::new(),
+    }
+}
+
+/// The page's own structure; older files kept it in a property.
+fn page_structure(page: &novo_core::Page) -> String {
+    if page.structure.is_empty() {
+        stored(&page.properties, "structure")
+    } else {
+        page.structure.to_string()
+    }
+}
+
 impl PageScene {
     /// Shows `sheet` inside the frame: the content of a generated page
     /// (a report) and its sheet name and number in the title block. `None`
@@ -207,6 +225,9 @@ impl PageScene {
         }
         self.sheet = sheet;
         self.frame(project);
+        for id in self.field_texts(project) {
+            self.sync_text(project, id);
+        }
         true
     }
 
@@ -219,6 +240,9 @@ impl PageScene {
         }
         self.revisions = revisions;
         self.frame(project);
+        for id in self.field_texts(project) {
+            self.sync_text(project, id);
+        }
         true
     }
 
@@ -453,6 +477,93 @@ impl PageScene {
         self.scene.insert(item_id(self.page), item);
     }
 
+    /// The number of the page and how many there are. Schematic pages count among themselves:
+    /// generated pages (reports) number their own sheets, so a growing report never renumbers a
+    /// frozen schematic page (DESIGN.md §8).
+    fn sheet_number(&self, project: &Project, page: &novo_core::Page) -> (usize, usize) {
+        if let Some(number) = self.sheet.as_ref().and_then(|s| s.number) {
+            return number;
+        }
+        let generated = |p: &novo_core::Page| matches!(p.kind, PageKind::Generated { .. });
+        let order: Vec<_> = project
+            .pages_in_order()
+            .into_iter()
+            .filter(|p| generated(p) == generated(page))
+            .collect();
+        let n = order
+            .iter()
+            .position(|p| p.id == page.id)
+            .map_or(0, |i| i + 1);
+        (n, order.len())
+    }
+
+    fn revision_text(&self, project: &Project) -> String {
+        let info = &project.info().properties;
+        match &self.revisions {
+            Some(revisions) => revisions.text(),
+            None => [stored(info, "revision"), stored(info, "revision_date")]
+                .into_iter()
+                .filter(|s| !s.is_empty())
+                .collect::<Vec<_>>()
+                .join("  "),
+        }
+    }
+
+    /// What the field `name` says on this page: in a cell of the title block and between braces
+    /// in a text on the page. A field of the page itself wins over one of the project. `None`
+    /// for a name that neither has.
+    pub(super) fn field(
+        &self,
+        project: &Project,
+        page: &novo_core::Page,
+        name: &str,
+    ) -> Option<String> {
+        Some(match name {
+            "project.name" => project.info().name.clone(),
+            "project.description" => project.info().description.clone(),
+            "page.name" => self.sheet.as_ref().map_or(&page.name, |s| &s.name).clone(),
+            "page.title" => language::shown(self.language.as_ref(), &page.title, " / "),
+            "page.structure" => page_structure(page),
+            "page" => self.sheet_number(project, page).0.to_string(),
+            "pages" => self.sheet_number(project, page).1.to_string(),
+            "revision" => self.revision_text(project),
+            other => {
+                let info = &project.info().properties;
+                let own = stored(&page.properties, other);
+                if !own.is_empty() {
+                    own
+                } else if info.contains_key(other) || page.properties.contains_key(other) {
+                    stored(info, other)
+                } else {
+                    return None;
+                }
+            }
+        })
+    }
+
+    /// A text of the page with its fields (`{page.title}`) filled in. One of which every field is
+    /// still empty stays as typed: there would be nothing left to see or to click.
+    pub(super) fn with_fields(&self, project: &Project, typed: String) -> String {
+        let Some(page) = project.page(self.page).filter(|_| typed.contains('{')) else {
+            return typed;
+        };
+        let filled = fill(&typed, |name| self.field(project, page, name));
+        if filled.is_empty() { typed } else { filled }
+    }
+
+    /// The texts of this page that carry a field.
+    pub(super) fn field_texts(&self, project: &Project) -> Vec<novo_core::TextId> {
+        project
+            .texts()
+            .filter(|t| t.page == self.page)
+            .filter(|t| match &t.content {
+                novo_core::TextContent::Literal { text } => text.contains('{'),
+                _ => false,
+            })
+            .map(|t| t.id)
+            .collect()
+    }
+
     /// The title block in the bottom-right corner of the inner frame
     /// (docs/DESIGN.md §3): project, page name and title, "n of m", the
     /// page's `=function +location`, revision and drawn / checked by.
@@ -471,47 +582,11 @@ impl PageScene {
         let thin = Stroke::world(0.25, color);
         let size = Vec2::new(TITLE_BLOCK_WIDTH, TITLE_ROW * TITLE_ROWS as f32);
         let min = corner - size;
-        // Schematic pages count among themselves: generated pages (reports)
-        // number their own sheets, so a growing report never renumbers a
-        // frozen schematic page (DESIGN.md §8).
-        let generated = |p: &novo_core::Page| matches!(p.kind, PageKind::Generated { .. });
-        let order: Vec<_> = project
-            .pages_in_order()
-            .into_iter()
-            .filter(|p| generated(p) == generated(page))
-            .collect();
-        let (n, of) = self
-            .sheet
-            .as_ref()
-            .and_then(|s| s.number)
-            .unwrap_or_else(|| {
-                let n = order
-                    .iter()
-                    .position(|p| p.id == page.id)
-                    .map_or(0, |i| i + 1);
-                (n, order.len())
-            });
-        let text = |props: &novo_core::Properties, key: &str| match props.get(key) {
-            Some(novo_core::Value::Text(t)) => t.clone(),
-            Some(novo_core::Value::Int(i)) => i.to_string(),
-            _ => String::new(),
-        };
+        let (n, of) = self.sheet_number(project, page);
         let info = &project.info().properties;
-        // The page's own structure; older files kept it in a property.
-        let structure = if page.structure.is_empty() {
-            text(&page.properties, "structure")
-        } else {
-            page.structure.to_string()
-        };
-        let revision = match &self.revisions {
-            Some(revisions) => revisions.text(),
-            None => [text(info, "revision"), text(info, "revision_date")]
-                .into_iter()
-                .filter(|s| !s.is_empty())
-                .collect::<Vec<_>>()
-                .join("  "),
-        };
-        let people = match (text(info, "drawn_by"), text(info, "checked_by")) {
+        let structure = page_structure(page);
+        let revision = self.revision_text(project);
+        let people = match (stored(info, "drawn_by"), stored(info, "checked_by")) {
             (d, c) if d.is_empty() && c.is_empty() => String::new(),
             (d, c) => format!("{d} / {c}"),
         };
@@ -522,26 +597,16 @@ impl PageScene {
             .replace("{n}", &n.to_string())
             .replace("{m}", &of.to_string());
         if let Some(block) = &self.title {
-            let info_text = |key: &str| text(info, key);
-            let fields = |field: &str| {
-                Some(match field {
-                    "project.name" => project.info().name.clone(),
-                    "project.description" => project.info().description.clone(),
-                    "page.name" => name.clone(),
-                    "page.title" => title.clone(),
-                    "page.structure" => structure.clone(),
-                    "page" => n.to_string(),
-                    "pages" => of.to_string(),
-                    "revision" => revision.clone(),
-                    // A field of the page itself wins over one of the project. One that nobody
-                    // filled in yet prints empty.
-                    other => match text(&page.properties, other) {
-                        own if own.is_empty() => info_text(other),
-                        own => own,
-                    },
-                })
+            // One that nobody filled in yet prints empty.
+            let fields = |name: &str| {
+                self.field(project, page, name)
+                    .or_else(|| Some(String::new()))
             };
-            self.template_block(block, corner, &count, fields, item);
+            let logo = match info.get(LOGO_KEY) {
+                Some(novo_core::Value::Text(data)) => Some(data.as_str()),
+                _ => None,
+            };
+            self.template_block(block, corner, &count, fields, logo, item);
             return;
         }
         item.primitives
@@ -597,6 +662,7 @@ impl PageScene {
         corner: Vec2,
         count: &str,
         fields: impl Fn(&str) -> Option<String>,
+        logo: Option<&str>,
         item: &mut Item,
     ) {
         const CAPTION: f32 = 1.8;
@@ -640,6 +706,21 @@ impl PageScene {
                     left += label.size().x + INSET;
                 }
                 item.labels.push(label);
+            }
+            if cell.cell.text.trim() == LOGO_FIELD {
+                let top = if stacked && !cell.cell.caption.is_empty() {
+                    CAPTION + 0.8
+                } else {
+                    0.0
+                };
+                let room = crate::Aabb::new(
+                    Vec2::new(left, at.y + top + 0.8),
+                    at + area - Vec2::new(INSET, 0.8),
+                );
+                if item.photo.is_none() && !room.is_empty() {
+                    item.photo = logo.and_then(|data| crate::Photo::fitted(room, data));
+                }
+                continue;
             }
             let text = if cell.cell.text == "{page} of {pages}" {
                 count.to_owned()
@@ -798,6 +879,56 @@ mod template_tests {
                 }
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod logo_tests {
+    use super::*;
+    use novo_core::{Document, Value};
+
+    #[test]
+    fn the_logo_stands_in_its_cell_and_an_empty_cell_shows_nothing() {
+        let mut file = std::io::Cursor::new(Vec::new());
+        image::RgbImage::new(30, 10)
+            .write_to(&mut file, image::ImageFormat::Png)
+            .unwrap();
+        let mut block = TitleBlock::builtin()[0].clone();
+        block.add_logo();
+        let once = block.clone();
+        block.add_logo();
+        assert_eq!(block, once);
+        assert!(block.problem().is_none() && block.has_logo());
+        let mut doc = Document::new(Project::new("Line 3"));
+        let (page, _) = doc
+            .transact("draw", |tx| {
+                let page = tx.add_page("7")?;
+                tx.set_info(|i| {
+                    let text = Value::Text(block.to_text());
+                    i.properties.insert(TITLE_BLOCK_KEY.into(), text);
+                })?;
+                Ok(page)
+            })
+            .unwrap();
+        let frame = |doc: &Document| {
+            let scene = PageScene::new(doc.project(), page, &PlaceholderArt);
+            scene.scene().get(item_id(page)).unwrap().clone()
+        };
+        let empty = frame(&doc);
+        assert!(empty.photo.is_none());
+        assert!(!empty.labels.iter().any(|l| l.text.contains("logo")));
+        doc.transact("logo", |tx| {
+            tx.set_info(|i| {
+                let logo = crate::photo::to_base64(file.get_ref());
+                i.properties.insert(LOGO_KEY.into(), Value::Text(logo));
+            })
+        })
+        .unwrap();
+        let with = frame(&doc);
+        let area = with.photo.unwrap().area;
+        let size = area.size();
+        assert!((size.x / size.y - 3.0).abs() < 1e-3, "{size:?}");
+        assert!(with.labels.iter().all(|l| !l.intersects(&area)));
     }
 }
 

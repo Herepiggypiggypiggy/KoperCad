@@ -67,6 +67,16 @@ pub(crate) struct PrintPreview {
     set_name: String,
     /// Said under the controls: what went wrong or what was done.
     pub(super) note: Option<String>,
+    /// The word across every sheet, from the PDF options that opened the window.
+    stamp: String,
+}
+
+impl PrintPreview {
+    /// Prints `stamp` across every sheet for as long as the window is open.
+    pub(super) fn stamp_with(&mut self, stamp: String) {
+        self.stamp = stamp;
+        self.built_for = None;
+    }
 }
 
 /// What the buttons of one frame asked for.
@@ -128,6 +138,7 @@ impl NovoApp {
             set: None,
             set_name: String::new(),
             note: None,
+            stamp: String::new(),
         };
         self.refresh_pages(&mut state);
         state.pick = state.pages.iter().map(|(id, ..)| *id).collect();
@@ -209,6 +220,7 @@ impl NovoApp {
         pages: &BTreeSet<PageId>,
     ) -> novo_pdf::PdfOptions {
         let mut choice = self.settings.pdf_choice.clone();
+        choice.stamp = state.stamp.clone();
         choice.look = if state.colour { "colour" } else { "black" }.into();
         choice.checks_appendix = state.checks;
         choice.cabinet_picture = state.picture;
@@ -502,6 +514,7 @@ impl NovoApp {
             set: None,
             set_name: String::new(),
             note: None,
+            stamp: String::new(),
         };
         let options = self.print_options(&as_state, ids);
         self.export_options_to(path, &options)
@@ -1053,6 +1066,7 @@ fn strip_thumb(
                     );
                 }
                 DrawOp::Label(_) => {}
+                DrawOp::Photo(p) => paint_photo(&thumb, p, &map),
             }
         }
     }
@@ -1193,6 +1207,7 @@ fn paint_paper(
         match op {
             DrawOp::Primitive(p) => paint_primitive(&sheet_painter, p, &map, scale * ppm, &ink),
             DrawOp::Label(l) => paint_label(&sheet_painter, l, &map, scale * ppm, &ink),
+            DrawOp::Photo(p) => paint_photo(&sheet_painter, p, &map),
         }
     }
     // The strip under the sheet, in paper millimetres.
@@ -1208,6 +1223,43 @@ fn paint_paper(
             egui::StrokeKind::Inside,
         );
     }
+}
+
+/// A picture on the page. Its pixels stay on the graphics card while a window shows it.
+pub(crate) fn paint_photo(
+    painter: &egui::Painter,
+    photo: &novo_canvas::Photo,
+    map: &dyn Fn(Vec2) -> Pos2,
+) {
+    /// The pictures seen lately, the last used at the end.
+    type Seen = Vec<(u64, Option<egui::TextureHandle>)>;
+    const MOST: usize = 12;
+    let id = egui::Id::new("print_preview_photos");
+    let mut seen: Seen = painter.ctx().data(|d| d.get_temp(id)).unwrap_or_default();
+    let known = seen.iter().position(|(key, _)| *key == photo.key);
+    let entry = match known {
+        Some(at) => seen.remove(at),
+        None => {
+            let texture = photo.pixels().map(|p| {
+                let size = [p.width as usize, p.height as usize];
+                let picture = egui::ColorImage::from_rgba_unmultiplied(size, &p.rgba);
+                painter
+                    .ctx()
+                    .load_texture("printed picture", picture, egui::TextureOptions::LINEAR)
+            });
+            (photo.key, texture)
+        }
+    };
+    if let Some(texture) = &entry.1 {
+        let area = Rect::from_min_max(map(photo.area.min), map(photo.area.max));
+        let whole = Rect::from_min_max(Pos2::ZERO, Pos2::new(1.0, 1.0));
+        painter.image(texture.id(), area, whole, novo_theme::paper::PAPER);
+    }
+    seen.push(entry);
+    if seen.len() > MOST {
+        seen.remove(0);
+    }
+    painter.ctx().data_mut(|d| d.insert_temp(id, seen));
 }
 
 fn stroke_of(

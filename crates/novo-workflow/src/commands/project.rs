@@ -315,6 +315,19 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         Needs::Project,
     ),
     cmd(
+        "project.wire_texts",
+        "Texts on wires...",
+        "Project",
+        &[
+            "wire text",
+            "wire label",
+            "cross-section on wires",
+            "wire colour on drawing",
+            "coloured wires",
+        ],
+        Needs::Project,
+    ),
+    cmd(
         "project.title_block",
         "Title block...",
         "Project",
@@ -737,6 +750,32 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
             Needs::Project,
         ),
         &["insert pages", "import pages"],
+    ),
+    verb(
+        cmd(
+            "page.table",
+            "Page table",
+            "Project",
+            &[
+                "renumber pages",
+                "page titles",
+                "all pages",
+                "paper size",
+                "page numbers",
+            ],
+            Needs::Project,
+        ),
+        &["page table"],
+    ),
+    verb(
+        cmd(
+            "page.templates",
+            "Page templates",
+            "Project",
+            &["template page", "reuse page", "standard page", "keep page"],
+            Needs::Project,
+        ),
+        &["page templates", "page from template"],
     ),
     verb(
         cmd(

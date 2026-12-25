@@ -12,6 +12,10 @@ use serde::{Deserialize, Serialize};
 
 /// Project property: the template the drawn pages use (TOML).
 pub const TITLE_BLOCK_KEY: &str = "titleblock.template";
+/// Project property: the logo in the cells that ask for it (a PNG or JPEG file as base64).
+pub const LOGO_KEY: &str = "titleblock.logo";
+/// What a cell holds to show the logo.
+pub const LOGO_FIELD: &str = "{logo}";
 /// Size of the standard block, mm.
 pub const STANDARD_SIZE: (f64, f64) = (140.0, 36.0);
 
@@ -95,6 +99,28 @@ impl TitleBlock {
         match block.problem() {
             Some(why) => Err(why),
             None => Ok(block),
+        }
+    }
+
+    /// Whether a cell shows the logo.
+    pub fn has_logo(&self) -> bool {
+        let mut cells = self.rows.iter().flat_map(|r| &r.cells);
+        cells.any(|c| c.text.trim() == LOGO_FIELD)
+    }
+
+    /// Makes room for the logo: a cell before the others in the highest row, unless there is one.
+    pub fn add_logo(&mut self) {
+        if self.has_logo() {
+            return;
+        }
+        let highest = self
+            .rows
+            .iter_mut()
+            .rev()
+            .max_by(|a, b| a.height_mm.total_cmp(&b.height_mm));
+        if let Some(row) = highest {
+            let share = row.cells.iter().map(|c| c.share).sum::<f64>() / 5.0;
+            row.cells.insert(0, TitleCell::new("", LOGO_FIELD, share));
         }
     }
 

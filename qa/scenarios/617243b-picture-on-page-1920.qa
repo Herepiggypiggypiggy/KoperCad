@@ -1,0 +1,12 @@
+@title Pictures on a page: Ctrl+K lists Insert picture (1920x1080)
+@area Schematic
+@sizes 1920x1080
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text "insert picture"
+wait 8
+expect "Insert picture"
+shot 01-menu
+check_layout

@@ -1,0 +1,22 @@
+@title Export PDF: only the changed pages, the language of the texts, a stamp (1920x1080)
+@area Export
+@sizes 1920x1080
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text "export pdf options"
+wait 8
+key Enter
+wait 15
+click_text "Changed"
+wait 6
+expect "No revision is issued yet"
+shot 01-changed
+check_layout
+click_text "On screen"
+wait 4
+click_text "FOR APPROVAL"
+wait 6
+shot 02-stamp
+check_layout

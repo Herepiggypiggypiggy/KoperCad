@@ -271,6 +271,7 @@ fn xlsx_round_trips() {
             "Plug connection list",
             "Labels",
             "Single-line diagram",
+            "Symbols used",
             "Front matter"
         ]
     );

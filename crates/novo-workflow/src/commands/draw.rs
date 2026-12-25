@@ -181,6 +181,33 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         Needs::Page,
     ),
     // A frame, line, arrow or ellipse: two clicks on the page.
+    verb(
+        cmd(
+            "draw.picture",
+            "Insert picture...",
+            "Draw",
+            &["photo", "logo", "image", "png", "jpeg", "jpg"],
+            Needs::Page,
+        ),
+        &["picture"],
+    ),
+    verb(
+        cmd(
+            "draw.text_settings",
+            "Text settings...",
+            "Draw",
+            &[
+                "text size",
+                "font size",
+                "text colour",
+                "rotate text",
+                "align text",
+                "insert field",
+            ],
+            Needs::Page,
+        ),
+        &["text settings"],
+    ),
     with_arguments(
         verb(
             cmd(

@@ -2,7 +2,9 @@
 
 use super::*;
 use novo_core::DeviceId;
-use novo_symbols::page_shape::{Caption, PageShape, SHAPE_KEY};
+use novo_symbols::page_shape::{
+    Caption, PICTURE_KEY, PageShape, SHAPE_KEY, ShapeKind, TEXT_COLOR_KEY, parse_color,
+};
 
 /// Which kind of text a label is, for rename and edit.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -243,6 +245,14 @@ pub fn page_shape(text: &novo_core::Text) -> Option<PageShape> {
     }
 }
 
+/// The file of a picture, as base64.
+fn picture_of(text: &novo_core::Text) -> Option<&str> {
+    match text.properties.get(PICTURE_KEY) {
+        Some(novo_core::Value::Text(data)) => Some(data),
+        _ => None,
+    }
+}
+
 /// Where the caption of `shape` stands once it is turned, from the place of the text.
 fn caption_of(shape: &PageShape, turned: novo_core::Rotation) -> Caption {
     let to = turned.apply(novo_core::Point::new(shape.to[0], shape.to[1]));
@@ -355,6 +365,10 @@ impl PageScene {
             }
             _ => typed,
         };
+        let shown = match text.content {
+            TextContent::Literal { .. } => self.with_fields(project, shown),
+            _ => shown,
+        };
         let shape = page_shape(text);
         let Some(pos) = project
             .text_position(id)
@@ -367,6 +381,12 @@ impl PageScene {
             TextContent::DeviceTag => self.style.tag_color,
             TextContent::WireNumber | TextContent::Potential => self.style.wire.color,
             TextContent::Literal { .. } | TextContent::Property { .. } => self.style.symbol.color,
+        };
+        let color = match text.properties.get(TEXT_COLOR_KEY) {
+            Some(novo_core::Value::Text(own)) => {
+                parse_color(own).map_or(color, |[r, g, b]| crate::style::Color::rgb(r, g, b))
+            }
+            _ => color,
         };
         let mut item = Item::new(self.layers.texts);
         if let Some(shape) = shape {
@@ -383,12 +403,19 @@ impl PageScene {
                     stroke,
                 ));
             }
+            if shape.kind == ShapeKind::Picture {
+                item.photo = picture_of(text).map(|data| {
+                    let (a, b) = (place([0.0, 0.0]), place(shape.to));
+                    crate::Photo::new(crate::Aabb::new(a.min(b), a.max(b)), data)
+                });
+            }
             if !shown.is_empty() {
                 // The words stay upright however the shape is turned.
                 let (at, anchor) = match caption_of(&shape, text.placement.rotation) {
                     Caption::Corner(at) => (at, Anchor::TopLeft),
                     Caption::Above(at) => (at, Anchor::BottomCenter),
                     Caption::Middle(at) => (at, Anchor::Center),
+                    Caption::Below(at) => (at, Anchor::TopCenter),
                 };
                 let at = vec(pos + novo_core::Point::new(at[0], at[1]));
                 item.labels.push(

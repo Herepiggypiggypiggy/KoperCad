@@ -167,6 +167,16 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
     ),
     verb(
         cmd(
+            "report.symbols",
+            "Symbols used",
+            "View",
+            &["symbol legend", "legend", "key", "explanation of symbols"],
+            Needs::Project,
+        ),
+        &["symbol legend"],
+    ),
+    verb(
+        cmd(
             "report.singleline",
             "Single-line diagram",
             "View",
@@ -304,6 +314,18 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
             "compliance",
         ],
         Needs::Project,
+    ),
+    verb(
+        cmd(
+            "check.drawing",
+            "Drawing check",
+            "Check",
+            &[
+                "readable", "overlap", "off grid", "slanted", "looks", "neat",
+            ],
+            Needs::Page,
+        ),
+        &["check drawing"],
     ),
     cmd(
         "check.calculations",

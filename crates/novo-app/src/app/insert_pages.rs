@@ -28,7 +28,7 @@ pub(crate) struct InsertPages {
     picture: PagePicture,
 }
 
-fn carry_out(
+pub(super) fn carry_out(
     tx: &mut Tx<'_>,
     from: &Project,
     pages: &[PageId],
@@ -48,7 +48,7 @@ fn count(n: usize, one: &str, many: &str) -> String {
 }
 
 /// The outcome in one line, with what got another name.
-fn summary(done: &Inserted, file: &str) -> String {
+pub(super) fn summary(done: &Inserted, file: &str) -> String {
     let mut text = format!(
         "{} from {file} inserted, with {}",
         count(done.pages.len(), "page", "pages"),

@@ -218,6 +218,7 @@ pub(crate) fn paint_sheet(painter: &egui::Painter, area: Rect, sheet: &PreviewSh
                 crate::app::print_preview::paint_primitive(&clip, p, &map, k, &ink)
             }
             DrawOp::Label(l) => crate::app::print_preview::paint_label(&clip, l, &map, k, &ink),
+            DrawOp::Photo(p) => crate::app::print_preview::paint_photo(&clip, p, &map),
         }
     }
     painter.rect_stroke(

@@ -268,6 +268,15 @@ impl SchematicView {
                             chosen = Some(MenuChoice::Command("nav.partner"));
                         }
                     }
+                    if menu.texts > 0
+                        && kit_row(
+                            ui,
+                            "Text settings…",
+                            Some("Size, turn, alignment and colour, and fields such as the page number"),
+                        )
+                    {
+                        chosen = Some(MenuChoice::Command("draw.text_settings"));
+                    }
                     // On a device or a pin the few actions that are asked for come
                     // first; the rest sit under More. Anything else (wires, feeds,
                     // terminals alone) lists its rows directly.

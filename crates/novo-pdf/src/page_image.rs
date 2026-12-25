@@ -6,7 +6,7 @@
 
 use std::fmt::Write as _;
 
-use novo_canvas::{Color, Label, Primitive, Shape, Stroke, Vec2, WidthUnit};
+use novo_canvas::{Color, Label, Photo, Primitive, Shape, Stroke, Vec2, WidthUnit};
 
 use crate::draw::PT_PER_MM;
 use crate::inter::{self, Inter};
@@ -100,10 +100,33 @@ font-family=\"Helvetica, Arial, Inter, sans-serif\">\n",
         match op {
             DrawOp::Primitive(p) => svg_primitive(&mut out, p),
             DrawOp::Label(l) => svg_label(&mut out, l),
+            DrawOp::Photo(p) => svg_photo(&mut out, p),
         }
     }
     out.push_str("</g>\n</svg>\n");
     out
+}
+
+fn svg_photo(out: &mut String, photo: &Photo) {
+    let Some(file) = photo.file() else {
+        return;
+    };
+    let kind = if file.starts_with(&[0xff, 0xd8]) {
+        "jpeg"
+    } else {
+        "png"
+    };
+    let (min, size) = (photo.area.min, photo.area.size());
+    let _ = writeln!(
+        out,
+        "<image x=\"{}\" y=\"{}\" width=\"{}\" height=\"{}\" preserveAspectRatio=\"none\" \
+href=\"data:image/{kind};base64,{}\"/>",
+        mm(min.x),
+        mm(min.y),
+        mm(size.x),
+        mm(size.y),
+        photo.base64()
+    );
 }
 
 fn svg_primitive(out: &mut String, p: &Primitive) {
@@ -273,6 +296,7 @@ pub fn pixels(sheet: &DrawnSheet, dpi: u32) -> PagePixels {
         match op {
             DrawOp::Primitive(p) => canvas.primitive(p),
             DrawOp::Label(l) => canvas.label(l, &inter),
+            DrawOp::Photo(p) => canvas.photo(p),
         }
     }
     PagePixels {
@@ -372,6 +396,55 @@ impl Raster {
                 stroke_parts(line, closed, half, 1.0 / self.scale, &mut parts);
             }
             self.fill(&parts, s.color);
+        }
+    }
+
+    /// Lays a picture over what is there. Each pixel of the page takes the mean of what of the
+    /// picture falls on it, or the nearest where the picture is coarser.
+    fn photo(&mut self, photo: &Photo) {
+        let Some(pixels) = photo.pixels() else {
+            return;
+        };
+        let (min, size) = (photo.area.min * self.scale, photo.area.size() * self.scale);
+        if !(min.is_finite() && size.min_element() > 0.0) {
+            return;
+        }
+        let (across, down) = (pixels.width as usize, pixels.height as usize);
+        // Where the page pixels from `at` to `at + 1` fall in the picture.
+        let part = |at: usize, start: f32, length: f32, count: usize| {
+            let place = |p: f32| ((p - start) / length * count as f32).clamp(0.0, count as f32);
+            let first = (place(at as f32) as usize).min(count - 1);
+            let last = (place((at + 1) as f32).ceil() as usize).clamp(first + 1, count);
+            first..last
+        };
+        let span = |start: f32, length: f32, most: usize| {
+            let from = start.round().clamp(0.0, most as f32) as usize;
+            from..(start + length).round().clamp(0.0, most as f32) as usize
+        };
+        for y in span(min.y, size.y, self.height) {
+            let rows = part(y, min.y, size.y, down);
+            for x in span(min.x, size.x, self.width) {
+                let columns = part(x, min.x, size.x, across);
+                let mut sum = [0u32; 4];
+                for row in rows.clone() {
+                    for column in columns.clone() {
+                        let at = (row * across + column) * 4;
+                        let px = &pixels.rgba[at..at + 4];
+                        let a = u32::from(px[3]);
+                        for (s, c) in sum.iter_mut().zip(&px[..3]) {
+                            *s += u32::from(*c) * a / 255;
+                        }
+                        sum[3] += a;
+                    }
+                }
+                let count = (rows.len() * columns.len()) as u32;
+                let clear = 255 - (sum[3] / count).min(255);
+                let at = (y * self.width + x) * 3;
+                for (under, s) in self.rgb[at..at + 3].iter_mut().zip(sum) {
+                    let laid = s / count + u32::from(*under) * clear / 255;
+                    *under = laid.min(255) as u8;
+                }
+            }
         }
     }
 
@@ -556,6 +629,7 @@ mod tests {
             ops,
             image: None,
             links: Vec::new(),
+            web: Vec::new(),
         }
     }
 

@@ -69,6 +69,8 @@ pub struct PageScene {
     pub(super) underlay: Option<Underlay>,
     /// The language the texts are shown in, and the project's own title block.
     pub(super) language: Option<DrawingLanguage>,
+    /// What stands on the wires besides their number.
+    pub(super) wire_texts: WireTexts,
     pub(super) title: Option<novo_symbols::title_block::TitleBlock>,
     pub style: ModelStyle,
 }
@@ -119,6 +121,7 @@ impl PageScene {
             number_slots: HashMap::new(),
             underlay: None,
             language: None,
+            wire_texts: WireTexts::default(),
             title: None,
             style: ModelStyle::default(),
         };
@@ -243,6 +246,7 @@ impl PageScene {
         self.strip_tag_slots.clear();
         self.strips_above.clear();
         self.language = DrawingLanguage::of_project(project);
+        self.wire_texts = WireTexts::of_project(project);
         self.title = title_template(project);
         self.frame(project);
         self.draw_underlay();
@@ -284,7 +288,9 @@ impl PageScene {
         }
         if changes.info {
             // Another language touches every text of the page.
-            if DrawingLanguage::of_project(project) != self.language {
+            if DrawingLanguage::of_project(project) != self.language
+                || WireTexts::of_project(project) != self.wire_texts
+            {
                 self.rebuild(project, art);
                 return true;
             }
@@ -481,6 +487,10 @@ impl PageScene {
             .collect();
         for host in hosts {
             dirty.extend(project.texts_of(host).into_iter().map(AnyId::Text));
+        }
+        if frame_dirty {
+            // A text can print the page's title or number, like the title block.
+            dirty.extend(self.field_texts(project).into_iter().map(AnyId::Text));
         }
         let rev = self.scene.revision();
         if frame_dirty {

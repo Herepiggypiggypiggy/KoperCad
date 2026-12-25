@@ -259,7 +259,9 @@ impl NovoApp {
             "edit.duplicate" => self.duplicate_selection(),
             "edit.snap_to_grid" => self.snap_to_grid_command(),
             "draw.shape" => self.open_shapes(argument),
+            "draw.text_settings" => self.open_text_settings(),
             "edit.swap_symbol" => self.open_swap_symbol(),
+            "draw.picture" => self.insert_picture(),
             "edit.arrange" => self.open_arrange(argument),
             "edit.find_replace" => self.open_find_replace(),
             "edit.copy" => self.copy_selection(ctx, false),
@@ -573,6 +575,7 @@ impl NovoApp {
             "notes.add" => self.begin_note(),
             "notes.next" => self.next_note(),
             "check.problems" => self.show_issues(false),
+            "check.drawing" => self.toggle_drawing_check(),
             "check.calculations" => self.toggle_calculations(),
             "help.design_review" => self.toggle_design_review(),
             "check.electrical_inputs" => self.toggle_electrical(),
@@ -580,6 +583,7 @@ impl NovoApp {
             "check.risk" => self.toggle_risk(),
             "check.assembly" => self.toggle_assembly_doc(),
             "project.languages" => self.toggle_languages(),
+            "project.wire_texts" => self.wb.project.wire_texts ^= true,
             "project.title_block" => self.toggle_title_block(),
             "check.next_problem" => self.step_problem(true),
             "check.previous_problem" => self.step_problem(false),
@@ -739,6 +743,8 @@ impl NovoApp {
             "export.sheets_csv" => {
                 self.export_spreadsheet_csv();
             }
+            "page.table" => self.toggle_page_table(),
+            "page.templates" => self.toggle_page_templates(),
             "file.import_pages" => self.insert_pages(),
             "file.import_dxf_background" => self.import_dxf_background(),
             "view.background" => self.toggle_background(),
@@ -753,6 +759,12 @@ impl NovoApp {
             }
             "export.png_page" => {
                 self.export_page_picture(crate::app::page_export::Format::Png);
+            }
+            "export.svg_all" => {
+                self.export_all_pictures(crate::app::page_export::Format::Svg);
+            }
+            "export.png_all" => {
+                self.export_all_pictures(crate::app::page_export::Format::Png);
             }
             "edit.copy_picture" => self.copy_page_picture(ctx),
             "export.dxf_all" => {

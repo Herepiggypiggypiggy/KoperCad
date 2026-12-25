@@ -3,9 +3,10 @@
 
 use crate::actions::Action;
 use crate::app::gate1_tests::Drive;
-use crate::app::pdf::options::{page_set, parse_ranges, style_of};
+use crate::app::pdf::options::{language_of, page_set, parse_ranges, style_of};
 use crate::settings::PdfChoice;
 use eframe::egui;
+use novo_core::PageId;
 use novo_pdf::PageSet;
 
 fn saved_example(dir: &std::path::Path) -> Drive {
@@ -41,17 +42,20 @@ fn the_choice_maps_to_page_sets_and_looks() {
     let pages: Vec<_> = d.doc().project().pages().map(|p| p.id).collect();
     assert!(pages.len() >= 2);
     let mut choice = PdfChoice::default();
-    assert_eq!(page_set(&choice, &pages, None), Ok(PageSet::All));
-    choice.scope = "current".into();
-    assert!(page_set(&choice, &pages, None).is_err());
     assert_eq!(
-        page_set(&choice, &pages, Some(pages[1])),
+        page_set(&choice, &pages, None, &Default::default()),
+        Ok(PageSet::All)
+    );
+    choice.scope = "current".into();
+    assert!(page_set(&choice, &pages, None, &Default::default()).is_err());
+    assert_eq!(
+        page_set(&choice, &pages, Some(pages[1]), &Default::default()),
         Ok(PageSet::Pages(vec![pages[1]]))
     );
     choice.scope = "ranges".into();
     choice.ranges = "2".into();
     assert_eq!(
-        page_set(&choice, &pages, Some(pages[0])),
+        page_set(&choice, &pages, Some(pages[0]), &Default::default()),
         Ok(PageSet::Pages(vec![pages[1]]))
     );
     assert_eq!(style_of(&PdfChoice::default()), novo_pdf::print_style());
@@ -221,7 +225,7 @@ fn ranges_count_pages_in_the_order_the_outline_shows() {
         ..Default::default()
     };
     assert_eq!(
-        page_set(&choice, &ordered, None),
+        page_set(&choice, &ordered, None, &Default::default()),
         Ok(PageSet::Pages(vec![copy]))
     );
     let path = d.app.export_pdf_with_choice(&choice).expect("exported");
@@ -288,4 +292,36 @@ fn the_export_dialog_is_tall_enough_for_its_button_row_at_1280_by_768() {
         .expect("the dialog has a rect");
     assert!(rect.height() >= 440.0, "{rect:?}");
     assert!(screen.contains_rect(rect), "{rect:?}");
+}
+
+#[test]
+fn only_the_changed_pages_go_into_the_pdf_when_asked() {
+    let pages: Vec<PageId> = (1..=3).map(PageId::from).collect();
+    let choice = PdfChoice {
+        scope: "changed".into(),
+        ..Default::default()
+    };
+    assert!(page_set(&choice, &pages, None, &Default::default()).is_err());
+    let changed = [pages[2], pages[0]].into_iter().collect();
+    assert_eq!(
+        page_set(&choice, &pages, None, &changed),
+        Ok(PageSet::Pages(vec![pages[0], pages[2]]))
+    );
+}
+
+#[test]
+fn the_language_of_the_texts_is_read_from_the_choice() {
+    use novo_pdf::PrintLanguage::{AsTyped, Translated};
+    let of = |text: &str| {
+        language_of(&PdfChoice {
+            language: text.into(),
+            ..Default::default()
+        })
+    };
+    assert_eq!(of(""), None);
+    assert_eq!(of("typed"), Some(AsTyped));
+    for (text, both) in [("nl", false), ("nl+typed", true)] {
+        let code = "nl".to_owned();
+        assert_eq!(of(text), Some(Translated { code, both }));
+    }
 }

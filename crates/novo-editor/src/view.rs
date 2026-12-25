@@ -144,6 +144,8 @@ struct ContextMenu {
     connect: Option<(novo_core::SymbolId, u16)>,
     /// Drawn terminals in the selection (terminal actions show for these).
     terminals: usize,
+    /// Texts in the selection, without the drawn shapes.
+    texts: usize,
     /// Interruption points in the selection.
     interruptions: usize,
     /// The first of them, for Rename.
@@ -1570,6 +1572,16 @@ impl SchematicView {
             let device = selection
                 .iter()
                 .find_map(|&id| device_of(document.project(), id));
+            let texts = selection
+                .iter()
+                .filter(|&&id| match id {
+                    AnyId::Text(t) => document
+                        .project()
+                        .text(t)
+                        .is_some_and(|t| novo_canvas::model::page_shape(t).is_none()),
+                    _ => false,
+                })
+                .count();
             let terminals = selection
                 .iter()
                 .filter(|&&id| match id {
@@ -1654,6 +1666,7 @@ impl SchematicView {
                 device,
                 connect: self.editor.pin_under_pointer(),
                 terminals,
+                texts,
                 interruptions,
                 interruption,
                 wires,

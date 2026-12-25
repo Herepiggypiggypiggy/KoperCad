@@ -403,10 +403,15 @@ impl PageScene {
             self.remove(id.into());
             return;
         };
-        let stroke = self
-            .wire_looks
-            .get(&id)
-            .map_or(self.style.wire, |l| Stroke::screen(l.width, l.color));
+        let own = self.wire_texts.ink(w).filter(|_| self.style.wire_colors);
+        let ink = own.unwrap_or(self.style.wire.color);
+        let stroke = self.wire_looks.get(&id).map_or(
+            Stroke {
+                color: ink,
+                ..self.style.wire
+            },
+            |l| Stroke::screen(l.width, l.color),
+        );
         // A wire that is a core of a cable lies in a wide sheath in the
         // cable colour, with the cable's tag along it, so the cable shows
         // on the drawing and not only in the Cables drawer.
@@ -515,7 +520,14 @@ impl PageScene {
                 .find(|&w| project.wire(w).is_some_and(|w| w.page == self.page))
                 == Some(id)
         };
-        if let Some(n) = w.number.as_deref().filter(|n| !n.is_empty()) {
+        // The longest run, less a bit at each end, is the room for the text.
+        let room = pts
+            .windows(2)
+            .map(|s| s[0].distance(s[1]))
+            .fold(0.0, f32::max)
+            - 4.0;
+        let height = self.style.wire_number_height;
+        if let Some(n) = self.wire_texts.text(project, w, room, height) {
             // On the wires of a cable the number steps back along the wire, so the tag (which
             // slides the other way) leaves a gap to every number beside it (L4-03).
             let back = if cable.is_some() { -1.5 } else { 0.0 };

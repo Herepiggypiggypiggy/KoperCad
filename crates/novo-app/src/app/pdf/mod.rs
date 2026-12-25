@@ -164,6 +164,8 @@ impl NovoApp {
                 Default::default()
             },
             print,
+            language: options::language_of(choice),
+            stamp: Some(choice.stamp.clone()).filter(|s| !s.trim().is_empty()),
             cabinet_pictures: if choice.cabinet_picture {
                 self.cabinet_pictures_for_pdf(
                     &choice.picture_view,

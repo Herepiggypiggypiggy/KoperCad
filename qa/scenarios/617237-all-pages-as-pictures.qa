@@ -1,0 +1,13 @@
+@title All pages as SVG in a folder beside the project (1366x768)
+@area Export
+@sizes 1366x768
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text "export all pages as svg"
+wait 8
+key Enter
+wait 25
+shot 01-written
+check_layout
