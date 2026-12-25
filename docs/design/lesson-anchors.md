@@ -168,6 +168,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `heat.whatif.go`: {ui:heat.whatif.go} shows **Try the fixes button**
 - `help.button`: {ui:help.button} shows **Help button**
 - `inspector.description`: {ui:inspector.description} shows **Description field**
+- `inspector.part`: {ui:inspector.part} shows **Choose...**
 - `inspector.rated_current`: {ui:inspector.rated_current} shows **Rated current field**
 - `issue.pill`: {ui:issue.pill} shows **Issues**
 - `issues.list`: {ui:issues.list} shows **Issues list**

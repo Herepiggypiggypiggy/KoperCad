@@ -269,6 +269,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "heat.whatif.go",
     "help.button",
     "inspector.description",
+    "inspector.part",
     "inspector.rated_current",
     "issue.pill",
     "issues.list",
