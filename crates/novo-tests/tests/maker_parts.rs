@@ -8,7 +8,8 @@ use novo_parts::parse_parts_file;
 
 #[test]
 fn every_maker_parts_row_is_accepted_linked_and_unique() {
-    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../addons/maker-parts/pack/data/parts");
+    let dir =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../addons/maker-parts/pack/data/parts");
     let mut seen = HashMap::new();
     let mut files = 0;
     for entry in std::fs::read_dir(dir).unwrap() {
@@ -23,11 +24,17 @@ fn every_maker_parts_row_is_accepted_linked_and_unique() {
         for row in rows {
             let part = format!("{} {}", row.manufacturer, row.order_number);
             let note = &row.provenance.as_ref().unwrap().licence_note;
-            assert!(note.contains("https://"), "{name}: {part} names no source link");
+            assert!(
+                note.contains("https://"),
+                "{name}: {part} names no source link"
+            );
             for blocked in ["rexel-cdn.com", "media.distributordatasolutions.com"] {
                 assert!(!note.contains(blocked), "{name}: {part} cites {blocked}");
             }
-            assert!(!row.letter_codes.is_empty(), "{name}: {part} has no letter code");
+            assert!(
+                !row.letter_codes.is_empty(),
+                "{name}: {part} has no letter code"
+            );
             if !row.terminals.is_empty() {
                 assert!(
                     row.sources.contains_key("connection_data"),
