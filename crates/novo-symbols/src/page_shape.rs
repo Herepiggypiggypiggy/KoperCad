@@ -88,6 +88,11 @@ impl ShapeKind {
         }
     }
 
+    /// Whether it can have a colour inside.
+    pub fn can_be_filled(self) -> bool {
+        matches!(self, Self::Frame | Self::Ellipse | Self::Cloud)
+    }
+
     /// Drawn around something, not from one point to another.
     pub fn encloses(self) -> bool {
         matches!(
@@ -139,6 +144,9 @@ pub struct PageShape {
     /// Red, green and blue; the drawing's own ink without it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub color: Option<[u8; 3]>,
+    /// The light colour inside a shape that can have one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fill: Option<[u8; 3]>,
     /// The first row of a table holds the names of its columns.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub header: bool,
@@ -199,6 +207,7 @@ impl PageShape {
             style: LineStyle::default(),
             width_mm: default_width(),
             color: None,
+            fill: None,
             header: false,
             measure: None,
         }

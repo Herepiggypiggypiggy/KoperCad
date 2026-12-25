@@ -17,6 +17,8 @@ pub struct PageScene {
     /// What each drawn text is attached to, to redraw it when the text goes
     /// (a device tag text hides the symbol's own tag).
     pub(super) text_hosts: HashMap<TextId, AnyId>,
+    /// The light colour inside the shapes of the page.
+    pub(super) fills: HashMap<TextId, crate::shape::Primitive>,
     /// Notes by symbol, kept across rebuilds; see [`Self::set_notes`].
     pub(super) notes: HashMap<SymbolId, SymbolNote>,
     /// Where each text note sits in its symbol's item, and what it was
@@ -105,6 +107,7 @@ impl PageScene {
             wire_junctions: HashMap::new(),
             wire_ends: HashMap::new(),
             text_hosts: HashMap::new(),
+            fills: HashMap::new(),
             notes: HashMap::new(),
             note_slots: HashMap::new(),
             tag_slots: HashMap::new(),
@@ -245,6 +248,7 @@ impl PageScene {
         self.wire_ends.clear();
         self.number_slots.clear();
         self.text_hosts.clear();
+        self.fills.clear();
         self.note_slots.clear();
         self.tag_slots.clear();
         self.part_slots.clear();
@@ -295,6 +299,7 @@ impl PageScene {
             self.wire_junctions.clear();
             self.wire_ends.clear();
             self.text_hosts.clear();
+            self.fills.clear();
             return changed;
         }
         if changes.info {
