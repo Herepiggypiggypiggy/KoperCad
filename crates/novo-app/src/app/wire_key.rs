@@ -17,7 +17,8 @@ fn row(ui: &mut egui::Ui, color: Color, text: &str, wires: usize) {
     ui.horizontal(|ui| {
         let (rect, _) = ui.allocate_exact_size(egui::vec2(24.0, 12.0), egui::Sense::hover());
         let line = egui::Rect::from_center_size(rect.center(), egui::vec2(24.0, 4.0));
-        ui.painter().rect_filled(line, 1.0, theme::on_screen(color));
+        ui.painter()
+            .rect_filled(line, 1.0, theme::on_screen(color));
         ui.label(text);
         ui.weak(wires.to_string());
     });

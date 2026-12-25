@@ -445,6 +445,7 @@ impl NovoApp {
         self.page_templates_window(&ctx);
         self.shapes_window(&ctx);
         self.table_window(&ctx);
+        self.repeat_window(&ctx);
         self.wire_key_window(&ctx);
         self.copies_window(&ctx);
         self.dropped_on_drawing(&ctx);
