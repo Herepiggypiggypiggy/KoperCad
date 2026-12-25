@@ -2116,3 +2116,59 @@ fn anchor_signal_and_label_lists_are_sorted() {
         }
     }
 }
+
+/// "Do it for me" leaves the app as the learner would: the steps that put a
+/// part on the pointer still have it there, and the next click places it.
+#[test]
+fn do_it_for_me_leaves_the_part_on_the_pointer() {
+    for (lesson, step) in [
+        ("first-parts", "name-breaker"),
+        ("first-supply", "feed-by-name"),
+        ("interruption-points", "pick-second"),
+        ("placing-parts", "type-mcb"),
+        ("potentials", "feed-from-wheel"),
+    ] {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        d.app.learn.reload();
+        d.app.learn.use_progress_file(dir.path().join("learn.json"));
+        d.app.start_lesson(lesson);
+        d.frame();
+        d.frame();
+        let ctx = d.ctx.clone();
+        let open = |d: &Drive| {
+            d.app
+                .learn
+                .run
+                .as_ref()
+                .and_then(|r| r.step())
+                .map(|s| s.id.clone())
+                .unwrap_or_default()
+        };
+        for _ in 0..12 {
+            if open(&d) == step {
+                break;
+            }
+            d.app.learn_skip(&ctx);
+            d.frame();
+        }
+        assert_eq!(open(&d), step, "{lesson}");
+        d.app.learn_skip(&ctx);
+        d.frame();
+        d.frame();
+        let armed = d
+            .app
+            .canvas
+            .schematic()
+            .is_some_and(|view| matches!(view.editor.tool(), novo_editor::Tool::Place(_)));
+        assert!(armed, "{lesson}: nothing on the pointer after step {step}");
+        let before = d.doc().project().symbols().count();
+        d.click(novo_core::Point::new(300.0, 200.0));
+        d.frame();
+        assert_eq!(
+            d.doc().project().symbols().count(),
+            before + 1,
+            "{lesson}: the next click places the part"
+        );
+    }
+}

@@ -68,7 +68,7 @@ fn give_potentials_their_voltage(tx: &mut Tx<'_>) -> ModelResult<()> {
 
 /// The overload relay `-F2` set to the motor's full-load current (2.2 kW at 400 V is about 4.8 A,
 /// class 10), so the Live protection card can model it: a relay without a rating is listed there as
-/// not modelled. Only when the example's own starter is there and the relay states nothing yet.
+/// not modelled. The rated current is the top of the 3.5 to 5 A range of its part. Only when the example's own starter is there and the relay states nothing yet.
 fn rate_the_overload_relay(tx: &mut Tx<'_>) -> ModelResult<()> {
     let found: Vec<_> = tx
         .project()
@@ -78,7 +78,7 @@ fn rate_the_overload_relay(tx: &mut Tx<'_>) -> ModelResult<()> {
         .collect();
     for id in found {
         tx.update::<novo_core::Device>(id, |d| {
-            d.properties.insert("rated_current_a".into(), 6.0.into());
+            d.properties.insert("rated_current_a".into(), 5.0.into());
             d.properties.insert("setting_a".into(), 4.8.into());
             d.properties.insert("trip_class".into(), "10".into());
         })?;
