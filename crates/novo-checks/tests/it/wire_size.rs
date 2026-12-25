@@ -246,3 +246,31 @@ fn without_a_stated_method_the_sizing_check_says_nothing() {
         "{flagged:?}"
     );
 }
+
+/// A protective setting far below the motor current must not hide that the
+/// drawn section cannot carry the motor.
+#[test]
+fn a_load_the_section_cannot_carry_is_a_problem_behind_a_low_setting() {
+    let (mut doc, b) = board();
+    let wires = b.wires["m1"];
+    doc.transact("Big motor behind a low setting", |tx| {
+        for w in wires {
+            tx.update::<Wire>(w, |w| w.cross_section_mm2 = Some(1.5))?;
+        }
+        tx.set_property(b.m1, "rated_current_a", Some(66.0.into()))?;
+        tx.set_property(b.q2, "rated_current_a", Some(10.0.into()))
+    })
+    .unwrap();
+    let found: Vec<_> = novo_checks::check(doc.project())
+        .into_iter()
+        .filter(|p| p.kind == novo_checks::ProblemKind::UndersizedWire)
+        .collect();
+    let covered: Vec<AnyId> = found.iter().flat_map(|p| p.at.clone()).collect();
+    for w in wires {
+        assert!(covered.contains(&AnyId::Wire(w)), "{w:?}: {found:?}");
+    }
+    assert!(
+        found.iter().any(|p| p.message.contains("66 A")),
+        "{found:?}"
+    );
+}
