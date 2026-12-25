@@ -131,6 +131,20 @@ impl DefectsLive {
         })
     }
 
+    /// The pins the person broke a conductor at, for the mark on the drawing. A lesson's
+    /// hidden fault is left out: the mark would give it away.
+    pub(in crate::app) fn visible_breaks(&self) -> Vec<&str> {
+        self.set
+            .defects()
+            .iter()
+            .filter(|d| !self.is_masked(d))
+            .filter_map(|d| match d {
+                Defect::ConductorOpen { at } => Some(at.as_str()),
+                _ => None,
+            })
+            .collect()
+    }
+
     /// Whether a lesson keeps any present defect hidden. Nothing outside the Defects card may
     /// then say a plant is faulted (status chip, lesson title): that is the answer.
     pub(in crate::app) fn any_masked(&self) -> bool {
@@ -1177,6 +1191,12 @@ fn active_list(ui: &mut egui::Ui, d: &mut DefectsLive, project: &Project, anchor
         let repair_device = ui
             .small_button("Repair this device")
             .on_hover_text("Repairs the hidden fault that sits on the device you chose");
+        if crate::app::panel_dock::first_pass_of_step_in(ui.ctx(), "defects_card") {
+            ui.scroll_to_rect(
+                typed.rect.union(repair_device.rect),
+                Some(egui::Align::BOTTOM),
+            );
+        }
         anchors.push((
             "defects.repair_device",
             repair_device.rect,
