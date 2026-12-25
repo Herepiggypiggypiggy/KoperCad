@@ -975,7 +975,10 @@ mod tests {
             // 15: "Floor plan" (installation plan pages) needs a menu row; it opens its own
             // panel, and no rail holds it.
             ("Draw", 15),
-            ("View", 53),
+            // 54: "Touch layout" is the View entry workspaces.md section 5.3b
+            // asks for; no rail holds it and a tablet user cannot type a
+            // palette query before it is on.
+            ("View", 54),
             // 12: "Risk assessment" (hazard register) sits beside Safety functions; no rail or
             // panel holds it.
             ("Check", 12),
@@ -1007,7 +1010,7 @@ mod tests {
                 "{menu} has no ceiling"
             );
         }
-        assert!(total <= 179, "the menus hold {total} rows");
+        assert!(total <= 180, "the menus hold {total} rows");
     }
 
     /// The formats are listed in the Export centre, not in the menus: File
