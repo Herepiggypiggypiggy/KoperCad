@@ -702,8 +702,17 @@ impl NovoApp {
             return;
         };
         match std::fs::write(&path, report.to_markdown()) {
-            Ok(()) => self.message(Level::Info, format!("Saved the report of {}", report.name)),
-            Err(e) => self.refuse(Level::Warning, format!("Could not save the report: {e}")),
+            Ok(()) => {
+                self.job_ok("walkthrough.report");
+                self.message(Level::Info, format!("Saved the report of {}", report.name));
+            }
+            Err(e) => self.job_flag(
+                "walkthrough.report",
+                false,
+                "Could not save the report",
+                e.to_string(),
+                None,
+            ),
         }
     }
 
