@@ -404,7 +404,11 @@ impl PageScene {
             return;
         };
         let own = self.wire_texts.ink(w).filter(|_| self.style.wire_colors);
-        let ink = own.unwrap_or(self.style.wire.color);
+        let ink = match &self.coloring {
+            // A wire without a value steps back.
+            Some(c) => (c.color(project, w)).unwrap_or(self.style.wire.color.with_alpha(90)),
+            None => own.unwrap_or(self.style.wire.color),
+        };
         let stroke = self.wire_looks.get(&id).map_or(
             Stroke {
                 color: ink,

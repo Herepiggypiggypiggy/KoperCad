@@ -178,6 +178,7 @@ const PLACEMENTS: &[(&str, MenuPlace)] = &[
     ("view.override_marks", under("View", "Layers")),
     ("view.left_out", under("View", "Layers")),
     ("view.changes", under("View", "Layers")),
+    ("view.wire_colours", under("View", "Layers")),
     ("view.background", under("View", "Layers")),
     ("view.background_place", under("View", "Layers")),
     ("heat.airflow", under("Simulate", "Heat")),
@@ -1005,7 +1006,9 @@ mod tests {
             // 23: "Table on the page".
             // 24: "Copies in a row".
             ("Draw", 24),
-            ("View", 53),
+            // 54: "Colour wires by" changes what is seen, not the project; it stands with the
+            // other layers, and no rail or panel holds it.
+            ("View", 54),
             // 12: "Risk assessment" (hazard register) sits beside Safety functions; no rail or
             // panel holds it.
             // 13: "Drawing check" lists what makes a page hard to read; it is a check of the
@@ -1043,7 +1046,7 @@ mod tests {
                 "{menu} has no ceiling"
             );
         }
-        assert!(total <= 192, "the menus hold {total} rows");
+        assert!(total <= 193, "the menus hold {total} rows");
     }
 
     /// The formats are listed in the Export centre, not in the menus: File

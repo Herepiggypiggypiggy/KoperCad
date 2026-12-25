@@ -131,6 +131,7 @@ pub(in crate::app) const APP_COMMANDS: &[&str] = &[
     "sim.motor_curves",
     "sim.add_fault",
     "view.changes",
+    "view.wire_colours",
     "view.commissioning",
     "notes.panel",
     "notes.add",

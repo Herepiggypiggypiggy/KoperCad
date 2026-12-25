@@ -71,6 +71,8 @@ pub struct PageScene {
     pub(super) language: Option<DrawingLanguage>,
     /// What stands on the wires besides their number.
     pub(super) wire_texts: WireTexts,
+    /// The colours of [`ModelStyle::wire_key`].
+    pub(super) coloring: Option<WireColoring>,
     pub(super) title: Option<novo_symbols::title_block::TitleBlock>,
     pub style: ModelStyle,
 }
@@ -122,6 +124,7 @@ impl PageScene {
             underlay: None,
             language: None,
             wire_texts: WireTexts::default(),
+            coloring: None,
             title: None,
             style: ModelStyle::default(),
         };
@@ -247,6 +250,7 @@ impl PageScene {
         self.strips_above.clear();
         self.language = DrawingLanguage::of_project(project);
         self.wire_texts = WireTexts::of_project(project);
+        self.coloring = (self.style.wire_key).map(|key| WireColoring::of_project(project, key));
         self.title = title_template(project);
         self.frame(project);
         self.draw_underlay();
@@ -295,6 +299,11 @@ impl PageScene {
                 return true;
             }
             self.title = title_template(project);
+        }
+        if self.style.wire_key.is_some() {
+            // An edit in one place can give wires all over the page another value.
+            self.rebuild(project, art);
+            return true;
         }
         let mut dirty: BTreeSet<AnyId> = BTreeSet::new();
         let mut frame_dirty = changes.info;

@@ -3,7 +3,7 @@
 //! A contiguous slice of the table; `super::COMMANDS` joins the slices in
 //! order, so the order of the command field and the menus is unchanged.
 
-use super::{CommandInfo, Needs, cmd, verb};
+use super::{CommandInfo, Needs, cmd, verb, with_arguments};
 
 pub(super) const ENTRIES: &[CommandInfo] = &[
     cmd(
@@ -228,6 +228,24 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         "View",
         &["contact", "table", "xref", "coil", "screen"],
         Needs::Device,
+    ),
+    verb(
+        with_arguments(
+            cmd(
+                "view.wire_colours",
+                "Colour wires by...",
+                "View",
+                &[
+                    "highlight potentials",
+                    "wire legend",
+                    "missing numbers",
+                    "cross-section colours",
+                ],
+                Needs::Project,
+            ),
+            &["potential", "section", "colour", "cable", "missing", "off"],
+        ),
+        &["wire colours"],
     ),
     verb(
         cmd(
