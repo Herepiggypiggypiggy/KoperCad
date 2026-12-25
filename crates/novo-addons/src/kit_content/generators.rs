@@ -1781,6 +1781,7 @@ pub const GENERATORS: &[GeneratorSpec] = &[
                         ("signal", ColumnKind::Text),
                         ("wiring", ColumnKind::Text),
                         ("isolated", ColumnKind::Bool),
+                        ("hart", ColumnKind::Bool),
                         ("length_m", ColumnKind::Number),
                         ("mm2", ColumnKind::Number),
                         ("low", ColumnKind::Number),
@@ -2112,6 +2113,44 @@ pub const GENERATORS: &[GeneratorSpec] = &[
                         ("down", ColumnKind::Text),
                     ],
                     max_rows: 20,
+                },
+            },
+        ],
+    },
+    GeneratorSpec {
+        id: "generate.plc_iolink_ports",
+        makes: "A check of every IO-Link port: cable length and cross section, supply current and voltage at the device (no new project)",
+        opens_project: false,
+        into_site: false,
+        params: &[
+            ParamSpec {
+                name: "supply_v",
+                kind: ParamKind::Number {
+                    min: 12.0,
+                    max: 30.0,
+                    default: 24.0,
+                },
+            },
+            ParamSpec {
+                name: "tolerance_pct",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 30.0,
+                    default: 10.0,
+                },
+            },
+            ParamSpec {
+                name: "devices",
+                kind: ParamKind::Rows {
+                    columns: &[
+                        ("name", ColumnKind::Text),
+                        ("cable_m", ColumnKind::Number),
+                        ("mm2", ColumnKind::Number),
+                        ("current_ma", ColumnKind::Number),
+                        ("min_v", ColumnKind::Number),
+                        ("class_b", ColumnKind::Bool),
+                    ],
+                    max_rows: 64,
                 },
             },
         ],

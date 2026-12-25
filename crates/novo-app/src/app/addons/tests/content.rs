@@ -189,6 +189,9 @@ fn every_generator_the_program_exposes_has_a_builder() {
         if spec.id == "generate.plc_instruments" {
             params.insert("instruments".to_owned(), json!([{"tag": "LT101"}]));
         }
+        if spec.id == "generate.plc_iolink_ports" {
+            params.insert("devices".to_owned(), json!([{"name": "Level"}]));
+        }
         d.app.run_generator(spec.id, &params, "test");
         d.frame();
         let said: Vec<_> = d.app.messages()[before..]
@@ -1110,4 +1113,21 @@ fn the_calibration_wizard_judges_readings_without_a_project() {
     let report = d.app.wb.addons.sizing_report.clone().unwrap_or_default();
     assert!(report.contains("expect 12.000 mA"), "{report}");
     assert!(report.contains("Result: FAIL"), "{report}");
+}
+
+#[test]
+fn the_iolink_port_check_reports_without_a_project() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.frame();
+    let mut params = std::collections::BTreeMap::new();
+    params.insert(
+        "devices".to_owned(),
+        json!([{"name": "Level", "cable_m": 25, "mm2": 0.34, "current_ma": 100}]),
+    );
+    d.app
+        .run_generator("generate.plc_iolink_ports", &params, "IO-Link");
+    d.frame();
+    let report = d.app.wb.addons.sizing_report.clone().unwrap_or_default();
+    assert!(report.contains("1 devices, 1 not OK"), "{report}");
 }
