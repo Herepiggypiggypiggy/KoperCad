@@ -77,6 +77,8 @@ impl NovoApp {
         };
         let selection = self.selection_summary();
         let values = self.status_values();
+        let zoom = self.status_zoom();
+        let mut zoom_to = None;
         let chips = self.mode_chips();
         // The simulation status: a slot of the bar in the two cabinet views.
         let sim = matches!(self.workspace(), Workspace::Cabinet | Workspace::View3d)
@@ -111,7 +113,10 @@ impl NovoApp {
                     let mono = egui::FontId::monospace(small.size);
                     let mut right = measure(saved, small.clone()) + 24.0;
                     if let Some(values) = &values {
-                        right += measure(values, mono) + 24.0;
+                        right += measure(values, mono.clone()) + 24.0;
+                    }
+                    if let Some(zoom) = zoom {
+                        right += measure(&zoom_label(zoom), mono) + 24.0;
                     }
                     for chip in &chips {
                         right += measure(&chip.label, small.clone()) + 24.0;
@@ -225,6 +230,14 @@ impl NovoApp {
                                 label.on_hover_text(tip);
                             }
                         }
+                        if let Some(zoom) = zoom {
+                            ui.separator();
+                            match zoom_menu(ui, zoom) {
+                                Some(ZoomPick::Command(id)) => run = Some(id),
+                                Some(ZoomPick::Percent(percent)) => zoom_to = Some(percent),
+                                None => {}
+                            }
+                        }
                         if let Some(values) = &values {
                             ui.separator();
                             ui.label(egui::RichText::new(values).monospace());
@@ -260,6 +273,23 @@ impl NovoApp {
         if let Some(command) = run {
             self.wb.queued.push(command);
         }
+        if let Some(percent) = zoom_to
+            && let Some(view) = self.canvas.schematic()
+        {
+            let (center, _) = view.canvas.view();
+            view.canvas
+                .set_view(center, percent / 100.0 * POINTS_PER_MM_TRUE_SIZE);
+        }
+    }
+
+    /// The schematic zoom in percent of true size.
+    fn status_zoom(&self) -> Option<f32> {
+        if self.workspace() != Workspace::Schematic || self.backend.document().is_none() {
+            return None;
+        }
+        self.canvas
+            .schematic_ref()
+            .map(|view| view.canvas.viewport.zoom / POINTS_PER_MM_TRUE_SIZE * 100.0)
     }
 
     /// The newest info message while it is fresh, with the time it has
@@ -356,14 +386,12 @@ impl NovoApp {
                 } else {
                     "Grid off".to_owned()
                 };
-                // 100 % is true size on a 96 dpi screen.
-                let zoom = view.canvas.viewport.zoom / (96.0 / 25.4) * 100.0;
                 let at = view
                     .editor
                     .cursor()
                     .map(|p| format!("X {:.1} mm  Y {:.1} mm  ", p.x, p.y))
                     .unwrap_or_default();
-                format!("{at}{grid}  Zoom {zoom:.0}%")
+                format!("{at}{grid}")
             }),
             Workspace::Cabinet => self.canvas.status_text(),
             _ => None,
@@ -527,6 +555,44 @@ impl NovoApp {
         }
         chips
     }
+}
+
+/// 100 % is true size on a 96 dpi screen.
+const POINTS_PER_MM_TRUE_SIZE: f32 = 96.0 / 25.4;
+
+/// The zoom steps the status bar offers, in percent of true size.
+const ZOOM_STEPS: [f32; 5] = [50.0, 100.0, 150.0, 200.0, 400.0];
+
+enum ZoomPick {
+    Command(&'static str),
+    Percent(f32),
+}
+
+fn zoom_label(percent: f32) -> String {
+    format!("Zoom {percent:.0}%")
+}
+
+/// "Zoom 53%" as a menu: fit the drawing or the sheet, or a fixed size.
+fn zoom_menu(ui: &mut egui::Ui, percent: f32) -> Option<ZoomPick> {
+    let mut picked = None;
+    let title = egui::RichText::new(zoom_label(percent)).monospace();
+    let button = egui::Button::new(title).frame(false).small();
+    let (response, _) = egui::containers::menu::MenuButton::from_button(button).ui(ui, |ui| {
+        if ui.button("Zoom to fit").clicked() {
+            picked = Some(ZoomPick::Command("view.fit"));
+        }
+        if ui.button("Fit whole sheet").clicked() {
+            picked = Some(ZoomPick::Command("view.fit_sheet"));
+        }
+        ui.separator();
+        for step in ZOOM_STEPS {
+            if ui.button(format!("{step:.0}%")).clicked() {
+                picked = Some(ZoomPick::Percent(step));
+            }
+        }
+    });
+    response.on_hover_text("Change the zoom");
+    picked
 }
 
 #[cfg(test)]
