@@ -8,7 +8,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | rail | 90 |
 | centre | 119 |
 | drawer toolbar | 19 |
-| panel | 43 |
+| panel | 44 |
 | palette only | 24 |
 
 | Command | Palette name | Home | Shortcut |
@@ -64,6 +64,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `wire.mode` | Wiring mode | Draw | Shift+W |
 | `wire.next_pin` | Next connection point | Keys |  |
 | `wire.row` | Connect in a row... | Symbol right-click menu |  |
+| `wire.supply` | Supply at each device... | Symbol right-click menu |  |
 | `wire.swap_ends` | Swap connections | Symbol right-click menu |  |
 | `edit.arrange` | Line up selection | Draw › Arrange |  |
 | `edit.circuit_left` | Circuit to the left | Symbol right-click menu |  |

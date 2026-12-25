@@ -47,10 +47,17 @@ fn in_order(project: &Project, symbols: &[SymbolId]) -> Vec<SymbolId> {
 /// What the symbols can be connected at: every point name they share, then the top and the bottom
 /// points when each symbol has just one there. Empty for fewer than two symbols on one page.
 pub fn rows(project: &Project, symbols: &[SymbolId]) -> Vec<Row> {
+    let mut rows = shared_points(project, symbols);
+    rows.retain(|r| r.points.len() > 1);
+    rows
+}
+
+/// The same for one symbol or more: what [`crate::supply`] can be drawn at.
+pub fn shared_points(project: &Project, symbols: &[SymbolId]) -> Vec<Row> {
     let symbols = in_order(project, symbols);
     let placed: Vec<_> = symbols.iter().filter_map(|s| project.symbol(*s)).collect();
     let one_page = placed.windows(2).all(|w| w[0].page == w[1].page);
-    if placed.len() < 2 || !one_page {
+    if placed.is_empty() || !one_page {
         return Vec::new();
     }
     let nets = project.netlist();

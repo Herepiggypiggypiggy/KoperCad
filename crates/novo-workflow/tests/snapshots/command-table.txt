@@ -126,6 +126,7 @@ CommandInfo { id: "plc.to_plc", label: "Send signal to PLC", group: "Draw", keyw
 CommandInfo { id: "proposal.accept", label: "Accept proposal", group: "Draw", keywords: [], verbs: ["accept"], arguments: [], needs: Page }
 CommandInfo { id: "proposal.accept_all", label: "Accept all proposals", group: "Draw", keywords: [], verbs: ["accept all"], arguments: [], needs: Page }
 CommandInfo { id: "proposal.next", label: "Next proposal", group: "Draw", keywords: [], verbs: [], arguments: [], needs: Page }
+CommandInfo { id: "wire.supply", label: "Supply at each device...", group: "Draw", keywords: ["power symbol at each", "0 V at each", "earth each device", "feed each"], verbs: ["supply at each"], arguments: [], needs: Selection }
 CommandInfo { id: "wire.row", label: "Connect in a row...", group: "Draw", keywords: ["daisy chain", "loop through", "common wire", "connect all", "bridge devices"], verbs: ["connect in a row"], arguments: [], needs: Selection }
 CommandInfo { id: "wire.list", label: "Connections from a pasted list...", group: "Draw", keywords: ["connect from list", "wire list in", "netlist", "wires from excel"], verbs: ["connection list"], arguments: [], needs: Page }
 CommandInfo { id: "place.list", label: "Place devices from a pasted list...", group: "Draw", keywords: ["paste list", "parts list", "bill of materials in", "from excel", "place many", "bulk place"], verbs: ["place list", "paste list"], arguments: [], needs: Page }
@@ -675,6 +676,7 @@ Aliases { command: "proposal.next", verbs: [], words: ["volgend voorstel"] }
 Aliases { command: "draw.tidy", verbs: ["opruimen", "netjes"], words: ["routes opruimen"] }
 Aliases { command: "draw.tidy_page", verbs: ["pagina opruimen"], words: ["pagina uitlijnen", "netjes maken", "rechtzetten"] }
 Aliases { command: "edit.move_to_page", verbs: ["naar pagina verplaatsen"], words: ["verplaats naar pagina", "schakeling verplaatsen"] }
+Aliases { command: "wire.supply", verbs: ["voeding per apparaat"], words: ["0 V per spoel", "aarde per apparaat"] }
 Aliases { command: "wire.row", verbs: ["verbind op rij"], words: ["doorlussen", "alles verbinden", "gemeenschappelijke draad"] }
 Aliases { command: "wire.list", verbs: ["verbindingen uit lijst"], words: ["verbindingslijst", "draden uit excel"] }
 Aliases { command: "place.list", verbs: ["plaats lijst"], words: ["onderdelenlijst plakken", "uit excel plaatsen"] }

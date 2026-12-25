@@ -468,6 +468,15 @@ impl SchematicView {
                     if menu.symbols > 0
                         && kit_row(
                             ui,
+                            "Supply…",
+                            Some("A supply symbol at the same point of every selected device"),
+                        )
+                    {
+                        chosen = Some(MenuChoice::Command("wire.supply"));
+                    }
+                    if menu.symbols > 0
+                        && kit_row(
+                            ui,
                             "Location frame…",
                             Some("A dashed frame that says where these devices are, such as +FLD"),
                         )

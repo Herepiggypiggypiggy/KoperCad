@@ -1,0 +1,33 @@
+@title Supply at each device: a supply symbol at the same point of every one (1366x768)
+@area Schematic
+@sizes 1366x768
+click_text "New project"
+wait 20
+key q
+text relay coil
+key Return
+click_sheet 80 80
+wait 8
+click_sheet 120 80
+wait 8
+key Escape
+wait 6
+key Escape
+wait 6
+key ctrl+a
+wait 6
+key ctrl+k
+wait 6
+text "supply at each"
+wait 8
+key Enter
+wait 15
+expect "Connection point"
+click_text "A2" Button
+wait 6
+shot 01-window
+click_text "0 V" Button
+wait 10
+expect "0 V at A2 of 2 devices"
+shot 02-drawn
+check_layout

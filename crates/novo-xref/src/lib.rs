@@ -74,9 +74,7 @@ mod nav;
 mod number;
 
 pub use actions::XrefAction;
-pub use contact_choice::{
-    ContactChoice, contact_choices, is_contact, order_contacts, use_contact,
-};
+pub use contact_choice::{ContactChoice, contact_choices, is_contact, order_contacts, use_contact};
 pub use function::{ContactKind, FromKey, Functions};
 pub use index::{
     Highlight, Issue, Label, LabelAnchor, LabelRow, LiveXref, MAX_SPARE_ROWS, Owner, Reference,

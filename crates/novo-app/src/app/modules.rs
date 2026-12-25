@@ -161,6 +161,7 @@ mod start_screen;
 mod status_bar;
 #[cfg(test)]
 mod strip_grouping_tests;
+mod supply_each;
 mod supply_feeds;
 mod swap_connections;
 mod swap_symbol;

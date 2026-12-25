@@ -441,6 +441,7 @@ impl NovoApp {
         self.select_like_window(&ctx);
         self.another_contact_window(&ctx);
         self.connect_row_window(&ctx);
+        self.supply_each_window(&ctx);
         self.parallel_contact_window(&ctx);
         self.swap_symbol_window(&ctx);
         self.drawing_check_window(&ctx);

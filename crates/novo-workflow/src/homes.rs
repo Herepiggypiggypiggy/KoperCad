@@ -227,6 +227,7 @@ pub const PANEL_BUTTONS: &[(&str, &[&str])] = &[
             "edit.location_frame",
             "wire.cut",
             "wire.row",
+            "wire.supply",
             "wire.swap_ends",
             "wire.join",
         ],
