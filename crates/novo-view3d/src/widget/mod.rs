@@ -62,6 +62,8 @@ pub struct View3d {
     orbit_travel: f32,
     /// The current left drag started on the view cube.
     cube_drag: bool,
+    /// The current left drag is a finger's and turns the view.
+    finger_orbit: bool,
     /// The camera is in an axis view entered from the cube: the first orbit
     /// returns to perspective.
     auto_ortho: bool,
@@ -108,6 +110,7 @@ impl View3d {
             orbited: false,
             orbit_travel: 0.0,
             cube_drag: false,
+            finger_orbit: false,
             auto_ortho: false,
             needs_fit: true,
             wheel_pending: 0.0,
@@ -160,5 +163,7 @@ mod key_tests;
 mod level_tests;
 #[cfg(test)]
 mod stats_tests;
+#[cfg(test)]
+mod touch_tests;
 #[cfg(test)]
 mod wheel_tests;

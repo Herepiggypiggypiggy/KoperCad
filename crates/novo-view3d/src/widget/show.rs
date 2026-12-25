@@ -96,6 +96,7 @@ impl View3d {
             self.marquee_from = None;
             self.item_grab = None;
             self.cube_drag = false;
+            self.finger_orbit = false;
             self.orbited = false;
             self.inertia.stop();
         }
@@ -179,12 +180,23 @@ impl View3d {
         let Input {
             ctx,
             response,
+            scene,
+            rect,
+            space,
+            alt,
             cube_rect,
             ..
         } = *c;
         if response.drag_started_by(PointerButton::Primary) {
             let origin = ctx.input(|i| i.pointer.press_origin());
             self.cube_drag = origin.is_some_and(|p| self.cube_at(cube_rect, p).is_some());
+            // A finger has no right button: its drag turns the view. Only an
+            // item it can move (the move tool) is dragged instead.
+            self.finger_orbit = ctx.input(|i| i.any_touches())
+                && !self.cube_drag
+                && !space
+                && !alt
+                && origin.is_some_and(|p| self.movable_at(rect, scene, p).is_none());
         }
         if response.drag_started_by(PointerButton::Secondary) {
             self.orbit_travel = 0.0;
@@ -208,6 +220,7 @@ impl View3d {
             let secondary = response.dragged_by(PointerButton::Secondary);
             let orbit = secondary
                 || self.cube_drag
+                || self.finger_orbit
                 || (response.dragged_by(PointerButton::Primary) && alt && !space);
             let pan = response.dragged_by(PointerButton::Middle)
                 || (response.dragged_by(PointerButton::Primary) && space && !self.cube_drag);
@@ -236,7 +249,21 @@ impl View3d {
             }
             self.orbited = false;
             self.cube_drag = false;
+            self.finger_orbit = false;
         }
+    }
+
+    /// The item under `p` that a left drag would move.
+    fn movable_at(&self, rect: Rect, scene: &Scene, p: Pos2) -> Option<Hit> {
+        self.drag_items
+            .then(|| self.pick_at(rect, scene, p))
+            .flatten()
+            .filter(|h| {
+                matches!(
+                    h.id.kind,
+                    ItemKind::Device | ItemKind::Rail | ItemKind::Duct
+                )
+            })
     }
 
     /// Two fingers on a trackpad pan.
@@ -331,19 +358,19 @@ impl View3d {
             ..
         } = *c;
         // Marquee: a plain left drag.
-        let plain_left =
-            response.dragged_by(PointerButton::Primary) && !alt && !space && !self.cube_drag;
-        if response.drag_started_by(PointerButton::Primary) && !alt && !space && !self.cube_drag {
+        let plain_left = response.dragged_by(PointerButton::Primary)
+            && !alt
+            && !space
+            && !self.cube_drag
+            && !self.finger_orbit;
+        if response.drag_started_by(PointerButton::Primary)
+            && !alt
+            && !space
+            && !self.cube_drag
+            && !self.finger_orbit
+        {
             let press = ctx.input(|i| i.pointer.press_origin());
-            let grabbed = press
-                .filter(|_| self.drag_items)
-                .and_then(|p| self.pick_at(rect, scene, p).map(|h| (p, h)))
-                .filter(|(_, h)| {
-                    matches!(
-                        h.id.kind,
-                        ItemKind::Device | ItemKind::Rail | ItemKind::Duct
-                    )
-                });
+            let grabbed = press.and_then(|p| self.movable_at(rect, scene, p).map(|h| (p, h)));
             match grabbed {
                 Some((p, hit)) => {
                     let ray = self.camera.ray(Self::ndc(rect, p), aspect);
