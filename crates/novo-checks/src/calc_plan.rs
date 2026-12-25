@@ -13,8 +13,8 @@ use novo_core::{DeviceId, Netlist, Project, SymbolRole, Value, WireId};
 
 use crate::calc_basis::wire_basis;
 use crate::calc_checks::{
-    BREAKING_CAPACITY_KA, LENGTH_M, TRIP_CURVE, TRIP_FACTOR, device_number, device_text,
-    protected_wires, supply_max_ka, supply_source, wire_length, wire_section,
+    BREAKING_CAPACITY_KA, LENGTH_M, SETTING_MAX_A, TRIP_CURVE, TRIP_FACTOR, device_number,
+    device_text, protected_wires, supply_max_ka, supply_source, wire_length, wire_section,
 };
 use crate::checks::{ampacity, protects_against_overload};
 
@@ -183,6 +183,21 @@ pub fn plan_inputs(project: &Project, netlist: &Netlist, ratings: bool) -> Vec<P
                 Some(c) if own <= c + 1e-9 => a.min(c),
                 _ => a,
             });
+            // A motor protector's rating is the top of its setting range: the part cannot be set
+            // above it, so a larger estimate is brought down to it and says so.
+            let range_top = is_motor_protector
+                .then(|| device_number(project, device, SETTING_MAX_A))
+                .flatten()
+                .filter(|m| *m > 0.0);
+            let (pick, why) = match (pick, range_top) {
+                (Some(a), Some(top)) if a > top + 1e-9 => (
+                    Some(top),
+                    format!(
+                        "{why}; the part sets up to {top:.1} A only, so its rating is taken as that top of its range (estimate); a part that covers the load is the real fix"
+                    ),
+                ),
+                (pick, _) => (pick, why),
+            };
             if let Some(a) = pick {
                 out.push(Planned {
                     target: Target::Device(device),

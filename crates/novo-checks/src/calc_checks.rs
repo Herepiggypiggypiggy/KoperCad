@@ -45,7 +45,7 @@ use crate::calc::motor::{ShortCircuitDevice, Starter, check_starter};
 use crate::calc::network::{Network, SourceModel, Transformer};
 use crate::calc::pe::{check_continuity, check_pe_section, path_resistance};
 use crate::calc::short_circuit::{Trip, check_breaking_capacity};
-use crate::calc::{Finding, Insulation};
+use crate::calc::{Finding, Insulation, Rule};
 use crate::checks::protects_against_overload;
 use crate::{Context, Problem, ProblemKind, Severity};
 
@@ -964,7 +964,33 @@ fn motor_starters(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
         let mut chain: Vec<DeviceId> = vec![device];
         chain.extend(found.values().filter_map(|s| device_of(s)));
         chain.dedup();
-        for mut finding in check_starter(&starter) {
+        let mut findings = check_starter(&starter);
+        // A protector rated above the top of its own setting range cannot be set to that rating:
+        // said even where the rating is only an estimate, and worded as one.
+        if let Some(d) = relay_device
+            && let (Some(rated), Some(top)) = (
+                device_number(project, d, "rated_current_a"),
+                device_number(project, d, SETTING_MAX_A),
+            )
+            && rated > top + 1e-9
+        {
+            let estimated =
+                device_text(project, d, "rated_current_a_basis").as_deref() == Some("estimated");
+            findings.push(Finding::warning(
+                Rule::MotorStarter,
+                format!(
+                    "the protector is rated {} A but its setting range ends at {} A{}",
+                    crate::calc::num(rated),
+                    crate::calc::num(top),
+                    if estimated {
+                        " (the rating is an estimate: choose a part whose range covers the load)"
+                    } else {
+                        ""
+                    }
+                ),
+            ));
+        }
+        for mut finding in findings {
             finding.message = format!("{tag}: {}", finding.message);
             let at: Vec<AnyId> = chain.iter().flat_map(|d| marks(cx, *d)).collect();
             out.push(problem(ProblemKind::MotorStarter, finding, at));
