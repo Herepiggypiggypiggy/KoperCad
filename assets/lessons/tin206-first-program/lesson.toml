@@ -107,10 +107,10 @@ id = "press-start"
 title = "Press and release Start"
 title_nl = "Druk Start in en laat los"
 text = """
-Press and hold the Hold to press button next to **-S1** on this page, then let go. The conveyor contactor **-K21** is on page 5; its coil lights as the program switches output 0. This step ticks when the contactor is on and you have let go of the button.
+Press and hold the Hold to press button next to **-S1** on this page, then let go. The conveyor contactor **-K21** is drawn on page 5, so you do not see its coil from here; the live card says when the program has switched output 0 and pulled it in. This step ticks when the contactor is on and you have let go of the button.
 """
 text_nl = """
-Houd de knop Hold to press naast **-S1** ingedrukt en laat dan los. De transportbandcontactor **-K21** staat op pagina 5; zijn spoel licht op als het programma uitgang 0 schakelt. Deze stap is klaar als de contactor aan is en je de knop hebt losgelaten.
+Houd de knop Hold to press naast **-S1** ingedrukt en laat dan los. De transportbandcontactor **-K21** staat op pagina 5, dus zijn spoel zie je hier niet; de live-kaart meldt wanneer het programma uitgang 0 heeft geschakeld en hem heeft ingetrokken. Deze stap is klaar als de contactor aan is en je de knop hebt losgelaten.
 """
 how = [
   "Press and hold the Hold to press button of **-S1**, then let go.",

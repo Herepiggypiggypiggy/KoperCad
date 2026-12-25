@@ -157,10 +157,10 @@ id = "see-list"
 title = "Open the I/O list again"
 title_nl = "Open de I/O-lijst opnieuw"
 text = """
-Open the list. The new card has 16 rows of Spare, from %IX10.0 up, in a section of its own. Three of them will take the missing inputs; the other 13 are room to grow.
+Open the list. The new card has 16 rows of Spare, from %IX10.0 up; the list runs in address order, so look for them by that address. Three of them will take the missing inputs; the other 13 are room to grow.
 """
 text_nl = """
-Open de lijst. De nieuwe kaart heeft 16 rijen Spare, vanaf %IX10.0, in een eigen deel. Drie ervan nemen de ontbrekende ingangen; de overige 13 zijn ruimte om te groeien.
+Open de lijst. De nieuwe kaart heeft 16 rijen Spare, vanaf %IX10.0; de lijst staat op adresvolgorde, dus zoek ze op dat adres. Drie ervan nemen de ontbrekende ingangen; de overige 13 zijn ruimte om te groeien.
 """
 how = [
   "Press {key:view.command_palette}, type **io list** and press Enter.",
