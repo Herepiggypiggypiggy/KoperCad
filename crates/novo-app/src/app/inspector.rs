@@ -323,7 +323,7 @@ fn visible_inputs<'a>(
 fn input_hint(key: &str, typical: &str) -> String {
     if matches!(
         key,
-        "trip_curve" | "vector_group" | "start_method" | "rcd_type" | "rcd_selective"
+        "trip_curve" | "vector_group" | "rcd_type" | "rcd_selective"
     ) {
         typical.to_owned()
     } else {
@@ -2077,7 +2077,12 @@ fn operator_section(ui: &mut egui::Ui, info: &DeviceInfo, actions: &mut Vec<Insp
                             .hint_text(hint)
                             .desired_width(f32::INFINITY),
                     )
-                    .on_hover_text(key)
+                    // Words, never the property's internal name (R2B52-1).
+                    .on_hover_text(if hint.is_empty() {
+                        label.to_owned()
+                    } else {
+                        format!("{label}, for example {hint}")
+                    })
                 });
                 if r.has_focus() {
                     ui.data_mut(|d| d.insert_temp(id, text.clone()));

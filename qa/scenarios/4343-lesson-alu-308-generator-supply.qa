@@ -52,6 +52,7 @@ wait 8
 wait 12
 shot 04-decrement-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 5 instantaneous
