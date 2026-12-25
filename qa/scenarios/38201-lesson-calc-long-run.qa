@@ -31,6 +31,7 @@ wait 8
 wait 12
 shot 03-predict-drop-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 4 open
@@ -51,6 +52,7 @@ shot 05-read-card
 wait 12
 shot 05-read-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 6 predict-fix
@@ -85,6 +87,7 @@ shot 09-done-card
 wait 12
 shot 09-done-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 shot 99-finished
