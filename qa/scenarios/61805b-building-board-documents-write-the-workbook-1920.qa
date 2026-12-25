@@ -1,0 +1,46 @@
+@title (1920x1080) Building kit board documents write the workbook of the open board
+@area Add-ons
+@sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# Building kit: Board documents reads the drawn board and writes the schedules and the user card as one workbook.
+# Fails on main, which has no Building kit board wizard.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/building-kit-0.3.0.kcaddon
+key ctrl+k
+wait 6
+text Distribution board wizard
+wait 8
+key Enter
+wait 10
+expect "Room and load list"
+click_text "Paste rows"
+wait 4
+click 1600 250
+text Lighting;lighting;600;2;20;no
+key Enter
+text Sockets;sockets;2300;3;15;no
+key Enter
+text Oven;cooking;3500;1;10;no
+wait 2
+shot pasted-text
+click_text "Add pasted rows"
+wait 4
+shot rows-added
+click_text "Create board"
+wait 30
+expect_scene "=BRD"
+key ctrl+k
+wait 6
+text Board documents
+wait 8
+key Enter
+wait 10
+shot form
+check_layout
+click_text "Write the documents"
+wait 8
+expect "6 circuits and"
+expect "Sheets: Circuit schedule, Schedule per room, Group devices, User card"
+shot report
+check_layout

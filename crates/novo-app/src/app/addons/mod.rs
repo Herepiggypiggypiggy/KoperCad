@@ -31,6 +31,7 @@ use serde_json::{Value, json};
 
 use super::{Level, NovoApp};
 
+mod board_documents;
 mod catalogue_net;
 pub(super) mod content;
 mod crane_run;

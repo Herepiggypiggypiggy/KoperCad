@@ -1979,6 +1979,13 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         ],
     },
     GeneratorSpec {
+        id: "generate.board_documents",
+        makes: "The documents of the open distribution board as one Excel workbook: circuit schedule, schedule per room, group devices and the user card for the board door (no new project)",
+        opens_project: false,
+        into_site: false,
+        params: &[],
+    },
+    GeneratorSpec {
         id: "generate.mcc_lineup_documents",
         makes: "The documents of the open motor control centre lineup as one Excel workbook: feeder schedule, section schedule and nameplates (no new project)",
         opens_project: false,

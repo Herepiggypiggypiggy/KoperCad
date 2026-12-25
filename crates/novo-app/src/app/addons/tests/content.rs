@@ -1034,6 +1034,40 @@ fn a_circuit_the_main_fuse_cannot_carry_changes_nothing_and_says_why() {
 }
 
 #[test]
+fn the_board_documents_write_a_workbook_of_the_open_board() {
+    let (mut d, dir) = drive_with_building_kit();
+    let none = std::collections::BTreeMap::new();
+    // No board open: said in words, nothing written.
+    d.app
+        .run_generator("generate.board_documents", &none, "Board documents");
+    d.frame();
+    assert!(d.app.wb.addons.sizing_report.is_none());
+    d.app.run_generator(
+        "generate.board_from_room_list",
+        &house_params(),
+        "Board wizard",
+    );
+    d.frame();
+    let out = dir.path().join("out");
+    std::fs::create_dir_all(&out).unwrap();
+    d.app.set_output_folder(Some(out.clone()));
+    d.app
+        .run_generator("generate.board_documents", &none, "Board documents");
+    d.frame();
+    let report = d.app.wb.addons.sizing_report.clone().expect("a report");
+    assert!(report.contains("6 circuits"), "{report}");
+    let files: Vec<_> = std::fs::read_dir(&out)
+        .unwrap()
+        .filter_map(|e| e.ok())
+        .map(|e| e.file_name().to_string_lossy().into_owned())
+        .collect();
+    assert!(
+        files.iter().any(|f| f.ends_with("board documents.xlsx")),
+        "{files:?}"
+    );
+}
+
+#[test]
 fn a_list_the_planner_cannot_draw_is_refused_and_creates_nothing() {
     let (mut d, _dir) = drive_with_building_kit();
     let before = d.app.messages().len();
