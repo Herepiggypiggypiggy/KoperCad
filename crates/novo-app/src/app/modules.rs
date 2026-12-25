@@ -60,6 +60,7 @@ mod field_anchors;
 mod filter_plant;
 mod find_replace;
 mod flags;
+mod flip_contact;
 mod floor_plan;
 mod function_row;
 mod handover;

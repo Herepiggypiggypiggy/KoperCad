@@ -23,6 +23,7 @@ pub mod circuit_order;
 pub mod clash;
 pub mod edit;
 pub mod feed_name;
+pub mod flip_contact;
 pub mod geometry;
 pub mod lines;
 pub mod link_wire;
