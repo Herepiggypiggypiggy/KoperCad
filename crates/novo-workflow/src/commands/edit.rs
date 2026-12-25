@@ -115,7 +115,10 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
                 &["align", "arrange", "distribute", "spread", "even spacing"],
                 Needs::Selection,
             ),
-            &["column", "row", "across", "down"],
+            &[
+                "column", "row", "across", "down", "left", "centre", "right", "top", "middle",
+                "bottom",
+            ],
         ),
         &["line up", "align"],
     ),
