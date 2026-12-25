@@ -1819,6 +1819,10 @@ impl NovoApp {
                     ui.weak("Checks off")
                         .on_hover_text(crate::app::checks::CHECKS_OFF)
                 } else {
+                    // The top bar counts the whole project: say this count is the plate's.
+                    if plate_roll.red + plate_roll.yellow > 0 {
+                        ui.weak("On this plate:");
+                    }
                     novo_theme::widgets::issue_pill(ui, plate_roll.red, plate_roll.yellow)
                         .on_hover_cursor(egui::CursorIcon::PointingHand)
                 };
