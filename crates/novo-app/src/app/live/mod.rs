@@ -30,6 +30,7 @@ use super::{Level, NovoApp};
 pub(in crate::app) mod anim;
 pub(in crate::app) mod cabinet;
 pub(in crate::app) mod flow;
+mod soft_card;
 
 /// Radius of a pole badge, in screen points.
 const BADGE: f32 = 6.0;
@@ -81,6 +82,8 @@ pub(crate) struct LiveView {
     pub(super) why_mode: bool,
     /// The current-path dashes are switched off (they are on by default).
     hide_flow: bool,
+    /// Soft starter ramps under way.
+    ramps: soft_card::Ramps,
     /// The frame whose Escape was handled, so a repeated pass of one frame
     /// does not step back twice.
     escaped_in: Option<u64>,
@@ -637,6 +640,7 @@ impl LiveView {
         self.why = None;
         self.held = None;
         self.head_height = 0.0;
+        self.ramps.clear();
     }
 
     /// Escape steps back one level: the Why? click mode, then its answer,
@@ -659,6 +663,7 @@ impl LiveView {
         // and a coil switched by hand would stay on.
         self.forced.clear();
         self.solved = None;
+        self.ramps.clear();
     }
 
     /// Whether a push button is held down right now.
@@ -1249,6 +1254,7 @@ struct Snap {
     flow: BTreeSet<NetId>,
     timers: BTreeMap<SymbolId, novo_sim::TimerProgress>,
     names: BTreeMap<SymbolId, String>,
+    soft: Vec<SymbolId>,
 }
 
 /// What the badges and the card found under the pointer this frame.
@@ -1731,6 +1737,7 @@ impl NovoApp {
             viewport,
             dt,
             timing,
+            soft: novo_sim::softstart::powered(project, &solved.netlist, &solved.settled),
             wires,
             legend,
             badges,
@@ -2309,6 +2316,7 @@ impl NovoApp {
         let mut flow_rect: Option<egui::Rect> = None;
         let mut flag_click = None;
         let hide_flow = self.wb.live.hide_flow;
+        let mut ramps = std::mem::take(&mut self.wb.live.ramps);
         // A lesson step that points at "Current paths" (inside Details) opens Details, so the
         // learner can reach the box.
         let details_for_lesson = self.learn.run.as_ref().is_some_and(|run| {
@@ -2528,6 +2536,7 @@ impl NovoApp {
                     ui.colored_label(crate::theme::ui_palette().success, "running");
                 }
             });
+            ramps.ui(ui, project, &snap.soft, ui.input(|i| i.time));
             if why_mode && answer.is_none() {
                 ui.weak("Click a wire or a device");
                 if !supply {
@@ -2609,6 +2618,7 @@ impl NovoApp {
                 }
                 });
         });
+        self.wb.live.ramps = ramps;
         CardOut {
             leave,
             open_all,

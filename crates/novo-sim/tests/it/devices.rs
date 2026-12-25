@@ -205,3 +205,27 @@ fn a_lamp_takes_its_colour_from_its_symbol() {
     );
     assert_eq!(colour("iec/signalling/lamp"), None);
 }
+
+#[test]
+fn a_soft_starter_is_powered_by_two_phases_and_ramps_to_mains() {
+    use novo_sim::softstart::{SoftStart, powered};
+    let pins = ["1L1", "3L2", "5L3"];
+    let on = |feeds: &[(&str, PotentialKind)]| {
+        let doc = run("iec/drives/soft_starter", &pins, feeds);
+        let project = doc.doc.project();
+        let netlist = project.netlist();
+        let none = BTreeSet::new();
+        let settled = settle(project, &netlist, &PoleState::all_open(), &none, &none);
+        powered(project, &netlist, &settled) == [doc.load]
+    };
+    assert!(on(&[("L1", Line), ("L2", Line), ("L3", Line)]));
+    assert!(!on(&[("L1", Line)]));
+
+    let s = SoftStart {
+        ramp_s: 4.0,
+        start: 0.5,
+    };
+    assert_eq!(s.voltage(0.0), 0.5);
+    assert_eq!(s.voltage(2.0), 0.75);
+    assert_eq!(s.voltage(9.0), 1.0);
+}

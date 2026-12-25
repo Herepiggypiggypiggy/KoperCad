@@ -37,6 +37,7 @@ pub mod program;
 pub mod protection;
 pub mod recorder;
 pub mod scenario;
+pub mod softstart;
 pub mod study;
 pub mod timing;
 pub mod trace;

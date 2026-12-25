@@ -44,6 +44,8 @@ pub(super) struct DeviceInfo {
     pub part_values: Vec<(String, String)>,
     /// The set time in seconds, for a device with a timer contact.
     pub delay: Option<f64>,
+    /// For a soft starter: ramp time in seconds and start voltage in percent.
+    pub soft: Option<(f64, f64)>,
     /// For a plug or socket: the tag of its other half (`plug.mate`),
     /// empty when none is named. `None` for any other device.
     pub mate: Option<String>,
@@ -451,6 +453,8 @@ pub(super) struct InspectorState {
     tag: String,
     description: String,
     delay: String,
+    ramp: String,
+    start: String,
     mate: String,
     /// Why the tag just typed was not taken, under the field until the next edit.
     tag_error: Option<String>,
@@ -472,6 +476,8 @@ enum InspectorAction {
     Rename(String),
     Describe(String),
     SetDelay(f64),
+    /// A soft starter's property (`ramp_s` or `start_percent`).
+    SetSoft(&'static str, f64),
     /// The tag of a plug's other half; empty clears it.
     SetMate(String),
     /// The reset arrow of an overridden property: back to the part's value.
@@ -615,6 +621,13 @@ pub(super) fn device_info(
         .filter(|s| s.device() == Some(device))
         .any(novo_sim::is_timer_contact);
     let delay = timed.then(|| novo_sim::delay_seconds(project, device));
+    let soft = project
+        .symbols()
+        .find(|s| s.device() == Some(device) && s.symbol.0.ends_with("/drives/soft_starter"))
+        .map(|s| {
+            let set = novo_sim::softstart::SoftStart::of(project, s.id);
+            (set.ramp_s, set.start * 100.0)
+        });
     Some(DeviceInfo {
         device,
         tag: d.tag.to_string(),
@@ -626,6 +639,7 @@ pub(super) fn device_info(
         properties,
         part_values,
         delay,
+        soft,
         mate: (d.kind == DeviceKind::Connector).then(|| match d.properties.get("plug.mate") {
             Some(Value::Text(t)) => t.clone(),
             _ => String::new(),
@@ -871,6 +885,13 @@ impl NovoApp {
         if focused != Some(description_id) {
             state.description.clone_from(&info.description);
         }
+        let soft = info.soft.unwrap_or_default();
+        if focused != Some(egui::Id::new("inspector_ramp")) {
+            state.ramp = soft.0.to_string();
+        }
+        if focused != Some(egui::Id::new("inspector_start")) {
+            state.start = soft.1.to_string();
+        }
         if focused != Some(egui::Id::new("inspector_delay")) {
             state.delay = info.delay.map(|d| d.to_string()).unwrap_or_default();
         }
@@ -903,6 +924,7 @@ impl NovoApp {
                 }
                 InspectorAction::Describe(text) => self.describe(device, text),
                 InspectorAction::SetDelay(seconds) => self.set_delay(device, seconds),
+                InspectorAction::SetSoft(key, v) => self.set_soft(device, key, v),
                 InspectorAction::SetMate(tag) => self.set_mate(device, &tag),
                 InspectorAction::ResetProperty(key) => self.reset_property(device, &key),
                 InspectorAction::Pin(on) => self.wb.inspector.pinned = on,
@@ -1201,6 +1223,23 @@ to see where it is drawn, its part and its properties.",
         }
     }
 
+    /// Sets a soft starter's ramp time or start voltage, as one undo step.
+    pub(super) fn set_soft(&mut self, device: DeviceId, key: &str, value: f64) {
+        let Some(doc) = self.backend.document_mut() else {
+            return;
+        };
+        let Some(old) = doc.project().device(device) else {
+            return;
+        };
+        let label = format!("Set the ramp of {}", old.tag);
+        match doc.transact(label, |tx| {
+            tx.set_property(device, key, Some(Value::Float(value)))
+        }) {
+            Ok(((), changes)) => self.changed_outside_canvas(&changes),
+            Err(e) => self.refuse(Level::Error, format!("Could not change it: {e}")),
+        }
+    }
+
     /// Names the other half of a plug or socket (`plug.mate`), as one undo
     /// step; empty clears it. Design checks compare the wiring of the two
     /// halves.
@@ -1414,6 +1453,39 @@ fn behaviour_fields(
             && Some(seconds) != info.delay
         {
             actions.push(InspectorAction::SetDelay(seconds));
+        }
+    }
+    if let Some((ramp, start)) = info.soft {
+        ui.add_space(6.0);
+        for (label, unit, key, id, now) in [
+            ("Ramp time", "s", "ramp_s", "inspector_ramp", ramp),
+            (
+                "Start voltage",
+                "%",
+                "start_percent",
+                "inspector_start",
+                start,
+            ),
+        ] {
+            let text = if key == "ramp_s" {
+                &mut state.ramp
+            } else {
+                &mut state.start
+            };
+            let edit = labelled_edit(ui, label, unit, |ui| {
+                ui.add(
+                    egui::TextEdit::singleline(text)
+                        .id(egui::Id::new(id))
+                        .desired_width(f32::INFINITY),
+                )
+            });
+            if committed(ui, &edit)
+                && let Ok(v) = text.trim().replace(',', ".").parse::<f64>()
+                && v >= 0.0
+                && v != now
+            {
+                actions.push(InspectorAction::SetSoft(key, v));
+            }
         }
     }
     if info.mate.is_some() {
@@ -2259,6 +2331,7 @@ mod tests {
             properties: Vec::new(),
             part_values: Vec::new(),
             delay: None,
+            soft: None,
             mate: None,
             calc_inputs: DEVICE_INPUTS
                 .iter()
@@ -2326,6 +2399,7 @@ mod tests {
             properties: Vec::new(),
             part_values: Vec::new(),
             delay: None,
+            soft: None,
             mate: None,
             calc_inputs: DEVICE_INPUTS
                 .iter()
