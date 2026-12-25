@@ -264,3 +264,22 @@ fn a_built_lineup_gets_a_tour_with_a_stop_per_section() {
         one_sections >= 2
     );
 }
+
+#[test]
+fn the_hall_feeders_give_the_fault_check_its_cables() {
+    use novo_examples::lineup::fault::setting_max_a;
+    let doc = built(novo_examples::lineup::hall().build_spec().unwrap());
+    let f = lineup_docs::feeders(doc.project());
+    // Every motor cable states its section on its cores, even when the article is a catalogue
+    // order number.
+    assert!(
+        f.iter()
+            .all(|f| f.cable_mm2.is_some() && f.cable_m.is_some()),
+        "{:?}",
+        f.iter()
+            .map(|f| (&f.cable_article, f.cable_mm2))
+            .collect::<Vec<_>>()
+    );
+    assert_eq!(f[0].cable_mm2, Some(1.5));
+    assert_eq!(setting_max_a(&f[0].setting), Some(5.0));
+}

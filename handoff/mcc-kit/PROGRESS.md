@@ -17,6 +17,7 @@
 9. 3D lineup tour: `lineup/tour.rs` (camera stops from the 3D scene's section extents), `generate.mcc_tour`, wizard `mcc-tour` (claude/mcc-night-7, draft, on #3764). Playing the stops in the 3D view (eased camera, door per stop) is left to the 3D view owner; the planner gives eye, target, door and fly time.
 10. Motor starting (T9): `lineup/starting.rs`, `generate.mcc_start_check`, wizard `check-mcc-starting` (claude/mcc-night-8, draft, on #3776).
 11. Load profile (T11): `lineup/profile.rs`, `generate.mcc_profile_check`, wizard `check-mcc-profile` (claude/mcc-night-9, draft, on #3785).
+12. Fault check (T10 part): `lineup/fault.rs`, `generate.mcc_fault_check`, wizard `check-mcc-fault` (claude/mcc-night-10, draft, on #3795). Per-point Ik for the whole project is the earth-faults thread's; this one is the motor end of each lineup feeder.
 
 ## State at 2026-12-24 23:58Z (paused by the coordinator, session limit)
 Stack in merge order: #3476, #3506, #3591 (busbar), #3600 (separation), #3619 (unit data sheets), all drafts from #3591 up. Branch claude/mcc-night-4 is empty (starts feature 4).

@@ -322,6 +322,7 @@ impl NovoApp {
             "generate.mcc_lineup_check" => self.run_mcc_lineup_check(&get),
             "generate.mcc_busbar_check" => self.run_mcc_busbar_check(&get),
             "generate.mcc_tour" => self.run_mcc_tour(),
+            "generate.mcc_fault_check" => self.run_mcc_fault_check(&get),
             "generate.mcc_profile_check" => self.run_mcc_profile_check(&get),
             "generate.mcc_start_check" => self.run_mcc_start_check(&get),
             "generate.mcc_pfc_check" => self.run_mcc_pfc_check(&get),
@@ -1542,6 +1543,61 @@ Create the lineup with the MCC lineup configurator of the MCC kit.",
         match profile(&input) {
             Ok(r) => {
                 self.wb.addons.sizing_title = Some("Load profile");
+                self.wb.addons.sizing_report = Some(report_text(&input, &r));
+            }
+            Err(e) => self.message(Level::Info, &e.0),
+        }
+    }
+
+    /// Short circuit at the motor end of each feeder of the open lineup.
+    fn run_mcc_fault_check(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_examples::lineup::fault::{
+            FaultInput, FeederFault, check_faults, mm2_of_article, report_text, setting_max_a,
+        };
+        let Some(doc) = self.backend.document() else {
+            self.message(Level::Info, "The fault check needs an open lineup project.");
+            return;
+        };
+        let feeders: Vec<FeederFault> = novo_reports::lineup_docs::feeders(doc.project())
+            .iter()
+            .filter_map(|f| {
+                Some(FeederFault {
+                    name: format!("{} ({})", f.name, f.breaker_tag),
+                    kw: f.motor_kw?,
+                    cable_mm2: f.cable_mm2.or_else(|| mm2_of_article(&f.cable_article))?,
+                    cable_m: f.cable_m?,
+                    setting_max_a: setting_max_a(&f.setting),
+                })
+            })
+            .collect();
+        let typed = get("short_circuit_ka").as_f64().unwrap_or(0.0);
+        let kept = match doc
+            .project()
+            .info()
+            .properties
+            .get("mcc.config.short_circuit_ka")
+        {
+            Some(novo_core::Value::Text(t)) => t.parse::<f64>().ok(),
+            Some(novo_core::Value::Float(v)) => Some(*v),
+            _ => None,
+        };
+        let Some(ik_bus_ka) = (if typed > 0.0 { Some(typed) } else { kept }) else {
+            self.message(
+                Level::Info,
+                "The project keeps no short-circuit current; type one in the form.",
+            );
+            return;
+        };
+        let input = FaultInput {
+            volts: 400.0,
+            ik_bus_ka,
+            breaking_ka: get("breaking_ka").as_f64().unwrap_or(25.0),
+            min_supply: get("min_supply").as_f64().unwrap_or(0.6),
+            feeders,
+        };
+        match check_faults(&input) {
+            Ok(r) => {
+                self.wb.addons.sizing_title = Some("Fault check");
                 self.wb.addons.sizing_report = Some(report_text(&input, &r));
             }
             Err(e) => self.message(Level::Info, &e.0),

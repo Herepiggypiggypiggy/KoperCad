@@ -61,6 +61,8 @@ pub struct Feeder {
     pub cable_tag: String,
     pub cable_m: Option<f64>,
     pub cable_article: String,
+    /// Conductor section of the motor cable from its cores, mm2; `None` when no core states one.
+    pub cable_mm2: Option<f64>,
     /// Rated current of the motor from its part, when the part gives one.
     pub motor_current_a: Option<f64>,
     /// Power loss of the parts of the feeder (protection, contactors, drive or soft starter),
@@ -216,6 +218,7 @@ pub fn feeders(project: &Project) -> Vec<Feeder> {
                 .and_then(|c| c.part)
                 .and_then(|p| project.part(p))
                 .map_or(String::new(), |p| p.order_number.clone()),
+            cable_mm2: cable.and_then(|c| c.cores.iter().find_map(|k| k.cross_section_mm2)),
             motor_current_a,
             loss_w,
         });
