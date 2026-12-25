@@ -13,7 +13,7 @@ use novo_drive::sizing::drive_design::{
     Catalogue, Decision, DesignError, DriveInput, DriveKind, ExternalKind, MotorData, Role,
     RuleSet, drive_design, external_design,
 };
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 /// The answers of one crane: wizard values plus the chosen motor of each motion.
 #[derive(Debug, Clone, Default)]
@@ -416,6 +416,30 @@ pub fn generate(
     let mut problems = Vec::new();
     let mut decisions = design(&instances, answers, rules, cat, &mut problems);
     decisions.extend(design_external(&instances, rules, cat, &mut problems));
+    // The supply side carries every motion of a crane at once.
+    let mut supply = Vec::new();
+    for crane in decisions.iter().map(|d| d.crane).collect::<BTreeSet<_>>() {
+        let settings: Vec<f64> = decisions
+            .iter()
+            .filter(|d| {
+                d.crane == crane && matches!(d.motion.as_str(), "bridge" | "crab" | "hoist")
+            })
+            .filter_map(|d| {
+                d.decision
+                    .get("protection_setting_a")
+                    .or_else(|| d.decision.get("feed_breaker_setting_a"))
+                    .and_then(|i| i.number)
+            })
+            .collect();
+        if !settings.is_empty() {
+            supply.push(MotionDecision {
+                crane,
+                motion: "supply".to_owned(),
+                decision: novo_drive::sizing::drive_design::supply_design(&settings, rules),
+            });
+        }
+    }
+    decisions.extend(supply);
     let (mut pages, report) =
         build_pages(set, profile, &instances).map_err(GenerateError::Build)?;
     annotate_external(&mut pages, &decisions);
