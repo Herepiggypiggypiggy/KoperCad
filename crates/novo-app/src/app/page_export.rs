@@ -44,12 +44,17 @@ impl NovoApp {
     /// The page on screen as it prints; a generated page can have more sheets.
     fn printed_page(&mut self) -> Result<Vec<DrawnSheet>, String> {
         let page = self.current_page.ok_or("Open a page first")?;
+        self.printed(PageSet::Pages(vec![page]))
+    }
+
+    /// The sheets of these pages as they print.
+    fn printed(&mut self, pages: PageSet) -> Result<Vec<DrawnSheet>, String> {
         // The look the person chose for the PDF; pages that go behind the drawing stay out.
         let mut choice = self.settings.pdf_choice.clone();
         choice.checks_appendix = false;
         choice.cabinet_picture = false;
         choice.review_notes = false;
-        let options = self.pdf_options_for(PageSet::Pages(vec![page]), &choice, None);
+        let options = self.pdf_options_for(pages, &choice, None);
         let project = self.machine().ok_or("Open a project first")?;
         let mut reports = novo_reports::LiveReports::standard();
         let art = self
@@ -71,9 +76,31 @@ impl NovoApp {
         self.export_page_picture_to(format, &dir, &stem)
     }
 
+    /// Writes every page into a folder `<project> pictures` beside the project file.
+    pub(super) fn export_all_pictures(&mut self, format: Format) -> Vec<PathBuf> {
+        let Some((dir, stem)) = self.export_place() else {
+            self.message(Level::Error, "Could not find the Documents folder");
+            return Vec::new();
+        };
+        let folder = dir.join(super::workshop::clean(&format!("{stem} pictures")));
+        let sheets = self.printed(PageSet::All);
+        self.write_pictures(format, sheets, &folder, &stem)
+    }
+
     pub(super) fn export_page_picture_to(
         &mut self,
         format: Format,
+        dir: &Path,
+        stem: &str,
+    ) -> Vec<PathBuf> {
+        let sheets = self.printed_page();
+        self.write_pictures(format, sheets, dir, stem)
+    }
+
+    fn write_pictures(
+        &mut self,
+        format: Format,
+        sheets: Result<Vec<DrawnSheet>, String>,
         dir: &Path,
         stem: &str,
     ) -> Vec<PathBuf> {
@@ -81,14 +108,14 @@ impl NovoApp {
             Format::Svg => ("export.svg", "SVG export failed"),
             Format::Png => ("export.png", "PNG export failed"),
         };
-        let sheets = match self.printed_page() {
+        let sheets = match sheets {
             Ok(sheets) => sheets,
             Err(e) => {
                 self.job_fail(job, title, Level::Error, e);
                 return Vec::new();
             }
         };
-        let mut written = Vec::new();
+        let mut written: Vec<PathBuf> = Vec::new();
         for sheet in &sheets {
             let name = novo_interop::bridge::page_file_name(stem, &sheet.name);
             let name = Path::new(name.trim_end_matches(".dxf"))
@@ -181,5 +208,16 @@ mod tests {
         let png = d.app.export_page_picture_to(Format::Png, &out, "Plant");
         let bytes = std::fs::read(&png[0]).unwrap();
         assert!(bytes.starts_with(b"\x89PNG"));
+        // Every page goes in a folder of its own beside the project file.
+        assert!(d.app.save_to(&dir.path().join("Plant.novo")));
+        d.app.run_command(&ctx, "page.new", None);
+        d.frame();
+        let pages = d.doc().project().pages().count();
+        let all = d.app.export_all_pictures(Format::Svg);
+        assert_eq!((pages, all.len()), (2, 2), "{all:?}");
+        assert!(
+            all.iter()
+                .all(|p| p.parent().unwrap().ends_with("Plant pictures"))
+        );
     }
 }
