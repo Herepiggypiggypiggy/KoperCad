@@ -45,6 +45,11 @@ pub(in crate::app) fn matches(problem: &Problem, query: &str) -> bool {
         .all(|word| text.contains(word))
 }
 
+/// Whether the problem is on the page shown. With no page, none is.
+pub(in crate::app) fn on_page(problem: &Problem, page: Option<PageId>) -> bool {
+    page.is_some() && problem.page == page
+}
+
 fn rank(severity: Severity) -> usize {
     match severity {
         Severity::Error => 0,
@@ -144,6 +149,15 @@ mod tests {
         assert!(matches(&p, ProblemKind::MissingPart.label()));
         assert!(matches(&p, ""));
         assert!(!matches(&p, "k1 breaker"));
+    }
+
+    #[test]
+    fn this_page_keeps_only_the_problems_of_the_page_shown() {
+        let p = problem(ProblemKind::OpenWire, Severity::Warning, 3, "open");
+        assert!(on_page(&p, p.page));
+        assert!(!on_page(&p, None));
+        let other = problem(ProblemKind::OpenWire, Severity::Warning, 4, "open");
+        assert!(!on_page(&p, other.page));
     }
 
     #[test]
