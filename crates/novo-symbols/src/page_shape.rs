@@ -48,6 +48,8 @@ pub enum ShapeKind {
     Line,
     Arrow,
     Ellipse,
+    /// A row of small arcs around something: what changed since a revision.
+    Cloud,
     /// A picture (a photo, a logo), its file in the [`PICTURE_KEY`] property.
     Picture,
     /// A table; its cells are the words of the text (see [`crate::page_table`]).
@@ -56,7 +58,13 @@ pub enum ShapeKind {
 
 impl ShapeKind {
     /// The kinds that are drawn with two clicks; a picture needs a file, a table its cells.
-    pub const ALL: [ShapeKind; 4] = [Self::Frame, Self::Line, Self::Arrow, Self::Ellipse];
+    pub const ALL: [ShapeKind; 5] = [
+        Self::Frame,
+        Self::Line,
+        Self::Arrow,
+        Self::Ellipse,
+        Self::Cloud,
+    ];
 
     pub fn label(self) -> &'static str {
         match self {
@@ -64,6 +72,7 @@ impl ShapeKind {
             Self::Line => "Line",
             Self::Arrow => "Arrow",
             Self::Ellipse => "Ellipse",
+            Self::Cloud => "Cloud",
             Self::Picture => "Picture",
             Self::Table => "Table",
         }
@@ -73,7 +82,7 @@ impl ShapeKind {
     pub fn encloses(self) -> bool {
         matches!(
             self,
-            Self::Frame | Self::Ellipse | Self::Picture | Self::Table
+            Self::Frame | Self::Ellipse | Self::Cloud | Self::Picture | Self::Table
         )
     }
 }
@@ -123,6 +132,33 @@ pub struct PageShape {
     /// The first row of a table holds the names of its columns.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub header: bool,
+}
+
+/// The width of one arc of a cloud, in mm. A side gets a whole number of arcs near it.
+const ARC_MM: f64 = 6.0;
+/// The most arcs along one side.
+const MOST_ARCS: f64 = 60.0;
+
+/// The outline of a cloud around the box from `lo` to `hi`: arcs side by side that bulge outward.
+fn cloud(lo: [f64; 2], hi: [f64; 2]) -> Vec<[f64; 2]> {
+    const STEPS: usize = 8;
+    let corners = [lo, [hi[0], lo[1]], hi, [lo[0], hi[1]], lo];
+    let mut out = vec![lo];
+    for side in corners.windows(2) {
+        let ([x, y], [to_x, to_y]) = (side[0], side[1]);
+        let (dx, dy) = (to_x - x, to_y - y);
+        let arcs = (dx.hypot(dy) / ARC_MM).round().clamp(1.0, MOST_ARCS);
+        for i in 0..arcs as usize {
+            for step in 1..=STEPS {
+                let turn = step as f64 / STEPS as f64 * std::f64::consts::PI;
+                let along = (i as f64 + (1.0 - turn.cos()) / 2.0) / arcs;
+                // A third of the width, to the left of the way round: outside.
+                let out_by = turn.sin() / arcs / 3.0;
+                out.push([x + dx * along + dy * out_by, y + dy * along - dx * out_by]);
+            }
+        }
+    }
+    out
 }
 
 fn default_width() -> f64 {
@@ -188,7 +224,7 @@ impl PageShape {
     pub fn caption(&self) -> Caption {
         let [x, y] = self.to;
         match self.kind {
-            ShapeKind::Frame | ShapeKind::Table => {
+            ShapeKind::Frame | ShapeKind::Cloud | ShapeKind::Table => {
                 Caption::Corner([x.min(0.0) + 1.5, y.min(0.0) + 1.5])
             }
             ShapeKind::Line | ShapeKind::Arrow => Caption::Above([x / 2.0, y / 2.0 - 1.0]),
@@ -204,6 +240,7 @@ impl PageShape {
             ShapeKind::Frame | ShapeKind::Picture | ShapeKind::Table => {
                 vec![[0.0, 0.0], [x, 0.0], [x, y], [0.0, y], [0.0, 0.0]]
             }
+            ShapeKind::Cloud => cloud([x.min(0.0), y.min(0.0)], [x.max(0.0), y.max(0.0)]),
             ShapeKind::Line | ShapeKind::Arrow => vec![[0.0, 0.0], [x, y]],
             ShapeKind::Ellipse => {
                 const STEPS: usize = 64;
@@ -357,6 +394,26 @@ mod tests {
         assert_eq!(parse_color(&color_text([205, 50, 5])), Some([205, 50, 5]));
         for bad in ["", "red", "#12", "#12345g", "#ééé"] {
             assert_eq!(parse_color(bad), None, "{bad}");
+        }
+    }
+
+    #[test]
+    fn a_cloud_goes_round_its_box_and_bulges_outward() {
+        for to in [[60.0, 40.0], [-60.0, 40.0], [60.0, -40.0]] {
+            let cloud = PageShape::new(ShapeKind::Cloud, to);
+            let line = cloud.outline();
+            let (first, last) = (line[0], line[line.len() - 1]);
+            assert!((first[0] - last[0]).abs() < 1e-6 && (first[1] - last[1]).abs() < 1e-6);
+            let (x, y): (f64, f64) = (to[0].min(0.0), to[1].min(0.0));
+            let inside = line.iter().any(|p| {
+                p[0] > x + 1e-6
+                    && p[0] < x + 60.0 - 1e-6
+                    && p[1] > y + 1e-6
+                    && p[1] < y + 40.0 - 1e-6
+            });
+            assert!(!inside, "no arc runs through what it goes round");
+            let least = line.iter().map(|p| p[1]).fold(f64::INFINITY, f64::min);
+            assert!((y - 2.5..y - 1.5).contains(&least), "{least}");
         }
     }
 }

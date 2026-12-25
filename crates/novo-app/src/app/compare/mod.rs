@@ -5,6 +5,8 @@
 //! project in another file (File > Revisions > Compare with another file). Read only; the comparison is
 //! `novo_revisions::compare`, the overlay `novo_canvas::model::overlay`.
 
+mod clouds;
+
 use eframe::egui;
 use novo_canvas::marks::{Mark, MarkKind};
 use novo_canvas::model::{OverlayColors, OverlayCount, item_id, overlay};
@@ -388,7 +390,12 @@ impl NovoApp {
             *rev != project.revision() || *f != win.from || *t != win.to
         });
         if stale {
-            let result = self.compared(&win, project);
+            let mut result = self.compared(&win, project);
+            // A cloud marks a change, it is none.
+            if let Ok(found) = &mut result {
+                let clouds = clouds::drawn(project);
+                found.rows.retain(|r| !clouds.contains(&r.id));
+            }
             win.shown = Some((project.revision(), win.from, win.to, result));
         }
         if let Some(d) = win.drawing.as_mut() {
@@ -412,6 +419,8 @@ impl NovoApp {
         let mut open = true;
         let mut jump: Option<PageId> = None;
         let mut restore: Option<(RevisionId, RestoreScope)> = None;
+        let has_clouds = !clouds::drawn(project).is_empty();
+        let (mut clouds, mut no_clouds) = (None, false);
         super::panel::dialog(ctx, "Compare revisions", [520.0, 480.0])
             .open(super::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
@@ -482,6 +491,26 @@ impl NovoApp {
                         }
                     });
                 }
+                if let (Side::Revision(id), Side::Now) = (win.from, win.to)
+                    && let Some((_, _, _, Ok(c))) = &win.shown
+                {
+                    ui.horizontal(|ui| {
+                        if ui
+                            .add_enabled(!c.is_empty(), egui::Button::new("Draw clouds"))
+                            .on_hover_text(
+                                "A red cloud on the pages round everything that changed, in the \
+                                 stead of earlier clouds. They print, and each can be moved or \
+                                 deleted. One undo step",
+                            )
+                            .clicked()
+                        {
+                            clouds = Some(id);
+                        }
+                        if has_clouds && ui.button("Remove clouds").clicked() {
+                            no_clouds = true;
+                        }
+                    });
+                }
                 ui.add_space(4.0);
                 let Some((_, _, _, result)) = &win.shown else {
                     return;
@@ -524,6 +553,18 @@ impl NovoApp {
                     }
                 }
             });
+        if let Some(id) = clouds
+            && let Some((_, _, _, Ok(c))) = &win.shown
+            && let Some(old) = self.backend.revision_snapshot(id)
+        {
+            let places = clouds::places(c, &old, project, library);
+            let index = project
+                .issued_revision(id)
+                .map_or(String::new(), |r| r.index.clone());
+            self.draw_clouds(&index, &places);
+        } else if no_clouds {
+            self.remove_clouds();
+        }
         if let Some(page) = jump
             && self
                 .backend
