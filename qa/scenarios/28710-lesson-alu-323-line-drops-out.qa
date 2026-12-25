@@ -86,6 +86,8 @@ wait 12
 wait 12
 shot 07-prove-after
 check_layout
+try click_text "Next"
+wait 12
 note step 8 report-back
 expect "Write the fault report"
 shot 08-report-back-card
