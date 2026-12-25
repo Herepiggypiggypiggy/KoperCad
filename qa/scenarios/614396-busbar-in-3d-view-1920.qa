@@ -18,7 +18,7 @@ wait 30
 shot busbar-in-3d
 check_layout
 # The pick is by pixel: the 3D scene has no named handle for an item.
-click 924 430
+click 1000 600
 wait 10
 shot busbar-picked
 expect "Busbar"

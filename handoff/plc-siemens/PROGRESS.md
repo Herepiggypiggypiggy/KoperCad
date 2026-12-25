@@ -53,3 +53,9 @@ Not covered: heights and depths were not re-read.
 15 Axioline F rows. phoenixcontact.com answers 403 to automated reading (not evaded); values come from Phoenix
 data sheets hosted by DigiKey and RS, linked per row. **Gaps:** almost all of the range (no Inline, no PLCnext
 controllers, most analog modules). A full set needs a person to download data sheets in a browser.
+
+## Size marks (2026-12-24, branch claude/part-size-source)
+Rows now carry `dimensions_source`; no mark shows "not confirmed". maker_datasheet: Beckhoff (all), and the
+six sizes a second reader checked (TM241CE40T, TM3AI4, TM262M25MESS8T, Phoenix 2688459/2688491/2688349).
+estimated: rows whose note already said so. Unmarked: the other Schneider, Phoenix and WAGO rows, and all Siemens
+rows (read by script from the Siemens sheets, not re-checked for size).
