@@ -184,6 +184,7 @@ impl Defect {
         match self {
             Defect::ConductorOpen { at }
             | Defect::EarthFault { at }
+            | Defect::EarthLeak { at, .. }
             | Defect::ShortTo { at, .. }
             | Defect::PlcOutputDead { at }
             | Defect::PlcOutputStuckOn { at }
