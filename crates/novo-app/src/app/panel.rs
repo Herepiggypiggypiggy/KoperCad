@@ -876,7 +876,9 @@ impl<'a> Dialog<'a> {
             order,
         } = self;
         let pane_id = self::id(&name);
-        if !floats
+        // A wide window that opens while a lesson runs docks beside the card too: floating, it
+        // covers the card or the drawing the step points at (Safety functions, Calculations).
+        if (!floats || super::panel_dock::lesson_card_shown(ctx))
             && super::panel_dock::dialogs_dock_by_default(ctx)
             && super::panel_dock::slot_of(ctx, &name).is_none()
             && !super::panel_dock::was_floated(ctx, &name)

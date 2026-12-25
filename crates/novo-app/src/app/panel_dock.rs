@@ -188,7 +188,7 @@ fn floated_lesson_id() -> egui::Id {
 }
 
 /// Whether the Learn card is docked and was drawn last pass: a lesson is running.
-fn lesson_card_shown(ctx: &egui::Context) -> bool {
+pub(super) fn lesson_card_shown(ctx: &egui::Context) -> bool {
     slot_of(ctx, "lesson_card")
         .is_some_and(|slot| shown_before(ctx, slot).iter().any(|n| n == "lesson_card"))
 }
