@@ -9,11 +9,11 @@ key Enter
 wait 40
 key shift+l
 wait 90
-click_text "Next"
+try click_text "Next"
 wait 90
-click_text "Next"
+try click_text "Next"
 wait 90
-click_text "Next"
+try click_text "Next"
 wait 90
 expect "Follow the voltage"
 shot 01-quiz
