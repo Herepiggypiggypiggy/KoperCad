@@ -85,6 +85,13 @@ fn the_pre_test_lesson_quotes_what_the_rehearsal_loses_and_holds() {
         pre.iter().all(|p| !p.is_problem()),
         "category 1 loses on one fault by design, so nothing is reported as a design problem"
     );
+    // The plan's header counts the same rows: a lost function is never "none would fail".
+    let summary = validation::pre_test_summary(&pre);
+    assert!(
+        summary.contains("the function (the category allows it)"),
+        "{summary}"
+    );
+    assert!(!summary.contains("none would fail"), "{summary}");
     assert!(validation::PRE_TEST_NOTE.contains("not a validation"));
 }
 

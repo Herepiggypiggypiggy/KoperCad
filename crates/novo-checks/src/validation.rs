@@ -581,6 +581,28 @@ impl PreTest {
     }
 }
 
+/// One line over a whole pre-test run, counted from the same results as the rows. A function
+/// that is lost is never summed up as fine, also where the category allows the loss.
+pub fn pre_test_summary(results: &[PreTest]) -> String {
+    let count = |f: fn(&PreTest) -> bool| results.iter().filter(|r| f(r)).count();
+    let failing = count(|r| matches!(r, PreTest::Lost(_)));
+    let allowed = count(|r| matches!(r, PreTest::LostAllowed(_)));
+    let mut parts = Vec::new();
+    if failing > 0 {
+        parts.push(format!("{failing} would fail"));
+    }
+    if allowed > 0 {
+        parts.push(format!(
+            "{allowed} lose{} the function (the category allows it)",
+            if allowed == 1 { "s" } else { "" }
+        ));
+    }
+    if parts.is_empty() {
+        parts.push("none would fail".to_owned());
+    }
+    parts.join(", ")
+}
+
 /// The tags of the motors of the drawing.
 fn motors(project: &Project) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
