@@ -1,0 +1,12 @@
+@title Build progress report counts the ticks of kitting and wiring
+@area Reports
+@sizes 1366x768 1920x1080
+open_starter_example
+wait 40
+click_text Reports
+wait 40
+click_text "Build progress"
+wait 40
+shot build-progress
+expect "Kitting: pick list"
+check_layout

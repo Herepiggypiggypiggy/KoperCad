@@ -189,7 +189,8 @@ fn xlsx_round_trips() {
             "Front matter",
             "Weight and lifting",
             "Cable entry schedule",
-            "Spare capacity"
+            "Spare capacity",
+            "Build progress"
         ]
     );
     // Cell by cell for the one-table sheets (a sheet with several sections

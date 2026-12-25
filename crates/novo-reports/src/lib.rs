@@ -79,6 +79,7 @@ mod assembly;
 pub mod autopilot;
 pub(crate) mod bench;
 mod bom;
+pub mod build_progress;
 pub mod commissioning;
 mod counts;
 mod cutlist;
@@ -209,6 +210,7 @@ pub fn standard_reports() -> Vec<Box<dyn Report>> {
         Box::new(weight::WeightSheet),
         Box::new(entry_schedule::EntrySchedule),
         Box::new(spare::SpareCapacity),
+        Box::new(build_progress::BuildProgress),
     ]
 }
 
