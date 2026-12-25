@@ -969,6 +969,18 @@ impl SchematicView {
         };
         let out = self.canvas.show(ui, scene.scene());
         self.band_count = out.band_count;
+        if out.fingers {
+            // Two fingers move the view: what one of them had begun is put
+            // back and nothing else here reads the pointer.
+            self.cancel_drags();
+            let ctx = ui.ctx().clone();
+            self.insert_popup(&ctx);
+            self.rename_popup(&ctx, document);
+            self.context_menu(&ctx, document);
+            let changes = self.apply_changes(document);
+            self.status = Some(self.editor.status(document, page));
+            return changes;
+        }
         let mut on_flag = false;
         // A wire or cable tool owns the click: a problem triangle drawn on a
         // pin ring must not swallow the click that starts or ends a wire.

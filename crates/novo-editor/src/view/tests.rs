@@ -1447,3 +1447,73 @@ fn a_connected_wire_flashes_once_where_it_ended() {
     assert_eq!(h.doc.project().wires().count(), 1);
     assert!(h.view.connect_flash.is_some(), "the finished wire flashes");
 }
+
+#[test]
+fn a_second_finger_puts_a_dragged_symbol_back() {
+    use egui::TouchPhase::{End, Start};
+    let mut h = Harness::new();
+    h.view.editor.auto_connect = false;
+    h.view.editor.begin_place("iec/coils/relay", None);
+    h.click(60.0, 60.0, egui::PointerButton::Primary);
+    h.view.editor.leave_tool();
+    let at = |h: &Harness| h.doc.project().symbols().next().unwrap().placement.origin;
+    let before = at(&h);
+    let (a1, a2) = (pin_at(&h.doc, before, "A1"), pin_at(&h.doc, before, "A2"));
+    let (tol, zoom) = (
+        h.view
+            .canvas
+            .viewport
+            .screen_to_world_len(h.view.canvas.pick_tolerance),
+        h.view.canvas.viewport.zoom,
+    );
+    let scene = h.view.scene.as_ref().unwrap().scene();
+    let mid = (0..200)
+        .map(|i| {
+            (
+                a1.x - 20.0 + f64::from(i % 20) * 2.0,
+                a1.y + f64::from(i / 20) * 1.6,
+            )
+        })
+        .find(|&(x, y)| {
+            let far = |p: Point| (p.x - x).hypot(p.y - y) * f64::from(zoom) > 12.0;
+            far(a1)
+                && far(a2)
+                && scene
+                    .pick(Vec2::new(x as f32, y as f32), tol, zoom)
+                    .is_some()
+        })
+        .expect("a pickable body point");
+    let a = h.screen(mid.0, mid.1);
+    let b = h.screen(mid.0 + 40.0, mid.1 + 20.0);
+    let finger = |id, phase, pos| egui::Event::Touch {
+        device_id: egui::TouchDeviceId(1),
+        id: egui::TouchId(id),
+        phase,
+        pos,
+        force: None,
+    };
+    let button = |pos, pressed| egui::Event::PointerButton {
+        pos,
+        button: egui::PointerButton::Primary,
+        pressed,
+        modifiers: Modifiers::NONE,
+    };
+    h.frame(vec![
+        finger(1, Start, a),
+        egui::Event::PointerMoved(a),
+        button(a, true),
+    ]);
+    h.frame(vec![egui::Event::PointerMoved(a.lerp(b, 0.5))]);
+    h.frame(vec![egui::Event::PointerMoved(b)]);
+    assert!(h.view.editor.tool_active(), "the symbol is in hand");
+    h.frame(vec![finger(2, Start, a + egui::vec2(200.0, 0.0))]);
+    assert!(!h.view.editor.tool_active());
+    h.frame(vec![finger(2, End, a + egui::vec2(200.0, 0.0))]);
+    h.frame(vec![
+        finger(1, End, b),
+        button(b, false),
+        egui::Event::PointerGone,
+    ]);
+    h.frame(Vec::new());
+    assert_eq!(at(&h), before);
+}

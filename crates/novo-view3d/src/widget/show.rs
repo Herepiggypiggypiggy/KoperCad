@@ -86,6 +86,20 @@ impl View3d {
             (touch_pan, zoom, hover_pos),
         );
 
+        // A second finger on the view ends what the first had begun, until
+        // every finger has lifted.
+        let any = ctx.input(|i| i.any_touches());
+        self.two_fingers |= pinch.is_some();
+        let gesture = self.two_fingers;
+        self.two_fingers &= any;
+        if gesture {
+            self.marquee_from = None;
+            self.item_grab = None;
+            self.cube_drag = false;
+            self.orbited = false;
+            self.inertia.stop();
+        }
+
         let c = Input {
             ctx: &ctx,
             response: &response,
@@ -106,14 +120,18 @@ impl View3d {
             zoom,
             pinching: pinch.is_some(),
         };
-        self.start_drag(&c);
-        self.orbit_and_pan(&c);
+        if !gesture {
+            self.start_drag(&c);
+            self.orbit_and_pan(&c);
+        }
         self.trackpad_pan(&c);
         let scroll = self.wheel(&c, scroll);
         self.zoom_at_pointer(&c, scroll);
-        self.marquee_and_grab(ui, &c, &mut out);
-        self.hover(&c, &mut out);
-        self.clicks(&c, &mut out);
+        if !gesture {
+            self.marquee_and_grab(ui, &c, &mut out);
+            self.hover(&c, &mut out);
+            self.clicks(&c, &mut out);
+        }
         self.keys(&c);
         self.finish(ui, &c, library, (before, bounds, scroll), &mut out);
         out

@@ -2280,6 +2280,15 @@ impl NovoApp {
                         self.cabinet.view.show(ui, self.cabinet.scene.scene())
                     })
                     .inner;
+                if out.fingers {
+                    // Two fingers move the view: what one of them had picked
+                    // up is put back.
+                    self.cabinet.drag = None;
+                    self.cabinet.ghost = None;
+                    self.cabinet.rails.drag = None;
+                    self.cabinet.rails.resize = None;
+                    self.cabinet.entries.drag = None;
+                }
                 cabinet_bar::note_rect_in(ui, "cabinet.canvas", "Plate", out.response.rect, false);
                 if self.cabinet.heat.on
                     && !has_plan
@@ -2530,8 +2539,9 @@ impl NovoApp {
                     if let Some(tip) = opening_tip {
                         out.response.clone().on_hover_text(tip);
                     }
-                    if let Some(a) =
-                        self::entries::plate(&mut self.cabinet, ui, &out.response, project, s)
+                    if !out.fingers
+                        && let Some(a) =
+                            self::entries::plate(&mut self.cabinet, ui, &out.response, project, s)
                     {
                         ask = Some(a);
                     }
@@ -2842,6 +2852,7 @@ impl NovoApp {
                     // device would jump past the pointer.
                     if (out.response.drag_started_by(egui::PointerButton::Primary) || short_drag)
                         && self.cabinet.drag.is_none()
+                        && !out.fingers
                         && let Some(press) = press
                     {
                         let rect = out.response.rect;
@@ -2994,6 +3005,7 @@ impl NovoApp {
                             ui.ctx().set_cursor_icon(egui::CursorIcon::Grab);
                         }
                         if out.response.clicked_by(egui::PointerButton::Primary)
+                            && !out.fingers
                             && let Some(p) = out.response.interact_pointer_pos()
                         {
                             let w = to_world(p);
@@ -3028,6 +3040,7 @@ impl NovoApp {
                             }
                         }
                         if self.cabinet.drag.is_none()
+                            && !out.fingers
                             && out.response.drag_started_by(egui::PointerButton::Primary)
                             && let Some(press) = press
                         {

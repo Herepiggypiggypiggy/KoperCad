@@ -304,6 +304,9 @@ pub struct CanvasView {
     /// What the box being dragged would select now (see `CanvasOutput`).
     band_ids: Vec<ItemId>,
     right_drag: Option<RightDrag>,
+    /// A second finger joined: nothing is clicked, boxed or dragged until
+    /// every finger has lifted.
+    two_fingers: bool,
     fit_pending: Option<Fit>,
     /// A remembered view to show on the next frame instead of a fit.
     view_pending: Option<(Vec2, f32)>,
@@ -385,6 +388,10 @@ pub struct CanvasOutput {
     /// on this rather than `response.secondary_clicked()`, whose click
     /// distance differs from the pan threshold.
     pub context_click: Option<Snapped>,
+    /// A two-finger gesture is on, or a finger of one is still down. Clicks
+    /// and the box select are already left out; an editor drops the drags it
+    /// has of its own and ignores the response until this clears.
+    pub fingers: bool,
     /// What a built-in Escape press did (see [`Interaction::escape_on_hover`]).
     pub escape: Option<EscapeOutcome>,
     /// Marks (indices into `CanvasView::marks.list`) under the cursor's
@@ -536,6 +543,7 @@ impl CanvasView {
             band: None,
             band_ids: Vec::new(),
             right_drag: None,
+            two_fingers: false,
             fit_pending: Some(Fit::Content),
             view_pending: None,
             fit_reserve_bottom: 0.0,
@@ -1004,6 +1012,12 @@ impl CanvasView {
         let to_local = |p: egui::Pos2| Vec2::new(p.x - rect.min.x, p.y - rect.min.y);
         let hover_local = response.hover_pos().map(to_local);
         let context_click = self.handle_navigation(ui, &response, hover_local, scene);
+        let fingers = self.two_finger_latch(ui, &response);
+        if fingers {
+            self.band = None;
+            self.right_drag = None;
+        }
+        let context_click = context_click && !fingers;
 
         let tol = self.viewport.screen_to_world_len(self.pick_tolerance);
         let cursor_raw = hover_local.map(|p| self.viewport.screen_to_world(p));
@@ -1024,10 +1038,10 @@ impl CanvasView {
         let (shift, command) = ui.ctx().input(|i| (i.modifiers.shift, i.modifiers.command));
         let op = SelectOp::from_modifiers(shift, command);
 
-        if response.double_clicked_by(egui::PointerButton::Primary) {
+        if response.double_clicked_by(egui::PointerButton::Primary) && !fingers {
             double_clicked = cursor;
         }
-        if response.clicked_by(egui::PointerButton::Primary) {
+        if response.clicked_by(egui::PointerButton::Primary) && !fingers {
             clicked = cursor;
             clicked_hit = cursor_raw.and_then(|w| scene.pick(w, tol, self.viewport.zoom));
             if self.interaction.select
@@ -1046,7 +1060,7 @@ impl CanvasView {
             }
         }
 
-        if self.interaction.select {
+        if self.interaction.select && !fingers {
             if response.drag_started_by(egui::PointerButton::Primary) {
                 let origin = ui.ctx().input(|i| i.pointer.press_origin()).map(to_local);
                 if let Some(o) = origin {
@@ -1128,11 +1142,27 @@ impl CanvasView {
             clicked,
             clicked_hit,
             double_clicked,
+            fingers,
             context_click: context_click.then_some(cursor).flatten(),
             escape,
             hovered_marks,
             band_count: self.band.map(|_| self.band_ids.len()),
         }
+    }
+
+    /// Whether a two-finger gesture that began on the canvas is under way,
+    /// true up to and including the frame its last finger lifts.
+    fn two_finger_latch(&mut self, ui: &egui::Ui, response: &egui::Response) -> bool {
+        let (fingers, any) = ui.input(|i| (i.multi_touch(), i.any_touches()));
+        if fingers.is_some_and(|t| {
+            response.rect.contains(t.start_pos)
+                && ui.ctx().layer_id_at(t.start_pos) == Some(response.layer_id)
+        }) {
+            self.two_fingers = true;
+        }
+        let gesture = self.two_fingers;
+        self.two_fingers &= any;
+        gesture
     }
 
     fn handle_navigation(
@@ -2273,6 +2303,88 @@ mod tests {
         assert!((view.viewport.zoom - zoom).abs() < 1e-3);
         let by = (center - view.viewport.center) * zoom;
         assert!((by - Vec2::new(40.0, 20.0)).length() < 1.0, "{by}");
+    }
+
+    #[test]
+    fn a_second_finger_cancels_the_box_and_the_click_until_all_lift() {
+        use egui::TouchPhase::{End, Move, Start};
+        let (ctx, mut view, scene) = setup();
+        let p = view.viewport.world_to_screen(Vec2::new(50.0, 0.0));
+        let (x, y) = (p.x, p.y);
+        // A press on the item, then a second finger: the release is no click.
+        let first = vec![finger(1, Start, x, y), moved(x, y), left(x, y, true)];
+        frame_at(&ctx, &mut view, &scene, 1.0, first);
+        frame_at(
+            &ctx,
+            &mut view,
+            &scene,
+            1.05,
+            vec![finger(2, Start, x + 100.0, y)],
+        );
+        frame_at(
+            &ctx,
+            &mut view,
+            &scene,
+            1.1,
+            vec![finger(2, End, x + 100.0, y)],
+        );
+        let up = vec![
+            finger(1, End, x, y),
+            left(x, y, false),
+            egui::Event::PointerGone,
+        ];
+        assert_eq!(frame_at(&ctx, &mut view, &scene, 1.15, up), (false, false));
+        assert!(view.selection.is_empty());
+        // A box being dragged goes when the second finger lands.
+        let first = vec![
+            finger(3, Start, 100.0, 100.0),
+            moved(100.0, 100.0),
+            left(100.0, 100.0, true),
+        ];
+        frame_at(&ctx, &mut view, &scene, 2.0, first);
+        frame_at(
+            &ctx,
+            &mut view,
+            &scene,
+            2.05,
+            vec![finger(3, Move, 200.0, 180.0), moved(200.0, 180.0)],
+        );
+        assert!(view.band.is_some());
+        frame_at(
+            &ctx,
+            &mut view,
+            &scene,
+            2.1,
+            vec![finger(4, Start, 500.0, 300.0)],
+        );
+        assert!(view.band.is_none());
+        frame_at(
+            &ctx,
+            &mut view,
+            &scene,
+            2.15,
+            vec![finger(4, End, 500.0, 300.0)],
+        );
+        frame_at(
+            &ctx,
+            &mut view,
+            &scene,
+            2.2,
+            vec![finger(3, Move, 600.0, 500.0), moved(600.0, 500.0)],
+        );
+        assert!(view.band.is_none(), "one finger left does not start again");
+        let up = vec![
+            finger(3, End, 600.0, 500.0),
+            left(600.0, 500.0, false),
+            egui::Event::PointerGone,
+        ];
+        frame_at(&ctx, &mut view, &scene, 2.25, up);
+        // With all fingers gone, a tap selects again.
+        let p = view.viewport.world_to_screen(Vec2::new(50.0, 0.0));
+        let tap = vec![moved(p.x, p.y), left(p.x, p.y, true)];
+        frame_at(&ctx, &mut view, &scene, 3.0, tap);
+        frame_at(&ctx, &mut view, &scene, 3.05, vec![left(p.x, p.y, false)]);
+        assert_eq!(view.selection.ids(), &[ItemId(1)]);
     }
 
     #[test]

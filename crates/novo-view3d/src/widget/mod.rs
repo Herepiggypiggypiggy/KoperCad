@@ -70,6 +70,8 @@ pub struct View3d {
     wheel_pending: f32,
     last_activity: f64,
     marquee_from: Option<Pos2>,
+    /// Two fingers touched the view and some finger is still down.
+    two_fingers: bool,
     /// Dragging a device, rail or duct moves it instead of drawing a marquee.
     pub drag_items: bool,
     /// The item under the press of the current left drag, and the plate point
@@ -111,6 +113,7 @@ impl View3d {
             wheel_pending: 0.0,
             last_activity: f64::NEG_INFINITY,
             marquee_from: None,
+            two_fingers: false,
             drag_items: false,
             item_grab: None,
             alt_cycle: None,
