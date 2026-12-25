@@ -553,6 +553,11 @@ pub const TABLE: &[Presentation] = &[
     row("edit.parallel", p(icons::GIT_BRANCH), "Parallel contact"),
     row("wire.swap_ends", p(icons::SWAP), "Swap connections"),
     row(
+        "edit.flip_contact",
+        p(icons::ARROWS_LEFT_RIGHT),
+        "Make or break",
+    ),
+    row(
         "edit.contact",
         p(icons::ARROWS_LEFT_RIGHT),
         "Another contact",

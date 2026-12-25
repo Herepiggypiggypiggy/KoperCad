@@ -275,6 +275,22 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
     ),
     verb(
         cmd(
+            "edit.flip_contact",
+            "Make or break contact",
+            "Edit",
+            &[
+                "normally open",
+                "normally closed",
+                "NO NC",
+                "invert contact",
+                "toggle contact",
+            ],
+            Needs::Selection,
+        ),
+        &["make or break contact"],
+    ),
+    verb(
+        cmd(
             "edit.contact",
             "Another contact...",
             "Edit",
