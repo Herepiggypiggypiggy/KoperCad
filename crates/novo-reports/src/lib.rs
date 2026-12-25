@@ -100,6 +100,7 @@ mod lengths;
 pub mod lineup_docs;
 pub mod pump_docs;
 pub mod snapshot;
+pub mod weight;
 pub use lengths::RunPath;
 pub mod assembly_doc;
 mod order;
@@ -203,6 +204,7 @@ pub fn standard_reports() -> Vec<Box<dyn Report>> {
         Box::new(SingleLineDiagram),
         Box::new(FrontMatter),
         Box::new(query::SavedQueries),
+        Box::new(weight::WeightSheet),
     ]
 }
 

@@ -186,7 +186,8 @@ fn xlsx_round_trips() {
             "Plug connection list",
             "Labels",
             "Single-line diagram",
-            "Front matter"
+            "Front matter",
+            "Weight and lifting"
         ]
     );
     // Cell by cell for the one-table sheets (a sheet with several sections
