@@ -62,10 +62,10 @@ id = "try"
 title = "Try the circuit"
 title_nl = "Probeer het schema"
 text = """
-Press start (**-S1**) and watch the coil **-K1**. Then look at the colours of the control conductors. The Hold to press buttons on the Live potentials card work too; if the card is folded, click its title.
+The control breaker **-F3** may trip as soon as the live view runs: read the message about it. Press start (**-S1**) and watch the coil **-K1**, then look at the colours of the control conductors. The Hold to press buttons on the Live potentials card work too; if the card is folded, click its title.
 """
 text_nl = """
-Druk op start (**-S1**) en kijk naar de spoel **-K1**. Kijk daarna naar de kleuren van de stuurgeleiders. De knoppen Hold to press op de kaart Live potentials werken ook; is de kaart dichtgevouwen, klik dan op de titel.
+De stuurautomaat **-F3** kan al uitschakelen zodra de live weergave loopt: lees de melding daarover. Druk op start (**-S1**) en kijk naar de spoel **-K1**, en daarna naar de kleuren van de stuurgeleiders. De knoppen Hold to press op de kaart Live potentials werken ook; is de kaart dichtgevouwen, klik dan op de titel.
 """
 
 [[step]]
@@ -73,10 +73,10 @@ id = "kind"
 title = "What kind of fault is it?"
 title_nl = "Wat voor soort fout is het?"
 text = """
-The coil gets no voltage although stop is closed and start is pressed. Decide what kind of fault fits, before you look for the device.
+The coil gets no voltage although stop is closed and start is pressed, and **-F3** has tripped on a short circuit. Decide what kind of fault fits, before you look for the device.
 """
 text_nl = """
-De spoel krijgt geen spanning terwijl stop gesloten is en start is ingedrukt. Bepaal welk soort fout past, voordat je het apparaat zoekt.
+De spoel krijgt geen spanning terwijl stop gesloten is en start is ingedrukt, en **-F3** is uitgeschakeld op een kortsluiting. Bepaal welk soort fout past, voordat je het apparaat zoekt.
 """
 how = ["Pick the option that fits what you saw."]
 how_nl = ["Kies de optie die past bij wat je zag."]
@@ -87,8 +87,8 @@ solve = [ { choose = 0 } ]
 options = ["A live conductor touches protective earth", "The coil winding is open or its wiring is cut", "A contact is welded closed", "The overload relay has tripped"]
 options_nl = ["Een spanningvoerende geleider raakt beschermingsaarde", "De spoelwikkeling is onderbroken of de bedrading is stuk", "Een contact is vastgelast", "Het overstroomrelais is uitgeschakeld"]
 answer = 0
-why = "The coil and its contacts are fine and no overload has tripped. The live conductor between the stop and start buttons is tied to protective earth, so no voltage is left for the coil."
-why_nl = "De spoel en zijn contacten zijn in orde en geen overstroomrelais is uitgeschakeld. De spanningvoerende geleider tussen de stop- en startknop zit vast aan beschermingsaarde, dus er blijft geen spanning over voor de spoel."
+why = "The coil and its contacts are fine and the overload relay has not tripped. The live conductor between the stop and start buttons is tied to protective earth, so the control breaker -F3 trips on the short circuit and no voltage is left for the coil."
+why_nl = "De spoel en zijn contacten zijn in orde en het overstroomrelais is niet uitgeschakeld. De spanningvoerende geleider tussen de stop- en startknop zit vast aan beschermingsaarde, dus de stuurautomaat -F3 schakelt uit op de kortsluiting en er blijft geen spanning over voor de spoel."
 
 [[step]]
 id = "find"

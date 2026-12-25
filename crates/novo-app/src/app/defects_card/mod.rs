@@ -71,6 +71,9 @@ pub(crate) struct DefectsLive {
     /// Where the Walk-throughs part was drawn.
     pub(super) walk_top: f32,
     recordings: u32,
+    /// Names of the walk-throughs run since this card was made: a lesson step ticks when every
+    /// kept one has been run.
+    ran: std::collections::BTreeSet<String>,
 }
 
 /// A recording in progress.
@@ -662,7 +665,11 @@ impl NovoApp {
                     if let Some(doc) = self.backend.document() {
                         let defects = &mut self.wb.live.defects;
                         if let Some(w) = defects.walk.get(index) {
+                            defects.ran.insert(w.name.clone());
                             defects.report = Some(run_walkthrough(doc.project(), w));
+                        }
+                        if defects.walk.iter().all(|w| defects.ran.contains(&w.name)) {
+                            self.learn_signal("walkthroughs_all_run");
                         }
                     }
                 }
@@ -677,6 +684,7 @@ impl NovoApp {
                 CardAction::Record => {
                     let poles = self.wb.live.poles.clone();
                     self.wb.live.defects.start_recording(&poles);
+                    self.learn_signal("walkthrough_recording");
                 }
                 CardAction::Import => self.walkthrough_import(),
                 CardAction::StopRecord => self.keep_walkthrough(),
