@@ -20,6 +20,9 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `bench.tab.kitting`: {ui:bench.tab.kitting} shows **Kitting tab**
 - `bench.tab.labels`: {ui:bench.tab.labels} shows **Labels tab**
 - `bench.window`: {ui:bench.window} shows **Bench output**
+- `booster.air`: {ui:booster.air} shows **Air in the vessel**
+- `booster.inlet`: {ui:booster.inlet} shows **Water at the inlet**
+- `booster.time`: {ui:booster.time} shows **10×**
 - `build.done`: {ui:build.done} shows **Done button**
 - `build.problem`: {ui:build.problem} shows **Problem button**
 - `build.raise`: {ui:build.raise} shows **Raise problem button**
@@ -99,6 +102,8 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `commissioning.test_record`: {ui:commissioning.test_record} shows **Record button**
 - `commissioning.who`: {ui:commissioning.who} shows **By menu**
 - `commissioning.who_name`: {ui:commissioning.who_name} shows **Name box in the By menu**
+- `cooling.fan`: {ui:cooling.fan} shows **Tower fan**
+- `cooling.time`: {ui:cooling.time} shows **10×**
 - `defects.device`: {ui:defects.device} shows **Defect device**
 - `defects.guess`: {ui:defects.guess} shows **Faulty device**
 - `defects.inject`: {ui:defects.inject} shows **Inject defect**
@@ -235,6 +240,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `protection.tab.selectivity`: {ui:protection.tab.selectivity} shows **Selectivity tab**
 - `pump_curves.add`: {ui:pump_curves.add} shows **Add point**
 - `pump_curves.use`: {ui:pump_curves.use} shows **Use these points**
+- `pump_pit.time`: {ui:pump_pit.time} shows **10×**
 - `renumber.devices_apply`: {ui:renumber.devices_apply} shows **Renumber button**
 - `renumber.devices_window`: {ui:renumber.devices_window} shows **Renumber devices window**
 - `review.add`: {ui:review.add} shows **Add finding**
@@ -329,6 +335,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `standards.save_pdf`: {ui:standards.save_pdf} shows **Save report as PDF**
 - `standards.ul508a`: {ui:standards.ul508a} shows **UL 508A tick**
 - `start.learn`: {ui:start.learn} shows **Learn**
+- `station_tests.run`: {ui:station_tests.run} shows **Try them on the drawing**
 - `switcher.cabinet`: {ui:switcher.cabinet} shows **Cabinet chip**
 - `switcher.commissioning`: {ui:switcher.commissioning} shows **Commissioning chip**
 - `switcher.learn`: {ui:switcher.learn} shows **Learn chip**
