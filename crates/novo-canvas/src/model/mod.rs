@@ -39,6 +39,7 @@ mod scene;
 mod sheet;
 mod strips;
 mod style;
+mod wire_text;
 mod wires;
 
 pub use demo::*;
@@ -53,6 +54,7 @@ pub use scene::*;
 pub use sheet::*;
 use strips::*;
 pub use style::*;
+pub use wire_text::*;
 use wires::*;
 
 /// The symbol that carries the bridge dot.

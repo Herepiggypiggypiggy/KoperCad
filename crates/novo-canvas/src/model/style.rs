@@ -243,6 +243,8 @@ pub struct ModelStyle {
     /// Whether a device with a part writes it next to its tag when it has no
     /// choice of its own (`show_part` on the device); Preferences sets it.
     pub part_numbers_default: bool,
+    /// A wire may be drawn in its own colour when the project asks for it; off on black paper.
+    pub wire_colors: bool,
 }
 
 impl Default for ModelStyle {
@@ -280,6 +282,7 @@ impl Default for ModelStyle {
             note_dim_color: Color::rgb(150, 160, 175),
             note_fade_alpha: 70,
             part_numbers_default: true,
+            wire_colors: true,
         }
     }
 }

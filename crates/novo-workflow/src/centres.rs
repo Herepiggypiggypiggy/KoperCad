@@ -188,6 +188,7 @@ pub const PROJECT_SECTIONS: &[Section] = &[
             "project.standard",
             "project.rules",
             "project.title_block",
+            "project.wire_texts",
             "project.languages",
         ],
     },
@@ -515,6 +516,7 @@ pub fn describe(id: &str) -> &'static str {
         "project.title_block" => {
             "What stands in the corner of every page: a template, or your own."
         }
+        "project.wire_texts" => "Cross-section and colour beside the wire number.",
         "project.languages" => "The languages of the reports, and of the texts in the drawings.",
         "check.assembly" => "Rating plate, design and routine verification (IEC 61439).",
         "project.options" => "Machine options and variants, and what each one draws.",
@@ -623,7 +625,7 @@ mod tests {
             assert_eq!(Centre::of(id), Some(Centre::Project), "{id}");
             assert!(replaces_menu_row(id), "{id}");
         }
-        assert_eq!(seen.len(), 8);
+        assert_eq!(seen.len(), 9);
         for id in ["project.variant", "project.option", "project.tie"] {
             assert!(!seen.contains(id), "{id} takes a name, it is not a tile");
         }
