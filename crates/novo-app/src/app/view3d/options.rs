@@ -592,7 +592,7 @@ mod tests {
             assert_eq!(ViewOption::from_command(s.command), Some(s.option));
         }
         // Every variant is in the table once.
-        assert_eq!(ALL.len(), 25);
+        assert_eq!(ALL.len(), 26);
     }
 
     #[test]

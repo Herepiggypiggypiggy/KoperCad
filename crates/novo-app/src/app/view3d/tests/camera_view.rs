@@ -226,3 +226,41 @@ fn the_trackpad_choice_in_the_settings_reaches_the_3d_view() {
     assert!(d.app.view3d.view.state.display.trackpad_pans);
     assert!(d.app.settings.trackpad_pans, "the frame keeps the choice");
 }
+
+#[test]
+fn the_explode_command_pulls_the_scene_apart_in_z_and_back_again() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = drive_with_cabinet(dir.path());
+    let ctx = d.ctx.clone();
+    d.frame();
+    let device_z = |d: &Drive| -> Vec<f32> {
+        scene(d)
+            .items
+            .iter()
+            .filter(|i| i.id.kind == ItemKind::Device)
+            .map(|i| i.pose.translation.z)
+            .collect()
+    };
+    let before = device_z(&d);
+    assert!(!before.is_empty(), "the fixture has devices");
+    assert!(d.app.view3d.controls.explode.is_none());
+    d.app.run_command(&ctx, "view.3d_explode", None);
+    assert!(d.app.view3d.controls.explode.is_some());
+    d.frame();
+    d.frame();
+    let after = device_z(&d);
+    assert_eq!(before.len(), after.len());
+    assert!(
+        before.iter().zip(&after).all(|(b, a)| a > b),
+        "every device stands further out: {before:?} to {after:?}"
+    );
+    d.app.run_command(&ctx, "view.3d_explode", None);
+    assert!(d.app.view3d.controls.explode.is_none());
+    d.frame();
+    d.frame();
+    assert_eq!(
+        device_z(&d),
+        before,
+        "switching it off puts everything back"
+    );
+}
