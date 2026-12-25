@@ -39,6 +39,7 @@ mod bulk;
 mod bundle;
 mod cadmatch;
 mod catalog;
+mod compare;
 mod csv;
 pub mod custom_device;
 mod dataportal;
@@ -103,6 +104,7 @@ pub use catalog::{
     CATALOG_FORMAT_VERSION, Catalog, CatalogError, CatalogPart, Dimensions, MergePreview, PartKey,
     catalog_saves, keys, user_catalog_path,
 };
+pub use compare::{CompareRow, compare_parts};
 pub use csv::{
     Column, DelimitedRow, ImportError, ImportReport, ParseError, column_for, import_catalog,
     parse_delimited,

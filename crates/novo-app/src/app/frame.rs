@@ -443,6 +443,7 @@ impl NovoApp {
         self.custom_device_window(&ctx);
         self.terminal_config_window(&ctx);
         self.device_table_window(&ctx);
+        self.parts_compare_window(&ctx);
         self.options_window(&ctx);
         self.generate_window(&ctx);
         self.place_list_window(&ctx);

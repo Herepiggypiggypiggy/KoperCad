@@ -317,6 +317,11 @@ pub(super) const ENTRIES: &[Aliases] = &[
         &["opruimen", "ongebruikt", "artikelen opruimen"],
     ),
     nl(
+        "parts.compare",
+        &["onderdelen vergelijken"],
+        &["naast elkaar", "verschillen", "alternatief"],
+    ),
+    nl(
         "parts.table",
         &["apparatentabel"],
         &["tabel", "excel", "spreadsheet", "apparaten"],

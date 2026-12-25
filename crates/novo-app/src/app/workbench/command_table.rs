@@ -316,6 +316,7 @@ pub(in crate::app) const APP_COMMANDS: &[&str] = &[
     "parts.describe",
     "parts.remove_unused",
     "parts.table",
+    "parts.compare",
     "project.standard",
     "project.rules",
     "edit.renumber",
