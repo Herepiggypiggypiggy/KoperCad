@@ -230,6 +230,10 @@ const REGROUPED: &[(&str, MenuPlace)] = &[
 /// Commands that are a key or a pointer gesture and have no menu row.
 const PALETTE_ONLY: &[(&str, &str)] = &[
     (
+        "report.spare",
+        "the Reports workspace lists it beside the cut list and the command field finds it; the Reports menu is at its row ceiling",
+    ),
+    (
         "part.numbers_show",
         "the Inspector Part row switch, Preferences > Part numbers on the drawing and the command field; the menus are at their row ceiling",
     ),

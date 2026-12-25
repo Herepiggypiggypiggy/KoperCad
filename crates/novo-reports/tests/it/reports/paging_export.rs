@@ -186,6 +186,7 @@ fn xlsx_round_trips() {
             "Plug connection list",
             "Labels",
             "Single-line diagram",
+            "Spare space",
             "Front matter"
         ]
     );

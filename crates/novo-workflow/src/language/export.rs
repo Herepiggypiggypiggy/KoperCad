@@ -346,6 +346,7 @@ pub(super) const ENTRIES: &[Aliases] = &[
     ),
     nl("report.cables", &["kabellijst"], &["kabels"]),
     nl("report.cutlist", &["zaaglijst"], &["afkortlijst"]),
+    nl("report.spare", &["vrije ruimte"], &["reserve"]),
     nl("report.labels", &["labels", "etiketten"], &["markeringen"]),
     nl("report.wirecut", &["afkortlijst draden"], &["kabelmachine"]),
     nl(

@@ -429,6 +429,16 @@ pub fn wire_cut_jobs_with(project: &Project, standard: &FerruleStandard) -> Vec<
     project.derived(|p| produce_cached(p, standard)).0.clone()
 }
 
+/// The fill of every duct of every cabinet, from the shared routing result.
+pub(crate) fn duct_fills(project: &Project) -> Vec<(StructureId, novo_routing::DuctFill)> {
+    project
+        .derived(|p| produce_cached(p, &FerruleStandard::of(p)))
+        .1
+        .iter()
+        .flat_map(|(id, plan)| plan.fill.iter().map(|f| (*id, f.clone())))
+        .collect()
+}
+
 /// How much cross-section each duct of the project allows its wires (duct
 /// area times the fill limit, mm2), as the routing of the wire list found it.
 /// A duct without a size is `0.0`. Shares the routing of [`wire_cut_jobs`],

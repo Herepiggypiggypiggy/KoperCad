@@ -348,6 +348,7 @@ CommandInfo { id: "report.terminals", label: "Terminal diagram", group: "View", 
 CommandInfo { id: "report.distribution", label: "Terminal distribution", group: "View", keywords: ["alternate view", "power distribution", "potentials", "free positions", "blocks", "combs"], verbs: ["terminal distribution"], arguments: [], needs: Project }
 CommandInfo { id: "report.cables", label: "Cable diagram", group: "View", keywords: ["cable list", "cable schedule", "cores"], verbs: ["cable diagram"], arguments: [], needs: Project }
 CommandInfo { id: "report.cutlist", label: "Cut list", group: "View", keywords: ["wire by the metre", "cut length", "wire lengths", "sleeves"], verbs: ["cut list"], arguments: [], needs: Project }
+CommandInfo { id: "report.spare", label: "Spare space", group: "View", keywords: ["free rail length", "duct fill", "reserve", "room left"], verbs: ["spare space"], arguments: [], needs: Project }
 CommandInfo { id: "report.labels", label: "Labels", group: "View", keywords: ["label printer", "wire labels", "terminal labels"], verbs: ["labels"], arguments: [], needs: Project }
 CommandInfo { id: "report.wirecut", label: "Wire production", group: "View", keywords: ["wire cut list", "machine job", "wire machine", "cut and strip"], verbs: ["wire cut report"], arguments: [], needs: Project }
 CommandInfo { id: "report.io", label: "I/O list", group: "View", keywords: ["plc", "inputs", "outputs", "addresses", "address style", "siemens", "rockwell"], verbs: ["io list", "i/o list"], arguments: [], needs: Project }
@@ -854,6 +855,7 @@ Aliases { command: "report.terminals", verbs: ["klemmenlijst"], words: ["klemmen
 Aliases { command: "report.distribution", verbs: ["klemmenverdeling"], words: ["potentiaal", "vrije posities", "verdeelblok"] }
 Aliases { command: "report.cables", verbs: ["kabellijst"], words: ["kabels"] }
 Aliases { command: "report.cutlist", verbs: ["zaaglijst"], words: ["afkortlijst"] }
+Aliases { command: "report.spare", verbs: ["vrije ruimte"], words: ["reserve"] }
 Aliases { command: "report.labels", verbs: ["labels", "etiketten"], words: ["markeringen"] }
 Aliases { command: "report.wirecut", verbs: ["afkortlijst draden"], words: ["kabelmachine"] }
 Aliases { command: "report.io", verbs: ["io lijst", "i/o lijst"], words: ["ingangen", "uitgangen"] }

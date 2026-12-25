@@ -4,12 +4,12 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 
 | Home | Count |
 | --- | --- |
-| menu | 178 |
+| menu | 179 |
 | rail | 90 |
 | centre | 107 |
 | drawer toolbar | 19 |
 | panel | 23 |
-| palette only | 21 |
+| palette only | 23 |
 
 | Command | Palette name | Home | Shortcut |
 | --- | --- | --- | --- |
@@ -31,6 +31,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `cable.restore_proposals` | Restore declined cable proposals | Cables drawer |  |
 | `cable.retype` | Change cable type | Cables drawer |  |
 | `device.create` | Create custom device | Draw |  |
+| `draw.floor_plan` | Floor plan | Draw |  |
 | `draw.text` | Add text | Draw | Shift+T |
 | `draw.tidy` | Tidy routes | Draw |  |
 | `edit.mirror` | Mirror | Edit | X |
@@ -323,6 +324,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `report.plugs` | Plug connection list | Reports › More reports |  |
 | `report.queries` | My reports | Reports › More reports |  |
 | `report.singleline` | Single-line diagram | Reports › More reports |  |
+| `report.spare` | Spare space | Keys |  |
 | `report.terminals` | Terminal diagram | Reports |  |
 | `report.toc` | Table of contents | Reports |  |
 | `report.wirecut` | Wire production | Reports |  |
@@ -340,6 +342,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `sim.motor_curves` | Motor at variable frequency | Simulate |  |
 | `sim.plc_program` | Simulate PLC program | Simulate |  |
 | `sim.protection` | Protective devices in the live view | Keys |  |
+| `sim.recorder` | Signal recorder | Keys |  |
 | `sim.why` | Why is this lit or dead? | Simulate |  |
 | `sim.winches` | Simulate winch scenarios | Simulate |  |
 | `simulate.motor-start` | Simulate motor start | Simulate |  |
