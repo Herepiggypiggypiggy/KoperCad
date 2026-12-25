@@ -581,7 +581,7 @@ pub(in crate::app) fn plate(
         let w = view.screen_to_world(vec2(p.x - rect.min.x, p.y - rect.min.y));
         (f64::from(w.x), f64::from(w.y))
     };
-    let slack = 6.0 / zoom;
+    let slack = 6.0 / zoom * f64::from(cabinet.view.touch_scale());
     let mut ask = None;
     cabinet.entries.hover = pointer.and_then(|p| {
         let (x, y) = world(p);
