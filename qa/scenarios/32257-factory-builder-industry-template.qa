@@ -10,10 +10,13 @@ click_text Site
 wait 5
 click_text "Factory builder"
 wait 30
-click_text "Start from a template"
-wait 5
 shot menu
+scroll 270 450 -4000
+wait 10
+shot lower
 click_text "Recycling plant"
+wait 30
+click_text "Use this"
 wait 30
 expect "4 areas"
 shot site
