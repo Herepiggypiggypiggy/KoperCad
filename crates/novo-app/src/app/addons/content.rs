@@ -1394,7 +1394,8 @@ fn table_field(ui: &mut egui::Ui, f: &FieldDecl, value: &mut Value) {
             {
                 problem.clear();
             }
-            if widgets::ghost_button(ui, "Add pasted rows").clicked() {
+            let pressed = widgets::ghost_button(ui, "Add pasted rows").clicked();
+            if pressed {
                 match novo_addons::kit_content::wizard::parse_rows(&f.columns, &text) {
                     Ok(new) if rows.len() + new.len() > max => {
                         problem = format!("at most {max} rows");
@@ -1408,7 +1409,12 @@ fn table_field(ui: &mut egui::Ui, f: &FieldDecl, value: &mut Value) {
                 }
             }
             if !problem.is_empty() {
-                ui.label(egui::RichText::new(&problem).small());
+                let pal = crate::theme::ui_palette();
+                let why = ui.label(egui::RichText::new(&problem).small().color(pal.error));
+                // After a long paste the reason is below the fold: bring it into view.
+                if pressed {
+                    why.scroll_to_me(Some(egui::Align::Max));
+                }
             }
             ui.data_mut(|d| {
                 d.insert_temp(id, text);
