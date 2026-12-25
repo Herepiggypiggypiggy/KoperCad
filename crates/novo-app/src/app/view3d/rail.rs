@@ -258,7 +258,11 @@ pub(in crate::app) fn card(
                 }
                 if ui
                     .small_button("Turn")
-                    .on_hover_text("Swap between along and down the plate (R)")
+                    .on_hover_text(crate::app::tips::hover(
+                        ui.ctx(),
+                        "Swap between along and down the plate",
+                        "edit.rotate",
+                    ))
                     .clicked()
                 {
                     ask = Some(RailAsk::Turn(id));

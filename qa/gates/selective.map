@@ -176,6 +176,7 @@ crates/novo-app/src/app/error_words/*     @chrome
 crates/novo-app/src/app/languages/*       @chrome
 crates/novo-app/src/app/userkeymap.rs     Shell Search Options
 crates/novo-app/src/app/wheel.rs          @chrome
+crates/novo-app/src/app/touch_bar.rs      @chrome @cabinet 3D
 crates/novo-app/src/app/count_words.rs    @chrome
 crates/novo-app/src/app/icon_gallery/*    @chrome
 crates/novo-app/src/app/ui_kit_gallery/*  @chrome
@@ -268,6 +269,7 @@ crates/novo-app/src/app/controller/*      @sim
 crates/novo-app/src/app/protect_live/*    @sim
 crates/novo-app/src/app/cogs/*            @sim Schematic
 crates/novo-app/src/app/site_builder/*        @sim Schematic
+crates/novo-app/src/app/suite/*                @sim Schematic
 crates/novo-app/src/app/custom_device/*   @sim Schematic Parts
 crates/novo-app/src/app/terminal_configurator/*  Terminals Schematic Palette
 crates/novo-app/src/app/input_devices.rs  @sim Options

@@ -176,6 +176,11 @@ pub(super) const ENTRIES: &[Aliases] = &[
         &["snelheid", "traag", "beelden per seconde"],
     ),
     nl(
+        "view.drawing_text_next",
+        &[],
+        &["kleinste tekst", "grotere labels", "leesbaarheid"],
+    ),
+    nl(
         "view.high_contrast",
         &[],
         &["hoog contrast", "toegankelijkheid", "leesbaarheid"],

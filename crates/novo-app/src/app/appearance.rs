@@ -6,15 +6,15 @@ use super::Level;
 use super::NovoApp;
 
 /// The interface sizes a person can choose, in percent.
-pub(crate) const UI_SCALES: [u32; 4] = [100, 125, 150, 200];
+pub(crate) const UI_SCALES: [u32; 5] = [90, 100, 125, 150, 200];
 
 /// The size one step from `now` (`step` above 0 larger, below 0 smaller, 0
 /// back to 100 percent), staying within [`UI_SCALES`].
 pub(crate) fn next_scale(now: u32, step: i32) -> u32 {
     if step == 0 {
-        return UI_SCALES[0];
+        return 100;
     }
-    let at = UI_SCALES.iter().position(|&s| s == now).unwrap_or(0);
+    let at = UI_SCALES.iter().position(|&s| s == now).unwrap_or(1);
     UI_SCALES[at
         .saturating_add_signed(step as isize)
         .min(UI_SCALES.len() - 1)]
@@ -51,6 +51,17 @@ impl NovoApp {
         let next = all[(at + 1) % all.len()];
         self.settings.appearance_density = next.id().into();
         self.message(Level::Info, format!("Density: {}", next.label()));
+    }
+
+    /// `view.drawing_text_next`: Standard, Larger, Largest and round again.
+    pub(super) fn next_drawing_text_size(&mut self) {
+        let (next, name) = match self.settings.text_floor {
+            11 => (13, "Largest"),
+            13 => (0, "Standard"),
+            _ => (11, "Larger"),
+        };
+        self.settings.text_floor = next;
+        self.message(Level::Info, format!("Smallest drawing text: {name}"));
     }
 
     /// `view.high_contrast`: the Contrast choice of Preferences, flipped.
@@ -96,6 +107,11 @@ impl NovoApp {
             ctx.data_mut(|d| d.insert_temp(id, scale));
         }
         // Set every frame: a canvas made later (a split pane) takes it too.
+        // A restyle puts egui's own delay back, so compare with the style.
+        let delay = self.settings.tooltip_delay();
+        if (ctx.global_style().interaction.tooltip_delay - delay).abs() > f32::EPSILON {
+            ctx.all_styles_mut(|s| s.interaction.tooltip_delay = delay);
+        }
         super::motion::publish_light(ctx, self.settings.light_animation);
         let floor = self.settings.text_floor_px();
         self.canvas.set_text_floor(floor);
@@ -155,7 +171,9 @@ mod tests {
     fn the_size_steps_and_stops_at_both_ends() {
         assert_eq!(next_scale(100, 1), 125);
         assert_eq!(next_scale(200, 1), 200);
-        assert_eq!(next_scale(100, -1), 100);
+        assert_eq!(next_scale(100, -1), 90);
+        assert_eq!(next_scale(90, -1), 90);
+        assert_eq!(next_scale(90, 1), 100);
         assert_eq!(next_scale(150, -1), 125);
         assert_eq!(next_scale(150, 0), 100);
     }
@@ -194,6 +212,33 @@ mod tests {
         d.frame();
         assert_eq!(d.app.settings.ui_scale, 100);
         assert!(!d.app.settings.high_contrast());
+    }
+
+    #[test]
+    fn the_tooltip_wait_survives_a_theme_change() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        d.app.settings.tooltip_wait = "slow".into();
+        d.frame();
+        d.app.settings.appearance_theme = "light".into();
+        d.frame();
+        d.frame();
+        assert_eq!(d.ctx.global_style().interaction.tooltip_delay, 1.5);
+        novo_theme::set_dark(true);
+    }
+
+    #[test]
+    fn the_drawing_text_command_goes_round_the_three_sizes() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        let mut floors = Vec::new();
+        for _ in 0..3 {
+            d.app.wb.queued.push("view.drawing_text_next");
+            d.frame();
+            d.frame();
+            floors.push(d.app.cabinet.view.min_text_px);
+        }
+        assert_eq!(floors, [11.0, 13.0, 9.0]);
     }
 
     #[test]

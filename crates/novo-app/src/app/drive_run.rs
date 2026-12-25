@@ -886,7 +886,8 @@ pub(super) fn paint_badges(
     };
     let painter = ctx
         .layer_painter(egui::LayerId::new(
-            egui::Order::Middle,
+            // Background: above the drawing, below every window and card (B7-82).
+            egui::Order::Background,
             egui::Id::new("drive_badges"),
         ))
         .with_clip_rect(canvas);

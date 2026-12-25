@@ -259,6 +259,7 @@ CommandInfo { id: "view.theme_toggle", label: "Light or dark theme", group: "Vie
 CommandInfo { id: "view.reduce_motion", label: "Reduce motion on or off", group: "View", keywords: ["animation", "calm", "accessibility", "slow laptop"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "view.density_next", label: "Compact, standard or touch controls", group: "View", keywords: ["density", "tablet", "small screen", "bigger buttons"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "view.frame_time", label: "Show frame time", group: "View", keywords: ["performance", "slow", "lag", "speed", "frames per second"], verbs: [], arguments: [], needs: Nothing }
+CommandInfo { id: "view.drawing_text_next", label: "Smallest text on the drawing: next size", group: "View", keywords: ["readability", "tag size", "accessibility", "larger labels"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "view.high_contrast", label: "High contrast on or off", group: "View", keywords: ["accessibility", "contrast", "low vision", "readability"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "view.interface_larger", label: "Larger interface", group: "View", keywords: ["bigger text", "zoom the interface", "text size", "accessibility"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "view.interface_smaller", label: "Smaller interface", group: "View", keywords: ["smaller text", "interface size", "text size"], verbs: [], arguments: [], needs: Nothing }
@@ -729,6 +730,7 @@ Aliases { command: "view.theme_toggle", verbs: [], words: ["licht thema", "donke
 Aliases { command: "view.reduce_motion", verbs: [], words: ["minder beweging", "animaties uit"] }
 Aliases { command: "view.density_next", verbs: [], words: ["dichtheid", "compacte knoppen", "aanraakscherm"] }
 Aliases { command: "view.frame_time", verbs: [], words: ["snelheid", "traag", "beelden per seconde"] }
+Aliases { command: "view.drawing_text_next", verbs: [], words: ["kleinste tekst", "grotere labels", "leesbaarheid"] }
 Aliases { command: "view.high_contrast", verbs: [], words: ["hoog contrast", "toegankelijkheid", "leesbaarheid"] }
 Aliases { command: "view.interface_larger", verbs: [], words: ["grotere tekst", "interface groter", "tekstgrootte"] }
 Aliases { command: "view.interface_smaller", verbs: [], words: ["kleinere tekst", "interface kleiner"] }
