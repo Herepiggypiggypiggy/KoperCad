@@ -554,7 +554,7 @@ impl NovoApp {
                         );
                     }
                 });
-                ui.horizontal(|ui| {
+                ui.horizontal_wrapped(|ui| {
                     if plc.running {
                         if widgets::primary_button(ui, "■ Stop").clicked() {
                             action = Some(PlcAction::Stop);
