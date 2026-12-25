@@ -201,7 +201,7 @@ pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
 options = ["Nothing, no current flows once nothing is connected to the terminals", "A dangerously high voltage appears and the transformer overheats", "The meter reads zero and nothing else changes"]
-options_nl = ["Niets, er loopt geen stroom meer zodra niets op de klemmen is aangesloten", "Er ontstaat een gevaarlijk hoge spanning en de transformator raakt oververhit", "De meter leest nul en verder verandert er niets"]
+options_nl = ["Niets, er loopt geen stroom meer zodra niets op de klemmen is aangesloten", "Er ontstaat een gevaarlijk hoge spanning en de CT wordt heet", "De meter leest nul en verder verandert er niets"]
 answer = 1
 why = "The primary keeps driving its current; with no load the secondary tries to push it through a very high impedance and the voltage rises. Short the secondary with a link or a shorting terminal block before you unplug a meter, and never fuse a secondary."
 why_nl = "De primaire blijft zijn stroom drijven; zonder belasting probeert het secundair die door een zeer hoge impedantie te duwen en de spanning stijgt. Sluit het secundair kort met een brug of een kortsluitklem voordat je een meter loskoppelt, en zekeringen in een secundair zijn verboden."

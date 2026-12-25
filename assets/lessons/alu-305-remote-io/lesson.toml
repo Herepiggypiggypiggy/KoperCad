@@ -214,7 +214,7 @@ pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
 options = ["They switch off at once, because with no cable there is no output signal at all", "It depends on the node setting: last state or a substitute value", "They stay on for ever by design"]
-options_nl = ["Ze schakelen direct uit, want zonder kabel is er geen uitgangssignaal meer", "Het hangt van de instelling van het station af: laatste stand of een vervangwaarde", "Ze blijven per ontwerp voor altijd aan"]
+options_nl = ["Ze schakelen direct uit, want zonder kabel is er geen uitgangssignaal meer", "Dat stelt het station in: laatste stand of vervangwaarde", "Ze blijven per ontwerp voor altijd aan"]
 answer = 1
 why = "A simple remote node may hold the last state when the link is lost; a better one applies a substitute value you set. Decide this for every output on purpose: a valve that must close gets a substitute value of off. The app does not model this setting yet, so it is a note on the page and a commissioning test."
 why_nl = "Een eenvoudig decentraal station kan de laatste stand houden als de verbinding wegvalt; een beter station past een vervangwaarde toe die je instelt. Beslis dit bewust voor elke uitgang: een ventiel dat moet sluiten krijgt vervangwaarde uit. Het programma modelleert deze instelling nog niet, dus het is een notitie op de pagina en een test bij inbedrijfstelling."

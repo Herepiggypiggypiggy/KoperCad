@@ -124,7 +124,7 @@ pause = true
 solve = [ { choose = 0 } ]
 [step.predict]
 options = ["The 10 A fuse", "The C10 breaker", "The same"]
-options_nl = ["De zekering van 10 A", "De C10-automaat", "Even veel"]
+options_nl = ["De 10 A-zekering", "De C10-automaat", "Even veel"]
 answer = 0
 why = "The fuse may carry 15 A for an hour, more than the breaker ever must. Cable and motor protection against a small overload belongs to the overload relay -F2."
 why_nl = "De zekering mag een uur lang 15 A voeren, meer dan de automaat ooit moet. Bescherming van kabel en motor tegen een kleine overbelasting hoort bij het thermisch relais -F2."
@@ -146,7 +146,7 @@ pause = true
 solve = [ { choose = 0 } ]
 [step.predict]
 options = ["Check the maker's curve", "The fuse is sure to hold", "A B10 breaker is safer"]
-options_nl = ["Kijk op de curve van de fabrikant", "De zekering houdt zeker", "Een B10-automaat is veiliger"]
+options_nl = ["Bekijk de curve van de maker", "De zekering houdt zeker", "Een B10-automaat is veiliger"]
 answer = 0
 why = "The standard only fixes points around 33 A, so the answer for this fuse lies in the maker's curve. A B10 would be worse: 33 A is already in its magnetic range. A motor needs a slower curve, or a motor breaker."
 why_nl = "De norm legt rond 33 A alleen punten vast, dus voor deze zekering staat het antwoord op de curve van de fabrikant. Een B10 zou slechter zijn: 33 A valt al in zijn magnetische gebied. Een motor heeft een tragere karakteristiek nodig, of een motorbeveiligingsschakelaar."

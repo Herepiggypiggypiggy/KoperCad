@@ -132,6 +132,7 @@ pub fn lesson_quality(lesson: &Lesson, buttons: &Buttons) -> Vec<Finding> {
         names(&mut sink, step);
         ticks(&mut sink, step);
         answer(&mut sink, step);
+        answer_nl(&mut sink, step);
     }
     answer_order(&mut sink);
     done(&mut sink);
@@ -647,6 +648,33 @@ fn placeholder(text: &str) -> bool {
 
 fn len_of(text: &str) -> usize {
     text.chars().count()
+}
+
+/// `[answer]` in Dutch: the same give-away, but only when the right option is clearly the longest
+/// (at least 4 characters and 5 % longer than every other one).
+fn answer_nl(sink: &mut Sink<'_>, step: &Step) {
+    let Some(p) = &step.predict else { return };
+    let Some(right) = p.options_nl.get(p.answer) else {
+        return;
+    };
+    let longest_other = p
+        .options_nl
+        .iter()
+        .enumerate()
+        .filter(|(i, _)| *i != p.answer)
+        .map(|(_, o)| len_of(o))
+        .max()
+        .unwrap_or(0);
+    let right = len_of(right);
+    if p.options_nl.len() >= 3 && right >= longest_other + 4 && right * 100 > longest_other * 105 {
+        sink.add(
+            Some(step),
+            "answer",
+            format!(
+                "the right Dutch option is clearly the longest ({right} characters, the next is {longest_other})"
+            ),
+        );
+    }
 }
 
 /// `[answer]`: the right option of a question must not give itself away by being the longest.

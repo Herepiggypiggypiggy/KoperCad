@@ -334,7 +334,10 @@ fn the_supply_of_the_loops_floats_in_the_plc_cabinet() {
     let pe: Check =
         serde_json::from_str(r#"{"potential": {"wire": "-G1:L-", "is": "PE"}}"#).unwrap();
     assert!(!holds(&pe, &doc), "the 0 V is not on PE");
-    says(GROUND, "no wire joins **-G1:L-** to **-G1:PE**");
+    says(
+        GROUND,
+        "no wire joins the 0 V of **-G1** (marked 0V on the page) to its PE",
+    );
 }
 
 #[test]

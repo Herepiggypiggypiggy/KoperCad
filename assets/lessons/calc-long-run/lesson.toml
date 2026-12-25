@@ -26,18 +26,18 @@ page = "Pump drives"
 id = "story"
 title = "Move the pump to a well"
 title_nl = "Verplaats de pomp naar een put"
-text = "Pretend pump 1 moves to a well 200 m away: the cable behind **-Q1** is now 200 m long, 1.5 mm², carrying the 4.7 A of the 2.2 kW motor. First give the breaker its rated current: select **-Q1** and type 6.3 in Rated current."
-text_nl = "Stel dat pomp 1 naar een put 200 m verderop gaat: de kabel achter **-Q1** is nu 200 m lang, 1,5 mm², en voert de 4,7 A van de motor van 2,2 kW. Geef eerst de automaat zijn nominale stroom: selecteer **-Q1** en typ 6.3 bij Rated current."
+text = "Pretend pump 1 moves to a well 200 m away: the cable behind **-Q1** is now 200 m long, 1.5 mm², carrying the 4.7 A of the 2.2 kW motor. First give the breaker its rated current: select **-Q1** and type 10 in Rated current."
+text_nl = "Stel dat pomp 1 naar een put 200 m verderop gaat: de kabel achter **-Q1** is nu 200 m lang, 1,5 mm², en voert de 4,7 A van de motor van 2,2 kW. Geef eerst de automaat zijn nominale stroom: selecteer **-Q1** en typ 10 bij Rated current."
 how = [
-  "Click **-Q1**, then type 6.3 in Rated current and press Enter.",
+  "Click **-Q1**, then type 10 in Rated current and press Enter.",
 ]
 how_nl = [
-  "Klik op **-Q1**, typ 6.3 bij Rated current en druk op Enter.",
+  "Klik op **-Q1**, typ 10 bij Rated current en druk op Enter.",
 ]
 hints = ["The field is in the section Calculation inputs of the Inspector."]
 hints_nl = ["Het veld staat in het onderdeel Calculation inputs van de Inspector."]
-expect = { field = { device = "-Q1", name = "rated_current_a", equals = 6.3 } }
-solve = [ { select = "-Q1" }, { set_property = { device = "-Q1", name = "rated_current_a", value = 6.3 } } ]
+expect = { field = { device = "-Q1", name = "rated_current_a", equals = 10 } }
+solve = [ { select = "-Q1" }, { set_property = { device = "-Q1", name = "rated_current_a", value = 10 } } ]
 
 [[step]]
 id = "wire"
@@ -125,7 +125,7 @@ pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
 options = ["Yes: a bigger breaker carries the current with less voltage drop in the cable run", "No: the drop is current times cable resistance; the breaker is not in that sum", "Yes, a 16 A breaker lets the cable run cooler, so the drop falls too"]
-options_nl = ["Ja: een grotere automaat voert de stroom met minder spanningsverlies", "Nee: het verlies is de stroom maal de weerstand van de kabel, en de automaat zit niet in die som", "Ja, met een automaat van 16 A loopt de kabel koeler, dus het verlies daalt mee"]
+options_nl = ["Ja: een grotere automaat voert de stroom met minder spanningsverlies", "Nee: verlies is stroom maal kabelweerstand, zonder de automaat", "Ja, met een automaat van 16 A loopt de kabel koeler, dus het verlies daalt mee"]
 answer = 1
 why = "The voltage drop is the current times the resistance of the cable, and the resistance grows with length and shrinks with the cross-section. The breaker's rating is not in that sum, so changing it cannot change the drop. A bigger breaker does not make the cable cooler either: it only lets more current through before it trips, which would make the drop worse, not better."
 why_nl = "Het spanningsverlies is de stroom maal de weerstand van de kabel, en die weerstand groeit met de lengte en krimpt met de doorsnede. De nominale stroom van de automaat zit niet in die som, dus veranderen ervan verandert het verlies niet. Een grotere automaat maakt de kabel ook niet koeler: hij laat alleen meer stroom door voordat hij uitschakelt, en dat maakt het verlies groter, niet kleiner."
@@ -151,23 +151,23 @@ solve = [ { key = "Escape" }, { select = "-Q1" }, { set_property = { device = "-
 id = "fix"
 title = "Put the breaker back and fit the cable section"
 title_nl = "Zet de automaat terug en kies de kabeldoorsnede"
-text = "The breaker was right: 6.3 A suits a 4.7 A load. Set -Q1 back to 6.3, then set Cross-section of the wire to 2.5, the section the window named, and press Enter. A thicker cable has less resistance, so less drop."
-text_nl = "De automaat was goed: 6,3 A past bij een belasting van 4,7 A. Zet -Q1 terug op 6.3 en zet Cross-section van de draad op 2.5, de doorsnede die het venster noemde, gevolgd door Enter. Een dikkere kabel heeft minder weerstand: minder verlies."
+text = "The breaker was right: 10 A, the top of its 7 to 10 A range, suits a 4.7 A load. Set -Q1 back to 10, then set Cross-section of the wire to 2.5, the section the window named, and press Enter. A thicker cable has less resistance, so less drop."
+text_nl = "De automaat was goed: 10 A, het maximum van het bereik 7 tot 10 A, past bij een belasting van 4,7 A. Zet -Q1 terug op 10 en zet Cross-section van de draad op 2.5, de doorsnede die het venster noemde, gevolgd door Enter. Een dikkere kabel heeft minder weerstand: minder verlies."
 how = [
-  "Select **-Q1** and type 6.3 in Rated current, press Enter.",
+  "Select **-Q1** and type 10 in Rated current, press Enter.",
   "Click the wire and type 2.5 in Cross-section, press Enter.",
 ]
 how_nl = [
-  "Selecteer **-Q1** en typ 6.3 bij Rated current, druk op Enter.",
+  "Selecteer **-Q1** en typ 10 bij Rated current, druk op Enter.",
   "Klik op de draad en typ 2.5 bij Cross-section, druk op Enter.",
 ]
 hints = ["Two fields: the breaker's Rated current in the Inspector, the wire's Cross-section in the wire panel."]
 hints_nl = ["Twee velden: Rated current van de automaat in de Inspector, Cross-section van de draad in het draadpaneel."]
 expect = { all = [
-  { field = { device = "-Q1", name = "rated_current_a", equals = 6.3 } },
+  { field = { device = "-Q1", name = "rated_current_a", equals = 10 } },
   { wire_field = { at = "-Q1:2", name = "section", equals = 2.5 } },
 ] }
-solve = [ { select = "-Q1" }, { set_property = { device = "-Q1", name = "rated_current_a", value = 6.3 } }, { set_wire = { at = "-Q1:2", section = 2.5 } } ]
+solve = [ { select = "-Q1" }, { set_property = { device = "-Q1", name = "rated_current_a", value = 10 } }, { set_wire = { at = "-Q1:2", section = 2.5 } } ]
 
 [[step]]
 id = "done"

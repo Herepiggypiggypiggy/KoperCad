@@ -94,13 +94,13 @@ fn calc_load_from_power_quotes_the_motor_current_and_the_overload_row() {
     assert_eq!(format!("{:.1}", amps(2.2)), "4.7");
     assert_eq!(format!("{:.1}", amps(5.5)), "11.7");
     let (mut doc, q1, wires) = pump_station();
-    // Steps "rated", "wire", "read": 6.3 A breaker, 25 m of 1.5 mm², 4.7 A.
-    set(&mut doc, q1, &wires, 6.3, 25.0, 1.5, 4.7);
+    // Steps "rated", "wire", "read": 10 A breaker, 25 m of 1.5 mm², 4.7 A.
+    set(&mut doc, q1, &wires, 10.0, 25.0, 1.5, 4.7);
     let (status, text, _) = row(&doc, "Overload");
     assert_eq!(status, "Pass");
-    assert!(text.contains("Ib 4.7 A ≤ In 6.3 A ≤ Iz 17.5 A"), "{text}");
-    // Step "bigger": the 11.7 A load on the 6.3 A breaker fails.
-    set(&mut doc, q1, &wires, 6.3, 25.0, 1.5, 11.7);
+    assert!(text.contains("Ib 4.7 A ≤ In 10 A ≤ Iz 17.5 A"), "{text}");
+    // Step "bigger": the 11.7 A load on the 10 A breaker fails.
+    set(&mut doc, q1, &wires, 10.0, 25.0, 1.5, 11.7);
     assert_eq!(row(&doc, "Overload").0, "Fail");
     // Steps "choose" and "fit": 16 A sits between 11.7 A and the 17.5 A of the cable.
     set(&mut doc, q1, &wires, 16.0, 25.0, 1.5, 11.7);
@@ -118,12 +118,12 @@ fn calc_load_from_power_quotes_the_motor_current_and_the_overload_row() {
 fn calc_long_run_quotes_the_voltage_drop_and_the_section_the_window_names() {
     let (mut doc, q1, wires) = pump_station();
     // Step "predict-drop": the drop at 25 m is 0.7 %.
-    set(&mut doc, q1, &wires, 6.3, 25.0, 1.5, 4.7);
+    set(&mut doc, q1, &wires, 10.0, 25.0, 1.5, 4.7);
     let (status, text, _) = row(&doc, "Voltage drop");
     assert_eq!(status, "Pass");
     assert!(text.starts_with("0.7 %"), "{text}");
     // Steps "wire" and "read": 200 m fails at 5.6 % of the 5 % limit, Overload passes, 2.50 mm² named.
-    set(&mut doc, q1, &wires, 6.3, 200.0, 1.5, 4.7);
+    set(&mut doc, q1, &wires, 10.0, 200.0, 1.5, 4.7);
     let (status, text, smallest) = row(&doc, "Voltage drop");
     assert_eq!(status, "Fail");
     assert!(
@@ -137,8 +137,8 @@ fn calc_long_run_quotes_the_voltage_drop_and_the_section_the_window_names() {
     let (status, text, _) = row(&doc, "Voltage drop");
     assert_eq!(status, "Fail");
     assert!(text.starts_with("5.6 %"), "{text}");
-    // Steps "fix" and "done": 6.3 A and 2.5 mm² pass the drop at 3.36 %.
-    set(&mut doc, q1, &wires, 6.3, 200.0, 2.5, 4.7);
+    // Steps "fix" and "done": 10 A and 2.5 mm² pass the drop at 3.36 %.
+    set(&mut doc, q1, &wires, 10.0, 200.0, 2.5, 4.7);
     let (status, text, _) = row(&doc, "Voltage drop");
     assert_eq!(status, "Pass");
     assert!(text.starts_with("3.36 %"), "{text}");

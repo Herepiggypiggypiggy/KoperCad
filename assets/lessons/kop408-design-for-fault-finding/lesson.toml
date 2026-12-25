@@ -120,7 +120,7 @@ options = [
   "The coil is short-circuited",
 ]
 options_nl = [
-  "Een draad of klem is onderbroken",
+  "Een draad of klem is los",
   "Een contact is vastgelast",
   "Een voedingsfase is weg",
   "De spoel is kortgesloten",
