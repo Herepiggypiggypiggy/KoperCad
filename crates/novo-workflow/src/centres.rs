@@ -335,6 +335,7 @@ pub const EXPORT_SECTIONS: &[Section] = &[
         ids: &[
             "export.handover",
             "export.bom",
+            "export.cost",
             "export.reports",
             "export.report_pdf",
             "export.change_report",
@@ -417,6 +418,7 @@ pub fn describe(id: &str) -> &'static str {
         "export.scale_check" => "A page with a ruler of known length to check the print scale.",
         "export.handover" => "Drawings, lists and records in one folder, with a contents page.",
         "export.bom" => "The bill of materials.",
+        "export.cost" => "Material at list price, with what has no price.",
         "export.reports" => "Every generated report in one Excel file.",
         "export.report_pdf" => "One report as a PDF.",
         "export.change_report" => "What changed between revisions.",

@@ -304,6 +304,13 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         &["export bom"],
     ),
     cmd(
+        "export.cost",
+        "Export cost estimate",
+        "Export",
+        &["cost", "price", "budget", "quote", "what does it cost"],
+        Needs::Project,
+    ),
+    cmd(
         "export.reports",
         "Export all reports to Excel",
         "Export",

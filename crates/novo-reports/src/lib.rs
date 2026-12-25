@@ -80,6 +80,7 @@ pub mod autopilot;
 pub(crate) mod bench;
 mod bom;
 pub mod commissioning;
+mod cost;
 mod counts;
 mod cutlist;
 mod defaults;
@@ -133,6 +134,7 @@ pub use bench::{
     is_estimate, with_spares,
 };
 pub use bom::BillOfMaterials;
+pub use cost::{CostEstimate, CostLine, UnitPrice};
 pub use counts::{WireSet, count_text, headline_count, wire_set_mismatch};
 pub use cutlist::CutList;
 pub use defaults::{

@@ -21,6 +21,7 @@ mod cogs;
 mod commissioning;
 mod compare;
 mod controller;
+mod cost_export;
 mod count_words;
 mod crane;
 mod custom_device;

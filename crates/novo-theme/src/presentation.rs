@@ -1187,6 +1187,7 @@ pub const TABLE: &[Presentation] = &[
         "Export plate drawing as DXF",
     ),
     row("export.bom", p(icons::PACKAGE), "Export bill of materials"),
+    row("export.cost", p(icons::PACKAGE), "Export cost estimate"),
     row(
         "export.reports",
         p(icons::FILE_XLS),
