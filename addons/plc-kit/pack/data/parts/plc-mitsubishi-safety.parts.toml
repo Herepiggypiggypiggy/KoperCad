@@ -1,0 +1,72 @@
+# Mitsubishi CC-Link IE Field safety remote I/O, read from the maker's user manual (schema: docs/parts/plc-modules.md).
+format = 1
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "NZ2GFSS2-32D"
+type_number = "NZ2GFSS2-32D"
+description = "Mitsubishi NZ2GFSS2-32D, CC-Link IE Field safety remote input module, 32 inputs (16 dual)"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "cc-link ie field", "safety", "remote io"]
+dimensions = { width_mm = 90.0, height_mm = 100.0, depth_mm = 113.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "safety", plc_family = "mitsubishi-iq-r", "plc.channels" = "DI32", supply_current_a = 0.23, supply_voltage_v = 24.0, max_ambient_c = 55.0, power_loss_w = 10.1 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", max_ambient_c = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Mitsubishi Electric CC-Link IE Field Network Remote I/O Module (with safety functions) User's Manual SH-081449ENG-J, pages 16, 17 and 204: https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh081449eng/sh081449engj.pdf Estimated, not stated there: heat (module supply 230 mA plus 32 inputs at 6 mA, 24 V). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "NZ2GFSS2-8D"
+type_number = "NZ2GFSS2-8D"
+description = "Mitsubishi NZ2GFSS2-8D, CC-Link IE Field safety remote input module, 8 inputs (4 dual)"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "cc-link ie field", "safety", "remote io"]
+dimensions = { width_mm = 142.0, height_mm = 50.0, depth_mm = 68.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "safety", plc_family = "mitsubishi-iq-r", "plc.channels" = "DI8", supply_current_a = 0.15, supply_voltage_v = 24.0, max_ambient_c = 55.0, power_loss_w = 4.9 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", max_ambient_c = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Mitsubishi Electric CC-Link IE Field Network Remote I/O Module (with safety functions) User's Manual SH-081449ENG-J, pages 20, 21 and 204: https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh081449eng/sh081449engj.pdf Estimated, not stated there: heat (module supply 150 mA plus 8 inputs at 7 mA, 24 V). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "NZ2GFSS2-8TE"
+type_number = "NZ2GFSS2-8TE"
+description = "Mitsubishi NZ2GFSS2-8TE, CC-Link IE Field safety remote output module, 8 outputs 0.5 A (4 dual)"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "cc-link ie field", "safety", "remote io"]
+dimensions = { width_mm = 142.0, height_mm = 50.0, depth_mm = 68.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "safety", plc_family = "mitsubishi-iq-r", "plc.channels" = "DQ8", supply_current_a = 0.16, supply_voltage_v = 24.0, max_ambient_c = 55.0, channel_current_a = 0.5, power_loss_w = 5.8 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Mitsubishi Electric CC-Link IE Field Network Remote I/O Module (with safety functions) User's Manual SH-081449ENG-J, pages 24, 25 and 204: https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh081449eng/sh081449engj.pdf Estimated, not stated there: heat (module supply 160 mA at 24 V plus 8 outputs at 0.5 A with 0.5 V drop). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "NZ2GFSS2-16DTE"
+type_number = "NZ2GFSS2-16DTE"
+description = "Mitsubishi NZ2GFSS2-16DTE, CC-Link IE Field safety remote I/O module, 8 inputs and 8 outputs 0.5 A"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "cc-link ie field", "safety", "remote io"]
+dimensions = { width_mm = 142.0, height_mm = 50.0, depth_mm = 68.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "safety", plc_family = "mitsubishi-iq-r", "plc.channels" = "DI8 DQ8", supply_current_a = 0.16, supply_voltage_v = 24.0, max_ambient_c = 55.0, channel_current_a = 0.5, power_loss_w = 7.2 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Mitsubishi Electric CC-Link IE Field Network Remote I/O Module (with safety functions) User's Manual SH-081449ENG-J, pages 28 to 30 and 204: https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh081449eng/sh081449engj.pdf Estimated, not stated there: heat (module supply 160 mA, 8 inputs at 7 mA and 8 outputs at 0.5 A with 0.5 V drop). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "NZ2EXSS2-8TE"
+type_number = "NZ2EXSS2-8TE"
+description = "Mitsubishi NZ2EXSS2-8TE, safety extension output module, 8 outputs 0.5 A"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "cc-link ie field", "safety", "remote io"]
+dimensions = { width_mm = 23.0, height_mm = 100.0, depth_mm = 112.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "safety", plc_family = "mitsubishi-iq-r", "plc.channels" = "DQ8", supply_current_a = 0.02, supply_voltage_v = 24.0, max_ambient_c = 55.0, channel_current_a = 0.5, power_loss_w = 4.5 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Mitsubishi Electric CC-Link IE Field Network Remote I/O Module (with safety functions) User's Manual SH-081449ENG-J, pages 32 and 205: https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh081449eng/sh081449engj.pdf Estimated, not stated there: heat (20 mA at 24 V plus 8 outputs at 0.5 A with at most 1.0 V drop). No second reader has checked these values: not confirmed." }

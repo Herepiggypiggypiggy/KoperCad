@@ -1,0 +1,208 @@
+# Allen-Bradley POINT I/O analog, temperature, protected output and safety modules (schema: docs/parts/plc-modules.md).
+format = 1
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "1734-IE2C"
+type_number = "1734-IE2C"
+description = "Allen-Bradley 1734-IE2C POINT I/O, 2 current inputs"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "allen-bradley", "analog"]
+dimensions = { width_mm = 12.1, height_mm = 56.6, depth_mm = 77.5 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "ai", plc_family = "rockwell-point-io", "plc.channels" = "AI2", backplane_current_a = 0.075, backplane_voltage_v = 5.0, power_loss_w = 0.6, max_ambient_c = 55.0, supply_current_a = 0.01, supply_voltage_v = 24.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation installation instructions 1734-IN027: https://literature.rockwellautomation.com/idc/groups/literature/documents/in/1734-in027_-en-e.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "1734-IE2V"
+type_number = "1734-IE2V"
+description = "Allen-Bradley 1734-IE2V POINT I/O, 2 voltage inputs"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "allen-bradley", "analog"]
+dimensions = { width_mm = 12.1, height_mm = 56.6, depth_mm = 77.5 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "ai", plc_family = "rockwell-point-io", "plc.channels" = "AI2", backplane_current_a = 0.075, backplane_voltage_v = 5.0, power_loss_w = 0.75, max_ambient_c = 55.0, supply_current_a = 0.015, supply_voltage_v = 24.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation installation instructions 1734-IN027: https://literature.rockwellautomation.com/idc/groups/literature/documents/in/1734-in027_-en-e.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "1734-IE4C"
+type_number = "1734-IE4C"
+description = "Allen-Bradley 1734-IE4C POINT I/O, 4 current inputs"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "allen-bradley", "analog"]
+dimensions = { width_mm = 12.1, height_mm = 56.6, depth_mm = 77.5 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "ai", plc_family = "rockwell-point-io", "plc.channels" = "AI4", backplane_current_a = 0.075, backplane_voltage_v = 5.0, power_loss_w = 0.55, max_ambient_c = 55.0, supply_current_a = 0.02, supply_voltage_v = 24.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation installation instructions 1734-IN032: https://literature.rockwellautomation.com/idc/groups/literature/documents/in/1734-in032_-en-p.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "1734-IE8C"
+type_number = "1734-IE8C"
+description = "Allen-Bradley 1734-IE8C POINT I/O, 8 current inputs"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "allen-bradley", "analog"]
+dimensions = { width_mm = 12.1, height_mm = 56.6, depth_mm = 77.5 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "ai", plc_family = "rockwell-point-io", "plc.channels" = "AI8", backplane_current_a = 0.075, backplane_voltage_v = 5.0, power_loss_w = 0.6, max_ambient_c = 55.0, supply_current_a = 0.03, supply_voltage_v = 24.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation installation instructions 1734-IN033: https://literature.rockwellautomation.com/idc/groups/literature/documents/in/1734-in033_-en-e.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "1734-OE2C"
+type_number = "1734-OE2C"
+description = "Allen-Bradley 1734-OE2C POINT I/O, 2 current outputs"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "allen-bradley", "analog"]
+dimensions = { width_mm = 12.1, height_mm = 56.6, depth_mm = 77.5 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "ao", plc_family = "rockwell-point-io", "plc.channels" = "AQ2", backplane_current_a = 0.075, backplane_voltage_v = 5.0, power_loss_w = 1.83, max_ambient_c = 55.0, supply_current_a = 0.07, supply_voltage_v = 24.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation installation instructions 1734-IN002 (heat at 0 ohm load): https://literature.rockwellautomation.com/idc/groups/literature/documents/in/1734-in002_-en-e.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "1734-OE2V"
+type_number = "1734-OE2V"
+description = "Allen-Bradley 1734-OE2V POINT I/O, 2 voltage outputs"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "allen-bradley", "analog"]
+dimensions = { width_mm = 12.1, height_mm = 56.6, depth_mm = 77.5 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "ao", plc_family = "rockwell-point-io", "plc.channels" = "AQ2", backplane_current_a = 0.075, backplane_voltage_v = 5.0, power_loss_w = 1.0, max_ambient_c = 55.0, supply_current_a = 0.035, supply_voltage_v = 24.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation installation instructions 1734-IN002: https://literature.rockwellautomation.com/idc/groups/literature/documents/in/1734-in002_-en-e.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "1734-OE4C"
+type_number = "1734-OE4C"
+description = "Allen-Bradley 1734-OE4C POINT I/O, 4 current outputs"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "allen-bradley", "analog"]
+dimensions = { width_mm = 12.1, height_mm = 56.6, depth_mm = 77.5 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "ao", plc_family = "rockwell-point-io", "plc.channels" = "AQ4", backplane_current_a = 0.075, backplane_voltage_v = 5.0, power_loss_w = 2.15, max_ambient_c = 55.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation installation instructions 1734-IN034 (heat at 0 ohm load): https://literature.rockwellautomation.com/idc/groups/literature/documents/in/1734-in034_-en-e.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "1734-IR2"
+type_number = "1734-IR2"
+description = "Allen-Bradley 1734-IR2 POINT I/O, 2 RTD inputs"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "allen-bradley", "temperature"]
+dimensions = { width_mm = 12.1, height_mm = 56.6, depth_mm = 77.5 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "ai", plc_family = "rockwell-point-io", "plc.channels" = "AI2", backplane_current_a = 0.22, backplane_voltage_v = 5.0, power_loss_w = 1.0, max_ambient_c = 55.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation installation instructions 1734-IN011: https://literature.rockwellautomation.com/idc/groups/literature/documents/in/1734-in011_-en-e.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "1734-IR2E"
+type_number = "1734-IR2E"
+description = "Allen-Bradley 1734-IR2E POINT I/O, 2 RTD inputs, series E"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "allen-bradley", "temperature"]
+dimensions = { width_mm = 12.1, height_mm = 56.6, depth_mm = 77.5 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "ai", plc_family = "rockwell-point-io", "plc.channels" = "AI2", backplane_current_a = 0.22, backplane_voltage_v = 5.0, power_loss_w = 1.0, max_ambient_c = 55.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation installation instructions 1734-IN011: https://literature.rockwellautomation.com/idc/groups/literature/documents/in/1734-in011_-en-e.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "1734-IT2I"
+type_number = "1734-IT2I"
+description = "Allen-Bradley 1734-IT2I POINT I/O, 2 isolated thermocouple inputs"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "allen-bradley", "temperature"]
+dimensions = { width_mm = 12.1, height_mm = 56.6, depth_mm = 77.5 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "ai", plc_family = "rockwell-point-io", "plc.channels" = "AI2", backplane_current_a = 0.175, backplane_voltage_v = 5.0, power_loss_w = 1.0, max_ambient_c = 55.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation installation instructions 1734-IN011: https://literature.rockwellautomation.com/idc/groups/literature/documents/in/1734-in011_-en-e.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "1734-OB2E"
+type_number = "1734-OB2E"
+description = "Allen-Bradley 1734-OB2E POINT I/O, 2 protected digital outputs"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "allen-bradley", "dq"]
+dimensions = { width_mm = 12.1, height_mm = 56.6, depth_mm = 77.5 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "dq", plc_family = "rockwell-point-io", "plc.channels" = "DQ2", backplane_current_a = 0.075, backplane_voltage_v = 5.0, power_loss_w = 0.8, max_ambient_c = 55.0, channel_current_a = 1.0, group_current_a = 2.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation installation instructions 1734-IN056: https://literature.rockwellautomation.com/idc/groups/literature/documents/in/1734-in056_-en-e.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "1734-OB4E"
+type_number = "1734-OB4E"
+description = "Allen-Bradley 1734-OB4E POINT I/O, 4 protected digital outputs"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "allen-bradley", "dq"]
+dimensions = { width_mm = 12.1, height_mm = 56.6, depth_mm = 77.5 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "dq", plc_family = "rockwell-point-io", "plc.channels" = "DQ4", backplane_current_a = 0.075, backplane_voltage_v = 5.0, power_loss_w = 1.2, max_ambient_c = 55.0, channel_current_a = 1.0, group_current_a = 3.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation installation instructions 1734-IN056: https://literature.rockwellautomation.com/idc/groups/literature/documents/in/1734-in056_-en-e.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "1734-OB8E"
+type_number = "1734-OB8E"
+description = "Allen-Bradley 1734-OB8E POINT I/O, 8 protected digital outputs"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "allen-bradley", "dq"]
+dimensions = { width_mm = 12.1, height_mm = 56.6, depth_mm = 77.5 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "dq", plc_family = "rockwell-point-io", "plc.channels" = "DQ8", backplane_current_a = 0.075, backplane_voltage_v = 5.0, power_loss_w = 2.0, max_ambient_c = 55.0, channel_current_a = 1.0, group_current_a = 3.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation installation instructions 1734-IN056: https://literature.rockwellautomation.com/idc/groups/literature/documents/in/1734-in056_-en-e.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "1734-IB8S"
+type_number = "1734-IB8S"
+description = "Allen-Bradley 1734-IB8S, POINT Guard 8 safety inputs"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "allen-bradley", "safety"]
+data = { plc_role = "safety", plc_family = "rockwell-point-io", "plc.channels" = "DI8", backplane_current_a = 0.125, backplane_voltage_v = 5.0, power_loss_w = 3.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation POINT I/O selection guide 1734-SG001 (maximum POINTBus current and power dissipation): https://literature.rockwellautomation.com/idc/groups/literature/documents/sg/1734-sg001_-en-p.pdf Size, output current and ambient limit were not read. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "1734-OB8S"
+type_number = "1734-OB8S"
+description = "Allen-Bradley 1734-OB8S, POINT Guard 8 safety outputs"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "allen-bradley", "safety"]
+data = { plc_role = "safety", plc_family = "rockwell-point-io", "plc.channels" = "DQ8", backplane_current_a = 0.125, backplane_voltage_v = 5.0, power_loss_w = 3.5 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Rockwell Automation POINT I/O selection guide 1734-SG001 (maximum POINTBus current and power dissipation): https://literature.rockwellautomation.com/idc/groups/literature/documents/sg/1734-sg001_-en-p.pdf Size, output current and ambient limit were not read. No second reader has checked these values: not confirmed." }
