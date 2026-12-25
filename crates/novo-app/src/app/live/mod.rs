@@ -580,6 +580,8 @@ impl LiveView {
                     faults,
                 )
             };
+        // A planted fault is for the learner to find: no causes are named while one is in.
+        let tell_why = !self.defects.any_masked();
         let steps = match self.defects.prepare(project) {
             Some(p) => replay(p.project(project), p.netlist(), p.faults(), &mut clock),
             None => replay(
@@ -589,7 +591,11 @@ impl LiveView {
                 &mut clock,
             ),
         };
-        self.order.push(project, &steps);
+        self.order.push(project, &steps, &|step| {
+            tell_why
+                .then(|| order_card::reason(project, &solved.netlist, &solved.settled, step))
+                .flatten()
+        });
     }
 
     /// One step of the hoist run (`hoist_run`): the circuit settles over `dt` seconds and the
@@ -2507,6 +2513,27 @@ impl NovoApp {
         }
     }
 
+    /// Writes the order of switching to a text file the user picks.
+    fn save_timeline(&mut self) {
+        let Some(path) = crate::dialogs::FileDialog::new()
+            .add_filter("Text", &["txt"])
+            .set_file_name("switching timeline.txt")
+            .save_file()
+        else {
+            return;
+        };
+        match std::fs::write(&path, self.wb.live.order.timeline()) {
+            Ok(()) => self.job_ok("live.timeline"),
+            Err(e) => self.job_flag(
+                "live.timeline",
+                true,
+                "Could not save the timeline",
+                e.to_string(),
+                None,
+            ),
+        }
+    }
+
     /// The "Live potentials" card: story, operate buttons, legend, Why? and the values block.
     fn live_card(
         &mut self,
@@ -2550,6 +2577,7 @@ impl NovoApp {
             || !super::controller::live::receivers(project).is_empty();
         let mut open_motor: Option<SymbolId> = None;
         let mut order = std::mem::take(&mut self.wb.live.order);
+        let mut save_order = false;
         let mut toggle_why = false;
         let mut toggle_measure = false;
         let mut toggle_recorder = false;
@@ -2846,7 +2874,7 @@ impl NovoApp {
                     toggle_flow = true;
                 }
             }
-            order.ui(ui);
+            save_order |= order.ui(ui);
             egui::CollapsingHeader::new("Details")
                 .id_salt("live_details")
                 .default_open(false)
@@ -2874,6 +2902,9 @@ impl NovoApp {
                 });
         });
         self.wb.live.order = order;
+        if save_order {
+            self.save_timeline();
+        }
         CardOut {
             leave,
             open_all,
