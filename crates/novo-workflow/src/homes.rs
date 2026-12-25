@@ -215,6 +215,7 @@ pub const PANEL_BUTTONS: &[(&str, &[&str])] = &[
             "edit.select_like",
             "wire.cut",
             "wire.join",
+            "view.zoom_selection",
         ],
     ),
     (
