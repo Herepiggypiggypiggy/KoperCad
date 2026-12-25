@@ -1,0 +1,482 @@
+# PLC module rows, Omron CJ-series units, read from Omron datasheets (schema: docs/parts/plc-modules.md).
+format = 1
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CJ1W-ID201"
+type_number = "CJ1W-ID201"
+description = "Omron CJ1W-ID201 CJ-series input unit, DI8"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cj1w", "di"]
+data = { plc_role = "di", plc_family = "omron-cj", backplane_current_a = 0.09, backplane_voltage_v = 5.0, "plc.channels" = "DI8", power_loss_w = 0.45 }
+sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", "plc.channels" = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CJ-series datasheet, ordering table and specifications: https://files.omron.eu/downloads/latest/datasheet/en/cj1w-id_ia_datasheet_en.pdf Heat is estimated from the current consumption; input and load losses are not included. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CJ1W-ID211"
+type_number = "CJ1W-ID211"
+description = "Omron CJ1W-ID211 CJ-series input unit, DI16"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cj1w", "di"]
+data = { plc_role = "di", plc_family = "omron-cj", backplane_current_a = 0.08, backplane_voltage_v = 5.0, "plc.channels" = "DI16", power_loss_w = 0.4 }
+sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", "plc.channels" = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CJ-series datasheet, ordering table and specifications: https://files.omron.eu/downloads/latest/datasheet/en/cj1w-id_ia_datasheet_en.pdf Heat is estimated from the current consumption; input and load losses are not included. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CJ1W-ID212"
+type_number = "CJ1W-ID212"
+description = "Omron CJ1W-ID212 CJ-series input unit, DI16"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cj1w", "di"]
+data = { plc_role = "di", plc_family = "omron-cj", backplane_current_a = 0.13, backplane_voltage_v = 5.0, "plc.channels" = "DI16", power_loss_w = 0.65 }
+sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", "plc.channels" = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CJ-series datasheet, ordering table and specifications: https://files.omron.eu/downloads/latest/datasheet/en/cj1w-id_ia_datasheet_en.pdf Heat is estimated from the current consumption; input and load losses are not included. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CJ1W-ID231"
+type_number = "CJ1W-ID231"
+description = "Omron CJ1W-ID231 CJ-series input unit, DI32"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cj1w", "di"]
+data = { plc_role = "di", plc_family = "omron-cj", backplane_current_a = 0.09, backplane_voltage_v = 5.0, "plc.channels" = "DI32", power_loss_w = 0.45 }
+sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", "plc.channels" = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CJ-series datasheet, ordering table and specifications: https://files.omron.eu/downloads/latest/datasheet/en/cj1w-id_ia_datasheet_en.pdf Heat is estimated from the current consumption; input and load losses are not included. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CJ1W-ID232"
+type_number = "CJ1W-ID232"
+description = "Omron CJ1W-ID232 CJ-series input unit, DI32"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cj1w", "di"]
+data = { plc_role = "di", plc_family = "omron-cj", backplane_current_a = 0.09, backplane_voltage_v = 5.0, "plc.channels" = "DI32", power_loss_w = 0.45 }
+sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", "plc.channels" = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CJ-series datasheet, ordering table and specifications: https://files.omron.eu/downloads/latest/datasheet/en/cj1w-id_ia_datasheet_en.pdf Heat is estimated from the current consumption; input and load losses are not included. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CJ1W-ID233"
+type_number = "CJ1W-ID233"
+description = "Omron CJ1W-ID233 CJ-series input unit, DI32"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cj1w", "di"]
+data = { plc_role = "di", plc_family = "omron-cj", backplane_current_a = 0.2, backplane_voltage_v = 5.0, "plc.channels" = "DI32", power_loss_w = 1.0 }
+sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", "plc.channels" = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CJ-series datasheet, ordering table and specifications: https://files.omron.eu/downloads/latest/datasheet/en/cj1w-id_ia_datasheet_en.pdf Heat is estimated from the current consumption; input and load losses are not included. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CJ1W-ID261"
+type_number = "CJ1W-ID261"
+description = "Omron CJ1W-ID261 CJ-series input unit, DI64"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cj1w", "di"]
+data = { plc_role = "di", plc_family = "omron-cj", backplane_current_a = 0.09, backplane_voltage_v = 5.0, "plc.channels" = "DI64", power_loss_w = 0.45 }
+sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", "plc.channels" = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CJ-series datasheet, ordering table and specifications: https://files.omron.eu/downloads/latest/datasheet/en/cj1w-id_ia_datasheet_en.pdf Heat is estimated from the current consumption; input and load losses are not included. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CJ1W-ID262"
+type_number = "CJ1W-ID262"
+description = "Omron CJ1W-ID262 CJ-series input unit, DI64"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cj1w", "di"]
+data = { plc_role = "di", plc_family = "omron-cj", backplane_current_a = 0.09, backplane_voltage_v = 5.0, "plc.channels" = "DI64", power_loss_w = 0.45 }
+sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", "plc.channels" = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CJ-series datasheet, ordering table and specifications: https://files.omron.eu/downloads/latest/datasheet/en/cj1w-id_ia_datasheet_en.pdf Heat is estimated from the current consumption; input and load losses are not included. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CJ1W-IA201"
+type_number = "CJ1W-IA201"
+description = "Omron CJ1W-IA201 CJ-series input unit, DI8"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cj1w", "di"]
+data = { plc_role = "di", plc_family = "omron-cj", backplane_current_a = 0.08, backplane_voltage_v = 5.0, "plc.channels" = "DI8", power_loss_w = 0.4 }
+sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", "plc.channels" = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CJ-series datasheet, ordering table and specifications: https://files.omron.eu/downloads/latest/datasheet/en/cj1w-id_ia_datasheet_en.pdf Heat is estimated from the current consumption; input and load losses are not included. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CJ1W-IA111"
+type_number = "CJ1W-IA111"
+description = "Omron CJ1W-IA111 CJ-series input unit, DI16"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cj1w", "di"]
+data = { plc_role = "di", plc_family = "omron-cj", backplane_current_a = 0.09, backplane_voltage_v = 5.0, "plc.channels" = "DI16", power_loss_w = 0.45 }
+sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", "plc.channels" = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CJ-series datasheet, ordering table and specifications: https://files.omron.eu/downloads/latest/datasheet/en/cj1w-id_ia_datasheet_en.pdf Heat is estimated from the current consumption; input and load losses are not included. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CJ1W-OC201"
+type_number = "CJ1W-OC201"
+description = "Omron CJ1W-OC201 CJ-series relay output unit, RO8"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cj1w", "dq"]
+data = { plc_role = "dq", plc_family = "omron-cj", backplane_current_a = 0.09, backplane_voltage_v = 5.0, "plc.channels" = "RO8", supply_voltage_v = 24.0, supply_current_a = 0.048, channel_current_a = 2.0, power_loss_w = 1.6 }
+sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", "plc.channels" = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CJ-series datasheet, ordering table and specifications: https://files.omron.eu/downloads/latest/datasheet/en/cj1w-oc_oa_od_datasheet_en.pdf Heat is estimated from the current consumption; input and load losses are not included. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CJ1W-OC211"
+type_number = "CJ1W-OC211"
+description = "Omron CJ1W-OC211 CJ-series relay output unit, RO16"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cj1w", "dq"]
+data = { plc_role = "dq", plc_family = "omron-cj", backplane_current_a = 0.11, backplane_voltage_v = 5.0, "plc.channels" = "RO16", supply_voltage_v = 24.0, supply_current_a = 0.096, channel_current_a = 2.0, power_loss_w = 2.85 }
+sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", "plc.channels" = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CJ-series datasheet, ordering table and specifications: https://files.omron.eu/downloads/latest/datasheet/en/cj1w-oc_oa_od_datasheet_en.pdf Heat is estimated from the current consumption; input and load losses are not included. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CJ1W-OD201"
+type_number = "CJ1W-OD201"
+description = "Omron CJ1W-OD201 CJ-series transistor output unit, DQ8"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cj1w", "dq"]
+data = { plc_role = "dq", plc_family = "omron-cj", backplane_current_a = 0.09, backplane_voltage_v = 5.0, "plc.channels" = "DQ8", channel_current_a = 2.0, power_loss_w = 0.45 }
+sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", "plc.channels" = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CJ-series datasheet, ordering table and specifications: https://files.omron.eu/downloads/latest/datasheet/en/cj1w-oc_oa_od_datasheet_en.pdf Heat is estimated from the current consumption; input and load losses are not included. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CJ1W-OD203"
+type_number = "CJ1W-OD203"
+description = "Omron CJ1W-OD203 CJ-series transistor output unit, DQ8"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cj1w", "dq"]
+data = { plc_role = "dq", plc_family = "omron-cj", backplane_current_a = 0.1, backplane_voltage_v = 5.0, "plc.channels" = "DQ8", channel_current_a = 0.5, power_loss_w = 0.5 }
+sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", "plc.channels" = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CJ-series datasheet, ordering table and specifications: https://files.omron.eu/downloads/latest/datasheet/en/cj1w-oc_oa_od_datasheet_en.pdf Heat is estimated from the current consumption; input and load losses are not included. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CJ1W-OD211"
+type_number = "CJ1W-OD211"
+description = "Omron CJ1W-OD211 CJ-series transistor output unit, DQ16"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cj1w", "dq"]
+data = { plc_role = "dq", plc_family = "omron-cj", backplane_current_a = 0.1, backplane_voltage_v = 5.0, "plc.channels" = "DQ16", channel_current_a = 0.5, power_loss_w = 0.5 }
+sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", "plc.channels" = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CJ-series datasheet, ordering table and specifications: https://files.omron.eu/downloads/latest/datasheet/en/cj1w-oc_oa_od_datasheet_en.pdf Heat is estimated from the current consumption; input and load losses are not included. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CJ1W-OD213"
+type_number = "CJ1W-OD213"
+description = "Omron CJ1W-OD213 CJ-series transistor output unit, DQ16"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cj1w", "dq"]
+data = { plc_role = "dq", plc_family = "omron-cj", backplane_current_a = 0.15, backplane_voltage_v = 5.0, "plc.channels" = "DQ16", channel_current_a = 0.5, power_loss_w = 0.75 }
+sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", "plc.channels" = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CJ-series datasheet, ordering table and specifications: https://files.omron.eu/downloads/latest/datasheet/en/cj1w-oc_oa_od_datasheet_en.pdf Heat is estimated from the current consumption; input and load losses are not included. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CJ1W-OD231"
+type_number = "CJ1W-OD231"
+description = "Omron CJ1W-OD231 CJ-series transistor output unit, DQ32"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cj1w", "dq"]
+data = { plc_role = "dq", plc_family = "omron-cj", backplane_current_a = 0.14, backplane_voltage_v = 5.0, "plc.channels" = "DQ32", channel_current_a = 0.5, power_loss_w = 0.7 }
+sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", "plc.channels" = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CJ-series datasheet, ordering table and specifications: https://files.omron.eu/downloads/latest/datasheet/en/cj1w-oc_oa_od_datasheet_en.pdf Heat is estimated from the current consumption; input and load losses are not included. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CJ1W-OD233"
+type_number = "CJ1W-OD233"
+description = "Omron CJ1W-OD233 CJ-series transistor output unit, DQ32"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cj1w", "dq"]
+data = { plc_role = "dq", plc_family = "omron-cj", backplane_current_a = 0.14, backplane_voltage_v = 5.0, "plc.channels" = "DQ32", channel_current_a = 0.5, power_loss_w = 0.7 }
+sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", "plc.channels" = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CJ-series datasheet, ordering table and specifications: https://files.omron.eu/downloads/latest/datasheet/en/cj1w-oc_oa_od_datasheet_en.pdf Heat is estimated from the current consumption; input and load losses are not included. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CJ1W-OD234"
+type_number = "CJ1W-OD234"
+description = "Omron CJ1W-OD234 CJ-series transistor output unit, DQ32"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cj1w", "dq"]
+data = { plc_role = "dq", plc_family = "omron-cj", backplane_current_a = 0.22, backplane_voltage_v = 5.0, "plc.channels" = "DQ32", channel_current_a = 0.5, power_loss_w = 1.1 }
+sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", "plc.channels" = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CJ-series datasheet, ordering table and specifications: https://files.omron.eu/downloads/latest/datasheet/en/cj1w-oc_oa_od_datasheet_en.pdf Heat is estimated from the current consumption; input and load losses are not included. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CJ1W-OD261"
+type_number = "CJ1W-OD261"
+description = "Omron CJ1W-OD261 CJ-series transistor output unit, DQ64"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cj1w", "dq"]
+data = { plc_role = "dq", plc_family = "omron-cj", backplane_current_a = 0.17, backplane_voltage_v = 5.0, "plc.channels" = "DQ64", channel_current_a = 0.3, power_loss_w = 0.85 }
+sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", "plc.channels" = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CJ-series datasheet, ordering table and specifications: https://files.omron.eu/downloads/latest/datasheet/en/cj1w-oc_oa_od_datasheet_en.pdf Heat is estimated from the current consumption; input and load losses are not included. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CJ1W-OD263"
+type_number = "CJ1W-OD263"
+description = "Omron CJ1W-OD263 CJ-series transistor output unit, DQ64"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cj1w", "dq"]
+data = { plc_role = "dq", plc_family = "omron-cj", backplane_current_a = 0.17, backplane_voltage_v = 5.0, "plc.channels" = "DQ64", channel_current_a = 0.3, power_loss_w = 0.85 }
+sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", "plc.channels" = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CJ-series datasheet, ordering table and specifications: https://files.omron.eu/downloads/latest/datasheet/en/cj1w-oc_oa_od_datasheet_en.pdf Heat is estimated from the current consumption; input and load losses are not included. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CJ1W-OD202"
+type_number = "CJ1W-OD202"
+description = "Omron CJ1W-OD202 CJ-series transistor output unit, DQ8"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cj1w", "dq"]
+data = { plc_role = "dq", plc_family = "omron-cj", backplane_current_a = 0.11, backplane_voltage_v = 5.0, "plc.channels" = "DQ8", channel_current_a = 2.0, power_loss_w = 0.55 }
+sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", "plc.channels" = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CJ-series datasheet, ordering table and specifications: https://files.omron.eu/downloads/latest/datasheet/en/cj1w-oc_oa_od_datasheet_en.pdf Heat is estimated from the current consumption; input and load losses are not included. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CJ1W-OD204"
+type_number = "CJ1W-OD204"
+description = "Omron CJ1W-OD204 CJ-series transistor output unit, DQ8"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cj1w", "dq"]
+data = { plc_role = "dq", plc_family = "omron-cj", backplane_current_a = 0.1, backplane_voltage_v = 5.0, "plc.channels" = "DQ8", channel_current_a = 0.5, power_loss_w = 0.5 }
+sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", "plc.channels" = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CJ-series datasheet, ordering table and specifications: https://files.omron.eu/downloads/latest/datasheet/en/cj1w-oc_oa_od_datasheet_en.pdf Heat is estimated from the current consumption; input and load losses are not included. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CJ1W-OD212"
+type_number = "CJ1W-OD212"
+description = "Omron CJ1W-OD212 CJ-series transistor output unit, DQ16"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cj1w", "dq"]
+data = { plc_role = "dq", plc_family = "omron-cj", backplane_current_a = 0.1, backplane_voltage_v = 5.0, "plc.channels" = "DQ16", channel_current_a = 0.5, power_loss_w = 0.5 }
+sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", "plc.channels" = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CJ-series datasheet, ordering table and specifications: https://files.omron.eu/downloads/latest/datasheet/en/cj1w-oc_oa_od_datasheet_en.pdf Heat is estimated from the current consumption; input and load losses are not included. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CJ1W-OD232"
+type_number = "CJ1W-OD232"
+description = "Omron CJ1W-OD232 CJ-series transistor output unit, DQ32"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cj1w", "dq"]
+data = { plc_role = "dq", plc_family = "omron-cj", backplane_current_a = 0.15, backplane_voltage_v = 5.0, "plc.channels" = "DQ32", channel_current_a = 0.5, power_loss_w = 0.75 }
+sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", "plc.channels" = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CJ-series datasheet, ordering table and specifications: https://files.omron.eu/downloads/latest/datasheet/en/cj1w-oc_oa_od_datasheet_en.pdf Heat is estimated from the current consumption; input and load losses are not included. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CJ1W-OD262"
+type_number = "CJ1W-OD262"
+description = "Omron CJ1W-OD262 CJ-series transistor output unit, DQ64"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cj1w", "dq"]
+data = { plc_role = "dq", plc_family = "omron-cj", backplane_current_a = 0.17, backplane_voltage_v = 5.0, "plc.channels" = "DQ64", channel_current_a = 0.3, power_loss_w = 0.85 }
+sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", "plc.channels" = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CJ-series datasheet, ordering table and specifications: https://files.omron.eu/downloads/latest/datasheet/en/cj1w-oc_oa_od_datasheet_en.pdf Heat is estimated from the current consumption; input and load losses are not included. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CJ1W-AD042"
+type_number = "CJ1W-AD042"
+description = "Omron CJ1W-AD042 CJ-series analog input unit, AI4"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cj1w", "ai"]
+data = { plc_role = "ai", plc_family = "omron-cj", backplane_current_a = 0.52, backplane_voltage_v = 5.0, "plc.channels" = "AI4", power_loss_w = 2.6 }
+sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", "plc.channels" = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CJ-series datasheet, ordering table and specifications: https://files.omron.eu/downloads/latest/datasheet/en/cj1w-ad_da_mad_analog_i_o_unit_datasheet_en.pdf Heat is estimated from the current consumption; input and load losses are not included. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CJ1W-AD081-V1"
+type_number = "CJ1W-AD081-V1"
+description = "Omron CJ1W-AD081-V1 CJ-series analog input unit, AI8"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cj1w", "ai"]
+data = { plc_role = "ai", plc_family = "omron-cj", backplane_current_a = 0.42, backplane_voltage_v = 5.0, "plc.channels" = "AI8", power_loss_w = 2.1 }
+sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", "plc.channels" = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CJ-series datasheet, ordering table and specifications: https://files.omron.eu/downloads/latest/datasheet/en/cj1w-ad_da_mad_analog_i_o_unit_datasheet_en.pdf Heat is estimated from the current consumption; input and load losses are not included. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CJ1W-AD041-V1"
+type_number = "CJ1W-AD041-V1"
+description = "Omron CJ1W-AD041-V1 CJ-series analog input unit, AI4"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cj1w", "ai"]
+data = { plc_role = "ai", plc_family = "omron-cj", backplane_current_a = 0.42, backplane_voltage_v = 5.0, "plc.channels" = "AI4", power_loss_w = 2.1 }
+sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", "plc.channels" = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CJ-series datasheet, ordering table and specifications: https://files.omron.eu/downloads/latest/datasheet/en/cj1w-ad_da_mad_analog_i_o_unit_datasheet_en.pdf Heat is estimated from the current consumption; input and load losses are not included. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CJ1W-DA042V"
+type_number = "CJ1W-DA042V"
+description = "Omron CJ1W-DA042V CJ-series analog output unit, AQ4"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cj1w", "ao"]
+data = { plc_role = "ao", plc_family = "omron-cj", backplane_current_a = 0.4, backplane_voltage_v = 5.0, "plc.channels" = "AQ4", power_loss_w = 2.0 }
+sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", "plc.channels" = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CJ-series datasheet, ordering table and specifications: https://files.omron.eu/downloads/latest/datasheet/en/cj1w-ad_da_mad_analog_i_o_unit_datasheet_en.pdf Heat is estimated from the current consumption; input and load losses are not included. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CJ1W-DA08V"
+type_number = "CJ1W-DA08V"
+description = "Omron CJ1W-DA08V CJ-series analog output unit, AQ8"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cj1w", "ao"]
+data = { plc_role = "ao", plc_family = "omron-cj", backplane_current_a = 0.14, backplane_voltage_v = 5.0, "plc.channels" = "AQ8", supply_voltage_v = 24.0, supply_current_a = 0.14, power_loss_w = 4.06 }
+sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", "plc.channels" = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CJ-series datasheet, ordering table and specifications: https://files.omron.eu/downloads/latest/datasheet/en/cj1w-ad_da_mad_analog_i_o_unit_datasheet_en.pdf Heat is estimated from the current consumption; input and load losses are not included. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CJ1W-DA08C"
+type_number = "CJ1W-DA08C"
+description = "Omron CJ1W-DA08C CJ-series analog output unit, AQ8"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cj1w", "ao"]
+data = { plc_role = "ao", plc_family = "omron-cj", backplane_current_a = 0.14, backplane_voltage_v = 5.0, "plc.channels" = "AQ8", supply_voltage_v = 24.0, supply_current_a = 0.17, power_loss_w = 4.78 }
+sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", "plc.channels" = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CJ-series datasheet, ordering table and specifications: https://files.omron.eu/downloads/latest/datasheet/en/cj1w-ad_da_mad_analog_i_o_unit_datasheet_en.pdf Heat is estimated from the current consumption; input and load losses are not included. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CJ1W-DA041"
+type_number = "CJ1W-DA041"
+description = "Omron CJ1W-DA041 CJ-series analog output unit, AQ4"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cj1w", "ao"]
+data = { plc_role = "ao", plc_family = "omron-cj", backplane_current_a = 0.12, backplane_voltage_v = 5.0, "plc.channels" = "AQ4", supply_voltage_v = 24.0, supply_current_a = 0.2, power_loss_w = 5.4 }
+sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", "plc.channels" = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CJ-series datasheet, ordering table and specifications: https://files.omron.eu/downloads/latest/datasheet/en/cj1w-ad_da_mad_analog_i_o_unit_datasheet_en.pdf Heat is estimated from the current consumption; input and load losses are not included. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CJ1W-DA021"
+type_number = "CJ1W-DA021"
+description = "Omron CJ1W-DA021 CJ-series analog output unit, AQ2"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cj1w", "ao"]
+data = { plc_role = "ao", plc_family = "omron-cj", backplane_current_a = 0.12, backplane_voltage_v = 5.0, "plc.channels" = "AQ2", supply_voltage_v = 24.0, supply_current_a = 0.14, power_loss_w = 3.96 }
+sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", "plc.channels" = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CJ-series datasheet, ordering table and specifications: https://files.omron.eu/downloads/latest/datasheet/en/cj1w-ad_da_mad_analog_i_o_unit_datasheet_en.pdf Heat is estimated from the current consumption; input and load losses are not included. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CJ1W-MAD42"
+type_number = "CJ1W-MAD42"
+description = "Omron CJ1W-MAD42 CJ-series analog input/output unit, AI4 AQ2"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cj1w", "mixed_io"]
+data = { plc_role = "mixed_io", plc_family = "omron-cj", backplane_current_a = 0.58, backplane_voltage_v = 5.0, "plc.channels" = "AI4 AQ2", power_loss_w = 2.9 }
+sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", "plc.channels" = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CJ-series datasheet, ordering table and specifications: https://files.omron.eu/downloads/latest/datasheet/en/cj1w-ad_da_mad_analog_i_o_unit_datasheet_en.pdf Heat is estimated from the current consumption; input and load losses are not included. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CJ1W-PA205C"
+type_number = "CJ1W-PA205C"
+description = "Omron CJ1W-PA205C CJ-series power supply unit, AC input, 25 W"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cj1w", "psu"]
+data = { plc_role = "psu", plc_family = "omron-cj", output_voltage_v = 24.0, output_current_a = 0.8, backplane_output_current_a = 5.0, backplane_supply_w = 25.0, power_loss_w = 6.2 }
+sources = { plc_role = "typed", plc_family = "typed", output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", backplane_supply_w = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CJ1W-PA/PD power supply datasheet, ordering table: https://files.omron.eu/downloads/latest/datasheet/en/cj1w-pa_pd_power_supply_unit_datasheet_en.pdf Heat is estimated as a quarter of the total output power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CJ1W-PA205R"
+type_number = "CJ1W-PA205R"
+description = "Omron CJ1W-PA205R CJ-series power supply unit, AC input, 25 W"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cj1w", "psu"]
+data = { plc_role = "psu", plc_family = "omron-cj", output_voltage_v = 24.0, output_current_a = 0.8, backplane_output_current_a = 5.0, backplane_supply_w = 25.0, power_loss_w = 6.2 }
+sources = { plc_role = "typed", plc_family = "typed", output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", backplane_supply_w = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CJ1W-PA/PD power supply datasheet, ordering table: https://files.omron.eu/downloads/latest/datasheet/en/cj1w-pa_pd_power_supply_unit_datasheet_en.pdf Heat is estimated as a quarter of the total output power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CJ1W-PA202"
+type_number = "CJ1W-PA202"
+description = "Omron CJ1W-PA202 CJ-series power supply unit, AC input, 14 W"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cj1w", "psu"]
+data = { plc_role = "psu", plc_family = "omron-cj", output_voltage_v = 24.0, output_current_a = 0.4, backplane_output_current_a = 2.8, backplane_supply_w = 14.0, power_loss_w = 3.5 }
+sources = { plc_role = "typed", plc_family = "typed", output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", backplane_supply_w = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CJ1W-PA/PD power supply datasheet, ordering table: https://files.omron.eu/downloads/latest/datasheet/en/cj1w-pa_pd_power_supply_unit_datasheet_en.pdf Heat is estimated as a quarter of the total output power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CJ1W-PD025"
+type_number = "CJ1W-PD025"
+description = "Omron CJ1W-PD025 CJ-series power supply unit, DC input, 25 W"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cj1w", "psu"]
+data = { plc_role = "psu", plc_family = "omron-cj", output_voltage_v = 24.0, output_current_a = 0.8, backplane_output_current_a = 5.0, backplane_supply_w = 25.0, power_loss_w = 6.2 }
+sources = { plc_role = "typed", plc_family = "typed", output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", backplane_supply_w = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CJ1W-PA/PD power supply datasheet, ordering table: https://files.omron.eu/downloads/latest/datasheet/en/cj1w-pa_pd_power_supply_unit_datasheet_en.pdf Heat is estimated as a quarter of the total output power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CJ1W-PD022"
+type_number = "CJ1W-PD022"
+description = "Omron CJ1W-PD022 CJ-series power supply unit, DC input, 19.6 W"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cj1w", "psu"]
+data = { plc_role = "psu", plc_family = "omron-cj", output_voltage_v = 24.0, output_current_a = 0.4, backplane_output_current_a = 2.0, backplane_supply_w = 19.6, power_loss_w = 4.9 }
+sources = { plc_role = "typed", plc_family = "typed", output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", backplane_supply_w = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CJ1W-PA/PD power supply datasheet, ordering table: https://files.omron.eu/downloads/latest/datasheet/en/cj1w-pa_pd_power_supply_unit_datasheet_en.pdf Heat is estimated as a quarter of the total output power. No second reader has checked these values: not confirmed." }

@@ -1,0 +1,12 @@
+# Schneider Modicon M340 (family profile, docs/parts/plc-modules.md). No family-wide limits are stated here.
+format = 1
+
+[family]
+id = "schneider-m340"
+name = "Schneider Modicon M340"
+maker = "Schneider Electric"
+address_style = "iec"
+tag_format = "plcopen"
+bus = "ethernet-ip"
+
+[limits]
