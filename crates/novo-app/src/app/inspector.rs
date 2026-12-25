@@ -715,10 +715,17 @@ impl NovoApp {
             self.wb.inspector.just_placed.clear();
         }
         let quiet = !self.wb.inspector.just_placed.is_empty() && self.learn_wants_quiet_inspector();
+        // Wires picked together with devices or texts are a mixed selection: the card
+        // says what is selected instead of showing one kind's fields (PW-A-018).
+        let has_wire = selection.iter().any(|id| matches!(id, AnyId::Wire(_)));
+        let mixed = has_wire
+            && selection
+                .iter()
+                .any(|id| !matches!(id, AnyId::Wire(_) | AnyId::Junction(_)));
         let device = self
             .backend
             .document()
-            .filter(|_| !placing && !quiet)
+            .filter(|_| !placing && !quiet && !mixed)
             .and_then(|doc| selected_device(doc.project(), &selection));
         // An edit not yet committed (the field still has the cursor) is kept
         // when the selection moves off the device, or clears.
@@ -757,7 +764,7 @@ impl NovoApp {
             }
             return;
         }
-        if device.is_none() && self.wire_panel(ctx, canvas) {
+        if device.is_none() && !mixed && self.wire_panel(ctx, canvas) {
             return;
         }
         if device.is_none() && self.feed_panel(ctx, canvas) {
@@ -766,7 +773,7 @@ impl NovoApp {
         }
         if device.is_none() {
             let devices = self.multi_selected_devices();
-            if devices.len() >= 2 && self.multi_inspector(ctx, canvas, &devices) {
+            if (devices.len() >= 2 || mixed) && self.multi_inspector(ctx, canvas, &devices) {
                 self.wb.inspector.leaving = None;
                 return;
             }
