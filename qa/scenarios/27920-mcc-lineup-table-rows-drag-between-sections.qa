@@ -24,3 +24,13 @@ wait 2
 click_text "Add pasted rows"
 wait 4
 shot before-drag
+drag 940 547 940 324 12
+wait 4
+shot after-drag
+# Fan now sits in the Pumps section with Pump: the lineup is one section.
+click_text "Create lineup"
+wait 30
+expect_scene "=MCC"
+expect "1 section"
+shot lineup
+check_layout
