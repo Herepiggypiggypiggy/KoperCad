@@ -2,7 +2,7 @@
 
 [[article]]
 id = "MCB-1P-C2"
-description = "Miniature circuit breaker 1 pole, C 2 A, 6 kA"
+description = "Miniature circuit breaker 1 pole, C 2 A, 10 kA"
 size = [18.0, 90.0, 70.0]
 loss_w = 1.5
 props = { "rated_current_a" = 2.0, "poles" = 1.0 }

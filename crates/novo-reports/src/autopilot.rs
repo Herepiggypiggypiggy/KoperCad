@@ -409,10 +409,19 @@ pub fn plan(project: &Project, tables: &TableSet, jobs: &[WireCutJob]) -> Autopi
         });
     }
     let (mut feeds, mut field, mut unplaced, mut surfaced, mut flat) = (0, 0, 0, 0, 0);
+    let mut door = 0;
     let mut need_entry: BTreeSet<novo_core::StructureId> = BTreeSet::new();
     for job in jobs.iter().filter(|j| is_estimate(&j.basis)) {
         let (a, b) = (&job.end_a.designation, &job.end_b.designation);
-        if job.basis == "routed, no depth" {
+        // Through an opening to the door, or with both ends on it: the drawing already has
+        // the way there, only the distance to measure is missing.
+        if job.basis.contains("door")
+            || [job.end_a.pin, job.end_b.pin]
+                .into_iter()
+                .all(|pin| on_other_surface(project, pin))
+        {
+            door += 1;
+        } else if job.basis == "routed, no depth" {
             flat += 1;
         } else if a.ends_with("(feed)") || b.ends_with("(feed)") {
             feeds += 1;
@@ -433,6 +442,11 @@ pub fn plan(project: &Project, tables: &TableSet, jobs: &[WireCutJob]) -> Autopi
         } else {
             unplaced += 1;
         }
+    }
+    if door > 0 {
+        out.left_to_you.push(format!(
+            "{door} wire lengths to the door are estimates. The distance from the plate to the door and the hinge loop are not in them: add them when you cut."
+        ));
     }
     let mut left = |n: usize, what: &str| {
         if n > 0 {

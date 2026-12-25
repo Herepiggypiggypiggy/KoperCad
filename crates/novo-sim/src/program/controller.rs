@@ -46,6 +46,8 @@ impl IoValue {
             Value::Bool(b) => IoValue::Bool(b),
             Value::Int(i) | Value::Time(i) => IoValue::Int(i),
             Value::Real(r) => IoValue::Real(r),
+            // Text never reaches an I/O address; a count of characters is the closest number.
+            Value::Str(t) => IoValue::Int(t.len() as i64),
         }
     }
 

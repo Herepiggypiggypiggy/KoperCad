@@ -168,6 +168,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `heat.whatif.go`: {ui:heat.whatif.go} shows **Try the fixes button**
 - `help.button`: {ui:help.button} shows **Help button**
 - `inspector.description`: {ui:inspector.description} shows **Description field**
+- `inspector.part`: {ui:inspector.part} shows **Choose...**
 - `inspector.rated_current`: {ui:inspector.rated_current} shows **Rated current field**
 - `issue.pill`: {ui:issue.pill} shows **Issues**
 - `issues.list`: {ui:issues.list} shows **Issues list**
@@ -320,9 +321,13 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `sizing.enclosures`: {ui:sizing.enclosures} shows **Enclosures button**
 - `sizing.free_space`: {ui:sizing.free_space} shows **Free space input**
 - `sizing.inside_max`: {ui:sizing.inside_max} shows **Inside max input**
+- `standards.assumptions`: {ui:standards.assumptions} shows **Assumptions block**
 - `standards.calculations`: {ui:standards.calculations} shows **Calculations button**
 - `standards.iec60204`: {ui:standards.iec60204} shows **IEC 60204-1**
 - `standards.inputs`: {ui:standards.inputs} shows **Electrical inputs button**
+- `standards.limit_reason`: {ui:standards.limit_reason} shows **Reason for the limit box**
+- `standards.limit_value`: {ui:standards.limit_value} shows **New limit value box**
+- `standards.limits`: {ui:standards.limits} shows **Limits of the standard**
 - `standards.nfpa79`: {ui:standards.nfpa79} shows **NFPA 79**
 - `standards.save_pdf`: {ui:standards.save_pdf} shows **Save report as PDF**
 - `standards.ul508a`: {ui:standards.ul508a} shows **UL 508A**
@@ -385,6 +390,7 @@ For `expect = { signal = "name" }`; raised where a key does not pass through a c
 - `cogs_examples_added`
 - `commissioning_failed`
 - `device_rename_started`
+- `live_button_let_go`
 - `live_reset`
 - `live_why_asked`
 - `macro_parameters_saved`
@@ -412,6 +418,10 @@ For `expect = { signal = "name" }`; raised where a key does not pass through a c
 - `where_shown`
 - `wire_cut_exported`
 - `wire_number_refused`
+- `wire_numbering_by_page_all`
+- `wire_numbering_by_page_this`
 - `wire_numbering_closed`
+- `wire_numbering_scheme_open`
 - `wire_numbers_applied`
+- `wire_numbers_preview`
 - `wire_numbers_project`
