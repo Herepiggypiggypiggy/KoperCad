@@ -168,6 +168,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `heat.whatif.go`: {ui:heat.whatif.go} shows **Try the fixes button**
 - `help.button`: {ui:help.button} shows **Help button**
 - `inspector.description`: {ui:inspector.description} shows **Description field**
+- `inspector.part`: {ui:inspector.part} shows **Choose...**
 - `inspector.rated_current`: {ui:inspector.rated_current} shows **Rated current field**
 - `issue.pill`: {ui:issue.pill} shows **Issues**
 - `issues.list`: {ui:issues.list} shows **Issues list**
@@ -385,6 +386,7 @@ For `expect = { signal = "name" }`; raised where a key does not pass through a c
 - `cogs_examples_added`
 - `commissioning_failed`
 - `device_rename_started`
+- `live_button_let_go`
 - `live_reset`
 - `live_why_asked`
 - `macro_parameters_saved`
@@ -412,6 +414,10 @@ For `expect = { signal = "name" }`; raised where a key does not pass through a c
 - `where_shown`
 - `wire_cut_exported`
 - `wire_number_refused`
+- `wire_numbering_by_page_all`
+- `wire_numbering_by_page_this`
 - `wire_numbering_closed`
+- `wire_numbering_scheme_open`
 - `wire_numbers_applied`
+- `wire_numbers_preview`
 - `wire_numbers_project`

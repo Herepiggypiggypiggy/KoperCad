@@ -451,10 +451,25 @@ pub fn paste(
     mode: TagMode,
     source: &str,
 ) -> Result<Pasted> {
-    let mut out = Pasted::default();
     let target = tx.project().page(page).map(|p| p.structure.clone());
     // Another structure than the source page's: the tags number in it.
     let structure = target.filter(|t| !t.same_structure(&clip.structure));
+    paste_on(tx, clip, &|_| page, structure, offset, mode, source)
+}
+
+/// [`paste`] of a clip taken from several pages: `page_of` says where what was drawn on a page
+/// goes. A device drawn on more than one of them stays one device. `structure` is the structure
+/// the copies are numbered in, or `None` to keep that of each device.
+pub(crate) fn paste_on(
+    tx: &mut Tx<'_>,
+    clip: &Clip,
+    page_of: &dyn Fn(PageId) -> PageId,
+    structure: Option<DeviceTag>,
+    offset: Point,
+    mode: TagMode,
+    source: &str,
+) -> Result<Pasted> {
+    let mut out = Pasted::default();
 
     // Potentials and parts the target may lack.
     let mut potentials: BTreeMap<PotentialId, PotentialId> = BTreeMap::new();
@@ -611,6 +626,7 @@ pub fn paste(
         }
         let mut placement = original.placement;
         placement.origin = placement.origin + offset;
+        let page = page_of(original.page);
         let new = tx.insert(|id| SymbolInstance {
             id,
             page,
@@ -624,6 +640,7 @@ pub fn paste(
 
     for original in &clip.junctions {
         let position = original.position + offset;
+        let page = page_of(original.page);
         let new = tx.insert(|id| Junction { id, page, position })?;
         out.copied.junctions.insert(original.id, new);
     }
@@ -635,6 +652,7 @@ pub fn paste(
         ) else {
             continue;
         };
+        let page = page_of(original.page);
         let route = original.route.iter().map(|&p| p + offset).collect();
         let potential = original
             .potential
@@ -654,6 +672,7 @@ pub fn paste(
 
     // Attached texts follow their objects; free texts move by the offset.
     for text in &clip.texts {
+        let page = page_of(text.page);
         match text.attached_to {
             Some(owner) => {
                 let copy = match owner {
