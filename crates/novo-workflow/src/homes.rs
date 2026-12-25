@@ -217,6 +217,7 @@ pub const PANEL_BUTTONS: &[(&str, &[&str])] = &[
             "plc.to_plc",
             "macro.save",
             "edit.select_like",
+            "edit.location_frame",
             "wire.cut",
             "wire.join",
         ],
