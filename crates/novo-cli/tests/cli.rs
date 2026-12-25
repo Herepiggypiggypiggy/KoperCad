@@ -607,6 +607,7 @@ fn export_reports_as_excel_and_csv() {
             "Single-line diagram",
             "Spare space",
             "Busbar supports",
+            "Door wiring",
             "Front matter"
         ]
     );

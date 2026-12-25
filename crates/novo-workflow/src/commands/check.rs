@@ -124,6 +124,16 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
     ),
     verb(
         cmd(
+            "report.door_wiring",
+            "Door wiring",
+            "View",
+            &["hinge loop", "bundle", "door wires", "wiring opening"],
+            Needs::Project,
+        ),
+        &["door wiring"],
+    ),
+    verb(
+        cmd(
             "report.labels",
             "Labels",
             "View",

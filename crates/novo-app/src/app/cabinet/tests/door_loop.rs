@@ -49,3 +49,21 @@ fn place_all_adds_a_hinge_loop_for_wired_door_devices() {
     );
     assert_eq!(hinge_loops::door_loops(d.doc().project(), s).len(), 1);
 }
+
+#[test]
+fn the_door_wiring_report_lists_the_loop_of_the_starter() {
+    use novo_reports::Report as _;
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::OpenStarterExample);
+    d.frame();
+    let out = novo_reports::DoorWiring.generate(d.doc().project());
+    let row = out
+        .sections
+        .iter()
+        .flat_map(|s| &s.rows)
+        .next()
+        .expect("the pilots on the door have wires through an opening");
+    assert!(row.cells[2].to_string().parse::<usize>().expect("a count") > 0);
+}

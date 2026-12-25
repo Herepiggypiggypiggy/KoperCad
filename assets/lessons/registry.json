@@ -263,6 +263,7 @@
     "report.designer",
     "report.devices",
     "report.distribution",
+    "report.door_wiring",
     "report.io",
     "report.labels",
     "report.plugs",

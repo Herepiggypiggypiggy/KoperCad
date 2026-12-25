@@ -3,6 +3,11 @@
   "name": "Nederlands",
   "decimal": ",",
   "entries": {
+    "Door wiring": "Deurbedrading",
+    "{cabinet} door wiring (bundle size estimated from the wire sizes)": "{cabinet} deurbedrading (bundelmaat geschat uit de draaddiktes)",
+    "Opening": "Doorvoer",
+    "Without a size": "Zonder dikte",
+    "Bundle mm": "Bundel mm",
     "Busbar supports": "Railsteunen",
     "{cabinet} busbar supports (model, not a type test)": "{cabinet} railsteunen (model, geen typeproef)",
     "Bar": "Staaf",
