@@ -108,6 +108,7 @@ const PLACEMENTS: &[(&str, MenuPlace)] = &[
     ("draw.tidy_page", under("Draw", "Arrange")),
     ("edit.arrange", under("Draw", "Arrange")),
     ("draw.shape", under("Draw", "Arrange")),
+    ("draw.picture", under("Draw", "Arrange")),
     ("wires.autopilot", under("Draw", "Arrange")),
     ("edit.swap_symbol", under("Draw", "Arrange")),
     ("net.select", under("Edit", "Net")),
@@ -987,11 +988,14 @@ mod tests {
             // undiscoverable (PRT-G-02); no rail or panel holds it.
             // 15: "Floor plan" (installation plan pages) needs a menu row; it opens its own
             // panel, and no rail holds it.
-            // 21: "Autopilot" came from the Edit menu.
-            // 20: "Swap symbol" and "Draw frame or line" stand beside them.
-            // 18: "Move to page", "Tidy page" and "Line up selection" are in the Arrange submenu;
-            // they work on what is drawn, and no rail or panel holds them.
-            ("Draw", 21),
+            // 16: "Move to page" is in the Arrange submenu; it works on what is drawn, and no
+            // rail or panel holds it. The rows below stand beside it for the same reason.
+            // 17: "Tidy page".
+            // 19: "Line up selection", and "Autopilot", which came from the Edit menu.
+            // 20: "Draw frame or line".
+            // 21: "Swap symbol".
+            // 22: "Insert picture".
+            ("Draw", 22),
             ("View", 53),
             // 12: "Risk assessment" (hazard register) sits beside Safety functions; no rail or
             // panel holds it.
@@ -1028,7 +1032,7 @@ mod tests {
                 "{menu} has no ceiling"
             );
         }
-        assert!(total <= 188, "the menus hold {total} rows");
+        assert!(total <= 189, "the menus hold {total} rows");
     }
 
     /// The formats are listed in the Export centre, not in the menus: File

@@ -32,6 +32,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `cable.retype` | Change cable type | Cables drawer |  |
 | `device.create` | Create custom device | Draw |  |
 | `draw.text` | Add text | Draw | Shift+T |
+| `draw.picture` | Insert picture | Draw |  |
 | `draw.shape` | Draw frame or line | Draw |  |
 | `draw.tidy` | Tidy routes | Draw |  |
 | `draw.tidy_page` | Tidy page | Draw |  |

@@ -63,6 +63,7 @@ mod input_devices;
 #[cfg(windows)]
 mod input_gilrs;
 mod insert_pages;
+mod insert_picture;
 mod inspector;
 mod inspector_taps;
 mod interop;
