@@ -56,7 +56,14 @@ pub(in crate::app) fn build(id: &str) -> Result<Document, String> {
                 (input, rows)
             };
             novo_examples::board::build_clean(&rows, &input)
-                .map(|built| built.spec)
+                .map(|mut built| {
+                    // Appended to a site project the cables get new tags, so an entry that names
+                    // its cables would match none of them: the entries stay, free for any cable.
+                    for entry in &mut built.spec.cabinet.entries {
+                        entry.cables.clear();
+                    }
+                    built.spec
+                })
                 .map_err(|e| e.to_string())
         }
         _ => return template(id, doc, &get),
