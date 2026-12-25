@@ -1092,3 +1092,44 @@ fn the_instrument_list_wizard_draws_data_sheets_and_loops() {
     assert!(report.contains("tag,service,measured"), "{report}");
     assert_eq!(d.app.wb.addons.sizing_title, Some("Instrument list"));
 }
+
+#[test]
+fn a_refused_wizard_stays_open_and_names_the_bad_rows() {
+    use super::super::content::row_is_named;
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.frame();
+    let source = include_str!(
+        "../../../../../../addons/plc-kit/pack/data/wizards/configure-analog-loops.wizard.toml"
+    );
+    let wizard = novo_addons::kit_content::wizard::Wizard::parse(
+        source,
+        novo_addons::kit_content::generators::GENERATORS,
+    )
+    .unwrap();
+    let window = super::super::wizard_window::WizardWindow::new(
+        "PLC kit".into(),
+        "Loops".into(),
+        wizard,
+        Vec::new(),
+        Vec::new(),
+        &Default::default(),
+    );
+    let mut params = std::collections::BTreeMap::new();
+    let rows = json!([{"name": "PT1"}, {"name": "PT1"}, {"name": "PT10"}]);
+    params.insert("loops".to_owned(), rows.clone());
+    d.app.submit_wizard(window, &params);
+    d.frame();
+    let window = d.app.wb.addons.wizard.as_ref().expect("still open");
+    let why = window.refused.clone().expect("a reason");
+    assert!(why.contains("PT1"), "{why}");
+    let columns = &window
+        .wizard
+        .fields
+        .iter()
+        .find(|f| f.id == "loops")
+        .expect("the loop table")
+        .columns;
+    assert!(row_is_named(&why, columns, 0, &rows[0]));
+    assert!(!row_is_named(&why, columns, 2, &rows[2]), "PT10 is not PT1");
+}
