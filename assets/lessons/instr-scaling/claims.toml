@@ -1,0 +1,5 @@
+# Tests that back the numbers this lesson quotes (docs/learning/PIPELINE.md).
+tests = [
+  "crates/novo-app/src/app/lesson/claims_instruments_tests.rs::scaling_lesson_quotes_the_raw_values",
+  "crates/novo-app/src/app/lesson/claims_instruments_tests.rs::scaling_lesson_quotes_the_wrong_range_and_wire_break",
+]
