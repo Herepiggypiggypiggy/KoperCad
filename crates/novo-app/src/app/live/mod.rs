@@ -423,6 +423,7 @@ impl LiveView {
                 return self.solved.as_ref().expect("set above");
             }
         }
+        self.defects.tick_loose(dt);
         let defects_on = self.defects.active();
         let changed = self.solved.as_ref().is_none_or(|s| {
             s.revision != project.revision()
@@ -2745,6 +2746,7 @@ impl NovoApp {
             || animating
             || plc_running
             || cogs_running
+            || self.wb.live.defects.flickering()
         {
             ctx.request_repaint();
         }
