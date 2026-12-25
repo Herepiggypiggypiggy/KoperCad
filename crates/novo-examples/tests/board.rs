@@ -418,3 +418,33 @@ fn the_board_keeps_its_demand_and_main_fuse_as_project_properties() {
     assert_eq!(num("board.main_a"), inp.main_a);
     assert!((num("board.demand_a") - p.demand_a).abs() < 0.06);
 }
+
+/// Each group residual current device and the breakers it feeds carry the same `layout.group`, so
+/// the cabinet layout can keep them together (walk finding PW-A-067).
+#[test]
+fn a_residual_current_device_and_its_breakers_share_a_layout_group() {
+    let (inp, rows) = tight_input();
+    let p = plan(&rows, &inp).unwrap();
+    let spec = novo_examples::board::spec(&p).unwrap();
+    let mut doc = Document::default();
+    novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+    let group_of = |tag_end: &str| {
+        doc.project()
+            .devices()
+            .find(|d| d.tag.to_string().ends_with(tag_end))
+            .and_then(|d| match d.properties.get("layout.group") {
+                Some(novo_core::Value::Text(t)) => Some(t.clone()),
+                _ => None,
+            })
+    };
+    let g = &p.groups[0];
+    assert_eq!(
+        group_of(&format!("-F{}", 100 + g.n)),
+        Some(format!("F{}", 100 + g.n))
+    );
+    let first = g.circuits[0];
+    assert_eq!(
+        group_of(&format!("-F{}", p.circuits[first].n)),
+        Some(format!("F{}", 100 + g.n))
+    );
+}
