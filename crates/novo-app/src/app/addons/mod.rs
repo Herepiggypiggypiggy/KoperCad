@@ -74,6 +74,8 @@ pub(super) struct AddonsState {
     pub(super) pending_example: Option<(String, String)>,
     /// The wizard that is open.
     pub(super) wizard: Option<wizard_window::WizardWindow>,
+    /// The last error said, so that a wizard whose answers were refused can stay open.
+    pub(in crate::app) refusal: Option<String>,
     /// Crane projects a run made beyond the first (one project per crane), waiting to be opened.
     pub(in crate::app) crane_next: std::collections::VecDeque<crane_run::CraneJob>,
     /// The first sizing a configurator made, shown in a window until it is closed.
@@ -2146,6 +2148,7 @@ mod tests {
     mod content;
     mod examples;
     mod generator_starts;
+    mod kit_lessons;
     mod look;
     mod manager;
     mod packs;

@@ -243,7 +243,14 @@ pub(super) struct ElectricalWindow {
 impl NovoApp {
     pub(super) fn toggle_electrical(&mut self) {
         if self.wb.engineering.electrical.take().is_none() && self.is_open() {
-            self.wb.engineering.electrical = Some(ElectricalWindow::default());
+            // The earth-fault lesson sends the learner to a row below the fold (R2B48-6).
+            let reveal = self
+                .learn_step_is("alu-323-earth-fault", "method")
+                .then_some("electrical.control_method");
+            self.wb.engineering.electrical = Some(ElectricalWindow {
+                reveal,
+                ..ElectricalWindow::default()
+            });
         }
     }
 
@@ -345,7 +352,19 @@ unknown and is never guessed; results that need it say so.",
                         (Method::C, "c) earthed centre tap"),
                         (Method::D, "d) no transformer"),
                     ];
-                    novo_theme::kit::dropdown_of_sized(ui, "electrical_insulation_method", &mut method, &choices, 220.0);
+                    // The same list as `dropdown_of_sized`, keeping its response for the anchor.
+                    let labels: Vec<&str> = choices.iter().map(|c| c.1).collect();
+                    let mut index = choices.iter().position(|c| c.0 == method).unwrap_or(0);
+                    let (response, changed) = novo_theme::kit::dropdown_sized(ui, "electrical_insulation_method", &mut index, &labels, 220.0);
+                    if changed && let Some(c) = choices.get(index) {
+                        method = c.0;
+                    }
+                    // A lesson step that reads this row gets it scrolled into view (R2B48-6).
+                    if win.reveal == Some("electrical.control_method") {
+                        response.scroll_to_me(Some(egui::Align::Center));
+                        win.reveal = None;
+                    }
+                    anchors.push(("electrical.control_method", response.rect, "Control circuit insulation fault method"));
                 });
                 ui.separator();
                 ui.horizontal_wrapped(|ui| {

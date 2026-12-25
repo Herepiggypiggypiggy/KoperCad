@@ -103,7 +103,7 @@ pub(in crate::app) fn gather(
                 position: format!("{:.0}, {:.0} mm", f.x, f.y),
                 rotated: p.rotated,
                 rail: p.rail.map(|r| match rail_marks.get(&r) {
-                    Some(m) => format!("Rail {}", m.trim_start_matches('R')),
+                    Some(m) => m.clone(),
                     None => "A DIN rail".to_owned(),
                 }),
                 problems,
@@ -283,7 +283,6 @@ fn show(
                                     ui.add(
                                         egui::Label::new(
                                             egui::RichText::new(rule)
-                                                .monospace()
                                                 .color(crate::theme::ui_palette().text_primary),
                                         )
                                         .wrap(),
