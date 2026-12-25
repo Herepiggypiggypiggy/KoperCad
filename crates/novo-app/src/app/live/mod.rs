@@ -1669,7 +1669,10 @@ impl NovoApp {
         snap: &Snap,
         hands: &mut Hands,
     ) {
+        // While a lesson asks to select a device, a click on it (its tag is part of it) selects
+        // and does not work the button.
         if hands.pressed.is_some()
+            || self.learn_asks_to_select()
             || self.wb.live.measure.on
             || !ctx.input(|i| i.pointer.primary_pressed() && !i.modifiers.shift)
         {
