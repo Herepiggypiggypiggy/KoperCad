@@ -3,7 +3,8 @@
 use super::*;
 use novo_core::DeviceId;
 use novo_symbols::page_shape::{
-    Caption, PICTURE_KEY, PageShape, SHAPE_KEY, ShapeKind, TEXT_COLOR_KEY, parse_color,
+    Caption, PICTURE_KEY, PageShape, SCREEN_ONLY_KEY, SHAPE_KEY, ShapeKind, TEXT_COLOR_KEY,
+    parse_color,
 };
 use novo_symbols::page_table::Cells;
 
@@ -457,6 +458,13 @@ impl PageScene {
             self.remove(id.into());
             return;
         };
+        let screen_only =
+            text.properties.get(SCREEN_ONLY_KEY) == Some(&novo_core::Value::Bool(true));
+        if screen_only && self.style.paper {
+            self.text_hosts.remove(&id);
+            self.remove(id.into());
+            return;
+        }
         match text.attached_to {
             Some(host) => self.text_hosts.insert(id, host),
             None => self.text_hosts.remove(&id),
@@ -486,6 +494,8 @@ impl PageScene {
             return;
         };
         let color = match text.content {
+            // Paler, so it is told from what goes on paper.
+            _ if screen_only => self.style.note_dim_color,
             TextContent::DeviceTag => self.style.tag_color,
             TextContent::WireNumber | TextContent::Potential => self.style.wire.color,
             TextContent::Literal { .. } | TextContent::Property { .. } => self.style.symbol.color,
