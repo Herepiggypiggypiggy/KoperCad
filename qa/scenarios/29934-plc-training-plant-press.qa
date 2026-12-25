@@ -1,0 +1,34 @@
+@title PLC program: the Training plants window runs a press station, a placed part is pressed and counted
+@area Simulate
+@env KOPERCAD_MENU_NAMES=1
+# Place a part and press Start: the ram comes down on the part, holds, goes back, the count rises.
+fresh
+wait 10
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text Simulate PLC program
+wait 8
+key Enter
+wait 30
+click_text "Training plants…"
+wait 20
+click_text "Press station"
+wait 10
+click_text "▶ Run plant"
+wait 10
+hold_text "Place part"
+wait_s 0.5
+release
+wait_s 1.0
+shot part-placed
+hold_text "Start"
+wait_s 0.5
+release
+wait_s 1.5
+shot ram-down
+wait_s 6.0
+shot cycle-done
+expect "Parts pressed:"
+check_layout
