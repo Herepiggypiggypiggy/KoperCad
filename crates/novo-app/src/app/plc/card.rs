@@ -657,8 +657,7 @@ in the I/O list.",
             self.set_safety_card(device, on);
         }
         if workbench {
-            self.wb.plc.workbench.open = true;
-            self.wb.plc.workbench.designing = false;
+            self.open_plc_workbench();
         }
         if add {
             self.open_plc_card_dialog();

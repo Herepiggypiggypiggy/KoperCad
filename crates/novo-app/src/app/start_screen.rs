@@ -854,10 +854,7 @@ impl NovoApp {
         }
         match lesson {
             // The PLC card has no lesson id: it opens the workbench.
-            Some("") => {
-                self.wb.plc.workbench.open = true;
-                self.wb.plc.workbench.designing = false;
-            }
+            Some("") => self.open_plc_workbench(),
             Some(id) => self.start_lesson(id),
             None => {}
         }

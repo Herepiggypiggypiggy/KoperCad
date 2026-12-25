@@ -4,9 +4,11 @@
 
 use eframe::egui;
 use novo_examples::lineup::{PlcStation, SignalGroup, SignalKind, StationPlan};
-use novo_theme::kit::{NumberField, integer_field_sized};
+use novo_theme::kit::{self, NumberField, PresetCard, SUITE_STEPS, integer_field_sized};
+use novo_theme::{Palette, space};
 
 use crate::app::NovoApp;
+use crate::app::suite::{Pane, pane_width};
 
 /// The signal kinds a person can choose, with their words.
 const KINDS: &[(SignalKind, &str)] = &[
@@ -174,23 +176,32 @@ struct Have {
     spare: usize,
     signals: usize,
     safety: usize,
-    program: bool,
+    /// Problems the PLC checks find, red ones first.
+    issues: Vec<(bool, String)>,
 }
 
 #[derive(Default)]
 pub(crate) struct Workbench {
     pub(crate) open: bool,
     pub(crate) design: Option<Design>,
-    /// Shows the design form although the project already has cards.
-    pub(crate) designing: bool,
+    /// The step shown: Start, Design, Check, Deliver.
+    pub(crate) step: usize,
+    picked: usize,
+}
+
+impl Workbench {
+    /// Opens on the start cards, or on the documents and next steps of a project that already has
+    /// cards.
+    pub(in crate::app) fn open_for(&mut self, has_cards: bool) {
+        self.open = true;
+        self.step = if has_cards { 3 } else { 0 };
+    }
 }
 
 /// What a button of the workbench asks the program to do.
 enum Ask {
     Create,
     Preset(&'static str),
-    New,
-    Back,
     Command(&'static str),
     Report(&'static str),
 }
@@ -205,56 +216,75 @@ fn rack(plan: &StationPlan) -> Vec<(String, String)> {
     out
 }
 
-/// Draws the modules on their rail, wrapping onto more rails when the pane is narrow.
-fn draw_rack(ui: &mut egui::Ui, modules: &[(String, String)]) {
+/// Draws the modules on their rail inside `rect`, scaled to fit and on as many rails as needed.
+fn paint_rack(
+    painter: &egui::Painter,
+    rect: egui::Rect,
+    modules: &[(String, String)],
+    p: &Palette,
+) {
     const W: f32 = 46.0;
     const H: f32 = 84.0;
-    let per_rail = ((ui.available_width() / (W + 3.0)) as usize).max(1);
-    let visuals = ui.visuals().clone();
-    for chunk in modules.chunks(per_rail) {
-        let size = egui::vec2(chunk.len() as f32 * (W + 3.0), H + 8.0);
-        let (rect, _) = ui.allocate_exact_size(size, egui::Sense::hover());
-        let painter = ui.painter_at(rect);
-        let stroke = visuals.widgets.noninteractive.fg_stroke;
-        let rail_y = rect.top() + H * 0.5;
+    const GAP: f32 = 3.0;
+    let count = modules.len().max(1);
+    // The number of rails that lets the modules be drawn largest.
+    let fit = |rails: usize| {
+        let per = count.div_ceil(rails);
+        (rect.width() / (per as f32 * (W + GAP)))
+            .min(rect.height() / (rails as f32 * (H + 8.0)))
+            .min(1.0)
+    };
+    // Another rail only when it draws them noticeably larger.
+    let rails = (2..=4).fold(
+        1,
+        |best, n| if fit(n) > fit(best) + 0.01 { n } else { best },
+    );
+    let zoom = fit(rails);
+    let per = count.div_ceil(rails);
+    for (row, chunk) in modules.chunks(per).enumerate() {
+        let top = rect.top() + row as f32 * (H + 8.0) * zoom;
         painter.hline(
             rect.x_range(),
-            rail_y,
-            visuals.widgets.noninteractive.bg_stroke,
+            top + H * 0.5 * zoom,
+            egui::Stroke::new(2.0, p.border_strong),
         );
         for (i, (label, caption)) in chunk.iter().enumerate() {
             let body = egui::Rect::from_min_size(
-                rect.min + egui::vec2(i as f32 * (W + 3.0), 0.0),
-                egui::vec2(W, H),
+                egui::pos2(rect.left() + i as f32 * (W + GAP) * zoom, top),
+                egui::vec2(W, H) * zoom,
             );
             painter.rect(
                 body,
                 2.0,
-                visuals.faint_bg_color,
-                visuals.widgets.noninteractive.bg_stroke,
+                p.raised,
+                egui::Stroke::new(1.0, p.border_strong),
                 egui::StrokeKind::Inside,
             );
             // Terminal screws top and bottom, so a module reads as a module.
             for dx in [0.25, 0.5, 0.75] {
-                for y in [body.top() + 7.0, body.bottom() - 7.0] {
-                    painter.circle_stroke(egui::pos2(body.left() + W * dx, y), 2.0, stroke);
+                for y in [body.top() + 7.0 * zoom, body.bottom() - 7.0 * zoom] {
+                    painter.circle_stroke(
+                        egui::pos2(body.left() + body.width() * dx, y),
+                        2.0 * zoom,
+                        egui::Stroke::new(1.0, p.text_tertiary),
+                    );
                 }
             }
-            let font = egui::FontId::proportional(11.0);
-            painter.text(
-                body.center() - egui::vec2(0.0, 8.0),
-                egui::Align2::CENTER_CENTER,
-                label,
-                font.clone(),
-                visuals.strong_text_color(),
-            );
-            painter.text(
-                body.center() + egui::vec2(0.0, 10.0),
-                egui::Align2::CENTER_CENTER,
-                caption,
-                font,
-                visuals.weak_text_color(),
-            );
+            let size = 11.0 * zoom;
+            if size >= 5.0 {
+                for (text, dy, colour) in [
+                    (label, -8.0, p.text_strong),
+                    (caption, 10.0, p.text_secondary),
+                ] {
+                    painter.text(
+                        body.center() + egui::vec2(0.0, dy * zoom),
+                        egui::Align2::CENTER_CENTER,
+                        text,
+                        egui::FontId::proportional(size),
+                        colour,
+                    );
+                }
+            }
         }
     }
 }
@@ -280,22 +310,76 @@ fn choice(ui: &mut egui::Ui, label: &str, value: &mut u16, options: &[u16]) {
     ui.end_row();
 }
 
-/// The signal table and card choices.
-fn form(ui: &mut egui::Ui, design: &mut Design, ask: &mut Option<Ask>) {
-    ui.strong("1. Start from");
-    ui.horizontal_wrapped(|ui| {
-        for (name, what, _) in PRESETS {
-            if ui
-                .selectable_label(design.preset == *name, *name)
-                .on_hover_text(*what)
-                .clicked()
-            {
-                *ask = Some(Ask::Preset(name));
-            }
-        }
+/// The facts of a design: signals, cards, spares and the 24 V load.
+fn facts(design: &Design, plan: &StationPlan) -> Vec<(String, String)> {
+    let signals: usize = design.rows.iter().map(|r| r.count).sum();
+    let spare: usize = plan.cards.iter().map(|c| c.spares).sum();
+    let mut out = vec![
+        ("Signals".to_owned(), signals.to_string()),
+        ("Cards".to_owned(), plan.cards.len().to_string()),
+        ("Spare channels".to_owned(), spare.to_string()),
+        (
+            "24 V load".to_owned(),
+            format!("{:.1} A (estimate)", plan.load_a),
+        ),
+        ("Supply".to_owned(), format!("{} A (estimate)", plan.psu_a)),
+    ];
+    for (name, load, breaker) in &plan.branches {
+        out.push(((*name).to_owned(), format!("{load:.1} A on {breaker} A")));
+    }
+    for node in &plan.remotes {
+        out.push((
+            format!("Node {}", node.name),
+            format!("{} cards, {:.1} V drop", node.cards.len(), node.drop_v),
+        ));
+    }
+    out
+}
+
+/// The Start step: one card per preset with the rack it would make.
+fn start(ui: &mut egui::Ui, picked: &mut usize, ask: &mut Option<Ask>) {
+    let p = Palette::of(ui);
+    let used = kit::card_grid(ui, PRESETS.len(), picked, |ui, i, selected| {
+        let (name, what, _) = PRESETS[i];
+        let plan = Design::preset(name).station().plan().ok();
+        let facts: Vec<String> = plan
+            .as_ref()
+            .map(|p| {
+                let signals: usize = Design::preset(name).rows.iter().map(|r| r.count).sum();
+                vec![
+                    format!("{signals} signals"),
+                    format!("{} cards", p.cards.len()),
+                ]
+            })
+            .unwrap_or_default();
+        PresetCard::new(name, what)
+            .facts(&facts)
+            .selected(selected)
+            .show(ui, |painter, rect| {
+                if let Some(plan) = &plan {
+                    paint_rack(painter, rect, &rack(plan), p);
+                }
+            })
     });
-    ui.add_space(6.0);
-    ui.strong("2. Signals");
+    ui.add_space(space::M);
+    let mut chosen = used;
+    if ui
+        .button(format!(
+            "Use {}",
+            PRESETS[(*picked).min(PRESETS.len() - 1)].0
+        ))
+        .clicked()
+    {
+        chosen = Some(*picked);
+    }
+    if let Some(i) = chosen {
+        *ask = Some(Ask::Preset(PRESETS[i].0));
+    }
+}
+
+/// The signal table and card choices.
+fn form(ui: &mut egui::Ui, design: &mut Design) {
+    ui.strong("Signals");
     let mut remove = None;
     egui::Grid::new("plc_workbench_signals")
         .num_columns(5)
@@ -341,7 +425,7 @@ fn form(ui: &mut egui::Ui, design: &mut Design, ask: &mut Option<Ask>) {
         });
     }
     ui.add_space(6.0);
-    ui.strong("3. Cards and supply");
+    ui.strong("Cards and supply");
     egui::Grid::new("plc_workbench_cards")
         .num_columns(2)
         .spacing([8.0, 4.0])
@@ -374,111 +458,148 @@ fn form(ui: &mut egui::Ui, design: &mut Design, ask: &mut Option<Ask>) {
         });
 }
 
-/// The live preview: what Create would make.
-fn preview(ui: &mut egui::Ui, design: &Design, ask: &mut Option<Ask>) {
-    ui.strong("Preview");
+/// The design step: the form on the left, what it makes on the right.
+fn design_step(ui: &mut egui::Ui, design: &mut Design, ask: &mut Option<Ask>) {
+    let p = Palette::of(ui);
+    let pane = pane_width(ui.ctx().content_rect().width()).unwrap_or(320.0);
+    let height = ui.available_height();
+    ui.horizontal_top(|ui| {
+        let left = (ui.available_width() - pane - space::L).max(420.0);
+        ui.allocate_ui_with_layout(
+            egui::vec2(left, height),
+            egui::Layout::top_down(egui::Align::Min),
+            |ui| {
+                egui::ScrollArea::vertical()
+                    .id_salt("plc_workbench_form")
+                    .show(ui, |ui| form(ui, design));
+            },
+        );
+        ui.allocate_ui_with_layout(
+            egui::vec2(pane, height),
+            egui::Layout::top_down(egui::Align::Min),
+            |ui| {
+                ui.set_max_width(pane);
+                let plan = design.station().plan();
+                let listed = plan.as_ref().map(|p| facts(design, p)).unwrap_or_default();
+                egui::ScrollArea::vertical()
+                    .id_salt("plc_workbench_pane")
+                    .show(ui, |ui| {
+                let mut view = 0;
+                Pane {
+                    title: "What you get",
+                    views: &["Rack"],
+                    view: &mut view,
+                    busy: false,
+                    facts: &listed,
+                }
+                .show(
+                    ui,
+                    |painter, rect| {
+                        if let Ok(plan) = &plan {
+                            paint_rack(painter, rect, &rack(plan), p);
+                        }
+                    },
+                    |ui| {
+                        if let Err(e) = &plan {
+                            ui.colored_label(p.warning, e.to_string());
+                        }
+                        if ui
+                            .add_enabled(plan.is_ok(), egui::Button::new("Create PLC cabinet"))
+                            .clicked()
+                        {
+                            *ask = Some(Ask::Create);
+                        }
+                        ui.weak("A new project: supply pages, channel pages, field devices, terminals and a sized cabinet.");
+                    },
+                );
+                    });
+            },
+        );
+    });
+}
+
+/// The check step: what the plan or the project's PLC checks say.
+fn check_step(ui: &mut egui::Ui, design: &Design, have: Option<&Have>) {
+    let p = Palette::of(ui);
+    if let Some(have) = have {
+        ui.strong("This project");
+        if have.issues.is_empty() {
+            ui.colored_label(p.success, "No PLC problems found.");
+        }
+        for (red, text) in &have.issues {
+            ui.colored_label(if *red { p.error } else { p.warning }, text);
+        }
+        ui.add_space(space::M);
+    }
+    ui.strong("The design on the Design step");
     match design.station().plan() {
         Ok(plan) => {
-            draw_rack(ui, &rack(&plan));
-            // The button sits above the details, so it is on screen without scrolling.
-            if ui.button("Create PLC cabinet").clicked() {
-                *ask = Some(Ask::Create);
-            }
-            ui.weak("Creates a new project: supply pages, pages for the channels, field devices, terminals and a sized cabinet.");
-            let signals: usize = design.rows.iter().map(|r| r.count).sum();
-            let spare: usize = plan.cards.iter().map(|c| c.spares).sum();
-            ui.label(format!(
-                "{signals} signals on {} cards, {spare} spare channels",
-                plan.cards.len()
-            ));
-            ui.label(format!(
-                "24 V load {:.1} A, supply {} A (estimate)",
-                plan.load_a, plan.psu_a
-            ));
-            for (name, load, breaker) in &plan.branches {
-                ui.weak(format!("{name}  {load:.1} A on {breaker} A (estimate)"));
-            }
-            for node in &plan.remotes {
-                ui.label(format!(
-                    "Remote node {}: {} cards, {:.1} A, {} mm2 cable, {:.1} V drop (estimate)",
-                    node.name,
-                    node.cards.len(),
-                    node.load_a,
-                    node.cable_mm2,
-                    node.drop_v
-                ));
-            }
-            // The load and breakers are listed above; the other notes add something.
-            for note in plan
-                .notes
-                .iter()
-                .filter(|n| !n.starts_with("24 V load") && !n.starts_with("Branch breakers"))
-            {
-                ui.weak(note);
+            ui.colored_label(p.success, "It can be built.");
+            for note in &plan.notes {
+                ui.label(note);
             }
         }
         Err(e) => {
-            ui.colored_label(ui.visuals().warn_fg_color, e.to_string());
-            ui.add_enabled(false, egui::Button::new("Create PLC cabinet"));
+            ui.colored_label(p.warning, e.to_string());
         }
     }
 }
 
-/// What an existing project has, with the next step for each part.
-fn summary(ui: &mut egui::Ui, have: &Have, ask: &mut Option<Ask>) {
+/// The deliver step: the project's documents and what to do next.
+fn deliver_step(ui: &mut egui::Ui, have: Option<&Have>, ask: &mut Option<Ask>) {
+    let Some(have) = have else {
+        ui.label("The project has no PLC cards yet. Make a cabinet on the Design step, or open a project with cards.");
+        return;
+    };
     ui.label(format!(
-        "{} cards, {} channels, {} wired signals, {} spare",
-        have.cards, have.channels, have.signals, have.spare
+        "{} cards, {} channels, {} wired signals, {} spare{}",
+        have.cards,
+        have.channels,
+        have.signals,
+        have.spare,
+        if have.safety > 0 {
+            format!(", {} safety cards", have.safety)
+        } else {
+            String::new()
+        }
     ));
-    if have.safety > 0 {
-        ui.label(format!("{} safety cards", have.safety));
-    }
-    ui.add_space(4.0);
-    type Step = (&'static str, bool, &'static str, Ask);
-    let steps: [Step; 6] = [
-        ("Signals", have.signals > 0, "I/O list", Ask::Report("io")),
+    let groups: [(&str, &[(&str, Ask)]); 3] = [
+        (
+            "Documents",
+            &[
+                ("I/O list", Ask::Report("io")),
+                ("Terminals", Ask::Report("terminals")),
+                ("Wire list", Ask::Report("wires")),
+                ("Bill of materials", Ask::Report("bom")),
+            ],
+        ),
         (
             "Hardware",
-            have.cards > 0,
-            "Cards and addresses",
-            Ask::Command("plc.overview"),
+            &[("Cards and addresses", Ask::Command("plc.overview"))],
         ),
         (
-            "Wiring",
-            have.signals > 0,
-            "Terminals",
-            Ask::Report("terminals"),
+            "Program and test",
+            &[
+                ("Open the virtual PLC", Ask::Command("sim.plc_program")),
+                ("Training plants", Ask::Command("sim.training_plant")),
+            ],
         ),
-        (
-            "Program",
-            have.program,
-            "Open the virtual PLC",
-            Ask::Command("sim.plc_program"),
-        ),
-        (
-            "Test",
-            false,
-            "Training plants",
-            Ask::Command("sim.training_plant"),
-        ),
-        ("Documents", false, "Bill of materials", Ask::Report("bom")),
     ];
-    egui::Grid::new("plc_workbench_steps")
-        .num_columns(3)
-        .spacing([10.0, 6.0])
-        .show(ui, |ui| {
-            for (name, done, button, action) in steps {
-                ui.strong(name);
-                ui.weak(if done { "in the project" } else { "to do" });
-                if ui.button(button).clicked() {
-                    *ask = Some(action);
+    for (title, buttons) in groups {
+        ui.add_space(space::M);
+        ui.strong(title);
+        ui.horizontal_wrapped(|ui| {
+            for (label, action) in buttons {
+                if ui.button(*label).clicked() {
+                    *ask = Some(match action {
+                        Ask::Report(id) => Ask::Report(id),
+                        Ask::Command(id) => Ask::Command(id),
+                        Ask::Create => Ask::Create,
+                        Ask::Preset(name) => Ask::Preset(name),
+                    });
                 }
-                ui.end_row();
             }
         });
-    ui.add_space(6.0);
-    if ui.button("Design a new cabinet").clicked() {
-        *ask = Some(Ask::New);
     }
 }
 
@@ -494,14 +615,29 @@ impl NovoApp {
         let index = novo_plc::PlcIndex::build(project, library);
         let rows = index.io_rows(project);
         let spare = rows.iter().filter(|r| r.spare).count();
+        let mut issues: Vec<(bool, String)> = index
+            .issues()
+            .iter()
+            .map(|i| (i.is_error(), i.message(project)))
+            .collect();
+        issues.sort_by_key(|i| !i.0);
         Some(Have {
             cards: cards.len(),
             channels: rows.len(),
             spare,
             signals: rows.len() - spare,
             safety: cards.iter().filter(|c| c.safe).count(),
-            program: self.wb.live.plc.has_program(),
+            issues,
         })
+    }
+
+    /// Opens the workbench where it fits the open project.
+    pub(in crate::app) fn open_plc_workbench(&mut self) {
+        let has_cards = self
+            .backend
+            .document()
+            .is_some_and(|d| !novo_plc::cards(d.project()).is_empty());
+        self.wb.plc.workbench.open_for(has_cards);
     }
 
     pub(in crate::app) fn plc_workbench_window(&mut self, ctx: &egui::Context) {
@@ -512,13 +648,16 @@ impl NovoApp {
         let mut open = true;
         let mut ask = None;
         let bench = &mut self.wb.plc.workbench;
-        let designing = bench.designing || have.is_none();
         let design = bench
             .design
             .get_or_insert_with(|| Design::preset(PRESETS[0].0));
+        let (step, picked) = (&mut bench.step, &mut bench.picked);
         let screen = ctx.content_rect();
-        let wide = screen.width() > 1500.0;
-        let width = if wide { 980.0 } else { 900.0 };
+        let width = if screen.width() > 1500.0 {
+            1200.0
+        } else {
+            1040.0
+        };
         crate::app::panel::dialog(ctx, "PLC workbench", [width, screen.height() - 140.0])
             .id(crate::app::panel::keep_id(
                 ctx,
@@ -529,29 +668,23 @@ impl NovoApp {
             .show(ctx, |ui| {
                 crate::app::window_help::add(
                     ui.ctx(),
-                    "Pick a starting list, change the signals and watch the preview. Nothing is made \
-until Create. A project with PLC cards shows what it has and what comes next.",
+                    "Start from a preset, change the signals and watch the preview. Nothing is made \
+until Create. Check lists problems, Deliver opens the documents and the next steps.",
                 );
-                let height = (screen.height() - 190.0).max(320.0);
-                if designing {
-                    ui.set_min_height(height);
+                let problems = have.as_ref().map(|h| h.issues.len());
+                kit::step_bar(ui, &SUITE_STEPS, step, &[None, None, problems]);
+                ui.separator();
+                ui.set_min_height((screen.height() - 220.0).max(300.0));
+                match *step {
+                    0 => {
+                        egui::ScrollArea::vertical()
+                            .id_salt("plc_workbench_start")
+                            .show(ui, |ui| start(ui, picked, &mut ask));
+                    }
+                    1 => design_step(ui, design, &mut ask),
+                    2 => check_step(ui, design, have.as_ref()),
+                    _ => deliver_step(ui, have.as_ref(), &mut ask),
                 }
-                egui::ScrollArea::vertical()
-                    .max_height(height)
-                    .auto_shrink([false, !designing])
-                    .show(ui, |ui| {
-                        if designing {
-                            if have.is_some() && ui.button("Back to this project").clicked() {
-                                ask = Some(Ask::Back);
-                            }
-                            ui.columns(2, |cols| {
-                                form(&mut cols[0], design, &mut ask);
-                                preview(&mut cols[1], design, &mut ask);
-                            });
-                        } else if let Some(have) = &have {
-                            summary(ui, have, &mut ask);
-                        }
-                    });
             });
         if !open {
             self.wb.plc.workbench.open = false;
@@ -559,13 +692,12 @@ until Create. A project with PLC cards shows what it has and what comes next.",
         match ask {
             Some(Ask::Preset(name)) => {
                 self.wb.plc.workbench.design = Some(Design::preset(name));
+                self.wb.plc.workbench.step = 1;
             }
-            Some(Ask::New) => self.wb.plc.workbench.designing = true,
-            Some(Ask::Back) => self.wb.plc.workbench.designing = false,
             Some(Ask::Create) => {
                 if let Some(design) = &self.wb.plc.workbench.design {
                     let station = design.station();
-                    self.wb.plc.workbench.designing = false;
+                    self.wb.plc.workbench.open = false;
                     self.new_plc_station(&station);
                 }
             }

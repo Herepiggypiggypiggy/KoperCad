@@ -95,13 +95,6 @@ pub(crate) struct PlcRun {
     pub(in crate::app) plant: super::plant::PlantRun,
 }
 
-impl PlcRun {
-    /// Whether the editor holds a program.
-    pub(super) fn has_program(&self) -> bool {
-        !self.text.trim().is_empty()
-    }
-}
-
 /// The channels of the I/O list by address, and what could not be mapped.
 fn io_map(project: &Project, index: &PlcIndex) -> (IoMap, Vec<String>) {
     let mut map = IoMap::new();
