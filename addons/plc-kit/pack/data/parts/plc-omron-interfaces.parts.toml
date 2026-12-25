@@ -1,0 +1,16 @@
+# Omron NX-series communication coupler units, read from the maker's data sheet (schema: docs/parts/plc-modules.md).
+format = 1
+
+[[part]]
+manufacturer = "Omron"
+order_number = "NX-EIC202"
+type_number = "NX-EIC202"
+description = "Omron NX-EIC202, EtherNet/IP coupler unit"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "nx", "coupler"]
+dimensions = { width_mm = 46.0, height_mm = 100.0, depth_mm = 71.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "coupler", plc_family = "omron-nx", backplane_power_w = 1.6, backplane_supply_w = 10.0, power_loss_w = 1.6, max_ambient_c = 55.0, max_modules = 63, bus_protocol = "ethernet-ip" }
+sources = { plc_role = "typed", plc_family = "typed", backplane_power_w = "maker_datasheet", backplane_supply_w = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet", max_modules = "maker_datasheet", bus_protocol = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron data sheet CSM_NX-EIC_DS_E_4_10, pages 2, 5 and 6: https://files.omron.eu/downloads/latest/datasheet/en/nx-eic_nx-series_ethernet_ip%E2%84%A2_coupler_unit_datasheet_en.pdf?v=2 Estimated, not stated there: heat, taken as the unit power consumption. No second reader has checked these values: not confirmed." }
