@@ -79,7 +79,7 @@ impl NovoApp {
     }
 
     /// Interruption points among the selected symbols.
-    fn selected_interruptions(&self) -> Vec<SymbolId> {
+    pub(super) fn selected_interruptions(&self) -> Vec<SymbolId> {
         let Some(doc) = self.backend.document() else {
             return Vec::new();
         };
