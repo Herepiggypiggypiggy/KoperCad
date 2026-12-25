@@ -199,6 +199,7 @@ CommandInfo { id: "view.3d_wire_it_previous", label: "Wire-it in 3D: previous wi
 CommandInfo { id: "view.3d_wire_it_done", label: "Wire-it in 3D: this wire is run, go to the next", group: "View", keywords: ["wire-it done", "wire run", "tick wire"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "view.3d_finish", label: "Show or hide the metal surface finish in 3D", group: "View", keywords: ["finish", "materials", "brushed", "grain", "metal"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "view.3d_measure", label: "Measure distances in 3D", group: "View", keywords: ["measure", "distance", "ruler", "gap", "clearance"], verbs: [], arguments: [], needs: Project }
+CommandInfo { id: "view.zoom_selection", label: "Zoom to selection", group: "View", keywords: ["zoom in on selected", "fit selection"], verbs: [], arguments: [], needs: Selection }
 CommandInfo { id: "view.3d_align_left", label: "Align left in 3D", group: "View", keywords: ["align", "left", "edges"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "view.3d_align_hcentre", label: "Centre devices across in 3D", group: "View", keywords: ["align", "centre", "center", "vertical line"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "view.3d_align_right", label: "Align right in 3D", group: "View", keywords: ["align", "right", "edges"], verbs: [], arguments: [], needs: Project }
@@ -659,6 +660,7 @@ Aliases { command: "view.command_palette", verbs: [], words: ["opdrachtveld", "z
 Aliases { command: "view.command_field_here", verbs: [], words: ["opdrachtveld bij de muis"] }
 Aliases { command: "view.fit", verbs: [], words: ["passend zoomen", "inhoud tonen"] }
 Aliases { command: "view.fit_sheet", verbs: [], words: ["hele blad tonen", "heel blad"] }
+Aliases { command: "view.zoom_selection", verbs: [], words: ["selectie tonen", "inzoomen op selectie"] }
 Aliases { command: "view.schematic", verbs: [], words: ["schema"] }
 Aliases { command: "view.cabinet", verbs: [], words: ["kast", "kastindeling"] }
 Aliases { command: "interruption.renumber", verbs: [], words: ["onderbrekingspunten nummeren"] }

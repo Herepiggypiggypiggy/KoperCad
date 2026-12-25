@@ -310,6 +310,12 @@ impl NovoApp {
                 self.new_crane_configured(options, &inputs);
             }
             "generate.crane_duty_check" => self.run_crane_duty_check(&get),
+            "generate.crane_cable_run" => self.run_crane_cable_run(&get),
+            "generate.crane_brake_cycle" => self.run_crane_brake_cycle(&get),
+            "generate.crane_inspection_book" => self.run_crane_inspection_book(&get),
+            "generate.crane_load_spectrum" => self.run_crane_load_spectrum(&get),
+            "generate.crane_runway_clearance" => self.run_crane_runway_clearance(&get),
+            "generate.crane_anti_collision" => self.run_crane_anti_collision(&get),
             "generate.crane_handover" => self.run_crane_handover(&get),
             "generate.pump_station" => self.run_pump_station(&get),
             "generate.ventilation_unit" => {
@@ -1454,6 +1460,158 @@ Type the answers instead, or create the crane with the Crane kit configurator.",
                 self.wb.addons.sizing_report = Some(report);
             }
             Err(e) => self.message(Level::Error, format!("The duty check could not run: {e}")),
+        }
+    }
+
+    /// The crane kit's cable reel and festoon check: cable length and voltage drop of one run, from
+    /// the typed answers. Shows the report; keeps nothing in a project.
+    fn run_crane_cable_run(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_drive::sizing::cable_run::{CableRunInputs, Carrier, check_cable_run_default};
+        use novo_drive::sizing::drive_design::RuleSet;
+        let num = |key: &str| get(key).as_f64().unwrap_or(0.0);
+        let inputs = CableRunInputs {
+            carrier: if get("carrier").as_str() == Some("reel") {
+                Carrier::Reel
+            } else {
+                Carrier::Festoon
+            },
+            travel_m: num("travel_m"),
+            fixed_m: num("fixed_m"),
+            current_a: num("current_a"),
+            starting_a: num("starting_a"),
+            section_mm2: num("section_mm2"),
+        };
+        match check_cable_run_default(&inputs) {
+            Ok(check) => {
+                self.wb.addons.sizing_title = Some("Cable reel and festoon check");
+                self.wb.addons.sizing_report = Some(check.report(&inputs, &RuleSet::default()));
+            }
+            Err(e) => self.message(Level::Error, format!("The cable check could not run: {e}")),
+        }
+    }
+
+    /// The crane kit's brake heat check over a working cycle, from the typed answers.
+    fn run_crane_brake_cycle(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_drive::sizing::brake_cycle::{BrakeCycleInputs, check_brake_cycle};
+        let num = |key: &str| get(key).as_f64().unwrap_or(0.0);
+        let inputs = BrakeCycleInputs {
+            load_kg: num("load_kg"),
+            speed_m_s: num("speed_m_s"),
+            rotor_inertia_kg_m2: num("rotor_inertia_kg_m2"),
+            shaft_rpm: num("shaft_rpm"),
+            stop_distance_m: num("stop_distance_m"),
+            lowering_share: num("lowering_share"),
+            stops_per_hour: num("stops_per_hour"),
+            brake_mass_kg: num("brake_mass_kg"),
+            rating_w: num("rating_w"),
+        };
+        match check_brake_cycle(&inputs) {
+            Ok(check) => {
+                self.wb.addons.sizing_title = Some("Brake heat check");
+                self.wb.addons.sizing_report = Some(check.report(&inputs));
+            }
+            Err(e) => self.message(Level::Error, format!("The brake check could not run: {e}")),
+        }
+    }
+
+    /// The crane kit's inspection book, from the typed rows. Shows the report; keeps nothing.
+    fn run_crane_inspection_book(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_drive::sizing::inspection_book::{Entry, inspection_book, report};
+        let text = |row: &Value, key: &str| {
+            row.get(key)
+                .and_then(Value::as_str)
+                .unwrap_or_default()
+                .trim()
+                .to_owned()
+        };
+        let number = |row: &Value, key: &str| row.get(key).and_then(Value::as_f64);
+        let entries: Vec<Entry> = get("rows")
+            .as_array()
+            .map(|rows| {
+                rows.iter()
+                    .filter(|r| !text(r, "part").is_empty())
+                    .map(|r| Entry {
+                        part: text(r, "part"),
+                        interval_days: number(r, "interval").unwrap_or(0.0),
+                        days_since: number(r, "since"),
+                        note: text(r, "note"),
+                    })
+                    .collect()
+            })
+            .unwrap_or_default();
+        let lines = inspection_book(&entries, get("warn_days").as_f64().unwrap_or(30.0));
+        self.wb.addons.sizing_title = Some("Inspection book");
+        self.wb.addons.sizing_report = Some(report(&lines));
+    }
+
+    /// The crane kit's load spectrum sheet, from the typed lifts. Shows the report; keeps nothing.
+    fn run_crane_load_spectrum(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_drive::sizing::load_spectrum::{Lift, load_spectrum};
+        let lifts: Vec<Lift> = get("rows")
+            .as_array()
+            .map(|rows| {
+                rows.iter()
+                    .map(|r| Lift {
+                        load_kg: r.get("load").and_then(Value::as_f64).unwrap_or(0.0),
+                        count: r.get("count").and_then(Value::as_f64).unwrap_or(0.0),
+                    })
+                    .collect()
+            })
+            .unwrap_or_default();
+        match load_spectrum(get("rated_kg").as_f64().unwrap_or(0.0), &lifts) {
+            Ok(sheet) => {
+                self.wb.addons.sizing_title = Some("Load spectrum sheet");
+                self.wb.addons.sizing_report = Some(sheet.report());
+            }
+            Err(e) => self.message(
+                Level::Error,
+                format!("The load spectrum sheet could not be made: {e}"),
+            ),
+        }
+    }
+
+    /// The crane kit's runway end clearance check, from the typed answers.
+    fn run_crane_runway_clearance(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_drive::sizing::runway_clearance::{ClearanceInputs, check_clearance};
+        let num = |key: &str| get(key).as_f64().unwrap_or(0.0);
+        let inputs = ClearanceInputs {
+            speed_m_s: num("speed_m_s"),
+            delay_s: num("delay_s"),
+            deceleration_m_s2: num("deceleration_m_s2"),
+            limit_to_stop_m: num("limit_to_stop_m"),
+            buffer_stroke_m: num("buffer_stroke_m"),
+        };
+        match check_clearance(&inputs) {
+            Ok(check) => {
+                self.wb.addons.sizing_title = Some("Runway end clearance");
+                self.wb.addons.sizing_report = Some(check.report(&inputs));
+            }
+            Err(e) => self.message(
+                Level::Error,
+                format!("The clearance check could not run: {e}"),
+            ),
+        }
+    }
+
+    /// The crane kit's anti-collision distance check of two cranes, from the typed answers.
+    fn run_crane_anti_collision(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_drive::sizing::anti_collision::{CraneApproach, check_anti_collision};
+        let num = |key: &str| get(key).as_f64().unwrap_or(0.0);
+        let crane = |n: u8| CraneApproach {
+            speed_m_s: num(&format!("speed{n}_m_s")),
+            delay_s: num(&format!("delay{n}_s")),
+            deceleration_m_s2: num(&format!("decel{n}_m_s2")),
+        };
+        let gap = num("sensor_distance_m");
+        match check_anti_collision(&crane(1), &crane(2), gap) {
+            Ok(check) => {
+                self.wb.addons.sizing_title = Some("Anti-collision distance");
+                self.wb.addons.sizing_report = Some(check.report(gap));
+            }
+            Err(e) => self.message(
+                Level::Error,
+                format!("The distance check could not run: {e}"),
+            ),
         }
     }
 
