@@ -118,16 +118,6 @@ read the clauses in your own licensed copy.",
                     );
                     ambient_done = novo_theme::kit::number_committed(ui, &r);
                 });
-                let (edits, limit_marks) = limits::section(ui, project, &selected);
-                limit_edits = edits;
-                for (id, rect) in limit_marks {
-                    let label = match id {
-                        "standards.limit_value" => "New value",
-                        "standards.limit_reason" => "Reason",
-                        _ => "Limits of the standard",
-                    };
-                    marks.push((id, rect, label, false));
-                }
                 ui.horizontal_wrapped(|ui| {
                     let inputs = ui
                         .button("Electrical inputs...")
@@ -173,6 +163,16 @@ read the clauses in your own licensed copy.",
                 let wrap_at = (ui.available_width() - 14.0).max(120.0);
                 egui::ScrollArea::vertical().show(ui, |ui| {
                     ui.set_max_width(wrap_at);
+                    let (edits, limit_marks) = limits::section(ui, project, &selected);
+                    limit_edits = edits;
+                    for (id, rect) in limit_marks {
+                        let label = match id {
+                            "standards.limit_value" => "New value",
+                            "standards.limit_reason" => "Reason",
+                            _ => "Limits of the standard",
+                        };
+                        marks.push((id, rect, label, false));
+                    }
                     for (bold, text) in &lines {
                         if *bold {
                             ui.add_space(4.0);
