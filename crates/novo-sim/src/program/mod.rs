@@ -34,6 +34,7 @@ pub mod stdlib;
 mod testbench;
 mod value;
 mod vm;
+pub mod why;
 
 pub use address::{Address, Size, Space};
 pub use ast::{VarClass, VarDecl, VarType};

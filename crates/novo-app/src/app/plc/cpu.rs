@@ -32,6 +32,8 @@ pub(super) struct CpuUi {
     pub(super) watch_note: Option<String>,
     /// Put the cursor in the value field on the next frame (a name was just clicked).
     pub(super) watch_focus: bool,
+    /// The variable the "Why?" answer is open for.
+    pub(super) why_name: Option<String>,
     last_recording: Option<Recording>,
     /// Saved states of the program, newest last, with the controller time they were taken at.
     snapshots: Vec<novo_sim::program::Snapshot>,
