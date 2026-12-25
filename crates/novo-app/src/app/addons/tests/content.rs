@@ -997,6 +997,25 @@ fn the_start_check_reads_the_motors_of_the_open_lineup() {
 }
 
 #[test]
+fn the_fault_check_reads_the_cables_of_the_open_lineup() {
+    let (mut d, _dir) = drive_with_mcc_kit();
+    let none = std::collections::BTreeMap::new();
+    let mut pumps = feeder("Pump", 2, 2.2, "dol");
+    pumps["section"] = json!("Pumps");
+    let mut params = std::collections::BTreeMap::new();
+    params.insert("feeders".to_owned(), json!([pumps]));
+    d.app
+        .run_generator("generate.mcc_lineup", &params, "MCC lineup configurator");
+    d.frame();
+    d.app
+        .run_generator("generate.mcc_fault_check", &none, "Fault check");
+    d.frame();
+    let report = d.app.wb.addons.sizing_report.clone().expect("a report");
+    assert!(report.contains("Pump"), "{report}");
+    assert!(report.contains("breaking capacity"), "{report}");
+}
+
+#[test]
 fn a_lineup_documents_workbook_comes_back_as_a_new_lineup() {
     let (mut d, dir) = drive_with_mcc_kit();
     let none = std::collections::BTreeMap::new();

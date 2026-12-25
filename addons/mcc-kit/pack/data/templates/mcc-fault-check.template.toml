@@ -1,0 +1,9 @@
+format = 1
+
+[template]
+id = "mcc-fault-check"
+name = "MCC fault check"
+description = "Short-circuit current at the motor end of each feeder against breaking capacity and magnetic release (estimate)."
+verb = "Fault check"
+wizard = "check-mcc-fault"
+keywords = ["mcc", "short circuit", "fault", "breaking capacity", "release", "feeder", "cable", "ik"]

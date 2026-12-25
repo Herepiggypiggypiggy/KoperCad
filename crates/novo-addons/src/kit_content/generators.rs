@@ -2145,6 +2145,38 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         ],
     },
     GeneratorSpec {
+        id: "generate.mcc_fault_check",
+        makes: "A report on the short-circuit current at the motor end of every feeder of the open lineup against the breaking capacity and the magnetic release of the motor protection (estimate, no new project)",
+        opens_project: false,
+        into_site: false,
+        params: &[
+            ParamSpec {
+                name: "short_circuit_ka",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 150.0,
+                    default: 0.0,
+                },
+            },
+            ParamSpec {
+                name: "breaking_ka",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 150.0,
+                    default: 25.0,
+                },
+            },
+            ParamSpec {
+                name: "min_supply",
+                kind: ParamKind::Number {
+                    min: 0.1,
+                    max: 1.0,
+                    default: 0.6,
+                },
+            },
+        ],
+    },
+    GeneratorSpec {
         id: "generate.conveyor_section",
         makes: "One belt conveyor section for a site: a sized motor feeder, line stop and start, an emergency stop, optional end-of-belt sensor, pages and a cabinet, drawn to be added to the open project by the Factory builder",
         opens_project: true,

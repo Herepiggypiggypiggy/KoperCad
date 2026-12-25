@@ -17,6 +17,7 @@ mod bus;
 pub mod busbar;
 pub mod conveyor;
 mod docs;
+pub mod fault;
 mod field;
 mod import;
 pub mod pfc;
