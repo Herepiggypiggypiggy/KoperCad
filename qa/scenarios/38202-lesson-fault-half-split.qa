@@ -84,7 +84,7 @@ key Enter
 wait 6
 try scroll_text "Defects and walk-throughs" 800
 wait 4
-try scroll_text "Defects and walk-throughs" -220
+try scroll_text "Defects and walk-throughs" -120
 wait 6
 click_anchor defects.guess
 wait 8

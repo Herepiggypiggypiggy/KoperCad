@@ -493,6 +493,17 @@ fn an_open_menu_moves_a_ticked_step_on_and_stays_open() {
     assert!(egui::Popup::is_any_open(&lv.d.ctx), "the menu closed");
 }
 
+#[test]
+fn the_renumber_preview_ticks_the_step_that_asks_to_read_it() {
+    let mut lv = Lv::start("tin213-numbering-schemes");
+    skip_to(&mut lv, "read-preview");
+    lv.not_yet("read-preview");
+    let ctx = lv.d.ctx.clone();
+    lv.d.app.run_command(&ctx, "wires.renumber", None);
+    lv.frames(3);
+    lv.ticked("read-preview");
+}
+
 /// Writing the field results file ticks the step that waits for it (walk of build 8: the file was
 /// written and the card stayed, because the export named no file to the lesson).
 #[test]
