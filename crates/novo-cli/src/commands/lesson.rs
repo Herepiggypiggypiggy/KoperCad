@@ -400,14 +400,33 @@ fn quality(
         )
     })?;
     // The shipped examples lessons start from, built from their specs, so the checks read what is
-    // drawn (a push button holds, an emergency stop is clicked).
-    for entry in &cat.entries {
-        if let Some(ProjectRef::Gallery(id)) = &entry.project
-            && let Ok(project) = base_project(&ProjectRef::Gallery(id.clone()), &files)
-        {
-            files.insert(format!("@example:{id}"), project.to_json());
-        }
-    }
+    // drawn (a push button holds, an emergency stop is clicked). Many lessons share an example,
+    // so each is built once, side by side.
+    let ids: std::collections::BTreeSet<&String> = cat
+        .entries
+        .iter()
+        .filter_map(|e| match &e.project {
+            Some(ProjectRef::Gallery(id)) => Some(id),
+            _ => None,
+        })
+        .collect();
+    let built: Vec<(String, String)> = std::thread::scope(|scope| {
+        let running: Vec<_> = ids
+            .iter()
+            .map(|&id| {
+                let files = &files;
+                scope.spawn(move || {
+                    let project = base_project(&ProjectRef::Gallery(id.clone()), files).ok()?;
+                    Some((format!("@example:{id}"), project.to_json()))
+                })
+            })
+            .collect();
+        running
+            .into_iter()
+            .filter_map(|t| t.join().unwrap_or_else(|p| std::panic::resume_unwind(p)))
+            .collect()
+    });
+    files.extend(built);
     let example = example_project();
     let mut found = novo_learn::quality::quality(&cat, &files, example.as_ref());
     if let Some(id) = only {
