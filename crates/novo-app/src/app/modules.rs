@@ -38,6 +38,7 @@ mod device_table;
 mod diagnostics;
 mod dialog_ui;
 mod dock;
+mod dosing_tank;
 mod drawers;
 mod drill_cue;
 mod drive_run;

@@ -86,7 +86,7 @@ the building is not modelled: an estimate, not a measurement.",
 pumping kit: it brings its sizes along.",
         what: "air",
         runs: "Air runs",
-        ten: None,
+        fast: None,
         size: [440.0, 600.0],
     };
 

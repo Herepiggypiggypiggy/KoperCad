@@ -2574,6 +2574,109 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         ],
     },
     GeneratorSpec {
+        id: "generate.dosing_station",
+        makes: "A new dosing station project: metering pumps that follow the flow, a solution tank in a bund, a contact tank with an analyser and a sized cabinet",
+        opens_project: true,
+        into_site: true,
+        params: &[
+            ParamSpec {
+                name: "flow_m3h",
+                kind: ParamKind::Number {
+                    min: 0.1,
+                    max: 2000.0,
+                    default: 40.0,
+                },
+            },
+            ParamSpec {
+                name: "dose_mg_l",
+                kind: ParamKind::Number {
+                    min: 0.01,
+                    max: 500.0,
+                    default: 2.0,
+                },
+            },
+            ParamSpec {
+                name: "solution_g_l",
+                kind: ParamKind::Number {
+                    min: 0.1,
+                    max: 1000.0,
+                    default: 25.0,
+                },
+            },
+            ParamSpec {
+                name: "tank_days",
+                kind: ParamKind::Number {
+                    min: 0.5,
+                    max: 60.0,
+                    default: 7.0,
+                },
+            },
+            ParamSpec {
+                name: "contact_min",
+                kind: ParamKind::Number {
+                    min: 0.5,
+                    max: 600.0,
+                    default: 30.0,
+                },
+            },
+            ParamSpec {
+                name: "demand_mg_l",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 100.0,
+                    default: 0.6,
+                },
+            },
+            ParamSpec {
+                name: "decay_per_h",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 20.0,
+                    default: 0.4,
+                },
+            },
+            ParamSpec {
+                name: "min_residual_mg_l",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 100.0,
+                    default: 0.5,
+                },
+            },
+            ParamSpec {
+                name: "cable_m",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 500.0,
+                    default: 15.0,
+                },
+            },
+            ParamSpec {
+                name: "short_circuit_ka",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 100.0,
+                    default: 10.0,
+                },
+            },
+            ParamSpec {
+                name: "standby",
+                kind: ParamKind::Bool { default: true },
+            },
+            ParamSpec {
+                name: "proportional",
+                kind: ParamKind::Bool { default: true },
+            },
+            ParamSpec {
+                name: "baffles",
+                kind: ParamKind::Choice {
+                    values: &["none", "some", "many", "pipe"],
+                    default: "some",
+                },
+            },
+        ],
+    },
+    GeneratorSpec {
         id: "generate.water_treatment",
         makes: "A new water treatment project: filter with a backwash sequence, dosing pumps, UV reactor and a sized cabinet",
         opens_project: true,

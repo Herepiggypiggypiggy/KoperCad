@@ -209,6 +209,16 @@ pub static FAMILIES: &[Family] = &[
         fix: "Change the wire size or move the wire to another point, or assign the right part; for a ferrule, set the wire's ferrule in the Inspector.",
     },
     Family {
+        id: "process-plants",
+        title: "Pump, cooling water and dosing stations",
+        what: "A station has the switches that keep its pumps from running dry or dosing into nothing, each pump has its own protective device, set points rise in the right order, and the pumps do not start more often than the station or the motor states.",
+        kinds: &[ProblemKind::ProcessPlant],
+        source: "The sizes the station keeps in the project, what its switches watch, the start limits of its motors and the protective devices drawn above them.",
+        assumptions: "Only stations that keep their sizes in the project are judged, as the configurators of the Process and pumping kit write them. The starts are the worst case of a formula: water that comes in half as fast as a pump moves it. Whether the switches work is tried by Simulate > Site > Station tests.",
+        reliance: Reliance::Model,
+        fix: "Draw the missing switch or a protective device for each pump, or change the levels, the pit or the vessel in the configurator.",
+    },
+    Family {
         id: "terminals-cables-plc",
         title: "Terminals, plugs, cables and PLC",
         what: "Terminals are used as their kind allows, every terminal and plug pin is wired, plug halves agree, PLC channels can be addressed and wired as drawn.",

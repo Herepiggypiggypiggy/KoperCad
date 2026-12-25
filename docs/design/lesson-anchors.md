@@ -126,6 +126,11 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `dock.redo`: {ui:dock.redo} shows **Redo**
 - `dock.select`: {ui:dock.select} shows **Select**
 - `dock.undo`: {ui:dock.undo} shows **Undo**
+- `dosing.fill`: {ui:dosing.fill} shows **Fill the tank**
+- `dosing.flow`: {ui:dosing.flow} shows **Water flow**
+- `dosing.flush`: {ui:dosing.flush} shows **Flush the contact tank**
+- `dosing.leak`: {ui:dosing.leak} shows **The tank leaks**
+- `dosing.time`: {ui:dosing.time} shows **60×**
 - `drawer.cables`: {ui:drawer.cables} shows **Cables drawer**
 - `drawer.cables.accept`: {ui:drawer.cables.accept} shows **Accept … proposed button**
 - `drawer.cables.tab`: {ui:drawer.cables.tab} shows **Cables tab**

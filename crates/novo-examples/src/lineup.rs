@@ -16,6 +16,7 @@ use crate::spec::{Spec, SpecError, SpecSources};
 mod bus;
 pub mod conveyor;
 mod docs;
+mod dosing;
 mod field;
 mod import;
 mod plc;
@@ -35,6 +36,7 @@ pub use conveyor::{
     BeltRow, ConveyorLine, FromBelts, LineInput, MAX_BELTS, belt, conveyor_from_rows,
 };
 pub use docs::{busbar_schedule, documents, kept_config};
+pub use dosing::{DosingStation, DosingStationInput, DosingStationReport, dosing_station};
 pub use import::feeder_rows_from_table;
 pub use pump_station::{Control, PumpStation, PumpStationInput, PumpStationReport, pump_station};
 pub use rebalance::{Rebalanced, SECTION_FEEDERS, SectionLoad, rebalance};

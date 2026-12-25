@@ -38,6 +38,20 @@ units with a water coil and with an electric heater, and a water treatment skid.
 pass the example gates apart from visual evidence (and, for the sump, a cabinet fill just under 20 %) and
 carry a walk-through.
 
+**Small controllers** (`pack/data/cogs/`, Simulate > Cogs > Add from add-ons): programs that make a drawn
+device work in the live view, each with its times as parameters. Simulation aids, not certified functions.
+
+| Cog | Device | What it does |
+| --- | --- | --- |
+| `pump-alternation` | pump alternation controller | up to four pumps in turn, takeover by the standby, starts one after another, lead change on a long run |
+| `filter-backwash` | filter backwash controller | lamp warm-up, service, settling, backwash, rinse, latched faults |
+| `level-relay` | liquid level relay | holds between a high and a low electrode, emptying or filling |
+| `cycle-timer` | timer relay A1-A2, 15-18 / 15-16 | on and off in turn, for dosing or mixing |
+| `valve-actuator` | motorised valve actuator | runs in `travel` seconds, end contacts, stops halfway |
+| `damper-actuator` | damper actuator (24 V) with end contacts | opens on its supply, closes on its spring |
+
+`cargo test -p novo-tests --test pumping_kit_cogs` runs each in a drawn circuit.
+
 **Safety function set** (`pack/data/safety/`): emergency stop, dry-run cut-off and high-level call, under
 Check > Safety functions > From add-on set. Starting values to confirm, not a risk assessment.
 

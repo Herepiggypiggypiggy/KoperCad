@@ -1206,6 +1206,10 @@ symbol = "controllers/pump_alternation"
 letters = ["A"]
 names = ["pump alternation controller", "duty standby controller", "pump controller", "pompwisselaar", "pumpenwechsler"]
 [[entry]]
+symbol = "controllers/level_relay"
+letters = ["A", "K"]
+names = ["level relay", "liquid level relay", "electrode relay", "niveaurelais", "niveauwaechter"]
+[[entry]]
 symbol = "controllers/filter_backwash"
 letters = ["A"]
 names = ["filter backwash controller", "backwash controller", "filter controller", "filterspoelbesturing", "filterspuelsteuerung"]
@@ -1243,6 +1247,10 @@ names = ["busbar dc", "dc busbar", "dc rail", "gelijkstroomrail", "gleichstromsc
 symbol = "distribution/pdu_3ph"
 letters = ["A"]
 names = ["pdu", "power distribution unit", "rack pdu", "stroomverdeler rack", "stromverteiler rack"]
+[[entry]]
+symbol = "loads/valve_actuator"
+letters = ["M", "Y"]
+names = ["motorised valve", "motorised valve actuator", "motorized valve", "motorklep", "motorventil"]
 [[entry]]
 symbol = "loads/damper_actuator"
 letters = ["M"]

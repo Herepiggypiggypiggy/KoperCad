@@ -351,6 +351,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `sim.station_tests` | Station tests | Simulate › Site |  |
 | `sim.booster` | Booster set: pressure | Simulate › Site |  |
 | `sim.cooling` | Cooling water: temperature | Simulate › Site |  |
+| `sim.dosing` | Dosing: contact tank | Simulate › Site |  |
 | `sim.pump_curves` | Pump curves: energy | Simulate › Site |  |
 | `sim.filter_plant` | Filter plant: backwash | Simulate › Site |  |
 | `sim.hoist` | Simulate hoist run | Simulate |  |

@@ -277,6 +277,8 @@ fn every_deliberate_error_is_flagged_exactly_once() {
         ProblemKind::WireRange,
         ProblemKind::PointOccupied,
         ProblemKind::FerruleUse,
+        // Needs a station that keeps its sizes in the project; see the tests of src/process.rs.
+        ProblemKind::ProcessPlant,
         // Own fixture; see tests/pin_names.
         ProblemKind::PinNames,
         // Own fixture; see tests/converter_voltage.

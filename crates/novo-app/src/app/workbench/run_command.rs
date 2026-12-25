@@ -502,6 +502,7 @@ impl NovoApp {
             "sim.pit" => self.toggle_pump_pit(),
             "sim.booster" => self.toggle_booster_set(),
             "sim.cooling" => self.toggle_cooling_loop(),
+            "sim.dosing" => self.toggle_dosing_tank(),
             "sim.pump_curves" => self.toggle_pump_curves(),
             "sim.alarms" => self.toggle_alarms(),
             "sim.station_tests" => self.toggle_station_tests(),

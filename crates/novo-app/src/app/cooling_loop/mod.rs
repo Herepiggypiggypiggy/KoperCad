@@ -78,7 +78,7 @@ you gave the points of a data sheet: an estimate, not a measurement.",
 tower with the Process and pumping kit: it brings its basin and tower along.",
         what: "water",
         runs: "Water runs",
-        ten: Some("cooling.time"),
+        fast: Some(("cooling.time", "10×")),
         size: [440.0, 600.0],
     };
 

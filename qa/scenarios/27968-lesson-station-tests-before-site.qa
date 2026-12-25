@@ -1,0 +1,97 @@
+@title Kit lesson walked by hand: Test the station before it is built
+@area Learn
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+# Every step as its text says, never "Do it for me". The kit and its lesson pack come from the fixture.
+fresh
+wait 10
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/process-pumping-0.2.0.kcaddon
+wait 10
+key ctrl+k
+wait 4
+text "Test the station before it is built"
+wait 6
+key Enter
+wait 40
+note step 1 open
+expect "Open the tests"
+shot 01-open-card
+key ctrl+k
+wait 4
+text "Station tests"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 01-open-after
+check_layout
+note step 2 run
+expect "Try them all"
+shot 02-run-card
+click_anchor station_tests.run
+wait 10
+wait 12
+shot 02-run-after
+check_layout
+note step 3 predict
+expect "What has been proven?"
+shot 03-predict-card
+click_text "A pump that turns the wrong way" Button
+wait 8
+wait 12
+shot 03-predict-after
+check_layout
+wait_s 2
+try click_text "Next"
+wait 12
+note step 4 cut
+expect "Take a wire away"
+shot 04-cut-card
+click_sheet 312 70
+wait 10
+key Delete
+wait 20
+shot 04-cut-after
+check_layout
+note step 5 again
+expect "Try them again"
+shot 05-again-card
+click_anchor station_tests.run
+wait 10
+wait 12
+shot 05-again-after
+check_layout
+note step 6 which
+expect "Which test fails?"
+shot 06-which-card
+wait 600
+shot 05b-results
+click_text "More water than one pump can take" Button
+wait 8
+wait 12
+shot 06-which-after
+check_layout
+wait_s 2
+try click_text "Next"
+wait 12
+note step 7 undo
+expect "Put the wire back"
+shot 07-undo-card
+key ctrl+z
+wait 6
+wait 12
+shot 07-undo-after
+check_layout
+note step 8 done
+expect "What you can do now"
+shot 08-done-card
+wait 12
+shot 08-done-after
+check_layout
+wait_s 2
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

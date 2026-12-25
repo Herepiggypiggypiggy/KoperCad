@@ -85,7 +85,7 @@ and the UV dose are not calculated: an estimate, not a measurement.",
 it brings its sizes along.",
         what: "water",
         runs: "Water runs",
-        ten: Some("filter_plant.time"),
+        fast: Some(("filter_plant.time", "10×")),
         size: [460.0, 620.0],
     };
 

@@ -75,7 +75,7 @@ pit's shape is a planning value, and motors reach full speed at once: an estimat
 Process and pumping kit: it brings the pit along.",
         what: "water",
         runs: "Water runs",
-        ten: Some("pump_pit.time"),
+        fast: Some(("pump_pit.time", "10×")),
         size: [420.0, 540.0],
     };
 
