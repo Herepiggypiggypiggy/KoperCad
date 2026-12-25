@@ -159,6 +159,7 @@ fn marker_ops(marker: &PdfMarker) -> Vec<DrawOp> {
             inside: false,
             fit_width: None,
             row_height: None,
+            names_part: false,
             alt: None,
         }),
     ]
@@ -608,6 +609,7 @@ pub fn draw_sheets(
                         inside: false,
                         fit_width: None,
                         row_height: None,
+                        names_part: false,
                         alt: None,
                     })
                 })
@@ -654,6 +656,7 @@ pub fn footer_labels(
         inside: false,
         fit_width: None,
         row_height: None,
+        names_part: false,
         alt: None,
     };
     vec![

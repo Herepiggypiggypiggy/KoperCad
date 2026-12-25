@@ -32,6 +32,7 @@ pub mod marks;
 pub mod model;
 pub mod note_place;
 pub mod note_table;
+pub mod owner;
 #[cfg(feature = "gpu")]
 pub mod render;
 pub mod scene;

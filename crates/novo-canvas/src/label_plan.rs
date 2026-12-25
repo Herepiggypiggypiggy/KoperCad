@@ -161,7 +161,18 @@ pub fn layout(
         hidden + covered(scene, view, todo[c.key].1, label(c.key), bounds)
     });
     out.sort_by_key(|p| p.key);
+    let in_place = |p: &crate::declutter::Placed| {
+        p.boost <= 1.0 && p.shift == Vec2::ZERO && matches!(p.form, Form::Whole)
+    };
     out.into_iter()
+        // Better no part number at this zoom than one that reads as the neighbour's, or that hangs
+        // over the frame of the page.
+        .filter(|p| {
+            let world = on_page(view, &p.bounds);
+            in_place(p)
+                || !label(p.key).is_some_and(|l| l.names_part)
+                || !(crate::owner::astray(scene, todo[p.key].1, &world) || on_frame(scene, &world))
+        })
         .map(|p| {
             let text = label(p.key).and_then(|l| match p.form {
                 Form::Whole => cut_cell(l, zoom, limits),
@@ -171,6 +182,25 @@ pub fn layout(
             drawn(p.key, p.boost, p.shift, text, p.bounds)
         })
         .collect()
+}
+
+fn on_page(view: &Viewport, on_screen: &Aabb) -> Aabb {
+    Aabb::from_corners(
+        view.screen_to_world(on_screen.min),
+        view.screen_to_world(on_screen.max),
+    )
+}
+
+/// Whether a text at `world` lies over a line of the page frame.
+fn on_frame(scene: &Scene, world: &Aabb) -> bool {
+    scene.query(world).into_iter().any(|id| {
+        furniture(scene, id)
+            && scene.get(id).is_some_and(|item| {
+                item.primitives
+                    .iter()
+                    .any(|p| p.shape.outline_intersects(world))
+            })
+    })
 }
 
 /// Part of the page frame: the title block and the column numbers.
@@ -202,8 +232,12 @@ fn cut_note(l: &Label) -> Option<String> {
     if !(l.note && upright && l.fit_width.is_none()) {
         return None;
     }
-    // A break after a hyphen belongs to the word, any other stands for a space.
-    let text = l.text.replace("-\n", "-").replace('\n', " ");
+    // A break after a hyphen or slash belongs to the word, any other stands for a space.
+    let text = l
+        .text
+        .replace("-\n", "-")
+        .replace("/\n", "/")
+        .replace('\n', " ");
     let n = text.chars().count();
     if n < 12 {
         return None;
@@ -245,6 +279,9 @@ fn covered(
         view.screen_to_world(on_screen.max - Vec2::splat(TOUCH)),
     );
     let mut n = 0;
+    if label.names_part && crate::owner::astray(scene, own, &world) {
+        n += 6;
+    }
     if !(sheet.rect.contains_point(world.min) && sheet.rect.contains_point(world.max)) {
         n += 8;
     }

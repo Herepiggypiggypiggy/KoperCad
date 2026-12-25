@@ -30,12 +30,14 @@ fn main() {
             for (name, window) in novo_tests::example_texts::WINDOWS {
                 let found = novo_tests::example_texts::on_screen(doc.project(), window);
                 println!(
-                    "{id} {name}: {} of {} texts over a line",
+                    "{id} {name}: {} of {} texts over a line, {} part numbers astray",
                     found.over.len(),
-                    found.shown
+                    found.shown,
+                    found.astray.len()
                 );
                 if verbose {
-                    found.over.iter().for_each(|l| println!("    {l}"));
+                    let all = found.over.iter().chain(&found.astray);
+                    all.for_each(|l| println!("    {l}"));
                 }
             }
         }
@@ -106,9 +108,11 @@ fn report(repo: &std::path::Path, id: &str, verbose: bool) -> String {
 fn summary(id: &str, found: &novo_tests::example_texts::Findings) -> String {
     use std::fmt::Write as _;
     let mut text = format!(
-        "{id}: {} conflicts, {} feeds near the top\n",
+        "{id}: {} conflicts, {} feeds near the top, {} part numbers astray, {} left off\n",
         found.conflicts.len(),
-        found.feeds
+        found.feeds,
+        found.astray.len(),
+        found.left_off
     );
     for (cause, (n, depth)) in group(&found.conflicts) {
         writeln!(text, "  {n:4} {cause} (worst {depth:.1})").unwrap();

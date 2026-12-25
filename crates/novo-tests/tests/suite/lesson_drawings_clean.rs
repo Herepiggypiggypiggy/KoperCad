@@ -37,10 +37,10 @@ fn every_project_a_lesson_ships_reads_clean() {
 /// Texts that lie over a line with the whole page on screen: at 1366x768 and at 1920x1080. The
 /// numbers may only go down.
 const ON_SCREEN: &[(&str, [usize; 2])] = &[
-    ("motor-starter", [2, 0]),
+    ("motor-starter", [1, 0]),
     ("motor-starter-live", [0, 0]),
     ("estop-machine", [0, 0]),
-    ("roller-door", [6, 0]),
+    ("roller-door", [5, 0]),
 ];
 
 #[test]
@@ -53,6 +53,12 @@ fn enlarged_text_keeps_off_the_lines_on_a_small_screen() {
         (spec.build)(&mut doc).expect("builds");
         for ((window, size), most) in WINDOWS.into_iter().zip(most) {
             let found = on_screen(doc.project(), size);
+            if !found.astray.is_empty() {
+                wrong.push(format!(
+                    "{id} at {window}:\n  {}",
+                    found.astray.join("\n  ")
+                ));
+            }
             if found.over.len() != *most {
                 wrong.push(format!(
                     "{id} at {window}: {} texts over a line, {most} listed (lower the list when it \

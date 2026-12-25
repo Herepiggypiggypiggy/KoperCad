@@ -3264,3 +3264,43 @@ fn an_open_wire_end_that_names_a_potential_shows_the_name() {
             .all(|(text, at)| text == "L.0" && (at.y < 60.0 || at.y > 90.0))
     );
 }
+
+/// A part number between two devices is read as the part of the nearer one, so on a page where
+/// the places next to its own tag are taken it still stands nearer to its own device.
+#[test]
+fn a_part_number_stands_nearer_to_its_own_device() {
+    for spacing in [16.0, 20.0, 24.0, 32.0] {
+        let mut doc = Document::default();
+        let (page, _) = doc
+            .transact("setup", |tx| {
+                let page = tx.add_page("1")?;
+                for i in 0..5 {
+                    let at = |y| MPlacement::at(Point::new(80.0 + spacing * f64::from(i), y));
+                    let device = tx.add_device(DeviceTag::parse(&format!("-B{i}"))?, "Switch")?;
+                    let part = tx.add_part("", format!("THERMO-NC-12{i}C"))?;
+                    tx.assign_part(device, part)?;
+                    let pins = || vec![Pin::new("1", 0.0, -5.0), Pin::new("2", 0.0, 5.0)];
+                    let role = SymbolRole::Device { device, main: true };
+                    let switch = tx.place_symbol(page, "iec/no", at(100.0), pins(), role)?;
+                    let coil = tx.add_device(DeviceTag::parse(&format!("-K{i}"))?, "Relay")?;
+                    let role = SymbolRole::Device {
+                        device: coil,
+                        main: true,
+                    };
+                    let relay = tx.place_symbol(page, "iec/coil", at(120.0), pins(), role)?;
+                    tx.connect(Endpoint::pin(switch, 1), Endpoint::pin(relay, 0))?;
+                }
+                Ok(page)
+            })
+            .unwrap();
+        let mut ps = PageScene::new(doc.project(), page, &PlaceholderArt);
+        ps.style.part_numbers_default = true;
+        ps.rebuild(doc.project(), &PlaceholderArt);
+        let parts = ps.scene().iter().flat_map(|(_, i)| &i.labels);
+        let parts = parts
+            .filter(|l| l.text.replace('\n', "").starts_with("THERMO"))
+            .count();
+        assert!(parts > 0, "at {spacing} mm the page shows no part numbers");
+        assert_eq!(ps.parts_astray(), [], "at {spacing} mm");
+    }
+}
