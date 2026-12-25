@@ -388,6 +388,7 @@
     "view.fit",
     "view.fit_sheet",
     "view.focus",
+    "view.frame_time",
     "view.front",
     "view.full_screen",
     "view.grid",
