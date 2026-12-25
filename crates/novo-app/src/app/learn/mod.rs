@@ -2480,6 +2480,19 @@ impl NovoApp {
     }
 
     /// The card's Hint: opens the next hint of the open step.
+    /// Keeps the learner's note on the open step, in the progress file.
+    pub(in crate::app) fn learn_set_note(&mut self, text: &str) {
+        let Some(run) = self.learn.run.as_ref() else {
+            return;
+        };
+        let Some(step) = run.step() else {
+            return;
+        };
+        let (lesson, step) = (run.lesson().id.clone(), step.id.clone());
+        self.learn.progress.set_note(&lesson, &step, text);
+        self.learn.save();
+    }
+
     pub(in crate::app) fn learn_open_hint(&mut self) {
         let Some(step) = self.learn.run.as_ref().and_then(|r| r.step()) else {
             return;

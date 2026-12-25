@@ -104,6 +104,26 @@ impl NovoApp {
                     }
                 });
 
+                if !progress.notes.is_empty() {
+                    heading(ui, "progress_notes");
+                    for (id, notes) in &progress.notes {
+                        let Some(entry) = catalog.get(id) else {
+                            continue;
+                        };
+                        ui.label(
+                            egui::RichText::new(entry.lesson.title(lang))
+                                .strong()
+                                .color(m.text),
+                        );
+                        // In the order of the lesson; a note on a step that has gone stays in the file.
+                        for step in &entry.lesson.steps {
+                            if let Some(note) = notes.get(&step.id) {
+                                ui.weak(step.title(lang));
+                                ui.label(egui::RichText::new(note).color(m.text));
+                            }
+                        }
+                    }
+                }
                 if let Some(next) = progress.missed.iter().map(|q| q.due.as_str()).min() {
                     ui.add_space(14.0);
                     ui.weak(self.learn.say_with(

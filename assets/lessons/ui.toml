@@ -657,3 +657,15 @@ text_nl = "Rond een les af en de vaardigheden verschijnen hier."
 [progress_waiting]
 text = "Questions waiting to come back: {n}, the next on {date}"
 text_nl = "Vragen die nog terugkomen: {n}, de volgende op {date}"
+
+[card_note]
+text = "My note"
+text_nl = "Mijn notitie"
+
+[card_note_hint]
+text = "What you want to remember about this step"
+text_nl = "Wat je over deze stap wilt onthouden"
+
+[progress_notes]
+text = "Your notes"
+text_nl = "Je notities"
