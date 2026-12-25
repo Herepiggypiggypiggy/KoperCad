@@ -19,6 +19,7 @@ pub mod conveyor;
 mod docs;
 mod field;
 mod import;
+pub mod pfc;
 mod plc;
 mod pump_station;
 mod rebalance;

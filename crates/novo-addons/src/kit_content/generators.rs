@@ -1995,6 +1995,70 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         ],
     },
     GeneratorSpec {
+        id: "generate.mcc_pfc_check",
+        makes: "A report on power factor correction and metering for a lineup: capacitor steps for the target power factor, resonance with the supply, detuning, step protection and the meter's current transformer (design aid, estimate, no new project)",
+        opens_project: false,
+        into_site: false,
+        params: &[
+            ParamSpec {
+                name: "p_kw",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 10000.0,
+                    default: 300.0,
+                },
+            },
+            ParamSpec {
+                name: "pf_now",
+                kind: ParamKind::Number {
+                    min: 0.1,
+                    max: 1.0,
+                    default: 0.78,
+                },
+            },
+            ParamSpec {
+                name: "pf_target",
+                kind: ParamKind::Number {
+                    min: 0.1,
+                    max: 0.99,
+                    default: 0.96,
+                },
+            },
+            ParamSpec {
+                name: "volts",
+                kind: ParamKind::Number {
+                    min: 100.0,
+                    max: 1000.0,
+                    default: 400.0,
+                },
+            },
+            ParamSpec {
+                name: "ssc_mva",
+                kind: ParamKind::Number {
+                    min: 0.1,
+                    max: 500.0,
+                    default: 15.0,
+                },
+            },
+            ParamSpec {
+                name: "nonlinear",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 1.0,
+                    default: 0.2,
+                },
+            },
+            ParamSpec {
+                name: "demand_a",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 5000.0,
+                    default: 600.0,
+                },
+            },
+        ],
+    },
+    GeneratorSpec {
         id: "generate.conveyor_section",
         makes: "One belt conveyor section for a site: a sized motor feeder, line stop and start, an emergency stop, optional end-of-belt sensor, pages and a cabinet, drawn to be added to the open project by the Factory builder",
         opens_project: true,
