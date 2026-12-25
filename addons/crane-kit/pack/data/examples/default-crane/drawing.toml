@@ -349,7 +349,7 @@ kind = "symbol"
 page = "4"
 id = "p4_Qn"
 symbol = "iec/contacts/nc"
-at = [240.0, 244.0]
+at = [240.0, 212.0]
 tag = "=WCTL+A1P1-Q03c"
 
 [[element]]
@@ -357,7 +357,7 @@ kind = "symbol"
 page = "4"
 id = "p4_Sr"
 symbol = "iec/operators/pushbutton_no"
-at = [96.0, 244.0]
+at = [96.0, 212.0]
 tag = "=WCTL+A1P1-S04c"
 
 [[element]]
