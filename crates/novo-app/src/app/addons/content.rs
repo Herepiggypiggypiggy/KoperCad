@@ -1344,7 +1344,11 @@ Type the answers instead, or create the crane with the Crane kit configurator.",
             .into_iter()
             .flatten()
             .map(|r| BeltInfo {
-                name: r.get("name").and_then(Value::as_str).unwrap_or("").to_owned(),
+                name: r
+                    .get("name")
+                    .and_then(Value::as_str)
+                    .unwrap_or("")
+                    .to_owned(),
                 length_m: r.get("length_m").and_then(Value::as_f64).unwrap_or(0.0),
                 speed_m_s: r.get("speed_m_s").and_then(Value::as_f64).unwrap_or(0.0),
                 accessible: r.get("accessible").and_then(Value::as_bool).unwrap_or(true),

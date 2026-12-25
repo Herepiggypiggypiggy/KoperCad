@@ -1120,7 +1120,9 @@ fn the_conveyor_safety_zones_come_from_the_belt_table() {
     let (mut d, _dir) = drive_with_conveyor_kit();
     let found = rows(&mut d, "conveyor safety zones");
     assert!(
-        found.iter().any(|r| r.label.contains("Conveyor safety zones")),
+        found
+            .iter()
+            .any(|r| r.label.contains("Conveyor safety zones")),
         "Ctrl K row: {:?}",
         found.iter().map(|r| r.label.clone()).collect::<Vec<_>>()
     );
@@ -1135,7 +1137,13 @@ fn the_conveyor_safety_zones_come_from_the_belt_table() {
     d.app
         .run_generator("generate.conveyor_zones", &ask, "Conveyor safety zones");
     d.frame();
-    let report = d.app.wb.addons.sizing_report.clone().expect("the plan is up");
+    let report = d
+        .app
+        .wb
+        .addons
+        .sizing_report
+        .clone()
+        .expect("the plan is up");
     assert!(report.contains("Zone 1: Infeed, Fast"), "{report}");
     assert!(report.contains("Fast runs on"), "{report}");
     assert_eq!(d.app.wb.addons.sizing_title, Some("Conveyor safety zones"));
