@@ -1,0 +1,434 @@
+# Siemens SIMATIC HMI panels
+format = 1
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6AV2123-2DB03-0AX0"
+type_number = "SIMATIC HMI KTP400 Basic"
+description = "HMI panel SIMATIC HMI KTP400 Basic, 4.3 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "operator", "basic", "simatic"]
+data = { display_inch = 4.3, supply_voltage = "24 V DC", cutout_width_mm = 123, cutout_height_mm = 99, power_consumption_w = 3.0 }
+sources = { display_inch = "maker_datasheet", supply_voltage = "maker_datasheet", cutout_width_mm = "maker_datasheet", cutout_height_mm = "maker_datasheet", power_consumption_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Screen size, supply and cutout read from Siemens catalogue ST 80/ST PC 2019, chapter 2 technical specifications: https://cache.industry.siemens.com/dl/files/146/109744146/att_992865/v1/simatic-st80-stpc-complete-english-2019.pdf . Power consumption is estimated as 24 V times the typical current in the Basic Panels 2nd generation operating instructions, technical specifications: https://assets.new.siemens.com/siemens/assets/api/uuid:63a6289c-5ab1-4b0b-b3d3-d93b6a69259b/hmi-basic-panels-2nd-generation-operating-instructions-ja-jp.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6AV2123-2GB03-0AX0"
+type_number = "SIMATIC HMI KTP700 Basic"
+description = "HMI panel SIMATIC HMI KTP700 Basic, 7 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "operator", "basic", "simatic"]
+data = { display_inch = 7, supply_voltage = "24 V DC", cutout_width_mm = 197, cutout_height_mm = 141, power_consumption_w = 5.5 }
+sources = { display_inch = "maker_datasheet", supply_voltage = "maker_datasheet", cutout_width_mm = "maker_datasheet", cutout_height_mm = "maker_datasheet", power_consumption_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Screen size, supply and cutout read from Siemens catalogue ST 80/ST PC 2019, chapter 2 technical specifications: https://cache.industry.siemens.com/dl/files/146/109744146/att_992865/v1/simatic-st80-stpc-complete-english-2019.pdf . Power consumption is estimated as 24 V times the typical current in the Basic Panels 2nd generation operating instructions, technical specifications: https://assets.new.siemens.com/siemens/assets/api/uuid:63a6289c-5ab1-4b0b-b3d3-d93b6a69259b/hmi-basic-panels-2nd-generation-operating-instructions-ja-jp.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6AV2123-2GA03-0AX0"
+type_number = "SIMATIC HMI KTP700 Basic DP"
+description = "HMI panel SIMATIC HMI KTP700 Basic DP, 7 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "operator", "basic", "simatic"]
+data = { display_inch = 7, supply_voltage = "24 V DC", cutout_width_mm = 197, cutout_height_mm = 141, power_consumption_w = 5.5 }
+sources = { display_inch = "maker_datasheet", supply_voltage = "maker_datasheet", cutout_width_mm = "maker_datasheet", cutout_height_mm = "maker_datasheet", power_consumption_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Screen size, supply and cutout read from Siemens catalogue ST 80/ST PC 2019, chapter 2 technical specifications: https://cache.industry.siemens.com/dl/files/146/109744146/att_992865/v1/simatic-st80-stpc-complete-english-2019.pdf . Power consumption is estimated as 24 V times the typical current in the Basic Panels 2nd generation operating instructions, technical specifications: https://assets.new.siemens.com/siemens/assets/api/uuid:63a6289c-5ab1-4b0b-b3d3-d93b6a69259b/hmi-basic-panels-2nd-generation-operating-instructions-ja-jp.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6AV2123-2JB03-0AX0"
+type_number = "SIMATIC HMI KTP900 Basic"
+description = "HMI panel SIMATIC HMI KTP900 Basic, 9 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "operator", "basic", "simatic"]
+data = { display_inch = 9, supply_voltage = "24 V DC", cutout_width_mm = 251, cutout_height_mm = 166, power_consumption_w = 5.5 }
+sources = { display_inch = "maker_datasheet", supply_voltage = "maker_datasheet", cutout_width_mm = "maker_datasheet", cutout_height_mm = "maker_datasheet", power_consumption_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Screen size, supply and cutout read from Siemens catalogue ST 80/ST PC 2019, chapter 2 technical specifications: https://cache.industry.siemens.com/dl/files/146/109744146/att_992865/v1/simatic-st80-stpc-complete-english-2019.pdf . Power consumption is estimated as 24 V times the typical current in the Basic Panels 2nd generation operating instructions, technical specifications: https://assets.new.siemens.com/siemens/assets/api/uuid:63a6289c-5ab1-4b0b-b3d3-d93b6a69259b/hmi-basic-panels-2nd-generation-operating-instructions-ja-jp.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6AV2123-2MB03-0AX0"
+type_number = "SIMATIC HMI KTP1200 Basic"
+description = "HMI panel SIMATIC HMI KTP1200 Basic, 12 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "operator", "basic", "simatic"]
+data = { display_inch = 12, supply_voltage = "24 V DC", cutout_width_mm = 310, cutout_height_mm = 221, power_consumption_w = 12.2 }
+sources = { display_inch = "maker_datasheet", supply_voltage = "maker_datasheet", cutout_width_mm = "maker_datasheet", cutout_height_mm = "maker_datasheet", power_consumption_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Screen size, supply and cutout read from Siemens catalogue ST 80/ST PC 2019, chapter 2 technical specifications: https://cache.industry.siemens.com/dl/files/146/109744146/att_992865/v1/simatic-st80-stpc-complete-english-2019.pdf . Power consumption is estimated as 24 V times the typical current in the Basic Panels 2nd generation operating instructions, technical specifications: https://assets.new.siemens.com/siemens/assets/api/uuid:63a6289c-5ab1-4b0b-b3d3-d93b6a69259b/hmi-basic-panels-2nd-generation-operating-instructions-ja-jp.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6AV2123-2MA03-0AX0"
+type_number = "SIMATIC HMI KTP1200 Basic DP"
+description = "HMI panel SIMATIC HMI KTP1200 Basic DP, 12 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "operator", "basic", "simatic"]
+data = { display_inch = 12, supply_voltage = "24 V DC", cutout_width_mm = 310, cutout_height_mm = 221, power_consumption_w = 13.2 }
+sources = { display_inch = "maker_datasheet", supply_voltage = "maker_datasheet", cutout_width_mm = "maker_datasheet", cutout_height_mm = "maker_datasheet", power_consumption_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Screen size, supply and cutout read from Siemens catalogue ST 80/ST PC 2019, chapter 2 technical specifications: https://cache.industry.siemens.com/dl/files/146/109744146/att_992865/v1/simatic-st80-stpc-complete-english-2019.pdf . Power consumption is estimated as 24 V times the typical current in the Basic Panels 2nd generation operating instructions, technical specifications: https://assets.new.siemens.com/siemens/assets/api/uuid:63a6289c-5ab1-4b0b-b3d3-d93b6a69259b/hmi-basic-panels-2nd-generation-operating-instructions-ja-jp.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6AV2124-2DC01-0AX0"
+type_number = "SIMATIC HMI KTP400 Comfort"
+description = "HMI panel SIMATIC HMI KTP400 Comfort, 4.3 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "operator", "comfort", "simatic"]
+data = { display_inch = 4.3, supply_voltage = "24 V DC", cutout_width_mm = 123, cutout_height_mm = 99, power_loss_w = 3.1 }
+sources = { display_inch = "maker_datasheet", supply_voltage = "maker_datasheet", cutout_width_mm = "maker_datasheet", cutout_height_mm = "maker_datasheet", power_loss_w = "maker_datasheet" }
+dimensions = { width_mm = 140, height_mm = 116, depth_mm = 49 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Cutout, supply, front size and depth, screen size read from Siemens catalogue ST 80/ST PC 2019, Comfort Panels technical specifications: https://cache.industry.siemens.com/dl/files/146/109744146/att_992865/v1/simatic-st80-stpc-complete-english-2019.pdf . Power loss read from the Comfort Panels operating instructions, technical specifications (grouped by type name): https://cache.industry.siemens.com/dl/files/233/49313233/att_904646/v1/HWComfortPanelsenUS_en-US.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6AV2124-1DC01-0AX0"
+type_number = "SIMATIC HMI KP400 Comfort"
+description = "HMI panel SIMATIC HMI KP400 Comfort, 4.3 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "operator", "comfort", "simatic"]
+data = { display_inch = 4.3, supply_voltage = "24 V DC", cutout_width_mm = 135, cutout_height_mm = 171, power_loss_w = 3.1 }
+sources = { display_inch = "estimated", supply_voltage = "maker_datasheet", cutout_width_mm = "maker_datasheet", cutout_height_mm = "maker_datasheet", power_loss_w = "maker_datasheet" }
+dimensions = { width_mm = 152, height_mm = 188, depth_mm = 49 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Cutout, supply, front size and depth read from Siemens catalogue ST 80/ST PC 2019, Comfort Panels technical specifications: https://cache.industry.siemens.com/dl/files/146/109744146/att_992865/v1/simatic-st80-stpc-complete-english-2019.pdf . Screen size is estimated from the type name. Power loss read from the Comfort Panels operating instructions, technical specifications (grouped by type name): https://cache.industry.siemens.com/dl/files/233/49313233/att_904646/v1/HWComfortPanelsenUS_en-US.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6AV2124-1GC01-0AX0"
+type_number = "SIMATIC HMI KP700 Comfort"
+description = "HMI panel SIMATIC HMI KP700 Comfort, 7 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "operator", "comfort", "simatic"]
+data = { display_inch = 7, supply_voltage = "24 V DC", cutout_width_mm = 281, cutout_height_mm = 177, power_loss_w = 12 }
+sources = { display_inch = "estimated", supply_voltage = "maker_datasheet", cutout_width_mm = "maker_datasheet", cutout_height_mm = "maker_datasheet", power_loss_w = "maker_datasheet" }
+dimensions = { width_mm = 308, height_mm = 204, depth_mm = 63 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Cutout, supply, front size and depth read from Siemens catalogue ST 80/ST PC 2019, Comfort Panels technical specifications: https://cache.industry.siemens.com/dl/files/146/109744146/att_992865/v1/simatic-st80-stpc-complete-english-2019.pdf . Screen size is estimated from the type name. Power loss read from the Comfort Panels operating instructions, technical specifications (grouped by type name): https://cache.industry.siemens.com/dl/files/233/49313233/att_904646/v1/HWComfortPanelsenUS_en-US.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6AV2124-1JC01-0AX0"
+type_number = "SIMATIC HMI KP900 Comfort"
+description = "HMI panel SIMATIC HMI KP900 Comfort, 9 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "operator", "comfort", "simatic"]
+data = { display_inch = 9, supply_voltage = "24 V DC", cutout_width_mm = 338, cutout_height_mm = 206, power_loss_w = 18 }
+sources = { display_inch = "estimated", supply_voltage = "maker_datasheet", cutout_width_mm = "maker_datasheet", cutout_height_mm = "maker_datasheet", power_loss_w = "maker_datasheet" }
+dimensions = { width_mm = 362, height_mm = 230, depth_mm = 63 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Cutout, supply, front size and depth read from Siemens catalogue ST 80/ST PC 2019, Comfort Panels technical specifications: https://cache.industry.siemens.com/dl/files/146/109744146/att_992865/v1/simatic-st80-stpc-complete-english-2019.pdf . Screen size is estimated from the type name. Power loss read from the Comfort Panels operating instructions, technical specifications (grouped by type name): https://cache.industry.siemens.com/dl/files/233/49313233/att_904646/v1/HWComfortPanelsenUS_en-US.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6AV2124-1MC01-0AX0"
+type_number = "SIMATIC HMI KP1200 Comfort"
+description = "HMI panel SIMATIC HMI KP1200 Comfort, 12.1 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "operator", "comfort", "simatic"]
+data = { display_inch = 12.1, supply_voltage = "24 V DC", cutout_width_mm = 434, cutout_height_mm = 269, power_loss_w = 20 }
+sources = { display_inch = "estimated", supply_voltage = "maker_datasheet", cutout_width_mm = "maker_datasheet", cutout_height_mm = "maker_datasheet", power_loss_w = "maker_datasheet" }
+dimensions = { width_mm = 454, height_mm = 289, depth_mm = 65 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Cutout, supply, front size and depth read from Siemens catalogue ST 80/ST PC 2019, Comfort Panels technical specifications: https://cache.industry.siemens.com/dl/files/146/109744146/att_992865/v1/simatic-st80-stpc-complete-english-2019.pdf . Screen size is estimated from the type name. Power loss read from the Comfort Panels operating instructions, technical specifications (grouped by type name): https://cache.industry.siemens.com/dl/files/233/49313233/att_904646/v1/HWComfortPanelsenUS_en-US.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6AV2124-1QC02-0AX1"
+type_number = "SIMATIC HMI KP1500 Comfort"
+description = "HMI panel SIMATIC HMI KP1500 Comfort, 15.4 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "operator", "comfort", "simatic"]
+data = { display_inch = 15.4, supply_voltage = "24 V DC", cutout_width_mm = 450, cutout_height_mm = 291 }
+sources = { display_inch = "estimated", supply_voltage = "maker_datasheet", cutout_width_mm = "maker_datasheet", cutout_height_mm = "maker_datasheet" }
+dimensions = { width_mm = 483, height_mm = 310, depth_mm = 75 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Cutout, supply, front size and depth read from Siemens catalogue ST 80/ST PC 2019, Comfort Panels technical specifications: https://cache.industry.siemens.com/dl/files/146/109744146/att_992865/v1/simatic-st80-stpc-complete-english-2019.pdf . Screen size is estimated from the type name. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6AV2124-0GC01-0AX0"
+type_number = "SIMATIC HMI TP700 Comfort"
+description = "HMI panel SIMATIC HMI TP700 Comfort, 7 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "operator", "comfort", "simatic"]
+data = { display_inch = 7, supply_voltage = "24 V DC", cutout_width_mm = 197, cutout_height_mm = 141, power_loss_w = 12 }
+sources = { display_inch = "maker_datasheet", supply_voltage = "maker_datasheet", cutout_width_mm = "maker_datasheet", cutout_height_mm = "maker_datasheet", power_loss_w = "maker_datasheet" }
+dimensions = { width_mm = 214, height_mm = 158, depth_mm = 63 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Cutout, supply, front size and depth, screen size read from Siemens catalogue ST 80/ST PC 2019, Comfort Panels technical specifications: https://cache.industry.siemens.com/dl/files/146/109744146/att_992865/v1/simatic-st80-stpc-complete-english-2019.pdf . Power loss read from the Comfort Panels operating instructions, technical specifications (grouped by type name): https://cache.industry.siemens.com/dl/files/233/49313233/att_904646/v1/HWComfortPanelsenUS_en-US.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6AV2124-0JC01-0AX0"
+type_number = "SIMATIC HMI TP900 Comfort"
+description = "HMI panel SIMATIC HMI TP900 Comfort, 9 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "operator", "comfort", "simatic"]
+data = { display_inch = 9, supply_voltage = "24 V DC", cutout_width_mm = 251, cutout_height_mm = 166, power_loss_w = 18 }
+sources = { display_inch = "maker_datasheet", supply_voltage = "maker_datasheet", cutout_width_mm = "maker_datasheet", cutout_height_mm = "maker_datasheet", power_loss_w = "maker_datasheet" }
+dimensions = { width_mm = 274, height_mm = 190, depth_mm = 63 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Cutout, supply, front size and depth, screen size read from Siemens catalogue ST 80/ST PC 2019, Comfort Panels technical specifications: https://cache.industry.siemens.com/dl/files/146/109744146/att_992865/v1/simatic-st80-stpc-complete-english-2019.pdf . Power loss read from the Comfort Panels operating instructions, technical specifications (grouped by type name): https://cache.industry.siemens.com/dl/files/233/49313233/att_904646/v1/HWComfortPanelsenUS_en-US.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6AV2124-0MC01-0AX0"
+type_number = "SIMATIC HMI TP1200 Comfort"
+description = "HMI panel SIMATIC HMI TP1200 Comfort, 12.1 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "operator", "comfort", "simatic"]
+data = { display_inch = 12.1, supply_voltage = "24 V DC", cutout_width_mm = 310, cutout_height_mm = 221, power_loss_w = 20 }
+sources = { display_inch = "maker_datasheet", supply_voltage = "maker_datasheet", cutout_width_mm = "maker_datasheet", cutout_height_mm = "maker_datasheet", power_loss_w = "maker_datasheet" }
+dimensions = { width_mm = 330, height_mm = 241, depth_mm = 65 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Cutout, supply, front size and depth, screen size read from Siemens catalogue ST 80/ST PC 2019, Comfort Panels technical specifications: https://cache.industry.siemens.com/dl/files/146/109744146/att_992865/v1/simatic-st80-stpc-complete-english-2019.pdf . Power loss read from the Comfort Panels operating instructions, technical specifications (grouped by type name): https://cache.industry.siemens.com/dl/files/233/49313233/att_904646/v1/HWComfortPanelsenUS_en-US.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6AV2124-0QC02-0AX1"
+type_number = "SIMATIC HMI TP1500 Comfort"
+description = "HMI panel SIMATIC HMI TP1500 Comfort, 15.4 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "operator", "comfort", "simatic"]
+data = { display_inch = 15.4, supply_voltage = "24 V DC", cutout_width_mm = 396, cutout_height_mm = 291 }
+sources = { display_inch = "maker_datasheet", supply_voltage = "maker_datasheet", cutout_width_mm = "maker_datasheet", cutout_height_mm = "maker_datasheet" }
+dimensions = { width_mm = 415, height_mm = 310, depth_mm = 75 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Cutout, supply, front size and depth, screen size read from Siemens catalogue ST 80/ST PC 2019, Comfort Panels technical specifications: https://cache.industry.siemens.com/dl/files/146/109744146/att_992865/v1/simatic-st80-stpc-complete-english-2019.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6AV2124-0UC02-0AX1"
+type_number = "SIMATIC HMI TP1900 Comfort"
+description = "HMI panel SIMATIC HMI TP1900 Comfort, 18.5 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "operator", "comfort", "simatic"]
+data = { display_inch = 18.5, supply_voltage = "24 V DC", cutout_width_mm = 465, cutout_height_mm = 319 }
+sources = { display_inch = "maker_datasheet", supply_voltage = "maker_datasheet", cutout_width_mm = "maker_datasheet", cutout_height_mm = "maker_datasheet" }
+dimensions = { width_mm = 483, height_mm = 337, depth_mm = 75 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Cutout, supply, front size and depth, screen size read from Siemens catalogue ST 80/ST PC 2019, Comfort Panels technical specifications: https://cache.industry.siemens.com/dl/files/146/109744146/att_992865/v1/simatic-st80-stpc-complete-english-2019.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6AV2124-0XC02-0AX1"
+type_number = "SIMATIC HMI TP2200 Comfort"
+description = "HMI panel SIMATIC HMI TP2200 Comfort, 21.5 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "operator", "comfort", "simatic"]
+data = { display_inch = 21.5, supply_voltage = "24 V DC", cutout_width_mm = 542, cutout_height_mm = 362 }
+sources = { display_inch = "maker_datasheet", supply_voltage = "maker_datasheet", cutout_width_mm = "maker_datasheet", cutout_height_mm = "maker_datasheet" }
+dimensions = { width_mm = 560, height_mm = 380, depth_mm = 75 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Cutout, supply, front size and depth, screen size read from Siemens catalogue ST 80/ST PC 2019, Comfort Panels technical specifications: https://cache.industry.siemens.com/dl/files/146/109744146/att_992865/v1/simatic-st80-stpc-complete-english-2019.pdf . No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6AV2123-3DB32-0AW0"
+type_number = "SIMATIC HMI MTP400 Unified Basic"
+description = "HMI panel SIMATIC HMI MTP400 Unified Basic, 4.3 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "operator", "unified", "basic", "simatic"]
+data = { display_inch = 4.3, supply_voltage = "24 V DC", cutout_width_mm = 123, cutout_height_mm = 99, power_loss_w = 7.1 }
+sources = { display_inch = "maker_datasheet", supply_voltage = "maker_datasheet", cutout_width_mm = "maker_datasheet", cutout_height_mm = "maker_datasheet", power_loss_w = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens Unified Basic Panels operating instructions (A5E52645531-AC), pages 27 and 135 to 138: https://cache.industry.siemens.com/dl/files/042/109977042/att_1309016/v1/HWUnifiedBasicPanelsdeDE_de-DE.pdf . Power loss is the typical power consumption, which the manual equates with the power loss. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6AV2123-3GB32-0AW0"
+type_number = "SIMATIC HMI MTP700 Unified Basic"
+description = "HMI panel SIMATIC HMI MTP700 Unified Basic, 7 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "operator", "unified", "basic", "simatic"]
+data = { display_inch = 7, supply_voltage = "24 V DC", cutout_width_mm = 197, cutout_height_mm = 141, power_loss_w = 8.2 }
+sources = { display_inch = "maker_datasheet", supply_voltage = "maker_datasheet", cutout_width_mm = "maker_datasheet", cutout_height_mm = "maker_datasheet", power_loss_w = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens Unified Basic Panels operating instructions (A5E52645531-AC), pages 27 and 135 to 138: https://cache.industry.siemens.com/dl/files/042/109977042/att_1309016/v1/HWUnifiedBasicPanelsdeDE_de-DE.pdf . Power loss is the typical power consumption, which the manual equates with the power loss. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6AV2123-3KB32-0AW0"
+type_number = "SIMATIC HMI MTP1000 Unified Basic"
+description = "HMI panel SIMATIC HMI MTP1000 Unified Basic, 10.1 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "operator", "unified", "basic", "simatic"]
+data = { display_inch = 10.1, supply_voltage = "24 V DC", cutout_width_mm = 264, cutout_height_mm = 189, power_loss_w = 9.3 }
+sources = { display_inch = "maker_datasheet", supply_voltage = "maker_datasheet", cutout_width_mm = "maker_datasheet", cutout_height_mm = "maker_datasheet", power_loss_w = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens Unified Basic Panels operating instructions (A5E52645531-AC), pages 27 and 135 to 138: https://cache.industry.siemens.com/dl/files/042/109977042/att_1309016/v1/HWUnifiedBasicPanelsdeDE_de-DE.pdf . Power loss is the typical power consumption, which the manual equates with the power loss. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6AV2123-3MB32-0AW0"
+type_number = "SIMATIC HMI MTP1200 Unified Basic"
+description = "HMI panel SIMATIC HMI MTP1200 Unified Basic, 12.1 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "operator", "unified", "basic", "simatic"]
+data = { display_inch = 12.1, supply_voltage = "24 V DC", cutout_width_mm = 310, cutout_height_mm = 221, power_loss_w = 11.1 }
+sources = { display_inch = "maker_datasheet", supply_voltage = "maker_datasheet", cutout_width_mm = "maker_datasheet", cutout_height_mm = "maker_datasheet", power_loss_w = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens Unified Basic Panels operating instructions (A5E52645531-AC), pages 27 and 135 to 138: https://cache.industry.siemens.com/dl/files/042/109977042/att_1309016/v1/HWUnifiedBasicPanelsdeDE_de-DE.pdf . Power loss is the typical power consumption, which the manual equates with the power loss. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6AV2128-3GB06-0AX1"
+type_number = "SIMATIC HMI MTP700 Unified Comfort"
+description = "HMI panel SIMATIC HMI MTP700 Unified Comfort, 7 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "operator", "unified", "comfort", "simatic"]
+data = { display_inch = 7, supply_voltage = "24 V DC", cutout_width_mm = 197, cutout_height_mm = 141, power_loss_w = 10.8 }
+sources = { display_inch = "estimated", supply_voltage = "maker_datasheet", cutout_width_mm = "maker_datasheet", cutout_height_mm = "maker_datasheet", power_loss_w = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, cutout (page 32), supply and power loss read from the Siemens Unified Comfort Panels operating instructions (A5E46641217-AD): https://cache.industry.siemens.com/dl/files/754/109810754/att_1121834/v1/HWUnifiedComfortPanelsenUS_en-US.pdf . Screen size is estimated from the type name. Power loss is the consumption without loads, which the manual equates with the power loss. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6AV2128-3GB36-0AX1"
+type_number = "SIMATIC HMI MTP700 Unified Comfort"
+description = "HMI panel SIMATIC HMI MTP700 Unified Comfort, 7 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "operator", "unified", "comfort", "simatic"]
+data = { display_inch = 7, supply_voltage = "24 V DC", cutout_width_mm = 197, cutout_height_mm = 141, power_loss_w = 10.8 }
+sources = { display_inch = "estimated", supply_voltage = "maker_datasheet", cutout_width_mm = "maker_datasheet", cutout_height_mm = "maker_datasheet", power_loss_w = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, cutout (page 32), supply and power loss read from the Siemens Unified Comfort Panels operating instructions (A5E46641217-AD): https://cache.industry.siemens.com/dl/files/754/109810754/att_1121834/v1/HWUnifiedComfortPanelsenUS_en-US.pdf . Screen size is estimated from the type name. Power loss is the consumption without loads, which the manual equates with the power loss. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6AV2128-3KB06-0AX1"
+type_number = "SIMATIC HMI MTP1000 Unified Comfort"
+description = "HMI panel SIMATIC HMI MTP1000 Unified Comfort, 10.1 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "operator", "unified", "comfort", "simatic"]
+data = { display_inch = 10.1, supply_voltage = "24 V DC", cutout_width_mm = 264, cutout_height_mm = 189, power_loss_w = 12.5 }
+sources = { display_inch = "estimated", supply_voltage = "maker_datasheet", cutout_width_mm = "maker_datasheet", cutout_height_mm = "maker_datasheet", power_loss_w = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, cutout (page 32), supply and power loss read from the Siemens Unified Comfort Panels operating instructions (A5E46641217-AD): https://cache.industry.siemens.com/dl/files/754/109810754/att_1121834/v1/HWUnifiedComfortPanelsenUS_en-US.pdf . Screen size is estimated from the type name. Power loss is the consumption without loads, which the manual equates with the power loss. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6AV2128-3KB36-0AX1"
+type_number = "SIMATIC HMI MTP1000 Unified Comfort"
+description = "HMI panel SIMATIC HMI MTP1000 Unified Comfort, 10.1 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "operator", "unified", "comfort", "simatic"]
+data = { display_inch = 10.1, supply_voltage = "24 V DC", cutout_width_mm = 264, cutout_height_mm = 189, power_loss_w = 12.5 }
+sources = { display_inch = "estimated", supply_voltage = "maker_datasheet", cutout_width_mm = "maker_datasheet", cutout_height_mm = "maker_datasheet", power_loss_w = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, cutout (page 32), supply and power loss read from the Siemens Unified Comfort Panels operating instructions (A5E46641217-AD): https://cache.industry.siemens.com/dl/files/754/109810754/att_1121834/v1/HWUnifiedComfortPanelsenUS_en-US.pdf . Screen size is estimated from the type name. Power loss is the consumption without loads, which the manual equates with the power loss. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6AV2128-3MB06-0AX1"
+type_number = "SIMATIC HMI MTP1200 Unified Comfort"
+description = "HMI panel SIMATIC HMI MTP1200 Unified Comfort, 12.1 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "operator", "unified", "comfort", "simatic"]
+data = { display_inch = 12.1, supply_voltage = "24 V DC", cutout_width_mm = 310, cutout_height_mm = 221, power_loss_w = 14.5 }
+sources = { display_inch = "estimated", supply_voltage = "maker_datasheet", cutout_width_mm = "maker_datasheet", cutout_height_mm = "maker_datasheet", power_loss_w = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, cutout (page 32), supply and power loss read from the Siemens Unified Comfort Panels operating instructions (A5E46641217-AD): https://cache.industry.siemens.com/dl/files/754/109810754/att_1121834/v1/HWUnifiedComfortPanelsenUS_en-US.pdf . Screen size is estimated from the type name. Power loss is the consumption without loads, which the manual equates with the power loss. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6AV2128-3MB36-0AX1"
+type_number = "SIMATIC HMI MTP1200 Unified Comfort"
+description = "HMI panel SIMATIC HMI MTP1200 Unified Comfort, 12.1 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "operator", "unified", "comfort", "simatic"]
+data = { display_inch = 12.1, supply_voltage = "24 V DC", cutout_width_mm = 310, cutout_height_mm = 221, power_loss_w = 14.5 }
+sources = { display_inch = "estimated", supply_voltage = "maker_datasheet", cutout_width_mm = "maker_datasheet", cutout_height_mm = "maker_datasheet", power_loss_w = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, cutout (page 32), supply and power loss read from the Siemens Unified Comfort Panels operating instructions (A5E46641217-AD): https://cache.industry.siemens.com/dl/files/754/109810754/att_1121834/v1/HWUnifiedComfortPanelsenUS_en-US.pdf . Screen size is estimated from the type name. Power loss is the consumption without loads, which the manual equates with the power loss. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6AV2128-3QB06-0AX1"
+type_number = "SIMATIC HMI MTP1500 Unified Comfort"
+description = "HMI panel SIMATIC HMI MTP1500 Unified Comfort, 15.6 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "operator", "unified", "comfort", "simatic"]
+data = { display_inch = 15.6, supply_voltage = "24 V DC", cutout_width_mm = 382, cutout_height_mm = 241, power_loss_w = 16.8 }
+sources = { display_inch = "estimated", supply_voltage = "maker_datasheet", cutout_width_mm = "maker_datasheet", cutout_height_mm = "maker_datasheet", power_loss_w = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, cutout (page 32), supply and power loss read from the Siemens Unified Comfort Panels operating instructions (A5E46641217-AD): https://cache.industry.siemens.com/dl/files/754/109810754/att_1121834/v1/HWUnifiedComfortPanelsenUS_en-US.pdf . Screen size is estimated from the type name. Power loss is the consumption without loads, which the manual equates with the power loss. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6AV2128-3QB36-0AX1"
+type_number = "SIMATIC HMI MTP1500 Unified Comfort"
+description = "HMI panel SIMATIC HMI MTP1500 Unified Comfort, 15.6 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "operator", "unified", "comfort", "simatic"]
+data = { display_inch = 15.6, supply_voltage = "24 V DC", cutout_width_mm = 382, cutout_height_mm = 241, power_loss_w = 16.8 }
+sources = { display_inch = "estimated", supply_voltage = "maker_datasheet", cutout_width_mm = "maker_datasheet", cutout_height_mm = "maker_datasheet", power_loss_w = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, cutout (page 32), supply and power loss read from the Siemens Unified Comfort Panels operating instructions (A5E46641217-AD): https://cache.industry.siemens.com/dl/files/754/109810754/att_1121834/v1/HWUnifiedComfortPanelsenUS_en-US.pdf . Screen size is estimated from the type name. Power loss is the consumption without loads, which the manual equates with the power loss. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6AV2128-3UB06-0AX1"
+type_number = "SIMATIC HMI MTP1900 Unified Comfort"
+description = "HMI panel SIMATIC HMI MTP1900 Unified Comfort, 18.5 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "operator", "unified", "comfort", "simatic"]
+data = { display_inch = 18.5, supply_voltage = "24 V DC", cutout_width_mm = 448, cutout_height_mm = 278, power_loss_w = 28.8 }
+sources = { display_inch = "estimated", supply_voltage = "maker_datasheet", cutout_width_mm = "maker_datasheet", cutout_height_mm = "maker_datasheet", power_loss_w = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, cutout (page 32), supply and power loss read from the Siemens Unified Comfort Panels operating instructions (A5E46641217-AD): https://cache.industry.siemens.com/dl/files/754/109810754/att_1121834/v1/HWUnifiedComfortPanelsenUS_en-US.pdf . Screen size is estimated from the type name. Power loss is the consumption without loads, which the manual equates with the power loss. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6AV2128-3UB36-0AX1"
+type_number = "SIMATIC HMI MTP1900 Unified Comfort"
+description = "HMI panel SIMATIC HMI MTP1900 Unified Comfort, 18.5 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "operator", "unified", "comfort", "simatic"]
+data = { display_inch = 18.5, supply_voltage = "24 V DC", cutout_width_mm = 448, cutout_height_mm = 278, power_loss_w = 28.8 }
+sources = { display_inch = "estimated", supply_voltage = "maker_datasheet", cutout_width_mm = "maker_datasheet", cutout_height_mm = "maker_datasheet", power_loss_w = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, cutout (page 32), supply and power loss read from the Siemens Unified Comfort Panels operating instructions (A5E46641217-AD): https://cache.industry.siemens.com/dl/files/754/109810754/att_1121834/v1/HWUnifiedComfortPanelsenUS_en-US.pdf . Screen size is estimated from the type name. Power loss is the consumption without loads, which the manual equates with the power loss. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6AV2128-3XB06-0AX1"
+type_number = "SIMATIC HMI MTP2200 Unified Comfort"
+description = "HMI panel SIMATIC HMI MTP2200 Unified Comfort, 21.5 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "operator", "unified", "comfort", "simatic"]
+data = { display_inch = 21.5, supply_voltage = "24 V DC", cutout_width_mm = 513, cutout_height_mm = 315, power_loss_w = 24.0 }
+sources = { display_inch = "estimated", supply_voltage = "maker_datasheet", cutout_width_mm = "maker_datasheet", cutout_height_mm = "maker_datasheet", power_loss_w = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, cutout (page 32), supply and power loss read from the Siemens Unified Comfort Panels operating instructions (A5E46641217-AD): https://cache.industry.siemens.com/dl/files/754/109810754/att_1121834/v1/HWUnifiedComfortPanelsenUS_en-US.pdf . Screen size is estimated from the type name. Power loss is the consumption without loads, which the manual equates with the power loss. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6AV2128-3XB36-0AX1"
+type_number = "SIMATIC HMI MTP2200 Unified Comfort"
+description = "HMI panel SIMATIC HMI MTP2200 Unified Comfort, 21.5 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "operator", "unified", "comfort", "simatic"]
+data = { display_inch = 21.5, supply_voltage = "24 V DC", cutout_width_mm = 513, cutout_height_mm = 315, power_loss_w = 24.0 }
+sources = { display_inch = "estimated", supply_voltage = "maker_datasheet", cutout_width_mm = "maker_datasheet", cutout_height_mm = "maker_datasheet", power_loss_w = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, cutout (page 32), supply and power loss read from the Siemens Unified Comfort Panels operating instructions (A5E46641217-AD): https://cache.industry.siemens.com/dl/files/754/109810754/att_1121834/v1/HWUnifiedComfortPanelsenUS_en-US.pdf . Screen size is estimated from the type name. Power loss is the consumption without loads, which the manual equates with the power loss. No second reader has checked these values: not confirmed." }

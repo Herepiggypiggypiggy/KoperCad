@@ -1,0 +1,2306 @@
+# Omron D4N safety limit switches
+format = 1
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-1120"
+type_number = "D4N-1120"
+description = "Safety limit switch D4N-1120, resin lever, resin roller lever, 1 NO + 1 NC, snap action, Pg13.5 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-1122"
+type_number = "D4N-1122"
+description = "Safety limit switch D4N-1122, metal lever, resin roller lever, 1 NO + 1 NC, snap action, Pg13.5 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-1125"
+type_number = "D4N-1125"
+description = "Safety limit switch D4N-1125, metal lever, metal roller lever, 1 NO + 1 NC, snap action, Pg13.5 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-1126"
+type_number = "D4N-1126"
+description = "Safety limit switch D4N-1126, metal lever, bearing roller lever, 1 NO + 1 NC, snap action, Pg13.5 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-1131"
+type_number = "D4N-1131"
+description = "Safety limit switch D4N-1131, plunger, 1 NO + 1 NC, snap action, Pg13.5 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-1132"
+type_number = "D4N-1132"
+description = "Safety limit switch D4N-1132, roller plunger, 1 NO + 1 NC, snap action, Pg13.5 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-1162"
+type_number = "D4N-1162"
+description = "Safety limit switch D4N-1162, horizontal one-way roller arm lever, 1 NO + 1 NC, snap action, Pg13.5 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-1172"
+type_number = "D4N-1172"
+description = "Safety limit switch D4N-1172, vertical one-way roller arm lever, 1 NO + 1 NC, snap action, Pg13.5 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 3; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-1220"
+type_number = "D4N-1220"
+description = "Safety limit switch D4N-1220, resin lever, resin roller lever, 2 NC, snap action, Pg13.5 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-1222"
+type_number = "D4N-1222"
+description = "Safety limit switch D4N-1222, metal lever, resin roller lever, 2 NC, snap action, Pg13.5 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-1225"
+type_number = "D4N-1225"
+description = "Safety limit switch D4N-1225, metal lever, metal roller lever, 2 NC, snap action, Pg13.5 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-1226"
+type_number = "D4N-1226"
+description = "Safety limit switch D4N-1226, metal lever, bearing roller lever, 2 NC, snap action, Pg13.5 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-1231"
+type_number = "D4N-1231"
+description = "Safety limit switch D4N-1231, plunger, 2 NC, snap action, Pg13.5 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-1232"
+type_number = "D4N-1232"
+description = "Safety limit switch D4N-1232, roller plunger, 2 NC, snap action, Pg13.5 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-1262"
+type_number = "D4N-1262"
+description = "Safety limit switch D4N-1262, horizontal one-way roller arm lever, 2 NC, snap action, Pg13.5 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-1272"
+type_number = "D4N-1272"
+description = "Safety limit switch D4N-1272, vertical one-way roller arm lever, 2 NC, snap action, Pg13.5 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 3; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-1A20"
+type_number = "D4N-1A20"
+description = "Safety limit switch D4N-1A20, resin lever, resin roller lever, 1 NO + 1 NC, slow action, Pg13.5 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-1A22"
+type_number = "D4N-1A22"
+description = "Safety limit switch D4N-1A22, metal lever, resin roller lever, 1 NO + 1 NC, slow action, Pg13.5 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-1A25"
+type_number = "D4N-1A25"
+description = "Safety limit switch D4N-1A25, metal lever, metal roller lever, 1 NO + 1 NC, slow action, Pg13.5 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-1A26"
+type_number = "D4N-1A26"
+description = "Safety limit switch D4N-1A26, metal lever, bearing roller lever, 1 NO + 1 NC, slow action, Pg13.5 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-1A31"
+type_number = "D4N-1A31"
+description = "Safety limit switch D4N-1A31, plunger, 1 NO + 1 NC, slow action, Pg13.5 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-1A32"
+type_number = "D4N-1A32"
+description = "Safety limit switch D4N-1A32, roller plunger, 1 NO + 1 NC, slow action, Pg13.5 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-1A62"
+type_number = "D4N-1A62"
+description = "Safety limit switch D4N-1A62, horizontal one-way roller arm lever, 1 NO + 1 NC, slow action, Pg13.5 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-1A72"
+type_number = "D4N-1A72"
+description = "Safety limit switch D4N-1A72, vertical one-way roller arm lever, 1 NO + 1 NC, slow action, Pg13.5 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 3; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-1ALE"
+type_number = "D4N-1ALE"
+description = "Safety limit switch D4N-1ALE, fork lever lock, left, 1 NO + 1 NC, slow action, Pg13.5 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 23; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-1ARE"
+type_number = "D4N-1ARE"
+description = "Safety limit switch D4N-1ARE, fork lever lock, right, 1 NO + 1 NC, slow action, Pg13.5 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 23; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-1B20"
+type_number = "D4N-1B20"
+description = "Safety limit switch D4N-1B20, resin lever, resin roller lever, 2 NC, slow action, Pg13.5 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-1B22"
+type_number = "D4N-1B22"
+description = "Safety limit switch D4N-1B22, metal lever, resin roller lever, 2 NC, slow action, Pg13.5 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-1B25"
+type_number = "D4N-1B25"
+description = "Safety limit switch D4N-1B25, metal lever, metal roller lever, 2 NC, slow action, Pg13.5 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-1B26"
+type_number = "D4N-1B26"
+description = "Safety limit switch D4N-1B26, metal lever, bearing roller lever, 2 NC, slow action, Pg13.5 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-1B31"
+type_number = "D4N-1B31"
+description = "Safety limit switch D4N-1B31, plunger, 2 NC, slow action, Pg13.5 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-1B32"
+type_number = "D4N-1B32"
+description = "Safety limit switch D4N-1B32, roller plunger, 2 NC, slow action, Pg13.5 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-1B62"
+type_number = "D4N-1B62"
+description = "Safety limit switch D4N-1B62, horizontal one-way roller arm lever, 2 NC, slow action, Pg13.5 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-1B72"
+type_number = "D4N-1B72"
+description = "Safety limit switch D4N-1B72, vertical one-way roller arm lever, 2 NC, slow action, Pg13.5 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 3; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-1BLE"
+type_number = "D4N-1BLE"
+description = "Safety limit switch D4N-1BLE, fork lever lock, left, 2 NC, slow action, Pg13.5 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 23; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-1BRE"
+type_number = "D4N-1BRE"
+description = "Safety limit switch D4N-1BRE, fork lever lock, right, 2 NC, slow action, Pg13.5 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 23; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-1C20"
+type_number = "D4N-1C20"
+description = "Safety limit switch D4N-1C20, resin lever, resin roller lever, 1 NO + 2 NC, slow action, Pg13.5 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 3; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-1C22"
+type_number = "D4N-1C22"
+description = "Safety limit switch D4N-1C22, metal lever, resin roller lever, 1 NO + 2 NC, slow action, Pg13.5 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 3; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-1C25"
+type_number = "D4N-1C25"
+description = "Safety limit switch D4N-1C25, metal lever, metal roller lever, 1 NO + 2 NC, slow action, Pg13.5 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 3; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-1C26"
+type_number = "D4N-1C26"
+description = "Safety limit switch D4N-1C26, metal lever, bearing roller lever, 1 NO + 2 NC, slow action, Pg13.5 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 4; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-1C31"
+type_number = "D4N-1C31"
+description = "Safety limit switch D4N-1C31, plunger, 1 NO + 2 NC, slow action, Pg13.5 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 4; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-1C32"
+type_number = "D4N-1C32"
+description = "Safety limit switch D4N-1C32, roller plunger, 1 NO + 2 NC, slow action, Pg13.5 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 4; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-1C62"
+type_number = "D4N-1C62"
+description = "Safety limit switch D4N-1C62, horizontal one-way roller arm lever, 1 NO + 2 NC, slow action, Pg13.5 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 4; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-1C72"
+type_number = "D4N-1C72"
+description = "Safety limit switch D4N-1C72, vertical one-way roller arm lever, 1 NO + 2 NC, slow action, Pg13.5 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 4; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-1D20"
+type_number = "D4N-1D20"
+description = "Safety limit switch D4N-1D20, resin lever, resin roller lever, 3 NC, slow action, Pg13.5 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "3 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 3; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-1D22"
+type_number = "D4N-1D22"
+description = "Safety limit switch D4N-1D22, metal lever, resin roller lever, 3 NC, slow action, Pg13.5 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "3 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 3; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-1D25"
+type_number = "D4N-1D25"
+description = "Safety limit switch D4N-1D25, metal lever, metal roller lever, 3 NC, slow action, Pg13.5 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "3 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 3; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-1D26"
+type_number = "D4N-1D26"
+description = "Safety limit switch D4N-1D26, metal lever, bearing roller lever, 3 NC, slow action, Pg13.5 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "3 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 4; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-1D31"
+type_number = "D4N-1D31"
+description = "Safety limit switch D4N-1D31, plunger, 3 NC, slow action, Pg13.5 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "3 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 4; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-1D32"
+type_number = "D4N-1D32"
+description = "Safety limit switch D4N-1D32, roller plunger, 3 NC, slow action, Pg13.5 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "3 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 4; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-1D62"
+type_number = "D4N-1D62"
+description = "Safety limit switch D4N-1D62, horizontal one-way roller arm lever, 3 NC, slow action, Pg13.5 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "3 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 4; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-1D72"
+type_number = "D4N-1D72"
+description = "Safety limit switch D4N-1D72, vertical one-way roller arm lever, 3 NC, slow action, Pg13.5 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "3 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 4; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-1E20"
+type_number = "D4N-1E20"
+description = "Safety limit switch D4N-1E20, resin lever, resin roller lever, 1 NO + 1 NC, MBB slow action, Pg13.5 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 3; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-1E22"
+type_number = "D4N-1E22"
+description = "Safety limit switch D4N-1E22, metal lever, resin roller lever, 1 NO + 1 NC, MBB slow action, Pg13.5 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 3; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-1E25"
+type_number = "D4N-1E25"
+description = "Safety limit switch D4N-1E25, metal lever, metal roller lever, 1 NO + 1 NC, MBB slow action, Pg13.5 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 3; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-1E26"
+type_number = "D4N-1E26"
+description = "Safety limit switch D4N-1E26, metal lever, bearing roller lever, 1 NO + 1 NC, MBB slow action, Pg13.5 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 4; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-1E31"
+type_number = "D4N-1E31"
+description = "Safety limit switch D4N-1E31, plunger, 1 NO + 1 NC, MBB slow action, Pg13.5 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 4; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-1E32"
+type_number = "D4N-1E32"
+description = "Safety limit switch D4N-1E32, roller plunger, 1 NO + 1 NC, MBB slow action, Pg13.5 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 4; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-1E62"
+type_number = "D4N-1E62"
+description = "Safety limit switch D4N-1E62, horizontal one-way roller arm lever, 1 NO + 1 NC, MBB slow action, Pg13.5 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 4; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-1E72"
+type_number = "D4N-1E72"
+description = "Safety limit switch D4N-1E72, vertical one-way roller arm lever, 1 NO + 1 NC, MBB slow action, Pg13.5 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 4; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-1F20"
+type_number = "D4N-1F20"
+description = "Safety limit switch D4N-1F20, resin lever, resin roller lever, 1 NO + 2 NC, MBB slow action, Pg13.5 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 3; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-1F22"
+type_number = "D4N-1F22"
+description = "Safety limit switch D4N-1F22, metal lever, resin roller lever, 1 NO + 2 NC, MBB slow action, Pg13.5 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 3; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-1F25"
+type_number = "D4N-1F25"
+description = "Safety limit switch D4N-1F25, metal lever, metal roller lever, 1 NO + 2 NC, MBB slow action, Pg13.5 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 3; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-1F26"
+type_number = "D4N-1F26"
+description = "Safety limit switch D4N-1F26, metal lever, bearing roller lever, 1 NO + 2 NC, MBB slow action, Pg13.5 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 4; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-1F31"
+type_number = "D4N-1F31"
+description = "Safety limit switch D4N-1F31, plunger, 1 NO + 2 NC, MBB slow action, Pg13.5 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 4; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-1F32"
+type_number = "D4N-1F32"
+description = "Safety limit switch D4N-1F32, roller plunger, 1 NO + 2 NC, MBB slow action, Pg13.5 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 4; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-1F62"
+type_number = "D4N-1F62"
+description = "Safety limit switch D4N-1F62, horizontal one-way roller arm lever, 1 NO + 2 NC, MBB slow action, Pg13.5 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 4; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-1F72"
+type_number = "D4N-1F72"
+description = "Safety limit switch D4N-1F72, vertical one-way roller arm lever, 1 NO + 2 NC, MBB slow action, Pg13.5 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 4; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4120"
+type_number = "D4N-4120"
+description = "Safety limit switch D4N-4120, resin lever, resin roller lever, 1 NO + 1 NC, snap action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4122"
+type_number = "D4N-4122"
+description = "Safety limit switch D4N-4122, metal lever, resin roller lever, 1 NO + 1 NC, snap action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4125"
+type_number = "D4N-4125"
+description = "Safety limit switch D4N-4125, metal lever, metal roller lever, 1 NO + 1 NC, snap action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4126"
+type_number = "D4N-4126"
+description = "Safety limit switch D4N-4126, metal lever, bearing roller lever, 1 NO + 1 NC, snap action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4131"
+type_number = "D4N-4131"
+description = "Safety limit switch D4N-4131, plunger, 1 NO + 1 NC, snap action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4132"
+type_number = "D4N-4132"
+description = "Safety limit switch D4N-4132, roller plunger, 1 NO + 1 NC, snap action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4162"
+type_number = "D4N-4162"
+description = "Safety limit switch D4N-4162, horizontal one-way roller arm lever, 1 NO + 1 NC, snap action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4172"
+type_number = "D4N-4172"
+description = "Safety limit switch D4N-4172, vertical one-way roller arm lever, 1 NO + 1 NC, snap action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 3; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4180"
+type_number = "D4N-4180"
+description = "Safety limit switch D4N-4180, cat whisker, 1 NO + 1 NC, snap action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 5; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4187"
+type_number = "D4N-4187"
+description = "Safety limit switch D4N-4187, plastic rod, 1 NO + 1 NC, snap action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 5; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4220"
+type_number = "D4N-4220"
+description = "Safety limit switch D4N-4220, resin lever, resin roller lever, 2 NC, snap action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4222"
+type_number = "D4N-4222"
+description = "Safety limit switch D4N-4222, metal lever, resin roller lever, 2 NC, snap action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4225"
+type_number = "D4N-4225"
+description = "Safety limit switch D4N-4225, metal lever, metal roller lever, 2 NC, snap action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4226"
+type_number = "D4N-4226"
+description = "Safety limit switch D4N-4226, metal lever, bearing roller lever, 2 NC, snap action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4231"
+type_number = "D4N-4231"
+description = "Safety limit switch D4N-4231, plunger, 2 NC, snap action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4232"
+type_number = "D4N-4232"
+description = "Safety limit switch D4N-4232, roller plunger, 2 NC, snap action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4262"
+type_number = "D4N-4262"
+description = "Safety limit switch D4N-4262, horizontal one-way roller arm lever, 2 NC, snap action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4272"
+type_number = "D4N-4272"
+description = "Safety limit switch D4N-4272, vertical one-way roller arm lever, 2 NC, snap action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 3; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4280"
+type_number = "D4N-4280"
+description = "Safety limit switch D4N-4280, cat whisker, 2 NC, snap action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 5; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4287"
+type_number = "D4N-4287"
+description = "Safety limit switch D4N-4287, plastic rod, 2 NC, snap action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 5; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4A20"
+type_number = "D4N-4A20"
+description = "Safety limit switch D4N-4A20, resin lever, resin roller lever, 1 NO + 1 NC, slow action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4A22"
+type_number = "D4N-4A22"
+description = "Safety limit switch D4N-4A22, metal lever, resin roller lever, 1 NO + 1 NC, slow action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4A25"
+type_number = "D4N-4A25"
+description = "Safety limit switch D4N-4A25, metal lever, metal roller lever, 1 NO + 1 NC, slow action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4A26"
+type_number = "D4N-4A26"
+description = "Safety limit switch D4N-4A26, metal lever, bearing roller lever, 1 NO + 1 NC, slow action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4A31"
+type_number = "D4N-4A31"
+description = "Safety limit switch D4N-4A31, plunger, 1 NO + 1 NC, slow action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4A32"
+type_number = "D4N-4A32"
+description = "Safety limit switch D4N-4A32, roller plunger, 1 NO + 1 NC, slow action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4A62"
+type_number = "D4N-4A62"
+description = "Safety limit switch D4N-4A62, horizontal one-way roller arm lever, 1 NO + 1 NC, slow action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4A72"
+type_number = "D4N-4A72"
+description = "Safety limit switch D4N-4A72, vertical one-way roller arm lever, 1 NO + 1 NC, slow action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 3; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4ALE"
+type_number = "D4N-4ALE"
+description = "Safety limit switch D4N-4ALE, fork lever lock, left, 1 NO + 1 NC, slow action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 5; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4ARE"
+type_number = "D4N-4ARE"
+description = "Safety limit switch D4N-4ARE, fork lever lock, right, 1 NO + 1 NC, slow action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 5; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4B20"
+type_number = "D4N-4B20"
+description = "Safety limit switch D4N-4B20, resin lever, resin roller lever, 2 NC, slow action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4B22"
+type_number = "D4N-4B22"
+description = "Safety limit switch D4N-4B22, metal lever, resin roller lever, 2 NC, slow action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4B25"
+type_number = "D4N-4B25"
+description = "Safety limit switch D4N-4B25, metal lever, metal roller lever, 2 NC, slow action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4B26"
+type_number = "D4N-4B26"
+description = "Safety limit switch D4N-4B26, metal lever, bearing roller lever, 2 NC, slow action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4B31"
+type_number = "D4N-4B31"
+description = "Safety limit switch D4N-4B31, plunger, 2 NC, slow action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4B32"
+type_number = "D4N-4B32"
+description = "Safety limit switch D4N-4B32, roller plunger, 2 NC, slow action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4B62"
+type_number = "D4N-4B62"
+description = "Safety limit switch D4N-4B62, horizontal one-way roller arm lever, 2 NC, slow action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4B72"
+type_number = "D4N-4B72"
+description = "Safety limit switch D4N-4B72, vertical one-way roller arm lever, 2 NC, slow action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 3; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4B80"
+type_number = "D4N-4B80"
+description = "Safety limit switch D4N-4B80, cat whisker, 2 NC, slow action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 5; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4B87"
+type_number = "D4N-4B87"
+description = "Safety limit switch D4N-4B87, plastic rod, 2 NC, slow action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 5; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4BLE"
+type_number = "D4N-4BLE"
+description = "Safety limit switch D4N-4BLE, fork lever lock, left, 2 NC, slow action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 5; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4BRE"
+type_number = "D4N-4BRE"
+description = "Safety limit switch D4N-4BRE, fork lever lock, right, 2 NC, slow action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 5; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4C20"
+type_number = "D4N-4C20"
+description = "Safety limit switch D4N-4C20, resin lever, resin roller lever, 1 NO + 2 NC, slow action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 3; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4C22"
+type_number = "D4N-4C22"
+description = "Safety limit switch D4N-4C22, metal lever, resin roller lever, 1 NO + 2 NC, slow action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 3; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4C25"
+type_number = "D4N-4C25"
+description = "Safety limit switch D4N-4C25, metal lever, metal roller lever, 1 NO + 2 NC, slow action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 3; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4C26"
+type_number = "D4N-4C26"
+description = "Safety limit switch D4N-4C26, metal lever, bearing roller lever, 1 NO + 2 NC, slow action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 4; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4C31"
+type_number = "D4N-4C31"
+description = "Safety limit switch D4N-4C31, plunger, 1 NO + 2 NC, slow action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 4; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4C32"
+type_number = "D4N-4C32"
+description = "Safety limit switch D4N-4C32, roller plunger, 1 NO + 2 NC, slow action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 4; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4C62"
+type_number = "D4N-4C62"
+description = "Safety limit switch D4N-4C62, horizontal one-way roller arm lever, 1 NO + 2 NC, slow action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 4; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4C72"
+type_number = "D4N-4C72"
+description = "Safety limit switch D4N-4C72, vertical one-way roller arm lever, 1 NO + 2 NC, slow action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 4; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4CLE"
+type_number = "D4N-4CLE"
+description = "Safety limit switch D4N-4CLE, fork lever lock, left, 1 NO + 2 NC, slow action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 6; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4CRE"
+type_number = "D4N-4CRE"
+description = "Safety limit switch D4N-4CRE, fork lever lock, right, 1 NO + 2 NC, slow action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 6; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4D20"
+type_number = "D4N-4D20"
+description = "Safety limit switch D4N-4D20, resin lever, resin roller lever, 3 NC, slow action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "3 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 3; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4D22"
+type_number = "D4N-4D22"
+description = "Safety limit switch D4N-4D22, metal lever, resin roller lever, 3 NC, slow action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "3 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 3; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4D25"
+type_number = "D4N-4D25"
+description = "Safety limit switch D4N-4D25, metal lever, metal roller lever, 3 NC, slow action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "3 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 3; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4D26"
+type_number = "D4N-4D26"
+description = "Safety limit switch D4N-4D26, metal lever, bearing roller lever, 3 NC, slow action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "3 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 4; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4D31"
+type_number = "D4N-4D31"
+description = "Safety limit switch D4N-4D31, plunger, 3 NC, slow action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "3 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 4; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4D32"
+type_number = "D4N-4D32"
+description = "Safety limit switch D4N-4D32, roller plunger, 3 NC, slow action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "3 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 4; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4D62"
+type_number = "D4N-4D62"
+description = "Safety limit switch D4N-4D62, horizontal one-way roller arm lever, 3 NC, slow action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "3 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 4; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4D72"
+type_number = "D4N-4D72"
+description = "Safety limit switch D4N-4D72, vertical one-way roller arm lever, 3 NC, slow action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "3 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 4; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4D80"
+type_number = "D4N-4D80"
+description = "Safety limit switch D4N-4D80, cat whisker, 3 NC, slow action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "3 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 6; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4D87"
+type_number = "D4N-4D87"
+description = "Safety limit switch D4N-4D87, plastic rod, 3 NC, slow action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "3 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 6; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4DLE"
+type_number = "D4N-4DLE"
+description = "Safety limit switch D4N-4DLE, fork lever lock, left, 3 NC, slow action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "3 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 6; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4DRE"
+type_number = "D4N-4DRE"
+description = "Safety limit switch D4N-4DRE, fork lever lock, right, 3 NC, slow action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "3 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 6; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4E20"
+type_number = "D4N-4E20"
+description = "Safety limit switch D4N-4E20, resin lever, resin roller lever, 1 NO + 1 NC, MBB slow action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 3; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4E22"
+type_number = "D4N-4E22"
+description = "Safety limit switch D4N-4E22, metal lever, resin roller lever, 1 NO + 1 NC, MBB slow action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 3; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4E25"
+type_number = "D4N-4E25"
+description = "Safety limit switch D4N-4E25, metal lever, metal roller lever, 1 NO + 1 NC, MBB slow action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 3; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4E26"
+type_number = "D4N-4E26"
+description = "Safety limit switch D4N-4E26, metal lever, bearing roller lever, 1 NO + 1 NC, MBB slow action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 4; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4E31"
+type_number = "D4N-4E31"
+description = "Safety limit switch D4N-4E31, plunger, 1 NO + 1 NC, MBB slow action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 4; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4E32"
+type_number = "D4N-4E32"
+description = "Safety limit switch D4N-4E32, roller plunger, 1 NO + 1 NC, MBB slow action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 4; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4E62"
+type_number = "D4N-4E62"
+description = "Safety limit switch D4N-4E62, horizontal one-way roller arm lever, 1 NO + 1 NC, MBB slow action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 4; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4E72"
+type_number = "D4N-4E72"
+description = "Safety limit switch D4N-4E72, vertical one-way roller arm lever, 1 NO + 1 NC, MBB slow action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 4; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4ELE"
+type_number = "D4N-4ELE"
+description = "Safety limit switch D4N-4ELE, fork lever lock, left, 1 NO + 1 NC, MBB slow action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 6; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4ERE"
+type_number = "D4N-4ERE"
+description = "Safety limit switch D4N-4ERE, fork lever lock, right, 1 NO + 1 NC, MBB slow action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 6; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4F20"
+type_number = "D4N-4F20"
+description = "Safety limit switch D4N-4F20, resin lever, resin roller lever, 1 NO + 2 NC, MBB slow action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 3; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4F22"
+type_number = "D4N-4F22"
+description = "Safety limit switch D4N-4F22, metal lever, resin roller lever, 1 NO + 2 NC, MBB slow action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 3; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4F25"
+type_number = "D4N-4F25"
+description = "Safety limit switch D4N-4F25, metal lever, metal roller lever, 1 NO + 2 NC, MBB slow action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 3; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4F26"
+type_number = "D4N-4F26"
+description = "Safety limit switch D4N-4F26, metal lever, bearing roller lever, 1 NO + 2 NC, MBB slow action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 4; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4F31"
+type_number = "D4N-4F31"
+description = "Safety limit switch D4N-4F31, plunger, 1 NO + 2 NC, MBB slow action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 4; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4F32"
+type_number = "D4N-4F32"
+description = "Safety limit switch D4N-4F32, roller plunger, 1 NO + 2 NC, MBB slow action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 4; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4F62"
+type_number = "D4N-4F62"
+description = "Safety limit switch D4N-4F62, horizontal one-way roller arm lever, 1 NO + 2 NC, MBB slow action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 4; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4F72"
+type_number = "D4N-4F72"
+description = "Safety limit switch D4N-4F72, vertical one-way roller arm lever, 1 NO + 2 NC, MBB slow action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 4; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4FLE"
+type_number = "D4N-4FLE"
+description = "Safety limit switch D4N-4FLE, fork lever lock, left, 1 NO + 2 NC, MBB slow action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 6; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-4FRE"
+type_number = "D4N-4FRE"
+description = "Safety limit switch D4N-4FRE, fork lever lock, right, 1 NO + 2 NC, MBB slow action, M20 conduit"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 6; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-9120"
+type_number = "D4N-9120"
+description = "Safety limit switch D4N-9120, resin lever, resin roller lever, 1 NO + 1 NC, snap action, M12 connector"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-9122"
+type_number = "D4N-9122"
+description = "Safety limit switch D4N-9122, metal lever, resin roller lever, 1 NO + 1 NC, snap action, M12 connector"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-9125"
+type_number = "D4N-9125"
+description = "Safety limit switch D4N-9125, metal lever, metal roller lever, 1 NO + 1 NC, snap action, M12 connector"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-9126"
+type_number = "D4N-9126"
+description = "Safety limit switch D4N-9126, metal lever, bearing roller lever, 1 NO + 1 NC, snap action, M12 connector"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-9131"
+type_number = "D4N-9131"
+description = "Safety limit switch D4N-9131, plunger, 1 NO + 1 NC, snap action, M12 connector"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-9132"
+type_number = "D4N-9132"
+description = "Safety limit switch D4N-9132, roller plunger, 1 NO + 1 NC, snap action, M12 connector"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-9162"
+type_number = "D4N-9162"
+description = "Safety limit switch D4N-9162, horizontal one-way roller arm lever, 1 NO + 1 NC, snap action, M12 connector"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-9172"
+type_number = "D4N-9172"
+description = "Safety limit switch D4N-9172, vertical one-way roller arm lever, 1 NO + 1 NC, snap action, M12 connector"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 3; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-9220"
+type_number = "D4N-9220"
+description = "Safety limit switch D4N-9220, resin lever, resin roller lever, 2 NC, snap action, M12 connector"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-9222"
+type_number = "D4N-9222"
+description = "Safety limit switch D4N-9222, metal lever, resin roller lever, 2 NC, snap action, M12 connector"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-9225"
+type_number = "D4N-9225"
+description = "Safety limit switch D4N-9225, metal lever, metal roller lever, 2 NC, snap action, M12 connector"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-9226"
+type_number = "D4N-9226"
+description = "Safety limit switch D4N-9226, metal lever, bearing roller lever, 2 NC, snap action, M12 connector"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-9231"
+type_number = "D4N-9231"
+description = "Safety limit switch D4N-9231, plunger, 2 NC, snap action, M12 connector"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-9232"
+type_number = "D4N-9232"
+description = "Safety limit switch D4N-9232, roller plunger, 2 NC, snap action, M12 connector"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-9262"
+type_number = "D4N-9262"
+description = "Safety limit switch D4N-9262, horizontal one-way roller arm lever, 2 NC, snap action, M12 connector"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-9272"
+type_number = "D4N-9272"
+description = "Safety limit switch D4N-9272, vertical one-way roller arm lever, 2 NC, snap action, M12 connector"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 3; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-9A20"
+type_number = "D4N-9A20"
+description = "Safety limit switch D4N-9A20, resin lever, resin roller lever, 1 NO + 1 NC, slow action, M12 connector"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-9A22"
+type_number = "D4N-9A22"
+description = "Safety limit switch D4N-9A22, metal lever, resin roller lever, 1 NO + 1 NC, slow action, M12 connector"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-9A25"
+type_number = "D4N-9A25"
+description = "Safety limit switch D4N-9A25, metal lever, metal roller lever, 1 NO + 1 NC, slow action, M12 connector"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-9A26"
+type_number = "D4N-9A26"
+description = "Safety limit switch D4N-9A26, metal lever, bearing roller lever, 1 NO + 1 NC, slow action, M12 connector"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-9A31"
+type_number = "D4N-9A31"
+description = "Safety limit switch D4N-9A31, plunger, 1 NO + 1 NC, slow action, M12 connector"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-9A32"
+type_number = "D4N-9A32"
+description = "Safety limit switch D4N-9A32, roller plunger, 1 NO + 1 NC, slow action, M12 connector"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-9A62"
+type_number = "D4N-9A62"
+description = "Safety limit switch D4N-9A62, horizontal one-way roller arm lever, 1 NO + 1 NC, slow action, M12 connector"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-9A72"
+type_number = "D4N-9A72"
+description = "Safety limit switch D4N-9A72, vertical one-way roller arm lever, 1 NO + 1 NC, slow action, M12 connector"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 3; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-9B20"
+type_number = "D4N-9B20"
+description = "Safety limit switch D4N-9B20, resin lever, resin roller lever, 2 NC, slow action, M12 connector"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-9B22"
+type_number = "D4N-9B22"
+description = "Safety limit switch D4N-9B22, metal lever, resin roller lever, 2 NC, slow action, M12 connector"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-9B25"
+type_number = "D4N-9B25"
+description = "Safety limit switch D4N-9B25, metal lever, metal roller lever, 2 NC, slow action, M12 connector"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-9B26"
+type_number = "D4N-9B26"
+description = "Safety limit switch D4N-9B26, metal lever, bearing roller lever, 2 NC, slow action, M12 connector"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-9B31"
+type_number = "D4N-9B31"
+description = "Safety limit switch D4N-9B31, plunger, 2 NC, slow action, M12 connector"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-9B32"
+type_number = "D4N-9B32"
+description = "Safety limit switch D4N-9B32, roller plunger, 2 NC, slow action, M12 connector"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-9B62"
+type_number = "D4N-9B62"
+description = "Safety limit switch D4N-9B62, horizontal one-way roller arm lever, 2 NC, slow action, M12 connector"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 2; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-9B72"
+type_number = "D4N-9B72"
+description = "Safety limit switch D4N-9B72, vertical one-way roller arm lever, 2 NC, slow action, M12 connector"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "2 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 3; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-9E20"
+type_number = "D4N-9E20"
+description = "Safety limit switch D4N-9E20, resin lever, resin roller lever, 1 NO + 1 NC, MBB slow action, M12 connector"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 3; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-9E22"
+type_number = "D4N-9E22"
+description = "Safety limit switch D4N-9E22, metal lever, resin roller lever, 1 NO + 1 NC, MBB slow action, M12 connector"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 3; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-9E25"
+type_number = "D4N-9E25"
+description = "Safety limit switch D4N-9E25, metal lever, metal roller lever, 1 NO + 1 NC, MBB slow action, M12 connector"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 3; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-9E26"
+type_number = "D4N-9E26"
+description = "Safety limit switch D4N-9E26, metal lever, bearing roller lever, 1 NO + 1 NC, MBB slow action, M12 connector"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 4; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-9E31"
+type_number = "D4N-9E31"
+description = "Safety limit switch D4N-9E31, plunger, 1 NO + 1 NC, MBB slow action, M12 connector"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 4; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-9E32"
+type_number = "D4N-9E32"
+description = "Safety limit switch D4N-9E32, roller plunger, 1 NO + 1 NC, MBB slow action, M12 connector"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 4; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-9E62"
+type_number = "D4N-9E62"
+description = "Safety limit switch D4N-9E62, horizontal one-way roller arm lever, 1 NO + 1 NC, MBB slow action, M12 connector"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 4; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "D4N-9E72"
+type_number = "D4N-9E72"
+description = "Safety limit switch D4N-9E72, vertical one-way roller arm lever, 1 NO + 1 NC, MBB slow action, M12 connector"
+letter_codes = ["B", "S"]
+keywords = ["limit switch", "position switch", "safety switch", "d4n"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 240.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number read from the Omron D4N data sheet, model table on page 4; AC-15 rating (3 A at 240 V) from the approved standard ratings of the same data sheet: https://files.omron.eu/downloads/latest/datasheet/en/c130_d4n_miniature_safety_limit_switch_datasheet_en.pdf . Contacts follow the data sheet's model number legend. No second reader has checked these values: not confirmed." }

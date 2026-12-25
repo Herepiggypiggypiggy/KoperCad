@@ -1,0 +1,386 @@
+# SICK rotary encoders
+format = 1
+
+[[part]]
+manufacturer = "SICK"
+order_number = "1059034"
+type_number = "AFM60A-BENB018x12"
+description = "Absolute encoder AFM60A-BENB018x12, PROFINET, 262144 steps"
+letter_codes = ["B"]
+keywords = ["encoder", "afm60a", "rotary", "sick"]
+data = { supply_voltage = "10-30 V DC", power_consumption_w = 3.0, steps_per_revolution = 262144, shaft_diameter_mm = 12.0 }
+sources = { supply_voltage = "maker_datasheet", power_consumption_w = "maker_datasheet", steps_per_revolution = "maker_datasheet", shaft_diameter_mm = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SICK data sheet of AFM60A-BENB018x12 (part no. 1059034): https://www.sick.com/media/pdf/8/48/148/dataSheet_AFM60A-BENB018x12_1059034_en.pdf , pages 2 to 3. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SICK"
+order_number = "1059060"
+type_number = "AFM60A-S4EB018x12"
+description = "Absolute encoder AFM60A-S4EB018x12, EtherCAT®, 262144 steps"
+letter_codes = ["B"]
+keywords = ["encoder", "afm60a", "rotary", "sick"]
+data = { supply_voltage = "10-30 V DC", power_consumption_w = 3.0, steps_per_revolution = 262144, shaft_diameter_mm = 10.0 }
+sources = { supply_voltage = "maker_datasheet", power_consumption_w = "maker_datasheet", steps_per_revolution = "maker_datasheet", shaft_diameter_mm = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SICK data sheet of AFM60A-S4EB018x12 (part no. 1059060): https://www.sick.com/media/pdf/1/81/981/dataSheet_AFM60A-S4EB018x12_1059060_en.pdf , pages 2 to 3. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SICK"
+order_number = "1055334"
+type_number = "AFM60A-S4IB018x12"
+description = "Absolute encoder AFM60A-S4IB018x12, EtherNet/IP™, 262144 steps"
+letter_codes = ["B"]
+keywords = ["encoder", "afm60a", "rotary", "sick"]
+data = { supply_voltage = "10-30 V DC", power_consumption_w = 3.0, steps_per_revolution = 262144, shaft_diameter_mm = 10.0 }
+sources = { supply_voltage = "maker_datasheet", power_consumption_w = "maker_datasheet", steps_per_revolution = "maker_datasheet", shaft_diameter_mm = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SICK data sheet of AFM60A-S4IB018x12 (part no. 1055334): https://www.sick.com/media/pdf/3/63/663/dataSheet_AFM60A-S4IB018x12_1055334_en.pdf , pages 2 to 3. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SICK"
+order_number = "1059039"
+type_number = "AFM60A-S4NB018x12"
+description = "Absolute encoder AFM60A-S4NB018x12, PROFINET, 262144 steps"
+letter_codes = ["B"]
+keywords = ["encoder", "afm60a", "rotary", "sick"]
+data = { supply_voltage = "10-30 V DC", power_consumption_w = 3.0, steps_per_revolution = 262144, shaft_diameter_mm = 10.0 }
+sources = { supply_voltage = "maker_datasheet", power_consumption_w = "maker_datasheet", steps_per_revolution = "maker_datasheet", shaft_diameter_mm = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SICK data sheet of AFM60A-S4NB018x12 (part no. 1059039): https://www.sick.com/media/pdf/1/51/151/dataSheet_AFM60A-S4NB018x12_1059039_en.pdf , pages 2 to 3. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SICK"
+order_number = "1052324"
+type_number = "AFM60E-TEAM004096"
+description = "Absolute encoder AFM60E-TEAM004096, SSI, 4096 steps"
+letter_codes = ["B"]
+keywords = ["encoder", "afm60e", "rotary", "sick"]
+data = { supply_voltage = "4.5-32 V DC", power_consumption_w = 0.7, steps_per_revolution = 4096, shaft_diameter_mm = 12.0 }
+sources = { supply_voltage = "maker_datasheet", power_consumption_w = "maker_datasheet", steps_per_revolution = "maker_datasheet", shaft_diameter_mm = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SICK data sheet of AFM60E-TEAM004096 (part no. 1052324): https://www.sick.com/media/pdf/3/73/073/dataSheet_AFM60E-TEAM004096_1052324_en.pdf , pages 2 to 3. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SICK"
+order_number = "1059067"
+type_number = "AFS60A-BEEB262144"
+description = "Absolute encoder AFS60A-BEEB262144, EtherCAT®, 262144 steps"
+letter_codes = ["B"]
+keywords = ["encoder", "afs60a", "rotary", "sick"]
+data = { supply_voltage = "10-30 V DC", power_consumption_w = 3.0, steps_per_revolution = 262144, shaft_diameter_mm = 12.0 }
+sources = { supply_voltage = "maker_datasheet", power_consumption_w = "maker_datasheet", steps_per_revolution = "maker_datasheet", shaft_diameter_mm = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SICK data sheet of AFS60A-BEEB262144 (part no. 1059067): https://www.sick.com/media/pdf/5/85/985/dataSheet_AFS60A-BEEB262144_1059067_en.pdf , pages 2 to 3. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SICK"
+order_number = "1057264"
+type_number = "AFS60A-BHPC262144"
+description = "Absolute encoder AFS60A-BHPC262144, SSI, 262144 steps"
+letter_codes = ["B"]
+keywords = ["encoder", "afs60a", "rotary", "sick"]
+data = { supply_voltage = "4.5-32 V DC", power_consumption_w = 0.7, steps_per_revolution = 262144, shaft_diameter_mm = 15.0 }
+sources = { supply_voltage = "maker_datasheet", power_consumption_w = "maker_datasheet", steps_per_revolution = "maker_datasheet", shaft_diameter_mm = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SICK data sheet of AFS60A-BHPC262144 (part no. 1057264): https://www.sick.com/media/pdf/8/68/968/dataSheet_AFS60A-BHPC262144_1057264_en.pdf , pages 2 to 3. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SICK"
+order_number = "1054112"
+type_number = "AFS60B-TEAA008192"
+description = "Absolute encoder AFS60B-TEAA008192, SSI, 8192 steps"
+letter_codes = ["B"]
+keywords = ["encoder", "afs60b", "rotary", "sick"]
+data = { supply_voltage = "4.5-32 V DC", power_consumption_w = 0.7, steps_per_revolution = 8192, shaft_diameter_mm = 12.0 }
+sources = { supply_voltage = "maker_datasheet", power_consumption_w = "maker_datasheet", steps_per_revolution = "maker_datasheet", shaft_diameter_mm = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SICK data sheet of AFS60B-TEAA008192 (part no. 1054112): https://www.sick.com/media/pdf/7/67/867/dataSheet_AFS60B-TEAA008192_1054112_en.pdf , pages 2 to 3. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SICK"
+order_number = "1143602"
+type_number = "DBS36E-BAEL01000"
+description = "Incremental encoder DBS36E-BAEL01000, Incremental, 1000 pulses"
+letter_codes = ["B"]
+keywords = ["encoder", "dbs36e", "rotary", "sick"]
+data = { supply_voltage = "7-30 V DC", power_consumption_w = 0.5, pulses_per_revolution = 1000, shaft_diameter_mm = 6.0 }
+sources = { supply_voltage = "maker_datasheet", power_consumption_w = "maker_datasheet", pulses_per_revolution = "maker_datasheet", shaft_diameter_mm = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SICK data sheet of DBS36E-BAEL01000 (part no. 1143602): https://www.sick.com/media/pdf/1/91/191/dataSheet_DBS36E-BAEL01000_1143602_en.pdf , pages 2 to 3. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SICK"
+order_number = "1079870"
+type_number = "DBS36E-BBAK00050"
+description = "Incremental encoder DBS36E-BBAK00050, Incremental, 50 pulses"
+letter_codes = ["B"]
+keywords = ["encoder", "dbs36e", "rotary", "sick"]
+data = { supply_voltage = "4.5-5.5 V DC", pulses_per_revolution = 50, shaft_diameter_mm = 8.0 }
+sources = { supply_voltage = "maker_datasheet", pulses_per_revolution = "maker_datasheet", shaft_diameter_mm = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SICK data sheet of DBS36E-BBAK00050 (part no. 1079870): https://www.sick.com/media/pdf/0/50/550/dataSheet_DBS36E-BBAK00050_1079870_en.pdf , pages 2 to 3. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SICK"
+order_number = "1061235"
+type_number = "DBS36E-BBAK02500"
+description = "Incremental encoder DBS36E-BBAK02500, Incremental, 2500 pulses"
+letter_codes = ["B"]
+keywords = ["encoder", "dbs36e", "rotary", "sick"]
+data = { supply_voltage = "4.5-5.5 V DC", pulses_per_revolution = 2500, shaft_diameter_mm = 8.0 }
+sources = { supply_voltage = "maker_datasheet", pulses_per_revolution = "maker_datasheet", shaft_diameter_mm = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SICK data sheet of DBS36E-BBAK02500 (part no. 1061235): https://www.sick.com/media/pdf/5/55/455/dataSheet_DBS36E-BBAK02500_1061235_en.pdf , pages 2 to 3. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SICK"
+order_number = "1060531"
+type_number = "DBS36E-BBEK00400"
+description = "Incremental encoder DBS36E-BBEK00400, Incremental, 400 pulses"
+letter_codes = ["B"]
+keywords = ["encoder", "dbs36e", "rotary", "sick"]
+data = { supply_voltage = "7-30 V DC", power_consumption_w = 0.5, pulses_per_revolution = 400, shaft_diameter_mm = 8.0 }
+sources = { supply_voltage = "maker_datasheet", power_consumption_w = "maker_datasheet", pulses_per_revolution = "maker_datasheet", shaft_diameter_mm = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SICK data sheet of DBS36E-BBEK00400 (part no. 1060531): https://www.sick.com/media/pdf/4/54/954/dataSheet_DBS36E-BBEK00400_1060531_en.pdf , pages 2 to 3. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SICK"
+order_number = "1061992"
+type_number = "DBS36E-BBEK01200"
+description = "Incremental encoder DBS36E-BBEK01200, Incremental, 1200 pulses"
+letter_codes = ["B"]
+keywords = ["encoder", "dbs36e", "rotary", "sick"]
+data = { supply_voltage = "7-30 V DC", power_consumption_w = 0.5, pulses_per_revolution = 1200, shaft_diameter_mm = 8.0 }
+sources = { supply_voltage = "maker_datasheet", power_consumption_w = "maker_datasheet", pulses_per_revolution = "maker_datasheet", shaft_diameter_mm = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SICK data sheet of DBS36E-BBEK01200 (part no. 1061992): https://www.sick.com/media/pdf/9/49/049/dataSheet_DBS36E-BBEK01200_1061992_en.pdf , pages 2 to 3. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SICK"
+order_number = "1130278"
+type_number = "DBS36E-BBEL00250"
+description = "Incremental encoder DBS36E-BBEL00250, Incremental, 250 pulses"
+letter_codes = ["B"]
+keywords = ["encoder", "dbs36e", "rotary", "sick"]
+data = { supply_voltage = "7-30 V DC", power_consumption_w = 0.5, pulses_per_revolution = 250, shaft_diameter_mm = 8.0 }
+sources = { supply_voltage = "maker_datasheet", power_consumption_w = "maker_datasheet", pulses_per_revolution = "maker_datasheet", shaft_diameter_mm = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SICK data sheet of DBS36E-BBEL00250 (part no. 1130278): https://www.sick.com/media/pdf/0/80/180/dataSheet_DBS36E-BBEL00250_1130278_en.pdf , pages 2 to 3. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SICK"
+order_number = "1077482"
+type_number = "DBS36E-BBGJ01000"
+description = "Incremental encoder DBS36E-BBGJ01000, Incremental, 1000 pulses"
+letter_codes = ["B"]
+keywords = ["encoder", "dbs36e", "rotary", "sick"]
+data = { supply_voltage = "7-27 V DC", power_consumption_w = 0.5, pulses_per_revolution = 1000, shaft_diameter_mm = 8.0 }
+sources = { supply_voltage = "maker_datasheet", power_consumption_w = "maker_datasheet", pulses_per_revolution = "maker_datasheet", shaft_diameter_mm = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SICK data sheet of DBS36E-BBGJ01000 (part no. 1077482): https://www.sick.com/media/pdf/8/48/448/dataSheet_DBS36E-BBGJ01000_1077482_en.pdf , pages 2 to 3. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SICK"
+order_number = "1109515"
+type_number = "DBS50E-SKAM02048"
+description = "Incremental encoder DBS50E-SKAM02048, Incremental, 2048 pulses"
+letter_codes = ["B"]
+keywords = ["encoder", "dbs50e", "rotary", "sick"]
+data = { supply_voltage = "4.5-5.5 V DC", pulses_per_revolution = 2048, shaft_diameter_mm = 8.0 }
+sources = { supply_voltage = "maker_datasheet", pulses_per_revolution = "maker_datasheet", shaft_diameter_mm = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SICK data sheet of DBS50E-SKAM02048 (part no. 1109515): https://www.sick.com/media/pdf/5/25/025/dataSheet_DBS50E-SKAM02048_1109515_en.pdf , pages 2 to 3. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SICK"
+order_number = "1104027"
+type_number = "DBS50E-SKEJ02000"
+description = "Incremental encoder DBS50E-SKEJ02000, Incremental, 2000 pulses"
+letter_codes = ["B"]
+keywords = ["encoder", "dbs50e", "rotary", "sick"]
+data = { supply_voltage = "7-30 V DC", power_consumption_w = 0.5, pulses_per_revolution = 2000, shaft_diameter_mm = 8.0 }
+sources = { supply_voltage = "maker_datasheet", power_consumption_w = "maker_datasheet", pulses_per_revolution = "maker_datasheet", shaft_diameter_mm = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SICK data sheet of DBS50E-SKEJ02000 (part no. 1104027): https://www.sick.com/media/pdf/8/38/038/dataSheet_DBS50E-SKEJ02000_1104027_en.pdf , pages 2 to 3. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SICK"
+order_number = "1109512"
+type_number = "DBS50E-SKEL00360"
+description = "Incremental encoder DBS50E-SKEL00360, Incremental, 360 pulses"
+letter_codes = ["B"]
+keywords = ["encoder", "dbs50e", "rotary", "sick"]
+data = { supply_voltage = "7-30 V DC", power_consumption_w = 0.5, pulses_per_revolution = 360, shaft_diameter_mm = 8.0 }
+sources = { supply_voltage = "maker_datasheet", power_consumption_w = "maker_datasheet", pulses_per_revolution = "maker_datasheet", shaft_diameter_mm = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SICK data sheet of DBS50E-SKEL00360 (part no. 1109512): https://www.sick.com/media/pdf/2/22/022/dataSheet_DBS50E-SKEL00360_1109512_en.pdf , pages 2 to 3. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SICK"
+order_number = "1036773"
+type_number = "DFS60B-BBPC10000"
+description = "Incremental encoder DFS60B-BBPC10000, Incremental, 10000 pulses"
+letter_codes = ["B"]
+keywords = ["encoder", "dfs60b", "rotary", "sick"]
+data = { supply_voltage = "4.5-32 V DC", power_consumption_w = 0.7, pulses_per_revolution = 10000, shaft_diameter_mm = 8.0 }
+sources = { supply_voltage = "maker_datasheet", power_consumption_w = "maker_datasheet", pulses_per_revolution = "maker_datasheet", shaft_diameter_mm = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SICK data sheet of DFS60B-BBPC10000 (part no. 1036773): https://www.sick.com/media/pdf/0/00/000/dataSheet_DFS60B-BBPC10000_1036773_en.pdf , pages 2 to 3. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SICK"
+order_number = "1065612"
+type_number = "DFS60B-BDEK02048"
+description = "Incremental encoder DFS60B-BDEK02048, Incremental, 2048 pulses"
+letter_codes = ["B"]
+keywords = ["encoder", "dfs60b", "rotary", "sick"]
+data = { supply_voltage = "10-32 V DC", power_consumption_w = 0.5, pulses_per_revolution = 2048, shaft_diameter_mm = 10.0 }
+sources = { supply_voltage = "maker_datasheet", power_consumption_w = "maker_datasheet", pulses_per_revolution = "maker_datasheet", shaft_diameter_mm = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SICK data sheet of DFS60B-BDEK02048 (part no. 1065612): https://www.sick.com/media/pdf/2/72/672/dataSheet_DFS60B-BDEK02048_1065612_en.pdf , pages 2 to 3. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SICK"
+order_number = "1036767"
+type_number = "DFS60B-BDPA10000"
+description = "Incremental encoder DFS60B-BDPA10000, Incremental, 10000 pulses"
+letter_codes = ["B"]
+keywords = ["encoder", "dfs60b", "rotary", "sick"]
+data = { supply_voltage = "4.5-32 V DC", power_consumption_w = 0.7, pulses_per_revolution = 10000, shaft_diameter_mm = 10.0 }
+sources = { supply_voltage = "maker_datasheet", power_consumption_w = "maker_datasheet", pulses_per_revolution = "maker_datasheet", shaft_diameter_mm = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SICK data sheet of DFS60B-BDPA10000 (part no. 1036767): https://www.sick.com/media/pdf/7/57/157/dataSheet_DFS60B-BDPA10000_1036767_en.pdf , pages 2 to 3. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SICK"
+order_number = "1037209"
+type_number = "DFS60B-S4AA01024"
+description = "Incremental encoder DFS60B-S4AA01024, Incremental, 1024 pulses"
+letter_codes = ["B"]
+keywords = ["encoder", "dfs60b", "rotary", "sick"]
+data = { supply_voltage = "4.5-5.5 V DC", pulses_per_revolution = 1024, shaft_diameter_mm = 10.0 }
+sources = { supply_voltage = "maker_datasheet", pulses_per_revolution = "maker_datasheet", shaft_diameter_mm = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SICK data sheet of DFS60B-S4AA01024 (part no. 1037209): https://www.sick.com/media/pdf/2/12/212/dataSheet_DFS60B-S4AA01024_1037209_en.pdf , pages 2 to 3. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SICK"
+order_number = "1037215"
+type_number = "DFS60B-S4AA10000"
+description = "Incremental encoder DFS60B-S4AA10000, Incremental, 10000 pulses"
+letter_codes = ["B"]
+keywords = ["encoder", "dfs60b", "rotary", "sick"]
+data = { supply_voltage = "4.5-5.5 V DC", pulses_per_revolution = 10000, shaft_diameter_mm = 10.0 }
+sources = { supply_voltage = "maker_datasheet", pulses_per_revolution = "maker_datasheet", shaft_diameter_mm = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SICK data sheet of DFS60B-S4AA10000 (part no. 1037215): https://www.sick.com/media/pdf/8/18/218/dataSheet_DFS60B-S4AA10000_1037215_en.pdf , pages 2 to 3. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SICK"
+order_number = "1037712"
+type_number = "DFS60B-S4AK10000"
+description = "Incremental encoder DFS60B-S4AK10000, Incremental, 10000 pulses"
+letter_codes = ["B"]
+keywords = ["encoder", "dfs60b", "rotary", "sick"]
+data = { supply_voltage = "4.5-5.5 V DC", pulses_per_revolution = 10000, shaft_diameter_mm = 10.0 }
+sources = { supply_voltage = "maker_datasheet", pulses_per_revolution = "maker_datasheet", shaft_diameter_mm = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SICK data sheet of DFS60B-S4AK10000 (part no. 1037712): https://www.sick.com/media/pdf/5/15/515/dataSheet_DFS60B-S4AK10000_1037712_en.pdf , pages 2 to 3. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SICK"
+order_number = "1065319"
+type_number = "DFS60B-S4EC00060"
+description = "Incremental encoder DFS60B-S4EC00060, Incremental, 60 pulses"
+letter_codes = ["B"]
+keywords = ["encoder", "dfs60b", "rotary", "sick"]
+data = { supply_voltage = "10-32 V DC", power_consumption_w = 0.5, pulses_per_revolution = 60, shaft_diameter_mm = 10.0 }
+sources = { supply_voltage = "maker_datasheet", power_consumption_w = "maker_datasheet", pulses_per_revolution = "maker_datasheet", shaft_diameter_mm = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SICK data sheet of DFS60B-S4EC00060 (part no. 1065319): https://www.sick.com/media/pdf/6/76/676/dataSheet_DFS60B-S4EC00060_1065319_en.pdf , pages 2 to 3. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SICK"
+order_number = "1053733"
+type_number = "DFS60B-S4EC10000"
+description = "Incremental encoder DFS60B-S4EC10000, Incremental, 10000 pulses"
+letter_codes = ["B"]
+keywords = ["encoder", "dfs60b", "rotary", "sick"]
+data = { supply_voltage = "10-32 V DC", power_consumption_w = 0.5, pulses_per_revolution = 10000, shaft_diameter_mm = 10.0 }
+sources = { supply_voltage = "maker_datasheet", power_consumption_w = "maker_datasheet", pulses_per_revolution = "maker_datasheet", shaft_diameter_mm = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SICK data sheet of DFS60B-S4EC10000 (part no. 1053733): https://www.sick.com/media/pdf/7/47/047/dataSheet_DFS60B-S4EC10000_1053733_en.pdf , pages 2 to 3. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SICK"
+order_number = "1036720"
+type_number = "DFS60B-S4PA10000"
+description = "Incremental encoder DFS60B-S4PA10000, Incremental, 10000 pulses"
+letter_codes = ["B"]
+keywords = ["encoder", "dfs60b", "rotary", "sick"]
+data = { supply_voltage = "4.5-32 V DC", power_consumption_w = 0.7, pulses_per_revolution = 10000, shaft_diameter_mm = 10.0 }
+sources = { supply_voltage = "maker_datasheet", power_consumption_w = "maker_datasheet", pulses_per_revolution = "maker_datasheet", shaft_diameter_mm = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SICK data sheet of DFS60B-S4PA10000 (part no. 1036720): https://www.sick.com/media/pdf/0/10/310/dataSheet_DFS60B-S4PA10000_1036720_en.pdf , pages 2 to 3. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SICK"
+order_number = "1036721"
+type_number = "DFS60B-S4PC10000"
+description = "Incremental encoder DFS60B-S4PC10000, Incremental, 10000 pulses"
+letter_codes = ["B"]
+keywords = ["encoder", "dfs60b", "rotary", "sick"]
+data = { supply_voltage = "4.5-32 V DC", power_consumption_w = 0.7, pulses_per_revolution = 10000, shaft_diameter_mm = 10.0 }
+sources = { supply_voltage = "maker_datasheet", power_consumption_w = "maker_datasheet", pulses_per_revolution = "maker_datasheet", shaft_diameter_mm = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SICK data sheet of DFS60B-S4PC10000 (part no. 1036721): https://www.sick.com/media/pdf/0/50/050/dataSheet_DFS60B-S4PC10000_1036721_en.pdf , pages 2 to 3. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SICK"
+order_number = "1056524"
+type_number = "DFS60B-S4PD10000"
+description = "Incremental encoder DFS60B-S4PD10000, Incremental, 10000 pulses"
+letter_codes = ["B"]
+keywords = ["encoder", "dfs60b", "rotary", "sick"]
+data = { supply_voltage = "4.5-32 V DC", power_consumption_w = 0.7, pulses_per_revolution = 10000, shaft_diameter_mm = 10.0 }
+sources = { supply_voltage = "maker_datasheet", power_consumption_w = "maker_datasheet", pulses_per_revolution = "maker_datasheet", shaft_diameter_mm = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SICK data sheet of DFS60B-S4PD10000 (part no. 1056524): https://www.sick.com/media/pdf/2/62/462/dataSheet_DFS60B-S4PD10000_1056524_en.pdf , pages 2 to 3. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SICK"
+order_number = "1036722"
+type_number = "DFS60B-S4PK10000"
+description = "Incremental encoder DFS60B-S4PK10000, Incremental, 10000 pulses"
+letter_codes = ["B"]
+keywords = ["encoder", "dfs60b", "rotary", "sick"]
+data = { supply_voltage = "4.5-32 V DC", power_consumption_w = 0.7, pulses_per_revolution = 10000, shaft_diameter_mm = 10.0 }
+sources = { supply_voltage = "maker_datasheet", power_consumption_w = "maker_datasheet", pulses_per_revolution = "maker_datasheet", shaft_diameter_mm = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SICK data sheet of DFS60B-S4PK10000 (part no. 1036722): https://www.sick.com/media/pdf/0/50/550/dataSheet_DFS60B-S4PK10000_1036722_en.pdf , pages 2 to 3. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SICK"
+order_number = "1036910"
+type_number = "DFS60B-TGPA10000"
+description = "Incremental encoder DFS60B-TGPA10000, Incremental, 10000 pulses"
+letter_codes = ["B"]
+keywords = ["encoder", "dfs60b", "rotary", "sick"]
+data = { supply_voltage = "4.5-32 V DC", power_consumption_w = 0.7, pulses_per_revolution = 10000, shaft_diameter_mm = 14.0 }
+sources = { supply_voltage = "maker_datasheet", power_consumption_w = "maker_datasheet", pulses_per_revolution = "maker_datasheet", shaft_diameter_mm = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SICK data sheet of DFS60B-TGPA10000 (part no. 1036910): https://www.sick.com/media/pdf/4/04/404/dataSheet_DFS60B-TGPA10000_1036910_en.pdf , pages 2 to 3. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SICK"
+order_number = "1036911"
+type_number = "DFS60B-THPA10000"
+description = "Incremental encoder DFS60B-THPA10000, Incremental, 10000 pulses"
+letter_codes = ["B"]
+keywords = ["encoder", "dfs60b", "rotary", "sick"]
+data = { supply_voltage = "4.5-32 V DC", power_consumption_w = 0.7, pulses_per_revolution = 10000, shaft_diameter_mm = 15.0 }
+sources = { supply_voltage = "maker_datasheet", power_consumption_w = "maker_datasheet", pulses_per_revolution = "maker_datasheet", shaft_diameter_mm = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SICK data sheet of DFS60B-THPA10000 (part no. 1036911): https://www.sick.com/media/pdf/2/12/412/dataSheet_DFS60B-THPA10000_1036911_en.pdf , pages 2 to 3. No second reader has checked these values: not confirmed." }
