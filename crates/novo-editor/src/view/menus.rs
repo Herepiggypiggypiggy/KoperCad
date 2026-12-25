@@ -29,6 +29,8 @@ impl SchematicView {
                 .max(screen.top()),
         );
         let mut full_h = 0.0_f32;
+        // Where the More submenu is shown: a press on it is a press on the menu.
+        let mut more_rect: Option<egui::Rect> = None;
         let area = egui::Area::new(egui::Id::new("novo-editor-context"))
             .order(egui::Order::Foreground)
             .constrain(false)
@@ -432,6 +434,7 @@ impl SchematicView {
                         ui.menu_button("More", |ui| {
                             ui.set_width(240.0);
                             tail(ui);
+                            more_rect = Some(ui.min_rect().expand(10.0));
                         });
                     } else {
                         tail(ui);
@@ -442,7 +445,11 @@ impl SchematicView {
             });
         let clicked_outside = !menu.opened
             && ctx.input(|i| i.pointer.any_pressed())
-            && !area.response.contains_pointer();
+            && !area.response.contains_pointer()
+            && !ctx
+                .input(|i| i.pointer.latest_pos())
+                .zip(more_rect)
+                .is_some_and(|(p, r)| r.contains(p));
         menu.opened = false;
         // The height the whole menu wants, not the part the screen shows, so the next frame
         // places a tall menu where all of it (or the window's height of it) fits.
