@@ -31,4 +31,8 @@ click_text "Energy"
 wait 20
 expect "kWh a year"
 shot energy
+click_text "Cost"
+wait 20
+expect "Budget estimate"
+shot cost
 check_layout

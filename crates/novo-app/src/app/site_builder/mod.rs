@@ -11,6 +11,7 @@
 //! changed and never overwrites a hand edit. A machine's own schematics come from its kit's
 //! generator; until then its page is a placeholder that says so.
 
+mod cost;
 mod energy;
 mod example;
 mod logic;

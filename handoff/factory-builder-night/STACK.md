@@ -5,6 +5,7 @@
 3. #3599 `claude/site-sld` (draft): generated single-line diagram of the site
 4. #3605 `claude/site-throughput` (draft): throughput simulation with bottleneck
 5. #3625 `claude/site-energy` (draft): energy per machine and per product
+6. `claude/site-cost` (draft): cost estimate with editable rates
 
 Each is stacked on the one before. All live behind Simulate > Factory builder > Site report.
 Before pushing anything that touches the crane or the examples built on it, ask both privacy screeners.
