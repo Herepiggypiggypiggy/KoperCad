@@ -67,7 +67,7 @@ wait 6
 wait 12
 shot 06-compare-after
 check_layout
-click 892 372
+click_text "Changes"
 wait 12
 shot 06-changes-unfolded
 check_layout
