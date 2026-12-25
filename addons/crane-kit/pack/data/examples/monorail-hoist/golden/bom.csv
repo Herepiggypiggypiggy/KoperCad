@@ -8,7 +8,7 @@ Pos.,Qty,Manufacturer,Order number,Type,Description,Length (m),Used by
 6,1,Generic,ESTOP-22MM-2NC,ESTOP-22MM-2NC,"Emergency stop mushroom 22 mm, twist release, 2 NC (two channels)",,"=""=MRH+CAB-S0"""
 7,2,Generic,LAMP-22-R-48VAC,LAMP-22-R-48VAC,"Indicator lamp 22 mm, red, LED, 48 V AC",,"=""=MRH+CAB-H1, =MRH+CAB-H2"""
 8,4,Generic,LIMIT-ROT-1NC,LIMIT-ROT-1NC,"Rotary limit switch, 1 NC, for hoist end position",,"=""=MRH+CAB-S11, =MRH+CAB-S12, =MRH+FLD-S21, =MRH+FLD-S22"""
-9,3,Generic,MCB-2P-C6,MCB-2P-C6,"Miniature circuit breaker 2 pole, C 6 A, 6 kA",,"=""=MRH+CAB-Q1, =MRH+CAB-Q2, =MRH+CAB-Q12"""
+9,3,Generic,MCB-2P-C6,MCB-2P-C6,"Miniature circuit breaker 2 pole, C 6 A, 10 kA",,"=""=MRH+CAB-Q1, =MRH+CAB-Q2, =MRH+CAB-Q12"""
 10,1,Generic,MOTOR-2SPEED-4/16P,MOTOR-2SPEED-4/16P,"Pole-changing motor 4/16 pole, 5.5 / 1.4 kW, with spring brake",,"=""=MRH+FLD-M11"""
 11,1,Generic,MOTOR-3KW-4P-IE3,MOTOR-3KW-4P-IE3,"Three phase induction motor 3 kW, 4 pole, IE3, for drive operation",,"=""=MRH+FLD-M21"""
 12,1,Generic,PB-22MM-1NO,PB-22MM-1NO,"Push button 22 mm, black, momentary, 1 NO (reset)",,"=""=MRH+CAB-S1"""

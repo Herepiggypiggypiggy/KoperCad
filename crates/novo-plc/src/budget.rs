@@ -169,6 +169,7 @@ mod tests {
             card: DeviceId::from(card),
             card_tag: format!("-A{card}"),
             slot: None,
+            safe: false,
             channel: 0,
             pin: String::new(),
             signal: String::new(),
