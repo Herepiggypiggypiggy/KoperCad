@@ -24,6 +24,7 @@ pub mod edit;
 pub mod feed_name;
 pub mod geometry;
 pub mod lines;
+pub mod look_check;
 pub mod naming;
 pub mod overlap;
 pub mod pages;

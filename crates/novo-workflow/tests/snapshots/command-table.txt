@@ -375,6 +375,7 @@ CommandInfo { id: "notes.add", label: "Add review note", group: "Check", keyword
 CommandInfo { id: "notes.next", label: "Next open review note", group: "Check", keywords: ["comment", "walk through", "review"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "check.emc", label: "EMC check", group: "Check", keywords: ["emc", "electromagnetic", "compatibility", "interference", "shield", "segregation", "filter", "drive", "noise"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "check.standards", label: "Standards check", group: "Check", keywords: ["standards", "iec", "60204", "nfpa", "79", "ul", "508a", "sccr", "compliance"], verbs: [], arguments: [], needs: Project }
+CommandInfo { id: "check.drawing", label: "Drawing check", group: "Check", keywords: ["readable", "overlap", "off grid", "slanted", "looks", "neat"], verbs: ["check drawing"], arguments: [], needs: Page }
 CommandInfo { id: "check.calculations", label: "Calculations", group: "Check", keywords: ["calculation sheet", "cable rating", "voltage drop", "short circuit", "disconnection", "starter sizing", "sccr", "smallest section", "ampacity"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "check.electrical_inputs", label: "Electrical inputs", group: "Check", keywords: ["supply", "transformer", "short circuit current", "ik", "system voltage", "voltage drop limit", "panel sccr", "machine data", "estop", "e-stop"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "check.risk", label: "Risk assessment", group: "Check", keywords: ["iso 12100", "hazard", "risk", "hazard register", "life phase", "residual risk"], verbs: [], arguments: [], needs: Project }
@@ -773,6 +774,7 @@ Aliases { command: "check.problems", verbs: ["problemen", "fouten"], words: ["co
 Aliases { command: "notes.panel", verbs: ["opmerkingen", "beoordelingsnotities"], words: ["commentaar", "feedback", "reviewnotities"] }
 Aliases { command: "notes.add", verbs: ["opmerking toevoegen", "opmerking"], words: ["commentaar toevoegen", "notitie"] }
 Aliases { command: "notes.next", verbs: [], words: ["volgende opmerking", "volgende open opmerking"] }
+Aliases { command: "check.drawing", verbs: ["tekening nakijken"], words: ["leesbaarheid", "overlapping", "scheve draden"] }
 Aliases { command: "check.calculations", verbs: [], words: ["berekeningen", "kabelberekening", "spanningsval", "kortsluiting"] }
 Aliases { command: "check.electrical_inputs", verbs: [], words: ["elektrische gegevens", "voeding", "transformator", "kortsluitstroom"] }
 Aliases { command: "check.risk", verbs: [], words: ["risicobeoordeling", "risicoanalyse", "gevaren"] }

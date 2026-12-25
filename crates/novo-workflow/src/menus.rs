@@ -562,7 +562,12 @@ const BLOCKS: &[(&str, &[&[&str]])] = &[
     (
         "Check",
         &[
-            &["check.problems", "check.standards", "check.emc"],
+            &[
+                "check.problems",
+                "check.drawing",
+                "check.standards",
+                "check.emc",
+            ],
             &[
                 "check.calculations",
                 "check.electrical_inputs",
@@ -999,7 +1004,9 @@ mod tests {
             ("View", 53),
             // 12: "Risk assessment" (hazard register) sits beside Safety functions; no rail or
             // panel holds it.
-            ("Check", 12),
+            // 13: "Drawing check" lists what makes a page hard to read; it is a check of the
+            // person's own work like Problems beside it, and no rail or panel holds it.
+            ("Check", 13),
             // 18: "My reports" (the person's own saved queries) needs a menu row; it is a
             // workspace entry, not a rail or palette-only command.
             ("Reports", 18),
@@ -1032,7 +1039,7 @@ mod tests {
                 "{menu} has no ceiling"
             );
         }
-        assert!(total <= 189, "the menus hold {total} rows");
+        assert!(total <= 190, "the menus hold {total} rows");
     }
 
     /// The formats are listed in the Export centre, not in the menus: File

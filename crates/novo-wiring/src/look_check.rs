@@ -1,0 +1,333 @@
+//! What makes a page hard to read, found by where things are: parts over each other or off the
+//! sheet, a wire that runs through a part or along another wire, slanted wires, parts that almost
+//! line up or are off the grid, a page without a title. Nothing here is an electrical fault.
+//!
+//! The words on a page are looked at by the caller, which has the drawn scene
+//! (`novo_canvas::text_audit`).
+
+use novo_core::{AnyId, PageId, PageKind, Point, Project, SymbolId, SymbolRole};
+
+use crate::catalog::Catalog;
+use crate::edit::{off_grid_count, page_items};
+use crate::overlap::page_overlaps;
+use crate::relocate::{Box2, overlap, owner, symbol_box};
+use crate::row::{SheetSize, off_sheet};
+use crate::tidy_page::{out_of_line, segments};
+
+/// Boxes that share less than this are side by side, in mm.
+const TOUCH: f64 = 0.6;
+const EPS: f64 = 1e-6;
+
+/// What is wrong, in the order it is listed: what hides something first.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum Look {
+    PartsOverlap,
+    OffSheet,
+    WireThroughPart,
+    WireAlongWire,
+    TextHidden,
+    TextOffSheet,
+    Slanted,
+    AlmostInLine,
+    OffGrid,
+    NoTitle,
+}
+
+/// What repairs a finding.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum Remedy {
+    /// `draw.tidy_page`
+    TidyPage,
+    /// `draw.tidy`
+    TidyRoutes,
+    /// `edit.snap_to_grid`
+    SnapToGrid,
+    /// `page.rename`
+    TitlePage,
+    /// Only a person can tell where it should go.
+    ByHand,
+}
+
+impl Look {
+    pub const ALL: [Look; 10] = [
+        Look::PartsOverlap,
+        Look::OffSheet,
+        Look::WireThroughPart,
+        Look::WireAlongWire,
+        Look::TextHidden,
+        Look::TextOffSheet,
+        Look::Slanted,
+        Look::AlmostInLine,
+        Look::OffGrid,
+        Look::NoTitle,
+    ];
+
+    /// The heading of a group of findings.
+    pub fn title(self) -> &'static str {
+        match self {
+            Look::PartsOverlap => "Parts over each other",
+            Look::OffSheet => "Parts outside the frame or on the title block",
+            Look::WireThroughPart => "Wires that run through a part",
+            Look::WireAlongWire => "Wires on top of each other",
+            Look::TextHidden => "Texts that run into something",
+            Look::TextOffSheet => "Texts outside the sheet",
+            Look::Slanted => "Slanted wires",
+            Look::AlmostInLine => "Parts almost in line",
+            Look::OffGrid => "Off the grid",
+            Look::NoTitle => "Pages without a title",
+        }
+    }
+
+    pub fn remedy(self) -> Remedy {
+        match self {
+            Look::WireThroughPart | Look::WireAlongWire | Look::Slanted => Remedy::TidyRoutes,
+            Look::AlmostInLine => Remedy::TidyPage,
+            Look::OffGrid => Remedy::SnapToGrid,
+            Look::NoTitle => Remedy::TitlePage,
+            Look::PartsOverlap | Look::OffSheet | Look::TextHidden | Look::TextOffSheet => {
+                Remedy::ByHand
+            }
+        }
+    }
+}
+
+/// One thing to look at.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Finding {
+    pub page: PageId,
+    pub look: Look,
+    /// What it is about, to show it; empty for the page itself.
+    pub ids: Vec<AnyId>,
+    pub text: String,
+}
+
+/// How a person calls a symbol: its device tag, its terminal, its link, or what it is.
+pub fn name_of(project: &Project, catalog: &Catalog, id: SymbolId) -> String {
+    let Some(s) = project.symbol(id) else {
+        return String::new();
+    };
+    let kind = || {
+        catalog
+            .get(&s.symbol.0)
+            .map_or_else(|| "a part".to_owned(), |d| d.name.to_lowercase())
+    };
+    match &s.role {
+        SymbolRole::Device { device, .. } => project
+            .device(*device)
+            .map_or_else(kind, |d| d.tag.to_string()),
+        SymbolRole::Terminal { terminals } => terminals
+            .first()
+            .and_then(|t| project.terminal(*t))
+            .and_then(|t| Some(format!("{}:{}", project.device(t.strip)?.tag, t.name)))
+            .unwrap_or_else(kind),
+        SymbolRole::Interruption { name } => format!("link {name}"),
+        SymbolRole::PotentialFeed { potential } => project
+            .potential(*potential)
+            .map_or_else(kind, |p| p.name.clone()),
+        SymbolRole::Unassigned => kind(),
+    }
+}
+
+/// The box without its rim, so that parts that only touch are apart; `None` when nothing is left.
+fn inner((lo, hi): Box2) -> Option<Box2> {
+    let half = TOUCH / 2.0;
+    let small = (
+        Point::new(lo.x + half, lo.y + half),
+        Point::new(hi.x - half, hi.y - half),
+    );
+    (small.0.x < small.1.x && small.0.y < small.1.y).then_some(small)
+}
+
+/// Whether a level or upright stretch passes through the box.
+fn through(a: Point, b: Point, (lo, hi): Box2) -> bool {
+    a.x.min(b.x) < hi.x && a.x.max(b.x) > lo.x && a.y.min(b.y) < hi.y && a.y.max(b.y) > lo.y
+}
+
+/// Looks at one drawn page. `grid` in mm, 0 for none. A generated page has no findings.
+pub fn check_page(project: &Project, catalog: &Catalog, page: PageId, grid: f64) -> Vec<Finding> {
+    let Some(this) = project.page(page) else {
+        return Vec::new();
+    };
+    if matches!(this.kind, PageKind::Generated { .. }) {
+        return Vec::new();
+    }
+    let mut out = Vec::new();
+    let mut add = |look, ids: Vec<AnyId>, text: String| {
+        out.push(Finding {
+            page,
+            look,
+            ids,
+            text,
+        });
+    };
+    let name = |id| name_of(project, catalog, id);
+    let contents = project.page_contents(page);
+    let boxes: Vec<(SymbolId, Box2)> = contents
+        .symbols
+        .iter()
+        .filter_map(|&s| Some((s, symbol_box(project, catalog, s)?)))
+        .collect();
+
+    for (i, (a, box_a)) in boxes.iter().enumerate() {
+        let Some(small) = inner(*box_a) else {
+            continue;
+        };
+        for (b, box_b) in &boxes[i + 1..] {
+            if inner(*box_b).is_some_and(|b| overlap(&small, &b)) {
+                let text = format!("{} lies over {}", name(*a), name(*b));
+                add(Look::PartsOverlap, vec![(*a).into(), (*b).into()], text);
+            }
+        }
+    }
+    if let Some(sheet) = SheetSize::of(project, page) {
+        for (s, b) in &boxes {
+            if off_sheet(sheet, *b).is_some() {
+                let text = format!("{} is outside the free part of the sheet", name(*s));
+                add(Look::OffSheet, vec![(*s).into()], text);
+            }
+        }
+    }
+
+    let lines = segments(project, &contents.wires);
+    for &wire in &contents.wires {
+        let Some(w) = project.wire(wire) else {
+            continue;
+        };
+        let own: Vec<AnyId> = w.ends().into_iter().filter_map(owner).collect();
+        let mine = || lines.iter().filter(|l| l.0 == wire);
+        for (s, b) in &boxes {
+            if own.contains(&(*s).into()) {
+                continue;
+            }
+            if let Some(b) = inner(*b)
+                && mine().any(|(_, p, q)| through(*p, *q, b))
+            {
+                let text = format!("A wire runs through {}", name(*s));
+                add(Look::WireThroughPart, vec![wire.into(), (*s).into()], text);
+            }
+        }
+        if mine().any(|(_, a, b)| (a.x - b.x).abs() > EPS && (a.y - b.y).abs() > EPS) {
+            let ends: Vec<String> = own
+                .iter()
+                .filter_map(|id| match id {
+                    AnyId::Symbol(s) => Some(name(*s)),
+                    _ => None,
+                })
+                .collect();
+            let text = match ends.as_slice() {
+                [a, b] => format!("The wire from {a} to {b} is slanted"),
+                [a] => format!("A wire at {a} is slanted"),
+                _ => "A wire is slanted".to_owned(),
+            };
+            add(Look::Slanted, vec![wire.into()], text);
+        } else if out_of_line(project, w).is_some()
+            && let [AnyId::Symbol(a), AnyId::Symbol(b)] = own.as_slice()
+        {
+            let text = format!("{} and {} almost line up", name(*a), name(*b));
+            add(Look::AlmostInLine, vec![(*a).into(), (*b).into()], text);
+        }
+    }
+    for (wire, along) in page_overlaps(project, page) {
+        let text = format!("Two wires share {:.0} mm of line", along.length().max(1.0));
+        add(
+            Look::WireAlongWire,
+            vec![wire.into(), along.wire.into()],
+            text,
+        );
+    }
+    if grid > 0.0 {
+        let off: Vec<AnyId> = page_items(project, page)
+            .into_iter()
+            .filter(|id| matches!(id, AnyId::Symbol(_) | AnyId::Junction(_)))
+            .filter(|id| off_grid_count(project, &[*id], grid) > 0)
+            .collect();
+        for id in off {
+            let what = match id {
+                AnyId::Symbol(s) => name(s),
+                _ => "A junction".to_owned(),
+            };
+            add(Look::OffGrid, vec![id], format!("{what} is off the grid"));
+        }
+    }
+    if this.title.trim().is_empty() && !contents.symbols.is_empty() {
+        let text = format!("Page {} has no title", this.name);
+        add(Look::NoTitle, Vec::new(), text);
+    }
+    out.sort_by_key(|f| f.look);
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::edit::{PlaceOptions, place};
+    use novo_core::{Document, Endpoint, Placement, Tx};
+
+    const COIL: &str = "iec/coils/relay";
+
+    fn put(tx: &mut Tx<'_>, c: &Catalog, page: PageId, x: f64, y: f64) -> SymbolId {
+        let symbol = c.get(COIL).unwrap().clone();
+        let at = Placement::at(Point::new(x, y));
+        place(tx, page, &symbol, at, &PlaceOptions::default()).unwrap()
+    }
+
+    fn looks(doc: &Document, c: &Catalog, page: PageId) -> Vec<Look> {
+        check_page(doc.project(), c, page, 4.0)
+            .into_iter()
+            .map(|f| f.look)
+            .collect()
+    }
+
+    #[test]
+    fn a_page_drawn_well_has_nothing_to_look_at() {
+        let mut doc = Document::new(Project::new("T"));
+        let c = Catalog::builtin();
+        let (page, _) = doc
+            .transact("draw", |tx| {
+                let page = tx.add_page("1")?;
+                tx.update::<novo_core::Page>(page, |p| p.title = "Control".into())?;
+                put(tx, &c, page, 60.0, 60.0);
+                put(tx, &c, page, 100.0, 60.0);
+                Ok(page)
+            })
+            .unwrap();
+        assert_eq!(looks(&doc, &c, page), []);
+    }
+
+    #[test]
+    fn every_kind_of_untidiness_is_found_and_named() {
+        let mut doc = Document::new(Project::new("T"));
+        let c = Catalog::builtin();
+        let (page, _) = doc
+            .transact("draw", |tx| {
+                let page = tx.add_page("1")?;
+                put(tx, &c, page, 60.0, 60.0);
+                put(tx, &c, page, 62.0, 60.0);
+                put(tx, &c, page, 0.0, 120.0);
+                // A wire across the body of a coil, between two points beside it.
+                let coil = put(tx, &c, page, 200.0, 100.0);
+                let body = symbol_box(tx.project(), &c, coil).unwrap();
+                let y = (body.0.y + body.1.y) / 2.0;
+                let from = tx.add_junction(page, Point::new(180.0, y))?;
+                let to = tx.add_junction(page, Point::new(220.0, y))?;
+                tx.connect_on(page, Endpoint::junction(from), Endpoint::junction(to))?;
+                Ok(page)
+            })
+            .unwrap();
+        let found = looks(&doc, &c, page);
+        for look in [
+            Look::PartsOverlap,
+            Look::OffSheet,
+            Look::WireThroughPart,
+            Look::OffGrid,
+            Look::NoTitle,
+        ] {
+            assert!(found.contains(&look), "{look:?} in {found:?}");
+        }
+        assert!(found.is_sorted(), "the worst first: {found:?}");
+        let findings = check_page(doc.project(), &c, page, 4.0);
+        let first = &findings[0];
+        assert!(first.text.contains(" lies over "), "{}", first.text);
+        assert_eq!(first.ids.len(), 2);
+    }
+}
