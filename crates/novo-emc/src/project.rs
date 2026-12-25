@@ -673,6 +673,7 @@ pub fn input_of(project: &Project, netlist: &Netlist) -> Input {
         };
         cables.push(CableData {
             id,
+            tag: c.tag.to_string(),
             length_m: c.length_m.filter(|l| l.is_finite() && *l > 0.0),
             core_shield_pf_per_m: c
                 .properties
