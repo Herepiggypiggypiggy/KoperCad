@@ -65,6 +65,9 @@ pub struct Settings {
     /// stored the opposite choice as `move_carries`, defaulting to leaving
     /// them; that key is ignored so nobody keeps a default they never chose.)
     pub move_leaves_wires: bool,
+    /// Whether a symbol in hand shows NO lines to what it stands in line with (they show by
+    /// default).
+    pub hide_align_guides: bool,
     /// Whether the live view skips its animations: states switch at once
     /// and a running motor shows an arrow instead of spinning.
     pub reduce_motion: bool,

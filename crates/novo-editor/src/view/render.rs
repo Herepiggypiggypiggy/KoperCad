@@ -122,6 +122,32 @@ impl SchematicView {
                 Stroke::screen(2.0, self.canvas.style.hover.color),
             )));
         }
+        for guide in &preview.guides {
+            let (a, b) = (model::vec(guide.from), model::vec(guide.to));
+            let color = if guide.equal {
+                self.canvas.style.hover.color
+            } else {
+                opacity(self.canvas.style.hover.color, GHOST_ALPHA)
+            };
+            let mut item = Item::new(layer).unselectable().with(Primitive::stroked(
+                Shape::polyline([a, b], false),
+                Stroke::screen(1.0, color),
+            ));
+            if let Some(gap) = guide.gap_mm {
+                let gap = (gap * 10.0).round() / 10.0;
+                let text = if guide.equal {
+                    format!("= {gap} mm")
+                } else {
+                    format!("{gap} mm")
+                };
+                item.labels.push(
+                    Label::new((a + b) * 0.5 - Vec2::new(0.0, 1.0), text, 2.5)
+                        .anchored(Anchor::BottomCenter)
+                        .colored(color),
+                );
+            }
+            items.push(item);
+        }
         if let Some((lo, hi)) = preview.refused {
             // The row stopped before this position: another device is in
             // the way. A red box with a cross where the next symbol would be.

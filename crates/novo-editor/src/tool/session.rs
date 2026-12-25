@@ -12,6 +12,7 @@ impl Editor {
             target: None,
             grid: novo_symbols::GRID,
             auto_connect: true,
+            align_guides: true,
             proposals: Vec::new(),
             proposal: 0,
             held: None,
