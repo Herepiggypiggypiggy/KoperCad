@@ -2,7 +2,9 @@
 //! device and cable descriptions and (when asked) wire numbers. Device and cable tags are
 //! left to renaming and renumbering, which keep cross references right.
 
-use novo_core::{AnyId, Cable, Device, Document, Page, PageId, Project, Text, TextContent, Wire};
+use novo_core::{
+    AnyId, Cable, ChangeSet, Device, Document, Page, PageId, Project, Text, TextContent, Wire,
+};
 
 /// What to look for and what to put there.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -107,9 +109,9 @@ pub fn matches(project: &Project, q: &Query) -> Vec<Match> {
 }
 
 /// Writes the `after` of each match, as one undo step. A value that changed since the
-/// search is left alone. Returns how many were written.
-pub fn apply(doc: &mut Document, list: &[Match]) -> novo_core::Result<usize> {
-    let (count, _) = doc.transact("Find and replace", |tx| {
+/// search is left alone. Returns how many were written, and what changed for the canvas.
+pub fn apply(doc: &mut Document, list: &[Match]) -> novo_core::Result<(usize, ChangeSet)> {
+    doc.transact("Find and replace", |tx| {
         let mut count = 0;
         for m in list {
             match m.item {
@@ -159,8 +161,7 @@ pub fn apply(doc: &mut Document, list: &[Match]) -> novo_core::Result<usize> {
             }
         }
         Ok(count)
-    })?;
-    Ok(count)
+    })
 }
 
 #[cfg(test)]
@@ -207,10 +208,10 @@ mod tests {
         let found = matches(doc.project(), &q("pump", "Fan"));
         assert_eq!(found.len(), 1);
         assert_eq!(found[0].after, "Fan starter");
-        assert_eq!(apply(&mut doc, &found).unwrap(), 1);
+        assert_eq!(apply(&mut doc, &found).unwrap().0, 1);
         assert_eq!(doc.project().page(page).unwrap().title, "Fan starter");
         // Applying a stale list does nothing.
-        assert_eq!(apply(&mut doc, &found).unwrap(), 0);
+        assert_eq!(apply(&mut doc, &found).unwrap().0, 0);
         let _ = doc.undo();
         assert_eq!(doc.project().page(page).unwrap().title, "Pump starter");
     }

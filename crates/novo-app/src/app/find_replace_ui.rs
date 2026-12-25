@@ -91,7 +91,10 @@ impl NovoApp {
         if replace {
             let done = self.with_editor(|_, doc| novo_editor::find_replace::apply(doc, &found));
             match done {
-                Some(Ok(n)) => self.message(Level::Info, format!("Replaced in {n} places")),
+                Some(Ok((n, changes))) => {
+                    self.changed_outside_canvas(&changes);
+                    self.message(Level::Info, format!("Replaced in {n} places"));
+                }
                 Some(Err(e)) => self.message(Level::Warning, format!("Nothing replaced: {e}")),
                 None => {}
             }
