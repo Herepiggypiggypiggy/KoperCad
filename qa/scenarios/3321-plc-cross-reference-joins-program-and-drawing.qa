@@ -19,6 +19,8 @@ click_text "Mixing line"
 wait 10
 click_text "Live potentials"
 wait 10
+scroll 1100 600 -1500
+wait 10
 click_text "Cross-reference"
 wait 10
 scroll 1100 500 -900

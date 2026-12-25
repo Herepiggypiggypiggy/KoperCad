@@ -19,6 +19,8 @@ click_anchor plc.run
 wait 40
 click_text "Live potentials"
 wait 10
+scroll 1100 600 -1500
+wait 10
 click_text "Standard blocks"
 wait 10
 scroll 1100 500 -900
