@@ -1647,9 +1647,11 @@ impl NovoApp {
         };
         let drag = (*drag).clone();
         let stroke = ui.visuals().selection.stroke;
+        // Not `pointer_latest_pos`: a lifting finger takes it away in the
+        // frame that drops.
         let lower = ui
             .ctx()
-            .pointer_latest_pos()
+            .pointer_interact_pos()
             .is_some_and(|p| p.y > resp.rect.center().y);
         let project = self.backend.document().map(|d| d.project());
         let plan =

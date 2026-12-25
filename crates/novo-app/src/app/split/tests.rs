@@ -172,3 +172,49 @@ fn the_first_click_on_an_unfocused_pane_s_menu_opens_it() {
         "the menu opened on that click"
     );
 }
+
+/// winit takes the pointer away in the same frame a finger lifts: the view
+/// dragged from the top bar must still land.
+#[test]
+fn a_view_dragged_by_finger_lands_where_it_lifts() {
+    let (_dir, mut d) = drive();
+    let size = egui::vec2(1366.0, 768.0);
+    d.frame_sized(size, Vec::new());
+    let at = egui::pos2(1200.0, 400.0);
+    let touch = |phase| egui::Event::Touch {
+        device_id: egui::TouchDeviceId(1),
+        id: egui::TouchId(1),
+        phase,
+        pos: at,
+        force: None,
+    };
+    let button = |pressed| egui::Event::PointerButton {
+        pos: at,
+        button: egui::PointerButton::Primary,
+        pressed,
+        modifiers: egui::Modifiers::NONE,
+    };
+    d.frame_sized(
+        size,
+        vec![
+            touch(egui::TouchPhase::Start),
+            egui::Event::PointerMoved(at),
+            button(true),
+        ],
+    );
+    d.app.split.dragging = Some(Workspace::Cabinet);
+    d.frame_sized(size, Vec::new());
+    d.frame_sized(
+        size,
+        vec![
+            touch(egui::TouchPhase::End),
+            button(false),
+            egui::Event::PointerGone,
+        ],
+    );
+    frames(&mut d);
+    assert_eq!(
+        pane_kinds(&d.app),
+        [Workspace::Schematic, Workspace::Cabinet]
+    );
+}
