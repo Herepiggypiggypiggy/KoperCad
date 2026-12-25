@@ -8,7 +8,7 @@ use novo_scene3d::scene::{ItemKind, Scene};
 
 use super::actuator::{Cylinder, CylinderDrive};
 use super::bench::{CylinderEl, Element};
-use super::demo::{Demo, DemoKind, Operator, SignalRow};
+use super::demo::{Demo, DemoKind, FaultInfo, Operator, SignalRow};
 use super::io::{IoImage, IoValue, Plant};
 use super::process::Lag;
 use super::scene::{Builder, colour, lit, on_off, signal_label};
@@ -616,6 +616,36 @@ impl Demo for Oven {
         let mut i = IoImage::new();
         i.set_bool("%IX0.0", true);
         i
+    }
+
+    fn faults(&self) -> Vec<FaultInfo> {
+        use crate::plant::FieldFault;
+        vec![
+            FaultInfo::new(
+                "Probe wire broken",
+                "The temperature probe reads below zero: the program must trip its alarm and never heat",
+                self.probe.fault() == Some(FieldFault::WireBreak),
+            ),
+            FaultInfo::new(
+                "Probe noise",
+                "The temperature reading jitters by 3 degrees: a thermostat or PI loop must not chatter",
+                matches!(self.probe.fault(), Some(FieldFault::Noise { .. })),
+            ),
+        ]
+    }
+
+    fn set_fault(&mut self, name: &str, on: bool) {
+        use crate::plant::FieldFault;
+        let fault = match name {
+            "Probe wire broken" => FieldFault::WireBreak,
+            "Probe noise" => FieldFault::Noise { amplitude: 3.0 },
+            _ => return,
+        };
+        if on {
+            self.probe.inject(fault);
+        } else {
+            self.probe.clear_fault();
+        }
     }
 
     fn operators_changed(&mut self, operator: &IoImage) {

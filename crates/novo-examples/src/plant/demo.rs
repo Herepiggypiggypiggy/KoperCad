@@ -380,6 +380,8 @@ const TANK_OPS: &[Operator] = &[
 
 pub struct TankPump {
     station: TankStation,
+    /// Names of the faults planted from the viewer.
+    planted: Vec<&'static str>,
 }
 
 impl TankPump {
@@ -395,7 +397,10 @@ impl TankPump {
             "%IX0.1",
             "%IW64",
         );
-        Self { station }
+        Self {
+            station,
+            planted: Vec::new(),
+        }
     }
 
     pub fn station(&self) -> &TankStation {
@@ -426,6 +431,49 @@ impl Plant for TankPump {
 }
 
 impl Demo for TankPump {
+    fn faults(&self) -> Vec<FaultInfo> {
+        const LIST: [(&str, &str); 3] = [
+            (
+                "Low level wire broken",
+                "The low switch cable is cut: it reads dry (FALSE) whatever the level",
+            ),
+            (
+                "High level wire broken",
+                "The high switch cable is cut: it never reports full",
+            ),
+            (
+                "Level transmitter wire broken",
+                "The 4-20 mA loop reads 0 mA: the analog level falls to zero",
+            ),
+        ];
+        LIST.iter()
+            .map(|(n, h)| FaultInfo::new(n, h, self.planted.contains(n)))
+            .collect()
+    }
+
+    fn set_fault(&mut self, name: &str, on: bool) {
+        let key = match name {
+            "Low level wire broken" => "Low level wire broken",
+            "High level wire broken" => "High level wire broken",
+            "Level transmitter wire broken" => "Level transmitter wire broken",
+            _ => return,
+        };
+        self.planted.retain(|n| *n != key);
+        self.station.clear_faults();
+        if on {
+            self.planted.push(key);
+        }
+        for n in self.planted.clone() {
+            let signal = match n {
+                "Low level wire broken" => "low",
+                "High level wire broken" => "high",
+                _ => "level",
+            };
+            self.station
+                .inject(signal, crate::plant::FieldFault::WireBreak);
+        }
+    }
+
     fn signals(&self, inputs: &IoImage, outputs: &IoImage) -> Vec<SignalRow> {
         rows(
             &[

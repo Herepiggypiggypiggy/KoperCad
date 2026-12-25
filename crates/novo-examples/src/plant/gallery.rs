@@ -164,4 +164,29 @@ mod tests {
             assert!(c.faults.iter().all(|f| !f.on), "{} starts faulty", c.title);
         }
     }
+
+    #[test]
+    fn a_planted_wire_break_changes_what_the_plc_reads() {
+        let mut oven = DemoKind::OvenThermostat.build();
+        assert_eq!(oven.faults().len(), 2);
+        oven.set_fault("Probe wire broken", true);
+        assert!(oven.faults()[0].on && !oven.faults()[1].on);
+        oven.set_fault("Probe wire broken", false);
+        assert!(oven.faults().iter().all(|f| !f.on));
+        let mut tank = DemoKind::TankAndPump.build();
+        tank.set_fault("Low level wire broken", true);
+        tank.set_fault("Level transmitter wire broken", true);
+        let on: Vec<_> = tank
+            .faults()
+            .into_iter()
+            .filter(|f| f.on)
+            .map(|f| f.name)
+            .collect();
+        assert_eq!(
+            on,
+            ["Low level wire broken", "Level transmitter wire broken"]
+        );
+        tank.set_fault("Low level wire broken", false);
+        assert_eq!(tank.faults().iter().filter(|f| f.on).count(), 1);
+    }
 }
