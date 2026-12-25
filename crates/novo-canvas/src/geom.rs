@@ -107,6 +107,13 @@ impl Aabb {
     }
 
     /// Distance from `p` to the box (zero inside).
+    /// The free space between two boxes; 0 when they touch.
+    pub fn gap(&self, other: &Aabb) -> f32 {
+        let dx = (other.min.x - self.max.x).max(self.min.x - other.max.x);
+        let dy = (other.min.y - self.max.y).max(self.min.y - other.max.y);
+        dx.max(0.0).hypot(dy.max(0.0))
+    }
+
     pub fn distance_to_point(&self, p: Vec2) -> f32 {
         let d = (self.min - p).max(p - self.max).max(Vec2::ZERO);
         d.length()
