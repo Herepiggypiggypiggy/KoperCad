@@ -42,6 +42,7 @@ pub mod relocate;
 pub mod repeat;
 pub mod row;
 pub mod select_like;
+pub mod series;
 pub mod sources;
 pub mod swap_ends;
 pub mod take_out;

@@ -374,6 +374,11 @@ impl SchematicView {
                         {
                             chosen = Some(MenuChoice::Command("wire.swap_ends"));
                         }
+                        if menu.wires.len() == 1
+                            && kit_row(ui, "Contact in series…", Some("A contact of a relay in this wire, such as an interlock"))
+                        {
+                            chosen = Some(MenuChoice::Command("edit.series"));
+                        }
                         if kit_row(ui, "Cut into two links", Some("A short piece at each end, with one name"))
                         {
                             chosen = Some(MenuChoice::Command("wire.cut"));

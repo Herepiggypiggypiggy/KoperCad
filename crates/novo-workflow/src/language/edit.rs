@@ -69,6 +69,11 @@ pub(super) const ENTRIES: &[Aliases] = &[
         &["stroomkringen wisselen rechts"],
     ),
     nl(
+        "edit.series",
+        &["contact in serie"],
+        &["vergrendelcontact", "vergrendeling"],
+    ),
+    nl(
         "edit.parallel",
         &["contact parallel"],
         &["overneemcontact", "houdcontact", "zelfhoudcontact"],
