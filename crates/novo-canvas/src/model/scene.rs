@@ -18,6 +18,8 @@ pub struct PageScene {
     /// (a device tag text hides the symbol's own tag).
     pub(super) text_hosts: HashMap<TextId, AnyId>,
     /// The light colour inside the shapes of the page.
+    /// Where a wire hops over others (`hops.rs`).
+    pub(super) hops: std::collections::BTreeMap<WireId, super::hops::Hops>,
     pub(super) fills: HashMap<TextId, crate::shape::Primitive>,
     /// Notes by symbol, kept across rebuilds; see [`Self::set_notes`].
     pub(super) notes: HashMap<SymbolId, SymbolNote>,
@@ -78,7 +80,7 @@ pub struct PageScene {
     pub(super) title: Option<novo_symbols::title_block::TitleBlock>,
     /// The colours and sizes it was given, and those with the project's own look.
     base_style: ModelStyle,
-    look: DrawingLook,
+    pub(super) look: DrawingLook,
     pub style: ModelStyle,
 }
 
@@ -107,6 +109,7 @@ impl PageScene {
             wire_junctions: HashMap::new(),
             wire_ends: HashMap::new(),
             text_hosts: HashMap::new(),
+            hops: Default::default(),
             fills: HashMap::new(),
             notes: HashMap::new(),
             note_slots: HashMap::new(),
@@ -249,6 +252,7 @@ impl PageScene {
         self.number_slots.clear();
         self.text_hosts.clear();
         self.fills.clear();
+        self.hops.clear();
         self.note_slots.clear();
         self.tag_slots.clear();
         self.part_slots.clear();
@@ -279,6 +283,7 @@ impl PageScene {
         for id in contents.wires {
             self.sync_wire(project, id);
         }
+        self.sync_hops(project);
         for id in contents.texts {
             self.sync_text(project, id);
         }
@@ -536,6 +541,7 @@ impl PageScene {
             }
             touched.extend(self.scene.item_bounds(key));
         }
+        touched.extend(self.sync_hops(project));
         let strips = self.settle_strip_names(Some(&touched));
         touched.extend(strips);
         let numbers = self.place_wire_numbers(Some(&touched));

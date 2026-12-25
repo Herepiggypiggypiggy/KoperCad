@@ -33,6 +33,7 @@ mod fills;
 mod function_row;
 mod glyphs;
 mod hit;
+mod hops;
 mod labels;
 mod language;
 mod notes;
