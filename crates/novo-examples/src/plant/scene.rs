@@ -222,12 +222,12 @@ pub fn shared_library() -> Arc<MeshLibrary> {
     Arc::new(library())
 }
 
-struct Builder {
-    scene: Scene,
+pub(super) struct Builder {
+    pub(super) scene: Scene,
 }
 
 impl Builder {
-    fn new(width_mm: f32, height_mm: f32) -> Self {
+    pub(super) fn new(width_mm: f32, height_mm: f32) -> Self {
         Self {
             scene: Scene::new(PlateFrame {
                 width: width_mm,
@@ -238,7 +238,7 @@ impl Builder {
 
     /// A box in plant coordinates: centre x and y, bottom z (up), then the size (along, across, up).
     #[allow(clippy::too_many_arguments)]
-    fn bx(
+    pub(super) fn bx(
         &mut self,
         kind: ItemKind,
         raw: u64,
@@ -277,15 +277,15 @@ impl Builder {
 }
 
 /// The label of a signal item: what it is, where it is wired and what it says now.
-fn signal_label(name: &str, address: &str, state: &str) -> String {
+pub(super) fn signal_label(name: &str, address: &str, state: &str) -> String {
     format!("{name} {address} {state}")
 }
 
-fn on_off(on: bool) -> &'static str {
+pub(super) fn on_off(on: bool) -> &'static str {
     if on { "ON" } else { "off" }
 }
 
-fn lit(on: bool) -> [u8; 3] {
+pub(super) fn lit(on: bool) -> [u8; 3] {
     if on { colour::LIT } else { colour::DARK }
 }
 

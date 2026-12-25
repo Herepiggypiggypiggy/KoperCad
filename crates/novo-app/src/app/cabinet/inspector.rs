@@ -106,7 +106,7 @@ pub(in crate::app) fn gather(
                     .rail
                     .filter(|_| !shown.off_plate.contains_key(&p.id))
                     .map(|r| match rail_marks.get(&r) {
-                        Some(m) => format!("Rail {}", m.trim_start_matches('R')),
+                        Some(m) => m.clone(),
                         None => "A DIN rail".to_owned(),
                     }),
                 problems,
