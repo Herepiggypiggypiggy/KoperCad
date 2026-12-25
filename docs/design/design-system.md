@@ -225,7 +225,7 @@ not restyle them.
 | `dialog` | Title, body, footer with actions right aligned, primary last, Esc closes |
 | `empty_state` | See 6 |
 | `card` | Grouped content on `raised` with `radius::SURFACE` |
-| `tooltip` | Name, then key, then one line of help at most |
+| `tooltip` | Name, then key, then one line of help at most. Tools use `novo_theme::kit::Tooltip`: the live key as a keycap and, where the action is a gesture (connect, place, cable, box select), a small drawn picture |
 | `lesson_card`, `pointer`, `note`, `lesson_link`, `tip` | Guidance for learning modules, see 10 |
 
 Dialogs are for things outside the drawing loop (settings, issuing a

@@ -33,6 +33,7 @@ shot 03-findings-card
 wait 12
 shot 03-findings-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 4 predict-fix
@@ -69,6 +70,7 @@ shot 07-connect-card
 wait 12
 shot 07-connect-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 8 predict-ends
@@ -99,6 +101,7 @@ shot 10-limits-card
 wait 12
 shot 10-limits-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 11 done

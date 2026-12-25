@@ -1,0 +1,35 @@
+format = 1
+id = "iec/operators/pushbutton_2step"
+name = "Push button, two steps, two make contacts"
+description = "Pendant push button with a common and two make contacts: step 1 closes common to 1, step 2 also common to 2."
+standard = "IEC 60617"
+category = "operators"
+function = "contact.no.push"
+keywords = ["two step", "two speed", "pendant", "start", "no"]
+aliases = []
+
+connections = [
+  { id = "C", at = [0, 0], dir = "up" },
+  { id = "1", at = [0, 16], dir = "down" },
+  { id = "2", at = [4, 16], dir = "down" },
+]
+
+anchors = [
+  { role = "tag", at = [-10, 6], align = "right" },
+  { role = "part", at = [-10, 12], align = "right" },
+]
+
+graphics = [
+  { kind = "line", from = [0, 0], to = [0, 5] },
+  { kind = "line", from = [0, 3], to = [4, 3] },
+  { kind = "line", from = [4, 3], to = [4, 5] },
+  { kind = "line", from = [0, 16], to = [0, 11] },
+  { kind = "line", from = [0, 11], to = [-3, 5] },
+  { kind = "line", from = [4, 16], to = [4, 11] },
+  { kind = "line", from = [4, 11], to = [1, 5] },
+  { kind = "line", from = [2.5, 8], to = [-8, 8], stroke = "dashed" },
+  { kind = "polyline", points = [[-6.5, 6], [-8, 6], [-8, 10], [-6.5, 10]] },
+]
+
+[behavior]
+kind = "none"

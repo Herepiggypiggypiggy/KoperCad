@@ -43,6 +43,7 @@ shot 04-safety-read-card
 wait 12
 shot 04-safety-read-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 5 emc
@@ -63,12 +64,14 @@ shot 06-emc-read-card
 wait 12
 shot 06-emc-read-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 7 issue
 expect "Issue a revision that carries the limits"
 shot 07-issue-card
 note NOT BY REAL INPUT: see the summary of `lesson qa`
+wait_s 1
 try click_text "Do it for me"
 wait 25
 shot 07-issue-after
@@ -79,6 +82,7 @@ shot 08-done-card
 wait 12
 shot 08-done-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 shot 99-finished
