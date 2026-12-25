@@ -1105,3 +1105,23 @@ fn a_setting_is_found_by_its_name() {
     let rows = palette.search_in(Mode::All, "au", &src);
     assert!(!rows.iter().any(|r| r.label.starts_with("Preferences: ")));
 }
+
+#[test]
+fn find_and_replace_changes_page_names_and_descriptions_as_one_edit() {
+    use novo_workflow::replace::{Field, apply, plan};
+    let mut project = Project::new("p");
+    project
+        .transact("setup", |tx| {
+            let page = tx.add_page("Pump supply")?;
+            tx.add_device("-M1".parse().unwrap(), "Pump motor")?;
+            Ok(page)
+        })
+        .unwrap();
+    let hits = plan(&project, "pump", "Fan", false);
+    let fields: Vec<_> = hits.iter().map(|h| h.field).collect();
+    assert_eq!(fields, [Field::PageName, Field::DeviceDescription]);
+    project.transact("replace", |tx| apply(tx, &hits)).unwrap();
+    assert_eq!(project.pages().next().unwrap().name, "Fan supply");
+    assert_eq!(project.devices().next().unwrap().description, "Fan motor");
+    assert!(plan(&project, "pump", "Fan", false).is_empty());
+}
