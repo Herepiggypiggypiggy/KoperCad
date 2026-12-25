@@ -375,6 +375,7 @@ fn op_lines(
                 "earth_fault" => K::EarthFault,
                 "wire_broken" => K::WireBroken,
                 "phase_lost" => K::PhaseLost,
+                "phases_swapped" => K::PhasesSwapped,
                 "short_to" => K::ShortTo,
                 other => return Err(format!("injecting `{other}` through the Defects card")),
             };
