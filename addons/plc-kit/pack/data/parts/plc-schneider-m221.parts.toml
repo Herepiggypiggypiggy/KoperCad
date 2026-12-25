@@ -108,10 +108,10 @@ letter_codes = ["A"]
 keywords = ["plc", "schneider", "m221", "cpu"]
 dimensions = { width_mm = 160.0, height_mm = 90.0, depth_mm = 70.0 }
 dimensions_source = "maker_datasheet"
-data = { plc_role = "cpu", plc_family = "schneider-m221", "plc.channels" = "DI24 DQ16 AI2", supply_voltage_v = 24.0, power_loss_w = 4.1, max_ambient_c = 55.0, channel_current_a = 0.5, supply_current_a = 0.171 }
+data = { plc_role = "cpu", plc_family = "schneider-m221", "plc.channels" = "DI24 DQ16 AI2", supply_voltage_v = 24.0, power_loss_w = 16.0, max_ambient_c = 55.0, channel_current_a = 0.5, supply_current_a = 0.667 }
 sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", supply_current_a = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet TM221C40T: https://download.schneider-electric.com/files?p_Doc_Ref=TM221C40T_DATASHEET&p_File_Name=TM221C40T_DATASHEET_VN_en-GB.pdf&p_enDocType=Product+Data+Sheet Figures marked estimated are derived from the data sheet's power figure or are planning assumptions. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet TM221C40T: https://download.schneider-electric.com/files?p_Doc_Ref=TM221C40T_DATASHEET&p_File_Name=TM221C40T_DATASHEET_VN_en-GB.pdf&p_enDocType=Product+Data+Sheet Figures marked estimated are derived from the data sheet's power figure or are planning assumptions. Power is the figure with the maximum number of expansion modules. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -122,10 +122,10 @@ letter_codes = ["A"]
 keywords = ["plc", "schneider", "m221", "cpu"]
 dimensions = { width_mm = 160.0, height_mm = 90.0, depth_mm = 70.0 }
 dimensions_source = "maker_datasheet"
-data = { plc_role = "cpu", plc_family = "schneider-m221", "plc.channels" = "DI24 DQ16 AI2", supply_voltage_v = 24.0, power_loss_w = 4.1, max_ambient_c = 55.0, channel_current_a = 0.5, supply_current_a = 0.171 }
+data = { plc_role = "cpu", plc_family = "schneider-m221", "plc.channels" = "DI24 DQ16 AI2", supply_voltage_v = 24.0, power_loss_w = 16.0, max_ambient_c = 55.0, channel_current_a = 0.5, supply_current_a = 0.667 }
 sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", supply_current_a = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet TM221C40U: https://download.schneider-electric.com/files?p_Doc_Ref=TM221C40U_DATASHEET&p_File_Name=TM221C40U_DATASHEET_VN_en-GB.pdf&p_enDocType=Product+Data+Sheet Figures marked estimated are derived from the data sheet's power figure or are planning assumptions. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet TM221C40U: https://download.schneider-electric.com/files?p_Doc_Ref=TM221C40U_DATASHEET&p_File_Name=TM221C40U_DATASHEET_VN_en-GB.pdf&p_enDocType=Product+Data+Sheet Figures marked estimated are derived from the data sheet's power figure or are planning assumptions. Power is the figure with the maximum number of expansion modules. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Schneider Electric"

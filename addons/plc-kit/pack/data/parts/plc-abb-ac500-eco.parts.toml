@@ -8,10 +8,10 @@ type_number = "PM5012-T-ETH"
 description = "ABB PM5012-T-ETH AC500-eCo V3 CPU"
 letter_codes = ["A"]
 keywords = ["plc", "abb", "ac500", "cpu"]
-data = { plc_role = "cpu", plc_family = "abb-ac500-eco", "plc.channels" = "DI6 DQ4", supply_current_a = 0.2, supply_voltage_v = 24.0, power_loss_w = 5.3 }
-sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "estimated", supply_voltage_v = "estimated", power_loss_w = "estimated" }
+data = { plc_role = "cpu", plc_family = "abb-ac500-eco", "plc.channels" = "DI6 DQ4", supply_current_a = 0.15, supply_voltage_v = 24.0, power_loss_w = 4.1 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, type and channels read from the ABB PLC Automation main catalogue 3ADR020077C0204 Rev E (ordering data and technical data): https://library.e.abb.com/public/6b53270a2b2740068124ea54826861d3/3ADR020077C0204%20REV%20E%20PLC%20Automation.pdf Currents are the catalogue's minimum (module alone) or maximum without load; the current drawn from the I/O bus and the heat are estimated. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, type and channels read from the ABB PLC Automation main catalogue 3ADR020077C0204 Rev E (ordering data and technical data): https://library.e.abb.com/public/6b53270a2b2740068124ea54826861d3/3ADR020077C0204%20REV%20E%20PLC%20Automation.pdf Currents are the catalogue's minimum (module alone) or maximum without load; the current drawn from the I/O bus and the heat are estimated. The CPU current is the module-alone figure of the AC500-eCo V3 CPU table. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "ABB"
@@ -20,10 +20,10 @@ type_number = "PM5012-R-ETH"
 description = "ABB PM5012-R-ETH AC500-eCo V3 CPU"
 letter_codes = ["A"]
 keywords = ["plc", "abb", "ac500", "cpu"]
-data = { plc_role = "cpu", plc_family = "abb-ac500-eco", "plc.channels" = "DI6 RO4", supply_current_a = 0.2, supply_voltage_v = 24.0, power_loss_w = 5.3 }
-sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "estimated", supply_voltage_v = "estimated", power_loss_w = "estimated" }
+data = { plc_role = "cpu", plc_family = "abb-ac500-eco", "plc.channels" = "DI6 RO4", supply_current_a = 0.15, supply_voltage_v = 24.0, power_loss_w = 4.1 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, type and channels read from the ABB PLC Automation main catalogue 3ADR020077C0204 Rev E (ordering data and technical data): https://library.e.abb.com/public/6b53270a2b2740068124ea54826861d3/3ADR020077C0204%20REV%20E%20PLC%20Automation.pdf Currents are the catalogue's minimum (module alone) or maximum without load; the current drawn from the I/O bus and the heat are estimated. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, type and channels read from the ABB PLC Automation main catalogue 3ADR020077C0204 Rev E (ordering data and technical data): https://library.e.abb.com/public/6b53270a2b2740068124ea54826861d3/3ADR020077C0204%20REV%20E%20PLC%20Automation.pdf Currents are the catalogue's minimum (module alone) or maximum without load; the current drawn from the I/O bus and the heat are estimated. The CPU current is the module-alone figure of the AC500-eCo V3 CPU table. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "ABB"
@@ -33,9 +33,9 @@ description = "ABB PM5032-T-ETH AC500-eCo V3 CPU"
 letter_codes = ["A"]
 keywords = ["plc", "abb", "ac500", "cpu"]
 data = { plc_role = "cpu", plc_family = "abb-ac500-eco", "plc.channels" = "DI12 DQ8", supply_current_a = 0.2, supply_voltage_v = 24.0, power_loss_w = 5.3 }
-sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "estimated", supply_voltage_v = "estimated", power_loss_w = "estimated" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, type and channels read from the ABB PLC Automation main catalogue 3ADR020077C0204 Rev E (ordering data and technical data): https://library.e.abb.com/public/6b53270a2b2740068124ea54826861d3/3ADR020077C0204%20REV%20E%20PLC%20Automation.pdf Currents are the catalogue's minimum (module alone) or maximum without load; the current drawn from the I/O bus and the heat are estimated. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, type and channels read from the ABB PLC Automation main catalogue 3ADR020077C0204 Rev E (ordering data and technical data): https://library.e.abb.com/public/6b53270a2b2740068124ea54826861d3/3ADR020077C0204%20REV%20E%20PLC%20Automation.pdf Currents are the catalogue's minimum (module alone) or maximum without load; the current drawn from the I/O bus and the heat are estimated. The CPU current is the module-alone figure of the AC500-eCo V3 CPU table. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "ABB"
@@ -45,9 +45,9 @@ description = "ABB PM5032-R-ETH AC500-eCo V3 CPU"
 letter_codes = ["A"]
 keywords = ["plc", "abb", "ac500", "cpu"]
 data = { plc_role = "cpu", plc_family = "abb-ac500-eco", "plc.channels" = "DI12 RO6", supply_current_a = 0.2, supply_voltage_v = 24.0, power_loss_w = 5.3 }
-sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "estimated", supply_voltage_v = "estimated", power_loss_w = "estimated" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, type and channels read from the ABB PLC Automation main catalogue 3ADR020077C0204 Rev E (ordering data and technical data): https://library.e.abb.com/public/6b53270a2b2740068124ea54826861d3/3ADR020077C0204%20REV%20E%20PLC%20Automation.pdf Currents are the catalogue's minimum (module alone) or maximum without load; the current drawn from the I/O bus and the heat are estimated. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, type and channels read from the ABB PLC Automation main catalogue 3ADR020077C0204 Rev E (ordering data and technical data): https://library.e.abb.com/public/6b53270a2b2740068124ea54826861d3/3ADR020077C0204%20REV%20E%20PLC%20Automation.pdf Currents are the catalogue's minimum (module alone) or maximum without load; the current drawn from the I/O bus and the heat are estimated. The CPU current is the module-alone figure of the AC500-eCo V3 CPU table. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "ABB"
@@ -57,9 +57,9 @@ description = "ABB PM5052-T-ETH AC500-eCo V3 CPU"
 letter_codes = ["A"]
 keywords = ["plc", "abb", "ac500", "cpu"]
 data = { plc_role = "cpu", plc_family = "abb-ac500-eco", "plc.channels" = "DI12 DQ8", supply_current_a = 0.2, supply_voltage_v = 24.0, power_loss_w = 5.3 }
-sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "estimated", supply_voltage_v = "estimated", power_loss_w = "estimated" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, type and channels read from the ABB PLC Automation main catalogue 3ADR020077C0204 Rev E (ordering data and technical data): https://library.e.abb.com/public/6b53270a2b2740068124ea54826861d3/3ADR020077C0204%20REV%20E%20PLC%20Automation.pdf Currents are the catalogue's minimum (module alone) or maximum without load; the current drawn from the I/O bus and the heat are estimated. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, type and channels read from the ABB PLC Automation main catalogue 3ADR020077C0204 Rev E (ordering data and technical data): https://library.e.abb.com/public/6b53270a2b2740068124ea54826861d3/3ADR020077C0204%20REV%20E%20PLC%20Automation.pdf Currents are the catalogue's minimum (module alone) or maximum without load; the current drawn from the I/O bus and the heat are estimated. The CPU current is the module-alone figure of the AC500-eCo V3 CPU table. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "ABB"
@@ -69,9 +69,9 @@ description = "ABB PM5052-R-ETH AC500-eCo V3 CPU"
 letter_codes = ["A"]
 keywords = ["plc", "abb", "ac500", "cpu"]
 data = { plc_role = "cpu", plc_family = "abb-ac500-eco", "plc.channels" = "DI12 RO6", supply_current_a = 0.2, supply_voltage_v = 24.0, power_loss_w = 5.3 }
-sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "estimated", supply_voltage_v = "estimated", power_loss_w = "estimated" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, type and channels read from the ABB PLC Automation main catalogue 3ADR020077C0204 Rev E (ordering data and technical data): https://library.e.abb.com/public/6b53270a2b2740068124ea54826861d3/3ADR020077C0204%20REV%20E%20PLC%20Automation.pdf Currents are the catalogue's minimum (module alone) or maximum without load; the current drawn from the I/O bus and the heat are estimated. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, type and channels read from the ABB PLC Automation main catalogue 3ADR020077C0204 Rev E (ordering data and technical data): https://library.e.abb.com/public/6b53270a2b2740068124ea54826861d3/3ADR020077C0204%20REV%20E%20PLC%20Automation.pdf Currents are the catalogue's minimum (module alone) or maximum without load; the current drawn from the I/O bus and the heat are estimated. The CPU current is the module-alone figure of the AC500-eCo V3 CPU table. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "ABB"
@@ -80,10 +80,10 @@ type_number = "PM5072-T-2ETH"
 description = "ABB PM5072-T-2ETH AC500-eCo V3 CPU"
 letter_codes = ["A"]
 keywords = ["plc", "abb", "ac500", "cpu"]
-data = { plc_role = "cpu", plc_family = "abb-ac500-eco", "plc.channels" = "DI12 DQ8", supply_current_a = 0.2, supply_voltage_v = 24.0, power_loss_w = 5.3 }
-sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "estimated", supply_voltage_v = "estimated", power_loss_w = "estimated" }
+data = { plc_role = "cpu", plc_family = "abb-ac500-eco", "plc.channels" = "DI12 DQ8", supply_current_a = 0.25, supply_voltage_v = 24.0, power_loss_w = 6.5 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, type and channels read from the ABB PLC Automation main catalogue 3ADR020077C0204 Rev E (ordering data and technical data): https://library.e.abb.com/public/6b53270a2b2740068124ea54826861d3/3ADR020077C0204%20REV%20E%20PLC%20Automation.pdf Currents are the catalogue's minimum (module alone) or maximum without load; the current drawn from the I/O bus and the heat are estimated. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, type and channels read from the ABB PLC Automation main catalogue 3ADR020077C0204 Rev E (ordering data and technical data): https://library.e.abb.com/public/6b53270a2b2740068124ea54826861d3/3ADR020077C0204%20REV%20E%20PLC%20Automation.pdf Currents are the catalogue's minimum (module alone) or maximum without load; the current drawn from the I/O bus and the heat are estimated. The CPU current is the module-alone figure of the AC500-eCo V3 CPU table. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "ABB"
@@ -92,10 +92,10 @@ type_number = "PM5072-T-2ETHW"
 description = "ABB PM5072-T-2ETHW AC500-eCo V3 CPU"
 letter_codes = ["A"]
 keywords = ["plc", "abb", "ac500", "cpu"]
-data = { plc_role = "cpu", plc_family = "abb-ac500-eco", "plc.channels" = "DI12 DQ8", supply_current_a = 0.2, supply_voltage_v = 24.0, power_loss_w = 5.3 }
-sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "estimated", supply_voltage_v = "estimated", power_loss_w = "estimated" }
+data = { plc_role = "cpu", plc_family = "abb-ac500-eco", "plc.channels" = "DI12 DQ8", supply_current_a = 0.25, supply_voltage_v = 24.0, power_loss_w = 6.5 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, type and channels read from the ABB PLC Automation main catalogue 3ADR020077C0204 Rev E (ordering data and technical data): https://library.e.abb.com/public/6b53270a2b2740068124ea54826861d3/3ADR020077C0204%20REV%20E%20PLC%20Automation.pdf Currents are the catalogue's minimum (module alone) or maximum without load; the current drawn from the I/O bus and the heat are estimated. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, type and channels read from the ABB PLC Automation main catalogue 3ADR020077C0204 Rev E (ordering data and technical data): https://library.e.abb.com/public/6b53270a2b2740068124ea54826861d3/3ADR020077C0204%20REV%20E%20PLC%20Automation.pdf Currents are the catalogue's minimum (module alone) or maximum without load; the current drawn from the I/O bus and the heat are estimated. The CPU current is the module-alone figure of the AC500-eCo V3 CPU table. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "ABB"
@@ -107,7 +107,7 @@ keywords = ["plc", "abb", "ac500", "di"]
 data = { plc_role = "di", plc_family = "abb-ac500-eco", "plc.channels" = "DI8", backplane_power_w = 0.5, power_loss_w = 1.0 }
 sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_power_w = "estimated", power_loss_w = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, type and channels read from the ABB PLC Automation main catalogue 3ADR020077C0204 Rev E (ordering data and technical data): https://library.e.abb.com/public/6b53270a2b2740068124ea54826861d3/3ADR020077C0204%20REV%20E%20PLC%20Automation.pdf Currents are the catalogue's minimum (module alone) or maximum without load; the current drawn from the I/O bus and the heat are estimated. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, type and channels read from the ABB PLC Automation main catalogue 3ADR020077C0204 Rev E (ordering data and technical data): https://library.e.abb.com/public/6b53270a2b2740068124ea54826861d3/3ADR020077C0204%20REV%20E%20PLC%20Automation.pdf Currents are the catalogue's minimum (module alone) or maximum without load; the current drawn from the I/O bus and the heat are estimated. The 0.5 W bus draw and the 1 W heat are placeholders, not read. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "ABB"
@@ -119,7 +119,7 @@ keywords = ["plc", "abb", "ac500", "di"]
 data = { plc_role = "di", plc_family = "abb-ac500-eco", "plc.channels" = "DI16", backplane_power_w = 0.5, power_loss_w = 1.0 }
 sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_power_w = "estimated", power_loss_w = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, type and channels read from the ABB PLC Automation main catalogue 3ADR020077C0204 Rev E (ordering data and technical data): https://library.e.abb.com/public/6b53270a2b2740068124ea54826861d3/3ADR020077C0204%20REV%20E%20PLC%20Automation.pdf Currents are the catalogue's minimum (module alone) or maximum without load; the current drawn from the I/O bus and the heat are estimated. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, type and channels read from the ABB PLC Automation main catalogue 3ADR020077C0204 Rev E (ordering data and technical data): https://library.e.abb.com/public/6b53270a2b2740068124ea54826861d3/3ADR020077C0204%20REV%20E%20PLC%20Automation.pdf Currents are the catalogue's minimum (module alone) or maximum without load; the current drawn from the I/O bus and the heat are estimated. The 0.5 W bus draw and the 1 W heat are placeholders, not read. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "ABB"
@@ -131,7 +131,7 @@ keywords = ["plc", "abb", "ac500", "di"]
 data = { plc_role = "di", plc_family = "abb-ac500-eco", "plc.channels" = "DI8", backplane_power_w = 0.5, power_loss_w = 1.0 }
 sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_power_w = "estimated", power_loss_w = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, type and channels read from the ABB PLC Automation main catalogue 3ADR020077C0204 Rev E (ordering data and technical data): https://library.e.abb.com/public/6b53270a2b2740068124ea54826861d3/3ADR020077C0204%20REV%20E%20PLC%20Automation.pdf Currents are the catalogue's minimum (module alone) or maximum without load; the current drawn from the I/O bus and the heat are estimated. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, type and channels read from the ABB PLC Automation main catalogue 3ADR020077C0204 Rev E (ordering data and technical data): https://library.e.abb.com/public/6b53270a2b2740068124ea54826861d3/3ADR020077C0204%20REV%20E%20PLC%20Automation.pdf Currents are the catalogue's minimum (module alone) or maximum without load; the current drawn from the I/O bus and the heat are estimated. The 0.5 W bus draw and the 1 W heat are placeholders, not read. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "ABB"
@@ -143,7 +143,7 @@ keywords = ["plc", "abb", "ac500", "di"]
 data = { plc_role = "di", plc_family = "abb-ac500-eco", "plc.channels" = "DI16", backplane_power_w = 0.5, power_loss_w = 1.0 }
 sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_power_w = "estimated", power_loss_w = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, type and channels read from the ABB PLC Automation main catalogue 3ADR020077C0204 Rev E (ordering data and technical data): https://library.e.abb.com/public/6b53270a2b2740068124ea54826861d3/3ADR020077C0204%20REV%20E%20PLC%20Automation.pdf Currents are the catalogue's minimum (module alone) or maximum without load; the current drawn from the I/O bus and the heat are estimated. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, type and channels read from the ABB PLC Automation main catalogue 3ADR020077C0204 Rev E (ordering data and technical data): https://library.e.abb.com/public/6b53270a2b2740068124ea54826861d3/3ADR020077C0204%20REV%20E%20PLC%20Automation.pdf Currents are the catalogue's minimum (module alone) or maximum without load; the current drawn from the I/O bus and the heat are estimated. The 0.5 W bus draw and the 1 W heat are placeholders, not read. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "ABB"
@@ -191,7 +191,7 @@ keywords = ["plc", "abb", "ac500", "dq"]
 data = { plc_role = "dq", plc_family = "abb-ac500-eco", "plc.channels" = "DQ8", channel_current_a = 0.3, backplane_power_w = 0.5, power_loss_w = 1.0 }
 sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", channel_current_a = "maker_datasheet", backplane_power_w = "estimated", power_loss_w = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, type and channels read from the ABB PLC Automation main catalogue 3ADR020077C0204 Rev E (ordering data and technical data): https://library.e.abb.com/public/6b53270a2b2740068124ea54826861d3/3ADR020077C0204%20REV%20E%20PLC%20Automation.pdf Currents are the catalogue's minimum (module alone) or maximum without load; the current drawn from the I/O bus and the heat are estimated. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, type and channels read from the ABB PLC Automation main catalogue 3ADR020077C0204 Rev E (ordering data and technical data): https://library.e.abb.com/public/6b53270a2b2740068124ea54826861d3/3ADR020077C0204%20REV%20E%20PLC%20Automation.pdf Currents are the catalogue's minimum (module alone) or maximum without load; the current drawn from the I/O bus and the heat are estimated. The 0.5 W bus draw and the 1 W heat are placeholders, not read. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "ABB"
@@ -311,7 +311,7 @@ keywords = ["plc", "abb", "ac500", "di"]
 data = { plc_role = "di", plc_family = "abb-ac500-eco", "plc.channels" = "DI4", backplane_power_w = 0.5, power_loss_w = 1.0 }
 sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_power_w = "estimated", power_loss_w = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, type and channels read from the ABB PLC Automation main catalogue 3ADR020077C0204 Rev E (ordering data and technical data): https://library.e.abb.com/public/6b53270a2b2740068124ea54826861d3/3ADR020077C0204%20REV%20E%20PLC%20Automation.pdf Currents are the catalogue's minimum (module alone) or maximum without load; the current drawn from the I/O bus and the heat are estimated. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, type and channels read from the ABB PLC Automation main catalogue 3ADR020077C0204 Rev E (ordering data and technical data): https://library.e.abb.com/public/6b53270a2b2740068124ea54826861d3/3ADR020077C0204%20REV%20E%20PLC%20Automation.pdf Currents are the catalogue's minimum (module alone) or maximum without load; the current drawn from the I/O bus and the heat are estimated. The 0.5 W bus draw and the 1 W heat are placeholders, not read. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "ABB"
@@ -395,7 +395,7 @@ keywords = ["plc", "abb", "ac500", "comm"]
 data = { plc_role = "comm", plc_family = "abb-ac500-eco", backplane_power_w = 0.5, power_loss_w = 1.0 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_power_w = "estimated", power_loss_w = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, type and channels read from the ABB PLC Automation main catalogue 3ADR020077C0204 Rev E (ordering data and technical data): https://library.e.abb.com/public/6b53270a2b2740068124ea54826861d3/3ADR020077C0204%20REV%20E%20PLC%20Automation.pdf Currents are the catalogue's minimum (module alone) or maximum without load; the current drawn from the I/O bus and the heat are estimated. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, type and channels read from the ABB PLC Automation main catalogue 3ADR020077C0204 Rev E (ordering data and technical data): https://library.e.abb.com/public/6b53270a2b2740068124ea54826861d3/3ADR020077C0204%20REV%20E%20PLC%20Automation.pdf Currents are the catalogue's minimum (module alone) or maximum without load; the current drawn from the I/O bus and the heat are estimated. The 0.5 W bus draw and the 1 W heat are placeholders, not read. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "ABB"
@@ -407,7 +407,7 @@ keywords = ["plc", "abb", "ac500", "comm"]
 data = { plc_role = "comm", plc_family = "abb-ac500-eco", backplane_power_w = 0.5, power_loss_w = 1.0 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_power_w = "estimated", power_loss_w = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, type and channels read from the ABB PLC Automation main catalogue 3ADR020077C0204 Rev E (ordering data and technical data): https://library.e.abb.com/public/6b53270a2b2740068124ea54826861d3/3ADR020077C0204%20REV%20E%20PLC%20Automation.pdf Currents are the catalogue's minimum (module alone) or maximum without load; the current drawn from the I/O bus and the heat are estimated. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, type and channels read from the ABB PLC Automation main catalogue 3ADR020077C0204 Rev E (ordering data and technical data): https://library.e.abb.com/public/6b53270a2b2740068124ea54826861d3/3ADR020077C0204%20REV%20E%20PLC%20Automation.pdf Currents are the catalogue's minimum (module alone) or maximum without load; the current drawn from the I/O bus and the heat are estimated. The 0.5 W bus draw and the 1 W heat are placeholders, not read. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "ABB"
@@ -419,7 +419,7 @@ keywords = ["plc", "abb", "ac500", "comm"]
 data = { plc_role = "comm", plc_family = "abb-ac500-eco", backplane_power_w = 0.5, power_loss_w = 1.0 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_power_w = "estimated", power_loss_w = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, type and channels read from the ABB PLC Automation main catalogue 3ADR020077C0204 Rev E (ordering data and technical data): https://library.e.abb.com/public/6b53270a2b2740068124ea54826861d3/3ADR020077C0204%20REV%20E%20PLC%20Automation.pdf Currents are the catalogue's minimum (module alone) or maximum without load; the current drawn from the I/O bus and the heat are estimated. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, type and channels read from the ABB PLC Automation main catalogue 3ADR020077C0204 Rev E (ordering data and technical data): https://library.e.abb.com/public/6b53270a2b2740068124ea54826861d3/3ADR020077C0204%20REV%20E%20PLC%20Automation.pdf Currents are the catalogue's minimum (module alone) or maximum without load; the current drawn from the I/O bus and the heat are estimated. The 0.5 W bus draw and the 1 W heat are placeholders, not read. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "ABB"
@@ -431,7 +431,7 @@ keywords = ["plc", "abb", "ac500", "accessory"]
 data = { plc_role = "accessory", plc_family = "abb-ac500-eco", backplane_power_w = 0.5, power_loss_w = 1.0 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_power_w = "estimated", power_loss_w = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, type and channels read from the ABB PLC Automation main catalogue 3ADR020077C0204 Rev E (ordering data and technical data): https://library.e.abb.com/public/6b53270a2b2740068124ea54826861d3/3ADR020077C0204%20REV%20E%20PLC%20Automation.pdf Currents are the catalogue's minimum (module alone) or maximum without load; the current drawn from the I/O bus and the heat are estimated. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, type and channels read from the ABB PLC Automation main catalogue 3ADR020077C0204 Rev E (ordering data and technical data): https://library.e.abb.com/public/6b53270a2b2740068124ea54826861d3/3ADR020077C0204%20REV%20E%20PLC%20Automation.pdf Currents are the catalogue's minimum (module alone) or maximum without load; the current drawn from the I/O bus and the heat are estimated. The 0.5 W bus draw and the 1 W heat are placeholders, not read. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "ABB"
@@ -443,4 +443,4 @@ keywords = ["plc", "abb", "ac500", "accessory"]
 data = { plc_role = "accessory", plc_family = "abb-ac500-eco", backplane_power_w = 0.5, power_loss_w = 1.0 }
 sources = { plc_role = "typed", plc_family = "typed", backplane_power_w = "estimated", power_loss_w = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, type and channels read from the ABB PLC Automation main catalogue 3ADR020077C0204 Rev E (ordering data and technical data): https://library.e.abb.com/public/6b53270a2b2740068124ea54826861d3/3ADR020077C0204%20REV%20E%20PLC%20Automation.pdf Currents are the catalogue's minimum (module alone) or maximum without load; the current drawn from the I/O bus and the heat are estimated. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, type and channels read from the ABB PLC Automation main catalogue 3ADR020077C0204 Rev E (ordering data and technical data): https://library.e.abb.com/public/6b53270a2b2740068124ea54826861d3/3ADR020077C0204%20REV%20E%20PLC%20Automation.pdf Currents are the catalogue's minimum (module alone) or maximum without load; the current drawn from the I/O bus and the heat are estimated. The 0.5 W bus draw and the 1 W heat are placeholders, not read. No second reader has checked these values: not confirmed." }
