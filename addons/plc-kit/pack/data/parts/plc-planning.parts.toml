@@ -397,3 +397,171 @@ data = { plc_role = "accessory", plc_family = "siemens-s7-1500" }
 sources = { plc_role = "typed", plc_family = "typed" }
 not_confirmed = true
 provenance = { source = "authored", licence_note = "KoperCAD planning values, our own round figures: the maker's documents were not read for them. The values read from a source that does not allow it were removed on 2026-12-25." }
+
+[[part]]
+manufacturer = "Beckhoff"
+order_number = "CX7000"
+type_number = "CX7000"
+description = "Controller CPU, DI8 DQ4 (KoperCAD planning entry)"
+letter_codes = ["A"]
+keywords = ["plc", "beckhoff", "cx", "CPU"]
+dimensions = { width_mm = 100.0, height_mm = 100.0, depth_mm = 90.0 }
+dimensions_source = "estimated"
+data = { plc_role = "cpu", plc_family = "beckhoff-ethercat", "plc.channels" = "DI8 DQ4", power_loss_w = 8.0, supply_current_a = 0.5, supply_voltage_v = 24.0, backplane_output_current_a = 1.0, max_nodes = 16 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", power_loss_w = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", backplane_output_current_a = "estimated", max_nodes = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "KoperCAD planning values, our own round figures: the maker's documents were not read for them. The values read from a source that does not allow it were removed on 2026-12-25." }
+
+[[part]]
+manufacturer = "Beckhoff"
+order_number = "EK1100"
+type_number = "EK1100"
+description = "Bus coupler (KoperCAD planning entry)"
+letter_codes = ["A"]
+keywords = ["plc", "beckhoff", "ethercat", "coupler"]
+dimensions = { width_mm = 50.0, height_mm = 100.0, depth_mm = 90.0 }
+dimensions_source = "estimated"
+data = { plc_role = "coupler", plc_family = "beckhoff-ethercat", power_loss_w = 3.0, supply_current_a = 0.1, supply_voltage_v = 24.0 }
+sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "KoperCAD planning values, our own round figures: the maker's documents were not read for them. The values read from a source that does not allow it were removed on 2026-12-25." }
+
+[[part]]
+manufacturer = "Beckhoff"
+order_number = "EL1008"
+type_number = "EL1008"
+description = "Digital input module, DI8 (KoperCAD planning entry)"
+letter_codes = ["A"]
+keywords = ["plc", "beckhoff", "terminal", "ethercat", "di"]
+dimensions = { width_mm = 30.0, height_mm = 100.0, depth_mm = 90.0 }
+dimensions_source = "estimated"
+data = { plc_role = "di", plc_family = "beckhoff-ethercat", "plc.channels" = "DI8", power_loss_w = 3.0, supply_current_a = 0.1, supply_voltage_v = 24.0, backplane_current_a = 0.1 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", power_loss_w = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", backplane_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "KoperCAD planning values, our own round figures: the maker's documents were not read for them. The values read from a source that does not allow it were removed on 2026-12-25." }
+
+[[part]]
+manufacturer = "Beckhoff"
+order_number = "EL2008"
+type_number = "EL2008"
+description = "Digital output module, DQ8 (KoperCAD planning entry)"
+letter_codes = ["A"]
+keywords = ["plc", "beckhoff", "terminal", "ethercat", "dq"]
+dimensions = { width_mm = 30.0, height_mm = 100.0, depth_mm = 90.0 }
+dimensions_source = "estimated"
+data = { plc_role = "dq", plc_family = "beckhoff-ethercat", "plc.channels" = "DQ8", power_loss_w = 3.0, supply_current_a = 0.1, supply_voltage_v = 24.0, backplane_current_a = 0.1, channel_current_a = 0.5 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", power_loss_w = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", backplane_current_a = "estimated", channel_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "KoperCAD planning values, our own round figures: the maker's documents were not read for them. The values read from a source that does not allow it were removed on 2026-12-25." }
+
+[[part]]
+manufacturer = "Beckhoff"
+order_number = "EL3064"
+type_number = "EL3064"
+description = "Analog input module, AI4 (KoperCAD planning entry)"
+letter_codes = ["A"]
+keywords = ["plc", "beckhoff", "terminal", "ethercat", "ai"]
+dimensions = { width_mm = 30.0, height_mm = 100.0, depth_mm = 90.0 }
+dimensions_source = "estimated"
+data = { plc_role = "ai", plc_family = "beckhoff-ethercat", "plc.channels" = "AI4", power_loss_w = 3.0, supply_current_a = 0.1, supply_voltage_v = 24.0, backplane_current_a = 0.1 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", power_loss_w = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", backplane_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "KoperCAD planning values, our own round figures: the maker's documents were not read for them. The values read from a source that does not allow it were removed on 2026-12-25." }
+
+[[part]]
+manufacturer = "Beckhoff"
+order_number = "EL4134"
+type_number = "EL4134"
+description = "Analog output module, AQ4 (KoperCAD planning entry)"
+letter_codes = ["A"]
+keywords = ["plc", "beckhoff", "terminal", "ethercat", "ao"]
+dimensions = { width_mm = 30.0, height_mm = 100.0, depth_mm = 90.0 }
+dimensions_source = "estimated"
+data = { plc_role = "ao", plc_family = "beckhoff-ethercat", "plc.channels" = "AQ4", power_loss_w = 3.0, supply_current_a = 0.1, supply_voltage_v = 24.0, backplane_current_a = 0.1 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", power_loss_w = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", backplane_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "KoperCAD planning values, our own round figures: the maker's documents were not read for them. The values read from a source that does not allow it were removed on 2026-12-25." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "RX40C7"
+type_number = "RX40C7"
+description = "Digital input module, DI16 (KoperCAD planning entry)"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "melsec", "di"]
+dimensions = { width_mm = 30.0, height_mm = 100.0, depth_mm = 90.0 }
+dimensions_source = "estimated"
+data = { plc_role = "di", plc_family = "mitsubishi-iq-r", "plc.channels" = "DI16", power_loss_w = 3.0, supply_current_a = 0.1, supply_voltage_v = 24.0, backplane_current_a = 0.1 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", power_loss_w = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", backplane_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "KoperCAD planning values, our own round figures: the maker's documents were not read for them. The values read from a source that does not allow it were removed on 2026-12-25." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "RY10R2"
+type_number = "RY10R2"
+description = "Digital output module, RO16 (KoperCAD planning entry)"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "melsec", "dq"]
+dimensions = { width_mm = 30.0, height_mm = 100.0, depth_mm = 90.0 }
+dimensions_source = "estimated"
+data = { plc_role = "dq", plc_family = "mitsubishi-iq-r", "plc.channels" = "RO16", power_loss_w = 3.0, supply_current_a = 0.1, supply_voltage_v = 24.0, backplane_current_a = 0.1, channel_current_a = 0.5 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", power_loss_w = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", backplane_current_a = "estimated", channel_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "KoperCAD planning values, our own round figures: the maker's documents were not read for them. The values read from a source that does not allow it were removed on 2026-12-25." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "RY41NT2P"
+type_number = "RY41NT2P"
+description = "Digital output module, DQ32 (KoperCAD planning entry)"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "melsec", "dq"]
+dimensions = { width_mm = 30.0, height_mm = 100.0, depth_mm = 90.0 }
+dimensions_source = "estimated"
+data = { plc_role = "dq", plc_family = "mitsubishi-iq-r", "plc.channels" = "DQ32", power_loss_w = 3.0, supply_current_a = 0.1, supply_voltage_v = 24.0, backplane_current_a = 0.1, channel_current_a = 0.5 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", power_loss_w = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", backplane_current_a = "estimated", channel_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "KoperCAD planning values, our own round figures: the maker's documents were not read for them. The values read from a source that does not allow it were removed on 2026-12-25." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "R04CPU"
+type_number = "R04CPU"
+description = "Controller CPU (KoperCAD planning entry)"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "melsec", "cpu"]
+dimensions = { width_mm = 100.0, height_mm = 100.0, depth_mm = 90.0 }
+dimensions_source = "estimated"
+data = { plc_role = "cpu", plc_family = "mitsubishi-iq-r", power_loss_w = 8.0, supply_current_a = 0.5, supply_voltage_v = 24.0, backplane_output_current_a = 1.0, max_nodes = 16 }
+sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", backplane_output_current_a = "estimated", max_nodes = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "KoperCAD planning values, our own round figures: the maker's documents were not read for them. The values read from a source that does not allow it were removed on 2026-12-25." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "R60AD4"
+type_number = "R60AD4"
+description = "Analog input module, AI4 (KoperCAD planning entry)"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "melsec", "ai"]
+dimensions = { width_mm = 30.0, height_mm = 100.0, depth_mm = 90.0 }
+dimensions_source = "estimated"
+data = { plc_role = "ai", plc_family = "mitsubishi-iq-r", "plc.channels" = "AI4", power_loss_w = 3.0, supply_current_a = 0.1, supply_voltage_v = 24.0, backplane_current_a = 0.1 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", power_loss_w = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", backplane_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "KoperCAD planning values, our own round figures: the maker's documents were not read for them. The values read from a source that does not allow it were removed on 2026-12-25." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "R60DA4"
+type_number = "R60DA4"
+description = "Analog output module, AQ4 (KoperCAD planning entry)"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "melsec", "ao"]
+dimensions = { width_mm = 30.0, height_mm = 100.0, depth_mm = 90.0 }
+dimensions_source = "estimated"
+data = { plc_role = "ao", plc_family = "mitsubishi-iq-r", "plc.channels" = "AQ4", power_loss_w = 3.0, supply_current_a = 0.1, supply_voltage_v = 24.0, backplane_current_a = 0.1 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", power_loss_w = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", backplane_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "KoperCAD planning values, our own round figures: the maker's documents were not read for them. The values read from a source that does not allow it were removed on 2026-12-25." }

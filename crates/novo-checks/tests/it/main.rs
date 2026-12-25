@@ -2,6 +2,7 @@
 //! than linking one per file). Add a new test file here as a module.
 
 mod assembly;
+mod breaking_capacity;
 mod cable_entries;
 mod calc_checks;
 mod calc_view;
@@ -40,6 +41,7 @@ mod pair_data;
 mod pair_voltage;
 mod part_rating;
 mod pin_names;
+mod plain_words;
 mod plant;
 mod plc;
 mod protection_model;

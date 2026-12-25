@@ -240,8 +240,12 @@ impl PageScene {
             } else {
                 (Vec2::new(gap, 0.0), Anchor::CenterLeft)
             };
-            item.labels
-                .push(Label::new(p + off, name, self.style.tag_height).anchored(anchor));
+            item.labels.push(
+                Label::new(p + off, name, self.style.tag_height)
+                    .anchored(anchor)
+                    // The default label colour is black, unreadable on the dark sheet (PW-B-069).
+                    .colored(self.style.tag_color),
+            );
         }
         self.put(id.into(), item);
     }
@@ -556,7 +560,10 @@ impl PageScene {
             // (L4-03). Kept inside the run.
             let len = s0.distance(s1);
             let text_len = tag.chars().count() as f32 * self.style.wire_number_height * 0.6;
-            let slide = (text_len * 0.5 + 1.5).min((len - text_len) * 0.5).max(0.0);
+            // The last millimetre stays free: a terminal prints its name there.
+            let slide = (text_len * 0.5 + 1.5)
+                .min((len - text_len) * 0.5 - 1.0)
+                .max(0.0);
             let vertical = (s1 - s0).y.abs() > (s1 - s0).x.abs();
             let label = if vertical {
                 Label::new(
