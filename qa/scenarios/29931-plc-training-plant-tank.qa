@@ -1,0 +1,26 @@
+@title PLC program: the Training plants window runs a tank with a pump in 3D, level and switches shown in place
+@area Simulate
+@env KOPERCAD_MENU_NAMES=1
+# Pick the tank, switch AUTO and draw-off on, and the pump fills the tank between its two level switches.
+fresh
+wait 10
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text Simulate PLC program
+wait 8
+key Enter
+wait 30
+click_text "Training plants…"
+wait 20
+click_text "Tank and pump"
+wait 10
+click_text "▶ Run plant"
+wait 10
+click_text "Auto"
+wait_s 10
+shot tank-filling
+expect "Level:"
+expect "Pump:"
+check_layout

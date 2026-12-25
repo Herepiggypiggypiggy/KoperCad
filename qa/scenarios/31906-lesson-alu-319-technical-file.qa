@@ -45,6 +45,7 @@ shot 04-ask-card
 wait 12
 shot 04-ask-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 5 contents-first
@@ -73,6 +74,7 @@ shot 07-yours-card
 wait 12
 shot 07-yours-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 8 done
