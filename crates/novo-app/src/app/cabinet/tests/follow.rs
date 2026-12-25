@@ -88,7 +88,7 @@ fn another_project_fits_its_plate_afresh() {
     d.app.run(&ctx, Action::ShowCabinet);
     d.frame();
     d.frame();
-    assert!(d.app.cabinet.fitted_panel().is_some());
+    assert!(d.app.cabinet.fitted.as_ref().is_some());
     d.app.open_example();
-    assert!(d.app.cabinet.fitted_panel().is_none());
+    assert!(d.app.cabinet.fitted.as_ref().is_none());
 }
