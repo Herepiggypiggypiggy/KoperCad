@@ -760,7 +760,7 @@ impl NovoApp {
         if device.is_none() && self.wire_panel(ctx, canvas) {
             return;
         }
-        if device.is_none() && self.feed_panel(ctx, canvas) {
+        if device.is_none() && !quiet && self.feed_panel(ctx, canvas) {
             self.wb.inspector.leaving = None;
             return;
         }

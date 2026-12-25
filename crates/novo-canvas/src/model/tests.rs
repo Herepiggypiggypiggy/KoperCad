@@ -3220,3 +3220,23 @@ fn an_open_wire_end_that_names_a_potential_shows_the_name() {
             .all(|(text, at)| text == "L.0" && (at.y < 60.0 || at.y > 90.0))
     );
 }
+
+#[test]
+fn the_name_at_a_named_wire_end_takes_the_tag_colour_not_black() {
+    let mut doc = Document::default();
+    let ((page, junction), _) = doc
+        .transact("named end", |tx| {
+            let page = tx.add_page("1")?;
+            let a = tx.add_junction(page, Point::new(40.0, 40.0))?;
+            let b = tx.add_junction(page, Point::new(80.0, 40.0))?;
+            let wire = tx.connect(Endpoint::from(a), Endpoint::from(b))?;
+            let pot = tx.add_potential("L1", novo_core::PotentialKind::default())?;
+            tx.update::<novo_core::Wire>(wire, |w| w.potential = Some(pot))?;
+            Ok((page, a))
+        })
+        .unwrap();
+    let ps = PageScene::new(doc.project(), page, &PlaceholderArt);
+    let label = &ps.scene().get(item_id(junction)).unwrap().labels[0];
+    assert_eq!(label.text, "L1");
+    assert_eq!(label.color, ModelStyle::default().tag_color);
+}
