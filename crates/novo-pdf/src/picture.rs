@@ -164,6 +164,7 @@ impl CabinetPicture {
                 priority: Default::default(),
                 inside: false,
                 fit_width: None,
+                row_height: None,
                 alt: None,
             })
         };
@@ -181,6 +182,7 @@ impl CabinetPicture {
                 priority: Default::default(),
                 inside: false,
                 fit_width: None,
+                row_height: None,
                 alt: None,
             })
         };
