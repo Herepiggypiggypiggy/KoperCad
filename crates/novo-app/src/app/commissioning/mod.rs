@@ -765,7 +765,7 @@ impl NovoApp {
             };
             let project: &Project = choice.as_deref().unwrap_or(doc.project());
             mode.generation = generation;
-            mode.large = self.settings.large_buttons || tablet;
+            mode.large = self.settings.touch_layout() || tablet;
             mode.viewer.dir = photos_dir;
             touch_density(ui, mode.large);
             let mut tab = match mode.tab {
@@ -824,7 +824,7 @@ impl NovoApp {
             });
             if large != mode.large {
                 mode.large = large;
-                self.settings.large_buttons = large;
+                self.settings.set_touch_layout(large);
             }
             ui.add_space(space::M);
             // The Test tab counts its own wires in words; the bars count every
@@ -933,16 +933,21 @@ impl NovoApp {
         let Some(path) = dialog.save_file() else {
             return;
         };
+        self.write_field_results(&package, &path);
+    }
+
+    /// Writes `package` to `path` and says so.
+    pub(in crate::app) fn write_field_results(&mut self, package: &FieldPackage, path: &Path) {
         let json = package.to_json();
         let size = if json.len() >= 5_000_000 {
             format!(" ({} MB with photos)", json.len() / 1_000_000)
         } else {
             String::new()
         };
-        match write_replacing(&path, json.as_bytes()) {
+        match write_replacing(path, json.as_bytes()) {
             Ok(()) => {
                 self.job_ok(job::FIELD_EXPORT);
-                self.message_file(format!("Exported {}{size}", path.display()), &path);
+                self.message_file(format!("Exported {}{size}", path.display()), path);
             }
             Err(e) => self.job_error(job::FIELD_EXPORT, "Field results not exported", &e, true),
         }
@@ -1427,7 +1432,8 @@ fn header_menu(
         }
         ui.add_space(space::S);
         // The tablet layout always has them on.
-        ui.add_enabled(!tablet, egui::Checkbox::new(large, "Large buttons"));
+        ui.add_enabled(!tablet, egui::Checkbox::new(large, "Large buttons"))
+            .on_hover_text("Bigger targets everywhere; the same as View > Touch layout.");
     });
     // The button is the anchor open or shut, so the click that opens the menu is seen (the name box
     // inside has its own anchor). The PDF item stands in until the menu is open.

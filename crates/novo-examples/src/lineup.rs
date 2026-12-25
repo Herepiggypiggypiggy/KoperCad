@@ -15,10 +15,12 @@ use crate::spec::{Spec, SpecError, SpecSources};
 
 mod bus;
 pub mod conveyor;
+mod docs;
 mod field;
 mod import;
 mod plc;
 mod pump_station;
+mod rebalance;
 mod reversing;
 mod rows;
 mod safety;
@@ -32,8 +34,10 @@ pub use bus::{BusDevice, BusKind, BusLine, BusPlan, PlacedDevice};
 pub use conveyor::{
     BeltRow, ConveyorLine, FromBelts, LineInput, MAX_BELTS, belt, conveyor_from_rows,
 };
+pub use docs::{busbar_schedule, documents, kept_config};
 pub use import::feeder_rows_from_table;
 pub use pump_station::{Control, PumpStation, PumpStationInput, PumpStationReport, pump_station};
+pub use rebalance::{Rebalanced, SECTION_FEEDERS, SectionLoad, rebalance};
 pub use rows::{
     BUSBAR_REFERENCES, FeederRow, FromRows, INCOMER_REFERENCES, LineupConfig, Reference,
     SupplyInput, lineup_from_rows,
@@ -122,6 +126,15 @@ impl Default for CabinetIntent {
             front_clearance_mm: 1000.0,
         }
     }
+}
+
+/// The description of the control supply breaker: a breaking capacity the supply does not exceed.
+fn control_breaker(supply_ka: f64) -> String {
+    let ka = [10.0, 15.0, 25.0, 36.0, 50.0]
+        .into_iter()
+        .find(|k| *k >= supply_ka)
+        .unwrap_or(100.0);
+    format!("Miniature circuit breaker 2 pole, C 6 A, {ka} kA")
 }
 
 /// A whole one-enclosure lineup.
@@ -508,6 +521,8 @@ struct Card {
     part_description: &'static str,
     loss_w: f64,
     slot: usize,
+    /// First input and output byte where the generator sets them (remote nodes).
+    start: [Option<u32>; 2],
 }
 
 struct Block {
@@ -1482,7 +1497,7 @@ impl Lineup {
             );
             s.article(
                 "MCB-2P-C6",
-                "Miniature circuit breaker 2 pole, C 6 A, 6 kA",
+                &control_breaker(self.short_circuit_ka),
                 (36.0, 90.0, 70.0),
                 3.0,
                 &[
@@ -1529,7 +1544,7 @@ impl Lineup {
             }
             s.article(
                 "MCB-2P-C6",
-                "Miniature circuit breaker 2 pole, C 6 A, 6 kA",
+                &control_breaker(self.short_circuit_ka),
                 (36.0, 90.0, 70.0),
                 3.0,
                 &[
@@ -1974,8 +1989,13 @@ fn devices_text(s: &Draft) -> String {
             format!("loss_w = {}", num(c.loss_w)),
             format!("station = {}", q(&c.station)),
             format!("slot = {}", c.slot),
-            String::new(),
         ]);
+        for (key, start) in ["start_input", "start_output"].iter().zip(c.start) {
+            if let Some(start) = start {
+                out.push(format!("{key} = {start}"));
+            }
+        }
+        out.push(String::new());
     }
     for (tag, part) in &s.cable_parts {
         out.extend([
@@ -2013,6 +2033,7 @@ fn drawing_text(s: &Draft) -> String {
         }
         if let Some(v) = &e.signal {
             out.push(format!("signal = {}", q(v)));
+            out.push("labelled = true".into());
         }
         if let Some(v) = &e.symbol {
             out.push(format!("symbol = {}", q(v)));

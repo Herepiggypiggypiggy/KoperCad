@@ -34,6 +34,26 @@ pub(super) const ENTRIES: &[Aliases] = &[
     nl("edit.delete", &[], &["verwijderen", "wissen"]),
     nl("edit.rename", &[], &["hernoemen", "tag wijzigen"]),
     nl(
+        "edit.copy_picture",
+        &["kopieer als afbeelding"],
+        &["pagina als plaatje", "schermafdruk"],
+    ),
+    nl(
+        "edit.swap_symbol",
+        &["symbool wisselen"],
+        &["ander symbool", "symbool vervangen"],
+    ),
+    nl(
+        "edit.arrange",
+        &["uitlijnen"],
+        &["verdelen", "op een lijn", "gelijke afstand"],
+    ),
+    nl(
+        "edit.find_replace",
+        &["zoeken en vervangen"],
+        &["vervangen", "tekst zoeken"],
+    ),
+    nl(
         "edit.renumber",
         &["hernummeren", "hernummer"],
         &["nummering", "apparaten hernummeren"],
@@ -72,6 +92,11 @@ pub(super) const ENTRIES: &[Aliases] = &[
         "draw.text",
         &["tekst"],
         &["tekst toevoegen", "notitie", "opmerking"],
+    ),
+    nl(
+        "draw.shape",
+        &["kader", "kader tekenen"],
+        &["lijn tekenen", "pijl", "rechthoek", "ellips"],
     ),
     nl(
         "net.select",

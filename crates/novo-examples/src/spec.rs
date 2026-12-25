@@ -177,6 +177,12 @@ pub struct CardSpec {
     pub station: String,
     #[serde(default)]
     pub slot: Option<u16>,
+    /// First input and output byte, for a card whose addresses do not follow the other cards of
+    /// its station (a remote node shares the CPU's address space).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub start_input: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub start_output: Option<u32>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -377,10 +383,13 @@ pub enum Element {
         at: [f64; 2],
         #[serde(default)]
         rotation: u16,
-        /// The signal's name. When given, the channel carries it and the page shows it with
-        /// the channel's address beside the box.
+        /// The signal text of the channel (the I/O list's name for it); empty takes the name of
+        /// what is wired to it.
         #[serde(default, skip_serializing_if = "String::is_empty")]
         signal: String,
+        /// The page shows the signal's name with the channel's address beside the box.
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        labelled: bool,
     },
 }
 

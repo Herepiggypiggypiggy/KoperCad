@@ -685,6 +685,7 @@ impl PlcStation {
             draw_signals(&mut s, &signals, k, &r.cards, &card_tags, &mut counters);
         }
         s.cur = main_location;
+        address_remotes(&mut s.cards);
 
         let head = ExampleHead {
             id: &self.id,
@@ -774,7 +775,7 @@ fn articles(s: &mut Draft, signals: &[Signal], plan: &StationPlan) {
     );
     s.article(
         "MCB-2P-C6",
-        "Miniature circuit breaker 2 pole, C 6 A, 6 kA",
+        "Miniature circuit breaker 2 pole, C 6 A, 10 kA",
         (36.0, 90.0, 70.0),
         3.0,
         &[
@@ -1042,9 +1043,36 @@ fn add_cards(s: &mut Draft, cards: &[PlannedStationCard], station: &str) -> Vec<
             part_description: pdesc,
             loss_w: loss,
             slot: number.saturating_sub(1),
+            start: [None; 2],
         });
     }
     tags
+}
+
+/// Remote nodes are I/O of the one CPU, so their bytes follow the cabinet's: without this every
+/// node would start at byte 0 again and two channels would answer to one address. The cabinet's
+/// own cards come first and get what the program gives them anyway.
+fn address_remotes(cards: &mut [Card]) {
+    let mut next = [0_u32; 2];
+    for c in cards {
+        let Ok(layout) = c.channels.parse::<novo_plc::CardLayout>() else {
+            continue;
+        };
+        for space in novo_plc::Space::ALL {
+            let bytes = layout.bytes(space);
+            if bytes == 0 {
+                continue;
+            }
+            let at = space as usize;
+            if layout.has_analog(space) {
+                next[at] = next[at].next_multiple_of(2);
+            }
+            if !c.station.is_empty() {
+                c.start[at] = Some(next[at]);
+            }
+            next[at] += bytes;
+        }
+    }
 }
 
 /// The CPU with its bus terminals, and the PROFINET line through the remote nodes.
