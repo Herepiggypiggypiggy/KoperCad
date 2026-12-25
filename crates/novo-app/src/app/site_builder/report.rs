@@ -24,9 +24,10 @@ pub(in crate::app) enum Tab {
     Io,
     Network,
     Causes,
+    Sheets,
 }
 
-const TABS: [(Tab, &str); 9] = [
+const TABS: [(Tab, &str); 10] = [
     (Tab::Loads, "Load balance"),
     (Tab::Cables, "Cable schedule"),
     (Tab::SingleLine, "Single line"),
@@ -36,6 +37,7 @@ const TABS: [(Tab, &str); 9] = [
     (Tab::Io, "I/O list"),
     (Tab::Network, "Bus layout"),
     (Tab::Causes, "Cause and effect"),
+    (Tab::Sheets, "Test sheets"),
 ];
 
 /// Draws the window. Returns a file name and CSV text when the user asks to save.
@@ -48,7 +50,7 @@ pub(super) fn window(ctx: &egui::Context, win: &mut SiteBuilder) -> Option<(Stri
         .id(egui::Id::new("site_report_window"))
         .open(crate::app::panel::esc(ctx, &mut open))
         .show(ctx, |ui| {
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 for (t, label) in TABS {
                     ui.selectable_value(&mut tab, t, label);
                 }
@@ -83,6 +85,16 @@ pub(super) fn window(ctx: &egui::Context, win: &mut SiteBuilder) -> Option<(Stri
                         .auto_shrink([false, false])
                         .show(ui, |ui| {
                             if let Some(file) = super::causes::show(ui, win) {
+                                save = Some(file);
+                            }
+                        });
+                }
+                Tab::Sheets => {
+                    let s = cables::schedule(&win.site, &win.plan, &win.ratings, &balance);
+                    egui::ScrollArea::both()
+                        .auto_shrink([false, false])
+                        .show(ui, |ui| {
+                            if let Some(file) = super::commissioning::show(ui, win, &s) {
                                 save = Some(file);
                             }
                         });

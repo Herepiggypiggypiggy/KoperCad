@@ -503,6 +503,9 @@ pub struct Site {
     pub safety: SafetyModel,
     #[serde(default)]
     pub economics: Economics,
+    /// Commissioning checks ticked off, by their stable key.
+    #[serde(default, skip_serializing_if = "std::collections::BTreeSet::is_empty")]
+    pub commissioned: std::collections::BTreeSet<String>,
     next_id: u32,
 }
 
@@ -522,6 +525,7 @@ impl Site {
             ownership: Ownership::default(),
             safety: SafetyModel::default(),
             economics: Economics::default(),
+            commissioned: Default::default(),
             next_id: 1,
         }
     }

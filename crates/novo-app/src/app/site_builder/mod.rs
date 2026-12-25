@@ -12,6 +12,7 @@
 //! generator; until then its page is a placeholder that says so.
 
 mod causes;
+mod commissioning;
 mod cost;
 mod energy;
 mod example;

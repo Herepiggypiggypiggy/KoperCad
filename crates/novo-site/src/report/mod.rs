@@ -5,6 +5,7 @@
 
 pub mod cables;
 pub mod causes;
+pub mod commissioning;
 pub mod cost;
 pub mod energy;
 pub mod io;
