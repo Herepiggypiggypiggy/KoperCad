@@ -921,7 +921,7 @@ impl NovoApp {
     }
 
     /// Shows the device or symbol a report row describes on the drawing.
-    fn jump_to_source(&mut self, source: AnyId) {
+    pub(in crate::app) fn jump_to_source(&mut self, source: AnyId) {
         let place = match source {
             AnyId::Device(device) => self.device_main(device),
             AnyId::Symbol(symbol) => self

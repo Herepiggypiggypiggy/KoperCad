@@ -5,9 +5,11 @@
 use eframe::egui;
 use novo_examples::lineup::{PlcStation, SignalGroup, SignalKind, StationPlan};
 use novo_theme::kit::{self, NumberField, PresetCard, SUITE_STEPS, integer_field_sized};
+use novo_theme::widgets::segmented;
 use novo_theme::{Palette, space};
 
 use crate::app::NovoApp;
+use crate::app::plc::rack::{Edit, MODULE, Marks, RackState, paint_module};
 use crate::app::suite::{Pane, pane_width};
 
 /// The signal kinds a person can choose, with their words.
@@ -187,6 +189,9 @@ pub(crate) struct Workbench {
     /// The step shown: Start, Design, Check, Deliver.
     pub(crate) step: usize,
     picked: usize,
+    /// On the Design step of a project with cards: its rack (0) or a new design (1).
+    pub(crate) view: usize,
+    rack: RackState,
 }
 
 impl Workbench {
@@ -195,6 +200,7 @@ impl Workbench {
     pub(in crate::app) fn open_for(&mut self, has_cards: bool) {
         self.open = true;
         self.step = if has_cards { 3 } else { 0 };
+        self.view = 0;
     }
 }
 
@@ -223,15 +229,12 @@ fn paint_rack(
     modules: &[(String, String)],
     p: &Palette,
 ) {
-    const W: f32 = 46.0;
-    const H: f32 = 84.0;
     const GAP: f32 = 3.0;
     let count = modules.len().max(1);
-    // The number of rails that lets the modules be drawn largest.
     let fit = |rails: usize| {
         let per = count.div_ceil(rails);
-        (rect.width() / (per as f32 * (W + GAP)))
-            .min(rect.height() / (rails as f32 * (H + 8.0)))
+        (rect.width() / (per as f32 * (MODULE.x + GAP)))
+            .min(rect.height() / (rails as f32 * (MODULE.y + 8.0)))
             .min(1.0)
     };
     // Another rail only when it draws them noticeably larger.
@@ -242,49 +245,16 @@ fn paint_rack(
     let zoom = fit(rails);
     let per = count.div_ceil(rails);
     for (row, chunk) in modules.chunks(per).enumerate() {
-        let top = rect.top() + row as f32 * (H + 8.0) * zoom;
+        let top = rect.top() + row as f32 * (MODULE.y + 8.0) * zoom;
         painter.hline(
             rect.x_range(),
-            top + H * 0.5 * zoom,
+            top + MODULE.y * 0.5 * zoom,
             egui::Stroke::new(2.0, p.border_strong),
         );
         for (i, (label, caption)) in chunk.iter().enumerate() {
-            let body = egui::Rect::from_min_size(
-                egui::pos2(rect.left() + i as f32 * (W + GAP) * zoom, top),
-                egui::vec2(W, H) * zoom,
-            );
-            painter.rect(
-                body,
-                2.0,
-                p.raised,
-                egui::Stroke::new(1.0, p.border_strong),
-                egui::StrokeKind::Inside,
-            );
-            // Terminal screws top and bottom, so a module reads as a module.
-            for dx in [0.25, 0.5, 0.75] {
-                for y in [body.top() + 7.0 * zoom, body.bottom() - 7.0 * zoom] {
-                    painter.circle_stroke(
-                        egui::pos2(body.left() + body.width() * dx, y),
-                        2.0 * zoom,
-                        egui::Stroke::new(1.0, p.text_tertiary),
-                    );
-                }
-            }
-            let size = 11.0 * zoom;
-            if size >= 5.0 {
-                for (text, dy, colour) in [
-                    (label, -8.0, p.text_strong),
-                    (caption, 10.0, p.text_secondary),
-                ] {
-                    painter.text(
-                        body.center() + egui::vec2(0.0, dy * zoom),
-                        egui::Align2::CENTER_CENTER,
-                        text,
-                        egui::FontId::proportional(size),
-                        colour,
-                    );
-                }
-            }
+            let left = rect.left() + i as f32 * (MODULE.x + GAP) * zoom;
+            let body = egui::Rect::from_min_size(egui::pos2(left, top), MODULE * zoom);
+            paint_module(painter, body, label, caption, Marks::default(), p);
         }
     }
 }
@@ -647,11 +617,18 @@ impl NovoApp {
         let have = self.plc_have();
         let mut open = true;
         let mut ask = None;
-        let bench = &mut self.wb.plc.workbench;
-        let design = bench
+        let mut edit: Option<Edit> = None;
+        let mut rack_state = std::mem::take(&mut self.wb.plc.workbench.rack);
+        let mut view = self.wb.plc.workbench.view;
+        let mut step = self.wb.plc.workbench.step;
+        let mut picked = self.wb.plc.workbench.picked;
+        let mut design = self
+            .wb
+            .plc
+            .workbench
             .design
-            .get_or_insert_with(|| Design::preset(PRESETS[0].0));
-        let (step, picked) = (&mut bench.step, &mut bench.picked);
+            .take()
+            .unwrap_or_else(|| Design::preset(PRESETS[0].0));
         let screen = ctx.content_rect();
         let width = if screen.width() > 1500.0 {
             1200.0
@@ -672,27 +649,52 @@ impl NovoApp {
 until Create. Check lists problems, Deliver opens the documents and the next steps.",
                 );
                 let problems = have.as_ref().map(|h| h.issues.len());
-                kit::step_bar(ui, &SUITE_STEPS, step, &[None, None, problems]);
+                kit::step_bar(ui, &SUITE_STEPS, &mut step, &[None, None, problems]);
                 ui.separator();
                 ui.set_min_height((screen.height() - 220.0).max(300.0));
-                match *step {
+                match step {
                     0 => {
                         egui::ScrollArea::vertical()
                             .id_salt("plc_workbench_start")
-                            .show(ui, |ui| start(ui, picked, &mut ask));
+                            .show(ui, |ui| start(ui, &mut picked, &mut ask));
                     }
-                    1 => design_step(ui, design, &mut ask),
-                    2 => check_step(ui, design, have.as_ref()),
+                    1 => {
+                        if have.is_some() {
+                            segmented(ui, &mut view, &["This project's rack", "New design"]);
+                            ui.add_space(space::M);
+                        }
+                        if have.is_some() && view == 0 {
+                            egui::ScrollArea::vertical()
+                                .id_salt("plc_workbench_rack")
+                                .auto_shrink([false, false])
+                                .show(ui, |ui| edit = self.plc_rack_ui(ui, &mut rack_state));
+                        } else {
+                            design_step(ui, &mut design, &mut ask);
+                        }
+                    }
+                    2 => check_step(ui, &design, have.as_ref()),
                     _ => deliver_step(ui, have.as_ref(), &mut ask),
                 }
             });
+        let bench = &mut self.wb.plc.workbench;
+        (bench.step, bench.picked, bench.view) = (step, picked, view);
+        bench.design = Some(design);
         if !open {
-            self.wb.plc.workbench.open = false;
+            bench.open = false;
         }
+        if let Some(edit) = edit {
+            // What opens its own window or shows the drawing needs the workbench out of the way.
+            if matches!(edit, Edit::AddCard | Edit::Renumber | Edit::Show(_)) {
+                self.wb.plc.workbench.open = false;
+            }
+            self.plc_rack_edit(edit, &mut rack_state);
+        }
+        self.wb.plc.workbench.rack = rack_state;
         match ask {
             Some(Ask::Preset(name)) => {
                 self.wb.plc.workbench.design = Some(Design::preset(name));
                 self.wb.plc.workbench.step = 1;
+                self.wb.plc.workbench.view = 1;
             }
             Some(Ask::Create) => {
                 if let Some(design) = &self.wb.plc.workbench.design {
