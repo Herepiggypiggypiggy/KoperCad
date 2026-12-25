@@ -4,6 +4,7 @@
 - PR 3615 single-phase ampacity (ready).
 - PR 3564 every conductor judged on its own current. Merge after PR 3503. Head ce2972fe pushed;
   707ddb87 (3503's format fix, clears the lint failure) is local, screener A cleared it, B pending.
+  Push only after B clears it, then mark ready when CI is green.
   Screening files: project files handoff/privacy-screen/incoming/pr3564-707ddb87/.
 - PR 3854 which check decided the suggested section.
 - PR 3859 calculation report (on 3854).
@@ -12,7 +13,8 @@
 - PR 3886 capacitor resonance (on 3881).
 - PR 3893 generator: instantaneous trip that cannot fire.
 - PR 3903 earth fault loop through a terminal (bug fix).
-Also open: PR 3519 (RCD through potentials).
+Also open: PR 3519 (RCD through potentials), synced to 57da3cb8 on 12-25 05:40Z and sent to Main B.
+It changes the same walk in earth_fault.rs as PR 3903: merge 3519 first, then merge main into 3903.
 
 3564, 3615, 3854 and 3859 touch calc_checks.rs / calc_view.rs: expect small merges.
 Stacked drafts keep their base branch until the one below merges; retarget to main then.
