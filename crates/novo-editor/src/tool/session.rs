@@ -29,6 +29,7 @@ impl Editor {
             route_request: None,
             paste_request: None,
             shape: None,
+            text_look: super::TextLook::default(),
             text_request: None,
             notice: None,
             clash: None,
@@ -546,8 +547,9 @@ impl Editor {
         }
         let mut made = None;
         let words = words.to_owned();
+        let look = self.text_look;
         self.run(doc, "Add text", |tx| {
-            made = Some(tx.add_text(
+            let text = tx.add_text(
                 page,
                 TextContent::Literal { text: words },
                 TextPlacement {
@@ -555,7 +557,11 @@ impl Editor {
                     ..Default::default()
                 },
                 None,
-            )?);
+            )?;
+            if look != super::TextLook::default() {
+                tx.update::<novo_core::Text>(text, |t| look.put_on(t))?;
+            }
+            made = Some(text);
             Ok(())
         });
         made

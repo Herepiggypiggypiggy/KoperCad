@@ -53,4 +53,4 @@ pub mod art;
 pub mod view;
 
 pub use catalog::Catalog;
-pub use tool::{Editor, EditorKey, LabelSource, LineKind, PictureInHand, Tool};
+pub use tool::{Editor, EditorKey, LabelSource, LineKind, PictureInHand, TextLook, Tool};

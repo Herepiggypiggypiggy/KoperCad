@@ -443,6 +443,7 @@ impl NovoApp {
         self.insert_pages_window(&ctx);
         self.page_templates_window(&ctx);
         self.shapes_window(&ctx);
+        self.text_settings_window(&ctx);
         self.move_to_page_window(&ctx);
         self.selection_sheet_window(&ctx);
         self.macro_browser_window(&ctx);

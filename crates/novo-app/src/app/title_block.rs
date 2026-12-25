@@ -16,8 +16,8 @@ use super::{Level, NovoApp};
 /// The extension of a template file.
 const EXTENSION: &str = "titleblock.toml";
 
-/// What a cell can show, with what it is.
-const FIELDS: &[(&str, &str)] = &[
+/// What a cell can show, with what it is. A text on a page can show the same, but for the logo.
+pub(super) const FIELDS: &[(&str, &str)] = &[
     ("project.name", "the name of the project"),
     ("project.description", "its description"),
     ("page.name", "the page number"),

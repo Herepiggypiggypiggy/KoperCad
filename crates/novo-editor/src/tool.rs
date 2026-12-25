@@ -175,6 +175,61 @@ pub struct PasteTool {
     pub hold: Option<Point>,
 }
 
+/// The size, turn, alignment and colour of a text on a page.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct TextLook {
+    /// Character height in mm.
+    pub height_mm: f64,
+    pub rotation: novo_core::Rotation,
+    pub anchor: TextAnchor,
+    /// `None` is the ink of the drawing.
+    pub color: Option<[u8; 3]>,
+}
+
+impl Default for TextLook {
+    fn default() -> Self {
+        TextLook {
+            height_mm: novo_core::Text::DEFAULT_HEIGHT_MM,
+            rotation: novo_core::Rotation::default(),
+            anchor: TextAnchor::default(),
+            color: None,
+        }
+    }
+}
+
+impl TextLook {
+    pub fn of(text: &novo_core::Text) -> Self {
+        use novo_symbols::page_shape::{TEXT_COLOR_KEY, parse_color};
+        TextLook {
+            height_mm: text.height_mm,
+            rotation: text.placement.rotation,
+            anchor: text.placement.anchor,
+            color: match text.properties.get(TEXT_COLOR_KEY) {
+                Some(novo_core::Value::Text(own)) => parse_color(own),
+                _ => None,
+            },
+        }
+    }
+
+    pub fn put_on(&self, text: &mut novo_core::Text) {
+        use novo_symbols::page_shape::{TEXT_COLOR_KEY, color_text};
+        text.height_mm = self.height_mm;
+        text.placement.rotation = self.rotation;
+        text.placement.anchor = self.anchor;
+        match self.color {
+            Some(color) => {
+                text.properties.insert(
+                    TEXT_COLOR_KEY.into(),
+                    novo_core::Value::Text(color_text(color)),
+                );
+            }
+            None => {
+                text.properties.remove(TEXT_COLOR_KEY);
+            }
+        }
+    }
+}
+
 /// A frame, line, arrow or ellipse being drawn: how it looks and, after the first click, where it
 /// starts.
 #[derive(Debug, Clone, PartialEq)]
@@ -400,6 +455,8 @@ pub struct Editor {
     paste_request: Option<Point>,
     /// What the text tool draws around or beside its words; see [`Editor::begin_shape`].
     pub(crate) shape: Option<ShapeInHand>,
+    /// How the next text added with [`Editor::add_note`] looks.
+    pub text_look: TextLook,
     /// Where the click of the text tool was, until the view takes it.
     text_request: Option<Point>,
     notice: Option<String>,
