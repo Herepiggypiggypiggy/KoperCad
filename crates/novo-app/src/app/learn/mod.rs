@@ -1750,7 +1750,10 @@ impl NovoApp {
         let key = (run.lesson().id.clone(), step.id.clone());
         let right = choice == predict.answer;
         let first = !self.learn.first_answers.contains_key(&key);
-        self.learn.first_answers.entry(key.clone()).or_insert(choice);
+        self.learn
+            .first_answers
+            .entry(key.clone())
+            .or_insert(choice);
         self.learn.predicted = Some((key.0.clone(), key.1.clone(), choice));
         if first {
             if right {

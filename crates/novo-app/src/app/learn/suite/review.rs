@@ -94,7 +94,8 @@ impl NovoApp {
                 let button = egui::Button::new(format!("{mark}{option}"));
                 if ui.add_enabled(chosen.is_none(), button).clicked() {
                     self.learn.review_answer = Some((q.lesson.clone(), q.step.clone(), i));
-                    self.learn.review(&q.lesson, &q.step, i == q.answer, date_in);
+                    self.learn
+                        .review(&q.lesson, &q.step, i == q.answer, date_in);
                 }
             }
             if let Some(chosen) = chosen {
@@ -104,7 +105,11 @@ impl NovoApp {
                 } else {
                     "predict_wrong"
                 };
-                ui.label(egui::RichText::new(self.learn.say(key)).strong().color(m.text));
+                ui.label(
+                    egui::RichText::new(self.learn.say(key))
+                        .strong()
+                        .color(m.text),
+                );
                 self.markup(ui, &q.why);
                 ui.add_space(8.0);
                 if ui.button(self.learn.say("review_next")).clicked() {
