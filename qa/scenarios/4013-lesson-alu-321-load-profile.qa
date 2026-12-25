@@ -69,6 +69,7 @@ shot 07-read-result-card
 wait 12
 shot 07-read-result-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 8 done

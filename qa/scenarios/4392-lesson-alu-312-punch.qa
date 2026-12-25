@@ -16,7 +16,7 @@ click_text "" TextInput
 wait 4
 text "Take the punch list to zero"
 wait 6
-click_text Start #1
+click_text Start #2
 wait 40
 note step 1 why
 expect "Everything that is not right yet"
