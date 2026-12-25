@@ -36,10 +36,10 @@ id = "open-reports"
 title = "Go to the Reports workspace"
 title_nl = "Ga naar de Reports-werkruimte"
 text = """
-The written pages live in their own workspace, next to the schematic.
+The written pages live in their own workspace, next to the schematic. It may open on another report, such as the single-line diagram; the next step picks the contents.
 """
 text_nl = """
-De geschreven pagina's wonen in een eigen werkruimte, naast het schema.
+De geschreven pagina's wonen in een eigen werkruimte, naast het schema. Die opent soms op een ander rapport, zoals het eendraadschema; de volgende stap kiest de inhoudsopgave.
 """
 how = ["Click {ui:switcher.reports} in the row of workspaces at the top."]
 how_nl = ["Klik op {ui:switcher.reports} in de rij werkruimtes bovenaan."]
@@ -96,10 +96,10 @@ id = "open-wires"
 title = "Open the wire list"
 title_nl = "Open de draadlijst"
 text = """
-One row for each wire: its number, both ends and its colour and size. This drawing has 25 connections between device pins.
+One row for each wire: its number and both ends. COLOUR stays empty here: this example sets no wire colours. This drawing has 25 connections between device pins.
 """
 text_nl = """
-Eén regel voor elke draad: het nummer, beide einden, de kleur en de doorsnede. Deze tekening heeft 25 verbindingen tussen aansluitingen van apparaten.
+Eén regel voor elke draad: het nummer en beide einden. COLOUR blijft hier leeg: dit voorbeeld legt geen draadkleuren vast. Deze tekening heeft 25 verbindingen tussen aansluitingen van apparaten.
 """
 how = ["Click {ui:cmd.report.wires} in the list on the left."]
 how_nl = ["Klik op {ui:cmd.report.wires} in de lijst links."]
