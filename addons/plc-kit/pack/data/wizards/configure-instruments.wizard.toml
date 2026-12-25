@@ -15,7 +15,7 @@ param = "instruments"
 min_rows = 1
 max_rows = 32
 section = "Instruments"
-help = "One row per instrument. Paste from a spreadsheet: tag, service, measured, signal (ma, v, pt100, pt1000, tc_j, tc_k, tc_n or tc_t), wires, isolator, length in m, mm2, low, high, unit, maker, model, data sheet link, accuracy % of span, lowest voltage. Leave a figure empty for the planning value."
+help = "One row per instrument. Paste from a spreadsheet: tag, service, measured, signal (ma, v, pt100, pt1000, tc_j, tc_k, tc_n or tc_t), wires, isolator, length in m, mm2, low, high, unit."
 columns = [
   { id = "tag", label = "Tag", kind = "text" },
   { id = "service", label = "Service", kind = "text" },
@@ -28,6 +28,19 @@ columns = [
   { id = "low", label = "Low", kind = "number", min = -100000, max = 100000, default = 0 },
   { id = "high", label = "High", kind = "number", min = -100000, max = 100000, default = 100 },
   { id = "unit", label = "Unit", kind = "text" },
+]
+
+[[field]]
+id = "parts"
+label = "Parts and data sheets"
+kind = "table"
+param = "parts"
+min_rows = 0
+max_rows = 32
+section = "Parts"
+help = "Optional, matched by tag: maker, model, data sheet link (https), accuracy % of span and lowest voltage from the data sheet. Leave a figure at 0 for the planning value."
+columns = [
+  { id = "tag", label = "Tag", kind = "text" },
   { id = "maker", label = "Maker", kind = "text" },
   { id = "model", label = "Model", kind = "text" },
   { id = "source", label = "Data sheet", kind = "text" },
