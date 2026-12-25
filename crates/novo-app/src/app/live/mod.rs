@@ -30,6 +30,7 @@ use super::{Level, NovoApp};
 pub(in crate::app) mod anim;
 pub(in crate::app) mod cabinet;
 pub(in crate::app) mod flow;
+mod order_card;
 
 /// Radius of a pole badge, in screen points.
 const BADGE: f32 = 6.0;
@@ -54,6 +55,8 @@ struct Refused {
 #[derive(Default)]
 pub(crate) struct LiveView {
     pub(super) on: bool,
+    /// What the last actions switched, in order.
+    pub(in crate::app) order: order_card::SwitchHistory,
     /// Poles closed by hand. A contact whose device draws a coil follows the
     /// coil instead; a hand-set state only adds to it.
     pub(super) poles: PoleState,
@@ -434,10 +437,17 @@ impl LiveView {
                 || !(defects_on || s.netlist.is_current(project))
         });
         let counting = self.solved.as_ref().is_some_and(|s| s.settled.timing);
+        let before = self
+            .solved
+            .as_ref()
+            .filter(|_| changed || counting)
+            .map(|s| (s.settled.poles.clone(), s.settled.energized.clone()));
+        let mut clock_before = None;
         if counting && !changed {
             // A timer is running: time passes and the contacts may follow.
             self.clock.advance(dt);
             self.defects.advance(dt);
+            clock_before = Some(self.clock.clone());
             if let Some(s) = self.solved.as_mut() {
                 s.settled = match self.defects.settle(
                     project,
@@ -466,6 +476,7 @@ impl LiveView {
                 .as_ref()
                 .map(|s| s.settled.energized.clone())
                 .unwrap_or_default();
+            clock_before = Some(self.clock.clone());
             let settled = match self.defects.settle(
                 project,
                 &self.poles,
@@ -499,7 +510,48 @@ impl LiveView {
                 cogs: false,
             });
         }
+        if let (Some(before), Some(clock)) = (before, clock_before) {
+            self.note_order(project, before, clock);
+        }
         self.solved.as_ref().expect("solved above")
+    }
+
+    /// Adds what just switched to the order list, when something did.
+    fn note_order(
+        &mut self,
+        project: &Project,
+        (poles, coils): (PoleState, BTreeSet<SymbolId>),
+        mut clock: Clock,
+    ) {
+        let Some(solved) = self.solved.as_ref() else {
+            return;
+        };
+        if solved.settled.poles == poles && solved.settled.energized == coils {
+            return;
+        }
+        let replay =
+            |project: &Project, netlist: &Netlist, faults: &novo_sim::Faults, clock: &mut Clock| {
+                novo_sim::order::switching_order(
+                    project,
+                    netlist,
+                    &poles,
+                    &coils,
+                    &solved.poles,
+                    &solved.forced,
+                    clock,
+                    faults,
+                )
+            };
+        let steps = match self.defects.prepare(project) {
+            Some(p) => replay(p.project(project), p.netlist(), p.faults(), &mut clock),
+            None => replay(
+                project,
+                &solved.netlist,
+                &novo_sim::Faults::default(),
+                &mut clock,
+            ),
+        };
+        self.order.push(project, &steps);
     }
 
     /// One step of the hoist run (`hoist_run`): the circuit settles over `dt` seconds and the
@@ -631,6 +683,7 @@ impl LiveView {
     /// Switches the live view off and drops what it was asking.
     pub(super) fn leave(&mut self) {
         self.on = false;
+        self.order.clear();
         self.defects.leave();
         self.protect.leave();
         self.why_mode = false;
@@ -659,6 +712,7 @@ impl LiveView {
         // and a coil switched by hand would stay on.
         self.forced.clear();
         self.solved = None;
+        self.order.clear();
     }
 
     /// Whether a push button is held down right now.
@@ -1790,6 +1844,10 @@ impl NovoApp {
             dt: dt as f32,
         });
 
+        self.wb
+            .live
+            .order
+            .paint(ctx, canvas, &to_screen, project, page);
         super::hoist_run::paint_badges(
             ctx,
             canvas,
@@ -2299,6 +2357,7 @@ impl NovoApp {
         let mut open_protection = false;
         let plc_running = self.wb.live.plc.is_running();
         let mut open_motor: Option<SymbolId> = None;
+        let mut order = std::mem::take(&mut self.wb.live.order);
         let mut toggle_why = false;
         let mut toggle_measure = false;
         let mut toggle_recorder = false;
@@ -2583,6 +2642,7 @@ impl NovoApp {
                     toggle_flow = true;
                 }
             }
+            order.ui(ui);
             egui::CollapsingHeader::new("Details")
                 .id_salt("live_details")
                 .default_open(false)
@@ -2609,6 +2669,7 @@ impl NovoApp {
                 }
                 });
         });
+        self.wb.live.order = order;
         CardOut {
             leave,
             open_all,

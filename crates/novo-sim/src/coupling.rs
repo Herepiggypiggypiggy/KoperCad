@@ -480,6 +480,30 @@ pub fn settle_faulted(
     clock: &mut Clock,
     faults: &Faults,
 ) -> Settled {
+    settle_observed(
+        project,
+        netlist,
+        manual,
+        forced,
+        held,
+        clock,
+        faults,
+        &mut |_, _| {},
+    )
+}
+
+/// [`settle_faulted`], telling `observe` the contacts and the coils after every round.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn settle_observed(
+    project: &Project,
+    netlist: &Netlist,
+    manual: &PoleState,
+    forced: &BTreeSet<SymbolId>,
+    held: &BTreeSet<SymbolId>,
+    clock: &mut Clock,
+    faults: &Faults,
+    observe: &mut dyn FnMut(&PoleState, &BTreeSet<SymbolId>),
+) -> Settled {
     let coils: Vec<&SymbolInstance> = project.symbols().filter(|s| is_coil(s)).collect();
     let coil_devices: BTreeSet<DeviceId> = coils.iter().filter_map(|c| c.device()).collect();
     let driven: BTreeSet<SymbolId> = project
@@ -526,6 +550,7 @@ pub fn settle_faulted(
             .map(|c| c.id)
             .collect();
         record(clock, &coils, &next);
+        observe(&poles, &next);
         let settled = next == energized;
         energized = next;
         last = Some((poles, solution));
