@@ -1,0 +1,45 @@
+@title Problems list: Enter in the search goes to the matches
+@area Schematic
+click_text "New project"
+wait 20
+key q
+text contactor
+key Return
+click 480 200
+wait 6
+key q
+text contactor
+key Return
+click 560 200
+wait 6
+key q
+text contactor
+key Return
+click 640 200
+wait 6
+key q
+text contactor
+key Return
+click 720 200
+wait 6
+key q
+text contactor
+key Return
+click 800 200
+wait 6
+key Escape
+wait 10
+click_anchor issue.pill
+wait 20
+# The search box has only a hint as text.
+click 70 195
+wait 6
+text connected
+wait 6
+key Return
+wait 20
+shot enter-goes-to-match
+check_layout
+key Return
+wait 20
+shot enter-goes-to-next

@@ -203,22 +203,6 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
     ),
     verb(
         cmd(
-            "edit.find_replace",
-            "Find and replace",
-            "Edit",
-            &[
-                "search and replace",
-                "rename text",
-                "bulk rename",
-                "description",
-                "page name",
-            ],
-            Needs::Project,
-        ),
-        &["replace"],
-    ),
-    verb(
-        cmd(
             "plc.renumber_io",
             "Renumber I/O",
             "Edit",

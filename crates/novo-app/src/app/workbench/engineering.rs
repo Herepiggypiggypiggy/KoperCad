@@ -26,7 +26,6 @@ pub(crate) struct EngineeringWindows {
     pub(in crate::app) number_prompt: Option<String>,
     /// The Renumber devices window, while it is open.
     pub(in crate::app) device_renumber: Option<crate::app::device_renumber::DeviceRenumber>,
-    pub(in crate::app) find_replace: Option<crate::app::find_replace::FindReplace>,
     /// The net trace window (`net.trace`), while it is open.
     pub(in crate::app) net_trace: Option<crate::app::net_trace::NetTrace>,
     /// The shared property sheet of the selection (window and inspector).

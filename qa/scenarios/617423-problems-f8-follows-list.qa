@@ -1,0 +1,39 @@
+@title Problems list: F8 walks what a narrowed list shows
+@area Schematic
+click_text "New project"
+wait 20
+key q
+text contactor
+key Return
+click 480 200
+wait 6
+key q
+text contactor
+key Return
+click 560 200
+wait 6
+key q
+text contactor
+key Return
+click 640 200
+wait 6
+key q
+text contactor
+key Return
+click 720 200
+wait 6
+key q
+text contactor
+key Return
+click 800 200
+wait 6
+key Escape
+wait 10
+click_anchor issue.pill
+wait 20
+click_text "This page"
+wait 10
+key f8
+wait 20
+shot f8-within-page
+check_layout
