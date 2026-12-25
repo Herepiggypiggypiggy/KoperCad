@@ -51,7 +51,7 @@ kind = "feed"
 page = "1"
 id = "p1_rail_MA2_dn"
 potential = "MA2"
-at = [70.0, 128.0]
+at = [70.0, 138.0]
 pe = false
 down = true
 
@@ -298,7 +298,7 @@ kind = "feed"
 page = "3"
 id = "p3_rail_MC1_dn"
 potential = "MC1"
-at = [174.0, 208.0]
+at = [174.0, 218.0]
 pe = false
 down = true
 
@@ -307,7 +307,7 @@ kind = "feed"
 page = "3"
 id = "p3_rail_MC2_dn"
 potential = "MC2"
-at = [178.0, 208.0]
+at = [178.0, 228.0]
 pe = false
 down = true
 
