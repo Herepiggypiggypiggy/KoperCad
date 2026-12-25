@@ -51,6 +51,7 @@
     "draw.text_settings",
     "draw.tidy",
     "draw.tidy_page",
+    "edit.across_coil",
     "edit.arrange",
     "edit.circuit_left",
     "edit.circuit_right",

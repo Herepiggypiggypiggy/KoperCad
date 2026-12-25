@@ -274,6 +274,21 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
     ),
     verb(
         cmd(
+            "edit.across_coil",
+            "Part across the coil...",
+            "Edit",
+            &[
+                "suppressor",
+                "varistor each",
+                "freewheeling diode",
+                "coil lamp",
+            ],
+            Needs::Selection,
+        ),
+        &["across the coil"],
+    ),
+    verb(
+        cmd(
             "edit.parallel",
             "Contact in parallel...",
             "Edit",

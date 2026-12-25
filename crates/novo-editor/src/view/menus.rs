@@ -441,6 +441,7 @@ impl SchematicView {
                                 ("Take out, join wires", "edit.take_out", 1),
                                 ("Make or break contact", "edit.flip_contact", 1),
                                 ("Contact in parallel…", "edit.parallel", 1),
+("Across the coil…", "edit.across_coil", 1),
                                 ("Circuit to the left", "edit.circuit_left", 1),
                                 ("Circuit to the right", "edit.circuit_right", 1),
                             ] {

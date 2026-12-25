@@ -266,6 +266,7 @@ impl NovoApp {
             "edit.pick_only" => self.set_pick_only(argument),
             "edit.circuit_left" => self.exchange_circuit(false),
             "edit.circuit_right" => self.exchange_circuit(true),
+            "edit.across_coil" => self.open_across_coil(),
             "edit.parallel" => self.open_parallel_contact(argument),
             "wire.swap_ends" => self.swap_connections(),
             "edit.flip_contact" => self.flip_contacts(),
