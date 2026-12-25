@@ -41,11 +41,16 @@ fn cells(o: &LayoutOption) -> [String; 6] {
 }
 
 impl NovoApp {
-    /// Opens the comparison for the shown plate, or closes it when it is open.
+    /// Asks for the comparison of the shown plate, or closes it when it is open. The answer
+    /// waits for the Cabinet's next frame: a command from another workspace runs before the
+    /// Cabinet knows which plate it shows.
     pub(in crate::app) fn toggle_cabinet_layouts(&mut self) {
-        if self.cabinet.layouts.take().is_some() {
-            return;
+        if self.cabinet.layouts.take().is_none() {
+            self.cabinet.layouts_asked = true;
         }
+    }
+
+    fn open_cabinet_layouts(&mut self) {
         let Some((structure, Some(_), _)) = self.cabinet_plate() else {
             self.message(
                 Level::Info,
@@ -74,6 +79,9 @@ impl NovoApp {
     }
 
     pub(in crate::app) fn show_cabinet_layouts(&mut self, ctx: &egui::Context) {
+        if std::mem::take(&mut self.cabinet.layouts_asked) {
+            self.open_cabinet_layouts();
+        }
         // A comparison of a cabinet that is no longer shown would apply to the wrong one.
         let shown = self.cabinet_plate().map(|p| p.0);
         if self
