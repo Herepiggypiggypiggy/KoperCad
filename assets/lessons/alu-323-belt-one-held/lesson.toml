@@ -2,7 +2,7 @@
 format = 1
 id = "alu-323-belt-one-held"
 version = 1
-status = "early"
+status = "ready"
 kind = "lesson"
 
 title = "Belt 1 waits for nothing"
@@ -34,6 +34,8 @@ text = "The live view lets you press the buttons of the conveyor line like an op
 text_nl = "Met de live-weergave druk je op de knoppen van de transportlijn zoals een bediener, zonder de tekening te veranderen."
 how = ["Press {key:sim.live}."]
 how_nl = ["Druk op {key:sim.live}."]
+hints = ["The live view is switched on from the Simulate menu or with its key."]
+hints_nl = ["De live-weergave zet je aan via het menu Simulate of met de sneltoets."]
 expect = { live = true }
 solve = [ { command = "sim.live" } ]
 
@@ -52,8 +54,10 @@ title = "Try it yourself"
 title_nl = "Probeer het zelf"
 text = "**Goal:** start the line and wait for the whole sequence."
 text_nl = "**Doel:** start de lijn en wacht op de hele volgorde."
-how = ["Open page 4 (PageDown).", "Click the start button -S2 and hold it a moment, then wait about fifteen seconds."]
-how_nl = ["Open pagina 4 (PageDown).", "Klik op de startknop -S2 en houd hem even vast, wacht dan ongeveer vijftien seconden."]
+how = ["The lesson is already on page 4, the control page. Stay on it.", "Click the start button -S2 and hold it a moment, then wait about fifteen seconds."]
+how_nl = ["De les staat al op pagina 4, de besturingspagina. Blijf daar.", "Klik op de startknop -S2 en houd hem even vast, wacht dan ongeveer vijftien seconden."]
+hints = ["A pushbutton works only while you hold it, so keep the mouse button down on -S2 for a moment."]
+hints_nl = ["Een drukknop werkt alleen zolang je hem vasthoudt, dus houd de muisknop even ingedrukt op -S2."]
 expect = { coil_on = "-K2" }
 manual = "needs real time: the belt pulls in after its timer delay and the replay does not wait"
 
@@ -65,6 +69,8 @@ text = "-K12 has timed out, but -K1 stays off. The contact -K13 11-12 sits in it
 text_nl = "-K12 is afgelopen, maar -K1 blijft uit. Het contact -K13 11-12 zit in zijn stroomweg. Wanneer mag dat contact open zijn?"
 how = ["Pick the option that fits what you saw."]
 how_nl = ["Kies de optie die past bij wat je zag."]
+hints = ["Compare each option with what you saw in the live view."]
+hints_nl = ["Vergelijk elke optie met wat je in de live-weergave zag."]
 expect = { predicted = true }
 pause = true
 solve = [ { choose = 0 } ]
@@ -93,6 +99,8 @@ text = "**Goal:** name the device that does not do its job. The Defects card rep
 text_nl = "**Doel:** noem het apparaat dat zijn werk niet doet. De Defects-kaart herstelt het apparaat waarvan je de tag typt en weigert een werkend apparaat."
 how = ["Press {key:view.command_palette}, type **defects** and choose Defects and walk-throughs.", "In the field Faulty device type the tag as the drawing writes it and press Repair this device."]
 how_nl = ["Druk op {key:view.command_palette}, typ **defects** en kies Defects and walk-throughs.", "Typ in het veld Faulty device de tag zoals de tekening hem schrijft en druk op Repair this device."]
+hints = ["Type only the tag of the faulty device, with its minus sign, for example the form -K99."]
+hints_nl = ["Typ alleen de tag van het defecte apparaat, met het minteken, in de vorm -K99."]
 expect = { faults_left = 0 }
 solve = [ { command = "sim.defects" }, { repair = "*" } ]
 
@@ -104,6 +112,8 @@ text = "Start the line again and wait. **-K1** must now pull in last."
 text_nl = "Start de lijn opnieuw en wacht. **-K1** moet nu als laatste aantrekken."
 how = ["Hold the start button -S2 for a moment, then wait until -K1 pulls in."]
 how_nl = ["Houd de startknop -S2 even ingedrukt en wacht tot -K1 aantrekt."]
+hints = ["Give the start button a real press: hold it a moment, then let go and wait."]
+hints_nl = ["Druk de startknop echt in: houd hem even vast, laat los en wacht."]
 expect = { coil_on = "-K1" }
 manual = "needs real time: the belt pulls in after its timer delay and the replay does not wait"
 

@@ -1,7 +1,7 @@
 format = 1
 id = "alu-316-aml"
 version = 1
-status = "early"
+status = "ready"
 title = "AutomationML: the plant as an open file"
 title_nl = "AutomationML: de installatie als open bestand"
 summary = "Export the plant as AutomationML, delete a cable, import the file and see the preview add back only what is missing, then undo the whole import in one step."
@@ -10,11 +10,12 @@ track = "data"
 paths = [{ id = "alu-316", order = 30 }]
 order = 30
 level = "advanced"
-minutes = 14
+minutes = 12
 topics = ["AutomationML", "AML", "CAEX", "export", "import", "ALU-316"]
 needs = ["alu-316-eplan"]
 next = ["alu-316-parts-table"]
 project = "@example:motor-starter"
+drawing = false
 page = "Main circuit"
 
 [[step]]
@@ -22,10 +23,10 @@ id = "intro"
 title = "An open file any engineering tool can read"
 title_nl = "Een open bestand dat elk engineeringprogramma kan lezen"
 text = """
-AutomationML (the CAEX format) carries the structure, devices, terminals, cables and nets of a plant, and drawn pages with their connected wires. It is the neutral file when the other side is not EPLAN. Reading it back is always a preview first, and an import only adds.
+AutomationML (the CAEX format) carries a plant's structure, devices, terminals, cables, nets and pages with their symbols, not wire routes or texts. It is the neutral file when the other side is not EPLAN. Reading it back is a preview first, and an import only adds.
 """
 text_nl = """
-AutomationML (het CAEX-formaat) bevat de structuur, apparaten, klemmen, kabels en netten van een installatie, en getekende pagina's met hun verbonden draden. Het is het neutrale bestand als de andere kant geen EPLAN is. Teruglezen is altijd eerst een voorbeeld en een import voegt alleen toe.
+AutomationML (het CAEX-formaat) bevat structuur, apparaten, klemmen, kabels, netten en pagina's met hun symbolen, geen draadroutes of teksten. Het is het neutrale bestand als de ander geen EPLAN is. Teruglezen is eerst een voorbeeld, en import voegt alleen toe.
 """
 
 [[step]]
@@ -51,34 +52,14 @@ expect = { command = "export.aml" }
 solve = [ { command = "export.aml" } ]
 
 [[step]]
-id = "select-cable"
-title = "Select a cable"
-title_nl = "Selecteer een kabel"
-text = """
-To see what an import adds, first make something missing. A cable will do: the supply cable -W0 at the top of the main circuit.
-"""
-text_nl = """
-Om te zien wat een import toevoegt, maak je eerst iets ontbrekend. Een kabel volstaat: de voedingskabel -W0 bovenaan het hoofdstroomschema.
-"""
-how = [
-  "Press {key:view.fit} so the whole page is in view.",
-  "Click the grey bar of the supply cable **-W0**, at the top left of page 1.",
-]
-how_nl = [
-  "Druk op {key:view.fit} zodat de hele pagina in beeld is.",
-  "Klik op de grijze balk van de voedingskabel **-W0**, linksboven op pagina 1.",
-]
-manual = "A click on a cable selects its wire, and the checks only see devices, so this step is read, not checked."
-
-[[step]]
 id = "delete-cable"
 title = "Delete the cable"
 title_nl = "Verwijder de kabel"
 text = """
-The message at the bottom names the cable and says that Ctrl+Z brings it back. The AutomationML file still holds the cable.
+To see what an import adds, first make something missing. **Delete cable** takes away the supply cable -W0 when no other cable is picked. The message at the bottom names it. The .aml file you wrote still holds it.
 """
 text_nl = """
-De melding onderaan noemt de kabel en zegt dat Ctrl+Z hem terugbrengt. Het AutomationML-bestand bevat de kabel nog.
+Om te zien wat een import toevoegt, maak je eerst iets ontbrekend. **Delete cable** haalt de voedingskabel -W0 weg als er geen andere kabel gekozen is. De melding onderaan noemt hem. Het .aml-bestand dat je schreef bevat hem nog.
 """
 how = [
   "Press {key:view.command_palette} and type **delete cable**.",
@@ -102,15 +83,17 @@ You import the file you wrote before the delete. What does the preview say it ad
 text_nl = """
 Je importeert het bestand dat je schreef vóór het verwijderen. Wat zegt het voorbeeld dat het toevoegt?
 """
+how = [ "Choose one of the two answers on this card." ]
+how_nl = [ "Kies een van de twee antwoorden op deze kaart." ]
 expect = { predicted = true }
 pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
-options = ["Everything in the file, as a second copy of the project", "Only what is missing: the cable; what exists keeps what the project says"]
-options_nl = ["Alles uit het bestand, als tweede kopie van het project", "Alleen wat ontbreekt: de kabel; wat bestaat houdt wat het project zegt"]
+options = ["Everything in the file, as a second copy of the whole project next to the first", "Only what is missing, such as the deleted cable"]
+options_nl = ["Alles uit het bestand, als tweede kopie van het hele project naast de eerste", "Alleen wat ontbreekt, zoals de verwijderde kabel"]
 answer = 1
-why = "An import matches by name and only adds. The preview lists what is new, what already exists and what is not carried, and nothing changes until you press Import."
-why_nl = "Een import vergelijkt op naam en voegt alleen toe. Het voorbeeld toont wat nieuw is, wat al bestaat en wat niet meekomt, en er verandert niets tot je op Import drukt."
+why = "An import matches by name and only adds. The preview lists what is new, what already exists and what is not carried, and a location line may be counted too; nothing changes until you press Import."
+why_nl = "Een import vergelijkt op naam en voegt alleen toe. Het voorbeeld toont wat nieuw is, wat al bestaat en wat niet meekomt, en er verandert niets tot je op Import drukt; een locatieregel kan meetellen."
 
 [[step]]
 id = "open-import"
@@ -123,12 +106,10 @@ text_nl = """
 Het voorbeeld leest het bestand en verandert nog niets.
 """
 how = [
-  "Click an empty spot on the sheet so that nothing is selected. The Inspector closes and the preview has room.",
   "Press {key:view.command_palette} and type **import automationml**.",
   "Pick {ui:cmd.file.import_aml} and press Enter, then choose the .aml file you wrote.",
 ]
 how_nl = [
-  "Klik op een lege plek op het blad zodat niets geselecteerd is. De Inspector sluit en het voorbeeld heeft ruimte.",
   "Druk op {key:view.command_palette} en typ **import automationml**.",
   "Kies {ui:cmd.file.import_aml} en druk op Enter en kies dan het .aml-bestand dat je schreef.",
 ]
@@ -147,14 +128,16 @@ text_nl = """
 De samenvatting zegt hoeveel nieuw is. Not carried over toont wat het bestand bevat dat KoperCAD niet overneemt. De knop is Import en één keer terugdraaien neemt de hele import terug.
 """
 how = [
-  "Read the summary and the lists in the window.",
-  "Press **Import**. The deleted cable is back in the project.",
+  "Read the summary and the lists in the preview, under this card.",
+  "Scroll down in the preview and press **Import**. The deleted cable is back.",
 ]
 how_nl = [
-  "Lees de samenvatting en de lijsten in het venster.",
-  "Druk op **Import**. De verwijderde kabel staat weer in het project.",
+  "Lees de samenvatting en de lijsten in het voorbeeld, onder deze kaart.",
+  "Scroll omlaag in het voorbeeld en druk op **Import**. De verwijderde kabel is terug.",
 ]
 expect = { count = { kind = "cable", at_least = 2 } }
+hints = ["The Import button is at the end of the preview, below the lists."]
+hints_nl = ["De knop Import staat aan het einde van het voorbeeld, onder de lijsten."]
 manual = "The Import button of the AutomationML preview has no anchor yet (GAP: lesson anchors for the import preview)."
 
 [[step]]

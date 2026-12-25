@@ -1,12 +1,13 @@
 # ALU-323 Fault scenarios II, lesson 7 (capstone). A fault set for the motor starter: three walk-throughs, one for
 # each family of fault from this course (welded power contact, lost supply phase, earth fault), kept so they can be run
 # again after every change. Base: the motor starter example.
-# GAP (status early): no anchor or check for Record, Stop and keep, Run or the saved walk-through list, so those steps are
-# manual; no Expect step can be added from the Defects card, so the saved walk-throughs report differences, not pass or fail.
+# Record and Run have no anchor or check, so those steps are manual (Stop and keep ticks on the saved signal). No Expect
+# step can be added from the Defects card, so a replay report lists differences, not pass or fail; the text says so.
+# The whole walk was done by real input (qa/scenarios 28707).
 format = 1
 id = "alu-323-fault-set"
 version = 1
-status = "early"
+status = "ready"
 kind = "lesson"
 
 title = "Build a fault set for the starter"
@@ -22,7 +23,7 @@ level = "advanced"
 minutes = 25
 topics = ["simulation", "live", "troubleshooting", "fault-finding", "walk-through", "regression"]
 needs = ["alu-323-intermittent", "fault-lost-phase"]
-next = []
+next = ["alu-323-line-drops-out"]
 
 project = "@example"
 page = "Main circuit"
@@ -316,16 +317,16 @@ id = "inject-earth"
 title = "Put the earth fault in"
 title_nl = "Zet de aardfout erin"
 text = """
-**Goal:** put an earth fault on the start button. In the injector choose Earth fault, pick the device **-S1** and the pin **13**, and press Inject defect. A live wire now touches the protective earth, and the start no longer works.
+**Goal:** put an earth fault on the start button. In the injector choose Earth fault at a pin, pick the device **-S1** and the pin **13**, and press Inject defect. A live wire now touches the protective earth, and the start no longer works.
 """
 text_nl = """
-**Doel:** zet een aardfout op de startknop. Kies in de injector Earth fault, kies het apparaat **-S1** en de pin **13** en druk op Inject defect. Een spanningvoerende draad raakt nu de beschermingsaarde en de start werkt niet meer.
+**Doel:** zet een aardfout op de startknop. Kies in de injector Earth fault at a pin, kies het apparaat **-S1** en de pin **13** en druk op Inject defect. Een spanningvoerende draad raakt nu de beschermingsaarde en de start werkt niet meer.
 """
 how = [
-  "Choose the kind Earth fault, the device **-S1** and the pin **13**, then press Inject defect.",
+  "Choose the kind Earth fault at a pin, the device **-S1** and the pin **13**, then press Inject defect.",
 ]
 how_nl = [
-  "Kies het soort Earth fault, het apparaat **-S1** en de pin **13** en druk op Inject defect.",
+  "Kies het soort Earth fault at a pin, het apparaat **-S1** en de pin **13** en druk op Inject defect.",
 ]
 hints = [
   "The earth fault sits on a pin: choose device -S1, then pin 13.",
@@ -382,11 +383,11 @@ text_nl = """
 """
 how = [
   "Press **▶ Run** next to Recording 1, read the report, then do the same for 2 and 3.",
-  "The report appears below the row of buttons: scroll the Defects card down to read it. 'no checks yet' only means the recording holds no pass or fail checks; the steps below it are still the replay.",
+  "The report appears below the buttons. The card is short on a small screen: open it large with the corners button in its header and scroll down. 'no checks yet' only means the recording holds no pass or fail checks; the steps below it are still the replay.",
 ]
 how_nl = [
   "Druk op **▶ Run** naast Recording 1, lees het rapport en doe hetzelfde voor 2 en 3.",
-  "Het rapport verschijnt onder de rij knoppen: scrol de Defects-kaart omlaag om het te lezen. 'no checks yet' betekent alleen dat de opname geen controles heeft die slagen of falen; de stappen eronder zijn gewoon de herhaling.",
+  "Het rapport verschijnt onder de knoppen. De kaart is laag op een klein scherm: open haar groot met de hoekjesknop in de kop en scrol omlaag. 'no checks yet' betekent alleen dat de opname geen controles heeft die slagen of falen; de stappen eronder zijn gewoon de herhaling.",
 ]
 hints = [
   "Each Run button sits at the start of the row of its walk-through.",

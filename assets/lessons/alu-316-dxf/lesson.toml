@@ -1,7 +1,7 @@
 format = 1
 id = "alu-316-dxf"
 version = 1
-status = "early"
+status = "ready"
 title = "DXF and DWG with the mechanical side"
 title_nl = "DXF en DWG met de mechanische kant"
 summary = "Send the mounting plate to a CNC as DXF, put a DXF behind a page as reference that adds no devices, remove it, and see where the DWG converter fits."
@@ -15,6 +15,7 @@ topics = ["DXF", "DWG", "plate", "background", "CNC", "ALU-316"]
 needs = ["alu-316-eplan"]
 next = ["alu-316-aml"]
 project = "@example:motor-control-centre"
+drawing = false
 page = "1"
 
 [[step]]
@@ -33,20 +34,20 @@ id = "export-plate"
 title = "Export the mounting plate as DXF"
 title_nl = "Exporteer de montageplaat als DXF"
 text = """
-One file per sheet: the plate, and a second file for the door sheet when devices need cut-outs there. The drill table is part of the PDF only.
+One file per sheet: the plate, ending **plate.dxf**, and here also a door sheet, ending **plate 2.dxf**, for cut-outs in the door. The message names the last file and says there is one more. The drill table is in the PDF only.
 """
 text_nl = """
-Eén bestand per blad: de plaat, en een tweede bestand voor het deurblad als apparaten daar uitsparingen nodig hebben. De boortabel zit alleen in de pdf.
+Eén bestand per blad: de plaat, eindigend op **plate.dxf**, en hier ook een deurblad, eindigend op **plate 2.dxf**, voor uitsparingen in de deur. De melding noemt het laatste bestand en zegt dat er nog een is. De boortabel zit alleen in de pdf.
 """
 how = [
   "Press {key:view.command_palette} and type **plate dxf**.",
   "Pick {ui:cmd.export.plate_dxf} and press Enter.",
-  "The message at the bottom gives the path of the .dxf file.",
+  "The message at the bottom left names the .dxf files.",
 ]
 how_nl = [
   "Druk op {key:view.command_palette} en typ **plate dxf**.",
   "Kies {ui:cmd.export.plate_dxf} en druk op Enter.",
-  "De melding onderaan geeft het pad van het .dxf-bestand.",
+  "De melding linksonder noemt de .dxf-bestanden.",
 ]
 point = { ui = "palette.button" }
 expect = { command = "export.plate_dxf" }
@@ -62,15 +63,17 @@ You use the plate drawing as a background of page 1. Which devices and wires doe
 text_nl = """
 Je gebruikt de plaattekening als achtergrond van pagina 1. Welke apparaten en draden krijgt de pagina erbij?
 """
+how = [ "Choose one of the two answers on this card." ]
+how_nl = [ "Kies een van de twee antwoorden op deze kaart." ]
 expect = { predicted = true }
 pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
-options = ["One device for every symbol in the DXF", "None: it is reference geometry, no devices, wires or checks come from it"]
-options_nl = ["Eén apparaat voor elk symbool in de DXF", "Geen: het is referentiegeometrie, er komen geen apparaten, draden of controles uit"]
+options = ["One device for every symbol found in the DXF, and a wire for every line that joins two of those symbols", "None: it is only drawing lines to look at"]
+options_nl = ["Eén apparaat voor elk symbool in de DXF, en een draad voor elke lijn die twee van die symbolen verbindt", "Geen: het zijn alleen lijnen om naar te kijken"]
 answer = 1
-why = "A background is stored on the page as drawing text in millimetres. It is drawn in grey under everything, is never snapped to unless you turn that on, and is skipped by checks and reports."
-why_nl = "Een achtergrond wordt op de pagina bewaard als tekeningtekst in millimeters. Hij wordt grijs onder alles getekend, krijgt nooit snap tenzij je dat aanzet en wordt door controles en rapporten overgeslagen."
+why = "A background is stored on the page as drawing text in millimetres. It is drawn in grey under everything, is never snapped to, and is skipped by checks and reports."
+why_nl = "Een achtergrond wordt op de pagina bewaard als tekeningtekst in millimeters. Hij wordt grijs onder alles getekend, krijgt nooit snap en wordt door controles en rapporten overgeslagen."
 
 [[step]]
 id = "import-background"
@@ -85,12 +88,12 @@ De tekening wordt één keer gelezen en in het projectbestand bewaard, zodat hij
 how = [
   "Press {key:view.command_palette} and type **import dxf**.",
   "Pick {ui:cmd.file.import_dxf_background} and press Enter.",
-  "In the file window choose the .dxf file you just exported.",
+  "In the file window choose the file ending **plate.dxf**, not **plate 2.dxf**.",
 ]
 how_nl = [
   "Druk op {key:view.command_palette} en typ **import dxf**.",
   "Kies {ui:cmd.file.import_dxf_background} en druk op Enter.",
-  "Kies in het bestandsvenster het .dxf-bestand dat je net exporteerde.",
+  "Kies in het bestandsvenster het bestand dat op **plate.dxf** eindigt, niet **plate 2.dxf**.",
 ]
 point = { ui = "palette.button" }
 expect = { command = "file.import_dxf_background" }
@@ -101,20 +104,11 @@ id = "look"
 title = "Look at the page with the plate behind it"
 title_nl = "Kijk naar de pagina met de plaat erachter"
 text = """
-The plate is grey and sits under the schematic. Devices and wires are the ones that were there before: none were added.
+The plate is grey, large, and sits under the schematic. Devices and wires are the ones that were there before: none were added. Zoom or pan if you like, then go on.
 """
 text_nl = """
-De plaat is grijs en ligt onder het schema. Apparaten en draden zijn die van daarvoor: er is niets bijgekomen.
+De plaat is grijs, groot en ligt onder het schema. Apparaten en draden zijn die van daarvoor: er is niets bijgekomen. Zoom of schuif gerust en ga dan verder.
 """
-how = [
-  "Look at page 1: the grey drawing sits under the schematic.",
-  "Press {ui:build_order.next} when you have seen it.",
-]
-how_nl = [
-  "Kijk naar pagina 1: de grijze tekening ligt onder het schema.",
-  "Druk op {ui:build_order.next} als je het gezien hebt.",
-]
-manual = "A looking step: the learner sees a grey drawing under the page."
 
 [[step]]
 id = "remove-background"

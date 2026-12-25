@@ -1,0 +1,95 @@
+@title Lesson walk by real input: STEP and GLB: the cabinet for mechanical CAD, and parts as 3D (alu-316-step)
+@area Learn
+# Real-input walk (hand-finished; coordinates are for 1366x768).
+@sizes 1366x768
+key ctrl+k
+wait 4
+text "STEP and GLB: the cabinet for mechanical CAD, and parts as 3D"
+wait 6
+key Enter
+wait 40
+note step 1 intro
+expect "Hand the cabinet over without redrawing it"
+shot 01-intro-card
+wait 12
+shot 01-intro-after
+check_layout
+wait 90
+try click_text "Next"
+wait 12
+note step 2 export-step
+expect "Export the cabinet as STEP"
+shot 02-export-step-card
+key ctrl+k
+wait 4
+text "Export the cabinet as STEP"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 02-export-step-after
+check_layout
+wait 90
+try click_text "Next"
+wait 12
+note step 3 predict-wires
+expect "Predict: which of the two files holds the wires?"
+shot 03-predict-wires-card
+click_text "GLB: it adds the wires as the 3D view shows them" Button
+wait 8
+wait 12
+shot 03-predict-wires-after
+check_layout
+wait 90
+try click_text "Next"
+wait 12
+note step 4 export-glb
+expect "Export the same cabinet as GLB"
+shot 04-export-glb-card
+key ctrl+k
+wait 4
+text "Export the cabinet as a 3D web model (GLB)"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 04-export-glb-after
+check_layout
+note step 5 open-parts
+expect "Open the Parts window"
+shot 05-open-parts-card
+key ctrl+k
+wait 4
+text "Parts"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 05-open-parts-after
+check_layout
+note step 6 import-model
+expect "Give a part its 3D model"
+shot 06-import-model-card
+click 200 300
+wait 30
+answer_dialog "~/Documents/KoperCAD/Motor control centre (example) cabinet.stp"
+try click_text "Import 3D model (STEP)..." Button
+wait 40
+shot 06b-imported-card
+wait 12
+shot 06-import-model-after
+check_layout
+wait 90
+try click_text "Next"
+wait 12
+note step 7 done
+expect "What you can do now"
+shot 07-done-card
+wait 12
+shot 07-done-after
+check_layout
+wait 90
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

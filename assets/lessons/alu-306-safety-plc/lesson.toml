@@ -1,7 +1,10 @@
 # ALU-306 lesson 5 (DRAFT). GAP: no safety CPU or safe I/O card in the PLC model
 # (novo-plc has standard cards only), no safety program window, no F-signature or
 # "safe" channel mark in the I/O list. Stays draft until a safety card kind and a
-# safety flag on channels exist. Rules: PIPELINE.md W1 to W36.
+# safety flag on channels exist (checked 2026-12-24: still open). Smallest change: a
+# card property `plc.safe` (novo-plc card.rs `Card::read`), `IoRow::safe` (io.rs),
+# a "Safe" column in novo-reports io.rs and a "Safety card" field on a PLC device in
+# the Inspector. Rules: PIPELINE.md W1 to W36.
 format = 1
 id = "alu-306-safety-plc"
 version = 1

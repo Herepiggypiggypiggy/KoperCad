@@ -60,7 +60,7 @@ how = [
   "In the Inspector, set the zone row to 1 and press Enter.",
 ]
 how_nl = [
-  "Zet in de Inspector the zone row op 1 en druk op Enter.",
+  "Zet in de Inspector de rij zone op 1 en druk op Enter.",
 ]
 point = { at = { device = "-M1" } }
 expect = { field = { device = "-M1", name = "zone", equals = "1" } }
@@ -78,7 +78,7 @@ how = [
 ]
 how_nl = [
   "Druk op {key:nav.next_page} tot pagina 3 verschijnt.",
-  "Selecteer -B2 en zet the zone row op 1.",
+  "Selecteer -B2 en zet de rij zone op 1.",
 ]
 point = { at = { device = "-B2" } }
 expect = { field = { device = "-B2", name = "zone", equals = "1" } }
@@ -89,11 +89,11 @@ id = "marking-warning"
 title = "The program asks for the marking"
 title_nl = "Het programma vraagt om de markering"
 text = """
-Open the issue list. Each device with a zone now has a line like "=PMP+FLD-M1: in zone 1 but no Ex marking is stated on its part". The line starts with the long tag; -M1 is the short part drawn on the page. An ordinary motor carries no such marking, so the line is right.
+Open the issue list. Each device with a zone now has a line like "=PMP+FLD-M1: in zone 1 but no Ex marking is stated on its part". The line starts with the tag as the page writes it, -M1 with its plant and location. An ordinary motor carries no such marking, so the line is right.
 Find the line for -M1, then press Next.
 """
 text_nl = """
-Open de lijst met problemen. Elk apparaat met een zone heeft nu een regel als "=PMP+FLD-M1: in zone 1 but no Ex marking is stated on its part". De regel begint met de lange tag; -M1 is het korte deel dat op de pagina staat. Een gewone motor draagt zo'n markering niet, dus de regel klopt.
+Open de lijst met problemen. Elk apparaat met een zone heeft nu een regel als "=PMP+FLD-M1: in zone 1 but no Ex marking is stated on its part". De regel begint met de tag zoals de pagina hem schrijft, -M1 met installatie en locatie. Een gewone motor draagt zo'n markering niet, dus de regel klopt.
 Zoek de regel voor -M1 en druk dan op Volgende.
 """
 point = { ui = "issue.pill" }

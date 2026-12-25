@@ -3,7 +3,7 @@
 format = 1
 id = "alu-321-metering"
 version = 1
-status = "early"
+status = "ready"
 title = "Where to put the meter"
 title_nl = "Waar je de meter plaatst"
 summary = "Choose the points of the pump station worth metering, draw an energy meter on the incoming page and see it counted in the parts list."
@@ -188,9 +188,9 @@ title = "What you can do now"
 title_nl = "Wat je nu kunt"
 text = """
 You can choose metering points by the question each answers, draw an energy meter and see it in the parts list.
-A meter that shows its reading in the live view, a metering plan per page and a monitoring signal list are specified for the app lane. Efficiency classes and the standards behind the meters themselves (IEC 62053, 61557-12) are not taught here yet.
+A meter that shows its reading in the live view, a metering plan per page and a monitoring signal list are not built yet. Efficiency classes and the standards behind the meters themselves (IEC 62053, 61557-12) are not taught here yet.
 """
 text_nl = """
 Je kunt meetpunten kiezen naar de vraag die elk beantwoordt, een energiemeter tekenen en hem in de stuklijst zien.
-Een meter die zijn meting in de live-weergave toont, een meetplan per pagina en een lijst met bewakingssignalen zijn gespecificeerd voor de app-lane. Rendementsklassen en de normen achter de meters zelf (IEC 62053, 61557-12) komen hier nog niet aan bod.
+Een meter die zijn meting in de live-weergave toont, een meetplan per pagina en een lijst met bewakingssignalen zijn nog niet gebouwd. Rendementsklassen en de normen achter de meters zelf (IEC 62053, 61557-12) komen hier nog niet aan bod.
 """

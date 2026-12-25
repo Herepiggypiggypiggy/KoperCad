@@ -1,0 +1,119 @@
+@title Lesson walk by real input: EPLAN in and out: preview before you import (alu-316-eplan)
+@area Learn
+# Real-input walk (hand-finished; coordinates are for 1366x768).
+@sizes 1366x768
+key ctrl+k
+wait 4
+text "EPLAN in and out: preview before you import"
+wait 6
+key Enter
+wait 40
+note step 1 intro
+expect "Move a project between EPLAN and KoperCAD"
+shot 01-intro-card
+wait 12
+shot 01-intro-after
+check_layout
+wait 90
+try click_text "Next"
+wait 12
+note step 2 open-export
+expect "Open Export EPLAN project"
+shot 02-open-export-card
+key ctrl+k
+wait 4
+text "Export EPLAN project (PXF)"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 02-open-export-after
+check_layout
+note step 3 export
+expect "Write the file"
+shot 03-export-card
+click_text "Export" Button
+wait 20
+wait 12
+shot 03-export-after
+check_layout
+wait 90
+try click_text "Next"
+wait 12
+note step 4 predict-import
+expect "Predict: importing the file you just wrote into this project"
+shot 04-predict-import-card
+click_text "Only a section and location line; the rest exists already" Button
+wait 8
+wait 12
+shot 04-predict-import-after
+check_layout
+wait 90
+try click_text "Next"
+wait 12
+note step 5 open-import
+expect "Open the file in the import preview"
+shot 05-open-import-card
+answer_dialog "~/Documents/KoperCAD/Motor starter (example).epj"
+key ctrl+k
+wait 4
+text "Import EPLAN project (PXF)"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 05-open-import-after
+check_layout
+wait 90
+try click_text "Next"
+wait 12
+note step 6 read-preview
+expect "Read the summary and the lists"
+shot 06-read-preview-card
+scroll 1100 600 -2000
+wait 20
+shot 06b-scrolled-card
+wait 12
+shot 06-read-preview-after
+check_layout
+wait 90
+try click_text "Next"
+wait 12
+note step 7 cancel
+expect "Cancel: the preview changed nothing"
+shot 07-cancel-card
+click_text "Cancel" Button
+wait 20
+wait 12
+shot 07-cancel-after
+check_layout
+wait 90
+try click_text "Next"
+wait 12
+note step 8 export-script
+expect "Get the helper that exports from your own EPLAN"
+shot 08-export-script-card
+answer_dialog ~/Documents/KoperCAD/eplan-script
+key ctrl+k
+wait 4
+text "Get the EPLAN export script"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 08-export-script-after
+check_layout
+wait 90
+try click_text "Next"
+wait 12
+note step 9 done
+expect "What you can do now"
+shot 09-done-card
+wait 12
+shot 09-done-after
+check_layout
+wait 90
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

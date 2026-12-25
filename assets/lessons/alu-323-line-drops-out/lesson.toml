@@ -2,7 +2,7 @@
 format = 1
 id = "alu-323-line-drops-out"
 version = 1
-status = "early"
+status = "ready"
 kind = "lesson"
 
 title = "The line stops when you let go"
@@ -34,6 +34,8 @@ text = "The live view lets you press the buttons of the conveyor line like an op
 text_nl = "Met de live-weergave druk je op de knoppen van de transportlijn zoals een bediener, zonder de tekening te veranderen."
 how = ["Press {key:sim.live}."]
 how_nl = ["Druk op {key:sim.live}."]
+hints = ["The live view is switched on from the Simulate menu or with its key."]
+hints_nl = ["De live-weergave zet je aan via het menu Simulate of met de sneltoets."]
 expect = { live = true }
 solve = [ { command = "sim.live" } ]
 
@@ -52,8 +54,10 @@ title = "Try it yourself"
 title_nl = "Probeer het zelf"
 text = "**Goal:** see it with your own eyes. Hold Line start, watch the run relay **-K10**, then let go."
 text_nl = "**Doel:** zie het zelf. Houd Line start ingedrukt, kijk naar het looprelais **-K10** en laat dan los."
-how = ["Open page 4 (PageDown).", "In the drawing press the start button -S2 and keep the mouse button down for a moment, then let go."]
-how_nl = ["Open pagina 4 (PageDown).", "Druk in de tekening op de startknop -S2, houd de muisknop even ingedrukt en laat los."]
+how = ["The lesson is already on page 4, the control page. Stay on it.", "In the drawing press the start button -S2 and keep the mouse button down for a moment, then let go."]
+how_nl = ["De les staat al op pagina 4, de besturingspagina. Blijf daar.", "Druk in de tekening op de startknop -S2, houd de muisknop even ingedrukt en laat los."]
+hints = ["A pushbutton works only while you hold it, so keep the mouse button down on -S2 for a moment."]
+hints_nl = ["Een drukknop werkt alleen zolang je hem vasthoudt, dus houd de muisknop even ingedrukt op -S2."]
 expect = { coil_on = "-K10" }
 solve = [ { live_pole = { device = "-S2" } } ]
 
@@ -65,6 +69,8 @@ text = "-K10 pulls in while you hold -S2 and drops out when you let go. Which pa
 text_nl = "-K10 trekt aan zolang je -S2 vasthoudt en valt af als je loslaat. Welk deel moet hem vasthouden?"
 how = ["Pick the option that fits what you saw."]
 how_nl = ["Kies de optie die past bij wat je zag."]
+hints = ["Compare each option with what you saw in the live view."]
+hints_nl = ["Vergelijk elke optie met wat je in de live-weergave zag."]
 expect = { predicted = true }
 pause = true
 solve = [ { choose = 0 } ]
@@ -93,6 +99,8 @@ text = "**Goal:** name the device that does not do its job. The Defects card rep
 text_nl = "**Doel:** noem het apparaat dat zijn werk niet doet. De Defects-kaart herstelt het apparaat waarvan je de tag typt en weigert een werkend apparaat."
 how = ["Press {key:view.command_palette}, type **defects** and choose Defects and walk-throughs.", "In the field Faulty device type the tag as the drawing writes it and press Repair this device."]
 how_nl = ["Druk op {key:view.command_palette}, typ **defects** en kies Defects and walk-throughs.", "Typ in het veld Faulty device de tag zoals de tekening hem schrijft en druk op Repair this device."]
+hints = ["Type only the tag of the faulty device, with its minus sign, for example the form -K99."]
+hints_nl = ["Typ alleen de tag van het defecte apparaat, met het minteken, in de vorm -K99."]
 expect = { faults_left = 0 }
 solve = [ { command = "sim.defects" }, { repair = "*" } ]
 
@@ -104,6 +112,8 @@ text = "Press and release Line start once. **-K10** must stay in after you let g
 text_nl = "Druk Line start een keer in en laat los. **-K10** moet aangetrokken blijven."
 how = ["Hold the start button -S2 for a moment, let go, and watch -K10 stay pulled in."]
 how_nl = ["Houd de startknop -S2 even ingedrukt, laat los en zie dat -K10 aangetrokken blijft."]
+hints = ["Give the start button a real press: hold it a moment, then let go and wait."]
+hints_nl = ["Druk de startknop echt in: houd hem even vast, laat los en wacht."]
 expect = { all = [ { coil_on = "-K10" }, { not = { pole_closed = "-S2" } } ] }
 solve = [ { live_pole = { device = "-S2" } } ]
 

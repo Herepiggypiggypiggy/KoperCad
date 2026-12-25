@@ -1,0 +1,80 @@
+@title Lesson walk by real input: Add-ons: extend KoperCAD safely (alu-316-addons)
+@area Learn
+# Real-input walk (hand-finished; coordinates are for 1366x768).
+@sizes 1366x768
+key ctrl+k
+wait 4
+text "Add-ons: extend KoperCAD safely"
+wait 6
+key Enter
+wait 40
+note step 1 intro
+expect "Features you install when you need them"
+shot 01-intro-card
+wait 12
+shot 01-intro-after
+check_layout
+wait 90
+try click_text "Next"
+wait 12
+note step 2 open-manager
+expect "Open the add-on manager"
+shot 02-open-manager-card
+key ctrl+k
+wait 4
+text "Add-ons"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 02-open-manager-after
+check_layout
+note step 3 read-layout
+expect "Read what the window offers"
+shot 03-read-layout-card
+wait 12
+shot 03-read-layout-after
+check_layout
+wait 90
+try click_text "Next"
+wait 12
+note step 4 predict-unsigned
+expect "Predict: an add-on nobody you trust signed"
+shot 04-predict-unsigned-card
+click_text "It shows what the add-on asks to do and waits for your tick I trust this file" Button
+wait 8
+wait 12
+shot 04-predict-unsigned-after
+check_layout
+wait 90
+try click_text "Next"
+wait 12
+note step 5 inspect
+expect "Check a file from the command line"
+shot 05-inspect-card
+wait 12
+shot 05-inspect-after
+check_layout
+wait 90
+try click_text "Next"
+wait 12
+note step 6 project-data
+expect "Where add-ons keep data in a project"
+shot 06-project-data-card
+wait 12
+shot 06-project-data-after
+check_layout
+wait 90
+try click_text "Next"
+wait 12
+note step 7 done
+expect "What you can do now"
+shot 07-done-card
+wait 12
+shot 07-done-after
+check_layout
+wait 90
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

@@ -2,15 +2,15 @@
 # Base: the pump station (two 2.2 kW drives on 400 V). Source: handoff/research/advanced-power-circuits-knowledge.md section 8
 # (RCDs with drives, DOE), own words, no norm text. STANDARDS RULE (owner, 2026-12-15): the RCD type table and the 0.3 x IDn
 # rule come from standards KoperCAD does not hold, so the lesson quotes no type letters, no fraction and no mA budget.
-# GAP (lane D, earthing/RCD/IMD): KoperCAD has no RCD-type rule and no leakage figure per drive. The teaching is carried by
-# predict steps on the real drives -U1 and -U2. Needed to flip to "ready": a rule that says "three-phase six-pulse drive behind
-# an RCD that is not type B" and "summed standing leakage above 0.3 x IDn", a part key for the drive's leakage (mA) and for the
-# RCD type (AC, A, F, B, B+) with the rcd_2p/rcd_4p symbols and a finding that can be read by an `expect` (Check or Count check).
+# The app now has a part of this: protection/rcd.rs and earth_fault.rs read `rcd_type`, `rcd_ma` and `leakage_ma` and the
+# leakage behind one RCD is judged; the IEC 60204 machine check asks for the RCD type when the machine has drives. Not used
+# here: the pump station has no RCD, and the Inspector offers `leakage_ma` only on tags starting X or E (app/inspector.rs,
+# about line 290), not on drives (-U1), so a lesson cannot yet set it on a drive by real input.
 
 format = 1
 id = "alu-308-rcd-and-drives"
 version = 1
-status = "draft"
+status = "ready"
 title = "RCDs and drives: detection and leakage"
 title_nl = "Aardlekschakelaars en aandrijvingen: detectie en lekstroom"
 summary = "Ask which RCD can see a three-phase drive's fault, see how the standing leakage of several drives adds up and eats the margin, and know why raising the setting is the wrong fix for nuisance trips."
@@ -24,6 +24,7 @@ topics = ["rcd", "drives", "earthing", "leakage"]
 needs = ["alu-308-earthing-systems"]
 next = ["alu-308-redundant-24v-ups"]
 project = "@example:pump-station"
+drawing = false
 page = "Pump drives"
 
 [[step]]
@@ -213,8 +214,8 @@ id = "where-we-stand"
 title = "What you can do now"
 title_nl = "Wat je nu kunt"
 text = """
-You can ask which RCD can see a drive's fault, see how standing leakage eats the margin, and refuse the wrong fixes. KoperCAD does not yet check RCD types or leakage on the drawing; you judge them with the maker data and the standards, and the maker's data decides.
+You can ask which RCD can see a drive's fault, see how standing leakage eats the margin, and refuse the wrong fixes. No RCD is drawn in this station. Where one is, KoperCAD's checks can ask for its type and judge stated leakage behind it; the maker's data decides.
 """
 text_nl = """
-Je kunt vragen welke aardlekschakelaar de fout van een aandrijving ziet, zien hoe blijvende lekstroom de marge opeet en de verkeerde oplossingen afwijzen. KoperCAD controleert nog geen types aardlekschakelaar of lekstroom op de tekening; jij beoordeelt ze met de gegevens van de fabrikant en de normen, en de gegevens van de fabrikant beslissen.
+Je kunt vragen welke aardlekschakelaar de fout van een aandrijving ziet, zien hoe blijvende lekstroom de marge opeet en de verkeerde oplossingen afwijzen. In dit station is geen aardlekschakelaar getekend. Waar er wel een is, kunnen de controles van KoperCAD om het type vragen en opgegeven lekstroom erachter beoordelen; de gegevens van de fabrikant beslissen.
 """

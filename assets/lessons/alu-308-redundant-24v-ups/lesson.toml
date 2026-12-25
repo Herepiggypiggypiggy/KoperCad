@@ -1,17 +1,15 @@
 # ALU-308 Power quality and supply: redundant 24 V and the UPS.
 # Base: the pump station, page 1 (24 V from one supply -G1). Source: advanced-power-circuits-knowledge.md sections 4 and 9
 # (own words). Estimate, not a certification.
-# Works today: the symbols iec/supplies/power_supply_dc ("psu") and iec/supplies/redundancy_module ("red24") and the UPS symbols
-# (iec/sources/ups_1ph, ups_3ph, ups_dc, alias "ups") can be placed. GAP (control lane, 24 V budget and redundancy): no check
-# counts the units against the load (N+1), no check demands an OK signal per supply or an output breaker at 120 % of the unit
-# rating, and the live view does not model a supply that fails. Needed to flip to "ready": those checks (Check findings with a
-# location) plus a fault kind for a failed supply in FAULT_KINDS so a step can kill one in the live view; wiring of the module
-# is a drag and has no solve (manual).
+# Works today: every step is a real action or question. The learner wires the module by hand (the deletes, wires and the
+# mark move have no solve, so they are manual). Not modelled by the app, and said so in the last step: no check counts the units
+# against the load (N+1), no check demands an OK signal per supply or an output breaker at about 120 % of the unit rating,
+# and the live view has no failed-supply fault (no such kind in FAULT_KINDS).
 
 format = 1
 id = "alu-308-redundant-24v-ups"
 version = 1
-status = "draft"
+status = "ready"
 title = "Redundant 24 V and the UPS"
 title_nl = "Redundante 24 V en de UPS"
 summary = "Turn one 24 V supply into a redundant one with a decoupling module, size N+1 from the load, and see a UPS as a load upstream and a source downstream."
@@ -25,6 +23,7 @@ topics = ["24 V", "redundancy", "ups", "power supply"]
 needs = []
 next = ["alu-308-generator-supply"]
 project = "@example:pump-station"
+finished = "finished.json"
 page = "Incoming supply and 24 V"
 
 [[step]]
@@ -99,10 +98,10 @@ id = "place-module"
 title = "Place the decoupling module"
 title_nl = "Plaats de ontkoppelmodule"
 text = """
-The redundancy module joins two 24 V inputs into one output and keeps one failing supply away from the other. Put it below the second supply, at the ring.
+The redundancy module joins two 24 V inputs into one output and keeps one failing supply away from the other. Put it under the two supplies, at the ring. There it wires nothing by itself.
 """
 text_nl = """
-De redundantiemodule voegt twee 24 V-ingangen samen tot één uitgang en houdt een falerende voeding weg van de andere. Zet hem onder de tweede voeding, bij de ring.
+De redundantiemodule voegt twee 24 V-ingangen samen tot één uitgang en houdt een falende voeding weg van de andere. Zet hem onder de twee voedingen, bij de ring. Daar bedraadt hij niets vanzelf.
 """
 how = [
   "Tap {key:tool.place}, type **red24**, press Enter, click on the ring and press {key:edit.escape} to put it down.",
@@ -110,28 +109,77 @@ how = [
 how_nl = [
   "Tik op {key:tool.place}, typ **red24**, druk op Enter, klik op de ring en druk op {key:edit.escape} om hem los te laten.",
 ]
-point = { at = { page = "1", x = 160, y = 156 } }
-note = [ { at = { page = "1", x = 160, y = 156 }, text = "Decoupling module", text_nl = "Ontkoppelmodule" } ]
+point = { at = { page = "1", x = 136, y = 164 } }
+note = [ { at = { page = "1", x = 136, y = 164 }, text = "Decoupling module", text_nl = "Ontkoppelmodule" } ]
 expect = { device = { symbol = "iec/supplies/redundancy_module" } }
-solve = [ { place = { symbol = "iec/supplies/redundancy_module", page = "1", x = 160, y = 156 } } ]
+solve = [ { place = { symbol = "iec/supplies/redundancy_module", page = "1", x = 136, y = 164 } } ]
+
+[[step]]
+id = "disconnect"
+title = "Take -G1 off the 24 V rail"
+title_nl = "Haal -G1 van de 24 V-rail"
+text = """
+The module has to sit between the supplies and the rail. Now **-G1** still feeds the **+24V** and **0V** marks directly. Delete those two short wires under it.
+"""
+text_nl = """
+De module moet tussen de voedingen en de rail zitten. Nu voedt **-G1** de markeringen **+24V** en **0V** nog direct. Verwijder die twee korte draden eronder.
+"""
+how = [
+  "Click the short wire under pin **L+** of **-G1**, then press {key:edit.delete}.",
+  "Click the short wire under pin **L-** and press {key:edit.delete} again.",
+]
+how_nl = [
+  "Klik op de korte draad onder pen **L+** van **-G1** en druk op {key:edit.delete}.",
+  "Klik op de korte draad onder pen **L-** en druk nogmaals op {key:edit.delete}.",
+]
+point = { area = { page = "1", x = 116, y = 140, w = 16, h = 10 } }
+expect = { all = [ { not = { potential = { wire = "-G1:L+", is = "+24V" } } }, { not = { potential = { wire = "-G1:L-", is = "0V" } } } ] }
+manual = "deleting a wire that ends on a feed mark has no script: a solve can only name a wire between two pins"
 
 [[step]]
 id = "wire-module"
 title = "Wire both supplies into the module"
 title_nl = "Bedraad beide voedingen in de module"
 text = """
-Each supply goes to its own pair of inputs, +IN1 and -IN1 for the first, +IN2 and -IN2 for the second. The output pair then feeds the 24 V rail. Never join the two supply outputs outside the module.
+Each supply gets its own pair of inputs: **-G1** goes to **+IN1** and **-IN1**, the second supply **-T1** to **+IN2** and **-IN2**. Never join the two supply outputs outside the module.
 """
 text_nl = """
-Elke voeding gaat naar zijn eigen paar ingangen, +IN1 en -IN1 voor de eerste, +IN2 en -IN2 voor de tweede. Het uitgangspaar voedt dan de 24 V-rail. Verbind de twee voedingsuitgangen nooit buiten de module.
+Elke voeding krijgt een eigen paar ingangen: **-G1** naar **+IN1** en **-IN1**, de tweede voeding **-T1** naar **+IN2** en **-IN2**. Verbind de twee voedingsuitgangen nooit buiten de module.
 """
 how = [
-  "Drag a wire from each supply output pin to its input pin of the module.",
+  "Drag from **-G1** pin **L+** to **+IN1** of the module, and from **L-** to **-IN1**.",
+  "Drag from **-T1** pin **L+** to **+IN2**, and from **L-** to **-IN2**.",
 ]
 how_nl = [
-  "Sleep een draad van elke uitgangspen van een voeding naar de ingangspen van de module.",
+  "Sleep van **-G1** pen **L+** naar **+IN1** van de module en van **L-** naar **-IN1**.",
+  "Sleep van **-T1** pen **L+** naar **+IN2** en van **L-** naar **-IN2**.",
 ]
-manual = "four wire drags whose tags are assigned when the parts are placed; no script wires them yet"
+point = { at = { device = "-G1", pin = "L+" } }
+expect = { all = [ { wire = { from = "-G1:L+", to = "-T2:+IN1" } }, { wire = { from = "-G1:L-", to = "-T2:-IN1" } }, { wire = { from = "-T1:L+", to = "-T2:+IN2" } }, { wire = { from = "-T1:L-", to = "-T2:-IN2" } } ] }
+manual = "four wire drags; the replay gate does not run the manual disconnect before them"
+
+[[step]]
+id = "wire-rail"
+title = "Feed the rail from the module"
+title_nl = "Voed de rail uit de module"
+text = """
+The module's output pair now feeds the 24 V rail. Move the two rail marks under it: put **+24V** straight below **+OUT** and **0V** straight below **-OUT**. Each connects by itself.
+"""
+text_nl = """
+Het uitgangspaar van de module voedt nu de 24 V-rail. Verplaats de twee railmarkeringen eronder: zet **+24V** recht onder **+OUT** en **0V** recht onder **-OUT**. Elk verbindt zichzelf.
+"""
+how = [
+  "Drag the **+24V** triangle from under **-G1** to just below pin **+OUT**, straight under it, and let go.",
+  "Drag the **0V** triangle to just below pin **-OUT** in the same way.",
+]
+how_nl = [
+  "Sleep het driehoekje **+24V** van onder **-G1** naar vlak onder pen **+OUT**, er recht onder, en laat los.",
+  "Sleep het driehoekje **0V** op dezelfde manier naar vlak onder pen **-OUT**.",
+]
+point = { at = { device = "-T2", pin = "+OUT" } }
+note = [ { at = { page = "1", x = 148, y = 196 }, text = "Rail marks here", text_nl = "Markeringen hier" } ]
+expect = { all = [ { potential = { wire = "-T2:+OUT", is = "+24V" } }, { potential = { wire = "-T2:-OUT", is = "0V" } } ] }
+manual = "moving a rail mark has no script: a solve cannot drag a feed"
 
 [[step]]
 id = "sizing"

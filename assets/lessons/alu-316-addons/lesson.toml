@@ -1,7 +1,7 @@
 format = 1
 id = "alu-316-addons"
 version = 1
-status = "early"
+status = "ready"
 title = "Add-ons: extend KoperCAD safely"
 title_nl = "Add-ons: breid KoperCAD veilig uit"
 summary = "Open the add-on manager, read what an add-on may do before it is installed, see why an unsigned file needs your explicit trust, and find where an add-on keeps its data in a project."
@@ -10,11 +10,12 @@ track = "data"
 paths = [{ id = "alu-316", order = 60 }]
 order = 60
 level = "advanced"
-minutes = 12
+minutes = 10
 topics = ["add-ons", "kcaddon", "sandbox", "permissions", "signing", "ALU-316"]
 needs = ["read-an-example"]
 next = ["alu-316-ask-claude"]
 project = "@blank"
+drawing = false
 
 [[step]]
 id = "intro"
@@ -54,20 +55,11 @@ id = "read-layout"
 title = "Read what the window offers"
 title_nl = "Lees wat het venster biedt"
 text = """
-With nothing installed the window says so and offers Install from file. Under Available is the catalogue: nothing is fetched until you press Refresh, so the manager sends nothing over the network on its own.
+With nothing installed the window says **No add-ons installed** and offers **Install from file...**. Under **Available** is the catalogue: nothing is fetched until you press **Refresh**, so opening the window sends nothing. Find the button and the list before you go on.
 """
 text_nl = """
-Als niets geïnstalleerd is, zegt het venster dat en biedt Install from file. Onder Available staat de catalogus: er wordt niets opgehaald tot je op Refresh drukt, dus de beheerder stuurt uit zichzelf niets over het netwerk.
+Zonder add-ons zegt het venster **No add-ons installed** en biedt het **Install from file...**. Onder **Available** staat de catalogus: er wordt niets opgehaald tot je op **Refresh** drukt, dus het venster openen verstuurt niets. Zoek de knop en de lijst voor je verdergaat.
 """
-how = [
-  "Find **Install from file...** and the list **Available**.",
-  "Press {ui:build_order.next} when you have found both.",
-]
-how_nl = [
-  "Zoek **Install from file...** en de lijst **Available**.",
-  "Druk op {ui:build_order.next} als je beide gevonden hebt.",
-]
-manual = "A looking step in a window that has no anchors yet (GAP: lesson anchors for the add-on manager)."
 
 [[step]]
 id = "predict-unsigned"
@@ -79,57 +71,39 @@ A colleague sends you a .kcaddon file. You choose it with Install from file. Wha
 text_nl = """
 Een collega stuurt je een .kcaddon-bestand. Je kiest het met Install from file. Wat doet het venster voordat op Install gedrukt kan worden?
 """
+how = [ "Choose one of the two answers on this card." ]
+how_nl = [ "Kies een van de twee antwoorden op deze kaart." ]
 expect = { predicted = true }
 pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
-options = ["Nothing: Install works at once", "It shows what the file asks to do and a warning that the signer is not known, and waits for the tick I trust this file"]
-options_nl = ["Niets: Install werkt meteen", "Het toont wat het bestand wil doen en een waarschuwing dat de ondertekenaar onbekend is, en wacht op het vinkje I trust this file"]
+options = ["It installs at once and shows what the add-on may do afterwards, so you can remove it if you then object to it", "It shows what the add-on asks to do and waits for your tick I trust this file"]
+options_nl = ["Hij installeert meteen en toont daarna pas wat de add-on mag, zodat je hem kunt verwijderen als je bezwaar hebt", "Hij toont wat de add-on vraagt en wacht op je vinkje I trust this file"]
 answer = 1
 why = "Before anything is installed you see the permissions the add-on asks for, whether it carries a program that runs in a sandbox, and its fingerprint. A file nobody you trust signed needs your own tick."
 why_nl = "Voordat iets wordt geïnstalleerd zie je de rechten die de add-on vraagt, of hij een programma bevat dat in een sandbox draait en zijn vingerafdruk. Een bestand dat niemand die je vertrouwt ondertekende, vraagt je eigen vinkje."
 
 [[step]]
 id = "inspect"
-title = "Inspect a file without installing it"
-title_nl = "Bekijk een bestand zonder het te installeren"
+title = "Check a file from the command line"
+title_nl = "Controleer een bestand vanaf de opdrachtregel"
 text = """
-The command line can read a package and say what installing it would do, and change nothing. It also checks the signature: the exit code is 0 only for a signed file.
+**kopercad-cli addons inspect file.kcaddon** says what installing would do and changes nothing. **addons verify** checks the signature: its exit code is 0 only for a file signed by a trusted key. **addons list** shows what is installed. You need no file to go on.
 """
 text_nl = """
-De opdrachtregel kan een pakket lezen en zeggen wat installeren zou doen, en verandert niets. Hij controleert ook de handtekening: de afsluitcode is alleen 0 voor een ondertekend bestand.
+**kopercad-cli addons inspect bestand.kcaddon** zegt wat installeren zou doen en verandert niets. **addons verify** controleert de handtekening: de afsluitcode is alleen 0 voor een bestand met een vertrouwde sleutel. **addons list** toont wat er staat. Je hebt geen bestand nodig.
 """
-how = [
-  "Open a terminal in the folder of the program.",
-  "Run **.\\kopercad-cli addons inspect your-file.kcaddon** with the path of a .kcaddon file you have, or **.\\kopercad-cli addons list** to see what is installed.",
-  "Read the answer and press {ui:build_order.next}.",
-]
-how_nl = [
-  "Open een terminal in de map van het programma.",
-  "Draai **.\\kopercad-cli addons inspect jouw-bestand.kcaddon** met het pad van een .kcaddon-bestand dat je hebt, of **.\\kopercad-cli addons list** om te zien wat geïnstalleerd is.",
-  "Lees het antwoord en druk op {ui:build_order.next}.",
-]
-manual = "A terminal is outside the program, and the learner may have no add-on file; list works without one."
 
 [[step]]
 id = "project-data"
-title = "Find where add-ons keep data in a project"
-title_nl = "Vind waar add-ons gegevens in een project bewaren"
+title = "Where add-ons keep data in a project"
+title_nl = "Waar add-ons gegevens in een project bewaren"
 text = """
-An add-on may store data in the project file. The window lists it under Data in this project, per add-on, with Remove data, and Undo brings it back. A project still opens when the add-on is gone.
+An add-on may store data in the project file. The window lists it under **Data in this project**, with **Remove...** and then **Remove data**; Undo brings it back. A new project has none, so the heading is missing here. A project still opens when the add-on is gone.
 """
 text_nl = """
-Een add-on mag gegevens in het projectbestand bewaren. Het venster toont ze onder Data in this project, per add-on, met Remove data, en Terugdraaien brengt ze terug. Een project opent nog als de add-on weg is.
+Een add-on mag gegevens in het project bewaren. Het venster toont ze onder **Data in this project**, met **Remove...** en dan **Remove data**; Terugdraaien brengt ze terug. Een nieuw project heeft er geen, dus de kop ontbreekt hier. Een project opent ook als de add-on weg is.
 """
-how = [
-  "Look for **Data in this project** in the manager. A new project has none, so the heading may be missing.",
-  "Press {ui:build_order.next}.",
-]
-how_nl = [
-  "Zoek **Data in this project** in de beheerder. Een nieuw project heeft geen gegevens, dus de kop kan ontbreken.",
-  "Druk op {ui:build_order.next}.",
-]
-manual = "A looking step in a window that has no anchors yet (GAP)."
 
 [[step]]
 id = "done"

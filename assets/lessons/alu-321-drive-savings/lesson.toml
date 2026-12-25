@@ -2,7 +2,7 @@
 format = 1
 id = "alu-321-drive-savings"
 version = 1
-status = "early"
+status = "ready"
 title = "What a drive saves on a pump"
 title_nl = "Wat een frequentieregelaar bespaart op een pomp"
 summary = "Use the cube law to see what slowing a pump saves, with the pump-station drives as the example, and why a real saving is smaller."
@@ -108,10 +108,10 @@ title_nl = "Typ het profiel in -M1"
 text = "A profile is written as hours@percent, one step after the other: 1000 hours at the plate power, 2000 hours at 70 %, 1000 hours at 50 %."
 text_nl = "Een profiel schrijf je als uren@procent, stap na stap: 1000 uur op het plaatvermogen, 2000 uur op 70 %, 1000 uur op 50 %."
 how = [
-  "Click the motor -M1 on page 2. In the Inspector, under Calculation inputs, type 1000@100, 2000@70, 1000@50 in the Load profile row and press Enter.",
+  "Click the motor -M1 on page 2. In the Inspector (its card is short on a small screen: open it large with the corners button in its header), open Calculation inputs, scroll to Load profile, type 1000@100, 2000@70, 1000@50 and press Enter.",
 ]
 how_nl = [
-  "Klik op de motor -M1 op pagina 2. Typ in de Inspector, onder Calculation inputs, 1000@100, 2000@70, 1000@50 in de rij Load profile en druk op Enter.",
+  "Klik op de motor -M1 op pagina 2. Open in de Inspector (de kaart is laag op een klein scherm: open haar groot met de hoekjesknop in de kop) Calculation inputs, scrol naar Load profile, typ 1000@100, 2000@70, 1000@50 en druk op Enter.",
 ]
 point = { at = { device = "-M1" } }
 expect = { field = { device = "-M1", name = "load_profile", equals = "1000@100, 2000@70, 1000@50" } }

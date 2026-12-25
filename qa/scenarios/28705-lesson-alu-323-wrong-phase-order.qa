@@ -1,6 +1,7 @@
 @title Lesson walk by real input: The motor that turns the wrong way (alu-323-wrong-phase-order)
 @area Learn
-# Started from `kopercad-cli lesson qa alu-323-wrong-phase-order`. "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it. Hand-finished (real presses, repairs, waits); not regenerated.
+# Started from `kopercad-cli lesson qa alu-323-wrong-phase-order`. Every step by real clicks and presses; dock positions are for 1366x768. Hand-finished; not regenerated.
+@sizes 1366x768
 key ctrl+k
 wait 4
 text "The motor that turns the wrong way"
@@ -50,6 +51,11 @@ wait 90
 note step 6 swap
 expect "Which two phases does the second contactor swap?"
 shot 06-swap-card
+key PageUp
+wait 16
+key PageUp
+wait 16
+shot 06-page
 try click_text "Live potentials"
 wait 6
 click_text "L1 and L3 change places"
@@ -75,15 +81,40 @@ shot 08-inputs-card
 wait 12
 shot 08-inputs-after
 check_layout
-# NOT BY REAL INPUT: the Electrical inputs drop-down has no scripted scroll; Do it for me runs the lesson solve (set_project_field).
-try click_text "Do it for me"
+key ctrl+k
+wait 4
+text "Electrical inputs"
+wait 6
+key Enter
+wait 16
+shot 08-inputs-window
+try scroll_text "Short-circuit current Ik (max)" -1200
+wait 12
+click 1214 577
+wait 12
+click_text "yes"
 wait 24
+shot 08-inputs-done
+wait 90
 note step 9 standards
 expect "Read the finding"
 shot 09-standards-card
+key ctrl+k
+wait 4
+text "Standards check"
+wait 6
+key Enter
+wait 16
+click 908 563
+wait 24
+click 1320 514
+wait 16
+try scroll_text "Edition: IEC 60204-1:2018" -500
+wait 10
+expect "7.8 Phase sequence protection"
+shot 09-standards-finding
+click 760 56
 wait 12
-shot 09-standards-after
-check_layout
 try click_text "Next"
 wait 24
 note step 10 report-back

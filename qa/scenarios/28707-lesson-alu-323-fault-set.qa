@@ -1,6 +1,7 @@
 @title Lesson walk by real input: Build a fault set for the starter (alu-323-fault-set)
 @area Learn
-# Started from `kopercad-cli lesson qa alu-323-fault-set`. "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it. Hand-finished (real presses, repairs, waits); not regenerated.
+# Every step by real clicks and presses (record, inject, repair, keep, run); card positions are for 1366x768. Hand-finished; not regenerated.
+@sizes 1366x768
 key ctrl+k
 wait 4
 text "Build a fault set for the starter"
@@ -13,6 +14,7 @@ shot 01-intro-card
 wait 12
 shot 01-intro-after
 check_layout
+wait 90
 try click_text "Next"
 wait 24
 note step 2 three
@@ -21,6 +23,7 @@ shot 02-three-card
 wait 12
 shot 02-three-after
 check_layout
+wait 90
 try click_text "Next"
 wait 24
 note step 3 live
@@ -45,115 +48,184 @@ shot 04-defects-after
 check_layout
 note step 5 rec-weld
 expect "Record: welded power contact"
-shot 05-rec-weld-card
-wait 12
-shot 05-rec-weld-after
-check_layout
+shot 05-card
+try scroll_text "Rehearsal of wiring" -900
+wait 10
+shot rec-scrolled1
+click 1089 638
+wait 24
+shot rec-on1
+key PageDown
+wait 16
+hold_device -S1
+wait 20
+shot 05-after
+wait 90
 try click_text "Next"
 wait 24
 note step 6 inject-weld
 expect "Put the welded power contact in"
-shot 06-inject-weld-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Do it for me"
-wait 25
-shot 06-inject-weld-after
-check_layout
+shot 06-card
+try scroll_text "Walk-throughs" 900
+wait 10
+shot 06-up
+click_anchor defects.kind
+wait 8
+click_text "Contact welded closed"
+wait 8
+click_anchor defects.device
+wait 8
+shot 06-dev
+click_text "=A1+CAB-K1"
+wait 8
+click_anchor defects.inject
+wait 16
+hold_device -S0
+wait 24
+shot 06-after
 wait 90
 note step 7 repair-weld
 expect "Repair the defect"
-shot 07-repair-weld-card
-note NOT BY REAL INPUT: the injector and the Repair rows of the Defects card sit below the fold of the squeezed card at 1366 and the replay defect is masked there
-try click_text "Do it for me"
-wait 25
-shot 07-repair-weld-after
-check_layout
+shot 07-card
+try scroll_text "Inject a defect" -130
+wait 10
+shot 07-scrolled
+click_anchor defects.repair
+wait 24
+shot 07-after
 wait 90
 note step 8 keep-weld
 expect "Stop and keep walk-through 1"
-shot 08-keep-weld-card
-wait 12
-shot 08-keep-weld-after
-check_layout
-note NOT BY REAL INPUT: the recording is not made here, so the step is skipped
-try click_text "Skip step"
-wait 24
+shot 08-card
+try scroll_text "In the plant now" -900
+wait 10
+shot keep-scrolled1
+click 1112 636
+wait 30
+shot keep-after1
+wait 90
 note step 9 rec-phase
 expect "Record: lost supply phase"
-shot 09-rec-phase-card
-wait 12
-shot 09-rec-phase-after
-check_layout
+hold_device -S0
+wait 20
+try scroll_text "Different from" -900
+wait 10
+shot rec2-before
+click 1089 603
+wait 24
+shot rec2-on
+hold_device -S1
+wait 20
+shot 09-after
+wait 90
 try click_text "Next"
 wait 24
 note step 10 inject-phase
 expect "Put the lost supply phase in"
-shot 10-inject-phase-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Do it for me"
-wait 25
-shot 10-inject-phase-after
-check_layout
+try scroll_text "Walk-throughs" 900
+wait 10
+click_anchor defects.kind
+wait 8
+shot 10-kinds
+click_text "Supply lost (phase, fuse)"
+wait 8
+click_anchor defects.supply
+wait 8
+shot 10-supply
+click_text "L2"
+wait 8
+click_anchor defects.inject
+wait 16
+shot 10-after
 wait 90
 note step 11 repair-phase
 expect "Repair the defect"
-shot 11-repair-phase-card
-note NOT BY REAL INPUT: the injector and the Repair rows of the Defects card sit below the fold of the squeezed card at 1366 and the replay defect is masked there
-try click_text "Do it for me"
-wait 25
-shot 11-repair-phase-after
-check_layout
+try scroll_text "Inject a defect" -130
+wait 10
+click_anchor defects.repair
+wait 24
+shot 11-after
 wait 90
 note step 12 keep-phase
 expect "Stop and keep walk-through 2"
-shot 12-keep-phase-card
-wait 12
-shot 12-keep-phase-after
-check_layout
-note NOT BY REAL INPUT: the recording is not made here, so the step is skipped
-try click_text "Skip step"
-wait 24
+try scroll_text "In the plant now" -900
+wait 10
+shot keep2-before
+click 1112 630
+wait 30
+shot keep2-after
+wait 90
 note step 13 rec-earth
 expect "Record: earth fault"
-shot 13-rec-earth-card
-wait 12
-shot 13-rec-earth-after
-check_layout
+hold_device -S0
+wait 20
+try scroll_text "Different from" -900
+wait 10
+shot rec3-before
+try scroll_text "Import" 60
+wait 10
+shot rec3-scroll
+click 1089 634
+wait 24
+shot rec3-on
+hold_device -S1
+wait 20
+wait 90
 try click_text "Next"
 wait 24
 note step 14 inject-earth
 expect "Put the earth fault in"
-shot 14-inject-earth-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Do it for me"
-wait 25
-shot 14-inject-earth-after
-check_layout
+try scroll_text "Walk-throughs" 900
+wait 10
+click 1351 492
+wait 16
+shot 14-large
+click_anchor defects.kind
+wait 8
+text "Earth"
+wait 6
+click_text "Earth fault at a pin"
+wait 8
+click_anchor defects.pin_device
+wait 8
+shot 14-devs
+click 830 440
+wait 8
+click_anchor defects.pin
+wait 8
+shot 14-pins
+click_text "13"
+wait 8
+click_anchor defects.inject
+wait 16
+shot 14-after
 wait 90
 note step 15 repair-earth
 expect "Repair the defect"
-shot 15-repair-earth-card
-note NOT BY REAL INPUT: the injector and the Repair rows of the Defects card sit below the fold of the squeezed card at 1366 and the replay defect is masked there
-try click_text "Do it for me"
-wait 25
-shot 15-repair-earth-after
-check_layout
+shot 15-large
+click_anchor defects.repair
+wait 16
+shot 15-one
+try click_anchor defects.repair
+wait 24
+shot 15-two
 wait 90
 note step 16 keep-earth
 expect "Stop and keep walk-through 3"
-shot 16-keep-earth-card
-wait 12
-shot 16-keep-earth-after
-check_layout
-note NOT BY REAL INPUT: the recording is not made here, so the step is skipped
-try click_text "Skip step"
-wait 24
+shot 16-large
+click 780 505
+wait 30
+shot 16-after
+wait 90
 note step 17 run
 expect "Run the whole set"
-shot 17-run-card
+shot 17-card
+click 755 538
+wait 30
+shot 17-run1
+try scroll_text "Recording 2" -500
 wait 12
-shot 17-run-after
-check_layout
+shot 17-run1-report
 try click_text "Next"
 wait 24
 note step 18 rule
