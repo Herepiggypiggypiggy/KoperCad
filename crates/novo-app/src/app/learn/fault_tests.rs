@@ -424,3 +424,116 @@ fn faults_dropped_for_another_project_tick_no_repair_step() {
     assert_eq!(run.phase(), novo_learn::Phase::Active);
     assert_eq!(step(&d), "second");
 }
+
+/// A conductor the person breaks is marked on the drawing; a lesson's hidden one is not.
+#[test]
+fn only_your_own_broken_conductor_is_marked_on_the_drawing() {
+    let (_dir, mut d) = drive();
+    open_at(&mut d, "alu-305-analog-loop", "break");
+    let ctx = d.ctx.clone();
+    d.app
+        .solve_op(
+            &ctx,
+            &op(r#"{"fault": {"defect": "conductor_open", "at": "-B6:+"}}"#),
+        )
+        .unwrap()
+        .unwrap();
+    d.frame();
+    assert_eq!(d.app.wb.live.defects.count(), 1);
+    assert!(d.app.wb.live.defects.visible_breaks().is_empty(), "planted");
+    d.app.wb.live.defects.repair_all();
+    d.app
+        .wb
+        .live
+        .defects
+        .inject(novo_sim::inject::Defect::ConductorOpen {
+            at: "-B6:+".to_owned(),
+        });
+    assert_eq!(d.app.wb.live.defects.visible_breaks(), ["-B6:+"]);
+}
+
+/// A hidden earth fault trips the breaker without the message saying why (B7-80).
+#[test]
+fn a_trip_from_a_hidden_fault_does_not_name_its_cause() {
+    let (_dir, mut d) = drive();
+    open_at(&mut d, "alu-323-earth-fault", "try");
+    for _ in 0..30 {
+        d.frame();
+    }
+    let said: Vec<&str> = d.app.messages.iter().map(|m| m.text.as_str()).collect();
+    assert!(said.iter().any(|t| t.ends_with("tripped")), "{said:?}");
+    assert!(
+        !said.iter().any(|t| t.contains("short circuit")),
+        "{said:?}"
+    );
+}
+
+/// No way of putting the live view away repairs a lesson's fault, in any fault lesson
+/// (build 8 walk: Close on the Live card ticked "Repair it").
+#[test]
+fn closing_the_live_view_repairs_no_lesson_fault() {
+    let ids: Vec<String> = {
+        let (_dir, d) = drive();
+        d.app
+            .learn
+            .catalog
+            .entries
+            .iter()
+            .filter(|e| e.lesson.steps.iter().any(|s| !s.plant.is_empty()))
+            .map(|e| e.lesson.id.clone())
+            .collect()
+    };
+    assert!(ids.iter().any(|id| id == "first-fault"), "{ids:?}");
+    for id in ids {
+        let (_dir, mut d) = drive();
+        d.app.start_lesson(&id);
+        d.frame();
+        d.frame();
+        let ctx = d.ctx.clone();
+        for _ in 0..40 {
+            if d.app.wb.live.defects.count() > 0 {
+                break;
+            }
+            d.app.learn_skip(&ctx);
+            d.frame();
+            d.frame();
+        }
+        let faults = d.app.wb.live.defects.count();
+        assert!(faults > 0, "{id} planted nothing");
+        let at = step(&d);
+        let settle = |d: &mut Drive| {
+            for _ in 0..4 {
+                d.frame();
+            }
+        };
+        if !d.app.wb.live.on {
+            d.app.toggle_live();
+            settle(&mut d);
+        }
+        // Shift+L off and on.
+        d.app.toggle_live();
+        settle(&mut d);
+        d.app.toggle_live();
+        settle(&mut d);
+        // The card's Close button and Escape end in these two.
+        d.app.wb.live.leave();
+        settle(&mut d);
+        d.app.toggle_live();
+        d.app.wb.live.escape();
+        settle(&mut d);
+        // Another simulation, and another workspace and back.
+        for command in ["simulate.motor-start", "view.protection", "heat.simulate"] {
+            d.app.toggle_live();
+            d.app.run_command(&ctx, command, None);
+            settle(&mut d);
+        }
+        d.app
+            .switch_workspace(crate::app::workspace::Workspace::Reports);
+        settle(&mut d);
+        d.app
+            .switch_workspace(crate::app::workspace::Workspace::Schematic);
+        settle(&mut d);
+        assert_eq!(d.app.wb.live.defects.count(), faults, "{id}");
+        assert_eq!(step(&d), at, "{id}: a step ticked by itself");
+    }
+}

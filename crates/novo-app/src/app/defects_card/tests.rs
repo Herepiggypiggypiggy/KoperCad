@@ -439,14 +439,14 @@ fn a_hidden_fault_is_repaired_by_naming_its_device_not_by_a_blanket_repair() {
     spec.at = None;
     d.plant(&project, &spec).unwrap();
     assert!(d.any_masked());
-    assert!(d.hidden_on(&project, "-K1").is_none(), "a healthy device");
-    assert!(d.hidden_on(&project, "nonsense").is_none());
-    let hit = d.hidden_on(&project, "=CNV+CAB-K2").cloned();
+    assert!(d.hidden_all(&project, "-K1").is_empty(), "a healthy device");
+    assert!(d.hidden_all(&project, "nonsense").is_empty());
+    let hit = d.hidden_all(&project, "=CNV+CAB-K2").pop();
     assert!(hit.is_some(), "the faulty device, by its full tag");
     // A tag typed without its dash is the same device; another device's ending is not.
-    assert!(d.hidden_on(&project, "K2").is_some(), "K2 means -K2");
-    assert!(d.hidden_on(&project, "K1").is_none(), "K1 is healthy");
-    assert!(d.hidden_on(&project, "2").is_none(), "a number is no tag");
+    assert!(!d.hidden_all(&project, "K2").is_empty(), "K2 means -K2");
+    assert!(d.hidden_all(&project, "K1").is_empty(), "K1 is healthy");
+    assert!(d.hidden_all(&project, "2").is_empty(), "a number is no tag");
     d.repair(&hit.unwrap());
     assert!(d.summary().is_none());
 }
@@ -467,8 +467,8 @@ fn a_hidden_conductor_fault_is_repaired_by_naming_the_device_of_its_pin() {
     spec.at = Some("-K2:A1".into());
     d.plant(&project, &spec).unwrap();
     assert!(d.any_masked());
-    assert!(d.hidden_on(&project, "-K1").is_none(), "a healthy device");
-    let hit = d.hidden_on(&project, "=CNV+CAB-K2").cloned();
+    assert!(d.hidden_all(&project, "-K1").is_empty(), "a healthy device");
+    let hit = d.hidden_all(&project, "=CNV+CAB-K2").pop();
     assert!(hit.is_some(), "the device that owns the open pin");
     d.repair(&hit.unwrap());
     assert!(d.summary().is_none());
@@ -507,6 +507,26 @@ fn keeping_a_recording_ticks_the_stop_and_keep_step() {
     assert!(done(&lv), "keeping the recording ticks the step");
 }
 
+/// R2B53-1: crossed cores at a motor turn it the other way and nothing trips; the repair puts it
+/// right.
+#[test]
+fn swapped_phases_reverse_the_motor_until_repaired() {
+    use novo_sim::Direction;
+    let (doc, mut live) = starter();
+    let direction = |run: MotorRun| match run {
+        MotorRun::Running { direction, .. } => direction,
+        other => panic!("not running: {other:?}"),
+    };
+    start(&mut live, &doc);
+    assert_eq!(direction(motor(&mut live, &doc)), Direction::Forward);
+    let kind = DefectKind::PhasesSwapped;
+    let motors = novo_sim::inject::devices_for(doc.project(), kind.target());
+    live.defects.inject(kind.build(&motors[0], ""));
+    assert_eq!(direction(motor(&mut live, &doc)), Direction::Reverse);
+    live.defects.repair_all();
+    assert_eq!(direction(motor(&mut live, &doc)), Direction::Forward);
+}
+
 #[test]
 fn injecting_and_repairing_do_not_move_the_walk_throughs_part() {
     let mut lv = crate::app::lesson::verify_cables_tests::Lv::start("alu-323-fault-set");
@@ -530,4 +550,32 @@ fn injecting_and_repairing_do_not_move_the_walk_throughs_part() {
     lv.d.app.wb.live.defects.repair(&weld);
     lv.frames(4);
     assert_eq!(lv.d.app.wb.live.defects.walk_top, injected);
+}
+
+#[test]
+fn replacing_a_device_clears_every_welded_pole_at_once() {
+    let spec = novo_examples::registry::registry()
+        .into_iter()
+        .find(|s| s.id == "conveyor-line")
+        .expect("the example is registered");
+    let mut doc = Document::new(novo_core::Project::new(""));
+    (spec.build)(&mut doc).expect("the example builds");
+    let project = doc.project().clone();
+    let mut d = super::DefectsLive::default();
+    let mut fault = lesson_fault();
+    fault.defect = "contact_welded".into();
+    fault.device = Some("-K2".into());
+    fault.at = None;
+    for pin in ["1", "3", "5"] {
+        fault.pin = Some(pin.into());
+        d.plant(&project, &fault).unwrap();
+    }
+    assert_eq!(d.hidden_counts(), (1, 1), "one device to find");
+    let hits = d.hidden_all(&project, "-K2");
+    assert_eq!(hits.len(), 3, "one device, three poles");
+    for hit in &hits {
+        d.repair(hit);
+    }
+    assert_eq!(d.hidden_counts(), (0, 1));
+    assert!(d.summary().is_none());
 }

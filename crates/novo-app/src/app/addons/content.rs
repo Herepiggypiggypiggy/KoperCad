@@ -310,6 +310,12 @@ impl NovoApp {
                 self.new_crane_configured(options, &inputs);
             }
             "generate.crane_duty_check" => self.run_crane_duty_check(&get),
+            "generate.crane_cable_run" => self.run_crane_cable_run(&get),
+            "generate.crane_brake_cycle" => self.run_crane_brake_cycle(&get),
+            "generate.crane_inspection_book" => self.run_crane_inspection_book(&get),
+            "generate.crane_load_spectrum" => self.run_crane_load_spectrum(&get),
+            "generate.crane_runway_clearance" => self.run_crane_runway_clearance(&get),
+            "generate.crane_anti_collision" => self.run_crane_anti_collision(&get),
             "generate.crane_handover" => self.run_crane_handover(&get),
             "generate.pump_station" => self.run_pump_station(&get),
             "generate.ventilation_unit" => {
@@ -330,7 +336,9 @@ impl NovoApp {
             }
             "generate.plc_station" => self.run_plc_station(&get),
             "generate.plc_analog_loops" => self.run_plc_analog_loops(&get),
+            "generate.plc_instruments" => self.run_plc_instruments(&get),
             "generate.plc_power_check" => self.run_plc_power_check(&get),
+            "generate.mcc_lineup_rebalance" => self.run_mcc_lineup_rebalance(),
             "generate.plc_bus_check" => self.run_plc_bus_check(&get),
             "generate.mcc_lineup_documents" => self.run_mcc_lineup_documents(),
             "generate.pump_station_documents" => self.run_pump_station_documents(),
@@ -595,7 +603,7 @@ Create the board with the board wizard of the Building kit.",
     /// The PLC kit's analog loop wizard: the loop table becomes a drawn project through
     /// `novo_examples::analog::AnalogProject`, and its budget is shown and kept with the project.
     fn run_plc_analog_loops(&mut self, get: &dyn Fn(&str) -> Value) {
-        use novo_examples::analog::{AnalogCard, AnalogProject, Isolator, LoopSpec, Setup};
+        use novo_examples::analog::{AnalogProject, LoopSpec};
         let number = |v: &Value| {
             v.as_f64()
                 .or_else(|| v.as_str().and_then(|s| s.trim().parse().ok()))
@@ -640,45 +648,111 @@ Create the board with the board wizard of the Building kit.",
                 },
             });
         }
-        let defaults = Setup::default();
         let project = AnalogProject {
             short_circuit_ka: get("short_circuit_ka").as_f64().unwrap_or(10.0),
-            setup: Setup {
-                card: get("card")
-                    .as_str()
-                    .and_then(AnalogCard::from_word)
-                    .unwrap_or(defaults.card),
-                isolator: get("isolator")
-                    .as_str()
-                    .and_then(Isolator::from_word)
-                    .unwrap_or(defaults.isolator),
-                supply_v: get("supply_v").as_f64().unwrap_or(defaults.supply_v),
-                tolerance_pct: get("tolerance_pct")
-                    .as_f64()
-                    .unwrap_or(defaults.tolerance_pct),
-                ambient_c: get("ambient_c").as_f64().unwrap_or(defaults.ambient_c),
-                tx_min_v: get("tx_min_v").as_f64().unwrap_or(defaults.tx_min_v),
-                loop_max_ma: get("loop_max_ma").as_f64().unwrap_or(defaults.loop_max_ma),
-                wire_break_ma: get("wire_break_ma")
-                    .as_f64()
-                    .unwrap_or(defaults.wire_break_ma),
-                sensor_error_k: get("sensor_error_k")
-                    .as_f64()
-                    .unwrap_or(defaults.sensor_error_k),
-                rtd_mismatch_pct: get("rtd_mismatch_pct")
-                    .as_f64()
-                    .unwrap_or(defaults.rtd_mismatch_pct),
-                tc_reference: match get("tc_reference").as_str() {
-                    Some("external") => novo_examples::analog::TcReference::ExternalRtd,
-                    _ => defaults.tc_reference,
-                },
-                shield_both_ends: get("shield").as_str() == Some("both_ends"),
-                ..defaults
-            },
+            setup: analog_setup(get),
             loops,
             ..AnalogProject::default()
         };
         self.new_plc_analog_loops(&project);
+    }
+
+    /// The PLC kit's instrument list: list pages, a data sheet per instrument and the loop
+    /// diagrams, with the loop budgets and a CSV of the list in the window.
+    fn run_plc_instruments(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_examples::analog::{Instrument, InstrumentList, LoopSpec, Measured};
+        let number = |v: &Value| {
+            v.as_f64()
+                .or_else(|| v.as_str().and_then(|s| s.trim().parse().ok()))
+        };
+        let parts = get("parts");
+        let mut instruments = Vec::new();
+        for (i, row) in get("instruments")
+            .as_array()
+            .into_iter()
+            .flatten()
+            .enumerate()
+        {
+            let text = |k: &str| row.get(k).and_then(Value::as_str).unwrap_or("").trim();
+            let given = |k: &str| row.get(k).and_then(number);
+            let pick = |k: &str, d: &'static str| match text(k) {
+                "" => d,
+                w => w,
+            };
+            let tag = match text("tag") {
+                "" => format!("B{}", i + 1),
+                t => t.to_owned(),
+            };
+            let measured = Measured::from_word(pick("measured", "other"));
+            let words = LoopSpec::words(pick("signal", "ma"), pick("wiring", "2"));
+            let (Some(measured), Some((signal, wiring))) = (measured, words) else {
+                self.message(
+                    Level::Error,
+                    format!(
+                        "The instruments could not be drawn: {tag} has a measured value, signal or wire count that is not known"
+                    ),
+                );
+                return;
+            };
+            let part = parts
+                .as_array()
+                .into_iter()
+                .flatten()
+                .find(|p| p.get("tag").and_then(Value::as_str).map(str::trim) == Some(&tag));
+            let part_text = |k: &str| {
+                part.and_then(|p| p.get(k))
+                    .and_then(Value::as_str)
+                    .unwrap_or("")
+                    .trim()
+                    .to_owned()
+            };
+            let part_figure = |k: &str| {
+                part.and_then(|p| p.get(k))
+                    .and_then(number)
+                    .filter(|v| *v > 0.0)
+            };
+            instruments.push(Instrument {
+                spec: LoopSpec {
+                    name: String::new(),
+                    signal,
+                    wiring,
+                    isolated: row
+                        .get("isolated")
+                        .and_then(Value::as_bool)
+                        .unwrap_or(false),
+                    length_m: given("length_m").unwrap_or(50.0),
+                    mm2: given("mm2").unwrap_or(0.75),
+                    low: given("low").unwrap_or(0.0),
+                    high: given("high").unwrap_or(100.0),
+                    unit: pick("unit", "%").to_owned(),
+                },
+                service: text("service").to_owned(),
+                measured,
+                maker: part_text("maker"),
+                model: part_text("model"),
+                source: part_text("source"),
+                // A blank or zero cell is no figure.
+                accuracy_pct: part_figure("accuracy_pct"),
+                tx_min_v: part_figure("tx_min_v"),
+                tag,
+            });
+        }
+        for p in parts.as_array().into_iter().flatten() {
+            let tag = p.get("tag").and_then(Value::as_str).unwrap_or("").trim();
+            if !tag.is_empty() && !instruments.iter().any(|i| i.tag == tag) {
+                self.message(
+                    Level::Warning,
+                    format!("Parts: no instrument is tagged {tag}, so that row is not used"),
+                );
+            }
+        }
+        let list = InstrumentList {
+            short_circuit_ka: get("short_circuit_ka").as_f64().unwrap_or(10.0),
+            setup: analog_setup(get),
+            instruments,
+            ..InstrumentList::default()
+        };
+        self.new_plc_instruments(&list);
     }
 
     /// The PLC kit's fieldbus line check of a device list: segments, addresses and limits. It
@@ -772,11 +846,26 @@ Create the board with the board wizard of the Building kit.",
         };
         let (open, params) = super::wizard_window::draw(ctx, &mut window);
         if let Some(params) = params {
-            let generator = window.wizard.generator.clone();
-            self.run_generator(&generator, &params, &window.template_name);
+            self.submit_wizard(window, &params);
             return;
         }
         if open {
+            self.wb.addons.wizard = Some(window);
+        }
+    }
+
+    /// Runs the wizard's generator. A wizard whose answers are refused stays open with every
+    /// answer as typed, says why and marks the rows the reason names.
+    pub(super) fn submit_wizard(
+        &mut self,
+        mut window: super::wizard_window::WizardWindow,
+        params: &BTreeMap<String, Value>,
+    ) {
+        let generator = window.wizard.generator.clone();
+        self.wb.addons.refusal = None;
+        self.run_generator(&generator, params, &window.template_name);
+        if let Some(why) = self.wb.addons.refusal.take() {
+            window.refused = Some(why);
             self.wb.addons.wizard = Some(window);
         }
     }
@@ -1161,6 +1250,56 @@ fn table_cell(
     }
 }
 
+/// Where the reason a wizard was refused is kept while the window is drawn.
+pub(super) fn refusal_id() -> egui::Id {
+    egui::Id::new("wizard_refusal")
+}
+
+/// Whether `why` names `row`: by its first text cell, or by its number when it has none.
+pub(super) fn row_is_named(
+    why: &str,
+    columns: &[novo_addons::kit_content::wizard::ColumnDecl],
+    n: usize,
+    row: &Value,
+) -> bool {
+    use novo_addons::kit_content::wizard::ColumnType;
+    let name = columns
+        .iter()
+        .find(|c| c.kind == ColumnType::Text)
+        .and_then(|c| row.get(&c.id))
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|s| !s.is_empty());
+    // a row left without a name is called by its number, such as "Loop 3" or "B3"
+    let fallbacks = [
+        format!("Loop {}", n + 1),
+        format!("B{}", n + 1),
+        format!("row {}", n + 1),
+    ];
+    let names: Vec<&str> = match name {
+        Some(name) => vec![name],
+        None => fallbacks.iter().map(String::as_str).collect(),
+    };
+    let free = |c: Option<char>| !c.is_some_and(char::is_alphanumeric);
+    names.iter().any(|name| {
+        why.match_indices(name).any(|(at, found)| {
+            free(why[..at].chars().next_back()) && free(why[at + found.len()..].chars().next())
+        })
+    })
+}
+
+fn bad_row_mark(
+    ui: &mut egui::Ui,
+    columns: &[novo_addons::kit_content::wizard::ColumnDecl],
+    n: usize,
+    row: &Value,
+) {
+    let why: Option<String> = ui.data(|d| d.get_temp(refusal_id()));
+    if why.is_some_and(|why| row_is_named(&why, columns, n, row)) {
+        ui.colored_label(crate::theme::ui_palette().error, "Check this row");
+    }
+}
+
 fn table_field(ui: &mut egui::Ui, f: &FieldDecl, value: &mut Value) {
     let mut rows = value.as_array().cloned().unwrap_or_default();
     let max = f.max_rows.unwrap_or(32);
@@ -1176,6 +1315,7 @@ fn table_field(ui: &mut egui::Ui, f: &FieldDecl, value: &mut Value) {
                     if widgets::ghost_button(ui, "Remove").clicked() {
                         remove = Some(n);
                     }
+                    bad_row_mark(ui, &f.columns, n, row);
                 });
                 // Cells go left to right and start a new line when the next one would pass the panel edge
                 // (a wrapped layout decides per widget, so it cut cells off).
@@ -1223,6 +1363,7 @@ fn table_field(ui: &mut egui::Ui, f: &FieldDecl, value: &mut Value) {
                 if widgets::ghost_button(ui, "Remove").clicked() {
                     remove = Some(n);
                 }
+                bad_row_mark(ui, &f.columns, n, row);
                 ui.end_row();
             }
         });
@@ -1390,6 +1531,158 @@ Type the answers instead, or create the crane with the Crane kit configurator.",
         }
     }
 
+    /// The crane kit's cable reel and festoon check: cable length and voltage drop of one run, from
+    /// the typed answers. Shows the report; keeps nothing in a project.
+    fn run_crane_cable_run(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_drive::sizing::cable_run::{CableRunInputs, Carrier, check_cable_run_default};
+        use novo_drive::sizing::drive_design::RuleSet;
+        let num = |key: &str| get(key).as_f64().unwrap_or(0.0);
+        let inputs = CableRunInputs {
+            carrier: if get("carrier").as_str() == Some("reel") {
+                Carrier::Reel
+            } else {
+                Carrier::Festoon
+            },
+            travel_m: num("travel_m"),
+            fixed_m: num("fixed_m"),
+            current_a: num("current_a"),
+            starting_a: num("starting_a"),
+            section_mm2: num("section_mm2"),
+        };
+        match check_cable_run_default(&inputs) {
+            Ok(check) => {
+                self.wb.addons.sizing_title = Some("Cable reel and festoon check");
+                self.wb.addons.sizing_report = Some(check.report(&inputs, &RuleSet::default()));
+            }
+            Err(e) => self.message(Level::Error, format!("The cable check could not run: {e}")),
+        }
+    }
+
+    /// The crane kit's brake heat check over a working cycle, from the typed answers.
+    fn run_crane_brake_cycle(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_drive::sizing::brake_cycle::{BrakeCycleInputs, check_brake_cycle};
+        let num = |key: &str| get(key).as_f64().unwrap_or(0.0);
+        let inputs = BrakeCycleInputs {
+            load_kg: num("load_kg"),
+            speed_m_s: num("speed_m_s"),
+            rotor_inertia_kg_m2: num("rotor_inertia_kg_m2"),
+            shaft_rpm: num("shaft_rpm"),
+            stop_distance_m: num("stop_distance_m"),
+            lowering_share: num("lowering_share"),
+            stops_per_hour: num("stops_per_hour"),
+            brake_mass_kg: num("brake_mass_kg"),
+            rating_w: num("rating_w"),
+        };
+        match check_brake_cycle(&inputs) {
+            Ok(check) => {
+                self.wb.addons.sizing_title = Some("Brake heat check");
+                self.wb.addons.sizing_report = Some(check.report(&inputs));
+            }
+            Err(e) => self.message(Level::Error, format!("The brake check could not run: {e}")),
+        }
+    }
+
+    /// The crane kit's inspection book, from the typed rows. Shows the report; keeps nothing.
+    fn run_crane_inspection_book(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_drive::sizing::inspection_book::{Entry, inspection_book, report};
+        let text = |row: &Value, key: &str| {
+            row.get(key)
+                .and_then(Value::as_str)
+                .unwrap_or_default()
+                .trim()
+                .to_owned()
+        };
+        let number = |row: &Value, key: &str| row.get(key).and_then(Value::as_f64);
+        let entries: Vec<Entry> = get("rows")
+            .as_array()
+            .map(|rows| {
+                rows.iter()
+                    .filter(|r| !text(r, "part").is_empty())
+                    .map(|r| Entry {
+                        part: text(r, "part"),
+                        interval_days: number(r, "interval").unwrap_or(0.0),
+                        days_since: number(r, "since"),
+                        note: text(r, "note"),
+                    })
+                    .collect()
+            })
+            .unwrap_or_default();
+        let lines = inspection_book(&entries, get("warn_days").as_f64().unwrap_or(30.0));
+        self.wb.addons.sizing_title = Some("Inspection book");
+        self.wb.addons.sizing_report = Some(report(&lines));
+    }
+
+    /// The crane kit's load spectrum sheet, from the typed lifts. Shows the report; keeps nothing.
+    fn run_crane_load_spectrum(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_drive::sizing::load_spectrum::{Lift, load_spectrum};
+        let lifts: Vec<Lift> = get("rows")
+            .as_array()
+            .map(|rows| {
+                rows.iter()
+                    .map(|r| Lift {
+                        load_kg: r.get("load").and_then(Value::as_f64).unwrap_or(0.0),
+                        count: r.get("count").and_then(Value::as_f64).unwrap_or(0.0),
+                    })
+                    .collect()
+            })
+            .unwrap_or_default();
+        match load_spectrum(get("rated_kg").as_f64().unwrap_or(0.0), &lifts) {
+            Ok(sheet) => {
+                self.wb.addons.sizing_title = Some("Load spectrum sheet");
+                self.wb.addons.sizing_report = Some(sheet.report());
+            }
+            Err(e) => self.message(
+                Level::Error,
+                format!("The load spectrum sheet could not be made: {e}"),
+            ),
+        }
+    }
+
+    /// The crane kit's runway end clearance check, from the typed answers.
+    fn run_crane_runway_clearance(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_drive::sizing::runway_clearance::{ClearanceInputs, check_clearance};
+        let num = |key: &str| get(key).as_f64().unwrap_or(0.0);
+        let inputs = ClearanceInputs {
+            speed_m_s: num("speed_m_s"),
+            delay_s: num("delay_s"),
+            deceleration_m_s2: num("deceleration_m_s2"),
+            limit_to_stop_m: num("limit_to_stop_m"),
+            buffer_stroke_m: num("buffer_stroke_m"),
+        };
+        match check_clearance(&inputs) {
+            Ok(check) => {
+                self.wb.addons.sizing_title = Some("Runway end clearance");
+                self.wb.addons.sizing_report = Some(check.report(&inputs));
+            }
+            Err(e) => self.message(
+                Level::Error,
+                format!("The clearance check could not run: {e}"),
+            ),
+        }
+    }
+
+    /// The crane kit's anti-collision distance check of two cranes, from the typed answers.
+    fn run_crane_anti_collision(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_drive::sizing::anti_collision::{CraneApproach, check_anti_collision};
+        let num = |key: &str| get(key).as_f64().unwrap_or(0.0);
+        let crane = |n: u8| CraneApproach {
+            speed_m_s: num(&format!("speed{n}_m_s")),
+            delay_s: num(&format!("delay{n}_s")),
+            deceleration_m_s2: num(&format!("decel{n}_m_s2")),
+        };
+        let gap = num("sensor_distance_m");
+        match check_anti_collision(&crane(1), &crane(2), gap) {
+            Ok(check) => {
+                self.wb.addons.sizing_title = Some("Anti-collision distance");
+                self.wb.addons.sizing_report = Some(check.report(gap));
+            }
+            Err(e) => self.message(
+                Level::Error,
+                format!("The distance check could not run: {e}"),
+            ),
+        }
+    }
+
     /// The crane kit's handover documents (data sheet, test and inspection checklist, class
     /// table) of the open crane project, from the answers the configurator keeps. Shows them and
     /// keeps the text as the property `crane.handover.report`.
@@ -1475,4 +1768,35 @@ pub(in crate::app) fn conveyor_section_input(
         start_delay_s: 3.0,
     };
     (row, input)
+}
+
+/// The settings the analog loop and instrument list wizards share.
+fn analog_setup(get: &dyn Fn(&str) -> Value) -> novo_examples::analog::Setup {
+    use novo_examples::analog::{AnalogCard, Isolator, Setup, TcReference};
+    let defaults = Setup::default();
+    let number = |k: &str, d: f64| get(k).as_f64().unwrap_or(d);
+    Setup {
+        card: get("card")
+            .as_str()
+            .and_then(AnalogCard::from_word)
+            .unwrap_or(defaults.card),
+        isolator: get("isolator")
+            .as_str()
+            .and_then(Isolator::from_word)
+            .unwrap_or(defaults.isolator),
+        supply_v: number("supply_v", defaults.supply_v),
+        tolerance_pct: number("tolerance_pct", defaults.tolerance_pct),
+        ambient_c: number("ambient_c", defaults.ambient_c),
+        tx_min_v: number("tx_min_v", defaults.tx_min_v),
+        loop_max_ma: number("loop_max_ma", defaults.loop_max_ma),
+        wire_break_ma: number("wire_break_ma", defaults.wire_break_ma),
+        sensor_error_k: number("sensor_error_k", defaults.sensor_error_k),
+        rtd_mismatch_pct: number("rtd_mismatch_pct", defaults.rtd_mismatch_pct),
+        tc_reference: match get("tc_reference").as_str() {
+            Some("external") => TcReference::ExternalRtd,
+            _ => defaults.tc_reference,
+        },
+        shield_both_ends: get("shield").as_str() == Some("both_ends"),
+        ..defaults
+    }
 }
