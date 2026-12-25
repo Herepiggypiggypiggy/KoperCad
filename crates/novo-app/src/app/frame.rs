@@ -442,6 +442,7 @@ impl NovoApp {
         self.another_contact_window(&ctx);
         self.connect_row_window(&ctx);
         self.supply_each_window(&ctx);
+        self.wire_terminals_window(&ctx);
         self.parallel_contact_window(&ctx);
         self.swap_symbol_window(&ctx);
         self.drawing_check_window(&ctx);

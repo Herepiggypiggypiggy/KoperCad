@@ -533,6 +533,7 @@ pub const TABLE: &[Presentation] = &[
         p(icons::ARROW_SQUARE_OUT),
         "Move to page",
     ),
+    row("wire.terminals", p(icons::PLUGS), "Terminals in wires"),
     row("wire.supply", p(icons::LIGHTNING), "Supply at each"),
     row("wire.row", p(icons::LINE_SEGMENTS), "Connect in a row"),
     row("wire.list", p(icons::CLIPBOARD_TEXT), "Connect from list"),

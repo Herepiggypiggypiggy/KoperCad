@@ -51,5 +51,6 @@ pub mod swap_ends;
 pub mod take_out;
 pub mod taps;
 pub mod tidy_page;
+pub mod wire_terminals;
 
 pub use catalog::Catalog;
