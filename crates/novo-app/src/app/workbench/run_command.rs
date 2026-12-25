@@ -267,6 +267,7 @@ impl NovoApp {
             "edit.circuit_left" => self.exchange_circuit(false),
             "edit.circuit_right" => self.exchange_circuit(true),
             "edit.parallel" => self.open_parallel_contact(argument),
+            "wire.swap_ends" => self.swap_connections(),
             "edit.contact" => self.open_another_contact(argument),
             "edit.select_like" => self.open_select_like(argument),
             "edit.arrange" => self.open_arrange(argument),

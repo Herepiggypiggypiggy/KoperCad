@@ -164,6 +164,11 @@ pub(super) const ENTRIES: &[Aliases] = &[
         &["elke pagina", "alle pagina's", "algemene opmerking"],
     ),
     nl(
+        "wire.swap_ends",
+        &["aansluitingen wisselen"],
+        &["draden wisselen", "fasen wisselen", "draairichting"],
+    ),
+    nl(
         "wire.cut",
         &["draad knippen", "draad opknippen"],
         &["lange draad", "verwijzing"],
