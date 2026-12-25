@@ -1593,3 +1593,24 @@ fn a_finger_taps_a_symbol_down_and_drags_it() {
     finger_drag(&mut h, mid, (mid.0 + 40.0, mid.1 + 20.0));
     assert_eq!(at(&h), Point::new(before.x + 40.0, before.y + 20.0));
 }
+
+#[test]
+fn a_finger_drag_from_pin_to_pin_draws_a_wire() {
+    let mut h = Harness::new();
+    h.view.editor.auto_connect = false;
+    h.view.editor.begin_place("iec/coils/relay", None);
+    finger_drag(&mut h, (60.0, 60.0), (60.0, 60.0));
+    finger_drag(&mut h, (120.0, 60.0), (120.0, 60.0));
+    h.view.editor.leave_tool();
+    let origins: Vec<Point> = h
+        .doc
+        .project()
+        .symbols()
+        .map(|s| s.placement.origin)
+        .collect();
+    assert_eq!(origins.len(), 2);
+    let a = pin_at(&h.doc, origins[0], "A2");
+    let b = pin_at(&h.doc, origins[1], "A2");
+    finger_drag(&mut h, (a.x, a.y), (b.x, b.y));
+    assert_eq!(h.doc.project().wires().count(), 1);
+}

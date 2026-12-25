@@ -1682,7 +1682,10 @@ impl CanvasView {
             note(at(from + Vec2::new(0.0, 8.0)), &m.text);
         }
         let under = cursor
-            .map(|c| marks::glyphs_at(&placed, c))
+            .map(|c| {
+                let reach = marks::GLYPH_SIZE * 0.75 * self.touch_scale;
+                marks::glyphs_within(&placed, c, reach)
+            })
             .unwrap_or_default();
         let Some(Placed::Glyph { pos, .. }) = under.first().copied() else {
             return Vec::new();
