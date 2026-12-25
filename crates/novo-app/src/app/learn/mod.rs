@@ -225,6 +225,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "drawer.terminals.accept",
     "drawer.terminals.tab",
     "electrical.building_function",
+    "electrical.control_method",
     "electrical.earthing",
     "electrical.zone",
     "emc.check.apply",
@@ -1704,6 +1705,13 @@ impl NovoApp {
             .map(|(_, _, choice)| *choice)
     }
 
+    /// Whether the open lesson step is `step` of `lesson`.
+    pub(in crate::app) fn learn_step_is(&self, lesson: &str, step: &str) -> bool {
+        self.learn.run.as_ref().is_some_and(|run| {
+            run.lesson().id == lesson && run.step().is_some_and(|s| s.id == step)
+        })
+    }
+
     /// The first answer this run gave to the open step's prediction question.
     pub(in crate::app) fn learn_first_answer(&self) -> Option<usize> {
         let run = self.learn.run.as_ref()?;
@@ -1820,9 +1828,13 @@ impl NovoApp {
             }
             // The Plant drop-downs sit below the supply fields of the Electrical inputs window.
             if let Some(win) = self.wb.engineering.electrical.as_mut() {
-                win.reveal = ["electrical.earthing", "electrical.zone"]
-                    .into_iter()
-                    .find(|id| ids.contains(id));
+                win.reveal = [
+                    "electrical.control_method",
+                    "electrical.earthing",
+                    "electrical.zone",
+                ]
+                .into_iter()
+                .find(|id| ids.contains(id));
             }
             if ids.contains(&"cabinet.door.apply") {
                 self.cabinet.door.reveal = Some("cabinet.door.apply");
@@ -2177,6 +2189,7 @@ impl NovoApp {
         // not in the Reports, Cabinet or 3D workspace the learner last visited (R2B34-8,
         // R2B35-5, R2B39-7).
         self.wb.drawer = None;
+        self.reset_motor_curves();
         // Nor do the numbering and renumber windows (B5-29, B5-79).
         self.wb.engineering.numbering = None;
         self.wb.engineering.number_prompt = None;
