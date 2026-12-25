@@ -16,6 +16,7 @@
 //!
 //! Everything is millimetres on the plate, like the rest of the crate.
 
+use crate::rule_words::rule_title;
 use std::collections::HashMap;
 
 use crate::plan::PlannedDuct;
@@ -112,7 +113,9 @@ impl Violation {
     /// One sentence for the Issues list; `label` turns a device id into its tag.
     pub fn describe(&self, rules: &RuleSet, label: &dyn Fn(u64) -> String) -> String {
         let rule = |r: Option<usize>| match r {
-            Some(i) => format!(" (rule `{}`)", rules.rule_text(i)),
+            Some(i) => rules.rules.get(i).map_or_else(String::new, |r| {
+                format!(" (place rule for {})", rule_title(r).to_lowercase())
+            }),
             None => String::new(),
         };
         match &self.problem {
