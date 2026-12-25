@@ -16,6 +16,7 @@ mod logic_timing;
 mod motor;
 mod network;
 mod nfpa_keys;
+mod order;
 mod pins;
 mod plc;
 mod plc_declared_output;
