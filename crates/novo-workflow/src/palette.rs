@@ -350,6 +350,7 @@ impl Palette {
         if mode == Mode::All {
             if let Some(project) = sources.project {
                 project_rows(project, query, &mut rows);
+                part_rows(project, query, &mut rows);
                 // `page 2`, `pagina 2`: the page named after the word.
                 if let Some(name) = page_query(query) {
                     let mut pages = Vec::new();
@@ -774,6 +775,54 @@ fn child_rows(
         for (n, device) in devices.into_iter().enumerate() {
             push(symbol, device, EXACT + 500 - i32::try_from(n).unwrap_or(0));
         }
+    }
+}
+
+/// The parts devices carry, by maker, order number, type or description: Enter goes to the
+/// first device that carries the part, and the row names them all.
+fn part_rows(project: &Project, query: &str, rows: &mut Vec<Row>) {
+    let words: Vec<String> = query.split_whitespace().map(str::to_lowercase).collect();
+    // One letter would list every part.
+    if words.iter().all(|w| w.chars().count() < 3) {
+        return;
+    }
+    for part in project.parts() {
+        let text = [
+            part.manufacturer.as_str(),
+            &part.order_number,
+            &part.type_number,
+            &part.description,
+        ]
+        .join(" ")
+        .to_lowercase();
+        if !words.iter().all(|w| text.contains(w.as_str())) {
+            continue;
+        }
+        let devices: Vec<_> = project
+            .devices()
+            .filter(|d| d.parts.contains(&part.id))
+            .collect();
+        let Some(first) = devices.first() else {
+            continue;
+        };
+        let tags: Vec<String> = devices.iter().take(8).map(|d| d.tag.to_string()).collect();
+        let more = devices.len().saturating_sub(tags.len());
+        let more = if more > 0 {
+            format!(" and {more} more")
+        } else {
+            String::new()
+        };
+        rows.push(Row {
+            target: Target::Device(first.id),
+            kind: Kind::Device,
+            label: format!("{} {}", part.manufacturer, part.order_number),
+            detail: join_detail(&part.description, &format!("{}{more}", tags.join(" "))),
+            group: "",
+            completion: None,
+            shortcut: None,
+            disabled: None,
+            score: 700,
+        });
     }
 }
 
