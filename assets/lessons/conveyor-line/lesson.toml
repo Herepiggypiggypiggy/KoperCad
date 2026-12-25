@@ -46,10 +46,10 @@ id = "problems"
 title = "Ask the program what is wrong"
 title_nl = "Vraag het programma wat er mis is"
 text = """
-Three wires are missing somewhere in this machine. You do not have to search four pages: the problem list names every open pin and the page it is on.
+Three wires are missing somewhere in this machine. The counter shows 10 warnings, because a missing wire leaves two open pins and the PLC card adds warnings of its own. The problem list names each one.
 """
 text_nl = """
-Er ontbreken drie draden ergens in deze machine. Je hoeft geen vier pagina's af te zoeken: de probleemlijst noemt elke open pen en de pagina waar hij zit.
+Er ontbreken drie draden ergens in deze machine. De teller toont 10 waarschuwingen, want een ontbrekende draad laat twee pennen open en de PLC-kaart geeft eigen waarschuwingen. De probleemlijst noemt ze allemaal.
 """
 how = [
   "Click the problem pill in the top bar, or open {ui:menu.Check} and choose {ui:cmd.check.problems}.",
@@ -66,10 +66,10 @@ id = "next"
 title = "Walk the problems"
 title_nl = "Loop de problemen langs"
 text = """
-Step through the problems with the key. Each jump takes you to the page and the pin. Notice which pins are open: the three real faults, and the spare outputs of the safety relay that nobody needs.
+Step through the problems with the key. Each jump takes you to the page and the pin. The three missing wires are behind six of the warnings. Five will remain: the safety relay's spare contact (41, 42) and four for the PLC card -A2, which has no address yet.
 """
 text_nl = """
-Loop de problemen langs met de toets. Elke sprong brengt je naar de pagina en de pen. Let op welke pennen open zijn: de drie echte fouten en de reserve-uitgangen van het veiligheidsrelais die niemand nodig heeft.
+Loop de problemen langs met de toets. Elke sprong brengt je naar de pagina en de pen. Achter zes waarschuwingen zitten de drie ontbrekende draden. Vijf blijven staan: het reservecontact van het veiligheidsrelais (41, 42) en vier voor de PLC-kaart -A2, die nog geen adres heeft.
 """
 how = [
   "Press {key:check.next_problem}.",
@@ -223,33 +223,39 @@ text_nl = """
 Voer de normencontrole uit. Ze leest de hele machine, niet een pagina. Sommige bevindingen blijven staan (de reserve-uitgangen van het veiligheidsrelais, nog niet gekozen onderdelen): de lijst zegt wat je ermee doet, en het is een controle tegen de regels in het programma, geen certificering.
 """
 how = [
-  "Press {key:view.command_palette}, type **standards** and press Enter",
+  "Press {key:view.command_palette}, type **standards** and press Enter.",
+  "Tick {ui:standards.iec60204} under **Check against**.",
 ]
 how_nl = [
-  "Druk op {key:view.command_palette}, typ **standards** en druk op Enter",
+  "Druk op {key:view.command_palette}, typ **standards** en druk op Enter.",
+  "Vink {ui:standards.iec60204} aan onder **Check against**.",
 ]
-expect = { command = "check.standards" }
-solve = [ { command = "check.standards" } ]
+expect = { signal = "standards_chosen" }
+solve = [ { command = "check.standards" }, { ui_click = "standards.iec60204" } ]
 
 [[step]]
 id = "handover"
 title = "Before you hand it over"
 title_nl = "Voor je het overdraagt"
 text = """
-The handover gate lists what is still open and lets you hand over anyway, with the open items written on the cover sheet. A machine is finished when the list is empty or every open item has a reason.
-
-You have started the line, read its standards and looked at the handover. You can now take any line project, check its start order and hand it on with its documents.
+A handover gate lists what is still open. It lets you hand over anyway, and then lists the open items on the contents page and in the drawing set. A machine is finished when every open item is gone or has a reason.
 """
 text_nl = """
-De overdrachtscontrole toont wat nog openstaat en laat je toch overdragen, met de open punten op het voorblad. Een machine is af als de lijst leeg is of elk open punt een reden heeft.
-
-Je hebt de band gestart, de normen gelezen en de overdracht bekeken. Je kunt nu elk bandproject nemen, de startvolgorde controleren en het met zijn documenten doorgeven.
+Een overdrachtscontrole toont wat nog openstaat. Je kunt toch overdragen, en de open punten komen dan op de inhoudspagina en in de tekeningenset. Een machine is af als elk open punt weg is of een reden heeft.
 """
 how = [
-  "To see the gate yourself, press {key:view.command_palette}, type **handover** and press Enter.",
+  "To see the gate, press {key:view.command_palette}, type **handover** and press Enter. Then answer.",
 ]
 how_nl = [
-  "Om de controle zelf te zien, druk op {key:view.command_palette}, typ **handover** en druk op Enter.",
+  "Om de controle te zien, druk op {key:view.command_palette}, typ **handover** en druk op Enter. Antwoord daarna.",
 ]
+expect = { predicted = true }
 pause = true
-manual = "A reading step: the learner reads about the handover gate and what they can do now, then presses Next."
+solve = [ { choose = 1 } ]
+
+[step.predict]
+options = ["The handover is blocked", "You can hand over, and the open items are listed in the documents", "The open items are deleted"]
+options_nl = ["De overdracht wordt geblokkeerd", "Je kunt overdragen en de open punten staan in de documenten", "De open punten worden verwijderd"]
+answer = 1
+why = "Nothing is hidden: whoever receives the machine sees what is still open."
+why_nl = "Niets wordt verborgen: wie de machine ontvangt ziet wat nog openstaat."

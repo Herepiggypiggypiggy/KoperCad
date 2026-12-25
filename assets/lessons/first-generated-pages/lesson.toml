@@ -96,10 +96,10 @@ id = "open-wires"
 title = "Open the wire list"
 title_nl = "Open de draadlijst"
 text = """
-One row for each wire: its number, both ends and its colour and size. This drawing has 25 connections between device pins.
+One row for each wire: its number and both ends. COLOUR stays empty here: this example sets no wire colours. This drawing has 25 connections between device pins.
 """
 text_nl = """
-Eén regel voor elke draad: het nummer, beide einden, de kleur en de doorsnede. Deze tekening heeft 25 verbindingen tussen aansluitingen van apparaten.
+Eén regel voor elke draad: het nummer en beide einden. COLOUR blijft hier leeg: dit voorbeeld legt geen draadkleuren vast. Deze tekening heeft 25 verbindingen tussen aansluitingen van apparaten.
 """
 how = ["Click {ui:cmd.report.wires} in the list on the left."]
 how_nl = ["Klik op {ui:cmd.report.wires} in de lijst links."]
