@@ -1,0 +1,17 @@
+@title PLC kit: the Omron NX line example opens with the maker's modules
+@area Add-ons
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+# Fails on main: the kit has no example with a maker family.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/plc-kit-0.4.0.kcaddon
+key ctrl+k
+wait 6
+text Open example: Omron NX line
+wait 8
+key Enter
+wait 30
+expect_scene "=PLC"
+shot opened
+check_layout

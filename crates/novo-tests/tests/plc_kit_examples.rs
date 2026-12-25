@@ -4,7 +4,9 @@
 
 use std::path::Path;
 
-use novo_examples::lineup::{PlcStation, SignalGroup, SignalKind};
+use novo_examples::lineup::{PlcStation, SignalGroup, SignalKind, StationFamily};
+use novo_parts::{CatalogPart, parse_parts_file, set_addon_parts};
+use novo_plc::family::parse_family;
 
 fn group(name: &str, kind: SignalKind, count: usize, node: &str) -> SignalGroup {
     SignalGroup {
@@ -25,6 +27,81 @@ fn station(id: &str, name: &str, description: &str, groups: Vec<SignalGroup>) ->
         groups,
         ..PlcStation::default()
     }
+}
+
+fn kit(sub: &str) -> std::path::PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../addons/plc-kit/pack/data")
+        .join(sub)
+}
+
+fn parts() -> Vec<CatalogPart> {
+    let mut out = Vec::new();
+    for e in std::fs::read_dir(kit("parts")).unwrap() {
+        let text = std::fs::read_to_string(e.unwrap().path()).unwrap();
+        out.extend(parse_parts_file(&text).unwrap());
+    }
+    out
+}
+
+/// A cabinet drawn with a maker's own modules, one remote node.
+fn maker_station(
+    family: &str,
+    id: &str,
+    name: &str,
+    description: &str,
+    parts: &[CatalogPart],
+) -> PlcStation {
+    use SignalKind::{AiTransmitter, DiNc, DiNo, DqLamp, DqRelay, DqValve};
+    let text = std::fs::read_to_string(kit(&format!("families/{family}.family.toml"))).unwrap();
+    let profile = parse_family(&text).unwrap();
+    let mut st = station(
+        id,
+        name,
+        description,
+        vec![
+            group("Push button", DiNo, 4, ""),
+            group("Motor relay", DqRelay, 2, ""),
+            group("Valve", DqValve, 2, ""),
+            group("Pressure", AiTransmitter, 1, ""),
+            group("Part sensor", DiNo, 4, "Line"),
+            group("Guard switch", DiNc, 2, "Line"),
+            group("Stack lamp", DqLamp, 3, "Line"),
+        ],
+    );
+    st.description = format!(
+        "{description} The CPU, I/O modules and interface module are the maker's own order numbers; losses and 24 V draw are the maker's where stated, the rest planning values (estimate)."
+    );
+    st.family = Some(StationFamily::from_profile(&profile, parts).unwrap());
+    st.di_per_card = 8;
+    st.remote_cable_m = 30.0;
+    st
+}
+
+fn maker_examples(parts: &[CatalogPart]) -> Vec<PlcStation> {
+    vec![
+        maker_station(
+            "siemens-s7-1500",
+            "plc-siemens-line",
+            "Siemens S7-1500 line with remote I/O",
+            "A machine line on a Siemens S7-1500 cabinet with one remote I/O node over PROFINET.",
+            parts,
+        ),
+        maker_station(
+            "beckhoff-ethercat",
+            "plc-beckhoff-line",
+            "Beckhoff EtherCAT line",
+            "A machine line on a Beckhoff controller with one remote I/O node over EtherCAT.",
+            parts,
+        ),
+        maker_station(
+            "omron-nx",
+            "plc-omron-line",
+            "Omron NX line with remote I/O",
+            "A machine line on an Omron NX controller with one remote I/O node over EtherCAT.",
+            parts,
+        ),
+    ]
 }
 
 fn examples() -> Vec<PlcStation> {
@@ -97,7 +174,9 @@ fn the_committed_examples_are_what_the_generator_makes() {
     let base =
         Path::new(env!("CARGO_MANIFEST_DIR")).join("../../addons/plc-kit/pack/data/examples");
     let write = std::env::var_os("PLC_EXAMPLES_WRITE").is_some();
-    for st in examples() {
+    let parts = parts();
+    set_addon_parts(parts.clone());
+    for st in examples().into_iter().chain(maker_examples(&parts)) {
         let dir = base.join(&st.id);
         let t = st.generate().unwrap_or_else(|e| panic!("{}: {e}", st.id));
         for (file, text) in [
