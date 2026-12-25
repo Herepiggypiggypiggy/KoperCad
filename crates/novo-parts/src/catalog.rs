@@ -9,6 +9,7 @@ use std::fmt;
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
 use novo_core::{Part, PartId, Properties, Value};
 use serde::{Deserialize, Serialize};
@@ -445,14 +446,17 @@ pub struct MergePreview {
 /// A searchable set of parts, unique by [`PartKey`].
 #[derive(Debug, Clone, Default)]
 pub struct Catalog {
-    parts: Vec<CatalogPart>,
+    ///
+    /// The four collections are shared between clones and copied only when one
+    /// of them is edited, so handing out the loaded catalog costs nothing.
+    parts: Arc<Vec<CatalogPart>>,
     /// Position of each part by key, so `get` and `upsert` stay constant
     /// time when a maker catalog brings 100,000 rows.
-    index: HashMap<PartKey, usize>,
+    index: Arc<HashMap<PartKey, usize>>,
     /// Order number alone (normalised) to positions, ascending.
-    by_order: HashMap<String, Vec<usize>>,
+    by_order: Arc<HashMap<String, Vec<usize>>>,
     /// Pre-lowered search text per part, same positions as `parts`.
-    docs: Vec<SearchDoc>,
+    docs: Arc<Vec<SearchDoc>>,
     /// Changes with every edit, from a counter shared by all catalogs, so a
     /// view can keep what it worked out and redo it only when this differs.
     revision: u64,
@@ -500,14 +504,29 @@ impl Catalog {
 
     /// The catalog the program uses: the starter parts plus the user's own
     /// catalog file, whose entries win. A missing user file is not an error.
+    ///
+    /// Built once and shared until the add-on rows or the user's file change.
     pub fn load_default() -> Result<Self, CatalogError> {
+        Self::load_with(user_catalog_path().as_deref())
+    }
+
+    fn load_with(user: Option<&Path>) -> Result<Self, CatalogError> {
+        // Read the key before building, so a change during the build is seen next time.
+        let key = LoadKey::now(user);
+        if let Some((cached, catalog)) = &*LOADED.lock().unwrap_or_else(|e| e.into_inner())
+            && *cached == key
+        {
+            return Ok(catalog.clone());
+        }
         let mut catalog = Catalog::starter();
-        if let Some(path) = user_catalog_path()
+        if let Some(path) = user
             && path.exists()
         {
-            catalog.merge(Catalog::load(&path)?);
+            catalog.merge(Catalog::load(path)?);
         }
-        Ok(catalog.with_addon_rows())
+        let catalog = catalog.with_addon_rows();
+        *LOADED.lock().unwrap_or_else(|e| e.into_inner()) = Some((key, catalog.clone()));
+        Ok(catalog)
     }
 
     /// A number that differs after every change of the catalog (and between
@@ -552,19 +571,19 @@ impl Catalog {
         match self.index.get(&key) {
             Some(&i) => {
                 // The order number is part of the key, so `by_order` is unchanged.
-                self.docs[i] = SearchDoc::new(&part);
-                self.parts[i] = part;
+                Arc::make_mut(&mut self.docs)[i] = SearchDoc::new(&part);
+                Arc::make_mut(&mut self.parts)[i] = part;
                 false
             }
             None => {
                 let i = self.parts.len();
-                self.by_order
+                Arc::make_mut(&mut self.by_order)
                     .entry(normalize_code(&part.order_number))
                     .or_default()
                     .push(i);
-                self.docs.push(SearchDoc::new(&part));
-                self.parts.push(part);
-                self.index.insert(key, i);
+                Arc::make_mut(&mut self.docs).push(SearchDoc::new(&part));
+                Arc::make_mut(&mut self.parts).push(part);
+                Arc::make_mut(&mut self.index).insert(key, i);
                 true
             }
         }
@@ -587,8 +606,8 @@ impl Catalog {
     pub fn remove(&mut self, key: &PartKey) -> Option<CatalogPart> {
         let index = self.index.get(key).copied()?;
         self.revision = next_revision();
-        let part = self.parts.remove(index);
-        self.docs.remove(index);
+        let part = Arc::make_mut(&mut self.parts).remove(index);
+        Arc::make_mut(&mut self.docs).remove(index);
         self.reindex();
         Some(part)
     }
@@ -600,23 +619,25 @@ impl Catalog {
         let before = self.parts.len();
         self.revision = next_revision();
         let mut flags = Vec::with_capacity(before);
-        self.parts.retain(|p| {
+        Arc::make_mut(&mut self.parts).retain(|p| {
             let k = keep(p);
             flags.push(k);
             k
         });
         let mut flags = flags.into_iter();
-        self.docs.retain(|_| flags.next().unwrap_or(true));
+        Arc::make_mut(&mut self.docs).retain(|_| flags.next().unwrap_or(true));
         self.reindex();
         before - self.parts.len()
     }
 
     fn reindex(&mut self) {
-        self.index.clear();
-        self.by_order.clear();
+        let index = Arc::make_mut(&mut self.index);
+        let by_order = Arc::make_mut(&mut self.by_order);
+        index.clear();
+        by_order.clear();
         for (i, part) in self.parts.iter().enumerate() {
-            self.index.insert(part.key(), i);
-            self.by_order
+            index.insert(part.key(), i);
+            by_order
                 .entry(normalize_code(&part.order_number))
                 .or_default()
                 .push(i);
@@ -626,8 +647,7 @@ impl Catalog {
     /// Adds every part of `other`; its entries replace equal keys here.
     /// Returns how many parts were new.
     pub fn merge(&mut self, other: Catalog) -> usize {
-        other
-            .parts
+        Arc::unwrap_or_clone(other.parts)
             .into_iter()
             .map(|p| self.upsert(p))
             .filter(|&new| new)
@@ -663,7 +683,7 @@ impl Catalog {
         let mut hits: Vec<(u32, &CatalogPart)> = self
             .parts
             .iter()
-            .zip(&self.docs)
+            .zip(self.docs.iter())
             .filter_map(|(p, doc)| matcher.score_doc(doc).map(|s| (s, p)))
             .collect();
         hits.sort_by(|a, b| {
@@ -688,7 +708,7 @@ impl Catalog {
         let mut hits: Vec<(u32, &CatalogPart)> = self
             .parts
             .iter()
-            .zip(&self.docs)
+            .zip(self.docs.iter())
             .filter(|(p, _)| !p.letter_codes.is_empty() && p.fits(letter_code))
             .filter_map(|(p, doc)| {
                 let rank = p
@@ -765,7 +785,7 @@ impl Catalog {
 
     /// The catalog file contents.
     pub fn to_json(&self) -> String {
-        let mut parts = self.parts.clone();
+        let mut parts = self.parts.to_vec();
         parts.sort_by(|a, b| {
             a.manufacturer
                 .cmp(&b.manufacturer)
@@ -814,6 +834,34 @@ pub fn catalog_saves(path: &Path) -> u64 {
         .copied()
         .unwrap_or(0)
 }
+
+/// What [`Catalog::load_default`] was built from. The save count covers a write
+/// by this program that leaves the file's time and size as they were.
+#[derive(PartialEq)]
+struct LoadKey {
+    addon_rows: u64,
+    path: Option<PathBuf>,
+    file: Option<(std::time::SystemTime, u64)>,
+    saves: u64,
+}
+
+impl LoadKey {
+    fn now(path: Option<&Path>) -> Self {
+        LoadKey {
+            addon_rows: crate::addon_rows::generation(),
+            path: path.map(Path::to_owned),
+            file: path
+                .and_then(|p| fs::metadata(p).ok())
+                .and_then(|m| Some((m.modified().ok()?, m.len()))),
+            saves: path.map_or(0, |p| {
+                let saves = SAVES.lock().unwrap_or_else(|e| e.into_inner());
+                saves.get(p).copied().unwrap_or(0)
+            }),
+        }
+    }
+}
+
+static LOADED: std::sync::Mutex<Option<(LoadKey, Catalog)>> = std::sync::Mutex::new(None);
 
 static SAVES: std::sync::Mutex<std::collections::BTreeMap<PathBuf, u64>> =
     std::sync::Mutex::new(std::collections::BTreeMap::new());
@@ -929,5 +977,54 @@ mod check_tests {
             CatalogPart::MAX_DESCRIPTION_CHARS
         );
         assert!(p.check().is_ok());
+    }
+}
+
+#[cfg(test)]
+mod load_cache_tests {
+    use super::*;
+
+    fn part(order: &str) -> CatalogPart {
+        CatalogPart {
+            manufacturer: "Acme".into(),
+            order_number: order.into(),
+            ..CatalogPart::default()
+        }
+    }
+
+    /// One test, because the cache and the add-on rows are shared by the process.
+    #[test]
+    fn a_loaded_catalog_is_reused_until_its_sources_change() {
+        let dir = std::env::temp_dir().join(format!("kc-load-cache-{}", std::process::id()));
+        let path = dir.join("parts.json");
+        let _ = fs::remove_dir_all(&dir);
+
+        let first = Catalog::load_with(Some(&path)).unwrap();
+        let again = Catalog::load_with(Some(&path)).unwrap();
+        assert!(Arc::ptr_eq(&first.parts, &again.parts));
+
+        // An edit of a handed-out catalog stays with that catalog.
+        let mut edited = again.clone();
+        edited.upsert(part("EDIT-1"));
+        assert!(edited.find("Acme", "EDIT-1").is_some());
+        let after = Catalog::load_with(Some(&path)).unwrap();
+        assert!(after.find("Acme", "EDIT-1").is_none());
+
+        // A saved user file is read again.
+        let mut user = Catalog::new();
+        user.upsert(part("USER-1"));
+        user.save(&path).unwrap();
+        let saved = Catalog::load_with(Some(&path)).unwrap();
+        assert!(saved.find("Acme", "USER-1").is_some());
+
+        // So are new add-on rows.
+        crate::set_addon_parts(vec![part("KIT-1")]);
+        let with_kit = Catalog::load_with(Some(&path)).unwrap();
+        assert!(with_kit.find("Acme", "KIT-1").is_some());
+        crate::set_addon_parts(Vec::new());
+        let without = Catalog::load_with(Some(&path)).unwrap();
+        assert!(without.find("Acme", "KIT-1").is_none());
+
+        let _ = fs::remove_dir_all(&dir);
     }
 }
