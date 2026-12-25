@@ -1,0 +1,13 @@
+@title A large starter placed low on an empty page stays inside the frame
+@area Schematic
+key ctrl+n
+wait 30
+key ctrl+k
+wait 4
+text autotransformer starter
+wait 8
+key Enter
+wait 20
+click 400 250
+wait 20
+shot placed
