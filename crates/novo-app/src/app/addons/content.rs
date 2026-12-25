@@ -312,6 +312,7 @@ impl NovoApp {
             "generate.crane_duty_check" => self.run_crane_duty_check(&get),
             "generate.crane_cable_run" => self.run_crane_cable_run(&get),
             "generate.crane_brake_cycle" => self.run_crane_brake_cycle(&get),
+            "generate.crane_inspection_book" => self.run_crane_inspection_book(&get),
             "generate.crane_handover" => self.run_crane_handover(&get),
             "generate.pump_station" => self.run_pump_station(&get),
             "generate.ventilation_unit" => {
@@ -1441,6 +1442,36 @@ Type the answers instead, or create the crane with the Crane kit configurator.",
             }
             Err(e) => self.message(Level::Error, format!("The brake check could not run: {e}")),
         }
+    }
+
+    /// The crane kit's inspection book, from the typed rows. Shows the report; keeps nothing.
+    fn run_crane_inspection_book(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_drive::sizing::inspection_book::{Entry, inspection_book, report};
+        let text = |row: &Value, key: &str| {
+            row.get(key)
+                .and_then(Value::as_str)
+                .unwrap_or_default()
+                .trim()
+                .to_owned()
+        };
+        let number = |row: &Value, key: &str| row.get(key).and_then(Value::as_f64);
+        let entries: Vec<Entry> = get("rows")
+            .as_array()
+            .map(|rows| {
+                rows.iter()
+                    .filter(|r| !text(r, "part").is_empty())
+                    .map(|r| Entry {
+                        part: text(r, "part"),
+                        interval_days: number(r, "interval").unwrap_or(0.0),
+                        days_since: number(r, "since"),
+                        note: text(r, "note"),
+                    })
+                    .collect()
+            })
+            .unwrap_or_default();
+        let lines = inspection_book(&entries, get("warn_days").as_f64().unwrap_or(30.0));
+        self.wb.addons.sizing_title = Some("Inspection book");
+        self.wb.addons.sizing_report = Some(report(&lines));
     }
 
     /// The crane kit's handover documents (data sheet, test and inspection checklist, class

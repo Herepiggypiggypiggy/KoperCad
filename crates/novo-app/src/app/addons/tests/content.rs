@@ -1116,3 +1116,31 @@ fn the_brake_check_shows_its_report_without_a_project() {
     assert!(report.contains("within the rating"), "{report}");
     assert_eq!(d.app.wb.addons.sizing_title, Some("Brake heat check"));
 }
+
+#[test]
+fn the_inspection_book_lists_what_is_overdue_first() {
+    let (mut d, _dir) = drive_with_crane_kit();
+    let mut params = std::collections::BTreeMap::new();
+    params.insert(
+        "rows".to_owned(),
+        json!([
+            {"part": "Rope", "interval": 365, "since": 100, "note": ""},
+            {"part": "Brake", "interval": 90, "since": 120, "note": "lining"},
+        ]),
+    );
+    d.app
+        .run_generator("generate.crane_inspection_book", &params, "Inspection book");
+    d.frame();
+    let report = d
+        .app
+        .wb
+        .addons
+        .sizing_report
+        .clone()
+        .expect("the report is up");
+    let brake = report
+        .find("Brake: OVERDUE by 30 days (lining)")
+        .expect(&report);
+    assert!(brake < report.find("Rope: ok").expect(&report));
+    assert_eq!(d.app.wb.addons.sizing_title, Some("Inspection book"));
+}

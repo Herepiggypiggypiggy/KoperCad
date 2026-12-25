@@ -21,6 +21,7 @@ pub mod crane_config;
 pub mod drive_design;
 pub mod duty_check;
 pub mod handover;
+pub mod inspection_book;
 pub mod rope_wheel;
 pub mod rules_file;
 pub mod travel;

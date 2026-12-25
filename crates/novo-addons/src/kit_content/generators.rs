@@ -1312,6 +1312,34 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         ],
     },
     GeneratorSpec {
+        id: "generate.crane_inspection_book",
+        makes: "An inspection book report of a crane: what is due or overdue from typed parts and intervals (no new project)",
+        opens_project: false,
+        into_site: false,
+        params: &[
+            ParamSpec {
+                name: "warn_days",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 365.0,
+                    default: 30.0,
+                },
+            },
+            ParamSpec {
+                name: "rows",
+                kind: ParamKind::Rows {
+                    columns: &[
+                        ("part", ColumnKind::Text),
+                        ("interval", ColumnKind::Number),
+                        ("since", ColumnKind::Number),
+                        ("note", ColumnKind::Text),
+                    ],
+                    max_rows: 60,
+                },
+            },
+        ],
+    },
+    GeneratorSpec {
         id: "generate.crane_duty_check",
         makes: "A duty class and motor check report of a crane hoist, from the open crane project or from typed answers (no new project)",
         opens_project: false,
