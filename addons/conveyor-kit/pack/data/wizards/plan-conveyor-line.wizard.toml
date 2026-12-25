@@ -1,0 +1,228 @@
+format = 1
+
+[wizard]
+id = "plan-conveyor-line"
+title = "Conveyor line plan"
+generator = "generate.conveyor_plan"
+submit = "Write the plan"
+help = "Writes a planning report for one belt: the sizing with its reasons, why a drive or not, energy per working day with each idle strategy, a sorter layout check and a zero-pressure accumulation line. Figures are planning values (estimate), not a design approval."
+
+[[field]]
+id = "length_m"
+label = "Belt length"
+kind = "number"
+param = "length_m"
+unit = "m"
+min = 1
+max = 100
+step = 1
+default = 12
+section = "Belt"
+help = "Length between the pulleys."
+
+[[field]]
+id = "width_mm"
+label = "Belt width"
+kind = "number"
+param = "width_mm"
+unit = "mm"
+min = 200
+max = 1600
+step = 10
+default = 600
+section = "Belt"
+help = "Width of the belt."
+
+[[field]]
+id = "speed_m_s"
+label = "Speed"
+kind = "number"
+param = "speed_m_s"
+unit = "m/s"
+min = 0.05
+max = 3
+step = 0.05
+default = 0.8
+section = "Belt"
+help = "Belt speed."
+
+[[field]]
+id = "load_kg_m"
+label = "Load per metre"
+kind = "number"
+param = "load_kg_m"
+unit = "kg/m"
+min = 0
+max = 400
+step = 1
+default = 15
+section = "Belt"
+help = "Load on the carrying strand, kg per metre of belt."
+
+[[field]]
+id = "incline_deg"
+label = "Incline"
+kind = "number"
+param = "incline_deg"
+unit = "deg"
+min = -15
+max = 20
+step = 1
+default = 0
+section = "Belt"
+help = "Degrees up (positive) or down (negative)."
+
+[[field]]
+id = "item_mm"
+label = "Item length"
+kind = "number"
+param = "item_mm"
+unit = "mm"
+min = 50
+max = 2000
+step = 10
+default = 400
+section = "Items"
+help = "Length of one item along the belt."
+
+[[field]]
+id = "gap_mm"
+label = "Gap between items"
+kind = "number"
+param = "gap_mm"
+unit = "mm"
+min = 20
+max = 3000
+step = 10
+default = 600
+section = "Items"
+help = "Gap in front of each item on the belt."
+
+[[field]]
+id = "loaded_h"
+label = "Hours loaded per day"
+kind = "number"
+param = "loaded_h"
+unit = "h"
+min = 0
+max = 24
+step = 0.5
+default = 6
+section = "Day"
+help = "Hours with load on the belt."
+
+[[field]]
+id = "empty_h"
+label = "Hours empty per day"
+kind = "number"
+param = "empty_h"
+unit = "h"
+min = 0
+max = 24
+step = 0.5
+default = 2
+section = "Day"
+help = "Hours the line is on but the belt is empty."
+
+[[field]]
+id = "diverters"
+label = "Diverters"
+kind = "number"
+param = "diverters"
+min = 0
+max = 12
+step = 1
+default = 3
+section = "Sorting"
+help = "Diverters after the scanner; 0 leaves the sorting section out."
+
+[[field]]
+id = "first_diverter_m"
+label = "First diverter from scanner"
+kind = "number"
+param = "first_diverter_m"
+unit = "m"
+min = 0.1
+max = 20
+step = 0.1
+default = 2
+section = "Sorting"
+help = "Distance from the scanner to the first diverter."
+
+[[field]]
+id = "diverter_pitch_m"
+label = "Distance between diverters"
+kind = "number"
+param = "diverter_pitch_m"
+unit = "m"
+min = 0.3
+max = 10
+step = 0.1
+default = 1.5
+section = "Sorting"
+help = "Distance between two diverters."
+
+[[field]]
+id = "scan_s"
+label = "Scanner read time"
+kind = "number"
+param = "scan_s"
+unit = "s"
+min = 0.01
+max = 1
+step = 0.01
+default = 0.1
+section = "Sorting"
+help = "Time the scanner needs to read a code (data sheet value to use)."
+
+[[field]]
+id = "plc_s"
+label = "Controller time"
+kind = "number"
+param = "plc_s"
+unit = "s"
+min = 0.005
+max = 0.5
+step = 0.005
+default = 0.05
+section = "Sorting"
+help = "Controller cycle plus transfer to the diverter output."
+
+[[field]]
+id = "zones"
+label = "Zero-pressure zones"
+kind = "number"
+param = "zones"
+min = 0
+max = 30
+step = 1
+default = 6
+section = "Accumulation"
+help = "Zones of a zero-pressure line after the belt; 0 leaves the section out."
+
+[[field]]
+id = "support"
+label = "Support"
+kind = "choice"
+param = "support"
+section = "Belt"
+options = [
+  { value = "rollers", label = "Rollers" },
+  { value = "slider", label = "Slider bed" },
+]
+default = "rollers"
+help = "What carries the belt: rollers roll easily, a slider bed drags."
+
+[[field]]
+id = "diverter_kind"
+label = "Diverter kind"
+kind = "choice"
+param = "diverter_kind"
+section = "Sorting"
+options = [
+  { value = "pusher", label = "Pusher" },
+  { value = "paddle", label = "Paddle" },
+  { value = "popup", label = "Pop-up wheels" },
+]
+default = "pusher"
+help = "How a diverter moves the item off the belt."
