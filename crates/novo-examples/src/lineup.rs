@@ -17,6 +17,7 @@ mod bus;
 pub mod conveyor;
 mod field;
 mod import;
+mod machine_panel;
 mod plc;
 mod pump_station;
 mod reversing;
@@ -33,6 +34,7 @@ pub use conveyor::{
     BeltRow, ConveyorLine, FromBelts, LineInput, MAX_BELTS, belt, conveyor_from_rows,
 };
 pub use import::feeder_rows_from_table;
+pub use machine_panel::{MachinePanel, MachineSignal, MachineSupply};
 pub use pump_station::{Control, PumpStation, PumpStationInput, PumpStationReport, pump_station};
 pub use rows::{
     BUSBAR_REFERENCES, FeederRow, FromRows, INCOMER_REFERENCES, LineupConfig, Reference,

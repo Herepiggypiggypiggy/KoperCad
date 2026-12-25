@@ -13,11 +13,7 @@ machine -P2 Water PLC core.plc in CR
 machine -P3 Line PLC core.plc in CR
 machine -ES1 E-stop core.e-stop in CR
 finding SAF-08 Info Plant emergency stop: no target PL or SIL recorded (take it from the risk assessment)
-finding SB-01 Warning Case packer: Its generator generate.packaging_cell is not in this program version: Generate makes a placeholder page for this machine, with no schematics.
-finding SB-01 Warning Filler: Its generator generate.packaging_cell is not in this program version: Generate makes a placeholder page for this machine, with no schematics.
 finding SB-01 Warning Filling MCC: Its generator generate.mcc_lineup exists, but the Factory builder does not run it yet: Generate makes a placeholder page for this machine.
-finding SB-01 Warning Labeller: Its generator generate.packaging_cell is not in this program version: Generate makes a placeholder page for this machine, with no schematics.
-finding SB-01 Warning Palletiser: Its generator generate.packaging_cell is not in this program version: Generate makes a placeholder page for this machine, with no schematics.
 finding SB-01 Warning Water MCC: Its generator generate.mcc_lineup exists, but the Factory builder does not run it yet: Generate makes a placeholder page for this machine.
 finding SITE-04 Info Case packer is a placeholder for conveyor-kit (not installed)
 finding SITE-04 Info Conveyor is a placeholder for conveyor-kit (not installed)
@@ -74,9 +70,9 @@ safety Plant emergency stop removes power from Intake pumps
 safety Plant emergency stop removes power from Labeller
 safety Plant emergency stop removes power from Palletiser
 safety Plant emergency stop removes power from Water treatment
-page -L1 Labeller (13 lines)
-page -CP1 Case packer (13 lines)
-page -P1 Palletiser (12 lines)
+page -L1 Labeller (10 lines)
+page -CP1 Case packer (10 lines)
+page -P1 Palletiser (9 lines)
 page -L2 Water MCC (10 lines)
 page -L3 Filling MCC (11 lines)
 page -B3 Main board (13 lines)
@@ -85,6 +81,6 @@ page -P3 Line PLC (15 lines)
 page -ES1 E-stop (6 lines)
 page -B1 Intake pumps (9 lines)
 page -U1 Water treatment (11 lines)
-page -FW1 Filler (13 lines)
+page -FW1 Filler (10 lines)
 page -B2 Conveyor (10 lines)
 page Site Example (51 lines)

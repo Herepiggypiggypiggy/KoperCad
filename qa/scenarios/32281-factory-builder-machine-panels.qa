@@ -1,0 +1,58 @@
+@title Factory builder: the packaging machines get their interface panels drawn
+@area Schematic
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+open crates/novo-tests/tests/golden/v0.1-motor-starter.novo
+wait 30
+install_addon qa/fixtures/addons/process-pumping-0.2.0.kcaddon
+wait 10
+install_addon qa/fixtures/addons/conveyor-kit-0.1.0.kcaddon
+wait 10
+install_addon qa/fixtures/addons/mcc-kit-0.1.0.kcaddon
+wait 10
+click_text Simulate
+wait 5
+click_text Site
+wait 5
+click_text "Factory builder"
+wait 30
+shot empty
+click_text "Load water bottling example"
+wait 30
+expect "13 machines"
+shot loaded
+expect "Step 1 of 6"
+click_text "Next step"
+wait 10
+click_text "Next step"
+wait 10
+expect "Step 3 of 6"
+shot walkthrough
+click_text "Generate…"
+wait 10
+click_text "Add to this project"
+wait 90
+expect "Generated:"
+key Escape
+wait 10
+click_text Pages
+wait 10
+click 130 201
+wait 5
+text Machine supply
+wait 10
+shot pages
+click 126 325
+wait 20
+shot panel-supply
+click_text Pages
+wait 10
+click 130 201
+wait 5
+key Ctrl+A
+text Signals to and from
+wait 10
+click 126 325
+wait 20
+shot panel-signals
+check_layout

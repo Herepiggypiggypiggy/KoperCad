@@ -26,6 +26,7 @@ mod import;
 mod io;
 mod logic;
 mod machine;
+mod panels;
 mod plc_pages;
 mod replace;
 mod report;
@@ -352,6 +353,15 @@ impl NovoApp {
                 &plc_pages::hash_text(&signals),
             ));
         }
+        let panels = panels::plan(&win.site, &win.ratings);
+        for (id, p) in &panels {
+            want.push(Desired::new(
+                Owner::Instance(*id),
+                logic::PROJECT_KEY,
+                "machines",
+                &panels::hash_text(p),
+            ));
+        }
         let scope = logic::scope(&win.site);
         let Some(project) = self.backend.document().map(|d| d.project().clone()) else {
             return;
@@ -451,7 +461,7 @@ impl NovoApp {
             return;
         }
         let accept = Accept::all(&plan);
-        let projects = match logic::build_projects(&win.site, &plan) {
+        let projects = match logic::build_projects(&win.site, &plan, &panels) {
             Ok(p) => p,
             Err(why) => {
                 win.notice = Some(why);

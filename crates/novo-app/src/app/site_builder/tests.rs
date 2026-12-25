@@ -129,7 +129,7 @@ fn generate_makes_pages_once_and_keeps_hand_edits() {
             &acc,
             &mut PageGen {
                 pages,
-                projects: build_projects(&site, &plan).unwrap(),
+                projects: build_projects(&site, &plan, &Default::default()).unwrap(),
                 cabinets: Default::default(),
             },
         )
@@ -213,7 +213,7 @@ fn a_crane_on_the_site_gets_its_schematics_once_under_its_own_tag() {
         let site = store::load(doc.project()).unwrap().unwrap();
         let (want, pages) = desired(&site);
         let plan = store::plan(doc.project(), &want, &scope(&site)).unwrap();
-        let projects = build_projects(&site, &plan).unwrap();
+        let projects = build_projects(&site, &plan, &Default::default()).unwrap();
         let accept = Accept::all(&plan);
         let mut generator = PageGen {
             pages,
@@ -288,7 +288,7 @@ fn the_warehouse_example_loads_without_errors_and_generates() {
             .unwrap();
         let (want, pages) = desired(&site);
         let plan = store::plan(doc.project(), &want, &scope(&site)).unwrap();
-        let projects = build_projects(&site, &plan).unwrap();
+        let projects = build_projects(&site, &plan, &Default::default()).unwrap();
         let mut generator = PageGen {
             pages,
             projects,
@@ -353,7 +353,7 @@ fn the_pumping_line_example_loads_without_errors_and_generates() {
         .unwrap();
     let (want, pages) = desired(&site);
     let plan = store::plan(doc.project(), &want, &scope(&site)).unwrap();
-    let projects = build_projects(&site, &plan).unwrap();
+    let projects = build_projects(&site, &plan, &Default::default()).unwrap();
     let mut generator = PageGen {
         pages,
         projects,
@@ -378,7 +378,7 @@ fn generate_draws_the_machines_and_links_on_the_pages() {
         doc.transact("site", |tx| store::save_in(tx, site)).unwrap();
         let (want, pages) = desired(site);
         let plan = store::plan(doc.project(), &want, &scope(site)).unwrap();
-        let projects = build_projects(site, &plan).unwrap();
+        let projects = build_projects(site, &plan, &Default::default()).unwrap();
         let mut generator = PageGen {
             pages,
             projects,
@@ -476,7 +476,7 @@ fn the_water_bottling_example_loads_without_errors_and_generates() {
         .unwrap();
     let (want, pages) = desired(&site);
     let plan = store::plan(doc.project(), &want, &scope(&site)).unwrap();
-    let projects = build_projects(&site, &plan).unwrap();
+    let projects = build_projects(&site, &plan, &Default::default()).unwrap();
     let mut generator = PageGen {
         pages,
         projects,
@@ -863,7 +863,7 @@ fn the_switchboard_is_drawn_with_a_feeder_for_every_motor() {
     let plan = store::plan(project.project(), &want, &scope(&site)).unwrap();
     let mut generator = PageGen {
         pages: page_texts,
-        projects: build_projects(&site, &plan).unwrap(),
+        projects: build_projects(&site, &plan, &Default::default()).unwrap(),
         cabinets: [(super::feeders::KEY, (doc, "SB"))].into(),
     };
     store::apply(
@@ -982,5 +982,74 @@ fn no_shipped_example_asks_a_feeder_for_more_than_it_gives() {
             .map(|n| n.message.as_str())
             .collect();
         assert!(over.is_empty(), "{name}: {over:?}");
+    }
+}
+
+#[test]
+fn a_packaging_machine_gets_an_interface_panel_drawn() {
+    let mut site = Site::new("Plant");
+    let kit = novo_site::interface::ModuleDescriptor::from_toml(include_str!(
+        "../../../../../addons/conveyor-kit/pack/data/modules/packaging.palletiser.module.toml"
+    ))
+    .unwrap();
+    let id = place(&mut site, &entry_of(&kit), 2000.0, 2000.0, 500.0).unwrap();
+    site.instances
+        .get_mut(&id)
+        .unwrap()
+        .wizard
+        .insert("generator".to_owned(), "generate.packaging_cell".to_owned());
+    let ratings = novo_site::report::ratings_of([kit.clone()]);
+    let panels = super::panels::plan(&site, &ratings);
+    let p = &panels[&id];
+    assert!(p.emergency_stop && p.light_curtain);
+    assert!(
+        p.signals
+            .iter()
+            .any(|s| s.name == "Run command" && !s.from_machine)
+    );
+    super::panels::build(p).unwrap();
+    assert!(generator_note(&site.instances[&id]).is_none());
+}
+
+#[test]
+fn every_packaging_module_of_the_conveyor_kit_has_a_panel_that_builds() {
+    for text in [
+        include_str!(
+            "../../../../../addons/conveyor-kit/pack/data/modules/packaging.filler-water.module.toml"
+        ),
+        include_str!(
+            "../../../../../addons/conveyor-kit/pack/data/modules/packaging.filler-oil.module.toml"
+        ),
+        include_str!(
+            "../../../../../addons/conveyor-kit/pack/data/modules/packaging.filler-drum.module.toml"
+        ),
+        include_str!(
+            "../../../../../addons/conveyor-kit/pack/data/modules/packaging.filler-ibc.module.toml"
+        ),
+        include_str!(
+            "../../../../../addons/conveyor-kit/pack/data/modules/packaging.labeller.module.toml"
+        ),
+        include_str!(
+            "../../../../../addons/conveyor-kit/pack/data/modules/packaging.case-packer.module.toml"
+        ),
+        include_str!(
+            "../../../../../addons/conveyor-kit/pack/data/modules/packaging.palletiser.module.toml"
+        ),
+    ] {
+        let kit = novo_site::interface::ModuleDescriptor::from_toml(text).unwrap();
+        let name = kit.module.name.clone();
+        let mut site = Site::new("Plant");
+        let id = place(&mut site, &entry_of(&kit), 2000.0, 2000.0, 500.0).unwrap();
+        site.instances
+            .get_mut(&id)
+            .unwrap()
+            .wizard
+            .insert("generator".to_owned(), "generate.packaging_cell".to_owned());
+        let ratings = novo_site::report::ratings_of([kit]);
+        let panels = super::panels::plan(&site, &ratings);
+        let p = panels
+            .get(&id)
+            .unwrap_or_else(|| panic!("{name}: no panel"));
+        super::panels::build(p).unwrap_or_else(|e| panic!("{name}: {e}"));
     }
 }
