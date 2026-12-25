@@ -29,4 +29,7 @@ graphics = [
 ]
 
 [behavior]
-kind = "none"
+kind = "converter"
+input = "ac"
+output = "dc"
+ports = [["AC1", "AC2"], ["DC1", "DC2"]]

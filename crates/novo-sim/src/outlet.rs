@@ -117,15 +117,50 @@ pub(crate) fn find(project: &Project, netlist: &Netlist, gates: &[Gate]) -> Outl
         beside[a].push(b);
         beside[b].push(a);
     }
+    // What joins nets for good: terminals, connectors and blocks of three or more pins (a
+    // distribution block). The walk back to a supply goes through them, and a name given past
+    // them is still the name given behind the pole in front.
+    let mut joined: Vec<Vec<usize>> = vec![Vec::new(); nets.len()];
+    for symbol in project.symbols() {
+        let fixed = !switches(&symbol.symbol.0);
+        for group in &symbol.pass_through {
+            if !fixed && group.len() < 3 {
+                continue;
+            }
+            let members: Vec<usize> = group
+                .iter()
+                .filter_map(|&pin| net_of(symbol.id, pin))
+                .collect();
+            for &a in &members {
+                joined[a].extend(members.iter().copied().filter(|&b| b != a));
+                beside[a].extend(members.iter().copied().filter(|&b| b != a));
+            }
+        }
+    }
     let mut outlets = Vec::new();
     // The nets in front of an outlet, by potential: supplies or outlets further up.
     let mut above: BTreeMap<PotentialId, BTreeSet<usize>> = BTreeMap::new();
     for &(symbol, group, input, output) in &poles {
-        if !switches(&symbol.symbol.0) || nets[output].defined.is_empty() {
+        if !switches(&symbol.symbol.0) {
+            continue;
+        }
+        // The pole's output and what is joined to it for good.
+        let mut out = BTreeSet::from([output]);
+        let mut queue = VecDeque::from([output]);
+        while let Some(net) = queue.pop_front() {
+            queue.extend(
+                joined[net]
+                    .iter()
+                    .copied()
+                    .filter(|&n| n != input && out.insert(n)),
+            );
+        }
+        if out.iter().all(|&n| nets[n].defined.is_empty()) {
             continue;
         }
         // Walk back from the pole's input to whatever supplies it, not through the output.
-        let mut seen = BTreeSet::from([output, input]);
+        let mut seen = out.clone();
+        seen.insert(input);
         let mut queue = VecDeque::from([input]);
         let mut behind = Vec::new();
         let mut supplied = false;
@@ -140,17 +175,19 @@ pub(crate) fn find(project: &Project, netlist: &Netlist, gates: &[Gate]) -> Outl
         if !supplied {
             continue;
         }
-        for &potential in &nets[output].defined {
-            above.entry(potential).or_default().extend(&behind);
-            outlets.push(Outlet {
-                potential,
-                net: output,
-                through: Through::Pole {
-                    symbol: symbol.id,
-                    group,
-                    input,
-                },
-            });
+        for &n in &out {
+            for &potential in &nets[n].defined {
+                above.entry(potential).or_default().extend(&behind);
+                outlets.push(Outlet {
+                    potential,
+                    net: n,
+                    through: Through::Pole {
+                        symbol: symbol.id,
+                        group,
+                        input,
+                    },
+                });
+            }
         }
     }
     for gate in gates {
