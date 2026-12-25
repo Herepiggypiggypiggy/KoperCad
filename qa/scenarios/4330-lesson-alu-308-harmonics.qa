@@ -70,6 +70,7 @@ wait 8
 wait 12
 shot 05-guess-ladder-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 6 guess-reactor

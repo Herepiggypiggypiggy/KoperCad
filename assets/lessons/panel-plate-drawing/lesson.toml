@@ -159,10 +159,10 @@ how_nl = ["Druk op {key:edit.undo}.", "-T1 staat weer op zijn oude plek."]
 title = "Turn it back"
 title_nl = "Draai het terug"
 text = """
-Press {key:edit.undo} to turn **-T1** back. Turned, the box is wider than it was and can reach past the edge of the plate with no warning, and the sample plate is used by later lessons, so leave it as you found it.
+Press {key:edit.undo} to turn **-T1** back. Turned, the box is wider than it was; where that would stick out of the plate, the program moves it back inside and says so. The sample plate is used by later lessons, so leave it as you found it.
 """
 text_nl = """
-Druk op {key:edit.undo} om **-T1** terug te draaien. Gedraaid is het kader breder en kan het zonder waarschuwing over de rand van de plaat steken, en de voorbeeldplaat wordt in latere lessen gebruikt, dus laat hem zoals je hem vond.
+Druk op {key:edit.undo} om **-T1** terug te draaien. Gedraaid is het kader breder; zou het dan buiten de plaat steken, dan schuift het programma het terug en meldt dat. De voorbeeldplaat wordt in latere lessen gebruikt, dus laat hem zoals je hem vond.
 """
 point = { ui = "cabinet.canvas" }
 expect = { command = "edit.undo" }
