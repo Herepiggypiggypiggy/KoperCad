@@ -158,7 +158,7 @@ impl NovoApp {
             .show(ctx, |ui| {
                 crate::app::window_help::add(
                     ui.ctx(),
-                    "Draws a frame, line, arrow or ellipse on the page: two clicks for each, until \
+                    "Draws a frame, line, arrow, ellipse or cloud on the page: two clicks for each, until \
 Esc. They are drawing only and have no part in the circuit. Select one on the page to change its \
 words, size or look here.",
                 );
