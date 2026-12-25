@@ -1,0 +1,2452 @@
+# BLOCK control and isolating transformers. Read from the maker's product pages.
+format = 1
+
+[[part]]
+manufacturer = "Block"
+order_number = "ST 1000/11/23"
+type_number = "ST 1000/11/23"
+description = "Control- and isolating transformer ST, 1000 VA, 109 V / 115 V / 121 V to 230 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "st"]
+data = { rated_power_va = 1000, primary_voltage_v = 115, secondary_voltage_v = 230, power_loss_w = 65 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 150, height_mm = 143, depth_mm = 156 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of ST 1000/11/23: https://www.block.eu/en_EN/productversion/st-10001123 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "ST 1000/23/23"
+type_number = "ST 1000/23/23"
+description = "Control- and isolating transformer ST, 1000 VA, 219 V / 230 V / 241 V to 230 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "st"]
+data = { rated_power_va = 1000, primary_voltage_v = 230, secondary_voltage_v = 230, power_loss_w = 62 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 150, height_mm = 143, depth_mm = 156 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of ST 1000/23/23: https://www.block.eu/en_EN/productversion/st-10002323 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "ST 1000/4/23"
+type_number = "ST 1000/4/23"
+description = "Control- and isolating transformer ST, 1000 VA, 380 V / 400 V / 420 V to 230 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "st"]
+data = { rated_power_va = 1000, primary_voltage_v = 400, secondary_voltage_v = 230, power_loss_w = 62 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 150, height_mm = 143, depth_mm = 156 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of ST 1000/4/23: https://www.block.eu/en_EN/productversion/st-1000423 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "ST 1000/44/23"
+type_number = "ST 1000/44/23"
+description = "Control- and isolating transformer ST, 1000 VA, 418 V / 440 V / 462 V to 230 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "st"]
+data = { rated_power_va = 1000, primary_voltage_v = 440, secondary_voltage_v = 230, power_loss_w = 61 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 150, height_mm = 143, depth_mm = 156 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of ST 1000/44/23: https://www.block.eu/en_EN/productversion/st-10004423 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "ST 1000/5/23"
+type_number = "ST 1000/5/23"
+description = "Control- and isolating transformer ST, 1000 VA, 475 V / 500 V / 525 V to 230 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "st"]
+data = { rated_power_va = 1000, primary_voltage_v = 500, secondary_voltage_v = 230, power_loss_w = 72 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 150, height_mm = 143, depth_mm = 156 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of ST 1000/5/23: https://www.block.eu/en_EN/productversion/st-1000523 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "ST 1000/69/23"
+type_number = "ST 1000/69/23"
+description = "Control- and isolating transformer ST, 1000 VA, 655 V / 690 V / 725 V to 230 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "st"]
+data = { rated_power_va = 1000, primary_voltage_v = 690, secondary_voltage_v = 230, power_loss_w = 63 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 150, height_mm = 143, depth_mm = 156 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of ST 1000/69/23: https://www.block.eu/en_EN/productversion/st-10006923 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "ST 100/23/12"
+type_number = "ST 100/23/12"
+description = "Control- and safety isolating transformer ST, 100 VA, 209 V / 230 V / 241 V to 12 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "st"]
+data = { rated_power_va = 100, primary_voltage_v = 230, secondary_voltage_v = 12, power_loss_w = 16.3 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 84, height_mm = 93, depth_mm = 90 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of ST 100/23/12: https://www.block.eu/en_EN/productversion/st-1002312 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "ST 100/23/24"
+type_number = "ST 100/23/24"
+description = "Control- and safety isolating transformer ST, 100 VA, 219 V / 230 V / 241 V to 24 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "st"]
+data = { rated_power_va = 100, primary_voltage_v = 230, secondary_voltage_v = 24, power_loss_w = 14.9 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 84, height_mm = 94, depth_mm = 83 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of ST 100/23/24: https://www.block.eu/en_EN/productversion/st-1002324 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "ST 100/4/23"
+type_number = "ST 100/4/23"
+description = "Control- and isolating transformer ST, 100 VA, 380 V / 400 V / 420 V to 230 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "st"]
+data = { rated_power_va = 100, primary_voltage_v = 400, secondary_voltage_v = 230, power_loss_w = 14.5 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 84, height_mm = 93, depth_mm = 90 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of ST 100/4/23: https://www.block.eu/en_EN/productversion/st-100423 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "ST 100/44/23"
+type_number = "ST 100/44/23"
+description = "Control- and isolating transformer ST, 100 VA, 418 V / 440 V / 462 V to 230 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "st"]
+data = { rated_power_va = 100, primary_voltage_v = 440, secondary_voltage_v = 230, power_loss_w = 14 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 84, height_mm = 93, depth_mm = 90 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of ST 100/44/23: https://www.block.eu/en_EN/productversion/st-1004423 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "ST 100/69/23"
+type_number = "ST 100/69/23"
+description = "Control- and isolating transformer ST, 100 VA, 655 V / 690 V / 725 V to 230 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "st"]
+data = { rated_power_va = 100, primary_voltage_v = 690, secondary_voltage_v = 230, power_loss_w = 13 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 84, height_mm = 93, depth_mm = 90 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of ST 100/69/23: https://www.block.eu/en_EN/productversion/st-1006923 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "ST 130/23/11"
+type_number = "ST 130/23/11"
+description = "Control- and isolating transformer ST, 130 VA, 219 V / 230 V / 241 V to 110 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "st"]
+data = { rated_power_va = 130, primary_voltage_v = 230, secondary_voltage_v = 110, power_loss_w = 16.3 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 96, height_mm = 104, depth_mm = 81 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of ST 130/23/11: https://www.block.eu/en_EN/productversion/st-1302311 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "ST 130/23/24"
+type_number = "ST 130/23/24"
+description = "Control- and safety isolating transformer ST, 130 VA, 219 V / 230 V / 240 V to 24 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "st"]
+data = { rated_power_va = 130, primary_voltage_v = 230, secondary_voltage_v = 24, power_loss_w = 16.1 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 96, height_mm = 104, depth_mm = 81 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of ST 130/23/24: https://www.block.eu/en_EN/productversion/st-1302324 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "ST 130/4/23"
+type_number = "ST 130/4/23"
+description = "Control- and isolating transformer ST, 130 VA, 380 V / 400 V / 420 V to 230 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "st"]
+data = { rated_power_va = 130, primary_voltage_v = 400, secondary_voltage_v = 230, power_loss_w = 18.8 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 96, height_mm = 104, depth_mm = 81 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of ST 130/4/23: https://www.block.eu/en_EN/productversion/st-130423 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "ST 130/69/23"
+type_number = "ST 130/69/23"
+description = "Control- and isolating transformer ST, 130 VA, 655 V / 690 V / 725 V to 230 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "st"]
+data = { rated_power_va = 130, primary_voltage_v = 690, secondary_voltage_v = 230, power_loss_w = 16.23 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 96, height_mm = 104, depth_mm = 81 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of ST 130/69/23: https://www.block.eu/en_EN/productversion/st-1306923 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "ST 1600/4/23"
+type_number = "ST 1600/4/23"
+description = "Control- and isolating transformer ST, 1600 VA, 380 V / 400 V / 420 V to 230 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "st"]
+data = { rated_power_va = 1600, primary_voltage_v = 400, secondary_voltage_v = 230, power_loss_w = 96 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 192, height_mm = 180, depth_mm = 145 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of ST 1600/4/23: https://www.block.eu/en_EN/productversion/st-1600423 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "ST 1600/69/23"
+type_number = "ST 1600/69/23"
+description = "Control- and isolating transformer ST, 1600 VA, 655 V / 690 V / 725 V to 230 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "st"]
+data = { rated_power_va = 1600, primary_voltage_v = 690, secondary_voltage_v = 230, power_loss_w = 89 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 192, height_mm = 180, depth_mm = 145 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of ST 1600/69/23: https://www.block.eu/en_EN/productversion/st-16006923 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "ST 160/23/24"
+type_number = "ST 160/23/24"
+description = "Control- and safety isolating transformer ST, 160 VA, 219 V / 230 V / 241 V to 24 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "st"]
+data = { rated_power_va = 160, primary_voltage_v = 230, secondary_voltage_v = 24, power_loss_w = 20.38 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 96, height_mm = 104, depth_mm = 90 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of ST 160/23/24: https://www.block.eu/en_EN/productversion/st-1602324 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "ST 160/4/23"
+type_number = "ST 160/4/23"
+description = "Control- and isolating transformer ST, 160 VA, 380 V / 400 V / 420 V to 230 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "st"]
+data = { rated_power_va = 160, primary_voltage_v = 400, secondary_voltage_v = 230, power_loss_w = 20.3 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 96, height_mm = 104, depth_mm = 90 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of ST 160/4/23: https://www.block.eu/en_EN/productversion/st-160423 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "ST 160/69/23"
+type_number = "ST 160/69/23"
+description = "Control- and isolating transformer ST, 160 VA, 655 V / 690 V / 725 V to 230 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "st"]
+data = { rated_power_va = 160, primary_voltage_v = 690, secondary_voltage_v = 230, power_loss_w = 17.6 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 96, height_mm = 104, depth_mm = 90 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of ST 160/69/23: https://www.block.eu/en_EN/productversion/st-1606923 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "ST 2000/4/23"
+type_number = "ST 2000/4/23"
+description = "Control- and isolating transformer ST, 2000 VA, 380 V / 400 V / 420 V to 230 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "st"]
+data = { rated_power_va = 2000, primary_voltage_v = 400, secondary_voltage_v = 230, power_loss_w = 96 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 192, height_mm = 180, depth_mm = 161 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of ST 2000/4/23: https://www.block.eu/en_EN/productversion/st-2000423 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "ST 2000/69/23"
+type_number = "ST 2000/69/23"
+description = "Control- and isolating transformer ST, 2000 VA, 655 V / 690 V / 725 V to 230 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "st"]
+data = { rated_power_va = 2000, primary_voltage_v = 690, secondary_voltage_v = 230, power_loss_w = 102 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 192, height_mm = 180, depth_mm = 161 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of ST 2000/69/23: https://www.block.eu/en_EN/productversion/st-20006923 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "ST 20/23/23"
+type_number = "ST 20/23/23"
+description = "Isolating transformer ST, 20 VA, 219 V / 230 V / 241 V to 230 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "st"]
+data = { rated_power_va = 20, primary_voltage_v = 230, secondary_voltage_v = 230 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet" }
+dimensions = { width_mm = 66, height_mm = 81, depth_mm = 56 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of ST 20/23/23: https://www.block.eu/en_EN/productversion/st-202323 . primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "ST 20/4/23"
+type_number = "ST 20/4/23"
+description = "Isolating transformer ST, 20 VA, 380 V / 400 V / 420 V to 230 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "st"]
+data = { rated_power_va = 20, primary_voltage_v = 400, secondary_voltage_v = 230 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet" }
+dimensions = { width_mm = 66, height_mm = 81, depth_mm = 56 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of ST 20/4/23: https://www.block.eu/en_EN/productversion/st-20423 . primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "ST 2500/4/23"
+type_number = "ST 2500/4/23"
+description = "Control- and isolating transformer ST, 2500 VA, 380 V / 400 V / 420 V to 230 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "st"]
+data = { rated_power_va = 2500, primary_voltage_v = 400, secondary_voltage_v = 230, power_loss_w = 110 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 192, height_mm = 180, depth_mm = 183 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of ST 2500/4/23: https://www.block.eu/en_EN/productversion/st-2500423 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "ST 2500/69/23"
+type_number = "ST 2500/69/23"
+description = "Control- and isolating transformer ST, 2500 VA, 655 V / 690 V / 725 V to 230 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "st"]
+data = { rated_power_va = 2500, primary_voltage_v = 690, secondary_voltage_v = 230, power_loss_w = 115 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 192, height_mm = 180, depth_mm = 183 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of ST 2500/69/23: https://www.block.eu/en_EN/productversion/st-25006923 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "ST 250/11/24"
+type_number = "ST 250/11/24"
+description = "Control- and safety isolating transformer ST, 250 VA, 109 V / 115 V / 121 V to 24 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "st"]
+data = { rated_power_va = 250, primary_voltage_v = 115, secondary_voltage_v = 24, power_loss_w = 31 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 96, height_mm = 101, depth_mm = 106 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of ST 250/11/24: https://www.block.eu/en_EN/productversion/st-2501124 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "ST 250/23/12"
+type_number = "ST 250/23/12"
+description = "Control- and safety isolating transformer ST, 250 VA, 219 V / 230 V / 241 V to 12 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "st"]
+data = { rated_power_va = 250, primary_voltage_v = 230, secondary_voltage_v = 12, power_loss_w = 31 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 96, height_mm = 101, depth_mm = 106 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of ST 250/23/12: https://www.block.eu/en_EN/productversion/st-2502312 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "ST 250/23/24"
+type_number = "ST 250/23/24"
+description = "Control- and safety isolating transformer ST, 250 VA, 219 V / 230 V / 241 V to 24 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "st"]
+data = { rated_power_va = 250, primary_voltage_v = 230, secondary_voltage_v = 24, power_loss_w = 31 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 96, height_mm = 101, depth_mm = 106 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of ST 250/23/24: https://www.block.eu/en_EN/productversion/st-2502324 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "ST 250/4/23"
+type_number = "ST 250/4/23"
+description = "Control- and isolating transformer ST, 250 VA, 380 V / 400 V / 420 V to 230 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "st"]
+data = { rated_power_va = 250, primary_voltage_v = 400, secondary_voltage_v = 230, power_loss_w = 30.6 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 96, height_mm = 101, depth_mm = 106 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of ST 250/4/23: https://www.block.eu/en_EN/productversion/st-250423 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "ST 250/44/23"
+type_number = "ST 250/44/23"
+description = "Control- and isolating transformer ST, 250 VA, 418 V / 440 V / 462 V to 230 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "st"]
+data = { rated_power_va = 250, primary_voltage_v = 440, secondary_voltage_v = 230, power_loss_w = 31 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 96, height_mm = 101, depth_mm = 106 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of ST 250/44/23: https://www.block.eu/en_EN/productversion/st-2504423 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "ST 250/69/23"
+type_number = "ST 250/69/23"
+description = "Control- and isolating transformer ST, 250 VA, 655 V / 690 V / 725 V to 230 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "st"]
+data = { rated_power_va = 250, primary_voltage_v = 690, secondary_voltage_v = 230, power_loss_w = 28.5 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 96, height_mm = 101, depth_mm = 106 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of ST 250/69/23: https://www.block.eu/en_EN/productversion/st-2506923 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "ST 320/23/23"
+type_number = "ST 320/23/23"
+description = "Control- and isolating transformer ST, 320 VA, 219 V / 230 V / 241 V to 230 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "st"]
+data = { rated_power_va = 320, primary_voltage_v = 230, secondary_voltage_v = 230, power_loss_w = 35.5 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 105, height_mm = 111, depth_mm = 105 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of ST 320/23/23: https://www.block.eu/en_EN/productversion/st-3202323 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "ST 320/23/24"
+type_number = "ST 320/23/24"
+description = "Control- and safety isolating transformer ST, 320 VA, 219 V / 230 V / 241 V to 24 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "st"]
+data = { rated_power_va = 320, primary_voltage_v = 230, secondary_voltage_v = 24, power_loss_w = 34.9 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 105, height_mm = 111, depth_mm = 105 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of ST 320/23/24: https://www.block.eu/en_EN/productversion/st-3202324 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "ST 320/4/23"
+type_number = "ST 320/4/23"
+description = "Control- and isolating transformer ST, 320 VA, 380 V / 400 V / 420 V to 230 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "st"]
+data = { rated_power_va = 320, primary_voltage_v = 400, secondary_voltage_v = 230, power_loss_w = 31 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 105, height_mm = 111, depth_mm = 105 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of ST 320/4/23: https://www.block.eu/en_EN/productversion/st-320423 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "ST 320/69/23"
+type_number = "ST 320/69/23"
+description = "Control- and isolating transformer ST, 320 VA, 655 V / 690 V / 725 V to 230 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "st"]
+data = { rated_power_va = 320, primary_voltage_v = 690, secondary_voltage_v = 230, power_loss_w = 32 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 105, height_mm = 111, depth_mm = 105 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of ST 320/69/23: https://www.block.eu/en_EN/productversion/st-3206923 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "ST 400/11/11"
+type_number = "ST 400/11/11"
+description = "Control- and isolating transformer ST, 400 VA, 109 V / 115 V / 121 V to 115 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "st"]
+data = { rated_power_va = 400, primary_voltage_v = 115, secondary_voltage_v = 115, power_loss_w = 40 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 120, height_mm = 121, depth_mm = 104 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of ST 400/11/11: https://www.block.eu/en_EN/productversion/st-4001111 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "ST 400/11/23"
+type_number = "ST 400/11/23"
+description = "Control- and isolating transformer ST, 400 VA, 109 V / 115 V / 121 V to 230 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "st"]
+data = { rated_power_va = 400, primary_voltage_v = 115, secondary_voltage_v = 230, power_loss_w = 39 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 120, height_mm = 121, depth_mm = 104 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of ST 400/11/23: https://www.block.eu/en_EN/productversion/st-4001123 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "ST 400/23/23"
+type_number = "ST 400/23/23"
+description = "Control- and isolating transformer ST, 400 VA, 219 V / 230 V / 241 V to 230 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "st"]
+data = { rated_power_va = 400, primary_voltage_v = 230, secondary_voltage_v = 230, power_loss_w = 31 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 120, height_mm = 121, depth_mm = 104 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of ST 400/23/23: https://www.block.eu/en_EN/productversion/st-4002323 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "ST 400/23/24"
+type_number = "ST 400/23/24"
+description = "Control- and safety isolating transformer ST, 400 VA, 219 V / 230 V / 241 V to 24 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "st"]
+data = { rated_power_va = 400, primary_voltage_v = 230, secondary_voltage_v = 24, power_loss_w = 41 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 120, height_mm = 121, depth_mm = 104 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of ST 400/23/24: https://www.block.eu/en_EN/productversion/st-4002324 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "ST 400/4/23"
+type_number = "ST 400/4/23"
+description = "Control- and isolating transformer ST, 400 VA, 380 V / 400 V / 420 V to 230 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "st"]
+data = { rated_power_va = 400, primary_voltage_v = 400, secondary_voltage_v = 230, power_loss_w = 37 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 120, height_mm = 121, depth_mm = 104 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of ST 400/4/23: https://www.block.eu/en_EN/productversion/st-400423 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "ST 400/4/24"
+type_number = "ST 400/4/24"
+description = "Control- and safety isolating transformer ST, 400 VA, 380 V / 400 V / 420 V to 24 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "st"]
+data = { rated_power_va = 400, primary_voltage_v = 400, secondary_voltage_v = 24, power_loss_w = 41 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 120, height_mm = 121, depth_mm = 104 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of ST 400/4/24: https://www.block.eu/en_EN/productversion/st-400424 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "ST 400/69/23"
+type_number = "ST 400/69/23"
+description = "Control- and isolating transformer ST, 400 VA, 655 V / 690 V / 725 V to 230 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "st"]
+data = { rated_power_va = 400, primary_voltage_v = 690, secondary_voltage_v = 230, power_loss_w = 35 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 120, height_mm = 121, depth_mm = 104 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of ST 400/69/23: https://www.block.eu/en_EN/productversion/st-4006923 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "ST 500/11/23"
+type_number = "ST 500/11/23"
+description = "Control- and isolating transformer ST, 500 VA, 109 V / 115 V / 121 V to 230 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "st"]
+data = { rated_power_va = 500, primary_voltage_v = 115, secondary_voltage_v = 230, power_loss_w = 44.6 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 120, height_mm = 121, depth_mm = 124 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of ST 500/11/23: https://www.block.eu/en_EN/productversion/st-5001123 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "ST 500/23/23"
+type_number = "ST 500/23/23"
+description = "Control- and isolating transformer ST, 500 VA, 219 V / 230 V / 241 V to 230 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "st"]
+data = { rated_power_va = 500, primary_voltage_v = 230, secondary_voltage_v = 230, power_loss_w = 42 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 120, height_mm = 121, depth_mm = 124 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of ST 500/23/23: https://www.block.eu/en_EN/productversion/st-5002323 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "ST 500/23/24"
+type_number = "ST 500/23/24"
+description = "Control- and safety isolating transformer ST, 500 VA, 219 V / 230 V / 241 V to 24 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "st"]
+data = { rated_power_va = 500, primary_voltage_v = 230, secondary_voltage_v = 24, power_loss_w = 44.6 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 120, height_mm = 121, depth_mm = 124 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of ST 500/23/24: https://www.block.eu/en_EN/productversion/st-5002324 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "ST 500/4/23"
+type_number = "ST 500/4/23"
+description = "Control- and isolating transformer ST, 500 VA, 380 V / 400 V / 420 V to 230 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "st"]
+data = { rated_power_va = 500, primary_voltage_v = 400, secondary_voltage_v = 230, power_loss_w = 42.5 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 120, height_mm = 121, depth_mm = 124 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of ST 500/4/23: https://www.block.eu/en_EN/productversion/st-500423 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "ST 500/4/24"
+type_number = "ST 500/4/24"
+description = "Control- and safety isolating transformer ST, 500 VA, 380 V / 400 V / 420 V to 24 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "st"]
+data = { rated_power_va = 500, primary_voltage_v = 400, secondary_voltage_v = 24, power_loss_w = 50.4 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 120, height_mm = 126, depth_mm = 139 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of ST 500/4/24: https://www.block.eu/en_EN/productversion/st-500424 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "ST 500/44/23"
+type_number = "ST 500/44/23"
+description = "Control- and isolating transformer ST, 500 VA, 418 V / 440 V / 462 V to 230 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "st"]
+data = { rated_power_va = 500, primary_voltage_v = 440, secondary_voltage_v = 230, power_loss_w = 42.5 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 120, height_mm = 121, depth_mm = 124 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of ST 500/44/23: https://www.block.eu/en_EN/productversion/st-5004423 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "ST 500/69/23"
+type_number = "ST 500/69/23"
+description = "Control- and isolating transformer ST, 500 VA, 655 V / 690 V / 725 V to 230 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "st"]
+data = { rated_power_va = 500, primary_voltage_v = 690, secondary_voltage_v = 230, power_loss_w = 39.7 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 120, height_mm = 121, depth_mm = 124 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of ST 500/69/23: https://www.block.eu/en_EN/productversion/st-5006923 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "ST 630/23/23"
+type_number = "ST 630/23/23"
+description = "Control- and isolating transformer ST, 630 VA, 219 V / 230 V / 241 V to 230 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "st"]
+data = { rated_power_va = 630, primary_voltage_v = 230, secondary_voltage_v = 230, power_loss_w = 51.4 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 150, height_mm = 143, depth_mm = 112 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of ST 630/23/23: https://www.block.eu/en_EN/productversion/st-6302323 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "ST 630/23/42"
+type_number = "ST 630/23/42"
+description = "Control- and safety isolating transformer ST, 630 VA, 219 V / 230 V / 241 V to 42 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "st"]
+data = { rated_power_va = 630, primary_voltage_v = 230, secondary_voltage_v = 42, power_loss_w = 53 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 150, height_mm = 143, depth_mm = 112 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of ST 630/23/42: https://www.block.eu/en_EN/productversion/st-6302342 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "ST 630/4/23"
+type_number = "ST 630/4/23"
+description = "Control- and isolating transformer ST, 630 VA, 380 V / 400 V / 420 V to 230 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "st"]
+data = { rated_power_va = 630, primary_voltage_v = 400, secondary_voltage_v = 230, power_loss_w = 51.5 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 150, height_mm = 143, depth_mm = 112 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of ST 630/4/23: https://www.block.eu/en_EN/productversion/st-630423 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "ST 630/69/23"
+type_number = "ST 630/69/23"
+description = "Control- and isolating transformer ST, 630 VA, 655 V / 690 V / 725 V to 230 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "st"]
+data = { rated_power_va = 630, primary_voltage_v = 690, secondary_voltage_v = 230, power_loss_w = 45.7 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 150, height_mm = 143, depth_mm = 112 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of ST 630/69/23: https://www.block.eu/en_EN/productversion/st-6306923 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "ST 63/11/23"
+type_number = "ST 63/11/23"
+description = "Control- and isolating transformer ST, 63 VA, 109 V / 115 V / 121 V to 230 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "st"]
+data = { rated_power_va = 63, primary_voltage_v = 115, secondary_voltage_v = 230, power_loss_w = 10.8 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 78, height_mm = 89, depth_mm = 72 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of ST 63/11/23: https://www.block.eu/en_EN/productversion/st-631123 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "ST 63/11/24"
+type_number = "ST 63/11/24"
+description = "Control- and safety isolating transformer ST, 63 VA, 109 V / 115 V / 121 V to 24 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "st"]
+data = { rated_power_va = 63, primary_voltage_v = 115, secondary_voltage_v = 24, power_loss_w = 10.8 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 78, height_mm = 89, depth_mm = 72 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of ST 63/11/24: https://www.block.eu/en_EN/productversion/st-631124 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "ST 63/23/12"
+type_number = "ST 63/23/12"
+description = "Control- and safety isolating transformer ST, 63 VA, 219 V / 230 V / 241 V to 12 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "st"]
+data = { rated_power_va = 63, primary_voltage_v = 230, secondary_voltage_v = 12, power_loss_w = 11.4 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 78, height_mm = 89, depth_mm = 72 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of ST 63/23/12: https://www.block.eu/en_EN/productversion/st-632312 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "ST 63/4/23"
+type_number = "ST 63/4/23"
+description = "Control- and isolating transformer ST, 63 VA, 380 V / 400 V / 420 V to 230 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "st"]
+data = { rated_power_va = 63, primary_voltage_v = 400, secondary_voltage_v = 230, power_loss_w = 12.65 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 78, height_mm = 89, depth_mm = 72 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of ST 63/4/23: https://www.block.eu/en_EN/productversion/st-63423 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "ST 63/44/23"
+type_number = "ST 63/44/23"
+description = "Control- and isolating transformer ST, 63 VA, 418 V / 440 V / 462 V to 230 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "st"]
+data = { rated_power_va = 63, primary_voltage_v = 440, secondary_voltage_v = 230, power_loss_w = 12.9 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 78, height_mm = 89, depth_mm = 72 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of ST 63/44/23: https://www.block.eu/en_EN/productversion/st-634423 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "ST 63/69/23"
+type_number = "ST 63/69/23"
+description = "Control- and isolating transformer ST, 63 VA, 655 V / 690 V / 725 V to 230 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "st"]
+data = { rated_power_va = 63, primary_voltage_v = 690, secondary_voltage_v = 230, power_loss_w = 11.3 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 78, height_mm = 89, depth_mm = 72 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of ST 63/69/23: https://www.block.eu/en_EN/productversion/st-636923 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "ST 800/11/11"
+type_number = "ST 800/11/11"
+description = "Control- and isolating transformer ST, 800 VA, 109 V / 115 V / 121 V to 115 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "st"]
+data = { rated_power_va = 800, primary_voltage_v = 115, secondary_voltage_v = 115, power_loss_w = 55.4 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 150, height_mm = 143, depth_mm = 128 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of ST 800/11/11: https://www.block.eu/en_EN/productversion/st-8001111 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "ST 800/23/23"
+type_number = "ST 800/23/23"
+description = "Control- and isolating transformer ST, 800 VA, 219 V / 230 V / 241 V to 230 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "st"]
+data = { rated_power_va = 800, primary_voltage_v = 230, secondary_voltage_v = 230, power_loss_w = 54.8 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 150, height_mm = 143, depth_mm = 128 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of ST 800/23/23: https://www.block.eu/en_EN/productversion/st-8002323 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "ST 800/4/23"
+type_number = "ST 800/4/23"
+description = "Control- and isolating transformer ST, 800 VA, 380 V / 400 V / 420 V to 230 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "st"]
+data = { rated_power_va = 800, primary_voltage_v = 400, secondary_voltage_v = 230, power_loss_w = 57.9 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 150, height_mm = 143, depth_mm = 128 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of ST 800/4/23: https://www.block.eu/en_EN/productversion/st-800423 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "ST 800/4/24"
+type_number = "ST 800/4/24"
+description = "Control- and safety isolating transformer ST, 800 VA, 380 V / 400 V / 420 V to 24 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "st"]
+data = { rated_power_va = 800, primary_voltage_v = 400, secondary_voltage_v = 24, power_loss_w = 58.5 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 150, height_mm = 148, depth_mm = 128 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of ST 800/4/24: https://www.block.eu/en_EN/productversion/st-800424 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "ST 800/44/23"
+type_number = "ST 800/44/23"
+description = "Control- and isolating transformer ST, 800 VA, 418 V / 440 V / 462 V to 230 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "st"]
+data = { rated_power_va = 800, primary_voltage_v = 440, secondary_voltage_v = 230, power_loss_w = 61 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 150, height_mm = 143, depth_mm = 128 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of ST 800/44/23: https://www.block.eu/en_EN/productversion/st-8004423 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "ST 800/69/23"
+type_number = "ST 800/69/23"
+description = "Control- and isolating transformer ST, 800 VA, 655 V / 690 V / 725 V to 230 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "st"]
+data = { rated_power_va = 800, primary_voltage_v = 690, secondary_voltage_v = 230, power_loss_w = 54 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 150, height_mm = 143, depth_mm = 128 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of ST 800/69/23: https://www.block.eu/en_EN/productversion/st-8006923 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "STEU 1000/23"
+type_number = "STEU 1000/23"
+description = "Control- and isolating transformer STEU, 1000 VA, 230 V / 400 V ± 15 V to 2 x 115 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "steu"]
+data = { rated_power_va = 1000, primary_voltage_v = "230/400", secondary_voltage_v = "2x115", power_loss_w = 70.62 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 150, height_mm = 146, depth_mm = 162 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of STEU 1000/23: https://www.block.eu/en_EN/productversion/steu-100023 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "STEU 1000/24"
+type_number = "STEU 1000/24"
+description = "Control- and safety isolating transformer STEU, 1000 VA, 230 V / 400 V ± 15 V to 2 x 12 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "steu"]
+data = { rated_power_va = 1000, primary_voltage_v = "230/400", secondary_voltage_v = "2x12", power_loss_w = 71.48 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 150, height_mm = 146, depth_mm = 162 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of STEU 1000/24: https://www.block.eu/en_EN/productversion/steu-100024 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "STEU 1000/48"
+type_number = "STEU 1000/48"
+description = "Control- and isolating transformer STEU, 1000 VA, 230 V / 400 V ± 15 V to 2 x 24 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "steu"]
+data = { rated_power_va = 1000, primary_voltage_v = "230/400", secondary_voltage_v = "2x24", power_loss_w = 72.58 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 150, height_mm = 146, depth_mm = 162 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of STEU 1000/48: https://www.block.eu/en_EN/productversion/steu-100048 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "STEU 100/23"
+type_number = "STEU 100/23"
+description = "Control- and isolating transformer STEU, 100 VA, 230 V / 400 V ± 15 V to 2 x 115 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "steu"]
+data = { rated_power_va = 100, primary_voltage_v = "230/400", secondary_voltage_v = "2x115", power_loss_w = 16.22 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 84, height_mm = 98, depth_mm = 112 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of STEU 100/23: https://www.block.eu/en_EN/productversion/steu-10023 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "STEU 100/24"
+type_number = "STEU 100/24"
+description = "Control- and safety isolating transformer STEU, 100 VA, 230 V / 400 V ± 15 V to 2 x 12 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "steu"]
+data = { rated_power_va = 100, primary_voltage_v = "230/400", secondary_voltage_v = "2x12", power_loss_w = 14.76 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 84, height_mm = 98, depth_mm = 112 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of STEU 100/24: https://www.block.eu/en_EN/productversion/steu-10024 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "STEU 100/48"
+type_number = "STEU 100/48"
+description = "Control- and isolating transformer STEU, 100 VA, 230 V / 400 V ± 15 V to 2 x 24 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "steu"]
+data = { rated_power_va = 100, primary_voltage_v = "230/400", secondary_voltage_v = "2x24", power_loss_w = 14.93 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 84, height_mm = 98, depth_mm = 112 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of STEU 100/48: https://www.block.eu/en_EN/productversion/steu-10048 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "STEU 1600/23"
+type_number = "STEU 1600/23"
+description = "Control- and isolating transformer STEU, 1600 VA, 230 V / 400 V ± 15 V to 2 x 115 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "steu"]
+data = { rated_power_va = 1600, primary_voltage_v = "230/400", secondary_voltage_v = "2x115", power_loss_w = 92.73 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 192, height_mm = 183, depth_mm = 161 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of STEU 1600/23: https://www.block.eu/en_EN/productversion/steu-160023 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "STEU 160/23"
+type_number = "STEU 160/23"
+description = "Control- and isolating transformer STEU, 160 VA, 230 V / 400 V ± 15 V to 2 x 115 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "steu"]
+data = { rated_power_va = 160, primary_voltage_v = "230/400", secondary_voltage_v = "2x115", power_loss_w = 22.47 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 96, height_mm = 107, depth_mm = 115 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of STEU 160/23: https://www.block.eu/en_EN/productversion/steu-16023 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "STEU 160/24"
+type_number = "STEU 160/24"
+description = "Control- and safety isolating transformer STEU, 160 VA, 230 V / 400 V ± 15 V to 2 x 12 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "steu"]
+data = { rated_power_va = 160, primary_voltage_v = "230/400", secondary_voltage_v = "2x12", power_loss_w = 22.6 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 96, height_mm = 107, depth_mm = 115 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of STEU 160/24: https://www.block.eu/en_EN/productversion/steu-16024 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "STEU 160/48"
+type_number = "STEU 160/48"
+description = "Control- and isolating transformer STEU, 160 VA, 230 V / 400 V ± 15 V to 2 x 24 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "steu"]
+data = { rated_power_va = 160, primary_voltage_v = "230/400", secondary_voltage_v = "2x24", power_loss_w = 22.34 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 96, height_mm = 107, depth_mm = 115 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of STEU 160/48: https://www.block.eu/en_EN/productversion/steu-16048 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "STEU 2000/23"
+type_number = "STEU 2000/23"
+description = "Control- and isolating transformer STEU, 2000 VA, 230 V / 400 V ± 15 V to 2 x 115 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "steu"]
+data = { rated_power_va = 2000, primary_voltage_v = "230/400", secondary_voltage_v = "2x115", power_loss_w = 101.34 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 192, height_mm = 183, depth_mm = 183 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of STEU 2000/23: https://www.block.eu/en_EN/productversion/steu-200023 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "STEU 20/23"
+type_number = "STEU 20/23"
+description = "Isolating transformer STEU, 20 VA, 230 V / 400 V ± 15 V to 2 x 115 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "steu"]
+data = { rated_power_va = 20, primary_voltage_v = "230/400", secondary_voltage_v = "2x115", power_loss_w = 5 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 66, height_mm = 84, depth_mm = 91 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of STEU 20/23: https://www.block.eu/en_EN/productversion/steu-2023 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "STEU 20/24"
+type_number = "STEU 20/24"
+description = "Safety isolating transformer STEU, 20 VA, 230 V / 400 V ± 15 V to 2 x 12 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "steu"]
+data = { rated_power_va = 20, primary_voltage_v = "230/400", secondary_voltage_v = "2x12", power_loss_w = 5.29 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 66, height_mm = 84, depth_mm = 91 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of STEU 20/24: https://www.block.eu/en_EN/productversion/steu-2024 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "STEU 2500/23"
+type_number = "STEU 2500/23"
+description = "Control- and isolating transformer STEU, 2500 VA, 230 V / 400 V ± 15 V to 2 x 115 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "steu"]
+data = { rated_power_va = 2500, primary_voltage_v = "230/400", secondary_voltage_v = "2x115", power_loss_w = 93.08 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 192, height_mm = 183, depth_mm = 189 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of STEU 2500/23: https://www.block.eu/en_EN/productversion/steu-250023 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "STEU 250/23"
+type_number = "STEU 250/23"
+description = "Control- and isolating transformer STEU, 250 VA, 230 V / 400 V ± 15 V to 2 x 115 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "steu"]
+data = { rated_power_va = 250, primary_voltage_v = "230/400", secondary_voltage_v = "2x115", power_loss_w = 31.23 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 96, height_mm = 107, depth_mm = 129 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of STEU 250/23: https://www.block.eu/en_EN/productversion/steu-25023 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "STEU 250/24"
+type_number = "STEU 250/24"
+description = "Control- and safety isolating transformer STEU, 250 VA, 230 V / 400 V ± 15 V to 2 x 12 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "steu"]
+data = { rated_power_va = 250, primary_voltage_v = "230/400", secondary_voltage_v = "2x12", power_loss_w = 31.92 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 96, height_mm = 107, depth_mm = 129 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of STEU 250/24: https://www.block.eu/en_EN/productversion/steu-25024 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "STEU 250/48"
+type_number = "STEU 250/48"
+description = "Control- and isolating transformer STEU, 250 VA, 230 V / 400 V ± 15 V to 2 x 24 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "steu"]
+data = { rated_power_va = 250, primary_voltage_v = "230/400", secondary_voltage_v = "2x24", power_loss_w = 31 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 96, height_mm = 107, depth_mm = 129 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of STEU 250/48: https://www.block.eu/en_EN/productversion/steu-25048 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "STEU 320/23"
+type_number = "STEU 320/23"
+description = "Control- and isolating transformer STEU, 320 VA, 230 V / 400 V ± 15 V to 2 x 115 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "steu"]
+data = { rated_power_va = 320, primary_voltage_v = "230/400", secondary_voltage_v = "2x115", power_loss_w = 34.52 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 120, height_mm = 124, depth_mm = 111 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of STEU 320/23: https://www.block.eu/en_EN/productversion/steu-32023 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "STEU 320/24"
+type_number = "STEU 320/24"
+description = "Control- and safety isolating transformer STEU, 320 VA, 230 V / 400 V ± 15 V to 2 x 12 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "steu"]
+data = { rated_power_va = 320, primary_voltage_v = "230/400", secondary_voltage_v = "2x12", power_loss_w = 35.04 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 120, height_mm = 124, depth_mm = 111 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of STEU 320/24: https://www.block.eu/en_EN/productversion/steu-32024 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "STEU 320/48"
+type_number = "STEU 320/48"
+description = "Control- and isolating transformer STEU, 320 VA, 230 V / 400 V ± 15 V to 2 x 24 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "steu"]
+data = { rated_power_va = 320, primary_voltage_v = "230/400", secondary_voltage_v = "2x24", power_loss_w = 34.33 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 120, height_mm = 124, depth_mm = 111 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of STEU 320/48: https://www.block.eu/en_EN/productversion/steu-32048 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "STEU 400/23"
+type_number = "STEU 400/23"
+description = "Control- and isolating transformer STEU, 400 VA, 230 V / 400 V ± 15 V to 2 x 115 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "steu"]
+data = { rated_power_va = 400, primary_voltage_v = "230/400", secondary_voltage_v = "2x115", power_loss_w = 39.56 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 120, height_mm = 124, depth_mm = 124 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of STEU 400/23: https://www.block.eu/en_EN/productversion/steu-40023 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "STEU 400/24"
+type_number = "STEU 400/24"
+description = "Control- and safety isolating transformer STEU, 400 VA, 230 V / 400 V ± 15 V to 2 x 12 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "steu"]
+data = { rated_power_va = 400, primary_voltage_v = "230/400", secondary_voltage_v = "2x12", power_loss_w = 40.49 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 120, height_mm = 124, depth_mm = 124 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of STEU 400/24: https://www.block.eu/en_EN/productversion/steu-40024 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "STEU 400/48"
+type_number = "STEU 400/48"
+description = "Control- and isolating transformer STEU, 400 VA, 230 V / 400 V ± 15 V to 2 x 24 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "steu"]
+data = { rated_power_va = 400, primary_voltage_v = "230/400", secondary_voltage_v = "2x24", power_loss_w = 39.18 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 120, height_mm = 124, depth_mm = 124 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of STEU 400/48: https://www.block.eu/en_EN/productversion/steu-40048 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "STEU 500/23"
+type_number = "STEU 500/23"
+description = "Control- and isolating transformer STEU, 500 VA, 230 V / 400 V ± 15 V to 2 x 115 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "steu"]
+data = { rated_power_va = 500, primary_voltage_v = "230/400", secondary_voltage_v = "2x115", power_loss_w = 47.65 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 120, height_mm = 124, depth_mm = 143 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of STEU 500/23: https://www.block.eu/en_EN/productversion/steu-50023 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "STEU 500/24"
+type_number = "STEU 500/24"
+description = "Control- and safety isolating transformer STEU, 500 VA, 230 V / 400 V ± 15 V to 2 x 12 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "steu"]
+data = { rated_power_va = 500, primary_voltage_v = "230/400", secondary_voltage_v = "2x12", power_loss_w = 45.62 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 120, height_mm = 124, depth_mm = 143 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of STEU 500/24: https://www.block.eu/en_EN/productversion/steu-50024 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "STEU 500/48"
+type_number = "STEU 500/48"
+description = "Control- and isolating transformer STEU, 500 VA, 230 V / 400 V ± 15 V to 2 x 24 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "steu"]
+data = { rated_power_va = 500, primary_voltage_v = "230/400", secondary_voltage_v = "2x24", power_loss_w = 45.92 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 120, height_mm = 124, depth_mm = 143 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of STEU 500/48: https://www.block.eu/en_EN/productversion/steu-50048 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "STEU 630/23"
+type_number = "STEU 630/23"
+description = "Control- and isolating transformer STEU, 630 VA, 230 V / 400 V ± 15 V to 2 x 115 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "steu"]
+data = { rated_power_va = 630, primary_voltage_v = "230/400", secondary_voltage_v = "2x115", power_loss_w = 53.76 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 150, height_mm = 146, depth_mm = 119 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of STEU 630/23: https://www.block.eu/en_EN/productversion/steu-63023 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "STEU 630/24"
+type_number = "STEU 630/24"
+description = "Control- and safety isolating transformer STEU, 630 VA, 230 V / 400 V ± 15 V to 2 x 12 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "steu"]
+data = { rated_power_va = 630, primary_voltage_v = "230/400", secondary_voltage_v = "2x12", power_loss_w = 53.28 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 150, height_mm = 146, depth_mm = 119 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of STEU 630/24: https://www.block.eu/en_EN/productversion/steu-63024 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "STEU 630/48"
+type_number = "STEU 630/48"
+description = "Control- and isolating transformer STEU, 630 VA, 230 V / 400 V ± 15 V to 2 x 24 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "steu"]
+data = { rated_power_va = 630, primary_voltage_v = "230/400", secondary_voltage_v = "2x24", power_loss_w = 53.6 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 150, height_mm = 146, depth_mm = 119 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of STEU 630/48: https://www.block.eu/en_EN/productversion/steu-63048 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "STEU 63/23"
+type_number = "STEU 63/23"
+description = "Control- and isolating transformer STEU, 63 VA, 230 V / 400 V ± 15 V to 2 x 115 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "steu"]
+data = { rated_power_va = 63, primary_voltage_v = "230/400", secondary_voltage_v = "2x115", power_loss_w = 9.05 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 84, height_mm = 93, depth_mm = 96 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of STEU 63/23: https://www.block.eu/en_EN/productversion/steu-6323 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "STEU 63/24"
+type_number = "STEU 63/24"
+description = "Control- and safety isolating transformer STEU, 63 VA, 230 V / 400 V ± 15 V to 2 x 12 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "steu"]
+data = { rated_power_va = 63, primary_voltage_v = "230/400", secondary_voltage_v = "2x12", power_loss_w = 9.25 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 84, height_mm = 93, depth_mm = 96 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of STEU 63/24: https://www.block.eu/en_EN/productversion/steu-6324 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "STEU 63/48"
+type_number = "STEU 63/48"
+description = "Control- and isolating transformer STEU, 63 VA, 230 V / 400 V ± 15 V to 2 x 24 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "steu"]
+data = { rated_power_va = 63, primary_voltage_v = "230/400", secondary_voltage_v = "2x24", power_loss_w = 8.9 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 84, height_mm = 93, depth_mm = 96 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of STEU 63/48: https://www.block.eu/en_EN/productversion/steu-6348 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "STEU 800/23"
+type_number = "STEU 800/23"
+description = "Control- and isolating transformer STEU, 800 VA, 230 V / 400 V ± 15 V to 2 x 115 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "steu"]
+data = { rated_power_va = 800, primary_voltage_v = "230/400", secondary_voltage_v = "2x115", power_loss_w = 57.67 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 150, height_mm = 146, depth_mm = 136 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of STEU 800/23: https://www.block.eu/en_EN/productversion/steu-80023 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "STEU 800/24"
+type_number = "STEU 800/24"
+description = "Control- and safety isolating transformer STEU, 800 VA, 230 V / 400 V ± 15 V to 2 x 12 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "steu"]
+data = { rated_power_va = 800, primary_voltage_v = "230/400", secondary_voltage_v = "2x12", power_loss_w = 57.95 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 150, height_mm = 181, depth_mm = 132 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of STEU 800/24: https://www.block.eu/en_EN/productversion/steu-80024 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "STEU 800/48"
+type_number = "STEU 800/48"
+description = "Control- and isolating transformer STEU, 800 VA, 230 V / 400 V ± 15 V to 2 x 24 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "steu"]
+data = { rated_power_va = 800, primary_voltage_v = "230/400", secondary_voltage_v = "2x24", power_loss_w = 59.15 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 150, height_mm = 146, depth_mm = 136 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of STEU 800/48: https://www.block.eu/en_EN/productversion/steu-80048 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "STSU 1000/23"
+type_number = "STSU 1000/23"
+description = "Control- and isolating transformer STSU, 1000 VA, 230 V / 400 V ± 15 V to 2 x 115 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "stsu"]
+data = { rated_power_va = 1000, primary_voltage_v = "230/400", secondary_voltage_v = "2x115", power_loss_w = 68 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 150, height_mm = 150, depth_mm = 156 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of STSU 1000/23: https://www.block.eu/en_EN/productversion/stsu-100023 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "STSU 1000/24"
+type_number = "STSU 1000/24"
+description = "Control- and safety isolating transformer STSU, 1000 VA, 230 V / 400 V ± 15 V to 2 x 12 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "stsu"]
+data = { rated_power_va = 1000, primary_voltage_v = "230/400", secondary_voltage_v = "2x12", power_loss_w = 68 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 150, height_mm = 190, depth_mm = 174 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of STSU 1000/24: https://www.block.eu/en_EN/productversion/stsu-100024 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "STSU 1000/48"
+type_number = "STSU 1000/48"
+description = "Control- and isolating transformer STSU, 1000 VA, 230 V / 400 V ± 15 V to 2 x 24 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "stsu"]
+data = { rated_power_va = 1000, primary_voltage_v = "230/400", secondary_voltage_v = "2x24", power_loss_w = 66.4 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 150, height_mm = 150, depth_mm = 156 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of STSU 1000/48: https://www.block.eu/en_EN/productversion/stsu-100048 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "STSU 100/23"
+type_number = "STSU 100/23"
+description = "Control- and isolating transformer STSU, 100 VA, 230 V / 400 V ± 15 V to 2 x 115 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "stsu"]
+data = { rated_power_va = 100, primary_voltage_v = "230/400", secondary_voltage_v = "2x115", power_loss_w = 19.08 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 84, height_mm = 96, depth_mm = 97 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of STSU 100/23: https://www.block.eu/en_EN/productversion/stsu-10023 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "STSU 100/24"
+type_number = "STSU 100/24"
+description = "Control- and safety isolating transformer STSU, 100 VA, 230 V / 400 V ± 15 V to 2 x 12 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "stsu"]
+data = { rated_power_va = 100, primary_voltage_v = "230/400", secondary_voltage_v = "2x12", power_loss_w = 18.75 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 84, height_mm = 96, depth_mm = 97 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of STSU 100/24: https://www.block.eu/en_EN/productversion/stsu-10024 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "STSU 100/48"
+type_number = "STSU 100/48"
+description = "Control- and isolating transformer STSU, 100 VA, 230 V / 400 V ± 15 V to 2 x 24 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "stsu"]
+data = { rated_power_va = 100, primary_voltage_v = "230/400", secondary_voltage_v = "2x24", power_loss_w = 19.75 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 84, height_mm = 96, depth_mm = 97 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of STSU 100/48: https://www.block.eu/en_EN/productversion/stsu-10048 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "STSU 1600/23"
+type_number = "STSU 1600/23"
+description = "Control- and isolating transformer STSU, 1600 VA, 230 V / 400 V ± 15 V to 2 x 115 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "stsu"]
+data = { rated_power_va = 1600, primary_voltage_v = "230/400", secondary_voltage_v = "2x115", power_loss_w = 92 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 192, height_mm = 185, depth_mm = 161 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of STSU 1600/23: https://www.block.eu/en_EN/productversion/stsu-160023 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "STSU 160/23"
+type_number = "STSU 160/23"
+description = "Control- and isolating transformer STSU, 160 VA, 230 V / 400 V ± 15 V to 2 x 115 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "stsu"]
+data = { rated_power_va = 160, primary_voltage_v = "230/400", secondary_voltage_v = "2x115", power_loss_w = 23.1 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 96, height_mm = 104, depth_mm = 102 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of STSU 160/23: https://www.block.eu/en_EN/productversion/stsu-16023 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "STSU 160/24"
+type_number = "STSU 160/24"
+description = "Control- and safety isolating transformer STSU, 160 VA, 230 V / 400 V ± 15 V to 2 x 12 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "stsu"]
+data = { rated_power_va = 160, primary_voltage_v = "230/400", secondary_voltage_v = "2x12", power_loss_w = 22.6 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 96, height_mm = 104, depth_mm = 102 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of STSU 160/24: https://www.block.eu/en_EN/productversion/stsu-16024 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "STSU 160/48"
+type_number = "STSU 160/48"
+description = "Control- and isolating transformer STSU, 160 VA, 230 V / 400 V ± 15 V to 2 x 24 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "stsu"]
+data = { rated_power_va = 160, primary_voltage_v = "230/400", secondary_voltage_v = "2x24", power_loss_w = 22.94 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 96, height_mm = 104, depth_mm = 102 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of STSU 160/48: https://www.block.eu/en_EN/productversion/stsu-16048 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "STSU 2000/23"
+type_number = "STSU 2000/23"
+description = "Control- and isolating transformer STSU, 2000 VA, 230 V / 400 V ± 15 V to 2 x 115 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "stsu"]
+data = { rated_power_va = 2000, primary_voltage_v = "230/400", secondary_voltage_v = "2x115", power_loss_w = 107 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 192, height_mm = 185, depth_mm = 183 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of STSU 2000/23: https://www.block.eu/en_EN/productversion/stsu-200023 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "STSU 2500/23"
+type_number = "STSU 2500/23"
+description = "Control- and isolating transformer STSU, 2500 VA, 230 V / 400 V ± 15 V to 2 x 115 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "stsu"]
+data = { rated_power_va = 2500, primary_voltage_v = "230/400", secondary_voltage_v = "2x115", power_loss_w = 102 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 192, height_mm = 185, depth_mm = 189 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of STSU 2500/23: https://www.block.eu/en_EN/productversion/stsu-250023 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "STSU 250/23"
+type_number = "STSU 250/23"
+description = "Control- and isolating transformer STSU, 250 VA, 230 V / 400 V ± 15 V to 2 x 115 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "stsu"]
+data = { rated_power_va = 250, primary_voltage_v = "230/400", secondary_voltage_v = "2x115", power_loss_w = 31.23 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 96, height_mm = 104, depth_mm = 102 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of STSU 250/23: https://www.block.eu/en_EN/productversion/stsu-25023 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "STSU 250/24"
+type_number = "STSU 250/24"
+description = "Control- and safety isolating transformer STSU, 250 VA, 230 V / 400 V ± 15 V to 2 x 12 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "stsu"]
+data = { rated_power_va = 250, primary_voltage_v = "230/400", secondary_voltage_v = "2x12", power_loss_w = 32.67 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 96, height_mm = 104, depth_mm = 102 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of STSU 250/24: https://www.block.eu/en_EN/productversion/stsu-25024 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "STSU 250/48"
+type_number = "STSU 250/48"
+description = "Control- and isolating transformer STSU, 250 VA, 230 V / 400 V ± 15 V to 2 x 24 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "stsu"]
+data = { rated_power_va = 250, primary_voltage_v = "230/400", secondary_voltage_v = "2x24", power_loss_w = 31.79 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 96, height_mm = 104, depth_mm = 102 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of STSU 250/48: https://www.block.eu/en_EN/productversion/stsu-25048 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "STSU 400/23"
+type_number = "STSU 400/23"
+description = "Control- and isolating transformer STSU, 400 VA, 230 V / 400 V ± 15 V to 2 x 115 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "stsu"]
+data = { rated_power_va = 400, primary_voltage_v = "230/400", secondary_voltage_v = "2x115", power_loss_w = 38 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 120, height_mm = 123, depth_mm = 110 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of STSU 400/23: https://www.block.eu/en_EN/productversion/stsu-40023 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "STSU 400/24"
+type_number = "STSU 400/24"
+description = "Control- and safety isolating transformer STSU, 400 VA, 230 V / 400 V ± 15 V to 2 x 12 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "stsu"]
+data = { rated_power_va = 400, primary_voltage_v = "230/400", secondary_voltage_v = "2x12", power_loss_w = 38.8 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 120, height_mm = 123, depth_mm = 110 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of STSU 400/24: https://www.block.eu/en_EN/productversion/stsu-40024 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "STSU 400/48"
+type_number = "STSU 400/48"
+description = "Control- and isolating transformer STSU, 400 VA, 230 V / 400 V ± 15 V to 2 x 24 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "stsu"]
+data = { rated_power_va = 400, primary_voltage_v = "230/400", secondary_voltage_v = "2x24", power_loss_w = 37.2 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 120, height_mm = 123, depth_mm = 110 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of STSU 400/48: https://www.block.eu/en_EN/productversion/stsu-40048 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "STSU 40/23"
+type_number = "STSU 40/23"
+description = "Isolating transformer STSU, 40 VA, 230 V / 400 V ± 15 V to 2 x 115 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "stsu"]
+data = { rated_power_va = 40, primary_voltage_v = "230/400", secondary_voltage_v = "2x115", power_loss_w = 8.6 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 66, height_mm = 78, depth_mm = 82 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of STSU 40/23: https://www.block.eu/en_EN/productversion/stsu-4023 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "STSU 40/24"
+type_number = "STSU 40/24"
+description = "Safety isolating transformer STSU, 40 VA, 230 V / 400 V ± 15 V to 2 x 12 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "stsu"]
+data = { rated_power_va = 40, primary_voltage_v = "230/400", secondary_voltage_v = "2x12", power_loss_w = 9 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 66, height_mm = 78, depth_mm = 82 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of STSU 40/24: https://www.block.eu/en_EN/productversion/stsu-4024 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "STSU 40/48"
+type_number = "STSU 40/48"
+description = "Isolating transformer STSU, 40 VA, 230 V / 400 V ± 15 V to 2 x 24 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "stsu"]
+data = { rated_power_va = 40, primary_voltage_v = "230/400", secondary_voltage_v = "2x24", power_loss_w = 8.9 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 66, height_mm = 78, depth_mm = 82 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of STSU 40/48: https://www.block.eu/en_EN/productversion/stsu-4048 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "STSU 630/23"
+type_number = "STSU 630/23"
+description = "Control- and isolating transformer STSU, 630 VA, 230 V / 400 V ± 15 V to 2 x 115 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "stsu"]
+data = { rated_power_va = 630, primary_voltage_v = "230/400", secondary_voltage_v = "2x115", power_loss_w = 51 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 150, height_mm = 150, depth_mm = 112 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of STSU 630/23: https://www.block.eu/en_EN/productversion/stsu-63023 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "STSU 630/24"
+type_number = "STSU 630/24"
+description = "Control- and safety isolating transformer STSU, 630 VA, 230 V / 400 V ± 15 V to 2 x 12 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "stsu"]
+data = { rated_power_va = 630, primary_voltage_v = "230/400", secondary_voltage_v = "2x12", power_loss_w = 51.2 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 150, height_mm = 153, depth_mm = 122 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of STSU 630/24: https://www.block.eu/en_EN/productversion/stsu-63024 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "STSU 630/48"
+type_number = "STSU 630/48"
+description = "Control- and isolating transformer STSU, 630 VA, 230 V / 400 V ± 15 V to 2 x 24 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "stsu"]
+data = { rated_power_va = 630, primary_voltage_v = "230/400", secondary_voltage_v = "2x24", power_loss_w = 51.4 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 150, height_mm = 150, depth_mm = 112 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of STSU 630/48: https://www.block.eu/en_EN/productversion/stsu-63048 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "STSU 63/23"
+type_number = "STSU 63/23"
+description = "Control- and isolating transformer STSU, 63 VA, 230 V / 400 V ± 15 V to 2 x 115 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "stsu"]
+data = { rated_power_va = 63, primary_voltage_v = "230/400", secondary_voltage_v = "2x115", power_loss_w = 9.63 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 84, height_mm = 88, depth_mm = 89 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of STSU 63/23: https://www.block.eu/en_EN/productversion/stsu-6323 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "STSU 63/24"
+type_number = "STSU 63/24"
+description = "Control- and safety isolating transformer STSU, 63 VA, 230 V / 400 V ± 15 V to 2 x 12 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "stsu"]
+data = { rated_power_va = 63, primary_voltage_v = "230/400", secondary_voltage_v = "2x12", power_loss_w = 8.82 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 84, height_mm = 88, depth_mm = 89 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of STSU 63/24: https://www.block.eu/en_EN/productversion/stsu-6324 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "STSU 63/48"
+type_number = "STSU 63/48"
+description = "Control- and isolating transformer STSU, 63 VA, 230 V / 400 V ± 15 V to 2 x 24 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "stsu"]
+data = { rated_power_va = 63, primary_voltage_v = "230/400", secondary_voltage_v = "2x24", power_loss_w = 10.2 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 84, height_mm = 88, depth_mm = 89 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of STSU 63/48: https://www.block.eu/en_EN/productversion/stsu-6348 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "TT1 1-23-24"
+type_number = "TT1 1-23-24"
+description = "Control- and safety isolating transformer TT1, 1000 VA, 219 V / 230 V / 241 V to 24 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "tt1"]
+data = { rated_power_va = 1000, primary_voltage_v = 230, secondary_voltage_v = 24, power_loss_w = 92 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 150, height_mm = 220, depth_mm = 140 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of TT1 1-23-24: https://www.block.eu/en_EN/productversion/tt1-1-23-24 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "TT1 1-4-23"
+type_number = "TT1 1-4-23"
+description = "Control- and isolating transformer TT1, 1000 VA, 380 V / 400 V / 420 V to 2 x 115 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "tt1"]
+data = { rated_power_va = 1000, primary_voltage_v = 400, secondary_voltage_v = "2x115", power_loss_w = 92 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 150, height_mm = 220, depth_mm = 125 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of TT1 1-4-23: https://www.block.eu/en_EN/productversion/tt1-1-4-23 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "TT1 10-4-23"
+type_number = "TT1 10-4-23"
+description = "Control- and isolating transformer TT1, 10000 VA, 380 V / 400 V / 420 V to 2 x 115 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "tt1"]
+data = { rated_power_va = 10000, primary_voltage_v = 400, secondary_voltage_v = "2x115", power_loss_w = 335 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 280, height_mm = 385, depth_mm = 230 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of TT1 10-4-23: https://www.block.eu/en_EN/productversion/tt1-10-4-23 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "TT1 10-44-23"
+type_number = "TT1 10-44-23"
+description = "Control- and isolating transformer TT1, 10000 VA, 418 V / 440 V / 462 V to 2 x 115 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "tt1"]
+data = { rated_power_va = 10000, primary_voltage_v = 440, secondary_voltage_v = "2x115", power_loss_w = 337 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 280, height_mm = 385, depth_mm = 230 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of TT1 10-44-23: https://www.block.eu/en_EN/productversion/tt1-10-44-23 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "TT1 10-5-23"
+type_number = "TT1 10-5-23"
+description = "Control- and isolating transformer TT1, 10000 VA, 475 V / 500 V / 525 V to 2 x 115 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "tt1"]
+data = { rated_power_va = 10000, primary_voltage_v = 500, secondary_voltage_v = "2x115", power_loss_w = 343 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 280, height_mm = 385, depth_mm = 230 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of TT1 10-5-23: https://www.block.eu/en_EN/productversion/tt1-10-5-23 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "TT1 12,5-4-23"
+type_number = "TT1 12,5-4-23"
+description = "Control- and isolating transformer TT1, 12500 VA, 380 V / 400 V / 420 V to 2 x 115 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "tt1"]
+data = { rated_power_va = 12500, primary_voltage_v = 400, secondary_voltage_v = "2x115", power_loss_w = 368 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 320, height_mm = 460, depth_mm = 250 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of TT1 12,5-4-23: https://www.block.eu/en_EN/productversion/tt1-125-4-23 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "TT1 15-4-23"
+type_number = "TT1 15-4-23"
+description = "Control- and isolating transformer TT1, 15000 VA, 380 V / 400 V / 420 V to 2 x 115 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "tt1"]
+data = { rated_power_va = 15000, primary_voltage_v = 400, secondary_voltage_v = "2x115", power_loss_w = 342 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 320, height_mm = 470, depth_mm = 250 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of TT1 15-4-23: https://www.block.eu/en_EN/productversion/tt1-15-4-23 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "TT1 1,6-23-24"
+type_number = "TT1 1,6-23-24"
+description = "Control- and safety isolating transformer TT1, 1600 VA, 219 V / 230 V / 241 V to 24 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "tt1"]
+data = { rated_power_va = 1600, primary_voltage_v = 230, secondary_voltage_v = 24, power_loss_w = 116 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 160, height_mm = 265, depth_mm = 145 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of TT1 1,6-23-24: https://www.block.eu/en_EN/productversion/tt1-16-23-24 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "TT1 1,6-4-23"
+type_number = "TT1 1,6-4-23"
+description = "Control- and isolating transformer TT1, 1600 VA, 380 V / 400 V / 420 V to 2 x 115 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "tt1"]
+data = { rated_power_va = 1600, primary_voltage_v = 400, secondary_voltage_v = "2x115", power_loss_w = 120 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 160, height_mm = 230, depth_mm = 145 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of TT1 1,6-4-23: https://www.block.eu/en_EN/productversion/tt1-16-4-23 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "TT1 1,6-4-42"
+type_number = "TT1 1,6-4-42"
+description = "Control- and safety isolating transformer TT1, 1600 VA, 380 V / 400 V / 420 V to 42 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "tt1"]
+data = { rated_power_va = 1600, primary_voltage_v = 400, secondary_voltage_v = 42, power_loss_w = 120 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 160, height_mm = 260, depth_mm = 145 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of TT1 1,6-4-42: https://www.block.eu/en_EN/productversion/tt1-16-4-42 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "TT1 2-23-24"
+type_number = "TT1 2-23-24"
+description = "Control- and isolating transformer TT1, 2000 VA, 219 V / 230 V / 241 V to 24 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "tt1"]
+data = { rated_power_va = 2000, primary_voltage_v = 230, secondary_voltage_v = 24, power_loss_w = 133 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 175, height_mm = 285, depth_mm = 140 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of TT1 2-23-24: https://www.block.eu/en_EN/productversion/tt1-2-23-24 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "TT1 2-4-23"
+type_number = "TT1 2-4-23"
+description = "Control- and isolating transformer TT1, 2000 VA, 380 V / 400 V / 420 V to 2 x 115 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "tt1"]
+data = { rated_power_va = 2000, primary_voltage_v = 400, secondary_voltage_v = "2x115", power_loss_w = 134 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 175, height_mm = 245, depth_mm = 140 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of TT1 2-4-23: https://www.block.eu/en_EN/productversion/tt1-2-4-23 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "TT1 20-4-23"
+type_number = "TT1 20-4-23"
+description = "Control- and isolating transformer TT1, 20000 VA, 380 V / 400 V / 420 V to 2 x 115 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "tt1"]
+data = { rated_power_va = 20000, primary_voltage_v = 400, secondary_voltage_v = "2x115", power_loss_w = 370 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 320, height_mm = 470, depth_mm = 280 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of TT1 20-4-23: https://www.block.eu/en_EN/productversion/tt1-20-4-23 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "TT1 2,5-23-24"
+type_number = "TT1 2,5-23-24"
+description = "Control- and safety isolating transformer TT1, 2500 VA, 219 V / 230 V / 241 V to 24 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "tt1"]
+data = { rated_power_va = 2500, primary_voltage_v = 230, secondary_voltage_v = 24, power_loss_w = 156 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 200, height_mm = 315, depth_mm = 155 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of TT1 2,5-23-24: https://www.block.eu/en_EN/productversion/tt1-25-23-24 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "TT1 2,5-4-23"
+type_number = "TT1 2,5-4-23"
+description = "Control- and isolating transformer TT1, 2500 VA, 380 V / 400 V / 420 V to 2 x 115 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "tt1"]
+data = { rated_power_va = 2500, primary_voltage_v = 400, secondary_voltage_v = "2x115", power_loss_w = 160 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 200, height_mm = 275, depth_mm = 155 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of TT1 2,5-4-23: https://www.block.eu/en_EN/productversion/tt1-25-4-23 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "TT1 25-4-23"
+type_number = "TT1 25-4-23"
+description = "Control- and isolating transformer TT1, 25000 VA, 380 V / 400 V / 420 V to 2 x 115 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "tt1"]
+data = { rated_power_va = 25000, primary_voltage_v = 400, secondary_voltage_v = "2x115", power_loss_w = 444 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 320, height_mm = 490, depth_mm = 310 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of TT1 25-4-23: https://www.block.eu/en_EN/productversion/tt1-25-4-23-1 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "TT1 2,5-4-42"
+type_number = "TT1 2,5-4-42"
+description = "Control- and safety isolating transformer TT1, 2500 VA, 380 V / 400 V / 420 V to 42 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "tt1"]
+data = { rated_power_va = 2500, primary_voltage_v = 400, secondary_voltage_v = 42, power_loss_w = 157 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 200, height_mm = 310, depth_mm = 155 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of TT1 2,5-4-42: https://www.block.eu/en_EN/productversion/tt1-25-4-42 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "TT1 3-4-23"
+type_number = "TT1 3-4-23"
+description = "Control- and isolating transformer TT1, 3000 VA, 380 V / 400 V / 420 V to 2 x 115 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "tt1"]
+data = { rated_power_va = 3000, primary_voltage_v = 400, secondary_voltage_v = "2x115", power_loss_w = 170 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 200, height_mm = 275, depth_mm = 165 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of TT1 3-4-23: https://www.block.eu/en_EN/productversion/tt1-3-4-23 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "TT1 3-44-23"
+type_number = "TT1 3-44-23"
+description = "Control- and isolating transformer TT1, 3000 VA, 418 V / 440 V / 462 V to 2 x 115 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "tt1"]
+data = { rated_power_va = 3000, primary_voltage_v = 440, secondary_voltage_v = "2x115", power_loss_w = 169 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 200, height_mm = 275, depth_mm = 165 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of TT1 3-44-23: https://www.block.eu/en_EN/productversion/tt1-3-44-23 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "TT1 3-5-23"
+type_number = "TT1 3-5-23"
+description = "Control- and isolating transformer TT1, 3000 VA, 475 V / 500 V / 525 V to 2 x 115 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "tt1"]
+data = { rated_power_va = 3000, primary_voltage_v = 500, secondary_voltage_v = "2x115", power_loss_w = 167 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 200, height_mm = 275, depth_mm = 165 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of TT1 3-5-23: https://www.block.eu/en_EN/productversion/tt1-3-5-23 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "TT1 4-4-23"
+type_number = "TT1 4-4-23"
+description = "Control- and isolating transformer TT1, 4000 VA, 380 V / 400 V / 420 V to 2 x 115 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "tt1"]
+data = { rated_power_va = 4000, primary_voltage_v = 400, secondary_voltage_v = "2x115", power_loss_w = 225 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 240, height_mm = 335, depth_mm = 165 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of TT1 4-4-23: https://www.block.eu/en_EN/productversion/tt1-4-4-23 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "TT1 4-44-23"
+type_number = "TT1 4-44-23"
+description = "Control- and isolating transformer TT1, 4000 VA, 418 V / 440 V / 462 V to 2 x 115 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "tt1"]
+data = { rated_power_va = 4000, primary_voltage_v = 440, secondary_voltage_v = "2x115", power_loss_w = 225 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 240, height_mm = 335, depth_mm = 165 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of TT1 4-44-23: https://www.block.eu/en_EN/productversion/tt1-4-44-23 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "TT1 4-5-23"
+type_number = "TT1 4-5-23"
+description = "Control- and isolating transformer TT1, 4000 VA, 475 V / 500 V / 525 V to 2 x 115 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "tt1"]
+data = { rated_power_va = 4000, primary_voltage_v = 500, secondary_voltage_v = "2x115", power_loss_w = 228 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 240, height_mm = 335, depth_mm = 165 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of TT1 4-5-23: https://www.block.eu/en_EN/productversion/tt1-4-5-23 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "TT1 5-4-23"
+type_number = "TT1 5-4-23"
+description = "Control- and isolating transformer TT1, 5000 VA, 380 V / 400 V / 420 V to 2 x 115 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "tt1"]
+data = { rated_power_va = 5000, primary_voltage_v = 400, secondary_voltage_v = "2x115", power_loss_w = 235 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 240, height_mm = 335, depth_mm = 165 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of TT1 5-4-23: https://www.block.eu/en_EN/productversion/tt1-5-4-23 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "TT1 5-44-23"
+type_number = "TT1 5-44-23"
+description = "Control- and isolating transformer TT1, 5000 VA, 418 V / 440 V / 462 V to 2 x 115 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "tt1"]
+data = { rated_power_va = 5000, primary_voltage_v = 440, secondary_voltage_v = "2x115", power_loss_w = 238 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 240, height_mm = 335, depth_mm = 195 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of TT1 5-44-23: https://www.block.eu/en_EN/productversion/tt1-5-44-23 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "TT1 5-5-23"
+type_number = "TT1 5-5-23"
+description = "Control- and isolating transformer TT1, 5000 VA, 475 V / 500 V / 525 V to 2 x 115 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "tt1"]
+data = { rated_power_va = 5000, primary_voltage_v = 500, secondary_voltage_v = "2x115", power_loss_w = 235 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 240, height_mm = 335, depth_mm = 195 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of TT1 5-5-23: https://www.block.eu/en_EN/productversion/tt1-5-5-23 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "TT1 6,3-4-23"
+type_number = "TT1 6,3-4-23"
+description = "Control- and isolating transformer TT1, 6300 VA, 380 V / 400 V / 420 V to 2 x 115 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "tt1"]
+data = { rated_power_va = 6300, primary_voltage_v = 400, secondary_voltage_v = "2x115", power_loss_w = 261 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 240, height_mm = 335, depth_mm = 210 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of TT1 6,3-4-23: https://www.block.eu/en_EN/productversion/tt1-63-4-23 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "TT1 6,3-44-23"
+type_number = "TT1 6,3-44-23"
+description = "Control- and isolating transformer TT1, 6300 VA, 418 V / 440 V / 462 V to 2 x 115 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "tt1"]
+data = { rated_power_va = 6300, primary_voltage_v = 440, secondary_voltage_v = "2x115", power_loss_w = 260 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 240, height_mm = 335, depth_mm = 210 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of TT1 6,3-44-23: https://www.block.eu/en_EN/productversion/tt1-63-44-23 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "TT1 6,3-5-23"
+type_number = "TT1 6,3-5-23"
+description = "Control- and isolating transformer TT1, 6300 VA, 475 V / 500 V / 525 V to 2 x 115 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "tt1"]
+data = { rated_power_va = 6300, primary_voltage_v = 500, secondary_voltage_v = "2x115", power_loss_w = 261 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 240, height_mm = 335, depth_mm = 210 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of TT1 6,3-5-23: https://www.block.eu/en_EN/productversion/tt1-63-5-23 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "TT1 8-4-23"
+type_number = "TT1 8-4-23"
+description = "Control- and isolating transformer TT1, 8000 VA, 380 V / 400 V / 420 V to 2 x 115 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "tt1"]
+data = { rated_power_va = 8000, primary_voltage_v = 400, secondary_voltage_v = "2x115", power_loss_w = 320 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 280, height_mm = 385, depth_mm = 215 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of TT1 8-4-23: https://www.block.eu/en_EN/productversion/tt1-8-4-23 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "TT1 8-44-23"
+type_number = "TT1 8-44-23"
+description = "Control- and isolating transformer TT1, 8000 VA, 418 V / 440 V / 462 V to 2 x 115 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "tt1"]
+data = { rated_power_va = 8000, primary_voltage_v = 440, secondary_voltage_v = "2x115", power_loss_w = 324 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 280, height_mm = 385, depth_mm = 215 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of TT1 8-44-23: https://www.block.eu/en_EN/productversion/tt1-8-44-23 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "TT1 8-5-23"
+type_number = "TT1 8-5-23"
+description = "Control- and isolating transformer TT1, 8000 VA, 475 V / 500 V / 525 V to 2 x 115 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "tt1"]
+data = { rated_power_va = 8000, primary_voltage_v = 500, secondary_voltage_v = "2x115", power_loss_w = 320 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 280, height_mm = 385, depth_mm = 215 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of TT1 8-5-23: https://www.block.eu/en_EN/productversion/tt1-8-5-23 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. primary_voltage_v is the middle of the three listed taps. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "USTE 1000/2x115"
+type_number = "USTE 1000/2x115"
+description = "Control- and isolating transformer USTE, 1000 VA, 208 V / 230 V / 380 V / 400 V / 415 V / 440 V / 460 V / 480 V / 500 V / 525 V / 550 V / 575 V / 600 V to 2 x 115 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "uste"]
+data = { rated_power_va = 1000, primary_voltage_v = "208-600", secondary_voltage_v = "2x115", power_loss_w = 71 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 150, height_mm = 146, depth_mm = 162 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of USTE 1000/2x115: https://www.block.eu/en_EN/productversion/uste-10002x115 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "USTE 100/2x115"
+type_number = "USTE 100/2x115"
+description = "Control- and isolating transformer USTE, 100 VA, 208 V / 230 V / 380 V / 400 V / 415 V / 440 V / 460 V / 480 V / 500 V / 525 V / 550 V / 575 V / 600 V to 2 x 115 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "uste"]
+data = { rated_power_va = 100, primary_voltage_v = "208-600", secondary_voltage_v = "2x115", power_loss_w = 15.45 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 84, height_mm = 100, depth_mm = 113 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of USTE 100/2x115: https://www.block.eu/en_EN/productversion/uste-1002x115 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "USTE 100/2x12"
+type_number = "USTE 100/2x12"
+description = "Control- and safety isolating transformer USTE, 100 VA, 208 V / 230 V / 380 V / 400 V / 415 V / 440 V / 460 V / 480 V / 500 V / 525 V / 550 V / 575 V / 600 V to 2 x 12 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "uste"]
+data = { rated_power_va = 100, primary_voltage_v = "208-600", secondary_voltage_v = "2x12", power_loss_w = 16.11 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 84, height_mm = 100, depth_mm = 113 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of USTE 100/2x12: https://www.block.eu/en_EN/productversion/uste-1002x12 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "USTE 1200/2x115"
+type_number = "USTE 1200/2x115"
+description = "Control- and isolating transformer USTE, 1200 VA, 208 V / 230 V / 380 V / 400 V / 415 V / 440 V / 460 V / 480 V / 500 V / 525 V / 550 V / 575 V / 600 V to 2 x 115 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "uste"]
+data = { rated_power_va = 1200, primary_voltage_v = "208-600", secondary_voltage_v = "2x115", power_loss_w = 82 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 174, height_mm = 162, depth_mm = 143 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of USTE 1200/2x115: https://www.block.eu/en_EN/productversion/uste-12002x115 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "USTE 1600/2x115"
+type_number = "USTE 1600/2x115"
+description = "Control- and isolating transformer USTE, 1600 VA, 208 V / 230 V / 380 V / 400 V / 415 V / 440 V / 460 V / 480 V / 500 V / 525 V / 550 V / 575 V / 600 V to 2 x 115 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "uste"]
+data = { rated_power_va = 1600, primary_voltage_v = "208-600", secondary_voltage_v = "2x115", power_loss_w = 87 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 192, height_mm = 183, depth_mm = 145 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of USTE 1600/2x115: https://www.block.eu/en_EN/productversion/uste-16002x115 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "USTE 2500/2x115"
+type_number = "USTE 2500/2x115"
+description = "Control- and isolating transformer USTE, 2500 VA, 208 V / 230 V / 380 V / 400 V / 415 V / 440 V / 460 V / 480 V / 500 V / 525 V / 550 V / 575 V / 600 V to 2 x 115 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "uste"]
+data = { rated_power_va = 2500, primary_voltage_v = "208-600", secondary_voltage_v = "2x115", power_loss_w = 125 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 192, height_mm = 183, depth_mm = 189 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of USTE 2500/2x115: https://www.block.eu/en_EN/productversion/uste-25002x115 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "USTE 250/2x115"
+type_number = "USTE 250/2x115"
+description = "Control- and isolating transformer USTE, 250 VA, 208 V / 230 V / 380 V / 400 V / 415 V / 440 V / 460 V / 480 V / 500 V / 525 V / 550 V / 575 V / 600 V to 2 x 115 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "uste"]
+data = { rated_power_va = 250, primary_voltage_v = "208-600", secondary_voltage_v = "2x115", power_loss_w = 28.1 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 96, height_mm = 107, depth_mm = 129 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of USTE 250/2x115: https://www.block.eu/en_EN/productversion/uste-2502x115 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "USTE 250/2x12"
+type_number = "USTE 250/2x12"
+description = "Control- and safety isolating transformer USTE, 250 VA, 208 V / 230 V / 380 V / 400 V / 415 V / 440 V / 460 V / 480 V / 500 V / 525 V / 550 V / 575 V / 600 V to 2 x 12 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "uste"]
+data = { rated_power_va = 250, primary_voltage_v = "208-600", secondary_voltage_v = "2x12", power_loss_w = 28.93 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 96, height_mm = 107, depth_mm = 129 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of USTE 250/2x12: https://www.block.eu/en_EN/productversion/uste-2502x12 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "USTE 3200/2x115"
+type_number = "USTE 3200/2x115"
+description = "Control- and isolating transformer USTE, 3200 VA, 208 V / 230 V / 380 V / 400 V / 415 V / 440 V / 460 V / 480 V / 500 V / 525 V / 550 V / 575 V / 600 V to 2 x 115 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "uste"]
+data = { rated_power_va = 3200, primary_voltage_v = "208-600", secondary_voltage_v = "2x115", power_loss_w = 131 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 231, height_mm = 248, depth_mm = 217 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of USTE 3200/2x115: https://www.block.eu/en_EN/productversion/uste-32002x115 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "USTE 400/2x115"
+type_number = "USTE 400/2x115"
+description = "Control- and isolating transformer USTE, 400 VA, 208 V / 230 V / 380 V / 400 V / 415 V / 440 V / 460 V / 480 V / 500 V / 525 V / 550 V / 575 V / 600 V to 2 x 115 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "uste"]
+data = { rated_power_va = 400, primary_voltage_v = "208-600", secondary_voltage_v = "2x115", power_loss_w = 36.4 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 120, height_mm = 123, depth_mm = 124 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of USTE 400/2x115: https://www.block.eu/en_EN/productversion/uste-4002x115 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "USTE 400/2x12"
+type_number = "USTE 400/2x12"
+description = "Control- and safety isolating transformer USTE, 400 VA, 208 V / 230 V / 380 V / 400 V / 415 V / 440 V / 460 V / 480 V / 500 V / 525 V / 550 V / 575 V / 600 V to 2 x 12 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "uste"]
+data = { rated_power_va = 400, primary_voltage_v = "208-600", secondary_voltage_v = "2x12", power_loss_w = 35.87 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 120, height_mm = 123, depth_mm = 124 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of USTE 400/2x12: https://www.block.eu/en_EN/productversion/uste-4002x12 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "USTE 40/2x12"
+type_number = "USTE 40/2x12"
+description = "Control- and safety isolating transformer USTE, 40 VA, 208 V / 230 V / 380 V / 400 V / 415 V / 440 V / 460 V / 480 V / 500 V / 525 V / 550 V / 575 V / 600 V to 2 x 12 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "uste"]
+data = { rated_power_va = 40, primary_voltage_v = "208-600", secondary_voltage_v = "2x12", power_loss_w = 6.5 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 84, height_mm = 98, depth_mm = 99 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of USTE 40/2x12: https://www.block.eu/en_EN/productversion/uste-402x12 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "USTE 630/2x115"
+type_number = "USTE 630/2x115"
+description = "Control- and isolating transformer USTE, 630 VA, 208 V / 230 V / 380 V / 400 V / 415 V / 440 V / 460 V / 480 V / 500 V / 525 V / 550 V / 575 V / 600 V to 2 x 115 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "uste"]
+data = { rated_power_va = 630, primary_voltage_v = "208-600", secondary_voltage_v = "2x115", power_loss_w = 48.7 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 150, height_mm = 146, depth_mm = 119 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of USTE 630/2x115: https://www.block.eu/en_EN/productversion/uste-6302x115 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "USTE 630/2x12"
+type_number = "USTE 630/2x12"
+description = "Control- and safety isolating transformer USTE, 630 VA, 208 V / 230 V / 380 V / 400 V / 415 V / 440 V / 460 V / 480 V / 500 V / 525 V / 550 V / 575 V / 600 V to 2 x 12 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "uste"]
+data = { rated_power_va = 630, primary_voltage_v = "208-600", secondary_voltage_v = "2x12", power_loss_w = 51.01 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 150, height_mm = 148, depth_mm = 142 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of USTE 630/2x12: https://www.block.eu/en_EN/productversion/uste-6302x12 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Block"
+order_number = "USTE 800/2x115"
+type_number = "USTE 800/2x115"
+description = "Control- and isolating transformer USTE, 800 VA, 208 V / 230 V / 380 V / 400 V / 415 V / 440 V / 460 V / 480 V / 500 V / 525 V / 550 V / 575 V / 600 V to 2 x 115 V"
+letter_codes = ["T"]
+keywords = ["transformer", "control", "block", "uste"]
+data = { rated_power_va = 800, primary_voltage_v = "208-600", secondary_voltage_v = "2x115", power_loss_w = 58.5 }
+sources = { rated_power_va = "maker_datasheet", primary_voltage_v = "maker_datasheet", secondary_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+dimensions = { width_mm = 150, height_mm = 148, depth_mm = 142 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the BLOCK product page of USTE 800/2x115: https://www.block.eu/en_EN/productversion/uste-8002x115 . power_loss_w is estimated: it is the sum of the listed no-load and short-circuit losses. No second reader has checked these values: not confirmed." }

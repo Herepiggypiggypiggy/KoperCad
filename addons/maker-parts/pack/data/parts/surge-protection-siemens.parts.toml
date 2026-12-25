@@ -1,0 +1,422 @@
+# Siemens 5SD7 surge protective devices. Read from the maker's catalogue.
+format = 1
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "5SD7411-2"
+type_number = "5SD7411-2"
+description = "Lightning arrester 5SD74, type 1, 1+0"
+letter_codes = ["F"]
+keywords = ["surge", "arrester", "spd", "siemens", "5sd7"]
+data = { max_continuous_voltage_v = 800, nominal_discharge_current_ka = 35, impulse_current_ka = 35, voltage_protection_level_kv = 4.5, spd_type = "T1" }
+sources = { max_continuous_voltage_v = "maker_datasheet", nominal_discharge_current_ka = "maker_datasheet", impulse_current_ka = "maker_datasheet", voltage_protection_level_kv = "maker_datasheet", spd_type = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Siemens catalog extract LV 10 (04/2023), Overvoltage Protection Devices, PDF page 10: https://cache.industry.siemens.com/dl/files/642/109750642/att_1144047/v1/06_OvervoltageProtectionDevices_LV10_042023_EN_202306011610049096.pdf . Columns of the catalogue tables were assigned by hand. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "5SD7412-1"
+type_number = "5SD7412-1"
+description = "Lightning arrester 5SD74, type 1, 1+1"
+letter_codes = ["F"]
+keywords = ["surge", "arrester", "spd", "siemens", "5sd7"]
+data = { max_continuous_voltage_v = 350, nominal_discharge_current_ka = 25, impulse_current_ka = 25, voltage_protection_level_kv = 1.5, spd_type = "T1" }
+sources = { max_continuous_voltage_v = "maker_datasheet", nominal_discharge_current_ka = "maker_datasheet", impulse_current_ka = "maker_datasheet", voltage_protection_level_kv = "maker_datasheet", spd_type = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Siemens catalog extract LV 10 (04/2023), Overvoltage Protection Devices, PDF page 10: https://cache.industry.siemens.com/dl/files/642/109750642/att_1144047/v1/06_OvervoltageProtectionDevices_LV10_042023_EN_202306011610049096.pdf . Columns of the catalogue tables were assigned by hand. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "5SD7413-1"
+type_number = "5SD7413-1"
+description = "Lightning arrester 5SD74, type 1, 3+0"
+letter_codes = ["F"]
+keywords = ["surge", "arrester", "spd", "siemens", "5sd7"]
+data = { max_continuous_voltage_v = 350, nominal_discharge_current_ka = 25, impulse_current_ka = 25, voltage_protection_level_kv = 1.5, spd_type = "T1" }
+sources = { max_continuous_voltage_v = "maker_datasheet", nominal_discharge_current_ka = "maker_datasheet", impulse_current_ka = "maker_datasheet", voltage_protection_level_kv = "maker_datasheet", spd_type = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Siemens catalog extract LV 10 (04/2023), Overvoltage Protection Devices, PDF page 10: https://cache.industry.siemens.com/dl/files/642/109750642/att_1144047/v1/06_OvervoltageProtectionDevices_LV10_042023_EN_202306011610049096.pdf . Columns of the catalogue tables were assigned by hand. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "5SD7414-1"
+type_number = "5SD7414-1"
+description = "Lightning arrester 5SD74, type 1, 3+1"
+letter_codes = ["F"]
+keywords = ["surge", "arrester", "spd", "siemens", "5sd7"]
+data = { max_continuous_voltage_v = 350, nominal_discharge_current_ka = 25, impulse_current_ka = 25, voltage_protection_level_kv = 1.5, spd_type = "T1" }
+sources = { max_continuous_voltage_v = "maker_datasheet", nominal_discharge_current_ka = "maker_datasheet", impulse_current_ka = "maker_datasheet", voltage_protection_level_kv = "maker_datasheet", spd_type = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Siemens catalog extract LV 10 (04/2023), Overvoltage Protection Devices, PDF page 10: https://cache.industry.siemens.com/dl/files/642/109750642/att_1144047/v1/06_OvervoltageProtectionDevices_LV10_042023_EN_202306011610049096.pdf . Columns of the catalogue tables were assigned by hand. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "5SD7442-1"
+type_number = "5SD7442-1"
+description = "Combination surge arrester 5SD74, type 1 + type 2, 1+1"
+letter_codes = ["F"]
+keywords = ["surge", "arrester", "spd", "siemens", "5sd7"]
+data = { max_continuous_voltage_v = 350, nominal_discharge_current_ka = 25, impulse_current_ka = 25, voltage_protection_level_kv = 1.5, spd_type = "T1+T2" }
+sources = { max_continuous_voltage_v = "maker_datasheet", nominal_discharge_current_ka = "maker_datasheet", impulse_current_ka = "maker_datasheet", voltage_protection_level_kv = "maker_datasheet", spd_type = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Siemens catalog extract LV 10 (04/2023), Overvoltage Protection Devices, PDF page 12: https://cache.industry.siemens.com/dl/files/642/109750642/att_1144047/v1/06_OvervoltageProtectionDevices_LV10_042023_EN_202306011610049096.pdf . Columns of the catalogue tables were assigned by hand. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "5SD7443-1"
+type_number = "5SD7443-1"
+description = "Combination surge arrester 5SD74, type 1 + type 2, 3+0"
+letter_codes = ["F"]
+keywords = ["surge", "arrester", "spd", "siemens", "5sd7"]
+data = { max_continuous_voltage_v = 350, nominal_discharge_current_ka = 25, impulse_current_ka = 25, voltage_protection_level_kv = 1.5, spd_type = "T1+T2" }
+sources = { max_continuous_voltage_v = "maker_datasheet", nominal_discharge_current_ka = "maker_datasheet", impulse_current_ka = "maker_datasheet", voltage_protection_level_kv = "maker_datasheet", spd_type = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Siemens catalog extract LV 10 (04/2023), Overvoltage Protection Devices, PDF page 12: https://cache.industry.siemens.com/dl/files/642/109750642/att_1144047/v1/06_OvervoltageProtectionDevices_LV10_042023_EN_202306011610049096.pdf . Columns of the catalogue tables were assigned by hand. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "5SD7444-1"
+type_number = "5SD7444-1"
+description = "Combination surge arrester 5SD74, type 1 + type 2, 3+1"
+letter_codes = ["F"]
+keywords = ["surge", "arrester", "spd", "siemens", "5sd7"]
+data = { max_continuous_voltage_v = 350, nominal_discharge_current_ka = 25, impulse_current_ka = 25, voltage_protection_level_kv = 1.5, spd_type = "T1+T2" }
+sources = { max_continuous_voltage_v = "maker_datasheet", nominal_discharge_current_ka = "maker_datasheet", impulse_current_ka = "maker_datasheet", voltage_protection_level_kv = "maker_datasheet", spd_type = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Siemens catalog extract LV 10 (04/2023), Overvoltage Protection Devices, PDF page 12: https://cache.industry.siemens.com/dl/files/642/109750642/att_1144047/v1/06_OvervoltageProtectionDevices_LV10_042023_EN_202306011610049096.pdf . Columns of the catalogue tables were assigned by hand. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "5SD7441-1KF00"
+type_number = "5SD7441-1KF00"
+description = "Combination surge arrester 5SD74 with integrated back-up fuse, 1+0"
+letter_codes = ["F"]
+keywords = ["surge", "arrester", "spd", "siemens", "5sd7"]
+data = { max_continuous_voltage_v = 255, nominal_discharge_current_ka = 25, impulse_current_ka = 25, voltage_protection_level_kv = 1.5, spd_type = "T1+T2" }
+sources = { max_continuous_voltage_v = "maker_datasheet", nominal_discharge_current_ka = "maker_datasheet", impulse_current_ka = "maker_datasheet", voltage_protection_level_kv = "maker_datasheet", spd_type = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Siemens catalog extract LV 10 (04/2023), Overvoltage Protection Devices, PDF page 14: https://cache.industry.siemens.com/dl/files/642/109750642/att_1144047/v1/06_OvervoltageProtectionDevices_LV10_042023_EN_202306011610049096.pdf . Columns of the catalogue tables were assigned by hand. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "5SD7443-8KK21"
+type_number = "5SD7443-8KK21"
+description = "Surge arrester 5SD74 for 40 mm busbar system, 3+0, Iimp 12.5 kA"
+letter_codes = ["F"]
+keywords = ["surge", "arrester", "spd", "siemens", "5sd7"]
+data = { max_continuous_voltage_v = 300, nominal_discharge_current_ka = 20, impulse_current_ka = 12.5, voltage_protection_level_kv = 1.5, spd_type = "T1+T2+T3" }
+sources = { max_continuous_voltage_v = "maker_datasheet", nominal_discharge_current_ka = "maker_datasheet", impulse_current_ka = "maker_datasheet", voltage_protection_level_kv = "maker_datasheet", spd_type = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Siemens catalog extract LV 10 (04/2023), Overvoltage Protection Devices, PDF page 16: https://cache.industry.siemens.com/dl/files/642/109750642/att_1144047/v1/06_OvervoltageProtectionDevices_LV10_042023_EN_202306011610049096.pdf . Columns of the catalogue tables were assigned by hand. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "5SD7443-8KK22"
+type_number = "5SD7443-8KK22"
+description = "Surge arrester 5SD74 for 40 mm busbar system, 3+0, Iimp 12.5 kA"
+letter_codes = ["F"]
+keywords = ["surge", "arrester", "spd", "siemens", "5sd7"]
+data = { max_continuous_voltage_v = 300, nominal_discharge_current_ka = 20, impulse_current_ka = 12.5, voltage_protection_level_kv = 1.5, spd_type = "T1+T2+T3" }
+sources = { max_continuous_voltage_v = "maker_datasheet", nominal_discharge_current_ka = "maker_datasheet", impulse_current_ka = "maker_datasheet", voltage_protection_level_kv = "maker_datasheet", spd_type = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Siemens catalog extract LV 10 (04/2023), Overvoltage Protection Devices, PDF page 16: https://cache.industry.siemens.com/dl/files/642/109750642/att_1144047/v1/06_OvervoltageProtectionDevices_LV10_042023_EN_202306011610049096.pdf . Columns of the catalogue tables were assigned by hand. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "5SD7443-8KK11"
+type_number = "5SD7443-8KK11"
+description = "Surge arrester 5SD74 for 40 mm busbar system, 3+0, Iimp 7.5 kA"
+letter_codes = ["F"]
+keywords = ["surge", "arrester", "spd", "siemens", "5sd7"]
+data = { max_continuous_voltage_v = 300, nominal_discharge_current_ka = 20, impulse_current_ka = 7.5, voltage_protection_level_kv = 1.5, spd_type = "T1+T2+T3" }
+sources = { max_continuous_voltage_v = "maker_datasheet", nominal_discharge_current_ka = "maker_datasheet", impulse_current_ka = "maker_datasheet", voltage_protection_level_kv = "maker_datasheet", spd_type = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Siemens catalog extract LV 10 (04/2023), Overvoltage Protection Devices, PDF page 16: https://cache.industry.siemens.com/dl/files/642/109750642/att_1144047/v1/06_OvervoltageProtectionDevices_LV10_042023_EN_202306011610049096.pdf . Columns of the catalogue tables were assigned by hand. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "5SD7443-8KK12"
+type_number = "5SD7443-8KK12"
+description = "Surge arrester 5SD74 for 40 mm busbar system, 3+0, Iimp 7.5 kA"
+letter_codes = ["F"]
+keywords = ["surge", "arrester", "spd", "siemens", "5sd7"]
+data = { max_continuous_voltage_v = 300, nominal_discharge_current_ka = 20, impulse_current_ka = 7.5, voltage_protection_level_kv = 1.5, spd_type = "T1+T2+T3" }
+sources = { max_continuous_voltage_v = "maker_datasheet", nominal_discharge_current_ka = "maker_datasheet", impulse_current_ka = "maker_datasheet", voltage_protection_level_kv = "maker_datasheet", spd_type = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Siemens catalog extract LV 10 (04/2023), Overvoltage Protection Devices, PDF page 16: https://cache.industry.siemens.com/dl/files/642/109750642/att_1144047/v1/06_OvervoltageProtectionDevices_LV10_042023_EN_202306011610049096.pdf . Columns of the catalogue tables were assigned by hand. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "5SD7412-2"
+type_number = "5SD7412-2"
+description = "Surge arrester 5SD74, type 1 + type 2"
+letter_codes = ["F"]
+keywords = ["surge", "arrester", "spd", "siemens", "5sd7"]
+data = { max_continuous_voltage_v = 335, nominal_discharge_current_ka = 12.5, impulse_current_ka = 12.5, voltage_protection_level_kv = 1.2, spd_type = "T1+T2" }
+sources = { max_continuous_voltage_v = "maker_datasheet", nominal_discharge_current_ka = "maker_datasheet", impulse_current_ka = "maker_datasheet", voltage_protection_level_kv = "maker_datasheet", spd_type = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Siemens catalog extract LV 10 (04/2023), Overvoltage Protection Devices, PDF page 18: https://cache.industry.siemens.com/dl/files/642/109750642/att_1144047/v1/06_OvervoltageProtectionDevices_LV10_042023_EN_202306011610049096.pdf . Columns of the catalogue tables were assigned by hand. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "5SD7413-2"
+type_number = "5SD7413-2"
+description = "Surge arrester 5SD74, type 1 + type 2"
+letter_codes = ["F"]
+keywords = ["surge", "arrester", "spd", "siemens", "5sd7"]
+data = { max_continuous_voltage_v = 335, nominal_discharge_current_ka = 12.5, impulse_current_ka = 12.5, voltage_protection_level_kv = 1.2, spd_type = "T1+T2" }
+sources = { max_continuous_voltage_v = "maker_datasheet", nominal_discharge_current_ka = "maker_datasheet", impulse_current_ka = "maker_datasheet", voltage_protection_level_kv = "maker_datasheet", spd_type = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Siemens catalog extract LV 10 (04/2023), Overvoltage Protection Devices, PDF page 18: https://cache.industry.siemens.com/dl/files/642/109750642/att_1144047/v1/06_OvervoltageProtectionDevices_LV10_042023_EN_202306011610049096.pdf . Columns of the catalogue tables were assigned by hand. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "5SD7413-3"
+type_number = "5SD7413-3"
+description = "Surge arrester 5SD74, type 1 + type 2"
+letter_codes = ["F"]
+keywords = ["surge", "arrester", "spd", "siemens", "5sd7"]
+data = { max_continuous_voltage_v = 335, nominal_discharge_current_ka = 12.5, impulse_current_ka = 12.5, voltage_protection_level_kv = 1.2, spd_type = "T1+T2" }
+sources = { max_continuous_voltage_v = "maker_datasheet", nominal_discharge_current_ka = "maker_datasheet", impulse_current_ka = "maker_datasheet", voltage_protection_level_kv = "maker_datasheet", spd_type = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Siemens catalog extract LV 10 (04/2023), Overvoltage Protection Devices, PDF page 18: https://cache.industry.siemens.com/dl/files/642/109750642/att_1144047/v1/06_OvervoltageProtectionDevices_LV10_042023_EN_202306011610049096.pdf . Columns of the catalogue tables were assigned by hand. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "5SD7414-2"
+type_number = "5SD7414-2"
+description = "Surge arrester 5SD74, type 1 + type 2"
+letter_codes = ["F"]
+keywords = ["surge", "arrester", "spd", "siemens", "5sd7"]
+data = { max_continuous_voltage_v = 335, nominal_discharge_current_ka = 12.5, impulse_current_ka = 12.5, voltage_protection_level_kv = 1.2, spd_type = "T1+T2" }
+sources = { max_continuous_voltage_v = "maker_datasheet", nominal_discharge_current_ka = "maker_datasheet", impulse_current_ka = "maker_datasheet", voltage_protection_level_kv = "maker_datasheet", spd_type = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Siemens catalog extract LV 10 (04/2023), Overvoltage Protection Devices, PDF page 18: https://cache.industry.siemens.com/dl/files/642/109750642/att_1144047/v1/06_OvervoltageProtectionDevices_LV10_042023_EN_202306011610049096.pdf . Columns of the catalogue tables were assigned by hand. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "5SD7414-3"
+type_number = "5SD7414-3"
+description = "Surge arrester 5SD74, type 1 + type 2"
+letter_codes = ["F"]
+keywords = ["surge", "arrester", "spd", "siemens", "5sd7"]
+data = { max_continuous_voltage_v = 335, nominal_discharge_current_ka = 12.5, impulse_current_ka = 12.5, voltage_protection_level_kv = 1.2, spd_type = "T1+T2" }
+sources = { max_continuous_voltage_v = "maker_datasheet", nominal_discharge_current_ka = "maker_datasheet", impulse_current_ka = "maker_datasheet", voltage_protection_level_kv = "maker_datasheet", spd_type = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Siemens catalog extract LV 10 (04/2023), Overvoltage Protection Devices, PDF page 18: https://cache.industry.siemens.com/dl/files/642/109750642/att_1144047/v1/06_OvervoltageProtectionDevices_LV10_042023_EN_202306011610049096.pdf . Columns of the catalogue tables were assigned by hand. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "5SD7483-6"
+type_number = "5SD7483-6"
+description = "Surge arrester 5SD74 for photovoltaic systems, 1000 V DC"
+letter_codes = ["F"]
+keywords = ["surge", "arrester", "spd", "siemens", "5sd7"]
+data = { max_continuous_voltage_v = 1000, nominal_discharge_current_ka = 15, max_discharge_current_ka = 40, impulse_current_ka = 5, voltage_protection_level_kv = 3.5 }
+sources = { max_continuous_voltage_v = "maker_datasheet", nominal_discharge_current_ka = "maker_datasheet", max_discharge_current_ka = "maker_datasheet", impulse_current_ka = "maker_datasheet", voltage_protection_level_kv = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Siemens catalog extract LV 10 (04/2023), Overvoltage Protection Devices, PDF page 18: https://cache.industry.siemens.com/dl/files/642/109750642/att_1144047/v1/06_OvervoltageProtectionDevices_LV10_042023_EN_202306011610049096.pdf . Columns of the catalogue tables were assigned by hand. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "5SD7481-0"
+type_number = "5SD7481-0"
+description = "Surge arrester 5SD74, type 2, N-PE"
+letter_codes = ["F"]
+keywords = ["surge", "arrester", "spd", "siemens", "5sd7"]
+data = { max_continuous_voltage_v = 260, nominal_discharge_current_ka = 20, max_discharge_current_ka = 40, voltage_protection_level_kv = 1.5, spd_type = "T2" }
+sources = { max_continuous_voltage_v = "maker_datasheet", nominal_discharge_current_ka = "maker_datasheet", max_discharge_current_ka = "maker_datasheet", voltage_protection_level_kv = "maker_datasheet", spd_type = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Siemens catalog extract LV 10 (04/2023), Overvoltage Protection Devices, PDF page 20: https://cache.industry.siemens.com/dl/files/642/109750642/att_1144047/v1/06_OvervoltageProtectionDevices_LV10_042023_EN_202306011610049096.pdf . Columns of the catalogue tables were assigned by hand. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "5SD7461-0"
+type_number = "5SD7461-0"
+description = "Surge arrester 5SD74, type 2, 1+0"
+letter_codes = ["F"]
+keywords = ["surge", "arrester", "spd", "siemens", "5sd7"]
+data = { max_continuous_voltage_v = 350, nominal_discharge_current_ka = 20, max_discharge_current_ka = 40, voltage_protection_level_kv = 1.5, spd_type = "T2" }
+sources = { max_continuous_voltage_v = "maker_datasheet", nominal_discharge_current_ka = "maker_datasheet", max_discharge_current_ka = "maker_datasheet", voltage_protection_level_kv = "maker_datasheet", spd_type = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Siemens catalog extract LV 10 (04/2023), Overvoltage Protection Devices, PDF page 20: https://cache.industry.siemens.com/dl/files/642/109750642/att_1144047/v1/06_OvervoltageProtectionDevices_LV10_042023_EN_202306011610049096.pdf . Columns of the catalogue tables were assigned by hand. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "5SD7461-1"
+type_number = "5SD7461-1"
+description = "Surge arrester 5SD74, type 2, 1+0"
+letter_codes = ["F"]
+keywords = ["surge", "arrester", "spd", "siemens", "5sd7"]
+data = { max_continuous_voltage_v = 350, nominal_discharge_current_ka = 20, max_discharge_current_ka = 40, voltage_protection_level_kv = 1.5, spd_type = "T2" }
+sources = { max_continuous_voltage_v = "maker_datasheet", nominal_discharge_current_ka = "maker_datasheet", max_discharge_current_ka = "maker_datasheet", voltage_protection_level_kv = "maker_datasheet", spd_type = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Siemens catalog extract LV 10 (04/2023), Overvoltage Protection Devices, PDF page 20: https://cache.industry.siemens.com/dl/files/642/109750642/att_1144047/v1/06_OvervoltageProtectionDevices_LV10_042023_EN_202306011610049096.pdf . Columns of the catalogue tables were assigned by hand. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "5SD7481-1"
+type_number = "5SD7481-1"
+description = "Surge arrester 5SD74, type 2, 800 V AC"
+letter_codes = ["F"]
+keywords = ["surge", "arrester", "spd", "siemens", "5sd7"]
+data = { max_continuous_voltage_v = 800, nominal_discharge_current_ka = 15, max_discharge_current_ka = 30, voltage_protection_level_kv = 5, spd_type = "T2" }
+sources = { max_continuous_voltage_v = "maker_datasheet", nominal_discharge_current_ka = "maker_datasheet", max_discharge_current_ka = "maker_datasheet", voltage_protection_level_kv = "maker_datasheet", spd_type = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Siemens catalog extract LV 10 (04/2023), Overvoltage Protection Devices, PDF page 20: https://cache.industry.siemens.com/dl/files/642/109750642/att_1144047/v1/06_OvervoltageProtectionDevices_LV10_042023_EN_202306011610049096.pdf . Columns of the catalogue tables were assigned by hand. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "5SD7463-0"
+type_number = "5SD7463-0"
+description = "Surge arrester 5SD74, type 2, 3+0"
+letter_codes = ["F"]
+keywords = ["surge", "arrester", "spd", "siemens", "5sd7"]
+data = { max_continuous_voltage_v = 350, nominal_discharge_current_ka = 20, max_discharge_current_ka = 40, voltage_protection_level_kv = 1.5, spd_type = "T2" }
+sources = { max_continuous_voltage_v = "maker_datasheet", nominal_discharge_current_ka = "maker_datasheet", max_discharge_current_ka = "maker_datasheet", voltage_protection_level_kv = "maker_datasheet", spd_type = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Siemens catalog extract LV 10 (04/2023), Overvoltage Protection Devices, PDF page 20: https://cache.industry.siemens.com/dl/files/642/109750642/att_1144047/v1/06_OvervoltageProtectionDevices_LV10_042023_EN_202306011610049096.pdf . Columns of the catalogue tables were assigned by hand. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "5SD7463-1"
+type_number = "5SD7463-1"
+description = "Surge arrester 5SD74, type 2, 3+0"
+letter_codes = ["F"]
+keywords = ["surge", "arrester", "spd", "siemens", "5sd7"]
+data = { max_continuous_voltage_v = 350, nominal_discharge_current_ka = 20, max_discharge_current_ka = 40, voltage_protection_level_kv = 1.5, spd_type = "T2" }
+sources = { max_continuous_voltage_v = "maker_datasheet", nominal_discharge_current_ka = "maker_datasheet", max_discharge_current_ka = "maker_datasheet", voltage_protection_level_kv = "maker_datasheet", spd_type = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Siemens catalog extract LV 10 (04/2023), Overvoltage Protection Devices, PDF page 20: https://cache.industry.siemens.com/dl/files/642/109750642/att_1144047/v1/06_OvervoltageProtectionDevices_LV10_042023_EN_202306011610049096.pdf . Columns of the catalogue tables were assigned by hand. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "5SD7464-0"
+type_number = "5SD7464-0"
+description = "Surge arrester 5SD74, type 2, 3+1"
+letter_codes = ["F"]
+keywords = ["surge", "arrester", "spd", "siemens", "5sd7"]
+data = { max_continuous_voltage_v = 350, nominal_discharge_current_ka = 20, max_discharge_current_ka = 40, voltage_protection_level_kv = 1.6, spd_type = "T2" }
+sources = { max_continuous_voltage_v = "maker_datasheet", nominal_discharge_current_ka = "maker_datasheet", max_discharge_current_ka = "maker_datasheet", voltage_protection_level_kv = "maker_datasheet", spd_type = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Siemens catalog extract LV 10 (04/2023), Overvoltage Protection Devices, PDF page 20: https://cache.industry.siemens.com/dl/files/642/109750642/att_1144047/v1/06_OvervoltageProtectionDevices_LV10_042023_EN_202306011610049096.pdf . Columns of the catalogue tables were assigned by hand. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "5SD7464-1"
+type_number = "5SD7464-1"
+description = "Surge arrester 5SD74, type 2, 3+1"
+letter_codes = ["F"]
+keywords = ["surge", "arrester", "spd", "siemens", "5sd7"]
+data = { max_continuous_voltage_v = 350, nominal_discharge_current_ka = 20, max_discharge_current_ka = 40, voltage_protection_level_kv = 1.6, spd_type = "T2" }
+sources = { max_continuous_voltage_v = "maker_datasheet", nominal_discharge_current_ka = "maker_datasheet", max_discharge_current_ka = "maker_datasheet", voltage_protection_level_kv = "maker_datasheet", spd_type = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Siemens catalog extract LV 10 (04/2023), Overvoltage Protection Devices, PDF page 20: https://cache.industry.siemens.com/dl/files/642/109750642/att_1144047/v1/06_OvervoltageProtectionDevices_LV10_042023_EN_202306011610049096.pdf . Columns of the catalogue tables were assigned by hand. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "5SD7473-1"
+type_number = "5SD7473-1"
+description = "Surge arrester 5SD74, type 2, 580 V AC"
+letter_codes = ["F"]
+keywords = ["surge", "arrester", "spd", "siemens", "5sd7"]
+data = { max_continuous_voltage_v = 580, voltage_protection_level_kv = 2.5, spd_type = "T2" }
+sources = { max_continuous_voltage_v = "maker_datasheet", voltage_protection_level_kv = "maker_datasheet", spd_type = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Siemens catalog extract LV 10 (04/2023), Overvoltage Protection Devices, PDF page 20: https://cache.industry.siemens.com/dl/files/642/109750642/att_1144047/v1/06_OvervoltageProtectionDevices_LV10_042023_EN_202306011610049096.pdf . Columns of the catalogue tables were assigned by hand. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "5SD7483-5"
+type_number = "5SD7483-5"
+description = "Surge arrester 5SD74, type 2, 760 V AC"
+letter_codes = ["F"]
+keywords = ["surge", "arrester", "spd", "siemens", "5sd7"]
+data = { max_continuous_voltage_v = 760, voltage_protection_level_kv = 2.9, spd_type = "T2" }
+sources = { max_continuous_voltage_v = "maker_datasheet", voltage_protection_level_kv = "maker_datasheet", spd_type = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Siemens catalog extract LV 10 (04/2023), Overvoltage Protection Devices, PDF page 20: https://cache.industry.siemens.com/dl/files/642/109750642/att_1144047/v1/06_OvervoltageProtectionDevices_LV10_042023_EN_202306011610049096.pdf . Columns of the catalogue tables were assigned by hand. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "5SD7422-0"
+type_number = "5SD7422-0"
+description = "Surge arrester 5SD74, narrow design, 1+1"
+letter_codes = ["F"]
+keywords = ["surge", "arrester", "spd", "siemens", "5sd7"]
+data = { max_continuous_voltage_v = 350, nominal_discharge_current_ka = 20, max_discharge_current_ka = 40, voltage_protection_level_kv = 1.5, spd_type = "T2" }
+sources = { max_continuous_voltage_v = "maker_datasheet", nominal_discharge_current_ka = "maker_datasheet", max_discharge_current_ka = "maker_datasheet", voltage_protection_level_kv = "maker_datasheet", spd_type = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Siemens catalog extract LV 10 (04/2023), Overvoltage Protection Devices, PDF page 22: https://cache.industry.siemens.com/dl/files/642/109750642/att_1144047/v1/06_OvervoltageProtectionDevices_LV10_042023_EN_202306011610049096.pdf . Columns of the catalogue tables were assigned by hand. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "5SD7422-1"
+type_number = "5SD7422-1"
+description = "Surge arrester 5SD74, narrow design, 1+1, with remote signalling"
+letter_codes = ["F"]
+keywords = ["surge", "arrester", "spd", "siemens", "5sd7"]
+data = { max_continuous_voltage_v = 350, nominal_discharge_current_ka = 20, max_discharge_current_ka = 40, voltage_protection_level_kv = 1.5, spd_type = "T2" }
+sources = { max_continuous_voltage_v = "maker_datasheet", nominal_discharge_current_ka = "maker_datasheet", max_discharge_current_ka = "maker_datasheet", voltage_protection_level_kv = "maker_datasheet", spd_type = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Siemens catalog extract LV 10 (04/2023), Overvoltage Protection Devices, PDF page 22: https://cache.industry.siemens.com/dl/files/642/109750642/att_1144047/v1/06_OvervoltageProtectionDevices_LV10_042023_EN_202306011610049096.pdf . Columns of the catalogue tables were assigned by hand. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "5SD7424-0"
+type_number = "5SD7424-0"
+description = "Surge arrester 5SD74, narrow design, 3+1"
+letter_codes = ["F"]
+keywords = ["surge", "arrester", "spd", "siemens", "5sd7"]
+data = { max_continuous_voltage_v = 350, nominal_discharge_current_ka = 20, max_discharge_current_ka = 40, voltage_protection_level_kv = 1.5, spd_type = "T2" }
+sources = { max_continuous_voltage_v = "maker_datasheet", nominal_discharge_current_ka = "maker_datasheet", max_discharge_current_ka = "maker_datasheet", voltage_protection_level_kv = "maker_datasheet", spd_type = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Siemens catalog extract LV 10 (04/2023), Overvoltage Protection Devices, PDF page 22: https://cache.industry.siemens.com/dl/files/642/109750642/att_1144047/v1/06_OvervoltageProtectionDevices_LV10_042023_EN_202306011610049096.pdf . Columns of the catalogue tables were assigned by hand. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "5SD7424-1"
+type_number = "5SD7424-1"
+description = "Surge arrester 5SD74, narrow design, 3+1, with remote signalling"
+letter_codes = ["F"]
+keywords = ["surge", "arrester", "spd", "siemens", "5sd7"]
+data = { max_continuous_voltage_v = 350, nominal_discharge_current_ka = 20, max_discharge_current_ka = 40, voltage_protection_level_kv = 1.5, spd_type = "T2" }
+sources = { max_continuous_voltage_v = "maker_datasheet", nominal_discharge_current_ka = "maker_datasheet", max_discharge_current_ka = "maker_datasheet", voltage_protection_level_kv = "maker_datasheet", spd_type = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Siemens catalog extract LV 10 (04/2023), Overvoltage Protection Devices, PDF page 22: https://cache.industry.siemens.com/dl/files/642/109750642/att_1144047/v1/06_OvervoltageProtectionDevices_LV10_042023_EN_202306011610049096.pdf . Columns of the catalogue tables were assigned by hand. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "5SD7432-5"
+type_number = "5SD7432-5"
+description = "Surge arrester 5SD74, type 3, 24 V AC"
+letter_codes = ["F"]
+keywords = ["surge", "arrester", "spd", "siemens", "5sd7"]
+data = { max_continuous_voltage_v = 34, nominal_discharge_current_ka = 1, voltage_protection_level_kv = 0.2, rated_current_a = 26, spd_type = "T3" }
+sources = { max_continuous_voltage_v = "maker_datasheet", nominal_discharge_current_ka = "maker_datasheet", voltage_protection_level_kv = "maker_datasheet", rated_current_a = "maker_datasheet", spd_type = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Siemens catalog extract LV 10 (04/2023), Overvoltage Protection Devices, PDF page 24: https://cache.industry.siemens.com/dl/files/642/109750642/att_1144047/v1/06_OvervoltageProtectionDevices_LV10_042023_EN_202306011610049096.pdf . Columns of the catalogue tables were assigned by hand. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "5SD7432-6"
+type_number = "5SD7432-6"
+description = "Surge arrester 5SD74, type 3, 120 V AC"
+letter_codes = ["F"]
+keywords = ["surge", "arrester", "spd", "siemens", "5sd7"]
+data = { max_continuous_voltage_v = 150, nominal_discharge_current_ka = 5, voltage_protection_level_kv = 0.75, rated_current_a = 26, spd_type = "T3" }
+sources = { max_continuous_voltage_v = "maker_datasheet", nominal_discharge_current_ka = "maker_datasheet", voltage_protection_level_kv = "maker_datasheet", rated_current_a = "maker_datasheet", spd_type = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Siemens catalog extract LV 10 (04/2023), Overvoltage Protection Devices, PDF page 24: https://cache.industry.siemens.com/dl/files/642/109750642/att_1144047/v1/06_OvervoltageProtectionDevices_LV10_042023_EN_202306011610049096.pdf . Columns of the catalogue tables were assigned by hand. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "5SD7432-7"
+type_number = "5SD7432-7"
+description = "Surge arrester 5SD74, type 3, 230 V AC"
+letter_codes = ["F"]
+keywords = ["surge", "arrester", "spd", "siemens", "5sd7"]
+data = { max_continuous_voltage_v = 264, voltage_protection_level_kv = 1.25, rated_current_a = 26, spd_type = "T3" }
+sources = { max_continuous_voltage_v = "maker_datasheet", voltage_protection_level_kv = "maker_datasheet", rated_current_a = "maker_datasheet", spd_type = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Siemens catalog extract LV 10 (04/2023), Overvoltage Protection Devices, PDF page 24: https://cache.industry.siemens.com/dl/files/642/109750642/att_1144047/v1/06_OvervoltageProtectionDevices_LV10_042023_EN_202306011610049096.pdf . Columns of the catalogue tables were assigned by hand. No second reader has checked these values: not confirmed." }

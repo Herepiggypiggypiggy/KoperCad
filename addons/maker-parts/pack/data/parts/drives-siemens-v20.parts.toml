@@ -1,0 +1,658 @@
+# Siemens SINAMICS V20 drives. Read from the maker's operating instructions.
+format = 1
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6SL3210-5BE13-7UV0"
+type_number = "SINAMICS V20 0.37 kW FSA"
+description = "SINAMICS V20 converter 0.37 kW, 1.3 A, 380 to 480 V 3 phase, unfiltered, FSA"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "sinamics", "v20"]
+data = { rated_power_kw = 0.37, rated_current_a = 1.3, supply_voltage = "380 to 480 V 3 phase", power_loss_w = 25, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 90, height_mm = 150, depth_mm = 145.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SINAMICS V20 Operating Instructions (A5E34559884-015, 05/2022), PDF pages 24-25 (article numbers, ratings), 31-33 (dimension drawings), 358 (power losses) and 364 (ambient): https://cache.industry.siemens.com/dl/files/111/109811111/att_1105033/v1/V20_op_instr_0522_en-US.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6SL3210-5BE13-7CV0"
+type_number = "SINAMICS V20 0.37 kW FSA"
+description = "SINAMICS V20 converter 0.37 kW, 1.3 A, 380 to 480 V 3 phase, filtered, FSA"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "sinamics", "v20"]
+data = { rated_power_kw = 0.37, rated_current_a = 1.3, supply_voltage = "380 to 480 V 3 phase", power_loss_w = 25, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 90, height_mm = 150, depth_mm = 145.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SINAMICS V20 Operating Instructions (A5E34559884-015, 05/2022), PDF pages 24-25 (article numbers, ratings), 31-33 (dimension drawings), 358 (power losses) and 364 (ambient): https://cache.industry.siemens.com/dl/files/111/109811111/att_1105033/v1/V20_op_instr_0522_en-US.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6SL3210-5BE15-5UV0"
+type_number = "SINAMICS V20 0.55 kW FSA"
+description = "SINAMICS V20 converter 0.55 kW, 1.7 A, 380 to 480 V 3 phase, unfiltered, FSA"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "sinamics", "v20"]
+data = { rated_power_kw = 0.55, rated_current_a = 1.7, supply_voltage = "380 to 480 V 3 phase", power_loss_w = 28, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 90, height_mm = 150, depth_mm = 145.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SINAMICS V20 Operating Instructions (A5E34559884-015, 05/2022), PDF pages 24-25 (article numbers, ratings), 31-33 (dimension drawings), 358 (power losses) and 364 (ambient): https://cache.industry.siemens.com/dl/files/111/109811111/att_1105033/v1/V20_op_instr_0522_en-US.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6SL3210-5BE15-5CV0"
+type_number = "SINAMICS V20 0.55 kW FSA"
+description = "SINAMICS V20 converter 0.55 kW, 1.7 A, 380 to 480 V 3 phase, filtered, FSA"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "sinamics", "v20"]
+data = { rated_power_kw = 0.55, rated_current_a = 1.7, supply_voltage = "380 to 480 V 3 phase", power_loss_w = 28, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 90, height_mm = 150, depth_mm = 145.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SINAMICS V20 Operating Instructions (A5E34559884-015, 05/2022), PDF pages 24-25 (article numbers, ratings), 31-33 (dimension drawings), 358 (power losses) and 364 (ambient): https://cache.industry.siemens.com/dl/files/111/109811111/att_1105033/v1/V20_op_instr_0522_en-US.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6SL3210-5BE17-5UV0"
+type_number = "SINAMICS V20 0.75 kW FSA"
+description = "SINAMICS V20 converter 0.75 kW, 2.2 A, 380 to 480 V 3 phase, unfiltered, FSA"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "sinamics", "v20"]
+data = { rated_power_kw = 0.75, rated_current_a = 2.2, supply_voltage = "380 to 480 V 3 phase", power_loss_w = 33, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 90, height_mm = 150, depth_mm = 145.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SINAMICS V20 Operating Instructions (A5E34559884-015, 05/2022), PDF pages 24-25 (article numbers, ratings), 31-33 (dimension drawings), 358 (power losses) and 364 (ambient): https://cache.industry.siemens.com/dl/files/111/109811111/att_1105033/v1/V20_op_instr_0522_en-US.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6SL3210-5BE17-5CV0"
+type_number = "SINAMICS V20 0.75 kW FSA"
+description = "SINAMICS V20 converter 0.75 kW, 2.2 A, 380 to 480 V 3 phase, filtered, FSA"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "sinamics", "v20"]
+data = { rated_power_kw = 0.75, rated_current_a = 2.2, supply_voltage = "380 to 480 V 3 phase", power_loss_w = 33, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 90, height_mm = 150, depth_mm = 145.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SINAMICS V20 Operating Instructions (A5E34559884-015, 05/2022), PDF pages 24-25 (article numbers, ratings), 31-33 (dimension drawings), 358 (power losses) and 364 (ambient): https://cache.industry.siemens.com/dl/files/111/109811111/att_1105033/v1/V20_op_instr_0522_en-US.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6SL3210-5BE21-1UV0"
+type_number = "SINAMICS V20 1.1 kW FSA"
+description = "SINAMICS V20 converter 1.1 kW, 3.1 A, 380 to 480 V 3 phase, unfiltered, FSA"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "sinamics", "v20"]
+data = { rated_power_kw = 1.1, rated_current_a = 3.1, supply_voltage = "380 to 480 V 3 phase", power_loss_w = 43, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 90, height_mm = 166, depth_mm = 145.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SINAMICS V20 Operating Instructions (A5E34559884-015, 05/2022), PDF pages 24-25 (article numbers, ratings), 31-33 (dimension drawings), 358 (power losses) and 364 (ambient): https://cache.industry.siemens.com/dl/files/111/109811111/att_1105033/v1/V20_op_instr_0522_en-US.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6SL3210-5BE21-1CV0"
+type_number = "SINAMICS V20 1.1 kW FSA"
+description = "SINAMICS V20 converter 1.1 kW, 3.1 A, 380 to 480 V 3 phase, filtered, FSA"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "sinamics", "v20"]
+data = { rated_power_kw = 1.1, rated_current_a = 3.1, supply_voltage = "380 to 480 V 3 phase", power_loss_w = 43, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 90, height_mm = 166, depth_mm = 145.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SINAMICS V20 Operating Instructions (A5E34559884-015, 05/2022), PDF pages 24-25 (article numbers, ratings), 31-33 (dimension drawings), 358 (power losses) and 364 (ambient): https://cache.industry.siemens.com/dl/files/111/109811111/att_1105033/v1/V20_op_instr_0522_en-US.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6SL3210-5BE21-5UV0"
+type_number = "SINAMICS V20 1.5 kW FSA"
+description = "SINAMICS V20 converter 1.5 kW, 4.1 A, 380 to 480 V 3 phase, unfiltered, FSA"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "sinamics", "v20"]
+data = { rated_power_kw = 1.5, rated_current_a = 4.1, supply_voltage = "380 to 480 V 3 phase", power_loss_w = 54, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 90, height_mm = 166, depth_mm = 145.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SINAMICS V20 Operating Instructions (A5E34559884-015, 05/2022), PDF pages 24-25 (article numbers, ratings), 31-33 (dimension drawings), 358 (power losses) and 364 (ambient): https://cache.industry.siemens.com/dl/files/111/109811111/att_1105033/v1/V20_op_instr_0522_en-US.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6SL3210-5BE21-5CV0"
+type_number = "SINAMICS V20 1.5 kW FSA"
+description = "SINAMICS V20 converter 1.5 kW, 4.1 A, 380 to 480 V 3 phase, filtered, FSA"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "sinamics", "v20"]
+data = { rated_power_kw = 1.5, rated_current_a = 4.1, supply_voltage = "380 to 480 V 3 phase", power_loss_w = 54, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 90, height_mm = 166, depth_mm = 145.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SINAMICS V20 Operating Instructions (A5E34559884-015, 05/2022), PDF pages 24-25 (article numbers, ratings), 31-33 (dimension drawings), 358 (power losses) and 364 (ambient): https://cache.industry.siemens.com/dl/files/111/109811111/att_1105033/v1/V20_op_instr_0522_en-US.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6SL3210-5BE22-2UV0"
+type_number = "SINAMICS V20 2.2 kW FSA"
+description = "SINAMICS V20 converter 2.2 kW, 5.6 A, 380 to 480 V 3 phase, unfiltered, FSA"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "sinamics", "v20"]
+data = { rated_power_kw = 2.2, rated_current_a = 5.6, supply_voltage = "380 to 480 V 3 phase", power_loss_w = 68, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 90, height_mm = 166, depth_mm = 145.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SINAMICS V20 Operating Instructions (A5E34559884-015, 05/2022), PDF pages 24-25 (article numbers, ratings), 31-33 (dimension drawings), 358 (power losses) and 364 (ambient): https://cache.industry.siemens.com/dl/files/111/109811111/att_1105033/v1/V20_op_instr_0522_en-US.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6SL3210-5BE22-2CV0"
+type_number = "SINAMICS V20 2.2 kW FSA"
+description = "SINAMICS V20 converter 2.2 kW, 5.6 A, 380 to 480 V 3 phase, filtered, FSA"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "sinamics", "v20"]
+data = { rated_power_kw = 2.2, rated_current_a = 5.6, supply_voltage = "380 to 480 V 3 phase", power_loss_w = 68, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 90, height_mm = 166, depth_mm = 145.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SINAMICS V20 Operating Instructions (A5E34559884-015, 05/2022), PDF pages 24-25 (article numbers, ratings), 31-33 (dimension drawings), 358 (power losses) and 364 (ambient): https://cache.industry.siemens.com/dl/files/111/109811111/att_1105033/v1/V20_op_instr_0522_en-US.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6SL3210-5BE23-0UV0"
+type_number = "SINAMICS V20 3 kW FSB"
+description = "SINAMICS V20 converter 3 kW, 7.3 A, 380 to 480 V 3 phase, unfiltered, FSB"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "sinamics", "v20"]
+data = { rated_power_kw = 3, rated_current_a = 7.3, supply_voltage = "380 to 480 V 3 phase", power_loss_w = 82, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 140, height_mm = 160, depth_mm = 164.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SINAMICS V20 Operating Instructions (A5E34559884-015, 05/2022), PDF pages 24-25 (article numbers, ratings), 31-33 (dimension drawings), 358 (power losses) and 364 (ambient): https://cache.industry.siemens.com/dl/files/111/109811111/att_1105033/v1/V20_op_instr_0522_en-US.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6SL3210-5BE23-0CV0"
+type_number = "SINAMICS V20 3 kW FSB"
+description = "SINAMICS V20 converter 3 kW, 7.3 A, 380 to 480 V 3 phase, filtered, FSB"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "sinamics", "v20"]
+data = { rated_power_kw = 3, rated_current_a = 7.3, supply_voltage = "380 to 480 V 3 phase", power_loss_w = 82, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 140, height_mm = 160, depth_mm = 164.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SINAMICS V20 Operating Instructions (A5E34559884-015, 05/2022), PDF pages 24-25 (article numbers, ratings), 31-33 (dimension drawings), 358 (power losses) and 364 (ambient): https://cache.industry.siemens.com/dl/files/111/109811111/att_1105033/v1/V20_op_instr_0522_en-US.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6SL3210-5BE24-0UV0"
+type_number = "SINAMICS V20 4 kW FSB"
+description = "SINAMICS V20 converter 4 kW, 8.8 A, 380 to 480 V 3 phase, unfiltered, FSB"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "sinamics", "v20"]
+data = { rated_power_kw = 4, rated_current_a = 8.8, supply_voltage = "380 to 480 V 3 phase", power_loss_w = 100, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 140, height_mm = 160, depth_mm = 164.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SINAMICS V20 Operating Instructions (A5E34559884-015, 05/2022), PDF pages 24-25 (article numbers, ratings), 31-33 (dimension drawings), 358 (power losses) and 364 (ambient): https://cache.industry.siemens.com/dl/files/111/109811111/att_1105033/v1/V20_op_instr_0522_en-US.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6SL3210-5BE24-0CV0"
+type_number = "SINAMICS V20 4 kW FSB"
+description = "SINAMICS V20 converter 4 kW, 8.8 A, 380 to 480 V 3 phase, filtered, FSB"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "sinamics", "v20"]
+data = { rated_power_kw = 4, rated_current_a = 8.8, supply_voltage = "380 to 480 V 3 phase", power_loss_w = 100, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 140, height_mm = 160, depth_mm = 164.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SINAMICS V20 Operating Instructions (A5E34559884-015, 05/2022), PDF pages 24-25 (article numbers, ratings), 31-33 (dimension drawings), 358 (power losses) and 364 (ambient): https://cache.industry.siemens.com/dl/files/111/109811111/att_1105033/v1/V20_op_instr_0522_en-US.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6SL3210-5BE25-5UV0"
+type_number = "SINAMICS V20 5.5 kW FSC"
+description = "SINAMICS V20 converter 5.5 kW, 12.5 A, 380 to 480 V 3 phase, unfiltered, FSC"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "sinamics", "v20"]
+data = { rated_power_kw = 5.5, rated_current_a = 12.5, supply_voltage = "380 to 480 V 3 phase", power_loss_w = 145, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 184, height_mm = 182, depth_mm = 169 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SINAMICS V20 Operating Instructions (A5E34559884-015, 05/2022), PDF pages 24-25 (article numbers, ratings), 31-33 (dimension drawings), 358 (power losses) and 364 (ambient): https://cache.industry.siemens.com/dl/files/111/109811111/att_1105033/v1/V20_op_instr_0522_en-US.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6SL3210-5BE25-5CV0"
+type_number = "SINAMICS V20 5.5 kW FSC"
+description = "SINAMICS V20 converter 5.5 kW, 12.5 A, 380 to 480 V 3 phase, filtered, FSC"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "sinamics", "v20"]
+data = { rated_power_kw = 5.5, rated_current_a = 12.5, supply_voltage = "380 to 480 V 3 phase", power_loss_w = 145, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 184, height_mm = 182, depth_mm = 169 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SINAMICS V20 Operating Instructions (A5E34559884-015, 05/2022), PDF pages 24-25 (article numbers, ratings), 31-33 (dimension drawings), 358 (power losses) and 364 (ambient): https://cache.industry.siemens.com/dl/files/111/109811111/att_1105033/v1/V20_op_instr_0522_en-US.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6SL3210-5BE27-5UV0"
+type_number = "SINAMICS V20 7.5 kW FSD"
+description = "SINAMICS V20 converter 7.5 kW, 16.5 A, 380 to 480 V 3 phase, unfiltered, FSD"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "sinamics", "v20"]
+data = { rated_power_kw = 7.5, rated_current_a = 16.5, supply_voltage = "380 to 480 V 3 phase", power_loss_w = 180, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 240, height_mm = 206.5, depth_mm = 172.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SINAMICS V20 Operating Instructions (A5E34559884-015, 05/2022), PDF pages 24-25 (article numbers, ratings), 31-33 (dimension drawings), 358 (power losses) and 364 (ambient): https://cache.industry.siemens.com/dl/files/111/109811111/att_1105033/v1/V20_op_instr_0522_en-US.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6SL3210-5BE27-5CV0"
+type_number = "SINAMICS V20 7.5 kW FSD"
+description = "SINAMICS V20 converter 7.5 kW, 16.5 A, 380 to 480 V 3 phase, filtered, FSD"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "sinamics", "v20"]
+data = { rated_power_kw = 7.5, rated_current_a = 16.5, supply_voltage = "380 to 480 V 3 phase", power_loss_w = 180, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 240, height_mm = 206.5, depth_mm = 172.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SINAMICS V20 Operating Instructions (A5E34559884-015, 05/2022), PDF pages 24-25 (article numbers, ratings), 31-33 (dimension drawings), 358 (power losses) and 364 (ambient): https://cache.industry.siemens.com/dl/files/111/109811111/att_1105033/v1/V20_op_instr_0522_en-US.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6SL3210-5BE31-1UV0"
+type_number = "SINAMICS V20 11 kW FSD"
+description = "SINAMICS V20 converter 11 kW, 25 A, 380 to 480 V 3 phase, unfiltered, FSD"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "sinamics", "v20"]
+data = { rated_power_kw = 11, rated_current_a = 25, supply_voltage = "380 to 480 V 3 phase", power_loss_w = 276, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 240, height_mm = 206.5, depth_mm = 172.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SINAMICS V20 Operating Instructions (A5E34559884-015, 05/2022), PDF pages 24-25 (article numbers, ratings), 31-33 (dimension drawings), 358 (power losses) and 364 (ambient): https://cache.industry.siemens.com/dl/files/111/109811111/att_1105033/v1/V20_op_instr_0522_en-US.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6SL3210-5BE31-1CV0"
+type_number = "SINAMICS V20 11 kW FSD"
+description = "SINAMICS V20 converter 11 kW, 25 A, 380 to 480 V 3 phase, filtered, FSD"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "sinamics", "v20"]
+data = { rated_power_kw = 11, rated_current_a = 25, supply_voltage = "380 to 480 V 3 phase", power_loss_w = 276, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 240, height_mm = 206.5, depth_mm = 172.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SINAMICS V20 Operating Instructions (A5E34559884-015, 05/2022), PDF pages 24-25 (article numbers, ratings), 31-33 (dimension drawings), 358 (power losses) and 364 (ambient): https://cache.industry.siemens.com/dl/files/111/109811111/att_1105033/v1/V20_op_instr_0522_en-US.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6SL3210-5BE31-5UV0"
+type_number = "SINAMICS V20 15 kW FSD"
+description = "SINAMICS V20 converter 15 kW, 31 A, 380 to 480 V 3 phase, unfiltered, FSD"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "sinamics", "v20"]
+data = { rated_power_kw = 15, rated_current_a = 31, supply_voltage = "380 to 480 V 3 phase", power_loss_w = 338, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 240, height_mm = 206.5, depth_mm = 172.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SINAMICS V20 Operating Instructions (A5E34559884-015, 05/2022), PDF pages 24-25 (article numbers, ratings), 31-33 (dimension drawings), 358 (power losses) and 364 (ambient): https://cache.industry.siemens.com/dl/files/111/109811111/att_1105033/v1/V20_op_instr_0522_en-US.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6SL3210-5BE31-5CV0"
+type_number = "SINAMICS V20 15 kW FSD"
+description = "SINAMICS V20 converter 15 kW, 31 A, 380 to 480 V 3 phase, filtered, FSD"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "sinamics", "v20"]
+data = { rated_power_kw = 15, rated_current_a = 31, supply_voltage = "380 to 480 V 3 phase", power_loss_w = 338, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 240, height_mm = 206.5, depth_mm = 172.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SINAMICS V20 Operating Instructions (A5E34559884-015, 05/2022), PDF pages 24-25 (article numbers, ratings), 31-33 (dimension drawings), 358 (power losses) and 364 (ambient): https://cache.industry.siemens.com/dl/files/111/109811111/att_1105033/v1/V20_op_instr_0522_en-US.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6SL3210-5BE31-8UV0"
+type_number = "SINAMICS V20 18.5 kW FSE"
+description = "SINAMICS V20 converter 18.5 kW, 38 A, 380 to 480 V 3 phase, unfiltered, FSE"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "sinamics", "v20"]
+data = { rated_power_kw = 18.5, rated_current_a = 38, supply_voltage = "380 to 480 V 3 phase", power_loss_w = 387, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 245, height_mm = 264.5, depth_mm = 209 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SINAMICS V20 Operating Instructions (A5E34559884-015, 05/2022), PDF pages 24-25 (article numbers, ratings), 31-33 (dimension drawings), 358 (power losses) and 364 (ambient): https://cache.industry.siemens.com/dl/files/111/109811111/att_1105033/v1/V20_op_instr_0522_en-US.pdf HO/LO converter: values are for the high overload rating. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6SL3210-5BE31-8CV0"
+type_number = "SINAMICS V20 18.5 kW FSE"
+description = "SINAMICS V20 converter 18.5 kW, 38 A, 380 to 480 V 3 phase, filtered, FSE"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "sinamics", "v20"]
+data = { rated_power_kw = 18.5, rated_current_a = 38, supply_voltage = "380 to 480 V 3 phase", power_loss_w = 387, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 245, height_mm = 264.5, depth_mm = 209 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SINAMICS V20 Operating Instructions (A5E34559884-015, 05/2022), PDF pages 24-25 (article numbers, ratings), 31-33 (dimension drawings), 358 (power losses) and 364 (ambient): https://cache.industry.siemens.com/dl/files/111/109811111/att_1105033/v1/V20_op_instr_0522_en-US.pdf HO/LO converter: values are for the high overload rating. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6SL3210-5BE32-2UV0"
+type_number = "SINAMICS V20 22 kW FSE"
+description = "SINAMICS V20 converter 22 kW, 45 A, 380 to 480 V 3 phase, unfiltered, FSE"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "sinamics", "v20"]
+data = { rated_power_kw = 22, rated_current_a = 45, supply_voltage = "380 to 480 V 3 phase", power_loss_w = 457, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 245, height_mm = 264.5, depth_mm = 209 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SINAMICS V20 Operating Instructions (A5E34559884-015, 05/2022), PDF pages 24-25 (article numbers, ratings), 31-33 (dimension drawings), 358 (power losses) and 364 (ambient): https://cache.industry.siemens.com/dl/files/111/109811111/att_1105033/v1/V20_op_instr_0522_en-US.pdf HO/LO converter: values are for the high overload rating. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6SL3210-5BE32-2CV0"
+type_number = "SINAMICS V20 22 kW FSE"
+description = "SINAMICS V20 converter 22 kW, 45 A, 380 to 480 V 3 phase, filtered, FSE"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "sinamics", "v20"]
+data = { rated_power_kw = 22, rated_current_a = 45, supply_voltage = "380 to 480 V 3 phase", power_loss_w = 457, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 245, height_mm = 264.5, depth_mm = 209 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SINAMICS V20 Operating Instructions (A5E34559884-015, 05/2022), PDF pages 24-25 (article numbers, ratings), 31-33 (dimension drawings), 358 (power losses) and 364 (ambient): https://cache.industry.siemens.com/dl/files/111/109811111/att_1105033/v1/V20_op_instr_0522_en-US.pdf HO/LO converter: values are for the high overload rating. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6SL3210-5BB11-2UV1"
+type_number = "SINAMICS V20 0.12 kW FSAA"
+description = "SINAMICS V20 converter 0.12 kW, 0.9 A, 200 to 240 V 1 phase, unfiltered, FSAA"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "sinamics", "v20"]
+data = { rated_power_kw = 0.12, rated_current_a = 0.9, supply_voltage = "200 to 240 V 1 phase", power_loss_w = 14, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 68, height_mm = 142, depth_mm = 107.8 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SINAMICS V20 Operating Instructions (A5E34559884-015, 05/2022), PDF pages 24-25 (article numbers, ratings), 31-33 (dimension drawings), 358 (power losses) and 364 (ambient): https://cache.industry.siemens.com/dl/files/111/109811111/att_1105033/v1/V20_op_instr_0522_en-US.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6SL3210-5BB11-2BV1"
+type_number = "SINAMICS V20 0.12 kW FSAA"
+description = "SINAMICS V20 converter 0.12 kW, 0.9 A, 200 to 240 V 1 phase, filtered, FSAA"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "sinamics", "v20"]
+data = { rated_power_kw = 0.12, rated_current_a = 0.9, supply_voltage = "200 to 240 V 1 phase", power_loss_w = 14, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 68, height_mm = 142, depth_mm = 107.8 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SINAMICS V20 Operating Instructions (A5E34559884-015, 05/2022), PDF pages 24-25 (article numbers, ratings), 31-33 (dimension drawings), 358 (power losses) and 364 (ambient): https://cache.industry.siemens.com/dl/files/111/109811111/att_1105033/v1/V20_op_instr_0522_en-US.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6SL3210-5BB12-5UV1"
+type_number = "SINAMICS V20 0.25 kW FSAA"
+description = "SINAMICS V20 converter 0.25 kW, 1.7 A, 200 to 240 V 1 phase, unfiltered, FSAA"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "sinamics", "v20"]
+data = { rated_power_kw = 0.25, rated_current_a = 1.7, supply_voltage = "200 to 240 V 1 phase", power_loss_w = 22, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 68, height_mm = 142, depth_mm = 107.8 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SINAMICS V20 Operating Instructions (A5E34559884-015, 05/2022), PDF pages 24-25 (article numbers, ratings), 31-33 (dimension drawings), 358 (power losses) and 364 (ambient): https://cache.industry.siemens.com/dl/files/111/109811111/att_1105033/v1/V20_op_instr_0522_en-US.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6SL3210-5BB12-5BV1"
+type_number = "SINAMICS V20 0.25 kW FSAA"
+description = "SINAMICS V20 converter 0.25 kW, 1.7 A, 200 to 240 V 1 phase, filtered, FSAA"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "sinamics", "v20"]
+data = { rated_power_kw = 0.25, rated_current_a = 1.7, supply_voltage = "200 to 240 V 1 phase", power_loss_w = 22, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 68, height_mm = 142, depth_mm = 107.8 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SINAMICS V20 Operating Instructions (A5E34559884-015, 05/2022), PDF pages 24-25 (article numbers, ratings), 31-33 (dimension drawings), 358 (power losses) and 364 (ambient): https://cache.industry.siemens.com/dl/files/111/109811111/att_1105033/v1/V20_op_instr_0522_en-US.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6SL3210-5BB13-7UV1"
+type_number = "SINAMICS V20 0.37 kW FSAA"
+description = "SINAMICS V20 converter 0.37 kW, 2.3 A, 200 to 240 V 1 phase, unfiltered, FSAA"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "sinamics", "v20"]
+data = { rated_power_kw = 0.37, rated_current_a = 2.3, supply_voltage = "200 to 240 V 1 phase", power_loss_w = 29, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 68, height_mm = 142, depth_mm = 107.8 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SINAMICS V20 Operating Instructions (A5E34559884-015, 05/2022), PDF pages 24-25 (article numbers, ratings), 31-33 (dimension drawings), 358 (power losses) and 364 (ambient): https://cache.industry.siemens.com/dl/files/111/109811111/att_1105033/v1/V20_op_instr_0522_en-US.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6SL3210-5BB13-7BV1"
+type_number = "SINAMICS V20 0.37 kW FSAA"
+description = "SINAMICS V20 converter 0.37 kW, 2.3 A, 200 to 240 V 1 phase, filtered, FSAA"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "sinamics", "v20"]
+data = { rated_power_kw = 0.37, rated_current_a = 2.3, supply_voltage = "200 to 240 V 1 phase", power_loss_w = 29, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 68, height_mm = 142, depth_mm = 107.8 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SINAMICS V20 Operating Instructions (A5E34559884-015, 05/2022), PDF pages 24-25 (article numbers, ratings), 31-33 (dimension drawings), 358 (power losses) and 364 (ambient): https://cache.industry.siemens.com/dl/files/111/109811111/att_1105033/v1/V20_op_instr_0522_en-US.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6SL3210-5BB15-5UV1"
+type_number = "SINAMICS V20 0.55 kW FSAB"
+description = "SINAMICS V20 converter 0.55 kW, 3.2 A, 200 to 240 V 1 phase, unfiltered, FSAB"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "sinamics", "v20"]
+data = { rated_power_kw = 0.55, rated_current_a = 3.2, supply_voltage = "200 to 240 V 1 phase", power_loss_w = 39, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 68, height_mm = 142, depth_mm = 127.8 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SINAMICS V20 Operating Instructions (A5E34559884-015, 05/2022), PDF pages 24-25 (article numbers, ratings), 31-33 (dimension drawings), 358 (power losses) and 364 (ambient): https://cache.industry.siemens.com/dl/files/111/109811111/att_1105033/v1/V20_op_instr_0522_en-US.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6SL3210-5BB15-5BV1"
+type_number = "SINAMICS V20 0.55 kW FSAB"
+description = "SINAMICS V20 converter 0.55 kW, 3.2 A, 200 to 240 V 1 phase, filtered, FSAB"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "sinamics", "v20"]
+data = { rated_power_kw = 0.55, rated_current_a = 3.2, supply_voltage = "200 to 240 V 1 phase", power_loss_w = 39, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 68, height_mm = 142, depth_mm = 127.8 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SINAMICS V20 Operating Instructions (A5E34559884-015, 05/2022), PDF pages 24-25 (article numbers, ratings), 31-33 (dimension drawings), 358 (power losses) and 364 (ambient): https://cache.industry.siemens.com/dl/files/111/109811111/att_1105033/v1/V20_op_instr_0522_en-US.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6SL3210-5BB17-5UV1"
+type_number = "SINAMICS V20 0.75 kW FSAB"
+description = "SINAMICS V20 converter 0.75 kW, 4.2 A, 200 to 240 V 1 phase, unfiltered, FSAB"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "sinamics", "v20"]
+data = { rated_power_kw = 0.75, rated_current_a = 4.2, supply_voltage = "200 to 240 V 1 phase", power_loss_w = 48, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 68, height_mm = 142, depth_mm = 127.8 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SINAMICS V20 Operating Instructions (A5E34559884-015, 05/2022), PDF pages 24-25 (article numbers, ratings), 31-33 (dimension drawings), 358 (power losses) and 364 (ambient): https://cache.industry.siemens.com/dl/files/111/109811111/att_1105033/v1/V20_op_instr_0522_en-US.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6SL3210-5BB17-5BV1"
+type_number = "SINAMICS V20 0.75 kW FSAB"
+description = "SINAMICS V20 converter 0.75 kW, 4.2 A, 200 to 240 V 1 phase, filtered, FSAB"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "sinamics", "v20"]
+data = { rated_power_kw = 0.75, rated_current_a = 4.2, supply_voltage = "200 to 240 V 1 phase", power_loss_w = 48, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 68, height_mm = 142, depth_mm = 127.8 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SINAMICS V20 Operating Instructions (A5E34559884-015, 05/2022), PDF pages 24-25 (article numbers, ratings), 31-33 (dimension drawings), 358 (power losses) and 364 (ambient): https://cache.industry.siemens.com/dl/files/111/109811111/att_1105033/v1/V20_op_instr_0522_en-US.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6SL3210-5BB21-1UV1"
+type_number = "SINAMICS V20 1.1 kW FSAC"
+description = "SINAMICS V20 converter 1.1 kW, 6 A, 200 to 240 V 1 phase, unfiltered, FSAC"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "sinamics", "v20"]
+data = { rated_power_kw = 1.1, rated_current_a = 6.0, supply_voltage = "200 to 240 V 1 phase", power_loss_w = 57, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 90.8, height_mm = 160.9, depth_mm = 147 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SINAMICS V20 Operating Instructions (A5E34559884-015, 05/2022), PDF pages 24-25 (article numbers, ratings), 31-33 (dimension drawings), 358 (power losses) and 364 (ambient): https://cache.industry.siemens.com/dl/files/111/109811111/att_1105033/v1/V20_op_instr_0522_en-US.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6SL3210-5BB21-1BV1"
+type_number = "SINAMICS V20 1.1 kW FSAC"
+description = "SINAMICS V20 converter 1.1 kW, 6 A, 200 to 240 V 1 phase, filtered, FSAC"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "sinamics", "v20"]
+data = { rated_power_kw = 1.1, rated_current_a = 6.0, supply_voltage = "200 to 240 V 1 phase", power_loss_w = 57, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 90.8, height_mm = 160.9, depth_mm = 147 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SINAMICS V20 Operating Instructions (A5E34559884-015, 05/2022), PDF pages 24-25 (article numbers, ratings), 31-33 (dimension drawings), 358 (power losses) and 364 (ambient): https://cache.industry.siemens.com/dl/files/111/109811111/att_1105033/v1/V20_op_instr_0522_en-US.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6SL3210-5BB21-5UV1"
+type_number = "SINAMICS V20 1.5 kW FSAC"
+description = "SINAMICS V20 converter 1.5 kW, 7.8 A, 200 to 240 V 1 phase, unfiltered, FSAC"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "sinamics", "v20"]
+data = { rated_power_kw = 1.5, rated_current_a = 7.8, supply_voltage = "200 to 240 V 1 phase", power_loss_w = 87, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 90.8, height_mm = 160.9, depth_mm = 147 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SINAMICS V20 Operating Instructions (A5E34559884-015, 05/2022), PDF pages 24-25 (article numbers, ratings), 31-33 (dimension drawings), 358 (power losses) and 364 (ambient): https://cache.industry.siemens.com/dl/files/111/109811111/att_1105033/v1/V20_op_instr_0522_en-US.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6SL3210-5BB21-5BV1"
+type_number = "SINAMICS V20 1.5 kW FSAC"
+description = "SINAMICS V20 converter 1.5 kW, 7.8 A, 200 to 240 V 1 phase, filtered, FSAC"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "sinamics", "v20"]
+data = { rated_power_kw = 1.5, rated_current_a = 7.8, supply_voltage = "200 to 240 V 1 phase", power_loss_w = 87, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 90.8, height_mm = 160.9, depth_mm = 147 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SINAMICS V20 Operating Instructions (A5E34559884-015, 05/2022), PDF pages 24-25 (article numbers, ratings), 31-33 (dimension drawings), 358 (power losses) and 364 (ambient): https://cache.industry.siemens.com/dl/files/111/109811111/att_1105033/v1/V20_op_instr_0522_en-US.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6SL3210-5BB22-2UV1"
+type_number = "SINAMICS V20 2.2 kW FSAD"
+description = "SINAMICS V20 converter 2.2 kW, 11 A, 200 to 240 V 1 phase, unfiltered, FSAD"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "sinamics", "v20"]
+data = { rated_power_kw = 2.2, rated_current_a = 11, supply_voltage = "200 to 240 V 1 phase", power_loss_w = 138, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 136.6, height_mm = 176.5, depth_mm = 158.8 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SINAMICS V20 Operating Instructions (A5E34559884-015, 05/2022), PDF pages 24-25 (article numbers, ratings), 31-33 (dimension drawings), 358 (power losses) and 364 (ambient): https://cache.industry.siemens.com/dl/files/111/109811111/att_1105033/v1/V20_op_instr_0522_en-US.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6SL3210-5BB22-2BV1"
+type_number = "SINAMICS V20 2.2 kW FSAD"
+description = "SINAMICS V20 converter 2.2 kW, 11 A, 200 to 240 V 1 phase, filtered, FSAD"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "sinamics", "v20"]
+data = { rated_power_kw = 2.2, rated_current_a = 11, supply_voltage = "200 to 240 V 1 phase", power_loss_w = 138, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 136.6, height_mm = 176.5, depth_mm = 158.8 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SINAMICS V20 Operating Instructions (A5E34559884-015, 05/2022), PDF pages 24-25 (article numbers, ratings), 31-33 (dimension drawings), 358 (power losses) and 364 (ambient): https://cache.industry.siemens.com/dl/files/111/109811111/att_1105033/v1/V20_op_instr_0522_en-US.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6SL3210-5BB23-0UV1"
+type_number = "SINAMICS V20 3 kW FSAD"
+description = "SINAMICS V20 converter 3 kW, 13.6 A, 200 to 240 V 1 phase, unfiltered, FSAD"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "sinamics", "v20"]
+data = { rated_power_kw = 3.0, rated_current_a = 13.6, supply_voltage = "200 to 240 V 1 phase", power_loss_w = 177, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 136.6, height_mm = 176.5, depth_mm = 158.8 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SINAMICS V20 Operating Instructions (A5E34559884-015, 05/2022), PDF pages 24-25 (article numbers, ratings), 31-33 (dimension drawings), 358 (power losses) and 364 (ambient): https://cache.industry.siemens.com/dl/files/111/109811111/att_1105033/v1/V20_op_instr_0522_en-US.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6SL3210-5BB23-0BV1"
+type_number = "SINAMICS V20 3 kW FSAD"
+description = "SINAMICS V20 converter 3 kW, 13.6 A, 200 to 240 V 1 phase, filtered, FSAD"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "sinamics", "v20"]
+data = { rated_power_kw = 3.0, rated_current_a = 13.6, supply_voltage = "200 to 240 V 1 phase", power_loss_w = 177, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 136.6, height_mm = 176.5, depth_mm = 158.8 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SINAMICS V20 Operating Instructions (A5E34559884-015, 05/2022), PDF pages 24-25 (article numbers, ratings), 31-33 (dimension drawings), 358 (power losses) and 364 (ambient): https://cache.industry.siemens.com/dl/files/111/109811111/att_1105033/v1/V20_op_instr_0522_en-US.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6SL3216-5BE17-5CV0"
+type_number = "SINAMICS V20 0.75 kW FSA"
+description = "SINAMICS V20 converter 0.75 kW, 2.2 A, 380 to 480 V 3 phase, filtered, flat plate, FSA"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "sinamics", "v20"]
+data = { rated_power_kw = 0.75, rated_current_a = 2.2, supply_voltage = "380 to 480 V 3 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SINAMICS V20 Operating Instructions (A5E34559884-015, 05/2022), PDF pages 24-25 (article numbers, ratings), 358 (power losses) and 364 (ambient): https://cache.industry.siemens.com/dl/files/111/109811111/att_1105033/v1/V20_op_instr_0522_en-US.pdf Flat plate variant; losses depend on the heatsink and are left out. No second reader has checked these values: not confirmed." }

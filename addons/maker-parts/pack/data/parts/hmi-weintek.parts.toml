@@ -1,0 +1,268 @@
+# Weintek HMI panels
+format = 1
+
+[[part]]
+manufacturer = "Weintek"
+order_number = "MT8051iE"
+type_number = "MT8051iE"
+description = "HMI panel MT8051iE, 4.3 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "operator", "weintek"]
+data = { display_inch = 4.3, supply_voltage = "22-28 V DC", power_consumption_w = 10.8, cutout_width_mm = 119, cutout_height_mm = 93 }
+sources = { display_inch = "maker_datasheet", supply_voltage = "maker_datasheet", power_consumption_w = "estimated", cutout_width_mm = "maker_datasheet", cutout_height_mm = "maker_datasheet" }
+dimensions = { width_mm = 128, height_mm = 102, depth_mm = 32 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weintek brochure, specification table: https://dl.weintek.com/public/MT8000iP/Brochure/iE_iP_Brochure_ENG_20240830.pdf . Power consumption is estimated as the listed current times 24 V. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Weintek"
+order_number = "MT8052iP"
+type_number = "MT8052iP"
+description = "HMI panel MT8052iP, 4.3 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "operator", "weintek"]
+data = { display_inch = 4.3, supply_voltage = "24 V DC", power_consumption_w = 8.4, cutout_width_mm = 119, cutout_height_mm = 93 }
+sources = { display_inch = "maker_datasheet", supply_voltage = "maker_datasheet", power_consumption_w = "estimated", cutout_width_mm = "maker_datasheet", cutout_height_mm = "maker_datasheet" }
+dimensions = { width_mm = 128, height_mm = 102, depth_mm = 32 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weintek brochure, specification table: https://dl.weintek.com/public/MT8000iP/Brochure/iE_iP_Brochure_ENG_20240830.pdf . Power consumption is estimated as the listed current times 24 V. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Weintek"
+order_number = "MT8072iP"
+type_number = "MT8072iP"
+description = "HMI panel MT8072iP, 7 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "operator", "weintek"]
+data = { display_inch = 7, supply_voltage = "24 V DC", power_consumption_w = 10.8, cutout_width_mm = 192, cutout_height_mm = 138 }
+sources = { display_inch = "maker_datasheet", supply_voltage = "maker_datasheet", power_consumption_w = "estimated", cutout_width_mm = "maker_datasheet", cutout_height_mm = "maker_datasheet" }
+dimensions = { width_mm = 200.4, height_mm = 146.5, depth_mm = 34 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weintek brochure, specification table: https://dl.weintek.com/public/MT8000iP/Brochure/iE_iP_Brochure_ENG_20240830.pdf . Power consumption is estimated as the listed current times 24 V. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Weintek"
+order_number = "MT8106iP"
+type_number = "MT8106iP"
+description = "HMI panel MT8106iP, 10.1 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "operator", "weintek"]
+data = { display_inch = 10.1, supply_voltage = "24 V DC", power_consumption_w = 12.2, cutout_width_mm = 260, cutout_height_mm = 202 }
+sources = { display_inch = "maker_datasheet", supply_voltage = "maker_datasheet", power_consumption_w = "estimated", cutout_width_mm = "maker_datasheet", cutout_height_mm = "maker_datasheet" }
+dimensions = { width_mm = 271, height_mm = 213, depth_mm = 36.4 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weintek brochure, specification table: https://dl.weintek.com/public/MT8000iP/Brochure/iE_iP_Brochure_ENG_20240830.pdf . Power consumption is estimated as the listed current times 24 V. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Weintek"
+order_number = "MT8102iP1"
+type_number = "MT8102iP1"
+description = "HMI panel MT8102iP1, 10.1 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "operator", "weintek"]
+data = { display_inch = 10.1, supply_voltage = "10.5-28 V DC", power_consumption_w = 15.6, cutout_width_mm = 260, cutout_height_mm = 202 }
+sources = { display_inch = "maker_datasheet", supply_voltage = "maker_datasheet", power_consumption_w = "estimated", cutout_width_mm = "maker_datasheet", cutout_height_mm = "maker_datasheet" }
+dimensions = { width_mm = 271, height_mm = 213, depth_mm = 36.4 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weintek data sheet, specification table: https://dl.weintek.com/public/MT8000iP/Datasheet/eng/MT8102iP1_Datasheet_ENG.pdf . Power consumption is estimated as the listed current times 24 V. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Weintek"
+order_number = "cMT3072X2"
+type_number = "cMT3072X2"
+description = "HMI panel cMT3072X2, 7 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "operator", "weintek"]
+data = { display_inch = 7, supply_voltage = "24 V DC", power_consumption_w = 19.7, cutout_width_mm = 192, cutout_height_mm = 138 }
+sources = { display_inch = "maker_datasheet", supply_voltage = "maker_datasheet", power_consumption_w = "estimated", cutout_width_mm = "maker_datasheet", cutout_height_mm = "maker_datasheet" }
+dimensions = { width_mm = 200.3, height_mm = 146.3, depth_mm = 35.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weintek brochure, specification table: https://dl.weintek.com/public/cMT/eng/Brochure/cMTX_Brochure_ENG_20230511.pdf . Power consumption is estimated as the listed current times 24 V. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Weintek"
+order_number = "cMT3072XH2"
+type_number = "cMT3072XH2"
+description = "HMI panel cMT3072XH2, 7 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "operator", "weintek"]
+data = { display_inch = 7, supply_voltage = "24 V DC", power_consumption_w = 19.7, cutout_width_mm = 192, cutout_height_mm = 138 }
+sources = { display_inch = "maker_datasheet", supply_voltage = "maker_datasheet", power_consumption_w = "estimated", cutout_width_mm = "maker_datasheet", cutout_height_mm = "maker_datasheet" }
+dimensions = { width_mm = 200.3, height_mm = 146.3, depth_mm = 35.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weintek brochure, specification table: https://dl.weintek.com/public/cMT/eng/Brochure/cMTX_Brochure_ENG_20230511.pdf . Power consumption is estimated as the listed current times 24 V. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Weintek"
+order_number = "cMT3072XHT"
+type_number = "cMT3072XHT"
+description = "HMI panel cMT3072XHT, 7 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "operator", "weintek"]
+data = { display_inch = 7, supply_voltage = "24 V DC", power_consumption_w = 19.7, cutout_width_mm = 192, cutout_height_mm = 138 }
+sources = { display_inch = "maker_datasheet", supply_voltage = "maker_datasheet", power_consumption_w = "estimated", cutout_width_mm = "maker_datasheet", cutout_height_mm = "maker_datasheet" }
+dimensions = { width_mm = 200.4, height_mm = 146.5, depth_mm = 36.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weintek brochure, specification table: https://dl.weintek.com/public/cMT/eng/Brochure/cMTX_Brochure_ENG_20230511.pdf . Power consumption is estimated as the listed current times 24 V. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Weintek"
+order_number = "cMT3092X"
+type_number = "cMT3092X"
+description = "HMI panel cMT3092X, 9.7 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "operator", "weintek"]
+data = { display_inch = 9.7, supply_voltage = "24 V DC", power_consumption_w = 24.0, cutout_width_mm = 250, cutout_height_mm = 192 }
+sources = { display_inch = "maker_datasheet", supply_voltage = "maker_datasheet", power_consumption_w = "estimated", cutout_width_mm = "maker_datasheet", cutout_height_mm = "maker_datasheet" }
+dimensions = { width_mm = 260.6, height_mm = 203.1, depth_mm = 44.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weintek brochure, specification table: https://dl.weintek.com/public/cMT/eng/Brochure/cMTX_Brochure_ENG_20230511.pdf . Power consumption is estimated as the listed current times 24 V. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Weintek"
+order_number = "cMT3108XH"
+type_number = "cMT3108XH"
+description = "HMI panel cMT3108XH, 10.1 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "operator", "weintek"]
+data = { display_inch = 10.1, supply_voltage = "24 V DC", power_consumption_w = 16.8, cutout_width_mm = 255, cutout_height_mm = 185 }
+sources = { display_inch = "maker_datasheet", supply_voltage = "maker_datasheet", power_consumption_w = "estimated", cutout_width_mm = "maker_datasheet", cutout_height_mm = "maker_datasheet" }
+dimensions = { width_mm = 266, height_mm = 196, depth_mm = 40 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weintek brochure, specification table: https://dl.weintek.com/public/cMT/eng/Brochure/cMTX_Brochure_ENG_20230511.pdf . Power consumption is estimated as the listed current times 24 V. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Weintek"
+order_number = "cMT3108XP"
+type_number = "cMT3108XP"
+description = "HMI panel cMT3108XP, 10.1 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "operator", "weintek"]
+data = { display_inch = 10.1, supply_voltage = "24 V DC", power_consumption_w = 16.8, cutout_width_mm = 255, cutout_height_mm = 185 }
+sources = { display_inch = "maker_datasheet", supply_voltage = "maker_datasheet", power_consumption_w = "estimated", cutout_width_mm = "maker_datasheet", cutout_height_mm = "maker_datasheet" }
+dimensions = { width_mm = 266, height_mm = 196, depth_mm = 42.7 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weintek brochure, specification table: https://dl.weintek.com/public/cMT/eng/Brochure/cMTX_Brochure_ENG_20230511.pdf . Power consumption is estimated as the listed current times 24 V. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Weintek"
+order_number = "cMT3102X"
+type_number = "cMT3102X"
+description = "HMI panel cMT3102X, 10.1 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "operator", "weintek"]
+data = { display_inch = 10.1, supply_voltage = "24 V DC", power_consumption_w = 24.0, cutout_width_mm = 260, cutout_height_mm = 202 }
+sources = { display_inch = "maker_datasheet", supply_voltage = "maker_datasheet", power_consumption_w = "estimated", cutout_width_mm = "maker_datasheet", cutout_height_mm = "maker_datasheet" }
+dimensions = { width_mm = 271, height_mm = 213, depth_mm = 38 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weintek brochure, specification table: https://dl.weintek.com/public/cMT/eng/Brochure/cMTX_Brochure_ENG_20230511.pdf . Power consumption is estimated as the listed current times 24 V. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Weintek"
+order_number = "cMT3152X"
+type_number = "cMT3152X"
+description = "HMI panel cMT3152X, 15 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "operator", "weintek"]
+data = { display_inch = 15, supply_voltage = "24 V DC", power_consumption_w = 31.2, cutout_width_mm = 352, cutout_height_mm = 279 }
+sources = { display_inch = "maker_datasheet", supply_voltage = "maker_datasheet", power_consumption_w = "estimated", cutout_width_mm = "maker_datasheet", cutout_height_mm = "maker_datasheet" }
+dimensions = { width_mm = 366, height_mm = 293, depth_mm = 51.5 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weintek brochure, specification table: https://dl.weintek.com/public/cMT/eng/Brochure/cMTX_Brochure_ENG_20230511.pdf . Power consumption is estimated as the listed current times 24 V. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Weintek"
+order_number = "cMT3162X"
+type_number = "cMT3162X"
+description = "HMI panel cMT3162X, 15.6 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "operator", "weintek"]
+data = { display_inch = 15.6, supply_voltage = "24 V DC", power_consumption_w = 31.2, cutout_width_mm = 384, cutout_height_mm = 247 }
+sources = { display_inch = "maker_datasheet", supply_voltage = "maker_datasheet", power_consumption_w = "estimated", cutout_width_mm = "maker_datasheet", cutout_height_mm = "maker_datasheet" }
+dimensions = { width_mm = 400, height_mm = 263, depth_mm = 27.6 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weintek brochure, specification table: https://dl.weintek.com/public/cMT/eng/Brochure/cMTX_Brochure_ENG_20230511.pdf . Power consumption is estimated as the listed current times 24 V. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Weintek"
+order_number = "cMT2078X"
+type_number = "cMT2078X"
+description = "HMI panel cMT2078X, 7 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "operator", "weintek"]
+data = { display_inch = 7, supply_voltage = "24 V DC", power_consumption_w = 19.7, cutout_width_mm = 192, cutout_height_mm = 138 }
+sources = { display_inch = "maker_datasheet", supply_voltage = "maker_datasheet", power_consumption_w = "estimated", cutout_width_mm = "maker_datasheet", cutout_height_mm = "maker_datasheet" }
+dimensions = { width_mm = 200.3, height_mm = 146.3, depth_mm = 35.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weintek brochure, specification table: https://dl.weintek.com/public/cMT/eng/Brochure/cMTX_Brochure_ENG_20230511.pdf . Power consumption is estimated as the listed current times 24 V. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Weintek"
+order_number = "cMT2108X2"
+type_number = "cMT2108X2"
+description = "HMI panel cMT2108X2, 10.1 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "operator", "weintek"]
+data = { display_inch = 10.1, supply_voltage = "24 V DC", power_consumption_w = 24.0, cutout_width_mm = 260, cutout_height_mm = 202 }
+sources = { display_inch = "maker_datasheet", supply_voltage = "maker_datasheet", power_consumption_w = "estimated", cutout_width_mm = "maker_datasheet", cutout_height_mm = "maker_datasheet" }
+dimensions = { width_mm = 271, height_mm = 213, depth_mm = 38 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weintek brochure, specification table: https://dl.weintek.com/public/cMT/eng/Brochure/cMTX_Brochure_ENG_20230511.pdf . Power consumption is estimated as the listed current times 24 V. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Weintek"
+order_number = "cMT2128X"
+type_number = "cMT2128X"
+description = "HMI panel cMT2128X, 12.1 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "operator", "weintek"]
+data = { display_inch = 12.1, supply_voltage = "24 V DC", power_consumption_w = 28.8, cutout_width_mm = 305, cutout_height_mm = 231 }
+sources = { display_inch = "maker_datasheet", supply_voltage = "maker_datasheet", power_consumption_w = "estimated", cutout_width_mm = "maker_datasheet", cutout_height_mm = "maker_datasheet" }
+dimensions = { width_mm = 317, height_mm = 243, depth_mm = 41 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weintek brochure, specification table: https://dl.weintek.com/public/cMT/eng/Brochure/cMTX_Brochure_ENG_20230511.pdf . Power consumption is estimated as the listed current times 24 V. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Weintek"
+order_number = "cMT2158X"
+type_number = "cMT2158X"
+description = "HMI panel cMT2158X, 15 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "operator", "weintek"]
+data = { display_inch = 15, supply_voltage = "24 V DC", power_consumption_w = 31.2, cutout_width_mm = 352, cutout_height_mm = 279 }
+sources = { display_inch = "maker_datasheet", supply_voltage = "maker_datasheet", power_consumption_w = "estimated", cutout_width_mm = "maker_datasheet", cutout_height_mm = "maker_datasheet" }
+dimensions = { width_mm = 366, height_mm = 293, depth_mm = 48.2 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weintek brochure, specification table: https://dl.weintek.com/public/cMT/eng/Brochure/cMTX_Brochure_ENG_20230511.pdf . Power consumption is estimated as the listed current times 24 V. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Weintek"
+order_number = "cMT2166X"
+type_number = "cMT2166X"
+description = "HMI panel cMT2166X, 15.6 inch"
+letter_codes = ["P"]
+keywords = ["hmi", "panel", "operator", "weintek"]
+data = { display_inch = 15.6, supply_voltage = "24 V DC", power_consumption_w = 21.6, cutout_width_mm = 384, cutout_height_mm = 247 }
+sources = { display_inch = "maker_datasheet", supply_voltage = "maker_datasheet", power_consumption_w = "estimated", cutout_width_mm = "maker_datasheet", cutout_height_mm = "maker_datasheet" }
+dimensions = { width_mm = 400, height_mm = 263, depth_mm = 27.6 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Weintek brochure, specification table: https://dl.weintek.com/public/cMT/eng/Brochure/cMTX_Brochure_ENG_20230511.pdf . Power consumption is estimated as the listed current times 24 V. No second reader has checked these values: not confirmed." }

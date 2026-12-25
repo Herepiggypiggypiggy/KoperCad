@@ -1,0 +1,716 @@
+# Eaton PKZM0 and PKZM4 motor protective circuit breakers. Read from the maker's publications.
+format = 1
+
+[[part]]
+manufacturer = "Eaton"
+order_number = "072730"
+type_number = "PKZM0-0.16"
+description = "PKZM0 motor protective circuit breaker, 0.1-0.16 A"
+letter_codes = ["Q", "F"]
+keywords = ["motor protection", "circuit breaker", "pkzm0", "eaton"]
+data = { setting_min_a = 0.1, setting_max_a = 0.16, rated_current_a = 0.16, breaking_capacity_ka = 150, poles = 3, power_loss_w = 6 }
+sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "maker_datasheet", connection_data = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order (article) number, setting range and motor power at 380-415 V read from the Eaton HPL main catalogue: https://ecat.eaton.com/flip-cat/HPLEN/blaetterkatalog/pdf/print/bk_574.pdf breaking_capacity_ka is Icu at 400 V and power_loss_w the 3-pole heat dissipation at operating temperature, from the switching capacity and resistance tables: https://ecat.eaton.com/flip-cat/HPLEN/blaetterkatalog/pdf/print/bk_602.pdf Connection data of the screw terminals read from the technical data: https://ecat.eaton.com/flip-cat/HPLEN/blaetterkatalog/pdf/print/bk_606.pdf Strip length not stated. No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part.terminals]]
+name = "3"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part.terminals]]
+name = "4"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part.terminals]]
+name = "5"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part.terminals]]
+name = "6"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part]]
+manufacturer = "Eaton"
+order_number = "072731"
+type_number = "PKZM0-0.25"
+description = "PKZM0 motor protective circuit breaker, 0.16-0.25 A"
+letter_codes = ["Q", "F"]
+keywords = ["motor protection", "circuit breaker", "pkzm0", "eaton"]
+data = { setting_min_a = 0.16, setting_max_a = 0.25, rated_current_a = 0.25, rated_power_kw = 0.06, breaking_capacity_ka = 150, poles = 3, power_loss_w = 6 }
+sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "maker_datasheet", connection_data = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order (article) number, setting range and motor power at 380-415 V read from the Eaton HPL main catalogue: https://ecat.eaton.com/flip-cat/HPLEN/blaetterkatalog/pdf/print/bk_574.pdf breaking_capacity_ka is Icu at 400 V and power_loss_w the 3-pole heat dissipation at operating temperature, from the switching capacity and resistance tables: https://ecat.eaton.com/flip-cat/HPLEN/blaetterkatalog/pdf/print/bk_602.pdf Connection data of the screw terminals read from the technical data: https://ecat.eaton.com/flip-cat/HPLEN/blaetterkatalog/pdf/print/bk_606.pdf Strip length not stated. No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part.terminals]]
+name = "3"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part.terminals]]
+name = "4"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part.terminals]]
+name = "5"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part.terminals]]
+name = "6"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part]]
+manufacturer = "Eaton"
+order_number = "072732"
+type_number = "PKZM0-0.4"
+description = "PKZM0 motor protective circuit breaker, 0.25-0.4 A"
+letter_codes = ["Q", "F"]
+keywords = ["motor protection", "circuit breaker", "pkzm0", "eaton"]
+data = { setting_min_a = 0.25, setting_max_a = 0.4, rated_current_a = 0.4, rated_power_kw = 0.09, breaking_capacity_ka = 150, poles = 3, power_loss_w = 6 }
+sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "maker_datasheet", connection_data = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order (article) number, setting range and motor power at 380-415 V read from the Eaton HPL main catalogue: https://ecat.eaton.com/flip-cat/HPLEN/blaetterkatalog/pdf/print/bk_574.pdf breaking_capacity_ka is Icu at 400 V and power_loss_w the 3-pole heat dissipation at operating temperature, from the switching capacity and resistance tables: https://ecat.eaton.com/flip-cat/HPLEN/blaetterkatalog/pdf/print/bk_602.pdf Connection data of the screw terminals read from the technical data: https://ecat.eaton.com/flip-cat/HPLEN/blaetterkatalog/pdf/print/bk_606.pdf Strip length not stated. No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part.terminals]]
+name = "3"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part.terminals]]
+name = "4"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part.terminals]]
+name = "5"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part.terminals]]
+name = "6"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part]]
+manufacturer = "Eaton"
+order_number = "072733"
+type_number = "PKZM0-0.63"
+description = "PKZM0 motor protective circuit breaker, 0.4-0.63 A"
+letter_codes = ["Q", "F"]
+keywords = ["motor protection", "circuit breaker", "pkzm0", "eaton"]
+data = { setting_min_a = 0.4, setting_max_a = 0.63, rated_current_a = 0.63, rated_power_kw = 0.12, breaking_capacity_ka = 150, poles = 3, power_loss_w = 6 }
+sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "maker_datasheet", connection_data = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order (article) number, setting range and motor power at 380-415 V read from the Eaton HPL main catalogue: https://ecat.eaton.com/flip-cat/HPLEN/blaetterkatalog/pdf/print/bk_574.pdf breaking_capacity_ka is Icu at 400 V and power_loss_w the 3-pole heat dissipation at operating temperature, from the switching capacity and resistance tables: https://ecat.eaton.com/flip-cat/HPLEN/blaetterkatalog/pdf/print/bk_602.pdf Connection data of the screw terminals read from the technical data: https://ecat.eaton.com/flip-cat/HPLEN/blaetterkatalog/pdf/print/bk_606.pdf Strip length not stated. No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part.terminals]]
+name = "3"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part.terminals]]
+name = "4"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part.terminals]]
+name = "5"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part.terminals]]
+name = "6"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part]]
+manufacturer = "Eaton"
+order_number = "072734"
+type_number = "PKZM0-1"
+description = "PKZM0 motor protective circuit breaker, 0.63-1 A"
+letter_codes = ["Q", "F"]
+keywords = ["motor protection", "circuit breaker", "pkzm0", "eaton"]
+data = { setting_min_a = 0.63, setting_max_a = 1, rated_current_a = 1, rated_power_kw = 0.25, breaking_capacity_ka = 150, poles = 3, power_loss_w = 6 }
+sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "maker_datasheet", connection_data = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order (article) number, setting range and motor power at 380-415 V read from the Eaton HPL main catalogue: https://ecat.eaton.com/flip-cat/HPLEN/blaetterkatalog/pdf/print/bk_574.pdf breaking_capacity_ka is Icu at 400 V and power_loss_w the 3-pole heat dissipation at operating temperature, from the switching capacity and resistance tables: https://ecat.eaton.com/flip-cat/HPLEN/blaetterkatalog/pdf/print/bk_602.pdf Connection data of the screw terminals read from the technical data: https://ecat.eaton.com/flip-cat/HPLEN/blaetterkatalog/pdf/print/bk_606.pdf Strip length not stated. No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part.terminals]]
+name = "3"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part.terminals]]
+name = "4"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part.terminals]]
+name = "5"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part.terminals]]
+name = "6"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part]]
+manufacturer = "Eaton"
+order_number = "072735"
+type_number = "PKZM0-1.6"
+description = "PKZM0 motor protective circuit breaker, 1-1.6 A"
+letter_codes = ["Q", "F"]
+keywords = ["motor protection", "circuit breaker", "pkzm0", "eaton"]
+data = { setting_min_a = 1, setting_max_a = 1.6, rated_current_a = 1.6, rated_power_kw = 0.55, breaking_capacity_ka = 150, poles = 3, power_loss_w = 6 }
+sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "maker_datasheet", connection_data = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order (article) number, setting range and motor power at 380-415 V read from the Eaton HPL main catalogue: https://ecat.eaton.com/flip-cat/HPLEN/blaetterkatalog/pdf/print/bk_574.pdf breaking_capacity_ka is Icu at 400 V and power_loss_w the 3-pole heat dissipation at operating temperature, from the switching capacity and resistance tables: https://ecat.eaton.com/flip-cat/HPLEN/blaetterkatalog/pdf/print/bk_602.pdf Connection data of the screw terminals read from the technical data: https://ecat.eaton.com/flip-cat/HPLEN/blaetterkatalog/pdf/print/bk_606.pdf Strip length not stated. No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part.terminals]]
+name = "3"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part.terminals]]
+name = "4"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part.terminals]]
+name = "5"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part.terminals]]
+name = "6"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part]]
+manufacturer = "Eaton"
+order_number = "072736"
+type_number = "PKZM0-2.5"
+description = "PKZM0 motor protective circuit breaker, 1.6-2.5 A"
+letter_codes = ["Q", "F"]
+keywords = ["motor protection", "circuit breaker", "pkzm0", "eaton"]
+data = { setting_min_a = 1.6, setting_max_a = 2.5, rated_current_a = 2.5, rated_power_kw = 0.75, breaking_capacity_ka = 150, poles = 3, power_loss_w = 6 }
+sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "maker_datasheet", connection_data = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order (article) number, setting range and motor power at 380-415 V read from the Eaton HPL main catalogue: https://ecat.eaton.com/flip-cat/HPLEN/blaetterkatalog/pdf/print/bk_574.pdf breaking_capacity_ka is Icu at 400 V and power_loss_w the 3-pole heat dissipation at operating temperature, from the switching capacity and resistance tables: https://ecat.eaton.com/flip-cat/HPLEN/blaetterkatalog/pdf/print/bk_602.pdf Connection data of the screw terminals read from the technical data: https://ecat.eaton.com/flip-cat/HPLEN/blaetterkatalog/pdf/print/bk_606.pdf Strip length not stated. No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part.terminals]]
+name = "3"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part.terminals]]
+name = "4"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part.terminals]]
+name = "5"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part.terminals]]
+name = "6"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part]]
+manufacturer = "Eaton"
+order_number = "072737"
+type_number = "PKZM0-4"
+description = "PKZM0 motor protective circuit breaker, 2.5-4 A"
+letter_codes = ["Q", "F"]
+keywords = ["motor protection", "circuit breaker", "pkzm0", "eaton"]
+data = { setting_min_a = 2.5, setting_max_a = 4, rated_current_a = 4, rated_power_kw = 1.5, breaking_capacity_ka = 150, poles = 3, power_loss_w = 6 }
+sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "maker_datasheet", connection_data = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order (article) number, setting range and motor power at 380-415 V read from the Eaton HPL main catalogue: https://ecat.eaton.com/flip-cat/HPLEN/blaetterkatalog/pdf/print/bk_574.pdf breaking_capacity_ka is Icu at 400 V and power_loss_w the 3-pole heat dissipation at operating temperature, from the switching capacity and resistance tables: https://ecat.eaton.com/flip-cat/HPLEN/blaetterkatalog/pdf/print/bk_602.pdf Connection data of the screw terminals read from the technical data: https://ecat.eaton.com/flip-cat/HPLEN/blaetterkatalog/pdf/print/bk_606.pdf Strip length not stated. No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part.terminals]]
+name = "3"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part.terminals]]
+name = "4"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part.terminals]]
+name = "5"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part.terminals]]
+name = "6"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part]]
+manufacturer = "Eaton"
+order_number = "072738"
+type_number = "PKZM0-6.3"
+description = "PKZM0 motor protective circuit breaker, 4-6.3 A"
+letter_codes = ["Q", "F"]
+keywords = ["motor protection", "circuit breaker", "pkzm0", "eaton"]
+data = { setting_min_a = 4, setting_max_a = 6.3, rated_current_a = 6.3, rated_power_kw = 2.2, breaking_capacity_ka = 150, poles = 3, power_loss_w = 6 }
+sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "maker_datasheet", connection_data = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order (article) number, setting range and motor power at 380-415 V read from the Eaton HPL main catalogue: https://ecat.eaton.com/flip-cat/HPLEN/blaetterkatalog/pdf/print/bk_574.pdf breaking_capacity_ka is Icu at 400 V and power_loss_w the 3-pole heat dissipation at operating temperature, from the switching capacity and resistance tables: https://ecat.eaton.com/flip-cat/HPLEN/blaetterkatalog/pdf/print/bk_602.pdf Connection data of the screw terminals read from the technical data: https://ecat.eaton.com/flip-cat/HPLEN/blaetterkatalog/pdf/print/bk_606.pdf Strip length not stated. No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part.terminals]]
+name = "3"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part.terminals]]
+name = "4"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part.terminals]]
+name = "5"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part.terminals]]
+name = "6"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part]]
+manufacturer = "Eaton"
+order_number = "072739"
+type_number = "PKZM0-10"
+description = "PKZM0 motor protective circuit breaker, 6.3-10 A"
+letter_codes = ["Q", "F"]
+keywords = ["motor protection", "circuit breaker", "pkzm0", "eaton"]
+data = { setting_min_a = 6.3, setting_max_a = 10, rated_current_a = 10, rated_power_kw = 4, breaking_capacity_ka = 150, poles = 3, power_loss_w = 6 }
+sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "maker_datasheet", connection_data = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order (article) number, setting range and motor power at 380-415 V read from the Eaton HPL main catalogue: https://ecat.eaton.com/flip-cat/HPLEN/blaetterkatalog/pdf/print/bk_574.pdf breaking_capacity_ka is Icu at 400 V and power_loss_w the 3-pole heat dissipation at operating temperature, from the switching capacity and resistance tables: https://ecat.eaton.com/flip-cat/HPLEN/blaetterkatalog/pdf/print/bk_602.pdf Connection data of the screw terminals read from the technical data: https://ecat.eaton.com/flip-cat/HPLEN/blaetterkatalog/pdf/print/bk_606.pdf Strip length not stated. No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part.terminals]]
+name = "3"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part.terminals]]
+name = "4"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part.terminals]]
+name = "5"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part.terminals]]
+name = "6"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part]]
+manufacturer = "Eaton"
+order_number = "278486"
+type_number = "PKZM0-12"
+description = "PKZM0 motor protective circuit breaker, 8-12 A"
+letter_codes = ["Q", "F"]
+keywords = ["motor protection", "circuit breaker", "pkzm0", "eaton"]
+data = { setting_min_a = 8, setting_max_a = 12, rated_current_a = 12, rated_power_kw = 5.5, breaking_capacity_ka = 50, poles = 3, power_loss_w = 6 }
+sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "maker_datasheet", connection_data = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order (article) number, setting range and motor power at 380-415 V read from the Eaton HPL main catalogue: https://ecat.eaton.com/flip-cat/HPLEN/blaetterkatalog/pdf/print/bk_574.pdf breaking_capacity_ka is Icu at 400 V and power_loss_w the 3-pole heat dissipation at operating temperature, from the switching capacity and resistance tables: https://ecat.eaton.com/flip-cat/HPLEN/blaetterkatalog/pdf/print/bk_602.pdf Connection data of the screw terminals read from the technical data: https://ecat.eaton.com/flip-cat/HPLEN/blaetterkatalog/pdf/print/bk_606.pdf Strip length not stated. No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part.terminals]]
+name = "3"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part.terminals]]
+name = "4"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part.terminals]]
+name = "5"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part.terminals]]
+name = "6"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part]]
+manufacturer = "Eaton"
+order_number = "046938"
+type_number = "PKZM0-16"
+description = "PKZM0 motor protective circuit breaker, 10-16 A"
+letter_codes = ["Q", "F"]
+keywords = ["motor protection", "circuit breaker", "pkzm0", "eaton"]
+data = { setting_min_a = 10, setting_max_a = 16, rated_current_a = 16, rated_power_kw = 7.5, breaking_capacity_ka = 50, poles = 3, power_loss_w = 6 }
+sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "maker_datasheet", connection_data = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order (article) number, setting range and motor power at 380-415 V read from the Eaton HPL main catalogue: https://ecat.eaton.com/flip-cat/HPLEN/blaetterkatalog/pdf/print/bk_574.pdf breaking_capacity_ka is Icu at 400 V and power_loss_w the 3-pole heat dissipation at operating temperature, from the switching capacity and resistance tables: https://ecat.eaton.com/flip-cat/HPLEN/blaetterkatalog/pdf/print/bk_602.pdf Connection data of the screw terminals read from the technical data: https://ecat.eaton.com/flip-cat/HPLEN/blaetterkatalog/pdf/print/bk_606.pdf Strip length not stated. No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part.terminals]]
+name = "3"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part.terminals]]
+name = "4"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part.terminals]]
+name = "5"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part.terminals]]
+name = "6"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part]]
+manufacturer = "Eaton"
+order_number = "046988"
+type_number = "PKZM0-20"
+description = "PKZM0 motor protective circuit breaker, 16-20 A"
+letter_codes = ["Q", "F"]
+keywords = ["motor protection", "circuit breaker", "pkzm0", "eaton"]
+data = { setting_min_a = 16, setting_max_a = 20, rated_current_a = 20, rated_power_kw = 9, breaking_capacity_ka = 50, poles = 3, power_loss_w = 6 }
+sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "maker_datasheet", connection_data = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order (article) number, setting range and motor power at 380-415 V read from the Eaton HPL main catalogue: https://ecat.eaton.com/flip-cat/HPLEN/blaetterkatalog/pdf/print/bk_574.pdf breaking_capacity_ka is Icu at 400 V and power_loss_w the 3-pole heat dissipation at operating temperature, from the switching capacity and resistance tables: https://ecat.eaton.com/flip-cat/HPLEN/blaetterkatalog/pdf/print/bk_602.pdf Connection data of the screw terminals read from the technical data: https://ecat.eaton.com/flip-cat/HPLEN/blaetterkatalog/pdf/print/bk_606.pdf Strip length not stated. No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part.terminals]]
+name = "3"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part.terminals]]
+name = "4"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part.terminals]]
+name = "5"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part.terminals]]
+name = "6"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part]]
+manufacturer = "Eaton"
+order_number = "046989"
+type_number = "PKZM0-25"
+description = "PKZM0 motor protective circuit breaker, 20-25 A"
+letter_codes = ["Q", "F"]
+keywords = ["motor protection", "circuit breaker", "pkzm0", "eaton"]
+data = { setting_min_a = 20, setting_max_a = 25, rated_current_a = 25, rated_power_kw = 12.5, breaking_capacity_ka = 50, poles = 3, power_loss_w = 6 }
+sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "maker_datasheet", connection_data = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order (article) number, setting range and motor power at 380-415 V read from the Eaton HPL main catalogue: https://ecat.eaton.com/flip-cat/HPLEN/blaetterkatalog/pdf/print/bk_574.pdf breaking_capacity_ka is Icu at 400 V and power_loss_w the 3-pole heat dissipation at operating temperature, from the switching capacity and resistance tables: https://ecat.eaton.com/flip-cat/HPLEN/blaetterkatalog/pdf/print/bk_602.pdf Connection data of the screw terminals read from the technical data: https://ecat.eaton.com/flip-cat/HPLEN/blaetterkatalog/pdf/print/bk_606.pdf Strip length not stated. No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part.terminals]]
+name = "3"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part.terminals]]
+name = "4"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part.terminals]]
+name = "5"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part.terminals]]
+name = "6"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part]]
+manufacturer = "Eaton"
+order_number = "278489"
+type_number = "PKZM0-32"
+description = "PKZM0 motor protective circuit breaker, 25-32 A"
+letter_codes = ["Q", "F"]
+keywords = ["motor protection", "circuit breaker", "pkzm0", "eaton"]
+data = { setting_min_a = 25, setting_max_a = 32, rated_current_a = 32, rated_power_kw = 15, breaking_capacity_ka = 50, poles = 3, power_loss_w = 6 }
+sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "maker_datasheet", connection_data = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order (article) number, setting range and motor power at 380-415 V read from the Eaton HPL main catalogue: https://ecat.eaton.com/flip-cat/HPLEN/blaetterkatalog/pdf/print/bk_574.pdf breaking_capacity_ka is Icu at 400 V and power_loss_w the 3-pole heat dissipation at operating temperature, from the switching capacity and resistance tables: https://ecat.eaton.com/flip-cat/HPLEN/blaetterkatalog/pdf/print/bk_602.pdf Connection data of the screw terminals read from the technical data: https://ecat.eaton.com/flip-cat/HPLEN/blaetterkatalog/pdf/print/bk_606.pdf Strip length not stated. No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part.terminals]]
+name = "3"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part.terminals]]
+name = "4"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part.terminals]]
+name = "5"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part.terminals]]
+name = "6"
+wire_mm2 = [1.0, 6.0]
+torque_nm = [1.7, 1.7]
+
+[[part]]
+manufacturer = "Eaton"
+order_number = "222350"
+type_number = "PKZM4-16"
+description = "PKZM4 motor protective circuit breaker, 10-16 A"
+letter_codes = ["Q", "F"]
+keywords = ["motor protection", "circuit breaker", "pkzm4", "eaton"]
+data = { setting_min_a = 10, setting_max_a = 16, rated_current_a = 16, rated_power_kw = 7.5, breaking_capacity_ka = 150, poles = 3, power_loss_w = 22 }
+sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order (article) number, setting range and motor power at 380-415 V read from the Eaton HPL main catalogue: https://ecat.eaton.com/flip-cat/HPLEN/blaetterkatalog/pdf/print/bk_574.pdf breaking_capacity_ka is Icu at 400 V and power_loss_w the 3-pole heat dissipation at operating temperature, from the switching capacity and resistance tables: https://ecat.eaton.com/flip-cat/HPLEN/blaetterkatalog/pdf/print/bk_603.pdf Power loss: https://ecat.eaton.com/flip-cat/HPLEN/blaetterkatalog/pdf/print/bk_603.pdf Connection data not read. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Eaton"
+order_number = "222352"
+type_number = "PKZM4-25"
+description = "PKZM4 motor protective circuit breaker, 16-25 A"
+letter_codes = ["Q", "F"]
+keywords = ["motor protection", "circuit breaker", "pkzm4", "eaton"]
+data = { setting_min_a = 16, setting_max_a = 25, rated_current_a = 25, rated_power_kw = 12.5, breaking_capacity_ka = 150, poles = 3, power_loss_w = 22 }
+sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order (article) number, setting range and motor power at 380-415 V read from the Eaton HPL main catalogue: https://ecat.eaton.com/flip-cat/HPLEN/blaetterkatalog/pdf/print/bk_574.pdf breaking_capacity_ka is Icu at 400 V and power_loss_w the 3-pole heat dissipation at operating temperature, from the switching capacity and resistance tables: https://ecat.eaton.com/flip-cat/HPLEN/blaetterkatalog/pdf/print/bk_603.pdf Power loss: https://ecat.eaton.com/flip-cat/HPLEN/blaetterkatalog/pdf/print/bk_603.pdf Connection data not read. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Eaton"
+order_number = "222353"
+type_number = "PKZM4-32"
+description = "PKZM4 motor protective circuit breaker, 25-32 A"
+letter_codes = ["Q", "F"]
+keywords = ["motor protection", "circuit breaker", "pkzm4", "eaton"]
+data = { setting_min_a = 25, setting_max_a = 32, rated_current_a = 32, rated_power_kw = 15, breaking_capacity_ka = 50, poles = 3, power_loss_w = 22 }
+sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order (article) number, setting range and motor power at 380-415 V read from the Eaton HPL main catalogue: https://ecat.eaton.com/flip-cat/HPLEN/blaetterkatalog/pdf/print/bk_574.pdf breaking_capacity_ka is Icu at 400 V and power_loss_w the 3-pole heat dissipation at operating temperature, from the switching capacity and resistance tables: https://ecat.eaton.com/flip-cat/HPLEN/blaetterkatalog/pdf/print/bk_603.pdf Power loss: https://ecat.eaton.com/flip-cat/HPLEN/blaetterkatalog/pdf/print/bk_603.pdf Connection data not read. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Eaton"
+order_number = "222354"
+type_number = "PKZM4-40"
+description = "PKZM4 motor protective circuit breaker, 32-40 A"
+letter_codes = ["Q", "F"]
+keywords = ["motor protection", "circuit breaker", "pkzm4", "eaton"]
+data = { setting_min_a = 32, setting_max_a = 40, rated_current_a = 40, rated_power_kw = 20, breaking_capacity_ka = 50, poles = 3, power_loss_w = 22 }
+sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order (article) number, setting range and motor power at 380-415 V read from the Eaton HPL main catalogue: https://ecat.eaton.com/flip-cat/HPLEN/blaetterkatalog/pdf/print/bk_574.pdf breaking_capacity_ka is Icu at 400 V and power_loss_w the 3-pole heat dissipation at operating temperature, from the switching capacity and resistance tables: https://ecat.eaton.com/flip-cat/HPLEN/blaetterkatalog/pdf/print/bk_603.pdf Power loss: https://ecat.eaton.com/flip-cat/HPLEN/blaetterkatalog/pdf/print/bk_603.pdf Connection data not read. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Eaton"
+order_number = "222355"
+type_number = "PKZM4-50"
+description = "PKZM4 motor protective circuit breaker, 40-50 A"
+letter_codes = ["Q", "F"]
+keywords = ["motor protection", "circuit breaker", "pkzm4", "eaton"]
+data = { setting_min_a = 40, setting_max_a = 50, rated_current_a = 50, rated_power_kw = 25, breaking_capacity_ka = 50, poles = 3, power_loss_w = 22 }
+sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order (article) number, setting range and motor power at 380-415 V read from the Eaton HPL main catalogue: https://ecat.eaton.com/flip-cat/HPLEN/blaetterkatalog/pdf/print/bk_574.pdf breaking_capacity_ka is Icu at 400 V and power_loss_w the 3-pole heat dissipation at operating temperature, from the switching capacity and resistance tables: https://ecat.eaton.com/flip-cat/HPLEN/blaetterkatalog/pdf/print/bk_603.pdf Power loss: https://ecat.eaton.com/flip-cat/HPLEN/blaetterkatalog/pdf/print/bk_603.pdf Connection data not read. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Eaton"
+order_number = "222394"
+type_number = "PKZM4-58"
+description = "PKZM4 motor protective circuit breaker, 50-58 A"
+letter_codes = ["Q", "F"]
+keywords = ["motor protection", "circuit breaker", "pkzm4", "eaton"]
+data = { setting_min_a = 50, setting_max_a = 58, rated_current_a = 58, rated_power_kw = 30, breaking_capacity_ka = 50, poles = 3, power_loss_w = 22 }
+sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order (article) number, setting range and motor power at 380-415 V read from the Eaton HPL main catalogue: https://ecat.eaton.com/flip-cat/HPLEN/blaetterkatalog/pdf/print/bk_574.pdf breaking_capacity_ka is Icu at 400 V and power_loss_w the 3-pole heat dissipation at operating temperature, from the switching capacity and resistance tables: https://ecat.eaton.com/flip-cat/HPLEN/blaetterkatalog/pdf/print/bk_603.pdf Power loss: https://ecat.eaton.com/flip-cat/HPLEN/blaetterkatalog/pdf/print/bk_603.pdf Connection data not read. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Eaton"
+order_number = "222413"
+type_number = "PKZM4-63"
+description = "PKZM4 motor protective circuit breaker, 55-65 A"
+letter_codes = ["Q", "F"]
+keywords = ["motor protection", "circuit breaker", "pkzm4", "eaton"]
+data = { setting_min_a = 55, setting_max_a = 65, rated_current_a = 65, rated_power_kw = 34, breaking_capacity_ka = 50, poles = 3, power_loss_w = 22 }
+sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order (article) number, setting range and motor power at 380-415 V read from the Eaton HPL main catalogue: https://ecat.eaton.com/flip-cat/HPLEN/blaetterkatalog/pdf/print/bk_574.pdf breaking_capacity_ka is Icu at 400 V and power_loss_w the 3-pole heat dissipation at operating temperature, from the switching capacity and resistance tables: https://ecat.eaton.com/flip-cat/HPLEN/blaetterkatalog/pdf/print/bk_603.pdf Power loss: https://ecat.eaton.com/flip-cat/HPLEN/blaetterkatalog/pdf/print/bk_603.pdf Connection data not read. No second reader has checked these values: not confirmed." }

@@ -1,0 +1,15 @@
+# Parts from makers' public data: contactors, motor protection, drives, power supplies, relays and
+# terminals. Optional, never bundled with the installer: it installs from the kopercad-addons
+# catalogue. scripts/build-maker-parts-addon.sh writes one [[contribute]] table per file under data/,
+# so content only adds files and never edits this manifest.
+
+[addon]
+id = "maker-parts"
+name = "Maker parts"
+version = "0.1.0"
+publisher = "KoperVonk"
+description = "Contactors, motor protection, frequency drives, power supplies, relays and terminals with values from the makers' public data."
+requires_app = ">=0.1.0"
+api_version = 3
+license = "MIT OR Apache-2.0"
+permissions = []

@@ -1,0 +1,422 @@
+# Siemens SINAMICS V90 servo drives. Read from Siemens catalogue D 33.
+format = 1
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6SL3210-5FB10-1UA2"
+type_number = "SINAMICS V90"
+description = "SINAMICS V90 servo drive, pulse train (PTI), 0.1 kW, 1.2 A, 200-240 V 1 AC/3 AC"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "servo", "servo drive", "sinamics v90"]
+data = { power_kw = 0.1, rated_current_a = 1.2, supply_voltage = "200-240 V 1 AC/3 AC" }
+sources = { power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 45, height_mm = 170, depth_mm = 170 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens catalogue D 33 (May 2019), SINAMICS V90 technical specifications, page 38 of the PDF: https://cache.industry.siemens.com/dl/files/233/109758233/att_1026068/v1/motion-control-drives-D33-complete-English-2019-05.pdf The catalogue prints the article number as the prefix 6SL3210-5F followed by the ending in each column. The catalogue is from 2019; newer product versions may carry other endings. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6SL3210-5FB10-2UA2"
+type_number = "SINAMICS V90"
+description = "SINAMICS V90 servo drive, pulse train (PTI), 0.2 kW, 1.4 A, 200-240 V 1 AC/3 AC"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "servo", "servo drive", "sinamics v90"]
+data = { power_kw = 0.2, rated_current_a = 1.4, supply_voltage = "200-240 V 1 AC/3 AC" }
+sources = { power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 45, height_mm = 170, depth_mm = 170 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens catalogue D 33 (May 2019), SINAMICS V90 technical specifications, page 38 of the PDF: https://cache.industry.siemens.com/dl/files/233/109758233/att_1026068/v1/motion-control-drives-D33-complete-English-2019-05.pdf The catalogue prints the article number as the prefix 6SL3210-5F followed by the ending in each column. The catalogue is from 2019; newer product versions may carry other endings. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6SL3210-5FB10-4UA1"
+type_number = "SINAMICS V90"
+description = "SINAMICS V90 servo drive, pulse train (PTI), 0.4 kW, 2.6 A, 200-240 V 1 AC/3 AC"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "servo", "servo drive", "sinamics v90"]
+data = { power_kw = 0.4, rated_current_a = 2.6, supply_voltage = "200-240 V 1 AC/3 AC" }
+sources = { power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 55, height_mm = 170, depth_mm = 170 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens catalogue D 33 (May 2019), SINAMICS V90 technical specifications, page 38 of the PDF: https://cache.industry.siemens.com/dl/files/233/109758233/att_1026068/v1/motion-control-drives-D33-complete-English-2019-05.pdf The catalogue prints the article number as the prefix 6SL3210-5F followed by the ending in each column. The catalogue is from 2019; newer product versions may carry other endings. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6SL3210-5FB10-8UA0"
+type_number = "SINAMICS V90"
+description = "SINAMICS V90 servo drive, pulse train (PTI), 0.75 kW, 4.7 A, 200-240 V 1 AC/3 AC"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "servo", "servo drive", "sinamics v90"]
+data = { power_kw = 0.75, rated_current_a = 4.7, supply_voltage = "200-240 V 1 AC/3 AC" }
+sources = { power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 80, height_mm = 170, depth_mm = 195 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens catalogue D 33 (May 2019), SINAMICS V90 technical specifications, page 38 of the PDF: https://cache.industry.siemens.com/dl/files/233/109758233/att_1026068/v1/motion-control-drives-D33-complete-English-2019-05.pdf The catalogue prints the article number as the prefix 6SL3210-5F followed by the ending in each column. The catalogue is from 2019; newer product versions may carry other endings. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6SL3210-5FB11-0UA1"
+type_number = "SINAMICS V90"
+description = "SINAMICS V90 servo drive, pulse train (PTI), 1 kW, 6.3 A, 200-240 V 3 AC"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "servo", "servo drive", "sinamics v90"]
+data = { power_kw = 1, rated_current_a = 6.3, supply_voltage = "200-240 V 3 AC" }
+sources = { power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 95, height_mm = 170, depth_mm = 195 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens catalogue D 33 (May 2019), SINAMICS V90 technical specifications, page 38 of the PDF: https://cache.industry.siemens.com/dl/files/233/109758233/att_1026068/v1/motion-control-drives-D33-complete-English-2019-05.pdf The catalogue prints the article number as the prefix 6SL3210-5F followed by the ending in each column. The catalogue is from 2019; newer product versions may carry other endings. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6SL3210-5FB11-5UA0"
+type_number = "SINAMICS V90"
+description = "SINAMICS V90 servo drive, pulse train (PTI), 1.5 kW, 10.6 A, 200-240 V 3 AC"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "servo", "servo drive", "sinamics v90"]
+data = { power_kw = 1.5, rated_current_a = 10.6, supply_voltage = "200-240 V 3 AC" }
+sources = { power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 95, height_mm = 170, depth_mm = 195 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens catalogue D 33 (May 2019), SINAMICS V90 technical specifications, page 38 of the PDF: https://cache.industry.siemens.com/dl/files/233/109758233/att_1026068/v1/motion-control-drives-D33-complete-English-2019-05.pdf The catalogue prints the article number as the prefix 6SL3210-5F followed by the ending in each column. The catalogue is from 2019; newer product versions may carry other endings. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6SL3210-5FB12-0UA0"
+type_number = "SINAMICS V90"
+description = "SINAMICS V90 servo drive, pulse train (PTI), 2 kW, 11.6 A, 200-240 V 3 AC"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "servo", "servo drive", "sinamics v90"]
+data = { power_kw = 2, rated_current_a = 11.6, supply_voltage = "200-240 V 3 AC" }
+sources = { power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 95, height_mm = 170, depth_mm = 195 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens catalogue D 33 (May 2019), SINAMICS V90 technical specifications, page 38 of the PDF: https://cache.industry.siemens.com/dl/files/233/109758233/att_1026068/v1/motion-control-drives-D33-complete-English-2019-05.pdf The catalogue prints the article number as the prefix 6SL3210-5F followed by the ending in each column. The catalogue is from 2019; newer product versions may carry other endings. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6SL3210-5FB10-1UF2"
+type_number = "SINAMICS V90"
+description = "SINAMICS V90 servo drive, PROFINET, 0.1 kW, 1.2 A, 200-240 V 1 AC/3 AC"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "servo", "servo drive", "sinamics v90"]
+data = { power_kw = 0.1, rated_current_a = 1.2, supply_voltage = "200-240 V 1 AC/3 AC" }
+sources = { power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 45, height_mm = 170, depth_mm = 170 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens catalogue D 33 (May 2019), SINAMICS V90 technical specifications, page 38 of the PDF: https://cache.industry.siemens.com/dl/files/233/109758233/att_1026068/v1/motion-control-drives-D33-complete-English-2019-05.pdf The catalogue prints the article number as the prefix 6SL3210-5F followed by the ending in each column. The catalogue is from 2019; newer product versions may carry other endings. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6SL3210-5FB10-2UF2"
+type_number = "SINAMICS V90"
+description = "SINAMICS V90 servo drive, PROFINET, 0.2 kW, 1.4 A, 200-240 V 1 AC/3 AC"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "servo", "servo drive", "sinamics v90"]
+data = { power_kw = 0.2, rated_current_a = 1.4, supply_voltage = "200-240 V 1 AC/3 AC" }
+sources = { power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 45, height_mm = 170, depth_mm = 170 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens catalogue D 33 (May 2019), SINAMICS V90 technical specifications, page 38 of the PDF: https://cache.industry.siemens.com/dl/files/233/109758233/att_1026068/v1/motion-control-drives-D33-complete-English-2019-05.pdf The catalogue prints the article number as the prefix 6SL3210-5F followed by the ending in each column. The catalogue is from 2019; newer product versions may carry other endings. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6SL3210-5FB10-4UF1"
+type_number = "SINAMICS V90"
+description = "SINAMICS V90 servo drive, PROFINET, 0.4 kW, 2.6 A, 200-240 V 1 AC/3 AC"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "servo", "servo drive", "sinamics v90"]
+data = { power_kw = 0.4, rated_current_a = 2.6, supply_voltage = "200-240 V 1 AC/3 AC" }
+sources = { power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 55, height_mm = 170, depth_mm = 170 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens catalogue D 33 (May 2019), SINAMICS V90 technical specifications, page 38 of the PDF: https://cache.industry.siemens.com/dl/files/233/109758233/att_1026068/v1/motion-control-drives-D33-complete-English-2019-05.pdf The catalogue prints the article number as the prefix 6SL3210-5F followed by the ending in each column. The catalogue is from 2019; newer product versions may carry other endings. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6SL3210-5FB10-8UF0"
+type_number = "SINAMICS V90"
+description = "SINAMICS V90 servo drive, PROFINET, 0.75 kW, 4.7 A, 200-240 V 1 AC/3 AC"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "servo", "servo drive", "sinamics v90"]
+data = { power_kw = 0.75, rated_current_a = 4.7, supply_voltage = "200-240 V 1 AC/3 AC" }
+sources = { power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 80, height_mm = 170, depth_mm = 195 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens catalogue D 33 (May 2019), SINAMICS V90 technical specifications, page 38 of the PDF: https://cache.industry.siemens.com/dl/files/233/109758233/att_1026068/v1/motion-control-drives-D33-complete-English-2019-05.pdf The catalogue prints the article number as the prefix 6SL3210-5F followed by the ending in each column. The catalogue is from 2019; newer product versions may carry other endings. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6SL3210-5FB11-0UF1"
+type_number = "SINAMICS V90"
+description = "SINAMICS V90 servo drive, PROFINET, 1 kW, 6.3 A, 200-240 V 3 AC"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "servo", "servo drive", "sinamics v90"]
+data = { power_kw = 1, rated_current_a = 6.3, supply_voltage = "200-240 V 3 AC" }
+sources = { power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 95, height_mm = 170, depth_mm = 195 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens catalogue D 33 (May 2019), SINAMICS V90 technical specifications, page 38 of the PDF: https://cache.industry.siemens.com/dl/files/233/109758233/att_1026068/v1/motion-control-drives-D33-complete-English-2019-05.pdf The catalogue prints the article number as the prefix 6SL3210-5F followed by the ending in each column. The catalogue is from 2019; newer product versions may carry other endings. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6SL3210-5FB11-5UF0"
+type_number = "SINAMICS V90"
+description = "SINAMICS V90 servo drive, PROFINET, 1.5 kW, 10.6 A, 200-240 V 3 AC"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "servo", "servo drive", "sinamics v90"]
+data = { power_kw = 1.5, rated_current_a = 10.6, supply_voltage = "200-240 V 3 AC" }
+sources = { power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 95, height_mm = 170, depth_mm = 195 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens catalogue D 33 (May 2019), SINAMICS V90 technical specifications, page 38 of the PDF: https://cache.industry.siemens.com/dl/files/233/109758233/att_1026068/v1/motion-control-drives-D33-complete-English-2019-05.pdf The catalogue prints the article number as the prefix 6SL3210-5F followed by the ending in each column. The catalogue is from 2019; newer product versions may carry other endings. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6SL3210-5FB12-0UF0"
+type_number = "SINAMICS V90"
+description = "SINAMICS V90 servo drive, PROFINET, 2 kW, 11.6 A, 200-240 V 3 AC"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "servo", "servo drive", "sinamics v90"]
+data = { power_kw = 2, rated_current_a = 11.6, supply_voltage = "200-240 V 3 AC" }
+sources = { power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 95, height_mm = 170, depth_mm = 195 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens catalogue D 33 (May 2019), SINAMICS V90 technical specifications, page 38 of the PDF: https://cache.industry.siemens.com/dl/files/233/109758233/att_1026068/v1/motion-control-drives-D33-complete-English-2019-05.pdf The catalogue prints the article number as the prefix 6SL3210-5F followed by the ending in each column. The catalogue is from 2019; newer product versions may carry other endings. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6SL3210-5FE10-4UA0"
+type_number = "SINAMICS V90"
+description = "SINAMICS V90 servo drive, pulse train (PTI), 0.4 kW, 1.2 A, 380-480 V 3 AC"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "servo", "servo drive", "sinamics v90"]
+data = { power_kw = 0.4, rated_current_a = 1.2, supply_voltage = "380-480 V 3 AC" }
+sources = { power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 60, height_mm = 180, depth_mm = 200 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens catalogue D 33 (May 2019), SINAMICS V90 technical specifications, page 38 of the PDF: https://cache.industry.siemens.com/dl/files/233/109758233/att_1026068/v1/motion-control-drives-D33-complete-English-2019-05.pdf The catalogue prints the article number as the prefix 6SL3210-5F followed by the ending in each column. The catalogue is from 2019; newer product versions may carry other endings. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6SL3210-5FE10-8UA0"
+type_number = "SINAMICS V90"
+description = "SINAMICS V90 servo drive, pulse train (PTI), 0.75 kW, 2.1 A, 380-480 V 3 AC"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "servo", "servo drive", "sinamics v90"]
+data = { power_kw = 0.75, rated_current_a = 2.1, supply_voltage = "380-480 V 3 AC" }
+sources = { power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 80, height_mm = 180, depth_mm = 200 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens catalogue D 33 (May 2019), SINAMICS V90 technical specifications, page 38 of the PDF: https://cache.industry.siemens.com/dl/files/233/109758233/att_1026068/v1/motion-control-drives-D33-complete-English-2019-05.pdf The catalogue prints the article number as the prefix 6SL3210-5F followed by the ending in each column. The catalogue is from 2019; newer product versions may carry other endings. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6SL3210-5FE11-0UA0"
+type_number = "SINAMICS V90"
+description = "SINAMICS V90 servo drive, pulse train (PTI), 1 kW, 3 A, 380-480 V 3 AC"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "servo", "servo drive", "sinamics v90"]
+data = { power_kw = 1, rated_current_a = 3, supply_voltage = "380-480 V 3 AC" }
+sources = { power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 80, height_mm = 180, depth_mm = 200 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens catalogue D 33 (May 2019), SINAMICS V90 technical specifications, page 38 of the PDF: https://cache.industry.siemens.com/dl/files/233/109758233/att_1026068/v1/motion-control-drives-D33-complete-English-2019-05.pdf The catalogue prints the article number as the prefix 6SL3210-5F followed by the ending in each column. The catalogue is from 2019; newer product versions may carry other endings. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6SL3210-5FE11-5UA0"
+type_number = "SINAMICS V90"
+description = "SINAMICS V90 servo drive, pulse train (PTI), 1.75 kW, 5.3 A, 380-480 V 3 AC"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "servo", "servo drive", "sinamics v90"]
+data = { power_kw = 1.75, rated_current_a = 5.3, supply_voltage = "380-480 V 3 AC" }
+sources = { power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 100, height_mm = 180, depth_mm = 220 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens catalogue D 33 (May 2019), SINAMICS V90 technical specifications, page 38 of the PDF: https://cache.industry.siemens.com/dl/files/233/109758233/att_1026068/v1/motion-control-drives-D33-complete-English-2019-05.pdf The catalogue prints the article number as the prefix 6SL3210-5F followed by the ending in each column. The catalogue is from 2019; newer product versions may carry other endings. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6SL3210-5FE12-0UA0"
+type_number = "SINAMICS V90"
+description = "SINAMICS V90 servo drive, pulse train (PTI), 2.5 kW, 7.8 A, 380-480 V 3 AC"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "servo", "servo drive", "sinamics v90"]
+data = { power_kw = 2.5, rated_current_a = 7.8, supply_voltage = "380-480 V 3 AC" }
+sources = { power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 100, height_mm = 180, depth_mm = 220 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens catalogue D 33 (May 2019), SINAMICS V90 technical specifications, page 38 of the PDF: https://cache.industry.siemens.com/dl/files/233/109758233/att_1026068/v1/motion-control-drives-D33-complete-English-2019-05.pdf The catalogue prints the article number as the prefix 6SL3210-5F followed by the ending in each column. The catalogue is from 2019; newer product versions may carry other endings. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6SL3210-5FE13-5UA0"
+type_number = "SINAMICS V90"
+description = "SINAMICS V90 servo drive, pulse train (PTI), 3.5 kW, 11 A, 380-480 V 3 AC"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "servo", "servo drive", "sinamics v90"]
+data = { power_kw = 3.5, rated_current_a = 11, supply_voltage = "380-480 V 3 AC" }
+sources = { power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 140, height_mm = 260, depth_mm = 240 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens catalogue D 33 (May 2019), SINAMICS V90 technical specifications, page 38 of the PDF: https://cache.industry.siemens.com/dl/files/233/109758233/att_1026068/v1/motion-control-drives-D33-complete-English-2019-05.pdf The catalogue prints the article number as the prefix 6SL3210-5F followed by the ending in each column. The catalogue is from 2019; newer product versions may carry other endings. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6SL3210-5FE15-0UA0"
+type_number = "SINAMICS V90"
+description = "SINAMICS V90 servo drive, pulse train (PTI), 5 kW, 12.6 A, 380-480 V 3 AC"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "servo", "servo drive", "sinamics v90"]
+data = { power_kw = 5, rated_current_a = 12.6, supply_voltage = "380-480 V 3 AC" }
+sources = { power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 140, height_mm = 260, depth_mm = 240 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens catalogue D 33 (May 2019), SINAMICS V90 technical specifications, page 38 of the PDF: https://cache.industry.siemens.com/dl/files/233/109758233/att_1026068/v1/motion-control-drives-D33-complete-English-2019-05.pdf The catalogue prints the article number as the prefix 6SL3210-5F followed by the ending in each column. The catalogue is from 2019; newer product versions may carry other endings. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6SL3210-5FE17-0UA0"
+type_number = "SINAMICS V90"
+description = "SINAMICS V90 servo drive, pulse train (PTI), 7 kW, 13.2 A, 380-480 V 3 AC"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "servo", "servo drive", "sinamics v90"]
+data = { power_kw = 7, rated_current_a = 13.2, supply_voltage = "380-480 V 3 AC" }
+sources = { power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 140, height_mm = 260, depth_mm = 240 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens catalogue D 33 (May 2019), SINAMICS V90 technical specifications, page 38 of the PDF: https://cache.industry.siemens.com/dl/files/233/109758233/att_1026068/v1/motion-control-drives-D33-complete-English-2019-05.pdf The catalogue prints the article number as the prefix 6SL3210-5F followed by the ending in each column. The catalogue is from 2019; newer product versions may carry other endings. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6SL3210-5FE10-4UF0"
+type_number = "SINAMICS V90"
+description = "SINAMICS V90 servo drive, PROFINET, 0.4 kW, 1.2 A, 380-480 V 3 AC"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "servo", "servo drive", "sinamics v90"]
+data = { power_kw = 0.4, rated_current_a = 1.2, supply_voltage = "380-480 V 3 AC" }
+sources = { power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 60, height_mm = 180, depth_mm = 200 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens catalogue D 33 (May 2019), SINAMICS V90 technical specifications, page 38 of the PDF: https://cache.industry.siemens.com/dl/files/233/109758233/att_1026068/v1/motion-control-drives-D33-complete-English-2019-05.pdf The catalogue prints the article number as the prefix 6SL3210-5F followed by the ending in each column. The catalogue is from 2019; newer product versions may carry other endings. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6SL3210-5FE10-8UF0"
+type_number = "SINAMICS V90"
+description = "SINAMICS V90 servo drive, PROFINET, 0.75 kW, 2.1 A, 380-480 V 3 AC"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "servo", "servo drive", "sinamics v90"]
+data = { power_kw = 0.75, rated_current_a = 2.1, supply_voltage = "380-480 V 3 AC" }
+sources = { power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 80, height_mm = 180, depth_mm = 200 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens catalogue D 33 (May 2019), SINAMICS V90 technical specifications, page 38 of the PDF: https://cache.industry.siemens.com/dl/files/233/109758233/att_1026068/v1/motion-control-drives-D33-complete-English-2019-05.pdf The catalogue prints the article number as the prefix 6SL3210-5F followed by the ending in each column. The catalogue is from 2019; newer product versions may carry other endings. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6SL3210-5FE11-0UF0"
+type_number = "SINAMICS V90"
+description = "SINAMICS V90 servo drive, PROFINET, 1 kW, 3 A, 380-480 V 3 AC"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "servo", "servo drive", "sinamics v90"]
+data = { power_kw = 1, rated_current_a = 3, supply_voltage = "380-480 V 3 AC" }
+sources = { power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 80, height_mm = 180, depth_mm = 200 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens catalogue D 33 (May 2019), SINAMICS V90 technical specifications, page 38 of the PDF: https://cache.industry.siemens.com/dl/files/233/109758233/att_1026068/v1/motion-control-drives-D33-complete-English-2019-05.pdf The catalogue prints the article number as the prefix 6SL3210-5F followed by the ending in each column. The catalogue is from 2019; newer product versions may carry other endings. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6SL3210-5FE11-5UF0"
+type_number = "SINAMICS V90"
+description = "SINAMICS V90 servo drive, PROFINET, 1.75 kW, 5.3 A, 380-480 V 3 AC"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "servo", "servo drive", "sinamics v90"]
+data = { power_kw = 1.75, rated_current_a = 5.3, supply_voltage = "380-480 V 3 AC" }
+sources = { power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 100, height_mm = 180, depth_mm = 220 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens catalogue D 33 (May 2019), SINAMICS V90 technical specifications, page 38 of the PDF: https://cache.industry.siemens.com/dl/files/233/109758233/att_1026068/v1/motion-control-drives-D33-complete-English-2019-05.pdf The catalogue prints the article number as the prefix 6SL3210-5F followed by the ending in each column. The catalogue is from 2019; newer product versions may carry other endings. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6SL3210-5FE12-0UF0"
+type_number = "SINAMICS V90"
+description = "SINAMICS V90 servo drive, PROFINET, 2.5 kW, 7.8 A, 380-480 V 3 AC"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "servo", "servo drive", "sinamics v90"]
+data = { power_kw = 2.5, rated_current_a = 7.8, supply_voltage = "380-480 V 3 AC" }
+sources = { power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 100, height_mm = 180, depth_mm = 220 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens catalogue D 33 (May 2019), SINAMICS V90 technical specifications, page 38 of the PDF: https://cache.industry.siemens.com/dl/files/233/109758233/att_1026068/v1/motion-control-drives-D33-complete-English-2019-05.pdf The catalogue prints the article number as the prefix 6SL3210-5F followed by the ending in each column. The catalogue is from 2019; newer product versions may carry other endings. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6SL3210-5FE13-5UF0"
+type_number = "SINAMICS V90"
+description = "SINAMICS V90 servo drive, PROFINET, 3.5 kW, 11 A, 380-480 V 3 AC"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "servo", "servo drive", "sinamics v90"]
+data = { power_kw = 3.5, rated_current_a = 11, supply_voltage = "380-480 V 3 AC" }
+sources = { power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 140, height_mm = 260, depth_mm = 240 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens catalogue D 33 (May 2019), SINAMICS V90 technical specifications, page 38 of the PDF: https://cache.industry.siemens.com/dl/files/233/109758233/att_1026068/v1/motion-control-drives-D33-complete-English-2019-05.pdf The catalogue prints the article number as the prefix 6SL3210-5F followed by the ending in each column. The catalogue is from 2019; newer product versions may carry other endings. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6SL3210-5FE15-0UF0"
+type_number = "SINAMICS V90"
+description = "SINAMICS V90 servo drive, PROFINET, 5 kW, 12.6 A, 380-480 V 3 AC"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "servo", "servo drive", "sinamics v90"]
+data = { power_kw = 5, rated_current_a = 12.6, supply_voltage = "380-480 V 3 AC" }
+sources = { power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 140, height_mm = 260, depth_mm = 240 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens catalogue D 33 (May 2019), SINAMICS V90 technical specifications, page 38 of the PDF: https://cache.industry.siemens.com/dl/files/233/109758233/att_1026068/v1/motion-control-drives-D33-complete-English-2019-05.pdf The catalogue prints the article number as the prefix 6SL3210-5F followed by the ending in each column. The catalogue is from 2019; newer product versions may carry other endings. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6SL3210-5FE17-0UF0"
+type_number = "SINAMICS V90"
+description = "SINAMICS V90 servo drive, PROFINET, 7 kW, 13.2 A, 380-480 V 3 AC"
+letter_codes = ["T", "Q"]
+keywords = ["siemens", "servo", "servo drive", "sinamics v90"]
+data = { power_kw = 7, rated_current_a = 13.2, supply_voltage = "380-480 V 3 AC" }
+sources = { power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet" }
+dimensions = { width_mm = 140, height_mm = 260, depth_mm = 240 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens catalogue D 33 (May 2019), SINAMICS V90 technical specifications, page 38 of the PDF: https://cache.industry.siemens.com/dl/files/233/109758233/att_1026068/v1/motion-control-drives-D33-complete-English-2019-05.pdf The catalogue prints the article number as the prefix 6SL3210-5F followed by the ending in each column. The catalogue is from 2019; newer product versions may carry other endings. No second reader has checked these values: not confirmed." }
