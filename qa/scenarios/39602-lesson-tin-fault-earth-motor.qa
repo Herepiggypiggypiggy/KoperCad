@@ -148,7 +148,9 @@ wait 4
 text "protective devices"
 wait 6
 key Enter
-wait 12
+wait 30
+click 1351 688
+wait 10
 ensure_visible "x60" "Protective devices"
 wait 8
 click_text "x60" Button

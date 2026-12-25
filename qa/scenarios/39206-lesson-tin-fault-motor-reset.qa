@@ -61,12 +61,8 @@ check_layout
 note step 6 clamp
 expect "Start again and clamp the current"
 shot 06-clamp-card
-key ctrl+k
-wait 4
-text "Control circuit"
-wait 6
-key Enter
-wait 10
+try click_text "Protective devices"
+wait 8
 click_text "x1" Button
 wait 8
 hold_device -S1

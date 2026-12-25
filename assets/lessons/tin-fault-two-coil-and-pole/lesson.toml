@@ -125,8 +125,8 @@ title = "Meter a closed pole"
 title_nl = "Meet een gesloten pool"
 text = "The coil is in, yet the motor does not run normally. A closed pole has no voltage across it. Check pole 1: **-K1:1** to **-K1:2**."
 text_nl = "De spoel is aangetrokken, toch draait de motor niet normaal. Over een gesloten pool staat geen spanning. Controleer pool 1: **-K1:1** naar **-K1:2**."
-how = [ "Open the Main circuit page. Click the Measure card title if the card is folded.", "Choose {ui:live.measure.voltage}, click pin **1** and pin **2** of **-K1**." ]
-how_nl = [ "Open de pagina Main circuit. Klik op de titel van de kaart Measure als die dichtgevouwen is.", "Kies {ui:live.measure.voltage} en klik op pen **1** en pen **2** van **-K1**." ]
+how = [ "Open the Main circuit page. If the Measure card is folded, float it (the square button at the right end of its title).", "Choose {ui:live.measure.voltage}, click pin **1** and pin **2** of **-K1**." ]
+how_nl = [ "Open de pagina Main circuit. Is de kaart Measure dichtgevouwen, laat hem dan zweven (de vierkante knop rechts van de titel).", "Kies {ui:live.measure.voltage} en klik op pen **1** en pen **2** van **-K1**." ]
 hints = ["A meter reading takes two pin clicks: red lead first, then black."]
 hints_nl = ["Een meting is twee keer op een pen klikken: eerst rood, dan zwart."]
 expect = { measured = { kind = "voltage", between = ["-K1:1", "-K1:2"], at_most = 5 } }

@@ -108,8 +108,10 @@ check_layout
 note step 8 pole-one
 expect "Meter a closed pole"
 shot 08-pole-one-card
-try click_text "Live potentials"
-wait 12
+click 1351 509
+wait 10
+try ensure_visible "Voltage" "Measure"
+wait 8
 click_anchor live.measure.voltage
 wait 8
 key ctrl+k

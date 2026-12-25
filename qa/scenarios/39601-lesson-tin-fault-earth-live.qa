@@ -139,6 +139,8 @@ text "Control circuit"
 wait 6
 key Enter
 wait 10
+click_badge -F3
+wait 12
 hold_device -S1
 wait 12
 wait 12

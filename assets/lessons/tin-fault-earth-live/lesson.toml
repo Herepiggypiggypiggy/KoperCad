@@ -167,10 +167,10 @@ id = "repair"
 title = "Repair it"
 title_nl = "Herstel het"
 text = """
-**Goal:** repair the hidden fault on the Defects card by naming the device. With the last fault gone the plant is back at rest, with **-F3** on.
+**Goal:** repair the hidden fault on the Defects card by naming the device. With the last fault gone, **-F3** is still off: you switched it off, so switching it on again is yours too.
 """
 text_nl = """
-**Doel:** herstel de verborgen fout op de Defects-kaart door het apparaat te noemen. Zonder de laatste fout staat de installatie weer in rust, met **-F3** aan.
+**Doel:** herstel de verborgen fout op de Defects-kaart door het apparaat te noemen. Zonder de laatste fout staat **-F3** nog uit: jij hebt hem uitgezet, dus aanzetten doe je ook zelf.
 """
 how = [
   "Press {key:view.command_palette}, type **defects** and press Enter.",
@@ -211,21 +211,23 @@ id = "run"
 title = "Start the pump"
 title_nl = "Start de pomp"
 text = """
-**-F3** is on again and the pump stays off by itself. That alone is new. Now press and hold start and let go: **-K1** stays in.
+Switch **-F3** on again: the pump now stays off by itself. That alone is new. Then press and hold start and let go: **-K1** stays in.
 """
 text_nl = """
-**-F3** staat weer aan en de pomp blijft vanzelf uit. Dat alleen al is nieuw. Houd nu start even ingedrukt en laat los: **-K1** blijft aangetrokken.
+Zet **-F3** weer aan: de pomp blijft nu vanzelf uit. Dat alleen al is nieuw. Houd daarna start even ingedrukt en laat los: **-K1** blijft aangetrokken.
 """
 how = [
+  "Click the round badge of **-F3** in the drawing.",
   "Hold the round badge of **-S1** in the drawing, then let go.",
 ]
 how_nl = [
+  "Klik in de tekening op de ronde badge van **-F3**.",
   "Houd de ronde badge van **-S1** in de tekening ingedrukt en laat los.",
 ]
 hints = ["A push button reacts to a held press; a quick click does nothing."]
 hints_nl = ["Een drukknop reageert op ingedrukt houden; een snelle klik doet niets."]
 expect = { all = [ { coil_on = "-K1" }, { pole_closed = "-F3" }, { not = { pole_closed = "-S1" } } ] }
-solve = [ { page = "Control circuit" }, { live_pole = { device = "-S1" } } ]
+solve = [ { page = "Control circuit" }, { live_pole = { device = "-F3" } }, { live_pole = { device = "-S1" } } ]
 
 [[step]]
 id = "stop"

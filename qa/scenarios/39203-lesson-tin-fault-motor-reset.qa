@@ -44,8 +44,6 @@ text "protective devices"
 wait 6
 key Enter
 wait 12
-click 1351 596
-wait 10
 shot card-open
 wait 8
 click_text "x60" Button
@@ -56,6 +54,8 @@ note step 5 reset
 expect "Reset it, as the colleague did"
 shot 05-reset-card
 wait_s 24
+click 1351 540
+wait 10
 click_anchor live.protection.reset
 wait 25
 shot 05-reset-after
@@ -63,12 +63,6 @@ check_layout
 note step 6 clamp
 expect "Start again and clamp the current"
 shot 06-clamp-card
-key ctrl+k
-wait 4
-text "Control circuit"
-wait 6
-key Enter
-wait 10
 click_text "x1" Button
 wait 8
 hold_device -S1
