@@ -458,6 +458,9 @@ impl NovoApp {
             },
             false,
         );
+        if let Some(topology) = plan.topology() {
+            self.keep_topology(&topology);
+        }
         for note in plan.notes {
             self.message(Level::Info, note);
         }

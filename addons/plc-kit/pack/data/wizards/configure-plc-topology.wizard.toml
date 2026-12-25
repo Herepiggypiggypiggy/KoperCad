@@ -1,0 +1,33 @@
+format = 1
+
+[wizard]
+id = "configure-plc-topology"
+title = "Fieldbus topology"
+generator = "generate.plc_topology"
+submit = "Draw the topology"
+help = "Lines and their devices in cable order. The drawing shows addresses, segments and the cable limits (planning values, estimate; the maker's manual decides) and is kept in the project."
+
+[[field]]
+id = "devices"
+label = "Devices"
+kind = "table"
+param = "devices"
+min_rows = 1
+max_rows = 126
+section = "Lines"
+help = "Rows with the same line name form one line; its first row sets the bus and rate. Cable: from the device before it. Paste: line, bus, rate, name, m, bytes in, bytes out."
+columns = [
+  { id = "line", label = "Line", kind = "text", default = "Line 1" },
+  { id = "bus", label = "Bus", kind = "choice", default = "profinet", options = [
+    { value = "profinet", label = "PROFINET" },
+    { value = "ethercat", label = "EtherCAT" },
+    { value = "modbus_rtu", label = "Modbus RTU" },
+    { value = "profibus_dp", label = "PROFIBUS DP" },
+    { value = "io_link", label = "IO-Link" },
+  ] },
+  { id = "baud_kbit", label = "Rate", kind = "number", unit = "kbit/s", min = 9.6, max = 12000, default = 19.2 },
+  { id = "name", label = "Name", kind = "text" },
+  { id = "cable_m", label = "Cable", kind = "number", unit = "m", min = 0.1, max = 2000, default = 10 },
+  { id = "in_bytes", label = "Bytes in", kind = "number", min = 0, max = 1440, default = 4 },
+  { id = "out_bytes", label = "Bytes out", kind = "number", min = 0, max = 1440, default = 4 },
+]

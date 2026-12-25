@@ -1,0 +1,9 @@
+format = 1
+
+[template]
+id = "plc-topology"
+name = "Fieldbus topology"
+description = "Draw the fieldbus lines with their devices, addresses, segments and cable limits, kept in the project (estimate)."
+verb = "Fieldbus topology"
+wizard = "configure-plc-topology"
+keywords = ["plc", "bus", "topology", "profinet", "ethercat", "modbus", "profibus", "io-link", "network"]

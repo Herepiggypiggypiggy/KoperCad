@@ -26,6 +26,7 @@ pub mod sizing;
 mod star_delta;
 mod station;
 mod station_family;
+mod topology;
 mod treatment;
 mod ventilation;
 
@@ -41,6 +42,7 @@ pub use rows::{
 };
 pub use station::{PlcStation, SignalGroup, SignalKind, StationPlan};
 pub use station_family::{StationFamily, StationModule};
+pub use topology::{PROPERTY as TOPOLOGY_PROPERTY, Topology, TopologyDevice, TopologyLine};
 pub use treatment::{
     Dosing, WaterTreatment, WaterTreatmentInput, WaterTreatmentReport, water_treatment,
 };
