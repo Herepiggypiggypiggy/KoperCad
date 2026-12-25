@@ -73,6 +73,9 @@ check_layout
 note step 6 tab
 expect "Open the Motor starters tab"
 shot 06-tab-card
+# At 1366x768 the tab row is at the bottom edge of the pane: scroll it into reach first.
+try scroll_text "Electrical inputs..." -200
+wait 8
 click_anchor calc.tab.starters
 wait 10
 wait 12
