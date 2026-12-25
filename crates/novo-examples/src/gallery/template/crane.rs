@@ -16,6 +16,9 @@ use novo_core::{
 use novo_parts::circuit_library;
 use novo_reports::{GeneratedPageSpec, add_generated_pages, front_keys};
 
+use super::supply::{Mains, Page as Sheet};
+use crate::gallery::kit::Kit;
+
 /// What a project from this template is called until it is renamed.
 pub const CRANE_TEMPLATE_NAME: &str = "New crane project";
 
@@ -145,6 +148,89 @@ pub fn build_crane_template_on(
     today: &str,
     options: CraneOptions,
 ) -> ModelResult<ChangeSet> {
+    build_crane_template_sized(doc, today, options, &MotorPowers::default())
+}
+
+/// The motor powers a sizing gives, in kW. A motion left `None` keeps the circuit's own default.
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
+pub struct MotorPowers {
+    pub bridge_kw: Option<f64>,
+    pub crab_kw: Option<f64>,
+    /// The power of one hoist unit.
+    pub hoist_kw: Option<f64>,
+}
+
+/// Slow-speed power over fast-speed power of the two-speed circuits (their own defaults).
+const HOIST_SLOW_RATIO: f64 = 1.4 / 5.5;
+const TRAVEL_SLOW_RATIO: f64 = 0.2 / 0.8;
+
+impl MotorPowers {
+    /// The circuit parameters for a motion with `kw`: `power` for a frequency drive, the fast and
+    /// slow power for a two-speed motor.
+    fn values(&self, drive: Drive, kw: Option<f64>, slow_ratio: f64) -> Vec<(String, Value)> {
+        let Some(kw) = kw else { return Vec::new() };
+        match drive {
+            Drive::Frequency => vec![("power".into(), Value::Float(kw))],
+            Drive::TwoSpeed => vec![
+                ("power_fast".into(), Value::Float(kw)),
+                ("power_slow".into(), Value::Float(kw * slow_ratio)),
+            ],
+        }
+    }
+}
+
+/// The tags of the motors and the kW each carries, in the order bridge, crab, hoist units.
+pub fn motor_tags(options: CraneOptions) -> Vec<(&'static str, String)> {
+    let mut out = vec![
+        ("bridge", "=CRN+GIR+MCC-M1".to_owned()),
+        ("crab", "=CRN+GIR+MCC-M2".to_owned()),
+    ];
+    for n in 1..=options.hoist_units.clamp(1, MAX_HOIST_UNITS) {
+        out.push(("hoist", format!("=CRN+HU{n}+CTL-M1")));
+    }
+    out
+}
+
+/// The motor powers of a sizing: bridge and crab as sized, and each hoist unit takes its share
+/// (`1 / units`) of the hoist power, rounded up to a standard motor.
+pub fn motor_powers(
+    sizing: &novo_drive::sizing::crane_config::CraneSizing,
+    units: u8,
+) -> MotorPowers {
+    use novo_drive::sizing::crane_config::standard_motor_kw;
+    let units = f64::from(units.clamp(1, MAX_HOIST_UNITS));
+    MotorPowers {
+        bridge_kw: sizing.value("bridge.motor_kw"),
+        crab_kw: sizing.value("trolley.motor_kw"),
+        hoist_kw: sizing
+            .value("hoist.power_kw")
+            .map(|kw| standard_motor_kw(kw / units)),
+    }
+}
+
+/// What the drawing must carry for `powers`: the motor tags with their kW, for the project
+/// property that `novo_checks::sizing_mismatch` reads.
+pub fn expected_motors(options: CraneOptions, powers: &MotorPowers) -> Vec<(String, f64)> {
+    motor_tags(options)
+        .into_iter()
+        .filter_map(|(motion, tag)| {
+            let kw = match motion {
+                "bridge" => powers.bridge_kw,
+                "crab" => powers.crab_kw,
+                _ => powers.hoist_kw,
+            }?;
+            Some((tag, kw))
+        })
+        .collect()
+}
+
+/// [`build_crane_template_on`] with the motor powers of a sizing in the circuits.
+pub fn build_crane_template_sized(
+    doc: &mut Document,
+    today: &str,
+    options: CraneOptions,
+    powers: &MotorPowers,
+) -> ModelResult<ChangeSet> {
     let units = options.hoist_units.clamp(1, MAX_HOIST_UNITS);
     let ((), changes) = doc.transact("New from template", |tx: &mut Tx<'_>| {
         let empty: Vec<_> = tx.project().pages().map(|p| p.id).collect();
@@ -160,51 +246,73 @@ pub fn build_crane_template_on(
             }
         }
         let mut circuits = Circuits::default();
-        let mut add = |tx: &mut Tx<'_>, name: &str, title: &str, structure: &str, circuit: &str| {
+        let mut add_with = |tx: &mut Tx<'_>,
+                            name: &str,
+                            title: &str,
+                            structure: &str,
+                            circuit: &str,
+                            values: Vec<(String, Value)>| {
             let page = tx.add_page(name)?;
             tx.update::<Page>(page, |p| {
                 p.title = title.into();
                 p.structure = tag(structure);
             })?;
-            circuits.place(tx, page, circuit)
+            circuits.place_with(tx, page, circuit, Point::new(20.0, 20.0), values)?;
+            Ok::<_, ModelError>(page)
         };
-        add(
+        let mut add = |tx: &mut Tx<'_>, name: &str, title: &str, structure: &str, circuit: &str| {
+            add_with(tx, name, title, structure, circuit, Vec::new())
+        };
+        let supply = add(
             tx,
             "1",
             "Incoming supply and control transformer",
             "=CRN+GIR+DST",
             SUPPLY_CIRCUIT,
         )?;
-        add(
+        let main = add(
             tx,
             "2",
             "Main contactor and emergency stop",
             "=CRN+GIR+MCC",
             ESTOP_CIRCUIT,
         )?;
-        add(
-            tx,
-            "3",
-            "Bridge travel",
-            "=CRN+GIR+MCC",
-            options.travel_circuit(),
-        )?;
-        add(
-            tx,
-            "4",
-            "Crab travel",
-            "=CRN+GIR+MCC",
-            options.travel_circuit(),
-        )?;
-        for unit in 1..=units {
-            add(
+        let mut motions = vec![(
+            add_with(
                 tx,
-                &(4 + u32::from(unit)).to_string(),
-                &format!("Hoist unit {unit}"),
-                &format!("=CRN+HU{unit}+CTL"),
-                options.hoist_circuit(),
-            )?;
+                "3",
+                "Bridge travel",
+                "=CRN+GIR+MCC",
+                options.travel_circuit(),
+                powers.values(options.travel_drive, powers.bridge_kw, TRAVEL_SLOW_RATIO),
+            )?,
+            options.travel_drive,
+        )];
+        motions.push((
+            add_with(
+                tx,
+                "4",
+                "Crab travel",
+                "=CRN+GIR+MCC",
+                options.travel_circuit(),
+                powers.values(options.travel_drive, powers.crab_kw, TRAVEL_SLOW_RATIO),
+            )?,
+            options.travel_drive,
+        ));
+        for unit in 1..=units {
+            motions.push((
+                add_with(
+                    tx,
+                    &(4 + u32::from(unit)).to_string(),
+                    &format!("Hoist unit {unit}"),
+                    &format!("=CRN+HU{unit}+CTL"),
+                    options.hoist_circuit(),
+                    powers.values(options.hoist_drive, powers.hoist_kw, HOIST_SLOW_RATIO),
+                )?,
+                options.hoist_drive,
+            ));
         }
+        connect_supply(tx, supply, main, &motions)?;
         // The cover pages open the set (page 00, ahead of the drawing).
         add_generated_pages(
             tx,
@@ -245,6 +353,111 @@ pub fn build_crane_template_on(
     Ok(changes)
 }
 
+/// The mains into the crane and the connections between its pages: the transformer on two
+/// phases, the main switch on all three, and behind the main contactor the motion pages. Their
+/// control is fed through the main contactor's contact, so the emergency stop takes it too.
+fn connect_supply(
+    tx: &mut Tx<'_>,
+    supply: novo_core::PageId,
+    main: novo_core::PageId,
+    motions: &[(novo_core::PageId, Drive)],
+) -> ModelResult<()> {
+    const CONTROL: &str = "CRANE-48V";
+    const RETURN: &str = "CRANE-0V";
+    const RELEASED: &str = "CRANE-48V-MAIN";
+    const BEHIND: [&str; 3] = ["CRANE-L1", "CRANE-L2", "CRANE-L3"];
+    let mains = Mains::add(tx)?;
+    let mut kit = Kit::new(tx, supply);
+    let mut sheet = Sheet {
+        kit: &mut kit,
+        page: supply,
+    };
+    sheet.phase(&mains, 0, "", "fuse_2p", "1")?;
+    sheet.phase(&mains, 1, "", "fuse_2p", "3")?;
+    sheet.take_down(RETURN, "", "transformer_1ph_coil", "L-")?;
+    sheet.take_down(CONTROL, "", "mcb_1p", "2")?;
+
+    kit.on(main);
+    let mut sheet = Sheet {
+        kit: &mut kit,
+        page: main,
+    };
+    for (i, (up, down)) in [("1", "2"), ("3", "4"), ("5", "6")].into_iter().enumerate() {
+        sheet.phase(&mains, i, "", "main_switch_3p", up)?;
+        sheet.take_down(BEHIND[i], "", "main_3p", down)?;
+    }
+    sheet.bring_down(CONTROL, "", "mcb_1p", "1")?;
+    sheet.take_down(RETURN, "", "coils/contactor", "A2")?;
+    sheet.take_down(RETURN, "", "lamp_green", "X2")?;
+    // Behind the main contactor's auxiliary contact 23-24, beside the lamp it also feeds: the node is
+    // live exactly while the contactor is in.
+    let contact = sheet.pin("", "contacts/no", "24")?;
+    let released = sheet
+        .kit
+        .ip(RELEASED, (contact.2.x + 24.0, contact.2.y + 12.0), false);
+    sheet.kit.wire_via(
+        (released, "1"),
+        (contact.0, "24"),
+        &[(contact.2.x + 24.0, contact.2.y)],
+    );
+
+    for &(page, drive) in motions {
+        kit.on(page);
+        let mut sheet = Sheet {
+            kit: &mut kit,
+            page,
+        };
+        for (i, name) in ["1", "3", "5"].into_iter().enumerate() {
+            sheet
+                .bring_down(BEHIND[i], "", "protection/mcb_3p", name)
+                .or_else(|_| sheet.bring_down(BEHIND[i], "", "motor_protection_breaker", name))?;
+        }
+        sheet.earth(&mains, "", "terminal_pe", "1")?;
+        match drive {
+            Drive::Frequency => {
+                // The brake contactor's supply, the converter's ready contact and the two coils.
+                sheet.bring_down(BEHIND[0], "", "main_2p", "1")?;
+                sheet.bring_down(BEHIND[1], "", "main_2p", "3")?;
+                sheet.bring_down(RELEASED, "", "device_pin", "RA")?;
+                let project = sheet.kit.tx().project();
+                let coils: Vec<(String, Vec<String>)> = project
+                    .symbols()
+                    .filter(|s| s.page == page && s.symbol.0.ends_with("coils/contactor"))
+                    .filter_map(|s| {
+                        let tag = project.device(s.device()?)?.tag.to_string();
+                        let open = s
+                            .pins
+                            .iter()
+                            .enumerate()
+                            .filter(|(i, _)| {
+                                let e = novo_core::Endpoint::pin(s.id, *i as u16);
+                                !project.wires().any(|w| w.from == e || w.to == e)
+                            })
+                            .map(|(_, p)| p.name.clone())
+                            .collect();
+                        Some((tag, open))
+                    })
+                    .collect();
+                for (tag, open) in coils {
+                    for name in open {
+                        if name == "A1" {
+                            sheet.bring_down(RELEASED, &tag, "coils/contactor", &name)?;
+                        } else {
+                            sheet.take_down(RETURN, &tag, "coils/contactor", &name)?;
+                        }
+                    }
+                }
+            }
+            Drive::TwoSpeed => {
+                sheet.bring_down(RELEASED, "", "mcb_1p", "1")?;
+                sheet.bring_down(RETURN, "", "terminal_n", "1")?;
+            }
+        }
+    }
+    novo_numbering::number_new_wires(tx)?;
+    Ok(())
+}
+
 /// The circuits of the standard library by name, each adopted into the
 /// project once and then placed on as many pages as needed.
 #[derive(Default)]
@@ -273,6 +486,18 @@ impl Circuits {
         name: &str,
         at: Point,
     ) -> ModelResult<()> {
+        self.place_with(tx, page, name, at, Vec::new())
+    }
+
+    /// [`Circuits::place_at`] with parameter values that replace the circuit's defaults.
+    pub(super) fn place_with(
+        &mut self,
+        tx: &mut Tx<'_>,
+        page: novo_core::PageId,
+        name: &str,
+        at: Point,
+        values: Vec<(String, Value)>,
+    ) -> ModelResult<()> {
         let id = match self.adopted.iter().find(|(n, _)| n == name) {
             Some((_, id)) => *id,
             None => {
@@ -297,7 +522,7 @@ impl Circuits {
                 id
             }
         };
-        let instance = tx.place_block(id, page, at, Vec::new())?;
+        let instance = tx.place_block(id, page, at, values)?;
         // Whatever the circuit was drawn on, it lands on the grid.
         let members: Vec<novo_core::AnyId> = tx
             .project()

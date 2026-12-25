@@ -212,6 +212,8 @@ impl Params {
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct CableData {
     pub id: u64,
+    /// The cable's designation (`-W3`), for the findings that name it.
+    pub tag: String,
     /// Length in metres, when stated (the cable's length, not only the part
     /// inside the cabinet).
     pub length_m: Option<f64>,

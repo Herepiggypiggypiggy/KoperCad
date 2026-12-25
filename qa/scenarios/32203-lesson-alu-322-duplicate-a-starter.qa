@@ -57,6 +57,7 @@ shot 06-done-card
 wait 12
 shot 06-done-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 shot 99-finished

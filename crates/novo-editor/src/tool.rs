@@ -175,6 +175,15 @@ pub struct PasteTool {
     pub hold: Option<Point>,
 }
 
+/// A frame, line, arrow or ellipse being drawn: how it looks and, after the first click, where it
+/// starts.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ShapeInHand {
+    /// The look of the next shape; `to` is not read.
+    pub look: novo_symbols::page_shape::PageShape,
+    pub from: Option<Point>,
+}
+
 /// Drawing a cable: a line over wires (DESIGN.md, C in the keys table and
 /// the Cables drawer). Every wire the line
 /// touches joins the cable when the line is finished.
@@ -182,6 +191,20 @@ pub struct PasteTool {
 pub struct CableTool {
     /// The points clicked so far, on the grid.
     pub points: Vec<Point>,
+    /// What the line is on a floor plan page.
+    pub kind: LineKind,
+}
+
+/// What a line drawn with the cable tool on a floor plan page is for.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum LineKind {
+    /// A cable route (on any other page: the cable over the wires).
+    #[default]
+    Cable,
+    /// A wall of the floor plan.
+    Wall,
+    /// Two clicks: a corner of a route or wall, and where it goes.
+    MoveCorner,
 }
 
 impl Tool {
@@ -189,7 +212,10 @@ impl Tool {
     fn fresh(&self) -> Tool {
         match self {
             Tool::Wire(_) => Tool::Wire(WireTool::default()),
-            Tool::Cable(_) => Tool::Cable(CableTool::default()),
+            Tool::Cable(c) => Tool::Cable(CableTool {
+                kind: c.kind,
+                ..CableTool::default()
+            }),
             Tool::Move(_) | Tool::Select | Tool::Paste(_) => Tool::Select,
             Tool::Text => Tool::Text,
             Tool::Place(p) => Tool::Place(p.clone()),
@@ -344,8 +370,10 @@ pub struct Editor {
     /// to gather); the app sets this as pages change.
     pub route_lines: bool,
     /// The corners of a finished route, until the app takes them.
-    route_request: Option<Vec<Point>>,
+    route_request: Option<(LineKind, Vec<Point>)>,
     paste_request: Option<Point>,
+    /// What the text tool draws around or beside its words; see [`Editor::begin_shape`].
+    pub(crate) shape: Option<ShapeInHand>,
     /// Where the click of the text tool was, until the view takes it.
     text_request: Option<Point>,
     notice: Option<String>,

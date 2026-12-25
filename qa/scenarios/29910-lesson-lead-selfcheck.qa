@@ -29,6 +29,7 @@ shot 03-report-card
 wait 12
 shot 03-report-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 4 first
@@ -42,7 +43,7 @@ key Enter
 wait 6
 try scroll_text "Defects and walk-throughs" 800
 wait 4
-try scroll_text "Defects and walk-throughs" -220
+try scroll_text "Defects and walk-throughs" -120
 wait 6
 click_anchor defects.guess
 wait 8
@@ -59,7 +60,7 @@ expect "Repair the second fault"
 shot 05-second-card
 try scroll_text "Defects and walk-throughs" 800
 wait 4
-try scroll_text "Defects and walk-throughs" -220
+try scroll_text "Defects and walk-throughs" -120
 wait 6
 click_anchor defects.guess
 wait 8
@@ -91,6 +92,7 @@ wait 6
 wait 12
 shot 07-checks-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 8 done

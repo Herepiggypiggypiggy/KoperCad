@@ -7,7 +7,7 @@
 //! (tilted runs from the terminals up to the ducts), and bundles ran along the floor to cable
 //! entries that were not drawn, so they ended in nothing.
 
-use novo_core::{Document, Project, Value};
+use novo_core::Value;
 use novo_routing::model::route_project;
 use novo_scene3d::build::{Options, model};
 use novo_scene3d::scene::{ItemKind, Mark, Scene};
@@ -27,9 +27,8 @@ type Built = (
 
 fn scenes(with_body: bool) -> Vec<Built> {
     let mut out = Vec::new();
-    for spec in novo_examples::registry::registry() {
-        let mut doc = Document::new(Project::new(""));
-        (spec.build)(&mut doc).unwrap_or_else(|e| panic!("{}: {e}", spec.id));
+    for spec in crate::shipped_examples::examples() {
+        let mut doc = spec.document();
         if with_body {
             let ids: Vec<_> = doc
                 .project()
@@ -80,8 +79,7 @@ fn scenes(with_body: bool) -> Vec<Built> {
     out
 }
 
-#[test]
-fn every_wire_segment_is_straight_along_an_axis() {
+pub(crate) fn every_wire_segment_is_straight_along_an_axis() {
     for with_body in [false, true] {
         let mut bad = Vec::new();
         for (name, scene, ..) in scenes(with_body) {
@@ -161,8 +159,7 @@ fn used_rails(routed: &novo_routing::model::Routed, id: u64) -> Vec<u64> {
     rails
 }
 
-#[test]
-fn no_wire_runs_past_its_terminals_and_ducts_and_none_hangs_in_free_air() {
+pub(crate) fn no_wire_runs_past_its_terminals_and_ducts_and_none_hangs_in_free_air() {
     let mut over = Vec::new();
     for (name, scene, wires, rows, routed) in scenes(false) {
         for w in &scene.wires {
@@ -241,8 +238,7 @@ fn a_wire_in_free_air_outside_every_duct_and_channel_still_fails() {
     assert!(channel_rects(&scene, &rows, &[u64::MAX]).is_empty());
 }
 
-#[test]
-fn every_cable_entry_has_a_marker_where_its_wires_end() {
+pub(crate) fn every_cable_entry_has_a_marker_where_its_wires_end() {
     for with_body in [false, true] {
         for (name, scene, wires, ..) in scenes(with_body) {
             let markers: Vec<_> = scene
@@ -284,8 +280,7 @@ fn every_cable_entry_has_a_marker_where_its_wires_end() {
 }
 
 /// A wire does not start and end on the same spot: that is a loop out to a duct and back.
-#[test]
-fn no_wire_starts_and_ends_on_one_spot() {
+pub(crate) fn no_wire_starts_and_ends_on_one_spot() {
     for (name, scene, ..) in scenes(false) {
         for w in &scene.wires {
             let (Some(a), Some(b)) = (w.points.first(), w.points.last()) else {

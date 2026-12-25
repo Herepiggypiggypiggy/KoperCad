@@ -46,8 +46,12 @@ pub struct Facts {
     pub wiring_mode: String,
     /// Whether the live view is on.
     pub live: bool,
+    /// Ids of the view layers on screen (see [`Check::Showing`]).
+    pub showing: BTreeSet<String>,
     /// Tags of the devices whose coil is energized in the live view.
     pub live_coils: BTreeSet<String>,
+    /// Tags of the devices whose program (cog) runs in the live view.
+    pub live_cogs: BTreeSet<String>,
     /// Pin designations (`-K1:A1`) that carry voltage in the live view.
     pub live_pins: BTreeSet<String>,
     /// Tags of the devices with a pole closed in the live view.
@@ -129,7 +133,13 @@ pub enum Check {
     ZoomAtLeast(f64),
     WiringMode(String),
     Live(bool),
+    /// This view layer is on screen now (`cabinet.emc`). For a step that asks to switch a layer on:
+    /// unlike `clicked`, a click that switches it off does not tick it.
+    Showing(String),
     CoilOn(String),
+    /// The device with this tag runs its program (cog) in the live view. A program that came with
+    /// the project runs once the person has allowed it, also when that was in an earlier session.
+    CogRuns(String),
     /// A fault sits on this device, pin, wire number or supply; `"*"` is any fault.
     Fault(String),
     /// Exactly this many faults still sit in the live circuit (`0`: all repaired).
@@ -466,6 +476,7 @@ impl Check {
             Check::Variant(name) => variant_saved(cx.project, name),
             Check::OptionDefined(name) => option_defined(cx.project, name),
             Check::Live(on) => cx.facts.live == *on,
+            Check::Showing(id) => cx.facts.showing.contains(id),
             Check::Predicted(want) => cx.facts.predicted == *want,
             Check::EnclosureDepth(mm) => cx
                 .facts
@@ -474,6 +485,11 @@ impl Check {
             Check::CoilOn(tag) => cx
                 .facts
                 .live_coils
+                .iter()
+                .any(|have| tag_matches_text(have, tag)),
+            Check::CogRuns(tag) => cx
+                .facts
+                .live_cogs
                 .iter()
                 .any(|have| tag_matches_text(have, tag)),
             Check::Fault(name) => {
@@ -555,6 +571,15 @@ impl Check {
             Check::All(all) => all.iter().all(|c| c.eval(cx)),
             Check::Any(any) => any.iter().any(|c| c.eval(cx)),
             Check::Not(c) => !c.eval(cx),
+        }
+    }
+
+    /// True when selecting a device is part of what ticks the step.
+    pub fn asks_to_select(&self) -> bool {
+        match self {
+            Check::Selected(_) => true,
+            Check::All(v) | Check::Any(v) => v.iter().any(Check::asks_to_select),
+            _ => false,
         }
     }
 
@@ -1521,6 +1546,7 @@ mod tests {
             wiring_mode: "lines".into(),
             live: true,
             live_coils: ["=A1+CAB-K1".to_owned()].into(),
+            live_cogs: ["=A1+CAB-A1".to_owned()].into(),
             live_pins: ["=A1+CAB-K1:A1".to_owned()].into(),
             ..Facts::default()
         };
@@ -1551,6 +1577,8 @@ mod tests {
         assert!(yes("{ live = true }", &[]));
         assert!(yes("{ coil_on = \"-K1\" }", &[]));
         assert!(!yes("{ coil_on = \"-K2\" }", &[]));
+        assert!(yes("{ cog_runs = \"-A1\" }", &[]));
+        assert!(!yes("{ cog_runs = \"-A2\" }", &[]));
         assert!(yes("{ lit = \"-K1:A1\" }", &[]));
         assert!(!yes("{ lit = \"-K1:A2\" }", &[]));
         assert!(yes("{ lit = \"-K1\" }", &[]), "a bare tag means any pin");
@@ -1567,6 +1595,14 @@ mod tests {
         assert!(yes("{ not = { command = \"x\" } }", &[]));
         assert!(check("{ signal = \"s\" }").reads_events());
         assert!(!check("{ live = true }").reads_events());
+        let shown = Facts {
+            showing: ["cabinet.emc".to_owned()].into(),
+            ..Facts::default()
+        };
+        let layer = check("{ showing = \"cabinet.emc\" }");
+        assert!(holds(&layer, &doc, &shown, &[]));
+        assert!(!yes("{ showing = \"cabinet.emc\" }", &[]));
+        assert!(!layer.reads_events());
     }
 
     #[test]
@@ -1915,5 +1951,14 @@ mod tests {
         assert!(!holds(&marked, &doc, &facts, &[]));
         facts.log_marked.insert("faults/r2".into());
         assert!(holds(&marked, &doc, &facts, &[]));
+    }
+
+    #[test]
+    fn a_step_that_takes_either_of_two_devices_asks_to_select() {
+        let one = |t: &str| Check::Selected(t.to_owned());
+        assert!(one("-S1").asks_to_select());
+        assert!(Check::Any(vec![one("-S1"), one("-S0")]).asks_to_select());
+        assert!(!Check::Not(Box::new(one("-S1"))).asks_to_select());
+        assert!(!Check::SelectedCount(1).asks_to_select());
     }
 }

@@ -458,8 +458,9 @@ impl Palette {
             macro_rows(query, sources.macros, MACRO_BONUS, &mut rows);
         }
 
-        // Recent picks first for a short query.
-        if query.chars().count() <= 3 {
+        // Recent picks first for a short query, but not while a lesson runs: its
+        // "type this and press Enter" must do the same for everyone.
+        if query.chars().count() <= 3 && !sources.context.lesson_running {
             for row in &mut rows {
                 // Only a real match is lifted: `ro` after Mirror must not
                 // bring Mirror up just because it contains an r and an o.
@@ -545,6 +546,23 @@ impl Palette {
                     }
                 } else if row.score <= raw {
                     row.score = row.score.min(shown - 1);
+                }
+            }
+        }
+        // A lesson typed by its whole title also leads a greyed command that only
+        // echoes the typed words as its argument ("Wire list: and Bill of
+        // Materials"): Enter on that row does nothing.
+        if !asks_for_lesson(query)
+            && best_enabled.is_none()
+            && let Some(lesson) = rows
+                .iter()
+                .filter(|r| r.kind == Kind::Lesson && names(query, &r.label))
+                .map(|r| r.score)
+                .max()
+        {
+            for row in &mut rows {
+                if row.disabled.is_some() && matches!(row.target, Target::Run { .. }) {
+                    row.score = row.score.min(lesson - 1);
                 }
             }
         }
