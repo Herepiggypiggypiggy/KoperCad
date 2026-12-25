@@ -9,6 +9,7 @@ mod compare;
 mod fields;
 mod issue;
 mod list;
+mod matrix;
 mod notes;
 mod report;
 mod restore;
@@ -25,6 +26,7 @@ pub use issue::{
     issue_revision_noted,
 };
 pub use list::{ChangeRow, change_list, list_of};
+pub use matrix::{MATRIX_REPORT_ID, Mark, Matrix, matrix};
 pub use notes::{
     Counts as NoteCounts, Line as NoteLine, Located, Marker, NOTES_REPORT_ID, NoteError,
     NoteFilter, NoteId, NoteStatus, NoteTarget, Reply, ReviewNote, ReviewNotes,

@@ -11,4 +11,6 @@ pub(crate) struct RevisionWindows {
     pub(in crate::app) handover_notes: bool,
     /// The Compare revisions window, while it is open.
     pub(in crate::app) compare: Option<crate::app::compare::CompareWindow>,
+    /// The Pages by revision window, while it is open.
+    pub(in crate::app) matrix: Option<crate::app::revision_matrix::MatrixWindow>,
 }

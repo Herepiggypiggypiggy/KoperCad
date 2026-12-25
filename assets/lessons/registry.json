@@ -304,6 +304,7 @@
     "revision.compare_file",
     "revision.issue",
     "revision.lock_page",
+    "revision.matrix",
     "revision.restore_page",
     "revision.unlock_page",
     "sim.add_fault",

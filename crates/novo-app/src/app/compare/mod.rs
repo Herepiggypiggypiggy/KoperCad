@@ -420,11 +420,12 @@ impl NovoApp {
         let mut jump: Option<PageId> = None;
         let mut restore: Option<(RevisionId, RestoreScope)> = None;
         let has_clouds = !clouds::drawn(project).is_empty();
+        let mut by_revision = false;
         let (mut clouds, mut no_clouds) = (None, false);
         super::panel::dialog(ctx, "Compare revisions", [520.0, 480.0])
             .open(super::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
-                ui.horizontal(|ui| {
+                ui.horizontal_wrapped(|ui| {
                     ui.label("From");
                     side_picker(ui, "compare_from", (project, file), &options, &mut win.from);
                     if novo_theme::widgets::icon_button(
@@ -438,6 +439,13 @@ impl NovoApp {
                     }
                     ui.label("To");
                     side_picker(ui, "compare_to", (project, file), &options, &mut win.to);
+                    if ui
+                        .button("Pages by revision...")
+                        .on_hover_text("Which page changed in which revision, all of them at once")
+                        .clicked()
+                    {
+                        by_revision = true;
+                    }
                 });
                 let mut drawing_on = win.drawing.is_some();
                 if ui
@@ -575,6 +583,9 @@ impl NovoApp {
         }
         if let Some((revision, scope)) = restore {
             self.ask_restore(revision, scope);
+        }
+        if by_revision {
+            self.open_revision_matrix();
         }
         if open {
             self.wb.revisions.compare = Some(win);

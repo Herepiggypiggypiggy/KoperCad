@@ -746,6 +746,22 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         ),
         &["compare file"],
     ),
+    verb(
+        cmd(
+            "revision.matrix",
+            "Pages by revision...",
+            "Project",
+            &[
+                "revision table",
+                "which page changed",
+                "sheet index",
+                "replace sheets",
+                "revision overview",
+            ],
+            Needs::Project,
+        ),
+        &["pages by revision"],
+    ),
     cmd(
         "revision.lock_page",
         "Lock page",

@@ -69,6 +69,7 @@ CommandInfo { id: "project.generate", label: "Generate pages from a spec sheet",
 CommandInfo { id: "revision.issue", label: "Issue revision", group: "Project", keywords: ["release", "checkpoint", "new revision", "freeze"], verbs: ["issue", "revision"], arguments: [], needs: Project }
 CommandInfo { id: "revision.compare", label: "Compare revisions", group: "Project", keywords: ["diff", "what changed", "between revisions", "revision list"], verbs: ["compare"], arguments: [], needs: Project }
 CommandInfo { id: "revision.compare_file", label: "Compare with another file...", group: "Project", keywords: ["diff", "copy", "what changed", "two projects", "colleague"], verbs: ["compare file"], arguments: [], needs: Project }
+CommandInfo { id: "revision.matrix", label: "Pages by revision...", group: "Project", keywords: ["revision table", "which page changed", "sheet index", "replace sheets", "revision overview"], verbs: ["pages by revision"], arguments: [], needs: Project }
 CommandInfo { id: "revision.lock_page", label: "Lock page", group: "Project", keywords: ["protect", "released sheet", "read only", "freeze edits"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "revision.unlock_page", label: "Unlock page", group: "Project", keywords: ["unprotect", "edit released sheet"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "revision.restore_page", label: "Restore page to revision", group: "Project", keywords: ["go back", "undo to revision", "revert page", "old version"], verbs: ["restore"], arguments: [], needs: Project }
@@ -632,6 +633,7 @@ Aliases { command: "terminal.toggle_pe", verbs: ["pe-klem"], words: ["aardklem",
 Aliases { command: "revision.issue", verbs: ["revisie"], words: ["uitgeven", "versie", "vrijgeven"] }
 Aliases { command: "revision.compare", verbs: ["vergelijk"], words: ["verschil", "revisies vergelijken"] }
 Aliases { command: "revision.compare_file", verbs: ["vergelijk bestand"], words: ["met ander bestand vergelijken", "kopie vergelijken"] }
+Aliases { command: "revision.matrix", verbs: ["bladen per revisie"], words: ["revisietabel", "welke bladen gewijzigd", "revisieoverzicht"] }
 Aliases { command: "revision.lock_page", verbs: ["vergrendel"], words: ["blad vergrendelen", "beveiligen"] }
 Aliases { command: "revision.unlock_page", verbs: ["ontgrendel"], words: ["blad ontgrendelen"] }
 Aliases { command: "revision.restore_page", verbs: ["herstel"], words: ["terugzetten", "oude versie"] }
