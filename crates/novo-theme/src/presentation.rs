@@ -714,6 +714,11 @@ pub const TABLE: &[Presentation] = &[
     ),
     row("view.fit", p(icons::CORNERS_OUT), "Zoom to fit"),
     row("view.fit_sheet", p(icons::FRAME_CORNERS), "Fit whole sheet"),
+    row(
+        "view.zoom_selection",
+        p(icons::MAGNIFYING_GLASS_PLUS),
+        "Zoom here",
+    ),
     row("view.schematic", d(&drawn::SCHEMATIC), "Schematic"),
     row("view.cabinet", d(&drawn::CABINET), "Cabinet"),
     row("view.3d", p(icons::CUBE), "3D view"),

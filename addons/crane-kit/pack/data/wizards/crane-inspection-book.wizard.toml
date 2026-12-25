@@ -1,0 +1,35 @@
+format = 1
+
+[wizard]
+id = "crane-inspection-book"
+title = "Inspection book"
+generator = "generate.crane_inspection_book"
+submit = "Show the book"
+help = "Lists what is due or overdue from the parts and intervals you enter. The intervals are yours (maker manual or site plan); none is filled in. A planning aid, not an inspection record."
+
+[[field]]
+id = "warn"
+label = "Warn before due"
+kind = "number"
+param = "warn_days"
+unit = "days"
+min = 0
+max = 365
+step = 1
+default = 30
+section = "Book"
+
+[[field]]
+id = "rows"
+label = "Parts"
+kind = "table"
+param = "rows"
+section = "Book"
+max_rows = 60
+help = "One row per part. Interval 0: not given. Days since: how many days ago it was last done; leave empty when never."
+columns = [
+  { id = "part", label = "Part", kind = "text" },
+  { id = "interval", label = "Interval (days)", kind = "number", min = 0, max = 3650, integer = true, default = 0 },
+  { id = "since", label = "Days since last", kind = "number", min = 0, max = 36500, integer = true, default = 0 },
+  { id = "note", label = "Note", kind = "text" },
+]

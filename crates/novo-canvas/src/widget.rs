@@ -35,6 +35,9 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::time::{Duration, Instant};
 
+/// Zoom to selection shows at least this many millimetres each way.
+const FILL_MIN_EXTENT: f32 = 60.0;
+
 /// Set once [`install_with`] has registered the pipeline.
 static INSTALLED: AtomicBool = AtomicBool::new(false);
 
@@ -500,6 +503,8 @@ enum Fit {
 struct PendingReveal {
     ids: Vec<ItemId>,
     area: Aabb,
+    /// Fill the view with the target (Zoom to selection), not only bring it into view.
+    fill: bool,
     /// Frames left before it is dropped.
     frames: u8,
 }
@@ -623,8 +628,17 @@ impl CanvasView {
         self.reveal_pending = Some(PendingReveal {
             ids: ids.into_iter().collect(),
             area: Aabb::EMPTY,
+            fill: false,
             frames: REVEAL_WAIT_FRAMES,
         });
+    }
+
+    /// Fills the view with `ids`, with room around them.
+    pub fn zoom_to(&mut self, ids: impl IntoIterator<Item = ItemId>) {
+        self.reveal(ids);
+        if let Some(pending) = &mut self.reveal_pending {
+            pending.fill = true;
+        }
     }
 
     /// The part of the drawing the app is pointing at (a lesson's ring), or
@@ -669,6 +683,7 @@ impl CanvasView {
         self.reveal_pending = Some(PendingReveal {
             ids: Vec::new(),
             area,
+            fill: false,
             frames: REVEAL_WAIT_FRAMES,
         });
     }
@@ -994,8 +1009,17 @@ impl CanvasView {
                 .fold(pending.area, |b, i| b.union(&i));
             if !bounds.is_empty() {
                 let before = (self.viewport.center, self.viewport.zoom);
-                self.viewport
-                    .reveal(&bounds, self.reveal_margin, self.reveal_zoom);
+                if pending.fill {
+                    // One small symbol must not fill the screen: show at least this
+                    // much paper around it.
+                    let size = bounds.size().max(Vec2::splat(FILL_MIN_EXTENT));
+                    let around =
+                        Aabb::new(bounds.center() - size * 0.5, bounds.center() + size * 0.5);
+                    self.viewport.fit(&around, self.reveal_margin * 2.0);
+                } else {
+                    self.viewport
+                        .reveal(&bounds, self.reveal_margin, self.reveal_zoom);
+                }
                 let after = (self.viewport.center, self.viewport.zoom);
                 // A real move glides: back to where it was, then on by time.
                 let far = (after.0 - before.0).length() * after.1 > 2.0
