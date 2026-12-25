@@ -587,6 +587,10 @@ impl NovoApp {
                 super::hmi_ui::section(ui, &mut plc.hmi, ctrl);
                 super::bus_ui::section(ui, &mut plc.bus, ctrl);
                 super::check_ui::section(ui, &plc.text, &mut plc.check);
+                if let Some(t) = super::blocklib_ui::section(ui, &plc.text) {
+                    plc.text = t;
+                    plc.error = None;
+                }
                 if let Some(s) = super::xref_ui::section(ui, &plc.xref) {
                     jump = Some(s);
                 }
