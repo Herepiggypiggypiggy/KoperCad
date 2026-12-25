@@ -7,7 +7,7 @@ use novo_checks::{Problem, Severity, Summary};
 use novo_core::{AnyId, PageId, Project};
 use novo_xref::Place;
 
-use super::{Level, NovoApp};
+use super::{Level, NovoApp, problem_groups};
 
 /// The open problems: the design checks plus the house-rule wire breaks.
 pub(super) fn open_problems(project: &Project) -> Vec<Problem> {
@@ -421,6 +421,15 @@ impl NovoApp {
             .filter(|(_, p)| filter[severity_rank(p.severity)] && plate_only.is_none())
             .collect();
         problems.sort_by_key(|(_, p)| severity_rank(p.severity));
+        let all = problems.len();
+        if all >= problem_groups::TOOLS_FROM || !self.wb.issue_ui.search.is_empty() {
+            self.problem_tools(ui);
+        }
+        let search = self.wb.issue_ui.search.clone();
+        problems.retain(|(_, p)| problem_groups::matches(p, &search));
+        let grouped = self.group_problems(problems);
+        let headings: Vec<String> = grouped.iter().map(|r| r.0.clone()).collect();
+        let problems: Vec<(usize, Problem)> = grouped.into_iter().map(|(_, i, p)| (i, p)).collect();
         let mut go = None;
         // The Cabinet's own flags, in the same list: errors first.
         let mut layout_rows: Vec<novo_flags::Flag> = self
@@ -441,7 +450,9 @@ impl NovoApp {
         self.waive_form(ui);
         let mut toggle = None;
         if problems.is_empty() && layout_rows.is_empty() {
-            ui.weak(if summary.errors + summary.warnings + summary.infos == 0 {
+            ui.weak(if all > 0 {
+                "None match the search."
+            } else if summary.errors + summary.warnings + summary.infos == 0 {
                 "No issues"
             } else {
                 "None shown. Turn a filter on."
@@ -475,6 +486,33 @@ impl NovoApp {
                 let flashed = self.wb.issue_ui.flash.map(|f| f.0);
                 let flash_at = flashed.and_then(|f| problems.iter().position(|(i, _)| *i == f));
                 for (n, (i, p)) in problems.iter().enumerate() {
+                    let heading = &headings[n];
+                    if !heading.is_empty() {
+                        let key = format!("{}:{heading}", self.wb.issue_ui.group.label());
+                        if n == 0 || headings[n - 1] != *heading {
+                            let count = headings.iter().filter(|h| *h == heading).count();
+                            let folded = self.wb.issue_ui.folded.contains(&key);
+                            let mark = if folded {
+                                novo_theme::icons::CARET_RIGHT
+                            } else {
+                                novo_theme::icons::CARET_DOWN
+                            };
+                            let title = format!("{mark} {heading} ({count})");
+                            if ui
+                                .selectable_label(false, egui::RichText::new(title).strong())
+                                .clicked()
+                            {
+                                if folded {
+                                    self.wb.issue_ui.folded.remove(&key);
+                                } else {
+                                    self.wb.issue_ui.folded.insert(key.clone());
+                                }
+                            }
+                        }
+                        if self.wb.issue_ui.folded.contains(&key) {
+                            continue;
+                        }
+                    }
                     let cached = self.wb.issue_ui.row_heights.get(&p.message).copied();
                     let y = ui.cursor().min.y;
                     let below = cull && y > clip.max.y + ISSUE_ROW_MARGIN;
@@ -716,6 +754,43 @@ impl NovoApp {
             self.locate_on_plate(&f);
         }
         go.is_some() || located
+    }
+
+    /// The search field and the grouping of the Problems list.
+    fn problem_tools(&mut self, ui: &mut egui::Ui) {
+        ui.horizontal_wrapped(|ui| {
+            ui.add(
+                egui::TextEdit::singleline(&mut self.wb.issue_ui.search)
+                    .hint_text("Search")
+                    .desired_width((ui.available_width() - 130.0).max(90.0)),
+            );
+            egui::ComboBox::from_id_salt("issues_group")
+                .selected_text(format!(
+                    "By {}",
+                    self.wb.issue_ui.group.label().to_lowercase()
+                ))
+                .show_ui(ui, |ui| {
+                    for by in problem_groups::GroupBy::ALL {
+                        ui.selectable_value(&mut self.wb.issue_ui.group, by, by.label());
+                    }
+                });
+        });
+    }
+
+    /// The rows under their headings, per the chosen grouping.
+    fn group_problems(&mut self, rows: Vec<(usize, Problem)>) -> Vec<(String, usize, Problem)> {
+        let by = self.wb.issue_ui.group;
+        let Some(project) = self.backend.document().map(|d| d.project()) else {
+            return rows
+                .into_iter()
+                .map(|(i, p)| (String::new(), i, p))
+                .collect();
+        };
+        let pages: Vec<PageId> = project.pages_in_order().iter().map(|p| p.id).collect();
+        problem_groups::arrange(rows, by, &pages, |p| match by {
+            problem_groups::GroupBy::Page => problem_groups::page_heading(project, p.page),
+            _ => p.kind.label().to_owned(),
+        })
     }
 
     /// A soft highlight on the row of the problem just chosen (a click or

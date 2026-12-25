@@ -102,6 +102,7 @@ mod preferences;
 mod preferences_3d;
 mod print_preview;
 mod probe;
+mod problem_groups;
 mod project_rules;
 mod project_settings;
 mod project_tree;

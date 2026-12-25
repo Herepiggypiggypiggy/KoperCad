@@ -1,0 +1,43 @@
+@title Problems list: search and group the problems
+@area Schematic
+# Five unconnected contacts make enough rows for the search and the grouping to show.
+click_text "New project"
+wait 20
+key q
+text contactor
+key Return
+click 400 200
+wait 6
+key q
+text contactor
+key Return
+click 480 200
+wait 6
+key q
+text contactor
+key Return
+click 560 200
+wait 6
+key q
+text contactor
+key Return
+click 640 200
+wait 6
+key q
+text contactor
+key Return
+click 720 200
+wait 6
+key Escape
+wait 10
+click_anchor issue.pill
+wait 20
+expect "By severity"
+shot problems-by-severity
+check_layout
+click_text "By severity"
+wait 6
+click_text "Kind"
+wait 10
+shot problems-by-kind
+check_layout
