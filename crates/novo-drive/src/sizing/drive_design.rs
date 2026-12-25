@@ -135,6 +135,15 @@ pub struct RuleSet {
     pub transformer_primary_factor: f64,
     /// `[breaker A up to and including, wire mm2]`.
     pub wire_by_breaker: Vec<(f64, f64)>,
+    /// Largest voltage drop of one cable at the load current, in percent of the line voltage. Our
+    /// own planning limit: a supply cable and a motion's cable each stay below it.
+    pub drop_limit_percent: f64,
+    /// Copper at working temperature, ohm mm2 per metre (planning value).
+    pub resistivity_ohm_mm2_per_m: f64,
+    /// Power factor of the load for the drop (planning value).
+    pub drop_power_factor: f64,
+    /// Standard wire sections, ascending, from which the drop picks the next one up.
+    pub section_ladder_mm2: Vec<f64>,
 }
 
 impl Default for RuleSet {
@@ -174,6 +183,10 @@ impl Default for RuleSet {
                 (50.0, 16.0),
                 (63.0, 25.0),
             ],
+            drop_limit_percent: 2.5,
+            resistivity_ohm_mm2_per_m: 1.0 / 48.0,
+            drop_power_factor: 0.8,
+            section_ladder_mm2: vec![1.5, 2.5, 4.0, 6.0, 10.0, 16.0, 25.0, 35.0, 50.0, 70.0],
         }
     }
 }
@@ -781,7 +794,7 @@ fn design_frequency(
 /// The supply side of a crane: the incoming wires, main switch, main contactor and distribution
 /// carry every motion at once, so they follow the sum of the motions' protection settings (our
 /// estimate: no diversity is assumed).
-pub fn supply_design(settings_a: &[f64], rules: &RuleSet) -> Decision {
+pub fn supply_design(settings_a: &[f64], cable_m: f64, rules: &RuleSet) -> Decision {
     let mut d = Decision::default();
     let sum: f64 = settings_a.iter().sum();
     d.push(
@@ -807,7 +820,73 @@ pub fn supply_design(settings_a: &[f64], rules: &RuleSet) -> Decision {
             "summed setting above the wire table",
         ),
     }
+    apply_cable_drop(&mut d, sum, cable_m, rules);
     d
+}
+
+/// Voltage drop of a three-phase cable in percent of the line voltage:
+/// `sqrt3 x I x L x (rho / S) x cos(phi) / U`.
+pub fn drop_percent(current_a: f64, length_m: f64, mm2: f64, rules: &RuleSet) -> f64 {
+    3f64.sqrt()
+        * current_a
+        * length_m
+        * (rules.resistivity_ohm_mm2_per_m / mm2)
+        * rules.drop_power_factor
+        / rules.line_voltage_v
+        * 100.0
+}
+
+/// Takes the cable length into the wire section of a design: the section from the protection stays
+/// when the drop at `current_a` over `length_m` is within the limit, else the next standard section
+/// that keeps it. A length of 0 is "not given": the section stays and its reason says the drop was
+/// not judged. Everything is our estimate (planning resistivity and power factor).
+pub fn apply_cable_drop(d: &mut Decision, current_a: f64, length_m: f64, rules: &RuleSet) {
+    let Some(i) = d.items.iter().position(|i| i.key == "wire_mm2") else {
+        return;
+    };
+    let Some(by_protection) = d.items[i].number else {
+        return;
+    };
+    if length_m.is_nan() || length_m <= 0.0 || current_a.is_nan() || current_a <= 0.0 {
+        // The reason of the protection section already says the drop is not judged.
+        return;
+    }
+    let pick = rules
+        .section_ladder_mm2
+        .iter()
+        .copied()
+        .filter(|s| *s >= by_protection)
+        .find(|s| drop_percent(current_a, length_m, *s, rules) <= rules.drop_limit_percent);
+    match pick {
+        Some(mm2) => {
+            let drop = drop_percent(current_a, length_m, mm2, rules);
+            d.items[i].text = format!("{mm2} mm2");
+            d.items[i].number = Some(mm2);
+            d.items[i].reason = format!(
+                "our estimate: {by_protection} mm2 for the protection; drop {drop:.1} % at {current_a:.1} A over {length_m} m with {mm2} mm2 (limit {} %)",
+                rules.drop_limit_percent
+            );
+            d.push(
+                "voltage_drop_percent",
+                format!("{drop:.1} %"),
+                Some(drop),
+                Basis::Calculated,
+                format!(
+                    "sqrt3 x {current_a:.1} A x {length_m} m x rho/{mm2} mm2 x cos phi {} / {} V (our estimate)",
+                    rules.drop_power_factor, rules.line_voltage_v
+                ),
+            );
+        }
+        None => {
+            d.items[i].text = "choose outside the table".into();
+            d.items[i].number = None;
+            d.items[i].basis = Basis::ToCheck;
+            d.items[i].reason = format!(
+                "drop over {length_m} m at {current_a:.1} A is above {} % even at the largest standard section",
+                rules.drop_limit_percent
+            );
+        }
+    }
 }
 
 /// What an external device (cable reel, socket box) needs.
@@ -1501,10 +1580,30 @@ mod tests {
                 .reason
                 .starts_with("our estimate")
         );
-        let supply = supply_design(&[24.0, 12.0, 12.0], &rules);
+        let supply = supply_design(&[24.0, 12.0, 12.0], 0.0, &rules);
         assert_eq!(num(&supply, "supply_current_a"), 48.0);
         assert_eq!(num(&supply, "wire_mm2"), 16.0);
-        let huge = supply_design(&[100.0], &rules);
+        let huge = supply_design(&[100.0], 0.0, &rules);
         assert_eq!(huge.get("wire_mm2").unwrap().basis, Basis::ToCheck);
+    }
+
+    #[test]
+    fn a_long_cable_takes_the_next_section_up_and_a_missing_length_is_not_judged() {
+        let rules = RuleSet::default();
+        // 12 A on 2.5 mm2: 100 m drops 12 x 100 x 0.0208 / 2.5 x 0.8 x 1.732 / 380 = 3.6 %.
+        let mut d = supply_design(&[12.0], 0.0, &rules);
+        assert!(d.get("wire_mm2").unwrap().reason.contains("is not judged"));
+        assert_eq!(num(&d, "wire_mm2"), 2.5);
+        apply_cable_drop(&mut d, 12.0, 100.0, &rules);
+        assert!(num(&d, "wire_mm2") > 2.5);
+        assert!(num(&d, "voltage_drop_percent") <= rules.drop_limit_percent);
+        // A short cable keeps the protection section.
+        let mut e = supply_design(&[12.0], 0.0, &rules);
+        apply_cable_drop(&mut e, 12.0, 10.0, &rules);
+        assert_eq!(num(&e, "wire_mm2"), 2.5);
+        // An absurd length is flagged, not guessed.
+        let mut f = supply_design(&[12.0], 0.0, &rules);
+        apply_cable_drop(&mut f, 12.0, 5000.0, &rules);
+        assert_eq!(f.get("wire_mm2").unwrap().basis, Basis::ToCheck);
     }
 }

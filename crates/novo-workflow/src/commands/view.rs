@@ -179,6 +179,13 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         Needs::Project,
     ),
     cmd(
+        "view.zoom_selection",
+        "Zoom to selection",
+        "View",
+        &["zoom in on selected", "fit selection"],
+        Needs::Selection,
+    ),
+    cmd(
         "view.3d_align_left",
         "Align left in 3D",
         "View",

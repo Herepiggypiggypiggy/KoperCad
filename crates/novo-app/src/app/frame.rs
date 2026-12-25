@@ -245,6 +245,10 @@ impl NovoApp {
         }
         self.sync_commissioning_workspace();
         self.open_strip_for_clicked_terminal(ui.ctx());
+        // The side docks come before the drawer, so they run the whole height beside it.
+        #[cfg(not(test))]
+        panel_dock::set_dialogs_dock_by_default(ui.ctx(), true);
+        panel_dock::spacers_sides(ui);
         if !self.learn.window {
             self.drawer(ui);
         }
@@ -254,7 +258,7 @@ impl NovoApp {
         // tests of single windows look at floating ones and leave this off).
         #[cfg(not(test))]
         panel_dock::set_dialogs_dock_by_default(ui.ctx(), true);
-        panel_dock::spacers(ui);
+        panel_dock::spacers_bottom(ui);
         if pages_docked && let Some(slot) = panel_dock::pages_docked(&ctx) {
             let shown = panel_dock::show_docked(
                 &ctx,
@@ -439,6 +443,13 @@ impl NovoApp {
         self.plant_options_dialog(&ctx);
         self.project_rules_dialog(&ctx);
         self.device_renumber_dialog(&ctx);
+        self.tidy_page_window(&ctx);
+        self.find_replace_window(&ctx);
+        self.arrange_window(&ctx);
+        self.swap_symbol_window(&ctx);
+        self.insert_pages_window(&ctx);
+        self.shapes_window(&ctx);
+        self.move_to_page_window(&ctx);
         self.selection_sheet_window(&ctx);
         self.macro_browser_window(&ctx);
         self.macro_save_dialog(&ctx);
@@ -480,6 +491,7 @@ impl NovoApp {
         self.risk_window(&ctx);
         self.assembly_doc_window(&ctx);
         self.languages_window(&ctx);
+        self.title_block_window(&ctx);
         self.numbering_window(&ctx);
         self.number_prompt_window(&ctx);
         self.net_trace_window(&ctx);
