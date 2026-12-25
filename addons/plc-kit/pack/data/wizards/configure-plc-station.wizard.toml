@@ -45,6 +45,19 @@ section = "Supply"
 help = "Prospective value at the incoming switch."
 
 [[field]]
+id = "page_style"
+label = "Signal pages"
+kind = "choice"
+param = "page_style"
+default = "by_type"
+section = "Cabinet"
+help = "By card shows every channel of a card on its own pages, spare channels included."
+options = [
+  { value = "by_type", label = "By signal type" },
+  { value = "by_card", label = "By card" },
+]
+
+[[field]]
 id = "output_supply"
 label = "24 V supply for the outputs"
 kind = "choice"

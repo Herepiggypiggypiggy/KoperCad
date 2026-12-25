@@ -376,6 +376,9 @@ pub enum Element {
         at: [f64; 2],
         #[serde(default)]
         rotation: u16,
+        /// A spare channel: drawn, left unwired on purpose.
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        spare: bool,
     },
 }
 

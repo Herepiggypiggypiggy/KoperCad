@@ -117,10 +117,11 @@ pub(crate) fn unconnected_pins(cx: &Context<'_>, out: &mut Vec<Problem>) {
         let (touching, alone): (Vec<_>, Vec<_>) = pins
             .into_iter()
             .partition(|(_, _, key, ..)| points[key] > 1);
-        // A spare point left free is fine.
+        // A spare point left free is fine, and so is every pin of a channel marked spare.
+        let spare = symbol.properties.contains_key(novo_plc::card::SPARE);
         let alone: Vec<_> = alone
             .into_iter()
-            .filter(|(_, optional, ..)| !optional)
+            .filter(|(_, optional, ..)| !optional && !spare)
             .collect();
         // The free side of a terminal or plug pin whose other side is wired
         // is one conductor with it: an info, not an open end. A side that

@@ -1,0 +1,42 @@
+@title PLC kit: signal pages card by card show every channel of a card, spares too
+@area Add-ons
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+# Fails on main: the pages are only split by signal type.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/plc-kit-0.4.0.kcaddon
+key ctrl+k
+wait 6
+text PLC I/O wizard
+wait 8
+key Enter
+wait 10
+click_text "Paste rows"
+wait 4
+click 1100 240
+text Valve;dq_valve;10
+wait 2
+click_text "Add pasted rows"
+wait 4
+click_text "By card"
+wait 4
+shot chosen
+click_text "Create PLC cabinet"
+wait 40
+expect_scene "=PLC"
+key ctrl+k
+wait 6
+text Digital outputs on
+wait 8
+key Enter
+wait 20
+shot card-page
+check_layout
+key ctrl+k
+wait 6
+text outputs on =PLC+CAB-A3
+wait 8
+key Enter
+wait 20
+shot spare-card
