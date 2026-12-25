@@ -742,8 +742,17 @@ impl NovoApp {
             return;
         };
         match std::fs::write(&path, text) {
-            Ok(()) => self.message(Level::Info, "Saved the walk-through reports".to_owned()),
-            Err(e) => self.refuse(Level::Warning, format!("Could not save the reports: {e}")),
+            Ok(()) => {
+                self.job_ok("walkthrough.reports");
+                self.message(Level::Info, "Saved the walk-through reports".to_owned());
+            }
+            Err(e) => self.job_flag(
+                "walkthrough.reports",
+                false,
+                "Could not save the reports",
+                e.to_string(),
+                None,
+            ),
         }
     }
 
