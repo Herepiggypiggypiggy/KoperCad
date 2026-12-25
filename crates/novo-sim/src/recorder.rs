@@ -340,11 +340,12 @@ impl Recorder {
         }
     }
 
-    /// Adds the process values `keep` accepts below the analog rows of a diagram.
+    /// Adds the process values `keep` accepts to a diagram, as its leading
+    /// traces.
     pub fn add_values(&self, diagram: &mut TimingDiagram, keep: impl Fn(&Trace) -> bool) {
-        diagram
-            .analog
-            .extend(self.values.values().filter(|t| keep(t)).cloned());
+        let values: Vec<Trace> = self.values.values().filter(|t| keep(t)).cloned().collect();
+        diagram.lead = values.len();
+        diagram.analog.splice(0..0, values);
     }
 
     /// Drops what is older than [`KEEP_SECONDS`], keeping the level that was
