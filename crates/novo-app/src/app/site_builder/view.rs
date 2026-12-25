@@ -4,7 +4,7 @@ use eframe::egui::{self, Align2, Color32, FontId, Pos2, Rect, Sense, Stroke, Vec
 use novo_site::model::{AreaKind, LinkKind, PortKind, PortRef, Severity};
 use novo_theme::kit;
 
-use super::{Acts, Sel, SiteBuilder, logic, walkthrough};
+use super::{Acts, Sel, SiteBuilder, logic, start, walkthrough};
 use crate::theme::ui_palette;
 
 const GRID_MM: f64 = 100.0;
@@ -47,6 +47,16 @@ fn area_kind_word(k: AreaKind) -> &'static str {
         AreaKind::CraneBay => "Crane bay",
         AreaKind::Warehouse => "Warehouse",
         AreaKind::Other => "Other",
+    }
+}
+
+/// The code and name on the plan, with the kind only where the name does not say it.
+fn area_label(code: &str, name: &str, kind: AreaKind) -> String {
+    let word = area_kind_word(kind);
+    if name.eq_ignore_ascii_case(word) {
+        format!("+{code} {name}")
+    } else {
+        format!("+{code} {name} ({word})")
     }
 }
 
@@ -93,6 +103,65 @@ impl Map {
 }
 
 pub(super) fn body(ui: &mut egui::Ui, win: &mut SiteBuilder, acts: &mut Acts) {
+    let todo = win
+        .findings
+        .iter()
+        .filter(|f| f.severity != Severity::Info)
+        .count();
+    kit::step_bar(
+        ui,
+        &kit::SUITE_STEPS,
+        &mut win.step,
+        &[None, None, Some(todo)],
+    );
+    ui.separator();
+    match win.step {
+        0 => start::show(ui, win, acts),
+        2 => check(ui, win),
+        3 => deliver(ui, win, acts),
+        _ => design(ui, win, acts),
+    }
+}
+
+/// Every finding of the site, with room to read it.
+fn check(ui: &mut egui::Ui, win: &SiteBuilder) {
+    egui::ScrollArea::vertical()
+        .id_salt("site_check")
+        .show(ui, |ui| findings_panel(ui, win));
+}
+
+/// What the site can hand over.
+fn deliver(ui: &mut egui::Ui, win: &mut SiteBuilder, acts: &mut Acts) {
+    let p = ui_palette();
+    let empty = win.site.instances.is_empty();
+    if empty {
+        ui.colored_label(
+            p.text_tertiary,
+            "Place a machine first: there is nothing to deliver.",
+        );
+    }
+    ui.horizontal(|ui| {
+        if ui
+            .add_enabled(!empty, egui::Button::new("Site report"))
+            .clicked()
+        {
+            win.report = Some(super::report::Tab::default());
+        }
+        ui.label("Machine list, loads, cables and findings, with CSV export.");
+    });
+    ui.horizontal(|ui| {
+        if ui
+            .add_enabled(!empty, egui::Button::new("Generate…"))
+            .clicked()
+        {
+            acts.generate_preview = true;
+        }
+        ui.label("Shows what would be written into the project before it is.");
+    });
+    preview_banner(ui, win, acts);
+}
+
+fn design(ui: &mut egui::Ui, win: &mut SiteBuilder, acts: &mut Acts) {
     let p = ui_palette();
     ui.horizontal_wrapped(|ui| {
         ui.label(egui::RichText::new(&win.site.name).strong());
@@ -102,23 +171,8 @@ pub(super) fn body(ui: &mut egui::Ui, win: &mut SiteBuilder, acts: &mut Acts) {
             count(win.site.links.len(), "link"),
             count(win.site.areas.len(), "area")
         ));
-        if win.site.instances.is_empty()
-            && win.site.areas.is_empty()
-            && ui.button("Load warehouse example").clicked()
-        {
-            acts.load_example = true;
-        }
-        if win.site.instances.is_empty()
-            && win.site.areas.is_empty()
-            && ui.button("Load pumping line example").clicked()
-        {
-            acts.load_line = true;
-        }
-        if win.site.instances.is_empty()
-            && win.site.areas.is_empty()
-            && ui.button("Load water bottling example").clicked()
-        {
-            acts.load_water = true;
+        if !win.site.instances.is_empty() && ui.button("Site report").clicked() {
+            win.report = Some(super::report::Tab::default());
         }
         if ui.button("Add area").clicked() {
             acts.add_area = true;
@@ -137,6 +191,37 @@ pub(super) fn body(ui: &mut egui::Ui, win: &mut SiteBuilder, acts: &mut Acts) {
             ui.colored_label(p.text_secondary, n);
         }
     });
+    preview_banner(ui, win, acts);
+    let h = (ui.available_height() - 4.0).max(280.0);
+    ui.horizontal_top(|ui| {
+        ui.allocate_ui_with_layout(
+            Vec2::new(176.0, h),
+            egui::Layout::top_down(egui::Align::Min),
+            |ui| {
+                ui.set_min_size(Vec2::new(176.0, h));
+                ui.set_max_width(176.0);
+                palette(ui, win);
+            },
+        );
+        let right = 262.0;
+        let w = (ui.available_width() - right - 8.0).max(320.0);
+        let (resp, painter) = ui.allocate_painter(Vec2::new(w, h), Sense::click_and_drag());
+        plan(ui, win, &resp, &painter);
+        ui.allocate_ui_with_layout(
+            Vec2::new(right, h),
+            egui::Layout::top_down(egui::Align::Min),
+            |ui| {
+                ui.set_min_size(Vec2::new(right, h));
+                ui.set_max_width(right);
+                inspector(ui, win);
+            },
+        );
+    });
+}
+
+/// What Generate would do, with the button that does it.
+fn preview_banner(ui: &mut egui::Ui, win: &mut SiteBuilder, acts: &mut Acts) {
+    let p = ui_palette();
     if let Some(pre) = win.preview.clone() {
         egui::Frame::new()
             .fill(p.info_wash)
@@ -163,31 +248,6 @@ pub(super) fn body(ui: &mut egui::Ui, win: &mut SiteBuilder, acts: &mut Acts) {
                 });
             });
     }
-    let h = (ui.available_height() - 4.0).max(280.0);
-    ui.horizontal_top(|ui| {
-        ui.allocate_ui_with_layout(
-            Vec2::new(176.0, h),
-            egui::Layout::top_down(egui::Align::Min),
-            |ui| {
-                ui.set_min_size(Vec2::new(176.0, h));
-                ui.set_max_width(176.0);
-                palette(ui, win);
-            },
-        );
-        let right = 262.0;
-        let w = (ui.available_width() - right - 8.0).max(320.0);
-        let (resp, painter) = ui.allocate_painter(Vec2::new(w, h), Sense::click_and_drag());
-        plan(ui, win, &resp, &painter);
-        ui.allocate_ui_with_layout(
-            Vec2::new(right, h),
-            egui::Layout::top_down(egui::Align::Min),
-            |ui| {
-                ui.set_min_size(Vec2::new(right, h));
-                ui.set_max_width(right);
-                inspector(ui, win);
-            },
-        );
-    });
 }
 
 fn palette(ui: &mut egui::Ui, win: &mut SiteBuilder) {
@@ -296,6 +356,7 @@ fn plan(ui: &mut egui::Ui, win: &mut SiteBuilder, resp: &egui::Response, painter
             );
         }
     }
+    let gesture = two_fingers(ui, win, resp);
     let map = Map {
         rect,
         zoom: win.zoom,
@@ -335,13 +396,27 @@ fn plan(ui: &mut egui::Ui, win: &mut SiteBuilder, resp: &egui::Response, painter
             ),
             egui::StrokeKind::Inside,
         );
-        painter.text(
-            r.left_top() + Vec2::new(6.0, 4.0),
-            Align2::LEFT_TOP,
-            format!("+{} {} ({})", a.code, a.name, area_kind_word(a.kind)),
+        // The label wraps inside its room and never runs over the neighbour.
+        let galley = painter.layout(
+            area_label(&a.code, &a.name, a.kind),
             FontId::proportional(12.0),
             p.text_secondary,
+            (r.width() - 12.0).max(24.0),
         );
+        painter.with_clip_rect(r.shrink(2.0)).galley(
+            r.left_top() + Vec2::new(6.0, 4.0),
+            galley,
+            p.text_secondary,
+        );
+    }
+    // Cable trays and pipe corridors, under the links.
+    for tray in win.plan.trays.values() {
+        let pts: Vec<Pos2> = tray
+            .points
+            .iter()
+            .map(|&(x, y)| map.to_screen(x, y))
+            .collect();
+        painter.add(egui::Shape::line(pts, Stroke::new(4.0, p.border_strong)));
     }
     // Remember where every port is, for links and hit tests.
     let mut spots: Vec<(PortRef, PortKind, Pos2)> = Vec::new();
@@ -353,7 +428,13 @@ fn plan(ui: &mut egui::Ui, win: &mut SiteBuilder, resp: &egui::Response, painter
     let at = |r: &PortRef| spots.iter().find(|s| &s.0 == r).map(|s| s.2);
     // Links under the machines.
     let mut link_hit: Option<novo_site::model::LinkId> = None;
-    let pointer = resp.hover_pos();
+    // A lifting finger takes the pointer away in the same frame as its
+    // release: the tap still has to find the port or machine under it.
+    let pointer = resp.hover_pos().or_else(|| {
+        resp.clicked()
+            .then(|| resp.interact_pointer_pos())
+            .flatten()
+    });
     for l in win.site.links.values() {
         let (Some(a), Some(b)) = (at(&l.from), at(&l.to)) else {
             continue;
@@ -448,7 +529,9 @@ fn plan(ui: &mut egui::Ui, win: &mut SiteBuilder, resp: &egui::Response, painter
             }
         });
     }
-    interact(ui, win, resp, &map, port_hit, body_hit, link_hit);
+    if !gesture {
+        interact(ui, win, resp, &map, port_hit, body_hit, link_hit);
+    }
     // Empty-plan hint.
     if win.site.instances.is_empty() && win.site.areas.is_empty() {
         painter.text(
@@ -459,6 +542,43 @@ fn plan(ui: &mut egui::Ui, win: &mut SiteBuilder, resp: &egui::Response, painter
             p.text_tertiary,
         );
     }
+}
+
+/// Two fingers pan and pinch the plan. True until the last finger lifts: no
+/// click or drag counts meanwhile, and a machine one finger had moved goes back.
+fn two_fingers(ui: &egui::Ui, win: &mut SiteBuilder, resp: &egui::Response) -> bool {
+    let (fingers, any) = ui.input(|i| (i.multi_touch(), i.any_touches()));
+    if let Some(t) = fingers
+        && resp.rect.contains(t.start_pos)
+        && ui.ctx().layer_id_at(t.start_pos) == Some(resp.layer_id)
+    {
+        win.two_fingers = true;
+        // The point under the old centre of the fingers ends up under the new one.
+        let map = Map {
+            rect: resp.rect,
+            zoom: win.zoom,
+            origin: win.origin,
+        };
+        let held = map.to_mm(t.center_pos - t.translation_delta);
+        win.zoom = (win.zoom * t.zoom_delta).clamp(0.005, 2.0);
+        win.origin = (
+            held.0 - f64::from((t.center_pos.x - resp.rect.left()) / win.zoom),
+            held.1 - f64::from((t.center_pos.y - resp.rect.top()) / win.zoom),
+        );
+    }
+    let gesture = win.two_fingers;
+    win.two_fingers &= any;
+    if gesture
+        && let Some((id, (x, y))) = win.drag_from.take()
+        && let Ok(i) = win.site.instance(id)
+    {
+        let mut placement = i.placement;
+        (placement.x_mm, placement.y_mm) = (x, y);
+        if win.site.move_instance(id, placement).is_ok() {
+            win.changed();
+        }
+    }
+    gesture
 }
 
 fn kind_link(k: PortKind) -> LinkKind {
@@ -533,10 +653,16 @@ fn interact(
             && let Some(id) = body_hit
         {
             win.sel = Sel::Instance(id);
+            win.drag_from = win
+                .site
+                .instance(id)
+                .ok()
+                .map(|i| (id, (i.placement.x_mm, i.placement.y_mm)));
             ui.memory_mut(|m| m.data.insert_temp(egui::Id::new("site_drag_inst"), true));
         }
     }
     if resp.drag_stopped() {
+        win.drag_from = None;
         // Snap a moved machine to the grid when the drag ends.
         if let Sel::Instance(id) = win.sel
             && ui.memory(|m| {
@@ -628,6 +754,8 @@ fn inspector(ui: &mut egui::Ui, win: &mut SiteBuilder) {
     let p = ui_palette();
     egui::ScrollArea::vertical()
         .id_salt("site_inspector")
+        // Always shown, so a cut-off column reads as one that scrolls.
+        .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysVisible)
         .show(ui, |ui| {
             walkthrough_panel(ui, win);
             ui.label(egui::RichText::new("Selection").strong());
@@ -709,6 +837,12 @@ fn instance_panel(ui: &mut egui::Ui, win: &mut SiteBuilder, id: novo_site::model
     };
     let mut name = inst.name.clone();
     let mut estop = inst.needs_estop;
+    let mut mains = inst.fed_by_mains;
+    let hands_on = inst
+        .snapshot
+        .ports
+        .iter()
+        .any(|q| q.kind == PortKind::PowerOut);
     let areas: Vec<(novo_site::model::AreaId, String)> = win
         .site
         .areas
@@ -752,6 +886,20 @@ fn instance_panel(ui: &mut egui::Ui, win: &mut SiteBuilder, id: novo_site::model
         && let Ok(i) = win.site.instance_mut(id)
     {
         i.needs_estop = estop;
+        changed = true;
+    }
+    if hands_on
+        && ui
+            .checkbox(&mut mains, "The site's mains comes in here")
+            .changed()
+    {
+        // A site has one point of connection: ticking it here unticks the others.
+        let ids: Vec<_> = win.site.instances.keys().copied().collect();
+        for other in ids {
+            if let Ok(i) = win.site.instance_mut(other) {
+                i.fed_by_mains = mains && other == id;
+            }
+        }
         changed = true;
     }
     ui.horizontal(|ui| {
@@ -884,5 +1032,146 @@ fn findings_panel(ui: &mut egui::Ui, win: &SiteBuilder) {
             ui.colored_label(col, f.code);
             ui.label(&f.message).on_hover_text(f.basis);
         });
+    }
+}
+
+#[cfg(test)]
+mod touch_tests {
+    use super::*;
+    use egui::{Event, TouchPhase};
+
+    fn finger(id: u64, phase: TouchPhase, x: f32, y: f32) -> Event {
+        Event::Touch {
+            device_id: egui::TouchDeviceId(1),
+            id: egui::TouchId(id),
+            phase,
+            pos: Pos2::new(x, y),
+            force: None,
+        }
+    }
+
+    fn frame(ctx: &egui::Context, win: &mut SiteBuilder, events: Vec<Event>) {
+        let input = egui::RawInput {
+            screen_rect: Some(Rect::from_min_size(Pos2::ZERO, Vec2::new(800.0, 600.0))),
+            events,
+            ..Default::default()
+        };
+        let mut out = ctx.run_ui(input, |ui| {
+            egui::CentralPanel::default()
+                .frame(egui::Frame::NONE)
+                .show(ui, |ui| {
+                    let (resp, painter) =
+                        ui.allocate_painter(ui.available_size(), Sense::click_and_drag());
+                    plan(ui, win, &resp, &painter);
+                });
+        });
+        out.textures_delta.clear();
+    }
+
+    #[test]
+    fn a_pinch_zooms_the_plan_about_its_centre() {
+        let ctx = egui::Context::default();
+        let mut win = SiteBuilder::new(novo_site::model::Site::new("T"), Default::default(), None);
+        frame(&ctx, &mut win, Vec::new());
+        let zoom = win.zoom;
+        let origin = win.origin;
+        let under_mid = |zoom: f32, origin: (f64, f64)| {
+            (
+                origin.0 + f64::from(400.0 / zoom),
+                origin.1 + f64::from(300.0 / zoom),
+            )
+        };
+        let held = under_mid(zoom, origin);
+        let pointer = Event::PointerMoved(Pos2::new(300.0, 300.0));
+        frame(
+            &ctx,
+            &mut win,
+            vec![finger(1, TouchPhase::Start, 300.0, 300.0), pointer],
+        );
+        frame(
+            &ctx,
+            &mut win,
+            vec![finger(2, TouchPhase::Start, 500.0, 300.0)],
+        );
+        frame(
+            &ctx,
+            &mut win,
+            vec![
+                finger(1, TouchPhase::Move, 200.0, 300.0),
+                finger(2, TouchPhase::Move, 600.0, 300.0),
+            ],
+        );
+        assert!((win.zoom / zoom - 2.0).abs() < 0.05, "{}", win.zoom / zoom);
+        let now = under_mid(win.zoom, win.origin);
+        assert!((now.0 - held.0).abs() < 50.0 && (now.1 - held.1).abs() < 50.0);
+    }
+
+    #[test]
+    fn a_second_finger_puts_a_dragged_machine_back() {
+        let ctx = egui::Context::default();
+        let mut win = SiteBuilder::new(novo_site::model::Site::new("T"), Default::default(), None);
+        let e = win.palette[0].clone();
+        let id = super::super::logic::place(&mut win.site, &e, 1000.0, 1000.0, GRID_MM).unwrap();
+        frame(&ctx, &mut win, Vec::new());
+        // One finger has dragged the machine two metres.
+        let mut moved = win.site.instances[&id].placement;
+        win.drag_from = Some((id, (moved.x_mm, moved.y_mm)));
+        let start = moved.x_mm;
+        moved.x_mm += 2000.0;
+        win.site.move_instance(id, moved).unwrap();
+        frame(
+            &ctx,
+            &mut win,
+            vec![
+                finger(1, TouchPhase::Start, 300.0, 300.0),
+                Event::PointerMoved(Pos2::new(300.0, 300.0)),
+            ],
+        );
+        frame(
+            &ctx,
+            &mut win,
+            vec![finger(2, TouchPhase::Start, 500.0, 300.0)],
+        );
+        assert_eq!(win.site.instances[&id].placement.x_mm, start);
+    }
+
+    #[test]
+    fn a_finger_tap_picks_a_machine() {
+        let ctx = egui::Context::default();
+        let mut win = SiteBuilder::new(novo_site::model::Site::new("T"), Default::default(), None);
+        let e = win.palette[0].clone();
+        let id = super::super::logic::place(&mut win.site, &e, 4000.0, 4000.0, GRID_MM).unwrap();
+        frame(&ctx, &mut win, Vec::new());
+        frame(&ctx, &mut win, Vec::new());
+        let mid = win.site.instances[&id].footprint();
+        let at = Pos2::new(
+            ((mid.x + mid.w / 2.0 - win.origin.0) as f32) * win.zoom,
+            ((mid.y + mid.h / 2.0 - win.origin.1) as f32) * win.zoom,
+        );
+        let button = |pressed| Event::PointerButton {
+            pos: at,
+            button: egui::PointerButton::Primary,
+            pressed,
+            modifiers: egui::Modifiers::NONE,
+        };
+        frame(
+            &ctx,
+            &mut win,
+            vec![
+                finger(1, TouchPhase::Start, at.x, at.y),
+                Event::PointerMoved(at),
+                button(true),
+            ],
+        );
+        frame(
+            &ctx,
+            &mut win,
+            vec![
+                finger(1, TouchPhase::End, at.x, at.y),
+                button(false),
+                Event::PointerGone,
+            ],
+        );
+        assert!(matches!(win.sel, Sel::Instance(picked) if picked == id));
     }
 }

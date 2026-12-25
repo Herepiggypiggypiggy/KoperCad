@@ -62,6 +62,8 @@ pub struct View3d {
     orbit_travel: f32,
     /// The current left drag started on the view cube.
     cube_drag: bool,
+    /// The current left drag is a finger's and turns the view.
+    finger_orbit: bool,
     /// The camera is in an axis view entered from the cube: the first orbit
     /// returns to perspective.
     auto_ortho: bool,
@@ -70,6 +72,8 @@ pub struct View3d {
     wheel_pending: f32,
     last_activity: f64,
     marquee_from: Option<Pos2>,
+    /// Two fingers touched the view and some finger is still down.
+    two_fingers: bool,
     /// Dragging a device, rail or duct moves it instead of drawing a marquee.
     pub drag_items: bool,
     /// The item under the press of the current left drag, and the plate point
@@ -106,11 +110,13 @@ impl View3d {
             orbited: false,
             orbit_travel: 0.0,
             cube_drag: false,
+            finger_orbit: false,
             auto_ortho: false,
             needs_fit: true,
             wheel_pending: 0.0,
             last_activity: f64::NEG_INFINITY,
             marquee_from: None,
+            two_fingers: false,
             drag_items: false,
             item_grab: None,
             alt_cycle: None,
@@ -157,5 +163,7 @@ mod key_tests;
 mod level_tests;
 #[cfg(test)]
 mod stats_tests;
+#[cfg(test)]
+mod touch_tests;
 #[cfg(test)]
 mod wheel_tests;

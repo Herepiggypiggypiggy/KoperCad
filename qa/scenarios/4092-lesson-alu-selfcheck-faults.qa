@@ -22,6 +22,8 @@ expect "The report"
 shot 03-report
 wait 90
 check_layout
+move 1316 188
+wait 20
 click_text "Next"
 wait 12
 note step 3 where to look
@@ -47,7 +49,7 @@ key Enter
 wait_s 5
 shot 05-defects-card
 check_layout
-scroll 1200 640 -220
+scroll 1200 640 -120
 wait 6
 shot 05b-defects-list
 click_text "" TextInput #1

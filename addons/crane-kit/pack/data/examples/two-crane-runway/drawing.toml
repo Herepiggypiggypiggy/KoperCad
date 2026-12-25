@@ -109,18 +109,16 @@ name = "C1.L3.1"
 at = [56.0, 134.0]
 
 [[element]]
-kind = "feed"
+kind = "junction"
 page = "1"
-id = "c1_s62"
-potential = "L1"
-at = [120.0, 40.0]
+id = "c1_jq1"
+at = [40.0, 88.0]
 
 [[element]]
-kind = "feed"
+kind = "junction"
 page = "1"
-id = "c1_s63"
-potential = "L2"
-at = [128.0, 40.0]
+id = "c1_jq2"
+at = [48.0, 98.0]
 
 [[element]]
 kind = "symbol"
@@ -2245,18 +2243,16 @@ name = "C2.L3.1"
 at = [56.0, 134.0]
 
 [[element]]
-kind = "feed"
+kind = "junction"
 page = "8"
-id = "c2_s62"
-potential = "L1"
-at = [120.0, 40.0]
+id = "c2_jq1"
+at = [40.0, 88.0]
 
 [[element]]
-kind = "feed"
+kind = "junction"
 page = "8"
-id = "c2_s63"
-potential = "L2"
-at = [128.0, 40.0]
+id = "c2_jq2"
+at = [48.0, 98.0]
 
 [[element]]
 kind = "symbol"

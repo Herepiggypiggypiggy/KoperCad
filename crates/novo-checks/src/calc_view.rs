@@ -20,6 +20,7 @@ use novo_core::{AnyId, DeviceId, Endpoint, Netlist, PotentialKind, Project, Symb
 use crate::Context;
 use crate::calc::Insulation;
 use crate::calc::cable::Method;
+use crate::calc::circuit::Status;
 use crate::calc::circuit::{
     CableData, CircuitDesign, CircuitReport, Device, evaluate, smallest_passing_section,
 };
@@ -33,10 +34,9 @@ use crate::calc::starter::{
 };
 use crate::calc::tables::TableSet;
 use crate::calc_checks::{
-    AMBIENT_C, BREAKING_CAPACITY_KA, GROUPED_CIRCUITS, LOAD_CURRENT_A, VOLTAGE_DROP_PCT,
-    device_number, installation_method_text, number, protected_wires, protective_section,
-    supply_max_ka, supply_source, supply_voltage, wire_insulation, wire_length, wire_number,
-    wire_section,
+    AMBIENT_C, GROUPED_CIRCUITS, LOAD_CURRENT_A, VOLTAGE_DROP_PCT, breaking_ka, device_number,
+    installation_method_text, number, protected_wires, protective_section, supply_max_ka,
+    supply_source, supply_voltage, wire_insulation, wire_length, wire_number, wire_section,
 };
 use crate::checks::protects_against_overload;
 use crate::standards::keys;
@@ -182,7 +182,7 @@ pub fn calc_sheet(
     let mut missing = Vec::new();
     if network.is_none() {
         missing.push(
-            "supply.short_circuit_ka, or supply.transformer_kva with supply.uk_percent".to_owned(),
+            "the supply's short-circuit current (kA), or the transformer's kVA and uk %".to_owned(),
         );
     }
     let supply = source.as_ref().and_then(|_| {
@@ -214,6 +214,7 @@ pub fn calc_sheet(
         ));
     }
     circuits.sort_by(|a, b| a.tag.cmp(&b.tag));
+    pass_backed_up(project, netlist, &mut circuits);
 
     let study = source
         .is_some()
@@ -239,6 +240,47 @@ pub fn calc_sheet(
         tables: tables.disclosure(),
         planning_values: !tables.fully_licensed(),
     }
+}
+
+/// A breaker too small on its own passes where the maker's back-up table covers it.
+fn pass_backed_up(project: &Project, netlist: &Netlist, circuits: &mut [CircuitEntry]) {
+    let mut covered = None;
+    for entry in circuits {
+        let Some(row) = entry.report.as_mut().and_then(|r| {
+            r.rows
+                .iter_mut()
+                .find(|r| r.title == "Breaking capacity" && r.status == Status::Fail)
+        }) else {
+            continue;
+        };
+        let covered =
+            covered.get_or_insert_with(|| crate::calc_checks::backed_up(project, netlist));
+        if let Some(by) = covered.get(&entry.device) {
+            row.status = Status::Pass;
+            row.text = format!("{}; backed up by {by} (maker's table)", row.text);
+        }
+    }
+}
+
+/// The wires behind a device as a reader finds them on the drawing: `wire 47 or 48 behind
+/// the device` (B7-41).
+fn wires_behind(project: &Project, wires: &BTreeSet<WireId>) -> String {
+    let numbers: BTreeSet<&str> = wires
+        .iter()
+        .filter_map(|w| project.wire(*w)?.number.as_deref())
+        .filter(|n| !n.is_empty())
+        .collect();
+    let mut numbers: Vec<&str> = numbers.into_iter().collect();
+    numbers.sort_by_key(|n| (n.parse::<u64>().unwrap_or(u64::MAX), *n));
+    let more = numbers.len().saturating_sub(6);
+    numbers.truncate(6);
+    let list = match numbers.split_last() {
+        None => return "a wire behind the device".to_owned(),
+        Some((last, [])) => (*last).to_owned(),
+        Some((last, rest)) if more == 0 => format!("{} or {last}", rest.join(", ")),
+        Some(_) => format!("{} or {more} more", numbers.join(", ")),
+    };
+    format!("wire {list} behind the device")
 }
 
 fn is_fuse(project: &Project, device: DeviceId, cx: &Context<'_>) -> bool {
@@ -271,10 +313,10 @@ fn circuit_entry(
     let mut missing = Vec::new();
     let rated = device_number(project, device, "rated_current_a").filter(|a| *a > 0.0);
     if rated.is_none() {
-        missing.push("rated_current_a on the device or its part".to_owned());
+        missing.push("rated current of the device or its part".to_owned());
     }
     if network.is_none() {
-        missing.push("supply (project electrical inputs)".to_owned());
+        missing.push("the supply (project electrical inputs)".to_owned());
     }
     let mut entry = CircuitEntry {
         device,
@@ -306,10 +348,13 @@ fn circuit_entry(
         missing.push("a wire on the load side of the device".to_owned());
     } else {
         if !any_section {
-            missing.push("cross-section on a wire behind the device".to_owned());
+            missing.push(format!(
+                "cross-section of {}",
+                wires_behind(project, &wires)
+            ));
         }
         if !any_length {
-            missing.push("length_m on a wire behind the device".to_owned());
+            missing.push(format!("length of {}", wires_behind(project, &wires)));
         }
     }
     let (Some(rated), Some(network)) = (rated, network) else {
@@ -324,12 +369,12 @@ fn circuit_entry(
         trip.and_then(McbCurve::from_trip)
             .map(|curve| Characteristic::Mcb { curve, in_a: rated })
     };
-    let icu = device_number(project, device, BREAKING_CAPACITY_KA);
+    let icu = breaking_ka(project, device);
     if icu.is_none() {
-        missing.push("breaking_capacity_ka on the device or its part".to_owned());
+        missing.push("breaking capacity (kA) of the device or its part".to_owned());
     }
     if characteristic.is_none() && trip.is_none() {
-        missing.push("trip_curve (B, C, D) on the device".to_owned());
+        missing.push("trip curve (B, C or D) of the device".to_owned());
     }
     let let_through = crate::calc_checks::device_let_through(project, device);
     let device_data = Device {
@@ -489,10 +534,10 @@ fn circuit_entry(
         }
     }
     if load_missing {
-        missing.push("load_current_a on the wire (the device rating is used instead)".to_owned());
+        missing.push("load current on the wire (the device rating is used instead)".to_owned());
     }
     if method_missing {
-        missing.push("installation_method on the wire (method C is assumed)".to_owned());
+        missing.push("installation method on the wire (method C is assumed)".to_owned());
     }
     let mut out = best.map_or(entry, |(_, _, e)| e);
     out.judged_wires = judged;
@@ -534,7 +579,7 @@ fn motor_starters(
             .filter(|a| *a > 0.0);
         let power = device_number(project, device, "power_kw").filter(|p| *p > 0.0);
         if current.is_none() && power.is_none() {
-            missing.push("rated_current_a (nameplate) or power_kw on the motor".to_owned());
+            missing.push("rated current (nameplate) or power of the motor".to_owned());
         }
         // The longest stated wire to the motor stands for the route.
         let mut route_wire = None;
@@ -558,7 +603,7 @@ fn motor_starters(
             }
         }
         if route_wire.is_none() {
-            missing.push("length_m on a wire to the motor".to_owned());
+            missing.push("length of a wire to the motor".to_owned());
         }
         if network.is_none() {
             missing.push("supply (project electrical inputs)".to_owned());
@@ -693,11 +738,8 @@ fn panel_entry(cx: &Context<'_>, netlist: &Netlist) -> PanelEntry {
         // rating: the order the Standards check and the Protection window use.
         let protector = matches!(kind, Kind::FuseHolder | Kind::CircuitBreaker)
             || (kind == Kind::MotorController && symbol.symbol.0.contains("/protection/"));
-        let rating = device_number(project, device, keys::SCCR_KA).or_else(|| {
-            protector
-                .then(|| device_number(project, device, BREAKING_CAPACITY_KA))
-                .flatten()
-        });
+        let rating = device_number(project, device, keys::SCCR_KA)
+            .or_else(|| protector.then(|| breaking_ka(project, device)).flatten());
         feeder.push(Component::new(&tag, kind, rating));
     }
     let components = feeder.len();

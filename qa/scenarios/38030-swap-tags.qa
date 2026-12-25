@@ -1,0 +1,37 @@
+@title Swap the tags of two devices from the right-click menu
+@area Schematic
+fresh
+wait 30
+click_text "New project"
+wait 30
+key q
+wait 12
+text relay coil
+wait 8
+key Enter
+wait 14
+click_sheet 60 60
+wait 14
+click_sheet 120 60
+wait 14
+key Escape
+wait 14
+shot 01-before
+key ctrl+a
+wait 10
+click_sheet 60 60 right
+wait 12
+shot 02-menu
+click_text "More"
+wait 12
+click_text "Swap tags"
+wait 20
+shot 03-after
+# The left coil, the one that was -K1, now reads -K2 in the Inspector.
+key Escape
+wait 10
+click_sheet 60 60
+wait 14
+shot 04-left-device
+expect "-K2"
+check_layout

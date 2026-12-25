@@ -10,7 +10,11 @@ click_text "The motor will not hold in"
 wait 40
 key shift+l
 wait 40
-click_text "PLC program…"
+key ctrl+k
+wait 4
+text "PLC program"
+wait 6
+key Enter
 wait 30
 shot 01-plc
 expect_scene "pinned ok"

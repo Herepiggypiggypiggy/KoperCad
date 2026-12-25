@@ -26,9 +26,6 @@ fn motor_2_follows_motor_1_so_page_down_reaches_it() {
 fn the_placed_macro_takes_the_next_free_tags() {
     let dir = tempfile::tempdir().unwrap();
     let mut d = Drive::new(&dir.path().join("untitled"));
-    d.app.wb.macro_windows.place = crate::app::macros::actions::PlaceWindow::new(Some(
-        novo_parts::MacroLibrary::new(dir.path().join("Macros"), "user"),
-    ));
     d.app.learn.reload();
     d.app.learn.use_progress_file(dir.path().join("learn.json"));
     d.app.learn.advance_after = std::time::Duration::ZERO;
