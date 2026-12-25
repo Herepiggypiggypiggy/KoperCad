@@ -1251,3 +1251,24 @@ fn the_junction_schedule_reports_pairs_and_terminals() {
         "{report}"
     );
 }
+
+#[test]
+fn the_loop_check_sheets_list_the_setpoint_test() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.frame();
+    let mut params = std::collections::BTreeMap::new();
+    params.insert(
+        "ranges".to_owned(),
+        json!([{"tag": "PT1", "low": 0, "high": 10, "unit": "bar"}]),
+    );
+    params.insert(
+        "setpoints".to_owned(),
+        json!([{"tag": "PT1", "limit": "HH", "value": 9, "trip": true}]),
+    );
+    d.app
+        .run_generator("generate.plc_loop_checks", &params, "Checks");
+    d.frame();
+    let report = d.app.wb.addons.sizing_report.clone().unwrap_or_default();
+    assert!(report.contains("HH trips at 9 bar"), "{report}");
+}

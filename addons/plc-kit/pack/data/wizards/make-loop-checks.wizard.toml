@@ -1,0 +1,54 @@
+format = 1
+
+[wizard]
+id = "make-loop-checks"
+title = "Loop check sheets"
+generator = "generate.plc_loop_checks"
+submit = "Make the sheets"
+help = "One sheet per instrument with the signals to apply, the raw and program values to expect, every setpoint and the wire break test."
+
+[[field]]
+id = "card"
+label = "Input card"
+kind = "choice"
+param = "card"
+section = "Card"
+default = "generic"
+options = [
+  { value = "generic", label = "Planning card (estimate)" },
+  { value = "siemens_ai8_hf", label = "Siemens AI 8xU/I HF 6ES7531-7NF00" },
+  { value = "siemens_ai8_rtd_tc", label = "Siemens AI 8xU/I/RTD/TC ST 6ES7531-7KF00" },
+]
+
+[[field]]
+id = "ranges"
+label = "Instruments"
+kind = "table"
+param = "ranges"
+min_rows = 1
+max_rows = 64
+section = "Instruments"
+help = "One row per instrument. Signal is ma or v."
+columns = [
+  { id = "tag", label = "Tag", kind = "text" },
+  { id = "low", label = "Low", kind = "number", min = -100000, max = 100000, default = 0 },
+  { id = "high", label = "High", kind = "number", min = -100000, max = 100000, default = 100 },
+  { id = "unit", label = "Unit", kind = "text" },
+  { id = "signal", label = "Signal", kind = "text" },
+]
+
+[[field]]
+id = "setpoints"
+label = "Setpoints"
+kind = "table"
+param = "setpoints"
+max_rows = 256
+section = "Setpoints"
+help = "Optional. Limit is LL, L, H or HH."
+columns = [
+  { id = "tag", label = "Tag", kind = "text" },
+  { id = "limit", label = "Limit", kind = "text" },
+  { id = "value", label = "Value", kind = "number", min = -100000, max = 100000, default = 0 },
+  { id = "delay_s", label = "Delay s", kind = "number", min = 0, max = 3600, default = 0 },
+  { id = "trip", label = "Trip", kind = "toggle" },
+]

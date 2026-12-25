@@ -14,6 +14,7 @@ mod inject;
 mod instruments;
 mod iolink;
 mod junction;
+mod loopcheck;
 mod output;
 mod scaling;
 mod setpoints;
@@ -33,6 +34,7 @@ pub use iolink::{IOLINK_MIN_V, IOLINK_SOURCE, IoLinkPort, PortResult, check_port
 pub use junction::{
     Allocation, CableFill, FieldDevice, FieldSignal, JunctionBox, JunctionPlan, JunctionResult,
 };
+pub use loopcheck::{CheckSheet, CheckStep, check_sheets, sheet_pages, sheets_report};
 pub use output::{
     OnStop, OutputCard, Position, Valve, ValveRow, valve_pages, valve_rows, valves_report,
 };
