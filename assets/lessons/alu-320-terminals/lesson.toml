@@ -54,10 +54,10 @@ id = "accepts"
 title = "Read the Accepts column"
 title_nl = "Lees de kolom Accepts"
 text = """
-Accepts shows the conductor range and, when the part states one, the tightening torque, for example a range in square millimetres and a range in newton metres. Hover a cell to see where the figures come from: the maker, a person who typed them, or an estimate. The feed-through terminals here are the Phoenix Contact UT 2,5 (3044076), with figures from the maker's data sheet: phoenixcontact.com/gb/products/3044076/pdf. Check the sheet of the part you fit.
+Accepts shows the conductor range and, if the part states one, the torque. Hover a cell to see where a figure comes from: the maker, a person or an estimate. The feed-through terminals are Phoenix Contact UT 2,5 (3044076), from the maker's sheet: phoenixcontact.com/gb/products/3044076/pdf. Check the sheet of the part you fit.
 """
 text_nl = """
-Accepts toont het bereik van de geleider en, als het onderdeel er een opgeeft, het aanhaalmoment, bijvoorbeeld een bereik in vierkante millimeters en een bereik in newtonmeters. Houd de muis boven een cel om te zien waar de cijfers vandaan komen: de fabrikant, iemand die ze typte, of een schatting. De doorgangsklemmen hier zijn de Phoenix Contact UT 2,5 (3044076), met cijfers uit het gegevensblad van de fabrikant: phoenixcontact.com/gb/products/3044076/pdf. Controleer het blad van het onderdeel dat je monteert.
+Accepts toont het bereik en, als het onderdeel dat opgeeft, het moment. Houd de muis boven een cel om te zien van wie een cijfer komt: de fabrikant, een persoon of een schatting. De doorgangsklemmen zijn Phoenix Contact UT 2,5 (3044076), uit het blad van de fabrikant: phoenixcontact.com/gb/products/3044076/pdf. Controleer het blad van jouw onderdeel.
 """
 how = ["Find the row N in the drawer and read its Accepts cell. Then pick the answer."]
 how_nl = ["Zoek in de lade de regel N en lees de cel Accepts. Kies daarna het antwoord."]
