@@ -7,8 +7,8 @@
 use std::collections::HashMap;
 
 use novo_core::{
-    CabinetPlacement, Command, Device, DeviceId, MountingPlate, Project, Rail as ModelRail, RailId,
-    RailKind, Result, Structure, StructureId, Tx, Value,
+    CabinetPlacement, Command, Device, DeviceId, DeviceTag, MountingPlate, Project,
+    Rail as ModelRail, RailId, RailKind, Result, Structure, StructureId, Tx, Value,
 };
 
 use crate::drill::{
@@ -1281,6 +1281,41 @@ pub fn surface_names(
             .collect(),
         None => vec![crate::surfaces::MAIN_PLATE.to_string()],
     }
+}
+
+/// The structure node of a panel. A panel is named by its location alone
+/// ([`Project::panels`]: `+GIR+MCC`), while the node may carry a plant and a
+/// function too (`=CRN+GIR+MCC`). Among the nodes at that location an
+/// enclosure wins, then the one with exactly `panel`'s tag, then one with a
+/// plate.
+/// Every lookup of a shown, picked or typed panel goes through here or
+/// [`panel_enclosure`].
+pub fn panel_structure<'a>(project: &'a Project, panel: &DeviceTag) -> Option<&'a Structure> {
+    project
+        .structures()
+        .filter(|s| !s.tag.location.is_empty() && s.tag.location == panel.location)
+        .min_by_key(|s| {
+            (
+                !s.enclosure,
+                s.tag != *panel,
+                s.plate.is_none(),
+                !s.tag.function.is_empty(),
+                s.tag.to_string(),
+            )
+        })
+}
+
+/// The panel a tag is in, named as [`Project::panels`] names it.
+pub fn panel_of(tag: &DeviceTag) -> DeviceTag {
+    DeviceTag {
+        location: tag.location.clone(),
+        ..Default::default()
+    }
+}
+
+/// The cabinet of a panel; `None` when the panel is not an enclosure (yet).
+pub fn panel_enclosure<'a>(project: &'a Project, panel: &DeviceTag) -> Option<&'a Structure> {
+    panel_structure(project, panel).filter(|s| s.enclosure)
 }
 
 pub fn enclosure_of(project: &Project, id: StructureId) -> Option<Enclosure> {
