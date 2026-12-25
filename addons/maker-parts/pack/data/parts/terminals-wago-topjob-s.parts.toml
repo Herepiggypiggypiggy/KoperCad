@@ -8,12 +8,12 @@ type_number = "2001-1201"
 description = "TOPJOB S 2001-1201 2-conductor feed-through terminal block, 1.5 mm2, gray"
 letter_codes = ["X"]
 keywords = ["terminal", "topjob s", "push-in", "feed-through"]
-data = { rated_cross_section_mm2 = 1.5, rated_current_a = 18, rated_voltage_v = 800 }
-sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "estimated", rated_voltage_v = "estimated", connection_data = "maker_datasheet" }
+data = { rated_cross_section_mm2 = 1.5}
+sources = { rated_cross_section_mm2 = "maker_datasheet", connection_data = "maker_datasheet" }
 dimensions = { width_mm = 4.2, height_mm = 48.5, depth_mm = 39.5 }
 dimensions_source = "maker_datasheet"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2001-1201: https://www.wago.com/global/rail-mount-terminal-blocks/2-conductor-through-terminal-block/p/2001-1201 The page gives a strip length of 9 to 11 mm; the lower value is stored. rated_current_a is estimated: general knowledge of the series rating, the product page text does not state it. rated_voltage_v is estimated: general knowledge of the series rating, the product page text does not state it. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2001-1201: https://www.wago.com/global/rail-mount-terminal-blocks/2-conductor-through-terminal-block/p/2001-1201 The page gives a strip length of 9 to 11 mm; the lower value is stored. No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "1"
@@ -32,10 +32,10 @@ type_number = "2001-1202"
 description = "TOPJOB S 2001-1202 2-conductor feed-through terminal block, 1.5 mm2, orange"
 letter_codes = ["X"]
 keywords = ["terminal", "topjob s", "push-in", "feed-through"]
-data = { rated_cross_section_mm2 = 1.5, rated_current_a = 18, rated_voltage_v = 800 }
-sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "estimated", rated_voltage_v = "estimated" }
+data = { rated_cross_section_mm2 = 1.5}
+sources = { rated_cross_section_mm2 = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2001-1202: https://www.wago.com/global/rail-mount-terminal-blocks/2-conductor-through-terminal-block/p/2001-1202 rated_current_a is estimated: general knowledge of the series rating, the product page text does not state it. rated_voltage_v is estimated: general knowledge of the series rating, the product page text does not state it. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2001-1202: https://www.wago.com/global/rail-mount-terminal-blocks/2-conductor-through-terminal-block/p/2001-1202 No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "WAGO"
@@ -44,12 +44,12 @@ type_number = "2001-1203"
 description = "TOPJOB S 2001-1203 2-conductor feed-through terminal block, 1.5 mm2, red"
 letter_codes = ["X"]
 keywords = ["terminal", "topjob s", "push-in", "feed-through"]
-data = { rated_cross_section_mm2 = 1.5, rated_current_a = 18, rated_voltage_v = 800 }
-sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "estimated", rated_voltage_v = "estimated", connection_data = "maker_datasheet" }
+data = { rated_cross_section_mm2 = 1.5}
+sources = { rated_cross_section_mm2 = "maker_datasheet", connection_data = "maker_datasheet" }
 dimensions = { width_mm = 4.2, height_mm = 48.5, depth_mm = 39.5 }
 dimensions_source = "maker_datasheet"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2001-1203: https://www.wago.com/global/rail-mount-terminal-blocks/2-conductor-through-terminal-block/p/2001-1203 The page gives a strip length of 9 to 11 mm; the lower value is stored. rated_current_a is estimated: general knowledge of the series rating, the product page text does not state it. rated_voltage_v is estimated: general knowledge of the series rating, the product page text does not state it. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2001-1203: https://www.wago.com/global/rail-mount-terminal-blocks/2-conductor-through-terminal-block/p/2001-1203 The page gives a strip length of 9 to 11 mm; the lower value is stored. No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "1"
@@ -68,12 +68,12 @@ type_number = "2001-1204"
 description = "TOPJOB S 2001-1204 2-conductor feed-through terminal block, 1.5 mm2, blue"
 letter_codes = ["X"]
 keywords = ["terminal", "topjob s", "push-in", "feed-through"]
-data = { rated_cross_section_mm2 = 1.5, rated_current_a = 18, rated_voltage_v = 800 }
-sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "estimated", rated_voltage_v = "estimated", connection_data = "maker_datasheet" }
+data = { rated_cross_section_mm2 = 1.5}
+sources = { rated_cross_section_mm2 = "maker_datasheet", connection_data = "maker_datasheet" }
 dimensions = { width_mm = 4.2, height_mm = 48.5, depth_mm = 39.5 }
 dimensions_source = "maker_datasheet"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2001-1204: https://www.wago.com/global/rail-mount-terminal-blocks/2-conductor-through-terminal-block/p/2001-1204 The page gives a strip length of 9 to 11 mm; the lower value is stored. rated_current_a is estimated: general knowledge of the series rating, the product page text does not state it. rated_voltage_v is estimated: general knowledge of the series rating, the product page text does not state it. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2001-1204: https://www.wago.com/global/rail-mount-terminal-blocks/2-conductor-through-terminal-block/p/2001-1204 The page gives a strip length of 9 to 11 mm; the lower value is stored. No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "1"
@@ -92,12 +92,12 @@ type_number = "2001-1205"
 description = "TOPJOB S 2001-1205 2-conductor feed-through terminal block, 1.5 mm2, black"
 letter_codes = ["X"]
 keywords = ["terminal", "topjob s", "push-in", "feed-through"]
-data = { rated_cross_section_mm2 = 1.5, rated_current_a = 18, rated_voltage_v = 800 }
-sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "estimated", rated_voltage_v = "estimated", connection_data = "maker_datasheet" }
+data = { rated_cross_section_mm2 = 1.5}
+sources = { rated_cross_section_mm2 = "maker_datasheet", connection_data = "maker_datasheet" }
 dimensions = { width_mm = 4.2, height_mm = 48.5, depth_mm = 39.5 }
 dimensions_source = "maker_datasheet"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2001-1205: https://www.wago.com/global/rail-mount-terminal-blocks/2-conductor-through-terminal-block/p/2001-1205 The page gives a strip length of 9 to 11 mm; the lower value is stored. rated_current_a is estimated: general knowledge of the series rating, the product page text does not state it. rated_voltage_v is estimated: general knowledge of the series rating, the product page text does not state it. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2001-1205: https://www.wago.com/global/rail-mount-terminal-blocks/2-conductor-through-terminal-block/p/2001-1205 The page gives a strip length of 9 to 11 mm; the lower value is stored. No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "1"
@@ -140,12 +140,12 @@ type_number = "2001-1301"
 description = "TOPJOB S 2001-1301 3-conductor feed-through terminal block, 1.5 mm2, gray"
 letter_codes = ["X"]
 keywords = ["terminal", "topjob s", "push-in", "feed-through"]
-data = { rated_cross_section_mm2 = 1.5, rated_current_a = 18, rated_voltage_v = 800 }
-sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "estimated", rated_voltage_v = "estimated", connection_data = "maker_datasheet" }
+data = { rated_cross_section_mm2 = 1.5}
+sources = { rated_cross_section_mm2 = "maker_datasheet", connection_data = "maker_datasheet" }
 dimensions = { width_mm = 4.2, height_mm = 59.2, depth_mm = 39.5 }
 dimensions_source = "maker_datasheet"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2001-1301: https://www.wago.com/global/rail-mount-terminal-blocks/3-conductor-through-terminal-block/p/2001-1301 The page gives a strip length of 9 to 11 mm; the lower value is stored. rated_current_a is estimated: general knowledge of the series rating, the product page text does not state it. rated_voltage_v is estimated: general knowledge of the series rating, the product page text does not state it. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2001-1301: https://www.wago.com/global/rail-mount-terminal-blocks/3-conductor-through-terminal-block/p/2001-1301 The page gives a strip length of 9 to 11 mm; the lower value is stored. No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "1"
@@ -169,10 +169,10 @@ type_number = "2001-1304"
 description = "TOPJOB S 2001-1304 3-conductor feed-through terminal block, 1.5 mm2, blue"
 letter_codes = ["X"]
 keywords = ["terminal", "topjob s", "push-in", "feed-through"]
-data = { rated_cross_section_mm2 = 1.5, rated_current_a = 18, rated_voltage_v = 800 }
-sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "estimated", rated_voltage_v = "estimated" }
+data = { rated_cross_section_mm2 = 1.5}
+sources = { rated_cross_section_mm2 = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2001-1304: https://www.wago.com/global/rail-mount-terminal-blocks/3-conductor-through-terminal-block/p/2001-1304 rated_current_a is estimated: general knowledge of the series rating, the product page text does not state it. rated_voltage_v is estimated: general knowledge of the series rating, the product page text does not state it. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2001-1304: https://www.wago.com/global/rail-mount-terminal-blocks/3-conductor-through-terminal-block/p/2001-1304 No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "WAGO"
@@ -210,12 +210,12 @@ type_number = "2001-1401"
 description = "TOPJOB S 2001-1401 4-conductor feed-through terminal block, 1.5 mm2, gray"
 letter_codes = ["X"]
 keywords = ["terminal", "topjob s", "push-in", "feed-through"]
-data = { rated_cross_section_mm2 = 1.5, rated_current_a = 18, rated_voltage_v = 800 }
-sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "estimated", rated_voltage_v = "estimated", connection_data = "maker_datasheet" }
+data = { rated_cross_section_mm2 = 1.5}
+sources = { rated_cross_section_mm2 = "maker_datasheet", connection_data = "maker_datasheet" }
 dimensions = { width_mm = 4.2, height_mm = 69.9, depth_mm = 39.5 }
 dimensions_source = "maker_datasheet"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2001-1401: https://www.wago.com/global/rail-mount-terminal-blocks/4-conductor-through-terminal-block/p/2001-1401 The page gives a strip length of 9 to 11 mm; the lower value is stored. rated_current_a is estimated: general knowledge of the series rating, the product page text does not state it. rated_voltage_v is estimated: general knowledge of the series rating, the product page text does not state it. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2001-1401: https://www.wago.com/global/rail-mount-terminal-blocks/4-conductor-through-terminal-block/p/2001-1401 The page gives a strip length of 9 to 11 mm; the lower value is stored. No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "1"
@@ -244,12 +244,12 @@ type_number = "2001-1404"
 description = "TOPJOB S 2001-1404 4-conductor feed-through terminal block, 1.5 mm2, blue"
 letter_codes = ["X"]
 keywords = ["terminal", "topjob s", "push-in", "feed-through"]
-data = { rated_cross_section_mm2 = 1.5, rated_current_a = 18, rated_voltage_v = 800 }
-sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "estimated", rated_voltage_v = "estimated", connection_data = "maker_datasheet" }
+data = { rated_cross_section_mm2 = 1.5}
+sources = { rated_cross_section_mm2 = "maker_datasheet", connection_data = "maker_datasheet" }
 dimensions = { width_mm = 4.2, height_mm = 69.9, depth_mm = 39.5 }
 dimensions_source = "maker_datasheet"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2001-1404: https://www.wago.com/global/rail-mount-terminal-blocks/4-conductor-through-terminal-block/p/2001-1404 The page gives a strip length of 9 to 11 mm; the lower value is stored. rated_current_a is estimated: general knowledge of the series rating, the product page text does not state it. rated_voltage_v is estimated: general knowledge of the series rating, the product page text does not state it. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2001-1404: https://www.wago.com/global/rail-mount-terminal-blocks/4-conductor-through-terminal-block/p/2001-1404 The page gives a strip length of 9 to 11 mm; the lower value is stored. No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "1"
@@ -312,12 +312,12 @@ type_number = "2002-1201"
 description = "TOPJOB S 2002-1201 2-conductor feed-through terminal block, 2.5 mm2, gray"
 letter_codes = ["X"]
 keywords = ["terminal", "topjob s", "push-in", "feed-through"]
-data = { rated_cross_section_mm2 = 2.5, rated_current_a = 24, rated_voltage_v = 800 }
-sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "estimated", rated_voltage_v = "estimated", connection_data = "maker_datasheet" }
+data = { rated_cross_section_mm2 = 2.5}
+sources = { rated_cross_section_mm2 = "maker_datasheet", connection_data = "maker_datasheet" }
 dimensions = { width_mm = 5.2, height_mm = 48.5, depth_mm = 39.5 }
 dimensions_source = "maker_datasheet"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2002-1201: https://www.wago.com/global/rail-mount-terminal-blocks/2-conductor-through-terminal-block/p/2002-1201 The page gives a strip length of 10 to 12 mm; the lower value is stored. rated_current_a is estimated: general knowledge of the series rating, the product page text does not state it. rated_voltage_v is estimated: general knowledge of the series rating, the product page text does not state it. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2002-1201: https://www.wago.com/global/rail-mount-terminal-blocks/2-conductor-through-terminal-block/p/2002-1201 The page gives a strip length of 10 to 12 mm; the lower value is stored. No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "1"
@@ -336,12 +336,12 @@ type_number = "2002-1202"
 description = "TOPJOB S 2002-1202 2-conductor feed-through terminal block, 2.5 mm2, orange"
 letter_codes = ["X"]
 keywords = ["terminal", "topjob s", "push-in", "feed-through"]
-data = { rated_cross_section_mm2 = 2.5, rated_current_a = 24, rated_voltage_v = 800 }
-sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "estimated", rated_voltage_v = "estimated", connection_data = "maker_datasheet" }
+data = { rated_cross_section_mm2 = 2.5}
+sources = { rated_cross_section_mm2 = "maker_datasheet", connection_data = "maker_datasheet" }
 dimensions = { width_mm = 5.2, height_mm = 48.5, depth_mm = 39.5 }
 dimensions_source = "maker_datasheet"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2002-1202: https://www.wago.com/global/rail-mount-terminal-blocks/2-conductor-through-terminal-block/p/2002-1202 The page gives a strip length of 10 to 12 mm; the lower value is stored. rated_current_a is estimated: general knowledge of the series rating, the product page text does not state it. rated_voltage_v is estimated: general knowledge of the series rating, the product page text does not state it. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2002-1202: https://www.wago.com/global/rail-mount-terminal-blocks/2-conductor-through-terminal-block/p/2002-1202 The page gives a strip length of 10 to 12 mm; the lower value is stored. No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "1"
@@ -360,12 +360,12 @@ type_number = "2002-1203"
 description = "TOPJOB S 2002-1203 2-conductor feed-through terminal block, 2.5 mm2, red"
 letter_codes = ["X"]
 keywords = ["terminal", "topjob s", "push-in", "feed-through"]
-data = { rated_cross_section_mm2 = 2.5, rated_current_a = 24, rated_voltage_v = 800 }
-sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "estimated", rated_voltage_v = "estimated", connection_data = "maker_datasheet" }
+data = { rated_cross_section_mm2 = 2.5}
+sources = { rated_cross_section_mm2 = "maker_datasheet", connection_data = "maker_datasheet" }
 dimensions = { width_mm = 5.2, height_mm = 48.5, depth_mm = 39.5 }
 dimensions_source = "maker_datasheet"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2002-1203: https://www.wago.com/global/rail-mount-terminal-blocks/2-conductor-through-terminal-block/p/2002-1203 The page gives a strip length of 10 to 12 mm; the lower value is stored. rated_current_a is estimated: general knowledge of the series rating, the product page text does not state it. rated_voltage_v is estimated: general knowledge of the series rating, the product page text does not state it. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2002-1203: https://www.wago.com/global/rail-mount-terminal-blocks/2-conductor-through-terminal-block/p/2002-1203 The page gives a strip length of 10 to 12 mm; the lower value is stored. No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "1"
@@ -384,12 +384,12 @@ type_number = "2002-1204"
 description = "TOPJOB S 2002-1204 2-conductor feed-through terminal block, 2.5 mm2, blue"
 letter_codes = ["X"]
 keywords = ["terminal", "topjob s", "push-in", "feed-through"]
-data = { rated_cross_section_mm2 = 2.5, rated_current_a = 24, rated_voltage_v = 800 }
-sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "estimated", rated_voltage_v = "estimated", connection_data = "maker_datasheet" }
+data = { rated_cross_section_mm2 = 2.5}
+sources = { rated_cross_section_mm2 = "maker_datasheet", connection_data = "maker_datasheet" }
 dimensions = { width_mm = 5.2, height_mm = 48.5, depth_mm = 39.5 }
 dimensions_source = "maker_datasheet"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2002-1204: https://www.wago.com/global/rail-mount-terminal-blocks/2-conductor-through-terminal-block/p/2002-1204 The page gives a strip length of 10 to 12 mm; the lower value is stored. rated_current_a is estimated: general knowledge of the series rating, the product page text does not state it. rated_voltage_v is estimated: general knowledge of the series rating, the product page text does not state it. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2002-1204: https://www.wago.com/global/rail-mount-terminal-blocks/2-conductor-through-terminal-block/p/2002-1204 The page gives a strip length of 10 to 12 mm; the lower value is stored. No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "1"
@@ -408,12 +408,12 @@ type_number = "2002-1205"
 description = "TOPJOB S 2002-1205 2-conductor feed-through terminal block, 2.5 mm2, black"
 letter_codes = ["X"]
 keywords = ["terminal", "topjob s", "push-in", "feed-through"]
-data = { rated_cross_section_mm2 = 2.5, rated_current_a = 24, rated_voltage_v = 800 }
-sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "estimated", rated_voltage_v = "estimated", connection_data = "maker_datasheet" }
+data = { rated_cross_section_mm2 = 2.5}
+sources = { rated_cross_section_mm2 = "maker_datasheet", connection_data = "maker_datasheet" }
 dimensions = { width_mm = 5.2, height_mm = 48.5, depth_mm = 39.5 }
 dimensions_source = "maker_datasheet"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2002-1205: https://www.wago.com/global/rail-mount-terminal-blocks/2-conductor-through-terminal-block/p/2002-1205 The page gives a strip length of 10 to 12 mm; the lower value is stored. rated_current_a is estimated: general knowledge of the series rating, the product page text does not state it. rated_voltage_v is estimated: general knowledge of the series rating, the product page text does not state it. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2002-1205: https://www.wago.com/global/rail-mount-terminal-blocks/2-conductor-through-terminal-block/p/2002-1205 The page gives a strip length of 10 to 12 mm; the lower value is stored. No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "1"
@@ -456,12 +456,12 @@ type_number = "2002-1301"
 description = "TOPJOB S 2002-1301 3-conductor feed-through terminal block, 2.5 mm2, gray"
 letter_codes = ["X"]
 keywords = ["terminal", "topjob s", "push-in", "feed-through"]
-data = { rated_cross_section_mm2 = 2.5, rated_current_a = 24, rated_voltage_v = 800 }
-sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "estimated", rated_voltage_v = "estimated", connection_data = "maker_datasheet" }
+data = { rated_cross_section_mm2 = 2.5}
+sources = { rated_cross_section_mm2 = "maker_datasheet", connection_data = "maker_datasheet" }
 dimensions = { width_mm = 5.2, height_mm = 59.2, depth_mm = 39.5 }
 dimensions_source = "maker_datasheet"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2002-1301: https://www.wago.com/global/rail-mount-terminal-blocks/3-conductor-through-terminal-block/p/2002-1301 The page gives a strip length of 10 to 12 mm; the lower value is stored. rated_current_a is estimated: general knowledge of the series rating, the product page text does not state it. rated_voltage_v is estimated: general knowledge of the series rating, the product page text does not state it. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2002-1301: https://www.wago.com/global/rail-mount-terminal-blocks/3-conductor-through-terminal-block/p/2002-1301 The page gives a strip length of 10 to 12 mm; the lower value is stored. No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "1"
@@ -485,12 +485,12 @@ type_number = "2002-1304"
 description = "TOPJOB S 2002-1304 3-conductor feed-through terminal block, 2.5 mm2, blue"
 letter_codes = ["X"]
 keywords = ["terminal", "topjob s", "push-in", "feed-through"]
-data = { rated_cross_section_mm2 = 2.5, rated_current_a = 24, rated_voltage_v = 800 }
-sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "estimated", rated_voltage_v = "estimated", connection_data = "maker_datasheet" }
+data = { rated_cross_section_mm2 = 2.5}
+sources = { rated_cross_section_mm2 = "maker_datasheet", connection_data = "maker_datasheet" }
 dimensions = { width_mm = 5.2, height_mm = 59.2, depth_mm = 39.5 }
 dimensions_source = "maker_datasheet"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2002-1304: https://www.wago.com/global/rail-mount-terminal-blocks/3-conductor-through-terminal-block/p/2002-1304 The page gives a strip length of 10 to 12 mm; the lower value is stored. rated_current_a is estimated: general knowledge of the series rating, the product page text does not state it. rated_voltage_v is estimated: general knowledge of the series rating, the product page text does not state it. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2002-1304: https://www.wago.com/global/rail-mount-terminal-blocks/3-conductor-through-terminal-block/p/2002-1304 The page gives a strip length of 10 to 12 mm; the lower value is stored. No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "1"
@@ -543,12 +543,12 @@ type_number = "2002-1401"
 description = "TOPJOB S 2002-1401 4-conductor feed-through terminal block, 2.5 mm2, gray"
 letter_codes = ["X"]
 keywords = ["terminal", "topjob s", "push-in", "feed-through"]
-data = { rated_cross_section_mm2 = 2.5, rated_current_a = 24, rated_voltage_v = 800 }
-sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "estimated", rated_voltage_v = "estimated", connection_data = "maker_datasheet" }
+data = { rated_cross_section_mm2 = 2.5}
+sources = { rated_cross_section_mm2 = "maker_datasheet", connection_data = "maker_datasheet" }
 dimensions = { width_mm = 5.2, height_mm = 69.9, depth_mm = 39.5 }
 dimensions_source = "maker_datasheet"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2002-1401: https://www.wago.com/global/rail-mount-terminal-blocks/4-conductor-through-terminal-block/p/2002-1401 The page gives a strip length of 10 to 12 mm; the lower value is stored. rated_current_a is estimated: general knowledge of the series rating, the product page text does not state it. rated_voltage_v is estimated: general knowledge of the series rating, the product page text does not state it. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2002-1401: https://www.wago.com/global/rail-mount-terminal-blocks/4-conductor-through-terminal-block/p/2002-1401 The page gives a strip length of 10 to 12 mm; the lower value is stored. No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "1"
@@ -577,12 +577,12 @@ type_number = "2002-1404"
 description = "TOPJOB S 2002-1404 4-conductor feed-through terminal block, 2.5 mm2, blue"
 letter_codes = ["X"]
 keywords = ["terminal", "topjob s", "push-in", "feed-through"]
-data = { rated_cross_section_mm2 = 2.5, rated_current_a = 24, rated_voltage_v = 800 }
-sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "estimated", rated_voltage_v = "estimated", connection_data = "maker_datasheet" }
+data = { rated_cross_section_mm2 = 2.5}
+sources = { rated_cross_section_mm2 = "maker_datasheet", connection_data = "maker_datasheet" }
 dimensions = { width_mm = 5.2, height_mm = 69.9, depth_mm = 39.5 }
 dimensions_source = "maker_datasheet"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2002-1404: https://www.wago.com/global/rail-mount-terminal-blocks/4-conductor-through-terminal-block/p/2002-1404 The page gives a strip length of 10 to 12 mm; the lower value is stored. rated_current_a is estimated: general knowledge of the series rating, the product page text does not state it. rated_voltage_v is estimated: general knowledge of the series rating, the product page text does not state it. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2002-1404: https://www.wago.com/global/rail-mount-terminal-blocks/4-conductor-through-terminal-block/p/2002-1404 The page gives a strip length of 10 to 12 mm; the lower value is stored. No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "1"
@@ -711,12 +711,12 @@ type_number = "2004-1201"
 description = "TOPJOB S 2004-1201 2-conductor feed-through terminal block, 4 mm2, gray"
 letter_codes = ["X"]
 keywords = ["terminal", "topjob s", "push-in", "feed-through"]
-data = { rated_cross_section_mm2 = 4, rated_current_a = 32, rated_voltage_v = 800 }
-sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "estimated", rated_voltage_v = "estimated", connection_data = "maker_datasheet" }
+data = { rated_cross_section_mm2 = 4}
+sources = { rated_cross_section_mm2 = "maker_datasheet", connection_data = "maker_datasheet" }
 dimensions = { width_mm = 6.2, height_mm = 52.3, depth_mm = 39.5 }
 dimensions_source = "maker_datasheet"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2004-1201: https://www.wago.com/global/rail-mount-terminal-blocks/2-conductor-through-terminal-block/p/2004-1201 The page gives a strip length of 11 to 13 mm; the lower value is stored. rated_current_a is estimated: general knowledge of the series rating, the product page text does not state it. rated_voltage_v is estimated: general knowledge of the series rating, the product page text does not state it. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2004-1201: https://www.wago.com/global/rail-mount-terminal-blocks/2-conductor-through-terminal-block/p/2004-1201 The page gives a strip length of 11 to 13 mm; the lower value is stored. No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "1"
@@ -735,12 +735,12 @@ type_number = "2004-1202"
 description = "TOPJOB S 2004-1202 2-conductor feed-through terminal block, 4 mm2, orange"
 letter_codes = ["X"]
 keywords = ["terminal", "topjob s", "push-in", "feed-through"]
-data = { rated_cross_section_mm2 = 4, rated_current_a = 32, rated_voltage_v = 800 }
-sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "estimated", rated_voltage_v = "estimated", connection_data = "maker_datasheet" }
+data = { rated_cross_section_mm2 = 4}
+sources = { rated_cross_section_mm2 = "maker_datasheet", connection_data = "maker_datasheet" }
 dimensions = { width_mm = 6.2, height_mm = 52.3, depth_mm = 39.5 }
 dimensions_source = "maker_datasheet"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2004-1202: https://www.wago.com/global/rail-mount-terminal-blocks/2-conductor-through-terminal-block/p/2004-1202 The page gives a strip length of 11 to 13 mm; the lower value is stored. rated_current_a is estimated: general knowledge of the series rating, the product page text does not state it. rated_voltage_v is estimated: general knowledge of the series rating, the product page text does not state it. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2004-1202: https://www.wago.com/global/rail-mount-terminal-blocks/2-conductor-through-terminal-block/p/2004-1202 The page gives a strip length of 11 to 13 mm; the lower value is stored. No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "1"
@@ -759,12 +759,12 @@ type_number = "2004-1203"
 description = "TOPJOB S 2004-1203 2-conductor feed-through terminal block, 4 mm2, red"
 letter_codes = ["X"]
 keywords = ["terminal", "topjob s", "push-in", "feed-through"]
-data = { rated_cross_section_mm2 = 4, rated_current_a = 32, rated_voltage_v = 800 }
-sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "estimated", rated_voltage_v = "estimated", connection_data = "maker_datasheet" }
+data = { rated_cross_section_mm2 = 4}
+sources = { rated_cross_section_mm2 = "maker_datasheet", connection_data = "maker_datasheet" }
 dimensions = { width_mm = 6.2, height_mm = 52.3, depth_mm = 39.5 }
 dimensions_source = "maker_datasheet"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2004-1203: https://www.wago.com/global/rail-mount-terminal-blocks/2-conductor-through-terminal-block/p/2004-1203 The page gives a strip length of 11 to 13 mm; the lower value is stored. rated_current_a is estimated: general knowledge of the series rating, the product page text does not state it. rated_voltage_v is estimated: general knowledge of the series rating, the product page text does not state it. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2004-1203: https://www.wago.com/global/rail-mount-terminal-blocks/2-conductor-through-terminal-block/p/2004-1203 The page gives a strip length of 11 to 13 mm; the lower value is stored. No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "1"
@@ -783,12 +783,12 @@ type_number = "2004-1204"
 description = "TOPJOB S 2004-1204 2-conductor feed-through terminal block, 4 mm2, blue"
 letter_codes = ["X"]
 keywords = ["terminal", "topjob s", "push-in", "feed-through"]
-data = { rated_cross_section_mm2 = 4, rated_current_a = 32, rated_voltage_v = 800 }
-sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "estimated", rated_voltage_v = "estimated", connection_data = "maker_datasheet" }
+data = { rated_cross_section_mm2 = 4}
+sources = { rated_cross_section_mm2 = "maker_datasheet", connection_data = "maker_datasheet" }
 dimensions = { width_mm = 6.2, height_mm = 52.3, depth_mm = 39.5 }
 dimensions_source = "maker_datasheet"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2004-1204: https://www.wago.com/global/rail-mount-terminal-blocks/2-conductor-through-terminal-block/p/2004-1204 The page gives a strip length of 11 to 13 mm; the lower value is stored. rated_current_a is estimated: general knowledge of the series rating, the product page text does not state it. rated_voltage_v is estimated: general knowledge of the series rating, the product page text does not state it. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2004-1204: https://www.wago.com/global/rail-mount-terminal-blocks/2-conductor-through-terminal-block/p/2004-1204 The page gives a strip length of 11 to 13 mm; the lower value is stored. No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "1"
@@ -807,12 +807,12 @@ type_number = "2004-1205"
 description = "TOPJOB S 2004-1205 2-conductor feed-through terminal block, 4 mm2, black"
 letter_codes = ["X"]
 keywords = ["terminal", "topjob s", "push-in", "feed-through"]
-data = { rated_cross_section_mm2 = 4, rated_current_a = 32, rated_voltage_v = 800 }
-sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "estimated", rated_voltage_v = "estimated", connection_data = "maker_datasheet" }
+data = { rated_cross_section_mm2 = 4}
+sources = { rated_cross_section_mm2 = "maker_datasheet", connection_data = "maker_datasheet" }
 dimensions = { width_mm = 6.2, height_mm = 52.3, depth_mm = 39.5 }
 dimensions_source = "maker_datasheet"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2004-1205: https://www.wago.com/global/rail-mount-terminal-blocks/2-conductor-through-terminal-block/p/2004-1205 The page gives a strip length of 11 to 13 mm; the lower value is stored. rated_current_a is estimated: general knowledge of the series rating, the product page text does not state it. rated_voltage_v is estimated: general knowledge of the series rating, the product page text does not state it. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2004-1205: https://www.wago.com/global/rail-mount-terminal-blocks/2-conductor-through-terminal-block/p/2004-1205 The page gives a strip length of 11 to 13 mm; the lower value is stored. No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "1"
@@ -855,12 +855,12 @@ type_number = "2004-1301"
 description = "TOPJOB S 2004-1301 3-conductor feed-through terminal block, 4 mm2, gray"
 letter_codes = ["X"]
 keywords = ["terminal", "topjob s", "push-in", "feed-through"]
-data = { rated_cross_section_mm2 = 4, rated_current_a = 32, rated_voltage_v = 800 }
-sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "estimated", rated_voltage_v = "estimated", connection_data = "maker_datasheet" }
+data = { rated_cross_section_mm2 = 4}
+sources = { rated_cross_section_mm2 = "maker_datasheet", connection_data = "maker_datasheet" }
 dimensions = { width_mm = 6.2, height_mm = 65.5, depth_mm = 39.5 }
 dimensions_source = "maker_datasheet"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2004-1301: https://www.wago.com/global/rail-mount-terminal-blocks/3-conductor-through-terminal-block/p/2004-1301 The page gives a strip length of 11 to 13 mm; the lower value is stored. rated_current_a is estimated: general knowledge of the series rating, the product page text does not state it. rated_voltage_v is estimated: general knowledge of the series rating, the product page text does not state it. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2004-1301: https://www.wago.com/global/rail-mount-terminal-blocks/3-conductor-through-terminal-block/p/2004-1301 The page gives a strip length of 11 to 13 mm; the lower value is stored. No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "1"
@@ -884,12 +884,12 @@ type_number = "2004-1304"
 description = "TOPJOB S 2004-1304 3-conductor feed-through terminal block, 4 mm2, blue"
 letter_codes = ["X"]
 keywords = ["terminal", "topjob s", "push-in", "feed-through"]
-data = { rated_cross_section_mm2 = 4, rated_current_a = 32, rated_voltage_v = 800 }
-sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "estimated", rated_voltage_v = "estimated", connection_data = "maker_datasheet" }
+data = { rated_cross_section_mm2 = 4}
+sources = { rated_cross_section_mm2 = "maker_datasheet", connection_data = "maker_datasheet" }
 dimensions = { width_mm = 6.2, height_mm = 65.5, depth_mm = 39.5 }
 dimensions_source = "maker_datasheet"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2004-1304: https://www.wago.com/global/rail-mount-terminal-blocks/3-conductor-through-terminal-block/p/2004-1304 The page gives a strip length of 11 to 13 mm; the lower value is stored. rated_current_a is estimated: general knowledge of the series rating, the product page text does not state it. rated_voltage_v is estimated: general knowledge of the series rating, the product page text does not state it. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2004-1304: https://www.wago.com/global/rail-mount-terminal-blocks/3-conductor-through-terminal-block/p/2004-1304 The page gives a strip length of 11 to 13 mm; the lower value is stored. No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "1"
@@ -942,12 +942,12 @@ type_number = "2004-1401"
 description = "TOPJOB S 2004-1401 4-conductor feed-through terminal block, 4 mm2, gray"
 letter_codes = ["X"]
 keywords = ["terminal", "topjob s", "push-in", "feed-through"]
-data = { rated_cross_section_mm2 = 4, rated_current_a = 32, rated_voltage_v = 800 }
-sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "estimated", rated_voltage_v = "estimated", connection_data = "maker_datasheet" }
+data = { rated_cross_section_mm2 = 4}
+sources = { rated_cross_section_mm2 = "maker_datasheet", connection_data = "maker_datasheet" }
 dimensions = { width_mm = 6.2, height_mm = 78.7, depth_mm = 39.5 }
 dimensions_source = "maker_datasheet"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2004-1401: https://www.wago.com/global/rail-mount-terminal-blocks/4-conductor-through-terminal-block/p/2004-1401 The page gives a strip length of 11 to 13 mm; the lower value is stored. rated_current_a is estimated: general knowledge of the series rating, the product page text does not state it. rated_voltage_v is estimated: general knowledge of the series rating, the product page text does not state it. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2004-1401: https://www.wago.com/global/rail-mount-terminal-blocks/4-conductor-through-terminal-block/p/2004-1401 The page gives a strip length of 11 to 13 mm; the lower value is stored. No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "1"
@@ -976,12 +976,12 @@ type_number = "2004-1404"
 description = "TOPJOB S 2004-1404 4-conductor feed-through terminal block, 4 mm2, blue"
 letter_codes = ["X"]
 keywords = ["terminal", "topjob s", "push-in", "feed-through"]
-data = { rated_cross_section_mm2 = 4, rated_current_a = 32, rated_voltage_v = 800 }
-sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "estimated", rated_voltage_v = "estimated", connection_data = "maker_datasheet" }
+data = { rated_cross_section_mm2 = 4}
+sources = { rated_cross_section_mm2 = "maker_datasheet", connection_data = "maker_datasheet" }
 dimensions = { width_mm = 6.2, height_mm = 78.7, depth_mm = 39.5 }
 dimensions_source = "maker_datasheet"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2004-1404: https://www.wago.com/global/rail-mount-terminal-blocks/4-conductor-through-terminal-block/p/2004-1404 The page gives a strip length of 11 to 13 mm; the lower value is stored. rated_current_a is estimated: general knowledge of the series rating, the product page text does not state it. rated_voltage_v is estimated: general knowledge of the series rating, the product page text does not state it. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2004-1404: https://www.wago.com/global/rail-mount-terminal-blocks/4-conductor-through-terminal-block/p/2004-1404 The page gives a strip length of 11 to 13 mm; the lower value is stored. No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "1"
@@ -1116,12 +1116,12 @@ type_number = "2006-1201"
 description = "TOPJOB S 2006-1201 2-conductor feed-through terminal block, 6 mm2, gray"
 letter_codes = ["X"]
 keywords = ["terminal", "topjob s", "push-in", "feed-through"]
-data = { rated_cross_section_mm2 = 6, rated_current_a = 41, rated_voltage_v = 800 }
-sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "estimated", rated_voltage_v = "estimated", connection_data = "maker_datasheet" }
+data = { rated_cross_section_mm2 = 6}
+sources = { rated_cross_section_mm2 = "maker_datasheet", connection_data = "maker_datasheet" }
 dimensions = { width_mm = 7.5, height_mm = 57.4, depth_mm = 39.5 }
 dimensions_source = "maker_datasheet"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2006-1201: https://www.wago.com/global/rail-mount-terminal-blocks/2-conductor-through-terminal-block/p/2006-1201 The page gives a strip length of 13 to 15 mm; the lower value is stored. rated_current_a is estimated: general knowledge of the series rating, the product page text does not state it. rated_voltage_v is estimated: general knowledge of the series rating, the product page text does not state it. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2006-1201: https://www.wago.com/global/rail-mount-terminal-blocks/2-conductor-through-terminal-block/p/2006-1201 The page gives a strip length of 13 to 15 mm; the lower value is stored. No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "1"
@@ -1140,12 +1140,12 @@ type_number = "2006-1202"
 description = "TOPJOB S 2006-1202 2-conductor feed-through terminal block, 6 mm2, orange"
 letter_codes = ["X"]
 keywords = ["terminal", "topjob s", "push-in", "feed-through"]
-data = { rated_cross_section_mm2 = 6, rated_current_a = 41, rated_voltage_v = 800 }
-sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "estimated", rated_voltage_v = "estimated", connection_data = "maker_datasheet" }
+data = { rated_cross_section_mm2 = 6}
+sources = { rated_cross_section_mm2 = "maker_datasheet", connection_data = "maker_datasheet" }
 dimensions = { width_mm = 7.5, height_mm = 57.4, depth_mm = 39.5 }
 dimensions_source = "maker_datasheet"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2006-1202: https://www.wago.com/global/rail-mount-terminal-blocks/2-conductor-through-terminal-block/p/2006-1202 The page gives a strip length of 13 to 15 mm; the lower value is stored. rated_current_a is estimated: general knowledge of the series rating, the product page text does not state it. rated_voltage_v is estimated: general knowledge of the series rating, the product page text does not state it. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2006-1202: https://www.wago.com/global/rail-mount-terminal-blocks/2-conductor-through-terminal-block/p/2006-1202 The page gives a strip length of 13 to 15 mm; the lower value is stored. No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "1"
@@ -1164,12 +1164,12 @@ type_number = "2006-1203"
 description = "TOPJOB S 2006-1203 2-conductor feed-through terminal block, 6 mm2, red"
 letter_codes = ["X"]
 keywords = ["terminal", "topjob s", "push-in", "feed-through"]
-data = { rated_cross_section_mm2 = 6, rated_current_a = 41, rated_voltage_v = 800 }
-sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "estimated", rated_voltage_v = "estimated", connection_data = "maker_datasheet" }
+data = { rated_cross_section_mm2 = 6}
+sources = { rated_cross_section_mm2 = "maker_datasheet", connection_data = "maker_datasheet" }
 dimensions = { width_mm = 7.5, height_mm = 57.4, depth_mm = 39.5 }
 dimensions_source = "maker_datasheet"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2006-1203: https://www.wago.com/global/rail-mount-terminal-blocks/2-conductor-through-terminal-block/p/2006-1203 The page gives a strip length of 13 to 15 mm; the lower value is stored. rated_current_a is estimated: general knowledge of the series rating, the product page text does not state it. rated_voltage_v is estimated: general knowledge of the series rating, the product page text does not state it. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2006-1203: https://www.wago.com/global/rail-mount-terminal-blocks/2-conductor-through-terminal-block/p/2006-1203 The page gives a strip length of 13 to 15 mm; the lower value is stored. No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "1"
@@ -1188,12 +1188,12 @@ type_number = "2006-1204"
 description = "TOPJOB S 2006-1204 2-conductor feed-through terminal block, 6 mm2, blue"
 letter_codes = ["X"]
 keywords = ["terminal", "topjob s", "push-in", "feed-through"]
-data = { rated_cross_section_mm2 = 6, rated_current_a = 41, rated_voltage_v = 800 }
-sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "estimated", rated_voltage_v = "estimated", connection_data = "maker_datasheet" }
+data = { rated_cross_section_mm2 = 6}
+sources = { rated_cross_section_mm2 = "maker_datasheet", connection_data = "maker_datasheet" }
 dimensions = { width_mm = 7.5, height_mm = 57.4, depth_mm = 39.5 }
 dimensions_source = "maker_datasheet"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2006-1204: https://www.wago.com/global/rail-mount-terminal-blocks/2-conductor-through-terminal-block/p/2006-1204 The page gives a strip length of 13 to 15 mm; the lower value is stored. rated_current_a is estimated: general knowledge of the series rating, the product page text does not state it. rated_voltage_v is estimated: general knowledge of the series rating, the product page text does not state it. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2006-1204: https://www.wago.com/global/rail-mount-terminal-blocks/2-conductor-through-terminal-block/p/2006-1204 The page gives a strip length of 13 to 15 mm; the lower value is stored. No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "1"
@@ -1212,12 +1212,12 @@ type_number = "2006-1205"
 description = "TOPJOB S 2006-1205 2-conductor feed-through terminal block, 6 mm2, black"
 letter_codes = ["X"]
 keywords = ["terminal", "topjob s", "push-in", "feed-through"]
-data = { rated_cross_section_mm2 = 6, rated_current_a = 41, rated_voltage_v = 800 }
-sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "estimated", rated_voltage_v = "estimated", connection_data = "maker_datasheet" }
+data = { rated_cross_section_mm2 = 6}
+sources = { rated_cross_section_mm2 = "maker_datasheet", connection_data = "maker_datasheet" }
 dimensions = { width_mm = 7.5, height_mm = 57.4, depth_mm = 39.5 }
 dimensions_source = "maker_datasheet"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2006-1205: https://www.wago.com/global/rail-mount-terminal-blocks/2-conductor-through-terminal-block/p/2006-1205 The page gives a strip length of 13 to 15 mm; the lower value is stored. rated_current_a is estimated: general knowledge of the series rating, the product page text does not state it. rated_voltage_v is estimated: general knowledge of the series rating, the product page text does not state it. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2006-1205: https://www.wago.com/global/rail-mount-terminal-blocks/2-conductor-through-terminal-block/p/2006-1205 The page gives a strip length of 13 to 15 mm; the lower value is stored. No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "1"
@@ -1260,12 +1260,12 @@ type_number = "2006-1301"
 description = "TOPJOB S 2006-1301 3-conductor feed-through terminal block, 6 mm2, gray"
 letter_codes = ["X"]
 keywords = ["terminal", "topjob s", "push-in", "feed-through"]
-data = { rated_cross_section_mm2 = 6, rated_current_a = 41, rated_voltage_v = 800 }
-sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "estimated", rated_voltage_v = "estimated", connection_data = "maker_datasheet" }
+data = { rated_cross_section_mm2 = 6}
+sources = { rated_cross_section_mm2 = "maker_datasheet", connection_data = "maker_datasheet" }
 dimensions = { width_mm = 7.5, height_mm = 73.3, depth_mm = 39.5 }
 dimensions_source = "maker_datasheet"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2006-1301: https://www.wago.com/global/rail-mount-terminal-blocks/3-conductor-through-terminal-block/p/2006-1301 The page gives a strip length of 13 to 15 mm; the lower value is stored. rated_current_a is estimated: general knowledge of the series rating, the product page text does not state it. rated_voltage_v is estimated: general knowledge of the series rating, the product page text does not state it. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2006-1301: https://www.wago.com/global/rail-mount-terminal-blocks/3-conductor-through-terminal-block/p/2006-1301 The page gives a strip length of 13 to 15 mm; the lower value is stored. No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "1"
@@ -1289,12 +1289,12 @@ type_number = "2006-1304"
 description = "TOPJOB S 2006-1304 3-conductor feed-through terminal block, 6 mm2, blue"
 letter_codes = ["X"]
 keywords = ["terminal", "topjob s", "push-in", "feed-through"]
-data = { rated_cross_section_mm2 = 6, rated_current_a = 41, rated_voltage_v = 800 }
-sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "estimated", rated_voltage_v = "estimated", connection_data = "maker_datasheet" }
+data = { rated_cross_section_mm2 = 6}
+sources = { rated_cross_section_mm2 = "maker_datasheet", connection_data = "maker_datasheet" }
 dimensions = { width_mm = 7.5, height_mm = 73.3, depth_mm = 39.5 }
 dimensions_source = "maker_datasheet"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2006-1304: https://www.wago.com/global/rail-mount-terminal-blocks/3-conductor-through-terminal-block/p/2006-1304 The page gives a strip length of 13 to 15 mm; the lower value is stored. rated_current_a is estimated: general knowledge of the series rating, the product page text does not state it. rated_voltage_v is estimated: general knowledge of the series rating, the product page text does not state it. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2006-1304: https://www.wago.com/global/rail-mount-terminal-blocks/3-conductor-through-terminal-block/p/2006-1304 The page gives a strip length of 13 to 15 mm; the lower value is stored. No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "1"
@@ -1347,12 +1347,12 @@ type_number = "2006-1401"
 description = "TOPJOB S 2006-1401 4-conductor feed-through terminal block, 6 mm2, gray"
 letter_codes = ["X"]
 keywords = ["terminal", "topjob s", "push-in", "feed-through"]
-data = { rated_cross_section_mm2 = 6, rated_current_a = 41, rated_voltage_v = 800 }
-sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "estimated", rated_voltage_v = "estimated", connection_data = "maker_datasheet" }
+data = { rated_cross_section_mm2 = 6}
+sources = { rated_cross_section_mm2 = "maker_datasheet", connection_data = "maker_datasheet" }
 dimensions = { width_mm = 7.5, height_mm = 89.3, depth_mm = 39.5 }
 dimensions_source = "maker_datasheet"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2006-1401: https://www.wago.com/global/rail-mount-terminal-blocks/4-conductor-through-terminal-block/p/2006-1401 The page gives a strip length of 13 to 15 mm; the lower value is stored. rated_current_a is estimated: general knowledge of the series rating, the product page text does not state it. rated_voltage_v is estimated: general knowledge of the series rating, the product page text does not state it. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2006-1401: https://www.wago.com/global/rail-mount-terminal-blocks/4-conductor-through-terminal-block/p/2006-1401 The page gives a strip length of 13 to 15 mm; the lower value is stored. No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "1"
@@ -1381,12 +1381,12 @@ type_number = "2006-1404"
 description = "TOPJOB S 2006-1404 4-conductor feed-through terminal block, 6 mm2, blue"
 letter_codes = ["X"]
 keywords = ["terminal", "topjob s", "push-in", "feed-through"]
-data = { rated_cross_section_mm2 = 6, rated_current_a = 41, rated_voltage_v = 800 }
-sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "estimated", rated_voltage_v = "estimated", connection_data = "maker_datasheet" }
+data = { rated_cross_section_mm2 = 6}
+sources = { rated_cross_section_mm2 = "maker_datasheet", connection_data = "maker_datasheet" }
 dimensions = { width_mm = 7.5, height_mm = 89.3, depth_mm = 39.5 }
 dimensions_source = "maker_datasheet"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2006-1404: https://www.wago.com/global/rail-mount-terminal-blocks/4-conductor-through-terminal-block/p/2006-1404 The page gives a strip length of 13 to 15 mm; the lower value is stored. rated_current_a is estimated: general knowledge of the series rating, the product page text does not state it. rated_voltage_v is estimated: general knowledge of the series rating, the product page text does not state it. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2006-1404: https://www.wago.com/global/rail-mount-terminal-blocks/4-conductor-through-terminal-block/p/2006-1404 The page gives a strip length of 13 to 15 mm; the lower value is stored. No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "1"
@@ -1515,12 +1515,12 @@ type_number = "2010-1201"
 description = "TOPJOB S 2010-1201 2-conductor feed-through terminal block, 10 mm2, gray"
 letter_codes = ["X"]
 keywords = ["terminal", "topjob s", "push-in", "feed-through"]
-data = { rated_cross_section_mm2 = 10, rated_current_a = 57, rated_voltage_v = 800 }
-sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "estimated", rated_voltage_v = "estimated", connection_data = "maker_datasheet" }
+data = { rated_cross_section_mm2 = 10}
+sources = { rated_cross_section_mm2 = "maker_datasheet", connection_data = "maker_datasheet" }
 dimensions = { width_mm = 10.0, height_mm = 67.8, depth_mm = 43.5 }
 dimensions_source = "maker_datasheet"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2010-1201: https://www.wago.com/global/rail-mount-terminal-blocks/2-conductor-through-terminal-block/p/2010-1201 The page gives a strip length of 17 to 19 mm; the lower value is stored. rated_current_a is estimated: general knowledge of the series rating, the product page text does not state it. rated_voltage_v is estimated: general knowledge of the series rating, the product page text does not state it. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2010-1201: https://www.wago.com/global/rail-mount-terminal-blocks/2-conductor-through-terminal-block/p/2010-1201 The page gives a strip length of 17 to 19 mm; the lower value is stored. No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "1"
@@ -1539,12 +1539,12 @@ type_number = "2010-1202"
 description = "TOPJOB S 2010-1202 2-conductor feed-through terminal block, 10 mm2, orange"
 letter_codes = ["X"]
 keywords = ["terminal", "topjob s", "push-in", "feed-through"]
-data = { rated_cross_section_mm2 = 10, rated_current_a = 57, rated_voltage_v = 800 }
-sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "estimated", rated_voltage_v = "estimated", connection_data = "maker_datasheet" }
+data = { rated_cross_section_mm2 = 10}
+sources = { rated_cross_section_mm2 = "maker_datasheet", connection_data = "maker_datasheet" }
 dimensions = { width_mm = 10.0, height_mm = 67.8, depth_mm = 43.5 }
 dimensions_source = "maker_datasheet"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2010-1202: https://www.wago.com/global/rail-mount-terminal-blocks/2-conductor-through-terminal-block/p/2010-1202 The page gives a strip length of 17 to 19 mm; the lower value is stored. rated_current_a is estimated: general knowledge of the series rating, the product page text does not state it. rated_voltage_v is estimated: general knowledge of the series rating, the product page text does not state it. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2010-1202: https://www.wago.com/global/rail-mount-terminal-blocks/2-conductor-through-terminal-block/p/2010-1202 The page gives a strip length of 17 to 19 mm; the lower value is stored. No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "1"
@@ -1563,12 +1563,12 @@ type_number = "2010-1203"
 description = "TOPJOB S 2010-1203 2-conductor feed-through terminal block, 10 mm2, red"
 letter_codes = ["X"]
 keywords = ["terminal", "topjob s", "push-in", "feed-through"]
-data = { rated_cross_section_mm2 = 10, rated_current_a = 57, rated_voltage_v = 800 }
-sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "estimated", rated_voltage_v = "estimated", connection_data = "maker_datasheet" }
+data = { rated_cross_section_mm2 = 10}
+sources = { rated_cross_section_mm2 = "maker_datasheet", connection_data = "maker_datasheet" }
 dimensions = { width_mm = 10.0, height_mm = 67.8, depth_mm = 43.5 }
 dimensions_source = "maker_datasheet"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2010-1203: https://www.wago.com/global/rail-mount-terminal-blocks/2-conductor-through-terminal-block/p/2010-1203 The page gives a strip length of 17 to 19 mm; the lower value is stored. rated_current_a is estimated: general knowledge of the series rating, the product page text does not state it. rated_voltage_v is estimated: general knowledge of the series rating, the product page text does not state it. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2010-1203: https://www.wago.com/global/rail-mount-terminal-blocks/2-conductor-through-terminal-block/p/2010-1203 The page gives a strip length of 17 to 19 mm; the lower value is stored. No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "1"
@@ -1587,12 +1587,12 @@ type_number = "2010-1204"
 description = "TOPJOB S 2010-1204 2-conductor feed-through terminal block, 10 mm2, blue"
 letter_codes = ["X"]
 keywords = ["terminal", "topjob s", "push-in", "feed-through"]
-data = { rated_cross_section_mm2 = 10, rated_current_a = 57, rated_voltage_v = 800 }
-sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "estimated", rated_voltage_v = "estimated", connection_data = "maker_datasheet" }
+data = { rated_cross_section_mm2 = 10}
+sources = { rated_cross_section_mm2 = "maker_datasheet", connection_data = "maker_datasheet" }
 dimensions = { width_mm = 10.0, height_mm = 67.8, depth_mm = 43.5 }
 dimensions_source = "maker_datasheet"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2010-1204: https://www.wago.com/global/rail-mount-terminal-blocks/2-conductor-through-terminal-block/p/2010-1204 The page gives a strip length of 17 to 19 mm; the lower value is stored. rated_current_a is estimated: general knowledge of the series rating, the product page text does not state it. rated_voltage_v is estimated: general knowledge of the series rating, the product page text does not state it. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2010-1204: https://www.wago.com/global/rail-mount-terminal-blocks/2-conductor-through-terminal-block/p/2010-1204 The page gives a strip length of 17 to 19 mm; the lower value is stored. No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "1"
@@ -1611,12 +1611,12 @@ type_number = "2010-1205"
 description = "TOPJOB S 2010-1205 2-conductor feed-through terminal block, 10 mm2, black"
 letter_codes = ["X"]
 keywords = ["terminal", "topjob s", "push-in", "feed-through"]
-data = { rated_cross_section_mm2 = 10, rated_current_a = 57, rated_voltage_v = 800 }
-sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "estimated", rated_voltage_v = "estimated", connection_data = "maker_datasheet" }
+data = { rated_cross_section_mm2 = 10}
+sources = { rated_cross_section_mm2 = "maker_datasheet", connection_data = "maker_datasheet" }
 dimensions = { width_mm = 10.0, height_mm = 67.8, depth_mm = 43.5 }
 dimensions_source = "maker_datasheet"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2010-1205: https://www.wago.com/global/rail-mount-terminal-blocks/2-conductor-through-terminal-block/p/2010-1205 The page gives a strip length of 17 to 19 mm; the lower value is stored. rated_current_a is estimated: general knowledge of the series rating, the product page text does not state it. rated_voltage_v is estimated: general knowledge of the series rating, the product page text does not state it. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2010-1205: https://www.wago.com/global/rail-mount-terminal-blocks/2-conductor-through-terminal-block/p/2010-1205 The page gives a strip length of 17 to 19 mm; the lower value is stored. No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "1"
@@ -1659,12 +1659,12 @@ type_number = "2010-1301"
 description = "TOPJOB S 2010-1301 3-conductor feed-through terminal block, 10 mm2, gray"
 letter_codes = ["X"]
 keywords = ["terminal", "topjob s", "push-in", "feed-through"]
-data = { rated_cross_section_mm2 = 10, rated_current_a = 57, rated_voltage_v = 800 }
-sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "estimated", rated_voltage_v = "estimated", connection_data = "maker_datasheet" }
+data = { rated_cross_section_mm2 = 10}
+sources = { rated_cross_section_mm2 = "maker_datasheet", connection_data = "maker_datasheet" }
 dimensions = { width_mm = 10.0, height_mm = 89.0, depth_mm = 43.5 }
 dimensions_source = "maker_datasheet"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2010-1301: https://www.wago.com/global/rail-mount-terminal-blocks/3-conductor-through-terminal-block/p/2010-1301 The page gives a strip length of 17 to 19 mm; the lower value is stored. rated_current_a is estimated: general knowledge of the series rating, the product page text does not state it. rated_voltage_v is estimated: general knowledge of the series rating, the product page text does not state it. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2010-1301: https://www.wago.com/global/rail-mount-terminal-blocks/3-conductor-through-terminal-block/p/2010-1301 The page gives a strip length of 17 to 19 mm; the lower value is stored. No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "1"
@@ -1688,12 +1688,12 @@ type_number = "2010-1304"
 description = "TOPJOB S 2010-1304 3-conductor feed-through terminal block, 10 mm2, blue"
 letter_codes = ["X"]
 keywords = ["terminal", "topjob s", "push-in", "feed-through"]
-data = { rated_cross_section_mm2 = 10, rated_current_a = 57, rated_voltage_v = 800 }
-sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "estimated", rated_voltage_v = "estimated", connection_data = "maker_datasheet" }
+data = { rated_cross_section_mm2 = 10}
+sources = { rated_cross_section_mm2 = "maker_datasheet", connection_data = "maker_datasheet" }
 dimensions = { width_mm = 10.0, height_mm = 89.0, depth_mm = 43.5 }
 dimensions_source = "maker_datasheet"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2010-1304: https://www.wago.com/global/rail-mount-terminal-blocks/3-conductor-through-terminal-block/p/2010-1304 The page gives a strip length of 17 to 19 mm; the lower value is stored. rated_current_a is estimated: general knowledge of the series rating, the product page text does not state it. rated_voltage_v is estimated: general knowledge of the series rating, the product page text does not state it. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2010-1304: https://www.wago.com/global/rail-mount-terminal-blocks/3-conductor-through-terminal-block/p/2010-1304 The page gives a strip length of 17 to 19 mm; the lower value is stored. No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "1"
@@ -1746,12 +1746,12 @@ type_number = "2016-1201"
 description = "TOPJOB S 2016-1201 2-conductor feed-through terminal block, 16 mm2, gray"
 letter_codes = ["X"]
 keywords = ["terminal", "topjob s", "push-in", "feed-through"]
-data = { rated_cross_section_mm2 = 16, rated_current_a = 76, rated_voltage_v = 800 }
-sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "estimated", rated_voltage_v = "estimated", connection_data = "maker_datasheet" }
+data = { rated_cross_section_mm2 = 16}
+sources = { rated_cross_section_mm2 = "maker_datasheet", connection_data = "maker_datasheet" }
 dimensions = { width_mm = 12.0, height_mm = 69.8, depth_mm = 43.5 }
 dimensions_source = "maker_datasheet"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2016-1201: https://www.wago.com/global/rail-mount-terminal-blocks/2-conductor-through-terminal-block/p/2016-1201 The page gives a strip length of 18 to 20 mm; the lower value is stored. rated_current_a is estimated: general knowledge of the series rating, the product page text does not state it. rated_voltage_v is estimated: general knowledge of the series rating, the product page text does not state it. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2016-1201: https://www.wago.com/global/rail-mount-terminal-blocks/2-conductor-through-terminal-block/p/2016-1201 The page gives a strip length of 18 to 20 mm; the lower value is stored. No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "1"
@@ -1770,12 +1770,12 @@ type_number = "2016-1202"
 description = "TOPJOB S 2016-1202 2-conductor feed-through terminal block, 16 mm2, orange"
 letter_codes = ["X"]
 keywords = ["terminal", "topjob s", "push-in", "feed-through"]
-data = { rated_cross_section_mm2 = 16, rated_current_a = 76, rated_voltage_v = 800 }
-sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "estimated", rated_voltage_v = "estimated", connection_data = "maker_datasheet" }
+data = { rated_cross_section_mm2 = 16}
+sources = { rated_cross_section_mm2 = "maker_datasheet", connection_data = "maker_datasheet" }
 dimensions = { width_mm = 12.0, height_mm = 69.8, depth_mm = 43.5 }
 dimensions_source = "maker_datasheet"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2016-1202: https://www.wago.com/global/rail-mount-terminal-blocks/2-conductor-through-terminal-block/p/2016-1202 The page gives a strip length of 18 to 20 mm; the lower value is stored. rated_current_a is estimated: general knowledge of the series rating, the product page text does not state it. rated_voltage_v is estimated: general knowledge of the series rating, the product page text does not state it. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2016-1202: https://www.wago.com/global/rail-mount-terminal-blocks/2-conductor-through-terminal-block/p/2016-1202 The page gives a strip length of 18 to 20 mm; the lower value is stored. No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "1"
@@ -1794,10 +1794,10 @@ type_number = "2016-1203"
 description = "TOPJOB S 2016-1203 2-conductor feed-through terminal block, 16 mm2, red"
 letter_codes = ["X"]
 keywords = ["terminal", "topjob s", "push-in", "feed-through"]
-data = { rated_cross_section_mm2 = 16, rated_current_a = 76, rated_voltage_v = 800 }
-sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "estimated", rated_voltage_v = "estimated" }
+data = { rated_cross_section_mm2 = 16}
+sources = { rated_cross_section_mm2 = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2016-1203: https://www.wago.com/global/rail-mount-terminal-blocks/2-conductor-through-terminal-block/p/2016-1203 rated_current_a is estimated: general knowledge of the series rating, the product page text does not state it. rated_voltage_v is estimated: general knowledge of the series rating, the product page text does not state it. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2016-1203: https://www.wago.com/global/rail-mount-terminal-blocks/2-conductor-through-terminal-block/p/2016-1203 No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "WAGO"
@@ -1806,12 +1806,12 @@ type_number = "2016-1204"
 description = "TOPJOB S 2016-1204 2-conductor feed-through terminal block, 16 mm2, blue"
 letter_codes = ["X"]
 keywords = ["terminal", "topjob s", "push-in", "feed-through"]
-data = { rated_cross_section_mm2 = 16, rated_current_a = 76, rated_voltage_v = 800 }
-sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "estimated", rated_voltage_v = "estimated", connection_data = "maker_datasheet" }
+data = { rated_cross_section_mm2 = 16}
+sources = { rated_cross_section_mm2 = "maker_datasheet", connection_data = "maker_datasheet" }
 dimensions = { width_mm = 12.0, height_mm = 69.8, depth_mm = 43.5 }
 dimensions_source = "maker_datasheet"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2016-1204: https://www.wago.com/global/rail-mount-terminal-blocks/2-conductor-through-terminal-block/p/2016-1204 The page gives a strip length of 18 to 20 mm; the lower value is stored. rated_current_a is estimated: general knowledge of the series rating, the product page text does not state it. rated_voltage_v is estimated: general knowledge of the series rating, the product page text does not state it. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2016-1204: https://www.wago.com/global/rail-mount-terminal-blocks/2-conductor-through-terminal-block/p/2016-1204 The page gives a strip length of 18 to 20 mm; the lower value is stored. No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "1"
@@ -1830,12 +1830,12 @@ type_number = "2016-1205"
 description = "TOPJOB S 2016-1205 2-conductor feed-through terminal block, 16 mm2, black"
 letter_codes = ["X"]
 keywords = ["terminal", "topjob s", "push-in", "feed-through"]
-data = { rated_cross_section_mm2 = 16, rated_current_a = 76, rated_voltage_v = 800 }
-sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "estimated", rated_voltage_v = "estimated", connection_data = "maker_datasheet" }
+data = { rated_cross_section_mm2 = 16}
+sources = { rated_cross_section_mm2 = "maker_datasheet", connection_data = "maker_datasheet" }
 dimensions = { width_mm = 12.0, height_mm = 69.8, depth_mm = 43.5 }
 dimensions_source = "maker_datasheet"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2016-1205: https://www.wago.com/global/rail-mount-terminal-blocks/2-conductor-through-terminal-block/p/2016-1205 The page gives a strip length of 18 to 20 mm; the lower value is stored. rated_current_a is estimated: general knowledge of the series rating, the product page text does not state it. rated_voltage_v is estimated: general knowledge of the series rating, the product page text does not state it. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2016-1205: https://www.wago.com/global/rail-mount-terminal-blocks/2-conductor-through-terminal-block/p/2016-1205 The page gives a strip length of 18 to 20 mm; the lower value is stored. No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "1"
@@ -1878,12 +1878,12 @@ type_number = "2016-1301"
 description = "TOPJOB S 2016-1301 3-conductor feed-through terminal block, 16 mm2, gray"
 letter_codes = ["X"]
 keywords = ["terminal", "topjob s", "push-in", "feed-through"]
-data = { rated_cross_section_mm2 = 16, rated_current_a = 76, rated_voltage_v = 800 }
-sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "estimated", rated_voltage_v = "estimated", connection_data = "maker_datasheet" }
+data = { rated_cross_section_mm2 = 16}
+sources = { rated_cross_section_mm2 = "maker_datasheet", connection_data = "maker_datasheet" }
 dimensions = { width_mm = 12.0, height_mm = 91.8, depth_mm = 43.5 }
 dimensions_source = "maker_datasheet"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2016-1301: https://www.wago.com/global/rail-mount-terminal-blocks/3-conductor-through-terminal-block/p/2016-1301 The page gives a strip length of 18 to 20 mm; the lower value is stored. rated_current_a is estimated: general knowledge of the series rating, the product page text does not state it. rated_voltage_v is estimated: general knowledge of the series rating, the product page text does not state it. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2016-1301: https://www.wago.com/global/rail-mount-terminal-blocks/3-conductor-through-terminal-block/p/2016-1301 The page gives a strip length of 18 to 20 mm; the lower value is stored. No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "1"
@@ -1907,12 +1907,12 @@ type_number = "2016-1304"
 description = "TOPJOB S 2016-1304 3-conductor feed-through terminal block, 16 mm2, blue"
 letter_codes = ["X"]
 keywords = ["terminal", "topjob s", "push-in", "feed-through"]
-data = { rated_cross_section_mm2 = 16, rated_current_a = 76, rated_voltage_v = 800 }
-sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "estimated", rated_voltage_v = "estimated", connection_data = "maker_datasheet" }
+data = { rated_cross_section_mm2 = 16}
+sources = { rated_cross_section_mm2 = "maker_datasheet", connection_data = "maker_datasheet" }
 dimensions = { width_mm = 12.0, height_mm = 91.8, depth_mm = 43.5 }
 dimensions_source = "maker_datasheet"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2016-1304: https://www.wago.com/global/rail-mount-terminal-blocks/3-conductor-through-terminal-block/p/2016-1304 The page gives a strip length of 18 to 20 mm; the lower value is stored. rated_current_a is estimated: general knowledge of the series rating, the product page text does not state it. rated_voltage_v is estimated: general knowledge of the series rating, the product page text does not state it. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the WAGO product page of 2016-1304: https://www.wago.com/global/rail-mount-terminal-blocks/3-conductor-through-terminal-block/p/2016-1304 The page gives a strip length of 18 to 20 mm; the lower value is stored. No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "1"
