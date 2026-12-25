@@ -395,3 +395,30 @@ fn switching_off_the_running_pump_hands_over_at_once() {
         ],
     );
 }
+
+/// Found on the walk of the kit (PW-B-052, PW-B-051): the first crashed the program, the second
+/// advised more pumps for a pipe that was too small.
+#[test]
+fn a_station_too_large_for_one_cabinet_or_on_a_tiny_pipe_is_refused_in_words() {
+    let mut big = PumpStationInput {
+        flow_m3h: 500.0,
+        vfd: true,
+        cable_m: 150.0,
+        ..PumpStationInput::default()
+    };
+    big.system.static_head_m = 30.0;
+    big.system.length_m = 800.0;
+    big.system.diameter_mm = 300.0;
+    big.scheme.duty = 4;
+    big.scheme.standby = 0;
+    let why = pump_station(&big).err().expect("refused").to_string();
+    assert!(why.contains("125 A"), "{why}");
+
+    let mut narrow = PumpStationInput {
+        flow_m3h: 2000.0,
+        ..PumpStationInput::default()
+    };
+    narrow.system.diameter_mm = 15.0;
+    let why = pump_station(&narrow).err().expect("refused").to_string();
+    assert!(why.contains("larger pipe"), "{why}");
+}
