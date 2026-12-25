@@ -372,3 +372,39 @@ fn the_report_states_every_input_formula_and_verdict() {
         }
     }
 }
+
+#[test]
+fn the_drives_of_a_project_give_the_harmonic_source_current() {
+    use novo_checks::power_quality::project_drives;
+    let mut doc = Document::default();
+    doc.transact("Drives", |tx| {
+        let page = tx.add_page("1")?;
+        for (i, (tag, key, value)) in [
+            ("T1", "input_current_a", Some(20.0)),
+            ("T2", "power_kw", Some(5.5)),
+            ("T3", "power_kw", None),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let device = tx.add_device(DeviceTag::product(tag), "")?;
+            if let Some(v) = value {
+                tx.set_property(device, key, Some(v.into()))?;
+            }
+            tx.place_symbol(
+                page,
+                "iec/drives/frequency_converter",
+                Placement::at(Point::new(40.0 * i as f64, 0.0)),
+                vec![Pin::new("L1", 0.0, 0.0)],
+                SymbolRole::Device { device, main: true },
+            )?;
+        }
+        Ok(())
+    })
+    .unwrap();
+    let found = project_drives(doc.project(), 400.0);
+    // 5.5 kW / (√3 · 400 · 0.95) = 8.36 A on top of the stated 20 A.
+    assert!((found.input_a - 28.36).abs() < 0.01, "{found:?}");
+    assert_eq!(found.drives.len(), 2);
+    assert_eq!(found.unknown.len(), 1);
+}

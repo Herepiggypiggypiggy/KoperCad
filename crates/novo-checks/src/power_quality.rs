@@ -6,6 +6,12 @@
 //! real one. The neutral rule is NEN 1010 (IEC 60364-5-52) table 52.E.1,
 //! for four- and five-core cables with a balanced three-phase load.
 
+use std::collections::BTreeSet;
+
+use novo_core::{Project, SymbolRole};
+
+use crate::calc_checks::device_number;
+
 /// The input stage of a drive.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum FrontEnd {
@@ -43,6 +49,62 @@ impl FrontEnd {
             FrontEnd::ActiveFrontEnd => (5.0, 3.0, 5.0),
         }
     }
+}
+
+/// Device or part key: the input current of a drive, A, from its data sheet.
+pub const INPUT_CURRENT_A: &str = "input_current_a";
+/// Fundamental power factor times efficiency assumed when a drive's input
+/// current is worked out from its power: an estimate.
+pub const DRIVE_PF_EFFICIENCY: f64 = 0.95;
+
+/// The frequency drives of a project and what they draw.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct ProjectDrives {
+    /// Sum of the fundamental input currents, A.
+    pub input_a: f64,
+    /// Tag and current of every drive counted; `true` when the current was
+    /// worked out from the power.
+    pub drives: Vec<(String, f64, bool)>,
+    /// Drives with neither an input current nor a power.
+    pub unknown: Vec<String>,
+}
+
+fn is_drive(symbol: &str) -> bool {
+    symbol == "iec/drives/frequency_converter" || symbol.starts_with("iec/modules/drive_vfd")
+}
+
+/// `line_voltage` is the supply the drives hang on, V.
+pub fn project_drives(project: &Project, line_voltage: f64) -> ProjectDrives {
+    let mut seen = BTreeSet::new();
+    let mut out = ProjectDrives::default();
+    for symbol in project.symbols().filter(|s| is_drive(&s.symbol.0)) {
+        let SymbolRole::Device { device, .. } = symbol.role else {
+            continue;
+        };
+        if !seen.insert(device) {
+            continue;
+        }
+        let tag = project
+            .device(device)
+            .map(|d| d.tag.to_string())
+            .unwrap_or_default();
+        let stated = |key| device_number(project, device, key).filter(|v| *v > 0.0);
+        let current = stated(INPUT_CURRENT_A).map(|a| (a, false)).or_else(|| {
+            let kw = stated("power_kw")?;
+            (line_voltage > 0.0).then(|| {
+                let a = kw * 1000.0 / (3.0_f64.sqrt() * line_voltage * DRIVE_PF_EFFICIENCY);
+                (a, true)
+            })
+        });
+        match current {
+            Some((a, estimated)) => {
+                out.input_a += a;
+                out.drives.push((tag, a, estimated));
+            }
+            None => out.unknown.push(tag),
+        }
+    }
+    out
 }
 
 /// The harmonic current of drives and linear loads on one supply.
