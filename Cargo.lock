@@ -3259,6 +3259,7 @@ dependencies = [
  "novo-symbols",
  "novo-terminals",
  "novo-thermal",
+ "novo-util",
  "novo-wiring",
  "serde",
  "serde_json",
