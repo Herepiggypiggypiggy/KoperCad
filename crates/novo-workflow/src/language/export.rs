@@ -355,6 +355,11 @@ pub(super) const ENTRIES: &[Aliases] = &[
     ),
     nl("report.cable_schedule", &["kabelstaat"], &["kabelschema"]),
     nl(
+        "report.plc_hardware",
+        &["plc-hardwarelijst"],
+        &["rekindeling"],
+    ),
+    nl(
         "report.plugs",
         &["connectorenlijst"],
         &["stekkers", "stekkerlijst"],

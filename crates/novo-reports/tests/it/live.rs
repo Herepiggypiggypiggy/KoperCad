@@ -43,6 +43,7 @@ fn edits_regenerate_only_affected_reports() {
             "distribution",
             "io",
             "labels",
+            "plc_hardware",
             "plugs",
             "queries",
             "singleline",
@@ -84,6 +85,7 @@ fn edits_regenerate_only_affected_reports() {
             "front",
             "io",
             "labels",
+            "plc_hardware",
             "plugs",
             "queries",
             "singleline",
@@ -186,7 +188,7 @@ fn reports_regenerate_within_a_second_on_10k_objects() {
             .expect("edit");
         let start = Instant::now();
         stale = reports.notify(doc.project(), &changes).len();
-        assert_eq!(stale, 16);
+        assert_eq!(stale, 17);
         pages = 0;
         for output in reports.all(doc.project()) {
             let paged = paginate(output, &setup);

@@ -105,6 +105,7 @@ pub mod assembly_doc;
 mod order;
 pub mod packet;
 mod page;
+mod plc_hardware;
 mod plugs;
 pub mod query;
 mod report;
@@ -155,6 +156,7 @@ pub use order::{function_of, location_of, location_text, tag_cmp};
 pub use page::{
     Line, Margins, PageLayout, PageSetup, ReportPage, RowBox, TextBox, layout_page, paginate,
 };
+pub use plc_hardware::PlcHardware;
 pub use plugs::PlugList;
 pub use report::{Dependencies, LiveReports, Report, Reports, set_output_hook};
 pub use schedule::CableSchedule;
@@ -197,6 +199,7 @@ pub fn standard_reports() -> Vec<Box<dyn Report>> {
         Box::new(TerminalDistribution),
         Box::new(CableDiagram),
         Box::new(IoList),
+        Box::new(PlcHardware),
         Box::new(CableSchedule),
         Box::new(PlugList),
         Box::new(Labels),
@@ -215,6 +218,8 @@ pub fn generate_all(project: &Project) -> Vec<ReportOutput> {
         .filter(|report| {
             report.id() != query::SavedQueries::ID || !query::Presets::of(project).list.is_empty()
         })
+        // Likewise the PLC hardware list in a project without PLC cards.
+        .filter(|report| report.id() != PlcHardware::ID || !novo_plc::cards(project).is_empty())
         .map(|report| report.generate(project))
         .collect()
 }

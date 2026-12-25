@@ -127,6 +127,7 @@ pub(crate) const REPORT_COMMANDS: &[(&str, &str)] = &[
     ("report.io", "io"),
     ("report.cable_schedule", "cableschedule"),
     ("report.plugs", "plugs"),
+    ("report.plc_hardware", "plc_hardware"),
     ("report.singleline", "singleline"),
     ("report.queries", "queries"),
 ];
@@ -1586,6 +1587,7 @@ mod tests {
                 "I/O list",
                 "Cable schedule",
                 "Plug connection list",
+                "PLC hardware",
                 "Single-line diagram",
                 "My reports",
             ]

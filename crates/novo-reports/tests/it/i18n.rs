@@ -97,7 +97,8 @@ fn nothing_is_missing_for_the_standard_reports() {
         );
     }
     // "My reports" is only generated for a project that has saved reports.
-    assert_eq!(standard_reports().len() - 1, motor_reports().len());
+    // So is the PLC hardware list, only for a project with PLC cards.
+    assert_eq!(standard_reports().len() - 2, motor_reports().len());
     for title in FIXED_SECTION_TITLES {
         assert!(tr.knows(title), "section title {title}");
     }

@@ -1,0 +1,20 @@
+@title The PLC hardware list shows each card with its addresses
+@area PLC
+@sizes 1366x768 1920x1080
+click_text "New project"
+wait 20
+key ctrl+k
+text "add card DI16 DQ8"
+wait 5
+key Enter
+wait 20
+expect "Added card"
+key ctrl+k
+wait 4
+text plc hardware
+wait 6
+shot palette
+key Enter
+wait 20
+shot report
+check_layout
