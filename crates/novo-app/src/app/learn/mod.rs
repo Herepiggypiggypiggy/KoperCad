@@ -96,8 +96,12 @@ pub(crate) const SIGNALS: &[&str] = &[
     "where_shown",
     "wire_cut_exported",
     "wire_number_refused",
+    "wire_numbering_by_page_all",
+    "wire_numbering_by_page_this",
     "wire_numbering_closed",
+    "wire_numbering_scheme_open",
     "wire_numbers_applied",
+    "wire_numbers_preview",
     "wire_numbers_project",
 ];
 
