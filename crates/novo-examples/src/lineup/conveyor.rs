@@ -17,8 +17,8 @@ pub mod belt;
 pub mod energy;
 pub mod merge;
 pub mod plan;
-pub mod transfer;
 pub mod sorting;
+pub mod transfer;
 
 use super::{
     Block, CabinetIntent, CableRow, Catalog, Draft, Lineup, LineupError, Part, SpecTexts, Starter,
