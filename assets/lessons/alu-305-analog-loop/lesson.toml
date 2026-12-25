@@ -275,10 +275,10 @@ id = "state-loop"
 title = "Let the program add it up"
 title_nl = "Laat het programma het optellen"
 text = """
-KoperCAD can do this sum when the transmitter states its loop. Select **=PLC+FLD-B6** and fill the four loop rows under Calculation inputs in the Inspector: 20 V, 12 V, 20 mA and 550 Ω (card input and display). The step is done when all four are in. The Problems list then shows "Loop of =PLC+FLD-B6": 550.8 Ω against 400 Ω, your sum plus 0.8 Ω of stated wire.
+KoperCAD can do this sum when the transmitter states its loop. Select **=PLC+FLD-B6** and fill the four loop rows under Calculation inputs in the Inspector: 20 V, 12 V, 20 mA and 550 Ω (card input and display). The step is done when all four are in. The Problems list then reports 550.8 Ω against 400 Ω: your sum plus 0.8 Ω of wire.
 """
 text_nl = """
-KoperCAD kan deze som maken als de zender zijn lus opgeeft. Selecteer **=PLC+FLD-B6** en vul de vier lusrijen onder Calculation inputs in de Inspector: 20 V, 12 V, 20 mA en 550 Ω (kaartingang en display). Met alle vier is de stap klaar. De lijst met problemen toont dan "Loop of =PLC+FLD-B6": 550,8 Ω tegen 400 Ω, jouw som plus 0,8 Ω opgegeven draad.
+KoperCAD kan deze som maken als de zender zijn lus opgeeft. Selecteer **=PLC+FLD-B6** en vul de vier lusrijen onder Calculation inputs in de Inspector: 20 V, 12 V, 20 mA en 550 Ω (kaartingang en display). Met alle vier is de stap klaar. De lijst met problemen meldt dan 550,8 Ω tegen 400 Ω: jouw som plus 0,8 Ω draad.
 """
 how = [
   "Select the transmitter, then fill the four loop rows under Calculation inputs.",
