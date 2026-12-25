@@ -23,15 +23,31 @@ shot 02-report-after
 check_layout
 try click_text "Next"
 wait 24
-note step 3 try
-expect "Try the circuit"
-shot 03-try-card
-wait 12
-shot 03-try-after
+note step 3 up
+expect "Run the door up"
+shot 03-up-card
+try click_text "Inspector"
+wait 8
+hold_device -S1
+wait 10
+shot 03-up-after
 check_layout
-try click_text "Next"
-wait 24
-note step 4 kind
+wait 90
+note step 4 try
+expect "Now stop it"
+shot 04-try-card
+hold_device -S3
+wait 20
+key ctrl+k
+wait 4
+text "page 2"
+wait 6
+key Enter
+wait 20
+shot 04-try-after
+check_layout
+wait 90
+note step 5 kind
 expect "What kind of fault is it?"
 shot 04-kind-card
 try click_text "Inspector"
@@ -47,26 +63,44 @@ try scroll_text "Power contacts are welded closed" -400
 wait 4
 try click_text "Next"
 wait 24
-note step 5 find
+note step 6 find
 expect "Find the device with the fault"
 shot 05-find-card
+key ctrl+k
+wait 4
+text "page 4"
+wait 6
+key Enter
+wait 20
 click_tag -K1 8
 wait 6
 wait 12
 shot 05-find-after
 check_layout
 wait 90
-note step 6 down
+note step 7 down
 expect "Press down, and see why it matters"
 shot 06-down-card
 try click_text "Inspector"
 wait 8
+key ctrl+k
+wait 4
+text "page 4"
+wait 6
+key Enter
+wait 20
 hold_device -S2
 wait 10
+key ctrl+k
+wait 4
+text "page 2"
+wait 6
+key Enter
+wait 20
 shot 06-down-after
 check_layout
 wait 90
-note step 7 mirror
+note step 8 mirror
 expect "Why the interlock did not hold"
 shot 07-mirror-card
 wait 12
@@ -74,7 +108,7 @@ shot 07-mirror-after
 check_layout
 try click_text "Next"
 wait 24
-note step 8 repair
+note step 9 repair
 expect "Repair it"
 shot 08-repair-card
 key ctrl+k
@@ -98,26 +132,44 @@ wait 14
 shot 08-repair-after
 check_layout
 wait 90
-note step 9 run-down: the repair left the plant at rest
+note step 10 run-down: the repair left the plant at rest
 expect "Run the door down again"
 try click_text "Defects and walk-throughs"
 wait 8
 try click_text "Live potentials"
 wait 8
+key ctrl+k
+wait 4
+text "page 4"
+wait 6
+key Enter
+wait 20
 hold_device -S2
 wait 30
 shot 09-run-down-after
 check_layout
 wait 90
-note step 10 prove
+note step 11 prove
 expect "Prove the repair"
 shot 09-prove-card
+key ctrl+k
+wait 4
+text "page 4"
+wait 6
+key Enter
+wait 20
 hold_device -S3
 wait 10
+key ctrl+k
+wait 4
+text "page 2"
+wait 6
+key Enter
+wait 20
 shot 09-prove-after
 check_layout
 wait 90
-note step 11 report-back
+note step 12 report-back
 expect "Write the fault report"
 shot 10-report-back-card
 wait 12

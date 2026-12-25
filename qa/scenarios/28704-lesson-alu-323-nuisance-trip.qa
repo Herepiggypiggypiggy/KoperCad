@@ -76,6 +76,9 @@ check_layout
 note step 6 tab
 expect "Open the Motor starters tab"
 shot 06-tab-card
+# At 1366 the tab row is below the edge of the docked window: float it, as the header button offers.
+try click_text "Float this window" Button
+wait 12
 click_anchor calc.tab.starters
 wait 10
 wait 12
@@ -86,12 +89,12 @@ expect "What the table assumes"
 shot 07-assumption-card
 try click_text "Live potentials"
 wait 6
-click_text "The load has no inertia of its own beyond the motor"
+click_text "The pump adds as much inertia as the motor's own"
 wait 8
 wait 12
 shot 07-assumption-after
 check_layout
-try scroll_text "The load has no inertia of its own beyond the motor" -400
+try scroll_text "The pump adds as much inertia as the motor's own" -400
 wait 4
 try click_text "Next"
 wait 24
