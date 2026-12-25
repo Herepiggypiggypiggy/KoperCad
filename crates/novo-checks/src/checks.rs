@@ -734,6 +734,46 @@ pub(crate) fn undersized_wires(cx: &Context<'_>, netlist: &Netlist, out: &mut Ve
     }
 }
 
+/// A rated current stated on a device itself that lies outside the range its
+/// part can be set to. Only devices whose part (or own fields) give both
+/// ends of the range are judged.
+pub(crate) fn settings_outside_range(cx: &Context<'_>, out: &mut Vec<Problem>) {
+    let project = cx.project;
+    for device in project.devices() {
+        let Some(stated) = device
+            .properties
+            .contains_key("rated_current_a")
+            .then(|| project.rated_current_a(device.id))
+            .flatten()
+        else {
+            continue;
+        };
+        let range = |key| crate::calc_checks::device_number(project, device.id, key);
+        let (Some(min), Some(max)) = (
+            range(crate::calc_checks::SETTING_MIN_A),
+            range(crate::calc_checks::SETTING_MAX_A),
+        ) else {
+            continue;
+        };
+        if min > max || (min - EPS..=max + EPS).contains(&stated) {
+            continue;
+        }
+        let at: Vec<AnyId> = project
+            .symbols_of_device(device.id)
+            .iter()
+            .map(|s| AnyId::from(s.id))
+            .collect();
+        let message = format!(
+            "{}: rated current {} A is outside its setting range of {} to {} A; correct the value or pick a part whose range holds it",
+            device.tag,
+            number(stated),
+            number(min),
+            number(max)
+        );
+        out.push(Problem::new(ProblemKind::SettingOutsideRange, at, message));
+    }
+}
+
 /// `16`, `0.75`, `12.2`: at most two decimals, no trailing zeros.
 fn number(value: f64) -> String {
     format!("{}", (value * 100.0).round() / 100.0)

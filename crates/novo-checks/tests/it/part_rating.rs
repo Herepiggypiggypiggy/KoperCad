@@ -56,3 +56,54 @@ fn a_seven_to_ten_amp_relay_on_a_thirty_kw_motor_is_flagged() {
         .unwrap();
     assert_eq!(count(&doc), 0);
 }
+
+/// Build 8 walk: 16 A typed on a breaker of 7 to 10 A went unflagged.
+#[test]
+fn a_rated_current_outside_the_parts_range_is_flagged() {
+    let mut doc = Document::default();
+    let gate = motor_starter(&mut doc).unwrap();
+    let (f9, _) = doc
+        .transact("Add", |tx| {
+            let id = tx.add_device(DeviceTag::parse("-Q9").unwrap(), "")?;
+            tx.place_symbol(
+                gate.main_page,
+                "iec/protection/motor_protection_breaker",
+                Placement::at(Point::new(300.0, 40.0)),
+                vec![Pin::new("1", 0.0, 0.0)],
+                SymbolRole::Device {
+                    device: id,
+                    main: true,
+                },
+            )?;
+            Ok(id)
+        })
+        .unwrap();
+    let found = |doc: &Document| {
+        check(doc.project())
+            .iter()
+            .filter(|p| p.kind == ProblemKind::SettingOutsideRange)
+            .map(|p| p.message.clone())
+            .collect::<Vec<_>>()
+    };
+    let state = |doc: &mut Document, amps: f64| {
+        doc.execute(novo_core::Command::SetProperty {
+            target: f9.into(),
+            key: "rated_current_a".into(),
+            value: Some(Value::Float(amps)),
+        })
+        .unwrap();
+    };
+    state(&mut doc, 16.0);
+    assert!(found(&doc).is_empty(), "no part, no known range");
+    let part = overload("MPCB-7-10", 7.0, 10.0);
+    doc.execute(assign_part(doc.project(), &[f9], &part, AssignMode::Replace).unwrap())
+        .unwrap();
+    assert_eq!(
+        found(&doc),
+        [
+            "-Q9: rated current 16 A is outside its setting range of 7 to 10 A; correct the value or pick a part whose range holds it"
+        ]
+    );
+    state(&mut doc, 10.0);
+    assert!(found(&doc).is_empty());
+}

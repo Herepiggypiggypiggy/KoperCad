@@ -560,27 +560,24 @@ fn circuit_body(ui: &mut egui::Ui, entry: &CircuitEntry, go: &mut Option<Vec<Any
         *go = Some(calc_view::marks(entry));
     }
     if let Some(report) = &entry.report {
-        egui::Grid::new(("calc_rows", entry.device))
-            .num_columns(4)
-            .striped(true)
-            .show(ui, |ui| {
-                for row in &report.rows {
-                    let (label, color) = status_label(row.status);
-                    ui.colored_label(color, label);
-                    ui.horizontal(|ui| {
-                        ui.label(row.title);
-                        if let Some(model) = row_model(row) {
-                            badge(ui, model);
-                        }
-                    });
-                    ui.label(row_numbers(row));
-                    ui.weak(calc_view::clause(row.title));
-                    ui.end_row();
-                    ui.label("");
-                    ui.add(egui::Label::new(&row.text).wrap());
-                    ui.end_row();
+        // Not a grid: a grid wraps each explanation at the width of its
+        // column, a narrow strip in a wide window (build 8 walk).
+        for (at, row) in report.rows.iter().enumerate() {
+            ui.add_space(3.0);
+            ui.horizontal_wrapped(|ui| {
+                let (label, color) = status_label(row.status);
+                ui.colored_label(color, label);
+                ui.label(row.title);
+                if let Some(model) = row_model(row) {
+                    badge(ui, model);
                 }
+                ui.label(row_numbers(row));
+                ui.weak(calc_view::clause(row.title));
             });
+            ui.indent(("calc_row_text", entry.device, at), |ui| {
+                ui.add(egui::Label::new(&row.text).wrap());
+            });
+        }
         if let Some(iz) = report.iz_a {
             ui.horizontal(|ui| {
                 ui.label(format!("Cable rating Iz: {} A", amount(iz)));
