@@ -381,9 +381,7 @@ impl NovoApp {
         crate::app::panel::dialog(ctx, "PLC program", [600.0, 700.0])
             .open(crate::app::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
-                // Wraps: with the PLCopen, Sequence and Training plants buttons the row is wider than
-                // the docked window at 1366 px, and the last buttons would be cut off.
-                ui.horizontal_wrapped(|ui| {
+                ui.horizontal(|ui| {
                     if ui.button("Open…").clicked() {
                         action = Some(PlcAction::Open);
                     }
@@ -429,13 +427,6 @@ impl NovoApp {
                     if mixing.clicked() {
                         plc.text = MIXING_LINE.to_owned();
                     }
-                    if ui
-                        .button("Training plants…")
-                        .on_hover_text("A sorting conveyor, a tank with a pump or a sliding door in 3D, run by a program on the virtual PLC")
-                        .clicked()
-                    {
-                        plc.plant.open = true;
-                    }
                     if let Some(p) = &plc.path {
                         ui.weak(
                             p.file_name()
@@ -445,6 +436,9 @@ impl NovoApp {
                     }
                 });
                 ui.horizontal(|ui| {
+                    // "Training plants…" lives on the Run row: the file row is already as wide as the
+                    // docked window at 1366 px, and a wrapped row would push the program box down.
+                    let plants_label = if plc.running { "Plants…" } else { "Training plants…" };
                     if plc.running {
                         if widgets::primary_button(ui, "■ Stop").clicked() {
                             action = Some(PlcAction::Stop);
@@ -460,6 +454,13 @@ impl NovoApp {
                         if run.clicked() {
                             action = Some(PlcAction::Run);
                         }
+                    }
+                    if ui
+                        .button(plants_label)
+                        .on_hover_text("A sorting conveyor, a tank with a pump, a sliding door and more in 3D, run by a program on the virtual PLC")
+                        .clicked()
+                    {
+                        plc.plant.open = true;
                     }
                     if let Some(l) = plc.looped.as_ref().filter(|_| plc.running) {
                         ui.weak(format!(
