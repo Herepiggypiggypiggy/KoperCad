@@ -20,6 +20,7 @@ shot beckhoff-search
 key Enter
 wait 8
 expect "DI8"
+expect "15 mm wide, 1.1 W heat (estimated)"
 shot beckhoff-picked
 check_layout
 click_text "Beckhoff EL1008"
@@ -30,6 +31,8 @@ expect "Schneider Electric TM3DI16"
 shot schneider-search
 key Enter
 wait 8
+# A size nobody has checked against the drawing says so.
+expect "mm wide (not confirmed)"
 shot schneider-picked
 check_layout
 click_text "Add card"
