@@ -39,6 +39,12 @@ crates/novo-app/src/app/page_table.rs                     Navigator
 crates/novo-app/src/app/page_templates.rs                 Navigator Import
 crates/novo-app/src/app/text_settings.rs                  Display Schematic
 crates/novo-app/src/app/wire_texts.rs                     Display Schematic
+crates/novo-app/src/app/clean_up.rs                       Project Schematic
+crates/novo-app/src/app/copies.rs                         Schematic
+crates/novo-app/src/app/drop_file.rs                      Schematic Import
+crates/novo-app/src/app/link_wire.rs                      Schematic
+crates/novo-app/src/app/select_like.rs                    Schematic
+crates/novo-app/src/app/table_on_page.rs                  Reports Schematic
 # ---- end of the drawing features ----
 
 # ---- files the app embeds (include_str!): they ARE the program, so they select their window's scenarios ----
