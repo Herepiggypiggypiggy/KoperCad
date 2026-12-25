@@ -55,13 +55,12 @@ fn relay_note(ui: &mut egui::Ui, relays: &[String], actions: &mut Vec<CardAction
     if relays.is_empty() {
         return;
     }
-    ui.colored_label(
-        crate::theme::ui_palette().warning,
-        format!(
-            "The brake relay of {} works only in Drive run, so the brake stays shut here.",
-            relays.join(", ")
-        ),
-    );
+    // Guidance about the mode, like the Live card's "The buttons are on page 1", not a fault
+    // of the drawing: plain text, no flag.
+    ui.label(format!(
+        "The brake relay of {} works only in Drive run, so the brake stays shut here.",
+        relays.join(", ")
+    ));
     if ui.button("Start drive run").clicked() {
         actions.push(CardAction::StartDriveRun);
     }
