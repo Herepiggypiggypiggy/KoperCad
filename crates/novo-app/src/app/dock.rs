@@ -57,11 +57,13 @@ impl NovoApp {
             self.settings.connect_mode()
         };
         let carries = !self.settings.move_leaves_wires;
+        let guides = !self.settings.hide_align_guides;
         if let Some(view) = self.canvas.schematic() {
             if view.editor.connect_mode() != mode {
                 view.editor.set_connect_mode(mode);
             }
             view.move_carries = carries;
+            view.editor.align_guides = guides;
             view.reduce_motion = self.settings.reduce_motion;
             view.canvas.glide_secs = super::motion::glide_secs(self.settings.reduce_motion);
         }

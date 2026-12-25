@@ -421,6 +421,9 @@ impl Editor {
                 .map(|f| (f.a, f.b))
                 .collect();
         }
+        if self.align_guides {
+            preview.guides = guides::guides(project, page, &preview.symbols, &preview.moving);
+        }
         preview
     }
 }
