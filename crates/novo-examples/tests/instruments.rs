@@ -77,6 +77,7 @@ fn pages_are_list_then_data_sheets_then_loop_diagrams() {
         titles,
         [
             "Instrument list 1",
+            "Loop supply 1",
             "Data sheet TT101",
             "Data sheet TT102",
             "Data sheet TT103",
@@ -93,11 +94,11 @@ fn pages_are_list_then_data_sheets_then_loop_diagrams() {
             "Calibration TT105",
         ]
     );
-    // 15 sheets, incoming, 24 V, card supplies: the first loop page is 19.
+    // 16 sheets, incoming, 24 V, card supplies: the first loop page is 20.
     let spec = p.build_spec().unwrap();
-    assert!(spec.example.pages[18].title.starts_with("Analog loops 1"));
-    let first = &p.sheets[1].texts;
-    assert!(first.iter().any(|t| t.2 == "page 19"), "{first:?}");
+    assert!(spec.example.pages[19].title.starts_with("Analog loops 1"));
+    let first = &p.sheets[2].texts;
+    assert!(first.iter().any(|t| t.2 == "page 20"), "{first:?}");
 }
 
 #[test]
@@ -105,7 +106,7 @@ fn a_list_longer_than_a_page_continues_on_the_next() {
     let p = list(30).project().unwrap();
     assert_eq!(p.sheets[0].title, "Instrument list 1");
     assert_eq!(p.sheets[1].title, "Instrument list 2");
-    assert_eq!(p.sheets.len(), 82);
+    assert_eq!(p.sheets.len(), 84);
 }
 
 #[test]
@@ -249,4 +250,22 @@ fn good_readings_pass_and_too_few_points_are_said() {
     assert!(calibration().assess(&[]).is_err());
     let twice = [reading(0.0, 4.0, 4.0), reading(0.0, 4.0, 4.0)];
     assert!(calibration().assess(&twice).is_err());
+}
+
+/// Two-wire at 22 mA, three-wire voltage with 30 mA of its own, an RTD nothing: 0.052 A.
+#[test]
+fn the_supply_summary_adds_the_draw_and_finds_the_lowest_supply() {
+    let l = list(3);
+    let t = l.supply_table().unwrap();
+    assert_eq!(t[0].draw_ma, 22.0);
+    assert_eq!(t[1].draw_ma, 30.0);
+    assert_eq!(t[2].draw_ma, 0.0);
+    assert!(t[2].burden_ohm.is_none());
+    assert!((l.supply_current_a().unwrap() - 0.052).abs() < 1e-9);
+    // At the lowest supply the margin is exactly zero.
+    let mut at = l.clone();
+    at.setup.supply_v = t[0].needed_supply_v.unwrap();
+    let margin = at.supply_table().unwrap()[0].margin_v.unwrap();
+    assert!(margin.abs() < 1e-9, "{margin}");
+    assert!(l.report().unwrap().contains("Loops draw 0.052 A"));
 }

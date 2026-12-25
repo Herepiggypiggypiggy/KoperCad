@@ -10,12 +10,14 @@ mod calibration;
 mod draw;
 mod instruments;
 mod scaling;
+mod supply;
 mod temperature;
 
 pub use calibration::{Assessment, Calibration, Expected, POINTS, Reading, Row};
 pub use draw::{AnalogProject, TextPage};
 pub use instruments::{Instrument, InstrumentList, Measured};
 pub use scaling::{Chain, Point, Scaling, chain, counts, signal_at};
+pub use supply::{BRANCH_A, LoopSupply};
 pub use temperature::{Rtd, Tc, TcReference};
 
 use crate::lineup::LineupError;

@@ -86,7 +86,7 @@ impl Instrument {
     }
 
     /// The setup this instrument's loop is worked with.
-    fn setup(&self, shared: &Setup) -> Setup {
+    pub(super) fn setup(&self, shared: &Setup) -> Setup {
         Setup {
             tx_min_v: self.tx_min_v.unwrap_or(shared.tx_min_v),
             tx_accuracy_pct: self.accuracy_pct.unwrap_or(shared.tx_accuracy_pct),
@@ -155,7 +155,7 @@ impl Default for InstrumentList {
 }
 
 /// Text rows on one page before the next one starts.
-const ROWS: usize = 28;
+pub(super) const ROWS: usize = 28;
 /// Characters a data sheet value line holds.
 const WIDTH: usize = 90;
 
@@ -176,6 +176,10 @@ fn wrap(text: &str) -> Vec<String> {
 }
 
 impl InstrumentList {
+    pub(super) fn setup_for(&self, i: &Instrument) -> Setup {
+        i.setup(&self.setup)
+    }
+
     fn check_list(&self) -> Result<(), LineupError> {
         if self.instruments.is_empty() {
             return Err(LineupError("add at least one instrument".into()));
@@ -239,7 +243,10 @@ impl InstrumentList {
             .iter()
             .filter(|i| i.chain(&self.setup).is_some())
             .count();
-        self.instruments.len().div_ceil(ROWS) + 2 * self.instruments.len() + chains
+        self.instruments.len().div_ceil(ROWS)
+            + 2 * self.instruments.len()
+            + chains
+            + self.supply_page_count()
     }
 
     fn scaling_pages(&self) -> Vec<TextPage> {
@@ -475,6 +482,7 @@ impl InstrumentList {
     pub fn project(&self) -> Result<AnalogProject, LineupError> {
         let results = self.check()?;
         let mut sheets = self.list_pages();
+        sheets.extend(self.supply_pages()?);
         sheets.extend(self.data_sheets(&results));
         sheets.extend(self.scaling_pages());
         for i in &self.instruments {
@@ -532,6 +540,8 @@ impl InstrumentList {
                 )),
             }
         }
+        out.push('\n');
+        out.push_str(&self.supply_report()?);
         out.push_str("Planning calculation, not a proof.\n");
         Ok(out)
     }
@@ -580,7 +590,7 @@ impl InstrumentList {
     }
 }
 
-fn verdict(level: Level) -> &'static str {
+pub(super) fn verdict(level: Level) -> &'static str {
     match level {
         Level::Ok => "OK",
         Level::Warn => "check",
