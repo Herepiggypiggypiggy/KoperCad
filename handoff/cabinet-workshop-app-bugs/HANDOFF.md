@@ -22,6 +22,7 @@ R2B32-5 (fast typing into a drag value). Both need a real-window re-walk with ti
 | 3652 | entry-schedule | Cable entry schedule report | draft, on 3640 |
 | 3661 | spare | Spare capacity report | draft, on 3652 |
 | 3670 | build-progress | Build progress report | draft, on 3661 |
+| 3679 | spare-parts | Recommended spare parts report | draft, on 3670 |
 
 Independent, waiting for review or merge: 3549 (one name for rails and ducts), 3565 (bench packet wording), 3572 (place rules in words; pictures added).
 
