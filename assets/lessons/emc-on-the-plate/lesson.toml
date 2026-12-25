@@ -139,7 +139,7 @@ how_nl = [
   "Klik nogmaals op {ui:cabinet.emc}.",
 ]
 point = { ui = "cabinet.emc" }
-expect = { showing = "cabinet.emc" }
+expect = { all = [ { not = { showing = "cabinet.emc" } }, { any = [ { clicked = "cabinet.emc" }, { command = "cabinet.emc" } ] } ] }
 solve = [ { command = "cabinet.emc" } ]
 
 [[step]]
