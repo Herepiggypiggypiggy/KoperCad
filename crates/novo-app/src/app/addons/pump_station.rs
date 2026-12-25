@@ -43,13 +43,18 @@ pub(in crate::app) fn pump_station_input(get: &dyn Fn(&str) -> Value) -> PumpSta
         },
         vfd: text("drive") == "vfd",
         monitoring: get("monitoring").as_bool().unwrap_or(defaults.monitoring),
-        control: if text("control") == "pressure" {
-            Control::Pressure {
+        control: match text("control").as_str() {
+            "pressure" => Control::Pressure {
                 cut_in_bar: num("cut_in_bar", 3.0),
                 cut_out_bar: num("cut_out_bar", 4.5),
-            }
-        } else {
-            Control::Level
+            },
+            "cooling" => Control::Cooling {
+                load_kw: num("load_kw", 200.0),
+                start_c: num("start_c", 30.0),
+                stop_c: num("stop_c", 26.0),
+                wet_bulb_c: num("wet_bulb_c", 21.0),
+            },
+            _ => Control::Level,
         },
         starts_per_hour: num("starts_per_hour", defaults.starts_per_hour),
         cable_m: num("cable_m", defaults.cable_m),

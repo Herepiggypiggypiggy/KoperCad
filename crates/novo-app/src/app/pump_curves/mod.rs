@@ -10,6 +10,7 @@
 use eframe::egui;
 use novo_core::{Project, Value};
 use novo_examples::pumping::booster::{BOOSTER_KEY, BoosterSpec};
+use novo_examples::pumping::cooling::{COOLING_KEY, CoolingSpec};
 use novo_examples::pumping::pit::{PIT_KEY, PitSpec};
 use novo_examples::pumping::pump_set::{self, PumpSet, Working, Year};
 use novo_theme::kit::{NumberField, SimSection, sim_section};
@@ -30,6 +31,7 @@ const SIZE: [f32; 2] = [500.0, 640.0];
 enum Sizes {
     Pit(PitSpec),
     Booster(BoosterSpec),
+    Cooling(CoolingSpec),
 }
 
 impl Sizes {
@@ -37,6 +39,7 @@ impl Sizes {
         match self {
             Sizes::Pit(s) => &mut s.curve,
             Sizes::Booster(s) => &mut s.curve,
+            Sizes::Cooling(s) => &mut s.curve,
         }
     }
 
@@ -44,6 +47,7 @@ impl Sizes {
         match self {
             Sizes::Pit(s) => s.to_toml(),
             Sizes::Booster(s) => s.to_toml(),
+            Sizes::Cooling(s) => s.to_toml(),
         }
     }
 }
@@ -63,6 +67,7 @@ fn stations(project: &Project) -> Result<Vec<Station>, String> {
     for (kind, place, word) in [
         (PIT_KEY, "pit", "Pump pit"),
         (BOOSTER_KEY, "booster", "Booster set"),
+        (COOLING_KEY, "cooling", "Cooling water"),
     ] {
         for (key, scope, text) in plants_of(project, kind) {
             let drawn = process_sim::pumps(&scope, place);
@@ -72,11 +77,14 @@ fn stations(project: &Project) -> Result<Vec<Station>, String> {
                 .iter()
                 .filter_map(|p| p.rated_kw)
                 .min_by(f64::total_cmp);
-            let read = if kind == PIT_KEY {
-                PitSpec::parse(text).map(|s| (PumpSet::of_pit(&s, pumps), Sizes::Pit(s)))
-            } else {
-                BoosterSpec::parse(text)
-                    .map(|s| (PumpSet::of_booster(&s, pumps), Sizes::Booster(s)))
+            let read = match kind {
+                PIT_KEY => {
+                    PitSpec::parse(text).map(|s| (PumpSet::of_pit(&s, pumps), Sizes::Pit(s)))
+                }
+                BOOSTER_KEY => BoosterSpec::parse(text)
+                    .map(|s| (PumpSet::of_booster(&s, pumps), Sizes::Booster(s))),
+                _ => CoolingSpec::parse(text)
+                    .map(|s| (PumpSet::of_cooling(&s, pumps), Sizes::Cooling(s))),
             };
             match read {
                 Ok((Some(mut set), sizes)) if pumps > 0 => {
@@ -243,6 +251,10 @@ fn now_of(windows: &super::workbench::SimWindows, station: &Station) -> Option<(
             .working_point(),
         Sizes::Booster(_) => windows
             .booster_set
+            .running_plant(&station.key)?
+            .working_point(),
+        Sizes::Cooling(_) => windows
+            .cooling_loop
             .running_plant(&station.key)?
             .working_point(),
     }

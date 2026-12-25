@@ -200,6 +200,22 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         Needs::Page,
     ),
     cmd(
+        "sim.cooling",
+        "Cooling water: temperature",
+        "View",
+        &[
+            "cooling tower",
+            "cooling water",
+            "wet bulb",
+            "basin",
+            "thermostat",
+            "temperature switch",
+            "process cooling",
+            "evaporation",
+        ],
+        Needs::Page,
+    ),
+    cmd(
         "sim.pump_curves",
         "Pump curves: energy",
         "View",

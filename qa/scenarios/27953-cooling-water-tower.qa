@@ -1,0 +1,48 @@
+@title Cooling water station: the heat of the machines switches pumps and the tower fan
+@area Live
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+# Simulate > Site > Cooling water. The heat moves the water of the drawn station, the water its
+# temperature switches.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/process-pumping-0.2.0.kcaddon
+click_text File #1
+wait 6
+click_text "Templates and examples..."
+wait 12
+click_text "Cooling water, basin and tower with two pumps (example)"
+wait 30
+expect "Incoming supply"
+key shift+l
+wait 30
+expect "Came with this project"
+click_text "Allow"
+wait 20
+key PageDown
+wait 10
+key PageDown
+wait 10
+key PageDown
+wait 10
+key PageDown
+wait 10
+key f
+wait 10
+click_badge -S112
+wait 10
+click_badge -S122
+wait 10
+click_text Simulate #1
+wait 6
+click_text "Site"
+wait 6
+click_text "Cooling water: temperature"
+wait 20
+shot a-cold
+check_layout
+click_text "10×"
+wait 450
+expect_not "No water over the tower"
+shot b-warm
+check_layout

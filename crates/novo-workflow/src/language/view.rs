@@ -301,6 +301,19 @@ pub(super) const ENTRIES: &[Aliases] = &[
         ],
     ),
     nl(
+        "sim.cooling",
+        &["koelwater: temperatuur"],
+        &[
+            "koelwater",
+            "koeltoren",
+            "natte bol",
+            "bassin",
+            "thermostaat",
+            "temperatuurschakelaar",
+            "proceskoeling",
+        ],
+    ),
+    nl(
         "sim.pump_curves",
         &["pompkrommen: energie"],
         &[
