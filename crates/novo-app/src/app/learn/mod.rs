@@ -2181,6 +2181,10 @@ impl NovoApp {
         {
             self.show_page(page);
         }
+        // Keys work on the drawing as soon as the lesson opens, without a click on it.
+        if let Some(view) = self.canvas.schematic() {
+            view.grab_keys();
+        }
         // A lesson starts with the page list, not the Problems list left over from
         // the Review layout or an earlier session (SO-44, SO-46, SO-51): a lesson
         // that needs the Problems list opens it itself.
