@@ -207,3 +207,24 @@ fn a_long_run_takes_a_thicker_cable_and_too_long_is_refused() {
     st.remote_cable_m = 101.0;
     assert!(st.plan().is_err());
 }
+
+#[test]
+fn the_budget_check_agrees_with_the_supply_the_generator_chose() {
+    let mut st = with_nodes();
+    st.groups
+        .push(at("Infeed", group("Gate", SignalKind::DqRelay, 40)));
+    st.groups.push(group("Valve", SignalKind::DqValve, 24));
+    let plan = st.plan().unwrap();
+    let mut doc = Document::default();
+    novo_examples::build::build_spec(&mut doc, &st.build_spec().unwrap()).unwrap();
+    let library = novo_symbols::Library::shared(novo_symbols::Pack::Iec);
+    let rows = novo_plc::PlcIndex::build(doc.project(), library).io_rows(doc.project());
+    let budget = novo_plc::budget::budget(&rows, 25.0);
+    assert!(
+        (budget.total_a - plan.load_a).abs() < 0.05,
+        "check {} A, generator {} A",
+        budget.total_a,
+        plan.load_a
+    );
+    assert!(budget.branches.iter().all(|b| b.breaker_a.is_some()));
+}
