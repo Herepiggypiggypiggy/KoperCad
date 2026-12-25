@@ -67,6 +67,7 @@ manual = "A reading step: the window has no anchor to tick on."
 
 [[step]]
 id = "read-schemes"
+expect = { signal = "wire_numbering_scheme_open" }
 title = "Six schemes"
 title_nl = "Zes schema's"
 text = """
@@ -93,6 +94,7 @@ manual = "The answer is a choice on the card; the replay has nothing to click."
 
 [[step]]
 id = "choose-scheme"
+expect = { signal = "wire_numbering_by_page_all" }
 title = "Choose By page and Renumber all"
 title_nl = "Kies By page en Renumber all"
 text = """
@@ -117,6 +119,7 @@ manual = "The window has no anchors, so a script cannot click the list or the mo
 
 [[step]]
 id = "read-preview"
+expect = { signal = "wire_numbers_preview" }
 title = "Preview before you press"
 title_nl = "Eerst voorbeeld, dan indrukken"
 text = """
@@ -129,6 +132,7 @@ manual = "A reading step: the window has no anchor to tick on."
 
 [[step]]
 id = "apply"
+expect = { signal = "wire_numbers_applied" }
 title = "Press Renumber"
 title_nl = "Druk op Renumber"
 text = """

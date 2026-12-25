@@ -458,8 +458,9 @@ impl Palette {
             macro_rows(query, sources.macros, MACRO_BONUS, &mut rows);
         }
 
-        // Recent picks first for a short query.
-        if query.chars().count() <= 3 {
+        // Recent picks first for a short query, but not while a lesson runs: its
+        // "type this and press Enter" must do the same for everyone.
+        if query.chars().count() <= 3 && !sources.context.lesson_running {
             for row in &mut rows {
                 // Only a real match is lifted: `ro` after Mirror must not
                 // bring Mirror up just because it contains an r and an o.

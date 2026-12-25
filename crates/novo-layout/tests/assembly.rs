@@ -102,9 +102,9 @@ fn rails_then_ducts_then_devices_then_wires_then_labels() {
     assert_eq!(
         names(&list),
         [
-            "Rails:R1",
-            "Rails:R2",
-            "Ducts:D1",
+            "Rails:Rail 1",
+            "Rails:Rail 2",
+            "Ducts:Duct 1",
             "Devices:-Q10",
             "Devices:-Q11",
             "Devices:-Q13",
