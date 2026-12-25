@@ -951,6 +951,16 @@ fn dock_controls(ctx: &egui::Context, id: egui::Id, name: &str, order: egui::Ord
     }
 }
 
+/// Beside a lesson card a dialog keeps a little more clear of it: the ring that points at the
+/// dialog reaches past its edge and lay over the card's Back and Do it for me (PC2-18).
+fn ring_room(ctx: &egui::Context) -> f32 {
+    if super::panel_dock::lesson_card_shown(ctx) {
+        10.0
+    } else {
+        0.0
+    }
+}
+
 fn dialog_window<'a>(
     ctx: &egui::Context,
     title: egui::WidgetText,
@@ -975,7 +985,7 @@ fn dialog_window<'a>(
         screen.max.x = screen
             .max
             .x
-            .min(strip - MARGIN)
+            .min(strip - MARGIN - ring_room(ctx))
             .max(screen.min.x + DIALOG_MIN_WIDTH);
     }
     // While the outline flyout (Pages, Issues) is open the dialog is kept
