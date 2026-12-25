@@ -46,6 +46,8 @@ pub(super) struct RecorderLive {
     changed_only: bool,
     hidden: BTreeSet<SignalKind>,
     currents: bool,
+    /// The PLC program's variables, when the program records any.
+    program: bool,
     filter: String,
     trigger_signal: Option<SignalKey>,
     trigger_edge: Edge,
@@ -66,6 +68,7 @@ impl Default for RecorderLive {
             changed_only: false,
             hidden: BTreeSet::new(),
             currents: true,
+            program: true,
             filter: String::new(),
             trigger_signal: None,
             trigger_edge: Edge::Rise,
@@ -117,7 +120,7 @@ impl RecorderLive {
             |symbol: SymbolId| !self.this_page || project.symbol(symbol).map(|s| s.page) == page;
         let needle = self.filter.trim().to_lowercase();
         let named = |name: &str| needle.is_empty() || name.to_lowercase().contains(&needle);
-        self.rec.diagram(
+        self.rec.diagram_with(
             |s| {
                 !self.hidden.contains(&s.key.kind)
                     && (!self.changed_only || s.changed())
@@ -131,6 +134,7 @@ impl RecorderLive {
                         named(&t.name) && (!self.changed_only || t.max().unwrap_or(0.0) > 0.0)
                     })
             },
+            |name| self.program && named(name),
         )
     }
 
@@ -306,7 +310,7 @@ fn body(
         && let Some(p) = chart.response.interact_pointer_pos()
     {
         if p.x < chart.plot_left {
-            out.select = row_at(p).map(|i| keys[i].symbol);
+            out.select = row_at(p).and_then(|i| keys.get(i)).map(|k| k.symbol);
         } else {
             state.set_cursor(chart.time_at(p.x));
         }
@@ -424,6 +428,7 @@ fn toolbar(
                 }
             }
             ui.checkbox(&mut state.currents, "Motor current");
+            ui.checkbox(&mut state.program, "PLC program variables");
             ui.separator();
             ui.checkbox(&mut state.changed_only, "Only rows that changed");
             ui.checkbox(&mut state.this_page, "Only this page");
