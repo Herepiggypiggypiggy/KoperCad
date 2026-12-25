@@ -3,11 +3,7 @@
 ## PR stack, in merge order
 1. PR 3503 (crane kit, not ours).
 2. PR 3564, every conductor judged on its own current (claude/judge-every-conductor). Draft.
-   Local head ce2972fe (main + 3503 head 8832afa6 merged) is NOT pushed: both privacy screeners
-   must clear it first. Screening files: project files handoff/privacy-screen/incoming/pr3564-ce2972fe.*
-   After clearance: push, add "Privacy: both screeners cleared <head>" and "merge after 3503" to the
-   body (the crane paragraph there is out of date: 3503 fixes the thin leads), mark ready.
-   If the container was lost, fetch the commit from the .bundle in that folder.
+   Head ce2972fe (screened by both, pushed 12-25 00:08Z). Mark ready once CI is green; merge after 3503.
 3. PR 3615, single-phase ampacity (claude/single-phase-ampacity, from main). Draft. Run the
    example gates and goldens before ready: the voltage drop of control circuits can change.
    It touches calc_checks.rs like 3564, so expect a small conflict.
