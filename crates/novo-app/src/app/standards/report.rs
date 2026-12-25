@@ -249,8 +249,10 @@ pub(in crate::app) fn report_output(doc: &ComplianceDocument) -> ReportOutput {
     );
     for line in wrap(doc.notice, 150) {
         notice.push(vec![Cell::text(line)], Vec::new());
-        for sentence in &s.overrides {
-            notice.push(vec![Cell::text(sentence.clone())], Vec::new());
+    }
+    for sentence in doc.sections.iter().flat_map(|s| &s.overrides) {
+        for line in wrap(sentence, 150) {
+            notice.push(vec![Cell::text(line)], Vec::new());
         }
     }
     if doc.sections.is_empty() {
@@ -268,9 +270,6 @@ pub(in crate::app) fn report_output(doc: &ComplianceDocument) -> ReportOutput {
             s.set.edition()
         );
         notice.push(vec![Cell::text(line)], Vec::new());
-        for sentence in &s.overrides {
-            notice.push(vec![Cell::text(sentence.clone())], Vec::new());
-        }
     }
     sections.push(notice);
     let mut limits = Section::new(

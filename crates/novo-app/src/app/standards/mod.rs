@@ -11,6 +11,7 @@ use novo_core::Value;
 use super::NovoApp;
 use report::StandardsFormat;
 
+mod limits;
 pub(in crate::app) mod report;
 
 impl NovoApp {
@@ -50,6 +51,7 @@ impl NovoApp {
         // Controls a lesson points at: registered after the window, when the
         // project is no longer borrowed.
         let mut marks: Vec<(&'static str, egui::Rect, &'static str, bool)> = Vec::new();
+        let mut limit_edits = Vec::new();
         let mut open = true;
         super::panel::dialog(ctx, "Standards check", [640.0, 1000.0])
             .open(super::panel::esc(ctx, &mut open))
@@ -116,6 +118,16 @@ read the clauses in your own licensed copy.",
                     );
                     ambient_done = novo_theme::kit::number_committed(ui, &r);
                 });
+                let (edits, limit_marks) = limits::section(ui, project, &selected);
+                limit_edits = edits;
+                for (id, rect) in limit_marks {
+                    let label = match id {
+                        "standards.limit_value" => "New value",
+                        "standards.limit_reason" => "Reason",
+                        _ => "Limits of the standard",
+                    };
+                    marks.push((id, rect, label, false));
+                }
                 ui.horizontal_wrapped(|ui| {
                     let inputs = ui
                         .button("Electrical inputs...")
@@ -189,6 +201,9 @@ read the clauses in your own licensed copy.",
                     (!new_method.is_empty()).then(|| Value::Text(new_method.clone())),
                 )
             });
+        }
+        for edit in &limit_edits {
+            self.apply_limit_edit(edit);
         }
         if ambient_done {
             ctx.data_mut(|d| d.remove::<f64>(ambient_id));
