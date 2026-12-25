@@ -1,0 +1,41 @@
+format = 1
+
+[wizard]
+id = "charging-points"
+title = "Charging points"
+generator = "generate.board_charging_points"
+submit = "Add the charging points"
+help = "Adds vehicle charging points to the open board in place (one undo step). They share what the main fuse leaves after the other circuits; the message names the limit to set in each charger. Planning values (estimate)."
+
+[[field]]
+id = "points"
+label = "Charging points"
+kind = "number"
+param = "points"
+min = 1
+max = 12
+default = 2
+section = "Points"
+
+[[field]]
+id = "kw"
+label = "Rated power of one point"
+kind = "number"
+param = "kw"
+unit = "kW"
+min = 1.4
+max = 22
+default = 11
+section = "Points"
+help = "Above 7.4 kW a point is three-phase on a three-phase board."
+
+[[field]]
+id = "length_m"
+label = "Cable from the board"
+kind = "number"
+param = "length_m"
+unit = "m"
+min = 1
+max = 200
+default = 15
+section = "Points"

@@ -1068,6 +1068,53 @@ fn the_board_documents_write_a_workbook_of_the_open_board() {
 }
 
 #[test]
+fn charging_points_are_added_in_place_and_share_what_the_main_fuse_leaves() {
+    let (mut d, _dir) = drive_with_building_kit();
+    let mut params = house_params();
+    params.insert("main_a".to_owned(), json!(63));
+    d.app
+        .run_generator("generate.board_from_room_list", &params, "Board wizard");
+    d.frame();
+    let devices_before = d
+        .app
+        .backend
+        .document()
+        .unwrap()
+        .project()
+        .devices()
+        .count();
+    let mut charging = std::collections::BTreeMap::new();
+    charging.insert("points".to_owned(), json!(2));
+    charging.insert("kw".to_owned(), json!(11));
+    charging.insert("length_m".to_owned(), json!(15));
+    d.app.run_generator(
+        "generate.board_charging_points",
+        &charging,
+        "Charging points",
+    );
+    d.frame();
+    let doc = d.app.backend.document().unwrap();
+    assert_eq!(doc.project().devices().count(), devices_before + 4);
+    assert_eq!(doc.undo_depth(), 1, "one undo step");
+    let said: Vec<String> = d.app.messages().iter().map(|m| m.text.clone()).collect();
+    assert!(
+        said.iter()
+            .any(|t| t.contains("Static load balancing") && t.contains("limited to")),
+        "{said:?}"
+    );
+    // Too many points for the headroom: nothing changes and it says why.
+    charging.insert("points".to_owned(), json!(12));
+    let before = d.app.backend.document().unwrap().undo_depth();
+    d.app.run_generator(
+        "generate.board_charging_points",
+        &charging,
+        "Charging points",
+    );
+    d.frame();
+    assert_eq!(d.app.backend.document().unwrap().undo_depth(), before);
+}
+
+#[test]
 fn a_list_the_planner_cannot_draw_is_refused_and_creates_nothing() {
     let (mut d, _dir) = drive_with_building_kit();
     let before = d.app.messages().len();

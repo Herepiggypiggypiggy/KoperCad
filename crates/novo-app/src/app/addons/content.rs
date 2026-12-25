@@ -335,6 +335,7 @@ impl NovoApp {
             "generate.plc_bus_check" => self.run_plc_bus_check(&get),
             "generate.mcc_lineup_documents" => self.run_mcc_lineup_documents(),
             "generate.board_documents" => self.run_board_documents(),
+            "generate.board_charging_points" => self.run_board_charging(&get),
             "generate.pump_station_documents" => self.run_pump_station_documents(),
             "generate.plant_project" => {
                 let plant = if get("plant").as_str() == Some("control_centre") {
@@ -408,11 +409,12 @@ impl NovoApp {
     /// new sheet, on the least loaded phase, with their own device or in a group device that has
     /// room (with the reason), and into the free room of the cabinet. Refused, with the reason,
     /// when the main fuse cannot carry the new total or the enclosure is full.
-    fn run_board_add_circuit(&mut self, get: &dyn Fn(&str) -> Value) {
-        use novo_examples::board::addition::{plan_addition, used_circuit_number};
-        use novo_examples::board::{CircuitRow, kept};
+    /// The Building kit's charging points: the points share what the main fuse leaves after the
+    /// other circuits (static load balancing), and are added to the open board in place.
+    fn run_board_charging(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_examples::board::{charging::plan_charging, kept};
         let Some(doc) = self.backend.document() else {
-            self.message(Level::Info, "Adding a circuit needs an open board project.");
+            self.message(Level::Info, "Charging points need an open board project.");
             return;
         };
         let props = &doc.project().info().properties;
@@ -428,6 +430,24 @@ Create the board with the board wizard of the Building kit first.",
             );
             return;
         };
+        let number = |key: &str| get(key).as_f64().unwrap_or(0.0);
+        match plan_charging(
+            &rows,
+            &input,
+            number("points").max(0.0) as usize,
+            number("kw"),
+            number("length_m"),
+        ) {
+            Ok(c) => self.add_circuits_in_place(c.rows, false, &c.notes),
+            Err(e) => self.message(
+                Level::Warning,
+                format!("The charging points could not be planned: {e}"),
+            ),
+        }
+    }
+
+    fn run_board_add_circuit(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_examples::board::CircuitRow;
         let number = |row: &Value, key: &str| row.get(key).and_then(Value::as_f64).unwrap_or(0.0);
         let added: Vec<CircuitRow> = get("added")
             .as_array()
@@ -456,6 +476,35 @@ Create the board with the board wizard of the Building kit first.",
             self.message(Level::Info, "Add at least one circuit row.");
             return;
         }
+        let wants_group = get("join").as_str() == Some("group");
+        self.add_circuits_in_place(added, wants_group, &[]);
+    }
+
+    fn add_circuits_in_place(
+        &mut self,
+        added: Vec<novo_examples::board::CircuitRow>,
+        wants_group: bool,
+        intro: &[String],
+    ) {
+        use novo_examples::board::addition::{plan_addition, used_circuit_number};
+        use novo_examples::board::kept;
+        let Some(doc) = self.backend.document() else {
+            self.message(Level::Info, "Adding a circuit needs an open board project.");
+            return;
+        };
+        let props = &doc.project().info().properties;
+        let text = |key: &str| match props.get(&format!("board.{key}")) {
+            Some(novo_core::Value::Text(t)) => Some(t.clone()),
+            _ => None,
+        };
+        let Some((input, rows)) = kept::from_pairs(text) else {
+            self.message(
+                Level::Info,
+                "The open project is not a board from the board wizard (it keeps no room list). \
+Create the board with the board wizard of the Building kit first.",
+            );
+            return;
+        };
         let used = used_circuit_number(doc.project());
         let first = match plan_addition(&rows, &input, &added, &[], used) {
             Ok(add) => add,
@@ -465,7 +514,6 @@ Create the board with the board wizard of the Building kit first.",
             }
         };
         // Level 2: with "join a group", every new circuit goes to the group with the most room.
-        let wants_group = get("join").as_str() == Some("group");
         let mut add = first.clone();
         if wants_group && !first.offers.is_empty() {
             let count = first.plan.circuits.len() - first.first_new;
@@ -591,6 +639,9 @@ Create the board with the board wizard of the Building kit first.",
         });
         if let Some(id) = new_page {
             self.current_page = Some(id);
+        }
+        for line in intro {
+            self.message(Level::Info, line.clone());
         }
         self.message(
             Level::Info,

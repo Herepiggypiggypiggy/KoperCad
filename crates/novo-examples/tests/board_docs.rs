@@ -16,17 +16,33 @@ fn the_documents_of_the_apartment_board_list_every_circuit() {
     assert_eq!(c[0].name, "Lighting living and kitchen");
     assert_eq!(c[0].kind, "lighting");
     assert_eq!(c[0].load_w, Some(700.0));
-    assert!(c[0].in_a.is_some() && !c[0].breaker.is_empty(), "{:?}", c[0]);
-    assert!(c[0].cable_mm2.is_some() && c[0].length_m == Some(18.0), "{:?}", c[0]);
+    assert!(
+        c[0].in_a.is_some() && !c[0].breaker.is_empty(),
+        "{:?}",
+        c[0]
+    );
+    assert!(
+        c[0].cable_mm2.is_some() && c[0].length_m == Some(18.0),
+        "{:?}",
+        c[0]
+    );
     // Group devices carry the lighting and socket circuits.
     let g = groups(project);
     assert!(!g.is_empty());
-    assert!(g.iter().any(|g| g.circuits.contains("Lighting living and kitchen")));
+    assert!(
+        g.iter()
+            .any(|g| g.circuits.contains("Lighting living and kitchen"))
+    );
     let sheets = board_documents(project);
     let names: Vec<_> = sheets.iter().map(|s| s.report.as_str()).collect();
     assert_eq!(
         names,
-        ["circuit-schedule", "room-schedule", "group-devices", "user-card"]
+        [
+            "circuit-schedule",
+            "room-schedule",
+            "group-devices",
+            "user-card"
+        ]
     );
     // The workbook writes.
     let refs: Vec<_> = sheets.iter().collect();
