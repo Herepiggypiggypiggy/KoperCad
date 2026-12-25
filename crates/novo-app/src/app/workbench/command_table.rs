@@ -398,6 +398,7 @@ pub(in crate::app) const APP_COMMANDS: &[&str] = &[
     "edit.contacts_order",
     "wire.list",
     "wire.row",
+    "wire.supply",
     "edit.series",
     "edit.flip_contact",
     "wire.swap_ends",
