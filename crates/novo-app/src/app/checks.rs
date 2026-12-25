@@ -1168,10 +1168,30 @@ impl NovoApp {
 
     pub(super) fn step_problem(&mut self, forward: bool) {
         self.reveal_problems();
-        let order = jump_order(self.shown_problems());
+        let mut order = jump_order(self.shown_problems());
+        // A search or "This page" narrows the list: F8 walks what it shows.
+        let narrowed = self.wb.issue_ui.this_page || !self.wb.issue_ui.search.trim().is_empty();
+        if narrowed {
+            let page = self.current_page().filter(|_| self.wb.issue_ui.this_page);
+            let search = self.wb.issue_ui.search.clone();
+            let this_page = self.wb.issue_ui.this_page;
+            let problems = self.shown_problems();
+            order.retain(|i| {
+                let p = &problems[*i];
+                problem_groups::matches(p, &search)
+                    && (!this_page || problem_groups::on_page(p, page))
+            });
+        }
         let n = order.len();
         if n == 0 {
-            self.message(Level::Info, "No problems on the drawing");
+            self.message(
+                Level::Info,
+                if narrowed {
+                    "No problem in what the Problems list shows"
+                } else {
+                    "No problems on the drawing"
+                },
+            );
             // Nothing to jump to: a lesson step that waits for the jump must not tick (F23-2).
             self.learn_command_failed(if forward {
                 "check.next_problem"
@@ -1183,8 +1203,9 @@ impl NovoApp {
         let at = match (self.wb.issue_ui.at, forward) {
             (None, true) => 0,
             (None, false) => n - 1,
+            // The list may have been narrowed since the last step.
             (Some(i), true) => (i + 1) % n,
-            (Some(i), false) => (i + n - 1) % n,
+            (Some(i), false) => (i % n + n - 1) % n,
         };
         self.wb.issue_ui.at = Some(at);
         self.go_problem(order[at]);
