@@ -26,5 +26,7 @@ pub(crate) struct SimWindows {
     pub(in crate::app) pump_curves: crate::app::pump_curves::PumpCurves,
     /// The Pump pit window (`sim.pit`) and its water.
     pub(in crate::app) pump_pit: crate::app::pump_pit::PumpPit,
+    /// The Station tests window (`sim.station_tests`).
+    pub(in crate::app) station_tests: crate::app::station_tests::StationTests,
     pub(in crate::app) motor_freq: crate::app::motor_freq::MotorFreq,
 }
