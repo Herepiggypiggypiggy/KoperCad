@@ -154,6 +154,8 @@ struct ContextMenu {
     wires: Vec<novo_core::WireId>,
     /// Selected symbols (Duplicate, Copy, Save as macro apply to these).
     symbols: usize,
+    /// The only selected symbol is a contact of a device.
+    contact: bool,
     /// Cross reference rows the one selected symbol offers.
     xref: Vec<novo_xref::XrefAction>,
     page: PageId,
@@ -1618,6 +1620,11 @@ impl SchematicView {
                 }
                 _ => Vec::new(),
             };
+            let contact = matches!(selected_symbols.as_slice(), [only] if novo_xref::is_contact(
+                document.project(),
+                self.editor.catalog.library(),
+                *only,
+            ));
             let anchor = ctx.pointer_latest_pos().unwrap_or(rect.center());
             self.menu_world = out
                 .cursor_raw
@@ -1638,6 +1645,7 @@ impl SchematicView {
                 interruption,
                 wires,
                 symbols,
+                contact,
                 xref,
                 page,
                 opened: true,

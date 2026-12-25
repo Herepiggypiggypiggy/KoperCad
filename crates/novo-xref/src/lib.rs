@@ -24,6 +24,8 @@
 //!   one undo step and scripts can do the same.
 //! - [`XrefAction::for_symbol`]: the actions a selection offers, one list
 //!   for the context menu and the command bar.
+//! - [`contact_choices`] and [`use_contact`]: another free or drawn contact of the same device
+//!   for a contact, which changes numbers and no wires.
 //! - [`XrefIndex::find`] and [`XrefIndex::go_to_tag`]: every place a typed
 //!   tag occurs, through [`Project::search`](novo_core::Project::search);
 //!   an exact tag jumps to the device's main location.
@@ -64,6 +66,7 @@
 //! ```
 
 mod actions;
+mod contact_choice;
 mod function;
 mod index;
 mod link;
@@ -71,6 +74,7 @@ mod nav;
 mod number;
 
 pub use actions::XrefAction;
+pub use contact_choice::{ContactChoice, contact_choices, is_contact, use_contact};
 pub use function::{ContactKind, FromKey, Functions};
 pub use index::{
     Highlight, Issue, Label, LabelAnchor, LabelRow, LiveXref, MAX_SPARE_ROWS, Owner, Reference,

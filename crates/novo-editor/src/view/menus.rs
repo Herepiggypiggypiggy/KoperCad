@@ -424,6 +424,15 @@ impl SchematicView {
                             }
                         });
                     }
+                    if menu.contact
+                        && kit_row(
+                            ui,
+                            "Another contact…",
+                            Some("A free contact of the same device, or change places with a drawn one"),
+                        )
+                    {
+                        chosen = Some(MenuChoice::Command("edit.contact"));
+                    }
                     if menu.symbols > 0
                         && kit_row(
                             ui,
