@@ -2,7 +2,7 @@
 //! applied to `novo-canvas` and its model drawing.
 
 use novo_canvas::cabinet::CabinetStyle;
-use novo_canvas::model::ModelStyle;
+use novo_canvas::model::{ModelStyle, WireKey};
 use novo_canvas::widget::CanvasStyle;
 use novo_canvas::{Color, Highlight, Stroke};
 use novo_theme::CanvasPalette;
@@ -81,6 +81,23 @@ pub fn set_pin_numbers(on: bool) -> bool {
     PIN_NUMBERS.swap(on, std::sync::atomic::Ordering::Relaxed) != on
 }
 
+/// What the wires on screen are coloured by: 0 for nothing, else one more than the place in
+/// [`WireKey::ALL`] (View > Layers > Colour wires by).
+static WIRE_KEY: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+
+pub fn wire_key() -> Option<WireKey> {
+    let at = WIRE_KEY.load(std::sync::atomic::Ordering::Relaxed);
+    WireKey::ALL.get(at.checked_sub(1)?).copied()
+}
+
+/// Sets what wires are coloured by; true when it changed, so the canvas must be restyled.
+pub fn set_wire_key(key: Option<WireKey>) -> bool {
+    let at = key
+        .and_then(|k| WireKey::ALL.iter().position(|o| *o == k))
+        .map_or(0, |at| at + 1);
+    WIRE_KEY.swap(at, std::sync::atomic::Ordering::Relaxed) != at
+}
+
 /// A colour of the drawing as egui paints it, for legends beside the drawing.
 pub fn on_screen(color: Color) -> eframe::egui::Color32 {
     let [r, g, b, a] = color.0;
@@ -88,7 +105,10 @@ pub fn on_screen(color: Color) -> eframe::egui::Color32 {
 }
 
 pub fn model_style() -> ModelStyle {
-    model_style_from(palette())
+    ModelStyle {
+        wire_key: wire_key(),
+        ..model_style_from(palette())
+    }
 }
 
 fn canvas_style_from(p: &CanvasPalette) -> CanvasStyle {

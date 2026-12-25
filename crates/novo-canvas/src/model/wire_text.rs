@@ -85,7 +85,7 @@ impl WireTexts {
 
 /// The colour behind an IEC 60757 code, in a shade that reads on a white sheet and on a dark one.
 /// Black is the ink itself, so it has none. Of a pair (`BUWH`) the first is drawn.
-fn color_of(code: &str) -> Option<Color> {
+pub(super) fn color_of(code: &str) -> Option<Color> {
     let code: String = code
         .chars()
         .filter(char::is_ascii_alphabetic)

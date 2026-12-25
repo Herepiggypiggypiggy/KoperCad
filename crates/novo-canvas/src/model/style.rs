@@ -245,6 +245,8 @@ pub struct ModelStyle {
     pub part_numbers_default: bool,
     /// A wire may be drawn in its own colour when the project asks for it; off on black paper.
     pub wire_colors: bool,
+    /// Wires coloured by what they are, on screen only.
+    pub wire_key: Option<super::WireKey>,
 }
 
 impl Default for ModelStyle {
@@ -283,6 +285,7 @@ impl Default for ModelStyle {
             note_fade_alpha: 70,
             part_numbers_default: true,
             wire_colors: true,
+            wire_key: None,
         }
     }
 }

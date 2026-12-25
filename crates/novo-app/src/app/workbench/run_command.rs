@@ -561,6 +561,7 @@ impl NovoApp {
             "sim.motor_curves" => self.toggle_motor_curves(),
             "sim.add_fault" => self.begin_add_fault(),
             "view.changes" => self.toggle_changes(argument),
+            "view.wire_colours" => self.open_wire_key(argument),
             "view.commissioning" if self.workspace() == Workspace::Commissioning => {
                 self.switch_workspace(Workspace::Schematic);
             }
