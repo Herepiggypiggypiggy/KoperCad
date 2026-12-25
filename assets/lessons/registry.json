@@ -458,6 +458,7 @@
     "wire.mode",
     "wire.next_pin",
     "wire.row",
+    "wire.supply",
     "wire.swap_ends",
     "wires.autopilot",
     "wires.check_numbers",
