@@ -300,7 +300,8 @@ pub struct CameraBookmark {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct PdfChoice {
-    /// `"all"`, `"current"`, `"ranges"` or `"changed"` (since the latest revision).
+    /// `"all"`, `"current"`, `"ranges"`, `"changed"` (since the latest revision), or `"function"`
+    /// and `"location"` for a PDF of each.
     pub scope: String,
     /// Page numbers for `scope == "ranges"`: `1-3, 5, 7-` (1 is the first
     /// page in the project's order).

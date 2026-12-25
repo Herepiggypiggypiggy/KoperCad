@@ -9,6 +9,7 @@ use novo_pdf::{PageSet, PrintLanguage};
 use std::collections::BTreeSet;
 use std::path::PathBuf;
 
+use super::split;
 use crate::app::{Level, NovoApp};
 use crate::settings::PdfChoice;
 
@@ -151,7 +152,9 @@ impl NovoApp {
     /// [`Self::export_pdf_with_choice`] for the dialog's button: a big
     /// project is written on a worker thread.
     pub(in crate::app) fn export_pdf_with_choice_in_background(&mut self, choice: &PdfChoice) {
-        if let Some((path, set)) = self.pdf_choice_target(choice) {
+        if split::WAYS.iter().any(|(way, _)| *way == choice.scope) {
+            self.export_pdf_parts(choice);
+        } else if let Some((path, set)) = self.pdf_choice_target(choice) {
             self.export_pdf_choice_in_background(&path, set, choice);
         }
     }
@@ -286,6 +289,13 @@ impl NovoApp {
                 .document()
                 .map_or(String::new(), |d| super::file_name::pattern_of(d.project()))
         });
+        let part_files = self.backend.document().map_or(String::new(), |d| {
+            split::parts(d.project(), &state.choice.scope)
+                .iter()
+                .map(|(name, pages)| format!("{} ({})", split::called(name), pages.len()))
+                .collect::<Vec<_>>()
+                .join(", ")
+        });
         let mut file_named = false;
         let mut open = true;
         let mut export = false;
@@ -297,12 +307,17 @@ impl NovoApp {
             .show(ctx, |ui| {
                 let c = &mut state.choice;
                 ui.strong("Pages");
-                const SCOPES: [&str; 4] = ["all", "current", "changed", "ranges"];
-                let mut at = SCOPES.iter().position(|s| *s == c.scope).unwrap_or(0);
+                const SCOPES: [&str; 5] = ["all", "current", "changed", "ranges", "location"];
+                let per_part = |s: &str| split::WAYS.iter().any(|(way, _)| *way == s);
+                let mut at = if per_part(&c.scope) {
+                    4
+                } else {
+                    SCOPES.iter().position(|s| *s == c.scope).unwrap_or(0)
+                };
                 if novo_theme::widgets::segmented(
                     ui,
                     &mut at,
-                    &["All pages", "On screen", "Changed", "Pages"],
+                    &["All pages", "On screen", "Changed", "Pages", "One per part"],
                 ) {
                     c.scope = SCOPES[at].into();
                 }
@@ -315,6 +330,16 @@ impl NovoApp {
                             pages.len()
                         ),
                     });
+                }
+                if per_part(&c.scope) {
+                    ui.horizontal(|ui| {
+                        ui.label("A PDF for each");
+                        for (way, name) in split::WAYS {
+                            ui.selectable_value(&mut c.scope, way.into(), name);
+                        }
+                    });
+                    ui.weak(&part_files)
+                        .on_hover_text("They go in a folder of their own, without the design checks and the 3D picture");
                 }
                 ui.horizontal(|ui| {
                     let edit = ui.add_enabled(
@@ -445,7 +470,13 @@ impl NovoApp {
                 })
                 .response
                 .on_hover_text("Stored in the project, for every PDF of its drawing");
-                ui.weak(format!("{}.pdf", named_as(&file_name)));
+                let name = named_as(&file_name);
+                ui.weak(match state.choice.scope.as_str() {
+                    per @ ("function" | "location") => {
+                        format!("A folder \"{name} per {per}\" beside the project")
+                    }
+                    _ => format!("{name}.pdf"),
+                });
                 ui.add_space(6.0);
                 if let Some(p) = &problem {
                     ui.colored_label(ui.visuals().warn_fg_color, p);
