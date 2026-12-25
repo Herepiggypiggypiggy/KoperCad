@@ -847,7 +847,15 @@ Create the board with the board wizard of the Building kit.",
         let (open, params) = super::wizard_window::draw(ctx, &mut window);
         if let Some(params) = params {
             let generator = window.wizard.generator.clone();
+            self.wb.addons.last_error = None;
             self.run_generator(&generator, &params, &window.template_name);
+            // A refused run leaves the window open with the typed answers and the reason.
+            if window.workspace.is_none()
+                && let Some(why) = self.wb.addons.last_error.take()
+            {
+                window.refused = Some(why);
+                self.wb.addons.wizard = Some(window);
+            }
             return;
         }
         if open {
@@ -1327,7 +1335,8 @@ fn table_field(ui: &mut egui::Ui, f: &FieldDecl, value: &mut Value) {
             {
                 problem.clear();
             }
-            if widgets::ghost_button(ui, "Add pasted rows").clicked() {
+            let pressed = widgets::ghost_button(ui, "Add pasted rows").clicked();
+            if pressed {
                 match novo_addons::kit_content::wizard::parse_rows(&f.columns, &text) {
                     Ok(new) if rows.len() + new.len() > max => {
                         problem = format!("at most {max} rows");
@@ -1341,7 +1350,12 @@ fn table_field(ui: &mut egui::Ui, f: &FieldDecl, value: &mut Value) {
                 }
             }
             if !problem.is_empty() {
-                ui.label(egui::RichText::new(&problem).small());
+                let pal = crate::theme::ui_palette();
+                let why = ui.label(egui::RichText::new(&problem).small().color(pal.error));
+                // After a long paste the reason is below the fold: bring it into view.
+                if pressed {
+                    why.scroll_to_me(Some(egui::Align::Max));
+                }
             }
             ui.data_mut(|d| {
                 d.insert_temp(id, text);

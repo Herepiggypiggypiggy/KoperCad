@@ -29,6 +29,8 @@ pub(in crate::app) struct WizardWindow {
     pub(super) tried: bool,
     /// What the form changed by itself after the last edit (a choice that no longer fits).
     pub(super) notes: Vec<String>,
+    /// Why the last run was refused; shown until an answer changes.
+    pub(super) refused: Option<String>,
     /// The parts of the running add-ons, for `pick` fields.
     pub(super) parts: Vec<CatalogPart>,
     /// The standard profiles of the running add-ons (value = profile id), for the pick of the
@@ -61,6 +63,7 @@ impl WizardWindow {
             flow: Flow::new(),
             tried: false,
             notes: Vec::new(),
+            refused: None,
             parts,
             profiles,
             workspace: None,
@@ -166,6 +169,7 @@ impl WizardWindow {
             profiles: &self.profiles,
         });
         let changed = self.wizard.reconcile(&mut self.answers, GENERATORS, &picks);
+        self.refused = None;
         self.notes = changed
             .iter()
             .filter(|id| id.as_str() != edited)
@@ -363,6 +367,10 @@ fn draw_body(
                 }
             });
         });
+    if let Some(why) = &window.refused {
+        ui.label(egui::RichText::new(why).color(pal.error));
+        ui.add_space(4.0);
+    }
     if stepped {
         steps_header(ui, window, &pages, place);
         ui.add_space(4.0);
