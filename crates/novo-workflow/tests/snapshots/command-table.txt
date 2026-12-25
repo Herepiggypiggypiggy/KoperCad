@@ -106,6 +106,7 @@ CommandInfo { id: "draw.text", label: "Add text", group: "Draw", keywords: ["not
 CommandInfo { id: "draw.picture", label: "Insert picture...", group: "Draw", keywords: ["photo", "logo", "image", "png", "jpeg", "jpg"], verbs: ["picture"], arguments: [], needs: Page }
 CommandInfo { id: "draw.text_settings", label: "Text settings...", group: "Draw", keywords: ["text size", "font size", "text colour", "rotate text", "align text", "insert field"], verbs: ["text settings"], arguments: [], needs: Page }
 CommandInfo { id: "draw.repeat", label: "Repeat on other pages...", group: "Draw", keywords: ["every page", "all pages", "general note", "same text on pages"], verbs: ["repeat on pages"], arguments: [], needs: Page }
+CommandInfo { id: "wire.swap_ends", label: "Swap connections", group: "Draw", keywords: ["swap wires", "swap phases", "turn motor direction", "exchange wires", "phase order"], verbs: ["swap connections"], arguments: [], needs: Selection }
 CommandInfo { id: "wire.cut", label: "Cut wire into two links", group: "Draw", keywords: ["long wire", "interruption", "off page", "split wire"], verbs: ["cut wire"], arguments: [], needs: Selection }
 CommandInfo { id: "wire.join", label: "Join links into one wire", group: "Draw", keywords: ["interruption", "merge", "undo cut"], verbs: ["join links"], arguments: [], needs: Selection }
 CommandInfo { id: "draw.table", label: "Table on the page...", group: "Draw", keywords: ["grid", "cells", "from excel", "paste cells", "motor list"], verbs: ["draw table"], arguments: [], needs: Page }
@@ -710,6 +711,7 @@ Aliases { command: "draw.text", verbs: ["tekst"], words: ["tekst toevoegen", "no
 Aliases { command: "draw.picture", verbs: ["afbeelding invoegen"], words: ["foto", "logo", "plaatje"] }
 Aliases { command: "draw.text_settings", verbs: ["tekstinstellingen"], words: ["tekstgrootte", "tekst draaien", "tekstkleur", "veld invoegen"] }
 Aliases { command: "draw.repeat", verbs: ["herhalen op pagina's"], words: ["elke pagina", "alle pagina's", "algemene opmerking"] }
+Aliases { command: "wire.swap_ends", verbs: ["aansluitingen wisselen"], words: ["draden wisselen", "fasen wisselen", "draairichting"] }
 Aliases { command: "wire.cut", verbs: ["draad knippen", "draad opknippen"], words: ["lange draad", "verwijzing"] }
 Aliases { command: "wire.join", verbs: ["verwijzingen samenvoegen", "draad samenvoegen"], words: ["verbinden"] }
 Aliases { command: "draw.table", verbs: ["tabel", "tabel op de pagina"], words: ["cellen", "uit excel", "motorlijst"] }
