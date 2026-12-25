@@ -673,6 +673,9 @@ pub(super) fn cabinet_table(
     (clicked, flag_clicked)
 }
 
+/// A drop this far from where the device stood counts as "moved away", not nudged.
+const MOVED_FAR_MM: f64 = 70.0;
+
 impl NovoApp {
     /// The devices selected on the plate.
     pub(super) fn cabinet_selected(&self) -> Vec<u64> {
@@ -4228,10 +4231,18 @@ impl NovoApp {
                         return;
                     }
                 }
+                // How far it went, for the lesson that asks for a real move.
+                let far = layout
+                    .as_ref()
+                    .and_then(|l| l.placements.iter().find(|p| p.id == device))
+                    .is_some_and(|p| (x - p.x).hypot(y - p.y) >= MOVED_FAR_MM);
                 if self.cabinet_edit("Place device", move |tx| {
                     place_device(tx, structure, device, x, y, rotated)
                 }) {
                     self.learn_signal("cabinet_dropped");
+                    if far {
+                        self.learn_signal("cabinet_moved_far");
+                    }
                 }
             }
             Ask::MoveGroup(devices) => {

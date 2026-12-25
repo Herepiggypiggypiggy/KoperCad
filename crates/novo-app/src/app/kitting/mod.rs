@@ -268,7 +268,7 @@ pub(super) fn kit_tab(
             });
         }
         if !plan.shopping.is_empty() {
-            let fold =
+            let shop =
                 egui::CollapsingHeader::new(format!("Shopping list ({})", plan.shopping.len()))
                     .id_salt("kit_shop")
                     .show(ui, |ui| {
@@ -286,12 +286,11 @@ pub(super) fn kit_tab(
                                 }
                             });
                     });
-            crate::app::cabinet::bar::note_rect(
-                ui.ctx(),
-                "bench.kitting_shopping",
-                "Shopping list header",
-                fold.header_response.rect,
-                fold.header_response.clicked(),
+            note_fold(
+                ui,
+                "kitting.shopping",
+                "Shopping list",
+                &shop.header_response,
             );
         }
     }
@@ -396,13 +395,17 @@ pub(super) fn kit_tab(
         );
     }
         });
-    crate::app::cabinet::bar::note_rect(
-        ui.ctx(),
-        "bench.kitting_stock",
-        "Stock settings header",
-        stock.header_response.rect,
-        stock.header_response.clicked(),
+    note_fold(
+        ui,
+        "kitting.stock",
+        "Stock the shop buys and holds",
+        &stock.header_response,
     );
+}
+
+/// Where a fold of the Kitting tab is, so a lesson can ring it and tick when it is clicked.
+fn note_fold(ui: &egui::Ui, id: &'static str, label: &'static str, header: &egui::Response) {
+    super::cabinet::bar::note_ctx(ui.ctx(), id, label, header);
 }
 
 impl NovoApp {
