@@ -33,6 +33,7 @@ shot 03-order-card
 wait 12
 shot 03-order-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 4 sign
@@ -97,6 +98,7 @@ wait 10
 wait 12
 shot 08-waive-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 9 done
