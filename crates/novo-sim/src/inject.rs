@@ -64,6 +64,9 @@ pub enum Defect {
     /// A supply is gone: the potential (`L2`, `+24V`) reaches nothing (a fuse or a phase of the
     /// grid lost).
     PhaseLost { potential: String },
+    /// Two of the supply cores of a motor are crossed at its terminals: it runs, trips nothing
+    /// and turns the wrong way.
+    PhasesSwapped { device: String },
     /// The pin touches protective earth. A conductor that carries a potential is then shorted to
     /// earth; a coil with one side earthed in a control circuit may pull in on its own.
     EarthFault { at: String },
@@ -109,6 +112,7 @@ impl Defect {
             Defect::PlcInputDead { at } => format!("PLC input dead {at}"),
             Defect::PlcInputStuckOn { at } => format!("PLC input stuck on {at}"),
             Defect::PhaseLost { potential } => format!("Supply {potential} lost"),
+            Defect::PhasesSwapped { device } => format!("Two phases swapped at {device}"),
             Defect::EarthFault { at } => format!("Earth fault at {at}"),
             Defect::EarthLeak { at, ohms } => format!("Earth leak at {at} ({ohms} ohm)"),
             Defect::Overload { device, percent } => {
@@ -145,6 +149,9 @@ impl Defect {
             Defect::PhaseLost { potential } => {
                 format!("{potential} is gone: nothing is fed from it.")
             }
+            Defect::PhasesSwapped { device } => format!(
+                "Two supply cores are crossed at the terminals of {device}: it turns the wrong way."
+            ),
             Defect::EarthFault { at } => format!("{at} touches protective earth."),
             Defect::EarthLeak { at, ohms } => format!(
                 "{at} leaks to protective earth through {ohms} ohm: the residual current is the voltage over that resistance plus the earth loop."
@@ -177,6 +184,7 @@ impl Defect {
         match self {
             Defect::ConductorOpen { at }
             | Defect::EarthFault { at }
+            | Defect::EarthLeak { at, .. }
             | Defect::ShortTo { at, .. }
             | Defect::PlcOutputDead { at }
             | Defect::PlcOutputStuckOn { at }
@@ -196,6 +204,7 @@ impl Defect {
             | Defect::Tripped { device }
             | Defect::CoilOpen { device }
             | Defect::CoilStuckOn { device }
+            | Defect::PhasesSwapped { device }
             | Defect::Overload { device, .. } => Some(device),
             _ => None,
         }
@@ -370,6 +379,44 @@ pub fn full_pin_name(project: &Project, designation: &str) -> String {
     }
 }
 
+/// The held coils that stay in only by way of one of `devices`, and those devices' own coils:
+/// what a repair of those devices has to let go of. A coil fed some other way keeps its state.
+/// `None` when a named device has no contacts, so nothing can be told from them.
+pub fn resting_after_repair(
+    project: &Project,
+    manual: &PoleState,
+    forced: &BTreeSet<SymbolId>,
+    held: &BTreeSet<SymbolId>,
+    clock: &Clock,
+    devices: &[&str],
+) -> Option<BTreeSet<SymbolId>> {
+    let mut open = DefectSet::new();
+    let mut own = BTreeSet::new();
+    for name in devices {
+        let device = device_by_text(project, name).ok()?;
+        own.extend(
+            project
+                .symbols_of_device(device)
+                .into_iter()
+                .filter(|s| is_coil(s))
+                .map(|s| s.id),
+        );
+        open.inject(Defect::ContactStuckOpen {
+            device: (*name).to_owned(),
+            pin: None,
+        });
+    }
+    let prepared = open.prepare(project);
+    if !prepared.problems.is_empty() {
+        return None;
+    }
+    let kept: BTreeSet<SymbolId> = held.difference(&own).copied().collect();
+    let without = prepared.settle(project, manual, forced, &kept, &mut clock.clone());
+    let mut gone: BTreeSet<SymbolId> = kept.difference(&without.energized).copied().collect();
+    gone.extend(own);
+    Some(gone)
+}
+
 /// The device with this tag text, accepting the short form of [`full_name`].
 pub fn device_by_text(project: &Project, text: &str) -> Result<novo_core::DeviceId, PinProblem> {
     device_exact(project, &full_name(project, text))
@@ -452,6 +499,19 @@ fn resolve(
                 return Err(format!("no wire is numbered {number}"));
             }
             cut.extend(found);
+        }
+        Defect::PhasesSwapped { device } => {
+            let id = device_by_text(project, device).map_err(problem)?;
+            let motors: Vec<SymbolId> = project
+                .symbols_of_device(id)
+                .into_iter()
+                .filter(|s| crate::is_motor(s))
+                .map(|s| s.id)
+                .collect();
+            if motors.is_empty() {
+                return Err(format!("{} is not a motor", device.trim()));
+            }
+            faults.phases_swapped.extend(motors);
         }
         Defect::PhaseLost { potential } => {
             faults
@@ -613,6 +673,7 @@ pub enum DefectKind {
     ConductorOpen,
     WireBroken,
     PhaseLost,
+    PhasesSwapped,
     EarthFault,
     EarthLeak,
     Overload,
@@ -642,10 +703,12 @@ pub enum Target {
     PinAndOhms,
     /// A load (motor, lamp) and a percentage of its rated current.
     LoadAndPercent,
+    /// A motor.
+    Motor,
 }
 
 impl DefectKind {
-    pub const ALL: [DefectKind; 16] = [
+    pub const ALL: [DefectKind; 17] = [
         DefectKind::ContactWelded,
         DefectKind::ContactStuckOpen,
         DefectKind::Tripped,
@@ -654,6 +717,7 @@ impl DefectKind {
         DefectKind::ConductorOpen,
         DefectKind::WireBroken,
         DefectKind::PhaseLost,
+        DefectKind::PhasesSwapped,
         DefectKind::EarthFault,
         DefectKind::EarthLeak,
         DefectKind::Overload,
@@ -674,6 +738,7 @@ impl DefectKind {
             DefectKind::ConductorOpen => "Conductor broken at a pin",
             DefectKind::WireBroken => "Wire broken (by number)",
             DefectKind::PhaseLost => "Supply lost (phase, fuse)",
+            DefectKind::PhasesSwapped => "Two phases swapped at a motor",
             DefectKind::EarthFault => "Earth fault at a pin",
             DefectKind::EarthLeak => "Earth leakage at a pin (through a resistance)",
             DefectKind::Overload => "Motor overloaded (percent of rated current)",
@@ -694,6 +759,7 @@ impl DefectKind {
             DefectKind::ConductorOpen | DefectKind::EarthFault => Target::Pin,
             DefectKind::WireBroken => Target::Wire,
             DefectKind::PhaseLost => Target::Potential,
+            DefectKind::PhasesSwapped => Target::Motor,
             DefectKind::ShortTo => Target::PinAndPotential,
             DefectKind::EarthLeak => Target::PinAndOhms,
             DefectKind::Overload => Target::LoadAndPercent,
@@ -724,6 +790,7 @@ impl DefectKind {
             DefectKind::ConductorOpen => Defect::ConductorOpen { at: t },
             DefectKind::WireBroken => Defect::WireBroken { number: t },
             DefectKind::PhaseLost => Defect::PhaseLost { potential: p },
+            DefectKind::PhasesSwapped => Defect::PhasesSwapped { device: t },
             DefectKind::EarthFault => Defect::EarthFault { at: t },
             DefectKind::EarthLeak => Defect::EarthLeak {
                 at: t,
@@ -762,6 +829,7 @@ pub fn devices_for(project: &Project, target: Target) -> Vec<String> {
                 Target::Coil => symbols.iter().any(|s| is_coil(s)),
                 Target::Contacts => symbols.iter().any(|s| !s.pass_through.is_empty()),
                 Target::LoadAndPercent => symbols.iter().any(|s| crate::is_load(s)),
+                Target::Motor => symbols.iter().any(|s| crate::is_motor(s)),
                 _ => !symbols.is_empty(),
             }
         })

@@ -220,7 +220,7 @@ impl NovoApp {
                 });
                 ui.add_space(6.0);
                 ui.strong("In the PDF");
-                ui.checkbox(&mut c.bookmarks, "Bookmarks, one per page");
+                ui.checkbox(&mut c.bookmarks, "Bookmarks for pages and devices");
                 ui.checkbox(
                     &mut c.links,
                     "Links between a device's parts and between pages",

@@ -10,13 +10,15 @@ installer, the zip or latest-build: people install it from the catalogue
 2 to 4 pumps, direct-on-line or on drives, one standby or all duty, water or seed oil. It draws the supply,
 the pump feeders, float-switch level control or, for a booster set, pressure-switch control with the
 membrane vessel volume (Boyle's law, estimate), a pump alternation controller with standby takeover, hand and
-automatic control per pump and a sized cabinet, and it runs in the live view. Sizing is in
+automatic control per pump and a sized cabinet, and it runs in the live view. For a station with floats,
+Simulate > Site > Pump pit adds the water: the pumps empty the pit and the level works the floats. Sizing is in
 `novo_examples::pumping`; every number is labelled formula or estimate.
 
 **Ventilation unit configurator** (generator `generate.ventilation_unit`): an air handling unit with a supply and
 an optional extract fan (drive or direct-on-line), outdoor and extract dampers with end switches, a fire damper
 and frost release that latch until the reset, airflow proof with alarm delay, filter alarms, and a water coil or
-an electric heater in 1 to 3 stages with overheat limiter and fan run-on. All control is relay logic. No cooling,
+an electric heater in 1 to 3 stages with overheat limiter and fan run-on. All control is relay logic; Simulate >
+Site > Air unit adds the air that works its switches and thermostats. No cooling,
 humidity or supply temperature control loop.
 
 **Water treatment configurator** (generator `generate.water_treatment`): a pressure filter with raw water,

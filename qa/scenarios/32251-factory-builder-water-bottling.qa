@@ -4,7 +4,7 @@
 @env KOPERCAD_MENU_NAMES=1
 open crates/novo-tests/tests/golden/v0.1-motor-starter.novo
 wait 30
-install_addon qa/fixtures/addons/process-pumping-0.1.0.kcaddon
+install_addon qa/fixtures/addons/process-pumping-0.2.0.kcaddon
 wait 10
 install_addon qa/fixtures/addons/conveyor-kit-0.1.0.kcaddon
 wait 10
@@ -17,9 +17,11 @@ wait 5
 click_text "Factory builder"
 wait 30
 shot empty
-click_text "Load water bottling example"
+click_text "Water treatment and bottling"
 wait 30
-expect "12 machines"
+click_text "Use this"
+wait 30
+expect "13 machines"
 shot loaded
 expect "Step 1 of 6"
 click_text "Next step"

@@ -35,6 +35,7 @@ wait 8
 wait 12
 shot 03-most-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 4 cables
@@ -71,6 +72,7 @@ shot 07-no-price-card
 wait 12
 shot 07-no-price-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 shot 99-finished

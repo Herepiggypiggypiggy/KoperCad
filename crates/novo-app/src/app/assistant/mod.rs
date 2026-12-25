@@ -114,6 +114,13 @@ enum Msg {
     ),
 }
 
+impl State {
+    /// Hides the settings page (a lesson starts without it open).
+    pub(super) fn close_settings(&mut self) {
+        self.show_settings = false;
+    }
+}
+
 /// Everything the window remembers while the app runs.
 pub(super) struct State {
     pub open: bool,
