@@ -1,6 +1,6 @@
-# Challenge: pressing stop does nothing. A jumper wire across the stop button
-# -S1 (pins 11 and 12) bypasses it. Sample project: cross-references/finished.json
-# plus that jumper (wire 57). The repair removes the wire; goal checks use the live view.
+# Challenge: pressing stop does nothing. The top wire of the holding contact of -K1 goes to the
+# supply side of the stop button -S1, so the contact bypasses stop. Sample project:
+# cross-references/finished.json with wire 45 moved. Goal checks use the live view.
 format = 1
 id = "motor-wont-stop"
 version = 1
@@ -8,8 +8,8 @@ status = "early"
 kind = "challenge"
 title = "The motor will not stop"
 title_nl = "De motor gaat niet uit"
-explain = "A jumper wire ran across the stop button **-S1**, from pin 11 to pin 12. Current went round the button, so opening it cut nothing off. Removing the jumper puts the button back in the circuit, and the coil drops out when you press stop."
-explain_nl = "Een draadbrug liep over de stopknop **-S1**, van pen 11 naar pen 12. De stroom ging om de knop heen, dus openen sneed niets af. Zonder de brug zit de knop weer in het circuit en valt de spoel af als je op stop drukt."
+explain = "The top wire of the holding contact of **-K1** went to pin 11 of the stop button **-S1**, above the button. Once the contactor held in, current went round stop, so opening it cut nothing off. With the wire below stop, at the start button, the coil drops out when you press stop."
+explain_nl = "De bovenste draad van het houdcontact van **-K1** ging naar pen 11 van de stopknop **-S1**, boven de knop. Zodra de contactor aangetrokken bleef, liep de stroom om stop heen, dus openen sneed niets af. Met de draad onder stop, bij de startknop, valt de spoel af als je op stop drukt."
 summary = "The pump keeps running when you press stop. Find out why and repair the drawing."
 summary_nl = "De pomp blijft draaien als je op stop drukt. Zoek uit waarom en herstel de tekening."
 track = "circuits"
@@ -69,19 +69,20 @@ text_nl = """
 """
 hints = [
   "Press stop and watch the coil -K1. If nothing changes, current must reach the coil another way. Look at the stop button and what is drawn around it.",
-  "Something is wired across the stop button -S1, so the current goes round its contact. A button that is bypassed cannot stop anything.",
-  "Click the wire that runs from pin 11 to pin 12 of -S1 and press Delete. Then press stop again.",
+  "Follow both wires of the holding contact of -K1. One of them starts above the stop button, so the current goes round stop. A button that is bypassed cannot stop anything.",
+  "Click the wire from -K1 pin 13 to pin 11 of -S1 and press Delete. Switch the live view off, draw a new wire from -K1 pin 13 to the upper pin of -S2, switch the live view on again and press stop.",
 ]
 hints_nl = [
   "Druk op stop en kijk naar de spoel -K1. Als er niets verandert, moet de stroom de spoel op een andere manier bereiken. Kijk naar de stopknop en wat eromheen getekend is.",
-  "Er is iets over de stopknop -S1 heen gebonden, dus de stroom gaat om het contact heen. Een knop die omzeild wordt kan niets stoppen.",
-  "Klik op de draad van pen 11 naar pen 12 van -S1 en druk op Delete. Druk daarna opnieuw op stop.",
+  "Volg beide draden van het houdcontact van -K1. Een ervan begint boven de stopknop, dus de stroom gaat om stop heen. Een knop die omzeild wordt kan niets stoppen.",
+  "Klik op de draad van pen 13 van -K1 naar pen 11 van -S1 en druk op Delete. Zet de live-weergave uit, trek een nieuwe draad van pen 13 van -K1 naar de bovenste pen van -S2, zet de live-weergave weer aan en druk op stop.",
 ]
 point = { at = { device = "-S1" } }
-expect = { all = [ { live = true }, { not = { wire = { from = "-S1:11", to = "-S1:12" } } }, { not = { pole_closed = "-S1" } }, { not = { coil_on = "-K1" } } ] }
+expect = { all = [ { live = true }, { not = { wire = { from = "-K1:13", to = "-S1:11" } } }, { wire = { from = "-K1:13", to = "-S2:13" } }, { not = { pole_closed = "-S1" } }, { not = { coil_on = "-K1" } } ] }
 solve = [
-  { select = "-S1:11~-S1:12" },
+  { select = "-K1:13~-S1:11" },
   { command = "edit.delete" },
+  { wire = ["-K1:13", "-S2:13"] },
   { live_pole = { device = "-S1" } },
 ]
 
