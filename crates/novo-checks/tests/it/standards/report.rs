@@ -9,6 +9,12 @@ fn the_printed_report_states_what_it_is_and_what_to_verify() {
     let lines = standards::lines(g.project(), &g.report());
     let text: Vec<&str> = lines.iter().map(|(_, l)| l.as_str()).collect();
     assert_eq!(text[0], "Standards compliance");
+    // Setting names are written plain: the window and the printed pages do not draw backticks.
+    assert!(
+        text.iter()
+            .any(|l| l.contains("standards.iec60204.max_drop_pct"))
+    );
+    assert!(!text.iter().any(|l| l.contains('`')));
     assert_eq!(text[1], NOTICE);
     assert!(NOTICE.contains("does not certify"));
     assert!(NOTICE.contains("licensed copy"));

@@ -21,6 +21,7 @@ shot 02-read-the-screen-card
 wait 12
 shot 02-read-the-screen-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 3 drag-first
@@ -53,6 +54,7 @@ shot 06-read-problem-card
 wait 12
 shot 06-read-problem-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 7 undo
@@ -85,6 +87,7 @@ shot 10-read-preview-card
 wait 12
 shot 10-read-preview-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 11 accept
@@ -101,6 +104,7 @@ shot 12-read-rule-card
 wait 12
 shot 12-read-rule-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 13 table
@@ -119,6 +123,7 @@ shot 14-done-card
 wait 12
 shot 14-done-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 shot 99-finished

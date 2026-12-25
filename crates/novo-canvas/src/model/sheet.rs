@@ -240,16 +240,29 @@ impl PageScene {
     /// of the breaker that feeds it.
     fn draw_routes(&mut self, project: &Project) {
         self.scene.remove(ROUTES_ITEM);
-        let Some(novo_core::Value::Text(json)) = project
-            .page(self.page)
-            .and_then(|p| p.properties.get("plan.routes"))
-        else {
-            return;
+        let stored = |key: &str| match project.page(self.page)?.properties.get(key)? {
+            novo_core::Value::Text(json) => Some(json.as_str()),
+            _ => None,
         };
-        let Ok(routes) = serde_json::from_str::<Vec<PlanRoute>>(json) else {
+        let routes: Vec<PlanRoute> = stored("plan.routes")
+            .and_then(|json| serde_json::from_str(json).ok())
+            .unwrap_or_default();
+        // Walls drawn here rather than imported (novo-checks `plan::lines`).
+        let walls: Vec<Vec<(f64, f64)>> = stored("plan.walls")
+            .and_then(|json| serde_json::from_str(json).ok())
+            .unwrap_or_default();
+        if routes.is_empty() && walls.is_empty() {
             return;
-        };
+        }
         let mut item = Item::new(self.layers.underlay).unselectable();
+        let heavy = Stroke::world(1.4, self.style.frame_color);
+        for wall in &walls {
+            for leg in wall.windows(2) {
+                let [a, b] = [leg[0], leg[1]].map(|(x, y)| Vec2::new(x as f32, y as f32));
+                item.primitives
+                    .push(Primitive::stroked(Shape::line(a, b), heavy));
+            }
+        }
         let ink = Stroke::world(0.5, self.style.frame_color);
         for route in routes {
             let points: Vec<Vec2> = route
