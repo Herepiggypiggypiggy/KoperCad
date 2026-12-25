@@ -199,6 +199,12 @@ struct Drag {
 }
 
 impl CabinetState {
+    /// The next frame fits the plate again.
+    pub(super) fn forget_fit(&mut self) {
+        self.fitted = None;
+        self.fit_state = None;
+    }
+
     /// The theme changed: the plate view and scene take the new colours
     /// (the scene is filled again every frame).
     pub(super) fn restyle(&mut self) {
@@ -910,6 +916,8 @@ impl NovoApp {
         {
             // Raised at the start of the next frame (the document is borrowed here).
             self.cabinet.went_back = true;
+            // "Placed 8 devices" is no longer true once they are back in the list.
+            self.cabinet.result = None;
         }
         self.cabinet.last_placed = Some(placed);
         let mut open_issues = false;
