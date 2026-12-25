@@ -38,6 +38,7 @@ impl NovoApp {
         let names: [Option<String>; 2] =
             [0, 1].map(|i| m.probes[i].as_ref().map(|p| p.name.clone()));
         let reading = m.reading.clone();
+        let rotation = m.rotation.clone();
         let history: Vec<String> = m.history().take(6).map(str::to_owned).collect();
         let two = m.needs() == 2;
         let mut actions = Vec::new();
@@ -65,6 +66,10 @@ impl NovoApp {
                     }
                 });
                 ui.separator();
+                if let Some(line) = &rotation {
+                    // First, so that a short card still shows it.
+                    ui.add(egui::Label::new(egui::RichText::new(line).strong()).wrap());
+                }
                 match &reading {
                     Some(r) => {
                         ui.label(egui::RichText::new(&r.text).monospace().size(24.0).strong());
