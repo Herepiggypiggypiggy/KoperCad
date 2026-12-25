@@ -750,6 +750,7 @@ pub(super) fn dialog<'a>(
     let wide = size[0] > WIDE_DIALOG;
     let window = dialog_window(ctx, title, size);
     Dialog {
+        ctx: ctx.clone(),
         window,
         name,
         title: plain_title,
@@ -792,6 +793,7 @@ const WIDE_DIALOG: f32 = 640.0;
 /// its title bar. Built like an `egui::Window`: the same calls, in the same
 /// order, then `show`.
 pub(super) struct Dialog<'a> {
+    ctx: egui::Context,
     window: egui::Window<'a>,
     /// The name the dock list and the fold state know it by.
     name: String,
@@ -823,7 +825,8 @@ impl<'a> Dialog<'a> {
         // A window with an id of its own keeps its dock place when its title
         // changes (counts, names); one without is known by its title.
         self.name = format!("window:{id:?}");
-        self.window = self.window.id(id);
+        // Escape finds the window by this id ([`esc`] is handed to `open` after this).
+        self.window = self.window.id(keep_id(&self.ctx, id));
         self
     }
 
@@ -865,6 +868,7 @@ impl<'a> Dialog<'a> {
         add: impl FnOnce(&mut egui::Ui) -> R,
     ) -> Option<egui::InnerResponse<Option<R>>> {
         let Dialog {
+            ctx: _,
             window,
             name,
             title,
@@ -2136,6 +2140,36 @@ mod tests {
         dialog_frame(&ctx, &mut open, false);
         assert!(open, "stays open without a key");
         dialog_frame(&ctx, &mut open, true);
+        assert!(!open, "Escape closes it");
+    }
+
+    #[test]
+    fn escape_closes_a_dialog_that_has_an_id_of_its_own() {
+        let ctx = egui::Context::default();
+        let mut open = true;
+        for escape in [false, false, true] {
+            let mut input = egui::RawInput::default();
+            if escape {
+                input.events.push(egui::Event::Key {
+                    key: egui::Key::Escape,
+                    physical_key: None,
+                    pressed: true,
+                    repeat: false,
+                    modifiers: egui::Modifiers::NONE,
+                });
+            }
+            assert!(open, "stays open without a key");
+            let mut out = ctx.run_ui(input, |ctx| {
+                dialog(ctx, "Own id", [320.0, 0.0])
+                    .id(id("own_id_escape"))
+                    .open(esc(ctx, &mut open))
+                    .floating()
+                    .show(ctx, |ui| {
+                        ui.label("content");
+                    });
+            });
+            out.textures_delta.clear();
+        }
         assert!(!open, "Escape closes it");
     }
 
