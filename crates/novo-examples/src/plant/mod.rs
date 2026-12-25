@@ -21,6 +21,7 @@ pub mod bench;
 pub mod bottling;
 pub mod carpark;
 pub mod cells;
+pub mod custom;
 pub mod demo;
 pub mod fault;
 pub mod flow;

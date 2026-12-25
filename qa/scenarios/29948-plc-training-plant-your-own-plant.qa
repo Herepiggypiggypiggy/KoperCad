@@ -1,0 +1,29 @@
+@title PLC program: the Training plants window runs a plant built from blocks with a program that strokes its press
+@area Simulate
+@env KOPERCAD_MENU_NAMES=1
+# The sample block plant: press the button at 5x, the press strokes and the lamp follows its back switch.
+fresh
+wait 10
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text Simulate PLC program
+wait 8
+key Enter
+wait 30
+click_text "Training plants…"
+wait 20
+click_text "Your own plant"
+wait 10
+click_text "▶ Run plant"
+wait 10
+click_text "5×"
+hold_text "go"
+wait_s 0.4
+release
+wait_s 0.5
+shot press-out
+wait_s 3.0
+expect "Blocks"
+check_layout
