@@ -45,7 +45,7 @@ pub mod tool;
 pub use novo_wiring::{
     arrange, catalog, circuit_order, clash, edit, feed_name, flip_contact, geometry, lines, link_wire,
     location_frame, look_check, make_room, naming, overlap, pages, parallel, pinkind, potential,
-    potential_menu, relocate, repeat, row, select_like, sources, swap_ends, take_out, taps,
+    potential_menu, relocate, repeat, row, select_like, series, sources, swap_ends, take_out, taps,
     tidy_page,
 };
 
