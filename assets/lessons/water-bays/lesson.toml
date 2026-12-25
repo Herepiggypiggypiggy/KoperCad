@@ -1,0 +1,138 @@
+format = 1
+id = "water-bays"
+version = 1
+status = "ready"
+title = "Two bays, two emergency stops"
+title_nl = "Twee vakken, twee noodstoppen"
+summary = "Start a pump in each bay of the water treatment plant, press one bay's emergency stop and see what keeps running and what restarts."
+summary_nl = "Start in elk vak van de waterzuivering een pomp, druk op de noodstop van een vak en zie wat blijft draaien en wat herstart."
+explain = "A plant can be split into bays, each with its own emergency stop. Pressing one stops its own feeders and leaves the other bay running, and releasing it does not start anything again by itself."
+explain_nl = "Een installatie kan in vakken zijn verdeeld, elk met een eigen noodstop. Indrukken stopt de eigen velden en laat het andere vak draaien, en loslaten start niets vanzelf opnieuw."
+track = "start"
+paths = [{ id = "plants", order = 30 }]
+order = 98
+level = "beginner"
+minutes = 9
+topics = ["emergency stop", "bays", "live", "restart", "seal-in"]
+project = "@example:water-treatment-plant"
+page = "Control: feeders 11 to 13"
+
+[[step]]
+id = "live-on"
+title = "Switch the live view on"
+title_nl = "Zet de live-weergave aan"
+text = "The water treatment plant has six motor feeders in two bays. This page holds the control of feeders 11 to 13, bay 1. Switch the live view on."
+text_nl = "De waterzuivering heeft zes motorvelden in twee vakken. Deze pagina bevat de besturing van velden 11 tot 13, vak 1. Zet de live-weergave aan."
+how = ["Press {key:sim.live}."]
+how_nl = ["Druk op {key:sim.live}."]
+expect = { live = true }
+solve = [ { command = "sim.live" } ]
+hints = ["At rest every contactor is off."]
+hints_nl = ["In rust is elke magneetschakelaar uit."]
+
+[[step]]
+id = "start-bay1"
+title = "Start a pump in bay 1"
+title_nl = "Start een pomp in vak 1"
+text = "Start transfer pump 1 with -S112 and let go. Its contactor -K11 seals itself in."
+text_nl = "Start transferpomp 1 met -S112 en laat los. De magneetschakelaar -K11 houdt zichzelf vast."
+how = ["Press and hold the round badge of **-S112**, then let go."]
+how_nl = ["Houd de ronde knop van **-S112** ingedrukt en laat los."]
+expect = { all = [ { coil_on = "-K11" }, { not = { pole_closed = "-S112" } } ] }
+solve = [ { live_pole = { device = "-S112" } } ]
+hints = ["-S112 is the start button of the first column."]
+hints_nl = ["-S112 is de startknop in de eerste kolom."]
+
+[[step]]
+id = "start-bay2"
+title = "Start a pump in bay 2"
+title_nl = "Start een pomp in vak 2"
+text = "Bay 2 is on page 5. Start process pump 1 there with -S142."
+text_nl = "Vak 2 staat op pagina 5. Start daar procespomp 1 met -S142."
+how = ["Open page 5 with the Pages list at the top.", "Press and hold the round badge of **-S142**, then let go."]
+how_nl = ["Open pagina 5 met de lijst Pages bovenaan.", "Houd de ronde knop van **-S142** ingedrukt en laat los."]
+expect = { all = [ { coil_on = "-K14" }, { coil_on = "-K11" }, { not = { pole_closed = "-S142" } } ] }
+solve = [ { page = "5" }, { live_pole = { device = "-S142" } } ]
+hints = ["-S142 is in the first column of page 5."]
+hints_nl = ["-S142 staat in de eerste kolom van pagina 5."]
+
+[[step]]
+id = "guess-stop"
+title = "Guess: stop bay 1"
+title_nl = "Raad: stop vak 1"
+text = "You will press -S01, the emergency stop of bay 1. What happens to the two pumps?"
+text_nl = "Je drukt straks op -S01, de noodstop van vak 1. Wat gebeurt er met de twee pompen?"
+how = ["Pick the answer you expect."]
+how_nl = ["Kies het antwoord dat je verwacht."]
+expect = { predicted = true }
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["Both pumps stop, one stop for all", "Only the pump of bay 1 stops", "Only the pump of bay 2 stops"]
+options_nl = ["Beide pompen stoppen, een stop voor alles", "Alleen de pomp van vak 1 stopt", "Alleen de pomp van vak 2 stopt"]
+answer = 1
+why = "Each bay has its own emergency stop, which feeds only the control circuits of that bay."
+why_nl = "Elk vak heeft een eigen noodstop, die alleen de stuurstroomkringen van dat vak voedt."
+
+[[step]]
+id = "stop-bay1"
+title = "Press the stop of bay 1"
+title_nl = "Druk op de stop van vak 1"
+text = "Go back to page 4 and press -S01. -K11 drops. The pump of bay 2 keeps running."
+text_nl = "Ga terug naar pagina 4 en druk op -S01. -K11 valt af. De pomp van vak 2 blijft draaien."
+how = ["Go back to page 4.", "Click the round badge of the emergency stop **-S01**."]
+how_nl = ["Ga terug naar pagina 4.", "Klik op de ronde knop van de noodstop **-S01**."]
+expect = { all = [ { not = { coil_on = "-K11" } }, { coil_on = "-K14" } ] }
+solve = [ { page = "4" }, { live_pole = { device = "-S01" } } ]
+hints = ["-S01 is at the top left of page 4."]
+hints_nl = ["-S01 staat linksboven op pagina 4."]
+
+[[step]]
+id = "guess-restart"
+title = "Guess: release the stop"
+title_nl = "Raad: laat de stop los"
+text = "Now you release -S01. Does transfer pump 1 start again by itself?"
+text_nl = "Nu laat je -S01 los. Start transferpomp 1 vanzelf opnieuw?"
+how = ["Pick the answer you expect."]
+how_nl = ["Kies het antwoord dat je verwacht."]
+expect = { predicted = true }
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["Yes, it takes up where it was", "No, someone has to press start", "Yes, after a few seconds"]
+options_nl = ["Ja, hij gaat verder waar hij was", "Nee, iemand moet op start drukken", "Ja, na een paar tellen"]
+answer = 1
+why = "The stop broke the seal-in circuit, so the contactor has nothing to hold it until start is pressed again."
+why_nl = "De stop verbrak de houdkring, dus niets houdt de magneetschakelaar vast tot er weer op start wordt gedrukt."
+
+[[step]]
+id = "release"
+title = "Release the stop"
+title_nl = "Laat de stop los"
+text = "Release -S01. Nothing on page 4 pulls in until you press a start button."
+text_nl = "Laat -S01 los. Op pagina 4 trekt niets aan tot je op een startknop drukt."
+how = ["Click the round badge of **-S01** again."]
+how_nl = ["Klik nog eens op de ronde knop van **-S01**."]
+expect = { all = [ { pole_closed = "-S01" }, { not = { coil_on = "-K11" } } ] }
+solve = [ { live_pole = { device = "-S01" } } ]
+hints = ["The emergency stop stays in until you click it again."]
+hints_nl = ["De noodstop blijft ingedrukt tot je weer klikt."]
+
+[[step]]
+id = "restart"
+title = "Start it again"
+title_nl = "Start hem opnieuw"
+text = "Press -S112 once more. -K11 pulls in again, because someone asked for it."
+text_nl = "Druk nog eens op -S112. -K11 trekt weer aan, omdat iemand erom vroeg."
+how = ["Press and hold the round badge of **-S112**, then let go."]
+how_nl = ["Houd de ronde knop van **-S112** ingedrukt en laat los."]
+expect = { all = [ { coil_on = "-K11" }, { not = { pole_closed = "-S112" } } ] }
+solve = [ { live_pole = { device = "-S112" } } ]
+hints = ["-S112 is the start button of pump 1."]
+hints_nl = ["-S112 is de startknop van pomp 1."]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = "You can tell which feeders an emergency stop reaches, and that releasing it starts nothing. The example states that it is planning material, not a verified design."
+text_nl = "Je weet welke velden een noodstop bereikt en dat loslaten niets start. Het voorbeeld zegt dat het planningsmateriaal is, geen gecontroleerd ontwerp."
+pause = true
