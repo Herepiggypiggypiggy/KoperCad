@@ -1543,9 +1543,6 @@ fn checks_tab(
             .show(ui, |ui| {
                 walk_card(ui, mode, project, info, step, current, go);
                 ui.add_space(space::S);
-                // A Fail just asked for its reason: keep the Fail button on screen, the hint
-                // above it pushes the check rows down a short panel.
-                let asked = mode.focus_note;
                 ui.horizontal(|ui| {
                     ui.add(
                         egui::TextEdit::singleline(&mut mode.value)
@@ -1605,9 +1602,6 @@ fn checks_tab(
                         ui.label(check.label());
                         let pass = ui.button("Pass");
                         let fail = ui.button("Fail");
-                        if first && asked {
-                            fail.scroll_to_me(None);
-                        }
                         if first {
                             note_ctx(ui.ctx(), "commissioning.pass", "Pass button", &pass);
                             note_ctx(ui.ctx(), "commissioning.fail", "Fail button", &fail);
