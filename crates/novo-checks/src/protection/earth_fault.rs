@@ -186,15 +186,20 @@ struct Walk {
     points: BTreeSet<Endpoint>,
 }
 
-/// Cost of a path: wires without data, then ohms (line conductor, 20 °C).
+/// Cost of a path: wires without data, then jumps between drawn pieces of a
+/// net (a path along wires always wins over a jump that would skip them),
+/// then ohms (line conductor, 20 °C).
 #[derive(Debug, Clone, Copy, PartialEq)]
-struct Cost(u32, f64);
+struct Cost(u32, u32, f64);
 
 impl Eq for Cost {}
 
 impl Ord for Cost {
     fn cmp(&self, other: &Cost) -> std::cmp::Ordering {
-        self.0.cmp(&other.0).then(self.1.total_cmp(&other.1))
+        self.0
+            .cmp(&other.0)
+            .then(self.1.cmp(&other.1))
+            .then(self.2.total_cmp(&other.2))
     }
 }
 
@@ -278,8 +283,8 @@ impl Drawing<'_> {
         for s in symbols {
             for pin in load_pins(s) {
                 let e = Endpoint::pin(s.id, pin);
-                best.insert(e, Cost(0, 0.0));
-                heap.push(Reverse((Cost(0, 0.0), e)));
+                best.insert(e, Cost(0, 0, 0.0));
+                heap.push(Reverse((Cost(0, 0, 0.0), e)));
             }
         }
         let mut far: Option<(Cost, Endpoint)> = None;
@@ -288,7 +293,7 @@ impl Drawing<'_> {
                 continue;
             }
             out.points.insert(at);
-            if cost.0 == 0 && far.is_none_or(|(f, _)| cost > f) {
+            if cost.0 == 0 && far.is_none_or(|(f, _)| cost.2 > f.2) {
                 far = Some((cost, at));
             }
             let mut next: Vec<(Endpoint, Cost, Option<novo_core::WireId>)> = Vec::new();
@@ -299,10 +304,10 @@ impl Drawing<'_> {
                 out.wires.insert(id);
                 let other = if w.from == at { w.to } else { w.from };
                 let c = match self.ohm(w) {
-                    Some(r) => Cost(cost.0, cost.1 + r),
+                    Some(r) => Cost(cost.0, cost.1, cost.2 + r),
                     None => {
                         out.incomplete = true;
-                        Cost(cost.0 + 1, cost.1)
+                        Cost(cost.0 + 1, cost.1, cost.2)
                     }
                 };
                 next.push((other, c, Some(id)));
@@ -312,6 +317,22 @@ impl Drawing<'_> {
                 let here = self.piece.get(&at);
                 for &e in &self.netlist.net(net).endpoints {
                     if self.piece.get(&e) != here {
+                        next.push((e, Cost(cost.0, cost.1 + 1, cost.2), None));
+                    }
+                }
+            }
+            // Across a terminal: its sides on the same net are one point.
+            if let Endpoint::Pin { symbol, .. } = at
+                && let Some(s) = self.project.symbol(symbol)
+                && matches!(s.role, SymbolRole::Terminal { .. })
+            {
+                let net = self.netlist.net_of(at);
+                for pin in 0..s.pins.len() {
+                    let Ok(pin) = u16::try_from(pin) else {
+                        continue;
+                    };
+                    let e = Endpoint::pin(symbol, pin);
+                    if e != at && self.netlist.net_of(e) == net {
                         next.push((e, cost, None));
                     }
                 }
