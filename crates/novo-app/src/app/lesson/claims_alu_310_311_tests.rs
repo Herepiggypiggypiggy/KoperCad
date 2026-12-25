@@ -77,7 +77,7 @@ fn alu_311_class_gaps_quotes_the_planning_gaps_the_shield_factor_and_the_first_f
         75.0
     );
     // "Rule EMC-01 says an analog and sensor wire runs in the same duct as a motor output wire
-    // for 736 mm, and that these classes need 300 mm."
+    // for 737 mm, and that these classes need 300 mm."
     let project = example("emc");
     let report = novo_emc::project::analyse_project(&project);
     let first = &report.findings[0];
@@ -92,7 +92,7 @@ fn alu_311_class_gaps_quotes_the_planning_gaps_the_shield_factor_and_the_first_f
         "{}",
         first.message
     );
-    assert!(first.message.contains("for 736 mm"), "{}", first.message);
+    assert!(first.message.contains("for 737 mm"), "{}", first.message);
     assert!(
         first.message.contains("need 300 mm between them"),
         "{}",
@@ -108,11 +108,11 @@ fn alu_311_class_gaps_quotes_the_planning_gaps_the_shield_factor_and_the_first_f
 
 #[test]
 fn alu_311_motor_cable_quotes_the_counts_the_repair_and_the_pigtail() {
-    // "The first draft has 63 findings, most of them EMC-01."
+    // "The first draft has 65 findings, most of them EMC-01."
     let mut project = example("emc");
     let start = counts(&project);
-    assert_eq!(start.values().sum::<usize>(), 63);
-    assert_eq!(start["EMC-01"], 51);
+    assert_eq!(start.values().sum::<usize>(), 65);
+    assert_eq!(start["EMC-01"], 53);
     // Two motor cables without a shield, and the message the lesson paraphrases.
     assert_eq!(start["EMC-04"], 2);
     let report = novo_emc::project::analyse_project(&project);
@@ -167,7 +167,7 @@ fn alu_311_hot_spots_quotes_the_field_the_planning_value_and_the_badge_limit() {
 #[test]
 fn alu_311_fix_it_quotes_the_counts_before_and_after_the_three_repairs() {
     let mut project = example("emc");
-    assert_eq!(counts(&project).values().sum::<usize>(), 63);
+    assert_eq!(counts(&project).values().sum::<usize>(), 65);
     repair_first(&mut project, "EMC-04");
     assert_eq!(
         counts(&project).get("EMC-04"),
@@ -186,9 +186,9 @@ fn alu_311_fix_it_quotes_the_counts_before_and_after_the_three_repairs() {
     repair_first(&mut project, "EMC-14");
     let after = counts(&project);
     assert_eq!(after.get("EMC-14"), Some(&3));
-    // "61 findings remain", most of them EMC-01.
-    assert_eq!(after.values().sum::<usize>(), 61);
-    assert_eq!(after["EMC-01"], 51);
+    // "63 findings remain", most of them EMC-01.
+    assert_eq!(after.values().sum::<usize>(), 63);
+    assert_eq!(after["EMC-01"], 53);
 }
 
 #[test]
