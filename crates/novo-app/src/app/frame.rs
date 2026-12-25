@@ -450,6 +450,7 @@ impl NovoApp {
         self.restore_ask_dialog(&ctx);
         self.handover_ask_dialog(&ctx);
         self.revision_history_window(&ctx);
+        self.backups_window(&ctx);
         self.compare_window(&ctx);
         self.aml_import_dialog(&ctx);
         self.eplan_import_dialog(&ctx);

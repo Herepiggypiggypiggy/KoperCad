@@ -273,6 +273,14 @@ impl ProjectFile {
         })
     }
 
+    /// Writes a whole, consistent copy of this file (records, snapshots and
+    /// sidecars) to `path`, which must not exist yet.
+    pub(crate) fn copy_to(&self, path: &Path) -> Result<()> {
+        self.conn
+            .execute("VACUUM INTO ?1", [path.to_string_lossy().as_ref()])?;
+        Ok(())
+    }
+
     /// Closes the file and releases its lock, reporting any error.
     pub fn close(self) -> Result<()> {
         self.conn.close().map_err(|(_, e)| e.into())

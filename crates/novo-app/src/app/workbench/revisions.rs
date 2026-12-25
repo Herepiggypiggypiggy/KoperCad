@@ -11,6 +11,8 @@ pub(crate) struct RevisionWindows {
     pub(in crate::app) handover_notes: bool,
     /// The Compare revisions window, while it is open.
     pub(in crate::app) compare: Option<crate::app::compare::CompareWindow>,
+    /// The Backups window, while it is open.
+    pub(in crate::app) backups: Option<crate::app::backups::BackupsWindow>,
     /// The Revision history window, while it is open.
     pub(in crate::app) history: Option<crate::app::revision_history::HistoryWindow>,
 }

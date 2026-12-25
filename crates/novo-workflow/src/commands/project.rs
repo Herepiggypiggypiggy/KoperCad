@@ -29,6 +29,13 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         Needs::Nothing,
     ),
     cmd(
+        "file.backups",
+        "Backups",
+        "Project",
+        &["previous version", "copy", "older save", "undo save"],
+        Needs::Project,
+    ),
+    cmd(
         "file.recover",
         "Recover a damaged project",
         "Project",

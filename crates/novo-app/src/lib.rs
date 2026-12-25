@@ -285,6 +285,9 @@ pub fn run() -> eframe::Result {
                 None => StorageBackend::default(),
             };
             if let Some(dir) = recovery_dir() {
+                if let Some(home) = dir.parent() {
+                    backend = backend.with_backup_root(home.join("backups"));
+                }
                 backend = backend.with_recovery_dir(dir);
             }
             let mut app = NovoApp::new(cc, Box::new(backend), canvas);

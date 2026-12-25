@@ -1,0 +1,112 @@
+//! The Backups window: every kept copy of the open project's file, newest
+//! first. A backup is opened as a copy beside the project, so nothing is
+//! overwritten.
+
+use std::path::{Path, PathBuf};
+
+use eframe::egui;
+use novo_storage::Backup;
+
+use super::{Level, NovoApp};
+
+/// The window while it is open.
+#[derive(Default)]
+pub(crate) struct BackupsWindow;
+
+/// `2026-12-25 01:30`, in UTC.
+pub(crate) fn when(secs: u64) -> String {
+    let day = super::revisions::iso_date((secs / 86_400) as i64);
+    format!("{day} {:02}:{:02}", secs % 86_400 / 3600, secs % 3600 / 60)
+}
+
+/// `1.2 MB`, `340 kB`.
+fn size(bytes: u64) -> String {
+    if bytes >= 1_000_000 {
+        format!("{:.1} MB", bytes as f64 / 1e6)
+    } else {
+        format!("{} kB", bytes.div_ceil(1000))
+    }
+}
+
+/// A name for the copy of `project` as it was at `made` that no file has yet.
+pub(crate) fn copy_name(project: &Path, made: u64) -> PathBuf {
+    let stem = project
+        .file_stem()
+        .map(|s| s.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    let stamp = when(made).replace(':', "");
+    let ext = novo_storage::PROJECT_EXTENSION;
+    let mut path = project.with_file_name(format!("{stem} (backup {stamp}).{ext}"));
+    let mut n = 2;
+    while path.exists() {
+        path = project.with_file_name(format!("{stem} (backup {stamp}) {n}.{ext}"));
+        n += 1;
+    }
+    path
+}
+
+impl NovoApp {
+    /// The `file.backups` command.
+    pub(super) fn open_backups(&mut self) {
+        if self.backend.document().is_some() {
+            self.wb.revisions.backups = Some(BackupsWindow);
+        }
+    }
+
+    /// Opens `backup` as a new file beside the project.
+    pub(super) fn open_backup_copy(&mut self, backup: &Backup) {
+        let Some(project) = self.project_path.clone() else {
+            return;
+        };
+        let copy = copy_name(&project, backup.made);
+        if let Err(e) = std::fs::copy(&backup.path, &copy) {
+            self.message(Level::Warning, format!("The backup could not be copied: {e}"));
+            return;
+        }
+        self.wb.revisions.backups = None;
+        self.open_path(&copy);
+    }
+
+    pub(super) fn backups_window(&mut self, ctx: &egui::Context) {
+        if self.wb.revisions.backups.is_none() {
+            return;
+        }
+        let backups = self.backend.backups();
+        let mut open = true;
+        let mut pick = None;
+        super::panel::dialog(ctx, "Backups", [420.0, 380.0])
+            .open(super::panel::esc(ctx, &mut open))
+            .show(ctx, |ui| {
+                ui.label(
+                    "A copy is kept when you save, at most one every two minutes, on this \
+                     computer only. Opening one makes a new file beside your project; \
+                     nothing is overwritten.",
+                );
+                if backups.is_empty() {
+                    ui.weak("No backups yet. Save the project to make the first one.");
+                    return;
+                }
+                ui.separator();
+                egui::ScrollArea::vertical().show(ui, |ui| {
+                    for backup in &backups {
+                        ui.horizontal(|ui| {
+                            ui.label(format!("{} UTC", when(backup.made)));
+                            ui.weak(size(backup.bytes));
+                            if ui.button("Open a copy").clicked() {
+                                pick = Some(backup.clone());
+                            }
+                        });
+                    }
+                });
+            });
+        if !open {
+            self.wb.revisions.backups = None;
+        }
+        if let Some(backup) = pick {
+            self.open_backup_copy(&backup);
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests;

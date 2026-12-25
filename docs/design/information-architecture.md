@@ -214,6 +214,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `file.project_centre` | Project settings... | File |  |
 | `file.quit` | Quit | File | Ctrl+Q |
 | `file.recover` | Recover a damaged project | File › Open |  |
+| `file.backups` | Backups | File › Open |  |
 | `file.remove_background` | Remove the DXF background | File › Import |  |
 | `file.save` | Save | File | Ctrl+S |
 | `file.save_as` | Save as | File | Ctrl+Shift+S |
