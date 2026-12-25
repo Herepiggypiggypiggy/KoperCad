@@ -689,8 +689,8 @@ impl LiveView {
     }
 }
 
-/// A cross-out on every pin whose conductor was broken on the Defects card. The wire stays
-/// coloured, because it is still live from its other end up to the break.
+/// A red problem triangle on every pin whose conductor was broken on the Defects card. The
+/// wire stays coloured, because it is still live from its other end up to the break.
 fn paint_breaks(
     ctx: &egui::Context,
     canvas: egui::Rect,
@@ -708,15 +708,9 @@ fn paint_breaks(
             egui::Id::new("live_breaks"),
         ))
         .with_clip_rect(canvas);
-    let palette = crate::theme::ui_palette();
-    let halo = egui::Stroke::new(6.0, palette.sunken);
-    let ink = egui::Stroke::new(2.5, palette.error);
+    let palette = novo_theme::Palette::of_ctx(ctx);
     for at in break_points(project, page, breaks) {
-        let c = to_screen(at);
-        for d in [egui::vec2(7.0, 7.0), egui::vec2(7.0, -7.0)] {
-            painter.line_segment([c - d, c + d], halo);
-            painter.line_segment([c - d, c + d], ink);
-        }
+        novo_theme::widgets::flag_triangle(&painter, to_screen(at), 18.0, true, false, palette);
     }
 }
 

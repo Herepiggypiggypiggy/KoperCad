@@ -123,12 +123,12 @@ Onderbreek hem nu. Een gebroken draad of een losse klem onderbreekt precies dit 
 how = [
   "Open {ui:menu.Simulate} and choose {ui:cmd.sim.defects}.",
   "Choose the kind **Conductor broken at a pin**, device **-B6**, pin **+**.",
-  "Press the Inject defect button. A red cross marks the **+** pin of **-B6** and the pin goes dark. The wire to it stays red: it still has 24 V from the terminal, right up to the break.",
+  "Press the Inject defect button. A red triangle marks the **+** pin of **-B6** and the pin goes dark. The wire to it stays red: it still has 24 V from the terminal, right up to the break.",
 ]
 how_nl = [
   "Open {ui:menu.Simulate} en kies {ui:cmd.sim.defects}.",
   "Kies de soort **Conductor broken at a pin**, onderdeel **-B6**, pen **+**.",
-  "Druk op de knop Inject defect. Een rood kruis markeert pen **+** van **-B6** en de pen wordt donker. De draad ernaartoe blijft rood: hij heeft nog 24 V van de klem, tot aan de breuk.",
+  "Druk op de knop Inject defect. Een rode driehoek markeert pen **+** van **-B6** en de pen wordt donker. De draad ernaartoe blijft rood: hij heeft nog 24 V van de klem, tot aan de breuk.",
 ]
 hints = [
   "The card lists the defect under In the plant now when it is in.",
