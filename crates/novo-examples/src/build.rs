@@ -219,6 +219,15 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
             &c.station,
             c.slot,
         )?;
+        for (space, start) in [
+            (novo_plc::Space::Input, c.start_input),
+            (novo_plc::Space::Output, c.start_output),
+        ] {
+            if let Some(start) = start {
+                let key = novo_plc::card::start_key(space);
+                tx.set_property(device, key, Some(novo_core::Value::Int(i64::from(start))))?;
+            }
+        }
         cards.insert(&c.tag, device);
     }
     let first = ex
