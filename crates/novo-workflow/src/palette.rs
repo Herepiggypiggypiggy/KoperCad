@@ -401,6 +401,7 @@ impl Palette {
             }
             macro_rows(query, sources.macros, MACRO_BONUS, &mut rows);
             addon_rows(query, sources.addons, &mut rows);
+            setting_rows(query, &mut rows);
         }
         if let Some(library) = sources.library {
             for hit in self
@@ -822,6 +823,107 @@ fn part_rows(project: &Project, query: &str, rows: &mut Vec<Row>) {
             shortcut: None,
             disabled: None,
             score: 700,
+        });
+    }
+}
+
+/// One row of the Preferences window: its label there, the section it is under and other
+/// words people type for it.
+struct Setting {
+    name: &'static str,
+    section: &'static str,
+    words: &'static str,
+}
+
+const fn setting(name: &'static str, section: &'static str, words: &'static str) -> Setting {
+    Setting {
+        name,
+        section,
+        words,
+    }
+}
+
+const SETTINGS: &[Setting] = &[
+    setting(
+        "Auto connections",
+        "Connections",
+        "autoconnect wire automatically",
+    ),
+    setting(
+        "Moving a symbol",
+        "Connections",
+        "drag wires follow stretch",
+    ),
+    setting("Theme", "Appearance", "dark light mode colours colors"),
+    setting("Contrast", "Appearance", "high accessibility"),
+    setting("Density", "Appearance", "compact touch tablet"),
+    setting("Menu names in the top bar", "Appearance", "hide show menu"),
+    setting("Words on the tool dock", "Appearance", "labels icons"),
+    setting("Schematic tools", "Appearance", "toolbar left bottom"),
+    setting("Status bar", "Appearance", "hide show bottom line"),
+    setting(
+        "Interface size",
+        "Appearance",
+        "zoom scale text bigger smaller font",
+    ),
+    setting("Autosave every", "Saving", "interval recovery"),
+    setting(
+        "Contact table under a coil",
+        "Cross references",
+        "xref density",
+    ),
+    setting(
+        "Part numbers on the drawing",
+        "Cross references",
+        "show hide maker type",
+    ),
+    setting(
+        "Pin numbers on symbols",
+        "Cross references",
+        "terminal numbers show hide",
+    ),
+    setting("Spare contacts in the table", "Cross references", "unused"),
+    setting(
+        "Cross references on screen",
+        "Cross references",
+        "xref fade overlap hidden",
+    ),
+    setting("Company macro folder", "Macros", "shared team network"),
+    setting("My symbol folder", "Symbols", "custom own symbols"),
+    setting("Reduce motion", "Simulation", "animation calm"),
+];
+
+/// Preferences by the name of the setting (`autosave`, `dark`): Enter opens the window at its
+/// section. Every word of three letters or more must begin a word of the name or its other words.
+fn setting_rows(query: &str, rows: &mut Vec<Row>) {
+    let typed: Vec<String> = query.split_whitespace().map(str::to_lowercase).collect();
+    if typed.iter().all(|w| w.chars().count() < 3) {
+        return;
+    }
+    let begins = |text: &str, word: &str| {
+        text.to_lowercase()
+            .split_whitespace()
+            .any(|w| w.starts_with(word))
+    };
+    for s in SETTINGS {
+        let all = format!("{} {}", s.name, s.words);
+        if !typed.iter().all(|w| begins(&all, w)) {
+            continue;
+        }
+        let by_name = typed.iter().all(|w| begins(s.name, w));
+        rows.push(Row {
+            target: Target::Run {
+                command: "app.preferences",
+                argument: s.section.to_owned(),
+            },
+            kind: Kind::Command,
+            label: format!("Preferences: {}", s.name),
+            detail: s.section.to_owned(),
+            group: "",
+            completion: None,
+            shortcut: None,
+            disabled: None,
+            score: if by_name { 450 } else { 300 },
         });
     }
 }

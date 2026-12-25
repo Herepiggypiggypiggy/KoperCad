@@ -790,6 +790,8 @@ impl NovoApp {
                 self.sizing.panel_open = false;
                 self.wb.shell.preferences = true;
                 self.wb.shell.preferences_3d = false;
+                // Three frames: a modal sizes itself before it can scroll.
+                self.wb.shell.preferences_find = argument.map(|a| (a.to_owned(), 3));
             }
             "app.preferences_3d" => {
                 self.sizing.panel_open = false;
