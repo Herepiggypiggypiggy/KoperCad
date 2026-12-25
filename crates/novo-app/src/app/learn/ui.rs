@@ -96,6 +96,8 @@ pub(in crate::app) struct PredictView {
     pub(in crate::app) chosen: Option<usize>,
     pub(in crate::app) answer: usize,
     pub(in crate::app) why: String,
+    /// What is wrong with the chosen option.
+    pub(in crate::app) wrong: Option<String>,
     /// The first answer of this run, and the line that shows it after choosing again.
     pub(in crate::app) first: Option<usize>,
     pub(in crate::app) first_line: Option<String>,
@@ -467,6 +469,10 @@ impl NovoApp {
                     .and_then(|i| p.options(lang).get(i))
                     .map(|o| self.learn.say_with("first_answer", &[("answer", o)])),
                 why: p.why(lang).to_owned(),
+                wrong: self
+                    .learn_predicted()
+                    .and_then(|i| p.wrong_note(i, lang))
+                    .map(str::to_owned),
             }),
             explain: lesson.explain(lang).to_owned(),
             summary: lesson.summary(lang).to_owned(),
@@ -710,6 +716,10 @@ impl NovoApp {
                             ui_palette.warning
                         }),
                     );
+                    if let Some(note) = &predict.wrong {
+                        self.markup(ui, note);
+                        ui.add_space(3.0);
+                    }
                     self.markup(ui, &predict.why);
                     if !right && ui.small_button(&card.words.predict_again).clicked() {
                         action = Some(CardAction::PredictAgain);
