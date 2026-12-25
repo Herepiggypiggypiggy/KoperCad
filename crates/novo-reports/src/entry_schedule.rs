@@ -6,6 +6,8 @@
 //! proposal (marked so) for the rest. An entry no cable uses is listed as spare, and a cable
 //! that fits no entry is listed with what is wrong.
 
+use std::collections::BTreeMap;
+
 use novo_core::{Project, Structure};
 use novo_layout::entries::{self, CableNeed, Entry, Size, Source};
 use novo_layout::entry_project as ep;
@@ -42,10 +44,15 @@ impl Report for EntrySchedule {
     fn generate(&self, project: &Project) -> ReportOutput {
         let mut cabinets: Vec<&Structure> = project.structures().filter(|s| s.enclosure).collect();
         cabinets.sort_by(|a, b| tag_cmp(&a.tag, &b.tag).then(a.id.cmp(&b.id)));
-        let sections = cabinets
+        // Size -> (entries with a cable, entries without), over all cabinets.
+        let mut order: BTreeMap<String, (i64, i64)> = BTreeMap::new();
+        let mut sections: Vec<Section> = cabinets
             .into_iter()
-            .filter_map(|cabinet| section(project, cabinet))
+            .filter_map(|cabinet| section(project, cabinet, &mut order))
             .collect();
+        if !order.is_empty() {
+            sections.push(order_section(order));
+        }
         ReportOutput {
             report: Self::ID.into(),
             title: self.title(),
@@ -55,7 +62,30 @@ impl Report for EntrySchedule {
     }
 }
 
-fn section(project: &Project, cabinet: &Structure) -> Option<Section> {
+fn order_section(order: BTreeMap<String, (i64, i64)>) -> Section {
+    let mut s = Section::new(
+        "glands",
+        "Glands and holes in all cabinets",
+        vec![
+            Column::new("size", "Gland or hole", 30.0),
+            Column::new("used", "Used", 10.0).right(),
+            Column::new("spare", "Spare", 10.0).right(),
+        ],
+    );
+    for (size, (used, spare)) in order {
+        s.push(
+            vec![Cell::Text(size), Cell::Int(used), Cell::Int(spare)],
+            vec![],
+        );
+    }
+    s
+}
+
+fn section(
+    project: &Project,
+    cabinet: &Structure,
+    order: &mut BTreeMap<String, (i64, i64)>,
+) -> Option<Section> {
     let (list, _) = ep::read(project, cabinet.id);
     let needs: Vec<CableNeed> = ep::leaving(project, cabinet.id)
         .into_iter()
@@ -133,6 +163,12 @@ fn section(project: &Project, cabinet: &Structure) -> Option<Section> {
             notes.extend(note_of(&a.cable));
             push(&a.cable, diameter(n), notes);
         }
+        let count = order.entry(size.clone()).or_default();
+        if used {
+            count.0 += 1;
+        } else {
+            count.1 += 1;
+        }
         if !used {
             push("", Cell::Empty, vec!["spare".to_owned()]);
         }
@@ -197,5 +233,8 @@ mod tests {
         assert_eq!(rows[0][0], "b1");
         assert_eq!(rows[0][4], "M20");
         assert_eq!(rows[0][7], "spare");
+        let glands = out.sections.last().unwrap();
+        assert_eq!(glands.key, "glands");
+        assert_eq!(glands.text_rows(), vec![vec!["M20", "0", "1"]]);
     }
 }

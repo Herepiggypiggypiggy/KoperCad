@@ -48,6 +48,7 @@ pub const FIXED_SECTION_TITLES: &[&str] = &[
     "Safety requirements",
     "Safety requirements, levels and times",
     "Validation plan and records",
+    "Glands and holes in all cabinets",
 ];
 
 /// Section titles that are fixed text with project numbers filled in, as

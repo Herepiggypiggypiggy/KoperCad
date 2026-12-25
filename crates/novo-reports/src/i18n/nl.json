@@ -710,6 +710,7 @@
     "Enclosure, width x height x depth": "Behuizing, breedte x hoogte x diepte",
     "Plate setback from the back": "Afstand plaat tot achterwand",
     "{n} channels": "{n} kanalen",
-    "{n} terminals": "{n} klemmen"
+    "{n} terminals": "{n} klemmen",
+    "Glands and holes in all cabinets": "Wartels en gaten in alle kasten"
   }
 }
