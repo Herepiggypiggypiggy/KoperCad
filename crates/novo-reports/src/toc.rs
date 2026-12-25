@@ -207,11 +207,8 @@ fn contents(
                 let sheets = sheets_for(project, page, generator, output);
                 let kind = format!("Generated: {generator}");
                 for sheet in &sheets {
-                    let shows = output
-                        .sections
-                        .get(sheet.sheet.section)
-                        .map_or("", |s| s.title.as_str());
-                    let title: Vec<&str> = [page.title.as_str(), shows]
+                    let shows = sheet.sheet.shows(output);
+                    let title: Vec<&str> = [page.title.as_str(), shows.as_str()]
                         .into_iter()
                         .filter(|s| !s.is_empty())
                         .collect();

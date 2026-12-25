@@ -10,6 +10,13 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
     cmd("edit.undo", "Undo", "Edit", &[], Needs::Undo),
     cmd("edit.redo", "Redo", "Edit", &[], Needs::Redo),
     cmd("edit.copy", "Copy", "Edit", &[], Needs::Selection),
+    cmd(
+        "edit.copy_picture",
+        "Copy page as picture",
+        "Edit",
+        &["image", "word", "mail", "clipboard", "screenshot"],
+        Needs::Page,
+    ),
     cmd("edit.cut", "Cut", "Edit", &[], Needs::Selection),
     cmd(
         "edit.paste",
@@ -45,6 +52,44 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
             "misaligned",
         ],
         Needs::Page,
+    ),
+    verb(
+        with_arguments(
+            cmd(
+                "edit.arrange",
+                "Line up selection",
+                "Edit",
+                &["align", "arrange", "distribute", "spread", "even spacing"],
+                Needs::Selection,
+            ),
+            &["column", "row", "across", "down"],
+        ),
+        &["line up", "align"],
+    ),
+    verb(
+        cmd(
+            "edit.swap_symbol",
+            "Swap symbol...",
+            "Edit",
+            &[
+                "replace symbol",
+                "change symbol",
+                "other symbol",
+                "exchange",
+            ],
+            Needs::Selection,
+        ),
+        &["swap"],
+    ),
+    verb(
+        cmd(
+            "edit.find_replace",
+            "Find and replace...",
+            "Edit",
+            &["search", "change text", "rename all", "find text"],
+            Needs::Project,
+        ),
+        &["find", "replace"],
     ),
     cmd(
         "edit.duplicate",

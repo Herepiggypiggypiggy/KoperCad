@@ -254,6 +254,9 @@ fn terminal_named(project: &Project, strip: &str, name: &str) -> novo_core::Term
 
 // ----- the pump and valve feeder (lessons 1 and 2) ---------------------------
 
+/// Height of the supply arrows: their names stay clear of the frame line (10 mm).
+const FEED_Y: f64 = 16.0;
+
 const FEEDER_PAGE: &str = "Pump and valve feeder";
 const FEEDER_DESCRIPTION: &str = "A pump with a frequency converter and two 24 V valves. \
     The converter and the breakers stand in the cabinet (+CAB), the pump and the valves in \
@@ -285,21 +288,21 @@ fn feeder_drawing() -> Document {
         let p24 = tx.add_potential("24V", PotentialKind::DcPositive)?;
         let p0 = tx.add_potential("0V", PotentialKind::DcNegative)?;
 
-        label(tx, page, "Cabinet +CAB", (28.0, 4.0))?;
-        label(tx, page, "Field +FLD", (28.0, 128.0))?;
+        label(tx, page, "Cabinet +CAB", (14.0, 14.0))?;
+        label(tx, page, "Field +FLD", (14.0, 128.0))?;
 
         // Supplies.
         let feeds = [(l1, 40.0), (l2, 48.0), (l3, 56.0), (pe, 64.0)]
             .map(|(p, x)| (p, x))
             .into_iter()
-            .map(|(p, x)| kit.feed(tx, page, p, (x, 12.0)))
+            .map(|(p, x)| kit.feed(tx, page, p, (x, FEED_Y)))
             .collect::<Result<Vec<_>>>()?;
-        let feed_24a = kit.feed(tx, page, p24, (112.0, 12.0))?;
-        let feed_0a = kit.feed(tx, page, p0, (120.0, 12.0))?;
+        let feed_24a = kit.feed(tx, page, p24, (112.0, FEED_Y))?;
+        let feed_0a = kit.feed(tx, page, p0, (120.0, FEED_Y))?;
         // The second valve is fed the other way round (0 V on its left pole), so the
         // two 0 V terminals of the strip stand next to each other and can be bridged.
-        let feed_0b = kit.feed(tx, page, p0, (136.0, 12.0))?;
-        let feed_24b = kit.feed(tx, page, p24, (144.0, 12.0))?;
+        let feed_0b = kit.feed(tx, page, p0, (136.0, FEED_Y))?;
+        let feed_24b = kit.feed(tx, page, p24, (144.0, FEED_Y))?;
 
         // Cabinet.
         let q1 = kit.at(tx, page, "iec/protection/mcb_3p", "+CAB-Q1", (40.0, 36.0))?;
@@ -599,7 +602,7 @@ pub fn interruption_points_start() -> Project {
         }
         let l = tx.add_potential("L", PotentialKind::Line)?;
         let n = tx.add_potential("N", PotentialKind::Neutral)?;
-        let top = |kit: &Kit, tx: &mut Tx<'_>, page, x| kit.feed(tx, page, l, (x, 12.0));
+        let top = |kit: &Kit, tx: &mut Tx<'_>, page, x| kit.feed(tx, page, l, (x, FEED_Y));
         // A feed hanging below a coil or lamp is turned half a turn.
         let bottom = |kit: &Kit, tx: &mut Tx<'_>, page, x, y: f64| {
             kit.put(
