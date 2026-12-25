@@ -312,6 +312,7 @@ impl NovoApp {
             "generate.crane_handover" => self.run_crane_handover(&get),
             "generate.conveyor_plan" => self.run_conveyor_plan(&get),
             "generate.conveyor_zones" => self.run_conveyor_zones(&get),
+            "generate.packaging_cell" => self.run_packaging_cell(&get),
             "generate.pump_station" => self.run_pump_station(&get),
             "generate.mcc_lineup" => self.run_mcc_lineup(&get),
             "generate.mcc_lineup_check" => self.run_mcc_lineup_check(&get),
@@ -1369,6 +1370,44 @@ Type the answers instead, or create the crane with the Crane kit configurator.",
             Err(e) => self.message(
                 Level::Error,
                 format!("The safety zone plan could not be written: {e}"),
+            ),
+        }
+    }
+
+    /// The Conveyor kit's packaging cell plan from the machine table. Opens no project.
+    fn run_packaging_cell(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_examples::lineup::conveyor::cell::{Machine, Target, report};
+        let machines: Vec<Machine> = get("machines")
+            .as_array()
+            .into_iter()
+            .flatten()
+            .map(|r| Machine {
+                name: r
+                    .get("name")
+                    .and_then(Value::as_str)
+                    .unwrap_or("")
+                    .to_owned(),
+                rate_per_min: r.get("rate_per_min").and_then(Value::as_f64).unwrap_or(0.0),
+                availability: r
+                    .get("availability_pct")
+                    .and_then(Value::as_f64)
+                    .unwrap_or(0.0)
+                    / 100.0,
+                mttr_min: r.get("mttr_min").and_then(Value::as_f64).unwrap_or(0.0),
+            })
+            .collect();
+        let target = Target {
+            items_per_min: get("target_per_min").as_f64().unwrap_or(100.0),
+            pitch_mm: get("pitch_mm").as_f64().unwrap_or(100.0),
+        };
+        match report(&machines, &target) {
+            Ok(text) => {
+                self.wb.addons.sizing_title = Some("Packaging cell plan");
+                self.wb.addons.sizing_report = Some(text);
+            }
+            Err(e) => self.message(
+                Level::Error,
+                format!("The packaging cell plan could not be written: {e}"),
             ),
         }
     }

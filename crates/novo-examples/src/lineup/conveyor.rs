@@ -14,6 +14,7 @@
 
 pub mod accumulation;
 pub mod belt;
+pub mod cell;
 pub mod energy;
 pub mod merge;
 pub mod overview;
