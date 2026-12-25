@@ -739,13 +739,13 @@ pub(crate) fn undersized_wires(cx: &Context<'_>, netlist: &Netlist, out: &mut Ve
 /// ends of the range are judged.
 pub(crate) fn settings_outside_range(cx: &Context<'_>, out: &mut Vec<Problem>) {
     let project = cx.project;
+    let estimate = format!("rated_current_a{}", crate::calc_plan::BASIS_SUFFIX);
     for device in project.devices() {
-        let Some(stated) = device
-            .properties
-            .contains_key("rated_current_a")
-            .then(|| project.rated_current_a(device.id))
-            .flatten()
-        else {
+        // KoperCAD's own planning values are not judged, only stated ones.
+        let Some(stated) = (device.properties.contains_key("rated_current_a")
+            && !device.properties.contains_key(estimate.as_str()))
+        .then(|| project.rated_current_a(device.id))
+        .flatten() else {
             continue;
         };
         let range = |key| crate::calc_checks::device_number(project, device.id, key);

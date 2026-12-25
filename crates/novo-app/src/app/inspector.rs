@@ -1036,7 +1036,12 @@ to see where it is drawn, its part and its properties.",
             return;
         };
         let label = format!("Set {key} of {}", old.tag);
-        match doc.transact(label, |tx| tx.set_property(device, key, value)) {
+        // A value the person types is theirs: it is no longer a planning estimate.
+        let basis = format!("{key}{}", novo_checks::calc_plan::BASIS_SUFFIX);
+        match doc.transact(label, |tx| {
+            tx.set_property(device, key, value)?;
+            tx.set_property(device, &basis, None)
+        }) {
             Ok(((), changes)) => self.changed_outside_canvas(&changes),
             Err(e) => self.refuse(Level::Error, format!("Could not change it: {e}")),
         }

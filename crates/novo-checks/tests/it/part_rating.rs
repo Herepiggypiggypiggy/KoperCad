@@ -106,4 +106,13 @@ fn a_rated_current_outside_the_parts_range_is_flagged() {
     );
     state(&mut doc, 10.0);
     assert!(found(&doc).is_empty());
+    // A planning estimate is KoperCAD's own number, not a statement to judge.
+    state(&mut doc, 16.0);
+    doc.execute(novo_core::Command::SetProperty {
+        target: f9.into(),
+        key: "rated_current_a_basis".into(),
+        value: Some(Value::Text("estimated".into())),
+    })
+    .unwrap();
+    assert!(found(&doc).is_empty());
 }

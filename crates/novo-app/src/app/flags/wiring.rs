@@ -266,6 +266,11 @@ impl Fields {
     /// The sentence `why` writes: what was wrong, and that nothing changed.
     pub(in crate::app) fn refusal(&self, field: &str) -> Option<String> {
         let reason = self.flags.get(field)?.detail.0.first()?;
+        // The model's "invalid project data: " lead is for the log.
+        let reason = reason.to_string();
+        let reason = reason
+            .strip_prefix("invalid project data: ")
+            .unwrap_or(&reason);
         Some(format!("Not changed: {reason}"))
     }
 }
