@@ -8,8 +8,8 @@
 //! place owns the rest.
 
 use eframe::egui;
-use novo_sim::recorder::Recorder;
 use novo_core::{Device, DeviceTag, Project};
+use novo_sim::recorder::Recorder;
 use novo_theme::kit::{SimRunState, SimSection, sim_run_bar, sim_section};
 
 use super::live::LiveView;

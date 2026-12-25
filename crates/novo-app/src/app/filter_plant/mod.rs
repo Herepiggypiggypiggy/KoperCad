@@ -127,9 +127,7 @@ it brings its sizes along.",
     }
 
     fn values(&self) -> Vec<(&'static str, &'static str, f64)> {
-        vec![
-            ("filter pressure drop", "kPa", self.plant.drop_kpa),
-        ]
+        vec![("filter pressure drop", "kPa", self.plant.drop_kpa)]
     }
 
     fn picture(&self, ui: &mut egui::Ui) {

@@ -128,9 +128,7 @@ tower with the Process and pumping kit: it brings its basin and tower along.",
     }
 
     fn values(&self) -> Vec<(&'static str, &'static str, f64)> {
-        vec![
-            ("water temperature", "°C", self.station.temp_c),
-        ]
+        vec![("water temperature", "°C", self.station.temp_c)]
     }
 
     fn picture(&self, ui: &mut egui::Ui) {

@@ -128,9 +128,7 @@ pumping kit: it brings its sizes along.",
     }
 
     fn values(&self) -> Vec<(&'static str, &'static str, f64)> {
-        vec![
-            ("supply air temperature", "°C", self.unit.supply_c),
-        ]
+        vec![("supply air temperature", "°C", self.unit.supply_c)]
     }
 
     fn picture(&self, ui: &mut egui::Ui) {

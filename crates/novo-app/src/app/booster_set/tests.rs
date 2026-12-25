@@ -140,7 +140,12 @@ fn the_recorder_draws_the_pressure_beside_the_contacts() {
         d.frame();
     }
     let mut diagram = d.app.wb.live.recorder.rec.diagram(|_| true, |_| false).0;
-    d.app.wb.live.recorder.rec.add_values(&mut diagram, |_| true);
+    d.app
+        .wb
+        .live
+        .recorder
+        .rec
+        .add_values(&mut diagram, |_| true);
     let pressure = diagram
         .analog
         .iter()

@@ -98,7 +98,11 @@ its tanks along.",
 
     fn values(&self) -> Vec<(&'static str, &'static str, f64)> {
         vec![
-            ("residual at the outlet", "mg/l", self.station.residual_mg_l()),
+            (
+                "residual at the outlet",
+                "mg/l",
+                self.station.residual_mg_l(),
+            ),
             ("chemical in the tank", "l", self.station.tank_l),
         ]
     }
