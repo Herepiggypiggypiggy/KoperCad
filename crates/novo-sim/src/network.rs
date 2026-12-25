@@ -581,9 +581,23 @@ pub fn analyse(project: &Project, netlist: &Netlist, state: &PoleState) -> Analy
     analyse_with(project, netlist, state, &Extra::default())
 }
 
+/// [`analyse`] as the live view needs it: a part of the drawing that nothing holds (contacts closed
+/// on a potential without a voltage) is tied to ground, so the rest still has currents to trip on.
+pub fn analyse_live(project: &Project, netlist: &Netlist, state: &PoleState) -> Analysis {
+    let extra = Extra {
+        tie_islands: true,
+        ..Extra::default()
+    };
+    analyse_with(project, netlist, state, &extra)
+}
+
 /// What faults and outputs put into the circuit beyond the drawing, for [`analyse_with`].
 #[derive(Debug, Clone, Default)]
 pub struct Extra {
+    /// Tie each part that nothing holds to ground ([`Circuit::ground_islands`]), so that it does
+    /// not leave the whole circuit without a solution. The live view asks for it; the design
+    /// checks do not.
+    pub tie_islands: bool,
     /// Supplies that are gone: no source is built for them (a phase lost).
     pub lost: std::collections::BTreeSet<PotentialId>,
     /// Pins that touch a potential through [`FAULT_OHMS`] (an insulation fault, an earth fault).
@@ -606,6 +620,7 @@ impl Extra {
             leaks: faults.defects.leaks.clone(),
             links: faults.defects.links.clone(),
             drives: faults.drives.clone(),
+            tie_islands: true,
         }
     }
 
@@ -926,7 +941,9 @@ fn solve(
         notes: Vec::new(),
         ..Analysis::default()
     };
-    b.circuit.ground_islands();
+    if extra.tie_islands {
+        b.circuit.ground_islands();
+    }
     let dc = analog::solve_dc(&b.circuit);
     let ac = analog::solve_ac(&b.circuit, hz);
     out.notes = std::mem::take(&mut b.notes);
