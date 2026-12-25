@@ -60,3 +60,22 @@ fn a_start_on_another_cards_bytes_is_refused() {
         Ok(Some(200))
     );
 }
+
+#[test]
+fn the_handover_sheets_list_every_wired_channel_and_count_the_spares() {
+    let (app, _) = built();
+    let project = app.backend.document().expect("a project").project();
+    let library = novo_symbols::Library::shared(novo_symbols::Pack::Iec);
+    let sheets = novo_reports::plc_handover::plc_handover(project, library);
+    let titles: Vec<&str> = sheets.iter().map(|s| s.title.as_str()).collect();
+    assert_eq!(titles, ["I/O check", "Cards", "Spare channels"]);
+    assert_eq!(sheets[0].row_count(), 17);
+    assert_eq!(sheets[1].row_count(), 4);
+    let spare: usize = sheets[2].sections[0]
+        .text_rows()
+        .iter()
+        .map(|r| r[4].parse::<usize>().unwrap_or(0))
+        .sum();
+    assert_eq!(spare, 13);
+    assert!(novo_reports::xlsx_bytes(&sheets.iter().collect::<Vec<_>>()).is_ok());
+}

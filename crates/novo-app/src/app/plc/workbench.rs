@@ -210,6 +210,7 @@ enum Ask {
     Preset(&'static str),
     Command(&'static str),
     Report(&'static str),
+    Workbook,
 }
 
 /// The pieces of the rack as drawn in the preview: `(label, caption)`.
@@ -541,6 +542,7 @@ fn deliver_step(ui: &mut egui::Ui, have: Option<&Have>, ask: &mut Option<Ask>) {
                 ("Terminals", Ask::Report("terminals")),
                 ("Wire list", Ask::Report("wires")),
                 ("Bill of materials", Ask::Report("bom")),
+                ("I/O check workbook (Excel)", Ask::Workbook),
             ],
         ),
         (
@@ -565,6 +567,7 @@ fn deliver_step(ui: &mut egui::Ui, have: Option<&Have>, ask: &mut Option<Ask>) {
                         Ask::Report(id) => Ask::Report(id),
                         Ask::Command(id) => Ask::Command(id),
                         Ask::Create => Ask::Create,
+                        Ask::Workbook => Ask::Workbook,
                         Ask::Preset(name) => Ask::Preset(name),
                     });
                 }
@@ -712,6 +715,7 @@ until Create. Check lists problems, Deliver opens the documents and the next ste
                 self.wb.plc.workbench.open = false;
                 self.show_report(id);
             }
+            Some(Ask::Workbook) => self.write_plc_handover(),
             None => {}
         }
     }
