@@ -123,10 +123,12 @@ Onder de startknop: de spoel van **-K1**. Die hoort bij de contactor, niet bij e
 """
 how = [
   "Type **coil K1** in the {key:tool.place} list: the contactor's tag after the part joins it to **-K1**.",
+  "If no wire runs from **-S2** pin 14 to the coil, draw it: press {key:tool.connect}, click pin 14, then pin A1.",
   "A feed you add above **-F1** takes the next free phase name, **L4**. Click it, type **L1** in the Potential field of the Inspector and press Enter.",
 ]
 how_nl = [
   "Typ **coil K1** in de lijst van {key:tool.place}: de tag van de contactor erachter koppelt de spoel aan **-K1**.",
+  "Loopt er geen draad van **-S2** pen 14 naar de spoel, trek hem dan: druk op {key:tool.connect}, klik op pen 14 en dan op pen A1.",
   "Een feed die je boven **-F1** toevoegt, krijgt de volgende vrije fasenaam, **L4**. Klik erop, typ **L1** in het veld Potential van de Inspector en druk op Enter.",
 ]
 point = { at = { page = "1", x = 168, y = 28 } }

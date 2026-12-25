@@ -108,11 +108,13 @@ how = [
   "If the list has closed, click the count at the top right to open it again.",
   "Right-click the note that starts with 21 wires, and choose Waive with a reason.",
   "Click the reason box, type Sizes follow later and press {ui:issues.waive}.",
+  "Only the reason is required: By, Date and Compensating measure may stay empty.",
 ]
 how_nl = [
   "Is de lijst dicht, klik dan op de teller rechtsboven om hem weer te openen.",
   "Klik met de rechtermuisknop op de notitie die begint met 21 wires en kies Waive with a reason.",
   "Klik in het redenvak, typ Sizes follow later en druk op {ui:issues.waive}.",
+  "Alleen de reden is verplicht: By, Date en Compensating measure mogen leeg blijven.",
 ]
 point = { ui = "issues.list" }
 expect = { signal = "problem_waived" }
