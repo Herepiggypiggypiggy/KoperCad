@@ -216,10 +216,7 @@ impl NovoApp {
             for l in novo_reports::i18n::languages(&table) {
                 if table.language(&l.code).is_some() {
                     out.push((l.code.clone(), l.name.clone()));
-                    out.push((
-                        format!("{}+typed", l.code),
-                        format!("{} and as typed", l.name),
-                    ));
+                    out.push((format!("{}+typed", l.code), format!("{} and as typed", l.name)));
                 }
             }
         }

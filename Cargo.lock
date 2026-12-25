@@ -3082,11 +3082,13 @@ dependencies = [
 name = "novo-canvas"
 version = "0.1.0"
 dependencies = [
+ "base64",
  "bytemuck",
  "eframe",
  "egui",
  "egui-wgpu",
  "glam",
+ "image",
  "naga",
  "novo-core",
  "novo-symbols",
