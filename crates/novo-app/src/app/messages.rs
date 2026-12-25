@@ -5,10 +5,13 @@ use super::*;
 impl NovoApp {
     pub(super) fn message(&mut self, level: Level, text: impl Into<String>) {
         // A command that ends in an error did not do its job: its lesson step must not tick.
+        let text = text.into();
         if level == Level::Error {
             self.learn_refused_running();
+            // an add-on wizard that is being run stays open with this as the reason
+            self.wb.addons.refusal = Some(text.clone());
         }
-        self.raise(level, text.into(), None);
+        self.raise(level, text, None);
     }
 
     /// Takes the "Not placed: ..." notices of an earlier Place all off the

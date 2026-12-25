@@ -17,9 +17,11 @@ wait 5
 click_text "Factory builder"
 wait 30
 shot empty
-click_text "Load water bottling example"
+click_text "Water treatment and bottling"
 wait 30
-expect "12 machines"
+click_text "Use this"
+wait 30
+expect "13 machines"
 shot loaded
 expect "Step 1 of 6"
 click_text "Next step"

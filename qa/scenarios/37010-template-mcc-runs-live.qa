@@ -1,0 +1,29 @@
+@title Motor control centre template: a new project runs in the live view, the start button pulls in feeder 1
+@area Schematic
+@sizes 1366x768 1920x1080
+wait 20
+key ctrl+k
+wait 6
+text new motor control centre
+wait 8
+key Return
+wait 12
+click_text "Create project"
+wait 30
+key PageDown
+wait 12
+shot feeder-1-supply-and-control
+check_layout
+key shift+l
+wait 30
+shot live-at-rest
+hold_text "Hold to press" #2
+wait 20
+shot start-held
+expect "-K1 pulled in"
+expect_scene "live coil on =MCC+F1-K1"
+release
+wait 20
+shot start-released-held-in
+expect_scene "live coil on =MCC+F1-K1"
+check_layout

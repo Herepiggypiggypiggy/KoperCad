@@ -69,6 +69,7 @@ pub(crate) const SIGNALS: &[&str] = &[
     "cogs_examples_added",
     "commissioning_failed",
     "device_rename_started",
+    "live_button_let_go",
     "live_reset",
     "live_why_asked",
     "macro_parameters_saved",
@@ -96,8 +97,12 @@ pub(crate) const SIGNALS: &[&str] = &[
     "where_shown",
     "wire_cut_exported",
     "wire_number_refused",
+    "wire_numbering_by_page_all",
+    "wire_numbering_by_page_this",
     "wire_numbering_closed",
+    "wire_numbering_scheme_open",
     "wire_numbers_applied",
+    "wire_numbers_preview",
     "wire_numbers_project",
 ];
 
@@ -225,6 +230,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "drawer.terminals.accept",
     "drawer.terminals.tab",
     "electrical.building_function",
+    "electrical.control_method",
     "electrical.earthing",
     "electrical.zone",
     "emc.check.apply",
@@ -245,6 +251,9 @@ pub(crate) const ANCHORS: &[&str] = &[
     "emc.whatif.after",
     "emc.whatif.apply",
     "emc.whatif.before",
+    "filter_plant.dirty",
+    "filter_plant.lamp",
+    "filter_plant.time",
     "handover.anyway",
     "handover.fix",
     "heat.advice.add",
@@ -260,6 +269,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "heat.whatif.go",
     "help.button",
     "inspector.description",
+    "inspector.part",
     "inspector.rated_current",
     "issue.pill",
     "issues.list",
@@ -318,6 +328,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "plc.example",
     "plc.mixing",
     "plc.run",
+    "plc.sequence",
     "plc.text",
     "protection.supply",
     "protection.tab.curves",
@@ -1397,11 +1408,23 @@ impl NovoApp {
             predicted: self.learn_predicted().is_some(),
             ..Facts::default()
         };
+        // In the Reports workspace the page on screen is the one written from the shown report,
+        // not the drawing page that was open before: "open the wire list" is done by either way in.
+        let report = (self.workspace() == crate::app::workspace::Workspace::Reports)
+            .then(|| self.report_selected())
+            .flatten();
         let Some(doc) = self.backend.document() else {
             return facts;
         };
         let project = doc.project();
-        if let Some(page) = self.current_page.and_then(|p| project.page(p)) {
+        let shown = report
+            .and_then(|id| {
+                project.pages().find(|p| {
+                    matches!(&p.kind, novo_core::PageKind::Generated { generator } if *generator == id)
+                })
+            })
+            .or_else(|| self.current_page.and_then(|p| project.page(p)));
+        if let Some(page) = shown {
             facts.page = Some(page.name.clone());
             facts.page_title = Some(page.title.clone());
         }
@@ -1439,6 +1462,9 @@ impl NovoApp {
         if matches!(self.workspace(), Workspace::Cabinet | Workspace::View3d) {
             facts.selection = plate;
         }
+        if self.workspace() == Workspace::Cabinet && self.cabinet.emc.on {
+            facts.showing.insert("cabinet.emc".into());
+        }
         facts.enclosure_depth = self.learn_enclosure_depth(project);
         facts.faults = self.wb.live.defects.fault_names();
         facts.fault_count = self.wb.live.defects.count();
@@ -1457,6 +1483,7 @@ impl NovoApp {
         if facts.live {
             let (coils, pins, closed) = self.wb.live.learn_facts(project);
             facts.live_coils = coils;
+            facts.live_cogs = self.wb.live.cogs.running_tags(project);
             facts.live_pins = pins;
             facts.live_closed = closed;
         }
@@ -1647,15 +1674,20 @@ impl NovoApp {
                 Err(why) => self.message(Level::Warning, format!("Lesson fault: {why}")),
             }
         }
-        // The last defect repaired: the plant is as drawn again and at rest, so a verify step
-        // sees only a new start, and a stop where its text asks for one (B5-38, B5-44, F16-1).
+        // The last defect repaired: the circuit it sat in comes to rest, so a verify step sees
+        // only a new start, and a stop where its text asks for one (B5-38, B5-44, F16-1). What
+        // does not depend on the repaired device keeps running.
         let active = self.wb.live.defects.active();
         if self.learn.faults_were_active
             && !active
             && let Some(doc) = self.backend.document()
         {
-            self.wb.live.reset_poles(doc.project());
-            self.wb.live.invalidate();
+            let repaired = self.wb.live.defects.take_repaired();
+            let project = doc.project();
+            if !self.wb.live.rest_circuit_of(project, &repaired) {
+                self.wb.live.reset_poles(project);
+                self.wb.live.invalidate();
+            }
         }
         self.learn.faults_were_active = active;
     }
@@ -1702,6 +1734,13 @@ impl NovoApp {
             .as_ref()
             .filter(|(lesson, id, _)| *lesson == run.lesson().id && *id == step.id)
             .map(|(_, _, choice)| *choice)
+    }
+
+    /// Whether the open lesson step is `step` of `lesson`.
+    pub(in crate::app) fn learn_step_is(&self, lesson: &str, step: &str) -> bool {
+        self.learn.run.as_ref().is_some_and(|run| {
+            run.lesson().id == lesson && run.step().is_some_and(|s| s.id == step)
+        })
     }
 
     /// The first answer this run gave to the open step's prediction question.
@@ -1820,9 +1859,13 @@ impl NovoApp {
             }
             // The Plant drop-downs sit below the supply fields of the Electrical inputs window.
             if let Some(win) = self.wb.engineering.electrical.as_mut() {
-                win.reveal = ["electrical.earthing", "electrical.zone"]
-                    .into_iter()
-                    .find(|id| ids.contains(id));
+                win.reveal = [
+                    "electrical.control_method",
+                    "electrical.earthing",
+                    "electrical.zone",
+                ]
+                .into_iter()
+                .find(|id| ids.contains(id));
             }
             if ids.contains(&"cabinet.door.apply") {
                 self.cabinet.door.reveal = Some("cabinet.door.apply");
@@ -2007,30 +2050,35 @@ impl NovoApp {
                 let (page, p) = pin_spot(project, *found.first()?)?;
                 return Some(Spot::point(page, p));
             }
-            for symbol in project.symbols() {
-                let have = symbol_tag(project, symbol.id)
-                    .and_then(|t| novo_core::DeviceTag::parse(&t).ok());
-                if have.is_some_and(|tag| novo_learn::check::tag_matches(&tag, device)) {
-                    // The drawn part, so the ring goes round all of it (M2-10). A click on the
-                    // spot lands in its middle: the origin is the first pin, and a click on a
-                    // pin starts a wire instead of selecting the part.
-                    let library = self
-                        .canvas
-                        .schematic_ref()
-                        .map(|v| v.editor.catalog.library());
-                    if let Some(def) = library.and_then(|l| l.get(&symbol.symbol.0)) {
-                        let (lo, hi) = novo_editor::row::bounds_on_page(def, &symbol.placement);
-                        return Some(Spot {
-                            page: symbol.page,
-                            min: (lo.x, lo.y),
-                            max: (hi.x, hi.y),
-                        });
-                    }
-                    let o = symbol.placement.origin;
-                    return Some(Spot::point(symbol.page, (o.x, o.y)));
-                }
+            // A device drawn on several pages (a switch and its second contact) is shown on the page
+            // the learner is on when it is there: the step before may just have sent them to it.
+            let mut drawn: Vec<_> = project
+                .symbols()
+                .filter(|s| {
+                    symbol_tag(project, s.id)
+                        .and_then(|t| novo_core::DeviceTag::parse(&t).ok())
+                        .is_some_and(|tag| novo_learn::check::tag_matches(&tag, device))
+                })
+                .collect();
+            drawn.sort_by_key(|s| Some(s.page) != self.current_page);
+            let symbol = drawn.first()?;
+            // The drawn part, so the ring goes round all of it (M2-10). A click on the
+            // spot lands in its middle: the origin is the first pin, and a click on a
+            // pin starts a wire instead of selecting the part.
+            let library = self
+                .canvas
+                .schematic_ref()
+                .map(|v| v.editor.catalog.library());
+            if let Some(def) = library.and_then(|l| l.get(&symbol.symbol.0)) {
+                let (lo, hi) = novo_editor::row::bounds_on_page(def, &symbol.placement);
+                return Some(Spot {
+                    page: symbol.page,
+                    min: (lo.x, lo.y),
+                    max: (hi.x, hi.y),
+                });
             }
-            return None;
+            let o = symbol.placement.origin;
+            return Some(Spot::point(symbol.page, (o.x, o.y)));
         }
         let page = match &at.page {
             Some(name) => page_named(name)?,
@@ -2121,6 +2169,9 @@ impl NovoApp {
         self.dismiss_toasts();
         // An example still building for something else is dropped: this lesson's project replaces it.
         self.example_job = None;
+        // A lesson starts with heat off, so that no panel opens and no run starts by itself
+        // (B7-78). Elsewhere the choice stays with the person.
+        self.cabinet.heat.on = false;
         self.learn.opening = true;
         let saved = self.learn_saved_drawing(&entry.lesson);
         self.learn.resuming = saved.is_some();
@@ -2148,6 +2199,38 @@ impl NovoApp {
         self.finish_lesson_start(id, left);
     }
 
+    /// Closes every window group, so a lesson starts clean: the learner's own project is replaced
+    /// by the lesson's, and what was open belonged to it.
+    pub(in crate::app) fn reset_workspace_for_lesson(&mut self) {
+        self.wb.sheet_windows = Default::default();
+        self.wb.interop = Default::default();
+        self.wb.shell = Default::default();
+        self.wb.changes_ui = Default::default();
+        self.wb.parts_ui = Default::default();
+        self.wb.plc = Default::default();
+        self.wb.sim_windows = Default::default();
+        self.wb.project = Default::default();
+        self.wb.revisions = Default::default();
+        // The macro windows keep their libraries (the person's own and the company folder).
+        self.wb.macro_windows.browser.open = false;
+        self.wb.macro_windows.save = None;
+        self.wb.macro_windows.place.open = false;
+        self.wb.macro_windows.editor.open = false;
+        self.wb.emc_sch = Default::default();
+        self.wb.live = Default::default();
+        self.wb.device_table = None;
+        self.wb.floor_plan = false;
+        // Ask Claude and its settings, the Enclosures editor, the Size tab and the other side
+        // tabs of the Cabinet, the Hot spots view and layers (R2CC-7).
+        self.wb.assistant.open = false;
+        self.wb.assistant.close_settings();
+        self.sizing.editor_open = false;
+        super::cabinet::side_tabs::set(&mut self.cabinet, &mut self.sizing, None);
+        self.cabinet.emc = Default::default();
+        self.view3d.emc = Default::default();
+        self.wb.inspector = Default::default();
+    }
+
     /// The second half of starting a lesson, once its project is open.
     pub(in crate::app) fn finish_lesson_start(&mut self, id: &str, left: Option<String>) {
         let Some(entry) = self.learn.catalog.get(id).cloned() else {
@@ -2163,6 +2246,10 @@ impl NovoApp {
         {
             self.show_page(page);
         }
+        // Keys work on the drawing as soon as the lesson opens, without a click on it.
+        if let Some(view) = self.canvas.schematic() {
+            view.grab_keys();
+        }
         // A lesson starts with the page list, not the Problems list left over from
         // the Review layout or an earlier session (SO-44, SO-46, SO-51): a lesson
         // that needs the Problems list opens it itself.
@@ -2177,18 +2264,18 @@ impl NovoApp {
         // not in the Reports, Cabinet or 3D workspace the learner last visited (R2B34-8,
         // R2B35-5, R2B39-7).
         self.wb.drawer = None;
+        self.reset_motor_curves();
         // Nor do the numbering and renumber windows (B5-29, B5-79).
         self.wb.engineering.numbering = None;
         self.wb.engineering.number_prompt = None;
         self.wb.engineering.device_renumber = None;
         self.wb.terminal_edit.window = None;
-        // Nor do Preferences, the shortcut sheet and Project settings the learner left docked
-        // (B5-29, B7-27, R2CC-7): they would stay in the pane stack beside the new lesson card
-        // and take the room of its steps.
-        self.wb.shell.preferences = false;
-        self.wb.shell.preferences_3d = false;
-        self.wb.shell.shortcuts.open = false;
-        self.wb.project.settings = false;
+        // One rule: a lesson starts with a clean workspace (B5-29, B7-27, R2CC-7, build 8).
+        // Every window group, the compare marks and the view overlays the lesson before (or the
+        // learner's own work) left open are closed; the lesson opens what it needs itself. A new
+        // window state goes in one of these groups and is covered; the test
+        // `a_lesson_starts_with_every_window_group_closed` lists them.
+        self.reset_workspace_for_lesson();
         if entry.lesson.page.is_none() && self.workspace() != Workspace::Schematic {
             self.switch_workspace(Workspace::Schematic);
         }
@@ -2251,6 +2338,12 @@ impl NovoApp {
         if let Some(left) = left {
             self.message(Level::Info, format!("Opened the lesson. {left}"));
         }
+        if resuming {
+            // Said after the other notice, so it is the one on top: a drawing that is not the
+            // fresh example must not be a surprise (build 8 walk).
+            let note = self.learn.say("lesson_resumed");
+            self.message(Level::Info, note);
+        }
     }
 
     /// Shows the page a lesson starts on, once its project is open.
@@ -2303,7 +2396,6 @@ impl NovoApp {
         self.project_path = None;
         self.current_page = None;
         self.document_replaced();
-        self.cabinet.heat.on = false;
         self.fix_current_page();
         if let Some(doc) = self.backend.document_mut() {
             doc.mark_saved();
@@ -2403,10 +2495,6 @@ impl NovoApp {
         self.project_path = None;
         self.current_page = None;
         self.document_replaced();
-        // Heat is one switch shared by the Cabinet and the 3D view (it used to be a
-        // separate 3D panel that started off): a lesson that points at the Heat
-        // button starts with it off.
-        self.cabinet.heat.on = false;
         self.fix_current_page();
         if let Some(doc) = self.backend.document_mut() {
             doc.mark_saved();
@@ -2977,6 +3065,8 @@ mod capstone_tests;
 pub(in crate::app) mod files;
 mod focus;
 
+#[cfg(test)]
+mod clean_start_tests;
 #[cfg(any(debug_assertions, test))]
 mod embed_check;
 #[cfg(test)]
@@ -2990,7 +3080,7 @@ mod nav_tests;
 #[cfg(test)]
 mod project_field_tests;
 #[cfg(test)]
-mod replay;
+pub(in crate::app) mod replay;
 #[cfg(test)]
 mod search_steps;
 #[cfg(test)]
