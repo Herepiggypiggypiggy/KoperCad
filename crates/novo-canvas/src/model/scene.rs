@@ -751,11 +751,17 @@ impl PageScene {
                 tagged: tag_slot.is_some() && !ink.is_empty(),
             });
         }
-        // A cross reference wins; a transformer otherwise shows its part and
-        // rating under the tag.
+        // The description a device writes on the drawing, then its part. A cross reference wins; a
+        // transformer otherwise shows its part and rating under the tag.
         if let Some(tag) = tag.as_ref()
             && !art.shows_part_text(sym)
-            && let Some(lines) = part_number_lines(project, sym, self.style.part_numbers_default)
+            && let lines = {
+                let mut lines = description_lines(project, sym, self.language.as_ref());
+                let part = part_number_lines(project, sym, self.style.part_numbers_default);
+                lines.extend(part.into_iter().flatten());
+                lines
+            }
+            && !lines.is_empty()
         {
             let note = SymbolNote {
                 symbol: id,
@@ -777,7 +783,8 @@ impl PageScene {
             let SymbolRole::Device { device, .. } = &sym.role else {
                 return None;
             };
-            let lines = part_text_lines(project, *device);
+            let mut lines = description_lines(project, sym, self.language.as_ref());
+            lines.extend(part_text_lines(project, *device));
             (!lines.is_empty() && art.shows_part_text(sym)).then(|| SymbolNote {
                 symbol: id,
                 lines,

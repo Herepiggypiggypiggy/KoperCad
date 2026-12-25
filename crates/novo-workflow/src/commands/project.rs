@@ -376,6 +376,19 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         Needs::Page,
     ),
     cmd(
+        "part.descriptions",
+        "Write device descriptions on this page",
+        "Project",
+        &[
+            "description",
+            "function text",
+            "device text",
+            "label",
+            "hide descriptions",
+        ],
+        Needs::Page,
+    ),
+    cmd(
         "part.numbers_show",
         "Write part numbers on all devices",
         "Project",

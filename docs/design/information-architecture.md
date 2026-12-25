@@ -9,7 +9,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | centre | 118 |
 | drawer toolbar | 19 |
 | panel | 29 |
-| palette only | 22 |
+| palette only | 23 |
 
 | Command | Palette name | Home | Shortcut |
 | --- | --- | --- | --- |
@@ -253,6 +253,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `page.rename` | Rename page | Pages list |  |
 | `page.table` | Page table | File › Project settings |  |
 | `page.templates` | Page templates | File › Import |  |
+| `part.descriptions` | Write device descriptions on this page | Keys |  |
 | `part.numbers_hide` | Hide part numbers on all devices | Keys |  |
 | `part.numbers_hide_page` | Hide part numbers on this page | Keys |  |
 | `part.numbers_show` | Write part numbers on all devices | Keys |  |

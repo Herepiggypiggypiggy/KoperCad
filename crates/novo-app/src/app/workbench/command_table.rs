@@ -81,6 +81,7 @@ pub(in crate::app) const APP_COMMANDS: &[&str] = &[
     "nav.next_page",
     "nav.previous_page",
     "page.new",
+    "part.descriptions",
     "part.numbers_show",
     "part.numbers_hide",
     "part.numbers_show_page",
