@@ -338,6 +338,44 @@ impl Runtime {
         }
     }
 
+    /// Writes a variable from text typed in a watch table: TRUE, FALSE, a number, a time such as
+    /// `T#1m30s` or, for a STRING, the text itself. The reason comes back when it does not fit.
+    pub fn write_text(&mut self, name: &str, text: &str) -> Result<(), String> {
+        let slot = self
+            .program
+            .slot(name)
+            .ok_or_else(|| format!("no variable `{name}`"))?;
+        let ty = match self.cells.get(slot) {
+            Some(Cell::Val(t, _)) => *t,
+            _ => return Err(format!("`{name}` is a block instance, not a value")),
+        };
+        let t = text.trim();
+        let value = match ty {
+            DataType::Str => Value::Str(super::value::Str::new(text)),
+            DataType::Bool => match t.to_ascii_uppercase().as_str() {
+                "TRUE" | "1" | "ON" => Value::Bool(true),
+                "FALSE" | "0" | "OFF" => Value::Bool(false),
+                _ => return Err(format!("`{t}` is not TRUE or FALSE")),
+            },
+            DataType::Time => Value::Time(
+                parse_time(t).ok_or_else(|| format!("`{t}` is not a time such as T#2s"))?,
+            ),
+            t2 if t2.is_real() => Value::Real(
+                t.parse::<f64>()
+                    .map_err(|_| format!("`{t}` is not a number"))?,
+            ),
+            _ => Value::Int(
+                t.parse::<i64>()
+                    .map_err(|_| format!("`{t}` is not a whole number"))?,
+            ),
+        };
+        if self.set(name, value) {
+            Ok(())
+        } else {
+            Err(format!("`{t}` does not fit {}", ty.name()))
+        }
+    }
+
     /// Every number or switch variable the author declared, for a recorder: elementary values
     /// only (no text, time or block instance), each with whether it sits at a direct address.
     pub fn readings(&self) -> Vec<Reading> {
@@ -774,4 +812,57 @@ impl Runtime {
             }
         })
     }
+}
+
+/// `T#1m30s`, `T#250ms`, `TIME#2h`, `-T#5s`: microseconds.
+fn parse_time(text: &str) -> Option<i64> {
+    let upper = text.trim().to_ascii_lowercase();
+    let (negative, rest) = match upper.strip_prefix('-') {
+        Some(r) => (true, r),
+        None => (false, upper.as_str()),
+    };
+    let rest = rest
+        .strip_prefix("time#")
+        .or_else(|| rest.strip_prefix("t#"))?;
+    let mut total = 0f64;
+    let mut any = false;
+    let mut chars = rest.chars().peekable();
+    while chars.peek().is_some() {
+        let mut num = String::new();
+        while let Some(&c) = chars.peek() {
+            if c.is_ascii_digit() || c == '.' {
+                num.push(c);
+                chars.next();
+            } else {
+                break;
+            }
+        }
+        let mut unit = String::new();
+        while let Some(&c) = chars.peek() {
+            if c.is_ascii_alphabetic() {
+                unit.push(c);
+                chars.next();
+            } else {
+                break;
+            }
+        }
+        if chars.peek() == Some(&'_') {
+            chars.next();
+        }
+        let scale = match unit.as_str() {
+            "d" => 86_400_000_000.0,
+            "h" => 3_600_000_000.0,
+            "m" => 60_000_000.0,
+            "s" => 1_000_000.0,
+            "ms" => 1_000.0,
+            "us" => 1.0,
+            _ => return None,
+        };
+        total += num.parse::<f64>().ok()? * scale;
+        any = true;
+    }
+    any.then(|| {
+        let us = total.round() as i64;
+        if negative { -us } else { us }
+    })
 }

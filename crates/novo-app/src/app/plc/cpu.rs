@@ -24,6 +24,14 @@ pub(super) struct CpuUi {
     break_text: String,
     break_note: Option<String>,
     trend_text: String,
+    /// The watch table: a filter, the variable picked for writing, the text typed for it and the
+    /// answer of the last write.
+    pub(super) watch_filter: String,
+    pub(super) watch_pick: String,
+    pub(super) watch_value: String,
+    pub(super) watch_note: Option<String>,
+    /// Put the cursor in the value field on the next frame (a name was just clicked).
+    pub(super) watch_focus: bool,
     last_recording: Option<Recording>,
     replay_note: Option<String>,
 }
@@ -395,6 +403,9 @@ fn trend(ui: &mut egui::Ui, bench: &mut Bench, st: &mut CpuUi) {
         }
         if ui.button("Clear").clicked() {
             bench.controller_mut().trend_mut().clear();
+        }
+        if !bench.controller().trend().channels.is_empty() && ui.button("Copy CSV").clicked() {
+            ui.ctx().copy_text(bench.controller().trend().to_csv());
         }
         let mut remove_all = false;
         if !bench.controller().trend().channels.is_empty() && ui.button("Remove all").clicked() {

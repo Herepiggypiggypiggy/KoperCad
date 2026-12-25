@@ -348,6 +348,25 @@ impl Trend {
         self.samples.clear();
     }
 
+    /// The samples as CSV: a header with the channel labels, then one line per sample with the
+    /// scan number, the time in seconds and every value.
+    pub fn to_csv(&self) -> String {
+        let mut out = String::from("scan,seconds");
+        for c in &self.channels {
+            out.push(',');
+            out.push_str(&c.label().replace([',', '"', '\n'], "_"));
+        }
+        out.push('\n');
+        for s in &self.samples {
+            out.push_str(&format!("{},{}", s.scan, s.time_us as f64 / 1e6));
+            for v in &s.values {
+                out.push_str(&format!(",{v}"));
+            }
+            out.push('\n');
+        }
+        out
+    }
+
     /// The values of channel `index` over time, as `(seconds, value)`.
     pub fn series(&self, index: usize) -> Vec<(f64, f64)> {
         self.samples
