@@ -57,6 +57,7 @@ pub(in crate::app) const APP_COMMANDS: &[&str] = &[
     "draw.picture",
     "edit.swap_symbol",
     "draw.shape",
+    "draw.table",
     "draw.text_settings",
     "edit.find_replace",
     "edit.copy",

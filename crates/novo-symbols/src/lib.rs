@@ -16,6 +16,7 @@ mod letter;
 mod library;
 mod pack;
 pub mod page_shape;
+pub mod page_table;
 mod pin_template;
 mod svg;
 mod symbol;

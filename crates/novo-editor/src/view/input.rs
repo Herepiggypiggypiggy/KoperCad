@@ -85,6 +85,11 @@ impl SchematicView {
                 _ => None,
             });
             if device.is_none()
+                && let Some((t, _)) = &note
+                && is_table(document.project(), *t)
+            {
+                self.commands.push("draw.table");
+            } else if device.is_none()
                 && let Some((t, words)) = note
             {
                 let anchor = ctx.pointer_latest_pos().unwrap_or(rect.center());

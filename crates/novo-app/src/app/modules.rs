@@ -152,6 +152,7 @@ mod swap_symbol;
 mod symbol_folder;
 mod symbol_preview;
 mod system_open;
+mod table_on_page;
 mod template;
 mod terminal_configurator;
 mod terminal_edit;

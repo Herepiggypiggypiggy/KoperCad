@@ -110,6 +110,7 @@ const PLACEMENTS: &[(&str, MenuPlace)] = &[
     ("edit.arrange", under("Draw", "Arrange")),
     ("draw.shape", under("Draw", "Arrange")),
     ("draw.picture", under("Draw", "Arrange")),
+    ("draw.table", under("Draw", "Arrange")),
     ("wires.autopilot", under("Draw", "Arrange")),
     ("edit.swap_symbol", under("Draw", "Arrange")),
     ("net.select", under("Edit", "Net")),
@@ -1003,7 +1004,8 @@ mod tests {
             // 20: "Draw frame or line".
             // 21: "Swap symbol".
             // 22: "Insert picture".
-            ("Draw", 22),
+            // 23: "Table on the page".
+            ("Draw", 23),
             ("View", 53),
             // 12: "Risk assessment" (hazard register) sits beside Safety functions; no rail or
             // panel holds it.
@@ -1042,7 +1044,7 @@ mod tests {
                 "{menu} has no ceiling"
             );
         }
-        assert!(total <= 191, "the menus hold {total} rows");
+        assert!(total <= 192, "the menus hold {total} rows");
     }
 
     /// The formats are listed in the Export centre, not in the menus: File

@@ -353,6 +353,13 @@ fn free_text(project: &novo_core::Project, text: novo_core::TextId) -> Option<St
     }
 }
 
+/// Whether a text is a table on the page: its cells are changed in a window, not in one line.
+fn is_table(project: &novo_core::Project, text: novo_core::TextId) -> bool {
+    use novo_symbols::page_shape::ShapeKind;
+    (project.text(text).and_then(novo_canvas::model::page_shape))
+        .is_some_and(|s| s.kind == ShapeKind::Table)
+}
+
 fn point(v: Vec2) -> Point {
     Point::new(f64::from(v.x), f64::from(v.y))
 }
@@ -1449,7 +1456,11 @@ impl SchematicView {
                 }),
                 _ => None,
             };
-            if let Some((target, text)) = start {
+            if let Some((RenameTarget::Note(t), _)) = &start
+                && is_table(document.project(), *t)
+            {
+                self.commands.push("draw.table");
+            } else if let Some((target, text)) = start {
                 self.rename = Some(RenameBox {
                     target,
                     text,
