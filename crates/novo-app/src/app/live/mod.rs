@@ -207,6 +207,32 @@ impl LiveView {
             .collect()
     }
 
+    /// How each motor runs in the last solution.
+    pub(super) fn motor_states(
+        &self,
+        project: &Project,
+    ) -> std::collections::BTreeMap<SymbolId, novo_sim::MotorRun> {
+        self.solved
+            .as_ref()
+            .map(|s| novo_sim::device_states(project, &s.netlist, &s.settled).motors)
+            .unwrap_or_default()
+    }
+
+    /// Whether two pins of a symbol carry different potentials in the last solution: a load
+    /// between them has voltage.
+    pub(super) fn is_fed(&self, symbol: SymbolId, a: u16, b: u16) -> bool {
+        self.solved.as_ref().is_some_and(|s| {
+            let at = |pin| {
+                let live = s
+                    .settled
+                    .solution
+                    .of(&s.netlist, Endpoint::pin(symbol, pin));
+                live.potential()
+            };
+            matches!((at(a), at(b)), (Some(a), Some(b)) if a != b)
+        })
+    }
+
     /// The netlist and settled poles of the last solution, for the analog analysis.
     pub(super) fn solved_parts(&self) -> Option<(std::sync::Arc<Netlist>, PoleState)> {
         let s = self.solved.as_ref()?;
@@ -1547,8 +1573,14 @@ impl NovoApp {
             project,
             dt,
         );
+        let solve_dt = super::process_sim::advance(
+            &mut self.wb.sim_windows,
+            &mut self.wb.live,
+            project,
+            dt,
+            running,
+        );
         let live = &mut self.wb.live;
-        let solve_dt = if running { 0.0 } else { dt };
         let why_target = live.why;
         let hide_flow_marks = live.hide_flow;
         // The symbols a controller held at the end of the last frame (they are not for clicking).

@@ -12,8 +12,9 @@ letter_codes = ["A"]
 keywords = ["plc", "rockwell", "allen-bradley", "dq"]
 dimensions = { width_mm = 52.5, height_mm = 118.0, depth_mm = 87.0 }
 data = { plc_role = "dq", plc_family = "rockwell-compact-1769", power_loss_w = 4.5, "plc.channels" = "DQ32", backplane_current_a = 0.3, backplane_voltage_v = 5.1, bus_protocol = "none", channel_current_a = 0.5 }
-sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", bus_protocol = "maker_datasheet", channel_current_a = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values from Rockwell Automation publication 1769-TD006, compared by a second reader with Rockwell's own document: https://literature.rockwellautomation.com/idc/groups/literature/documents/td/1769-td006_-en-p.pdf Size (width, height, depth) is taken from the same source and has had no independent check. The channel current is the figure at 60 °C; the publication gives 1.0 A at 30 °C." }
+sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "estimated", "plc.channels" = "estimated", backplane_current_a = "estimated", backplane_voltage_v = "estimated", bus_protocol = "estimated", channel_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values from Rockwell Automation publication 1769-TD006, read from Rockwell's document: https://literature.rockwellautomation.com/idc/groups/literature/documents/td/1769-td006_-en-p.pdf Size (width, height, depth) is taken from the same source and has had no independent check. The channel current is the figure at 60 °C; the publication gives 1.0 A at 30 °C. Not confirmed. The cited site refuses automated access and these values should not have been read from it that way: they are marked estimated until a person checks them." }
 
 [[part]]
 manufacturer = "Rockwell Automation"
@@ -24,8 +25,9 @@ letter_codes = ["A"]
 keywords = ["plc", "rockwell", "allen-bradley", "dq"]
 dimensions = { width_mm = 35.0, height_mm = 118.0, depth_mm = 87.0 }
 data = { plc_role = "dq", plc_family = "rockwell-compact-1769", power_loss_w = 2.06, "plc.channels" = "DQ16", backplane_current_a = 0.2, backplane_voltage_v = 5.1, bus_protocol = "none", channel_current_a = 0.5 }
-sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", bus_protocol = "maker_datasheet", channel_current_a = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values from Rockwell Automation publication 1769-TD006, compared by a second reader with Rockwell's own document: https://literature.rockwellautomation.com/idc/groups/literature/documents/td/1769-td006_-en-p.pdf Size (width, height, depth) is taken from the same source and has had no independent check. The channel current is the figure at 60 °C; the publication gives 1.0 A at 30 °C." }
+sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "estimated", "plc.channels" = "estimated", backplane_current_a = "estimated", backplane_voltage_v = "estimated", bus_protocol = "estimated", channel_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values from Rockwell Automation publication 1769-TD006, read from Rockwell's document: https://literature.rockwellautomation.com/idc/groups/literature/documents/td/1769-td006_-en-p.pdf Size (width, height, depth) is taken from the same source and has had no independent check. The channel current is the figure at 60 °C; the publication gives 1.0 A at 30 °C. Not confirmed. The cited site refuses automated access and these values should not have been read from it that way: they are marked estimated until a person checks them." }
 
 [[part]]
 manufacturer = "Rockwell Automation"
@@ -114,8 +116,9 @@ letter_codes = ["A"]
 keywords = ["plc", "rockwell", "allen-bradley", "di"]
 dimensions = { width_mm = 35.0, height_mm = 118.0, depth_mm = 87.0 }
 data = { plc_role = "di", plc_family = "rockwell-compact-1769", power_loss_w = 3.3, "plc.channels" = "DI16", backplane_current_a = 0.115, backplane_voltage_v = 5.1, bus_protocol = "none" }
-sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", bus_protocol = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values from Rockwell Automation publication 1769-TD006, compared by a second reader with Rockwell's own document: https://literature.rockwellautomation.com/idc/groups/literature/documents/td/1769-td006_-en-p.pdf Size (width, height, depth) is taken from the same source and has had no independent check." }
+sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "estimated", "plc.channels" = "estimated", backplane_current_a = "estimated", backplane_voltage_v = "estimated", bus_protocol = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values from Rockwell Automation publication 1769-TD006, read from Rockwell's document: https://literature.rockwellautomation.com/idc/groups/literature/documents/td/1769-td006_-en-p.pdf Size (width, height, depth) is taken from the same source and has had no independent check. Not confirmed. The cited site refuses automated access and these values should not have been read from it that way: they are marked estimated until a person checks them." }
 
 [[part]]
 manufacturer = "Rockwell Automation"
@@ -126,8 +129,9 @@ letter_codes = ["A"]
 keywords = ["plc", "rockwell", "allen-bradley", "ai"]
 dimensions = { width_mm = 35.0, height_mm = 118.0, depth_mm = 87.0 }
 data = { plc_role = "ai", plc_family = "rockwell-compact-1769", power_loss_w = 2.52, "plc.channels" = "AI4", backplane_current_a = 0.12, backplane_voltage_v = 5.1, bus_protocol = "none", backplane_current_24v_a = 0.06 }
-sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", bus_protocol = "maker_datasheet", backplane_current_24v_a = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values from Rockwell Automation publication 1769-TD006, compared by a second reader with Rockwell's own document: https://literature.rockwellautomation.com/idc/groups/literature/documents/td/1769-td006_-en-p.pdf Size (width, height, depth) is taken from the same source and has had no independent check." }
+sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "estimated", "plc.channels" = "estimated", backplane_current_a = "estimated", backplane_voltage_v = "estimated", bus_protocol = "estimated", backplane_current_24v_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values from Rockwell Automation publication 1769-TD006, read from Rockwell's document: https://literature.rockwellautomation.com/idc/groups/literature/documents/td/1769-td006_-en-p.pdf Size (width, height, depth) is taken from the same source and has had no independent check. Not confirmed. The cited site refuses automated access and these values should not have been read from it that way: they are marked estimated until a person checks them." }
 
 [[part]]
 manufacturer = "Rockwell Automation"
@@ -151,8 +155,9 @@ letter_codes = ["A"]
 keywords = ["plc", "rockwell", "allen-bradley", "ai"]
 dimensions = { width_mm = 52.5, height_mm = 118.0, depth_mm = 87.0 }
 data = { plc_role = "ai", plc_family = "rockwell-compact-1769", power_loss_w = 3.24, "plc.channels" = "AI8", backplane_current_a = 0.12, backplane_voltage_v = 5.1, bus_protocol = "none", backplane_current_24v_a = 0.07 }
-sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", bus_protocol = "maker_datasheet", backplane_current_24v_a = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values from Rockwell Automation publication 1769-TD006, compared by a second reader with Rockwell's own document: https://literature.rockwellautomation.com/idc/groups/literature/documents/td/1769-td006_-en-p.pdf Size (width, height, depth) is taken from the same source and has had no independent check." }
+sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "estimated", "plc.channels" = "estimated", backplane_current_a = "estimated", backplane_voltage_v = "estimated", bus_protocol = "estimated", backplane_current_24v_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values from Rockwell Automation publication 1769-TD006, read from Rockwell's document: https://literature.rockwellautomation.com/idc/groups/literature/documents/td/1769-td006_-en-p.pdf Size (width, height, depth) is taken from the same source and has had no independent check. Not confirmed. The cited site refuses automated access and these values should not have been read from it that way: they are marked estimated until a person checks them." }
 
 [[part]]
 manufacturer = "Rockwell Automation"
@@ -163,8 +168,9 @@ letter_codes = ["A"]
 keywords = ["plc", "rockwell", "allen-bradley", "ai"]
 dimensions = { width_mm = 35.0, height_mm = 118.0, depth_mm = 87.0 }
 data = { plc_role = "ai", plc_family = "rockwell-compact-1769", power_loss_w = 4.0, "plc.channels" = "AI16", backplane_current_a = 0.19, backplane_voltage_v = 5.1, bus_protocol = "none", backplane_current_24v_a = 0.07 }
-sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", bus_protocol = "maker_datasheet", backplane_current_24v_a = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values from Rockwell Automation publication 1769-TD006, compared by a second reader with Rockwell's own document: https://literature.rockwellautomation.com/idc/groups/literature/documents/td/1769-td006_-en-p.pdf Size (width, height, depth) is taken from the same source and has had no independent check." }
+sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "estimated", "plc.channels" = "estimated", backplane_current_a = "estimated", backplane_voltage_v = "estimated", bus_protocol = "estimated", backplane_current_24v_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values from Rockwell Automation publication 1769-TD006, read from Rockwell's document: https://literature.rockwellautomation.com/idc/groups/literature/documents/td/1769-td006_-en-p.pdf Size (width, height, depth) is taken from the same source and has had no independent check. Not confirmed. The cited site refuses automated access and these values should not have been read from it that way: they are marked estimated until a person checks them." }
 
 [[part]]
 manufacturer = "Rockwell Automation"
@@ -175,8 +181,9 @@ letter_codes = ["A"]
 keywords = ["plc", "rockwell", "allen-bradley", "ai"]
 dimensions = { width_mm = 35.0, height_mm = 118.0, depth_mm = 87.0 }
 data = { plc_role = "ai", plc_family = "rockwell-compact-1769", power_loss_w = 2.4, "plc.channels" = "AI16", backplane_current_a = 0.19, backplane_voltage_v = 5.1, bus_protocol = "none", backplane_current_24v_a = 0.07 }
-sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", bus_protocol = "maker_datasheet", backplane_current_24v_a = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values from Rockwell Automation publication 1769-TD006, compared by a second reader with Rockwell's own document: https://literature.rockwellautomation.com/idc/groups/literature/documents/td/1769-td006_-en-p.pdf Size (width, height, depth) is taken from the same source and has had no independent check." }
+sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "estimated", "plc.channels" = "estimated", backplane_current_a = "estimated", backplane_voltage_v = "estimated", bus_protocol = "estimated", backplane_current_24v_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values from Rockwell Automation publication 1769-TD006, read from Rockwell's document: https://literature.rockwellautomation.com/idc/groups/literature/documents/td/1769-td006_-en-p.pdf Size (width, height, depth) is taken from the same source and has had no independent check. Not confirmed. The cited site refuses automated access and these values should not have been read from it that way: they are marked estimated until a person checks them." }
 
 [[part]]
 manufacturer = "Rockwell Automation"
@@ -239,8 +246,9 @@ letter_codes = ["A"]
 keywords = ["plc", "rockwell", "allen-bradley", "di"]
 dimensions = { width_mm = 52.5, height_mm = 118.0, depth_mm = 87.0 }
 data = { plc_role = "di", plc_family = "rockwell-compact-1769", power_loss_w = 4.6, "plc.channels" = "DI32", backplane_current_a = 0.17, backplane_voltage_v = 5.1, bus_protocol = "none" }
-sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", bus_protocol = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values from Rockwell Automation publication 1769-TD006, compared by a second reader with Rockwell's own document: https://literature.rockwellautomation.com/idc/groups/literature/documents/td/1769-td006_-en-p.pdf Size (width, height, depth) is taken from the same source and has had no independent check." }
+sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "estimated", "plc.channels" = "estimated", backplane_current_a = "estimated", backplane_voltage_v = "estimated", bus_protocol = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values from Rockwell Automation publication 1769-TD006, read from Rockwell's document: https://literature.rockwellautomation.com/idc/groups/literature/documents/td/1769-td006_-en-p.pdf Size (width, height, depth) is taken from the same source and has had no independent check. Not confirmed. The cited site refuses automated access and these values should not have been read from it that way: they are marked estimated until a person checks them." }
 
 [[part]]
 manufacturer = "Rockwell Automation"
@@ -264,8 +272,9 @@ letter_codes = ["A"]
 keywords = ["plc", "rockwell", "allen-bradley", "ai"]
 dimensions = { width_mm = 35.0, height_mm = 118.0, depth_mm = 87.0 }
 data = { plc_role = "ai", plc_family = "rockwell-compact-1769", power_loss_w = 1.5, "plc.channels" = "AI6", backplane_current_a = 0.1, backplane_voltage_v = 5.1, bus_protocol = "none", backplane_current_24v_a = 0.035 }
-sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", bus_protocol = "maker_datasheet", backplane_current_24v_a = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values from Rockwell Automation publication 1769-TD006, compared by a second reader with Rockwell's own document: https://literature.rockwellautomation.com/idc/groups/literature/documents/td/1769-td006_-en-p.pdf Size (width, height, depth) is taken from the same source and has had no independent check." }
+sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "estimated", "plc.channels" = "estimated", backplane_current_a = "estimated", backplane_voltage_v = "estimated", bus_protocol = "estimated", backplane_current_24v_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values from Rockwell Automation publication 1769-TD006, read from Rockwell's document: https://literature.rockwellautomation.com/idc/groups/literature/documents/td/1769-td006_-en-p.pdf Size (width, height, depth) is taken from the same source and has had no independent check. Not confirmed. The cited site refuses automated access and these values should not have been read from it that way: they are marked estimated until a person checks them." }
 
 [[part]]
 manufacturer = "Rockwell Automation"
