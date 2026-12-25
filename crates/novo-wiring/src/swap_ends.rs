@@ -245,6 +245,36 @@ mod tests {
     }
 
     #[test]
+    fn neighbours_under_a_row_of_terminals_cross_too() {
+        let c = Catalog::builtin();
+        let (mut doc, _, motor, wires) = drawn();
+        let (new, _) = doc
+            .transact("terminals", |tx| {
+                crate::wire_terminals::add(tx, &c, &wires, None)
+            })
+            .unwrap();
+        assert_eq!(new.len(), 3);
+        let below: Vec<WireId> = (0..2)
+            .flat_map(|p| doc.project().wires_at(Endpoint::pin(motor, p)))
+            .collect();
+        let pair = [below[0], below[1]];
+        let mut at = places(doc.project(), pair);
+        at.retain(|p| p.symbol == motor);
+        doc.transact("swap", |tx| swap(tx, &c, pair, at[0]))
+            .unwrap();
+        let columns = |w: WireId| -> Vec<f64> {
+            let points = crate::geometry::wire_points(doc.project(), w).unwrap();
+            let mut x: Vec<f64> = points.iter().map(|p| p.x).collect();
+            x.dedup();
+            x
+        };
+        let (one, other) = (columns(pair[0]), columns(pair[1]));
+        assert_eq!(one.first(), other.last(), "{one:?} {other:?}");
+        assert_eq!(one.last(), other.first());
+        assert_eq!(one.len() + other.len(), 5, "one of them steps halfway");
+    }
+
+    #[test]
     fn wires_without_a_device_in_common_are_refused() {
         let c = Catalog::builtin();
         let (mut doc, _, motor, wires) = drawn();
