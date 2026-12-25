@@ -76,6 +76,14 @@ impl NovoApp {
             super::dock::ToolHint::default()
         };
         let selection = self.selection_summary();
+        let selected = self.selected_symbol();
+        let from_jump = message.as_ref().is_some_and(|(text, _)| {
+            self.wb
+                .issue_ui
+                .jumped
+                .as_ref()
+                .is_some_and(|(said, symbol)| said == text && Some(*symbol) == selected)
+        });
         let values = self.status_values();
         let chips = self.mode_chips();
         // The simulation status: a slot of the bar in the two cabinet views.
@@ -135,7 +143,9 @@ impl NovoApp {
                         // A refusal, a step in progress and the rest of a
                         // device outrank a message; only the empty-page tip
                         // gives way to one.
-                        let hint = (tool.refused || !tool.tip || message.is_none())
+                        // Just after a jump to a problem, its text stays up: the
+                        // selection's cross references would replace it.
+                        let hint = (tool.refused || (!tool.tip && !from_jump) || message.is_none())
                             .then_some(&tool.text)
                             .filter(|t| !t.is_empty());
                         // Words only: the triangle is the flag, so this adds no second one.
