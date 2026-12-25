@@ -25,11 +25,44 @@ pub(in crate::app) fn runnable(id: &str) -> bool {
     generators::generator(id).is_some_and(|g| g.into_site)
 }
 
-/// The project generator `id` makes with its default answers.
-pub(in crate::app) fn build(id: &str) -> Result<Document, String> {
+/// The machine's answers to the generator's questions, typed as the questions are; a question
+/// it does not answer takes the generator's default.
+fn values(
+    spec: &generators::GeneratorSpec,
+    wizard: &BTreeMap<String, String>,
+) -> BTreeMap<String, serde_json::Value> {
+    wizard
+        .iter()
+        .filter(|(k, _)| spec.param(k).is_some())
+        .map(|(k, v)| {
+            let value = match serde_json::from_str::<serde_json::Value>(v) {
+                Ok(n) if n.is_number() || n.is_boolean() || n.is_array() => n,
+                _ => serde_json::Value::String(v.clone()),
+            };
+            (k.clone(), value)
+        })
+        .collect()
+}
+
+/// What tells one set of drawings from another: the generator and the answers it gets.
+pub(in crate::app) fn answers(id: &str, wizard: &BTreeMap<String, String>) -> String {
+    let mut text = id.to_owned();
+    if let Some(spec) = generators::generator(id) {
+        for (k, v) in values(spec, wizard) {
+            text.push_str(&format!("\n{k}={v}"));
+        }
+    }
+    text
+}
+
+/// The project generator `id` makes with the machine's answers.
+pub(in crate::app) fn build(
+    id: &str,
+    wizard: &BTreeMap<String, String>,
+) -> Result<Document, String> {
     let spec = generators::generator(id).ok_or_else(|| format!("no generator {id}"))?;
-    let none = BTreeMap::new();
-    let get = |key: &str| param_value(spec, &none, key);
+    let given = values(spec, wizard);
+    let get = |key: &str| param_value(spec, &given, key);
     let mut doc = Document::default();
     let spec = match id {
         "generate.pump_station" => {

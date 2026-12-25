@@ -27,6 +27,7 @@ mod io;
 mod logic;
 mod machine;
 mod plc_pages;
+mod replace;
 mod report;
 mod template;
 mod throughput;
@@ -61,6 +62,8 @@ pub(in crate::app) struct Preview {
     pub board_feeders: usize,
     /// Signals the PLC cabinet drawings will have (0 when none are made).
     pub plc_signals: usize,
+    /// Drawings Generate will draw again because their answers changed.
+    pub redrawn: Vec<String>,
     pub notes: Vec<String>,
 }
 
@@ -335,6 +338,47 @@ impl NovoApp {
         let Some(project) = self.backend.document().map(|d| d.project().clone()) else {
             return;
         };
+        // Drawings whose answers changed are redrawn when the user has not worked on them.
+        let (mut redrawn, mut kept) = (Vec::new(), Vec::new());
+        if let Ok(Some(stored)) = store::load(&project) {
+            for d in want.iter().filter(|d| replace::drawing(&d.key)) {
+                let key = (d.owner, d.key.clone());
+                let changed = stored
+                    .ownership
+                    .get(&key)
+                    .is_some_and(|m| m.content_hash != d.content_hash);
+                if !changed {
+                    continue;
+                }
+                let what = match d.owner {
+                    Owner::Instance(id) => win
+                        .site
+                        .instances
+                        .get(&id)
+                        .map_or_else(|| "A machine".to_owned(), |i| i.name.clone()),
+                    _ if d.key == feeders::KEY => "The switchboard".to_owned(),
+                    _ => "The PLC cabinet".to_owned(),
+                };
+                if replace::untouched(&project, d.owner, &d.key).is_some() {
+                    redrawn.push((what, key));
+                } else {
+                    kept.push(format!(
+                        "{what}: its drawings were worked on by hand and are kept as they are"
+                    ));
+                }
+            }
+        }
+        if apply && !redrawn.is_empty() {
+            for (_, key) in &redrawn {
+                win.site.ownership.remove(key);
+            }
+            if !self.store_site(&win.site) {
+                return;
+            }
+        }
+        let Some(project) = self.backend.document().map(|d| d.project().clone()) else {
+            return;
+        };
         let plan = match store::plan(&project, &want, &scope) {
             Ok(p) => p,
             Err(why) => {
@@ -347,12 +391,22 @@ impl NovoApp {
                 .iter()
                 .any(|e| e.key.0 == Owner::Site && e.key.1 == key && e.action == Action::Create)
         };
-        let (making_board, making_plc) = (making(feeders::KEY), making(plc_pages::KEY));
+        // A drawing being redrawn is made again, though its mark is still there in a preview.
+        let again = |key: &str| {
+            redrawn
+                .iter()
+                .any(|(_, k)| k.0 == Owner::Site && k.1 == key)
+        };
+        let (making_board, making_plc) = (
+            making(feeders::KEY) || again(feeders::KEY),
+            making(plc_pages::KEY) || again(plc_pages::KEY),
+        );
         if !apply {
             win.preview = Some(Preview {
                 board_feeders: if making_board { feeders.rows.len() } else { 0 },
                 plc_signals: if making_plc { signals.groups.len() } else { 0 },
-                notes: [feeders.notes.clone(), signals.notes.clone()].concat(),
+                notes: [feeders.notes.clone(), signals.notes.clone(), kept].concat(),
+                redrawn: redrawn.into_iter().map(|(what, _)| what).collect(),
                 counts: plan
                     .counts()
                     .into_iter()

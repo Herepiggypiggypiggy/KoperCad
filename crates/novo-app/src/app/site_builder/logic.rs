@@ -21,6 +21,7 @@ use novo_site::standin::{catalog::core_descriptors, site_model::snapshot_of};
 use novo_workflow::append::append_project;
 
 use super::machine;
+use super::replace;
 
 /// One machine type the palette offers.
 #[derive(Debug, Clone, PartialEq)]
@@ -318,7 +319,7 @@ pub(in crate::app) fn desired(site: &Site) -> (Vec<Desired>, BTreeMap<String, Pa
                 Owner::Instance(i.id),
                 PROJECT_KEY,
                 "machines",
-                g,
+                &machine::answers(g, &i.wizard),
             ));
         }
     }
@@ -458,7 +459,7 @@ fn wrap(text: &str, width: usize) -> Vec<String> {
 const GENERATED_TEXT: &str = "site.text";
 
 /// Draws `lines` in two columns, small enough that all of them fit the sheet.
-fn write_lines(tx: &mut Tx<'_>, page: PageId, lines: &[String]) -> CoreResult<()> {
+pub(super) fn write_lines(tx: &mut Tx<'_>, page: PageId, lines: &[String]) -> CoreResult<()> {
     let (width, height) = tx
         .project()
         .page(page)
@@ -536,7 +537,7 @@ pub(in crate::app) fn build_projects(
         let Some(g) = inst.wizard.get("generator") else {
             continue;
         };
-        let doc = machine::build(g).map_err(|why| format!("{}: {why}", inst.name))?;
+        let doc = machine::build(g, &inst.wizard).map_err(|why| format!("{}: {why}", inst.name))?;
         out.insert(id, (doc, machine::structure(site, inst)));
     }
     Ok(out)
@@ -552,6 +553,26 @@ impl PageGen {
     }
 }
 
+/// Puts `doc` under `structure`, taking the place of the drawings stamped for `d` when they
+/// are untouched. The first page it added stands for the drawings.
+fn append_stamped(
+    tx: &mut Tx<'_>,
+    d: &Desired,
+    doc: &Document,
+    structure: &DeviceTag,
+) -> CoreResult<Option<AnyId>> {
+    if let Some(old) = replace::untouched(tx.project(), d.owner, &d.key) {
+        replace::remove(tx, &old)?;
+    }
+    let done = append_project(tx, doc.project(), structure)?;
+    replace::stamp(tx, d.owner, &d.key, &done.ids)?;
+    Ok(done
+        .ids
+        .iter()
+        .find(|i| matches!(i, AnyId::Page(_)))
+        .copied())
+}
+
 impl Generator for PageGen {
     fn create(&mut self, tx: &mut Tx<'_>, d: &Desired) -> CoreResult<AnyId> {
         if d.owner == Owner::Site
@@ -562,20 +583,16 @@ impl Generator for PageGen {
                 location: Vec::new(),
                 product: Vec::new(),
             };
-            let done = append_project(tx, doc.project(), &structure)?;
-            if let Some(page) = done.ids.iter().find(|i| matches!(i, AnyId::Page(_))) {
-                return Ok(*page);
+            if let Some(page) = append_stamped(tx, d, doc, &structure)? {
+                return Ok(page);
             }
         }
         if d.key == PROJECT_KEY
             && let Owner::Instance(id) = d.owner
             && let Some((doc, structure)) = self.projects.get(&id)
+            && let Some(page) = append_stamped(tx, d, doc, structure)?
         {
-            let done = append_project(tx, doc.project(), structure)?;
-            // The first page it added stands for the machine's drawings.
-            if let Some(page) = done.ids.iter().find(|i| matches!(i, AnyId::Page(_))) {
-                return Ok(*page);
-            }
+            return Ok(page);
         }
         let page = self.find(d);
         let p = tx.add_page(page.name)?;

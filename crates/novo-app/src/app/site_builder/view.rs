@@ -207,6 +207,11 @@ pub(super) fn body(ui: &mut egui::Ui, win: &mut SiteBuilder, acts: &mut Acts) {
                         count(pre.plc_signals, "signal")
                     ));
                 }
+                for what in &pre.redrawn {
+                    ui.label(format!(
+                        "{what}: drawn again with the new answers (not changed by hand)."
+                    ));
+                }
                 for n in &pre.notes {
                     ui.colored_label(p.warning, n);
                 }

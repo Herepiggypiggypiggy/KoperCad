@@ -249,7 +249,8 @@ fn a_crane_on_the_site_gets_its_schematics_once_under_its_own_tag() {
 fn every_generator_the_builder_may_run_builds() {
     use novo_addons::kit_content::generators::GENERATORS;
     for g in GENERATORS.iter().filter(|g| g.into_site) {
-        let doc = super::machine::build(g.id).unwrap_or_else(|e| panic!("{}: {e}", g.id));
+        let doc = super::machine::build(g.id, &Default::default())
+            .unwrap_or_else(|e| panic!("{}: {e}", g.id));
         assert!(doc.project().devices().count() > 0, "{}", g.id);
     }
 }
@@ -760,7 +761,7 @@ fn a_generator_appended_to_a_project_checks_as_it_does_on_its_own() {
         .filter(|g| g.into_site)
         .map(|g| g.id);
     for id in ids {
-        let source = super::machine::build(id).unwrap();
+        let source = super::machine::build(id, &Default::default()).unwrap();
         let mut doc = Document::new(base.clone());
         doc.transact("append", |tx| {
             novo_workflow::append::append_project(tx, source.project(), &tag)
@@ -891,4 +892,35 @@ fn the_plc_cabinet_is_drawn_from_the_sites_io_list() {
         pages >= 2 && devices >= signals.groups.len(),
         "{pages} pages, {devices} devices"
     );
+}
+
+#[test]
+fn untouched_drawings_are_replaced_and_worked_on_ones_are_kept() {
+    use novo_site::model::regen::Owner;
+    let mut small = novo_core::Document::default();
+    small
+        .transact("Draw", |tx| {
+            let page = tx.add_page("1")?;
+            write_lines(tx, page, &["first".to_owned()])
+        })
+        .unwrap();
+    let mut doc = novo_core::Document::default();
+    let ids = doc
+        .transact("Append", |tx| {
+            let structure = novo_core::DeviceTag::default();
+            let done = novo_workflow::append::append_project(tx, small.project(), &structure)?;
+            super::replace::stamp(tx, Owner::Site, "k", &done.ids)?;
+            Ok(done.ids)
+        })
+        .unwrap()
+        .0;
+    let found = super::replace::untouched(doc.project(), Owner::Site, "k").expect("untouched");
+    assert_eq!(found.len(), ids.len());
+
+    // A text the user adds on a generated page keeps the whole drawing.
+    let page = doc.project().pages().next().unwrap().id;
+    doc.transact("Mine", |tx| write_lines(tx, page, &["my note".to_owned()]))
+        .unwrap();
+    assert!(super::replace::untouched(doc.project(), Owner::Site, "k").is_none());
+    assert!(super::replace::untouched(doc.project(), Owner::Site, "other").is_none());
 }
