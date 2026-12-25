@@ -1,0 +1,38 @@
+@title Problems list: copy the rows as shown
+@area Schematic
+click_text "New project"
+wait 20
+key q
+text contactor
+key Return
+click 560 200
+wait 6
+key q
+text contactor
+key Return
+click 640 200
+wait 6
+key q
+text contactor
+key Return
+click 720 200
+wait 6
+key q
+text contactor
+key Return
+click 800 200
+wait 6
+key q
+text contactor
+key Return
+click 880 200
+wait 6
+key Escape
+wait 10
+click_anchor issue.pill
+wait 20
+click_text "Copy list"
+wait 10
+shot copied
+check_layout
+expect "Copied"

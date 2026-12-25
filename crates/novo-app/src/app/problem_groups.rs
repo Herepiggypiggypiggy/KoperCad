@@ -62,6 +62,23 @@ pub(in crate::app) fn page_heading(project: &Project, page: Option<PageId>) -> S
     }
 }
 
+/// The rows as tab-separated text with a heading line, which pastes into a spreadsheet as
+/// columns.
+pub(in crate::app) fn as_table<'a>(
+    rows: impl Iterator<Item = (&'a str, &'a str, String)>,
+) -> String {
+    let clean = |text: &str| text.replace(['\t', '\n', '\r'], " ");
+    let mut out = String::from("Severity\tProblem\tPage\n");
+    for (severity, message, page) in rows {
+        out.push_str(&format!(
+            "{severity}\t{}\t{}\n",
+            clean(message),
+            clean(&page)
+        ));
+    }
+    out
+}
+
 /// The rows (already in severity order) put together by group, each with its heading. Kinds
 /// come worst first, pages in the order of `pages`, and what is on no page comes last. With
 /// [`GroupBy::Severity`] the rows stay as they are and have no heading.
@@ -155,5 +172,14 @@ mod tests {
         let plain = arrange(rows, GroupBy::Severity, &pages, |_| "x".to_owned());
         assert_eq!(order(&plain), [0, 1, 2]);
         assert!(plain.iter().all(|r| r.0.is_empty()));
+    }
+
+    #[test]
+    fn the_copied_list_has_one_row_per_problem_and_stays_in_its_columns() {
+        let rows = [("Error", "a\tb\nc", "Page 1".to_owned())];
+        assert_eq!(
+            super::as_table(rows.into_iter()),
+            "Severity\tProblem\tPage\nError\ta b c\tPage 1\n"
+        );
     }
 }

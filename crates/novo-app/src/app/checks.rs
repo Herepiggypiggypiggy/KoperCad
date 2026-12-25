@@ -433,6 +433,23 @@ impl NovoApp {
         let grouped = self.group_problems(problems);
         let headings: Vec<String> = grouped.iter().map(|r| r.0.clone()).collect();
         let problems: Vec<(usize, Problem)> = grouped.into_iter().map(|(_, i, p)| (i, p)).collect();
+        if std::mem::take(&mut self.wb.issue_ui.copy_asked)
+            && let Some(project) = self.backend.document().map(|d| d.project())
+        {
+            let rows = problems.iter().map(|(_, p)| {
+                (
+                    severity_word(p.severity),
+                    p.message.as_str(),
+                    problem_groups::page_heading(project, p.page),
+                )
+            });
+            let text = problem_groups::as_table(rows);
+            ui.ctx().copy_text(text);
+            self.wb.issue_ui.copied_at = Some(std::time::Instant::now());
+            ui.ctx().request_repaint();
+            let n = problems.len();
+            self.message(Level::Info, format!("Copied {n} rows of the Problems list"));
+        }
         let mut go = None;
         let mut fix_now = None;
         // The Cabinet's own flags, in the same list: errors first.
@@ -827,6 +844,21 @@ impl NovoApp {
                         ui.selectable_value(&mut self.wb.issue_ui.group, by, by.label());
                     }
                 });
+            let shown_for = std::time::Duration::from_secs(3);
+            let just = self
+                .wb
+                .issue_ui
+                .copied_at
+                .is_some_and(|at| at.elapsed() < shown_for);
+            if just {
+                ui.ctx().request_repaint_after(shown_for);
+            }
+            let copy = ui
+                .button(if just { "Copied" } else { "Copy list" })
+                .on_hover_text("The rows as shown, with severity and page, for a sheet or a mail");
+            if copy.clicked() {
+                self.wb.issue_ui.copy_asked = true;
+            }
         });
     }
 
