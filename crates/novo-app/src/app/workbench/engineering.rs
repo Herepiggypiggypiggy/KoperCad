@@ -51,6 +51,8 @@ pub(crate) struct EngineeringWindows {
     pub(in crate::app) wire_terminals: bool,
     /// The Copy a group of pages window, while it is open.
     pub(in crate::app) copy_group: Option<crate::app::copy_group::CopyGroup>,
+    /// The Across the coil window is open.
+    pub(in crate::app) across_coil: bool,
     /// The Connect in a row window is open.
     pub(in crate::app) connect_row: bool,
     /// The Another contact window is open.

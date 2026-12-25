@@ -1,3 +1,4 @@
+mod across_coil;
 mod addons;
 mod air_unit;
 mod another_contact;

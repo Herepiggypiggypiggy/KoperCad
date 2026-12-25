@@ -159,6 +159,7 @@ CommandInfo { id: "edit.select_all", label: "Select all on page", group: "Edit",
 CommandInfo { id: "edit.circuit_left", label: "Circuit to the left", group: "Edit", keywords: ["swap circuits left", "move circuit left", "order of circuits left"], verbs: ["circuit left"], arguments: [], needs: Selection }
 CommandInfo { id: "edit.circuit_right", label: "Circuit to the right", group: "Edit", keywords: ["swap circuits right", "move circuit right", "order of circuits right"], verbs: ["circuit right"], arguments: [], needs: Selection }
 CommandInfo { id: "edit.series", label: "Contact in series...", group: "Edit", keywords: ["interlock contact", "and contact", "insert contact", "contact in wire"], verbs: ["contact in series"], arguments: [], needs: Selection }
+CommandInfo { id: "edit.across_coil", label: "Part across the coil...", group: "Edit", keywords: ["suppressor", "varistor each", "freewheeling diode", "coil lamp"], verbs: ["across the coil"], arguments: [], needs: Selection }
 CommandInfo { id: "edit.parallel", label: "Contact in parallel...", group: "Edit", keywords: ["seal-in contact", "holding contact", "latch contact", "or contact", "branch"], verbs: ["contact in parallel", "seal in"], arguments: [], needs: Selection }
 CommandInfo { id: "edit.flip_contact", label: "Make or break contact", group: "Edit", keywords: ["normally open", "normally closed", "NO NC", "invert contact", "toggle contact"], verbs: ["make or break contact"], arguments: [], needs: Selection }
 CommandInfo { id: "edit.contacts_order", label: "Contacts in reading order", group: "Edit", keywords: ["renumber contacts", "sort contacts", "contact numbers in order"], verbs: ["contacts in order"], arguments: [], needs: Selection }
@@ -704,6 +705,7 @@ Aliases { command: "edit.location_frame", verbs: ["locatiekader"], words: ["inbo
 Aliases { command: "edit.circuit_left", verbs: ["stroomkring naar links"], words: ["stroomkringen wisselen links"] }
 Aliases { command: "edit.circuit_right", verbs: ["stroomkring naar rechts"], words: ["stroomkringen wisselen rechts"] }
 Aliases { command: "edit.series", verbs: ["contact in serie"], words: ["vergrendelcontact", "vergrendeling"] }
+Aliases { command: "edit.across_coil", verbs: ["over de spoel"], words: ["varistor per spoel", "vrijloopdiode", "ontstoring"] }
 Aliases { command: "edit.parallel", verbs: ["contact parallel"], words: ["overneemcontact", "houdcontact", "zelfhoudcontact"] }
 Aliases { command: "edit.flip_contact", verbs: ["maak of verbreek"], words: ["maakcontact", "verbreekcontact", "contact omkeren"] }
 Aliases { command: "edit.contacts_order", verbs: ["contacten op volgorde"], words: ["contacten hernummeren", "contacten sorteren"] }

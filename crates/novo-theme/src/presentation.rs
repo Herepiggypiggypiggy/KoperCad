@@ -556,6 +556,7 @@ pub const TABLE: &[Presentation] = &[
     row("edit.circuit_left", p(icons::ARROW_LEFT), "Circuit left"),
     row("edit.circuit_right", p(icons::ARROW_RIGHT), "Circuit right"),
     row("edit.series", p(icons::PLUGS_CONNECTED), "Series contact"),
+    row("edit.across_coil", p(icons::LIGHTNING), "Across the coil"),
     row("edit.parallel", p(icons::GIT_BRANCH), "Parallel contact"),
     row("wire.swap_ends", p(icons::SWAP), "Swap connections"),
     row(

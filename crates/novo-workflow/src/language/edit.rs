@@ -74,6 +74,11 @@ pub(super) const ENTRIES: &[Aliases] = &[
         &["vergrendelcontact", "vergrendeling"],
     ),
     nl(
+        "edit.across_coil",
+        &["over de spoel"],
+        &["varistor per spoel", "vrijloopdiode", "ontstoring"],
+    ),
+    nl(
         "edit.parallel",
         &["contact parallel"],
         &["overneemcontact", "houdcontact", "zelfhoudcontact"],
