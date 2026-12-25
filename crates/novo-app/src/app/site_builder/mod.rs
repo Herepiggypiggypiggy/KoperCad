@@ -14,6 +14,7 @@
 mod example;
 mod logic;
 mod machine;
+mod report;
 mod template;
 mod view;
 mod walkthrough;
@@ -62,6 +63,9 @@ pub(in crate::app) struct SiteBuilder {
     pub preview: Option<Preview>,
     /// The step of the example walkthrough being read.
     pub tour: Option<usize>,
+    pub ratings: novo_site::report::Ratings,
+    /// The open tab of the site report window.
+    pub report: Option<report::Tab>,
 }
 
 impl SiteBuilder {
@@ -88,6 +92,8 @@ impl SiteBuilder {
             notice: None,
             preview: None,
             tour: None,
+            ratings: logic::ratings(set),
+            report: None,
         }
     }
 
@@ -215,6 +221,11 @@ impl NovoApp {
         }
         if acts.generate_preview || acts.generate_apply {
             self.site_generate(&mut win, acts.generate_apply);
+        }
+        if win.report.is_some()
+            && let Some((name, csv)) = report::window(ctx, &mut win)
+        {
+            win.notice = Some(self.save_site_csv(&name, &csv));
         }
         // Write once nothing is being dragged or typed, and always on close.
         let idle = !ctx.input(|i| i.pointer.any_down()) && ctx.memory(|m| m.focused()).is_none();
