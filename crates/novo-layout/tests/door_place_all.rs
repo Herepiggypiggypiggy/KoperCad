@@ -136,8 +136,11 @@ fn without_a_door_a_button_stays_unplaced_unless_mounted_says_plate() {
     assert_eq!(on_plate.len(), 3);
     assert!(split.others.is_empty());
     assert!(
-        split.problems.iter().any(|x| x.starts_with("1 pilot device")
-            && x.contains("belong on the door and stays unplaced")),
+        split
+            .problems
+            .iter()
+            .any(|x| x.starts_with("1 pilot device")
+                && x.contains("belong on the door and stays unplaced")),
         "{:?}",
         split.problems
     );
