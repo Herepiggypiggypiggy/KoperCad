@@ -366,6 +366,7 @@ CommandInfo { id: "report.wirecut", label: "Wire production", group: "View", key
 CommandInfo { id: "report.io", label: "I/O list", group: "View", keywords: ["plc", "inputs", "outputs", "addresses", "address style", "siemens", "rockwell"], verbs: ["io list", "i/o list"], arguments: [], needs: Project }
 CommandInfo { id: "report.cable_schedule", label: "Cable schedule", group: "View", keywords: ["cable list", "from to", "lengths"], verbs: ["cable schedule"], arguments: [], needs: Project }
 CommandInfo { id: "report.plugs", label: "Plug connection list", group: "View", keywords: ["plug list", "connectors", "plugs", "sockets", "mating"], verbs: ["plug list"], arguments: [], needs: Project }
+CommandInfo { id: "report.symbols", label: "Symbols used", group: "View", keywords: ["symbol legend", "legend", "key", "explanation of symbols"], verbs: ["symbol legend"], arguments: [], needs: Project }
 CommandInfo { id: "report.singleline", label: "Single-line diagram", group: "View", keywords: ["one-line diagram", "one line", "power distribution", "distribution diagram", "feeders", "voltage drop overview", "cable size and length"], verbs: ["single line"], arguments: [], needs: Project }
 CommandInfo { id: "report.queries", label: "My reports", group: "View", keywords: ["custom report", "query", "sql", "saved report", "report builder", "own report"], verbs: ["my reports"], arguments: [], needs: Project }
 CommandInfo { id: "report.add_page", label: "Add report as drawing page", group: "View", keywords: ["generated page", "cut list page", "labels page", "io list page", "strip diagram page", "print report"], verbs: ["add report page", "add page"], arguments: ["toc", "bom", "devices", "wires", "cutlist", "wirecut", "terminals", "cables", "io", "cableschedule", "plugs", "labels", "singleline"], needs: Project }
@@ -896,6 +897,7 @@ Aliases { command: "report.wirecut", verbs: ["afkortlijst draden"], words: ["kab
 Aliases { command: "report.io", verbs: ["io lijst", "i/o lijst"], words: ["ingangen", "uitgangen"] }
 Aliases { command: "report.cable_schedule", verbs: ["kabelstaat"], words: ["kabelschema"] }
 Aliases { command: "report.plugs", verbs: ["connectorenlijst"], words: ["stekkers", "stekkerlijst"] }
+Aliases { command: "report.symbols", verbs: ["gebruikte symbolen", "symbolenlijst"], words: ["legenda", "renvooi", "symbolen"] }
 Aliases { command: "report.queries", verbs: ["mijn rapporten", "eigen rapport"], words: ["query", "eigen lijst"] }
 Aliases { command: "report.singleline", verbs: ["eenlijnschema", "enkelpolig schema"], words: ["verdeling", "stroomverdeling", "spanningsval"] }
 Aliases { command: "report.add_page", verbs: ["rapport als pagina toevoegen"], words: ["pagina toevoegen", "tekeningpagina"] }

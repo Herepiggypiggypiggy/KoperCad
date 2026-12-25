@@ -128,6 +128,7 @@ pub(crate) const REPORT_COMMANDS: &[(&str, &str)] = &[
     ("report.cable_schedule", "cableschedule"),
     ("report.plugs", "plugs"),
     ("report.singleline", "singleline"),
+    ("report.symbols", "symbols"),
     ("report.queries", "queries"),
 ];
 
@@ -1155,6 +1156,12 @@ impl NovoApp {
         {
             return self.single_line_pdf(output);
         }
+        if output.report == novo_reports::SymbolLegend::ID && self.reports_view.template.is_none() {
+            let layouts =
+                novo_reports::legend::layouts(output, &novo_reports::PageSetup::default());
+            let title = format!("{name}  {}", output.title);
+            return Some(novo_pdf::export_layouts_pdf(&layouts, &title, &[]));
+        }
         let Some(chosen) = self.reports_view.template.clone() else {
             let options = novo_pdf::ReportPdfOptions {
                 title: match outputs {
@@ -1587,6 +1594,7 @@ mod tests {
                 "Cable schedule",
                 "Plug connection list",
                 "Single-line diagram",
+                "Symbols used",
                 "My reports",
             ]
         );

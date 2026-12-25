@@ -1111,6 +1111,7 @@ pub const TABLE: &[Presentation] = &[
         d(&drawn::SCHEMATIC),
         "Single-line diagram",
     ),
+    row("report.symbols", d(&drawn::SCHEMATIC), "Symbols used"),
     row("report.queries", p(icons::FILE_TEXT), "My reports"),
     row(
         "report.add_page",
