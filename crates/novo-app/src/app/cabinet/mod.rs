@@ -967,9 +967,7 @@ impl NovoApp {
             novo_layout::model::without_enclosure(project, s).len()
         });
 
-        // All panels also serves a single full panel: nothing up to the biggest
-        // plate holds its devices, so the rest needs a next cabinet.
-        let all_panels_button = locations.len() > 1 || (unplaced > 0 && plate_offer.is_none());
+        let all_panels_button = offers_all_panels(project, more_cabinet.is_some());
 
         let mut ask: Option<Ask> = None;
         // A narrow pane of a split view has no room for the key hint.
@@ -4609,6 +4607,14 @@ impl NovoApp {
             self.message(Level::Info, text);
         }
     }
+}
+
+/// Whether the bar offers All panels beside Place all. It places without a
+/// preview, so it is only there when it can do something Place all cannot: a
+/// there is a second cabinet, or one full cabinet needs a next one. A field
+/// location (a motor outside any cabinet) is not a second cabinet.
+fn offers_all_panels(project: &Project, needs_next_cabinet: bool) -> bool {
+    needs_next_cabinet || project.structures().filter(|s| s.enclosure).count() > 1
 }
 
 #[cfg(test)]
