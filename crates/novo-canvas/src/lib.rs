@@ -33,6 +33,7 @@ pub mod model;
 pub mod note_place;
 pub mod note_table;
 pub mod owner;
+pub mod photo;
 #[cfg(feature = "gpu")]
 pub mod render;
 pub mod scene;
@@ -52,6 +53,7 @@ pub use geom::Aabb;
 pub use glam::{Vec2, vec2};
 pub use grid::{Grid, GridStyle};
 pub use marks::{Mark, MarkKind, MarkTarget, Marks};
+pub use photo::Photo;
 pub use scene::{BoxMode, Handle, Hit, Item, ItemId, Layer, LayerId, Scene, SnapLine, SnapPoint};
 pub use selection::{SelectOp, Selection};
 pub use shape::{Placement, Primitive, Shape};

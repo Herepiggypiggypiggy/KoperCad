@@ -101,7 +101,9 @@ sha2 = "0.11"
 ed25519-dalek = { version = "3", default-features = false }
 # The operating system's random numbers, for `kopercad-cli addons keygen` only (novo-cli); no unsafe in our code.
 getrandom = "0.3"
-# Decodes punch item photos for the viewer (novo-app): PNG and JPEG only.
+# Keeps the pictures on a page as text in the project (novo-canvas).
+base64 = "0.23"
+# Decodes punch item photos for the viewer (novo-app) and the pictures on a page: PNG and JPEG only.
 image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
 eframe = { version = "0.36", default-features = false, features = ["wgpu", "default_fonts", "x11", "wayland"] }
 clap = { version = "4.6", features = ["derive"] }

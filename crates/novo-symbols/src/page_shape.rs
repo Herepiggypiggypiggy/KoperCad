@@ -10,6 +10,9 @@ use serde::{Deserialize, Serialize};
 /// The text property that holds the shape.
 pub const SHAPE_KEY: &str = "shape";
 
+/// The text property that holds the file of a [`ShapeKind::Picture`] (PNG or JPEG), as base64.
+pub const PICTURE_KEY: &str = "picture";
+
 /// The line widths on offer, in mm.
 pub const WIDTHS_MM: [f64; 4] = [0.18, 0.25, 0.5, 0.7];
 
@@ -27,9 +30,12 @@ pub enum ShapeKind {
     Line,
     Arrow,
     Ellipse,
+    /// A picture (a photo, a logo), its file in the [`PICTURE_KEY`] property.
+    Picture,
 }
 
 impl ShapeKind {
+    /// The kinds that are drawn from nothing; a picture needs a file.
     pub const ALL: [ShapeKind; 4] = [Self::Frame, Self::Line, Self::Arrow, Self::Ellipse];
 
     pub fn label(self) -> &'static str {
@@ -38,12 +44,13 @@ impl ShapeKind {
             Self::Line => "Line",
             Self::Arrow => "Arrow",
             Self::Ellipse => "Ellipse",
+            Self::Picture => "Picture",
         }
     }
 
     /// Drawn around something, not from one point to another.
     pub fn encloses(self) -> bool {
-        matches!(self, Self::Frame | Self::Ellipse)
+        matches!(self, Self::Frame | Self::Ellipse | Self::Picture)
     }
 }
 
@@ -104,6 +111,8 @@ pub enum Caption {
     Above([f64; 2]),
     /// Around this point, the middle of an ellipse.
     Middle([f64; 2]),
+    /// Below this point, the middle of the lower side of a picture.
+    Below([f64; 2]),
 }
 
 impl PageShape {
@@ -139,12 +148,22 @@ impl PageShape {
         }
     }
 
+    /// Makes the shape `aspect` times as wide as it is high, as large as the far corner asks for.
+    pub fn keep_aspect(&mut self, aspect: f64) {
+        let [x, y] = self.to;
+        if aspect > 0.0 && aspect.is_finite() {
+            let width = x.abs().max(y.abs() * aspect);
+            self.to = [width.copysign(x), (width / aspect).copysign(y)];
+        }
+    }
+
     pub fn caption(&self) -> Caption {
         let [x, y] = self.to;
         match self.kind {
             ShapeKind::Frame => Caption::Corner([x.min(0.0) + 1.5, y.min(0.0) + 1.5]),
             ShapeKind::Line | ShapeKind::Arrow => Caption::Above([x / 2.0, y / 2.0 - 1.0]),
             ShapeKind::Ellipse => Caption::Middle([x / 2.0, y / 2.0]),
+            ShapeKind::Picture => Caption::Below([x / 2.0, y.max(0.0) + 1.0]),
         }
     }
 
@@ -152,7 +171,9 @@ impl PageShape {
     pub fn outline(&self) -> Vec<[f64; 2]> {
         let [x, y] = self.to;
         match self.kind {
-            ShapeKind::Frame => vec![[0.0, 0.0], [x, 0.0], [x, y], [0.0, y], [0.0, 0.0]],
+            ShapeKind::Frame | ShapeKind::Picture => {
+                vec![[0.0, 0.0], [x, 0.0], [x, y], [0.0, y], [0.0, 0.0]]
+            }
             ShapeKind::Line | ShapeKind::Arrow => vec![[0.0, 0.0], [x, y]],
             ShapeKind::Ellipse => {
                 const STEPS: usize = 64;
@@ -169,6 +190,9 @@ impl PageShape {
 
     /// Every stretch of line to draw, dashes cut and the arrow head added.
     pub fn strokes(&self) -> Vec<Vec<[f64; 2]>> {
+        if self.kind == ShapeKind::Picture {
+            return Vec::new();
+        }
         let mut out = dashes(&self.outline(), self.style.pattern());
         if self.kind == ShapeKind::Arrow {
             let [x, y] = self.to;

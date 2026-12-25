@@ -433,7 +433,20 @@ impl Editor {
     /// free text with an outline, so the words can follow.
     pub fn begin_shape(&mut self, look: novo_symbols::page_shape::PageShape) {
         self.set_tool(Tool::Text);
-        self.shape = Some(ShapeInHand { look, from: None });
+        self.shape = Some(ShapeInHand {
+            look,
+            from: None,
+            picture: None,
+        });
+    }
+
+    /// Arms the text tool to put in one picture: two clicks say where and how large.
+    pub fn begin_picture(&mut self, picture: super::PictureInHand) {
+        use novo_symbols::page_shape::{PageShape, ShapeKind};
+        self.begin_shape(PageShape::new(ShapeKind::Picture, [0.0, 0.0]));
+        if let Some(shape) = &mut self.shape {
+            shape.picture = Some(picture);
+        }
     }
 
     /// The shape being drawn, if that is what the text tool does.
@@ -464,19 +477,20 @@ impl Editor {
             self.notice = None;
             return Clicked::Step;
         };
-        let to = at - from;
-        let drawn = novo_symbols::page_shape::PageShape {
-            to: [to.x, to.y],
-            ..hand.look.clone()
-        };
+        let drawn = hand.drawn_to(from, at);
         if drawn.is_tiny() {
             hand.from = Some(from);
             self.shape = Some(hand);
             self.notice = Some("Too small: click further away".into());
             return Clicked::Refused;
         }
+        let picture = hand.picture.take();
         self.shape = Some(hand);
         self.notice = None;
+        if picture.is_some() {
+            // One picture for each file that was picked.
+            self.leave_tool();
+        }
         let label = format!("Draw {}", drawn.kind.label().to_lowercase());
         self.run(doc, &label, |tx| {
             let text = tx.add_text(
@@ -495,6 +509,12 @@ impl Editor {
                     novo_symbols::page_shape::SHAPE_KEY.into(),
                     novo_core::Value::Text(drawn.to_text()),
                 );
+                if let Some(picture) = picture {
+                    t.properties.insert(
+                        novo_symbols::page_shape::PICTURE_KEY.into(),
+                        novo_core::Value::Text(picture.data),
+                    );
+                }
             })
         });
         Clicked::Edited
