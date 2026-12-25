@@ -157,6 +157,7 @@ impl NovoApp {
                         "On top of Windows scaling. Raise it if text is small on a high resolution screen; lower it on a small laptop screen.",
                         &mut ui_scale,
                         &[
+                            (0.9_f32.to_bits(), "90%"),
                             (1.0_f32.to_bits(), "100%"),
                             (1.25_f32.to_bits(), "125%"),
                             (1.5_f32.to_bits(), "150%"),

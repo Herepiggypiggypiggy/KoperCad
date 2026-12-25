@@ -6,15 +6,15 @@ use super::Level;
 use super::NovoApp;
 
 /// The interface sizes a person can choose, in percent.
-pub(crate) const UI_SCALES: [u32; 4] = [100, 125, 150, 200];
+pub(crate) const UI_SCALES: [u32; 5] = [90, 100, 125, 150, 200];
 
 /// The size one step from `now` (`step` above 0 larger, below 0 smaller, 0
 /// back to 100 percent), staying within [`UI_SCALES`].
 pub(crate) fn next_scale(now: u32, step: i32) -> u32 {
     if step == 0 {
-        return UI_SCALES[0];
+        return 100;
     }
-    let at = UI_SCALES.iter().position(|&s| s == now).unwrap_or(0);
+    let at = UI_SCALES.iter().position(|&s| s == now).unwrap_or(1);
     UI_SCALES[at
         .saturating_add_signed(step as isize)
         .min(UI_SCALES.len() - 1)]
@@ -171,7 +171,9 @@ mod tests {
     fn the_size_steps_and_stops_at_both_ends() {
         assert_eq!(next_scale(100, 1), 125);
         assert_eq!(next_scale(200, 1), 200);
-        assert_eq!(next_scale(100, -1), 100);
+        assert_eq!(next_scale(100, -1), 90);
+        assert_eq!(next_scale(90, -1), 90);
+        assert_eq!(next_scale(90, 1), 100);
         assert_eq!(next_scale(150, -1), 125);
         assert_eq!(next_scale(150, 0), 100);
     }
