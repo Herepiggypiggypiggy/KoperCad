@@ -1661,6 +1661,16 @@ pub(super) fn show_docked<R>(
             raw[k].0 = raw[k].0.max(OPENED_NEED);
             needs[k] = needs[k].max(OPENED_NEED);
         }
+        // A Defects card the learner just opened got what the Live card left over, about four
+        // rows (walk rows B5-99, AL-11): Live yields down to the pane minimum. The lesson card
+        // keeps what it had.
+        if lesson_focus(ctx).is_none_or(|f| f == "lesson_card")
+            && last_opened(ctx).as_deref() == Some("defects_card")
+            && order.iter().any(|n| n == "defects_card")
+            && let Some(live) = order.iter().position(|n| n == "live_card")
+        {
+            needs[live] = needs[live].min(PANE_MIN_HEIGHT);
+        }
         let (items, auto) = pin_rule_keep(
             slot_area.height(),
             &raw,
