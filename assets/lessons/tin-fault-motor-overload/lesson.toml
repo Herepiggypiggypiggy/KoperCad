@@ -19,7 +19,7 @@ topics = ["simulation", "live", "troubleshooting", "fault-finding", "motor", "me
 needs = ["live-view"]
 project = "@example"
 page = "Control circuit"
-next = ["tin-fault-motor-earth-lead"]
+next = ["tin-fault-motor-reset"]
 
 [[step]]
 id = "live"
