@@ -78,3 +78,57 @@ fn a_lesson_starts_with_heat_and_another_project_with_emc_off() {
     d.frame();
     assert!(!d.app.cabinet.heat.on);
 }
+
+#[test]
+fn a_door_view_draws_no_busbar_of_the_plate() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::NewProject);
+    d.frame();
+    d.app
+        .backend
+        .document_mut()
+        .unwrap()
+        .transact("A cabinet with a busbar", |tx| {
+            let cab = tx.add_structure(DeviceTag::parse("+CAB1")?, "Cabinet", true)?;
+            tx.set_plate(
+                cab,
+                Some(MountingPlate {
+                    width: 600.0,
+                    height: 800.0,
+                    margin: 10.0,
+                }),
+            )?;
+            tx.add_rail(cab, 20.0, 20.0, 500.0, novo_core::RailKind::Busbar)?;
+            set_enclosure(
+                tx,
+                cab,
+                &Enclosure {
+                    width: 800.0,
+                    height: 1000.0,
+                    depth: 300.0,
+                    plate_setback: 0.0,
+                    door: Some(novo_layout::enclosure::Door {
+                        hinge: novo_layout::enclosure::Hinge::Left,
+                        max_angle: 90.0,
+                        inner_depth: 0.0,
+                    }),
+                    front_clearance: None,
+                    hinge_side_clearance: None,
+                },
+            )?;
+            Ok(())
+        })
+        .unwrap();
+    d.app.run(&ctx, Action::ShowCabinet);
+    d.frame();
+    d.frame();
+    let items = |d: &Drive| d.app.cabinet.scene.scene().iter().count();
+    assert_eq!(items(&d), 2, "the plate and its bar");
+    d.app.cabinet.surface = Some("door".to_owned());
+    d.frame();
+    d.frame();
+    assert_eq!(d.app.cabinet.surface.as_deref(), Some("door"));
+    assert_eq!(items(&d), 1, "the door only");
+}

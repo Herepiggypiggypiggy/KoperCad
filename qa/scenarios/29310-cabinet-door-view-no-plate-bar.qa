@@ -1,0 +1,25 @@
+@title Cabinet: the door view shows the door, without the busbar, rails and ducts of the plate
+@area Cabinet
+@sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# Walk of a 68-motor project, PW-A-022: the plate's busbar was drawn over the door's pilot lamps.
+# The busbar is added on the plate, then the door is shown: only the door and its devices are there.
+open_starter_example
+wait 20
+click_text Cabinet #1
+wait 30
+click_text "Rails and ducts"
+wait 10
+click_text "Add busbar"
+wait 10
+shot busbar-on-plate
+click_text "Rails and ducts"
+wait 6
+click_text plate ComboBox #1
+wait 6
+shot surface-choice
+click_text "292 x 392 mm"
+wait 15
+expect "No devices on this panel"
+shot door-without-the-bar
+check_layout
