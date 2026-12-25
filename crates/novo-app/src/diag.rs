@@ -649,6 +649,20 @@ mod tests {
     }
 
     #[test]
+    fn a_new_log_starts_with_the_utf8_mark_once() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join(LOG_FILE);
+        for line in ["first · line", "second · line"] {
+            let mut log = RollingFile::open(path.clone(), 10_000, 2);
+            writeln!(log, "{line}").unwrap();
+        }
+        let text = std::fs::read_to_string(&path).unwrap();
+        assert!(text.starts_with('\u{feff}'), "{text:?}");
+        assert_eq!(text.matches('\u{feff}').count(), 1, "{text:?}");
+        assert!(text.contains("second · line"), "{text:?}");
+    }
+
+    #[test]
     fn the_log_rolls_over_and_keeps_a_few_old_files() {
         let dir = tempfile::tempdir().unwrap();
         let mut log = RollingFile::open(dir.path().join(LOG_FILE), 100, 2);
