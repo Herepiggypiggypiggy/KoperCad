@@ -176,6 +176,8 @@ pub struct SchematicView {
     revision: Option<u64>,
     previews: Vec<ItemId>,
     insert: Option<InsertSearch>,
+    /// Give the drawing the keyboard on the next frame where nothing else has it.
+    grab_keys: bool,
     rename: Option<RenameBox>,
     menu: Option<ContextMenu>,
     status: Option<String>,
@@ -406,6 +408,7 @@ impl SchematicView {
             revision: None,
             previews: Vec::new(),
             insert: None,
+            grab_keys: false,
             rename: None,
             menu: None,
             status: None,
@@ -649,6 +652,11 @@ impl SchematicView {
 
     /// Opens the part search at `anchor` (the I key does this at the
     /// pointer).
+    /// Keys such as W and M work without a first click on the drawing.
+    pub fn grab_keys(&mut self) {
+        self.grab_keys = true;
+    }
+
     pub fn open_insert_at(&mut self, anchor: egui::Pos2) {
         self.insert = Some(InsertSearch {
             query: String::new(),
@@ -995,6 +1003,10 @@ impl SchematicView {
         if response.clicked() || response.secondary_clicked() {
             response.request_focus();
         }
+        if self.grab_keys && ui.ctx().memory(|m| m.focused()).is_none() {
+            response.request_focus();
+            self.grab_keys = false;
+        }
         // The arrow keys are the drawing's (terminal strip keys, nudge): egui
         // must not use them to move focus off it, which made Up work once
         // and then go to another widget.
@@ -1239,7 +1251,8 @@ impl SchematicView {
         // the end of a wire running through a symbol.
         let selecting_more = matches!(self.editor.tool(), crate::tool::Tool::Select)
             && ui.input(|i| {
-                let (shift, command) = novo_canvas::selection::click_modifiers(i);
+                let held = novo_canvas::selection::click_modifiers(i);
+                let (shift, command) = (held.shift, held.command);
                 shift || command
             });
         if wiring && !self.swallow && response.double_clicked_by(egui::PointerButton::Primary) {

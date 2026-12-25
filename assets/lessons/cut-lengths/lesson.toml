@@ -34,12 +34,12 @@ how_nl = ["Druk op {key:view.command_palette}, typ wire list en druk op Enter."]
 title = "Open the wire list"
 title_nl = "Open de draadlijst"
 text = """
-Open the **Wire list**: press {key:view.command_palette}, type wire list and press Enter. The page **Wire list** in the outline shows the same rows.
+Open the wire list: press {key:view.command_palette}, type wire list and press Enter. The page Wire list in the outline shows the same rows.
 It is a generated page: it is rebuilt from the drawing every time something changes, so nobody types into it.
 You see one row per connection, with the wire number, both ends, the potential and the cross-section.
 """
 text_nl = """
-Open de **Wire list**: druk op {key:view.command_palette}, typ wire list en druk op Enter. De pagina **Wire list** in het overzicht toont dezelfde regels.
+Open de draadlijst: druk op {key:view.command_palette}, typ wire list en druk op Enter. De pagina Wire list in het overzicht toont dezelfde regels.
 Het is een gegenereerde pagina: ze wordt bij elke wijziging opnieuw uit de tekening opgebouwd, dus niemand typt erin.
 Je ziet één rij per verbinding, met draadnummer, beide einden, potentiaal en doorsnede.
 """
