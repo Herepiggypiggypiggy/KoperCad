@@ -310,6 +310,10 @@ const PALETTE_ONLY: &[(&str, &str)] = &[
         "a measuring aid for a slow computer, opened from the command field",
     ),
     (
+        "view.drawing_text_next",
+        "the same choice is in Preferences; the View menu is full",
+    ),
+    (
         "view.high_contrast",
         "the same choice is in Preferences; the View menu is full",
     ),

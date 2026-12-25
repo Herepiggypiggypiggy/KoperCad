@@ -840,6 +840,11 @@ pub const TABLE: &[Presentation] = &[
     ),
     row("view.density_next", p(icons::ROWS), "Control density"),
     row("view.frame_time", p(icons::TIMER), "Frame time"),
+    row(
+        "view.drawing_text_next",
+        p(icons::TEXT_AA),
+        "Drawing text size",
+    ),
     row("view.high_contrast", p(icons::CIRCLE_HALF), "High contrast"),
     row(
         "view.interface_larger",

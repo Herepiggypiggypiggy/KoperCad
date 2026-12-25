@@ -806,6 +806,7 @@ impl NovoApp {
             "view.reduce_motion" => self.toggle_reduce_motion(),
             "view.density_next" => self.next_density(),
             "view.frame_time" => self.wb.shell.frame_readout.toggle(),
+            "view.drawing_text_next" => self.next_drawing_text_size(),
             "view.high_contrast" => self.toggle_high_contrast(),
             "view.interface_larger" => self.step_interface_size(1),
             "view.interface_smaller" => self.step_interface_size(-1),

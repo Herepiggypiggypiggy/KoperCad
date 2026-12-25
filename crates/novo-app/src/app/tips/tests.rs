@@ -285,6 +285,15 @@ fn source_files(dir: &std::path::Path, out: &mut Vec<std::path::PathBuf>) {
     }
 }
 
+/// "Turn it (R)": one capital letter in brackets at the end reads as a key.
+fn ends_with_a_letter_key(text: &str) -> bool {
+    let mut tail = text.chars().rev();
+    matches!(
+        (tail.next(), tail.next(), tail.next()),
+        (Some(')'), Some(c), Some('(')) if c.is_ascii_uppercase()
+    )
+}
+
 /// A key typed into a tooltip goes stale when the person remaps it, so a
 /// tooltip names its key through `tip_text`, `tip()` or `hover()`.
 #[test]
@@ -312,9 +321,10 @@ fn no_tooltip_has_a_key_typed_into_its_text() {
             }
             let body = &rest[open + 1..];
             let literal = &body[..body.find('"').unwrap_or(body.len())];
-            if ["Ctrl+", "Shift+", "Alt+"]
+            if ["Ctrl+", "Shift+", "Alt+", "(Esc)"]
                 .iter()
                 .any(|k| literal.contains(k))
+                || ends_with_a_letter_key(literal)
             {
                 typed.push(format!("{}: {literal}", file.display()));
             }
