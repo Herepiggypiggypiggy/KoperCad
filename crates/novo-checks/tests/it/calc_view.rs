@@ -348,8 +348,11 @@ fn the_report_states_every_input_formula_and_verdict() {
     let s = sheet(&doc);
     let text = novo_checks::calc_report::calculation_report(&s);
     for wanted in [
-        "| Load current Ib | 12 A |",
-        "| Length L | 20 m |",
+        // The thinnest wire of the circuit is the one shown: the motor
+        // lead behind the overload relay.
+        "| Load current Ib | 4.58 A |",
+        "| Overload relay setting | 4.58 A |",
+        "| Length L | 12 m |",
         "| Device rating In | 16 A |",
         "### Overload: pass",
         "Ib <= In <= Iz",
