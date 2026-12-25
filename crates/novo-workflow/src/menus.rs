@@ -1015,7 +1015,10 @@ mod tests {
             // 20: "Insert on the page", one row for frames and lines, pictures and tables.
             // 21: "Swap symbol".
             ("Draw", 21),
-            ("View", 53),
+            // 54: "Touch layout" is the View entry workspaces.md section 5.3b
+            // asks for; no rail holds it and a tablet user cannot type a
+            // palette query before it is on.
+            ("View", 54),
             // 12: "Risk assessment" (hazard register) sits beside Safety functions; no rail or
             // panel holds it.
             // 13: "Drawing check" lists what makes a page hard to read; it is a check of the
@@ -1053,7 +1056,8 @@ mod tests {
                 "{menu} has no ceiling"
             );
         }
-        assert!(total <= 189, "the menus hold {total} rows");
+        // 190: the 189 on main plus "Drawing check".
+        assert!(total <= 190, "the menus hold {total} rows");
     }
 
     /// The formats are listed in the Export centre, not in the menus: File

@@ -77,7 +77,8 @@ const HINT_PX: f32 = 11.0;
 /// After Tab the highlight stays put until the pointer travels this far,
 /// in screen points (DESIGN.md §5).
 const HOLD_PX: f32 = 24.0;
-/// A pin wins over the symbol body within this many screen points.
+/// A pin wins over the symbol body within this many screen points
+/// (times the canvas's touch factor).
 const PIN_RADIUS: f32 = 10.0;
 /// Radius on the screen, in pixels, of the ring on a pin that can take a wire.
 const PIN_RING_PX: f32 = 4.5;
@@ -372,6 +373,11 @@ fn point(v: Vec2) -> Point {
 }
 
 impl SchematicView {
+    /// [`PIN_RADIUS`], larger for a finger.
+    fn pin_radius(&self) -> f32 {
+        PIN_RADIUS * self.canvas.touch_scale()
+    }
+
     /// "Show where it goes" is lighting something up (a lesson step waits for it).
     pub fn showing_where(&self) -> bool {
         self.where_shown.is_some()
@@ -743,7 +749,7 @@ impl SchematicView {
         let tol = self
             .canvas
             .viewport
-            .screen_to_world_len(self.canvas.pick_tolerance);
+            .screen_to_world_len(self.canvas.pick_points());
         let hit = scene.scene().pick(w, tol, self.canvas.viewport.zoom)?;
         scene.model_id(hit.id)
     }
@@ -1010,6 +1016,18 @@ impl SchematicView {
         };
         let out = self.canvas.show(ui, scene.scene());
         self.band_count = out.band_count;
+        if out.fingers {
+            // Two fingers move the view: what one of them had begun is put
+            // back and nothing else here reads the pointer.
+            self.cancel_drags();
+            let ctx = ui.ctx().clone();
+            self.insert_popup(&ctx);
+            self.rename_popup(&ctx, document);
+            self.context_menu(&ctx, document);
+            let changes = self.apply_changes(document);
+            self.status = Some(self.editor.status(document, page));
+            return changes;
+        }
         let mut on_flag = false;
         // A wire or cable tool owns the click: a problem triangle drawn on a
         // pin ring must not swallow the click that starts or ends a wire.
@@ -1060,7 +1078,7 @@ impl SchematicView {
             });
         }
         let zoom = self.canvas.viewport.zoom;
-        let tolerance = f64::from(self.canvas.pick_tolerance.max(PIN_RADIUS) / zoom);
+        let tolerance = f64::from(self.canvas.pick_points().max(self.pin_radius()) / zoom);
         // A drag from a pin connects (DESIGN.md §4): the pin under the
         // press, not under the pointer once the drag is recognised.
         if response.drag_started_by(egui::PointerButton::Primary)
@@ -1165,18 +1183,22 @@ impl SchematicView {
             let tol = self
                 .canvas
                 .viewport
-                .screen_to_world_len(self.canvas.pick_tolerance);
+                .screen_to_world_len(self.canvas.pick_points());
             if let Some(hit) = scene.scene().pick(w, tol, self.canvas.viewport.zoom)
                 && scene.model_id(hit.id).is_some()
             {
                 let label_drag = label_drag_at(scene, document, &hit, point(w));
                 // Cancel the band the canvas may have begun, then select.
                 // A press on a selected object keeps the whole selection.
-                let keep: Vec<ItemId> = if self.canvas.selection.contains(hit.id) {
+                let kept = self.canvas.additive || self.canvas.selection.contains(hit.id);
+                let mut keep: Vec<ItemId> = if kept {
                     self.canvas.selection.ids().to_vec()
                 } else {
-                    vec![hit.id]
+                    Vec::new()
                 };
+                if !keep.contains(&hit.id) {
+                    keep.push(hit.id);
+                }
                 self.canvas.escape();
                 self.canvas.selection.apply(keep, SelectOp::Replace);
                 self.editor.hover(document, page, point(w), tolerance);
@@ -1283,7 +1305,7 @@ impl SchematicView {
         // toggle): it never starts a wire on a pin under the pointer, such as
         // the end of a wire running through a symbol.
         let selecting_more = matches!(self.editor.tool(), crate::tool::Tool::Select)
-            && ui.input(|i| i.modifiers.shift || i.modifiers.command);
+            && (self.canvas.additive || ui.input(|i| i.modifiers.shift || i.modifiers.command));
         if wiring && !self.swallow && response.double_clicked_by(egui::PointerButton::Primary) {
             let selection = self.selection();
             self.editor.key(document, EditorKey::FinishOpen, &selection);
@@ -1364,7 +1386,7 @@ impl SchematicView {
         let wire_tol = self
             .canvas
             .viewport
-            .screen_to_world_len(self.canvas.pick_tolerance);
+            .screen_to_world_len(self.canvas.pick_points());
         self.wire_parts(document, &out, &response);
 
         // Keys, only while the drawing has the keyboard.

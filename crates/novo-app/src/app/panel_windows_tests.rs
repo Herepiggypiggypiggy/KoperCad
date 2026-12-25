@@ -403,6 +403,10 @@ fn the_reports_list_docks_as_a_pane_of_a_strip_and_floats_back() {
 fn no_fixed_window_is_built_outside_the_panel_helpers() {
     const AREAS: &[(&str, &str)] = &[
         ("hud", "cursor readout, not interactive"),
+        (
+            "touch_bar",
+            "the touch layout's row of buttons over the drawing: nothing to move or close",
+        ),
         ("\"docked\"", "a pane of a dock slot, drawn by panel_dock"),
         (
             "rail_flyout_card",

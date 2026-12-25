@@ -269,6 +269,7 @@ CommandInfo { id: "view.devices_drawer", label: "Devices", group: "View", keywor
 CommandInfo { id: "view.focus", label: "Focus mode", group: "View", keywords: ["distraction free"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "view.pin_outline", label: "Pin outline", group: "View", keywords: ["outline", "pages", "sidebar", "unpin"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "view.full_screen", label: "Full screen", group: "View", keywords: [], verbs: [], arguments: [], needs: Nothing }
+CommandInfo { id: "view.touch_layout", label: "Touch layout", group: "View", keywords: ["tablet", "touch screen", "finger", "large buttons", "density"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "cabinet.place-all", label: "Place all devices (Cabinet)", group: "View", keywords: ["place", "fill plate", "auto place", "layout", "din rail"], verbs: ["place all"], arguments: [], needs: Project }
 CommandInfo { id: "cabinet.size-enclosure", label: "Size the enclosure", group: "View", keywords: ["enclosure", "cabinet", "heat", "cooling", "plate"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "cabinet.enclosures", label: "Enclosures", group: "View", keywords: ["enclosure", "list", "sizes", "catalog"], verbs: [], arguments: [], needs: Project }
@@ -743,6 +744,7 @@ Aliases { command: "view.devices_drawer", verbs: [], words: ["apparaten", "onder
 Aliases { command: "view.focus", verbs: [], words: ["focusmodus"] }
 Aliases { command: "view.pin_outline", verbs: [], words: ["overzicht vastzetten", "paginaoverzicht"] }
 Aliases { command: "view.full_screen", verbs: [], words: ["volledig scherm"] }
+Aliases { command: "view.touch_layout", verbs: [], words: ["aanraakscherm", "tablet"] }
 Aliases { command: "view.cabinet_table", verbs: [], words: ["kast als tabel", "tabel"] }
 Aliases { command: "heat.toggle", verbs: [], words: ["warmte tonen", "temperatuur", "warmtebeeld"] }
 Aliases { command: "heat.show", verbs: [], words: ["warmte aanzetten"] }

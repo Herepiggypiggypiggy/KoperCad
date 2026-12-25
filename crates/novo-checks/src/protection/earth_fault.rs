@@ -34,7 +34,8 @@ use std::cmp::Reverse;
 use std::collections::{BTreeMap, BTreeSet, BinaryHeap, HashMap};
 
 use novo_core::{
-    DeviceId, Endpoint, Netlist, PotentialKind, Project, SymbolId, SymbolInstance, SymbolRole, Wire,
+    DeviceId, Endpoint, Netlist, Potential, PotentialId, PotentialKind, Project, SymbolId,
+    SymbolInstance, SymbolRole, Wire,
 };
 
 use super::model::{DeviceType, Study, number, text};
@@ -259,6 +260,48 @@ struct Drawing<'a> {
     piece: HashMap<Endpoint, usize>,
     /// Overcurrent devices with their kind: a walk stops there.
     stops: BTreeMap<DeviceId, DeviceType>,
+    /// The points drawn from each line potential (its feed symbols).
+    fed: HashMap<PotentialId, Vec<Endpoint>>,
+}
+
+fn is_extra_low(p: &Potential) -> bool {
+    matches!(
+        p.kind,
+        PotentialKind::DcPositive | PotentialKind::DcNegative
+    ) || p.voltage.is_some_and(|v| v > 0.0 && v <= 50.0)
+}
+
+/// A symbol that protects its circuit against overcurrent.
+fn protective(s: &SymbolInstance) -> bool {
+    crate::checks::protects_against_overload(s)
+        && crate::protection::live::is_protection_symbol(s)
+            .is_none_or(|n| !n.starts_with("overload_relay") && !n.starts_with("rcd"))
+}
+
+/// Where each line potential is taken up again: the pins of its feed
+/// symbols. Neutral and earth are shared, so they are left out.
+fn fed_points(project: &Project) -> HashMap<PotentialId, Vec<Endpoint>> {
+    let mut out: HashMap<PotentialId, Vec<Endpoint>> = HashMap::new();
+    for s in project.symbols() {
+        let SymbolRole::PotentialFeed { potential } = s.role else {
+            continue;
+        };
+        if project.potential(potential).is_some_and(|p| {
+            is_extra_low(p)
+                || matches!(
+                    p.kind,
+                    PotentialKind::Neutral | PotentialKind::ProtectiveEarth
+                )
+        }) {
+            continue;
+        }
+        out.entry(potential).or_default().extend(
+            (0..s.pins.len())
+                .filter_map(|p| u16::try_from(p).ok())
+                .map(|p| Endpoint::pin(s.id, p)),
+        );
+    }
+    out
 }
 
 fn device_of(symbol: &SymbolInstance) -> Option<DeviceId> {
@@ -282,6 +325,20 @@ impl Drawing<'_> {
                 heap.push(Reverse((Cost(0, 0.0), e)));
             }
         }
+        // The potentials the device itself is fed from. A walk never goes
+        // back to one of them: that would reach its siblings.
+        let supplied: BTreeSet<PotentialId> = symbols
+            .iter()
+            .flat_map(|s| {
+                let load: Vec<u16> = load_pins(s).collect();
+                (0..s.pins.len())
+                    .filter_map(|p| u16::try_from(p).ok())
+                    .filter(move |p| !load.contains(p))
+                    .map(|p| Endpoint::pin(s.id, p))
+            })
+            .filter_map(|e| self.netlist.net_of(e))
+            .flat_map(|n| self.netlist.net(n).potentials.iter().copied())
+            .collect();
         let mut far: Option<(Cost, Endpoint)> = None;
         while let Some(Reverse((cost, at))) = heap.pop() {
             if best.get(&at).is_some_and(|b| *b < cost) {
@@ -313,6 +370,16 @@ impl Drawing<'_> {
                 for &e in &self.netlist.net(net).endpoints {
                     if self.piece.get(&e) != here {
                         next.push((e, cost, None));
+                    }
+                }
+            }
+            // A named potential carries on wherever it is drawn again.
+            if let Some(net) = self.netlist.net_of(at) {
+                for p in &self.netlist.net(net).defined {
+                    if !supplied.contains(p) {
+                        for &e in self.fed.get(p).into_iter().flatten() {
+                            next.push((e, cost, None));
+                        }
                     }
                 }
             }
@@ -413,6 +480,7 @@ pub fn study(project: &Project, netlist: &Netlist) -> Vec<EarthFault> {
         netlist,
         piece: pieces(project, netlist),
         stops,
+        fed: fed_points(project),
     };
 
     // The RCDs and what lies behind each.
@@ -434,11 +502,7 @@ pub fn study(project: &Project, netlist: &Netlist) -> Vec<EarthFault> {
 
     let mut out = Vec::new();
     for (&device, syms) in &symbols_of {
-        if !syms.iter().any(|s| {
-            crate::checks::protects_against_overload(s)
-                && crate::protection::live::is_protection_symbol(s)
-                    .is_none_or(|n| !n.starts_with("overload_relay") && !n.starts_with("rcd"))
-        }) {
+        if !syms.iter().any(|s| protective(s)) {
             continue;
         }
         let Some(rated_a) = device_number(project, device, "rated_current_a").filter(|a| *a > 0.0)
@@ -451,9 +515,16 @@ pub fn study(project: &Project, netlist: &Netlist) -> Vec<EarthFault> {
             .flat_map(|s| load_pins(s).map(|p| Endpoint::pin(s.id, p)))
             .find_map(|e| netlist.potential_of(e))
             .and_then(|p| project.potential(p));
-        if potential.is_some_and(|p| {
-            p.kind == PotentialKind::DcPositive || p.voltage.is_some_and(|v| v > 0.0 && v <= 50.0)
-        }) {
+        // Either side of the device may be the one that says so. Only the
+        // protective symbols: an auxiliary contact switches its own circuit.
+        let extra_low = syms.iter().filter(|s| protective(s)).any(|s| {
+            (0..s.pins.len())
+                .filter_map(|p| u16::try_from(p).ok())
+                .filter_map(|p| netlist.potential_of(Endpoint::pin(s.id, p)))
+                .filter_map(|p| project.potential(p))
+                .any(is_extra_low)
+        });
+        if extra_low {
             continue;
         }
         let volts = potential
