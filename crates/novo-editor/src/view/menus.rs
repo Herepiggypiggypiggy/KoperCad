@@ -379,6 +379,10 @@ impl SchematicView {
                         {
                             chosen = Some(MenuChoice::Command("edit.series"));
                         }
+                        if kit_row(ui, "Terminals in wires…", Some("A terminal in each selected wire, in one row"))
+                        {
+                            chosen = Some(MenuChoice::Command("wire.terminals"));
+                        }
                         if kit_row(ui, "Cut into two links", Some("A short piece at each end, with one name"))
                         {
                             chosen = Some(MenuChoice::Command("wire.cut"));
@@ -429,7 +433,11 @@ impl SchematicView {
                                 ("Take out, join wires", "edit.take_out", 1),
                                 ("Make or break contact", "edit.flip_contact", 1),
                                 ("Contact in parallel…", "edit.parallel", 1),
-                                ("Circuit to the left", "edit.circuit_left", 1),
+("Across the coil…", "edit.across_coil", 1),
+("Interlock two coils", "edit.interlock", 2),
+                                ("One place up", "edit.step_back", 1),
+("One place down", "edit.step_on", 1),
+("Circuit to the left", "edit.circuit_left", 1),
                                 ("Circuit to the right", "edit.circuit_right", 1),
                             ] {
                                 if menu.symbols >= least && menu_row(ui, &self.shortcuts, label, id)
@@ -456,6 +464,15 @@ impl SchematicView {
                         )
                     {
                         chosen = Some(MenuChoice::Command("wire.row"));
+                    }
+                    if menu.symbols > 0
+                        && kit_row(
+                            ui,
+                            "Supply…",
+                            Some("A supply symbol at the same point of every selected device"),
+                        )
+                    {
+                        chosen = Some(MenuChoice::Command("wire.supply"));
                     }
                     if menu.symbols > 0
                         && kit_row(

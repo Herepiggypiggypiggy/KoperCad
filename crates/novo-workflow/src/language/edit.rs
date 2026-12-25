@@ -74,6 +74,26 @@ pub(super) const ENTRIES: &[Aliases] = &[
         &["vergrendelcontact", "vergrendeling"],
     ),
     nl(
+        "edit.across_coil",
+        &["over de spoel"],
+        &["varistor per spoel", "vrijloopdiode", "ontstoring"],
+    ),
+    nl(
+        "edit.step_back",
+        &["plaats omhoog"],
+        &["wissel met boven", "contact omhoog"],
+    ),
+    nl(
+        "edit.step_on",
+        &["plaats omlaag"],
+        &["wissel met onder", "contact omlaag"],
+    ),
+    nl(
+        "edit.interlock",
+        &["vergrendel spoelen"],
+        &["omkeerschakeling", "elkaar vergrendelen"],
+    ),
+    nl(
         "edit.parallel",
         &["contact parallel"],
         &["overneemcontact", "houdcontact", "zelfhoudcontact"],
@@ -82,6 +102,11 @@ pub(super) const ENTRIES: &[Aliases] = &[
         "edit.flip_contact",
         &["maak of verbreek"],
         &["maakcontact", "verbreekcontact", "contact omkeren"],
+    ),
+    nl(
+        "edit.contacts_order",
+        &["contacten op volgorde"],
+        &["contacten hernummeren", "contacten sorteren"],
     ),
     nl(
         "edit.contact",

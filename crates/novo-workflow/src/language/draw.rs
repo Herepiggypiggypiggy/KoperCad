@@ -94,9 +94,24 @@ pub(super) const ENTRIES: &[Aliases] = &[
         &["verplaats naar pagina", "schakeling verplaatsen"],
     ),
     nl(
+        "wire.terminals",
+        &["klemmen in draden"],
+        &["rij klemmen", "klemmen tussenvoegen"],
+    ),
+    nl(
+        "wire.supply",
+        &["voeding per apparaat"],
+        &["0 V per spoel", "aarde per apparaat"],
+    ),
+    nl(
         "wire.row",
         &["verbind op rij"],
         &["doorlussen", "alles verbinden", "gemeenschappelijke draad"],
+    ),
+    nl(
+        "draw.text_circuit",
+        &["schakeling uit tekst"],
+        &["schakeling typen", "stroomkring uit tekst"],
     ),
     nl(
         "wire.list",

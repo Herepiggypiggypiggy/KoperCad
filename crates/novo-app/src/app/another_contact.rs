@@ -4,6 +4,9 @@
 //!
 //! Where the user finds it: right-click a contact > Another contact..., or Ctrl+K "another
 //! contact", with the numbers behind it (`another contact 33`) at once.
+//!
+//! All in reading order in the same window, or Ctrl+K "contacts in order" (`edit.contacts_order`),
+//! hands the numbers of the drawn contacts to them again in the order they are read.
 
 use eframe::egui;
 use novo_core::{AnyId, SymbolId};
@@ -101,6 +104,43 @@ impl NovoApp {
         }
     }
 
+    /// Numbers the drawn contacts of the selected device in the order they are read.
+    pub(super) fn contacts_in_order(&mut self) {
+        let device = self.selection().iter().find_map(|id| match id {
+            AnyId::Symbol(s) => self.backend.document()?.project().symbol(*s)?.device(),
+            _ => None,
+        });
+        let (Some(device), Some(doc)) = (device, self.backend.document_mut()) else {
+            self.message(Level::Info, "Select a relay or contactor first");
+            return;
+        };
+        let functions: &dyn novo_xref::Functions = match self.canvas.schematic_ref() {
+            Some(view) => view.editor.catalog.library(),
+            None => &novo_xref::FromKey,
+        };
+        let done = doc.transact("Contacts in reading order", |tx| {
+            novo_xref::order_contacts(tx, functions, device)
+        });
+        let tag = doc
+            .project()
+            .device(device)
+            .map_or_else(String::new, |d| d.tag.to_string());
+        match done {
+            Ok((0, _)) => self.message(
+                Level::Info,
+                format!("The contacts of {tag} are in order already"),
+            ),
+            Ok((n, changes)) => {
+                self.changed_outside_canvas(&changes);
+                self.message(
+                    Level::Info,
+                    format!("{tag}: {n} contacts have other numbers, in reading order"),
+                );
+            }
+            Err(e) => self.refuse(Level::Error, format!("Contacts in reading order: {e}")),
+        }
+    }
+
     pub(super) fn another_contact_window(&mut self, ctx: &egui::Context) {
         if !self.wb.engineering.another_contact {
             return;
@@ -108,6 +148,7 @@ impl NovoApp {
         let listed = self.contacts_to_choose();
         let mut open = true;
         let mut pick = None;
+        let mut order = false;
         super::panel::dialog(ctx, "Another contact", [280.0, 0.0])
             .open(super::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
@@ -135,9 +176,20 @@ the free ones here",
                         pick = Some(i);
                     }
                 }
+                ui.separator();
+                order = ui
+                    .button("All in reading order")
+                    .on_hover_text(
+                        "The drawn contacts of this device take their numbers again: page after \
+page, from left to right",
+                    )
+                    .clicked();
             });
         if let (Some(listed), Some(i)) = (&listed, pick) {
             self.take_contact(listed, &listed.rows[i].0);
+        }
+        if order {
+            self.contacts_in_order();
         }
         self.wb.engineering.another_contact = open;
     }
@@ -215,5 +267,27 @@ mod tests {
         let after = makes(&d);
         assert_eq!(after[0], (second.0, first.1));
         assert_eq!(after[1], (first.0, second.1));
+    }
+
+    #[test]
+    fn the_command_puts_two_exchanged_contacts_back_in_reading_order() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        let ctx = d.ctx.clone();
+        d.app.run(&ctx, Action::OpenStarterExample);
+        d.frame();
+        let contact = makes(&d)[0].0;
+        assert!(crate::app::workbench::app_runs("edit.contacts_order"));
+        d.app
+            .canvas
+            .schematic()
+            .unwrap()
+            .select_ids(&[contact.into()]);
+        d.app.run_command(&ctx, "edit.contacts_order", None);
+        d.frame();
+        let first = makes(&d);
+        d.app.run_command(&ctx, "edit.contacts_order", None);
+        d.frame();
+        assert_eq!(makes(&d), first, "a second time changes nothing");
     }
 }

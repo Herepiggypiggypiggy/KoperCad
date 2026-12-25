@@ -1,0 +1,31 @@
+@title Part across the coil: a varistor for each selected coil (1366x768)
+@area Schematic
+@sizes 1366x768
+click_text "New project"
+wait 20
+key q
+text relay coil
+key Return
+click_sheet 80 80
+wait 8
+click_sheet 120 80
+wait 8
+key Escape
+wait 6
+key Escape
+wait 6
+key ctrl+a
+wait 6
+key ctrl+k
+wait 6
+text "across the coil"
+wait 8
+key Enter
+wait 15
+expect "Limits the surge"
+shot 01-window
+click_text "Varistor" Button
+wait 10
+expect_scene "-R2"
+shot 02-drawn
+check_layout

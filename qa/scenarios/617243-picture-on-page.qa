@@ -15,6 +15,7 @@ wait 10
 expect "Picture…"
 expect "Table…"
 expect "Connections from a list…"
+expect "Circuit from text…"
 shot 01-window
 check_layout
 click_text "Table…"

@@ -75,6 +75,7 @@ CommandInfo { id: "revision.restore_page", label: "Restore page to revision", gr
 CommandInfo { id: "file.quit", label: "Quit", group: "Project", keywords: ["exit"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "help.about", label: "About", group: "Project", keywords: ["version", "credits", "kopervonk"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "file.import_pages", label: "Insert pages from another project", group: "Project", keywords: ["copy pages", "reuse", "merge projects", "import pages"], verbs: ["insert pages", "import pages"], arguments: [], needs: Project }
+CommandInfo { id: "page.copy_group", label: "Copy a group of pages...", group: "Project", keywords: ["duplicate machine", "copy function", "second machine", "duplicate pages"], verbs: ["copy group"], arguments: [], needs: Project }
 CommandInfo { id: "page.table", label: "Page table", group: "Project", keywords: ["renumber pages", "page titles", "all pages", "paper size", "page numbers"], verbs: ["page table"], arguments: [], needs: Project }
 CommandInfo { id: "project.clean_up", label: "Clean up project", group: "Project", keywords: ["unused", "empty pages", "leftovers", "purge", "remove unused potentials"], verbs: ["clean up"], arguments: [], needs: Project }
 CommandInfo { id: "page.function_row", label: "Function row on the page", group: "Project", keywords: ["function text", "circuit description", "path text", "text under circuits"], verbs: ["function row"], arguments: ["all", "none"], needs: Page }
@@ -126,7 +127,10 @@ CommandInfo { id: "plc.to_plc", label: "Send signal to PLC", group: "Draw", keyw
 CommandInfo { id: "proposal.accept", label: "Accept proposal", group: "Draw", keywords: [], verbs: ["accept"], arguments: [], needs: Page }
 CommandInfo { id: "proposal.accept_all", label: "Accept all proposals", group: "Draw", keywords: [], verbs: ["accept all"], arguments: [], needs: Page }
 CommandInfo { id: "proposal.next", label: "Next proposal", group: "Draw", keywords: [], verbs: [], arguments: [], needs: Page }
+CommandInfo { id: "wire.terminals", label: "Terminals in wires...", group: "Draw", keywords: ["terminal row", "insert terminals", "terminals in selection"], verbs: ["terminals in wires"], arguments: [], needs: Selection }
+CommandInfo { id: "wire.supply", label: "Supply at each device...", group: "Draw", keywords: ["power symbol at each", "0 V at each", "earth each device", "feed each"], verbs: ["supply at each"], arguments: [], needs: Selection }
 CommandInfo { id: "wire.row", label: "Connect in a row...", group: "Draw", keywords: ["daisy chain", "loop through", "common wire", "connect all", "bridge devices"], verbs: ["connect in a row"], arguments: [], needs: Selection }
+CommandInfo { id: "draw.text_circuit", label: "Circuit from text...", group: "Draw", keywords: ["type a circuit", "write a rung", "one line circuit"], verbs: ["circuit from text"], arguments: [], needs: Page }
 CommandInfo { id: "wire.list", label: "Connections from a pasted list...", group: "Draw", keywords: ["connect from list", "wire list in", "netlist", "wires from excel"], verbs: ["connection list"], arguments: [], needs: Page }
 CommandInfo { id: "place.list", label: "Place devices from a pasted list...", group: "Draw", keywords: ["paste list", "parts list", "bill of materials in", "from excel", "place many", "bulk place"], verbs: ["place list", "paste list"], arguments: [], needs: Page }
 CommandInfo { id: "draw.tidy", label: "Tidy routes", group: "Draw", keywords: ["reroute"], verbs: ["tidy"], arguments: [], needs: Selection }
@@ -157,8 +161,13 @@ CommandInfo { id: "edit.select_all", label: "Select all on page", group: "Edit",
 CommandInfo { id: "edit.circuit_left", label: "Circuit to the left", group: "Edit", keywords: ["swap circuits left", "move circuit left", "order of circuits left"], verbs: ["circuit left"], arguments: [], needs: Selection }
 CommandInfo { id: "edit.circuit_right", label: "Circuit to the right", group: "Edit", keywords: ["swap circuits right", "move circuit right", "order of circuits right"], verbs: ["circuit right"], arguments: [], needs: Selection }
 CommandInfo { id: "edit.series", label: "Contact in series...", group: "Edit", keywords: ["interlock contact", "and contact", "insert contact", "contact in wire"], verbs: ["contact in series"], arguments: [], needs: Selection }
+CommandInfo { id: "edit.across_coil", label: "Part across the coil...", group: "Edit", keywords: ["suppressor", "varistor each", "freewheeling diode", "coil lamp"], verbs: ["across the coil"], arguments: [], needs: Selection }
+CommandInfo { id: "edit.step_back", label: "One place up in its line", group: "Edit", keywords: ["swap with the one above", "contact up", "order in the circuit"], verbs: ["one place up"], arguments: [], needs: Selection }
+CommandInfo { id: "edit.step_on", label: "One place down in its line", group: "Edit", keywords: ["swap with the one below", "contact down", "series order"], verbs: ["one place down"], arguments: [], needs: Selection }
+CommandInfo { id: "edit.interlock", label: "Interlock two coils", group: "Edit", keywords: ["reversing", "lock each other out", "break contact of the other"], verbs: ["interlock"], arguments: [], needs: Selection }
 CommandInfo { id: "edit.parallel", label: "Contact in parallel...", group: "Edit", keywords: ["seal-in contact", "holding contact", "latch contact", "or contact", "branch"], verbs: ["contact in parallel", "seal in"], arguments: [], needs: Selection }
 CommandInfo { id: "edit.flip_contact", label: "Make or break contact", group: "Edit", keywords: ["normally open", "normally closed", "NO NC", "invert contact", "toggle contact"], verbs: ["make or break contact"], arguments: [], needs: Selection }
+CommandInfo { id: "edit.contacts_order", label: "Contacts in reading order", group: "Edit", keywords: ["renumber contacts", "sort contacts", "contact numbers in order"], verbs: ["contacts in order"], arguments: [], needs: Selection }
 CommandInfo { id: "edit.contact", label: "Another contact...", group: "Edit", keywords: ["swap contacts", "free contact", "spare contact", "contact numbers", "other contact"], verbs: ["another contact", "use contact"], arguments: [], needs: Selection }
 CommandInfo { id: "edit.take_out", label: "Take out, join wires", group: "Edit", keywords: ["remove and join", "bypass", "delete and connect", "bridge"], verbs: ["take out"], arguments: [], needs: Selection }
 CommandInfo { id: "edit.delete", label: "Delete", group: "Edit", keywords: ["remove"], verbs: [], arguments: [], needs: Selection }
@@ -675,7 +684,10 @@ Aliases { command: "proposal.next", verbs: [], words: ["volgend voorstel"] }
 Aliases { command: "draw.tidy", verbs: ["opruimen", "netjes"], words: ["routes opruimen"] }
 Aliases { command: "draw.tidy_page", verbs: ["pagina opruimen"], words: ["pagina uitlijnen", "netjes maken", "rechtzetten"] }
 Aliases { command: "edit.move_to_page", verbs: ["naar pagina verplaatsen"], words: ["verplaats naar pagina", "schakeling verplaatsen"] }
+Aliases { command: "wire.terminals", verbs: ["klemmen in draden"], words: ["rij klemmen", "klemmen tussenvoegen"] }
+Aliases { command: "wire.supply", verbs: ["voeding per apparaat"], words: ["0 V per spoel", "aarde per apparaat"] }
 Aliases { command: "wire.row", verbs: ["verbind op rij"], words: ["doorlussen", "alles verbinden", "gemeenschappelijke draad"] }
+Aliases { command: "draw.text_circuit", verbs: ["schakeling uit tekst"], words: ["schakeling typen", "stroomkring uit tekst"] }
 Aliases { command: "wire.list", verbs: ["verbindingen uit lijst"], words: ["verbindingslijst", "draden uit excel"] }
 Aliases { command: "place.list", verbs: ["plaats lijst"], words: ["onderdelenlijst plakken", "uit excel plaatsen"] }
 Aliases { command: "edit.undo", verbs: [], words: ["ongedaan maken", "terugdraaien"] }
@@ -701,8 +713,13 @@ Aliases { command: "edit.location_frame", verbs: ["locatiekader"], words: ["inbo
 Aliases { command: "edit.circuit_left", verbs: ["stroomkring naar links"], words: ["stroomkringen wisselen links"] }
 Aliases { command: "edit.circuit_right", verbs: ["stroomkring naar rechts"], words: ["stroomkringen wisselen rechts"] }
 Aliases { command: "edit.series", verbs: ["contact in serie"], words: ["vergrendelcontact", "vergrendeling"] }
+Aliases { command: "edit.across_coil", verbs: ["over de spoel"], words: ["varistor per spoel", "vrijloopdiode", "ontstoring"] }
+Aliases { command: "edit.step_back", verbs: ["plaats omhoog"], words: ["wissel met boven", "contact omhoog"] }
+Aliases { command: "edit.step_on", verbs: ["plaats omlaag"], words: ["wissel met onder", "contact omlaag"] }
+Aliases { command: "edit.interlock", verbs: ["vergrendel spoelen"], words: ["omkeerschakeling", "elkaar vergrendelen"] }
 Aliases { command: "edit.parallel", verbs: ["contact parallel"], words: ["overneemcontact", "houdcontact", "zelfhoudcontact"] }
 Aliases { command: "edit.flip_contact", verbs: ["maak of verbreek"], words: ["maakcontact", "verbreekcontact", "contact omkeren"] }
+Aliases { command: "edit.contacts_order", verbs: ["contacten op volgorde"], words: ["contacten hernummeren", "contacten sorteren"] }
 Aliases { command: "edit.contact", verbs: ["ander contact"], words: ["vrij contact", "contacten wisselen", "contactnummers"] }
 Aliases { command: "edit.take_out", verbs: ["haal ertussenuit"], words: ["verwijderen en draden verbinden"] }
 Aliases { command: "edit.pick_only", verbs: ["kies alleen"], words: ["selectiefilter", "alleen draden", "alleen teksten"] }
@@ -846,6 +863,7 @@ Aliases { command: "check.assembly", verbs: [], words: ["kastbouwer", "typeplaat
 Aliases { command: "check.next_problem", verbs: [], words: ["volgend probleem"] }
 Aliases { command: "check.previous_problem", verbs: [], words: ["vorig probleem"] }
 Aliases { command: "file.import_pages", verbs: ["pagina's invoegen"], words: ["pagina's uit ander project", "projecten samenvoegen"] }
+Aliases { command: "page.copy_group", verbs: ["kopieer groep"], words: ["machine kopieren", "bladen dupliceren"] }
 Aliases { command: "page.table", verbs: ["paginatabel"], words: ["pagina's nummeren", "paginatitels", "papierformaat"] }
 Aliases { command: "project.clean_up", verbs: ["project opruimen"], words: ["ongebruikt", "lege pagina's", "opschonen"] }
 Aliases { command: "page.function_row", verbs: ["functieregel"], words: ["functietekst", "omschrijving onder stroomkring"] }

@@ -274,10 +274,15 @@ impl NovoApp {
             "edit.pick_only" => self.set_pick_only(argument),
             "edit.circuit_left" => self.exchange_circuit(false),
             "edit.circuit_right" => self.exchange_circuit(true),
+            "edit.across_coil" => self.open_across_coil(),
+            "edit.step_back" => self.step_in_line(false),
+            "edit.step_on" => self.step_in_line(true),
+            "edit.interlock" => self.interlock_coils(),
             "edit.parallel" => self.open_parallel_contact(argument),
             "wire.swap_ends" => self.swap_connections(),
             "edit.flip_contact" => self.flip_contacts(),
             "edit.series" => self.open_series_contact(argument),
+            "edit.contacts_order" => self.contacts_in_order(),
             "edit.contact" => self.open_another_contact(argument),
             "edit.select_like" => self.open_select_like(argument),
             "edit.arrange" => self.open_arrange(argument),
@@ -764,6 +769,7 @@ impl NovoApp {
             "export.sheets_csv" => {
                 self.export_spreadsheet_csv();
             }
+            "page.copy_group" => self.open_copy_group(),
             "page.table" => self.toggle_page_table(),
             "project.clean_up" => self.toggle_clean_up(),
             "page.function_row" => self.function_row(argument),
@@ -897,7 +903,10 @@ impl NovoApp {
             "project.tie" => self.tie_command(argument),
             "project.untie" => self.untie_command(),
             "project.generate" => self.open_generate(),
+            "wire.supply" => self.open_supply_each(),
+            "wire.terminals" => self.open_wire_terminals(argument),
             "wire.row" => self.open_connect_row(argument),
+            "draw.text_circuit" => self.open_text_circuit(),
             "wire.list" => self.open_connect_list(),
             "place.list" => self.open_place_list(),
             "export.variant_pdf" => {

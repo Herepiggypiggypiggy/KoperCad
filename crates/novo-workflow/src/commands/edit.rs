@@ -274,6 +274,59 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
     ),
     verb(
         cmd(
+            "edit.across_coil",
+            "Part across the coil...",
+            "Edit",
+            &[
+                "suppressor",
+                "varistor each",
+                "freewheeling diode",
+                "coil lamp",
+            ],
+            Needs::Selection,
+        ),
+        &["across the coil"],
+    ),
+    verb(
+        cmd(
+            "edit.step_back",
+            "One place up in its line",
+            "Edit",
+            &[
+                "swap with the one above",
+                "contact up",
+                "order in the circuit",
+            ],
+            Needs::Selection,
+        ),
+        &["one place up"],
+    ),
+    verb(
+        cmd(
+            "edit.step_on",
+            "One place down in its line",
+            "Edit",
+            &["swap with the one below", "contact down", "series order"],
+            Needs::Selection,
+        ),
+        &["one place down"],
+    ),
+    verb(
+        cmd(
+            "edit.interlock",
+            "Interlock two coils",
+            "Edit",
+            &[
+                "reversing",
+                "lock each other out",
+                "break contact of the other",
+            ],
+            Needs::Selection,
+        ),
+        &["interlock"],
+    ),
+    verb(
+        cmd(
             "edit.parallel",
             "Contact in parallel...",
             "Edit",
@@ -303,6 +356,20 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
             Needs::Selection,
         ),
         &["make or break contact"],
+    ),
+    verb(
+        cmd(
+            "edit.contacts_order",
+            "Contacts in reading order",
+            "Edit",
+            &[
+                "renumber contacts",
+                "sort contacts",
+                "contact numbers in order",
+            ],
+            Needs::Selection,
+        ),
+        &["contacts in order"],
     ),
     verb(
         cmd(

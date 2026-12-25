@@ -449,6 +449,10 @@ impl NovoApp {
         self.select_like_window(&ctx);
         self.another_contact_window(&ctx);
         self.connect_row_window(&ctx);
+        self.supply_each_window(&ctx);
+        self.across_coil_window(&ctx);
+        self.copy_group_window(&ctx);
+        self.wire_terminals_window(&ctx);
         self.parallel_contact_window(&ctx);
         self.swap_symbol_window(&ctx);
         self.drawing_check_window(&ctx);
@@ -477,6 +481,7 @@ impl NovoApp {
         self.generate_window(&ctx);
         self.place_list_window(&ctx);
         self.connect_list_window(&ctx);
+        self.text_circuit_window(&ctx);
         self.issue_revision_dialog(&ctx);
         self.restore_ask_dialog(&ctx);
         self.handover_ask_dialog(&ctx);

@@ -304,6 +304,10 @@ const PALETTE_ONLY: &[(&str, &str)] = &[
         "the command field and scripts: Heat switched on, never off (the Heat button toggles)",
     ),
     ("tool.repeat", "the key that repeats the last tool"),
+    (
+        "draw.text_circuit",
+        "offered by Draw > Arrange > Insert on page",
+    ),
     ("wire.list", "offered by Draw > Arrange > Insert on page"),
     (
         "place.list",

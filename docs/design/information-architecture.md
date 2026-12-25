@@ -8,8 +8,8 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | rail | 90 |
 | centre | 119 |
 | drawer toolbar | 19 |
-| panel | 43 |
-| palette only | 30 |
+| panel | 51 |
+| palette only | 31 |
 
 | Command | Palette name | Home | Shortcut |
 | --- | --- | --- | --- |
@@ -39,6 +39,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `draw.shape` | Draw frame or line | Keys |  |
 | `draw.table` | Table on the page... | Keys |  |
 | `draw.text` | Add text | Draw | Shift+T |
+| `draw.text_circuit` | Circuit from text... | Keys |  |
 | `draw.text_settings` | Text settings... | Text right-click menu |  |
 | `draw.tidy` | Tidy routes | Draw |  |
 | `draw.tidy_page` | Tidy page... | Draw › Arrange |  |
@@ -65,11 +66,15 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `wire.mode` | Wiring mode | Draw | Shift+W |
 | `wire.next_pin` | Next connection point | Keys |  |
 | `wire.row` | Connect in a row... | Symbol right-click menu |  |
+| `wire.supply` | Supply at each device... | Symbol right-click menu |  |
 | `wire.swap_ends` | Swap connections | Symbol right-click menu |  |
+| `wire.terminals` | Terminals in wires... | Symbol right-click menu |  |
+| `edit.across_coil` | Part across the coil... | Symbol right-click menu |  |
 | `edit.arrange` | Line up selection | Draw › Arrange |  |
 | `edit.circuit_left` | Circuit to the left | Symbol right-click menu |  |
 | `edit.circuit_right` | Circuit to the right | Symbol right-click menu |  |
 | `edit.contact` | Another contact... | Symbol right-click menu |  |
+| `edit.contacts_order` | Contacts in reading order | Another contact window |  |
 | `edit.copies` | Copies in a row... | Keys |  |
 | `edit.copy` | Copy | Edit | Ctrl+C |
 | `edit.copy_picture` | Copy page as picture | File › Export |  |
@@ -79,6 +84,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `edit.escape` | Cancel | Keys | Esc |
 | `edit.find_replace` | Find and replace... | Edit | Ctrl+F |
 | `edit.flip_contact` | Make or break contact | Symbol right-click menu |  |
+| `edit.interlock` | Interlock two coils | Symbol right-click menu |  |
 | `edit.location_frame` | Location frames... | Symbol right-click menu |  |
 | `edit.make_room` | Make room... | Keys |  |
 | `edit.numbering_centre` | Numbering... | Edit |  |
@@ -96,6 +102,8 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `edit.series` | Contact in series... | Symbol right-click menu |  |
 | `edit.shared_properties` | Properties of the selection | Edit |  |
 | `edit.snap_to_grid` | Snap to grid | Draw |  |
+| `edit.step_back` | One place up in its line | Symbol right-click menu |  |
+| `edit.step_on` | One place down in its line | Symbol right-click menu |  |
 | `edit.swap_symbol` | Swap symbol... | Draw › Arrange |  |
 | `edit.take_out` | Take out, join wires | Symbol right-click menu |  |
 | `edit.undo` | Undo | Edit | Ctrl+Z |
@@ -259,6 +267,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `macro.browser` | Macros | File |  |
 | `macro.export_pack` | Export macro pack | Macros window |  |
 | `macro.import` | Import macros | Macros window |  |
+| `page.copy_group` | Copy a group of pages... | Page table window |  |
 | `page.delete` | Delete page | Pages list |  |
 | `page.duplicate` | Duplicate page | Pages list |  |
 | `page.function_row` | Function row on the page | Pages list |  |
