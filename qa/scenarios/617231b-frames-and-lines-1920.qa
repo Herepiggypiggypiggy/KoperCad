@@ -1,0 +1,14 @@
+@title Frames and lines: the window with kind, line and colour (1920x1080)
+@area Schematic
+@sizes 1920x1080
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text "frame"
+wait 8
+key Enter
+wait 15
+expect "Frames and lines"
+shot 01-window
+check_layout
