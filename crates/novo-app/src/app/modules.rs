@@ -58,6 +58,7 @@ mod filter_plant;
 mod find_replace;
 mod flags;
 mod floor_plan;
+mod function_row;
 mod handover;
 mod heat;
 mod hoist_3d;

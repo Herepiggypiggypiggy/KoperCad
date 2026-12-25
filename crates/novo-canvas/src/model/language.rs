@@ -158,6 +158,11 @@ pub fn drawing_texts(project: &Project) -> Vec<String> {
     };
     for page in project.pages_in_order() {
         add(page.title.trim());
+        if super::function_row_on(page) {
+            for (_, device) in super::function_circuits(project, page.id) {
+                add((project.device(device)).map_or("", |d| d.description.trim()));
+            }
+        }
         for id in project.page_contents(page.id).symbols {
             let device = project.symbol(id).and_then(|s| s.device());
             if let Some(device) = device.filter(|&d| super::description_wanted(project, d))
