@@ -20,7 +20,9 @@ use crate::geometry::{
     self, EPS, Target, arc_position, endpoint_direction, locate_on_polyline, route, simplify,
     wire_points, wires_through,
 };
-use crate::naming::{Numbering, child_pin_names, complete_tag, new_device_tag, page_structure};
+use crate::naming::{
+    Numbering, child_pin_names, complete_tag, new_device_tag, new_device_tag_at, page_structure,
+};
 use crate::overlap::{Refusal, plan_route, route_refusal};
 
 mod connect;
