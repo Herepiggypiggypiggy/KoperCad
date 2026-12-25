@@ -16,6 +16,7 @@ mod commissioning;
 mod cost;
 mod energy;
 mod example;
+mod faults;
 mod io;
 mod logic;
 mod machine;
@@ -73,6 +74,8 @@ pub(in crate::app) struct SiteBuilder {
     pub ratings: novo_site::report::Ratings,
     /// The open 3D walk.
     pub walk: Option<walk::Walk>,
+    /// The failure the "What if" page shows.
+    pub fault: Option<novo_site::report::faults::Fault>,
     /// Link kinds left off the plan.
     pub hidden: std::collections::BTreeSet<novo_site::model::LinkKind>,
     /// The open tab of the site report window.
@@ -111,6 +114,7 @@ impl SiteBuilder {
             tour: None,
             ratings: logic::ratings(set),
             walk: None,
+            fault: None,
             hidden: Default::default(),
             report: None,
             shift_h: 8.0,

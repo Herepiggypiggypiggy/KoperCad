@@ -8,6 +8,7 @@ pub mod causes;
 pub mod commissioning;
 pub mod cost;
 pub mod energy;
+pub mod faults;
 pub mod io;
 pub mod load;
 pub mod sld;
