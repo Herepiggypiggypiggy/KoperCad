@@ -58,17 +58,20 @@ pub enum ShapeKind {
     Table,
     /// A QR code of the words of the text (see [`crate::qr`]).
     Qr,
+    /// A dimension: the distance between two points, with its number (see [`crate::dimension`]).
+    Dimension,
 }
 
 impl ShapeKind {
     /// The kinds that are drawn with two clicks; a picture needs a file, a table its cells.
-    pub const ALL: [ShapeKind; 6] = [
+    pub const ALL: [ShapeKind; 7] = [
         Self::Frame,
         Self::Line,
         Self::Arrow,
         Self::Ellipse,
         Self::Cloud,
         Self::Qr,
+        Self::Dimension,
     ];
 
     pub fn label(self) -> &'static str {
@@ -81,6 +84,7 @@ impl ShapeKind {
             Self::Picture => "Picture",
             Self::Table => "Table",
             Self::Qr => "QR code",
+            Self::Dimension => "Dimension",
         }
     }
 
@@ -138,6 +142,9 @@ pub struct PageShape {
     /// The first row of a table holds the names of its columns.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub header: bool,
+    /// How a [`ShapeKind::Dimension`] measures.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub measure: Option<crate::dimension::Measure>,
 }
 
 /// The width of one arc of a cloud, in mm. A side gets a whole number of arcs near it.
@@ -193,6 +200,7 @@ impl PageShape {
             width_mm: default_width(),
             color: None,
             header: false,
+            measure: None,
         }
     }
 
@@ -200,7 +208,10 @@ impl PageShape {
     pub fn parse(text: &str) -> Option<Self> {
         let shape: PageShape = toml::from_str(text).ok()?;
         let numbers = [shape.to[0], shape.to[1], shape.width_mm];
-        (numbers.iter().all(|n| n.is_finite() && n.abs() < 1e5) && shape.width_mm > 0.0)
+        let measured = shape.measure.is_none_or(|m| {
+            m.away_mm.is_finite() && m.away_mm.abs() < 1e5 && m.scale > 0.0 && m.scale < 1e6
+        });
+        (numbers.iter().all(|n| n.is_finite() && n.abs() < 1e5) && shape.width_mm > 0.0 && measured)
             .then_some(shape)
     }
 
@@ -211,6 +222,9 @@ impl PageShape {
     /// Too small to be meant.
     pub fn is_tiny(&self) -> bool {
         let [x, y] = self.to;
+        if self.kind == ShapeKind::Dimension {
+            return self.dimension().paper_mm < LEAST_MM;
+        }
         if self.kind.encloses() {
             x.abs() < LEAST_MM || y.abs() < LEAST_MM
         } else {
@@ -234,6 +248,7 @@ impl PageShape {
                 Caption::Corner([x.min(0.0) + 1.5, y.min(0.0) + 1.5])
             }
             ShapeKind::Line | ShapeKind::Arrow => Caption::Above([x / 2.0, y / 2.0 - 1.0]),
+            ShapeKind::Dimension => Caption::Above(self.dimension().words_at),
             ShapeKind::Ellipse => Caption::Middle([x / 2.0, y / 2.0]),
             ShapeKind::Picture | ShapeKind::Qr => Caption::Below([x / 2.0, y.max(0.0) + 1.0]),
         }
@@ -248,6 +263,7 @@ impl PageShape {
             }
             ShapeKind::Cloud => cloud([x.min(0.0), y.min(0.0)], [x.max(0.0), y.max(0.0)]),
             ShapeKind::Line | ShapeKind::Arrow => vec![[0.0, 0.0], [x, y]],
+            ShapeKind::Dimension => self.dimension().line.to_vec(),
             ShapeKind::Ellipse => {
                 const STEPS: usize = 64;
                 (0..=STEPS)
@@ -266,6 +282,9 @@ impl PageShape {
     pub fn strokes(&self) -> Vec<Vec<[f64; 2]>> {
         if matches!(self.kind, ShapeKind::Picture | ShapeKind::Table) {
             return Vec::new();
+        }
+        if self.kind == ShapeKind::Dimension {
+            return self.dimension().strokes();
         }
         let mut out = dashes(&self.outline(), self.style.pattern());
         if self.kind == ShapeKind::Arrow {

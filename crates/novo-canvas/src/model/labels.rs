@@ -317,6 +317,37 @@ fn caption_of(shape: &PageShape, turned: novo_core::Rotation) -> Caption {
     .caption()
 }
 
+/// A dimension: its lines and the number with the typed words after it. It is worked out as it lies
+/// on the page, so the number reads upright after a turn.
+fn draw_dimension(
+    item: &mut Item,
+    shape: &PageShape,
+    (words, height): (String, f32),
+    turned: novo_core::Rotation,
+    pos: novo_core::Point,
+    stroke: Stroke,
+) {
+    use novo_core::Rotation::{R90, R270};
+    let to = turned.apply(novo_core::Point::new(shape.to[0], shape.to[1]));
+    let quarter = matches!(turned, R90 | R270);
+    let dimension = shape.turned_to([to.x, to.y], quarter).dimension();
+    let place = |[x, y]: [f64; 2]| vec(pos + novo_core::Point::new(x, y));
+    for line in dimension.strokes() {
+        item.primitives.push(Primitive::stroked(
+            Shape::polyline(line.into_iter().map(place), false),
+            stroke,
+        ));
+    }
+    #[allow(clippy::cast_possible_truncation)]
+    let turn = dimension.turn as f32;
+    item.labels.push(
+        Label::new(place(dimension.words_at), dimension.said(&words), height)
+            .anchored(Anchor::BottomCenter)
+            .rotated(turn)
+            .colored(stroke.color),
+    );
+}
+
 impl PageScene {
     /// The label a pick hit, with what it belongs to and what kind of text
     /// it is, so a double click can rename a tag, a wire number or a free
@@ -587,6 +618,19 @@ impl PageScene {
             }
             if qr {
                 self.draw_qr(&mut item, &shown, &shape, &place);
+                self.put(id.into(), item);
+                return;
+            }
+            if shape.kind == ShapeKind::Dimension {
+                let words = (shown, text.height_mm as f32);
+                draw_dimension(
+                    &mut item,
+                    &shape,
+                    words,
+                    text.placement.rotation,
+                    pos,
+                    stroke,
+                );
                 self.put(id.into(), item);
                 return;
             }

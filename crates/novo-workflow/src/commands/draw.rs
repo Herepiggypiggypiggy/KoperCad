@@ -268,12 +268,13 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
                     "circle",
                     "outline",
                     "qr code",
+                    "dimension",
                 ],
                 Needs::Page,
             ),
             &["shape", "frame"],
         ),
-        &["frame", "line", "arrow", "ellipse", "qr"],
+        &["frame", "line", "arrow", "ellipse", "qr", "dimension"],
     ),
     // Cables that exist: the Cables drawer (Ctrl+4) shows the one they act on.
     verb(
