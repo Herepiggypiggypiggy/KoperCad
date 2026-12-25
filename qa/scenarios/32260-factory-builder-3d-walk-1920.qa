@@ -10,9 +10,13 @@ click_text Site
 wait 5
 click_text "Factory builder"
 wait 30
-click_text "Start from a template"
-wait 5
+shot menu
+scroll 500 500 -4000
+wait 10
+shot lower
 click_text "Water treatment works"
+wait 30
+click_text "Use this"
 wait 30
 click_text "3D walk"
 wait 60
