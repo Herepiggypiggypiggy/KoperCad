@@ -2927,10 +2927,13 @@ fn a_contact_table_blocked_below_stays_against_its_device() {
         .map(Label::bounds)
         .fold(crate::Aabb::EMPTY, |b, l| b.union(&l));
     assert_ne!(moved_box.min, home_box.min, "the table moved off the wire");
-    // The coil sits at (100, 100), pins at y 95 and 105: the table's right edge is at the symbol's
-    // left side and its top at the symbol's bottom, within a few millimetres.
+    // The coil sits at (100, 100), pins at y 95 and 105: the table is beside the symbol, on either
+    // side, with its top at the symbol's bottom, within a few millimetres.
+    let beside = (moved_box.max.x - 100.0)
+        .abs()
+        .min((moved_box.min.x - 100.0).abs());
     assert!(
-        (moved_box.max.x - 100.0).abs() < 8.0 && (moved_box.min.y - 105.0).abs() < 8.0,
+        beside < 8.0 && (moved_box.min.y - 105.0).abs() < 8.0,
         "table at {moved_box:?} is not against the symbol"
     );
 }
@@ -3303,4 +3306,70 @@ fn a_part_number_stands_nearer_to_its_own_device() {
         assert!(parts > 0, "at {spacing} mm the page shows no part numbers");
         assert_eq!(ps.parts_astray(), [], "at {spacing} mm");
     }
+}
+
+/// A contact table of three contacts under the coil `k1`.
+fn mirror(k1: SymbolId) -> SymbolNote {
+    let row = |pins| NoteRow::new(NoteGlyph::NormallyOpen, pins, "1.2");
+    SymbolNote {
+        symbol: k1,
+        lines: Vec::new(),
+        warning: false,
+        anchor: NoteAnchor::Below,
+        rows: vec![row("1-2"), row("3-4"), row("5-6")],
+        density: NoteDensity::Full,
+        fade: NoteFade::Clear,
+    }
+}
+
+/// The lines and texts the contact table of `k1` added to its item.
+fn table_boxes(ps: &PageScene, k1: SymbolId) -> Vec<crate::Aabb> {
+    let slot = &ps.note_slots[&k1];
+    let item = ps.scene().get(item_id(k1)).unwrap();
+    item.primitives[slot.primitives..]
+        .iter()
+        .map(|p| p.shape.bounds())
+        .collect()
+}
+
+#[test]
+fn a_contact_table_keeps_off_the_way_of_an_open_coil_pin() {
+    let (doc, page, k1, _s1, _w) = doc();
+    let mut ps = PageScene::new(doc.project(), page, &PlaceholderArt);
+    ps.set_notes(doc.project(), [mirror(k1)], &PlaceholderArt);
+    // Where the wire of the open pin A2 will run.
+    let way = crate::Aabb::new(Vec2::new(99.5, 105.5), Vec2::new(100.5, 111.0));
+    assert!(table_boxes(&ps, k1).iter().all(|b| !b.intersects(&way)));
+}
+
+#[test]
+fn a_contact_table_with_no_room_at_full_size_is_drawn_compact_between_the_wires() {
+    let (mut doc, page, k1, _s1, _w) = doc();
+    // Lines across the page every 12 mm: a compact table fits between two, a full one does not.
+    doc.transact("lines", |tx| {
+        let d = tx.add_device(DeviceTag::parse("-X9")?, "Terminal")?;
+        for i in 0..16 {
+            let y = 22.0 + 12.0 * f64::from(i);
+            let mut place = |x: f64| {
+                tx.place_symbol(
+                    page,
+                    "iec/no",
+                    MPlacement::at(Point::new(x, y)),
+                    vec![Pin::new("1", -5.0, 0.0), Pin::new("2", 5.0, 0.0)],
+                    SymbolRole::Device {
+                        device: d,
+                        main: false,
+                    },
+                )
+            };
+            let (left, right) = (place(10.0)?, place(190.0)?);
+            tx.connect(Endpoint::pin(left, 1), Endpoint::pin(right, 0))?;
+        }
+        Ok(())
+    })
+    .unwrap();
+    let mut ps = PageScene::new(doc.project(), page, &PlaceholderArt);
+    ps.set_notes(doc.project(), [mirror(k1)], &PlaceholderArt);
+    let slot = &ps.note_slots[&k1];
+    assert!(!slot.crossed, "the table lies on a wire");
 }
