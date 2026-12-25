@@ -1918,7 +1918,11 @@ fn setpoint_pages(
             .map(|p| p.id);
         let page = match found {
             Some(p) => p,
-            None => tx.add_page(sheet.title.clone())?,
+            None => {
+                let new = tx.add_page(sheet.title.clone())?;
+                tx.update::<novo_core::Page>(new, |p| p.title = "Alarm and trip list".into())?;
+                new
+            }
         };
         for (x, y, text) in &sheet.texts {
             let id = tx.add_text(

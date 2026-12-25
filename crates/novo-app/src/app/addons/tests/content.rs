@@ -1170,13 +1170,13 @@ fn the_setpoint_list_adds_pages_once_and_reports() {
     let dir = tempfile::tempdir().unwrap();
     let mut d = Drive::new(&dir.path().join("untitled"));
     d.frame();
-    d.app.run_generator(
-        "generate.direct_online",
-        &std::collections::BTreeMap::new(),
-        "Start",
-    );
-    d.frame();
     let mut params = std::collections::BTreeMap::new();
+    params.insert("instruments".to_owned(), json!([{"tag": "PT101"}]));
+    d.app
+        .run_generator("generate.plc_instruments", &params, "Instruments");
+    d.frame();
+    assert!(d.app.backend.document().is_some(), "a project is open");
+    params.clear();
     params.insert(
         "ranges".to_owned(),
         json!([{"tag": "PT101", "low": 0, "high": 10, "unit": "bar"}]),
@@ -1190,7 +1190,10 @@ fn the_setpoint_list_adds_pages_once_and_reports() {
             .run_generator("generate.plc_setpoints", &params, "Setpoints");
         d.frame();
     };
+    let count_before = d.app.backend.document().unwrap().project().pages().count();
     run(&mut d);
+    let pages = d.app.backend.document().unwrap().project().pages().count();
+    assert_eq!(pages, count_before + 1);
     let report = d.app.wb.addons.sizing_report.clone().unwrap_or_default();
     assert!(report.contains("1 setpoints: 0 wrong"), "{report}");
     let count = |d: &Drive| {
@@ -1202,4 +1205,10 @@ fn the_setpoint_list_adds_pages_once_and_reports() {
     let first = count(&d);
     run(&mut d);
     assert_eq!(count(&d), first, "a second run replaces the list");
+    let doc = d.app.backend.document().unwrap();
+    assert!(
+        doc.project()
+            .pages()
+            .any(|p| p.name == "Setpoint list 1" && p.title == "Alarm and trip list")
+    );
 }

@@ -1,0 +1,43 @@
+@title (1920x1080) PLC kit alarm and trip list: setpoints become list pages with raw values and the window names what to look at
+@area Add-ons
+@sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/plc-kit-0.4.0.kcaddon
+key ctrl+k
+wait 6
+text Alarm and trip list
+wait 8
+key Enter
+wait 10
+click_text "Paste rows"
+wait 4
+shot first-paste
+click 1700 241
+text PT101;0;10;bar;ma;0.5
+wait 2
+click_text "Add pasted rows"
+wait 4
+shot first-added
+click 1522 533
+wait 4
+click 1700 574
+text PT101;L;2;0.1;2;no
+key Enter
+text PT101;HH;9;0.1;0;yes
+wait 2
+shot second-paste
+click 1549 616
+wait 4
+click_text "Make the list"
+wait 20
+expect "setpoints"
+shot report
+key Escape
+wait 6
+key PageUp
+wait 6
+key PageUp
+wait 6
+shot first-page
