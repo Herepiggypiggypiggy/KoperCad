@@ -275,6 +275,9 @@ impl ShapeInHand {
         if let Some(picture) = &self.picture {
             shape.keep_aspect(picture.aspect);
         }
+        if shape.kind == novo_symbols::page_shape::ShapeKind::Qr {
+            shape.keep_aspect(1.0);
+        }
         shape
     }
 }
@@ -477,6 +480,8 @@ pub struct Editor {
     pub text_look: TextLook,
     /// Where the click of the text tool was, until the view takes it.
     text_request: Option<Point>,
+    /// The QR code that was drawn last, until the app asked for its words.
+    wants_words: Option<novo_core::TextId>,
     notice: Option<String>,
     /// The two potentials behind a refused wire, for the fixes the view offers.
     clash: Option<crate::clash::PotentialClash>,

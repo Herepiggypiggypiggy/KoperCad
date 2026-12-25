@@ -1,0 +1,24 @@
+@title QR code: drawn on the page, then its words (1366x768)
+@area Schematic
+@sizes 1366x768
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text "frame qr"
+wait 8
+key Enter
+wait 15
+expect "QR code"
+click_sheet 200 80
+wait 4
+click_sheet 260 140
+wait 8
+expect "Selected"
+shot 01-empty
+check_layout
+text "https://example.org/manual"
+key Enter
+wait 8
+shot 02-code
+check_layout

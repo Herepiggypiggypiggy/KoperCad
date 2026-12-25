@@ -108,7 +108,7 @@ CommandInfo { id: "draw.repeat", label: "Repeat on other pages...", group: "Draw
 CommandInfo { id: "wire.cut", label: "Cut wire into two links", group: "Draw", keywords: ["long wire", "interruption", "off page", "split wire"], verbs: ["cut wire"], arguments: [], needs: Selection }
 CommandInfo { id: "wire.join", label: "Join links into one wire", group: "Draw", keywords: ["interruption", "merge", "undo cut"], verbs: ["join links"], arguments: [], needs: Selection }
 CommandInfo { id: "draw.table", label: "Table on the page...", group: "Draw", keywords: ["grid", "cells", "from excel", "paste cells", "motor list"], verbs: ["draw table"], arguments: [], needs: Page }
-CommandInfo { id: "draw.shape", label: "Draw frame or line", group: "Draw", keywords: ["rectangle", "box", "border", "arrow", "ellipse", "circle", "outline"], verbs: ["shape", "frame"], arguments: ["frame", "line", "arrow", "ellipse"], needs: Page }
+CommandInfo { id: "draw.shape", label: "Draw frame or line", group: "Draw", keywords: ["rectangle", "box", "border", "arrow", "ellipse", "circle", "outline", "qr code"], verbs: ["shape", "frame"], arguments: ["frame", "line", "arrow", "ellipse", "qr"], needs: Page }
 CommandInfo { id: "cable.rename", label: "Rename cable", group: "Draw", keywords: ["cable tag", "-W1"], verbs: ["rename cable"], arguments: [], needs: Project }
 CommandInfo { id: "cable.delete", label: "Delete cable", group: "Draw", keywords: ["remove cable", "cores"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "cable.retype", label: "Change cable type", group: "Draw", keywords: ["cores", "4G1.5", "shielded", "section"], verbs: ["cable type"], arguments: [], needs: Project }

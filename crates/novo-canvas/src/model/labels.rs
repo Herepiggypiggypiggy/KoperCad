@@ -452,6 +452,68 @@ impl PageScene {
         }
     }
 
+    /// A QR code, black on white on any background. Without words, or with too many, a frame on the
+    /// screen says so and nothing goes on paper.
+    fn draw_qr(
+        &self,
+        item: &mut Item,
+        words: &str,
+        shape: &PageShape,
+        place: &dyn Fn([f64; 2]) -> Vec2,
+    ) {
+        use novo_symbols::qr::{QUIET, Qr};
+        let [x, y] = shape.to;
+        let side = x.abs().min(y.abs());
+        // The top left corner, whichever way the shape was drawn.
+        let from = [x.min(0.0), y.min(0.0)];
+        let rect = |x: f64, y: f64, w: f64, h: f64| {
+            let (a, b) = (
+                place([from[0] + x, from[1] + y]),
+                place([from[0] + x + w, from[1] + y + h]),
+            );
+            Shape::rect(a.min(b), a.max(b))
+        };
+        let Some(code) = Qr::new(words) else {
+            if !self.style.paper {
+                let ink = self.style.note_warning_color;
+                let line = Stroke::world(0.25, ink);
+                item.primitives
+                    .push(Primitive::stroked(rect(0.0, 0.0, side, side), line));
+                let said = if words.is_empty() {
+                    "QR code without words"
+                } else {
+                    "Too long for a QR code"
+                };
+                item.labels.push(
+                    Label::new(place([from[0], from[1] + side + 1.0]), said, 2.5)
+                        .anchored(Anchor::TopLeft)
+                        .colored(ink),
+                );
+            }
+            return;
+        };
+        let (white, black) = (Color::rgb(255, 255, 255), Color::rgb(0, 0, 0));
+        #[allow(clippy::cast_precision_loss)]
+        let (one, edge) = {
+            let one = side / (code.size + 2 * QUIET) as f64;
+            (one, one * QUIET as f64)
+        };
+        item.primitives
+            .push(Primitive::filled(rect(0.0, 0.0, side, side), white));
+        for (row, column, length) in code.runs() {
+            #[allow(clippy::cast_precision_loss)]
+            let (row, column, length) = (row as f64, column as f64, length as f64);
+            // A hair taller, or a light line shows between the rows.
+            let at = rect(
+                edge + column * one,
+                edge + row * one,
+                length * one,
+                one * 1.02,
+            );
+            item.primitives.push(Primitive::filled(at, black));
+        }
+    }
+
     pub(super) fn sync_text(&mut self, project: &Project, id: TextId) {
         let Some(text) = project.text(id).filter(|t| t.page == self.page) else {
             self.text_hosts.remove(&id);
@@ -471,12 +533,15 @@ impl PageScene {
         };
         let shape = page_shape(text);
         let table = (shape.as_ref()).is_some_and(|s| s.kind == ShapeKind::Table);
+        let qr = (shape.as_ref()).is_some_and(|s| s.kind == ShapeKind::Qr);
         // A label whose source is missing (an unnumbered wire) shows nothing
         // and has nothing to pick.
         let typed = project.text_string(id).unwrap_or_default();
         let shown = match text.content {
             // The words of a table are its cells: each is a text of its own.
             _ if table => typed,
+            // One address, whatever the language.
+            _ if qr => typed,
             TextContent::Literal { .. } | TextContent::Property { .. } => {
                 language::shown(self.language.as_ref(), &typed, "\n")
             }
@@ -517,6 +582,11 @@ impl PageScene {
             let stroke = Stroke::world(shape.width_mm as f32, ink);
             if table {
                 self.draw_table(project, &mut item, &shown, &shape, text, stroke, &place);
+                self.put(id.into(), item);
+                return;
+            }
+            if qr {
+                self.draw_qr(&mut item, &shown, &shape, &place);
                 self.put(id.into(), item);
                 return;
             }

@@ -388,3 +388,50 @@ fn a_text_for_the_screen_only_is_not_on_paper() {
     assert_eq!(shown(false), [true, true]);
     assert_eq!(shown(true), [false, true]);
 }
+
+#[test]
+fn a_qr_code_is_drawn_square_and_an_empty_one_is_not_on_paper() {
+    use novo_core::{TextContent, TextPlacement, Value};
+    use novo_symbols::page_shape::{PageShape, SHAPE_KEY, ShapeKind};
+    let mut doc = Document::default();
+    let ((page, codes), _) = doc
+        .transact("draw", |tx| {
+            let page = tx.add_page("1")?;
+            let mut codes = Vec::new();
+            for (words, x) in [("https://example.org/a1", 100.0), ("", 200.0)] {
+                let at = TextPlacement {
+                    offset: Point::new(x, 100.0),
+                    ..TextPlacement::default()
+                };
+                let id =
+                    tx.add_text(page, TextContent::Literal { text: words.into() }, at, None)?;
+                tx.update::<novo_core::Text>(id, |t| {
+                    // Drawn up and to the left.
+                    let shape = PageShape::new(ShapeKind::Qr, [-30.0, -30.0]);
+                    t.properties
+                        .insert(SHAPE_KEY.into(), Value::Text(shape.to_text()));
+                })?;
+                codes.push(id);
+            }
+            Ok((page, codes))
+        })
+        .unwrap();
+    let mut scene = PageScene::new(doc.project(), page, &PlaceholderArt);
+    let key = |n: usize| super::item_id(codes[n]);
+    let full = scene.scene().get(key(0)).unwrap();
+    assert!(full.primitives.len() > 100 && full.labels.is_empty());
+    let area = full.primitives[0].shape.bounds();
+    assert_eq!((area.min.x, area.max.y), (70.0, 100.0));
+    assert!(full.primitives[1..].iter().all(|p| {
+        let b = p.shape.bounds();
+        b.min.x > 73.0 && b.max.x < 97.0
+    }));
+    assert_eq!(scene.scene().get(key(1)).unwrap().labels.len(), 1);
+    let style = ModelStyle {
+        paper: true,
+        ..ModelStyle::default()
+    };
+    scene.set_style(style, doc.project(), &PlaceholderArt);
+    let empty = scene.scene().get(key(1)).map_or(0, |i| i.primitives.len());
+    assert_eq!(empty, 0);
+}
