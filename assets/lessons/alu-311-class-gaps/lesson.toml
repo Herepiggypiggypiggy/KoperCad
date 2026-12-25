@@ -48,7 +48,7 @@ Het EMC-paneel opent naast de plaat en tekent elke draad in de kleur van zijn kl
 how = ["Click {ui:cabinet.emc} in the bar of the Cabinet."]
 how_nl = ["Klik op {ui:cabinet.emc} in de balk van de kast."]
 point = { ui = "cabinet.emc" }
-expect = { any = [ { clicked = "cabinet.emc" }, { command = "cabinet.emc" } ] }
+expect = { showing = "cabinet.emc" }
 solve = [ { command = "cabinet.emc" } ]
 
 [[step]]

@@ -47,6 +47,9 @@ pub(super) struct DeviceInfo {
     /// For a plug or socket: the tag of its other half (`plug.mate`),
     /// empty when none is named. `None` for any other device.
     pub mate: Option<String>,
+    /// For a PLC card: whether it is marked as a safety card (`plc.safe`). `None` for any
+    /// other device.
+    pub safe: Option<bool>,
     /// For a timer with an on-delay contact: what it does with it. `None` for any other device.
     pub timer_mode: Option<novo_sim::TimerMode>,
     /// The calculation inputs ([`DEVICE_INPUTS`]) as the checks read them:
@@ -479,6 +482,8 @@ enum InspectorAction {
     SetTimerMode(novo_sim::TimerMode),
     /// The tag of a plug's other half; empty clears it.
     SetMate(String),
+    /// A PLC card marked, or unmarked, as a safety card.
+    SetSafe(bool),
     /// The reset arrow of an overridden property: back to the part's value.
     ResetProperty(String),
     Pin(bool),
@@ -640,6 +645,7 @@ pub(super) fn device_info(
             Some(Value::Text(t)) => t.clone(),
             _ => String::new(),
         }),
+        safe: (d.kind == DeviceKind::Plc).then(|| novo_plc::card::is_safe(project, d)),
         calc_inputs,
         protective: project
             .symbols()
@@ -931,6 +937,7 @@ impl NovoApp {
                 InspectorAction::SetDelay(seconds) => self.set_delay(device, seconds),
                 InspectorAction::SetTimerMode(mode) => self.set_timer_mode(device, mode),
                 InspectorAction::SetMate(tag) => self.set_mate(device, &tag),
+                InspectorAction::SetSafe(on) => self.set_safety_card(device, on),
                 InspectorAction::ResetProperty(key) => self.reset_property(device, &key),
                 InspectorAction::Pin(on) => self.wb.inspector.pinned = on,
                 InspectorAction::Close => {
@@ -1270,6 +1277,25 @@ to see where it is drawn, its part and its properties.",
         }
     }
 
+    /// Marks a PLC card as a safety card, or takes the mark off, as one undo step.
+    pub(super) fn set_safety_card(&mut self, device: DeviceId, on: bool) {
+        let Some(doc) = self.backend.document_mut() else {
+            return;
+        };
+        let Some(old) = doc.project().device(device) else {
+            return;
+        };
+        let label = format!("Mark {} as a safety card", old.tag);
+        // Stored either way, so a card whose part is a safety module can be unmarked.
+        let value = Some(Value::Bool(on));
+        match doc.transact(label, |tx| {
+            tx.set_property(device, novo_plc::card::SAFE, value)
+        }) {
+            Ok(((), changes)) => self.changed_outside_canvas(&changes),
+            Err(e) => self.refuse(Level::Error, format!("Could not change it: {e}")),
+        }
+    }
+
     /// Sets a device's description, as one undo step.
     pub(super) fn describe(&mut self, device: DeviceId, text: String) {
         let Some(doc) = self.backend.document_mut() else {
@@ -1498,6 +1524,16 @@ fn behaviour_fields(
         });
         if committed(ui, &mate) && Some(state.mate.trim()) != info.mate.as_deref() {
             actions.push(InspectorAction::SetMate(state.mate.clone()));
+        }
+    }
+    if let Some(mut safe) = info.safe {
+        ui.add_space(6.0);
+        if ui
+            .checkbox(&mut safe, "Safety card")
+            .on_hover_text("Its channels are marked as safety channels in the I/O list.")
+            .changed()
+        {
+            actions.push(InspectorAction::SetSafe(safe));
         }
     }
 }
@@ -2335,6 +2371,7 @@ mod tests {
             delay: None,
             timer_mode: None,
             mate: None,
+            safe: None,
             calc_inputs: DEVICE_INPUTS
                 .iter()
                 .map(|_| (String::new(), false))
@@ -2403,6 +2440,7 @@ mod tests {
             delay: None,
             timer_mode: None,
             mate: None,
+            safe: None,
             calc_inputs: DEVICE_INPUTS
                 .iter()
                 .map(|_| (String::new(), false))
