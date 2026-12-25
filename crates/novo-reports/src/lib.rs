@@ -103,6 +103,7 @@ pub mod lineup_docs;
 pub mod pump_docs;
 pub mod snapshot;
 pub mod spare;
+pub mod spare_parts;
 pub mod weight;
 pub use lengths::RunPath;
 pub mod assembly_doc;
@@ -211,6 +212,7 @@ pub fn standard_reports() -> Vec<Box<dyn Report>> {
         Box::new(entry_schedule::EntrySchedule),
         Box::new(spare::SpareCapacity),
         Box::new(build_progress::BuildProgress),
+        Box::new(spare_parts::SpareParts),
     ]
 }
 
