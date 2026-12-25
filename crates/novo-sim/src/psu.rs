@@ -1,0 +1,56 @@
+//! What each DC power supply delivers against what it is rated for.
+
+use novo_core::{Endpoint, Netlist, Project, SymbolId};
+
+use crate::Settled;
+use crate::network::{Analysis, number};
+
+/// One powered supply's output.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct SupplyLoad {
+    pub symbol: SymbolId,
+    /// What the drawn loads take from its positive output, A; `None` when the drawing does not
+    /// state the voltages a current needs.
+    pub current: Option<f64>,
+    /// Its `output_current_a` (or `rated_current_a`), when stated.
+    pub rating: Option<f64>,
+}
+
+impl SupplyLoad {
+    pub fn overloaded(&self) -> bool {
+        self.rating
+            .zip(self.current)
+            .is_some_and(|(r, i)| i > r * 1.000_001)
+    }
+}
+
+/// The supplies whose `L+` carries a potential, with the current that potential delivers.
+pub fn loading(
+    project: &Project,
+    netlist: &Netlist,
+    settled: &Settled,
+    analysis: &Analysis,
+) -> Vec<SupplyLoad> {
+    project
+        .symbols()
+        .filter(|s| s.symbol.0.contains("/supplies/power_supply"))
+        .filter_map(|s| {
+            let pin = s.pins.iter().position(|p| p.name == "L+")?;
+            let potential = settled
+                .solution
+                .of(netlist, Endpoint::pin(s.id, pin as u16))
+                .potential()?;
+            let current = analysis
+                .supplies
+                .iter()
+                .find(|f| f.potential == potential)
+                .map(|f| f.current);
+            Some(SupplyLoad {
+                symbol: s.id,
+                current,
+                rating: number(project, s, &["output_current_a", "rated_current_a"])
+                    .filter(|r| *r > 0.0),
+            })
+        })
+        .collect()
+}

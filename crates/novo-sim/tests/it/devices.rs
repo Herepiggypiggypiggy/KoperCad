@@ -205,3 +205,63 @@ fn a_lamp_takes_its_colour_from_its_symbol() {
     );
     assert_eq!(colour("iec/signalling/lamp"), None);
 }
+
+#[test]
+fn a_soft_starter_is_powered_by_two_phases_and_ramps_to_mains() {
+    use novo_sim::softstart::{SoftStart, powered};
+    let pins = ["1L1", "3L2", "5L3"];
+    let on = |feeds: &[(&str, PotentialKind)]| {
+        let doc = run("iec/drives/soft_starter", &pins, feeds);
+        let project = doc.doc.project();
+        let netlist = project.netlist();
+        let none = BTreeSet::new();
+        let settled = settle(project, &netlist, &PoleState::all_open(), &none, &none);
+        powered(project, &netlist, &settled) == [doc.load]
+    };
+    assert!(on(&[("L1", Line), ("L2", Line), ("L3", Line)]));
+    assert!(!on(&[("L1", Line)]));
+
+    let s = SoftStart {
+        ramp_s: 4.0,
+        start: 0.5,
+    };
+    assert_eq!(s.voltage(0.0), 0.5);
+    assert_eq!(s.voltage(2.0), 0.75);
+    assert_eq!(s.voltage(9.0), 1.0);
+}
+
+#[test]
+fn a_dc_supply_says_what_its_loads_take() {
+    let mut doc = Document::default();
+    let (psu, _) = doc
+        .transact("Draw", |tx| {
+            let page = tx.add_page("1")?;
+            let psu = put(tx, page, "iec/supplies/power_supply_dc", 0.0, &["L+", "L-"]);
+            let lamp = put(tx, page, "iec/signalling/lamp", 40.0, &["X1", "X2"]);
+            for (i, (name, kind)) in [("+24V", DcPositive), ("0V", DcNegative)]
+                .iter()
+                .enumerate()
+            {
+                let (p, _) = tx.ensure_potential(novo_core::PotentialSpec {
+                    name: (*name).into(),
+                    kind: *kind,
+                    voltage: Some(if i == 0 { 24.0 } else { 0.0 }),
+                })?;
+                let f = feed(tx, page, 80.0 + i as f64 * 8.0, p);
+                tx.connect(Endpoint::pin(f, 1), Endpoint::pin(psu, i as u16))?;
+                tx.connect(Endpoint::pin(psu, i as u16), Endpoint::pin(lamp, i as u16))?;
+            }
+            Ok(psu)
+        })
+        .unwrap();
+    let project = doc.project();
+    let netlist = project.netlist();
+    let none = BTreeSet::new();
+    let poles = PoleState::all_open();
+    let settled = settle(project, &netlist, &poles, &none, &none);
+    let analysis = novo_sim::network::analyse(project, &netlist, &poles);
+    let loads = novo_sim::psu::loading(project, &netlist, &settled, &analysis);
+    assert_eq!(loads.len(), 1);
+    assert_eq!(loads[0].symbol, psu);
+    assert!(loads[0].current.is_some_and(|i| i > 0.0), "{loads:?}");
+}
