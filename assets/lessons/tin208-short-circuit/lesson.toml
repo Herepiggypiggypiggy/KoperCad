@@ -101,6 +101,7 @@ manual = "a picked wire has no check: the wire panel has no anchor yet"
 
 [[step]]
 id = "length"
+expect = { wire_field = { at = "-Q10:2", name = "length", equals = 40 } }
 title = "State its length"
 title_nl = "Geef de lengte"
 text = "In the wire's Calculation inputs, type 40 in Length m and press Enter. The fault current at the cable end depends on the length."
@@ -162,6 +163,7 @@ manual = "typed into an Inspector box; no script types into a box"
 
 [[step]]
 id = "long-run"
+expect = { wire_field = { at = "-Q10:2", name = "length", equals = 250 } }
 title = "Make the cable much longer"
 title_nl = "Maak de kabel veel langer"
 text = "Pick wire 10 again, type 250 in Length m and press Enter. The Short-circuit (minimum) row now says the smallest fault at the cable end is 55 A, not 343 A, and the breaker takes 0.15 s, not 0.1 s. The Voltage drop row now fails (8.93 %): the length of the last lesson at work."

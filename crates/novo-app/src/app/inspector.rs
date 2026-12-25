@@ -317,18 +317,10 @@ fn visible_inputs<'a>(
         .collect()
 }
 
-/// The grey text of an empty input row. A typical entry is marked "e.g." so
-/// it is not read as the device's value (audit C-49: "25" beside a 9 A
-/// contactor looked like a stored AC-3 current).
-fn input_hint(key: &str, typical: &str) -> String {
-    if matches!(
-        key,
-        "trip_curve" | "vector_group" | "rcd_type" | "rcd_selective"
-    ) {
-        typical.to_owned()
-    } else {
-        format!("e.g. {typical}")
-    }
+/// The faded text in an empty box. Always "e.g.": a bare `C` or `Dyn11` looked
+/// like a value that was already filled in.
+fn input_hint(typical: &str) -> String {
+    format!("e.g. {typical}")
 }
 
 /// Reads an entry for a calculation input: empty clears it, `trip_curve`
@@ -2140,7 +2132,7 @@ fn calc_inputs_section(ui: &mut egui::Ui, info: &DeviceInfo, actions: &mut Vec<I
                     let field = ui.add(
                         egui::TextEdit::singleline(&mut text)
                             .id(id)
-                            .hint_text(input_hint(key, hint))
+                            .hint_text(input_hint(hint))
                             .desired_width(f32::INFINITY),
                     );
                     if *key == "rated_current_a" {
