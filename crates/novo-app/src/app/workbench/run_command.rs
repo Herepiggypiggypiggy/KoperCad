@@ -95,6 +95,13 @@ impl NovoApp {
                 }
                 self.switch_workspace(Workspace::Cabinet);
             }
+            "view.zoom_selection" => {
+                let selection = self.selection();
+                if let Some(view) = self.canvas.schematic() {
+                    view.canvas
+                        .zoom_to(selection.iter().map(|&id| novo_canvas::model::item_id(id)));
+                }
+            }
             "view.fit_sheet" if self.is_open() => {
                 if self.workspace() == Workspace::View3d {
                     self.view3d.pending = Some(crate::app::view3d::Pending::Fit);

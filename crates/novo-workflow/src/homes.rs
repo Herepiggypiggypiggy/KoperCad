@@ -229,6 +229,7 @@ pub const PANEL_BUTTONS: &[(&str, &[&str])] = &[
             "wire.row",
             "wire.swap_ends",
             "wire.join",
+            "view.zoom_selection",
         ],
     ),
     ("Select the same window", &["edit.pick_only"]),
