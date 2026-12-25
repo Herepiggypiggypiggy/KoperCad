@@ -85,7 +85,7 @@ pub(crate) struct Harm {
 }
 
 impl Harm {
-    fn no_worse_than(&self, other: &Harm) -> bool {
+    pub(crate) fn no_worse_than(&self, other: &Harm) -> bool {
         self.parts_on_parts <= other.parts_on_parts
             && self.off_sheet <= other.off_sheet
             && self.wires_along_wires <= other.wires_along_wires
@@ -168,7 +168,11 @@ pub(crate) fn out_of_line(project: &Project, wire: &Wire) -> Option<(bool, f64)>
 }
 
 /// The circuits of a page with the box each is drawn in, from left to right.
-fn circuits(project: &Project, catalog: &Catalog, page: PageId) -> Vec<(Vec<AnyId>, Box2)> {
+pub(crate) fn circuits(
+    project: &Project,
+    catalog: &Catalog,
+    page: PageId,
+) -> Vec<(Vec<AnyId>, Box2)> {
     let contents = project.page_contents(page);
     let mut left: BTreeSet<AnyId> = contents
         .symbols
@@ -192,7 +196,7 @@ fn circuits(project: &Project, catalog: &Catalog, page: PageId) -> Vec<(Vec<AnyI
 }
 
 /// Whether two boxes stand side by side: they share at least half the height of the lower one.
-fn side_by_side(a: &Box2, b: &Box2) -> bool {
+pub(crate) fn side_by_side(a: &Box2, b: &Box2) -> bool {
     let shared = a.1.y.min(b.1.y) - a.0.y.max(b.0.y);
     let least = (a.1.y - a.0.y).min(b.1.y - b.0.y);
     shared > 0.0 && shared >= least * 0.5

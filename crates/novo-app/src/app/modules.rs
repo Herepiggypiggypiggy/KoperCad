@@ -19,6 +19,7 @@ mod centre;
 mod change_report;
 mod changes;
 mod checks;
+mod circuit_order;
 mod clean_up;
 mod clipboard;
 mod cogs;

@@ -19,6 +19,7 @@
 
 pub mod arrange;
 pub mod catalog;
+pub mod circuit_order;
 pub mod clash;
 pub mod edit;
 pub mod feed_name;
