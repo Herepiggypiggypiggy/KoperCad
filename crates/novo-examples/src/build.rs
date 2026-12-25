@@ -236,6 +236,15 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
             &c.station,
             c.slot,
         )?;
+        for (space, start) in [
+            (novo_plc::Space::Input, c.start_input),
+            (novo_plc::Space::Output, c.start_output),
+        ] {
+            if let Some(start) = start {
+                let key = novo_plc::card::start_key(space);
+                tx.set_property(device, key, Some(novo_core::Value::Int(i64::from(start))))?;
+            }
+        }
         cards.insert(&c.tag, device);
     }
     let first = ex
@@ -456,16 +465,27 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
                     symbol,
                     at,
                     rotation,
+                    signal,
                     ..
-                } => Ref::Symbol(crate::gallery::plc::place_card_channel(
-                    kit.tx,
-                    pages[page.name.as_str()],
-                    cards[card.as_str()],
-                    channel,
-                    symbol,
-                    (at[0], at[1]),
-                    *rotation,
-                )?),
+                } => {
+                    let placed = crate::gallery::plc::place_card_channel(
+                        kit.tx,
+                        pages[page.name.as_str()],
+                        cards[card.as_str()],
+                        channel,
+                        symbol,
+                        (at[0], at[1]),
+                        *rotation,
+                    )?;
+                    if !signal.is_empty() {
+                        kit.tx.set_property(
+                            placed,
+                            novo_plc::card::SIGNAL,
+                            Some(novo_core::Value::from(signal.as_str())),
+                        )?;
+                    }
+                    Ref::Symbol(placed)
+                }
             };
             if !e.id().is_empty() {
                 refs.insert(e.id(), r);
