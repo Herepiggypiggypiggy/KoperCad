@@ -1097,6 +1097,7 @@ fn the_conveyor_line_plan_is_found_in_ctrl_k_and_shows_its_report() {
     );
     let mut ask = std::collections::BTreeMap::new();
     ask.insert("incline_deg".to_owned(), json!(12));
+    ask.insert("lift_height_m".to_owned(), json!(1.5));
     d.app
         .run_generator("generate.conveyor_plan", &ask, "Conveyor line plan");
     d.frame();
@@ -1109,6 +1110,7 @@ fn the_conveyor_line_plan_is_found_in_ctrl_k_and_shows_its_report() {
         .expect("the plan is up");
     assert!(report.contains("1. Belt sizing"), "{report}");
     assert!(report.contains("climbs 12 degrees"), "{report}");
+    assert!(report.contains("6. Lift"), "{report}");
     assert!(report.contains("estimate"));
     assert_eq!(d.app.wb.addons.sizing_title, Some("Conveyor line plan"));
 }

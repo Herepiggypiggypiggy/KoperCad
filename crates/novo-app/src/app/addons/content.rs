@@ -1364,6 +1364,9 @@ Type the answers instead, or create the crane with the Crane kit configurator.",
             scan_s: num("scan_s", 0.1),
             plc_s: num("plc_s", 0.05),
             zones: num("zones", 6.0) as u32,
+            item_kg: num("item_kg", 12.0),
+            lift_height_m: num("lift_height_m", 0.0),
+            turntable_m: num("turntable_m", 0.0),
         };
         match report(&input) {
             Ok(text) => {

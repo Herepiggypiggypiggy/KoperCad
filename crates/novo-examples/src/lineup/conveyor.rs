@@ -17,6 +17,7 @@ pub mod belt;
 pub mod energy;
 pub mod merge;
 pub mod plan;
+pub mod transfer;
 pub mod sorting;
 
 use super::{
