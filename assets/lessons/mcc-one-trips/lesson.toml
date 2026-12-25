@@ -37,8 +37,8 @@ title = "Start the pump"
 title_nl = "Start de pomp"
 text = "Start the feed pump with -S12."
 text_nl = "Start de voedingspomp met -S12."
-how = ["Press and hold the round badge of **-S12**, then let go."]
-how_nl = ["Houd de ronde knop van **-S12** ingedrukt en laat los."]
+how = ["Press and hold the round badge of **-S12**, then let go.", "Do the same with **-S22**."]
+how_nl = ["Houd de ronde knop van **-S12** ingedrukt en laat los.", "Doe hetzelfde met **-S22**."]
 expect = { all = [ { coil_on = "-K1" }, { not = { pole_closed = "-S12" } } ] }
 solve = [ { live_pole = { device = "-S12" } } ]
 hints = ["-S12 is the start button in the first column."]
@@ -103,12 +103,12 @@ hints_nl = ["De uitgevallen schakelaar is -Q1."]
 id = "restart"
 title = "Start it again"
 title_nl = "Start hem opnieuw"
-text = "The reset closed the contact but the seal-in is gone, so the pump still stands. Start it with -S12."
-text_nl = "De reset sloot het contact, maar de houdkring is weg, dus de pomp staat nog stil. Start hem met -S12."
+text = "This card's reset puts the whole simulated plant back at rest, so both motors stand now. On a real machine the fan would have run on. Start the pump with -S12, then the fan with -S22."
+text_nl = "De reset van deze kaart zet de hele gesimuleerde installatie terug in rust, dus beide motoren staan stil. Op een echte machine liep de ventilator door. Start de pomp met -S12 en dan de ventilator met -S22."
 how = ["Press and hold the round badge of **-S12**, then let go."]
 how_nl = ["Houd de ronde knop van **-S12** ingedrukt en laat los."]
-expect = { all = [ { coil_on = "-K1" }, { coil_on = "-K2" }, { not = { pole_closed = "-S12" } } ] }
-solve = [ { page = "4" }, { live_pole = { device = "-S12" } } ]
+expect = { all = [ { coil_on = "-K1" }, { coil_on = "-K2" }, { not = { pole_closed = "-S12" } }, { not = { pole_closed = "-S22" } } ] }
+solve = [ { page = "4" }, { live_pole = { device = "-S12" } }, { live_pole = { device = "-S22" } } ]
 hints = ["Press start again."]
 hints_nl = ["Druk opnieuw op start."]
 
@@ -116,6 +116,6 @@ hints_nl = ["Druk opnieuw op start."]
 id = "done"
 title = "What you can do now"
 title_nl = "Wat je nu kunt"
-text = "You can say which motor a tripped protection breaker stops, find it and bring the feeder back. The fan ran through the whole fault."
-text_nl = "Je weet welke motor een uitgevallen motorbeveiliging stopt, vindt hem en zet het veld weer aan. De ventilator draaide de hele storing door."
+text = "You can say which motor a tripped protection breaker stops, find it and bring the feeder back. The fan ran on while the pump was tripped."
+text_nl = "Je weet welke motor een uitgevallen motorbeveiliging stopt, vindt hem en zet het veld weer aan. De ventilator draaide door terwijl de pomp was uitgevallen."
 pause = true
