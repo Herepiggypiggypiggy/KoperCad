@@ -321,6 +321,9 @@ pub struct CanvasView {
     /// panels that open or resize after the first frame change the canvas
     /// size, and the fit is redone for the new size.
     fit_settle: Option<FitSettle>,
+    /// The restored view (centre, zoom) and the frames left in which a pane
+    /// docking does not pan it; see [`Self::set_view`].
+    restore_settle: Option<(Vec2, f32, u32)>,
     /// The canvas size last frame, so a drawer or panel that opens keeps the
     /// drawing where it is instead of moving it by half the new size.
     last_size: Option<Vec2>,
@@ -546,6 +549,7 @@ impl CanvasView {
             card_room: [0.0; 2],
             card_shift: None,
             fit_settle: None,
+            restore_settle: None,
             last_size: None,
             last_min: egui::Pos2::ZERO,
             last_click: None,
@@ -867,6 +871,20 @@ impl CanvasView {
         }
     }
 
+    /// Whether a restored view is still where it was put, shortly after: the
+    /// saved centre was measured with the panes already docked.
+    fn holds_restored_view(&mut self) -> bool {
+        let Some((center, zoom, frames)) = self.restore_settle.take() else {
+            return false;
+        };
+        let nudge = (self.viewport.center - center).abs().max_element() * zoom;
+        if nudge > 1.0 || self.viewport.zoom != zoom || frames == 0 {
+            return false;
+        }
+        self.restore_settle = Some((center, zoom, frames - 1));
+        true
+    }
+
     /// Redoes the last fit when the canvas changed size since, as long as
     /// the person has not moved the view (`moved`) and only for a while.
     fn settle_fit(&mut self, scene: &Scene, moved: bool) {
@@ -938,7 +956,9 @@ impl CanvasView {
             || held.command
             || self.last_click.is_some_and(|t| now - t < CLICK_STILL_SECS);
         let shifted = rect.min - std::mem::replace(&mut self.last_min, rect.min);
+        let restored = self.holds_restored_view();
         if let Some(old) = self.last_size
+            && !restored
             && old.x > 1.0
             && self.fit_pending.is_none()
             && self.fit_settle.is_none()
@@ -967,6 +987,7 @@ impl CanvasView {
             self.fit_pending = None;
             self.viewport.center = center;
             self.viewport.zoom = zoom.clamp(self.viewport.min_zoom, self.viewport.max_zoom);
+            self.restore_settle = Some((center, self.viewport.zoom, FIT_SETTLE_FRAMES));
         } else if rect.width() > 1.0
             && let Some(kind) = self.fit_pending.take()
         {
@@ -2156,6 +2177,35 @@ mod tests {
         let min_x = view.last_min.x;
         assert!(min_x >= 200.0, "the panel took room on the left");
         assert!((on_screen(&view, min_x) - before).abs() < 0.5);
+    }
+
+    /// A project reopened where it was left: a pane that docks on the frames
+    /// after the view is restored must not move it, or every reopen walks the
+    /// drawing further (product walk PW-C-004).
+    #[test]
+    fn a_pane_docking_after_a_restored_view_leaves_its_centre() {
+        let (ctx, mut view, scene) = setup();
+        view.set_view(Vec2::new(40.0, 10.0), 2.0);
+        frame(&ctx, &mut view, &scene, Vec::new());
+        let input = egui::RawInput {
+            screen_rect: Some(egui::Rect::from_min_size(
+                egui::Pos2::ZERO,
+                egui::vec2(800.0, 600.0),
+            )),
+            ..Default::default()
+        };
+        let mut output = ctx.run_ui(input, |ui| {
+            egui::Panel::right("docked")
+                .exact_size(300.0)
+                .show(ui, |_| {});
+            egui::CentralPanel::default()
+                .frame(egui::Frame::NONE)
+                .show(ui, |ui| {
+                    view.show(ui, &scene);
+                });
+        });
+        output.textures_delta.clear();
+        assert_eq!(view.viewport.center, Vec2::new(40.0, 10.0));
     }
 
     /// However the press and release are spread over frames, with or
