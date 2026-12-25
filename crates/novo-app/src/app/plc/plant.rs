@@ -147,9 +147,21 @@ fn legend(ui: &mut egui::Ui, rows: &[novo_examples::plant::demo::SignalRow], col
         } else {
             ("\u{25CB}", ui.visuals().weak_text_color())
         };
-        ui.label(egui::RichText::new(dot).color(colour));
         let kind = if row.output { "out" } else { "in" };
-        ui.label(format!("{} {} ({kind})", row.name, row.address));
+        // The dot and the text are one unit that never breaks across two lines.
+        let mut job = egui::text::LayoutJob::default();
+        let font = egui::TextStyle::Body.resolve(ui.style());
+        job.append(
+            &format!("{dot} "),
+            0.0,
+            egui::TextFormat::simple(font.clone(), colour),
+        );
+        job.append(
+            &format!("{} {} ({kind})", row.name, row.address),
+            0.0,
+            egui::TextFormat::simple(font, ui.visuals().text_color()),
+        );
+        ui.add(egui::Label::new(job).wrap_mode(egui::TextWrapMode::Extend));
     };
     if column {
         for row in rows {
