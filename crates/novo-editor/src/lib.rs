@@ -50,6 +50,7 @@ pub use novo_wiring::{
 #[cfg(feature = "art")]
 pub mod art;
 #[cfg(feature = "egui")]
+pub mod find_replace;
 pub mod view;
 
 pub use catalog::Catalog;

@@ -98,6 +98,7 @@ const PLACEMENTS: &[(&str, MenuPlace)] = &[
     ("edit.rotate", at("Edit")),
     ("edit.mirror", at("Edit")),
     ("edit.shared_properties", at("Edit")),
+    ("edit.find_replace", under("Edit", "Text")),
     // Draw
     ("xref.link", at("Draw")),
     ("draw.text", at("Draw")),
@@ -966,7 +967,9 @@ mod tests {
             // The export formats are in the Export centre, the imports in the Import
             // centre, the templates and examples in the Start centre.
             ("File", 22),
-            ("Edit", 19),
+            // 20: "Find and replace" changes text across the whole project; no rail or panel
+            // holds it.
+            ("Edit", 20),
             // 14: "Snap to grid" repairs symbols that sit off the grid (#2440); it sits next
             // to Tidy, and no rail or panel holds it.
             // 13: "Create custom device" needs a menu row. It was reachable only from the
@@ -1007,7 +1010,7 @@ mod tests {
                 "{menu} has no ceiling"
             );
         }
-        assert!(total <= 179, "the menus hold {total} rows");
+        assert!(total <= 180, "the menus hold {total} rows");
     }
 
     /// The formats are listed in the Export centre, not in the menus: File

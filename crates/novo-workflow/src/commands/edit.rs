@@ -103,6 +103,13 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         Needs::Selection,
     ),
     cmd(
+        "edit.find_replace",
+        "Find and replace…",
+        "Edit",
+        &["search and replace", "change text", "rename everywhere"],
+        Needs::Project,
+    ),
+    cmd(
         "edit.duplicate",
         "Duplicate",
         "Edit",

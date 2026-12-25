@@ -31,6 +31,11 @@ pub(super) const ENTRIES: &[Aliases] = &[
         &["gelijk verdelen horizontaal"],
     ),
     nl("edit.distribute_down", &[], &["gelijk verdelen verticaal"]),
+    nl(
+        "edit.find_replace",
+        &[],
+        &["zoeken en vervangen", "vervangen"],
+    ),
     nl("macro.save", &["macro opslaan"], &["opslaan als macro"]),
     nl(
         "macro.edit",

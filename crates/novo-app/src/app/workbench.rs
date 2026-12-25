@@ -133,6 +133,8 @@ pub(crate) struct Workbench {
     /// The Review notes panel and the project's notes.
     pub(super) notes: super::review_notes::NotesUi,
     /// The Floor plan panel is open.
+    /// The Find and replace dialog, while open.
+    pub(super) find_replace: Option<super::find_replace_ui::FindReplace>,
     pub(super) floor_plan: bool,
     /// The circuit chosen in that panel; a drawn route goes on it.
     pub(super) floor_plan_circuit: Option<novo_core::DeviceId>,
@@ -215,6 +217,7 @@ impl Default for Workbench {
             emc_sch: Default::default(),
             sim: super::sim::SimState::new(),
             background_panel: None,
+            find_replace: None,
             floor_plan: false,
             floor_plan_circuit: None,
             assistant: super::assistant::State::new(),

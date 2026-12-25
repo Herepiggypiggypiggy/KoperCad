@@ -521,6 +521,7 @@ pub const TABLE: &[Presentation] = &[
     row("edit.paste_in_place", p(icons::CLIPBOARD), "Paste in place"),
     row("edit.duplicate", p(icons::COPY_SIMPLE), "Duplicate"),
     row("edit.snap_to_grid", p(icons::MAGNET), "Snap"),
+    row("edit.find_replace", p(icons::MAGNIFYING_GLASS), "Replace"),
     row("edit.align_left", p(icons::ALIGN_LEFT), "Align left"),
     row(
         "edit.align_centre",

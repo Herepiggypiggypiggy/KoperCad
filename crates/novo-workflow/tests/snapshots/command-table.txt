@@ -125,6 +125,7 @@ CommandInfo { id: "edit.align_middle", label: "Align middles", group: "Edit", ke
 CommandInfo { id: "edit.align_bottom", label: "Align bottom", group: "Edit", keywords: ["align", "line up", "arrange"], verbs: [], arguments: [], needs: Selection }
 CommandInfo { id: "edit.distribute_across", label: "Space evenly across", group: "Edit", keywords: ["align", "line up", "distribute"], verbs: [], arguments: [], needs: Selection }
 CommandInfo { id: "edit.distribute_down", label: "Space evenly down", group: "Edit", keywords: ["align", "line up", "distribute"], verbs: [], arguments: [], needs: Selection }
+CommandInfo { id: "edit.find_replace", label: "Find and replace…", group: "Edit", keywords: ["search and replace", "change text", "rename everywhere"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "edit.duplicate", label: "Duplicate", group: "Edit", keywords: ["copy", "clone"], verbs: [], arguments: [], needs: Selection }
 CommandInfo { id: "macro.save", label: "Save selection as macro", group: "Edit", keywords: ["macro", "block", "reuse", "template", "library"], verbs: ["save macro"], arguments: [], needs: Selection }
 CommandInfo { id: "macro.place", label: "Place macro", group: "Edit", keywords: ["macro", "block", "insert", "starter", "library"], verbs: ["place macro", "macro"], arguments: [], needs: Page }
@@ -642,6 +643,7 @@ Aliases { command: "edit.align_middle", verbs: [], words: ["verticaal centreren"
 Aliases { command: "edit.align_bottom", verbs: [], words: ["onder uitlijnen"] }
 Aliases { command: "edit.distribute_across", verbs: [], words: ["gelijk verdelen horizontaal"] }
 Aliases { command: "edit.distribute_down", verbs: [], words: ["gelijk verdelen verticaal"] }
+Aliases { command: "edit.find_replace", verbs: [], words: ["zoeken en vervangen", "vervangen"] }
 Aliases { command: "macro.save", verbs: ["macro opslaan"], words: ["opslaan als macro"] }
 Aliases { command: "macro.edit", verbs: ["macro bewerken"], words: ["bewerk macro", "macroparameters", "parameters bewerken"] }
 Aliases { command: "macro.place", verbs: ["macro plaatsen"], words: ["plaats macro", "macro"] }
