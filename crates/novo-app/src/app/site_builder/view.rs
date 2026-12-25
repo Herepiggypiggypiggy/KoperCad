@@ -201,6 +201,12 @@ pub(super) fn body(ui: &mut egui::Ui, win: &mut SiteBuilder, acts: &mut Acts) {
                         count(pre.board_feeders, "motor feeder")
                     ));
                 }
+                if pre.plc_signals > 0 {
+                    ui.label(format!(
+                        "Including a PLC cabinet with {} wired to their devices.",
+                        count(pre.plc_signals, "signal")
+                    ));
+                }
                 for n in &pre.notes {
                     ui.colored_label(p.warning, n);
                 }

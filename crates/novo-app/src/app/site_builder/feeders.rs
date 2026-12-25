@@ -11,7 +11,7 @@ use novo_site::report::Ratings;
 use super::machine;
 
 /// The stable name of the switchboard drawings in the site's ownership marks.
-pub(super) const KEY: &str = "machine-project";
+pub(super) const KEY: &str = "switchboard-project";
 
 /// Planning current per kW at 400 V, the lineup generator's own figure.
 const AMPS_PER_KW: f64 = 1.8;

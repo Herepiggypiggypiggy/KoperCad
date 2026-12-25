@@ -130,7 +130,7 @@ fn generate_makes_pages_once_and_keeps_hand_edits() {
             &mut PageGen {
                 pages,
                 projects: build_projects(&site, &plan).unwrap(),
-                board: None,
+                cabinets: Default::default(),
             },
         )
         .unwrap();
@@ -218,7 +218,7 @@ fn a_crane_on_the_site_gets_its_schematics_once_under_its_own_tag() {
         let mut generator = PageGen {
             pages,
             projects,
-            board: None,
+            cabinets: Default::default(),
         };
         store::apply(doc, "Generate", &plan, &want, &accept, &mut generator).unwrap()
     };
@@ -291,7 +291,7 @@ fn the_warehouse_example_loads_without_errors_and_generates() {
         let mut generator = PageGen {
             pages,
             projects,
-            board: None,
+            cabinets: Default::default(),
         };
         let accept = Accept::all(&plan);
         store::apply(&mut doc, "Generate", &plan, &want, &accept, &mut generator).unwrap();
@@ -356,7 +356,7 @@ fn the_pumping_line_example_loads_without_errors_and_generates() {
     let mut generator = PageGen {
         pages,
         projects,
-        board: None,
+        cabinets: Default::default(),
     };
     let accept = Accept::all(&plan);
     store::apply(&mut doc, "Generate", &plan, &want, &accept, &mut generator).unwrap();
@@ -381,7 +381,7 @@ fn generate_draws_the_machines_and_links_on_the_pages() {
         let mut generator = PageGen {
             pages,
             projects,
-            board: None,
+            cabinets: Default::default(),
         };
         let accept = Accept::all(&plan);
         store::apply(doc, "Generate", &plan, &want, &accept, &mut generator).unwrap();
@@ -479,7 +479,7 @@ fn the_water_bottling_example_loads_without_errors_and_generates() {
     let mut generator = PageGen {
         pages,
         projects,
-        board: None,
+        cabinets: Default::default(),
     };
     let accept = Accept::all(&plan);
     store::apply(&mut doc, "Generate", &plan, &want, &accept, &mut generator).unwrap();
@@ -857,7 +857,7 @@ fn the_switchboard_is_drawn_with_a_feeder_for_every_motor() {
     let mut generator = PageGen {
         pages: page_texts,
         projects: build_projects(&site, &plan).unwrap(),
-        board: Some(doc),
+        cabinets: [(super::feeders::KEY, (doc, "SB"))].into(),
     };
     store::apply(
         &mut project,
@@ -871,4 +871,24 @@ fn the_switchboard_is_drawn_with_a_feeder_for_every_motor() {
     assert!(project.project().devices().count() >= devices);
     let again = store::plan(project.project(), &want, &scope(&site)).unwrap();
     assert_eq!(again.counts().get("create"), None);
+}
+
+#[test]
+fn the_plc_cabinet_is_drawn_from_the_sites_io_list() {
+    let mut site = Site::new("Test");
+    let entries = example_palette();
+    super::example::warehouse(&mut site, &entries).unwrap();
+    let plan = super::example::routes(&site);
+    let ratings = ratings(None);
+    let signals = super::plc_pages::plan(&site, &plan, &ratings);
+    assert!(!signals.groups.is_empty(), "{:?}", signals.notes);
+    let doc = super::plc_pages::build(&site, &signals).unwrap();
+    let (pages, devices) = (
+        doc.project().pages().count(),
+        doc.project().devices().count(),
+    );
+    assert!(
+        pages >= 2 && devices >= signals.groups.len(),
+        "{pages} pages, {devices} devices"
+    );
 }

@@ -512,8 +512,9 @@ pub(in crate::app) struct PageGen {
     pub pages: BTreeMap<String, PageText>,
     /// What each new machine's generator built, and the structure it goes under.
     pub projects: BTreeMap<InstanceId, (Document, DeviceTag)>,
-    /// The site's switchboard, when there are machines to feed.
-    pub board: Option<Document>,
+    /// Drawings of the site as a whole (switchboard, PLC cabinet) by their mark's name, with
+    /// the function tag they go under.
+    pub cabinets: BTreeMap<&'static str, (Document, &'static str)>,
 }
 
 /// The generated projects `plan` will create, built before anything is changed, so a generator
@@ -553,12 +554,11 @@ impl PageGen {
 
 impl Generator for PageGen {
     fn create(&mut self, tx: &mut Tx<'_>, d: &Desired) -> CoreResult<AnyId> {
-        if d.key == PROJECT_KEY
-            && d.owner == Owner::Site
-            && let Some(doc) = &self.board
+        if d.owner == Owner::Site
+            && let Some((doc, function)) = self.cabinets.get(d.key.as_str())
         {
             let structure = DeviceTag {
-                function: vec!["SB".to_owned()],
+                function: vec![(*function).to_owned()],
                 location: Vec::new(),
                 product: Vec::new(),
             };
@@ -584,7 +584,8 @@ impl Generator for PageGen {
         Ok(p.into())
     }
     fn update(&mut self, tx: &mut Tx<'_>, id: AnyId, d: &Desired) -> CoreResult<()> {
-        if d.key == PROJECT_KEY {
+        // Generated drawings are the user's once made.
+        if d.key == PROJECT_KEY || self.cabinets.contains_key(d.key.as_str()) {
             return Ok(());
         }
         let page = self.find(d);

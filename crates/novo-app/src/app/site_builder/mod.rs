@@ -26,6 +26,7 @@ mod import;
 mod io;
 mod logic;
 mod machine;
+mod plc_pages;
 mod report;
 mod template;
 mod throughput;
@@ -58,6 +59,8 @@ pub(in crate::app) struct Preview {
     pub conflicts: Vec<String>,
     /// Motor feeders the switchboard drawings will have (0 when none are made).
     pub board_feeders: usize,
+    /// Signals the PLC cabinet drawings will have (0 when none are made).
+    pub plc_signals: usize,
     pub notes: Vec<String>,
 }
 
@@ -319,6 +322,15 @@ impl NovoApp {
                 &feeders::hash_text(&feeders),
             ));
         }
+        let signals = plc_pages::plan(&win.site, &win.plan, &win.ratings);
+        if !signals.groups.is_empty() {
+            want.push(Desired::new(
+                Owner::Site,
+                plc_pages::KEY,
+                "machines",
+                &plc_pages::hash_text(&signals),
+            ));
+        }
         let scope = logic::scope(&win.site);
         let Some(project) = self.backend.document().map(|d| d.project().clone()) else {
             return;
@@ -330,13 +342,17 @@ impl NovoApp {
                 return;
             }
         };
-        let making_board = plan.entries.iter().any(|e| {
-            e.key.0 == Owner::Site && e.key.1 == feeders::KEY && e.action == Action::Create
-        });
+        let making = |key: &str| {
+            plan.entries
+                .iter()
+                .any(|e| e.key.0 == Owner::Site && e.key.1 == key && e.action == Action::Create)
+        };
+        let (making_board, making_plc) = (making(feeders::KEY), making(plc_pages::KEY));
         if !apply {
             win.preview = Some(Preview {
                 board_feeders: if making_board { feeders.rows.len() } else { 0 },
-                notes: feeders.notes.clone(),
+                plc_signals: if making_plc { signals.groups.len() } else { 0 },
+                notes: [feeders.notes.clone(), signals.notes.clone()].concat(),
                 counts: plan
                     .counts()
                     .into_iter()
@@ -357,21 +373,29 @@ impl NovoApp {
                 return;
             }
         };
-        let board = if making_board {
+        let mut cabinets = std::collections::BTreeMap::new();
+        if making_board {
             match feeders::build(&win.site, &feeders) {
-                Ok(doc) => Some(doc),
+                Ok(doc) => cabinets.insert(feeders::KEY, (doc, "SB")),
                 Err(why) => {
                     win.notice = Some(format!("Switchboard: {why}"));
                     return;
                 }
-            }
-        } else {
-            None
-        };
+            };
+        }
+        if making_plc {
+            match plc_pages::build(&win.site, &signals) {
+                Ok(doc) => cabinets.insert(plc_pages::KEY, (doc, "PLC")),
+                Err(why) => {
+                    win.notice = Some(format!("PLC cabinet: {why}"));
+                    return;
+                }
+            };
+        }
         let mut generator = logic::PageGen {
             pages,
             projects,
-            board,
+            cabinets,
         };
         let Some(doc) = self.backend.document_mut() else {
             return;
