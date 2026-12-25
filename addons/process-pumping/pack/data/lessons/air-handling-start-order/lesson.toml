@@ -1,0 +1,244 @@
+format = 1
+id = "air-handling-start-order"
+version = 1
+status = "ready"
+title = "The start order of an air handling unit"
+title_nl = "De startvolgorde van een luchtbehandelingskast"
+summary = "Start an air handling unit step by step and see why the fans wait for the fire damper, the frost thermostat, the reset and the dampers."
+summary_nl = "Start een luchtbehandelingskast stap voor stap en zie waarom de ventilatoren wachten op de brandklep, de vorstthermostaat, de reset en de kleppen."
+explain = "A fan that starts against a closed damper can damage the ducts, so each condition must be met before the next part may start."
+explain_nl = "Een ventilator die tegen een dichte klep in start kan de kanalen beschadigen, dus aan elke voorwaarde moet zijn voldaan voordat het volgende deel mag starten."
+track = "process-pumping"
+order = 20
+level = "beginner"
+minutes = 12
+topics = ["simulation", "live", "ventilation"]
+project = "@example:ahu-water-coil"
+page = "Control: supply and extract fan"
+
+[[step]]
+id = "live-on"
+title = "Switch the live view on"
+title_nl = "Zet de live-weergave aan"
+text = """
+This unit blows fresh, heated air into a building. Its fans may only start when everything around them is ready. You will make it ready, one condition at a time.
+"""
+text_nl = """
+Deze kast blaast verse, verwarmde lucht een gebouw in. De ventilatoren mogen pas starten als alles eromheen klaar is. Jij maakt het klaar, één voorwaarde tegelijk.
+"""
+how = [
+  "Press {key:sim.live} if the live view is not on yet.",
+]
+how_nl = [
+  "Druk op {key:sim.live} als de live-weergave nog niet aan staat.",
+]
+expect = { live = true }
+solve = [ { command = "sim.live" } ]
+
+[[step]]
+id = "service"
+title = "The service switch"
+title_nl = "De werkschakelaar"
+text = """
+A service switch keeps the supply fan off while someone works on it. The work is done, so switch it on. The fan stays still.
+"""
+text_nl = """
+Een werkschakelaar houdt de toevoerventilator uit zolang er iemand aan werkt. Het werk is klaar, dus zet hem aan. De ventilator staat nog stil.
+"""
+how = [
+  "Click the round badge on **-S111**. It stays closed; you do not have to hold it.",
+]
+how_nl = [
+  "Klik op de ronde knop van **-S111**. Hij blijft gesloten; je hoeft hem niet vast te houden.",
+]
+point = { at = { device = "-S111" } }
+expect = { pole_closed = "-S111" }
+solve = [ { live_pole = { device = "-S111" } } ]
+
+[[step]]
+id = "to-release"
+title = "Go to the release page"
+title_nl = "Ga naar de vrijgavepagina"
+text = """
+The conditions that release the unit are four pages back.
+"""
+text_nl = """
+De voorwaarden die de kast vrijgeven staan vier pagina's terug.
+"""
+how = [
+  "Press {key:nav.previous_page} (Page Up) four times. The page **Release: fire damper, frost and run command** opens.",
+]
+how_nl = [
+  "Druk vier keer op {key:nav.previous_page} (Page Up). De pagina **Release: fire damper, frost and run command** opent.",
+]
+expect = { page = "Release: fire damper, frost and run command" }
+solve = [ { page = "Release: fire damper, frost and run command" } ]
+
+[[step]]
+id = "fire"
+title = "The fire damper is open"
+title_nl = "De brandklep is open"
+text = """
+A fire damper closes the duct when there is a fire. Its switch **-B1** reports that the damper is open.
+"""
+text_nl = """
+Een brandklep sluit het kanaal bij brand. De schakelaar **-B1** meldt dat de klep open staat.
+"""
+how = [
+  "Click the round badge on **-B1**.",
+]
+how_nl = [
+  "Klik op de ronde knop van **-B1**.",
+]
+point = { at = { device = "-B1" } }
+expect = { pole_closed = "-B1" }
+solve = [ { live_pole = { device = "-B1" } } ]
+
+[[step]]
+id = "frost"
+title = "No frost at the water coil"
+title_nl = "Geen vorst bij de waterbatterij"
+text = """
+The coil holds water and bursts when it freezes. The frost thermostat **-B2** is closed while it is warm enough.
+"""
+text_nl = """
+De batterij bevat water en barst als ze bevriest. De vorstthermostaat **-B2** is gesloten zolang het warm genoeg is.
+"""
+how = [
+  "Click the round badge on **-B2**.",
+]
+how_nl = [
+  "Klik op de ronde knop van **-B2**.",
+]
+point = { at = { device = "-B2" } }
+expect = { pole_closed = "-B2" }
+solve = [ { live_pole = { device = "-B2" } } ]
+
+[[step]]
+id = "on"
+title = "Switch the unit on"
+title_nl = "Zet de kast aan"
+text = """
+Everything seems ready. Switch the unit on and look at the relay **-K93**, which asks for the start.
+"""
+text_nl = """
+Alles lijkt klaar. Zet de kast aan en kijk naar het relais **-K93**, dat om de start vraagt.
+"""
+how = [
+  "Click the round badge on **-S90**. The relay **-K93** stays off.",
+]
+how_nl = [
+  "Klik op de ronde knop van **-S90**. Het relais **-K93** blijft uit.",
+]
+point = { at = { device = "-S90" } }
+expect = { pole_closed = "-S90" }
+solve = [ { live_pole = { device = "-S90" } } ]
+
+[[step]]
+id = "reset"
+title = "Press the reset"
+title_nl = "Druk op de reset"
+text = """
+After a fire or frost alarm, and after switching on, a person has to look first and then press the reset. The relay **-K96** remembers that.
+"""
+text_nl = """
+Na een brand- of vorstmelding, en na het inschakelen, moet eerst iemand kijken en dan op de reset drukken. Het relais **-K96** onthoudt dat.
+"""
+how = [
+  "Press and hold the mouse button on the round badge of the push button **-S91**, then let go. The relays **-K96** and **-K93** stay on.",
+]
+how_nl = [
+  "Houd de muisknop ingedrukt op de ronde knop van de drukknop **-S91** en laat dan los. De relais **-K96** en **-K93** blijven aan.",
+]
+point = { at = { device = "-S91" } }
+expect = { all = [ { coil_on = "-K96" }, { coil_on = "-K93" } ] }
+solve = [ { live_pole = { device = "-S91" } } ]
+
+[[step]]
+id = "to-dampers"
+title = "Go to the dampers"
+title_nl = "Ga naar de kleppen"
+text = """
+The unit now opens its two air dampers. Look at the switches that report them open.
+"""
+text_nl = """
+De kast opent nu zijn twee luchtkleppen. Kijk naar de schakelaars die melden dat ze open zijn.
+"""
+how = [
+  "Press {key:nav.next_page} (Page Down). The page **Dampers and fan release** opens.",
+]
+how_nl = [
+  "Druk op {key:nav.next_page} (Page Down). De pagina **Dampers and fan release** opent.",
+]
+expect = { page = "Dampers and fan release" }
+solve = [ { page = "Dampers and fan release" } ]
+
+[[step]]
+id = "damper-1"
+title = "The first damper is open"
+title_nl = "De eerste klep is open"
+text = """
+A damper needs about a minute to turn. The outdoor air damper is there first. The fans still wait.
+"""
+text_nl = """
+Een klep heeft ongeveer een minuut nodig om te draaien. De buitenluchtklep is er als eerste. De ventilatoren wachten nog.
+"""
+how = [
+  "Click the round badge on **-B3**.",
+]
+how_nl = [
+  "Klik op de ronde knop van **-B3**.",
+]
+point = { at = { device = "-B3" } }
+expect = { all = [ { pole_closed = "-B3" }, { not = { coil_on = "-K11" } } ] }
+solve = [ { live_pole = { device = "-B3" } } ]
+
+[[step]]
+id = "damper-2"
+title = "The second damper starts the fan"
+title_nl = "De tweede klep start de ventilator"
+text = """
+When both dampers are open, the relay **-K90** releases the fans.
+"""
+text_nl = """
+Als beide kleppen open zijn, geeft het relais **-K90** de ventilatoren vrij.
+"""
+how = [
+  "Click the round badge on **-B4**. The contactor **-K11** of the supply fan pulls in, on the page with the fans.",
+]
+how_nl = [
+  "Klik op de ronde knop van **-B4**. De contactor **-K11** van de toevoerventilator trekt aan, op de pagina met de ventilatoren.",
+]
+point = { at = { device = "-B4" } }
+expect = { coil_on = "-K11" }
+solve = [ { live_pole = { device = "-B4" } } ]
+
+[[step]]
+id = "predict"
+title = "A frosty night"
+title_nl = "Een vorstnacht"
+text = """
+The frost thermostat opens for a moment at night and closes again when it is warmer. What does the unit do in the morning?
+"""
+text_nl = """
+De vorstthermostaat opent 's nachts even en sluit weer als het warmer is. Wat doet de kast 's ochtends?
+"""
+expect = { predicted = true }
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["It runs again by itself", "It waits for the reset", "It runs without heating"]
+options_nl = ["Hij draait vanzelf weer", "Hij wacht op de reset", "Hij draait zonder verwarming"]
+answer = 1
+why = "The relay -K96 dropped when the thermostat opened, and only the reset brings it back. Someone should look at the coil before cold air blows over it again."
+why_nl = "Het relais -K96 viel af toen de thermostaat opende, en alleen de reset brengt het terug. Iemand moet naar de batterij kijken voordat er weer koude lucht overheen blaast."
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can follow the start of an air handling unit: release, reset, dampers, then fans. Go back to **-B2**, open it and close it again to see that the fans stay off until the reset. The ventilation unit configurator of this kit draws the same control for your own air flow.
+"""
+text_nl = """
+Je kunt de start van een luchtbehandelingskast volgen: vrijgave, reset, kleppen, dan ventilatoren. Ga terug naar **-B2**, open en sluit hem om te zien dat de ventilatoren uit blijven tot de reset. De configurator voor ventilatie uit deze kit tekent dezelfde besturing voor je eigen luchtdebiet.
+"""
