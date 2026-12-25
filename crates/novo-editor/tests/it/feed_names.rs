@@ -405,3 +405,23 @@ fn a_new_feed_does_not_take_a_line_name_from_across_a_switched_pole() {
     assert_eq!(kind, PotentialKind::Line);
     assert_ne!(name, "L3");
 }
+
+/// A feed renamed to a usual name takes its kind: N is a neutral, so a coil
+/// returned to it can pull in.
+#[test]
+fn a_feed_renamed_n_is_a_neutral() {
+    let (mut doc, page, _) = setup();
+    let feed = place(&mut doc, page, FEED_SYMBOL, p(240.0, 240.0), true);
+    assert_eq!(carried(&doc, feed).1, PotentialKind::Line);
+    doc.transact("rename", |tx| {
+        edit::rename_label(tx, feed, "N").map_err(|reason| novo_core::ModelError::Refused {
+            what: "rename".into(),
+            reason,
+        })
+    })
+    .unwrap();
+    assert_eq!(
+        carried(&doc, feed),
+        ("N".to_owned(), PotentialKind::Neutral)
+    );
+}
