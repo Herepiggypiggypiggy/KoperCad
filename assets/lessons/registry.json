@@ -270,6 +270,7 @@
     "report.queries",
     "report.singleline",
     "report.spare",
+    "report.stock_bars",
     "report.terminals",
     "report.toc",
     "report.wirecut",

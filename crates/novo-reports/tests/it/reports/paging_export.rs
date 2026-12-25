@@ -189,6 +189,7 @@ fn xlsx_round_trips() {
             "Spare space",
             "Busbar supports",
             "Door wiring",
+            "Stock bars",
             "Front matter"
         ]
     );

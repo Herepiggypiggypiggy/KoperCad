@@ -608,6 +608,7 @@ fn export_reports_as_excel_and_csv() {
             "Spare space",
             "Busbar supports",
             "Door wiring",
+            "Stock bars",
             "Front matter"
         ]
     );
