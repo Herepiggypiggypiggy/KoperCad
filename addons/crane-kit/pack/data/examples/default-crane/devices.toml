@@ -215,409 +215,409 @@ generic = true
 reason = "planning article from the part slot, replace by a catalogue part"
 
 [[device]]
-tag = "=QPND+A1P1-X20c"
-description = "socket half on the cabinet wall, slot becomes plug.24p when the plug-size rule says 24"
-article = "GEN-plug.16p"
-connector = true
+tag = "=WSUP+A1P1-Q01b"
+description = "main switch, lockable, in the door or on the side"
+article = "GEN-switch.main.3p"
 
 [[device]]
-tag = "=QPND+A1P1-H20i"
-description = "horn fed from T4 horn through the pendant button"
-article = "GEN-horn"
+tag = "=WSUP+A1P1-Q01b2"
+description = "main protection, rating from the supply design or \"to confirm\""
+article = "GEN-breaker.main.3p"
 
 [[device]]
-tag = "=QPND+A1OP1-A21d"
-description = "pendant black box, pins: PE, CO, 0V, A1, A2, B1, B2, UP, DOWN, HFAST, LEFT, RIGHT, CFAST, FWD, BWD, BFAST, HORN, LAMP, SEL1, SEL2"
-article = "GEN-blackbox_pendant"
+tag = "=WSUP+A1P1-X01g"
+description = "PE bar of the cabinet, rail PE"
+article = "GEN-pe_bar"
 
 [[device]]
-tag = "=QPND+A1OP1-S21b"
-description = "mushroom E-stop, two NC contact blocks (channel A and B), latching"
-article = "GEN-pushbutton"
+tag = "=WSUP+A1P1-X01a"
+description = "incoming supply cable from outside the crane, end of the cable (not part of the delivery)"
+article = "GEN-blackbox_feed"
 
 [[device]]
-tag = "=QPND+A1OP1-S21e"
-description = "six two-step buttons: up, down, left, right, forward, backward, step 1 direction, step 2 fast, interlocked per pair"
-article = "GEN-pushbutton"
-
-[[device]]
-tag = "=QPND+A1OP1-S21e2"
-description = "six two-step buttons: up, down, left, right, forward, backward, step 1 direction, step 2 fast, interlocked per pair"
-article = "GEN-pushbutton"
-
-[[device]]
-tag = "=QPND+A1OP1-S21e3"
-description = "six two-step buttons: up, down, left, right, forward, backward, step 1 direction, step 2 fast, interlocked per pair"
-article = "GEN-pushbutton"
-
-[[device]]
-tag = "=QPND+A1OP1-S21e4"
-description = "six two-step buttons: up, down, left, right, forward, backward, step 1 direction, step 2 fast, interlocked per pair"
-article = "GEN-pushbutton"
-
-[[device]]
-tag = "=QPND+A1OP1-S21e5"
-description = "six two-step buttons: up, down, left, right, forward, backward, step 1 direction, step 2 fast, interlocked per pair"
-article = "GEN-pushbutton"
-
-[[device]]
-tag = "=QPND+A1OP1-S21e6"
-description = "six two-step buttons: up, down, left, right, forward, backward, step 1 direction, step 2 fast, interlocked per pair"
-article = "GEN-pushbutton"
-
-[[device]]
-tag = "=QPND+A1OP1-S21i"
-description = "horn button NO"
-article = "GEN-pushbutton"
-
-[[device]]
-tag = "=V1CRB+A1P1-Q22b"
-description = "one breaker for all motors of the drive, setting from the Decision, shows its setting"
-article = "GEN-breaker.mpcb"
-
-[[device]]
-tag = "=V1CRB+A1P1-Q22b2"
-description = "direction left, one auxiliary NO"
-article = "GEN-contactor.ac3"
-
-[[device]]
-tag = "=V1CRB+A1P1-Q22d"
-description = "direction right, phases swapped, one auxiliary NO, mechanical interlock with the other direction contactor"
-article = "GEN-contactor.ac3"
-
-[[device]]
-tag = "=V1CRB+A1P1-X22g"
-description = "branch point of the direction bus: one input per phase, one output to the slow and one to the fast contactor"
-article = "GEN-distribution.block"
-text_props = { "crane.neutral" = "carrier" }
-
-[[device]]
-tag = "=V1CRB+A1P1-Q22f"
-description = "slow winding (higher pole number), one auxiliary NO"
-article = "GEN-contactor.ac3"
-
-[[device]]
-tag = "=V1CRB+A1P1-Q22h"
-description = "fast winding, mechanical interlock with the slow contactor"
-article = "GEN-contactor.ac3"
-
-[[device]]
-tag = "=V1CRB+A1H1-M23d"
-description = "travel motor, six leads for two speeds (three for one speed and drive) plus PE, nameplate slots per winding"
-article = "GEN-motor.travel"
-
-[[device]]
-tag = "=V1CRB+A1H1-U23g"
-description = "brake rectifier with DC-side fast switch-off, fed from the brake feed rails"
-article = "GEN-brake.rect.combined"
-
-[[device]]
-tag = "=V1CRB+A1H1-Y23i"
-description = "brake coil of the motor, the brake holds at standstill"
-article = "GEN-brake_coil"
-
-[[device]]
-tag = "=V1CRB+A1H1-R23k"
-description = "PTC sensor in the motor winding, belongs to the location of the motor"
-article = "GEN-ptc_chain"
-
-[[device]]
-tag = "=V1CRB+A1P1-K24e"
-description = "two changeover contacts, phase-sequence and phase-loss monitoring, reset not connected"
-article = "GEN-relay.ptc.2co"
-
-[[device]]
-tag = "=V1CRB+A1P1-K25d"
-description = "fast request relay left: closed while the left fast signal passes its limits and its anti-collision"
-article = "GEN-relay.aux.2co"
-
-[[device]]
-tag = "=V1CRB+A1P1-K25e"
-description = "fast request relay right: closed while the right fast signal passes its limits and its anti-collision"
-article = "GEN-relay.aux.2co"
-
-[[device]]
-tag = "=V1CRB+A1P1-SL26b"
-description = "slow-down limit left, NC contact cuts the fast signal, field device"
-article = "GEN-limit.switch.2set"
-
-[[device]]
-tag = "=V1CRB+A1P1-SL26c"
-description = "end limit left, contact 1 stops the motion, contact 2 stops fast only"
-article = "GEN-limit.switch.2set"
-
-[[device]]
-tag = "=V1CRB+A1P1-SL26f"
-description = "slow-down limit right, NC contact cuts the fast signal, field device"
-article = "GEN-limit.switch.2set"
-
-[[device]]
-tag = "=V1CRB+A1P1-SL26g"
-description = "end limit right, contact 1 stops the motion, contact 2 stops fast only"
-article = "GEN-limit.switch.2set"
-
-[[device]]
-tag = "=V1HST+A1P1-Q27b"
-description = "one breaker for the hoist motors, setting from the Decision, shows its setting"
-article = "GEN-breaker.mpcb"
-
-[[device]]
-tag = "=V1HST+A1P1-Q27b2"
-description = "up, large, one auxiliary NO"
-article = "GEN-contactor.ac3"
-
-[[device]]
-tag = "=V1HST+A1P1-Q27d"
-description = "down, large, phases swapped, mechanical interlock with up"
-article = "GEN-contactor.ac3"
-
-[[device]]
-tag = "=V1HST+A1P1-Q27f"
-description = "fast winding, large"
-article = "GEN-contactor.ac3"
-
-[[device]]
-tag = "=V1HST+A1P1-X27g"
-description = "branch point of the direction bus: one input per phase, one output to the slow and one to the fast contactor"
-article = "GEN-distribution.block"
-text_props = { "crane.neutral" = "carrier" }
-
-[[device]]
-tag = "=V1HST+A1P1-Q27h"
-description = "slow winding, small (sized on the slow winding current)"
-article = "GEN-contactor.ac3"
-
-[[device]]
-tag = "=V1HST+A1H1-M28d"
-description = "hoist motor, six leads plus PE for two speeds, three for a drive"
-article = "GEN-motor.hoist"
-
-[[device]]
-tag = "=V1HST+A1H1-R28k"
-description = "PTC sensor, location of the motor"
-article = "GEN-ptc_chain"
-
-[[device]]
-tag = "=V1HST+A1P1-K29e"
-description = "two changeover contacts, phase-sequence and phase-loss monitoring"
-article = "GEN-relay.ptc.2co"
-
-[[device]]
-tag = "=V1HST+A1P1-K30j"
-description = "fast request relay"
-article = "GEN-relay.aux.2co"
-
-[[device]]
-tag = "=V1HST+A1P1-SL31b"
-description = "upper slow-down limit, cuts fast up only, field device"
-article = "GEN-limit.switch.2set"
-
-[[device]]
-tag = "=V1HST+A1P1-SL31d"
-description = "upper end limit, stops hoisting"
-article = "GEN-limit.switch.2set"
-
-[[device]]
-tag = "=V1HST+A1P1-SL31g"
-description = "lower slow-down limit, cuts fast down only"
-article = "GEN-limit.switch.2set"
-
-[[device]]
-tag = "=V1HST+A1P1-SL31i"
-description = "lower end limit, stops lowering"
-article = "GEN-limit.switch.2set"
-
-[[device]]
-tag = "=V1HST+A1P1-B31j"
-description = "load cell, field device on the hoist"
-article = "GEN-relay.loadcell"
-
-[[device]]
-tag = "=V1HST+A1P1-K31k"
-description = "evaluation relay, supply from CC, contact closes when no overload"
-article = "GEN-relay.loadcell"
-
-[[device]]
-tag = "=WCTL+A1P1-Q32b"
+tag = "=WCTL+A1P1-Q02b"
 description = "primary protection, setting 1.2 x primary rated current from the Decision, shows its setting"
 article = "GEN-breaker.mpcb.2p"
 
 [[device]]
-tag = "=WCTL+A1P1-X32c"
+tag = "=WCTL+A1P1-X02c"
 description = "branch block of the secondary: live and 0 V each go in once and branch to the breakers, the converter and the earth link"
 article = "GEN-distribution.block"
 text_props = { "crane.neutral" = "carrier" }
 
 [[device]]
-tag = "=WCTL+A1P1-T32b"
+tag = "=WCTL+A1P1-T02b"
 description = "primary two phases MA1 and MA2, power from the Decision, secondary = control voltage of the project"
 article = "GEN-transformer.control"
 
 [[device]]
-tag = "=WCTL+A1P1-F32d"
+tag = "=WCTL+A1P1-F02d"
 description = "E-stop chain breaker, rail CE"
 article = "GEN-breaker.mcb"
 
 [[device]]
-tag = "=WCTL+A1P1-F32f"
+tag = "=WCTL+A1P1-F02f"
 description = "coil control breaker, rail CC"
 article = "GEN-breaker.mcb"
 
 [[device]]
-tag = "=WCTL+A1P1-X32b"
+tag = "=WCTL+A1P1-X02b"
 description = "0 V bonded to PE, removable link, assumed, to confirm"
 article = "GEN-pe_link"
 
 [[device]]
-tag = "=WCTL+A1P1-X33e"
+tag = "=WCTL+A1P1-X03e"
 description = "distribution block after the main contactor: three feeds in, one conductor per motion out (bridge, unit 1, unit 2)"
 article = "GEN-distribution.block"
 text_props = { "crane.neutral" = "carrier" }
 
 [[device]]
-tag = "=WCTL+A1P1-Q33c"
+tag = "=WCTL+A1P1-Q03c"
 description = "main contactor, power poles here, coil on the E-stop page, one auxiliary NO and one NC (feedback)"
 article = "GEN-contactor.main"
 
 [[device]]
-tag = "=WCTL+A1P1-K34e"
+tag = "=WCTL+A1P1-K04e"
 description = "supply from CE, outputs 13-14 and 23-24 in series to the main contactor, 33-34 releases rail CO, 41-42 NC reports the stop state"
 article = "GEN-relay.safety.2ch"
 
 [[device]]
-tag = "=WCTL+A1P1-S34c"
+tag = "=WCTL+A1P1-S04c"
 description = "reset button, manual, monitored, in the door"
 article = "GEN-pushbutton"
 
 [[device]]
-tag = "=WSUP+A1P1-Q35b"
-description = "main switch, lockable, in the door or on the side"
-article = "GEN-switch.main.3p"
+tag = "=QPND+A1P1-X05c"
+description = "socket half on the cabinet wall, slot becomes plug.24p when the plug-size rule says 24"
+article = "GEN-plug.16p"
+connector = true
 
 [[device]]
-tag = "=WSUP+A1P1-Q35b2"
-description = "main protection, rating from the supply design or \"to confirm\""
-article = "GEN-breaker.main.3p"
+tag = "=QPND+A1P1-H05i"
+description = "horn fed from T4 horn through the pendant button"
+article = "GEN-horn"
 
 [[device]]
-tag = "=WSUP+A1P1-X35g"
-description = "PE bar of the cabinet, rail PE"
-article = "GEN-pe_bar"
+tag = "=QPND+A1OP1-A06j"
+description = "pendant black box, pins: PE, CO, 0V, A1, A2, B1, B2, UP, DOWN, HFAST, LEFT, RIGHT, CFAST, FWD, BWD, BFAST, HORN, LAMP, SEL1, SEL2"
+article = "GEN-blackbox_pendant"
 
 [[device]]
-tag = "=WSUP+A1P1-X35a"
-description = "incoming supply cable from outside the crane, end of the cable (not part of the delivery)"
-article = "GEN-blackbox_feed"
+tag = "=QPND+A1OP1-S06b"
+description = "mushroom E-stop, two NC contact blocks (channel A and B), latching"
+article = "GEN-pushbutton"
 
 [[device]]
-tag = "=WTRV+A1P1-Q36b"
+tag = "=QPND+A1OP1-S06c"
+description = "two-step button up: step 1 direction, step 2 fast, interlocked with its pair"
+article = "GEN-pushbutton"
+
+[[device]]
+tag = "=QPND+A1OP1-S06d"
+description = "two-step button down: step 1 direction, step 2 fast, interlocked with its pair"
+article = "GEN-pushbutton"
+
+[[device]]
+tag = "=QPND+A1OP1-S06e"
+description = "two-step button left: step 1 direction, step 2 fast, interlocked with its pair"
+article = "GEN-pushbutton"
+
+[[device]]
+tag = "=QPND+A1OP1-S06f"
+description = "two-step button right: step 1 direction, step 2 fast, interlocked with its pair"
+article = "GEN-pushbutton"
+
+[[device]]
+tag = "=QPND+A1OP1-S06g"
+description = "two-step button forward: step 1 direction, step 2 fast, interlocked with its pair"
+article = "GEN-pushbutton"
+
+[[device]]
+tag = "=QPND+A1OP1-S06h"
+description = "two-step button backward: step 1 direction, step 2 fast, interlocked with its pair"
+article = "GEN-pushbutton"
+
+[[device]]
+tag = "=QPND+A1OP1-S06i"
+description = "horn button NO"
+article = "GEN-pushbutton"
+
+[[device]]
+tag = "=V1CRB+A1P1-Q07b"
 description = "one breaker for all motors of the drive, setting from the Decision, shows its setting"
 article = "GEN-breaker.mpcb"
 
 [[device]]
-tag = "=WTRV+A1P1-Q36b2"
-description = "direction forward, one auxiliary NO"
+tag = "=V1CRB+A1P1-Q07b2"
+description = "direction left, one auxiliary NO"
 article = "GEN-contactor.ac3"
 
 [[device]]
-tag = "=WTRV+A1P1-Q36d"
-description = "direction backward, phases swapped, one auxiliary NO, mechanical interlock with the other direction contactor"
+tag = "=V1CRB+A1P1-Q07d"
+description = "direction right, phases swapped, one auxiliary NO, mechanical interlock with the other direction contactor"
 article = "GEN-contactor.ac3"
 
 [[device]]
-tag = "=WTRV+A1P1-X36g"
+tag = "=V1CRB+A1P1-X07g"
 description = "branch point of the direction bus: one input per phase, one output to the slow and one to the fast contactor"
 article = "GEN-distribution.block"
 text_props = { "crane.neutral" = "carrier" }
 
 [[device]]
-tag = "=WTRV+A1P1-Q36f"
+tag = "=V1CRB+A1P1-Q07f"
 description = "slow winding (higher pole number), one auxiliary NO"
 article = "GEN-contactor.ac3"
 
 [[device]]
-tag = "=WTRV+A1P1-Q36h"
+tag = "=V1CRB+A1P1-Q07h"
 description = "fast winding, mechanical interlock with the slow contactor"
 article = "GEN-contactor.ac3"
 
 [[device]]
-tag = "=WTRV+A1P1-X36j"
+tag = "=V1CRB+A1H1-M08d"
+description = "travel motor, six leads for two speeds (three for one speed and drive) plus PE, nameplate slots per winding"
+article = "GEN-motor.travel"
+
+[[device]]
+tag = "=V1CRB+A1H1-U08g"
+description = "brake rectifier with DC-side fast switch-off, fed from the brake feed rails"
+article = "GEN-brake.rect.combined"
+
+[[device]]
+tag = "=V1CRB+A1H1-Y08i"
+description = "brake coil of the motor, the brake holds at standstill"
+article = "GEN-brake_coil"
+
+[[device]]
+tag = "=V1CRB+A1H1-R08k"
+description = "PTC sensor in the motor winding, belongs to the location of the motor"
+article = "GEN-ptc_chain"
+
+[[device]]
+tag = "=V1CRB+A1P1-K09e"
+description = "two changeover contacts, phase-sequence and phase-loss monitoring, reset not connected"
+article = "GEN-relay.ptc.2co"
+
+[[device]]
+tag = "=V1CRB+A1P1-K10d"
+description = "fast request relay left: closed while the left fast signal passes its limits and its anti-collision"
+article = "GEN-relay.aux.2co"
+
+[[device]]
+tag = "=V1CRB+A1P1-K10e"
+description = "fast request relay right: closed while the right fast signal passes its limits and its anti-collision"
+article = "GEN-relay.aux.2co"
+
+[[device]]
+tag = "=V1CRB+A1P1-SL11b"
+description = "slow-down limit left, NC contact cuts the fast signal, field device"
+article = "GEN-limit.switch.2set"
+
+[[device]]
+tag = "=V1CRB+A1P1-SL11c"
+description = "end limit left, contact 1 stops the motion, contact 2 stops fast only"
+article = "GEN-limit.switch.2set"
+
+[[device]]
+tag = "=V1CRB+A1P1-SL11f"
+description = "slow-down limit right, NC contact cuts the fast signal, field device"
+article = "GEN-limit.switch.2set"
+
+[[device]]
+tag = "=V1CRB+A1P1-SL11g"
+description = "end limit right, contact 1 stops the motion, contact 2 stops fast only"
+article = "GEN-limit.switch.2set"
+
+[[device]]
+tag = "=V1HST+A1P1-Q12b"
+description = "one breaker for the hoist motors, setting from the Decision, shows its setting"
+article = "GEN-breaker.mpcb"
+
+[[device]]
+tag = "=V1HST+A1P1-Q12b2"
+description = "up, large, one auxiliary NO"
+article = "GEN-contactor.ac3"
+
+[[device]]
+tag = "=V1HST+A1P1-Q12d"
+description = "down, large, phases swapped, mechanical interlock with up"
+article = "GEN-contactor.ac3"
+
+[[device]]
+tag = "=V1HST+A1P1-Q12f"
+description = "fast winding, large"
+article = "GEN-contactor.ac3"
+
+[[device]]
+tag = "=V1HST+A1P1-X12g"
+description = "branch point of the direction bus: one input per phase, one output to the slow and one to the fast contactor"
+article = "GEN-distribution.block"
+text_props = { "crane.neutral" = "carrier" }
+
+[[device]]
+tag = "=V1HST+A1P1-Q12h"
+description = "slow winding, small (sized on the slow winding current)"
+article = "GEN-contactor.ac3"
+
+[[device]]
+tag = "=V1HST+A1H1-M13d"
+description = "hoist motor, six leads plus PE for two speeds, three for a drive"
+article = "GEN-motor.hoist"
+
+[[device]]
+tag = "=V1HST+A1H1-R13k"
+description = "PTC sensor, location of the motor"
+article = "GEN-ptc_chain"
+
+[[device]]
+tag = "=V1HST+A1P1-K14e"
+description = "two changeover contacts, phase-sequence and phase-loss monitoring"
+article = "GEN-relay.ptc.2co"
+
+[[device]]
+tag = "=V1HST+A1P1-K15j"
+description = "fast request relay"
+article = "GEN-relay.aux.2co"
+
+[[device]]
+tag = "=V1HST+A1P1-SL16b"
+description = "upper slow-down limit, cuts fast up only, field device"
+article = "GEN-limit.switch.2set"
+
+[[device]]
+tag = "=V1HST+A1P1-SL16d"
+description = "upper end limit, stops hoisting"
+article = "GEN-limit.switch.2set"
+
+[[device]]
+tag = "=V1HST+A1P1-SL16g"
+description = "lower slow-down limit, cuts fast down only"
+article = "GEN-limit.switch.2set"
+
+[[device]]
+tag = "=V1HST+A1P1-SL16i"
+description = "lower end limit, stops lowering"
+article = "GEN-limit.switch.2set"
+
+[[device]]
+tag = "=V1HST+A1P1-B16j"
+description = "load cell, field device on the hoist"
+article = "GEN-relay.loadcell"
+
+[[device]]
+tag = "=V1HST+A1P1-K16k"
+description = "evaluation relay, supply from CC, contact closes when no overload"
+article = "GEN-relay.loadcell"
+
+[[device]]
+tag = "=WTRV+A1P1-Q17b"
+description = "one breaker for all motors of the drive, setting from the Decision, shows its setting"
+article = "GEN-breaker.mpcb"
+
+[[device]]
+tag = "=WTRV+A1P1-Q17b2"
+description = "direction forward, one auxiliary NO"
+article = "GEN-contactor.ac3"
+
+[[device]]
+tag = "=WTRV+A1P1-Q17d"
+description = "direction backward, phases swapped, one auxiliary NO, mechanical interlock with the other direction contactor"
+article = "GEN-contactor.ac3"
+
+[[device]]
+tag = "=WTRV+A1P1-X17g"
+description = "branch point of the direction bus: one input per phase, one output to the slow and one to the fast contactor"
+article = "GEN-distribution.block"
+text_props = { "crane.neutral" = "carrier" }
+
+[[device]]
+tag = "=WTRV+A1P1-Q17f"
+description = "slow winding (higher pole number), one auxiliary NO"
+article = "GEN-contactor.ac3"
+
+[[device]]
+tag = "=WTRV+A1P1-Q17h"
+description = "fast winding, mechanical interlock with the slow contactor"
+article = "GEN-contactor.ac3"
+
+[[device]]
+tag = "=WTRV+A1P1-X17j"
 description = "junction block: shared feeds in, one conductor per motor out"
 article = "GEN-distribution.block"
 text_props = { "crane.neutral" = "carrier" }
 
 [[device]]
-tag = "=WTRV+A1-M37d"
+tag = "=WTRV+A1-M18d"
 description = "travel motor, six leads for two speeds (three for one speed and drive) plus PE, nameplate slots per winding"
 article = "GEN-motor.travel"
 
 [[device]]
-tag = "=WTRV+A1-U37g"
+tag = "=WTRV+A1-U18g"
 description = "brake rectifier with DC-side fast switch-off, fed from the brake feed rails"
 article = "GEN-brake.rect.combined"
 
 [[device]]
-tag = "=WTRV+A1-Y37i"
+tag = "=WTRV+A1-Y18i"
 description = "brake coil of the motor, the brake holds at standstill"
 article = "GEN-brake_coil"
 
 [[device]]
-tag = "=WTRV+A1-R37k"
+tag = "=WTRV+A1-R18k"
 description = "PTC sensor in the motor winding, belongs to the location of the motor"
 article = "GEN-ptc_chain"
 
 [[device]]
-tag = "=WTRV+A1-M38d"
+tag = "=WTRV+A1-M19d"
 description = "travel motor, six leads for two speeds (three for one speed and drive) plus PE, nameplate slots per winding"
 article = "GEN-motor.travel"
 
 [[device]]
-tag = "=WTRV+A1-U38g"
+tag = "=WTRV+A1-U19g"
 description = "brake rectifier with DC-side fast switch-off, fed from the brake feed rails"
 article = "GEN-brake.rect.combined"
 
 [[device]]
-tag = "=WTRV+A1-Y38i"
+tag = "=WTRV+A1-Y19i"
 description = "brake coil of the motor, the brake holds at standstill"
 article = "GEN-brake_coil"
 
 [[device]]
-tag = "=WTRV+A1-R38k"
+tag = "=WTRV+A1-R19k"
 description = "PTC sensor in the motor winding, belongs to the location of the motor"
 article = "GEN-ptc_chain"
 
 [[device]]
-tag = "=WTRV+A1P1-K39e"
+tag = "=WTRV+A1P1-K20e"
 description = "two changeover contacts, phase-sequence and phase-loss monitoring, reset not connected"
 article = "GEN-relay.ptc.2co"
 
 [[device]]
-tag = "=WTRV+A1P1-K40d"
+tag = "=WTRV+A1P1-K21d"
 description = "fast request relay forward: closed while the forward fast signal passes its limits and its anti-collision"
 article = "GEN-relay.aux.2co"
 
 [[device]]
-tag = "=WTRV+A1P1-K40e"
+tag = "=WTRV+A1P1-K21e"
 description = "fast request relay backward: closed while the backward fast signal passes its limits and its anti-collision"
 article = "GEN-relay.aux.2co"
 
 [[device]]
-tag = "=WTRV+A1P1-SL41b"
+tag = "=WTRV+A1P1-SL22b"
 description = "slow-down limit forward, NC contact cuts the fast signal, field device"
 article = "GEN-limit.switch.2set"
 
 [[device]]
-tag = "=WTRV+A1P1-B41e"
+tag = "=WTRV+A1P1-B22e"
 description = "anti-collision forward, switching output NC, a distance sensor with a switching output is the alternative"
 article = "GEN-photocell.relay"
 
 [[device]]
-tag = "=WTRV+A1P1-SL41f"
+tag = "=WTRV+A1P1-SL22f"
 description = "slow-down limit backward, NC contact cuts the fast signal, field device"
 article = "GEN-limit.switch.2set"
 
 [[device]]
-tag = "=WTRV+A1P1-SL41g"
+tag = "=WTRV+A1P1-SL22g"
 description = "end limit backward, contact 1 stops the motion, contact 2 stops fast only"
 article = "GEN-limit.switch.2set"
 

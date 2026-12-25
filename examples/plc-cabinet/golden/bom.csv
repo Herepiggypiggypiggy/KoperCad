@@ -10,7 +10,7 @@ Pos.,Qty,Manufacturer,Order number,Type,Description,Length (m),Used by
 8,1,Generic,LAMP-22MM-GN-24V,LAMP-22MM-GN-24V,"Pilot light 22 mm, green, LED, 24 V",,"=""=PLC+OP-H1"""
 9,1,Generic,LAMP-22MM-RD-24V,LAMP-22MM-RD-24V,"Pilot light 22 mm, red, LED, 24 V",,"=""=PLC+OP-H2"""
 10,3,Generic,MCB-1P-C2-DC,MCB-1P-C2-DC,"Miniature circuit breaker 1 pole, C 2 A, 24 V DC",,"=""=PLC+CAB-Q11, =PLC+CAB-Q12, =PLC+CAB-Q13"""
-11,1,Generic,MCB-2P-B10,MCB-2P-B10,"Miniature circuit breaker 2 pole, B 10 A, 6 kA",,"=""=PLC+CAB-Q1"""
+11,1,Generic,MCB-2P-B10,MCB-2P-B10,"Miniature circuit breaker 2 pole, B 10 A, 10 kA",,"=""=PLC+CAB-Q1"""
 12,1,Generic,PB-22MM-NC-24V,PB-22MM-NC-24V,"Pushbutton 22 mm, 1 NC",,"=""=PLC+OP-S2"""
 13,2,Generic,PB-22MM-NO-24V,PB-22MM-NO-24V,"Pushbutton 22 mm, 1 NO",,"=""=PLC+OP-S1, =PLC+OP-S3"""
 14,1,Generic,PLC-AI4-420MA,PLC-AI4-420MA,"Analog input card, 4 channels, 4 to 20 mA",,"=""=PLC+CAB-A4"""

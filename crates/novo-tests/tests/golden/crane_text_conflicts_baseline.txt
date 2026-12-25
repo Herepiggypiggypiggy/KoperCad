@@ -1,9 +1,8 @@
 # conflicts per cause on the crane symbol pages: count<TAB>cause
-164	device tag / symbol line (neighbour)
-41	device tag / text inside symbol art (neighbour)
-6	device tag / text inside symbol art (neighbour) [tight]
+130	device tag / symbol line (neighbour)
+29	device tag / text inside symbol art (neighbour)
+3	device tag / text inside symbol art (neighbour) [tight]
 1	page frame or title block / text inside symbol art (neighbour) [tight]
-1	pin name / frame line (neighbour)
 24	text inside symbol art / frame line (neighbour)
 6	text inside symbol art / outside the sheet
 534	text inside symbol art / symbol line (neighbour)

@@ -38,8 +38,8 @@ manual = "reading step: the two questions are the plan of the lesson; nothing to
 id = "pick-q10"
 title = "Pick the control breaker"
 title_nl = "Kies de stuurstroomautomaat"
-text = "The supply page is open. The small two-pole breaker **-Q10** feeds the 24 V power supply. It is a 6 A breaker, and its part states neither its breaking capacity nor its curve."
-text_nl = "De voedingspagina staat open. De kleine tweepolige automaat **-Q10** voedt de 24 V voeding. Het is een automaat van 6 A en zijn onderdeel geeft noch zijn schakelvermogen noch zijn kromme."
+text = "The supply page is open. The small two-pole breaker **-Q10** feeds the 24 V power supply. It is a 6 A breaker, and its calculation inputs for breaking capacity and curve are still empty."
+text_nl = "De voedingspagina staat open. De kleine tweepolige automaat **-Q10** voedt de 24 V voeding. Het is een automaat van 6 A en zijn rekeninvoer voor schakelvermogen en kromme is nog leeg."
 how = ["Click -Q10 in the drawing to select it. The Inspector shows its data."]
 how_nl = ["Klik op -Q10 in de tekening om hem te selecteren. De Inspector toont zijn gegevens."]
 hints = ["It is the two-pole breaker above the power supply -G1."]
@@ -148,11 +148,11 @@ title_nl = "Neem een automaat die 10 kA kan onderbreken"
 text = "The fault level of the supply is a fact of the site, given by the network operator. You change the device. Type 10 in the Breaking capacity box of -Q10 and press Enter: the row passes."
 text_nl = "Het foutniveau van de voeding is een gegeven van de locatie, door de netbeheerder opgegeven. Jij verandert het apparaat. Typ 10 in het vak Breaking capacity van -Q10 en druk op Enter: de rij slaagt."
 how = [
-  "The window covers the drawing: fold it with the arrow left of its title. Then click -Q10 in the drawing and click the Breaking capacity box.",
+  "The window covers the Inspector: fold it with the arrow left of its title. Then click -Q10 in the drawing and click the Breaking capacity box.",
   "Type 10 and press Enter.",
 ]
 how_nl = [
-  "Het venster dekt de tekening af: vouw het in met de pijl links van zijn titel. Klik dan -Q10 aan in de tekening en klik op het vak Breaking capacity.",
+  "Het venster dekt de Inspector af: vouw het in met de pijl links van zijn titel. Klik dan -Q10 aan in de tekening en klik op het vak Breaking capacity.",
   "Typ 10 en druk op Enter.",
 ]
 hints = ["Unfold the window with the same arrow: it updates by itself while folded."]
@@ -164,8 +164,8 @@ manual = "typed into an Inspector box; no script types into a box"
 id = "long-run"
 title = "Make the cable much longer"
 title_nl = "Maak de kabel veel langer"
-text = "Pick wire 10 again, type 250 in Length m and press Enter. The Short-circuit (minimum) row now says the smallest fault at the cable end is 55 A, not 343 A, and the breaker takes 0.15 s, not 0.1 s. The Voltage drop row now fails (8.93 %): the length of the last lesson at work."
-text_nl = "Kies draad 10 opnieuw, typ 250 in Length m en druk op Enter. De rij Short-circuit (minimum) zegt nu dat de kleinste fout aan het kabeleinde 55 A is, niet 343 A, en dat de automaat 0,15 s nodig heeft, niet 0,1 s. De rij Voltage drop faalt nu (8,93 %): de lengte van de vorige les aan het werk."
+text = "Pick wire 10 again, type 250 in Length m and press Enter. The Short-circuit (minimum) row now says the smallest fault at the cable end is 55 A, not 343 A (the 0.08 kA max shown with it is the largest there), and the breaker takes 0.15 s, not 0.1 s. The Voltage drop row now fails (8.93 %): the length of the last lesson at work."
+text_nl = "Kies draad 10 opnieuw, typ 250 in Length m en druk op Enter. De rij Short-circuit (minimum) zegt nu dat de kleinste fout aan het kabeleinde 55 A is, niet 343 A (de 0,08 kA max erbij is de grootste daar), en dat de automaat 0,15 s nodig heeft, niet 0,1 s. De rij Voltage drop faalt nu (8,93 %): de lengte van de vorige les aan het werk."
 how = ["Click wire 10, then the Length m box, type 250 and press Enter."]
 how_nl = ["Klik op draad 10, dan op het vak Length m, typ 250 en druk op Enter."]
 hints = ["The Inspector must show Wire 10: click the wire again if it shows a device."]
