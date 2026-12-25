@@ -669,3 +669,51 @@ text_nl = "Wat je over deze stap wilt onthouden"
 [progress_notes]
 text = "Your notes"
 text_nl = "Je notities"
+
+[progress_certificates]
+text = "Certificates"
+text_nl = "Certificaten"
+
+[certificate_none]
+text = "Complete every lesson of a course to get its certificate."
+text_nl = "Rond elke les van een cursus af om het certificaat te krijgen."
+
+[certificate_name]
+text = "Name on certificate"
+text_nl = "Naam op certificaat"
+
+[certificate_button]
+text = "Certificate (PDF)"
+text_nl = "Certificaat (PDF)"
+
+[certificate_saved]
+text = "Saved: {path}"
+text_nl = "Opgeslagen: {path}"
+
+[certificate_failed]
+text = "Certificate not written: {why}"
+text_nl = "Certificaat niet opgeslagen: {why}"
+
+[certificate_heading]
+text = "Certificate of completion"
+text_nl = "Bewijs van deelname"
+
+[certificate_certifies]
+text = "This certifies that"
+text_nl = "Hierbij wordt verklaard dat"
+
+[certificate_completed]
+text = "completed all {n} lessons of"
+text_nl = "alle {n} lessen heeft afgerond van"
+
+[certificate_more]
+text = "and {n} more"
+text_nl = "en nog {n}"
+
+[certificate_issued]
+text = "Issued {date}"
+text_nl = "Uitgegeven op {date}"
+
+[certificate_note]
+text = "A record of practice in KoperCAD's built-in lessons. It is not a trade or safety qualification."
+text_nl = "Een verslag van oefening in de ingebouwde lessen van KoperCAD. Het is geen vakdiploma of veiligheidscertificaat."
