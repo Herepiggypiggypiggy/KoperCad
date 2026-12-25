@@ -610,7 +610,8 @@ fn export_reports_as_excel_and_csv() {
             "Cable entry schedule",
             "Spare capacity",
             "Build progress",
-            "Recommended spare parts"
+            "Recommended spare parts",
+            "Enclosure order sheet"
         ]
     );
 
