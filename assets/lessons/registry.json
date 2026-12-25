@@ -52,6 +52,8 @@
     "draw.tidy",
     "draw.tidy_page",
     "edit.arrange",
+    "edit.circuit_left",
+    "edit.circuit_right",
     "edit.contact",
     "edit.copies",
     "edit.copy",
