@@ -1,0 +1,308 @@
+//! Draw frame or line: the `draw.shape` command. A small window with what to draw (frame, line,
+//! arrow, ellipse) and how it looks; two clicks on the page draw it. With a drawn shape selected
+//! the same window changes that one: its caption, size and look. A shape is a free text with an
+//! outline (`novo_symbols::page_shape`), so it moves, copies and prints like any text.
+//!
+//! Where the user finds it: Draw > Arrange > Draw frame or line, or Ctrl+K "frame" (with `frame`,
+//! `line`, `arrow` or `ellipse` it starts drawing at once).
+
+use eframe::egui;
+use novo_canvas::model::page_shape;
+use novo_core::{AnyId, Project, Text, TextContent, TextId, Value};
+use novo_symbols::page_shape::{LineStyle, PageShape, SHAPE_KEY, ShapeKind, WIDTHS_MM};
+use novo_theme::widgets;
+
+use super::{Level, NovoApp};
+
+/// The colours on offer; `None` is the ink of the drawing.
+const COLORS: [(&str, Option<[u8; 3]>); 6] = [
+    ("Ink", None),
+    ("Grey", Some([128, 128, 128])),
+    ("Red", Some([205, 50, 45])),
+    ("Orange", Some([215, 125, 20])),
+    ("Green", Some([40, 145, 80])),
+    ("Blue", Some([45, 110, 205])),
+];
+
+/// The Frames and lines window while it is open.
+pub(crate) struct ShapesWindow {
+    /// How the next shape looks.
+    pub(super) look: PageShape,
+    /// The caption being typed, with the shape it belongs to.
+    caption: Option<(TextId, String)>,
+}
+
+fn words(project: &Project, id: TextId) -> String {
+    match project.text(id).map(|t| &t.content) {
+        Some(TextContent::Literal { text }) => text.clone(),
+        _ => String::new(),
+    }
+}
+
+/// The colour picker of what is drawn on a page; whether another one was picked.
+pub(super) fn color_ui(ui: &mut egui::Ui, salt: &str, color: &mut Option<[u8; 3]>) -> bool {
+    ui.label("Colour");
+    let own = color.filter(|c| !COLORS.iter().any(|o| o.1 == Some(*c)));
+    let choices: Vec<_> = COLORS
+        .iter()
+        .map(|&(name, c)| (c, name))
+        .chain(own.map(|c| (Some(c), "Own")))
+        .collect();
+    novo_theme::kit::dropdown_of_sized(ui, salt, color, &choices, 80.0)
+}
+
+/// A choice of sizes in mm; one that is not on the list stays on offer.
+pub(super) fn size_ui(ui: &mut egui::Ui, salt: &str, mm: &mut f64, sizes: &[f64]) -> bool {
+    let own = (!sizes.contains(mm)).then_some(*mm);
+    let sizes = sizes.iter().copied().chain(own);
+    let choices: Vec<_> = sizes.map(|s| (s, format!("{s} mm"))).collect();
+    novo_theme::kit::dropdown_of_sized(ui, salt, mm, &choices, 80.0)
+}
+
+/// The controls for how a shape looks; whether one was changed.
+fn look_ui(ui: &mut egui::Ui, shape: &mut PageShape) -> bool {
+    let mut changed = false;
+    ui.horizontal(|ui| {
+        ui.label("Line");
+        let mut at = LineStyle::ALL.iter().position(|s| *s == shape.style);
+        let mut style = at.take().unwrap_or(0);
+        if widgets::segmented(ui, &mut style, &LineStyle::ALL.map(LineStyle::label)) {
+            shape.style = LineStyle::ALL[style];
+            changed = true;
+        }
+    });
+    ui.horizontal(|ui| {
+        ui.label("Width");
+        changed |= size_ui(ui, "shape_width", &mut shape.width_mm, &WIDTHS_MM);
+        changed |= color_ui(ui, "shape_colour", &mut shape.color);
+    });
+    changed
+}
+
+impl NovoApp {
+    pub(super) fn open_shapes(&mut self, argument: Option<&str>) {
+        let typed = argument.map(|a| a.trim().to_lowercase());
+        let kind = ShapeKind::ALL
+            .into_iter()
+            .find(|k| typed.as_deref() == Some(k.label().to_lowercase().as_str()));
+        let mut win = self.wb.engineering.shapes.take().unwrap_or(ShapesWindow {
+            look: PageShape::new(ShapeKind::Frame, [0.0, 0.0]),
+            caption: None,
+        });
+        if let Some(kind) = kind {
+            win.look.kind = kind;
+        }
+        // Asked for from the menu with a shape selected: that one is to be changed.
+        if (kind.is_some() || self.selected_shape().is_none())
+            && let Some(view) = self.canvas.schematic()
+        {
+            view.editor.begin_shape(win.look.clone());
+        }
+        self.wb.engineering.shapes = Some(win);
+    }
+
+    /// The one selected shape.
+    fn selected_shape(&self) -> Option<(TextId, PageShape)> {
+        let selection = self.selection();
+        let [AnyId::Text(id)] = selection.as_slice() else {
+            return None;
+        };
+        let project = self.backend.document()?.project();
+        Some((*id, page_shape(project.text(*id)?)?))
+    }
+
+    pub(super) fn change_shape(&mut self, id: TextId, shape: &PageShape, caption: Option<String>) {
+        let Some(doc) = self.backend.document_mut() else {
+            return;
+        };
+        let done = doc.transact("Change shape", |tx| {
+            tx.update::<Text>(id, |t| {
+                t.properties
+                    .insert(SHAPE_KEY.into(), Value::Text(shape.to_text()));
+                if let Some(text) = caption {
+                    t.content = TextContent::Literal { text };
+                }
+            })
+        });
+        match done {
+            Ok(((), changes)) => self.changed_outside_canvas(&changes),
+            Err(e) => self.refuse(Level::Error, format!("Change shape: {e}")),
+        }
+    }
+
+    pub(super) fn shapes_window(&mut self, ctx: &egui::Context) {
+        let Some(mut win) = self.wb.engineering.shapes.take() else {
+            return;
+        };
+        let Some(project) = self.backend.document().map(|d| d.project()) else {
+            return;
+        };
+        let selected = self.selected_shape();
+        // The caption typed so far belongs to one shape; another one starts with its own words.
+        if win.caption.as_ref().map(|c| c.0) != selected.as_ref().map(|s| s.0) {
+            win.caption = selected.as_ref().map(|(id, _)| (*id, words(project, *id)));
+        }
+        let drawing = self
+            .canvas
+            .schematic_ref()
+            .and_then(|v| v.editor.drawing_shape())
+            .map(|s| s.look.kind);
+        let mut open = true;
+        let mut begin = None;
+        let mut look_changed = false;
+        let mut change = None;
+        super::panel::dialog(ctx, "Frames and lines", [300.0, 0.0])
+            .open(super::panel::esc(ctx, &mut open))
+            .show(ctx, |ui| {
+                crate::app::window_help::add(
+                    ui.ctx(),
+                    "Draws a frame, line, arrow or ellipse on the page: two clicks for each, until \
+Esc. They are drawing only and have no part in the circuit. Select one on the page to change its \
+words, size or look here.",
+                );
+                ui.horizontal_wrapped(|ui| {
+                    for kind in ShapeKind::ALL {
+                        if ui
+                            .selectable_label(drawing == Some(kind), kind.label())
+                            .on_hover_text("Two clicks on the page")
+                            .clicked()
+                        {
+                            begin = Some(kind);
+                        }
+                    }
+                });
+                ui.add_space(4.0);
+                match &selected {
+                    None => {
+                        look_changed = look_ui(ui, &mut win.look);
+                        ui.weak("For the next one you draw");
+                    }
+                    Some((id, shape)) => {
+                        widgets::section_label(ui, "Selected");
+                        let mut shape = shape.clone();
+                        let mut changed = look_ui(ui, &mut shape);
+                        ui.horizontal(|ui| {
+                            let names = if shape.kind.encloses() {
+                                ["Width", "Height"]
+                            } else {
+                                ["Across", "Down"]
+                            };
+                            for (name, i) in names.into_iter().zip(0..) {
+                                ui.label(name);
+                                let mut mm = shape.to[i];
+                                let field = ui.add(
+                                    novo_theme::kit::NumberField::new(&mut mm)
+                                        .range(-2000.0..=2000.0)
+                                        .decimals(1)
+                                        .width(64.0),
+                                );
+                                if novo_theme::kit::number_committed(ui, &field) {
+                                    let mut sized = shape.clone();
+                                    sized.to[i] = mm;
+                                    if mm != shape.to[i] && !sized.is_tiny() {
+                                        shape = sized;
+                                        changed = true;
+                                    }
+                                }
+                            }
+                            ui.weak("mm");
+                        });
+                        let mut caption = None;
+                        if let Some((_, text)) = &mut win.caption {
+                            ui.horizontal(|ui| {
+                                ui.label("Words");
+                                let field = ui.add(
+                                    egui::TextEdit::singleline(text)
+                                        .desired_width(200.0)
+                                        .hint_text("None"),
+                                );
+                                if field.lost_focus() && *text != words(project, *id) {
+                                    caption = Some(text.trim().to_owned());
+                                }
+                            });
+                        }
+                        if changed || caption.is_some() {
+                            change = Some((*id, shape, caption));
+                        }
+                    }
+                }
+            });
+        if look_changed && let Some(view) = self.canvas.schematic() {
+            view.editor.set_shape_look(win.look.clone());
+        }
+        if let Some(kind) = begin {
+            win.look.kind = kind;
+            if let Some(view) = self.canvas.schematic() {
+                view.canvas.selection.clear();
+                view.editor.begin_shape(win.look.clone());
+            }
+        }
+        if let Some((id, shape, caption)) = change {
+            self.change_shape(id, &shape, caption);
+        }
+        if open {
+            self.wb.engineering.shapes = Some(win);
+        } else if drawing.is_some()
+            && let Some(view) = self.canvas.schematic()
+        {
+            view.editor.leave_tool();
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::actions::Action;
+    use crate::app::gate1_tests::Drive;
+    use novo_canvas::model::page_shape;
+    use novo_core::Point;
+    use novo_symbols::page_shape::{LineStyle, ShapeKind};
+
+    #[test]
+    fn two_clicks_draw_a_frame_that_can_be_changed_and_undone() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        let ctx = d.ctx.clone();
+        d.app.run(&ctx, Action::NewProject);
+        d.frame();
+        assert!(crate::app::workbench::app_runs("draw.shape"));
+        d.app.run_command(&ctx, "draw.shape", Some("frame"));
+        d.frame();
+        let page = d.app.current_page.unwrap();
+        let click = |d: &mut Drive, x: f64, y: f64| {
+            let doc = d.app.backend.document_mut().unwrap();
+            let view = d.app.canvas.schematic().unwrap();
+            view.editor.hover(doc, page, Point::new(x, y), 1.0);
+            view.editor.click(doc, page, Point::new(x, y), 1.0);
+        };
+        click(&mut d, 40.0, 40.0);
+        click(&mut d, 120.0, 100.0);
+        d.frame();
+        let shapes = |d: &Drive| {
+            let project = d.app.backend.document().unwrap().project();
+            project
+                .texts()
+                .filter_map(|t| Some((t.id, t.placement.offset, page_shape(t)?)))
+                .collect::<Vec<_>>()
+        };
+        let all = shapes(&d);
+        assert_eq!(all.len(), 1);
+        let (id, at, mut shape) = all[0].clone();
+        assert_eq!((at.x, at.y), (40.0, 40.0));
+        assert_eq!((shape.kind, shape.to), (ShapeKind::Frame, [80.0, 60.0]));
+        // The page draws it, words or not.
+        let scene = d.app.canvas.schematic_ref().unwrap().scene().unwrap();
+        let item = scene.scene().get(novo_canvas::model::item_id(id)).unwrap();
+        assert_eq!((item.primitives.len(), item.labels.len()), (1, 0));
+        shape.style = LineStyle::DashDot;
+        d.app.change_shape(id, &shape, Some("Field".into()));
+        d.frame();
+        let scene = d.app.canvas.schematic_ref().unwrap().scene().unwrap();
+        let item = scene.scene().get(novo_canvas::model::item_id(id)).unwrap();
+        assert!(item.primitives.len() > 10);
+        assert_eq!(item.labels[0].text, "Field");
+        d.app.run(&ctx, Action::Undo);
+        d.app.run(&ctx, Action::Undo);
+        assert!(shapes(&d).is_empty());
+    }
+}
