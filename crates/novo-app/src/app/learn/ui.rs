@@ -143,27 +143,31 @@ const SKIP_GRACE_S: f64 = 0.8;
 const NEXT_GRACE_S: f64 = 1.5;
 
 impl NovoApp {
+    /// The row of the Inspector a ring or note of the open step is on, with the step's id.
+    fn learn_inspector_target(&self) -> Option<(String, String)> {
+        let step = self.learn.run.as_ref().and_then(|run| run.step())?;
+        step.point
+            .iter()
+            .chain(step.note.iter().map(|n| &n.target))
+            .filter_map(|t| t.ui.as_ref())
+            .find_map(|u| {
+                u.ids()
+                    .iter()
+                    .find_map(|id| id.strip_prefix("inspector.").map(str::to_owned))
+            })
+            .map(|row| (step.id.clone(), row))
+    }
+
+    /// A lesson card is open and its step is not about the Inspector.
+    pub(in crate::app) fn learn_wants_quiet_inspector(&self) -> bool {
+        self.learn.card_on() && !self.learn.window && self.learn_inspector_target().is_none()
+    }
+
     /// The lesson card, the pointer and the notes, late in the frame.
     pub(in crate::app) fn learn_overlay(&mut self, ctx: &egui::Context, canvas: egui::Rect) {
         // While a lesson card is open the Inspector keeps its Calculation inputs folded (RW-57: twenty
         // rows pushed the lower half of the card out of a small window), unless the step points at one.
-        let wanted = self
-            .learn
-            .run
-            .as_ref()
-            .and_then(|run| run.step())
-            .and_then(|step| {
-                step.point
-                    .iter()
-                    .chain(step.note.iter().map(|n| &n.target))
-                    .filter_map(|t| t.ui.as_ref())
-                    .find_map(|u| {
-                        u.ids()
-                            .iter()
-                            .find_map(|id| id.strip_prefix("inspector.").map(str::to_owned))
-                    })
-                    .map(|row| (step.id.clone(), row))
-            });
+        let wanted = self.learn_inspector_target();
         let fold = self.learn.card_on() && !self.learn.window && wanted.is_none();
         ctx.data_mut(|d| {
             d.insert_temp(egui::Id::new("learn_folds_calc_inputs"), fold);
@@ -967,7 +971,7 @@ impl NovoApp {
         let ink = self.drawing_ink(canvas);
         // Every ring first, so a note can keep clear of all of them and of the notes before it.
         let mut on_sheet: Vec<egui::Rect> = Vec::new();
-        let menu = sheet_menu(ctx);
+        let covers = sheet_covers(ctx);
         let shown: Vec<_> = targets
             .into_iter()
             .filter_map(|(n, t, text)| {
@@ -978,9 +982,9 @@ impl NovoApp {
                 let end =
                     pin.map(|_| egui::Rect::from_center_size(rect.center(), egui::vec2(8.0, 8.0)));
                 let rect = pin.unwrap_or(rect);
-                // The right-click menu lies over the sheet: a ring under it would draw across
-                // its rows (B7-30).
-                if sheet && menu.is_some_and(|m| m.intersects(rect.expand(12.0))) {
+                // A menu or the search field lies over the sheet: a ring under it would draw
+                // across its rows (B7-30, R2B41-1).
+                if sheet && covers.iter().any(|c| c.intersects(rect.expand(12.0))) {
                     return None;
                 }
                 if t.ui.is_none() {
@@ -1265,17 +1269,22 @@ pub(in crate::app) fn chip_button(
     ui.small_button(label).clicked().then(|| id.clone())
 }
 
-/// The editor's right-click menu, while it is open.
-fn sheet_menu(ctx: &egui::Context) -> Option<egui::Rect> {
-    let id = egui::Id::new("novo-editor-context");
-    ctx.memory(|m| {
-        m.areas()
-            .visible_layer_ids()
-            .iter()
-            .any(|layer| layer.id == id)
-            .then(|| m.area_rect(id))
-            .flatten()
-    })
+/// The right-click menu or the search field, while one is open over the sheet.
+fn sheet_covers(ctx: &egui::Context) -> Vec<egui::Rect> {
+    ["novo-editor-context", "command_field"]
+        .into_iter()
+        .map(egui::Id::new)
+        .filter_map(|id| {
+            ctx.memory(|m| {
+                m.areas()
+                    .visible_layer_ids()
+                    .iter()
+                    .any(|layer| layer.id == id)
+                    .then(|| m.area_rect(id))
+                    .flatten()
+            })
+        })
+        .collect()
 }
 
 /// Whether a note rectangle lies where the tooltip of a pointer at `pointer` would open (below and

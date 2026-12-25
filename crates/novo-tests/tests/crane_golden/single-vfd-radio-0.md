@@ -2,59 +2,42 @@
 
 ## Pages
 
+- 00 Front matter
 - 0 Table of contents
+- 1 Incoming supply and main switch
+- 2 Control transformer and control distribution
+- 3 Main contactor and feeders
+- 4 E-stop chain, safety relay and main contactor
 - OP Open points
-- 1 Title page
-- 2 Contents
-- 3 Structure overview
-- 4 Revision control
-- 5 Project data
-- 6 Terminal list
-- 7 Cable list
-- 8 Parts list
-- 9 Order list
-- 10 Rails and interruption points
-- 11 Plug pin overview
-- 12 Check results
-- 13 Design report
-- 14 Open points
-- 17 Installation overview
-- 18 Cable gland table
-- 19 Commissioning checklist
-- 15 Cabinet layout
-- 16 Mounting plate
-- 20 Radio receiver, supply and stop relays
-- 21 Radio receiver, outputs to the crane
-- 22 Radio receiver, crane side
-- 23 Fast-step release relays
-- 24 Fast-step release relays
-- 25 Fast-step release relays
-- 27 Crab travel, motor 1, brake and temperature
-- 26 Crab travel, power, two speeds
-- 28 Crab travel, temperature monitoring
-- 29 Crab travel, control, two speeds
-- 30 Crab travel, limits per direction
-- 31 Hoist, motor 1, brake and temperature
-- 32 Hoist, temperature monitoring
-- 33 Hoist, limits and overload
-- 34 Hoist, frequency drive, power
-- 35 Hoist, frequency drive, control
-- 36 Control transformer and control distribution
-- 37 Main contactor and feeders
-- 38 E-stop chain, safety relay and main contactor
-- 39 Incoming supply and main switch
-- 41 Bridge travel, motor 1, brake and temperature
-- 42 Bridge travel, motor 2, brake and temperature
-- 40 Bridge travel, frequency drive, power
-- 43 Bridge travel, temperature monitoring
-- 44 Bridge travel, frequency drive, control
-- 45 Bridge travel, limits per direction
-- 50 Parts list
-- 60 Device list
-- 70 Wire list
-- 80 Terminal diagram
-- 90 Cable overview
-- 100 Plug overview
+- 5 Radio receiver, supply and stop relays
+- 6 Radio receiver, outputs to the crane
+- 7 Radio receiver, crane side
+- 8 Fast-step release relays
+- 9 Fast-step release relays
+- 10 Fast-step release relays
+- 12 Crab travel, motor 1, brake and temperature
+- 11 Crab travel, power, two speeds
+- 13 Crab travel, temperature monitoring
+- 14 Crab travel, control, two speeds
+- 15 Crab travel, limits per direction
+- 16 Hoist, motor 1, brake and temperature
+- 17 Hoist, temperature monitoring
+- 18 Hoist, limits and overload
+- 19 Hoist, frequency drive, power
+- 20 Hoist, frequency drive, control
+- 22 Bridge travel, motor 1, brake and temperature
+- 23 Bridge travel, motor 2, brake and temperature
+- 21 Bridge travel, frequency drive, power
+- 24 Bridge travel, temperature monitoring
+- 25 Bridge travel, frequency drive, control
+- 26 Bridge travel, limits per direction
+- 30 Parts list
+- 40 Device list
+- 50 Wire list
+- 60 Terminal diagram
+- 70 Cable overview
+- 80 Plug overview
+- 90 Design report
 
 ## Design report
 
@@ -80,6 +63,7 @@
 | protection_type | In 6.3 A | derived | smallest breaker (of the preferred frame) whose range contains the setting |  |
 | contactor | 16 A | derived | AC-3 >= 15.00 A (factor 2.5 x 1 x fast current, floor 12 A) |  |
 | contactor_set | direction pair + slow and fast contactors, no star-point contactor | derived | by drive kind and winding layout |  |
+| wire_mm2 | 1.5 mm2 | derived | our estimate: smallest section of the wire table for the 6.00 A protection setting; drop over the real cable length is not judged |  |
 | brake_module | none | derived | conical rotor: brake released by the motor field |  |
 | temperature_monitoring | one PTC relay with phase monitoring, PTCs of all motors in series | derived | one relay per drive (value = PTCs in series); no breaker per motor when PTC monitoring is present |  |
 
@@ -90,6 +74,13 @@
 | drive | choose outside the table | to check | no drive with output >= 40.00 A, also not when split |  |
 | brake_module | brake contactor | derived | drive-fed: brake fed separately, switched by the drive's brake relay output |  |
 | temperature_monitoring | one PTC relay with phase monitoring, PTCs of all motors in series | derived | one relay per drive (value = PTCs in series); no breaker per motor when PTC monitoring is present |  |
+
+### Crane 1, supply
+
+| Item | Value | Basis | Reason | Table row |
+| --- | --- | --- | --- | --- |
+| supply_current_a | 6.00 A | calculated | sum of the protection settings of all motions, no diversity |  |
+| wire_mm2 | 1.5 mm2 | derived | our estimate: smallest section of the wire table for the summed setting; drop over the real cable length is not judged |  |
 
 ## Open points
 
