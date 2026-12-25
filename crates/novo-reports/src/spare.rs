@@ -136,7 +136,7 @@ impl Report for SpareCapacity {
                         Cell::Number(percent(free as f64, total as f64)),
                         Cell::Text("free = spare terminals".into()),
                     ],
-                    vec![],
+                    vec![strip.id.into()],
                 );
             }
             if !s.rows.is_empty() {
