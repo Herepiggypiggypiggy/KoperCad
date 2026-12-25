@@ -633,7 +633,9 @@ pub(crate) fn walk(lesson: &Lesson, library: &Library) -> Walk {
             } else {
                 "Do it for me"
             };
-            let _ = writeln!(text, "try click_text \"{button}\"\nwait 25");
+            // The card ignores this button for 0.8 s after it changes step, so that a click aimed at
+            // Next does not skip the new one.
+            let _ = writeln!(text, "wait_s 1\ntry click_text \"{button}\"\nwait 25");
         } else {
             real += 1;
             text.push_str(&body);

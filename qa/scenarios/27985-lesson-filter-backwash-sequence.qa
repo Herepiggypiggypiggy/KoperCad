@@ -83,15 +83,13 @@ note step 8 wash
 expect "The filter gets dirty"
 shot 08-wash-card
 click_text "Nearly dirty filter" Button
-wait 600
-wait 20
+wait_text "Rinse and go on" 120
 shot 08-wash-after
 check_layout
 note step 9 back
 expect "Rinse and go on"
 shot 09-back-card
-wait 600
-wait 150
+wait_text "A worn backwash pump" 120
 shot 09-back-after
 check_layout
 note step 10 predict

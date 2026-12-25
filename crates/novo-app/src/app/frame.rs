@@ -564,6 +564,7 @@ impl NovoApp {
                 .current_page
                 .and_then(|page| OpenPage::new(&mut *self.backend, page));
             self.canvas.show(ui, open);
+            self.wb.clip.shift_held = ui.input(|i| i.modifiers.shift);
             self.after_canvas();
             self.after_canvas_frame();
             self.flag_click();
@@ -599,7 +600,7 @@ impl NovoApp {
         if let Some(page) = self.canvas.take_page_request() {
             self.show_page(page);
         }
-        self.after_paste_click();
+        self.after_paste_click(self.wb.clip.shift_held);
         let asked = self.canvas.take_commands();
         self.wb.queued.extend(asked);
         self.follow_note_jump();
