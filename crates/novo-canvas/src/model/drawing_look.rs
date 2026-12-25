@@ -18,12 +18,16 @@ pub struct DrawingLook {
     pub symbol_lines: f32,
     /// The same for a wire.
     pub wire_lines: f32,
+    /// Radius of the bow with which a wire hops over one it crosses, mm; 0 draws them crossing.
+    pub hop: f32,
 }
 
 /// The smallest and the largest height of a text, mm.
 pub const LOOK_HEIGHTS: (f32, f32) = (1.5, 5.0);
 /// The finest and the boldest line.
 pub const LOOK_LINES: (f32, f32) = (0.5, 3.0);
+/// No bow, and the largest.
+pub const LOOK_HOP: (f32, f32) = (0.0, 2.0);
 
 impl Default for DrawingLook {
     fn default() -> Self {
@@ -34,12 +38,13 @@ impl Default for DrawingLook {
             pin_number: style.pin_number_height,
             symbol_lines: 1.0,
             wire_lines: 1.0,
+            hop: 0.0,
         }
     }
 }
 
 impl DrawingLook {
-    fn fields(&mut self) -> [(&'static str, &mut f32, (f32, f32)); 5] {
+    fn fields(&mut self) -> [(&'static str, &mut f32, (f32, f32)); 6] {
         [
             ("drawing.tag_mm", &mut self.tag, LOOK_HEIGHTS),
             (
@@ -50,6 +55,7 @@ impl DrawingLook {
             ("drawing.pin_number_mm", &mut self.pin_number, LOOK_HEIGHTS),
             ("drawing.symbol_lines", &mut self.symbol_lines, LOOK_LINES),
             ("drawing.wire_lines", &mut self.wire_lines, LOOK_LINES),
+            ("drawing.crossing_hop", &mut self.hop, LOOK_HOP),
         ]
     }
 
@@ -70,7 +76,7 @@ impl DrawingLook {
     }
 
     /// The choices by property, to store them; `None` for what is as usual.
-    pub fn properties(mut self) -> [(&'static str, Option<f64>); 5] {
+    pub fn properties(mut self) -> [(&'static str, Option<f64>); 6] {
         let mut usual = DrawingLook::default();
         let usual = usual.fields().map(|(_, value, _)| *value);
         let mut n = 0;
