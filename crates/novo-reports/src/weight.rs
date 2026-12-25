@@ -136,7 +136,7 @@ fn device_items(
         .collect()
 }
 
-fn build_items(project: &Project, layout: &CabinetLayout) -> Vec<Item> {
+fn build_items(layout: &CabinetLayout) -> Vec<Item> {
     let mut items = Vec::new();
     if let Some(e) = &layout.enclosure {
         let m2 = 2.0 * (e.width * e.height + e.width * e.depth + e.height * e.depth) / 1.0e6;
@@ -216,10 +216,7 @@ impl Report for WeightSheet {
         let mut sections = Vec::new();
         for cabinet in cabinets {
             let layout = load(project, cabinet.id);
-            let mut items = layout
-                .as_ref()
-                .map(|l| build_items(project, l))
-                .unwrap_or_default();
+            let mut items = layout.as_ref().map(build_items).unwrap_or_default();
             let devices = device_items(project, cabinet, layout.as_ref());
             if items.is_empty() && devices.is_empty() {
                 continue;
