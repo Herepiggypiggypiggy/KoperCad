@@ -1131,3 +1131,19 @@ fn the_iolink_port_check_reports_without_a_project() {
     let report = d.app.wb.addons.sizing_report.clone().unwrap_or_default();
     assert!(report.contains("1 devices, 1 not OK"), "{report}");
 }
+
+#[test]
+fn the_barrier_check_reports_and_says_what_is_not_checked() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.frame();
+    d.app.run_generator(
+        "generate.plc_barrier_loop",
+        &std::collections::BTreeMap::new(),
+        "Barrier",
+    );
+    d.frame();
+    let report = d.app.wb.addons.sizing_report.clone().unwrap_or_default();
+    assert!(report.contains("Not checked: the zone"), "{report}");
+    assert!(report.contains("was not entered"), "{report}");
+}

@@ -1,0 +1,205 @@
+format = 1
+
+[wizard]
+id = "check-barrier-loop"
+title = "Ex barrier loop check"
+generator = "generate.plc_barrier_loop"
+submit = "Check the loop"
+help = "A 2-wire transmitter behind a zener barrier: voltage left and the entity figures. Leave a certificate figure at 0 when you do not have it; it is then reported as not checked. This is a calculation aid, not an assessment of an intrinsically safe circuit."
+
+[[field]]
+id = "tag"
+label = "Loop tag"
+kind = "text"
+optional = true
+param = "tag"
+section = "Barrier"
+
+[[field]]
+id = "barrier"
+label = "Barrier"
+kind = "choice"
+param = "barrier"
+section = "Barrier"
+default = "z787f"
+help = "Series resistance and output figures are read from the Pepperl+Fuchs data sheets."
+options = [
+  { value = "z787f", label = "Pepperl+Fuchs Z787.F" },
+  { value = "z787h", label = "Pepperl+Fuchs Z787.H" },
+]
+
+[[field]]
+id = "supply_v"
+label = "Supply voltage"
+kind = "number"
+param = "supply_v"
+section = "Supply"
+unit = "V"
+min = 12
+max = 30
+default = 24
+
+[[field]]
+id = "tolerance_pct"
+label = "Supply may differ by"
+kind = "number"
+param = "tolerance_pct"
+section = "Supply"
+unit = "%"
+min = 0
+max = 30
+default = 5
+
+[[field]]
+id = "loop_max_ma"
+label = "Highest loop current"
+kind = "number"
+param = "loop_max_ma"
+section = "Supply"
+unit = "mA"
+min = 3.8
+max = 25
+default = 22
+
+[[field]]
+id = "tx_min_v"
+label = "Transmitter minimum"
+kind = "number"
+param = "tx_min_v"
+section = "Transmitter"
+unit = "V"
+min = 5
+max = 30
+default = 12
+
+[[field]]
+id = "length_m"
+label = "Cable length"
+kind = "number"
+param = "length_m"
+section = "Cable"
+unit = "m"
+min = 0
+max = 5000
+default = 100
+
+[[field]]
+id = "mm2"
+label = "Cross section"
+kind = "number"
+param = "mm2"
+section = "Cable"
+unit = "mm2"
+min = 0.5
+max = 2.5
+default = 0.75
+
+[[field]]
+id = "card_ohm"
+label = "Card input"
+kind = "number"
+param = "card_ohm"
+section = "Cable"
+unit = "ohm"
+min = 0
+max = 500
+default = 67
+
+[[field]]
+id = "cable_pf_m"
+label = "Capacitance per metre"
+kind = "number"
+param = "cable_pf_m"
+section = "Cable"
+unit = "pF/m"
+min = 0
+max = 1000
+default = 200
+
+[[field]]
+id = "cable_uh_m"
+label = "Inductance per metre"
+kind = "number"
+param = "cable_uh_m"
+section = "Cable"
+unit = "uH/m"
+min = 0
+max = 10
+default = 1
+
+[[field]]
+id = "co_nf"
+label = "Barrier Co"
+kind = "number"
+param = "co_nf"
+section = "Certificate"
+unit = "nF"
+min = 0
+max = 100000
+default = 0
+
+[[field]]
+id = "lo_uh"
+label = "Barrier Lo"
+kind = "number"
+param = "lo_uh"
+section = "Certificate"
+unit = "uH"
+min = 0
+max = 100000
+default = 0
+
+[[field]]
+id = "ui_v"
+label = "Transmitter Ui"
+kind = "number"
+param = "ui_v"
+section = "Certificate"
+unit = "V"
+min = 0
+max = 100
+default = 0
+
+[[field]]
+id = "ii_ma"
+label = "Transmitter Ii"
+kind = "number"
+param = "ii_ma"
+section = "Certificate"
+unit = "mA"
+min = 0
+max = 2000
+default = 0
+
+[[field]]
+id = "pi_mw"
+label = "Transmitter Pi"
+kind = "number"
+param = "pi_mw"
+section = "Certificate"
+unit = "mW"
+min = 0
+max = 10000
+default = 0
+
+[[field]]
+id = "ci_nf"
+label = "Transmitter Ci"
+kind = "number"
+param = "ci_nf"
+section = "Certificate"
+unit = "nF"
+min = 0
+max = 10000
+default = 0
+
+[[field]]
+id = "li_uh"
+label = "Transmitter Li"
+kind = "number"
+param = "li_uh"
+section = "Certificate"
+unit = "uH"
+min = 0
+max = 10000
+default = 0

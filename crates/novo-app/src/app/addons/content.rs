@@ -333,6 +333,7 @@ impl NovoApp {
             "generate.plc_instruments" => self.run_plc_instruments(&get),
             "generate.plc_calibration" => self.run_plc_calibration(&get),
             "generate.plc_iolink_ports" => self.run_plc_iolink_ports(&get),
+            "generate.plc_barrier_loop" => self.run_plc_barrier_loop(&get),
             "generate.plc_power_check" => self.run_plc_power_check(&get),
             "generate.plc_bus_check" => self.run_plc_bus_check(&get),
             "generate.mcc_lineup_documents" => self.run_mcc_lineup_documents(),
@@ -877,6 +878,59 @@ Create the board with the board wizard of the Building kit.",
             });
         }
         self.wb.addons.sizing_title = Some("IO-Link port check");
+        self.wb.addons.sizing_report = Some(report);
+    }
+
+    /// The PLC kit's zener barrier loop check. It needs no project; with one open the report is
+    /// kept with it.
+    fn run_plc_barrier_loop(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_examples::analog::{Barrier, BarrierLoop, Entity};
+        let number = |k: &str, d: f64| get(k).as_f64().unwrap_or(d);
+        // 0 means the certificate figure is not at hand.
+        let figure = |k: &str| get(k).as_f64().filter(|v| *v > 0.0);
+        let loop_ = BarrierLoop {
+            tag: match get("tag").as_str().map(str::trim) {
+                Some(t) if !t.is_empty() => t.to_owned(),
+                _ => "Loop".to_owned(),
+            },
+            barrier: get("barrier")
+                .as_str()
+                .and_then(Barrier::from_word)
+                .unwrap_or(Barrier::Z787F),
+            supply_v: number("supply_v", 24.0),
+            tolerance_pct: number("tolerance_pct", 5.0),
+            loop_max_ma: number("loop_max_ma", 22.0),
+            tx_min_v: number("tx_min_v", 12.0),
+            length_m: number("length_m", 100.0),
+            mm2: number("mm2", 0.75),
+            card_ohm: number("card_ohm", 67.0),
+            cable_pf_per_m: number("cable_pf_m", 200.0),
+            cable_uh_per_m: number("cable_uh_m", 1.0),
+            co_nf: figure("co_nf"),
+            lo_uh: figure("lo_uh"),
+            tx: Entity {
+                ui_v: figure("ui_v"),
+                ii_ma: figure("ii_ma"),
+                pi_mw: figure("pi_mw"),
+                ci_nf: figure("ci_nf"),
+                li_uh: figure("li_uh"),
+            },
+        };
+        let report = match loop_.report() {
+            Ok(r) => r,
+            Err(e) => {
+                self.message(Level::Error, format!("The loop cannot be checked: {e}"));
+                return;
+            }
+        };
+        if self.backend.document().is_some() {
+            let kept = report.clone();
+            let key = format!("plc.barrier.{}", loop_.tag);
+            self.edit_project("Barrier loop check", |tx| {
+                novo_checks::standards::set_info_property(tx, &key, Some(kept.into()))
+            });
+        }
+        self.wb.addons.sizing_title = Some("Ex barrier loop");
         self.wb.addons.sizing_report = Some(report);
     }
 
