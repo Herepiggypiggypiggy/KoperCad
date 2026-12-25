@@ -77,11 +77,11 @@ impl Score {
 
 /// What must not get worse, whatever is gained.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-struct Harm {
-    parts_on_parts: usize,
-    off_sheet: usize,
-    wires_along_wires: usize,
-    wires_over_pins: usize,
+pub(crate) struct Harm {
+    pub parts_on_parts: usize,
+    pub off_sheet: usize,
+    pub wires_along_wires: usize,
+    pub wires_over_pins: usize,
 }
 
 impl Harm {
@@ -273,7 +273,7 @@ pub fn score(project: &Project, catalog: &Catalog, page: PageId) -> Score {
     }
 }
 
-fn harm(project: &Project, catalog: &Catalog, page: PageId) -> Harm {
+pub(crate) fn harm(project: &Project, catalog: &Catalog, page: PageId) -> Harm {
     let contents = project.page_contents(page);
     let boxes: Vec<Box2> = contents
         .symbols

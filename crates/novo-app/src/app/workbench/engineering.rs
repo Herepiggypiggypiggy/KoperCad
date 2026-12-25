@@ -45,6 +45,8 @@ pub(crate) struct EngineeringWindows {
     pub(in crate::app) select_like: Option<crate::app::select_like::SelectLike>,
     /// The Copies in a row window, while it is open.
     pub(in crate::app) copies: Option<crate::app::copies::CopiesWindow>,
+    /// The Make room window, while it is open.
+    pub(in crate::app) make_room: Option<crate::app::make_room::MakeRoomWindow>,
     /// The Colour wires by window, while it is open.
     pub(in crate::app) wire_key: bool,
     /// The Repeat on other pages window, while it is open.

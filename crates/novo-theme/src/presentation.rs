@@ -555,6 +555,11 @@ pub const TABLE: &[Presentation] = &[
         "Select the same",
     ),
     row("edit.copies", p(icons::COPY), "Copies in a row"),
+    row(
+        "edit.make_room",
+        p(icons::ARROWS_OUT_LINE_HORIZONTAL),
+        "Make room",
+    ),
     row("edit.arrange", p(icons::ALIGN_LEFT), "Line up"),
     row(
         "edit.find_replace",

@@ -20,6 +20,11 @@ pub(super) const ENTRIES: &[Aliases] = &[
         &["herhalen", "meerdere kopieën", "reeks"],
     ),
     nl(
+        "edit.make_room",
+        &["ruimte maken"],
+        &["ruimte invoegen", "opschuiven", "gat dichten"],
+    ),
+    nl(
         "edit.snap_to_grid",
         &[],
         &["op raster zetten", "uitlijnen op raster"],
