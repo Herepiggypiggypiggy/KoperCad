@@ -343,7 +343,7 @@ impl CabinetScene {
         let tag_height = view.plate.map_or(s.tag_height, |p| {
             s.tag_height.max(p.width.max(p.height) / 60.0)
         });
-        let tags = plan_tags(&view.boxes, tag_height);
+        let tags = plan_tags(&view.boxes, &view.rails, tag_height);
         for (b, tag) in view.boxes.iter().zip(tags) {
             out.push((box_item(b.id), self.device(b, tag_height, tag)));
             if b.clearance > 0.0 {
@@ -733,6 +733,25 @@ pub fn view_bounds(view: &CabinetView) -> Aabb {
 /// Tags up to this many characters are drawn whole; a longer one is cut.
 const TAG_MAX_CHARS: usize = 24;
 
+/// Room kept free before a rail's start for its move grip. The grip is 14 points
+/// on screen, so this covers it down to the zoom that shows a large board whole.
+const GRIP_ROOM_MM: f32 = 40.0;
+
+fn grip_room(r: &RailView) -> Aabb {
+    let half = 35.0 / 2.0;
+    if r.vertical {
+        Aabb::new(
+            Vec2::new(r.x - half, r.y - GRIP_ROOM_MM),
+            Vec2::new(r.x + half, r.y),
+        )
+    } else {
+        Aabb::new(
+            Vec2::new(r.x - GRIP_ROOM_MM, r.y - half),
+            Vec2::new(r.x, r.y + half),
+        )
+    }
+}
+
 /// Where a device's tag is drawn: the label position and anchor, and a
 /// leader from the box edge to the text when the tag sits outside.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -746,8 +765,9 @@ struct TagSpot {
 /// there; otherwise it goes right of the box, then below, above or left,
 /// at the first spot that touches no other device and no tag placed before,
 /// with a short leader line. Crowded plates keep every tag readable
-/// instead of turning the text on its side.
-fn plan_tags(boxes: &[BoxView], height: f32) -> Vec<TagSpot> {
+/// instead of turning the text on its side. No tag goes where a rail has its
+/// move grip (painted over the drawing, before the rail's start).
+fn plan_tags(boxes: &[BoxView], rails: &[RailView], height: f32) -> Vec<TagSpot> {
     let rects: Vec<Aabb> = boxes
         .iter()
         .map(|b| {
@@ -757,7 +777,7 @@ fn plan_tags(boxes: &[BoxView], height: f32) -> Vec<TagSpot> {
             )
         })
         .collect();
-    let mut taken: Vec<Aabb> = Vec::new();
+    let mut taken: Vec<Aabb> = rails.iter().map(grip_room).collect();
     let gap = height * 0.8;
     let mut out = Vec::with_capacity(boxes.len());
     for (i, b) in boxes.iter().enumerate() {
@@ -948,7 +968,7 @@ mod tests {
         let mut v = view();
         v.boxes[0].width = 6.0;
         v.boxes[0].tag = "-F3-LONG".into();
-        let spots = plan_tags(&v.boxes, 3.5);
+        let spots = plan_tags(&v.boxes, &v.rails, 3.5);
         let label = Label::new(spots[0].pos, v.boxes[0].tag.clone(), 3.5).anchored(spots[0].anchor);
         let bounds = label.bounds();
         for other in &v.boxes[1..] {
