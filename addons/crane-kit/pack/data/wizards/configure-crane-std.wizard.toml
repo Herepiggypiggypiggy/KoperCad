@@ -377,7 +377,7 @@ min = 0
 max = 2000
 default = 0
 section = "Bridge travel"
-help = "Nameplate current at the slow speed, amperes. 0: not given."
+help = "Nameplate current at the slow speed, amperes. The slow winding's protection is calculated from it."
 visible_if = { field = "drive_bridge_kind", equals = "2speed" }
 
 [[field]]
@@ -560,7 +560,7 @@ min = 0
 max = 2000
 default = 0
 section = "Crab travel"
-help = "Nameplate current at the slow speed, amperes. 0: not given."
+help = "Nameplate current at the slow speed, amperes. The slow winding's protection is calculated from it."
 visible_if = { field = "drive_crab_kind", equals = "2speed" }
 
 [[field]]
@@ -737,7 +737,7 @@ min = 0
 max = 2000
 default = 0
 section = "Hoist unit"
-help = "Nameplate current at the slow speed, amperes. 0: not given."
+help = "Nameplate current at the slow speed, amperes. The slow winding's protection is calculated from it."
 visible_if = { field = "drive_hoist_kind", one_of = ["2speed", "main_fine"] }
 
 [[field]]
