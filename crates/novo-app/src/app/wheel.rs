@@ -313,7 +313,12 @@ impl NovoApp {
             return;
         };
         let (centre, locked, held) = (wheel.centre, wheel.locked, wheel.held.clone());
-        let pointer = ctx.pointer_latest_pos();
+        // A lifting finger takes the pointer away in the release frame: the
+        // tap is where it let go.
+        let pointer = ctx.pointer_latest_pos().or_else(|| {
+            ctx.input(|i| i.pointer.any_released().then(|| i.pointer.interact_pos()))
+                .flatten()
+        });
         let offset = pointer.map(|p| p - centre).unwrap_or(Vec2::splat(1e6));
         let (shown_before, pending_before) = (wheel.hot, wheel.pending);
 
@@ -639,5 +644,35 @@ mod tests {
         assert!(width >= 56.0, "{width}");
         let eight = TAU / 8.0 * REACH;
         assert!(eight >= 56.0, "{eight}");
+    }
+
+    #[test]
+    fn a_finger_tap_on_a_wedge_keeps_the_wheel_and_picks_the_wedge() {
+        use crate::actions::Action;
+        use crate::app::gate1_tests::Drive;
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        let ctx = d.ctx.clone();
+        d.app.run(&ctx, Action::NewProject);
+        let size = egui::vec2(1366.0, 768.0);
+        d.frame_sized(size, Vec::new());
+        d.app.run_command(&ctx, "tool.place_wheel", None);
+        d.frame_sized(size, Vec::new());
+        let centre = d.app.wb.pointer.wheel.as_ref().expect("the wheel").centre;
+        let on_first = centre + at(0.0, 70.0);
+        let button = |pressed| egui::Event::PointerButton {
+            pos: on_first,
+            button: egui::PointerButton::Primary,
+            pressed,
+            modifiers: Modifiers::NONE,
+        };
+        d.frame_sized(
+            size,
+            vec![egui::Event::PointerMoved(on_first), button(true)],
+        );
+        d.frame_sized(size, vec![button(false), egui::Event::PointerGone]);
+        d.frame_sized(size, Vec::new());
+        let wheel = d.app.wb.pointer.wheel.as_ref().expect("still open");
+        assert_eq!(wheel.locked, Some(0));
     }
 }
