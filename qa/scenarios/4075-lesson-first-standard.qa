@@ -27,6 +27,8 @@ wait 6
 wait 12
 shot 02-open-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 tick
 expect "Tick the standard"
 shot 03-tick-card
@@ -35,6 +37,8 @@ wait 10
 wait 12
 shot 03-tick-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 pill
 expect "Open the problem list"
 shot 04-pill-card
@@ -43,13 +47,14 @@ wait 10
 wait 12
 shot 04-pill-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 read
 expect "Read a finding"
 shot 05-read-card
 wait 12
 shot 05-read-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 6 undo
@@ -60,13 +65,14 @@ wait 6
 wait 12
 shot 06-undo-after
 check_layout
+try click_text "Next"
+wait 12
 note step 7 done
 expect "What you can do now"
 shot 07-done-card
 wait 12
 shot 07-done-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 shot 99-finished
