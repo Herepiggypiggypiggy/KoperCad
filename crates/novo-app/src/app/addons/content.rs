@@ -315,6 +315,7 @@ impl NovoApp {
             "generate.crane_inspection_book" => self.run_crane_inspection_book(&get),
             "generate.crane_load_spectrum" => self.run_crane_load_spectrum(&get),
             "generate.crane_runway_clearance" => self.run_crane_runway_clearance(&get),
+            "generate.crane_anti_collision" => self.run_crane_anti_collision(&get),
             "generate.crane_handover" => self.run_crane_handover(&get),
             "generate.pump_station" => self.run_pump_station(&get),
             "generate.ventilation_unit" => {
@@ -1521,6 +1522,28 @@ Type the answers instead, or create the crane with the Crane kit configurator.",
             Err(e) => self.message(
                 Level::Error,
                 format!("The clearance check could not run: {e}"),
+            ),
+        }
+    }
+
+    /// The crane kit's anti-collision distance check of two cranes, from the typed answers.
+    fn run_crane_anti_collision(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_drive::sizing::anti_collision::{CraneApproach, check_anti_collision};
+        let num = |key: &str| get(key).as_f64().unwrap_or(0.0);
+        let crane = |n: u8| CraneApproach {
+            speed_m_s: num(&format!("speed{n}_m_s")),
+            delay_s: num(&format!("delay{n}_s")),
+            deceleration_m_s2: num(&format!("decel{n}_m_s2")),
+        };
+        let gap = num("sensor_distance_m");
+        match check_anti_collision(&crane(1), &crane(2), gap) {
+            Ok(check) => {
+                self.wb.addons.sizing_title = Some("Anti-collision distance");
+                self.wb.addons.sizing_report = Some(check.report(gap));
+            }
+            Err(e) => self.message(
+                Level::Error,
+                format!("The distance check could not run: {e}"),
             ),
         }
     }

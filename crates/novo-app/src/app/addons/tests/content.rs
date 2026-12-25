@@ -1188,3 +1188,30 @@ fn the_runway_check_shows_its_report_without_a_project() {
     );
     assert_eq!(d.app.wb.addons.sizing_title, Some("Runway end clearance"));
 }
+
+#[test]
+fn the_anti_collision_check_shows_its_report_without_a_project() {
+    let (mut d, _dir) = drive_with_crane_kit();
+    let none = std::collections::BTreeMap::new();
+    d.app.run_generator(
+        "generate.crane_anti_collision",
+        &none,
+        "Anti-collision check",
+    );
+    d.frame();
+    let report = d
+        .app
+        .wb
+        .addons
+        .sizing_report
+        .clone()
+        .expect("the report is up");
+    assert!(
+        report.contains("both cranes stop before they touch"),
+        "{report}"
+    );
+    assert_eq!(
+        d.app.wb.addons.sizing_title,
+        Some("Anti-collision distance")
+    );
+}

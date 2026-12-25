@@ -1411,6 +1411,70 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         ],
     },
     GeneratorSpec {
+        id: "generate.crane_anti_collision",
+        makes: "An anti-collision distance check of two cranes on one runway, from typed answers (no new project)",
+        opens_project: false,
+        into_site: false,
+        params: &[
+            ParamSpec {
+                name: "speed1_m_s",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 5.0,
+                    default: 0.5,
+                },
+            },
+            ParamSpec {
+                name: "delay1_s",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 5.0,
+                    default: 0.2,
+                },
+            },
+            ParamSpec {
+                name: "decel1_m_s2",
+                kind: ParamKind::Number {
+                    min: 0.01,
+                    max: 10.0,
+                    default: 0.5,
+                },
+            },
+            ParamSpec {
+                name: "speed2_m_s",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 5.0,
+                    default: 0.5,
+                },
+            },
+            ParamSpec {
+                name: "delay2_s",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 5.0,
+                    default: 0.2,
+                },
+            },
+            ParamSpec {
+                name: "decel2_m_s2",
+                kind: ParamKind::Number {
+                    min: 0.01,
+                    max: 10.0,
+                    default: 0.5,
+                },
+            },
+            ParamSpec {
+                name: "sensor_distance_m",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 100.0,
+                    default: 1.5,
+                },
+            },
+        ],
+    },
+    GeneratorSpec {
         id: "generate.crane_duty_check",
         makes: "A duty class and motor check report of a crane hoist, from the open crane project or from typed answers (no new project)",
         opens_project: false,

@@ -289,3 +289,27 @@ fn the_runway_wizard_and_its_template_are_accepted_and_every_parameter_is_asked(
     .unwrap();
     assert_eq!(t.wizard.as_deref(), Some("check-crane-runway"));
 }
+
+#[test]
+fn the_anti_collision_wizard_and_its_template_are_accepted_and_every_parameter_is_asked() {
+    let w = Wizard::parse(
+        &kit("wizards/check-crane-anticollision.wizard.toml"),
+        GENERATORS,
+    )
+    .unwrap();
+    assert_eq!(w.generator, "generate.crane_anti_collision");
+    let spec = generator(&w.generator).unwrap();
+    for p in spec.params {
+        assert!(
+            w.fields.iter().any(|f| f.param == p.name),
+            "the wizard never asks {}",
+            p.name
+        );
+    }
+    let t = Template::parse(
+        &kit("templates/crane-anticollision-check.template.toml"),
+        GENERATORS,
+    )
+    .unwrap();
+    assert_eq!(t.wizard.as_deref(), Some("check-crane-anticollision"));
+}
