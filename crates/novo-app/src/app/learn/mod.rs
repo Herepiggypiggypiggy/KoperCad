@@ -319,6 +319,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "plc.example",
     "plc.mixing",
     "plc.run",
+    "plc.sequence",
     "plc.text",
     "protection.supply",
     "protection.tab.curves",
@@ -1398,11 +1399,23 @@ impl NovoApp {
             predicted: self.learn_predicted().is_some(),
             ..Facts::default()
         };
+        // In the Reports workspace the page on screen is the one written from the shown report,
+        // not the drawing page that was open before: "open the wire list" is done by either way in.
+        let report = (self.workspace() == crate::app::workspace::Workspace::Reports)
+            .then(|| self.report_selected())
+            .flatten();
         let Some(doc) = self.backend.document() else {
             return facts;
         };
         let project = doc.project();
-        if let Some(page) = self.current_page.and_then(|p| project.page(p)) {
+        let shown = report
+            .and_then(|id| {
+                project.pages().find(|p| {
+                    matches!(&p.kind, novo_core::PageKind::Generated { generator } if *generator == id)
+                })
+            })
+            .or_else(|| self.current_page.and_then(|p| project.page(p)));
+        if let Some(page) = shown {
             facts.page = Some(page.name.clone());
             facts.page_title = Some(page.title.clone());
         }
@@ -2166,6 +2179,38 @@ impl NovoApp {
         self.finish_lesson_start(id, left);
     }
 
+    /// Closes every window group, so a lesson starts clean: the learner's own project is replaced
+    /// by the lesson's, and what was open belonged to it.
+    pub(in crate::app) fn reset_workspace_for_lesson(&mut self) {
+        self.wb.sheet_windows = Default::default();
+        self.wb.interop = Default::default();
+        self.wb.shell = Default::default();
+        self.wb.changes_ui = Default::default();
+        self.wb.parts_ui = Default::default();
+        self.wb.plc = Default::default();
+        self.wb.sim_windows = Default::default();
+        self.wb.project = Default::default();
+        self.wb.revisions = Default::default();
+        // The macro windows keep their libraries (the person's own and the company folder).
+        self.wb.macro_windows.browser.open = false;
+        self.wb.macro_windows.save = None;
+        self.wb.macro_windows.place.open = false;
+        self.wb.macro_windows.editor.open = false;
+        self.wb.emc_sch = Default::default();
+        self.wb.live = Default::default();
+        self.wb.device_table = None;
+        self.wb.floor_plan = false;
+        // Ask Claude and its settings, the Enclosures editor, the Size tab and the other side
+        // tabs of the Cabinet, the Hot spots view and layers (R2CC-7).
+        self.wb.assistant.open = false;
+        self.wb.assistant.close_settings();
+        self.sizing.editor_open = false;
+        super::cabinet::side_tabs::set(&mut self.cabinet, &mut self.sizing, None);
+        self.cabinet.emc = Default::default();
+        self.view3d.emc = Default::default();
+        self.wb.inspector = Default::default();
+    }
+
     /// The second half of starting a lesson, once its project is open.
     pub(in crate::app) fn finish_lesson_start(&mut self, id: &str, left: Option<String>) {
         let Some(entry) = self.learn.catalog.get(id).cloned() else {
@@ -2205,13 +2250,12 @@ impl NovoApp {
         self.wb.engineering.number_prompt = None;
         self.wb.engineering.device_renumber = None;
         self.wb.terminal_edit.window = None;
-        // Nor do Preferences, the shortcut sheet and Project settings the learner left docked
-        // (B5-29, B7-27, R2CC-7): they would stay in the pane stack beside the new lesson card
-        // and take the room of its steps.
-        self.wb.shell.preferences = false;
-        self.wb.shell.preferences_3d = false;
-        self.wb.shell.shortcuts.open = false;
-        self.wb.project.settings = false;
+        // One rule: a lesson starts with a clean workspace (B5-29, B7-27, R2CC-7, build 8).
+        // Every window group, the compare marks and the view overlays the lesson before (or the
+        // learner's own work) left open are closed; the lesson opens what it needs itself. A new
+        // window state goes in one of these groups and is covered; the test
+        // `a_lesson_starts_with_every_window_group_closed` lists them.
+        self.reset_workspace_for_lesson();
         if entry.lesson.page.is_none() && self.workspace() != Workspace::Schematic {
             self.switch_workspace(Workspace::Schematic);
         }
@@ -2273,6 +2317,12 @@ impl NovoApp {
         self.settings.onboarding.dismissed = true;
         if let Some(left) = left {
             self.message(Level::Info, format!("Opened the lesson. {left}"));
+        }
+        if resuming {
+            // Said after the other notice, so it is the one on top: a drawing that is not the
+            // fresh example must not be a surprise (build 8 walk).
+            let note = self.learn.say("lesson_resumed");
+            self.message(Level::Info, note);
         }
     }
 
@@ -3000,6 +3050,8 @@ mod capstone_tests;
 pub(in crate::app) mod files;
 mod focus;
 
+#[cfg(test)]
+mod clean_start_tests;
 #[cfg(any(debug_assertions, test))]
 mod embed_check;
 #[cfg(test)]

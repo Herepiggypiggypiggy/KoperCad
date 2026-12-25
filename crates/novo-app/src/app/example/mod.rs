@@ -495,6 +495,54 @@ impl NovoApp {
         self.wb.addons.sizing_report = Some(report);
     }
 
+    /// A project drawn from the PLC kit's instrument list, with its report and CSV shown and kept.
+    pub(in crate::app) fn new_plc_instruments(
+        &mut self,
+        list: &novo_examples::analog::InstrumentList,
+    ) {
+        let built = list
+            .project()
+            .and_then(|p| Ok((list.report()?, list.csv()?, p.build_spec()?)));
+        let (report, csv, spec) = match built {
+            Ok(got) => got,
+            Err(e) => {
+                self.message(
+                    Level::Error,
+                    format!("The instruments could not be drawn: {e}"),
+                );
+                return;
+            }
+        };
+        self.open_built(
+            &list.name,
+            |doc| {
+                novo_examples::build::build_spec(doc, &spec)
+                    .map(|built| built.changes)
+                    .map_err(|e| novo_core::ModelError::Refused {
+                        what: "Instrument list".into(),
+                        reason: e.to_string(),
+                    })
+            },
+            "New project with your instrument list, data sheets and loop diagrams. Figures without a data sheet are estimates.",
+            false,
+        );
+        let (kept_report, kept_csv) = (report.clone(), csv.clone());
+        self.edit_project("Instrument list", |tx| {
+            novo_checks::standards::set_info_property(
+                tx,
+                "plc.instruments.report",
+                Some(kept_report.into()),
+            )?;
+            novo_checks::standards::set_info_property(
+                tx,
+                "plc.instruments.csv",
+                Some(kept_csv.into()),
+            )
+        });
+        self.wb.addons.sizing_title = Some("Instrument list");
+        self.wb.addons.sizing_report = Some(format!("{report}\nCSV for a spreadsheet:\n{csv}"));
+    }
+
     /// File > Templates and examples > Pump station / Motor control centre.
     pub(super) fn new_plant_project(&mut self, options: super::template::plants::PlantOptions) {
         let today = super::revisions::today();
