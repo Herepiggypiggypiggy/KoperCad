@@ -610,7 +610,7 @@ fn circuit_body(ui: &mut egui::Ui, entry: &CircuitEntry, go: &mut Option<Vec<Any
         }
         match (entry.smallest_section_mm2, entry.section_mm2) {
             (Some(Some(s)), Some(now)) => {
-                ui.horizontal(|ui| {
+                ui.horizontal_wrapped(|ui| {
                     ui.colored_label(
                         crate::theme::ui_palette().warning,
                         format!(
@@ -623,7 +623,8 @@ fn circuit_body(ui: &mut egui::Ui, entry: &CircuitEntry, go: &mut Option<Vec<Any
                 });
             }
             (Some(None), _) => {
-                ui.colored_label(
+                crate::app::dialog_ui::wrapped_line(
+                    ui,
                     crate::theme::ui_palette().error,
                     "No listed section passes: change the device, the length or the installation.",
                 );
