@@ -6,6 +6,8 @@
 3681 (bypass lesson macro text), 3684 (Ctrl+K parts), 3716 (project health), 3757 (Continue names its lesson),
 3768 (Ctrl+K settings), 3794 (find and replace; duplicate, close once the drawing thread has it),
 3819 (inspector and calc field selection, wrapped lines), 3832 (Problems "Copy list"), 3873 (walk batch 27:
-commissioning name and counts, single-line diagram size).
+commissioning name and counts, single-line diagram size), 3908 (Ctrl+K phrases, early Enter, page rename),
+3929 (Done card next, macro windows), 3930 (validation text), 3934 (This page filter), 3940 (F8 follows the
+narrowed list), then Enter in the Problems search (branch claude/project-thread-ulajnx-37).
 Not done: R2B32-4 (Inspector height in "Will the door close?"), pane-stack area.
 QA evidence folders exist for 3546, 3568, 3607; build for the others (3657 617411, 3716 617412, 3768 617413) when they leave draft.
