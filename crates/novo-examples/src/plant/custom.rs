@@ -6,6 +6,8 @@
 //! tank buffer pump=%QX0.3 outlet=%QX0.4 low=%IX0.4 high=%IX0.5 level=%IW64 area=0.5 height=2
 //! button go address=%IX1.0
 //! lamp ready address=%QX1.0
+//! lag oven drive=%QW64 value=%IW65 gain=100 tau_s=150 ambient=20 max=120
+//! servo arm setpoint=%QW66 position=%IW66 range_m=1.2 speed=1 accel=2
 //! ```
 //!
 //! Every block binds its signals to channel addresses, so the PLC program sees exactly the I/O of the
@@ -22,7 +24,7 @@ use super::actuator::{Cylinder, CylinderDrive, Valve};
 use super::bench::{CylinderEl, Element, TankStation, ValveEl};
 use super::cells::rows;
 use super::demo::{Demo, DemoKind, Operator, SignalRow};
-use super::io::{IoImage, Plant};
+use super::io::{IoImage, IoValue, Plant};
 use super::process::Tank;
 use super::scene::{Builder, colour, lit, on_off, signal_label};
 
@@ -79,6 +81,8 @@ enum Block {
     Cylinder(CylinderEl),
     Valve(ValveEl),
     Tank(TankStation),
+    Lag(LagEl),
+    Servo(ServoEl),
     Button { name: String, address: String },
     Lamp { name: String, address: String },
 }
@@ -89,8 +93,90 @@ impl Block {
             Block::Cylinder(c) => &c.name,
             Block::Valve(v) => &v.name,
             Block::Tank(t) => &t.name,
+            Block::Lag(l) => &l.name,
+            Block::Servo(v) => &v.name,
             Block::Button { name, .. } | Block::Lamp { name, .. } => name,
         }
+    }
+}
+
+/// An analog first-order process, for instance an oven: the drive word is 0..27648 = 0..100 % and
+/// the value settles at `ambient + gain x drive` with time constant `tau_s`. The value word is
+/// scaled `min`..`max` = 0..27648 counts like a 4-20 mA transmitter.
+pub struct LagEl {
+    pub name: String,
+    drive: String,
+    value: String,
+    gain: f64,
+    tau_s: f64,
+    ambient: f64,
+    min: f64,
+    max: f64,
+    y: f64,
+}
+
+impl LagEl {
+    pub fn value(&self) -> f64 {
+        self.y
+    }
+
+    fn step(&mut self, dt: f64, outputs: &IoImage, inp: &mut IoImage) {
+        let u = (outputs.real_at(&self.drive) / 27648.0).clamp(0.0, 1.0);
+        // Exact step of a first-order lag over dt with the drive held.
+        let target = self.ambient + self.gain * u;
+        self.y = target + (self.y - target) * (-dt / self.tau_s).exp();
+        let counts = ((self.y - self.min) / (self.max - self.min)).clamp(0.0, 1.0) * 27648.0;
+        inp.set(&self.value, IoValue::Int(counts.round() as i64));
+    }
+
+    fn reset(&mut self) {
+        self.y = self.ambient;
+    }
+}
+
+/// A servo axis: the setpoint word (0..27648 = 0..`range_m`) is followed at most at `speed` and
+/// `accel`, the position word reports where it is.
+pub struct ServoEl {
+    pub name: String,
+    setpoint: String,
+    position: String,
+    range_m: f64,
+    speed: f64,
+    accel: f64,
+    pos: f64,
+    v: f64,
+}
+
+impl ServoEl {
+    pub fn position_m(&self) -> f64 {
+        self.pos
+    }
+
+    fn step(&mut self, dt: f64, outputs: &IoImage, inp: &mut IoImage) {
+        let target = (outputs.real_at(&self.setpoint) / 27648.0).clamp(0.0, 1.0) * self.range_m;
+        let e = target - self.pos;
+        // The speed from which the axis can still brake to the target with `accel`.
+        let want = if e.abs() < 1e-5 {
+            0.0
+        } else {
+            e.signum() * (2.0 * self.accel * e.abs()).sqrt().min(self.speed)
+        };
+        let dv = self.accel * dt;
+        self.v += (want - self.v).clamp(-dv, dv);
+        let next = self.pos + self.v * dt;
+        if (target - self.pos) * (target - next) <= 0.0 {
+            self.pos = target;
+            self.v = 0.0;
+        } else {
+            self.pos = next;
+        }
+        let counts = (self.pos / self.range_m).clamp(0.0, 1.0) * 27648.0;
+        inp.set(&self.position, IoValue::Int(counts.round() as i64));
+    }
+
+    fn reset(&mut self) {
+        self.pos = 0.0;
+        self.v = 0.0;
     }
 }
 
@@ -148,6 +234,26 @@ fn number(
             .ok_or(ParseError {
                 line,
                 message: format!("{key}={v} is not a positive number"),
+            }),
+    }
+}
+
+/// A number that may be zero or negative (a temperature).
+fn optional_number(
+    map: &BTreeMap<String, String>,
+    key: &str,
+    default: f64,
+    line: usize,
+) -> Result<f64, ParseError> {
+    match map.get(key) {
+        None => Ok(default),
+        Some(v) => v
+            .parse::<f64>()
+            .ok()
+            .filter(|x| x.is_finite())
+            .ok_or(ParseError {
+                line,
+                message: format!("{key}={v} is not a number"),
             }),
     }
 }
@@ -310,6 +416,53 @@ impl Custom {
                         &level,
                     )));
                 }
+                "lag" => {
+                    let drive = address(&map, "drive", line, kind, true, true)?;
+                    let value = address(&map, "value", line, kind, false, true)?;
+                    let gain = number(&map, "gain", 100.0, line)?;
+                    let tau = number(&map, "tau_s", 150.0, line)?;
+                    let ambient = optional_number(&map, "ambient", 20.0, line)?;
+                    let min = optional_number(&map, "min", ambient, line)?;
+                    let max = optional_number(&map, "max", ambient + gain, line)?;
+                    if max <= min {
+                        return Err(ParseError {
+                            line,
+                            message: format!("max={max} must be above min={min}"),
+                        });
+                    }
+                    claim_out(&drive, &mut signals, "drive")?;
+                    claims_in.push((value.clone(), format!("{name} value")));
+                    blocks.push(Block::Lag(LagEl {
+                        name: name.into(),
+                        drive,
+                        value,
+                        gain,
+                        tau_s: tau,
+                        ambient,
+                        min,
+                        max,
+                        y: ambient,
+                    }));
+                }
+                "servo" => {
+                    let setpoint = address(&map, "setpoint", line, kind, true, true)?;
+                    let position = address(&map, "position", line, kind, false, true)?;
+                    let range_m = number(&map, "range_m", 1.0, line)?;
+                    let speed = number(&map, "speed", 1.0, line)?;
+                    let accel = number(&map, "accel", 2.0, line)?;
+                    claim_out(&setpoint, &mut signals, "setpoint")?;
+                    claims_in.push((position.clone(), format!("{name} position")));
+                    blocks.push(Block::Servo(ServoEl {
+                        name: name.into(),
+                        setpoint,
+                        position,
+                        range_m,
+                        speed,
+                        accel,
+                        pos: 0.0,
+                        v: 0.0,
+                    }));
+                }
                 "button" => {
                     let a = address(&map, "address", line, kind, false, false)?;
                     claims_in.push((a.clone(), format!("{name} button")));
@@ -351,7 +504,7 @@ impl Custom {
                     return Err(ParseError {
                         line,
                         message: format!(
-                            "unknown block `{other}` (cylinder, valve, tank, button, switch, lamp)"
+                            "unknown block `{other}` (cylinder, valve, tank, lag, servo, button, switch, lamp)"
                         ),
                     });
                 }
@@ -420,6 +573,8 @@ impl Plant for Custom {
                 Block::Cylinder(e) => e.step(dt_s, outputs, &mut inp),
                 Block::Valve(e) => e.step(dt_s, outputs, &mut inp),
                 Block::Tank(e) => e.step(dt_s, outputs, &mut inp),
+                Block::Lag(e) => e.step(dt_s, outputs, &mut inp),
+                Block::Servo(e) => e.step(dt_s, outputs, &mut inp),
                 Block::Button { .. } | Block::Lamp { .. } => {}
             }
         }
@@ -432,6 +587,8 @@ impl Plant for Custom {
                 Block::Cylinder(e) => e.reset(),
                 Block::Valve(e) => e.reset(),
                 Block::Tank(e) => e.reset(),
+                Block::Lag(e) => e.reset(),
+                Block::Servo(e) => e.reset(),
                 Block::Button { .. } | Block::Lamp { .. } => {}
             }
         }
@@ -581,6 +738,52 @@ impl Demo for Custom {
                         );
                     }
                 }
+                Block::Lag(l) => {
+                    let heat = ((l.y - l.min) / (l.max - l.min)).clamp(0.0, 1.0) as f32;
+                    b.bx(
+                        ItemKind::Device,
+                        id,
+                        (x, 0.0, 0.0),
+                        (500.0, 500.0, 500.0),
+                        lit(heat > 0.5),
+                        Some(signal_label(
+                            &format!("{} value", l.name),
+                            &l.value,
+                            &format!("{:.1}", l.y),
+                        )),
+                    );
+                    b.bx(
+                        ItemKind::Other,
+                        id + 1,
+                        (x + 330.0, 0.0, 250.0 * heat),
+                        (60.0, 60.0, 500.0 * heat.max(0.02)),
+                        colour::LIT,
+                        None,
+                    );
+                }
+                Block::Servo(v) => {
+                    let along = (v.pos / v.range_m) as f32 * 800.0;
+                    b.bx(
+                        ItemKind::Other,
+                        id,
+                        (x + 400.0, 0.0, 100.0),
+                        (900.0, 100.0, 60.0),
+                        colour::STEEL_DARK,
+                        None,
+                    );
+                    b.bx(
+                        ItemKind::Device,
+                        id + 1,
+                        (x + along, 0.0, 200.0),
+                        (160.0, 160.0, 160.0),
+                        lit(v.v.abs() > 0.01),
+                        Some(signal_label(
+                            &format!("{} position", v.name),
+                            &v.position,
+                            &format!("{:.3} m", v.pos),
+                        )),
+                    );
+                }
                 Block::Button { name, address } => {
                     let on = inputs.bool_at(address);
                     b.bx(
@@ -620,6 +823,8 @@ impl Demo for Custom {
                     s.push((v.name.clone(), format!("{:.0} % open", v.opening() * 100.0)))
                 }
                 Block::Tank(t) => s.push((t.name.clone(), format!("{:.2} m", t.tank.level_m()))),
+                Block::Lag(l) => s.push((l.name.clone(), format!("{:.1}", l.y))),
+                Block::Servo(v) => s.push((v.name.clone(), format!("{:.3} m", v.pos))),
                 _ => {}
             }
         }
@@ -631,6 +836,51 @@ impl Demo for Custom {
 mod tests {
     use super::*;
     use crate::plant::demo::CoSim;
+
+    #[test]
+    fn a_lag_block_reaches_63_percent_of_its_step_after_one_time_constant() {
+        // Full drive, gain 100 K, tau 150 s: after 150 s the value is 20 + 100 x (1 - 1/e) = 83.2,
+        // which is (83.2 - 20) / 100 x 27648 = 17476 counts.
+        let text = "lag oven drive=%QW64 value=%IW65 gain=100 tau_s=150 ambient=20 max=120";
+        let mut c = Custom::parse(text).unwrap();
+        let mut out = IoImage::new();
+        out.set("%QW64", IoValue::Int(27648));
+        let mut inp = IoImage::new();
+        for _ in 0..15_000 {
+            inp = c.step(0.01, &out);
+        }
+        let counts = inp.real_at("%IW65");
+        assert!((counts - 17_476.0).abs() < 5.0, "{counts}");
+    }
+
+    #[test]
+    fn a_servo_block_covers_a_metre_in_one_and_a_half_seconds() {
+        // 1 m/s and 2 m/s2: 0.5 s accelerating over 0.25 m, 0.5 s braking over 0.25 m, 0.5 m at 1 m/s.
+        let text = "servo arm setpoint=%QW66 position=%IW66 range_m=1 speed=1 accel=2";
+        let mut c = Custom::parse(text).unwrap();
+        let mut out = IoImage::new();
+        out.set("%QW66", IoValue::Int(27648));
+        let mut t = 0.0_f64;
+        let mut counts = 0.0_f64;
+        while counts < 27648.0 && t < 5.0 {
+            counts = c.step(0.001, &out).real_at("%IW66");
+            t += 0.001;
+        }
+        assert!((t - 1.5_f64).abs() < 0.03, "{t}");
+    }
+
+    #[test]
+    fn an_analog_block_needs_analog_addresses() {
+        let e = Custom::parse("lag oven drive=%QX0.0 value=%IW65")
+            .err()
+            .unwrap();
+        assert!(e.message.contains("analog word"), "{e}");
+        let e = Custom::parse("servo a setpoint=%QW1 position=%IW1\nlag b drive=%QW1 value=%IW2")
+            .err()
+            .unwrap();
+        assert_eq!(e.line, 2);
+        assert!(e.message.contains("already driven"), "{e}");
+    }
 
     #[test]
     fn the_sample_parses_into_five_blocks() {

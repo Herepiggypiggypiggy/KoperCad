@@ -29,6 +29,8 @@ pub(in crate::app) struct PlantRun {
     pub(in crate::app) open: bool,
     kind: DemoKind,
     text: String,
+    /// The blocks of "Your own plant", one line per block.
+    blocks: String,
     sim: Option<CoSim>,
     running: bool,
     speed: f64,
@@ -49,6 +51,7 @@ impl Default for PlantRun {
             open: false,
             kind,
             text: kind.build().program().to_owned(),
+            blocks: novo_examples::plant::custom::SAMPLE.to_owned(),
             sim: None,
             running: false,
             speed: 1.0,
@@ -105,9 +108,20 @@ impl PlantRun {
         self.fit = true;
     }
 
+    /// A fresh plant on the program text; "Your own plant" is built from the block lines first.
+    fn make_sim(&self) -> Result<CoSim, String> {
+        if self.kind == DemoKind::Custom {
+            let plant = novo_examples::plant::custom::Custom::parse(&self.blocks)
+                .map_err(|e| format!("Blocks not read, {e}"))?;
+            CoSim::with_demo(Box::new(plant), &self.text).map_err(|e| e.to_string())
+        } else {
+            CoSim::with_program(self.kind, &self.text).map_err(|e| e.to_string())
+        }
+    }
+
     /// Parse the text and start a fresh plant on it.
     fn start(&mut self) {
-        match CoSim::with_program(self.kind, &self.text) {
+        match self.make_sim() {
             Ok(sim) => {
                 self.sim = Some(sim);
                 self.running = true;
@@ -115,7 +129,7 @@ impl PlantRun {
                 self.fit = self.fit || self.sim.is_none();
             }
             Err(e) => {
-                self.error = Some(e.to_string());
+                self.error = Some(e);
                 self.running = false;
             }
         }
@@ -346,7 +360,7 @@ impl NovoApp {
                         .on_hover_text(hint);
                     if box_.changed() && p.bound {
                         // The plant starts with the PLC, from its beginning.
-                        p.sim = CoSim::new(p.kind).ok();
+                        p.sim = p.make_sim().ok();
                         p.running = p.sim.is_some();
                         p.fit = true;
                     }
@@ -355,7 +369,31 @@ impl NovoApp {
                     }
                 });
                 if let Some(e) = &p.error {
-                    ui.colored_label(ui.visuals().error_fg_color, format!("Program not read: {e}"));
+                    let note = if e.starts_with("Blocks not read") {
+                        e.clone()
+                    } else {
+                        format!("Program not read: {e}")
+                    };
+                    ui.colored_label(ui.visuals().error_fg_color, note);
+                }
+                if p.kind == DemoKind::Custom {
+                    egui::CollapsingHeader::new("Plant blocks")
+                        .id_salt("plant-blocks")
+                        .default_open(true)
+                        .show(ui, |ui| {
+                            ui.weak("One line per block: cylinder, valve, tank, lag (analog process), servo (analog axis), button, switch, lamp. Press Run plant or Restart plant to build it. The program below is written for the sample blocks: change it to match your addresses.");
+                            egui::ScrollArea::vertical()
+                                .id_salt("plant_blocks")
+                                .max_height(110.0)
+                                .show(ui, |ui| {
+                                    ui.add(
+                                        egui::TextEdit::multiline(&mut p.blocks)
+                                            .code_editor()
+                                            .desired_rows(5)
+                                            .desired_width(f32::INFINITY),
+                                    );
+                                });
+                        });
                 }
                 if let Some(sim) = p.sim.as_mut() {
                     ui.horizontal_wrapped(|ui| {
@@ -486,6 +524,21 @@ mod tests {
         p.start();
         assert!(p.error.is_some());
         assert!(!p.running && p.sim.is_none());
+    }
+
+    #[test]
+    fn a_block_mistake_is_reported_with_its_line_and_your_own_blocks_run() {
+        let mut p = PlantRun::default();
+        p.pick(DemoKind::Custom);
+        p.blocks = "lamp a address=%QX0.0\nlag b drive=%QX0.1 value=%IW64".into();
+        p.start();
+        let e = p.error.clone().unwrap();
+        assert!(e.starts_with("Blocks not read, line 2"), "{e}");
+        assert!(p.sim.is_none());
+        p.blocks = "servo arm setpoint=%QW64 position=%IW64\nlamp a address=%QX0.0".into();
+        p.start();
+        assert!(p.running && p.error.is_none());
+        assert_eq!(p.sim.as_ref().unwrap().demo.status()[0].1, "2");
     }
 
     #[test]

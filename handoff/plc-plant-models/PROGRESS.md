@@ -18,3 +18,6 @@ Open: lessons per plant, lesson registry and golden last commit, text editor and
 Lesson facts for the lesson writer: handoff/plc-plant-models/lesson-facts/ (six sheets). Open: sorter with a robot arm, lessons (writer thread), analog blocks and a text editor for the custom plant, plant trend next to the PLC trend.
 
 - 2026-12-25: robot sorter (plant/robot.rs, DemoKind::Robot, 18 kinds, ids 2000+, scenario 29951, 6 tests, 4 faults) on the 4080 branch; facts sheet lesson-facts/robot-sorter.md.
+
+- 2026-12-25: plant trend (plant/trend.rs, window section, scenario 29952), analog blocks lag and servo for the custom plant, block text editor in the window (scenario 29953), shared signal row never splits a dot from its label. Open: nothing from the unbuilt list.
+- Next step after the coordinator wakes me: PR 4080 (head after this push) has plant trend, analog blocks, block editor; still to do: look at 29953 findings at full size, update 4080 body with the blocks editor, evidence folders when a PR leaves draft, then more plants.
