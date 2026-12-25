@@ -6,10 +6,10 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | --- | --- |
 | menu | 190 |
 | rail | 90 |
-| centre | 117 |
+| centre | 118 |
 | drawer toolbar | 19 |
-| panel | 26 |
-| palette only | 23 |
+| panel | 29 |
+| palette only | 26 |
 
 | Command | Palette name | Home | Shortcut |
 | --- | --- | --- | --- |
@@ -33,8 +33,10 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `cable.retype` | Change cable type | Cables drawer |  |
 | `device.create` | Create custom device | Draw |  |
 | `draw.floor_plan` | Floor plan | Draw |  |
+| `draw.insert_object` | Insert on the page... | Draw › Arrange |  |
 | `draw.picture` | Insert picture... | Keys |  |
-| `draw.shape` | Draw frame or line | Draw › Arrange |  |
+| `draw.shape` | Draw frame or line | Keys |  |
+| `draw.table` | Table on the page... | Keys |  |
 | `draw.text` | Add text | Draw | Shift+T |
 | `draw.text_settings` | Text settings... | Text right-click menu |  |
 | `draw.tidy` | Tidy routes | Draw |  |
@@ -55,10 +57,13 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `tool.connect` | Connect | Draw | W |
 | `tool.place` | Place symbol | Draw | Q |
 | `tool.repeat` | Repeat last tool | Keys |  |
+| `wire.cut` | Cut wire into two links | Symbol right-click menu |  |
 | `wire.end_on_part` | End wire on part | Keys |  |
+| `wire.join` | Join links into one wire | Symbol right-click menu |  |
 | `wire.mode` | Wiring mode | Draw | Shift+W |
 | `wire.next_pin` | Next connection point | Keys |  |
 | `edit.arrange` | Line up selection | Draw › Arrange |  |
+| `edit.copies` | Copies in a row... | Keys |  |
 | `edit.copy` | Copy | Edit | Ctrl+C |
 | `edit.copy_picture` | Copy page as picture | File › Export |  |
 | `edit.cut` | Cut | Edit | Ctrl+X |
@@ -75,6 +80,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `edit.rename` | Rename | Edit | F2 |
 | `edit.renumber` | Renumber devices | File › Numbering |  |
 | `edit.select_all` | Select all on page | Edit | Ctrl+A |
+| `edit.select_like` | Select the same... | Symbol right-click menu |  |
 | `edit.shared_properties` | Properties of the selection | Edit |  |
 | `edit.snap_to_grid` | Snap to grid | Draw |  |
 | `edit.swap_symbol` | Swap symbol... | Draw › Arrange |  |
@@ -256,6 +262,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `parts.import_folder` | Import parts from a folder | File › Import |  |
 | `parts.import_step` | Import 3D model (STEP) | File › Part tools |  |
 | `parts.import_table` | Import parts from a table (CSV or Excel) | File › Import |  |
+| `project.clean_up` | Clean up project | File › Project settings |  |
 | `project.generate` | Generate pages from a spec sheet | File › Project settings |  |
 | `project.languages` | Report languages | File › Project settings |  |
 | `project.option` | Switch a machine option | Keys |  |

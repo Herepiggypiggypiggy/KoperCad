@@ -101,13 +101,13 @@ const PLACEMENTS: &[(&str, MenuPlace)] = &[
     // Draw
     ("xref.link", at("Draw")),
     ("draw.text", at("Draw")),
+    ("draw.insert_object", under("Draw", "Arrange")),
     ("draw.floor_plan", at("Draw")),
     ("edit.snap_to_grid", at("Draw")),
     // What moves drawn parts about as a whole: the Draw menu itself is full.
     ("edit.move_to_page", under("Draw", "Arrange")),
     ("draw.tidy_page", under("Draw", "Arrange")),
     ("edit.arrange", under("Draw", "Arrange")),
-    ("draw.shape", under("Draw", "Arrange")),
     ("wires.autopilot", under("Draw", "Arrange")),
     ("edit.swap_symbol", under("Draw", "Arrange")),
     ("net.select", under("Edit", "Net")),
@@ -240,8 +240,20 @@ const REGROUPED: &[(&str, MenuPlace)] = &[
 /// Commands that are a key or a pointer gesture and have no menu row.
 const PALETTE_ONLY: &[(&str, &str)] = &[
     (
+        "edit.copies",
+        "the right-click menu of a selection, under Arrange",
+    ),
+    (
+        "draw.shape",
+        "offered by Draw > Arrange > Insert on the page...",
+    ),
+    (
         "draw.picture",
-        "Ctrl+K \"picture\"; the menus are at their row ceiling, and a later change gives it a shared Insert row",
+        "offered by Draw > Arrange > Insert on the page...",
+    ),
+    (
+        "draw.table",
+        "offered by Draw > Arrange > Insert on the page...",
     ),
     (
         "part.numbers_show",
@@ -1000,7 +1012,7 @@ mod tests {
             // rail or panel holds it. The rows below stand beside it for the same reason.
             // 17: "Tidy page".
             // 19: "Line up selection", and "Autopilot", which came from the Edit menu.
-            // 20: "Draw frame or line".
+            // 20: "Insert on the page", one row for frames and lines, pictures and tables.
             // 21: "Swap symbol".
             ("Draw", 21),
             // 54: "Touch layout" is the View entry workspaces.md section 5.3b

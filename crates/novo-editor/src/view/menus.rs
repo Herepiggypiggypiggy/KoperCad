@@ -312,6 +312,9 @@ impl SchematicView {
                         if kit_row(ui, "Number automatically", None) {
                             chosen = Some(MenuChoice::Command("interruption.renumber"));
                         }
+                        if kit_row(ui, "Join into one wire", Some("Both points are on this page")) {
+                            chosen = Some(MenuChoice::Command("wire.join"));
+                        }
                         ui.separator();
                     }
                     if menu.terminals > 0 {
@@ -357,6 +360,10 @@ impl SchematicView {
                         {
                             chosen = Some(MenuChoice::Command("draw.tidy"));
                         }
+                        if kit_row(ui, "Cut into two links", Some("A short piece at each end, with one name"))
+                        {
+                            chosen = Some(MenuChoice::Command("wire.cut"));
+                        }
                         submenu(ui, &submenus, "Wire number", |ui| {
                             for (label, id) in [
                                 ("Set wire number…", "wires.set_number"),
@@ -384,6 +391,22 @@ impl SchematicView {
                         {
                             chosen = Some(MenuChoice::Command("net.trace"));
                         }
+                    }
+                    if kit_row(
+                        ui,
+                        "Select the same…",
+                        Some("The same symbol, part or device, the whole circuit, or equal wires"),
+                    ) {
+                        chosen = Some(MenuChoice::Command("edit.select_like"));
+                    }
+                    if menu.symbols > 0 {
+                        submenu(ui, &submenus, "Arrange", |ui| {
+                            ui.set_width(220.0);
+                            if kit_row(ui, "Copies in a row…", None) {
+                                chosen = Some(MenuChoice::Command("edit.copies"));
+                                ui.close();
+                            }
+                        });
                     }
                     ui.separator();
                     for (label, id) in [

@@ -9,6 +9,7 @@ use novo_pdf::{PageSet, PrintLanguage};
 use std::collections::BTreeSet;
 use std::path::PathBuf;
 
+use super::split;
 use crate::app::{Level, NovoApp};
 use crate::settings::PdfChoice;
 
@@ -17,6 +18,8 @@ pub(crate) struct PdfOptionsState {
     pub(crate) choice: PdfChoice,
     /// The pages changed since the latest revision, for this revision number of the project.
     pub(crate) changed: Option<(u64, BTreeSet<PageId>)>,
+    /// The pattern for the file name while it is typed.
+    pub(crate) file_name: Option<String>,
 }
 
 /// The language a choice stands for ([`PdfChoice::language`]).
@@ -132,6 +135,7 @@ impl NovoApp {
         self.wb.exports.pdf_options = Some(PdfOptionsState {
             choice: self.settings.pdf_choice.clone(),
             changed: None,
+            file_name: None,
         });
     }
 
@@ -148,7 +152,9 @@ impl NovoApp {
     /// [`Self::export_pdf_with_choice`] for the dialog's button: a big
     /// project is written on a worker thread.
     pub(in crate::app) fn export_pdf_with_choice_in_background(&mut self, choice: &PdfChoice) {
-        if let Some((path, set)) = self.pdf_choice_target(choice) {
+        if split::WAYS.iter().any(|(way, _)| *way == choice.scope) {
+            self.export_pdf_parts(choice);
+        } else if let Some((path, set)) = self.pdf_choice_target(choice) {
             self.export_pdf_choice_in_background(&path, set, choice);
         }
     }
@@ -267,6 +273,30 @@ impl NovoApp {
         let has_cabinet = self.view3d_has_cabinet();
         let has_door = self.view3d_door_limit().is_some();
         let has_heat = self.cabinet.heat.solution().is_some();
+        let file = self.project_file_stem();
+        let named_as = |pattern: &str| {
+            self.backend.document().map_or(String::new(), |d| {
+                super::file_name::named(
+                    d.project(),
+                    pattern,
+                    &file,
+                    &crate::app::revisions::today(),
+                )
+            })
+        };
+        let mut file_name = state.file_name.take().unwrap_or_else(|| {
+            self.backend
+                .document()
+                .map_or(String::new(), |d| super::file_name::pattern_of(d.project()))
+        });
+        let part_files = self.backend.document().map_or(String::new(), |d| {
+            split::parts(d.project(), &state.choice.scope)
+                .iter()
+                .map(|(name, pages)| format!("{} ({})", split::called(name), pages.len()))
+                .collect::<Vec<_>>()
+                .join(", ")
+        });
+        let mut file_named = false;
         let mut open = true;
         let mut export = false;
         let mut defaults = false;
@@ -277,12 +307,17 @@ impl NovoApp {
             .show(ctx, |ui| {
                 let c = &mut state.choice;
                 ui.strong("Pages");
-                const SCOPES: [&str; 4] = ["all", "current", "changed", "ranges"];
-                let mut at = SCOPES.iter().position(|s| *s == c.scope).unwrap_or(0);
+                const SCOPES: [&str; 5] = ["all", "current", "changed", "ranges", "location"];
+                let per_part = |s: &str| split::WAYS.iter().any(|(way, _)| *way == s);
+                let mut at = if per_part(&c.scope) {
+                    4
+                } else {
+                    SCOPES.iter().position(|s| *s == c.scope).unwrap_or(0)
+                };
                 if novo_theme::widgets::segmented(
                     ui,
                     &mut at,
-                    &["All pages", "On screen", "Changed", "Pages"],
+                    &["All pages", "On screen", "Changed", "Pages", "One per part"],
                 ) {
                     c.scope = SCOPES[at].into();
                 }
@@ -295,6 +330,16 @@ impl NovoApp {
                             pages.len()
                         ),
                     });
+                }
+                if per_part(&c.scope) {
+                    ui.horizontal(|ui| {
+                        ui.label("A PDF for each");
+                        for (way, name) in split::WAYS {
+                            ui.selectable_value(&mut c.scope, way.into(), name);
+                        }
+                    });
+                    ui.weak(&part_files)
+                        .on_hover_text("They go in a folder of their own, without the design checks and the 3D picture");
                 }
                 ui.horizontal(|ui| {
                     let edit = ui.add_enabled(
@@ -401,6 +446,37 @@ impl NovoApp {
                             .desired_width(240.0),
                     );
                 });
+                ui.horizontal(|ui| {
+                    ui.label("File name");
+                    file_named = ui
+                        .add(
+                            egui::TextEdit::singleline(&mut file_name)
+                                .hint_text("{file}")
+                                .desired_width(200.0),
+                        )
+                        .lost_focus();
+                    ui.menu_button("Insert", |ui| {
+                        for (name, what) in super::file_name::FIELDS {
+                            if ui.button(format!("{{{name}}}  {what}")).clicked() {
+                                if !file_name.is_empty() && !file_name.ends_with([' ', '-', '_']) {
+                                    file_name.push(' ');
+                                }
+                                file_name.push_str(&format!("{{{name}}}"));
+                                file_named = true;
+                                ui.close();
+                            }
+                        }
+                    });
+                })
+                .response
+                .on_hover_text("Stored in the project, for every PDF of its drawing");
+                let name = named_as(&file_name);
+                ui.weak(match state.choice.scope.as_str() {
+                    per @ ("function" | "location") => {
+                        format!("A folder \"{name} per {per}\" beside the project")
+                    }
+                    _ => format!("{name}.pdf"),
+                });
                 ui.add_space(6.0);
                 if let Some(p) = &problem {
                     ui.colored_label(ui.visuals().warn_fg_color, p);
@@ -428,6 +504,11 @@ impl NovoApp {
                 });
                 ui.weak("Your choice is remembered for next time.");
             });
+        if file_named {
+            self.set_pdf_file_name(&file_name);
+        } else {
+            state.file_name = Some(file_name);
+        }
         if defaults {
             state.choice = PdfChoice::default();
         }

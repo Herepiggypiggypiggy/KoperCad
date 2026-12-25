@@ -3,7 +3,7 @@
 //! the same window changes that one: its caption, size and look. A shape is a free text with an
 //! outline (`novo_symbols::page_shape`), so it moves, copies and prints like any text.
 //!
-//! Where the user finds it: Draw > Arrange > Draw frame or line, or Ctrl+K "frame" (with `frame`,
+//! Where the user finds it: Draw > Arrange > Insert on the page, or Ctrl+K "frame" (with `frame`,
 //! `line`, `arrow` or `ellipse` it starts drawing at once).
 
 use eframe::egui;
@@ -108,7 +108,9 @@ impl NovoApp {
             return None;
         };
         let project = self.backend.document()?.project();
-        Some((*id, page_shape(project.text(*id)?)?))
+        // A table has a window of its own.
+        let shape = page_shape(project.text(*id)?).filter(|s| s.kind != ShapeKind::Table)?;
+        Some((*id, shape))
     }
 
     pub(super) fn change_shape(&mut self, id: TextId, shape: &PageShape, caption: Option<String>) {

@@ -39,6 +39,14 @@ pub(crate) struct EngineeringWindows {
     pub(in crate::app) drawing_check: Option<crate::app::drawing_check::DrawingCheck>,
     /// The Swap symbol window, while it is open.
     pub(in crate::app) swap_symbol: Option<crate::app::swap_symbol::SwapSymbol>,
+    /// The Select the same window, while it is open.
+    pub(in crate::app) select_like: Option<crate::app::select_like::SelectLike>,
+    /// The Copies in a row window, while it is open.
+    pub(in crate::app) copies: Option<crate::app::copies::CopiesWindow>,
+    /// The "Insert on the page" window is open.
+    pub(in crate::app) insert_object: bool,
+    /// The Table on the page window, while it is open.
+    pub(in crate::app) table: Option<crate::app::table_on_page::TableWindow>,
     /// The Line up window, while it is open.
     pub(in crate::app) arrange: Option<crate::app::arrange::ArrangeWindow>,
     /// The Tidy page window, while it is open.

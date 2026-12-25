@@ -31,8 +31,10 @@ fn the_choice_maps_to_a_print_setup() {
         margin_mm: 12,
         centre: false,
         page_numbers: false,
+        per_paper: 2,
     };
     let s = setup_of(&c);
+    assert_eq!(s.sheets_per_paper(), 2);
     assert_eq!(s.paper, PrintPaper::A3);
     assert_eq!(s.orientation, Orientation::Portrait);
     assert_eq!(s.scale, PrintScale::Percent(50.0));

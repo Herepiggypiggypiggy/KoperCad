@@ -1,7 +1,8 @@
 //! PDF export in the app (novo-pdf, WS-09), never blocked by problems.
 //! Every PDF goes to `<Documents>\KoperCAD` (the profile's Documents folder
 //! under `--profile-dir`), wherever the project file is. A saved project's
-//! PDF takes its file name (`Plant 2.novo` gives `Plant 2.pdf`). Two
+//! PDF takes its file name (`Plant 2.novo` gives `Plant 2.pdf`) unless the project has a
+//! pattern of its own (`file_name`). Two
 //! projects with the same file name in different folders (`D:\A\Pump.novo`,
 //! `D:\B\Pump.novo`) would share it, so every PDF ends with a comment line
 //! holding a short hash of the project file's path (never the path, which
@@ -22,7 +23,9 @@ use super::checks::BACKGROUND_FROM;
 use super::{Level, NovoApp};
 use crate::settings::PdfChoice;
 
+mod file_name;
 pub(in crate::app) mod options;
+pub(in crate::app) mod split;
 pub(in crate::app) mod three_d;
 
 impl NovoApp {
@@ -36,7 +39,8 @@ impl NovoApp {
     /// Documents folder (`<Documents>\KoperCAD`, which follows
     /// `--profile-dir`), named after the saved project.
     pub(super) fn pdf_base(&mut self) -> Option<(PathBuf, String)> {
-        let (_, stem) = self.export_base()?;
+        let (_, file) = self.export_base()?;
+        let stem = self.pdf_stem(file);
         #[cfg(test)]
         if let Some(dir) = self.wb.exports.pdf_dir.clone() {
             return Some((dir, stem));
@@ -395,6 +399,7 @@ impl NovoApp {
         };
         let job = self.wb.exports.pdf_job.take().expect("checked above");
         self.finish_pdf_export(result, &job.path, job.replaced, &job.summary, job.appendix);
+        self.next_pdf_part();
     }
 }
 

@@ -209,7 +209,14 @@ pub const PANEL_BUTTONS: &[(&str, &[&str])] = &[
     ("Text right-click menu", &["draw.text_settings"]),
     (
         "Symbol right-click menu",
-        &["plc.to_plc", "macro.save", "view.zoom_selection"],
+        &[
+            "plc.to_plc",
+            "macro.save",
+            "edit.select_like",
+            "wire.cut",
+            "wire.join",
+            "view.zoom_selection",
+        ],
     ),
     (
         "Terminal right-click menu",

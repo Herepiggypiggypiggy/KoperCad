@@ -38,6 +38,7 @@ pub mod append;
 pub mod centres;
 pub mod clipboard;
 pub mod commands;
+pub mod copies;
 pub mod duplicate;
 pub mod expr;
 pub mod find_replace;

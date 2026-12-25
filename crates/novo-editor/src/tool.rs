@@ -23,6 +23,7 @@ use crate::potential::{self, FEED_PE_SYMBOL, FEED_SYMBOL, FeedSymbols, Potential
 use crate::row::{self, RowDrag};
 
 mod edits;
+pub mod guides;
 mod helpers;
 mod keys;
 mod pointer;
@@ -237,6 +238,8 @@ pub struct ShapeInHand {
     /// The look of the next shape; `to` is not read.
     pub look: novo_symbols::page_shape::PageShape,
     pub from: Option<Point>,
+    /// The cells and text height of the table to put in: one click places it.
+    pub table: Option<(String, f64)>,
     /// The picture to put in, for a shape of that kind.
     pub picture: Option<PictureInHand>,
 }
@@ -396,6 +399,8 @@ pub struct Preview {
     /// The wire tool: every pin on the page that has no wire yet, drawn as a
     /// ring so the places a wire can start or end are visible.
     pub free_pins: Vec<Point>,
+    /// What the symbols in hand line up with.
+    pub guides: Vec<guides::Guide>,
 }
 
 /// A corner (two arms) or T (three arms) piece of a wire in progress.
@@ -419,6 +424,8 @@ pub struct Editor {
     pub grid: f64,
     /// Connect pins that land on wires or face free pins.
     pub auto_connect: bool,
+    /// Whether symbols in hand show what they line up with; the app sets the person's choice.
+    pub align_guides: bool,
     /// How new devices are numbered (a project rule).
     pub numbering: Numbering,
     /// The rule that recognises PE, N and PEN from connection names

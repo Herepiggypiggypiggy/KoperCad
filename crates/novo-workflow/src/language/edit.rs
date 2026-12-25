@@ -15,6 +15,11 @@ pub(super) const ENTRIES: &[Aliases] = &[
     nl("edit.paste_in_place", &[], &["plakken op dezelfde plek"]),
     nl("edit.duplicate", &[], &["dupliceren", "kopie"]),
     nl(
+        "edit.copies",
+        &["reeks kopie", "kopie op een rij"],
+        &["herhalen", "meerdere kopieën", "reeks"],
+    ),
+    nl(
         "edit.snap_to_grid",
         &[],
         &["op raster zetten", "uitlijnen op raster"],
@@ -42,6 +47,11 @@ pub(super) const ENTRIES: &[Aliases] = &[
         "edit.swap_symbol",
         &["symbool wisselen"],
         &["ander symbool", "symbool vervangen"],
+    ),
+    nl(
+        "edit.select_like",
+        &["selecteer hetzelfde"],
+        &["zelfde symbool", "hele schakeling", "gelijke selecteren"],
     ),
     nl(
         "edit.arrange",
@@ -107,6 +117,26 @@ pub(super) const ENTRIES: &[Aliases] = &[
             "tekstkleur",
             "veld invoegen",
         ],
+    ),
+    nl(
+        "wire.cut",
+        &["draad knippen", "draad opknippen"],
+        &["lange draad", "verwijzing"],
+    ),
+    nl(
+        "wire.join",
+        &["verwijzingen samenvoegen", "draad samenvoegen"],
+        &["verbinden"],
+    ),
+    nl(
+        "draw.insert_object",
+        &["invoegen op de pagina"],
+        &["kader", "afbeelding", "tabel"],
+    ),
+    nl(
+        "draw.table",
+        &["tabel", "tabel op de pagina"],
+        &["cellen", "uit excel", "motorlijst"],
     ),
     nl(
         "draw.shape",

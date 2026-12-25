@@ -446,11 +446,16 @@ impl NovoApp {
         self.tidy_page_window(&ctx);
         self.find_replace_window(&ctx);
         self.arrange_window(&ctx);
+        self.select_like_window(&ctx);
         self.swap_symbol_window(&ctx);
         self.drawing_check_window(&ctx);
         self.insert_pages_window(&ctx);
         self.page_templates_window(&ctx);
         self.shapes_window(&ctx);
+        self.table_window(&ctx);
+        self.copies_window(&ctx);
+        self.insert_object_window(&ctx);
+        self.dropped_on_drawing(&ctx);
         self.text_settings_window(&ctx);
         self.move_to_page_window(&ctx);
         self.selection_sheet_window(&ctx);
@@ -497,6 +502,7 @@ impl NovoApp {
         self.title_block_window(&ctx);
         self.wire_texts_window(&ctx);
         self.page_table_window(&ctx);
+        self.clean_up_window(&ctx);
         self.numbering_window(&ctx);
         self.number_prompt_window(&ctx);
         self.net_trace_window(&ctx);

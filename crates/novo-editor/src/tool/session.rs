@@ -12,6 +12,7 @@ impl Editor {
             target: None,
             grid: novo_symbols::GRID,
             auto_connect: true,
+            align_guides: true,
             proposals: Vec::new(),
             proposal: 0,
             held: None,
@@ -437,6 +438,7 @@ impl Editor {
         self.shape = Some(ShapeInHand {
             look,
             from: None,
+            table: None,
             picture: None,
         });
     }
@@ -447,6 +449,20 @@ impl Editor {
         self.begin_shape(PageShape::new(ShapeKind::Picture, [0.0, 0.0]));
         if let Some(shape) = &mut self.shape {
             shape.picture = Some(picture);
+        }
+    }
+
+    /// Arms the text tool to put in one table with these cells (see `novo_symbols::page_table`) and
+    /// text height: the next click says where its top left corner goes.
+    pub fn begin_table(
+        &mut self,
+        look: novo_symbols::page_shape::PageShape,
+        cells: String,
+        height_mm: f64,
+    ) {
+        self.begin_shape(look);
+        if let Some(shape) = &mut self.shape {
+            shape.table = Some((cells, height_mm));
         }
     }
 
@@ -472,6 +488,25 @@ impl Editor {
         mut hand: ShapeInHand,
         at: Point,
     ) -> Clicked {
+        if let Some((cells, height_mm)) = hand.table.take() {
+            self.leave_tool();
+            self.run(doc, "Table on the page", |tx| {
+                let placement = TextPlacement {
+                    offset: at,
+                    ..Default::default()
+                };
+                let words = TextContent::Literal { text: cells };
+                let text = tx.add_text(page, words, placement, None)?;
+                tx.update::<novo_core::Text>(text, |t| {
+                    t.height_mm = height_mm;
+                    t.properties.insert(
+                        novo_symbols::page_shape::SHAPE_KEY.into(),
+                        novo_core::Value::Text(hand.look.to_text()),
+                    );
+                })
+            });
+            return Clicked::Edited;
+        }
         let Some(from) = hand.from.take() else {
             hand.from = Some(at);
             self.shape = Some(hand);

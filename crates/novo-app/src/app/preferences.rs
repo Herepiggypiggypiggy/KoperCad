@@ -16,6 +16,7 @@ impl NovoApp {
         }
         let mut mode = self.settings.connect_mode();
         let mut carries = !self.settings.move_leaves_wires;
+        let mut guides = !self.settings.hide_align_guides;
         let mut calm = self.settings.reduce_motion;
         let mut company = self.settings.company_macros.clone();
         let mut symbols = self.settings.symbol_folder.clone();
@@ -80,6 +81,13 @@ impl NovoApp {
                         "Shift always does the other one.",
                         &mut carries,
                         &[(false, "Leaves its wires"), (true, "Takes its wires along")],
+                    );
+                    choice(
+                        ui,
+                        "Guide lines",
+                        "While a symbol is in hand: the pins it stands straight above or below, and the distance to the next symbol in the row.",
+                        &mut guides,
+                        &[(true, "Show"), (false, "Hide")],
                     );
                     section(ui, "Appearance", false);
                     choice(
@@ -370,6 +378,7 @@ impl NovoApp {
             self.wb.custom_symbols.key = None;
         }
         self.settings.move_leaves_wires = !carries;
+        self.settings.hide_align_guides = !guides;
         self.settings.reduce_motion = calm;
         if modal.inner || modal.should_close() {
             self.wb.shell.preferences = false;

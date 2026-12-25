@@ -56,6 +56,25 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
     verb(
         with_arguments(
             cmd(
+                "edit.select_like",
+                "Select the same...",
+                "Edit",
+                &[
+                    "select similar",
+                    "all like this",
+                    "whole circuit",
+                    "same symbol",
+                    "same part",
+                ],
+                Needs::Selection,
+            ),
+            &["symbol", "part", "device", "circuit", "wire", "text"],
+        ),
+        &["select the same", "select same", "select similar"],
+    ),
+    verb(
+        with_arguments(
+            cmd(
                 "edit.arrange",
                 "Line up selection",
                 "Edit",
@@ -97,6 +116,21 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         "Edit",
         &["copy", "clone"],
         Needs::Selection,
+    ),
+    verb(
+        cmd(
+            "edit.copies",
+            "Copies in a row...",
+            "Edit",
+            &[
+                "repeat circuit",
+                "array",
+                "multiple copies",
+                "duplicate many",
+            ],
+            Needs::Selection,
+        ),
+        &["copies"],
     ),
     verb(
         cmd(

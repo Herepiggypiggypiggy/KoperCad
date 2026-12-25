@@ -447,6 +447,10 @@ fn no_fixed_window_is_built_outside_the_panel_helpers() {
             "the Building box while an example builds: not a window, nothing to move or close",
         ),
         (
+            "drop_file_hint",
+            "what a file held over the drawing will do: gone when it is dropped or taken away",
+        ),
+        (
             "flag_popover",
             "popover of a problem triangle, closes on Esc or a click elsewhere",
         ),

@@ -208,6 +208,46 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         ),
         &["text settings"],
     ),
+    verb(
+        cmd(
+            "wire.cut",
+            "Cut wire into two links",
+            "Draw",
+            &["long wire", "interruption", "off page", "split wire"],
+            Needs::Selection,
+        ),
+        &["cut wire"],
+    ),
+    verb(
+        cmd(
+            "wire.join",
+            "Join links into one wire",
+            "Draw",
+            &["interruption", "merge", "undo cut"],
+            Needs::Selection,
+        ),
+        &["join links"],
+    ),
+    verb(
+        cmd(
+            "draw.insert_object",
+            "Insert on the page...",
+            "Draw",
+            &["frame", "line", "picture", "table", "logo"],
+            Needs::Page,
+        ),
+        &["insert"],
+    ),
+    verb(
+        cmd(
+            "draw.table",
+            "Table on the page...",
+            "Draw",
+            &["grid", "cells", "from excel", "paste cells", "motor list"],
+            Needs::Page,
+        ),
+        &["draw table"],
+    ),
     with_arguments(
         verb(
             cmd(

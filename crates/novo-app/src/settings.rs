@@ -65,6 +65,9 @@ pub struct Settings {
     /// stored the opposite choice as `move_carries`, defaulting to leaving
     /// them; that key is ignored so nobody keeps a default they never chose.)
     pub move_leaves_wires: bool,
+    /// Whether a symbol in hand shows NO lines to what it stands in line with (they show by
+    /// default).
+    pub hide_align_guides: bool,
     /// Whether the live view skips its animations: states switch at once
     /// and a running motor shows an arrow instead of spinning.
     pub reduce_motion: bool,
@@ -295,7 +298,8 @@ pub struct CameraBookmark {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct PdfChoice {
-    /// `"all"`, `"current"`, `"ranges"` or `"changed"` (since the latest revision).
+    /// `"all"`, `"current"`, `"ranges"`, `"changed"` (since the latest revision), or `"function"`
+    /// and `"location"` for a PDF of each.
     pub scope: String,
     /// Page numbers for `scope == "ranges"`: `1-3, 5, 7-` (1 is the first
     /// page in the project's order).
@@ -378,6 +382,8 @@ pub struct PrintChoice {
     pub centre: bool,
     /// `Page n of N` and the sheet name under every sheet.
     pub page_numbers: bool,
+    /// Sheets that share a paper: 1, 2 or 4.
+    pub per_paper: u32,
 }
 
 impl Default for PrintChoice {
@@ -390,6 +396,7 @@ impl Default for PrintChoice {
             margin_mm: 8,
             centre: true,
             page_numbers: true,
+            per_paper: 1,
         }
     }
 }

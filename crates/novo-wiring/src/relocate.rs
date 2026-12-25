@@ -227,7 +227,7 @@ pub fn extent(project: &Project, catalog: &Catalog, circuit: &Circuit) -> Option
 }
 
 /// The end of `wire` whose owner is `on_this_side`, and the direction the wire leaves it in.
-fn cut_end(
+pub(crate) fn cut_end(
     project: &Project,
     wire: &Wire,
     on_this_side: impl Fn(AnyId) -> bool,
@@ -302,7 +302,7 @@ fn refused(reason: impl Into<String>) -> ModelError {
 }
 
 /// One half of a cut wire: a stub from `end` to an interruption point called `name`.
-fn stub(
+pub(crate) fn stub(
     tx: &mut Tx<'_>,
     catalog: &Catalog,
     page: PageId,

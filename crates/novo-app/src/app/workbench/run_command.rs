@@ -258,10 +258,16 @@ impl NovoApp {
             }
             "edit.duplicate" => self.duplicate_selection(),
             "edit.snap_to_grid" => self.snap_to_grid_command(),
+            "draw.table" => self.open_table(),
+            "draw.insert_object" => self.wb.engineering.insert_object = true,
+            "wire.cut" => self.cut_wires(),
+            "wire.join" => self.join_links(),
+            "edit.copies" => self.open_copies(),
             "draw.shape" => self.open_shapes(argument),
             "draw.text_settings" => self.open_text_settings(),
             "edit.swap_symbol" => self.open_swap_symbol(),
             "draw.picture" => self.insert_picture(),
+            "edit.select_like" => self.open_select_like(argument),
             "edit.arrange" => self.open_arrange(argument),
             "edit.find_replace" => self.open_find_replace(),
             "edit.copy" => self.copy_selection(ctx, false),
@@ -744,6 +750,7 @@ impl NovoApp {
                 self.export_spreadsheet_csv();
             }
             "page.table" => self.toggle_page_table(),
+            "project.clean_up" => self.toggle_clean_up(),
             "page.templates" => self.toggle_page_templates(),
             "file.import_pages" => self.insert_pages(),
             "file.import_dxf_background" => self.import_dxf_background(),
