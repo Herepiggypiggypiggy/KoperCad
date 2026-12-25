@@ -25,6 +25,8 @@ pub mod custom;
 pub mod demo;
 pub mod fault;
 pub mod flow;
+pub mod from_io;
+pub mod gallery;
 pub mod heating;
 pub mod io;
 pub mod lift;

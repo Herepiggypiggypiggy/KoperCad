@@ -198,6 +198,10 @@ impl NovoApp {
                         p.pick(kind);
                     }
                 });
+                {
+                    let (summary, difficulty) = novo_examples::plant::gallery::describe(p.kind);
+                    ui.weak(format!("{}: {summary}", difficulty.label()));
+                }
                 ui.horizontal(|ui| {
                     if p.running {
                         if widgets::primary_button(ui, "■ Stop plant").clicked() {

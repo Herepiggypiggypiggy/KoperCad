@@ -224,3 +224,40 @@ fn the_filling_line_program_runs_the_line_and_the_fill_cycle() {
     r.run(0.5);
     assert!(!r.out("%QX0.0"), "Q1 off stops the line");
 }
+
+#[test]
+fn a_training_plant_is_built_from_the_io_list_of_the_plc_cabinet() {
+    let entry = novo_examples::registry()
+        .into_iter()
+        .find(|s| s.id == "plc-cabinet")
+        .unwrap();
+    let mut doc = Document::new(Project::new(""));
+    (entry.build)(&mut doc).unwrap();
+    let project = doc.project();
+    let index = PlcIndex::build(project, Library::shared(Pack::Iec));
+    let rows = index.io_rows(project);
+    let built = novo_examples::plant::from_io::from_io_list(&rows)
+        .expect("the cabinet has digital channels");
+    let digital = rows
+        .iter()
+        .filter(|r| !r.signal.is_empty() && r.address.is_some())
+        .filter(|r| {
+            !matches!(
+                r.kind,
+                novo_plc::ChannelType::AnalogInput | novo_plc::ChannelType::AnalogOutput
+            )
+        })
+        .count();
+    assert!(digital > 0);
+    assert_eq!(
+        built.plant.block_names().len() + built.gaps.iter().filter(|g| g.address.is_some()).count(),
+        digital
+            + built
+                .gaps
+                .iter()
+                .filter(|g| g.reason.contains("analog") && g.address.is_some())
+                .count(),
+        "every digital row is a block or a named gap: {:?}",
+        built.gaps
+    );
+}
