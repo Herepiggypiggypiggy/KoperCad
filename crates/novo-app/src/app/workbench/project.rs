@@ -16,6 +16,8 @@ pub(crate) struct ProjectWindows {
     pub(in crate::app) plant_new: Option<crate::app::template::plants::PlantOptions>,
     /// The Title block window, while it is open.
     pub(in crate::app) wire_texts: bool,
+    /// The Drawing style window while it is open, with the sizes being set.
+    pub(in crate::app) drawing_style: Option<novo_canvas::model::DrawingLook>,
     pub(in crate::app) clean_up: Option<crate::app::clean_up::CleanUp>,
     pub(in crate::app) page_table: Option<crate::app::page_table::PageTable>,
     pub(in crate::app) title_block: Option<crate::app::title_block::TitleBlockWindow>,

@@ -6,7 +6,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | --- | --- |
 | menu | 194 |
 | rail | 90 |
-| centre | 118 |
+| centre | 119 |
 | drawer toolbar | 19 |
 | panel | 30 |
 | palette only | 23 |
@@ -265,6 +265,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `parts.import_step` | Import 3D model (STEP) | File › Part tools |  |
 | `parts.import_table` | Import parts from a table (CSV or Excel) | File › Import |  |
 | `project.clean_up` | Clean up project | File › Project settings |  |
+| `project.drawing_style` | Drawing style... | File › Project settings |  |
 | `project.generate` | Generate pages from a spec sheet | File › Project settings |  |
 | `project.languages` | Report languages | File › Project settings |  |
 | `project.option` | Switch a machine option | Keys |  |

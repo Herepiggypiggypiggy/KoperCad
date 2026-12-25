@@ -315,6 +315,20 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         Needs::Project,
     ),
     cmd(
+        "project.drawing_style",
+        "Drawing style...",
+        "Project",
+        &[
+            "text size",
+            "line width",
+            "tag size",
+            "font size",
+            "bigger text",
+            "line weight",
+        ],
+        Needs::Project,
+    ),
+    cmd(
         "project.wire_texts",
         "Texts on wires...",
         "Project",
