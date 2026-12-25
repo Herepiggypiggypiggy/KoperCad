@@ -559,6 +559,9 @@ impl NovoApp {
                         ));
                     }
                 });
+                ui.weak(
+                    "Opening this window turns the live view on, so the drawing shows what the program drives. A contactor such as -K1 can show as pulled in before you press anything when the program or the drawing holds it in; the Live potentials list names the reason.",
+                );
                 if let Some(e) = &plc.error {
                     note_row(
                         ui,
@@ -584,7 +587,8 @@ impl NovoApp {
                 }
                 egui::ScrollArea::vertical()
                     .id_salt("plc_text")
-                    .max_height(if plc.running { 120.0 } else { 260.0 })
+                    .min_scrolled_height(180.0)
+                    .max_height(if plc.running { 200.0 } else { 260.0 })
                     .show(ui, |ui| {
                         let editor = ui.add(
                             egui::TextEdit::multiline(&mut plc.text)
