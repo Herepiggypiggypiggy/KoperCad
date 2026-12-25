@@ -51,7 +51,7 @@ impl NovoApp {
 
     /// `grid`: shows or hides the grid, or `grid 2.5` sets the spacing in mm
     /// for drawing and snapping; the status bar shows what is set.
-    pub(super) fn grid_command(&mut self, argument: Option<&str>) {
+    pub(crate) fn grid_command(&mut self, argument: Option<&str>) {
         let arg = argument.map(str::trim).unwrap_or_default();
         let Some(view) = self.canvas.schematic() else {
             return;

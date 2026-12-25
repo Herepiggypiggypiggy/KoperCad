@@ -112,6 +112,8 @@ impl NovoApp {
         let mut seen = None;
         let mut open = true;
         super::panel::dialog(ctx, "Alarms", [560.0, 460.0])
+            // Above the running plant's own window, which would hide its rows.
+            .order(egui::Order::Foreground)
             .open(super::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
                 crate::app::window_help::add(

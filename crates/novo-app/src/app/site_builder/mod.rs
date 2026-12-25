@@ -11,11 +11,14 @@
 //! changed and never overwrites a hand edit. A machine's own schematics come from its kit's
 //! generator; until then its page is a placeholder that says so.
 
+mod cost;
+mod energy;
 mod example;
 mod logic;
 mod machine;
 mod report;
 mod template;
+mod throughput;
 mod view;
 mod walkthrough;
 
@@ -57,6 +60,10 @@ pub(in crate::app) struct SiteBuilder {
     pub zoom: f32,
     pub origin: (f64, f64),
     pub fitted: bool,
+    /// Two fingers touched the plan and some finger is still down.
+    two_fingers: bool,
+    /// Where the machine being dragged stood when the drag began.
+    drag_from: Option<(novo_site::model::InstanceId, (f64, f64))>,
     pub dirty: bool,
     pub findings: Vec<Finding>,
     pub notice: Option<String>,
@@ -66,6 +73,12 @@ pub(in crate::app) struct SiteBuilder {
     pub ratings: novo_site::report::Ratings,
     /// The open tab of the site report window.
     pub report: Option<report::Tab>,
+    /// Length of the shift the throughput tab runs, hours.
+    pub shift_h: f64,
+    /// The last throughput run and the site it was run on.
+    pub throughput: Option<(Site, f64, novo_site::report::throughput::Throughput)>,
+    /// The run of one working day that the energy tab counts with.
+    pub day_run: Option<(Site, novo_site::report::throughput::Throughput)>,
 }
 
 impl SiteBuilder {
@@ -87,6 +100,8 @@ impl SiteBuilder {
             zoom: 0.08,
             origin: (-1000.0, -1000.0),
             fitted: false,
+            two_fingers: false,
+            drag_from: None,
             dirty: false,
             findings,
             notice: None,
@@ -94,6 +109,9 @@ impl SiteBuilder {
             tour: None,
             ratings: logic::ratings(set),
             report: None,
+            shift_h: 8.0,
+            throughput: None,
+            day_run: None,
         }
     }
 
@@ -223,9 +241,9 @@ impl NovoApp {
             self.site_generate(&mut win, acts.generate_apply);
         }
         if win.report.is_some()
-            && let Some((name, csv)) = report::window(ctx, &mut win)
+            && let Some((name, text)) = report::window(ctx, &mut win)
         {
-            win.notice = Some(self.save_site_csv(&name, &csv));
+            win.notice = Some(self.save_site_file(&name, &text));
         }
         // Write once nothing is being dragged or typed, and always on close.
         let idle = !ctx.input(|i| i.pointer.any_down()) && ctx.memory(|m| m.focused()).is_none();

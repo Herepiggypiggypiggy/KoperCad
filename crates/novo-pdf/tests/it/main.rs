@@ -23,6 +23,7 @@ mod revisions;
 mod single_line_pdf;
 mod template;
 mod template_cards;
+mod terminal_rows_on_screen;
 mod unicode;
 mod wireit;
 mod workpack;
