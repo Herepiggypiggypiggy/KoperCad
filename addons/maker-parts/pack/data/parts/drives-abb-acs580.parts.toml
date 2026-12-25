@@ -1,0 +1,646 @@
+# ABB ACS580 drives. Read from the maker's catalogue.
+format = 1
+
+[[part]]
+manufacturer = "ABB"
+order_number = "ACS580-01-04A7-2"
+type_number = "ACS580-01-04A7-2"
+description = "ACS580 general purpose drive 0.75 kW, 4.7 A, 200 to 240 V 3 phase, frame R1, wall-mounted"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "acs580", "abb"]
+data = { rated_power_kw = 0.75, rated_current_a = 4.7, supply_voltage = "200 to 240 V 3 phase", power_loss_w = 51, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 125, height_mm = 373, depth_mm = 223 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB ACS580 catalogue (3AUA0000145061 Rev R EN), PDF pages 25 (ratings), 28 (dimensions, frame table, IP21, Height 1 with gland box) and 30 (typical heat dissipation), 31 (ambient): https://library.e.abb.com/public/1f0a1e0c460c4ec381cbb851d21427d7/ACS580_Catalog_3AUA0000145061_RevR_EN%2010-04-2026.pdf Power and current are the nominal ratings at 40 C. Order number is the type designation without options. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "ACS580-01-06A7-2"
+type_number = "ACS580-01-06A7-2"
+description = "ACS580 general purpose drive 1.1 kW, 6.7 A, 200 to 240 V 3 phase, frame R1, wall-mounted"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "acs580", "abb"]
+data = { rated_power_kw = 1.1, rated_current_a = 6.7, supply_voltage = "200 to 240 V 3 phase", power_loss_w = 70, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 125, height_mm = 373, depth_mm = 223 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB ACS580 catalogue (3AUA0000145061 Rev R EN), PDF pages 25 (ratings), 28 (dimensions, frame table, IP21, Height 1 with gland box) and 30 (typical heat dissipation), 31 (ambient): https://library.e.abb.com/public/1f0a1e0c460c4ec381cbb851d21427d7/ACS580_Catalog_3AUA0000145061_RevR_EN%2010-04-2026.pdf Power and current are the nominal ratings at 40 C. Order number is the type designation without options. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "ACS580-01-07A6-2"
+type_number = "ACS580-01-07A6-2"
+description = "ACS580 general purpose drive 1.5 kW, 7.6 A, 200 to 240 V 3 phase, frame R1, wall-mounted"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "acs580", "abb"]
+data = { rated_power_kw = 1.5, rated_current_a = 7.6, supply_voltage = "200 to 240 V 3 phase", power_loss_w = 80, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 125, height_mm = 373, depth_mm = 223 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB ACS580 catalogue (3AUA0000145061 Rev R EN), PDF pages 25 (ratings), 28 (dimensions, frame table, IP21, Height 1 with gland box) and 30 (typical heat dissipation), 31 (ambient): https://library.e.abb.com/public/1f0a1e0c460c4ec381cbb851d21427d7/ACS580_Catalog_3AUA0000145061_RevR_EN%2010-04-2026.pdf Power and current are the nominal ratings at 40 C. Order number is the type designation without options. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "ACS580-01-012A-2"
+type_number = "ACS580-01-012A-2"
+description = "ACS580 general purpose drive 3 kW, 12 A, 200 to 240 V 3 phase, frame R1, wall-mounted"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "acs580", "abb"]
+data = { rated_power_kw = 3.0, rated_current_a = 12.0, supply_voltage = "200 to 240 V 3 phase", power_loss_w = 142, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 125, height_mm = 373, depth_mm = 223 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB ACS580 catalogue (3AUA0000145061 Rev R EN), PDF pages 25 (ratings), 28 (dimensions, frame table, IP21, Height 1 with gland box) and 30 (typical heat dissipation), 31 (ambient): https://library.e.abb.com/public/1f0a1e0c460c4ec381cbb851d21427d7/ACS580_Catalog_3AUA0000145061_RevR_EN%2010-04-2026.pdf Power and current are the nominal ratings at 40 C. Order number is the type designation without options. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "ACS580-01-018A-2"
+type_number = "ACS580-01-018A-2"
+description = "ACS580 general purpose drive 4 kW, 16.9 A, 200 to 240 V 3 phase, frame R1, wall-mounted"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "acs580", "abb"]
+data = { rated_power_kw = 4.0, rated_current_a = 16.9, supply_voltage = "200 to 240 V 3 phase", power_loss_w = 228, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 125, height_mm = 373, depth_mm = 223 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB ACS580 catalogue (3AUA0000145061 Rev R EN), PDF pages 25 (ratings), 28 (dimensions, frame table, IP21, Height 1 with gland box) and 30 (typical heat dissipation), 31 (ambient): https://library.e.abb.com/public/1f0a1e0c460c4ec381cbb851d21427d7/ACS580_Catalog_3AUA0000145061_RevR_EN%2010-04-2026.pdf Power and current are the nominal ratings at 40 C. Order number is the type designation without options. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "ACS580-01-025A-2"
+type_number = "ACS580-01-025A-2"
+description = "ACS580 general purpose drive 5.5 kW, 24.5 A, 200 to 240 V 3 phase, frame R2, wall-mounted"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "acs580", "abb"]
+data = { rated_power_kw = 5.5, rated_current_a = 24.5, supply_voltage = "200 to 240 V 3 phase", power_loss_w = 253, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 125, height_mm = 473, depth_mm = 229 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB ACS580 catalogue (3AUA0000145061 Rev R EN), PDF pages 25 (ratings), 28 (dimensions, frame table, IP21, Height 1 with gland box) and 30 (typical heat dissipation), 31 (ambient): https://library.e.abb.com/public/1f0a1e0c460c4ec381cbb851d21427d7/ACS580_Catalog_3AUA0000145061_RevR_EN%2010-04-2026.pdf Power and current are the nominal ratings at 40 C. Order number is the type designation without options. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "ACS580-01-032A-2"
+type_number = "ACS580-01-032A-2"
+description = "ACS580 general purpose drive 7.5 kW, 31.2 A, 200 to 240 V 3 phase, frame R2, wall-mounted"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "acs580", "abb"]
+data = { rated_power_kw = 7.5, rated_current_a = 31.2, supply_voltage = "200 to 240 V 3 phase", power_loss_w = 358, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 125, height_mm = 473, depth_mm = 229 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB ACS580 catalogue (3AUA0000145061 Rev R EN), PDF pages 25 (ratings), 28 (dimensions, frame table, IP21, Height 1 with gland box) and 30 (typical heat dissipation), 31 (ambient): https://library.e.abb.com/public/1f0a1e0c460c4ec381cbb851d21427d7/ACS580_Catalog_3AUA0000145061_RevR_EN%2010-04-2026.pdf Power and current are the nominal ratings at 40 C. Order number is the type designation without options. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "ACS580-01-047A-2"
+type_number = "ACS580-01-047A-2"
+description = "ACS580 general purpose drive 11 kW, 46.7 A, 200 to 240 V 3 phase, frame R3, wall-mounted"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "acs580", "abb"]
+data = { rated_power_kw = 11.0, rated_current_a = 46.7, supply_voltage = "200 to 240 V 3 phase", power_loss_w = 527, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 203, height_mm = 490, depth_mm = 229 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB ACS580 catalogue (3AUA0000145061 Rev R EN), PDF pages 25 (ratings), 28 (dimensions, frame table, IP21, Height 1 with gland box) and 30 (typical heat dissipation), 31 (ambient): https://library.e.abb.com/public/1f0a1e0c460c4ec381cbb851d21427d7/ACS580_Catalog_3AUA0000145061_RevR_EN%2010-04-2026.pdf Power and current are the nominal ratings at 40 C. Order number is the type designation without options. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "ACS580-01-060A-2"
+type_number = "ACS580-01-060A-2"
+description = "ACS580 general purpose drive 15 kW, 60 A, 200 to 240 V 3 phase, frame R3, wall-mounted"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "acs580", "abb"]
+data = { rated_power_kw = 15.0, rated_current_a = 60.0, supply_voltage = "200 to 240 V 3 phase", power_loss_w = 775, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 203, height_mm = 490, depth_mm = 229 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB ACS580 catalogue (3AUA0000145061 Rev R EN), PDF pages 25 (ratings), 28 (dimensions, frame table, IP21, Height 1 with gland box) and 30 (typical heat dissipation), 31 (ambient): https://library.e.abb.com/public/1f0a1e0c460c4ec381cbb851d21427d7/ACS580_Catalog_3AUA0000145061_RevR_EN%2010-04-2026.pdf Power and current are the nominal ratings at 40 C. Order number is the type designation without options. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "ACS580-01-076A-2"
+type_number = "ACS580-01-076A-2"
+description = "ACS580 general purpose drive 18.5 kW, 76 A, 200 to 240 V 3 phase, frame R4, wall-mounted"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "acs580", "abb"]
+data = { rated_power_kw = 18.5, rated_current_a = 76.0, supply_voltage = "200 to 240 V 3 phase", power_loss_w = 811, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 203, height_mm = 636, depth_mm = 257 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB ACS580 catalogue (3AUA0000145061 Rev R EN), PDF pages 25 (ratings), 28 (dimensions, frame table, IP21, Height 1 with gland box) and 30 (typical heat dissipation), 31 (ambient): https://library.e.abb.com/public/1f0a1e0c460c4ec381cbb851d21427d7/ACS580_Catalog_3AUA0000145061_RevR_EN%2010-04-2026.pdf Power and current are the nominal ratings at 40 C. Order number is the type designation without options. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "ACS580-01-091A-2"
+type_number = "ACS580-01-091A-2"
+description = "ACS580 general purpose drive 22 kW, 91 A, 200 to 240 V 3 phase, frame R4, wall-mounted"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "acs580", "abb"]
+data = { rated_power_kw = 22.0, rated_current_a = 91.0, supply_voltage = "200 to 240 V 3 phase", power_loss_w = 917, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 203, height_mm = 636, depth_mm = 257 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB ACS580 catalogue (3AUA0000145061 Rev R EN), PDF pages 25 (ratings), 28 (dimensions, frame table, IP21, Height 1 with gland box) and 30 (typical heat dissipation), 31 (ambient): https://library.e.abb.com/public/1f0a1e0c460c4ec381cbb851d21427d7/ACS580_Catalog_3AUA0000145061_RevR_EN%2010-04-2026.pdf Power and current are the nominal ratings at 40 C. Order number is the type designation without options. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "ACS580-01-115A-2"
+type_number = "ACS580-01-115A-2"
+description = "ACS580 general purpose drive 30 kW, 115 A, 200 to 240 V 3 phase, frame R5, wall-mounted"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "acs580", "abb"]
+data = { rated_power_kw = 30.0, rated_current_a = 115.0, supply_voltage = "200 to 240 V 3 phase", power_loss_w = 1285, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 203, height_mm = 732, depth_mm = 295 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB ACS580 catalogue (3AUA0000145061 Rev R EN), PDF pages 25 (ratings), 28 (dimensions, frame table, IP21, Height 1 with gland box) and 30 (typical heat dissipation), 31 (ambient): https://library.e.abb.com/public/1f0a1e0c460c4ec381cbb851d21427d7/ACS580_Catalog_3AUA0000145061_RevR_EN%2010-04-2026.pdf Power and current are the nominal ratings at 40 C. Order number is the type designation without options. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "ACS580-01-144A-2"
+type_number = "ACS580-01-144A-2"
+description = "ACS580 general purpose drive 37 kW, 144 A, 200 to 240 V 3 phase, frame R6, wall-mounted"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "acs580", "abb"]
+data = { rated_power_kw = 37.0, rated_current_a = 144.0, supply_voltage = "200 to 240 V 3 phase", power_loss_w = 1932, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 252, height_mm = 727, depth_mm = 369 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB ACS580 catalogue (3AUA0000145061 Rev R EN), PDF pages 25 (ratings), 28 (dimensions, frame table, IP21, Height 1 with gland box) and 30 (typical heat dissipation), 31 (ambient): https://library.e.abb.com/public/1f0a1e0c460c4ec381cbb851d21427d7/ACS580_Catalog_3AUA0000145061_RevR_EN%2010-04-2026.pdf Power and current are the nominal ratings at 40 C. Order number is the type designation without options. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "ACS580-01-171A-2"
+type_number = "ACS580-01-171A-2"
+description = "ACS580 general purpose drive 45 kW, 171 A, 200 to 240 V 3 phase, frame R7, wall-mounted"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "acs580", "abb"]
+data = { rated_power_kw = 45.0, rated_current_a = 171.0, supply_voltage = "200 to 240 V 3 phase", power_loss_w = 2000, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 284, height_mm = 880, depth_mm = 370 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB ACS580 catalogue (3AUA0000145061 Rev R EN), PDF pages 25 (ratings), 28 (dimensions, frame table, IP21, Height 1 with gland box) and 30 (typical heat dissipation), 31 (ambient): https://library.e.abb.com/public/1f0a1e0c460c4ec381cbb851d21427d7/ACS580_Catalog_3AUA0000145061_RevR_EN%2010-04-2026.pdf Power and current are the nominal ratings at 40 C. Order number is the type designation without options. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "ACS580-01-213A-2"
+type_number = "ACS580-01-213A-2"
+description = "ACS580 general purpose drive 55 kW, 213 A, 200 to 240 V 3 phase, frame R7, wall-mounted"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "acs580", "abb"]
+data = { rated_power_kw = 55.0, rated_current_a = 213.0, supply_voltage = "200 to 240 V 3 phase", power_loss_w = 2854, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 284, height_mm = 880, depth_mm = 370 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB ACS580 catalogue (3AUA0000145061 Rev R EN), PDF pages 25 (ratings), 28 (dimensions, frame table, IP21, Height 1 with gland box) and 30 (typical heat dissipation), 31 (ambient): https://library.e.abb.com/public/1f0a1e0c460c4ec381cbb851d21427d7/ACS580_Catalog_3AUA0000145061_RevR_EN%2010-04-2026.pdf Power and current are the nominal ratings at 40 C. Order number is the type designation without options. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "ACS580-01-276A-2"
+type_number = "ACS580-01-276A-2"
+description = "ACS580 general purpose drive 75 kW, 276 A, 200 to 240 V 3 phase, frame R8, wall-mounted"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "acs580", "abb"]
+data = { rated_power_kw = 75.0, rated_current_a = 276.0, supply_voltage = "200 to 240 V 3 phase", power_loss_w = 3567, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 300, height_mm = 965, depth_mm = 393 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB ACS580 catalogue (3AUA0000145061 Rev R EN), PDF pages 25 (ratings), 28 (dimensions, frame table, IP21, Height 1 with gland box) and 30 (typical heat dissipation), 31 (ambient): https://library.e.abb.com/public/1f0a1e0c460c4ec381cbb851d21427d7/ACS580_Catalog_3AUA0000145061_RevR_EN%2010-04-2026.pdf Power and current are the nominal ratings at 40 C. Order number is the type designation without options. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "ACS580-01-02A7-4"
+type_number = "ACS580-01-02A7-4"
+description = "ACS580 general purpose drive 0.75 kW, 2.6 A, 380 to 480 V 3 phase, frame R1, wall-mounted"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "acs580", "abb"]
+data = { rated_power_kw = 0.75, rated_current_a = 2.6, supply_voltage = "380 to 480 V 3 phase", power_loss_w = 41, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 125, height_mm = 373, depth_mm = 223 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB ACS580 catalogue (3AUA0000145061 Rev R EN), PDF pages 26 (ratings), 28 (dimensions, frame table, IP21, Height 1 with gland box) and 30 (typical heat dissipation), 31 (ambient): https://library.e.abb.com/public/1f0a1e0c460c4ec381cbb851d21427d7/ACS580_Catalog_3AUA0000145061_RevR_EN%2010-04-2026.pdf Power and current are the nominal ratings at 40 C. Order number is the type designation without options. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "ACS580-01-03A4-4"
+type_number = "ACS580-01-03A4-4"
+description = "ACS580 general purpose drive 1.1 kW, 3.3 A, 380 to 480 V 3 phase, frame R1, wall-mounted"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "acs580", "abb"]
+data = { rated_power_kw = 1.1, rated_current_a = 3.3, supply_voltage = "380 to 480 V 3 phase", power_loss_w = 48, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 125, height_mm = 373, depth_mm = 223 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB ACS580 catalogue (3AUA0000145061 Rev R EN), PDF pages 26 (ratings), 28 (dimensions, frame table, IP21, Height 1 with gland box) and 30 (typical heat dissipation), 31 (ambient): https://library.e.abb.com/public/1f0a1e0c460c4ec381cbb851d21427d7/ACS580_Catalog_3AUA0000145061_RevR_EN%2010-04-2026.pdf Power and current are the nominal ratings at 40 C. Order number is the type designation without options. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "ACS580-01-04A1-4"
+type_number = "ACS580-01-04A1-4"
+description = "ACS580 general purpose drive 1.5 kW, 4 A, 380 to 480 V 3 phase, frame R1, wall-mounted"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "acs580", "abb"]
+data = { rated_power_kw = 1.5, rated_current_a = 4.0, supply_voltage = "380 to 480 V 3 phase", power_loss_w = 57, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 125, height_mm = 373, depth_mm = 223 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB ACS580 catalogue (3AUA0000145061 Rev R EN), PDF pages 26 (ratings), 28 (dimensions, frame table, IP21, Height 1 with gland box) and 30 (typical heat dissipation), 31 (ambient): https://library.e.abb.com/public/1f0a1e0c460c4ec381cbb851d21427d7/ACS580_Catalog_3AUA0000145061_RevR_EN%2010-04-2026.pdf Power and current are the nominal ratings at 40 C. Order number is the type designation without options. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "ACS580-01-05A7-4"
+type_number = "ACS580-01-05A7-4"
+description = "ACS580 general purpose drive 2.2 kW, 5.6 A, 380 to 480 V 3 phase, frame R1, wall-mounted"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "acs580", "abb"]
+data = { rated_power_kw = 2.2, rated_current_a = 5.6, supply_voltage = "380 to 480 V 3 phase", power_loss_w = 82, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 125, height_mm = 373, depth_mm = 223 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB ACS580 catalogue (3AUA0000145061 Rev R EN), PDF pages 26 (ratings), 28 (dimensions, frame table, IP21, Height 1 with gland box) and 30 (typical heat dissipation), 31 (ambient): https://library.e.abb.com/public/1f0a1e0c460c4ec381cbb851d21427d7/ACS580_Catalog_3AUA0000145061_RevR_EN%2010-04-2026.pdf Power and current are the nominal ratings at 40 C. Order number is the type designation without options. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "ACS580-01-07A3-4"
+type_number = "ACS580-01-07A3-4"
+description = "ACS580 general purpose drive 3 kW, 7.2 A, 380 to 480 V 3 phase, frame R1, wall-mounted"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "acs580", "abb"]
+data = { rated_power_kw = 3.0, rated_current_a = 7.2, supply_voltage = "380 to 480 V 3 phase", power_loss_w = 95, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 125, height_mm = 373, depth_mm = 223 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB ACS580 catalogue (3AUA0000145061 Rev R EN), PDF pages 26 (ratings), 28 (dimensions, frame table, IP21, Height 1 with gland box) and 30 (typical heat dissipation), 31 (ambient): https://library.e.abb.com/public/1f0a1e0c460c4ec381cbb851d21427d7/ACS580_Catalog_3AUA0000145061_RevR_EN%2010-04-2026.pdf Power and current are the nominal ratings at 40 C. Order number is the type designation without options. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "ACS580-01-09A5-4"
+type_number = "ACS580-01-09A5-4"
+description = "ACS580 general purpose drive 4 kW, 9.4 A, 380 to 480 V 3 phase, frame R1, wall-mounted"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "acs580", "abb"]
+data = { rated_power_kw = 4.0, rated_current_a = 9.4, supply_voltage = "380 to 480 V 3 phase", power_loss_w = 133, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 125, height_mm = 373, depth_mm = 223 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB ACS580 catalogue (3AUA0000145061 Rev R EN), PDF pages 26 (ratings), 28 (dimensions, frame table, IP21, Height 1 with gland box) and 30 (typical heat dissipation), 31 (ambient): https://library.e.abb.com/public/1f0a1e0c460c4ec381cbb851d21427d7/ACS580_Catalog_3AUA0000145061_RevR_EN%2010-04-2026.pdf Power and current are the nominal ratings at 40 C. Order number is the type designation without options. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "ACS580-01-12A7-4"
+type_number = "ACS580-01-12A7-4"
+description = "ACS580 general purpose drive 5.5 kW, 12.6 A, 380 to 480 V 3 phase, frame R1, wall-mounted"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "acs580", "abb"]
+data = { rated_power_kw = 5.5, rated_current_a = 12.6, supply_voltage = "380 to 480 V 3 phase", power_loss_w = 210, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 125, height_mm = 373, depth_mm = 223 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB ACS580 catalogue (3AUA0000145061 Rev R EN), PDF pages 26 (ratings), 28 (dimensions, frame table, IP21, Height 1 with gland box) and 30 (typical heat dissipation), 31 (ambient): https://library.e.abb.com/public/1f0a1e0c460c4ec381cbb851d21427d7/ACS580_Catalog_3AUA0000145061_RevR_EN%2010-04-2026.pdf Power and current are the nominal ratings at 40 C. Order number is the type designation without options. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "ACS580-01-018A-4"
+type_number = "ACS580-01-018A-4"
+description = "ACS580 general purpose drive 7.5 kW, 17 A, 380 to 480 V 3 phase, frame R2, wall-mounted"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "acs580", "abb"]
+data = { rated_power_kw = 7.5, rated_current_a = 17.0, supply_voltage = "380 to 480 V 3 phase", power_loss_w = 237, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 125, height_mm = 473, depth_mm = 229 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB ACS580 catalogue (3AUA0000145061 Rev R EN), PDF pages 26 (ratings), 28 (dimensions, frame table, IP21, Height 1 with gland box) and 30 (typical heat dissipation), 31 (ambient): https://library.e.abb.com/public/1f0a1e0c460c4ec381cbb851d21427d7/ACS580_Catalog_3AUA0000145061_RevR_EN%2010-04-2026.pdf Power and current are the nominal ratings at 40 C. Order number is the type designation without options. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "ACS580-01-026A-4"
+type_number = "ACS580-01-026A-4"
+description = "ACS580 general purpose drive 11 kW, 25 A, 380 to 480 V 3 phase, frame R2, wall-mounted"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "acs580", "abb"]
+data = { rated_power_kw = 11.0, rated_current_a = 25.0, supply_voltage = "380 to 480 V 3 phase", power_loss_w = 380, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 125, height_mm = 473, depth_mm = 229 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB ACS580 catalogue (3AUA0000145061 Rev R EN), PDF pages 26 (ratings), 28 (dimensions, frame table, IP21, Height 1 with gland box) and 30 (typical heat dissipation), 31 (ambient): https://library.e.abb.com/public/1f0a1e0c460c4ec381cbb851d21427d7/ACS580_Catalog_3AUA0000145061_RevR_EN%2010-04-2026.pdf Power and current are the nominal ratings at 40 C. Order number is the type designation without options. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "ACS580-01-033A-4"
+type_number = "ACS580-01-033A-4"
+description = "ACS580 general purpose drive 15 kW, 32 A, 380 to 480 V 3 phase, frame R3, wall-mounted"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "acs580", "abb"]
+data = { rated_power_kw = 15.0, rated_current_a = 32.0, supply_voltage = "380 to 480 V 3 phase", power_loss_w = 495, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 203, height_mm = 490, depth_mm = 229 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB ACS580 catalogue (3AUA0000145061 Rev R EN), PDF pages 26 (ratings), 28 (dimensions, frame table, IP21, Height 1 with gland box) and 30 (typical heat dissipation), 31 (ambient): https://library.e.abb.com/public/1f0a1e0c460c4ec381cbb851d21427d7/ACS580_Catalog_3AUA0000145061_RevR_EN%2010-04-2026.pdf Power and current are the nominal ratings at 40 C. Order number is the type designation without options. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "ACS580-01-039A-4"
+type_number = "ACS580-01-039A-4"
+description = "ACS580 general purpose drive 18.5 kW, 38 A, 380 to 480 V 3 phase, frame R3, wall-mounted"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "acs580", "abb"]
+data = { rated_power_kw = 18.5, rated_current_a = 38.0, supply_voltage = "380 to 480 V 3 phase", power_loss_w = 528, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 203, height_mm = 490, depth_mm = 229 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB ACS580 catalogue (3AUA0000145061 Rev R EN), PDF pages 26 (ratings), 28 (dimensions, frame table, IP21, Height 1 with gland box) and 30 (typical heat dissipation), 31 (ambient): https://library.e.abb.com/public/1f0a1e0c460c4ec381cbb851d21427d7/ACS580_Catalog_3AUA0000145061_RevR_EN%2010-04-2026.pdf Power and current are the nominal ratings at 40 C. Order number is the type designation without options. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "ACS580-01-046A-4"
+type_number = "ACS580-01-046A-4"
+description = "ACS580 general purpose drive 22 kW, 45 A, 380 to 480 V 3 phase, frame R3, wall-mounted"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "acs580", "abb"]
+data = { rated_power_kw = 22.0, rated_current_a = 45.0, supply_voltage = "380 to 480 V 3 phase", power_loss_w = 680, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 203, height_mm = 490, depth_mm = 229 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB ACS580 catalogue (3AUA0000145061 Rev R EN), PDF pages 26 (ratings), 28 (dimensions, frame table, IP21, Height 1 with gland box) and 30 (typical heat dissipation), 31 (ambient): https://library.e.abb.com/public/1f0a1e0c460c4ec381cbb851d21427d7/ACS580_Catalog_3AUA0000145061_RevR_EN%2010-04-2026.pdf Power and current are the nominal ratings at 40 C. Order number is the type designation without options. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "ACS580-01-062A-4"
+type_number = "ACS580-01-062A-4"
+description = "ACS580 general purpose drive 30 kW, 62 A, 380 to 480 V 3 phase, frame R4, wall-mounted"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "acs580", "abb"]
+data = { rated_power_kw = 30.0, rated_current_a = 62.0, supply_voltage = "380 to 480 V 3 phase", power_loss_w = 777, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 203, height_mm = 636, depth_mm = 257 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB ACS580 catalogue (3AUA0000145061 Rev R EN), PDF pages 26 (ratings), 28 (dimensions, frame table, IP21, Height 1 with gland box) and 30 (typical heat dissipation), 31 (ambient): https://library.e.abb.com/public/1f0a1e0c460c4ec381cbb851d21427d7/ACS580_Catalog_3AUA0000145061_RevR_EN%2010-04-2026.pdf Power and current are the nominal ratings at 40 C. Order number is the type designation without options. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "ACS580-01-073A-4"
+type_number = "ACS580-01-073A-4"
+description = "ACS580 general purpose drive 37 kW, 73 A, 380 to 480 V 3 phase, frame R4, wall-mounted"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "acs580", "abb"]
+data = { rated_power_kw = 37.0, rated_current_a = 73.0, supply_voltage = "380 to 480 V 3 phase", power_loss_w = 858, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 203, height_mm = 636, depth_mm = 257 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB ACS580 catalogue (3AUA0000145061 Rev R EN), PDF pages 26 (ratings), 28 (dimensions, frame table, IP21, Height 1 with gland box) and 30 (typical heat dissipation), 31 (ambient): https://library.e.abb.com/public/1f0a1e0c460c4ec381cbb851d21427d7/ACS580_Catalog_3AUA0000145061_RevR_EN%2010-04-2026.pdf Power and current are the nominal ratings at 40 C. Order number is the type designation without options. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "ACS580-01-089A-4"
+type_number = "ACS580-01-089A-4"
+description = "ACS580 general purpose drive 45 kW, 89 A, 380 to 480 V 3 phase, frame R4, wall-mounted"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "acs580", "abb"]
+data = { rated_power_kw = 45.0, rated_current_a = 89.0, supply_voltage = "380 to 480 V 3 phase", power_loss_w = 1028, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 203, height_mm = 636, depth_mm = 257 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB ACS580 catalogue (3AUA0000145061 Rev R EN), PDF pages 26 (ratings), 28 (dimensions, frame table, IP21, Height 1 with gland box) and 30 (typical heat dissipation), 31 (ambient): https://library.e.abb.com/public/1f0a1e0c460c4ec381cbb851d21427d7/ACS580_Catalog_3AUA0000145061_RevR_EN%2010-04-2026.pdf Power and current are the nominal ratings at 40 C. Order number is the type designation without options. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "ACS580-01-106A-4"
+type_number = "ACS580-01-106A-4"
+description = "ACS580 general purpose drive 55 kW, 106 A, 380 to 480 V 3 phase, frame R5, wall-mounted"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "acs580", "abb"]
+data = { rated_power_kw = 55.0, rated_current_a = 106.0, supply_voltage = "380 to 480 V 3 phase", power_loss_w = 1287, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 203, height_mm = 732, depth_mm = 295 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB ACS580 catalogue (3AUA0000145061 Rev R EN), PDF pages 26 (ratings), 28 (dimensions, frame table, IP21, Height 1 with gland box) and 30 (typical heat dissipation), 31 (ambient): https://library.e.abb.com/public/1f0a1e0c460c4ec381cbb851d21427d7/ACS580_Catalog_3AUA0000145061_RevR_EN%2010-04-2026.pdf Power and current are the nominal ratings at 40 C. Order number is the type designation without options. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "ACS580-01-145A-4"
+type_number = "ACS580-01-145A-4"
+description = "ACS580 general purpose drive 75 kW, 145 A, 380 to 480 V 3 phase, frame R6, wall-mounted"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "acs580", "abb"]
+data = { rated_power_kw = 75.0, rated_current_a = 145.0, supply_voltage = "380 to 480 V 3 phase", power_loss_w = 1956, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 252, height_mm = 727, depth_mm = 369 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB ACS580 catalogue (3AUA0000145061 Rev R EN), PDF pages 26 (ratings), 28 (dimensions, frame table, IP21, Height 1 with gland box) and 30 (typical heat dissipation), 31 (ambient): https://library.e.abb.com/public/1f0a1e0c460c4ec381cbb851d21427d7/ACS580_Catalog_3AUA0000145061_RevR_EN%2010-04-2026.pdf Power and current are the nominal ratings at 40 C. Order number is the type designation without options. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "ACS580-01-169A-4"
+type_number = "ACS580-01-169A-4"
+description = "ACS580 general purpose drive 90 kW, 169 A, 380 to 480 V 3 phase, frame R7, wall-mounted"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "acs580", "abb"]
+data = { rated_power_kw = 90.0, rated_current_a = 169.0, supply_voltage = "380 to 480 V 3 phase", power_loss_w = 2017, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 284, height_mm = 880, depth_mm = 370 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB ACS580 catalogue (3AUA0000145061 Rev R EN), PDF pages 26 (ratings), 28 (dimensions, frame table, IP21, Height 1 with gland box) and 30 (typical heat dissipation), 31 (ambient): https://library.e.abb.com/public/1f0a1e0c460c4ec381cbb851d21427d7/ACS580_Catalog_3AUA0000145061_RevR_EN%2010-04-2026.pdf Power and current are the nominal ratings at 40 C. Order number is the type designation without options. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "ACS580-01-206A-4"
+type_number = "ACS580-01-206A-4"
+description = "ACS580 general purpose drive 110 kW, 206 A, 380 to 480 V 3 phase, frame R7, wall-mounted"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "acs580", "abb"]
+data = { rated_power_kw = 110.0, rated_current_a = 206.0, supply_voltage = "380 to 480 V 3 phase", power_loss_w = 2781, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 284, height_mm = 880, depth_mm = 370 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB ACS580 catalogue (3AUA0000145061 Rev R EN), PDF pages 26 (ratings), 28 (dimensions, frame table, IP21, Height 1 with gland box) and 30 (typical heat dissipation), 31 (ambient): https://library.e.abb.com/public/1f0a1e0c460c4ec381cbb851d21427d7/ACS580_Catalog_3AUA0000145061_RevR_EN%2010-04-2026.pdf Power and current are the nominal ratings at 40 C. Order number is the type designation without options. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "ACS580-01-246A-4"
+type_number = "ACS580-01-246A-4"
+description = "ACS580 general purpose drive 132 kW, 246 A, 380 to 480 V 3 phase, frame R8, wall-mounted"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "acs580", "abb"]
+data = { rated_power_kw = 132.0, rated_current_a = 246.0, supply_voltage = "380 to 480 V 3 phase", power_loss_w = 3130, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 300, height_mm = 965, depth_mm = 393 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB ACS580 catalogue (3AUA0000145061 Rev R EN), PDF pages 26 (ratings), 28 (dimensions, frame table, IP21, Height 1 with gland box) and 30 (typical heat dissipation), 31 (ambient): https://library.e.abb.com/public/1f0a1e0c460c4ec381cbb851d21427d7/ACS580_Catalog_3AUA0000145061_RevR_EN%2010-04-2026.pdf Power and current are the nominal ratings at 40 C. Order number is the type designation without options. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "ACS580-01-293A-4"
+type_number = "ACS580-01-293A-4"
+description = "ACS580 general purpose drive 160 kW, 293 A, 380 to 480 V 3 phase, frame R8, wall-mounted"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "acs580", "abb"]
+data = { rated_power_kw = 160.0, rated_current_a = 293.0, supply_voltage = "380 to 480 V 3 phase", power_loss_w = 4067, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 300, height_mm = 965, depth_mm = 393 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB ACS580 catalogue (3AUA0000145061 Rev R EN), PDF pages 26 (ratings), 28 (dimensions, frame table, IP21, Height 1 with gland box) and 30 (typical heat dissipation), 31 (ambient): https://library.e.abb.com/public/1f0a1e0c460c4ec381cbb851d21427d7/ACS580_Catalog_3AUA0000145061_RevR_EN%2010-04-2026.pdf Power and current are the nominal ratings at 40 C. Order number is the type designation without options. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "ACS580-01-363A-4"
+type_number = "ACS580-01-363A-4"
+description = "ACS580 general purpose drive 200 kW, 363 A, 380 to 480 V 3 phase, frame R9, wall-mounted"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "acs580", "abb"]
+data = { rated_power_kw = 200.0, rated_current_a = 363.0, supply_voltage = "380 to 480 V 3 phase", power_loss_w = 4835, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 380, height_mm = 955, depth_mm = 418 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB ACS580 catalogue (3AUA0000145061 Rev R EN), PDF pages 26 (ratings), 28 (dimensions, frame table, IP21, Height 1 with gland box) and 30 (typical heat dissipation), 31 (ambient): https://library.e.abb.com/public/1f0a1e0c460c4ec381cbb851d21427d7/ACS580_Catalog_3AUA0000145061_RevR_EN%2010-04-2026.pdf Power and current are the nominal ratings at 40 C. Order number is the type designation without options. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "ACS580-01-430A-4"
+type_number = "ACS580-01-430A-4"
+description = "ACS580 general purpose drive 250 kW, 430 A, 380 to 480 V 3 phase, frame R9, wall-mounted"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "acs580", "abb"]
+data = { rated_power_kw = 250.0, rated_current_a = 430.0, supply_voltage = "380 to 480 V 3 phase", power_loss_w = 6068, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 380, height_mm = 955, depth_mm = 418 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB ACS580 catalogue (3AUA0000145061 Rev R EN), PDF pages 26 (ratings), 28 (dimensions, frame table, IP21, Height 1 with gland box) and 30 (typical heat dissipation), 31 (ambient): https://library.e.abb.com/public/1f0a1e0c460c4ec381cbb851d21427d7/ACS580_Catalog_3AUA0000145061_RevR_EN%2010-04-2026.pdf Power and current are the nominal ratings at 40 C. Order number is the type designation without options. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "ACS580-01-490A-4"
+type_number = "ACS580-01-490A-4"
+description = "ACS580 general purpose drive 250 kW, 490 A, 380 to 480 V 3 phase, frame R9, wall-mounted"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "acs580", "abb"]
+data = { rated_power_kw = 250.0, rated_current_a = 490.0, supply_voltage = "380 to 480 V 3 phase", power_loss_w = 5831, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 380, height_mm = 955, depth_mm = 418 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB ACS580 catalogue (3AUA0000145061 Rev R EN), PDF pages 26 (ratings), 28 (dimensions, frame table, IP21, Height 1 with gland box) and 30 (typical heat dissipation), 31 (ambient): https://library.e.abb.com/public/1f0a1e0c460c4ec381cbb851d21427d7/ACS580_Catalog_3AUA0000145061_RevR_EN%2010-04-2026.pdf Power and current are the nominal ratings at 40 C. Order number is the type designation without options. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "ACS580-04-505A-4"
+type_number = "ACS580-04-505A-4"
+description = "ACS580 general purpose drive 250 kW, 505 A, 380 to 480 V 3 phase, frame R10, drive module"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "acs580", "abb"]
+data = { rated_power_kw = 250.0, rated_current_a = 505.0, supply_voltage = "380 to 480 V 3 phase", power_loss_w = 6454, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 350, height_mm = 1462, depth_mm = 529 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB ACS580 catalogue (3AUA0000145061 Rev R EN), PDF pages 27 (ratings), 29 (dimensions, frame table, ACS580-04 IP00) and 31 (typical heat dissipation), 31 (ambient): https://library.e.abb.com/public/1f0a1e0c460c4ec381cbb851d21427d7/ACS580_Catalog_3AUA0000145061_RevR_EN%2010-04-2026.pdf Power and current are the nominal ratings at 40 C. Order number is the type designation without options. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "ACS580-04-585A-4"
+type_number = "ACS580-04-585A-4"
+description = "ACS580 general purpose drive 315 kW, 585 A, 380 to 480 V 3 phase, frame R10, drive module"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "acs580", "abb"]
+data = { rated_power_kw = 315.0, rated_current_a = 585.0, supply_voltage = "380 to 480 V 3 phase", power_loss_w = 6828, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 350, height_mm = 1462, depth_mm = 529 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB ACS580 catalogue (3AUA0000145061 Rev R EN), PDF pages 27 (ratings), 29 (dimensions, frame table, ACS580-04 IP00) and 31 (typical heat dissipation), 31 (ambient): https://library.e.abb.com/public/1f0a1e0c460c4ec381cbb851d21427d7/ACS580_Catalog_3AUA0000145061_RevR_EN%2010-04-2026.pdf Power and current are the nominal ratings at 40 C. Order number is the type designation without options. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "ACS580-04-650A-4"
+type_number = "ACS580-04-650A-4"
+description = "ACS580 general purpose drive 355 kW, 650 A, 380 to 480 V 3 phase, frame R10, drive module"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "acs580", "abb"]
+data = { rated_power_kw = 355.0, rated_current_a = 650.0, supply_voltage = "380 to 480 V 3 phase", power_loss_w = 8036, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 350, height_mm = 1462, depth_mm = 529 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB ACS580 catalogue (3AUA0000145061 Rev R EN), PDF pages 27 (ratings), 29 (dimensions, frame table, ACS580-04 IP00) and 31 (typical heat dissipation), 31 (ambient): https://library.e.abb.com/public/1f0a1e0c460c4ec381cbb851d21427d7/ACS580_Catalog_3AUA0000145061_RevR_EN%2010-04-2026.pdf Power and current are the nominal ratings at 40 C. Order number is the type designation without options. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "ACS580-04-725A-4"
+type_number = "ACS580-04-725A-4"
+description = "ACS580 general purpose drive 400 kW, 725 A, 380 to 480 V 3 phase, frame R11, drive module"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "acs580", "abb"]
+data = { rated_power_kw = 400.0, rated_current_a = 725.0, supply_voltage = "380 to 480 V 3 phase", power_loss_w = 8095, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 350, height_mm = 1662, depth_mm = 529 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB ACS580 catalogue (3AUA0000145061 Rev R EN), PDF pages 27 (ratings), 29 (dimensions, frame table, ACS580-04 IP00) and 31 (typical heat dissipation), 31 (ambient): https://library.e.abb.com/public/1f0a1e0c460c4ec381cbb851d21427d7/ACS580_Catalog_3AUA0000145061_RevR_EN%2010-04-2026.pdf Power and current are the nominal ratings at 40 C. Order number is the type designation without options. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "ACS580-04-820A-4"
+type_number = "ACS580-04-820A-4"
+description = "ACS580 general purpose drive 450 kW, 820 A, 380 to 480 V 3 phase, frame R11, drive module"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "acs580", "abb"]
+data = { rated_power_kw = 450.0, rated_current_a = 820.0, supply_voltage = "380 to 480 V 3 phase", power_loss_w = 9641, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 350, height_mm = 1662, depth_mm = 529 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB ACS580 catalogue (3AUA0000145061 Rev R EN), PDF pages 27 (ratings), 29 (dimensions, frame table, ACS580-04 IP00) and 31 (typical heat dissipation), 31 (ambient): https://library.e.abb.com/public/1f0a1e0c460c4ec381cbb851d21427d7/ACS580_Catalog_3AUA0000145061_RevR_EN%2010-04-2026.pdf Power and current are the nominal ratings at 40 C. Order number is the type designation without options. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "ACS580-04-880A-4"
+type_number = "ACS580-04-880A-4"
+description = "ACS580 general purpose drive 500 kW, 880 A, 380 to 480 V 3 phase, frame R11, drive module"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "acs580", "abb"]
+data = { rated_power_kw = 500.0, rated_current_a = 880.0, supply_voltage = "380 to 480 V 3 phase", power_loss_w = 10874, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 350, height_mm = 1662, depth_mm = 529 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the ABB ACS580 catalogue (3AUA0000145061 Rev R EN), PDF pages 27 (ratings), 29 (dimensions, frame table, ACS580-04 IP00) and 31 (typical heat dissipation), 31 (ambient): https://library.e.abb.com/public/1f0a1e0c460c4ec381cbb851d21427d7/ACS580_Catalog_3AUA0000145061_RevR_EN%2010-04-2026.pdf Power and current are the nominal ratings at 40 C. Order number is the type designation without options. No second reader has checked these values: not confirmed." }

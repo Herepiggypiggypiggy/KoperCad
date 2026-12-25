@@ -1,0 +1,1150 @@
+# SEW-EURODRIVE MOVITRAC LTE-B+ inverters. Read from the maker's product manual.
+format = 1
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0004-101-1-00"
+type_number = "MCLTEB0004-101-1-00"
+description = "MOVITRAC LTE-B+ inverter 0.37 kW, 2.3 A, 110 to 115 V 1 phase, IP20, size 1"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 0.37, rated_current_a = 2.3, supply_voltage = "110 to 115 V 1 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 83, height_mm = 173, depth_mm = 123 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 19 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0004-101-1-30"
+type_number = "MCLTEB0004-101-1-30"
+description = "MOVITRAC LTE-B+ inverter 0.37 kW, 2.3 A, 110 to 115 V 1 phase, IP66, size 1"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 0.37, rated_current_a = 2.3, supply_voltage = "110 to 115 V 1 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 161, height_mm = 232, depth_mm = 162 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 19 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0004-101-1-40"
+type_number = "MCLTEB0004-101-1-40"
+description = "MOVITRAC LTE-B+ inverter 0.37 kW, 2.3 A, 110 to 115 V 1 phase, IP66 with switches, size 1"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 0.37, rated_current_a = 2.3, supply_voltage = "110 to 115 V 1 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 161, height_mm = 232, depth_mm = 162 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 19 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0008-101-1-00"
+type_number = "MCLTEB0008-101-1-00"
+description = "MOVITRAC LTE-B+ inverter 0.75 kW, 4.3 A, 110 to 115 V 1 phase, IP20, size 1"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 0.75, rated_current_a = 4.3, supply_voltage = "110 to 115 V 1 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 83, height_mm = 173, depth_mm = 123 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 19 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0008-101-1-30"
+type_number = "MCLTEB0008-101-1-30"
+description = "MOVITRAC LTE-B+ inverter 0.75 kW, 4.3 A, 110 to 115 V 1 phase, IP66, size 1"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 0.75, rated_current_a = 4.3, supply_voltage = "110 to 115 V 1 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 161, height_mm = 232, depth_mm = 162 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 19 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0008-101-1-40"
+type_number = "MCLTEB0008-101-1-40"
+description = "MOVITRAC LTE-B+ inverter 0.75 kW, 4.3 A, 110 to 115 V 1 phase, IP66 with switches, size 1"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 0.75, rated_current_a = 4.3, supply_voltage = "110 to 115 V 1 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 161, height_mm = 232, depth_mm = 162 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 19 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0011-101-4-00"
+type_number = "MCLTEB0011-101-4-00"
+description = "MOVITRAC LTE-B+ inverter 1.1 kW, 5.8 A, 110 to 115 V 1 phase, IP20, size 2"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 1.1, rated_current_a = 5.8, supply_voltage = "110 to 115 V 1 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 110, height_mm = 221, depth_mm = 150 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 19 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0011-101-4-30"
+type_number = "MCLTEB0011-101-4-30"
+description = "MOVITRAC LTE-B+ inverter 1.1 kW, 5.8 A, 110 to 115 V 1 phase, IP66, size 2"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 1.1, rated_current_a = 5.8, supply_voltage = "110 to 115 V 1 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 188, height_mm = 257, depth_mm = 182 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 19 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0011-101-4-40"
+type_number = "MCLTEB0011-101-4-40"
+description = "MOVITRAC LTE-B+ inverter 1.1 kW, 5.8 A, 110 to 115 V 1 phase, IP66 with switches, size 2"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 1.1, rated_current_a = 5.8, supply_voltage = "110 to 115 V 1 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 188, height_mm = 257, depth_mm = 182 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 19 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0004-2B1-1-00"
+type_number = "MCLTEB0004-2B1-1-00"
+description = "MOVITRAC LTE-B+ inverter 0.37 kW, 2.3 A, 200 to 240 V 1 phase, IP20, size 1"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 0.37, rated_current_a = 2.3, supply_voltage = "200 to 240 V 1 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 83, height_mm = 173, depth_mm = 123 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 20 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0004-2B1-1-30"
+type_number = "MCLTEB0004-2B1-1-30"
+description = "MOVITRAC LTE-B+ inverter 0.37 kW, 2.3 A, 200 to 240 V 1 phase, IP66, size 1"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 0.37, rated_current_a = 2.3, supply_voltage = "200 to 240 V 1 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 161, height_mm = 232, depth_mm = 162 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 20 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0004-2B1-1-40"
+type_number = "MCLTEB0004-2B1-1-40"
+description = "MOVITRAC LTE-B+ inverter 0.37 kW, 2.3 A, 200 to 240 V 1 phase, IP66 with switches, size 1"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 0.37, rated_current_a = 2.3, supply_voltage = "200 to 240 V 1 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 161, height_mm = 232, depth_mm = 162 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 20 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0008-2B1-1-00"
+type_number = "MCLTEB0008-2B1-1-00"
+description = "MOVITRAC LTE-B+ inverter 0.75 kW, 4.3 A, 200 to 240 V 1 phase, IP20, size 1"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 0.75, rated_current_a = 4.3, supply_voltage = "200 to 240 V 1 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 83, height_mm = 173, depth_mm = 123 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 20 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0008-2B1-1-30"
+type_number = "MCLTEB0008-2B1-1-30"
+description = "MOVITRAC LTE-B+ inverter 0.75 kW, 4.3 A, 200 to 240 V 1 phase, IP66, size 1"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 0.75, rated_current_a = 4.3, supply_voltage = "200 to 240 V 1 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 161, height_mm = 232, depth_mm = 162 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 20 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0008-2B1-1-40"
+type_number = "MCLTEB0008-2B1-1-40"
+description = "MOVITRAC LTE-B+ inverter 0.75 kW, 4.3 A, 200 to 240 V 1 phase, IP66 with switches, size 1"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 0.75, rated_current_a = 4.3, supply_voltage = "200 to 240 V 1 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 161, height_mm = 232, depth_mm = 162 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 20 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0015-2B1-1-00"
+type_number = "MCLTEB0015-2B1-1-00"
+description = "MOVITRAC LTE-B+ inverter 1.5 kW, 7 A, 200 to 240 V 1 phase, IP20, size 1"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 1.5, rated_current_a = 7.0, supply_voltage = "200 to 240 V 1 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 83, height_mm = 173, depth_mm = 123 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 20 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0015-2B1-1-30"
+type_number = "MCLTEB0015-2B1-1-30"
+description = "MOVITRAC LTE-B+ inverter 1.5 kW, 7 A, 200 to 240 V 1 phase, IP66, size 1"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 1.5, rated_current_a = 7.0, supply_voltage = "200 to 240 V 1 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 161, height_mm = 232, depth_mm = 162 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 20 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0015-2B1-1-40"
+type_number = "MCLTEB0015-2B1-1-40"
+description = "MOVITRAC LTE-B+ inverter 1.5 kW, 7 A, 200 to 240 V 1 phase, IP66 with switches, size 1"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 1.5, rated_current_a = 7.0, supply_voltage = "200 to 240 V 1 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 161, height_mm = 232, depth_mm = 162 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 20 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0015-2B1-4-00"
+type_number = "MCLTEB0015-2B1-4-00"
+description = "MOVITRAC LTE-B+ inverter 1.5 kW, 7 A, 200 to 240 V 1 phase, IP20, size 2"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 1.5, rated_current_a = 7.0, supply_voltage = "200 to 240 V 1 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 110, height_mm = 221, depth_mm = 150 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 20 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0015-2B1-4-30"
+type_number = "MCLTEB0015-2B1-4-30"
+description = "MOVITRAC LTE-B+ inverter 1.5 kW, 7 A, 200 to 240 V 1 phase, IP66, size 2"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 1.5, rated_current_a = 7.0, supply_voltage = "200 to 240 V 1 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 188, height_mm = 257, depth_mm = 182 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 20 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0015-2B1-4-40"
+type_number = "MCLTEB0015-2B1-4-40"
+description = "MOVITRAC LTE-B+ inverter 1.5 kW, 7 A, 200 to 240 V 1 phase, IP66 with switches, size 2"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 1.5, rated_current_a = 7.0, supply_voltage = "200 to 240 V 1 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 188, height_mm = 257, depth_mm = 182 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 20 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0022-2B1-4-00"
+type_number = "MCLTEB0022-2B1-4-00"
+description = "MOVITRAC LTE-B+ inverter 2.2 kW, 10.5 A, 200 to 240 V 1 phase, IP20, size 2"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 2.2, rated_current_a = 10.5, supply_voltage = "200 to 240 V 1 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 110, height_mm = 221, depth_mm = 150 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 20 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0022-2B1-4-30"
+type_number = "MCLTEB0022-2B1-4-30"
+description = "MOVITRAC LTE-B+ inverter 2.2 kW, 10.5 A, 200 to 240 V 1 phase, IP66, size 2"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 2.2, rated_current_a = 10.5, supply_voltage = "200 to 240 V 1 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 188, height_mm = 257, depth_mm = 182 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 20 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0022-2B1-4-40"
+type_number = "MCLTEB0022-2B1-4-40"
+description = "MOVITRAC LTE-B+ inverter 2.2 kW, 10.5 A, 200 to 240 V 1 phase, IP66 with switches, size 2"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 2.2, rated_current_a = 10.5, supply_voltage = "200 to 240 V 1 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 188, height_mm = 257, depth_mm = 182 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 20 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0040-2B1-4-00"
+type_number = "MCLTEB0040-2B1-4-00"
+description = "MOVITRAC LTE-B+ inverter 4 kW, 16 A, 200 to 240 V 1 phase, IP20, size 3"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 4, rated_current_a = 16.0, supply_voltage = "200 to 240 V 1 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 131, height_mm = 261, depth_mm = 175 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 20 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0040-2B1-4-30"
+type_number = "MCLTEB0040-2B1-4-30"
+description = "MOVITRAC LTE-B+ inverter 4 kW, 16 A, 200 to 240 V 1 phase, IP66, size 3"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 4, rated_current_a = 16.0, supply_voltage = "200 to 240 V 1 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 211, height_mm = 310, depth_mm = 235 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 20 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0040-2B1-4-40"
+type_number = "MCLTEB0040-2B1-4-40"
+description = "MOVITRAC LTE-B+ inverter 4 kW, 16 A, 200 to 240 V 1 phase, IP66 with switches, size 3"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 4, rated_current_a = 16.0, supply_voltage = "200 to 240 V 1 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 211, height_mm = 310, depth_mm = 235 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 20 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0015-2A3-4-00"
+type_number = "MCLTEB0015-2A3-4-00"
+description = "MOVITRAC LTE-B+ inverter 1.5 kW, 7 A, 200 to 240 V 3 phase, IP20, size 2"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 1.5, rated_current_a = 7.0, supply_voltage = "200 to 240 V 3 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 110, height_mm = 221, depth_mm = 150 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 20 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0015-2A3-4-30"
+type_number = "MCLTEB0015-2A3-4-30"
+description = "MOVITRAC LTE-B+ inverter 1.5 kW, 7 A, 200 to 240 V 3 phase, IP66, size 2"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 1.5, rated_current_a = 7.0, supply_voltage = "200 to 240 V 3 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 188, height_mm = 257, depth_mm = 182 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 20 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0015-2A3-4-40"
+type_number = "MCLTEB0015-2A3-4-40"
+description = "MOVITRAC LTE-B+ inverter 1.5 kW, 7 A, 200 to 240 V 3 phase, IP66 with switches, size 2"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 1.5, rated_current_a = 7.0, supply_voltage = "200 to 240 V 3 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 188, height_mm = 257, depth_mm = 182 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 20 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0022-2A3-4-00"
+type_number = "MCLTEB0022-2A3-4-00"
+description = "MOVITRAC LTE-B+ inverter 2.2 kW, 10.5 A, 200 to 240 V 3 phase, IP20, size 2"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 2.2, rated_current_a = 10.5, supply_voltage = "200 to 240 V 3 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 110, height_mm = 221, depth_mm = 150 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 20 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0022-2A3-4-30"
+type_number = "MCLTEB0022-2A3-4-30"
+description = "MOVITRAC LTE-B+ inverter 2.2 kW, 10.5 A, 200 to 240 V 3 phase, IP66, size 2"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 2.2, rated_current_a = 10.5, supply_voltage = "200 to 240 V 3 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 188, height_mm = 257, depth_mm = 182 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 20 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0022-2A3-4-40"
+type_number = "MCLTEB0022-2A3-4-40"
+description = "MOVITRAC LTE-B+ inverter 2.2 kW, 10.5 A, 200 to 240 V 3 phase, IP66 with switches, size 2"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 2.2, rated_current_a = 10.5, supply_voltage = "200 to 240 V 3 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 188, height_mm = 257, depth_mm = 182 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 20 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0040-2A3-4-00"
+type_number = "MCLTEB0040-2A3-4-00"
+description = "MOVITRAC LTE-B+ inverter 4 kW, 18 A, 200 to 240 V 3 phase, IP20, size 3"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 4, rated_current_a = 18.0, supply_voltage = "200 to 240 V 3 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 131, height_mm = 261, depth_mm = 175 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 20 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0040-2A3-4-30"
+type_number = "MCLTEB0040-2A3-4-30"
+description = "MOVITRAC LTE-B+ inverter 4 kW, 18 A, 200 to 240 V 3 phase, IP66, size 3"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 4, rated_current_a = 18.0, supply_voltage = "200 to 240 V 3 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 211, height_mm = 310, depth_mm = 235 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 20 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0040-2A3-4-40"
+type_number = "MCLTEB0040-2A3-4-40"
+description = "MOVITRAC LTE-B+ inverter 4 kW, 18 A, 200 to 240 V 3 phase, IP66 with switches, size 3"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 4, rated_current_a = 18.0, supply_voltage = "200 to 240 V 3 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 211, height_mm = 310, depth_mm = 235 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 20 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0055-2A3-4-00"
+type_number = "MCLTEB0055-2A3-4-00"
+description = "MOVITRAC LTE-B+ inverter 5.5 kW, 24 A, 200 to 240 V 3 phase, IP20, size 3"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 5.5, rated_current_a = 24.0, supply_voltage = "200 to 240 V 3 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 131, height_mm = 261, depth_mm = 175 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 20 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0055-2A3-4-30"
+type_number = "MCLTEB0055-2A3-4-30"
+description = "MOVITRAC LTE-B+ inverter 5.5 kW, 24 A, 200 to 240 V 3 phase, IP66, size 3"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 5.5, rated_current_a = 24.0, supply_voltage = "200 to 240 V 3 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 211, height_mm = 310, depth_mm = 235 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 20 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0055-2A3-4-40"
+type_number = "MCLTEB0055-2A3-4-40"
+description = "MOVITRAC LTE-B+ inverter 5.5 kW, 24 A, 200 to 240 V 3 phase, IP66 with switches, size 3"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 5.5, rated_current_a = 24.0, supply_voltage = "200 to 240 V 3 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 211, height_mm = 310, depth_mm = 235 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 20 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0075-2A3-4-00"
+type_number = "MCLTEB0075-2A3-4-00"
+description = "MOVITRAC LTE-B+ inverter 7.5 kW, 30 A, 200 to 240 V 3 phase, IP20, size 4"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 7.5, rated_current_a = 30.0, supply_voltage = "200 to 240 V 3 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 171, height_mm = 420, depth_mm = 212 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 20 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0075-2A3-4-30"
+type_number = "MCLTEB0075-2A3-4-30"
+description = "MOVITRAC LTE-B+ inverter 7.5 kW, 30 A, 200 to 240 V 3 phase, IP66, size 4"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 7.5, rated_current_a = 30.0, supply_voltage = "200 to 240 V 3 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 240, height_mm = 360, depth_mm = 271 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 20 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0075-2A3-4-40"
+type_number = "MCLTEB0075-2A3-4-40"
+description = "MOVITRAC LTE-B+ inverter 7.5 kW, 30 A, 200 to 240 V 3 phase, IP66 with switches, size 4"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 7.5, rated_current_a = 30.0, supply_voltage = "200 to 240 V 3 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 240, height_mm = 360, depth_mm = 271 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 20 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0110-2A3-4-00"
+type_number = "MCLTEB0110-2A3-4-00"
+description = "MOVITRAC LTE-B+ inverter 11 kW, 46 A, 200 to 240 V 3 phase, IP20, size 4"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 11, rated_current_a = 46.0, supply_voltage = "200 to 240 V 3 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 171, height_mm = 420, depth_mm = 212 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 20 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0110-2A3-4-30"
+type_number = "MCLTEB0110-2A3-4-30"
+description = "MOVITRAC LTE-B+ inverter 11 kW, 46 A, 200 to 240 V 3 phase, IP66, size 4"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 11, rated_current_a = 46.0, supply_voltage = "200 to 240 V 3 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 240, height_mm = 360, depth_mm = 271 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 20 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0110-2A3-4-40"
+type_number = "MCLTEB0110-2A3-4-40"
+description = "MOVITRAC LTE-B+ inverter 11 kW, 46 A, 200 to 240 V 3 phase, IP66 with switches, size 4"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 11, rated_current_a = 46.0, supply_voltage = "200 to 240 V 3 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 240, height_mm = 360, depth_mm = 271 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 20 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0150-2A3-4-00"
+type_number = "MCLTEB0150-2A3-4-00"
+description = "MOVITRAC LTE-B+ inverter 15 kW, 61 A, 200 to 240 V 3 phase, IP20, size 5"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 15, rated_current_a = 61.0, supply_voltage = "200 to 240 V 3 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 222, height_mm = 486, depth_mm = 226 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 20 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0185-2A3-4-00"
+type_number = "MCLTEB0185-2A3-4-00"
+description = "MOVITRAC LTE-B+ inverter 18.5 kW, 72 A, 200 to 240 V 3 phase, IP20, size 5"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 18.5, rated_current_a = 72.0, supply_voltage = "200 to 240 V 3 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 222, height_mm = 486, depth_mm = 226 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 20 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0008-5A3-1-00"
+type_number = "MCLTEB0008-5A3-1-00"
+description = "MOVITRAC LTE-B+ inverter 0.75 kW, 2.2 A, 380 to 480 V 3 phase, IP20, size 1"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 0.75, rated_current_a = 2.2, supply_voltage = "380 to 480 V 3 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 83, height_mm = 173, depth_mm = 123 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 21 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0008-5A3-1-30"
+type_number = "MCLTEB0008-5A3-1-30"
+description = "MOVITRAC LTE-B+ inverter 0.75 kW, 2.2 A, 380 to 480 V 3 phase, IP66, size 1"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 0.75, rated_current_a = 2.2, supply_voltage = "380 to 480 V 3 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 161, height_mm = 232, depth_mm = 162 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 21 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0008-5A3-1-40"
+type_number = "MCLTEB0008-5A3-1-40"
+description = "MOVITRAC LTE-B+ inverter 0.75 kW, 2.2 A, 380 to 480 V 3 phase, IP66 with switches, size 1"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 0.75, rated_current_a = 2.2, supply_voltage = "380 to 480 V 3 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 161, height_mm = 232, depth_mm = 162 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 21 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0015-5A3-1-00"
+type_number = "MCLTEB0015-5A3-1-00"
+description = "MOVITRAC LTE-B+ inverter 1.5 kW, 4.1 A, 380 to 480 V 3 phase, IP20, size 1"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 1.5, rated_current_a = 4.1, supply_voltage = "380 to 480 V 3 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 83, height_mm = 173, depth_mm = 123 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 21 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0015-5A3-1-30"
+type_number = "MCLTEB0015-5A3-1-30"
+description = "MOVITRAC LTE-B+ inverter 1.5 kW, 4.1 A, 380 to 480 V 3 phase, IP66, size 1"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 1.5, rated_current_a = 4.1, supply_voltage = "380 to 480 V 3 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 161, height_mm = 232, depth_mm = 162 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 21 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0015-5A3-1-40"
+type_number = "MCLTEB0015-5A3-1-40"
+description = "MOVITRAC LTE-B+ inverter 1.5 kW, 4.1 A, 380 to 480 V 3 phase, IP66 with switches, size 1"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 1.5, rated_current_a = 4.1, supply_voltage = "380 to 480 V 3 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 161, height_mm = 232, depth_mm = 162 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 21 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0015-5A3-4-00"
+type_number = "MCLTEB0015-5A3-4-00"
+description = "MOVITRAC LTE-B+ inverter 1.5 kW, 4.1 A, 380 to 480 V 3 phase, IP20, size 2"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 1.5, rated_current_a = 4.1, supply_voltage = "380 to 480 V 3 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 110, height_mm = 221, depth_mm = 150 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 21 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0015-5A3-4-30"
+type_number = "MCLTEB0015-5A3-4-30"
+description = "MOVITRAC LTE-B+ inverter 1.5 kW, 4.1 A, 380 to 480 V 3 phase, IP66, size 2"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 1.5, rated_current_a = 4.1, supply_voltage = "380 to 480 V 3 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 188, height_mm = 257, depth_mm = 182 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 21 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0015-5A3-4-40"
+type_number = "MCLTEB0015-5A3-4-40"
+description = "MOVITRAC LTE-B+ inverter 1.5 kW, 4.1 A, 380 to 480 V 3 phase, IP66 with switches, size 2"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 1.5, rated_current_a = 4.1, supply_voltage = "380 to 480 V 3 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 188, height_mm = 257, depth_mm = 182 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 21 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0022-5A3-4-00"
+type_number = "MCLTEB0022-5A3-4-00"
+description = "MOVITRAC LTE-B+ inverter 2.2 kW, 5.8 A, 380 to 480 V 3 phase, IP20, size 2"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 2.2, rated_current_a = 5.8, supply_voltage = "380 to 480 V 3 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 110, height_mm = 221, depth_mm = 150 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 21 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0022-5A3-4-30"
+type_number = "MCLTEB0022-5A3-4-30"
+description = "MOVITRAC LTE-B+ inverter 2.2 kW, 5.8 A, 380 to 480 V 3 phase, IP66, size 2"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 2.2, rated_current_a = 5.8, supply_voltage = "380 to 480 V 3 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 188, height_mm = 257, depth_mm = 182 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 21 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0022-5A3-4-40"
+type_number = "MCLTEB0022-5A3-4-40"
+description = "MOVITRAC LTE-B+ inverter 2.2 kW, 5.8 A, 380 to 480 V 3 phase, IP66 with switches, size 2"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 2.2, rated_current_a = 5.8, supply_voltage = "380 to 480 V 3 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 188, height_mm = 257, depth_mm = 182 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 21 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0040-5A3-4-00"
+type_number = "MCLTEB0040-5A3-4-00"
+description = "MOVITRAC LTE-B+ inverter 4 kW, 9.5 A, 380 to 480 V 3 phase, IP20, size 2"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 4, rated_current_a = 9.5, supply_voltage = "380 to 480 V 3 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 110, height_mm = 221, depth_mm = 150 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 21 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0040-5A3-4-30"
+type_number = "MCLTEB0040-5A3-4-30"
+description = "MOVITRAC LTE-B+ inverter 4 kW, 9.5 A, 380 to 480 V 3 phase, IP66, size 2"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 4, rated_current_a = 9.5, supply_voltage = "380 to 480 V 3 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 188, height_mm = 257, depth_mm = 182 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 21 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0040-5A3-4-40"
+type_number = "MCLTEB0040-5A3-4-40"
+description = "MOVITRAC LTE-B+ inverter 4 kW, 9.5 A, 380 to 480 V 3 phase, IP66 with switches, size 2"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 4, rated_current_a = 9.5, supply_voltage = "380 to 480 V 3 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 188, height_mm = 257, depth_mm = 182 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 21 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0055-5A3-4-00"
+type_number = "MCLTEB0055-5A3-4-00"
+description = "MOVITRAC LTE-B+ inverter 5.5 kW, 14 A, 380 to 480 V 3 phase, IP20, size 3"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 5.5, rated_current_a = 14.0, supply_voltage = "380 to 480 V 3 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 131, height_mm = 261, depth_mm = 175 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 21 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0055-5A3-4-30"
+type_number = "MCLTEB0055-5A3-4-30"
+description = "MOVITRAC LTE-B+ inverter 5.5 kW, 14 A, 380 to 480 V 3 phase, IP66, size 3"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 5.5, rated_current_a = 14.0, supply_voltage = "380 to 480 V 3 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 211, height_mm = 310, depth_mm = 235 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 21 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0055-5A3-4-40"
+type_number = "MCLTEB0055-5A3-4-40"
+description = "MOVITRAC LTE-B+ inverter 5.5 kW, 14 A, 380 to 480 V 3 phase, IP66 with switches, size 3"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 5.5, rated_current_a = 14.0, supply_voltage = "380 to 480 V 3 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 211, height_mm = 310, depth_mm = 235 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 21 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0075-5A3-4-00"
+type_number = "MCLTEB0075-5A3-4-00"
+description = "MOVITRAC LTE-B+ inverter 7.5 kW, 18 A, 380 to 480 V 3 phase, IP20, size 3"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 7.5, rated_current_a = 18.0, supply_voltage = "380 to 480 V 3 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 131, height_mm = 261, depth_mm = 175 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 21 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0075-5A3-4-30"
+type_number = "MCLTEB0075-5A3-4-30"
+description = "MOVITRAC LTE-B+ inverter 7.5 kW, 18 A, 380 to 480 V 3 phase, IP66, size 3"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 7.5, rated_current_a = 18.0, supply_voltage = "380 to 480 V 3 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 211, height_mm = 310, depth_mm = 235 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 21 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0075-5A3-4-40"
+type_number = "MCLTEB0075-5A3-4-40"
+description = "MOVITRAC LTE-B+ inverter 7.5 kW, 18 A, 380 to 480 V 3 phase, IP66 with switches, size 3"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 7.5, rated_current_a = 18.0, supply_voltage = "380 to 480 V 3 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 211, height_mm = 310, depth_mm = 235 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 21 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0110-5A3-4-00"
+type_number = "MCLTEB0110-5A3-4-00"
+description = "MOVITRAC LTE-B+ inverter 11 kW, 24 A, 380 to 480 V 3 phase, IP20, size 3"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 11, rated_current_a = 24.0, supply_voltage = "380 to 480 V 3 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 131, height_mm = 261, depth_mm = 175 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 21 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0110-5A3-4-30"
+type_number = "MCLTEB0110-5A3-4-30"
+description = "MOVITRAC LTE-B+ inverter 11 kW, 24 A, 380 to 480 V 3 phase, IP66, size 3"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 11, rated_current_a = 24.0, supply_voltage = "380 to 480 V 3 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 211, height_mm = 310, depth_mm = 235 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 21 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0110-5A3-4-40"
+type_number = "MCLTEB0110-5A3-4-40"
+description = "MOVITRAC LTE-B+ inverter 11 kW, 24 A, 380 to 480 V 3 phase, IP66 with switches, size 3"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 11, rated_current_a = 24.0, supply_voltage = "380 to 480 V 3 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 211, height_mm = 310, depth_mm = 235 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 21 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0150-5A3-4-00"
+type_number = "MCLTEB0150-5A3-4-00"
+description = "MOVITRAC LTE-B+ inverter 15 kW, 30 A, 380 to 480 V 3 phase, IP20, size 4"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 15, rated_current_a = 30.0, supply_voltage = "380 to 480 V 3 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 171, height_mm = 420, depth_mm = 212 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 21 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0150-5A3-4-30"
+type_number = "MCLTEB0150-5A3-4-30"
+description = "MOVITRAC LTE-B+ inverter 15 kW, 30 A, 380 to 480 V 3 phase, IP66, size 4"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 15, rated_current_a = 30.0, supply_voltage = "380 to 480 V 3 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 240, height_mm = 360, depth_mm = 271 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 21 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0150-5A3-4-40"
+type_number = "MCLTEB0150-5A3-4-40"
+description = "MOVITRAC LTE-B+ inverter 15 kW, 30 A, 380 to 480 V 3 phase, IP66 with switches, size 4"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 15, rated_current_a = 30.0, supply_voltage = "380 to 480 V 3 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 240, height_mm = 360, depth_mm = 271 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 21 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0185-5A3-4-00"
+type_number = "MCLTEB0185-5A3-4-00"
+description = "MOVITRAC LTE-B+ inverter 18.5 kW, 39 A, 380 to 480 V 3 phase, IP20, size 4"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 18.5, rated_current_a = 39.0, supply_voltage = "380 to 480 V 3 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 171, height_mm = 420, depth_mm = 212 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 21 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0185-5A3-4-30"
+type_number = "MCLTEB0185-5A3-4-30"
+description = "MOVITRAC LTE-B+ inverter 18.5 kW, 39 A, 380 to 480 V 3 phase, IP66, size 4"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 18.5, rated_current_a = 39.0, supply_voltage = "380 to 480 V 3 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 240, height_mm = 360, depth_mm = 271 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 21 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0185-5A3-4-40"
+type_number = "MCLTEB0185-5A3-4-40"
+description = "MOVITRAC LTE-B+ inverter 18.5 kW, 39 A, 380 to 480 V 3 phase, IP66 with switches, size 4"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 18.5, rated_current_a = 39.0, supply_voltage = "380 to 480 V 3 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 240, height_mm = 360, depth_mm = 271 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 21 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0220-5A3-4-00"
+type_number = "MCLTEB0220-5A3-4-00"
+description = "MOVITRAC LTE-B+ inverter 22 kW, 46 A, 380 to 480 V 3 phase, IP20, size 4"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 22, rated_current_a = 46.0, supply_voltage = "380 to 480 V 3 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 171, height_mm = 420, depth_mm = 212 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 21 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0220-5A3-4-30"
+type_number = "MCLTEB0220-5A3-4-30"
+description = "MOVITRAC LTE-B+ inverter 22 kW, 46 A, 380 to 480 V 3 phase, IP66, size 4"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 22, rated_current_a = 46.0, supply_voltage = "380 to 480 V 3 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 240, height_mm = 360, depth_mm = 271 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 21 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0220-5A3-4-40"
+type_number = "MCLTEB0220-5A3-4-40"
+description = "MOVITRAC LTE-B+ inverter 22 kW, 46 A, 380 to 480 V 3 phase, IP66 with switches, size 4"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 22, rated_current_a = 46.0, supply_voltage = "380 to 480 V 3 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 240, height_mm = 360, depth_mm = 271 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 21 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0300-5A3-4-00"
+type_number = "MCLTEB0300-5A3-4-00"
+description = "MOVITRAC LTE-B+ inverter 30 kW, 61 A, 380 to 480 V 3 phase, IP20, size 5"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 30, rated_current_a = 61.0, supply_voltage = "380 to 480 V 3 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 222, height_mm = 486, depth_mm = 226 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 21 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "SEW-EURODRIVE"
+order_number = "MCLTEB0370-5A3-4-00"
+type_number = "MCLTEB0370-5A3-4-00"
+description = "MOVITRAC LTE-B+ inverter 37 kW, 72 A, 380 to 480 V 3 phase, IP20, size 5"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
+data = { rated_power_kw = 37, rated_current_a = 72.0, supply_voltage = "380 to 480 V 3 phase", max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 222, height_mm = 486, depth_mm = 226 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 21 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }

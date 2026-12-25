@@ -1,0 +1,324 @@
+# Danfoss VLT Micro Drive FC 51. Read from the maker's design guide.
+format = 1
+
+[[part]]
+manufacturer = "Danfoss"
+order_number = "132F0001"
+type_number = "VLT Micro Drive FC 51 PK18"
+description = "VLT Micro Drive FC 51 0.18 kW, 1.2 A, 200 to 240 V 1 phase, IP20, enclosure M1"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "vlt", "fc51", "danfoss"]
+data = { rated_power_kw = 0.18, rated_current_a = 1.2, supply_voltage = "200 to 240 V 1 phase", power_loss_w = 15.5, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 70, height_mm = 150, depth_mm = 148 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Danfoss VLT Micro Drive FC 51 Design Guide (MG02K402), PDF pages 42 (ordering numbers), 45 (dimensions, table 6.3, without decoupling plate), 86-89 (ratings and typical power loss) and 92 (ambient): https://assets.danfoss.com/documents/273509/AJ361178983102en-000401.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Danfoss"
+order_number = "132F0002"
+type_number = "VLT Micro Drive FC 51 PK37"
+description = "VLT Micro Drive FC 51 0.37 kW, 2.2 A, 200 to 240 V 1 phase, IP20, enclosure M1"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "vlt", "fc51", "danfoss"]
+data = { rated_power_kw = 0.37, rated_current_a = 2.2, supply_voltage = "200 to 240 V 1 phase", power_loss_w = 25, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 70, height_mm = 150, depth_mm = 148 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Danfoss VLT Micro Drive FC 51 Design Guide (MG02K402), PDF pages 42 (ordering numbers), 45 (dimensions, table 6.3, without decoupling plate), 86-89 (ratings and typical power loss) and 92 (ambient): https://assets.danfoss.com/documents/273509/AJ361178983102en-000401.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Danfoss"
+order_number = "132F0003"
+type_number = "VLT Micro Drive FC 51 PK75"
+description = "VLT Micro Drive FC 51 0.75 kW, 4.2 A, 200 to 240 V 1 phase, IP20, enclosure M1"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "vlt", "fc51", "danfoss"]
+data = { rated_power_kw = 0.75, rated_current_a = 4.2, supply_voltage = "200 to 240 V 1 phase", power_loss_w = 44, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 70, height_mm = 150, depth_mm = 148 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Danfoss VLT Micro Drive FC 51 Design Guide (MG02K402), PDF pages 42 (ordering numbers), 45 (dimensions, table 6.3, without decoupling plate), 86-89 (ratings and typical power loss) and 92 (ambient): https://assets.danfoss.com/documents/273509/AJ361178983102en-000401.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Danfoss"
+order_number = "132F0005"
+type_number = "VLT Micro Drive FC 51 P1K5"
+description = "VLT Micro Drive FC 51 1.5 kW, 6.8 A, 200 to 240 V 1 phase, IP20, enclosure M2"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "vlt", "fc51", "danfoss"]
+data = { rated_power_kw = 1.5, rated_current_a = 6.8, supply_voltage = "200 to 240 V 1 phase", power_loss_w = 67, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 75, height_mm = 176, depth_mm = 168 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Danfoss VLT Micro Drive FC 51 Design Guide (MG02K402), PDF pages 42 (ordering numbers), 45 (dimensions, table 6.3, without decoupling plate), 86-89 (ratings and typical power loss) and 92 (ambient): https://assets.danfoss.com/documents/273509/AJ361178983102en-000401.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Danfoss"
+order_number = "132F0007"
+type_number = "VLT Micro Drive FC 51 P2K2"
+description = "VLT Micro Drive FC 51 2.2 kW, 9.6 A, 200 to 240 V 1 phase, IP20, enclosure M3"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "vlt", "fc51", "danfoss"]
+data = { rated_power_kw = 2.2, rated_current_a = 9.6, supply_voltage = "200 to 240 V 1 phase", power_loss_w = 85.1, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 90, height_mm = 239, depth_mm = 194 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Danfoss VLT Micro Drive FC 51 Design Guide (MG02K402), PDF pages 42 (ordering numbers), 45 (dimensions, table 6.3, without decoupling plate), 86-89 (ratings and typical power loss) and 92 (ambient): https://assets.danfoss.com/documents/273509/AJ361178983102en-000401.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Danfoss"
+order_number = "132F0008"
+type_number = "VLT Micro Drive FC 51 PK25"
+description = "VLT Micro Drive FC 51 0.25 kW, 1.5 A, 200 to 240 V 3 phase, IP20, enclosure M1"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "vlt", "fc51", "danfoss"]
+data = { rated_power_kw = 0.25, rated_current_a = 1.5, supply_voltage = "200 to 240 V 3 phase", power_loss_w = 20, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 70, height_mm = 150, depth_mm = 148 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Danfoss VLT Micro Drive FC 51 Design Guide (MG02K402), PDF pages 42 (ordering numbers), 45 (dimensions, table 6.3, without decoupling plate), 86-89 (ratings and typical power loss) and 92 (ambient): https://assets.danfoss.com/documents/273509/AJ361178983102en-000401.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Danfoss"
+order_number = "132F0009"
+type_number = "VLT Micro Drive FC 51 PK37"
+description = "VLT Micro Drive FC 51 0.37 kW, 2.2 A, 200 to 240 V 3 phase, IP20, enclosure M1"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "vlt", "fc51", "danfoss"]
+data = { rated_power_kw = 0.37, rated_current_a = 2.2, supply_voltage = "200 to 240 V 3 phase", power_loss_w = 24, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 70, height_mm = 150, depth_mm = 148 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Danfoss VLT Micro Drive FC 51 Design Guide (MG02K402), PDF pages 42 (ordering numbers), 45 (dimensions, table 6.3, without decoupling plate), 86-89 (ratings and typical power loss) and 92 (ambient): https://assets.danfoss.com/documents/273509/AJ361178983102en-000401.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Danfoss"
+order_number = "132F0010"
+type_number = "VLT Micro Drive FC 51 PK75"
+description = "VLT Micro Drive FC 51 0.75 kW, 4.2 A, 200 to 240 V 3 phase, IP20, enclosure M1"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "vlt", "fc51", "danfoss"]
+data = { rated_power_kw = 0.75, rated_current_a = 4.2, supply_voltage = "200 to 240 V 3 phase", power_loss_w = 39.5, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 70, height_mm = 150, depth_mm = 148 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Danfoss VLT Micro Drive FC 51 Design Guide (MG02K402), PDF pages 42 (ordering numbers), 45 (dimensions, table 6.3, without decoupling plate), 86-89 (ratings and typical power loss) and 92 (ambient): https://assets.danfoss.com/documents/273509/AJ361178983102en-000401.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Danfoss"
+order_number = "132F0012"
+type_number = "VLT Micro Drive FC 51 P1K5"
+description = "VLT Micro Drive FC 51 1.5 kW, 6.8 A, 200 to 240 V 3 phase, IP20, enclosure M2"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "vlt", "fc51", "danfoss"]
+data = { rated_power_kw = 1.5, rated_current_a = 6.8, supply_voltage = "200 to 240 V 3 phase", power_loss_w = 57, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 75, height_mm = 176, depth_mm = 168 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Danfoss VLT Micro Drive FC 51 Design Guide (MG02K402), PDF pages 42 (ordering numbers), 45 (dimensions, table 6.3, without decoupling plate), 86-89 (ratings and typical power loss) and 92 (ambient): https://assets.danfoss.com/documents/273509/AJ361178983102en-000401.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Danfoss"
+order_number = "132F0014"
+type_number = "VLT Micro Drive FC 51 P2K2"
+description = "VLT Micro Drive FC 51 2.2 kW, 9.6 A, 200 to 240 V 3 phase, IP20, enclosure M3"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "vlt", "fc51", "danfoss"]
+data = { rated_power_kw = 2.2, rated_current_a = 9.6, supply_voltage = "200 to 240 V 3 phase", power_loss_w = 77.1, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 90, height_mm = 239, depth_mm = 194 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Danfoss VLT Micro Drive FC 51 Design Guide (MG02K402), PDF pages 42 (ordering numbers), 45 (dimensions, table 6.3, without decoupling plate), 86-89 (ratings and typical power loss) and 92 (ambient): https://assets.danfoss.com/documents/273509/AJ361178983102en-000401.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Danfoss"
+order_number = "132F0016"
+type_number = "VLT Micro Drive FC 51 P3K7"
+description = "VLT Micro Drive FC 51 3.7 kW, 15.2 A, 200 to 240 V 3 phase, IP20, enclosure M3"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "vlt", "fc51", "danfoss"]
+data = { rated_power_kw = 3.7, rated_current_a = 15.2, supply_voltage = "200 to 240 V 3 phase", power_loss_w = 122.8, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 90, height_mm = 239, depth_mm = 194 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Danfoss VLT Micro Drive FC 51 Design Guide (MG02K402), PDF pages 42 (ordering numbers), 45 (dimensions, table 6.3, without decoupling plate), 86-89 (ratings and typical power loss) and 92 (ambient): https://assets.danfoss.com/documents/273509/AJ361178983102en-000401.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Danfoss"
+order_number = "132F0017"
+type_number = "VLT Micro Drive FC 51 PK37"
+description = "VLT Micro Drive FC 51 0.37 kW, 1.2 A, 380 to 480 V 3 phase, IP20, enclosure M1"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "vlt", "fc51", "danfoss"]
+data = { rated_power_kw = 0.37, rated_current_a = 1.2, supply_voltage = "380 to 480 V 3 phase", power_loss_w = 25.5, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 70, height_mm = 150, depth_mm = 148 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Danfoss VLT Micro Drive FC 51 Design Guide (MG02K402), PDF pages 42 (ordering numbers), 45 (dimensions, table 6.3, without decoupling plate), 86-89 (ratings and typical power loss) and 92 (ambient): https://assets.danfoss.com/documents/273509/AJ361178983102en-000401.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Danfoss"
+order_number = "132F0018"
+type_number = "VLT Micro Drive FC 51 PK75"
+description = "VLT Micro Drive FC 51 0.75 kW, 2.2 A, 380 to 480 V 3 phase, IP20, enclosure M1"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "vlt", "fc51", "danfoss"]
+data = { rated_power_kw = 0.75, rated_current_a = 2.2, supply_voltage = "380 to 480 V 3 phase", power_loss_w = 43.5, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 70, height_mm = 150, depth_mm = 148 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Danfoss VLT Micro Drive FC 51 Design Guide (MG02K402), PDF pages 42 (ordering numbers), 45 (dimensions, table 6.3, without decoupling plate), 86-89 (ratings and typical power loss) and 92 (ambient): https://assets.danfoss.com/documents/273509/AJ361178983102en-000401.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Danfoss"
+order_number = "132F0020"
+type_number = "VLT Micro Drive FC 51 P1K5"
+description = "VLT Micro Drive FC 51 1.5 kW, 3.7 A, 380 to 480 V 3 phase, IP20, enclosure M2"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "vlt", "fc51", "danfoss"]
+data = { rated_power_kw = 1.5, rated_current_a = 3.7, supply_voltage = "380 to 480 V 3 phase", power_loss_w = 56.5, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 75, height_mm = 176, depth_mm = 168 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Danfoss VLT Micro Drive FC 51 Design Guide (MG02K402), PDF pages 42 (ordering numbers), 45 (dimensions, table 6.3, without decoupling plate), 86-89 (ratings and typical power loss) and 92 (ambient): https://assets.danfoss.com/documents/273509/AJ361178983102en-000401.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Danfoss"
+order_number = "132F0022"
+type_number = "VLT Micro Drive FC 51 P2K2"
+description = "VLT Micro Drive FC 51 2.2 kW, 5.3 A, 380 to 480 V 3 phase, IP20, enclosure M2"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "vlt", "fc51", "danfoss"]
+data = { rated_power_kw = 2.2, rated_current_a = 5.3, supply_voltage = "380 to 480 V 3 phase", power_loss_w = 81.5, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 75, height_mm = 176, depth_mm = 168 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Danfoss VLT Micro Drive FC 51 Design Guide (MG02K402), PDF pages 42 (ordering numbers), 45 (dimensions, table 6.3, without decoupling plate), 86-89 (ratings and typical power loss) and 92 (ambient): https://assets.danfoss.com/documents/273509/AJ361178983102en-000401.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Danfoss"
+order_number = "132F0024"
+type_number = "VLT Micro Drive FC 51 P3K0"
+description = "VLT Micro Drive FC 51 3 kW, 7.2 A, 380 to 480 V 3 phase, IP20, enclosure M3"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "vlt", "fc51", "danfoss"]
+data = { rated_power_kw = 3, rated_current_a = 7.2, supply_voltage = "380 to 480 V 3 phase", power_loss_w = 101.6, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 90, height_mm = 239, depth_mm = 194 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Danfoss VLT Micro Drive FC 51 Design Guide (MG02K402), PDF pages 42 (ordering numbers), 45 (dimensions, table 6.3, without decoupling plate), 86-89 (ratings and typical power loss) and 92 (ambient): https://assets.danfoss.com/documents/273509/AJ361178983102en-000401.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Danfoss"
+order_number = "132F0026"
+type_number = "VLT Micro Drive FC 51 P4K0"
+description = "VLT Micro Drive FC 51 4 kW, 9 A, 380 to 480 V 3 phase, IP20, enclosure M3"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "vlt", "fc51", "danfoss"]
+data = { rated_power_kw = 4, rated_current_a = 9.0, supply_voltage = "380 to 480 V 3 phase", power_loss_w = 133.5, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 90, height_mm = 239, depth_mm = 194 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Danfoss VLT Micro Drive FC 51 Design Guide (MG02K402), PDF pages 42 (ordering numbers), 45 (dimensions, table 6.3, without decoupling plate), 86-89 (ratings and typical power loss) and 92 (ambient): https://assets.danfoss.com/documents/273509/AJ361178983102en-000401.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Danfoss"
+order_number = "132F0028"
+type_number = "VLT Micro Drive FC 51 P5K5"
+description = "VLT Micro Drive FC 51 5.5 kW, 12 A, 380 to 480 V 3 phase, IP20, enclosure M3"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "vlt", "fc51", "danfoss"]
+data = { rated_power_kw = 5.5, rated_current_a = 12, supply_voltage = "380 to 480 V 3 phase", power_loss_w = 166.8, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 90, height_mm = 239, depth_mm = 194 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Danfoss VLT Micro Drive FC 51 Design Guide (MG02K402), PDF pages 42 (ordering numbers), 45 (dimensions, table 6.3, without decoupling plate), 86-89 (ratings and typical power loss) and 92 (ambient): https://assets.danfoss.com/documents/273509/AJ361178983102en-000401.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Danfoss"
+order_number = "132F0030"
+type_number = "VLT Micro Drive FC 51 P7K5"
+description = "VLT Micro Drive FC 51 7.5 kW, 15.5 A, 380 to 480 V 3 phase, IP20, enclosure M3"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "vlt", "fc51", "danfoss"]
+data = { rated_power_kw = 7.5, rated_current_a = 15.5, supply_voltage = "380 to 480 V 3 phase", power_loss_w = 217.5, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 90, height_mm = 239, depth_mm = 194 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Danfoss VLT Micro Drive FC 51 Design Guide (MG02K402), PDF pages 42 (ordering numbers), 45 (dimensions, table 6.3, without decoupling plate), 86-89 (ratings and typical power loss) and 92 (ambient): https://assets.danfoss.com/documents/273509/AJ361178983102en-000401.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Danfoss"
+order_number = "132F0058"
+type_number = "VLT Micro Drive FC 51 P11K"
+description = "VLT Micro Drive FC 51 11 kW, 23 A, 380 to 480 V 3 phase, IP20, enclosure M4"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "vlt", "fc51", "danfoss"]
+data = { rated_power_kw = 11, rated_current_a = 23, supply_voltage = "380 to 480 V 3 phase", power_loss_w = 342, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 125, height_mm = 292, depth_mm = 241 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Danfoss VLT Micro Drive FC 51 Design Guide (MG02K402), PDF pages 42 (ordering numbers), 45 (dimensions, table 6.3, without decoupling plate), 86-89 (ratings and typical power loss) and 92 (ambient): https://assets.danfoss.com/documents/273509/AJ361178983102en-000401.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Danfoss"
+order_number = "132F0059"
+type_number = "VLT Micro Drive FC 51 P15K"
+description = "VLT Micro Drive FC 51 15 kW, 31 A, 380 to 480 V 3 phase, IP20, enclosure M4"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "vlt", "fc51", "danfoss"]
+data = { rated_power_kw = 15, rated_current_a = 31, supply_voltage = "380 to 480 V 3 phase", power_loss_w = 454, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 125, height_mm = 292, depth_mm = 241 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Danfoss VLT Micro Drive FC 51 Design Guide (MG02K402), PDF pages 42 (ordering numbers), 45 (dimensions, table 6.3, without decoupling plate), 86-89 (ratings and typical power loss) and 92 (ambient): https://assets.danfoss.com/documents/273509/AJ361178983102en-000401.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Danfoss"
+order_number = "132F0060"
+type_number = "VLT Micro Drive FC 51 P18K"
+description = "VLT Micro Drive FC 51 18.5 kW, 37 A, 380 to 480 V 3 phase, IP20, enclosure M5"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "vlt", "fc51", "danfoss"]
+data = { rated_power_kw = 18.5, rated_current_a = 37, supply_voltage = "380 to 480 V 3 phase", power_loss_w = 428, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 165, height_mm = 335, depth_mm = 248 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Danfoss VLT Micro Drive FC 51 Design Guide (MG02K402), PDF pages 42 (ordering numbers), 45 (dimensions, table 6.3, without decoupling plate), 86-89 (ratings and typical power loss) and 92 (ambient): https://assets.danfoss.com/documents/273509/AJ361178983102en-000401.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Danfoss"
+order_number = "132F0061"
+type_number = "VLT Micro Drive FC 51 P22K"
+description = "VLT Micro Drive FC 51 22 kW, 43 A, 380 to 480 V 3 phase, IP20, enclosure M5"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "vlt", "fc51", "danfoss"]
+data = { rated_power_kw = 22, rated_current_a = 43, supply_voltage = "380 to 480 V 3 phase", power_loss_w = 520, max_ambient_c = 40 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 165, height_mm = 335, depth_mm = 248 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Danfoss VLT Micro Drive FC 51 Design Guide (MG02K402), PDF pages 42 (ordering numbers), 45 (dimensions, table 6.3, without decoupling plate), 86-89 (ratings and typical power loss) and 92 (ambient): https://assets.danfoss.com/documents/273509/AJ361178983102en-000401.pdf No second reader has checked these values: not confirmed." }

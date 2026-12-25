@@ -1,0 +1,772 @@
+# Schneider Electric Altivar ATV320 drives. Read from the maker's catalogue.
+format = 1
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "ATV320U02M2C"
+type_number = "ATV320U02M2C"
+description = "Altivar Machine ATV320 drive 0.18 kW, 1.5 A, 200 to 240 V 1 phase, compact control block"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "altivar", "atv320"]
+data = { rated_power_kw = 0.18, rated_current_a = 1.5, supply_voltage = "200 to 240 V 1 phase", power_loss_w = 21.7, max_ambient_c = 50 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 72.0, height_mm = 143.0, depth_mm = 109.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Altivar Machine ATV320 catalogue (DIA2ED2160311EN), PDF pages 13 (ratings, dissipated power), 41 (dimensions, without accessories), 7 (ambient): https://download.se.com/files?p_Doc_Ref=Altivar320-DIA2ED2160311EN Dissipated power is at maximum output current; rated current is at 4 kHz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "ATV320U04M2C"
+type_number = "ATV320U04M2C"
+description = "Altivar Machine ATV320 drive 0.37 kW, 3.3 A, 200 to 240 V 1 phase, compact control block"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "altivar", "atv320"]
+data = { rated_power_kw = 0.37, rated_current_a = 3.3, supply_voltage = "200 to 240 V 1 phase", power_loss_w = 32.2, max_ambient_c = 50 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 72.0, height_mm = 143.0, depth_mm = 128.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Altivar Machine ATV320 catalogue (DIA2ED2160311EN), PDF pages 13 (ratings, dissipated power), 41 (dimensions, without accessories), 7 (ambient): https://download.se.com/files?p_Doc_Ref=Altivar320-DIA2ED2160311EN Dissipated power is at maximum output current; rated current is at 4 kHz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "ATV320U06M2C"
+type_number = "ATV320U06M2C"
+description = "Altivar Machine ATV320 drive 0.55 kW, 3.7 A, 200 to 240 V 1 phase, compact control block"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "altivar", "atv320"]
+data = { rated_power_kw = 0.55, rated_current_a = 3.7, supply_voltage = "200 to 240 V 1 phase", power_loss_w = 41.7, max_ambient_c = 50 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 72.0, height_mm = 143.0, depth_mm = 138.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Altivar Machine ATV320 catalogue (DIA2ED2160311EN), PDF pages 13 (ratings, dissipated power), 41 (dimensions, without accessories), 7 (ambient): https://download.se.com/files?p_Doc_Ref=Altivar320-DIA2ED2160311EN Dissipated power is at maximum output current; rated current is at 4 kHz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "ATV320U07M2C"
+type_number = "ATV320U07M2C"
+description = "Altivar Machine ATV320 drive 0.75 kW, 4.8 A, 200 to 240 V 1 phase, compact control block"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "altivar", "atv320"]
+data = { rated_power_kw = 0.75, rated_current_a = 4.8, supply_voltage = "200 to 240 V 1 phase", power_loss_w = 48.3, max_ambient_c = 50 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 72.0, height_mm = 143.0, depth_mm = 138.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Altivar Machine ATV320 catalogue (DIA2ED2160311EN), PDF pages 13 (ratings, dissipated power), 41 (dimensions, without accessories), 7 (ambient): https://download.se.com/files?p_Doc_Ref=Altivar320-DIA2ED2160311EN Dissipated power is at maximum output current; rated current is at 4 kHz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "ATV320U11M2C"
+type_number = "ATV320U11M2C"
+description = "Altivar Machine ATV320 drive 1.1 kW, 6.9 A, 200 to 240 V 1 phase, compact control block"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "altivar", "atv320"]
+data = { rated_power_kw = 1.1, rated_current_a = 6.9, supply_voltage = "200 to 240 V 1 phase", power_loss_w = 65.6, max_ambient_c = 50 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 105.0, height_mm = 142.0, depth_mm = 158.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Altivar Machine ATV320 catalogue (DIA2ED2160311EN), PDF pages 13 (ratings, dissipated power), 41 (dimensions, without accessories), 7 (ambient): https://download.se.com/files?p_Doc_Ref=Altivar320-DIA2ED2160311EN Dissipated power is at maximum output current; rated current is at 4 kHz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "ATV320U15M2C"
+type_number = "ATV320U15M2C"
+description = "Altivar Machine ATV320 drive 1.5 kW, 8 A, 200 to 240 V 1 phase, compact control block"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "altivar", "atv320"]
+data = { rated_power_kw = 1.5, rated_current_a = 8.0, supply_voltage = "200 to 240 V 1 phase", power_loss_w = 82.4, max_ambient_c = 50 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 105.0, height_mm = 142.0, depth_mm = 158.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Altivar Machine ATV320 catalogue (DIA2ED2160311EN), PDF pages 13 (ratings, dissipated power), 41 (dimensions, without accessories), 7 (ambient): https://download.se.com/files?p_Doc_Ref=Altivar320-DIA2ED2160311EN Dissipated power is at maximum output current; rated current is at 4 kHz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "ATV320U22M2C"
+type_number = "ATV320U22M2C"
+description = "Altivar Machine ATV320 drive 2.2 kW, 11 A, 200 to 240 V 1 phase, compact control block"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "altivar", "atv320"]
+data = { rated_power_kw = 2.2, rated_current_a = 11.0, supply_voltage = "200 to 240 V 1 phase", power_loss_w = 109.6, max_ambient_c = 50 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 105.0, height_mm = 142.0, depth_mm = 158.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Altivar Machine ATV320 catalogue (DIA2ED2160311EN), PDF pages 13 (ratings, dissipated power), 41 (dimensions, without accessories), 7 (ambient): https://download.se.com/files?p_Doc_Ref=Altivar320-DIA2ED2160311EN Dissipated power is at maximum output current; rated current is at 4 kHz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "ATV320U02M3C"
+type_number = "ATV320U02M3C"
+description = "Altivar Machine ATV320 drive 0.18 kW, 1.5 A, 200 to 240 V 3 phase, compact control block"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "altivar", "atv320"]
+data = { rated_power_kw = 0.18, rated_current_a = 1.5, supply_voltage = "200 to 240 V 3 phase", power_loss_w = 21.0, max_ambient_c = 50 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 72.0, height_mm = 143.0, depth_mm = 109.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Altivar Machine ATV320 catalogue (DIA2ED2160311EN), PDF pages 13 (ratings, dissipated power), 42 (dimensions, without accessories), 7 (ambient): https://download.se.com/files?p_Doc_Ref=Altivar320-DIA2ED2160311EN Dissipated power is at maximum output current; rated current is at 4 kHz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "ATV320U04M3C"
+type_number = "ATV320U04M3C"
+description = "Altivar Machine ATV320 drive 0.37 kW, 3.3 A, 200 to 240 V 3 phase, compact control block"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "altivar", "atv320"]
+data = { rated_power_kw = 0.37, rated_current_a = 3.3, supply_voltage = "200 to 240 V 3 phase", power_loss_w = 34.0, max_ambient_c = 50 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 72.0, height_mm = 143.0, depth_mm = 128.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Altivar Machine ATV320 catalogue (DIA2ED2160311EN), PDF pages 13 (ratings, dissipated power), 42 (dimensions, without accessories), 7 (ambient): https://download.se.com/files?p_Doc_Ref=Altivar320-DIA2ED2160311EN Dissipated power is at maximum output current; rated current is at 4 kHz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "ATV320U06M3C"
+type_number = "ATV320U06M3C"
+description = "Altivar Machine ATV320 drive 0.55 kW, 3.7 A, 200 to 240 V 3 phase, compact control block"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "altivar", "atv320"]
+data = { rated_power_kw = 0.55, rated_current_a = 3.7, supply_voltage = "200 to 240 V 3 phase", power_loss_w = 40.0, max_ambient_c = 50 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 72.0, height_mm = 143.0, depth_mm = 138.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Altivar Machine ATV320 catalogue (DIA2ED2160311EN), PDF pages 13 (ratings, dissipated power), 42 (dimensions, without accessories), 7 (ambient): https://download.se.com/files?p_Doc_Ref=Altivar320-DIA2ED2160311EN Dissipated power is at maximum output current; rated current is at 4 kHz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "ATV320U07M3C"
+type_number = "ATV320U07M3C"
+description = "Altivar Machine ATV320 drive 0.75 kW, 4.8 A, 200 to 240 V 3 phase, compact control block"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "altivar", "atv320"]
+data = { rated_power_kw = 0.75, rated_current_a = 4.8, supply_voltage = "200 to 240 V 3 phase", power_loss_w = 49.0, max_ambient_c = 50 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 72.0, height_mm = 143.0, depth_mm = 138.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Altivar Machine ATV320 catalogue (DIA2ED2160311EN), PDF pages 13 (ratings, dissipated power), 42 (dimensions, without accessories), 7 (ambient): https://download.se.com/files?p_Doc_Ref=Altivar320-DIA2ED2160311EN Dissipated power is at maximum output current; rated current is at 4 kHz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "ATV320U11M3C"
+type_number = "ATV320U11M3C"
+description = "Altivar Machine ATV320 drive 1.1 kW, 6.9 A, 200 to 240 V 3 phase, compact control block"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "altivar", "atv320"]
+data = { rated_power_kw = 1.1, rated_current_a = 6.9, supply_voltage = "200 to 240 V 3 phase", power_loss_w = 66.0, max_ambient_c = 50 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 105.0, height_mm = 143.0, depth_mm = 138.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Altivar Machine ATV320 catalogue (DIA2ED2160311EN), PDF pages 13 (ratings, dissipated power), 42 (dimensions, without accessories), 7 (ambient): https://download.se.com/files?p_Doc_Ref=Altivar320-DIA2ED2160311EN Dissipated power is at maximum output current; rated current is at 4 kHz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "ATV320U15M3C"
+type_number = "ATV320U15M3C"
+description = "Altivar Machine ATV320 drive 1.5 kW, 8 A, 200 to 240 V 3 phase, compact control block"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "altivar", "atv320"]
+data = { rated_power_kw = 1.5, rated_current_a = 8.0, supply_voltage = "200 to 240 V 3 phase", power_loss_w = 69.0, max_ambient_c = 50 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 105.0, height_mm = 143.0, depth_mm = 138.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Altivar Machine ATV320 catalogue (DIA2ED2160311EN), PDF pages 13 (ratings, dissipated power), 42 (dimensions, without accessories), 7 (ambient): https://download.se.com/files?p_Doc_Ref=Altivar320-DIA2ED2160311EN Dissipated power is at maximum output current; rated current is at 4 kHz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "ATV320U22M3C"
+type_number = "ATV320U22M3C"
+description = "Altivar Machine ATV320 drive 2.2 kW, 11 A, 200 to 240 V 3 phase, compact control block"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "altivar", "atv320"]
+data = { rated_power_kw = 2.2, rated_current_a = 11.0, supply_voltage = "200 to 240 V 3 phase", power_loss_w = 92.0, max_ambient_c = 50 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 105.0, height_mm = 143.0, depth_mm = 138.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Altivar Machine ATV320 catalogue (DIA2ED2160311EN), PDF pages 13 (ratings, dissipated power), 42 (dimensions, without accessories), 7 (ambient): https://download.se.com/files?p_Doc_Ref=Altivar320-DIA2ED2160311EN Dissipated power is at maximum output current; rated current is at 4 kHz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "ATV320U30M3C"
+type_number = "ATV320U30M3C"
+description = "Altivar Machine ATV320 drive 3 kW, 13.7 A, 200 to 240 V 3 phase, compact control block"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "altivar", "atv320"]
+data = { rated_power_kw = 3.0, rated_current_a = 13.7, supply_voltage = "200 to 240 V 3 phase", power_loss_w = 109.0, max_ambient_c = 50 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 140.0, height_mm = 184.0, depth_mm = 158.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Altivar Machine ATV320 catalogue (DIA2ED2160311EN), PDF pages 13 (ratings, dissipated power), 42 (dimensions, without accessories), 7 (ambient): https://download.se.com/files?p_Doc_Ref=Altivar320-DIA2ED2160311EN Dissipated power is at maximum output current; rated current is at 4 kHz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "ATV320U40M3C"
+type_number = "ATV320U40M3C"
+description = "Altivar Machine ATV320 drive 4 kW, 17.5 A, 200 to 240 V 3 phase, compact control block"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "altivar", "atv320"]
+data = { rated_power_kw = 4.0, rated_current_a = 17.5, supply_voltage = "200 to 240 V 3 phase", power_loss_w = 141.0, max_ambient_c = 50 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 140.0, height_mm = 184.0, depth_mm = 158.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Altivar Machine ATV320 catalogue (DIA2ED2160311EN), PDF pages 13 (ratings, dissipated power), 42 (dimensions, without accessories), 7 (ambient): https://download.se.com/files?p_Doc_Ref=Altivar320-DIA2ED2160311EN Dissipated power is at maximum output current; rated current is at 4 kHz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "ATV320U55M3C"
+type_number = "ATV320U55M3C"
+description = "Altivar Machine ATV320 drive 5.5 kW, 27.5 A, 200 to 240 V 3 phase, compact control block"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "altivar", "atv320"]
+data = { rated_power_kw = 5.5, rated_current_a = 27.5, supply_voltage = "200 to 240 V 3 phase", power_loss_w = 261.0, max_ambient_c = 50 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 150.0, height_mm = 232.0, depth_mm = 178.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Altivar Machine ATV320 catalogue (DIA2ED2160311EN), PDF pages 13 (ratings, dissipated power), 42 (dimensions, without accessories), 7 (ambient): https://download.se.com/files?p_Doc_Ref=Altivar320-DIA2ED2160311EN Dissipated power is at maximum output current; rated current is at 4 kHz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "ATV320U75M3C"
+type_number = "ATV320U75M3C"
+description = "Altivar Machine ATV320 drive 7.5 kW, 33 A, 200 to 240 V 3 phase, compact control block"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "altivar", "atv320"]
+data = { rated_power_kw = 7.5, rated_current_a = 33.0, supply_voltage = "200 to 240 V 3 phase", power_loss_w = 324.0, max_ambient_c = 50 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 150.0, height_mm = 232.0, depth_mm = 178.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Altivar Machine ATV320 catalogue (DIA2ED2160311EN), PDF pages 13 (ratings, dissipated power), 42 (dimensions, without accessories), 7 (ambient): https://download.se.com/files?p_Doc_Ref=Altivar320-DIA2ED2160311EN Dissipated power is at maximum output current; rated current is at 4 kHz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "ATV320D11M3C"
+type_number = "ATV320D11M3C"
+description = "Altivar Machine ATV320 drive 11 kW, 54 A, 200 to 240 V 3 phase, compact control block"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "altivar", "atv320"]
+data = { rated_power_kw = 11.0, rated_current_a = 54.0, supply_voltage = "200 to 240 V 3 phase", power_loss_w = 528.0, max_ambient_c = 50 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 180.0, height_mm = 330.0, depth_mm = 198.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Altivar Machine ATV320 catalogue (DIA2ED2160311EN), PDF pages 13 (ratings, dissipated power), 42 (dimensions, without accessories), 7 (ambient): https://download.se.com/files?p_Doc_Ref=Altivar320-DIA2ED2160311EN Dissipated power is at maximum output current; rated current is at 4 kHz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "ATV320D15M3C"
+type_number = "ATV320D15M3C"
+description = "Altivar Machine ATV320 drive 15 kW, 66 A, 200 to 240 V 3 phase, compact control block"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "altivar", "atv320"]
+data = { rated_power_kw = 15.0, rated_current_a = 66.0, supply_voltage = "200 to 240 V 3 phase", power_loss_w = 545.0, max_ambient_c = 50 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 180.0, height_mm = 330.0, depth_mm = 198.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Altivar Machine ATV320 catalogue (DIA2ED2160311EN), PDF pages 13 (ratings, dissipated power), 42 (dimensions, without accessories), 7 (ambient): https://download.se.com/files?p_Doc_Ref=Altivar320-DIA2ED2160311EN Dissipated power is at maximum output current; rated current is at 4 kHz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "ATV320U04N4C"
+type_number = "ATV320U04N4C"
+description = "Altivar Machine ATV320 drive 0.37 kW, 1.5 A, 380 to 500 V 3 phase, compact control block"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "altivar", "atv320"]
+data = { rated_power_kw = 0.37, rated_current_a = 1.5, supply_voltage = "380 to 500 V 3 phase", power_loss_w = 28.0, max_ambient_c = 50 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 105.0, height_mm = 143.0, depth_mm = 158.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Altivar Machine ATV320 catalogue (DIA2ED2160311EN), PDF pages 13 (ratings, dissipated power), 41 (dimensions, without accessories), 7 (ambient): https://download.se.com/files?p_Doc_Ref=Altivar320-DIA2ED2160311EN Dissipated power is at maximum output current; rated current is at 4 kHz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "ATV320U06N4C"
+type_number = "ATV320U06N4C"
+description = "Altivar Machine ATV320 drive 0.55 kW, 1.9 A, 380 to 500 V 3 phase, compact control block"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "altivar", "atv320"]
+data = { rated_power_kw = 0.55, rated_current_a = 1.9, supply_voltage = "380 to 500 V 3 phase", power_loss_w = 33.0, max_ambient_c = 50 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 105.0, height_mm = 143.0, depth_mm = 158.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Altivar Machine ATV320 catalogue (DIA2ED2160311EN), PDF pages 13 (ratings, dissipated power), 41 (dimensions, without accessories), 7 (ambient): https://download.se.com/files?p_Doc_Ref=Altivar320-DIA2ED2160311EN Dissipated power is at maximum output current; rated current is at 4 kHz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "ATV320U07N4C"
+type_number = "ATV320U07N4C"
+description = "Altivar Machine ATV320 drive 0.75 kW, 2.3 A, 380 to 500 V 3 phase, compact control block"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "altivar", "atv320"]
+data = { rated_power_kw = 0.75, rated_current_a = 2.3, supply_voltage = "380 to 500 V 3 phase", power_loss_w = 38.0, max_ambient_c = 50 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 105.0, height_mm = 143.0, depth_mm = 158.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Altivar Machine ATV320 catalogue (DIA2ED2160311EN), PDF pages 13 (ratings, dissipated power), 41 (dimensions, without accessories), 7 (ambient): https://download.se.com/files?p_Doc_Ref=Altivar320-DIA2ED2160311EN Dissipated power is at maximum output current; rated current is at 4 kHz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "ATV320U11N4C"
+type_number = "ATV320U11N4C"
+description = "Altivar Machine ATV320 drive 1.1 kW, 3 A, 380 to 500 V 3 phase, compact control block"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "altivar", "atv320"]
+data = { rated_power_kw = 1.1, rated_current_a = 3.0, supply_voltage = "380 to 500 V 3 phase", power_loss_w = 47.0, max_ambient_c = 50 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 105.0, height_mm = 143.0, depth_mm = 158.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Altivar Machine ATV320 catalogue (DIA2ED2160311EN), PDF pages 13 (ratings, dissipated power), 41 (dimensions, without accessories), 7 (ambient): https://download.se.com/files?p_Doc_Ref=Altivar320-DIA2ED2160311EN Dissipated power is at maximum output current; rated current is at 4 kHz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "ATV320U15N4C"
+type_number = "ATV320U15N4C"
+description = "Altivar Machine ATV320 drive 1.5 kW, 4.1 A, 380 to 500 V 3 phase, compact control block"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "altivar", "atv320"]
+data = { rated_power_kw = 1.5, rated_current_a = 4.1, supply_voltage = "380 to 500 V 3 phase", power_loss_w = 61.0, max_ambient_c = 50 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 105.0, height_mm = 143.0, depth_mm = 158.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Altivar Machine ATV320 catalogue (DIA2ED2160311EN), PDF pages 13 (ratings, dissipated power), 41 (dimensions, without accessories), 7 (ambient): https://download.se.com/files?p_Doc_Ref=Altivar320-DIA2ED2160311EN Dissipated power is at maximum output current; rated current is at 4 kHz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "ATV320U22N4C"
+type_number = "ATV320U22N4C"
+description = "Altivar Machine ATV320 drive 2.2 kW, 5.5 A, 380 to 500 V 3 phase, compact control block"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "altivar", "atv320"]
+data = { rated_power_kw = 2.2, rated_current_a = 5.5, supply_voltage = "380 to 500 V 3 phase", power_loss_w = 76.0, max_ambient_c = 50 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 140.0, height_mm = 184.0, depth_mm = 158.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Altivar Machine ATV320 catalogue (DIA2ED2160311EN), PDF pages 13 (ratings, dissipated power), 41 (dimensions, without accessories), 7 (ambient): https://download.se.com/files?p_Doc_Ref=Altivar320-DIA2ED2160311EN Dissipated power is at maximum output current; rated current is at 4 kHz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "ATV320U30N4C"
+type_number = "ATV320U30N4C"
+description = "Altivar Machine ATV320 drive 3 kW, 7.1 A, 380 to 500 V 3 phase, compact control block"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "altivar", "atv320"]
+data = { rated_power_kw = 3.0, rated_current_a = 7.1, supply_voltage = "380 to 500 V 3 phase", power_loss_w = 94.0, max_ambient_c = 50 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 140.0, height_mm = 184.0, depth_mm = 158.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Altivar Machine ATV320 catalogue (DIA2ED2160311EN), PDF pages 13 (ratings, dissipated power), 41 (dimensions, without accessories), 7 (ambient): https://download.se.com/files?p_Doc_Ref=Altivar320-DIA2ED2160311EN Dissipated power is at maximum output current; rated current is at 4 kHz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "ATV320U40N4C"
+type_number = "ATV320U40N4C"
+description = "Altivar Machine ATV320 drive 4 kW, 9.5 A, 380 to 500 V 3 phase, compact control block"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "altivar", "atv320"]
+data = { rated_power_kw = 4.0, rated_current_a = 9.5, supply_voltage = "380 to 500 V 3 phase", power_loss_w = 112.0, max_ambient_c = 50 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 140.0, height_mm = 184.0, depth_mm = 158.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Altivar Machine ATV320 catalogue (DIA2ED2160311EN), PDF pages 13 (ratings, dissipated power), 41 (dimensions, without accessories), 7 (ambient): https://download.se.com/files?p_Doc_Ref=Altivar320-DIA2ED2160311EN Dissipated power is at maximum output current; rated current is at 4 kHz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "ATV320U07S6C"
+type_number = "ATV320U07S6C"
+description = "Altivar Machine ATV320 drive 0.75 kW, 1.7 A, 525 to 600 V 3 phase, compact control block"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "altivar", "atv320"]
+data = { rated_power_kw = 0.75, rated_current_a = 1.7, supply_voltage = "525 to 600 V 3 phase", power_loss_w = 31.0, max_ambient_c = 50 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 105.0, height_mm = 142.0, depth_mm = 158.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Altivar Machine ATV320 catalogue (DIA2ED2160311EN), PDF pages 13 (ratings, dissipated power), 42 (dimensions, without accessories), 7 (ambient): https://download.se.com/files?p_Doc_Ref=Altivar320-DIA2ED2160311EN Dissipated power is at maximum output current; rated current is at 4 kHz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "ATV320U15S6C"
+type_number = "ATV320U15S6C"
+description = "Altivar Machine ATV320 drive 1.5 kW, 2.7 A, 525 to 600 V 3 phase, compact control block"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "altivar", "atv320"]
+data = { rated_power_kw = 1.5, rated_current_a = 2.7, supply_voltage = "525 to 600 V 3 phase", power_loss_w = 40.0, max_ambient_c = 50 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 105.0, height_mm = 142.0, depth_mm = 158.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Altivar Machine ATV320 catalogue (DIA2ED2160311EN), PDF pages 13 (ratings, dissipated power), 42 (dimensions, without accessories), 7 (ambient): https://download.se.com/files?p_Doc_Ref=Altivar320-DIA2ED2160311EN Dissipated power is at maximum output current; rated current is at 4 kHz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "ATV320U22S6C"
+type_number = "ATV320U22S6C"
+description = "Altivar Machine ATV320 drive 2.2 kW, 3.9 A, 525 to 600 V 3 phase, compact control block"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "altivar", "atv320"]
+data = { rated_power_kw = 2.2, rated_current_a = 3.9, supply_voltage = "525 to 600 V 3 phase", power_loss_w = 50.0, max_ambient_c = 50 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 140.0, height_mm = 184.0, depth_mm = 158.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Altivar Machine ATV320 catalogue (DIA2ED2160311EN), PDF pages 13 (ratings, dissipated power), 42 (dimensions, without accessories), 7 (ambient): https://download.se.com/files?p_Doc_Ref=Altivar320-DIA2ED2160311EN Dissipated power is at maximum output current; rated current is at 4 kHz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "ATV320U40S6C"
+type_number = "ATV320U40S6C"
+description = "Altivar Machine ATV320 drive 4 kW, 6.1 A, 525 to 600 V 3 phase, compact control block"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "altivar", "atv320"]
+data = { rated_power_kw = 4.0, rated_current_a = 6.1, supply_voltage = "525 to 600 V 3 phase", power_loss_w = 72.0, max_ambient_c = 50 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 140.0, height_mm = 184.0, depth_mm = 158.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Altivar Machine ATV320 catalogue (DIA2ED2160311EN), PDF pages 13 (ratings, dissipated power), 42 (dimensions, without accessories), 7 (ambient): https://download.se.com/files?p_Doc_Ref=Altivar320-DIA2ED2160311EN Dissipated power is at maximum output current; rated current is at 4 kHz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "ATV320U55S6C"
+type_number = "ATV320U55S6C"
+description = "Altivar Machine ATV320 drive 5.5 kW, 9 A, 525 to 600 V 3 phase, compact control block"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "altivar", "atv320"]
+data = { rated_power_kw = 5.5, rated_current_a = 9.0, supply_voltage = "525 to 600 V 3 phase", power_loss_w = 114.0, max_ambient_c = 50 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 150.0, height_mm = 232.0, depth_mm = 178.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Altivar Machine ATV320 catalogue (DIA2ED2160311EN), PDF pages 13 (ratings, dissipated power), 42 (dimensions, without accessories), 7 (ambient): https://download.se.com/files?p_Doc_Ref=Altivar320-DIA2ED2160311EN Dissipated power is at maximum output current; rated current is at 4 kHz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "ATV320U75S6C"
+type_number = "ATV320U75S6C"
+description = "Altivar Machine ATV320 drive 7.5 kW, 11 A, 525 to 600 V 3 phase, compact control block"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "altivar", "atv320"]
+data = { rated_power_kw = 7.5, rated_current_a = 11.0, supply_voltage = "525 to 600 V 3 phase", power_loss_w = 136.0, max_ambient_c = 50 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 150.0, height_mm = 232.0, depth_mm = 178.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Altivar Machine ATV320 catalogue (DIA2ED2160311EN), PDF pages 13 (ratings, dissipated power), 42 (dimensions, without accessories), 7 (ambient): https://download.se.com/files?p_Doc_Ref=Altivar320-DIA2ED2160311EN Dissipated power is at maximum output current; rated current is at 4 kHz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "ATV320D11S6C"
+type_number = "ATV320D11S6C"
+description = "Altivar Machine ATV320 drive 11 kW, 17 A, 525 to 600 V 3 phase, compact control block"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "altivar", "atv320"]
+data = { rated_power_kw = 11.0, rated_current_a = 17.0, supply_voltage = "525 to 600 V 3 phase", power_loss_w = 197.0, max_ambient_c = 50 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 180.0, height_mm = 330.0, depth_mm = 198.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Altivar Machine ATV320 catalogue (DIA2ED2160311EN), PDF pages 13 (ratings, dissipated power), 42 (dimensions, without accessories), 7 (ambient): https://download.se.com/files?p_Doc_Ref=Altivar320-DIA2ED2160311EN Dissipated power is at maximum output current; rated current is at 4 kHz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "ATV320D15S6C"
+type_number = "ATV320D15S6C"
+description = "Altivar Machine ATV320 drive 15 kW, 22 A, 525 to 600 V 3 phase, compact control block"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "altivar", "atv320"]
+data = { rated_power_kw = 15.0, rated_current_a = 22.0, supply_voltage = "525 to 600 V 3 phase", power_loss_w = 228.0, max_ambient_c = 50 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 180.0, height_mm = 330.0, depth_mm = 198.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Altivar Machine ATV320 catalogue (DIA2ED2160311EN), PDF pages 13 (ratings, dissipated power), 42 (dimensions, without accessories), 7 (ambient): https://download.se.com/files?p_Doc_Ref=Altivar320-DIA2ED2160311EN Dissipated power is at maximum output current; rated current is at 4 kHz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "ATV320U02M2B"
+type_number = "ATV320U02M2B"
+description = "Altivar Machine ATV320 drive 0.18 kW, 1.5 A, 200 to 240 V 1 phase, book control block"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "altivar", "atv320"]
+data = { rated_power_kw = 0.18, rated_current_a = 1.5, supply_voltage = "200 to 240 V 1 phase", power_loss_w = 25.0, max_ambient_c = 50 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 45.0, height_mm = 325.0, depth_mm = 245.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Altivar Machine ATV320 catalogue (DIA2ED2160311EN), PDF pages 14 (ratings, dissipated power), 43 (dimensions, without accessories), 7 (ambient): https://download.se.com/files?p_Doc_Ref=Altivar320-DIA2ED2160311EN Dissipated power is at maximum output current; rated current is at 4 kHz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "ATV320U04M2B"
+type_number = "ATV320U04M2B"
+description = "Altivar Machine ATV320 drive 0.37 kW, 3.3 A, 200 to 240 V 1 phase, book control block"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "altivar", "atv320"]
+data = { rated_power_kw = 0.37, rated_current_a = 3.3, supply_voltage = "200 to 240 V 1 phase", power_loss_w = 38.0, max_ambient_c = 50 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 45.0, height_mm = 325.0, depth_mm = 245.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Altivar Machine ATV320 catalogue (DIA2ED2160311EN), PDF pages 14 (ratings, dissipated power), 43 (dimensions, without accessories), 7 (ambient): https://download.se.com/files?p_Doc_Ref=Altivar320-DIA2ED2160311EN Dissipated power is at maximum output current; rated current is at 4 kHz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "ATV320U06M2B"
+type_number = "ATV320U06M2B"
+description = "Altivar Machine ATV320 drive 0.55 kW, 3.7 A, 200 to 240 V 1 phase, book control block"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "altivar", "atv320"]
+data = { rated_power_kw = 0.55, rated_current_a = 3.7, supply_voltage = "200 to 240 V 1 phase", power_loss_w = 42.0, max_ambient_c = 50 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 45.0, height_mm = 325.0, depth_mm = 245.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Altivar Machine ATV320 catalogue (DIA2ED2160311EN), PDF pages 14 (ratings, dissipated power), 43 (dimensions, without accessories), 7 (ambient): https://download.se.com/files?p_Doc_Ref=Altivar320-DIA2ED2160311EN Dissipated power is at maximum output current; rated current is at 4 kHz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "ATV320U07M2B"
+type_number = "ATV320U07M2B"
+description = "Altivar Machine ATV320 drive 0.75 kW, 4.8 A, 200 to 240 V 1 phase, book control block"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "altivar", "atv320"]
+data = { rated_power_kw = 0.75, rated_current_a = 4.8, supply_voltage = "200 to 240 V 1 phase", power_loss_w = 51.0, max_ambient_c = 50 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 45.0, height_mm = 325.0, depth_mm = 245.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Altivar Machine ATV320 catalogue (DIA2ED2160311EN), PDF pages 14 (ratings, dissipated power), 43 (dimensions, without accessories), 7 (ambient): https://download.se.com/files?p_Doc_Ref=Altivar320-DIA2ED2160311EN Dissipated power is at maximum output current; rated current is at 4 kHz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "ATV320U11M2B"
+type_number = "ATV320U11M2B"
+description = "Altivar Machine ATV320 drive 1.1 kW, 6.9 A, 200 to 240 V 1 phase, book control block"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "altivar", "atv320"]
+data = { rated_power_kw = 1.1, rated_current_a = 6.9, supply_voltage = "200 to 240 V 1 phase", power_loss_w = 64.0, max_ambient_c = 50 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 60.0, height_mm = 325.0, depth_mm = 245.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Altivar Machine ATV320 catalogue (DIA2ED2160311EN), PDF pages 14 (ratings, dissipated power), 43 (dimensions, without accessories), 7 (ambient): https://download.se.com/files?p_Doc_Ref=Altivar320-DIA2ED2160311EN Dissipated power is at maximum output current; rated current is at 4 kHz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "ATV320U15M2B"
+type_number = "ATV320U15M2B"
+description = "Altivar Machine ATV320 drive 1.5 kW, 8 A, 200 to 240 V 1 phase, book control block"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "altivar", "atv320"]
+data = { rated_power_kw = 1.5, rated_current_a = 8.0, supply_voltage = "200 to 240 V 1 phase", power_loss_w = 81.0, max_ambient_c = 50 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 60.0, height_mm = 325.0, depth_mm = 245.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Altivar Machine ATV320 catalogue (DIA2ED2160311EN), PDF pages 14 (ratings, dissipated power), 43 (dimensions, without accessories), 7 (ambient): https://download.se.com/files?p_Doc_Ref=Altivar320-DIA2ED2160311EN Dissipated power is at maximum output current; rated current is at 4 kHz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "ATV320U22M2B"
+type_number = "ATV320U22M2B"
+description = "Altivar Machine ATV320 drive 2.2 kW, 11 A, 200 to 240 V 1 phase, book control block"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "altivar", "atv320"]
+data = { rated_power_kw = 2.2, rated_current_a = 11.0, supply_voltage = "200 to 240 V 1 phase", power_loss_w = 102.0, max_ambient_c = 50 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 60.0, height_mm = 325.0, depth_mm = 245.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Altivar Machine ATV320 catalogue (DIA2ED2160311EN), PDF pages 14 (ratings, dissipated power), 43 (dimensions, without accessories), 7 (ambient): https://download.se.com/files?p_Doc_Ref=Altivar320-DIA2ED2160311EN Dissipated power is at maximum output current; rated current is at 4 kHz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "ATV320U04N4B"
+type_number = "ATV320U04N4B"
+description = "Altivar Machine ATV320 drive 0.37 kW, 1.5 A, 380 to 500 V 3 phase, book control block"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "altivar", "atv320"]
+data = { rated_power_kw = 0.37, rated_current_a = 1.5, supply_voltage = "380 to 500 V 3 phase", power_loss_w = 27.0, max_ambient_c = 50 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 45.0, height_mm = 325.0, depth_mm = 245.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Altivar Machine ATV320 catalogue (DIA2ED2160311EN), PDF pages 14 (ratings, dissipated power), 43 (dimensions, without accessories), 7 (ambient): https://download.se.com/files?p_Doc_Ref=Altivar320-DIA2ED2160311EN Dissipated power is at maximum output current; rated current is at 4 kHz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "ATV320U06N4B"
+type_number = "ATV320U06N4B"
+description = "Altivar Machine ATV320 drive 0.55 kW, 1.9 A, 380 to 500 V 3 phase, book control block"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "altivar", "atv320"]
+data = { rated_power_kw = 0.55, rated_current_a = 1.9, supply_voltage = "380 to 500 V 3 phase", power_loss_w = 31.0, max_ambient_c = 50 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 45.0, height_mm = 325.0, depth_mm = 245.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Altivar Machine ATV320 catalogue (DIA2ED2160311EN), PDF pages 14 (ratings, dissipated power), 43 (dimensions, without accessories), 7 (ambient): https://download.se.com/files?p_Doc_Ref=Altivar320-DIA2ED2160311EN Dissipated power is at maximum output current; rated current is at 4 kHz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "ATV320U07N4B"
+type_number = "ATV320U07N4B"
+description = "Altivar Machine ATV320 drive 0.75 kW, 2.3 A, 380 to 500 V 3 phase, book control block"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "altivar", "atv320"]
+data = { rated_power_kw = 0.75, rated_current_a = 2.3, supply_voltage = "380 to 500 V 3 phase", power_loss_w = 37.0, max_ambient_c = 50 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 45.0, height_mm = 325.0, depth_mm = 245.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Altivar Machine ATV320 catalogue (DIA2ED2160311EN), PDF pages 14 (ratings, dissipated power), 43 (dimensions, without accessories), 7 (ambient): https://download.se.com/files?p_Doc_Ref=Altivar320-DIA2ED2160311EN Dissipated power is at maximum output current; rated current is at 4 kHz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "ATV320U11N4B"
+type_number = "ATV320U11N4B"
+description = "Altivar Machine ATV320 drive 1.1 kW, 3 A, 380 to 500 V 3 phase, book control block"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "altivar", "atv320"]
+data = { rated_power_kw = 1.1, rated_current_a = 3.0, supply_voltage = "380 to 500 V 3 phase", power_loss_w = 50.0, max_ambient_c = 50 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 45.0, height_mm = 325.0, depth_mm = 245.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Altivar Machine ATV320 catalogue (DIA2ED2160311EN), PDF pages 14 (ratings, dissipated power), 43 (dimensions, without accessories), 7 (ambient): https://download.se.com/files?p_Doc_Ref=Altivar320-DIA2ED2160311EN Dissipated power is at maximum output current; rated current is at 4 kHz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "ATV320U15N4B"
+type_number = "ATV320U15N4B"
+description = "Altivar Machine ATV320 drive 1.5 kW, 4.1 A, 380 to 500 V 3 phase, book control block"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "altivar", "atv320"]
+data = { rated_power_kw = 1.5, rated_current_a = 4.1, supply_voltage = "380 to 500 V 3 phase", power_loss_w = 63.0, max_ambient_c = 50 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 45.0, height_mm = 325.0, depth_mm = 245.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Altivar Machine ATV320 catalogue (DIA2ED2160311EN), PDF pages 14 (ratings, dissipated power), 43 (dimensions, without accessories), 7 (ambient): https://download.se.com/files?p_Doc_Ref=Altivar320-DIA2ED2160311EN Dissipated power is at maximum output current; rated current is at 4 kHz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "ATV320U22N4B"
+type_number = "ATV320U22N4B"
+description = "Altivar Machine ATV320 drive 2.2 kW, 5.5 A, 380 to 500 V 3 phase, book control block"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "altivar", "atv320"]
+data = { rated_power_kw = 2.2, rated_current_a = 5.5, supply_voltage = "380 to 500 V 3 phase", power_loss_w = 78.0, max_ambient_c = 50 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 60.0, height_mm = 325.0, depth_mm = 245.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Altivar Machine ATV320 catalogue (DIA2ED2160311EN), PDF pages 14 (ratings, dissipated power), 43 (dimensions, without accessories), 7 (ambient): https://download.se.com/files?p_Doc_Ref=Altivar320-DIA2ED2160311EN Dissipated power is at maximum output current; rated current is at 4 kHz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "ATV320U30N4B"
+type_number = "ATV320U30N4B"
+description = "Altivar Machine ATV320 drive 3 kW, 7.1 A, 380 to 500 V 3 phase, book control block"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "altivar", "atv320"]
+data = { rated_power_kw = 3.0, rated_current_a = 7.1, supply_voltage = "380 to 500 V 3 phase", power_loss_w = 100.0, max_ambient_c = 50 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 60.0, height_mm = 325.0, depth_mm = 245.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Altivar Machine ATV320 catalogue (DIA2ED2160311EN), PDF pages 14 (ratings, dissipated power), 43 (dimensions, without accessories), 7 (ambient): https://download.se.com/files?p_Doc_Ref=Altivar320-DIA2ED2160311EN Dissipated power is at maximum output current; rated current is at 4 kHz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "ATV320U40N4B"
+type_number = "ATV320U40N4B"
+description = "Altivar Machine ATV320 drive 4 kW, 9.5 A, 380 to 500 V 3 phase, book control block"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "altivar", "atv320"]
+data = { rated_power_kw = 4.0, rated_current_a = 9.5, supply_voltage = "380 to 500 V 3 phase", power_loss_w = 125.0, max_ambient_c = 50 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 60.0, height_mm = 325.0, depth_mm = 245.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Altivar Machine ATV320 catalogue (DIA2ED2160311EN), PDF pages 14 (ratings, dissipated power), 43 (dimensions, without accessories), 7 (ambient): https://download.se.com/files?p_Doc_Ref=Altivar320-DIA2ED2160311EN Dissipated power is at maximum output current; rated current is at 4 kHz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "ATV320U55N4B"
+type_number = "ATV320U55N4B"
+description = "Altivar Machine ATV320 drive 5.5 kW, 14.3 A, 380 to 500 V 3 phase, book control block"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "altivar", "atv320"]
+data = { rated_power_kw = 5.5, rated_current_a = 14.3, supply_voltage = "380 to 500 V 3 phase", power_loss_w = 233.0, max_ambient_c = 50 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 150.0, height_mm = 232.0, depth_mm = 232.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Altivar Machine ATV320 catalogue (DIA2ED2160311EN), PDF pages 14 (ratings, dissipated power), 43 (dimensions, without accessories), 7 (ambient): https://download.se.com/files?p_Doc_Ref=Altivar320-DIA2ED2160311EN Dissipated power is at maximum output current; rated current is at 4 kHz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "ATV320U75N4B"
+type_number = "ATV320U75N4B"
+description = "Altivar Machine ATV320 drive 7.5 kW, 17 A, 380 to 500 V 3 phase, book control block"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "altivar", "atv320"]
+data = { rated_power_kw = 7.5, rated_current_a = 17.0, supply_voltage = "380 to 500 V 3 phase", power_loss_w = 263.0, max_ambient_c = 50 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 150.0, height_mm = 232.0, depth_mm = 232.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Altivar Machine ATV320 catalogue (DIA2ED2160311EN), PDF pages 14 (ratings, dissipated power), 43 (dimensions, without accessories), 7 (ambient): https://download.se.com/files?p_Doc_Ref=Altivar320-DIA2ED2160311EN Dissipated power is at maximum output current; rated current is at 4 kHz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "ATV320D11N4B"
+type_number = "ATV320D11N4B"
+description = "Altivar Machine ATV320 drive 11 kW, 27.7 A, 380 to 500 V 3 phase, book control block"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "altivar", "atv320"]
+data = { rated_power_kw = 11.0, rated_current_a = 27.7, supply_voltage = "380 to 500 V 3 phase", power_loss_w = 403.0, max_ambient_c = 50 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 180.0, height_mm = 330.0, depth_mm = 232.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Altivar Machine ATV320 catalogue (DIA2ED2160311EN), PDF pages 14 (ratings, dissipated power), 43 (dimensions, without accessories), 7 (ambient): https://download.se.com/files?p_Doc_Ref=Altivar320-DIA2ED2160311EN Dissipated power is at maximum output current; rated current is at 4 kHz. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "ATV320D15N4B"
+type_number = "ATV320D15N4B"
+description = "Altivar Machine ATV320 drive 15 kW, 33 A, 380 to 500 V 3 phase, book control block"
+letter_codes = ["T", "Q"]
+keywords = ["drive", "inverter", "vfd", "altivar", "atv320"]
+data = { rated_power_kw = 15.0, rated_current_a = 33.0, supply_voltage = "380 to 500 V 3 phase", power_loss_w = 480.0, max_ambient_c = 50 }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+dimensions = { width_mm = 180.0, height_mm = 330.0, depth_mm = 232.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Altivar Machine ATV320 catalogue (DIA2ED2160311EN), PDF pages 14 (ratings, dissipated power), 43 (dimensions, without accessories), 7 (ambient): https://download.se.com/files?p_Doc_Ref=Altivar320-DIA2ED2160311EN Dissipated power is at maximum output current; rated current is at 4 kHz. No second reader has checked these values: not confirmed." }
