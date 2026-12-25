@@ -1051,3 +1051,28 @@ fn go_to_a_page_by_name() {
         );
     }
 }
+
+#[test]
+fn a_part_number_finds_the_devices_that_carry_the_part() {
+    let mut doc = Document::default();
+    let gate = motor_starter(&mut doc).unwrap();
+    doc.transact("part", |tx| {
+        let part = tx.add_part("Acme", "XQ-7781-9")?;
+        tx.assign_part(gate.k1, part)
+    })
+    .unwrap();
+    let library = Library::builtin().unwrap();
+    let keymap = Keymap::workflow();
+    let palette = Palette::default();
+    let src = sources(doc.project(), &library, &keymap);
+
+    for query in ["XQ-7781", "acme xq"] {
+        let rows = palette.search(query, &src);
+        let row = rows
+            .iter()
+            .find(|r| r.label == "Acme XQ-7781-9")
+            .unwrap_or_else(|| panic!("{query}: {rows:?}"));
+        assert_eq!(row.target, Target::Device(gate.k1));
+        assert!(row.detail.contains("-K1"), "{}", row.detail);
+    }
+}
