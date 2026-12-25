@@ -498,3 +498,46 @@ fn every_workspace_rail_keeps_its_foot_apart_from_the_scrolling_zones() {
         }
     }
 }
+
+#[test]
+fn rail_sentences_name_no_key_and_the_gesture_tools_have_a_picture() {
+    let ids = TOOLS
+        .iter()
+        .chain(ASSISTS)
+        .chain(ANALYSIS)
+        .chain(PANELS)
+        .chain(HISTORY)
+        .chain(CONNECT_FLYOUT)
+        .chain(LIVE_FLYOUT)
+        .chain(SHOW_FLYOUT);
+    for &id in ids {
+        let Some((_, _, sentence)) = look(id) else {
+            continue;
+        };
+        for typed in ["Shift+", "Ctrl+", "Alt+", "Enter ", "Delete ", "Esc "] {
+            assert!(!sentence.contains(typed), "{id}: {sentence}");
+        }
+    }
+    for id in ["rail.select", "tool.place", "tool.connect", "tool.cable"] {
+        assert!(rail::picture_of(id).is_some(), "{id} has no picture");
+    }
+}
+
+#[test]
+fn the_wire_shape_rows_show_the_key_the_keymap_has() {
+    let size = egui::vec2(1366.0, 768.0);
+    let (_dir, mut d) = open(size);
+    let want = d.app.wb.keymap.shortcut_text("wire.mode");
+    assert!(want.is_some());
+    let rail = d.app.schematic_rail(0);
+    let connect = rail.tools.iter().find(|e| e.id == "tool.connect").unwrap();
+    for row in &connect.flyout {
+        let shape = matches!(row.id, "rail.wire_corners" | "rail.wire_lines");
+        assert_eq!(
+            row.key,
+            if shape { want.clone() } else { None },
+            "{}",
+            row.id
+        );
+    }
+}
