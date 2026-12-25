@@ -56,6 +56,9 @@ const MAX_SIZE: f32 = 512.0;
 /// a cell is as wide as its text on paper, and the whole text shows when the page is zoomed in.
 const CELL_TEXT_PX: f32 = 7.5;
 
+/// How much of its row an enlarged text may fill.
+const ROW_FILL: f32 = 0.95;
+
 /// The lines a box may touch before it counts, in screen points: text boxes are estimates.
 const TOUCH: f32 = 1.0;
 
@@ -133,7 +136,12 @@ pub fn layout(
                 bounds,
                 max_boost: l
                     .fit_width
-                    .map_or(f32::INFINITY, |w| w * zoom / bounds.size().x.max(1e-3)),
+                    .map_or(f32::INFINITY, |w| w * zoom / bounds.size().x.max(1e-3))
+                    .min(
+                        l.row_height
+                            .map_or(f32::INFINITY, |h| ROW_FILL * h / l.height.max(1e-3)),
+                    ),
+                in_row: l.row_height.is_some(),
                 note: is_note(l),
                 fixed: furniture(scene, todo[key].1),
                 wrapped: two_lines(l).map(|text| on_screen(&Label { text, ..l.clone() })),

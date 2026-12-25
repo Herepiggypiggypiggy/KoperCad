@@ -79,6 +79,9 @@ pub struct Candidate {
     /// Text of the page furniture (title block, column numbers): it stays in its field, smaller
     /// rather than moved or left out, as a table cell does.
     pub fixed: bool,
+    /// In a table row, which `max_boost` keeps it inside: the text of the next row may be right
+    /// under it.
+    pub in_row: bool,
     /// The box of the same text in two lines, for a note that may be broken.
     pub wrapped: Option<Aabb>,
     /// The box of the first part of the text with an ellipsis, for a note that may be cut.
@@ -248,7 +251,8 @@ fn place(
             let at = Aabb::new(b.min + shift, b.max + shift);
             // Text boxes are estimates and glyphs need air: a gap of PAD
             // keeps neighbouring tags from running into each other.
-            let padded = Aabb::new(at.min - Vec2::splat(PAD), at.max + Vec2::splat(PAD));
+            let pad = Vec2::new(PAD, if l.in_row { 0.0 } else { PAD });
+            let padded = Aabb::new(at.min - pad, at.max + pad);
             if taken.hits(&padded) {
                 continue;
             }
@@ -349,6 +353,7 @@ mod tests {
             anchor: at,
             bounds: Aabb::new(at, at + Vec2::new(w, size)),
             max_boost: f32::INFINITY,
+            in_row: false,
             note: false,
             fixed: false,
             wrapped: None,

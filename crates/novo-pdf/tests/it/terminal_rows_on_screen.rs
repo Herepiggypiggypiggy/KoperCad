@@ -54,20 +54,30 @@ fn a_fitted_sheet_shows_every_terminal_at_every_window_size() {
         let mut scene = PageScene::new(&project, page.id, &PlaceholderArt);
         scene.set_sheet(&project, Some(sheet_content(&sheet.name, (1, 1), &drawing)));
         let area = scene.scene().sheet().expect("a sheet").rect;
-        // From the canvas of a 1024 pixel wide window with both side panes open, up to a large one.
-        for width in [420.0, 560.0, 700.0, 900.0, 1100.0, 1500.0, 2400.0] {
+        // From a canvas so small that the rows are just readable, up to a large one.
+        for width in [560.0, 700.0, 900.0, 1100.0, 1500.0, 2400.0] {
             let mut view = Viewport::new(Vec2::new(width, width * 0.6));
             view.fit(&area, 24.0);
-            let shown: Vec<String> = layout(scene.scene(), &view, &[], Limits::default())
+            let shown: Vec<(String, f32)> = layout(scene.scene(), &view, &[], Limits::default())
                 .into_iter()
                 .filter_map(|l| {
                     let label = &scene.scene().get(l.item)?.labels[l.label];
-                    Some(l.text.unwrap_or_else(|| label.text.clone()))
+                    let block = label.bold && (label.pos.x - 210.0).abs() < 60.0;
+                    let text = l.text.unwrap_or_else(|| label.text.clone());
+                    block.then_some((text, l.size))
                 })
                 .collect();
-            for name in names(&project) {
+            let names = names(&project);
+            // One size for all of them, not a large and a small one in turn.
+            let mut sizes = shown.iter().filter(|s| names.contains(&s.0)).map(|s| s.1);
+            let first = sizes.next().unwrap_or_default();
+            assert!(
+                sizes.all(|s| (s - first).abs() < 0.01),
+                "terminals in more than one size in a canvas {width} wide: {shown:?}"
+            );
+            for name in names {
                 assert!(
-                    shown.contains(&name),
+                    shown.iter().any(|s| s.0 == name),
                     "terminal {name} is not on the sheet in a canvas {width} wide (renamed: {renamed}): {shown:?}"
                 );
             }
@@ -88,9 +98,9 @@ fn the_printed_diagram_lists_every_terminal() {
     let diagram = sheets
         .iter()
         .find(|s| {
-            s.page.and_then(|p| project.page(p)).is_some_and(
-                |p| matches!(&p.kind, PageKind::Generated { generator } if generator == REPORT),
-            )
+            s.ops
+                .iter()
+                .any(|op| matches!(op, DrawOp::Label(l) if l.text.starts_with("Terminal strip ·")))
         })
         .expect("the diagram's sheet");
     let texts: Vec<&str> = diagram

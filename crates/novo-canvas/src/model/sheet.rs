@@ -405,7 +405,8 @@ impl PageScene {
                             .anchored(anchor)
                             .colored(self.style.tag_color)
                             .bolded(t.bold)
-                            .fitted_to(t.size.x),
+                            .fitted_to(t.size.x)
+                            .in_row(t.size.y),
                     );
                 }
             }
@@ -514,12 +515,14 @@ impl PageScene {
                 Label::new(Vec2::new(min.x + 2.0, y), caption, 2.0)
                     .secondary()
                     .anchored(Anchor::CenterLeft)
+                    .in_row(TITLE_ROW)
                     .colored(self.style.sheet_text_color),
             );
             if !value.is_empty() {
                 item.labels.push(
                     Label::new(Vec2::new(min.x + 24.0, y), value, 3.0)
                         .anchored(Anchor::CenterLeft)
+                        .in_row(TITLE_ROW)
                         .colored(self.style.sheet_text_color),
                 );
             }
@@ -574,6 +577,7 @@ impl PageScene {
                     item.labels.push(
                         Label::new(Vec2::new(min.x + x, y), text, 2.5)
                             .anchored(Anchor::CenterLeft)
+                            .in_row(TABLE_ROW)
                             .colored(self.style.sheet_text_color),
                     );
                 }

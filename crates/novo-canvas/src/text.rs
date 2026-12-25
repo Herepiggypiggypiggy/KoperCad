@@ -73,6 +73,9 @@ pub struct Label {
     /// to the text floor (a table cell's text stays inside its cell instead
     /// of colliding with its neighbours); `None` for free text.
     pub fit_width: Option<f32>,
+    /// The height of the table row the label is in, in mm: lifted to the text floor it grows no
+    /// higher than that, so all rows of a table are lifted alike and none covers the next.
+    pub row_height: Option<f32>,
     /// A pin name: another place for it if this one is taken (the other side of its lead). The
     /// page scene keeps a pin name only where it touches nothing (see `place_pin_names`).
     pub alt: Option<Box<Label>>,
@@ -150,6 +153,7 @@ impl Label {
             inside: false,
             note: false,
             fit_width: None,
+            row_height: None,
             alt: None,
         }
     }
@@ -157,6 +161,12 @@ impl Label {
     /// See [`Label::fit_width`].
     pub fn fitted_to(mut self, width_mm: f32) -> Self {
         self.fit_width = Some(width_mm);
+        self
+    }
+
+    /// See [`Label::row_height`].
+    pub fn in_row(mut self, height_mm: f32) -> Self {
+        self.row_height = Some(height_mm);
         self
     }
 
