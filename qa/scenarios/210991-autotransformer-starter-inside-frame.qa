@@ -8,6 +8,6 @@ text autotransformer starter
 wait 8
 key Enter
 wait 20
-click 400 250
+click_sheet 100 112
 wait 20
 shot placed

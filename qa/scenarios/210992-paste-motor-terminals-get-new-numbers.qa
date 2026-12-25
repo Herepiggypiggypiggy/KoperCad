@@ -1,61 +1,17 @@
 @title Pasting a motor circuit gives its terminals new numbers
 @area Schematic
-@sizes 1366x768
-open_starter_example
+@sizes 1366x768 1920x1080
+# The starter example with its X1 terminals named 11U, 11V, 11W, 11PE (PW-A-016).
+open qa/fixtures/paste-motor-terminals.kopercad
 wait 30
-click 223 487
-wait 10
-click_text "Rename terminals (find and replace)"
-wait 8
-click 1192 130
-text 1
-click 1192 172
-text 11U
-wait 4
-click 1090 226
-wait 8
-click_text "Rename terminals (find and replace)"
-wait 8
-click 1192 130
-text 2
-click 1192 172
-text 11V
-wait 4
-click 1090 226
-wait 8
-click_text "Rename terminals (find and replace)"
-wait 8
-click 1192 130
-text 3
-click 1192 172
-text 11W
-wait 4
-click 1090 226
-wait 8
-click_text "Rename terminals (find and replace)"
-wait 8
-click 1192 130
-text PE
-click 1192 172
-text 11PE
-wait 4
-click 1090 226
-wait 8
-shot renamed
-key Escape
-click 600 300
-wait 6
 key ctrl+a
 wait 6
 key ctrl+c
 wait 6
 key ctrl+v
 wait 6
-click 700 120
+click_sheet 216 28
 wait 20
 shot pasted
-scroll 500 640 -3000
-wait 10
-shot new-terminals
-expect "12U"
-expect "12PE"
+expect_scene 12U
+expect_scene 12PE
