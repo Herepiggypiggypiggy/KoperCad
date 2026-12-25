@@ -35,6 +35,9 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::time::{Duration, Instant};
 
+/// Zoom to selection shows at least this many millimetres each way.
+const FILL_MIN_EXTENT: f32 = 60.0;
+
 /// Set once [`install_with`] has registered the pipeline.
 static INSTALLED: AtomicBool = AtomicBool::new(false);
 
@@ -1006,7 +1009,12 @@ impl CanvasView {
             if !bounds.is_empty() {
                 let before = (self.viewport.center, self.viewport.zoom);
                 if pending.fill {
-                    self.viewport.fit(&bounds, self.reveal_margin * 2.0);
+                    // One small symbol must not fill the screen: show at least this
+                    // much paper around it.
+                    let size = bounds.size().max(Vec2::splat(FILL_MIN_EXTENT));
+                    let around =
+                        Aabb::new(bounds.center() - size * 0.5, bounds.center() + size * 0.5);
+                    self.viewport.fit(&around, self.reveal_margin * 2.0);
                 } else {
                     self.viewport
                         .reveal(&bounds, self.reveal_margin, self.reveal_zoom);
