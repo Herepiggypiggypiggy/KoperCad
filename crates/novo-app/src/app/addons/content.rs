@@ -1388,9 +1388,22 @@ Create the board with the board wizard of the Building kit.",
                     .to_owned(),
                 [novo_theme::dialog_width::MEDIUM, 560.0],
                 |ui| {
-                    super::super::panel::fill_above(ui, 0.0, |ui| {
+                    super::super::panel::fill_above(ui, 36.0, |ui| {
                         for line in report.lines() {
                             ui.label(line);
+                        }
+                    });
+                    ui.horizontal(|ui| {
+                        if ui.button("Copy report").clicked() {
+                            ui.ctx().copy_text(report.clone());
+                        }
+                        if let Some(csv) = csv_part(&report)
+                            && ui
+                                .button("Copy CSV")
+                                .on_hover_text("For pasting into a spreadsheet")
+                                .clicked()
+                        {
+                            ui.ctx().copy_text(csv.to_owned());
                         }
                     });
                 },
@@ -2213,4 +2226,26 @@ fn setpoints_of(rows: &Value) -> Result<Vec<novo_examples::analog::Setpoint>, St
             })
         })
         .collect()
+}
+
+/// The CSV at the end of a report, when it has one.
+fn csv_part(report: &str) -> Option<&str> {
+    report
+        .split_once("CSV for a spreadsheet:\n")
+        .map(|(_, csv)| csv)
+        .filter(|csv| !csv.trim().is_empty())
+}
+
+#[cfg(test)]
+mod csv_tests {
+    use super::csv_part;
+
+    #[test]
+    fn the_csv_is_what_follows_its_heading() {
+        assert_eq!(
+            csv_part("a\n\nCSV for a spreadsheet:\nx,y\n1,2\n"),
+            Some("x,y\n1,2\n")
+        );
+        assert_eq!(csv_part("no table here"), None);
+    }
 }
