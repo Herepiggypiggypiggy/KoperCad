@@ -54,10 +54,10 @@ id = "tick"
 title = "Tick the standard"
 title_nl = "Vink de norm aan"
 text = """
-Nothing is checked until you tick a standard. Tick **IEC 60204-1**, the one for the electrical equipment of machines.
+Nothing is checked until you tick a standard. Tick {ui:standards.iec60204}, the one for the electrical equipment of machines.
 """
 text_nl = """
-Er wordt niets gecontroleerd tot je een norm aanvinkt. Vink **IEC 60204-1** aan, die voor de elektrische uitrusting van machines.
+Er wordt niets gecontroleerd tot je een norm aanvinkt. Vink {ui:standards.iec60204} aan, die voor de elektrische uitrusting van machines.
 """
 how = [
   "Tick {ui:standards.iec60204} under Check against.",

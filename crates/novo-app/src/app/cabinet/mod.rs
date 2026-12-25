@@ -2302,6 +2302,15 @@ impl NovoApp {
                         self.cabinet.view.show(ui, self.cabinet.scene.scene())
                     })
                     .inner;
+                if out.fingers {
+                    // Two fingers move the view: what one of them had picked
+                    // up is put back.
+                    self.cabinet.drag = None;
+                    self.cabinet.ghost = None;
+                    self.cabinet.rails.drag = None;
+                    self.cabinet.rails.resize = None;
+                    self.cabinet.entries.drag = None;
+                }
                 cabinet_bar::note_rect_in(ui, "cabinet.canvas", "Plate", out.response.rect, false);
                 self.cabinet.canvas_rect = Some(out.response.rect);
                 if self.cabinet.heat.on
@@ -2565,6 +2574,7 @@ impl NovoApp {
                         out.response.clone().on_hover_text(tip);
                     }
                     if !on_surface
+                        && !out.fingers
                         && let Some(a) =
                             self::entries::plate(&mut self.cabinet, ui, &out.response, project, s)
                     {
@@ -2714,9 +2724,10 @@ impl NovoApp {
                         }
                         self.cabinet.rails.selected = None;
                         Target::Device(p.id)
-                    } else if let Some(rail) = plate_structure
-                        .and_then(|s| self::rails::pick(project, s, wx, wy, 3.0 / zoom))
-                    {
+                    } else if let Some(rail) = plate_structure.and_then(|s| {
+                        let slack = 3.0 * f64::from(self.cabinet.view.touch_scale()) / zoom;
+                        self::rails::pick(project, s, wx, wy, slack)
+                    }) {
                         self.cabinet.view.selection.clear();
                         self.cabinet.rails.selected = Some(rail);
                         Target::Rail(rail)
@@ -2877,6 +2888,7 @@ impl NovoApp {
                     // device would jump past the pointer.
                     if (out.response.drag_started_by(egui::PointerButton::Primary) || short_drag)
                         && self.cabinet.drag.is_none()
+                        && !out.fingers
                         && let Some(press) = press
                     {
                         let rect = out.response.rect;
@@ -2887,10 +2899,14 @@ impl NovoApp {
                             .screen_to_world(vec2(press.x - rect.min.x, press.y - rect.min.y));
                         let (wx, wy) = (f64::from(world.x), f64::from(world.y));
                         let zoom = f64::from(self.cabinet.view.viewport.zoom.max(0.01));
+                        // Grips are wider for a finger.
+                        let finger = f64::from(self.cabinet.view.touch_scale());
                         let on_entry = self.cabinet.entries_open
                             && plate_structure.is_some_and(|s| {
                                 self::entries::EntriesView::light(project, s)
-                                    .and_then(|v| self::entries::pick(&v, wx, wy, 6.0 / zoom))
+                                    .and_then(|v| {
+                                        self::entries::pick(&v, wx, wy, 6.0 * finger / zoom)
+                                    })
                                     .is_some()
                             });
                         let on_grip = on_entry
@@ -2900,8 +2916,8 @@ impl NovoApp {
                                     s,
                                     wx,
                                     wy,
-                                    3.0 / zoom,
-                                    (14.0 / zoom).max(8.0),
+                                    3.0 * finger / zoom,
+                                    (14.0 * finger / zoom).max(8.0),
                                 )
                                 .is_some()
                             })
@@ -2911,7 +2927,7 @@ impl NovoApp {
                                     id,
                                     wx,
                                     wy,
-                                    3.0 / zoom,
+                                    3.0 * finger / zoom,
                                     self::rail_ends::handle_size(zoom),
                                 )
                                 .is_some()
@@ -2968,8 +2984,9 @@ impl NovoApp {
                             })
                         };
                         let zoom = f64::from(self.cabinet.view.viewport.zoom.max(0.01));
-                        let slack = 3.0 / zoom;
-                        let grip = (14.0 / zoom).max(8.0);
+                        let finger = f64::from(self.cabinet.view.touch_scale());
+                        let slack = 3.0 * finger / zoom;
+                        let grip = (14.0 * finger / zoom).max(8.0);
                         // A grip wins over the devices on its rail; the rail
                         // itself only where no device is.
                         let pick_at = |w: (f64, f64)| {
@@ -3029,6 +3046,7 @@ impl NovoApp {
                             ui.ctx().set_cursor_icon(egui::CursorIcon::Grab);
                         }
                         if out.response.clicked_by(egui::PointerButton::Primary)
+                            && !out.fingers
                             && let Some(p) = out.response.interact_pointer_pos()
                         {
                             let w = to_world(p);
@@ -3063,6 +3081,7 @@ impl NovoApp {
                             }
                         }
                         if self.cabinet.drag.is_none()
+                            && !out.fingers
                             && out.response.drag_started_by(egui::PointerButton::Primary)
                             && let Some(press) = press
                         {

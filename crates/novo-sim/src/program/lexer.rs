@@ -13,6 +13,8 @@ pub enum Tok {
     /// A time literal in microseconds.
     Time(i64),
     Addr(Address),
+    /// A text literal in single quotes.
+    Str(String),
     Assign,   // :=
     Arrow,    // =>
     LParen,   // (
@@ -53,6 +55,7 @@ impl fmt::Display for Tok {
             Tok::Time(_) => f.write_str("a time"),
             Tok::Addr(a) => write!(f, "`{a}`"),
             Tok::Text(s) => write!(f, "\"{s}\""),
+            Tok::Str(s) => write!(f, "'{s}'"),
             Tok::Eof => f.write_str("the end of the program"),
             other => {
                 let s = match other {
@@ -379,6 +382,25 @@ pub fn lex(source: &str) -> Result<Vec<Token>, ParseError> {
         let tok = match c {
             b'0'..=b'9' => lx.number()?,
             b'%' => lx.address()?,
+            b'\'' => {
+                lx.bump();
+                let mut bytes: Vec<u8> = Vec::new();
+                loop {
+                    match lx.bump() {
+                        Some(b'\'') => break,
+                        Some(b'$') => match lx.bump() {
+                            Some(b'$') => bytes.push(b'$'),
+                            Some(b'\'') => bytes.push(b'\''),
+                            Some(b'N' | b'n' | b'L' | b'l') => bytes.push(b'\n'),
+                            Some(b'T' | b't') => bytes.push(b'\t'),
+                            _ => return lx.err("a text escape is $$, $', $N or $T"),
+                        },
+                        Some(b) => bytes.push(b),
+                        None => return lx.err("a text is never closed with '"),
+                    }
+                }
+                Tok::Str(String::from_utf8_lossy(&bytes).into_owned())
+            }
             b'"' => {
                 lx.bump();
                 let mut s = String::new();
