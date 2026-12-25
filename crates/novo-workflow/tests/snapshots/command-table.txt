@@ -144,6 +144,7 @@ CommandInfo { id: "edit.swap_symbol", label: "Swap symbol...", group: "Edit", ke
 CommandInfo { id: "edit.find_replace", label: "Find and replace...", group: "Edit", keywords: ["search", "change text", "rename all", "find text"], verbs: ["find", "replace"], arguments: [], needs: Project }
 CommandInfo { id: "edit.duplicate", label: "Duplicate", group: "Edit", keywords: ["copy", "clone"], verbs: [], arguments: [], needs: Selection }
 CommandInfo { id: "edit.copies", label: "Copies in a row...", group: "Edit", keywords: ["repeat circuit", "array", "multiple copies", "duplicate many"], verbs: ["copies"], arguments: [], needs: Selection }
+CommandInfo { id: "edit.make_room", label: "Make room...", group: "Edit", keywords: ["insert space", "push aside", "close a gap", "shift the rest", "spread"], verbs: ["make room"], arguments: [], needs: Selection }
 CommandInfo { id: "macro.save", label: "Save selection as macro", group: "Edit", keywords: ["macro", "block", "reuse", "template", "library"], verbs: ["save macro"], arguments: [], needs: Selection }
 CommandInfo { id: "macro.place", label: "Place macro", group: "Edit", keywords: ["macro", "block", "insert", "starter", "library"], verbs: ["place macro", "macro"], arguments: [], needs: Page }
 CommandInfo { id: "macro.edit", label: "Edit macro parameters", group: "Edit", keywords: ["macro", "block", "parameter", "default", "author", "library"], verbs: ["edit macro"], arguments: [], needs: Nothing }
@@ -670,6 +671,7 @@ Aliases { command: "edit.paste_keep_tags", verbs: [], words: ["plakken met origi
 Aliases { command: "edit.paste_in_place", verbs: [], words: ["plakken op dezelfde plek"] }
 Aliases { command: "edit.duplicate", verbs: [], words: ["dupliceren", "kopie"] }
 Aliases { command: "edit.copies", verbs: ["reeks kopie", "kopie op een rij"], words: ["herhalen", "meerdere kopieën", "reeks"] }
+Aliases { command: "edit.make_room", verbs: ["ruimte maken"], words: ["ruimte invoegen", "opschuiven", "gat dichten"] }
 Aliases { command: "edit.snap_to_grid", verbs: [], words: ["op raster zetten", "uitlijnen op raster"] }
 Aliases { command: "macro.save", verbs: ["macro opslaan"], words: ["opslaan als macro"] }
 Aliases { command: "macro.edit", verbs: ["macro bewerken"], words: ["bewerk macro", "macroparameters", "parameters bewerken"] }

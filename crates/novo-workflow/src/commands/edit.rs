@@ -150,6 +150,22 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
     ),
     verb(
         cmd(
+            "edit.make_room",
+            "Make room...",
+            "Edit",
+            &[
+                "insert space",
+                "push aside",
+                "close a gap",
+                "shift the rest",
+                "spread",
+            ],
+            Needs::Selection,
+        ),
+        &["make room"],
+    ),
+    verb(
+        cmd(
             "macro.save",
             "Save selection as macro",
             "Edit",

@@ -4,7 +4,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 
 | Home | Count |
 | --- | --- |
-| menu | 194 |
+| menu | 195 |
 | rail | 90 |
 | centre | 119 |
 | drawer toolbar | 19 |
@@ -72,6 +72,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `edit.escape` | Cancel | Keys | Esc |
 | `edit.find_replace` | Find and replace... | Edit | Ctrl+F |
 | `edit.location_frame` | Location frames... | Symbol right-click menu |  |
+| `edit.make_room` | Make room... | Draw › Arrange |  |
 | `edit.numbering_centre` | Numbering... | Edit |  |
 | `edit.parts_centre` | Part tools... | Edit |  |
 | `edit.paste` | Paste | Edit | Ctrl+V |
