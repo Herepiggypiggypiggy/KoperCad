@@ -1,0 +1,9 @@
+format = 1
+
+[template]
+id = "plc-io-check-sheet"
+name = "I/O check sheet"
+description = "Commissioning list of the open PLC cabinet: every channel with its test and result boxes, and spares per card."
+verb = "I/O check sheet"
+wizard = "plc-io-check-sheet"
+keywords = ["plc", "io", "commissioning", "check", "test", "spare", "excel", "fat", "sat"]

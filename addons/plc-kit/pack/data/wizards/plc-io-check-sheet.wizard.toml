@@ -1,0 +1,8 @@
+format = 1
+
+[wizard]
+id = "plc-io-check-sheet"
+title = "I/O check sheet"
+generator = "generate.plc_io_check_sheet"
+submit = "Write the check sheet"
+help = "Writes an Excel workbook next to the open project: every used PLC channel with the test to do, the expected result and boxes to sign, and the spare channels per card."
