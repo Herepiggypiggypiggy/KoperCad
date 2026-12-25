@@ -433,7 +433,7 @@ page. Symbols keep off the block, whatever its size.",
                 .err()
                 .map(|e| format!("Could not write {}: {e}", path.display()));
             if win.error.is_none() {
-                self.message(Level::Info, format!("Wrote {}", path.display()));
+                self.message_file(format!("Wrote {}", path.display()), &path);
             }
         }
         if load

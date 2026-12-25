@@ -122,6 +122,17 @@ fn every_power_wire_of_a_motor_starter_is_three_phase() {
         .collect();
     assert!(!mains.is_empty());
     for wire in mains {
-        assert_eq!(feeds.lines(wire), Some(3), "{wire:?}");
+        // The control circuit (breaker, buttons, coil) is one line and N:
+        // the contactor's main poles do not make its coil three-phase.
+        let control = netlist
+            .net_of_wire(wire)
+            .and_then(|n| netlist.net(n).potential())
+            .and_then(|p| project.potential(p))
+            .is_some_and(|p| p.name == "L");
+        assert_eq!(
+            feeds.lines(wire),
+            Some(if control { 1 } else { 3 }),
+            "{wire:?}"
+        );
     }
 }
