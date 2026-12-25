@@ -1,0 +1,62 @@
+use super::*;
+use crate::app::plc::workbench::Design;
+use crate::backend::StorageBackend;
+use crate::canvas::PlaceholderCanvas;
+use crate::settings::Settings;
+
+fn built() -> (NovoApp, Vec<Module>) {
+    let mut app = NovoApp::with_settings(
+        Box::new(StorageBackend::default()),
+        Box::new(PlaceholderCanvas::default()),
+        Settings::default(),
+    );
+    app.new_plc_station(&Design::preset("Mixing tank").station());
+    let list = list(&app);
+    (app, list)
+}
+
+fn list(app: &NovoApp) -> Vec<Module> {
+    let project = app.backend.document().expect("a project").project();
+    let library = novo_symbols::Library::shared(novo_symbols::Pack::Iec);
+    modules(project, &PlcIndex::build(project, library))
+}
+
+#[test]
+fn the_rack_lists_every_card_with_its_wired_channels() {
+    let (_, list) = built();
+    assert_eq!(list.len(), 4);
+    assert!(list.iter().all(|m| !m.wired.is_empty()));
+    let wired: usize = list.iter().flat_map(|m| &m.wired).filter(|w| **w).count();
+    assert_eq!(wired, 17);
+}
+
+#[test]
+fn moving_a_card_swaps_it_and_stops_at_the_ends() {
+    let (mut app, before) = built();
+    let first = before[0].device;
+    assert!(move_plan(&before, first, false).is_empty());
+    let plan = move_plan(&before, first, true);
+    assert_eq!(plan.len(), before.len());
+    let mut state = RackState::default();
+    app.plc_rack_edit(Edit::Slots(plan), &mut state);
+    let after = list(&app);
+    assert_eq!(after[1].device, first);
+    assert_eq!(after[1].slot, Some(2));
+}
+
+#[test]
+fn a_start_on_another_cards_bytes_is_refused() {
+    let (app, list) = built();
+    let project = app.backend.document().expect("a project").project();
+    let inputs: Vec<&Module> = list.iter().filter(|m| m.start[0].is_some()).collect();
+    assert!(inputs.len() >= 2);
+    let taken = inputs[0].start[0].unwrap_or_default().to_string();
+    let texts = [taken, String::new()];
+    let problem = check_starts(project, inputs[1].device, &texts).unwrap_err();
+    assert!(problem.contains("overlap"), "{problem}");
+    let free = ["200".to_owned(), String::new()];
+    assert_eq!(
+        check_starts(project, inputs[1].device, &free).map(|s| s[0]),
+        Ok(Some(200))
+    );
+}

@@ -1,0 +1,30 @@
+@title PLC rack: see the project's cards, open one, rename a signal, move it
+@area PLC
+@sizes 1366x768 1920x1080
+fresh
+wait 10
+click_text "PLC"
+wait 15
+click_text "Mixing tank"
+wait 5
+click_text "Use Mixing tank"
+wait 15
+click_text "Create PLC cabinet"
+wait 40
+key ctrl+k
+wait 6
+text PLC workbench
+wait 8
+key Enter
+wait 20
+click_text "Design"
+wait 15
+expect "Click a module"
+shot rack
+click_text "Module -A2"
+wait 15
+shot card-open
+check_layout
+click_text "Move right"
+wait 15
+shot moved
