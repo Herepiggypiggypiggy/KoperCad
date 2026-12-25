@@ -3,7 +3,8 @@
 
 use novo_examples::analog::{
     AnalogCard, Barrier, BarrierLoop, Calibration, Entity, HART_MIN_OHM, HART_RESISTOR_OHM,
-    InjectLoop, Reading, Signal, counts,
+    InjectLoop, Limit, OnStop, OutputCard, Position, Reading, Setpoint, SetpointList,
+    SetpointRange, Signal, Valve, counts, valve_rows,
 };
 
 const SCALING: &str = include_str!("../../../../../assets/lessons/instr-scaling/lesson.toml");
@@ -106,4 +107,64 @@ fn hart_and_barrier_lesson_quotes_the_loop_figures() {
     says(HART, "12.8 V");
     says(HART, "341 Ω");
     says(HART, "Uo is 28 V");
+}
+
+const SETPOINTS: &str = include_str!("../../../../../assets/lessons/instr-setpoints/lesson.toml");
+const VALVE: &str = include_str!("../../../../../assets/lessons/instr-valve-fail/lesson.toml");
+
+#[test]
+fn setpoint_lesson_quotes_the_raw_value_reset_and_wire_break() {
+    let point = |limit, value| Setpoint {
+        tag: "B6".into(),
+        limit,
+        value,
+        hysteresis: 0.1,
+        delay_s: 0.0,
+        trip: false,
+    };
+    let list = SetpointList {
+        ranges: vec![SetpointRange {
+            tag: "B6".into(),
+            low: 0.0,
+            high: 10.0,
+            unit: "bar".into(),
+            signal: Signal::Current,
+            accuracy_pct: None,
+        }],
+        setpoints: vec![point(Limit::Low, 2.0), point(Limit::High, 7.5)],
+    };
+    let rows = list.rows().unwrap();
+    assert_eq!(rows[1].counts, 20736);
+    says(SETPOINTS, "20736");
+    assert!((rows[1].reset - 7.4).abs() < 1e-9);
+    says(SETPOINTS, "7.4 bar");
+    assert!(rows[1].checks.iter().any(|c| c.1.contains("broken wire")));
+    assert!(!rows[0].checks.iter().any(|c| c.1.contains("broken wire")));
+    says(SETPOINTS, "low alarm fires");
+}
+
+#[test]
+fn valve_lesson_quotes_the_split_range_and_the_fail_position() {
+    let valve = Valve {
+        tag: "A".into(),
+        signal: Signal::Current,
+        positioner_v: 8.0,
+        positioner_ohm: 10_000.0,
+        cable_m: 20.0,
+        mm2: 0.75,
+        fail: Position::Closed,
+        wanted: Position::Open,
+        on_stop: OnStop::Zero,
+        range: (0.0, 50.0),
+    };
+    let rows = valve_rows(&[valve], &OutputCard::default()).unwrap();
+    assert_eq!(rows[0].counts[1], 6912);
+    says(VALVE, "6912");
+    assert!(
+        rows[0]
+            .checks
+            .iter()
+            .any(|c| c.1.contains("goes closed, the process wants it open"))
+    );
+    says(VALVE, "It closes: the cooling stops");
 }

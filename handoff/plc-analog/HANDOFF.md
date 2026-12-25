@@ -35,7 +35,9 @@ Second slice on branch claude/analog-rtd-tc-qfi850: RTD (Pt100/Pt1000, 2/3/4-wir
 | 10 | 3783 | claude/analog-outputs-qfi850 | valve positioner output check |
 | 11 | 3790 | claude/analog-junction-qfi850 | junction box and multipair schedule |
 | 12 | 3800 | claude/analog-loopcheck-qfi850 | loop check sheets |
-| 13 | next | claude/analog-scenarios-qfi850 | scenarios 28676 to 28678 |
+| 13 | 3810 | claude/analog-scenarios-qfi850 | scenarios 28676 to 28678 |
+| 14 | 3892 | claude/analog-prefill-qfi850 | setpoint list and loop checks take the project's instrument list |
+| 15 | 3911 | claude/analog-lessons2-qfi850 | lessons on setpoints and valve fail positions |
 
 Each is based on the one above it; all but the first are drafts. Where each is found: PLC kit wizards (Ctrl+K), lessons
 under Learn > PLC analog and fieldbus. Code: `novo-examples/src/analog/`, app glue `novo-app/src/app/addons/content.rs`
@@ -43,3 +45,5 @@ under Learn > PLC analog and fieldbus. Code: `novo-examples/src/analog/`, app gl
 Traps: rebuild `qa/fixtures/addons/plc-kit-0.4.0.kcaddon` after any kit data change; a wizard table takes 12 columns
 at most and a unit 8 characters, or the card silently disappears; text fields are required unless `optional = true`.
 Not checked anywhere: HART, IO-Link and barrier figures that are marked estimated; no calibration or Ex standard is held.
+
+2026-12-25 03:15Z: main merged into 3602 (head 87d32701) and up the stack. Package order agreed with the PLC kit thread: 3602, then 3545, then 3560; tell that thread when 3602 is in main.

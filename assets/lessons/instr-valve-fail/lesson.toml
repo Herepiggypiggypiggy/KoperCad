@@ -1,0 +1,109 @@
+# Instrumentation, lesson 5: analog outputs.
+# Claims: crates/novo-app/src/app/lesson/claims_instruments_tests.rs
+format = 1
+id = "instr-valve-fail"
+version = 1
+status = "ready"
+title = "Where does the valve go?"
+title_nl = "Waar gaat de klep heen?"
+summary = "Follow a control valve through a broken wire and a stopped CPU, and read a split range."
+summary_nl = "Volg een regelklep bij een draadbreuk en een gestopte CPU, en lees een split range."
+track = "terminals"
+paths = [{ id = "plc-analog-fieldbus", order = 120 }]
+order = 75
+level = "advanced"
+minutes = 10
+topics = ["plc", "analog", "instrumentation", "alu-305"]
+needs = ["instr-setpoints"]
+project = "@example:plc-cabinet"
+page = "Analog inputs"
+drawing = false
+
+[[step]]
+id = "intro"
+title = "The output side"
+title_nl = "De uitgangskant"
+text = """
+An analog output drives a positioner with 4 to 20 mA. The valve has a spring: without a signal it goes to its fail position. Here it is a cooling water valve that must **open** when something fails.
+"""
+text_nl = """
+Een analoge uitgang stuurt een klepstandsteller met 4 tot 20 mA. De klep heeft een veer: zonder signaal gaat hij naar zijn faalstand. Hier is het een koelwaterklep die bij een storing **open** moet.
+"""
+point = { at = { device = "-B6" } }
+
+[[step]]
+id = "fail"
+title = "The valve was ordered fail-closed"
+title_nl = "De klep is als fail-closed besteld"
+text = """
+The valve on site closes without a signal. A wire breaks. What happens?
+"""
+text_nl = """
+De klep op de installatie sluit zonder signaal. Een draad breekt. Wat gebeurt er?
+"""
+how = ["Pick the answer."]
+how_nl = ["Kies het antwoord."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = ["It closes: the cooling stops", "It opens", "It holds its place", "The program moves it open"]
+options_nl = ["Hij sluit: de koeling stopt", "Hij gaat open", "Hij blijft staan", "Het programma stuurt hem open"]
+answer = 0
+why = "With a broken wire no program value reaches the positioner. The spring decides, and here it closes. Order a fail-open valve."
+why_nl = "Bij een draadbreuk bereikt geen programmawaarde de standsteller. De veer beslist, en die sluit hier. Bestel een fail-open klep."
+
+[[step]]
+id = "stop"
+title = "The CPU stops"
+title_nl = "De CPU stopt"
+text = """
+With a fail-open valve, the output can be set to give a substitute value on CPU stop. Which value keeps the cooling on, if 0 % is closed and 100 % is open?
+"""
+text_nl = """
+Bij een fail-open klep kun je voor CPU-stop een vervangwaarde instellen. Welke waarde houdt de koeling aan, als 0 % dicht en 100 % open is?
+"""
+how = ["Pick the answer."]
+how_nl = ["Kies het antwoord."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["0 %", "100 %", "Hold is always right", "It makes no difference"]
+options_nl = ["0 %", "100 %", "Vasthouden is altijd goed", "Het maakt niet uit"]
+answer = 1
+why = "A substitute of 100 % commands the valve open. A substitute of 0 % would close a healthy valve on purpose."
+why_nl = "Een vervangwaarde van 100 % stuurt de klep open. Een vervangwaarde van 0 % zou een gezonde klep juist dichtsturen."
+
+[[step]]
+id = "split"
+title = "Two valves on one output"
+title_nl = "Twee kleppen op één uitgang"
+text = """
+Valve A strokes over 0 to 50 % of the command and valve B over 50 to 100 %. The program writes 25 %. Where is valve A?
+"""
+text_nl = """
+Klep A slaat over 0 tot 50 % van het stuursignaal en klep B over 50 tot 100 %. Het programma schrijft 25 %. Waar staat klep A?
+"""
+how = ["Pick the answer."]
+how_nl = ["Kies het antwoord."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["25 % open", "50 % open", "Fully open", "Closed"]
+options_nl = ["25 % open", "50 % open", "Helemaal open", "Dicht"]
+answer = 1
+why = "25 % is half of A's part of the command, so A is half open. B has not started. The raw value written is 6912."
+why_nl = "25 % is de helft van het deel van A, dus A staat half open. B is nog niet begonnen. De geschreven ruwe waarde is 6912."
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can say where a valve goes with no signal and on CPU stop, and read a split range. The PLC kit's valve output check does this for every output, assuming a positioner without a signal goes to the fail position: check its data sheet.
+"""
+text_nl = """
+Je kunt zeggen waar een klep heen gaat zonder signaal en bij CPU-stop, en een split range lezen. De klepuitgangcontrole van de PLC-kit doet dit per uitgang, ervan uitgaande dat een standsteller zonder signaal naar de faalstand gaat: controleer dat in het gegevensblad.
+"""

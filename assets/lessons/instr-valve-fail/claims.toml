@@ -1,0 +1,4 @@
+# Tests that back the numbers this lesson quotes (docs/learning/PIPELINE.md).
+tests = [
+  "crates/novo-app/src/app/lesson/claims_instruments_tests.rs::valve_lesson_quotes_the_split_range_and_the_fail_position",
+]
