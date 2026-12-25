@@ -1119,3 +1119,14 @@ fn recency_does_not_change_what_a_word_runs_in_a_lesson() {
         assert_eq!(in_lesson(&used, query), in_lesson(&fresh, query), "{query}");
     }
 }
+
+#[test]
+fn a_two_word_phrase_in_a_label_beats_a_keyword_that_spells_it() {
+    // B7-171: "filter fan" listed the cooling advice, which has it as a
+    // keyword, above Add filter fan.
+    let (palette, keymap) = (Palette::default(), Keymap::workflow());
+    let rows = search(&palette, &keymap, "filter fan");
+    let add = position(&rows, "heat.add_filter_fan").expect("Add filter fan is listed");
+    let advice = position(&rows, "heat.cooling_advice").expect("the advice is listed");
+    assert!(add < advice, "{:?}", &rows[..3]);
+}
