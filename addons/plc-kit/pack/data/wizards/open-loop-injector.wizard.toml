@@ -11,6 +11,7 @@ help = "Opens a window where you set the current or voltage of a loop and see wh
 id = "tag"
 label = "Loop tag"
 kind = "text"
+optional = true
 param = "tag"
 section = "Loop"
 
@@ -63,6 +64,7 @@ default = 100
 id = "unit"
 label = "Unit"
 kind = "text"
+optional = true
 param = "unit"
 section = "Loop"
 
@@ -70,6 +72,7 @@ section = "Loop"
 id = "alarm_low"
 label = "Low alarm"
 kind = "text"
+optional = true
 param = "alarm_low"
 section = "Loop"
 
@@ -77,5 +80,6 @@ section = "Loop"
 id = "alarm_high"
 label = "High alarm"
 kind = "text"
+optional = true
 param = "alarm_high"
 section = "Loop"

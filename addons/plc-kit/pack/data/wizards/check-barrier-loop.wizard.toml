@@ -11,6 +11,7 @@ help = "A 2-wire transmitter behind a zener barrier: voltage left and the entity
 id = "tag"
 label = "Loop tag"
 kind = "text"
+optional = true
 param = "tag"
 section = "Barrier"
 
