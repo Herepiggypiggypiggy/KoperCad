@@ -2,7 +2,9 @@
 
 use super::*;
 use novo_core::DeviceId;
-use novo_symbols::page_shape::{Caption, PICTURE_KEY, PageShape, SHAPE_KEY, ShapeKind};
+use novo_symbols::page_shape::{
+    Caption, PICTURE_KEY, PageShape, SHAPE_KEY, ShapeKind, TEXT_COLOR_KEY, parse_color,
+};
 
 /// Which kind of text a label is, for rename and edit.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -363,6 +365,10 @@ impl PageScene {
             }
             _ => typed,
         };
+        let shown = match text.content {
+            TextContent::Literal { .. } => self.with_fields(project, shown),
+            _ => shown,
+        };
         let shape = page_shape(text);
         let Some(pos) = project
             .text_position(id)
@@ -375,6 +381,12 @@ impl PageScene {
             TextContent::DeviceTag => self.style.tag_color,
             TextContent::WireNumber | TextContent::Potential => self.style.wire.color,
             TextContent::Literal { .. } | TextContent::Property { .. } => self.style.symbol.color,
+        };
+        let color = match text.properties.get(TEXT_COLOR_KEY) {
+            Some(novo_core::Value::Text(own)) => {
+                parse_color(own).map_or(color, |[r, g, b]| crate::style::Color::rgb(r, g, b))
+            }
+            _ => color,
         };
         let mut item = Item::new(self.layers.texts);
         if let Some(shape) = shape {

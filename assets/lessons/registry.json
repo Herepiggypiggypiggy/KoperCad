@@ -46,6 +46,7 @@
     "draw.picture",
     "draw.shape",
     "draw.text",
+    "draw.text_settings",
     "draw.tidy",
     "draw.tidy_page",
     "edit.arrange",

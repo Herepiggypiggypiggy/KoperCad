@@ -191,6 +191,23 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         ),
         &["picture"],
     ),
+    verb(
+        cmd(
+            "draw.text_settings",
+            "Text settings...",
+            "Draw",
+            &[
+                "text size",
+                "font size",
+                "text colour",
+                "rotate text",
+                "align text",
+                "insert field",
+            ],
+            Needs::Page,
+        ),
+        &["text settings"],
+    ),
     with_arguments(
         verb(
             cmd(

@@ -488,6 +488,10 @@ impl PageScene {
         for host in hosts {
             dirty.extend(project.texts_of(host).into_iter().map(AnyId::Text));
         }
+        if frame_dirty {
+            // A text can print the page's title or number, like the title block.
+            dirty.extend(self.field_texts(project).into_iter().map(AnyId::Text));
+        }
         let rev = self.scene.revision();
         if frame_dirty {
             self.frame(project);

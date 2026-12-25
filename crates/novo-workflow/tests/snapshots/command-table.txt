@@ -98,6 +98,7 @@ CommandInfo { id: "wire.mode", label: "Wiring mode", group: "Draw", keywords: ["
 CommandInfo { id: "tool.cable", label: "Cable", group: "Draw", keywords: ["cable", "cores", "bundle"], verbs: [], arguments: [], needs: Page }
 CommandInfo { id: "draw.text", label: "Add text", group: "Draw", keywords: ["note", "annotation", "comment"], verbs: [], arguments: [], needs: Page }
 CommandInfo { id: "draw.picture", label: "Insert picture...", group: "Draw", keywords: ["photo", "logo", "image", "png", "jpeg", "jpg"], verbs: ["picture"], arguments: [], needs: Page }
+CommandInfo { id: "draw.text_settings", label: "Text settings...", group: "Draw", keywords: ["text size", "font size", "text colour", "rotate text", "align text", "insert field"], verbs: ["text settings"], arguments: [], needs: Page }
 CommandInfo { id: "draw.shape", label: "Draw frame or line", group: "Draw", keywords: ["rectangle", "box", "border", "arrow", "ellipse", "circle", "outline"], verbs: ["shape", "frame"], arguments: ["frame", "line", "arrow", "ellipse"], needs: Page }
 CommandInfo { id: "cable.rename", label: "Rename cable", group: "Draw", keywords: ["cable tag", "-W1"], verbs: ["rename cable"], arguments: [], needs: Project }
 CommandInfo { id: "cable.delete", label: "Delete cable", group: "Draw", keywords: ["remove cable", "cores"], verbs: [], arguments: [], needs: Project }
@@ -672,6 +673,7 @@ Aliases { command: "xref.link", verbs: ["koppel", "koppelen"], words: ["contact 
 Aliases { command: "draw.floor_plan", verbs: ["plattegrond", "installatietekening"], words: ["stopcontact", "lichtpunt", "schakelaar", "groep", "woning"] }
 Aliases { command: "draw.text", verbs: ["tekst"], words: ["tekst toevoegen", "notitie", "opmerking"] }
 Aliases { command: "draw.picture", verbs: ["afbeelding invoegen"], words: ["foto", "logo", "plaatje"] }
+Aliases { command: "draw.text_settings", verbs: ["tekstinstellingen"], words: ["tekstgrootte", "tekst draaien", "tekstkleur", "veld invoegen"] }
 Aliases { command: "draw.shape", verbs: ["kader", "kader tekenen"], words: ["lijn tekenen", "pijl", "rechthoek", "ellips"] }
 Aliases { command: "net.select", verbs: [], words: ["net selecteren", "heel net selecteren", "verbonden draden"] }
 Aliases { command: "net.trace", verbs: [], words: ["waar gaat dit heen", "apparaten aan dit net", "paginas van dit net"] }
