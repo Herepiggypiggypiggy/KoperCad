@@ -321,14 +321,14 @@ pub(crate) const ANCHOR_LABELS: &[(&str, &str)] = &[
     ("sizing.enclosures", "Enclosures button"),
     ("sizing.free_space", "Free space input"),
     ("sizing.inside_max", "Inside max input"),
+    ("standards.assumptions", "Assumptions block"),
     ("standards.calculations", "Calculations button"),
     ("standards.iec60204", "IEC 60204-1"),
     ("standards.inputs", "Electrical inputs button"),
-    ("standards.nfpa79", "NFPA 79"),
-    ("standards.assumptions", "Assumptions"),
+    ("standards.limit_reason", "Reason for the limit box"),
+    ("standards.limit_value", "New limit value box"),
     ("standards.limits", "Limits of the standard"),
-    ("standards.limit_value", "New value"),
-    ("standards.limit_reason", "Reason"),
+    ("standards.nfpa79", "NFPA 79"),
     ("standards.save_pdf", "Save report as PDF"),
     ("standards.ul508a", "UL 508A"),
     ("start.learn", "Learn"),
@@ -512,6 +512,9 @@ pub(crate) fn anchor_fallback(id: &str) -> Option<String> {
             Some("outline.toggle".to_owned())
         }
         "pages.form" => Some("outline.new".to_owned()),
+        // F8 to a problem in another workspace leaves the list; the pill
+        // brings it back.
+        "issues.list" => Some("issue.pill".to_owned()),
         "macros.window" => Some("cmd.macro.browser".to_owned()),
         "palette.field" => Some("palette.button".to_owned()),
         // Inside a window: not there until its tab is open and it is scrolled or unfolded to.
