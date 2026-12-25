@@ -284,6 +284,7 @@ CommandInfo { id: "sim.cogs", label: "Cogs: device behaviour", group: "View", ke
 CommandInfo { id: "sim.pit", label: "Pump pit: water level", group: "View", keywords: ["pump", "pump pit", "pit", "wet well", "water level", "tank level", "float switch", "inflow", "pump station", "starts per hour"], verbs: [], arguments: [], needs: Page }
 CommandInfo { id: "sim.booster", label: "Booster set: pressure", group: "View", keywords: ["booster", "pressure vessel", "membrane vessel", "pressure switch", "cut-in", "cut-out", "drinking water", "hydrophore"], verbs: [], arguments: [], needs: Page }
 CommandInfo { id: "sim.pump_curves", label: "Pump curves: energy", group: "View", keywords: ["pump curve", "duty point", "working point", "system curve", "head", "efficiency", "energy use", "frequency drive", "parallel pumps", "data sheet"], verbs: [], arguments: [], needs: Page }
+CommandInfo { id: "sim.alarms", label: "Alarms", group: "View", keywords: ["alarm list", "alarm log", "alarm lamp", "horn", "trip contact", "first alarm", "acknowledge", "event list"], verbs: [], arguments: [], needs: Page }
 CommandInfo { id: "sim.filter_plant", label: "Filter plant: backwash", group: "View", keywords: ["water treatment", "sand filter", "filter", "backwash", "pressure drop", "dosing", "uv", "turbidity", "rinse", "filter bed"], verbs: [], arguments: [], needs: Page }
 CommandInfo { id: "sim.air_unit", label: "Air unit: temperature", group: "View", keywords: ["air handling unit", "ventilation", "supply air", "damper", "fan", "frost", "filter", "heater", "thermostat", "ahu"], verbs: [], arguments: [], needs: Page }
 CommandInfo { id: "sim.faults", label: "Simulate fault scenarios", group: "View", keywords: ["short circuit", "fault", "trip", "breaker", "selectivity", "protection", "waveform", "timing", "overload"], verbs: [], arguments: [], needs: Project }
@@ -727,6 +728,7 @@ Aliases { command: "sim.factory", verbs: ["fabrieksbouwer"], words: ["fabriek", 
 Aliases { command: "sim.pit", verbs: ["pompput: waterniveau"], words: ["pompput", "waterniveau", "vlotter", "gemaal", "toeloop"] }
 Aliases { command: "sim.booster", verbs: ["drukverhoging: druk"], words: ["hydrofoor", "drukvat", "membraanvat", "drukschakelaar", "inschakeldruk", "uitschakeldruk", "drinkwater"] }
 Aliases { command: "sim.pump_curves", verbs: ["pompkrommen: energie"], words: ["pompkromme", "werkpunt", "leidingkromme", "opvoerhoogte", "rendement", "energieverbruik", "frequentieregelaar"] }
+Aliases { command: "sim.alarms", verbs: ["alarmen"], words: ["alarmlijst", "storingslijst", "storingslamp", "hoorn", "eerste storing", "kwiteren"] }
 Aliases { command: "sim.filter_plant", verbs: ["filterinstallatie: spoelen"], words: ["waterbehandeling", "zandfilter", "terugspoelen", "drukverschil", "dosering", "filterbed"] }
 Aliases { command: "sim.air_unit", verbs: ["luchtbehandeling: lucht en temperatuur"], words: ["luchtbehandeling", "ventilatie", "luchtklep", "vorst", "toevoerlucht"] }
 Aliases { command: "sim.cogs", verbs: ["cogs: apparaatgedrag"], words: ["cog", "apparaatmodel", "gedragsmodel", "veiligheidsrelais", "tijdrelais", "faseguard", "storingsuitgang"] }
