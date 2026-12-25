@@ -16,6 +16,7 @@ use crate::pumping::{
     Basis,
     duty::{Scheme, wet_well_volume_m3},
     hydraulics::{self, Fluid, System},
+    pit::{self, PitSpec},
     sizing::pick_motor,
 };
 
@@ -152,6 +153,41 @@ pub struct PumpStation {
     pub report: PumpStationReport,
 }
 
+/// Height between the start and the stop float of the pit the live view fills, m, and the distances
+/// of the other levels. Planning values: the sizing gives a volume, not a shape.
+const START_ABOVE_STOP_M: f64 = 1.0;
+const STOP_M: f64 = 0.5;
+
+/// Four decimals: the property is text a person can read.
+fn rounded(v: f64) -> f64 {
+    (v * 1e4).round() / 1e4
+}
+
+/// The pit the live view fills: the volume between start and stop is the sized one.
+fn pit_spec(input: &PumpStationInput, report: &PumpStationReport) -> PitSpec {
+    let s = &input.system;
+    let start_m = STOP_M + START_ABOVE_STOP_M;
+    PitSpec {
+        area_m2: rounded(report.wet_well_m3 / START_ABOVE_STOP_M),
+        height_m: start_m + 0.8,
+        inlet_m: 0.2,
+        dry_m: 0.3,
+        stop_m: STOP_M,
+        start_m,
+        high_m: start_m + 0.3,
+        pump_flow_m3h: rounded(report.flow_per_pump_m3h),
+        pump_head_m: rounded(report.head_m),
+        efficiency: input.efficiency,
+        static_head_m: s.static_head_m,
+        pipe_length_m: s.length_m,
+        pipe_diameter_mm: s.diameter_mm,
+        pipe_roughness_mm: s.roughness_mm,
+        pipe_minor_k: s.minor_k,
+        temp_c: s.temp_c,
+        seed_oil: s.fluid == Fluid::SeedOil,
+    }
+}
+
 /// Sizes the pumps and draws the station; refuses in plain words what it cannot draw.
 pub fn pump_station(input: &PumpStationInput) -> Result<PumpStation, LineupError> {
     let report = size(input)?;
@@ -212,7 +248,14 @@ pub fn pump_station(input: &PumpStationInput) -> Result<PumpStation, LineupError
             "direct-on-line"
         },
     );
-    let texts = lineup.generate_with(|s| draw(s, &lineup, input.scheme, input.control))?;
+    let texts = lineup.generate_with(|s| {
+        draw(s, &lineup, input.scheme, input.control)?;
+        if input.control == Control::Level {
+            let pit = pit_spec(input, &report);
+            s.properties.push((pit::PIT_KEY.into(), pit.to_toml()));
+        }
+        Ok(())
+    })?;
     Ok(PumpStation {
         lineup,
         texts,
@@ -540,6 +583,9 @@ fn draw(
         if code.starts_with('H') || code.starts_with('S') {
             d.text_props.push(("mounting_site", "door"));
         }
+        if control == Control::Level && code.starts_with('M') {
+            d.text_props.push((pit::PUMP_KEY, "pit"));
+        }
     }
     s.device_with(
         s.tag("A1"),
@@ -641,7 +687,17 @@ fn sensor_loop(
             "PRESSURE-SWITCH-G",
         ),
     };
-    s.device(tag, what, Part::Article(article.into()));
+    let float = match n {
+        1 => pit::Float::Dry,
+        2 => pit::Float::Start,
+        3 => pit::Float::Stop,
+        _ => pit::Float::High,
+    };
+    let props: &[(&str, &str)] = match control {
+        Control::Level => &[(pit::FLOAT_KEY, float.key())],
+        Control::Pressure { .. } => &[],
+    };
+    s.device_with(tag, what, Part::Article(article.into()), props);
     (format!("{a}:1"), format!("{b}:2"))
 }
 
