@@ -3,7 +3,10 @@
 //! come from [`novo_checks::power_quality`]; this file only draws.
 
 use eframe::egui;
-use novo_checks::power_quality::{FrontEnd, ct_burden, harmonics, neutral};
+use novo_checks::power_quality::{
+    FrontEnd, Resonance, ct_burden, detuned, harmonics, neutral, parallel_resonance,
+    transformer_fault_mva,
+};
 
 /// What the user types on the tab.
 #[derive(Debug, Clone, PartialEq)]
@@ -18,6 +21,10 @@ pub(in crate::app) struct PowerQualityForm {
     pub ct_section_mm2: f64,
     pub ct_instruments_va: f64,
     pub ct_rated_va: f64,
+    pub transformer_kva: f64,
+    pub uk_pct: f64,
+    pub bank_kvar: f64,
+    pub reactor_pct: f64,
 }
 
 impl Default for PowerQualityForm {
@@ -33,6 +40,10 @@ impl Default for PowerQualityForm {
             ct_section_mm2: 2.5,
             ct_instruments_va: 1.0,
             ct_rated_va: 5.0,
+            transformer_kva: 630.0,
+            uk_pct: 6.0,
+            bank_kvar: 100.0,
+            reactor_pct: 0.0,
         }
     }
 }
@@ -106,6 +117,68 @@ fn current_transformer(ui: &mut egui::Ui, form: &mut PowerQualityForm, text: &mu
         }
     }
     ui.weak("Copper at 40 °C, lead reactance left out. Never open the secondary of a current transformer while current flows (NEN 1010 557.5: no breaking device in it).");
+}
+
+fn where_it_is(r: Resonance) -> String {
+    let near = r.near.map_or_else(
+        || "clear of harmonics 5, 7, 11 and 13".to_owned(),
+        |n| format!("near harmonic {n}"),
+    );
+    format!("order {:.1} ({:.0} Hz), {near}", r.order, r.hz)
+}
+
+fn capacitor_bank(ui: &mut egui::Ui, form: &mut PowerQualityForm, text: &mut String) {
+    ui.heading("Capacitor bank resonance");
+    egui::Grid::new("pq_bank").num_columns(2).show(ui, |ui| {
+        number_row(ui, "Transformer", &mut form.transformer_kva, " kVA");
+        number_row(ui, "Short-circuit voltage uk", &mut form.uk_pct, " %");
+        number_row(ui, "Capacitor bank", &mut form.bank_kvar, " kvar");
+        number_row(
+            ui,
+            "Series reactor (0 for none)",
+            &mut form.reactor_pct,
+            " %",
+        );
+    });
+    let mut lines = Vec::new();
+    if form.reactor_pct > 0.0 {
+        if let Some(d) = detuned(form.reactor_pct, 50.0) {
+            lines.push(format!(
+                "Reactor and capacitor tune to {}",
+                where_it_is(d.tuned)
+            ));
+            lines.push(format!(
+                "The capacitor sees {:.1} % of the mains voltage: rate it for that",
+                d.capacitor_voltage_pct
+            ));
+        }
+    } else if let Some(r) = transformer_fault_mva(form.transformer_kva, form.uk_pct)
+        .and_then(|s| parallel_resonance(s, form.bank_kvar, 50.0))
+    {
+        lines.push(format!("Bank and supply resonate at {}", where_it_is(r)));
+        if r.near.is_some() {
+            lines.push(
+                "A detuned bank (series reactor) or another bank size moves it away".to_owned(),
+            );
+        }
+    }
+    if lines.is_empty() {
+        ui.weak("Enter a transformer and a bank to see the figures.");
+    }
+    for line in &lines {
+        ui.label(line);
+    }
+    if !lines.is_empty() {
+        text.push_str(&format!(
+            "Capacitor bank {} kvar on {} kVA, uk {} %, reactor {} %\n{}\n",
+            form.bank_kvar,
+            form.transformer_kva,
+            form.uk_pct,
+            form.reactor_pct,
+            lines.join("\n")
+        ));
+    }
+    ui.weak("An estimate at 50 Hz: only the transformer limits the fault power, cables and the grid are left out, and \"near\" means within 10 % of the order.");
 }
 
 fn amps(ui: &mut egui::Ui, label: &str, value: &mut f64) {
@@ -202,6 +275,8 @@ pub(in crate::app) fn tab(
     ui.weak("NEN 1010 (IEC 60364-5-52) table 52.E.1: four- and five-core cables, balanced load.");
     ui.separator();
     current_transformer(ui, form, &mut text);
+    ui.separator();
+    capacitor_bank(ui, form, &mut text);
     if ui.button("Copy as text").clicked() {
         *copy = Some(text);
     }

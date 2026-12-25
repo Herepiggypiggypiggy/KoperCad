@@ -164,6 +164,69 @@ pub fn ct_burden(
     })
 }
 
+/// Harmonic orders a capacitor bank must not resonate near: the large ones
+/// of six-pulse rectifiers.
+pub const RESONANCE_ORDERS: [u32; 4] = [5, 7, 11, 13];
+/// How close to an order counts as near, as a share of the order. A planning
+/// margin, not a standard's figure.
+pub const RESONANCE_MARGIN: f64 = 0.10;
+
+/// Where a power factor correction bank resonates.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Resonance {
+    /// The order: a multiple of the mains frequency.
+    pub order: f64,
+    pub hz: f64,
+    /// The large harmonic it is near, if any.
+    pub near: Option<u32>,
+}
+
+fn resonance_at(order: f64, mains_hz: f64) -> Resonance {
+    Resonance {
+        order,
+        hz: order * mains_hz,
+        near: RESONANCE_ORDERS
+            .into_iter()
+            .find(|&n| (order - f64::from(n)).abs() <= RESONANCE_MARGIN * f64::from(n)),
+    }
+}
+
+/// The short-circuit power at the bus behind a transformer, MVA, from its
+/// rating and short-circuit voltage; the network above it is left out, which
+/// puts the figure on the high side.
+pub fn transformer_fault_mva(kva: f64, uk_percent: f64) -> Option<f64> {
+    (kva.is_finite() && kva > 0.0 && uk_percent.is_finite() && uk_percent > 0.0)
+        .then(|| kva / 1000.0 / (uk_percent / 100.0))
+}
+
+/// The parallel resonance of a capacitor bank of `bank_kvar` with a supply of
+/// `fault_mva` short-circuit power: order = sqrt(Ssc / Qc).
+pub fn parallel_resonance(fault_mva: f64, bank_kvar: f64, mains_hz: f64) -> Option<Resonance> {
+    let positive = |v: f64| v.is_finite() && v > 0.0;
+    (positive(fault_mva) && positive(bank_kvar) && positive(mains_hz))
+        .then(|| resonance_at((fault_mva * 1000.0 / bank_kvar).sqrt(), mains_hz))
+}
+
+/// A bank with a series reactor of `reactor_pct` of the capacitor's reactance.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Detuned {
+    /// Series resonance of reactor and capacitor: order = 1 / sqrt(p).
+    pub tuned: Resonance,
+    /// The capacitor sees more than the mains voltage: U / (1 - p).
+    pub capacitor_voltage_pct: f64,
+}
+
+pub fn detuned(reactor_pct: f64, mains_hz: f64) -> Option<Detuned> {
+    if !(reactor_pct.is_finite() && reactor_pct > 0.0 && reactor_pct < 50.0) || mains_hz <= 0.0 {
+        return None;
+    }
+    let p = reactor_pct / 100.0;
+    Some(Detuned {
+        tuned: resonance_at(1.0 / p.sqrt(), mains_hz),
+        capacitor_voltage_pct: 100.0 / (1.0 - p),
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -218,5 +281,30 @@ mod tests {
                 .is_none()
         );
         assert!(ct_burden(5.0, 20.0, 0.0, 1.0, 5.0).is_none());
+    }
+
+    /// 630 kVA with uk 6 % is 10.5 MVA; with 420 kvar the bank resonates on
+    /// the fifth harmonic, with 100 kvar near the eleventh.
+    #[test]
+    fn a_bank_resonates_where_the_square_root_says() {
+        let ssc = transformer_fault_mva(630.0, 6.0).unwrap();
+        assert!((ssc - 10.5).abs() < 1e-9);
+        let bad = parallel_resonance(ssc, 420.0, 50.0).unwrap();
+        assert!((bad.order - 5.0).abs() < 1e-9 && bad.near == Some(5));
+        assert!((bad.hz - 250.0).abs() < 1e-9);
+        let fine = parallel_resonance(ssc, 100.0, 50.0).unwrap();
+        assert!((fine.order - 10.247).abs() < 0.001, "{}", fine.order);
+        assert_eq!(fine.near, Some(11));
+        assert!(parallel_resonance(ssc, 0.0, 50.0).is_none());
+    }
+
+    /// The usual 7 % reactor tunes to 189 Hz, under the fifth harmonic.
+    #[test]
+    fn a_seven_percent_reactor_tunes_below_the_fifth() {
+        let d = detuned(7.0, 50.0).unwrap();
+        assert!((d.tuned.hz - 188.98).abs() < 0.05, "{}", d.tuned.hz);
+        assert_eq!(d.tuned.near, None);
+        assert!((d.capacitor_voltage_pct - 107.53).abs() < 0.01);
+        assert!(detuned(0.0, 50.0).is_none());
     }
 }
