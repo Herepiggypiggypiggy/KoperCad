@@ -455,3 +455,29 @@ fn f8_goes_from_the_most_serious_problem_on_to_the_drawing() {
     assert_eq!(lv.d.app.workspace(), Workspace::Schematic, "{}", lv.last());
     assert!(!lv.last().starts_with("The door of +CAB"));
 }
+
+/// PC2-48: setting control on the L- wire beside it used to tick the step, which asks for wire 33.
+#[test]
+fn only_the_asked_wire_ticks_set_a_class_by_hand() {
+    let mut lv = Lv::start("emc-net-classes");
+    skip_to(&mut lv, "set-class");
+    let ctx = lv.d.ctx.clone();
+    if !lv.d.app.wb.emc_sch.on {
+        lv.d.app.run_command(&ctx, "view.emc_nets", None);
+    }
+    lv.frames(3);
+    let click = serde_json::from_str(r#"{"ui_click": "emc.nets.set_control"}"#).unwrap();
+    for (wire, ticks) in [("-G1:L-~-A1:M", false), ("-G1:L+~-A1:L+", true)] {
+        let select =
+            serde_json::from_value(serde_json::json!({"select": wire, "pick": true})).unwrap();
+        lv.d.replay_op(&select).unwrap();
+        lv.frames(2);
+        lv.d.replay_op(&click).unwrap();
+        lv.frames(3);
+        if ticks {
+            lv.ticked("set-class");
+        } else {
+            lv.not_yet("set-class");
+        }
+    }
+}
