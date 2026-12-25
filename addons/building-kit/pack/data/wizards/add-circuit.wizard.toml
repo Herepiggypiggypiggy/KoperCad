@@ -27,6 +27,8 @@ columns = [
     { value = "cooking", label = "Oven or hob" },
     { value = "heatpump", label = "Heat pump" },
     { value = "charger", label = "Vehicle charger" },
+    { value = "pv", label = "Solar inverter (feed-in)" },
+    { value = "battery", label = "Battery inverter" },
     { value = "other", label = "Other load" },
   ] },
   { id = "power_w", label = "Load", kind = "number", unit = "W", min = 1, max = 50000, default = 2300 },

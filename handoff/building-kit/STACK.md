@@ -5,6 +5,7 @@
 3. Draft, branch claude/building-kit-documents (stacked on 2): board documents (Excel: circuit schedule, schedule per room, group devices, user card). `novo_reports::board_docs`, `generate.board_documents`, app `addons/board_documents.rs`, scenario 61805/b.
 4. Draft, branch claude/building-kit-charging (stacked on 3): charging points with static load balancing. `board::charging::plan_charging`, `generate.board_charging_points`, shared in-place add in the app (`add_circuits_in_place`), scenario 61806/b (shows the refusal on the default 35 A board). Note: the kit gate does not catch a wizard field with an unknown key (integer on a field): the template silently vanished; check the palette entry in a scenario.
 5. Draft, branch claude/building-kit-inspection (stacked on 4): inspection report with measured values. `board::inspection` (inspect, report, encode/decode), `generate.board_inspection`, app `run_board_inspection`, scenario 61807/b. Loop impedance is compared with the program's calculated Zs; insulation and trip values are judged only against limits the user enters (standards not held).
+6. Draft, branch claude/building-kit-solar (stacked on 5): circuit kinds `pv` and `battery` (generation flag in rules::Class, not counted as demand, notes say feed-in and RCD type are not held). Wizards offer them.
 
 ## Remaining list (night plan), one PR each, stacked
 - Redraw that keeps the user's positions (level 3; `board.drawing_fingerprint` is kept for it).

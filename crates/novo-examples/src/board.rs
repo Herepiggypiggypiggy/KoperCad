@@ -346,6 +346,17 @@ pub fn plan(rows: &[CircuitRow], input: &BoardInput) -> Result<Plan, BoardError>
             ));
         }
     }
+    let feed_in_w: f64 = circuits
+        .iter()
+        .filter(|c| rules::is_generation(c))
+        .map(|c| c.power_w)
+        .sum();
+    if feed_in_w > 0.0 {
+        notes.push(format!(
+            "The inverters can feed in up to {:.1} kW. Their current is not counted as demand. Whether the network accepts that feed-in, and the voltage rise it causes, depend on the network operator's rules, which the program does not hold (estimate).",
+            feed_in_w / 1000.0
+        ));
+    }
     if input.short_circuit_ka > PLANNING_ICU_KA {
         notes.push(format!(
             "The prospective short-circuit current of {:.1} kA is above the {PLANNING_ICU_KA:.0} kA planning rating of the breakers: choose devices with a higher rating or check the back-up protection with maker data (NEN 1010 434.5.1).",

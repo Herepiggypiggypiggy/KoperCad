@@ -1174,6 +1174,30 @@ fn the_inspection_report_compares_with_the_calculation_and_keeps_the_values() {
 }
 
 #[test]
+fn a_solar_inverter_row_is_added_in_place_and_says_what_it_does_not_know() {
+    let (mut d, _dir) = drive_with_building_kit();
+    let mut params = house_params();
+    params.insert("main_a".to_owned(), json!(63));
+    d.app
+        .run_generator("generate.board_from_room_list", &params, "Board wizard");
+    d.frame();
+    let mut added = std::collections::BTreeMap::new();
+    added.insert(
+        "added".to_owned(),
+        json!([room("Solar inverter", "pv", 3000.0, 1)]),
+    );
+    d.app
+        .run_generator("generate.board_add_circuit", &added, "Add circuit");
+    d.frame();
+    assert_eq!(d.app.backend.document().unwrap().undo_depth(), 1);
+    let said: Vec<String> = d.app.messages().iter().map(|m| m.text.clone()).collect();
+    assert!(
+        said.iter().any(|t| t.contains("Solar inverter")),
+        "{said:?}"
+    );
+}
+
+#[test]
 fn a_list_the_planner_cannot_draw_is_refused_and_creates_nothing() {
     let (mut d, _dir) = drive_with_building_kit();
     let before = d.app.messages().len();

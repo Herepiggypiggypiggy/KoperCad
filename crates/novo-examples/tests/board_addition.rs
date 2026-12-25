@@ -171,3 +171,33 @@ fn charging_points_share_what_the_main_fuse_leaves() {
     let err = plan_charging(&rows, &input, 2, 11.0, 15.0).unwrap_err();
     assert!(err.0.contains("leaves") && err.0.contains("below"), "{err}");
 }
+
+#[test]
+fn a_solar_inverter_and_a_battery_are_added_without_raising_the_demand() {
+    let (mut input, rows) = presets::house_ev();
+    input.main_a = 80.0;
+    let mut doc = drawn(&rows, &input);
+    let before = plan(&rows, &input).unwrap();
+    let added = [
+        row("Solar inverter", "pv", 5000.0, 1, 18.0),
+        row("Battery inverter", "battery", 3000.0, 1, 8.0),
+    ];
+    let add = plan_addition(&rows, &input, &added, &[], 0).unwrap();
+    assert!(add.main_ok);
+    assert!(
+        (add.plan.demand_a - before.demand_a).abs() < 1e-9,
+        "a feed-in is no demand: {} against {}",
+        add.plan.demand_a,
+        before.demand_a
+    );
+    assert!(
+        add.notes
+            .iter()
+            .any(|n| n.contains("inverter's AC power") && n.contains("not hold")),
+        "{:?}",
+        add.notes
+    );
+    let spec = spec_addition(&add.plan, add.first_new, next_page_number(doc.project())).unwrap();
+    novo_examples::build::append_spec(&mut doc, &spec).unwrap();
+    assert_eq!(doc.undo_depth(), 1);
+}
