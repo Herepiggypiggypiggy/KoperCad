@@ -90,6 +90,7 @@ pub(crate) struct Workbench {
     pub(super) terminal_config: super::terminal_configurator::TerminalConfigUi,
     pub(super) device_table: Option<super::device_table::DeviceTable>,
     pub(super) parts_compare: Option<super::parts_compare::PartsCompare>,
+    pub(super) parts_alternatives: Option<super::parts_alternatives::PartsAlternatives>,
     pub(super) drawer: Option<Drawer>,
     /// The cable whose cores the Cables tab shows.
     pub(super) drawer_cable: Option<novo_core::CableId>,
@@ -197,6 +198,7 @@ impl Default for Workbench {
             terminal_config: Default::default(),
             device_table: None,
             parts_compare: None,
+            parts_alternatives: None,
             drawer: None,
             drawer_cable: None,
             terminal_edit: Default::default(),

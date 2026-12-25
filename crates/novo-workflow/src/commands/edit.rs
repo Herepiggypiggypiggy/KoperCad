@@ -161,7 +161,20 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         "parts.compare",
         "Compare parts",
         "Edit",
-        &["side by side", "differences", "alternative", "which part"],
+        &["side by side", "differences", "which part"],
+        Needs::Project,
+    ),
+    cmd(
+        "parts.alternatives",
+        "Alternatives for a part",
+        "Edit",
+        &[
+            "alternative",
+            "replacement",
+            "successor",
+            "out of stock",
+            "discontinued",
+        ],
         Needs::Project,
     ),
     verb(

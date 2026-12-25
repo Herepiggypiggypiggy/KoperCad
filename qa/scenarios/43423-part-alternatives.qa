@@ -1,0 +1,19 @@
+@title Alternatives for a part: choose one and see what can stand in and what differs
+@area Parts
+key ctrl+n
+wait 12
+key ctrl+k
+wait 4
+text "alternatives for a part"
+wait 6
+key Enter
+wait 12
+shot 01-empty
+text "3RU2116-1JB0"
+wait 12
+click_text "Choose Siemens" Button
+wait 12
+shot 02-stand-ins
+expect "States the same values"
+expect "LRD14"
+check_layout

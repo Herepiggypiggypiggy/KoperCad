@@ -564,6 +564,11 @@ pub const TABLE: &[Presentation] = &[
     ),
     row("parts.table", p(icons::TABLE), "Device table"),
     row("parts.compare", p(icons::TABLE), "Compare parts"),
+    row(
+        "parts.alternatives",
+        p(icons::TABLE),
+        "Alternatives for a part",
+    ),
     row("edit.renumber", p(icons::LIST_NUMBERS), "Renumber devices"),
     row("plc.renumber_io", d(&drawn::PLC), "Renumber I/O"),
     row("xref.link", d(&drawn::XREF), "Link cross reference"),

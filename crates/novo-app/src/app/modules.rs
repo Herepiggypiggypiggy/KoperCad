@@ -92,6 +92,7 @@ mod panel_windows_tests;
 mod part_number;
 mod part_picker;
 mod parts;
+mod parts_alternatives;
 mod parts_compare;
 mod pdf;
 #[cfg(test)]

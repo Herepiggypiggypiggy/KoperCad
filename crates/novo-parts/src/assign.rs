@@ -138,6 +138,46 @@ pub fn assign_part(
     })
 }
 
+/// The devices whose part list holds the part with this key.
+pub fn devices_using(project: &Project, key: &PartKey) -> Vec<DeviceId> {
+    let Some(id) = find_project_part(project, key) else {
+        return Vec::new();
+    };
+    project
+        .devices()
+        .filter(|d| d.parts.contains(&id))
+        .map(|d| d.id)
+        .collect()
+}
+
+/// Puts `part` where the part with `old` is on every device that has it, as one undo step. The
+/// devices keep their other parts. `None` when no device has `old`.
+pub fn swap_part(project: &Project, old: &PartKey, part: &CatalogPart) -> Option<Command> {
+    let old_id = find_project_part(project, old)?;
+    let mut commands = Vec::new();
+    let new_id = PartAllocator::new(project).part_id(part, &mut commands);
+    if new_id == old_id {
+        return None;
+    }
+    let mut changed = 0;
+    for device in project.devices().filter(|d| d.parts.contains(&old_id)) {
+        let mut next = device.clone();
+        for id in &mut next.parts {
+            if *id == old_id {
+                *id = new_id;
+            }
+        }
+        commands.push(Command::Replace {
+            record: Record::Device(next),
+        });
+        changed += 1;
+    }
+    (changed > 0).then(|| Command::Batch {
+        label: format!("Replace a part on {}", count(changed, "device")),
+        commands,
+    })
+}
+
 /// Whether a catalog part is a terminal block: letter code `X` and
 /// connection points (`connections` in its technical data). End covers,
 /// end brackets, markers and other strip accessories are coded `X` too but

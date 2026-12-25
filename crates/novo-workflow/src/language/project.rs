@@ -319,7 +319,18 @@ pub(super) const ENTRIES: &[Aliases] = &[
     nl(
         "parts.compare",
         &["onderdelen vergelijken"],
-        &["naast elkaar", "verschillen", "alternatief"],
+        &["naast elkaar", "verschillen"],
+    ),
+    nl(
+        "parts.alternatives",
+        &["alternatief artikel zoeken", "alternatieven"],
+        &[
+            "vervanger",
+            "opvolger",
+            "niet leverbaar",
+            "uit voorraad",
+            "vervallen",
+        ],
     ),
     nl(
         "parts.table",
