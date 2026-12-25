@@ -109,6 +109,13 @@ fn tandem_pages_keep_symbols_apart_and_names_inside_the_frame() {
         }
     }
     assert!(stacked.is_empty(), "{stacked:#?}");
+    // Terminals wired only from the pendant above are turned over, so no wire loops under them.
+    assert!(
+        elements
+            .iter()
+            .any(|e| e.get("flip").and_then(toml::Value::as_bool) == Some(true)),
+        "no terminal is turned over"
+    );
     let edge = profile.frame.origin_mm
         + f64::from(profile.frame.ruler_columns) * profile.frame.column_width_mm;
     for e in elements {

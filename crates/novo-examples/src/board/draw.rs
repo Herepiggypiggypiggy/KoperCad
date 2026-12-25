@@ -90,6 +90,7 @@ impl Sheet {
             name: name.into(),
             symbol: if pe { "terminal_pe" } else { "terminal" }.into(),
             at: [q(at.0), q(at.1)],
+            flip: false,
         });
         id
     }

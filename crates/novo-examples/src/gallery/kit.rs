@@ -138,13 +138,24 @@ impl<'a, 't> Kit<'a, 't> {
     }
 
     fn place_with(&mut self, key: &str, at: (f64, f64), options: &PlaceOptions) -> SymbolId {
+        self.place_rotated(key, at, false, options)
+    }
+
+    /// As `place_with`, turned upside down when `flip`.
+    fn place_rotated(
+        &mut self,
+        key: &str,
+        at: (f64, f64),
+        flip: bool,
+        options: &PlaceOptions,
+    ) -> SymbolId {
         let symbol = self
             .catalog
             .get(key)
             .unwrap_or_else(|| panic!("{key} is not in the symbol library"));
         let placement = Placement {
             origin: Point::new(at.0, at.1),
-            rotation: Rotation::R0,
+            rotation: if flip { Rotation::R180 } else { Rotation::R0 },
             mirrored: false,
         };
         place(self.tx, self.page, symbol, placement, options)
@@ -215,9 +226,21 @@ impl<'a, 't> Kit<'a, 't> {
     /// A terminal of `strip` named `name`. `key` is the terminal symbol
     /// (`iec/terminals/terminal`, `terminal_pe`, `terminal_n`).
     pub fn term(&mut self, strip: DeviceId, name: &str, key: &str, at: (f64, f64)) -> SymbolId {
+        self.term_turned(strip, name, key, at, false)
+    }
+
+    /// As `term`, turned upside down when `flip`, so the second pin is on top.
+    pub fn term_turned(
+        &mut self,
+        strip: DeviceId,
+        name: &str,
+        key: &str,
+        at: (f64, f64),
+        flip: bool,
+    ) -> SymbolId {
         let mut options = PlaceOptions::new();
         options.strip = Some(strip);
-        let symbol = self.place_with(key, at, &options);
+        let symbol = self.place_rotated(key, at, flip, &options);
         let terminals = match self.tx.project().get::<SymbolInstance>(symbol) {
             Some(SymbolInstance {
                 role: SymbolRole::Terminal { terminals },

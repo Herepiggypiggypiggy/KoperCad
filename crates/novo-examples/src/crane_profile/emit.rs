@@ -545,6 +545,9 @@ struct PageState {
     asked: BTreeMap<(String, String), usize>,
     /// Terminal elements: id -> (strip, name, x, y).
     term_elems: BTreeMap<String, (String, String, f64, f64)>,
+    /// Terminals wired on their first pin (the upper one) and on their second.
+    term_pin1: BTreeSet<String>,
+    term_pin2: BTreeSet<String>,
     /// Where the pins wired to each drawn terminal stand, and the terminals that also go to a rail
     /// or interruption point (their places are settled while the wires are written).
     term_partners: BTreeMap<String, Vec<f64>>,
@@ -704,6 +707,11 @@ fn ends(
                                 ),
                             );
                         }
+                        if field.is_empty() {
+                            st.term_pin1.insert(id.clone());
+                        } else {
+                            st.term_pin2.insert(id.clone());
+                        }
                         return End::Pin {
                             id,
                             pin: if field.is_empty() { "1" } else { "2" }.to_owned(),
@@ -794,6 +802,11 @@ fn ends(
                             y_of(&d.guide, profile).max(y_of("", profile) + 8.0) + row_y,
                         ),
                     );
+                }
+                if field {
+                    st.term_pin2.insert(id.clone());
+                } else {
+                    st.term_pin1.insert(id.clone());
                 }
                 return End::Pin {
                     id,
@@ -1627,8 +1640,13 @@ pub fn emit(
             .iter()
             .filter(|r| !(below.contains_key(**r) && !not_below.contains(**r)))
             .count();
-        let ip_column =
-            ips.len() >= 3 && top_rails <= 2 && ips.iter().all(|n| !st.ip_under.contains_key(*n));
+        let ip_column = ips.len() >= 3
+            && top_rails <= 2
+            && ips.iter().all(|n| !st.ip_under.contains_key(*n))
+            // Not where the column would cover a device.
+            && !st.device_x.values().any(|x| {
+                (x - (profile.frame.origin_mm + IP_COLUMN_MM)).abs() < 12.0
+            });
         let ip_name = |n: &String| {
             ipnames
                 .get(&(page.number, n.clone()))
@@ -1678,9 +1696,14 @@ pub fn emit(
             );
             *strip_blocks.entry(tag.clone()).or_insert(0usize) += 1;
             term_keys.insert(id.clone(), format!("{tag}:{name}"));
+            // Wired only from the devices above, on the second pin: turned over, so that pin
+            // is on top and the wire does not loop under the strip.
+            let flip = st.term_pin2.contains(id)
+                && !st.term_pin1.contains(id)
+                && !st.term_fed.contains(id);
             let _ = writeln!(
                 drawing,
-                "[[element]]\nkind = \"terminal\"\npage = {}\nid = {}\nstrip = {}\nname = {}\nsymbol = \"terminal\"\nat = [{:?}, {:?}]\n",
+                "[[element]]\nkind = \"terminal\"\npage = {}\nid = {}\nstrip = {}\nname = {}\nsymbol = \"terminal\"\nat = [{:?}, {:?}]\nflip = {flip}\n",
                 q(&pg),
                 q(id),
                 q(&tag),

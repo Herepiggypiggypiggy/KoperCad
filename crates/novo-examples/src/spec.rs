@@ -342,6 +342,9 @@ pub enum Element {
         #[serde(default = "default_terminal")]
         symbol: String,
         at: [f64; 2],
+        /// Turned over: the second pin is on top.
+        #[serde(default)]
+        flip: bool,
     },
     Junction {
         page: String,

@@ -444,12 +444,14 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
                     name,
                     symbol,
                     at,
+                    flip,
                     ..
-                } => Ref::Symbol(kit.term(
+                } => Ref::Symbol(kit.term_turned(
                     strips[strip.as_str()],
                     name,
                     &format!("iec/terminals/{symbol}"),
                     (at[0], at[1]),
+                    *flip,
                 )),
                 Element::Text { .. } => unreachable!("a text is drawn above"),
                 Element::Junction { at, .. } => Ref::Junction(kit.junction((at[0], at[1]))),

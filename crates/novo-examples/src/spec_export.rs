@@ -263,6 +263,7 @@ pub fn export(project: &Project, id: &str) -> Exported {
                             .unwrap_or("terminal")
                             .to_owned(),
                         at: [o.x, o.y],
+                        flip: false,
                     });
                 }
                 SymbolRole::Interruption { name } => {
