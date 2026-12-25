@@ -11,6 +11,7 @@ help = "Gives the expected output at 0, 25, 50, 75 and 100 % and judges what you
 id = "tag"
 label = "Instrument tag"
 kind = "text"
+optional = true
 param = "tag"
 section = "Instrument"
 
@@ -51,6 +52,7 @@ default = 100
 id = "unit"
 label = "Unit"
 kind = "text"
+optional = true
 param = "unit"
 section = "Instrument"
 
