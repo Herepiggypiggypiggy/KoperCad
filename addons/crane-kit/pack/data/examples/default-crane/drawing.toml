@@ -10,16 +10,16 @@ kind = "symbol"
 page = "1"
 id = "p1_Qs"
 symbol = "iec/switches/main_switch_3p"
-at = [60.0, 68.0]
-tag = "=WSUP+A1P1-Q01b"
+at = [132.0, 68.0]
+tag = "=WSUP+A1P1-Q01d"
 
 [[element]]
 kind = "symbol"
 page = "1"
 id = "p1_Qm"
 symbol = "iec/protection/mcb_3p"
-at = [60.0, 104.0]
-tag = "=WSUP+A1P1-Q01b2"
+at = [132.0, 104.0]
+tag = "=WSUP+A1P1-Q01d2"
 
 [[element]]
 kind = "symbol"
@@ -33,16 +33,16 @@ tag = "=WSUP+A1P1-X01g"
 kind = "symbol"
 page = "1"
 id = "p1_Ef"
-symbol = "iec/modules/module_box_4"
-at = [24.0, 200.0]
-tag = "=WSUP+A1P1-X01a"
+symbol = "iec/modules/socket_box_4"
+at = [60.0, 218.0]
+tag = "=WSUP+A1P1-X01b2"
 
 [[element]]
 kind = "feed"
 page = "1"
 id = "p1_rail_MA1_dn"
 potential = "MA1"
-at = [62.0, 128.0]
+at = [134.0, 128.0]
 pe = false
 down = true
 
@@ -51,7 +51,7 @@ kind = "feed"
 page = "1"
 id = "p1_rail_MA2_dn"
 potential = "MA2"
-at = [70.0, 138.0]
+at = [142.0, 138.0]
 pe = false
 down = true
 
@@ -60,7 +60,7 @@ kind = "feed"
 page = "1"
 id = "p1_rail_MA3_dn"
 potential = "MA3"
-at = [78.0, 128.0]
+at = [150.0, 128.0]
 pe = false
 down = true
 
@@ -79,7 +79,7 @@ id = "p1_Xin_T1_1"
 strip = "=CRN+A1-T1"
 name = "1"
 symbol = "terminal"
-at = [60.0, 40.0]
+at = [60.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -88,7 +88,7 @@ id = "p1_Xin_T1_2"
 strip = "=CRN+A1-T1"
 name = "2"
 symbol = "terminal"
-at = [68.0, 40.0]
+at = [68.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -97,7 +97,7 @@ id = "p1_Xin_T1_3"
 strip = "=CRN+A1-T1"
 name = "3"
 symbol = "terminal"
-at = [76.0, 40.0]
+at = [76.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -106,7 +106,7 @@ id = "p1_Xin_T1_4"
 strip = "=CRN+A1-T1"
 name = "4"
 symbol = "terminal"
-at = [84.0, 40.0]
+at = [84.0, 176.0]
 
 [[element]]
 kind = "text"

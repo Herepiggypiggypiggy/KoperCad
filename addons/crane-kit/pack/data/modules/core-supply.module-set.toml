@@ -75,14 +75,14 @@ location = "+A{crane}P1"
 kind = "circuit"
 explain = "The supply cable ends on the incoming terminals. The main switch isolates the whole crane. The main protection protects the feed. The rails MA1 to MA3 carry the power to the control and the motions. PE goes to the PE bar."
 devices = [
- {id = "Xin", tag = "X", symbol = "terminal_strip", col = 2, guide = "power-in", slot = "terminal.std", note = "strip -T1 incoming block: L1, L2, L3, PE (N proposed), doubled positions"},
- {id = "Qs", tag = "Q", symbol = "switch_main_3p", col = 2, guide = "protection", slot = "switch.main.3p", note = "main switch, lockable, in the door or on the side", when = ["supply.phases == '3P'"]},
- {id = "Qs4", tag = "Q", symbol = "switch_main_4p", col = 2, guide = "protection", slot = "switch.main.4p", note = "main switch with neutral pole", when = ["supply.phases == '3PN'"]},
- {id = "Qm", tag = "Q", symbol = "breaker_3p", col = 2, guide = "switching", slot = "breaker.main.3p", note = "main protection, rating from the supply design or \"to confirm\"", when = ["supply.phases == '3P'"]},
- {id = "Qm4", tag = "Q", symbol = "breaker_4p", col = 2, guide = "switching", slot = "breaker.main.4p", note = "main protection with neutral pole", when = ["supply.phases == '3PN'"]},
+ {id = "Xin", tag = "X", symbol = "terminal_strip", col = 2, guide = "terminals", slot = "terminal.std", note = "strip -T1 incoming block: L1, L2, L3, PE (N proposed), doubled positions"},
+ {id = "Qs", tag = "Q", symbol = "switch_main_3p", col = 4, guide = "protection", slot = "switch.main.3p", note = "main switch, lockable, in the door or on the side", when = ["supply.phases == '3P'"]},
+ {id = "Qs4", tag = "Q", symbol = "switch_main_4p", col = 4, guide = "protection", slot = "switch.main.4p", note = "main switch with neutral pole", when = ["supply.phases == '3PN'"]},
+ {id = "Qm", tag = "Q", symbol = "breaker_3p", col = 4, guide = "switching", slot = "breaker.main.3p", note = "main protection, rating from the supply design or \"to confirm\"", when = ["supply.phases == '3P'"]},
+ {id = "Qm4", tag = "Q", symbol = "breaker_4p", col = 4, guide = "switching", slot = "breaker.main.4p", note = "main protection with neutral pole", when = ["supply.phases == '3PN'"]},
  {id = "PEb", tag = "X", symbol = "pe_bar", col = 7, guide = "terminals", slot = "", note = "PE bar of the cabinet, rail PE"},
- {id = "Xn", tag = "X", symbol = "terminal_strip", col = 7, guide = "power-in", slot = "terminal.std", note = "neutral terminal, only with a neutral", when = ["supply.phases == '3PN'"]},
- {id = "Ef", tag = "X", symbol = "blackbox_feed", col = 1, guide = "cable-external", slot = "", note = "incoming supply cable from outside the crane, end of the cable (not part of the delivery)"},
+ {id = "Xn", tag = "X", symbol = "terminal_strip", col = 3, guide = "terminals", slot = "terminal.std", note = "neutral terminal, only with a neutral", when = ["supply.phases == '3PN'"]},
+ {id = "Ef", tag = "X", symbol = "blackbox_feed", col = 2, guide = "plug-external", slot = "", note = "incoming supply cable from outside the crane, end of the cable (not part of the delivery)"},
 ]
 wires = [
  ["Xin.L1", "Qs.1", "phase 1, from the incoming terminal"],
