@@ -1,0 +1,56 @@
+@title Drawing check: a text written in two ways (1920x1080)
+@area Check
+@sizes 1920x1080
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text "add text"
+wait 8
+key Enter
+wait 15
+click_sheet 300 200
+wait 8
+text Pump motor
+wait 4
+key Enter
+wait 4
+key Escape
+wait 4
+key ctrl+k
+wait 6
+text "add text"
+wait 8
+key Enter
+wait 15
+click_sheet 300 215
+wait 8
+text Pump motor
+wait 4
+key Enter
+wait 4
+key Escape
+wait 4
+key ctrl+k
+wait 6
+text "add text"
+wait 8
+key Enter
+wait 15
+click_sheet 300 230
+wait 8
+text pump-motor
+wait 4
+key Enter
+wait 4
+key Escape
+wait 4
+key ctrl+k
+wait 6
+text "drawing check"
+wait 8
+key Enter
+wait 25
+shot 01-window
+expect "Written in two ways"
+check_layout
