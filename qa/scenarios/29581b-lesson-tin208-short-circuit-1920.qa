@@ -98,8 +98,10 @@ scroll 500 500 -300 line
 wait 80
 expect "at the cable end the smallest fault is 55 A"
 shot 10-window-unfolded-min-row
-# The step ticks on the length and may move on by itself.
+# Step 10 may have moved on by itself: two tries reach the finished card either way.
 try click_text "Next"
-wait 4
-expect "What you can do now"
+wait 8
+try click_text "Next"
+wait 8
+expect "All lessons"
 shot 11-done
