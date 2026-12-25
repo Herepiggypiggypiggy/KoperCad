@@ -1617,7 +1617,11 @@ pub(super) fn show_docked<R>(
         } else {
             order.iter().map(|n| stated_need(ctx, n)).collect()
         };
-        let focus = lesson_focus(ctx).and_then(|f| order.iter().position(|n| *n == f));
+        let focus = lesson_focus(ctx).and_then(|f| {
+            order
+                .iter()
+                .position(|n| *n == f || (f == "heat_panel" && n.ends_with("_heat_panel")))
+        });
         let keep = focus.or_else(|| {
             last_opened(ctx)
                 .and_then(|l| order.iter().position(|n| *n == l))
