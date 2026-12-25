@@ -38,7 +38,7 @@ wait 12
 shot 03-kind-after
 check_layout
 wait_s 2
-scroll 1200 250 900
+try ensure_visible "Next" "Learn"
 wait 4
 try click_text "Next"
 wait 12
@@ -55,6 +55,10 @@ click_anchor live.measure
 wait 10
 click_anchor live.measure.resistance
 wait 8
+try scroll_text "Measure" -600
+wait 4
+try click_text "Clear leads" Button
+wait 6
 click_pin -F2:2
 wait 8
 click_pin -M1:PE
@@ -67,6 +71,10 @@ expect "Read the second phase"
 shot 05-read-v-card
 click_anchor live.measure.resistance
 wait 8
+try scroll_text "Measure" -600
+wait 4
+try click_text "Clear leads" Button
+wait 6
 click_pin -F2:4
 wait 8
 click_pin -M1:PE
@@ -79,6 +87,10 @@ expect "Read the third phase"
 shot 06-read-w-card
 click_anchor live.measure.resistance
 wait 8
+try scroll_text "Measure" -600
+wait 4
+try click_text "Clear leads" Button
+wait 6
 click_pin -F2:6
 wait 8
 click_pin -M1:PE
@@ -95,7 +107,7 @@ wait 12
 shot 07-find-after
 check_layout
 wait_s 2
-scroll 1200 250 900
+try ensure_visible "Next" "Learn"
 wait 4
 try click_text "Next"
 wait 12
@@ -131,6 +143,10 @@ try ensure_visible "Voltage" "Measure"
 wait 8
 click_anchor live.measure.resistance
 wait 8
+try scroll_text "Measure" -600
+wait 4
+try click_text "Clear leads" Button
+wait 6
 click_pin -F2:4
 wait 8
 click_pin -M1:PE
@@ -177,7 +193,7 @@ wait 12
 shot 11-report-back-after
 check_layout
 wait_s 2
-scroll 1200 250 900
+try ensure_visible "Next" "Learn"
 wait 4
 try click_text "Next"
 wait 12

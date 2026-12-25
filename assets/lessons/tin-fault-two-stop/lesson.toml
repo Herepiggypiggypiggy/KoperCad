@@ -117,8 +117,8 @@ title = "Meter the holding contact"
 title_nl = "Meet het houdcontact"
 text = "The holding contact **13-14** of **-K1** sits across start. With the coil released it must be open. Read **-K1:13** to **-K1:14**."
 text_nl = "Het houdcontact **13-14** van **-K1** zit parallel aan start. Met de spoel afgevallen moet het open zijn. Meet **-K1:13** naar **-K1:14**."
-how = [ "Click pin **13** and pin **14** of **-K1**. Click the Measure card title first if it is folded." ]
-how_nl = [ "Klik op pen **13** en pen **14** van **-K1**. Klik eerst op de titel van de kaart Measure als die dichtgevouwen is." ]
+how = [ "Press Clear leads, then click pin **13** and pin **14** of **-K1**. Click the Measure card title first if it is folded." ]
+how_nl = [ "Druk op Clear leads en klik op pen **13** en pen **14** van **-K1**. Klik eerst op de titel van de kaart Measure als die dichtgevouwen is." ]
 hints = ["A meter reading takes two pin clicks: red lead first, then black."]
 hints_nl = ["Een meting is twee keer op een pen klikken: eerst rood, dan zwart."]
 expect = { measured = { kind = "resistance", between = ["-K1:13", "-K1:14"], at_most = 5 } }

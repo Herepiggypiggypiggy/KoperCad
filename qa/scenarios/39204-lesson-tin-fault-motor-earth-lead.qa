@@ -22,7 +22,7 @@ wait 12
 shot 02-report-after
 check_layout
 wait_s 2
-scroll 1200 250 900
+try ensure_visible "Next" "Learn"
 wait 4
 try click_text "Next"
 wait 12
@@ -55,7 +55,7 @@ wait 12
 shot 05-why-runs-after
 check_layout
 wait_s 2
-scroll 1200 250 900
+try ensure_visible "Next" "Learn"
 wait 4
 try click_text "Next"
 wait 12
@@ -130,7 +130,7 @@ wait 12
 shot 10-report-back-after
 check_layout
 wait_s 2
-scroll 1200 250 900
+try ensure_visible "Next" "Learn"
 wait 4
 try click_text "Next"
 wait 12

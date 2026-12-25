@@ -47,6 +47,10 @@ click_anchor live.measure
 wait 10
 click_anchor live.measure.resistance
 wait 8
+try scroll_text "Measure" -600
+wait 4
+try click_text "Clear leads" Button
+wait 6
 click_pin -S1:14
 wait 8
 click_pin -F2:95
@@ -59,6 +63,10 @@ expect "Split the path: second half"
 shot 05-split-b-card
 click_anchor live.measure.resistance
 wait 8
+try scroll_text "Measure" -600
+wait 4
+try click_text "Clear leads" Button
+wait 6
 click_pin -F2:96
 wait 8
 click_pin -K1:A1
@@ -110,6 +118,8 @@ expect "Meter a closed pole"
 shot 08-pole-one-card
 click 1351 509
 wait 10
+try click_text "Measure"
+wait 8
 try ensure_visible "Voltage" "Measure"
 wait 8
 click_anchor live.measure.voltage
@@ -120,6 +130,10 @@ text "Main circuit"
 wait 6
 key Enter
 wait 14
+try scroll_text "Measure" -600
+wait 4
+try click_text "Clear leads" Button
+wait 6
 click_pin -K1:1
 wait 8
 click_pin -K1:2
@@ -132,6 +146,10 @@ expect "Find the open pole"
 shot 09-pole-three-card
 click_anchor live.measure.voltage
 wait 8
+try scroll_text "Measure" -600
+wait 4
+try click_text "Clear leads" Button
+wait 6
 click_pin -K1:5
 wait 8
 click_pin -K1:6

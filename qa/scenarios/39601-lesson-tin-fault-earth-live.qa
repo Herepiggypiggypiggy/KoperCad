@@ -61,6 +61,10 @@ click_anchor live.measure
 wait 10
 click_anchor live.measure.voltage
 wait 8
+try scroll_text "Measure" -600
+wait 4
+try click_text "Clear leads" Button
+wait 6
 click_pin -K1:A1
 wait 8
 click_pin -K1:A2
@@ -73,6 +77,10 @@ expect "Where does it come from?"
 shot 06-meter-r-card
 click_anchor live.measure.resistance
 wait 8
+try scroll_text "Measure" -600
+wait 4
+try click_text "Clear leads" Button
+wait 6
 click_pin -K1:A1
 wait 8
 click_pin -F3:1
@@ -123,6 +131,10 @@ try ensure_visible "Voltage" "Measure"
 wait 8
 click_anchor live.measure.resistance
 wait 8
+try scroll_text "Measure" -600
+wait 4
+try click_text "Clear leads" Button
+wait 6
 click_pin -K1:A1
 wait 8
 click_pin -F3:1

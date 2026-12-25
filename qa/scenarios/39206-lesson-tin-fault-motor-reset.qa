@@ -73,6 +73,8 @@ text "Main circuit"
 wait 6
 key Enter
 wait 10
+try click_text "Live potentials"
+wait 8
 click_anchor live.measure
 wait 10
 try click_anchor live.measure.current

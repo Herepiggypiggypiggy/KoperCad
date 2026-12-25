@@ -23,7 +23,7 @@ wait 12
 shot 02-report-after
 check_layout
 wait_s 2
-scroll 1200 250 900
+try ensure_visible "Next" "Learn"
 wait 4
 try click_text "Next"
 wait 12
@@ -44,7 +44,7 @@ wait 12
 shot 04-look-after
 check_layout
 wait_s 2
-scroll 1200 250 900
+try ensure_visible "Next" "Learn"
 wait 4
 try click_text "Next"
 wait 12
@@ -83,7 +83,7 @@ wait 12
 shot 07-kind-after
 check_layout
 wait_s 2
-scroll 1200 250 900
+try ensure_visible "Next" "Learn"
 wait 4
 try click_text "Next"
 wait 12
@@ -96,7 +96,7 @@ wait 12
 shot 08-find-after
 check_layout
 wait_s 2
-scroll 1200 250 900
+try ensure_visible "Next" "Learn"
 wait 4
 try click_text "Next"
 wait 12
@@ -157,7 +157,7 @@ wait 12
 shot 12-done-after
 check_layout
 wait_s 2
-scroll 1200 250 900
+try ensure_visible "Next" "Learn"
 wait 4
 try click_text "Next"
 wait 12

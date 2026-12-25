@@ -56,6 +56,10 @@ click_anchor live.measure
 wait 10
 click_anchor live.measure.resistance
 wait 8
+try scroll_text "Measure" -600
+wait 4
+try click_text "Clear leads" Button
+wait 6
 click_pin -K1:A1
 wait 8
 key ctrl+k
@@ -80,6 +84,10 @@ text "Control circuit"
 wait 6
 key Enter
 wait 14
+try scroll_text "Measure" -600
+wait 4
+try click_text "Clear leads" Button
+wait 6
 click_pin -S1:13
 wait 8
 key ctrl+k
@@ -142,6 +150,10 @@ text "Control circuit"
 wait 6
 key Enter
 wait 14
+try scroll_text "Measure" -600
+wait 4
+try click_text "Clear leads" Button
+wait 6
 click_pin -K1:A1
 wait 8
 key ctrl+k

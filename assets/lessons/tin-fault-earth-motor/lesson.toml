@@ -191,8 +191,8 @@ Read the faulty phase again before any power comes back: **-F2:4** to **-M1:PE**
 text_nl = """
 Meet de foute fase opnieuw, voor er weer spanning op komt: **-F2:4** naar **-M1:PE** moet nu OL lezen.
 """
-how = ["If the Measure card is folded, click its title. Click pin **4** of **-F2** and then **PE** of **-M1**."]
-how_nl = ["Is de kaart Measure dichtgevouwen, klik dan op de titel. Klik op pen **4** van **-F2** en dan op **PE** van **-M1**."]
+how = ["If the Measure card is folded, click its title. Press Clear leads, then click pin **4** of **-F2** and then **PE** of **-M1**."]
+how_nl = ["Is de kaart Measure dichtgevouwen, klik dan op de titel. Druk op Clear leads en klik op pen **4** van **-F2** en dan op **PE** van **-M1**."]
 hints = ["Use the same two pins as before. The order of the two does not matter."]
 hints_nl = ["Gebruik dezelfde twee pennen als eerder. De volgorde maakt niet uit."]
 expect = { measured = { kind = "resistance", between = ["-F2:4", "-M1:PE"], open = true } }
