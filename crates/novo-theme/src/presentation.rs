@@ -328,6 +328,7 @@ pub const TABLE: &[Presentation] = &[
     row("file.save_as", p(icons::FLOPPY_DISK_BACK), "Save as"),
     row("file.close", p(icons::X_SQUARE), "Close project"),
     row("page.new", p(icons::FILE_PLUS), "New page"),
+    row("part.descriptions", p(icons::TEXT_T), "Descriptions here"),
     row("part.numbers_show", p(icons::TAG), "Show part numbers"),
     row(
         "part.numbers_hide",

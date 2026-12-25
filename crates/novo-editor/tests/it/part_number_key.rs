@@ -3,7 +3,7 @@
 //! the two in step.
 #![cfg(feature = "art")]
 
-use novo_canvas::model::SHOW_PART_KEY;
+use novo_canvas::model::{SHOW_DESCRIPTION_KEY, SHOW_PART_KEY};
 use novo_core::{DeviceTag, Document, Pin, Placement, Point, SymbolRole, Value};
 use novo_editor::Editor;
 
@@ -27,6 +27,10 @@ fn hide_part_number_writes_the_key_the_canvas_reads() {
             Ok((sym, dev))
         })
         .unwrap();
+    doc.transact("describe", |tx| {
+        tx.set_property(dev, SHOW_DESCRIPTION_KEY, Some(Value::Bool(true)))
+    })
+    .unwrap();
     let mut editor = Editor::default();
     assert!(editor.hide_part_number(&mut doc, sym));
     let device = doc.project().device(dev).unwrap();
@@ -34,5 +38,9 @@ fn hide_part_number_writes_the_key_the_canvas_reads() {
         device.properties.get(SHOW_PART_KEY),
         Some(&Value::Bool(false)),
         "the editor and novo-canvas must use the same key"
+    );
+    assert!(
+        !novo_canvas::model::description_wanted(doc.project(), dev),
+        "the description goes with the label it is part of"
     );
 }

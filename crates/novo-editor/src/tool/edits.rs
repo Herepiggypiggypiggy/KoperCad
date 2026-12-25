@@ -179,8 +179,9 @@ impl Editor {
         })
     }
 
-    /// Hides the part number a device writes on the drawing (Delete on the
-    /// picked label), one undo step. The device and its part stay.
+    /// Hides the part number and the description a device writes on the
+    /// drawing (Delete on the picked label), one undo step. The device, its
+    /// part and its description stay.
     pub fn hide_part_number(&mut self, doc: &mut Document, symbol: SymbolId) -> bool {
         let Some(device) = doc.project().symbol(symbol).and_then(|s| s.device()) else {
             return false;
@@ -192,7 +193,9 @@ impl Editor {
                 // canvas crate is not a dependency of the editor without `art`.
                 "show_part",
                 Some(novo_core::Value::Bool(false)),
-            )
+            )?;
+            // `novo_canvas::model::SHOW_DESCRIPTION_KEY`: off is no property at all.
+            tx.set_property(device, "show_description", None)
         })
     }
 
