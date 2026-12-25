@@ -484,7 +484,13 @@ pub fn router_findings(spec: &crate::spec::Spec) -> Result<usize, BoardError> {
     crate::build::build_spec(&mut doc, spec).map_err(|e| BoardError(e.to_string()))?;
     Ok(novo_checks::check(doc.project())
         .iter()
-        .filter(|p| p.kind == novo_checks::ProblemKind::WireThroughDevice)
+        .filter(|p| {
+            matches!(
+                p.kind,
+                novo_checks::ProblemKind::WireThroughDevice
+                    | novo_checks::ProblemKind::OverfullDuct
+            )
+        })
         .count())
 }
 
