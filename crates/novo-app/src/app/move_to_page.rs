@@ -21,16 +21,44 @@ pub(crate) enum Target {
     New,
 }
 
+/// What goes along with the selection.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Take {
+    /// Everything that is wired to it on its page.
+    Circuit,
+    Selected,
+    /// Everything from its left edge to the end of the page.
+    Onward,
+}
+
+const TAKES: [(Take, &str, &str); 3] = [
+    (
+        Take::Circuit,
+        "The whole circuit",
+        "Everything on this page that is wired to the selection",
+    ),
+    (
+        Take::Selected,
+        "Only the selection",
+        "Just what is selected",
+    ),
+    (
+        Take::Onward,
+        "From here on",
+        "The selection and everything right of its left edge: splits a page that is full",
+    ),
+];
+
 /// What the move comes to, tried on a copy.
 type Tried = Result<(Moved, PageId, Project), String>;
 
 /// The Move to page window while it is open.
 pub(crate) struct MoveToPage {
     seeds: Vec<AnyId>,
-    pub(super) whole: bool,
+    pub(super) take: Take,
     pub(super) target: Target,
-    /// The outcome for `(revision, whole, target)`.
-    pub(super) shown: Option<(u64, bool, Target, Circuit, Tried)>,
+    /// The outcome for `(revision, take, target)`.
+    pub(super) shown: Option<(u64, Take, Target, Circuit, Tried)>,
     pub(super) picture: PagePicture,
 }
 
@@ -119,7 +147,7 @@ impl NovoApp {
         };
         self.wb.engineering.move_to_page = Some(MoveToPage {
             seeds,
-            whole: true,
+            take: Take::Circuit,
             target,
             shown: None,
             picture: PagePicture::new(),
@@ -160,13 +188,20 @@ impl NovoApp {
         let Some(project) = self.backend.document().map(|d| d.project()) else {
             return;
         };
-        let key = (project.revision(), win.whole, win.target);
+        let key = (project.revision(), win.take, win.target);
         if win
             .shown
             .as_ref()
             .is_none_or(|(r, w, t, ..)| (*r, *w, *t) != key)
         {
-            let circuit = relocate::gather(project, &win.seeds, win.whole);
+            let circuit = match win.take {
+                Take::Circuit => relocate::gather(project, &win.seeds, true),
+                Take::Selected => relocate::gather(project, &win.seeds, false),
+                Take::Onward => {
+                    let items = relocate::onward(project, self.editor_catalog(), &win.seeds);
+                    relocate::gather(project, &items, false)
+                }
+            };
             let mut copy = Document::new(project.clone());
             let tried = carry_out(&mut copy, self.editor_catalog(), &circuit, win.target)
                 .map(|((moved, page), _)| (moved, page, copy.project().clone()))
@@ -214,11 +249,10 @@ interruption points with the same name, one on each page.",
                         &choices,
                         240.0,
                     );
-                    ui.checkbox(&mut win.whole, "The whole circuit")
-                        .on_hover_text(
-                            "Everything on this page that is wired to the selection. Off: only \
-                             what is selected",
-                        );
+                    for (take, name, hint) in TAKES {
+                        ui.selectable_value(&mut win.take, take, name)
+                            .on_hover_text(hint);
+                    }
                 });
                 ui.add_space(4.0);
                 match tried {
@@ -259,10 +293,33 @@ interruption points with the same name, one on each page.",
 
 #[cfg(test)]
 mod tests {
-    use novo_core::{Page, PageKind};
     use super::Target;
     use crate::actions::Action;
     use crate::app::gate1_tests::Drive;
+    use novo_core::{Page, PageKind};
+
+    #[test]
+    fn a_full_page_is_split_at_the_selected_device() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        let ctx = d.ctx.clone();
+        d.app.run(&ctx, Action::NewProject);
+        d.frame();
+        let stays = d.place("coil", 60.0, 48.0);
+        let here = d.place("coil", 120.0, 48.0);
+        let after = d.place("coil", 180.0, 60.0);
+        d.frame();
+        d.app.canvas.schematic().unwrap().select_ids(&[here.into()]);
+        d.app.run_command(&ctx, "edit.move_to_page", None);
+        d.app.wb.engineering.move_to_page.as_mut().unwrap().take = super::Take::Onward;
+        d.frame();
+        let win = d.app.wb.engineering.move_to_page.as_ref().unwrap();
+        let (_, _, _, circuit, tried) = win.shown.as_ref().unwrap();
+        assert!(tried.is_ok());
+        let moved: Vec<_> = circuit.symbols().collect();
+        assert!(moved.contains(&here) && moved.contains(&after));
+        assert!(!moved.contains(&stays));
+    }
 
     #[test]
     fn a_selected_device_moves_to_a_new_page_and_is_selected_there() {
