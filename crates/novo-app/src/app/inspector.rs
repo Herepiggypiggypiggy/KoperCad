@@ -33,6 +33,8 @@ pub(super) struct DeviceInfo {
     /// Whether the part is written on the drawing (a part number text sits on
     /// its symbol); `None` without a part or a symbol to carry it.
     pub part_on_drawing: Option<bool>,
+    /// Whether the description is written on the drawing.
+    pub description_on_drawing: bool,
     /// Where the device is drawn: its main function, then the rest in
     /// reading order.
     pub relations: Vec<Relation>,
@@ -491,6 +493,7 @@ enum InspectorAction {
     Close,
     /// The Part row's "Write on the drawing" switch.
     ShowPartNumber(bool),
+    ShowDescription(bool),
     /// A part picked in the Part row.
     AssignPart(novo_parts::PartKey),
     /// A calculation input edited: property key and the text typed.
@@ -631,6 +634,7 @@ pub(super) fn device_info(
         description: d.description.clone(),
         part,
         part_on_drawing: super::part_number::on_drawing(project, device, true),
+        description_on_drawing: novo_canvas::model::description_wanted(project, device),
         relations,
         plan: super::floor_plan::links::plan_links(project, device),
         properties,
@@ -948,6 +952,7 @@ impl NovoApp {
                 }
                 InspectorAction::AssignPart(key) => self.assign_device_part(device, &key),
                 InspectorAction::ShowPartNumber(on) => self.set_part_numbers(&[device], on),
+                InspectorAction::ShowDescription(on) => self.set_descriptions(&[device], on),
                 InspectorAction::SetInput(key, text) => self.set_device_input(device, key, &text),
                 InspectorAction::SetMech(key, text) => self.set_mech_input(device, key, &text),
                 InspectorAction::SetOperator(key, text) => {
@@ -1457,6 +1462,17 @@ fn inspector_header(
     super::field_anchors::note(ui.ctx(), "inspector.description", description.rect);
     if committed(ui, &description) && state.description != info.description {
         actions.push(InspectorAction::Describe(state.description.clone()));
+    }
+    let mut on = info.description_on_drawing;
+    if (on || !info.description.trim().is_empty())
+        && ui
+            .checkbox(&mut on, "Description on the drawing")
+            .on_hover_text(
+                "Writes the description beside the symbol, on the schematic and in the PDF",
+            )
+            .changed()
+    {
+        actions.push(InspectorAction::ShowDescription(on));
     }
 }
 
@@ -2364,6 +2380,7 @@ mod tests {
             description: String::new(),
             part: String::new(),
             part_on_drawing: None,
+            description_on_drawing: false,
             relations: Vec::new(),
             plan: Default::default(),
             properties: Vec::new(),
@@ -2433,6 +2450,7 @@ mod tests {
             description: String::new(),
             part: String::new(),
             part_on_drawing: None,
+            description_on_drawing: false,
             relations: Vec::new(),
             plan: Default::default(),
             properties: Vec::new(),

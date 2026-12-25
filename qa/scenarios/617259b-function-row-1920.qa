@@ -1,0 +1,23 @@
+@title Function row: under each circuit what it is for (1920x1080)
+@area Schematic
+@sizes 1920x1080
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text "function row"
+wait 8
+key Enter
+wait 15
+shot 01-main
+check_layout
+key PageDown
+wait 15
+key ctrl+k
+wait 6
+text "function row all"
+wait 8
+key Enter
+wait 15
+shot 02-control
+check_layout

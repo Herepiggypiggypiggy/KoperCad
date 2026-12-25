@@ -175,6 +175,7 @@ const PLACEMENTS: &[(&str, MenuPlace)] = &[
     ("view.override_marks", under("View", "Layers")),
     ("view.left_out", under("View", "Layers")),
     ("view.changes", under("View", "Layers")),
+    ("view.wire_colours", under("View", "Layers")),
     ("view.background", under("View", "Layers")),
     ("view.background_place", under("View", "Layers")),
     ("heat.airflow", under("Simulate", "Heat")),
@@ -239,6 +240,10 @@ const REGROUPED: &[(&str, MenuPlace)] = &[
 
 /// Commands that are a key or a pointer gesture and have no menu row.
 const PALETTE_ONLY: &[(&str, &str)] = &[
+    (
+        "part.descriptions",
+        "the Inspector switch \"Description on the drawing\" and the command field; the menus are at their row ceiling",
+    ),
     (
         "edit.copies",
         "the right-click menu of a selection, under Arrange",
@@ -1014,8 +1019,10 @@ mod tests {
             // 19: "Line up selection", and "Autopilot", which came from the Edit menu.
             // 20: "Insert on the page", one row for frames and lines, pictures and tables.
             // 21: "Swap symbol".
+            // 54: "Colour wires by" changes what is seen, not the project; it stands with the
+            // other layers, and no rail or panel holds it.
             ("Draw", 21),
-            ("View", 53),
+            ("View", 54),
             // 12: "Risk assessment" (hazard register) sits beside Safety functions; no rail or
             // panel holds it.
             // 13: "Drawing check" lists what makes a page hard to read; it is a check of the
@@ -1053,7 +1060,7 @@ mod tests {
                 "{menu} has no ceiling"
             );
         }
-        assert!(total <= 189, "the menus hold {total} rows");
+        assert!(total <= 190, "the menus hold {total} rows");
     }
 
     /// The formats are listed in the Export centre, not in the menus: File

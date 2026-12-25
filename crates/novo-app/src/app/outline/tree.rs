@@ -590,6 +590,8 @@ pub enum Act {
     DuplicatePage(PageId),
     /// Opens the page table.
     PageTable,
+    /// Opens the page and shows or hides its function row.
+    FunctionRow(PageId),
     /// Opens the page and the window that keeps it as a template.
     PageTemplates(PageId),
     /// Several pages at once (a multi-selection), one undo step.
@@ -935,6 +937,21 @@ pub fn menu(project: &Project, target: &Target) -> Vec<Item> {
                 label: "Move to".into(),
                 items: move_to_items(project, *page),
             });
+            let row = project
+                .page(*page)
+                .is_some_and(novo_canvas::model::function_row_on);
+            items.push(off_unless(
+                entry(
+                    if row {
+                        "Hide function row"
+                    } else {
+                        "Show function row"
+                    },
+                    Act::FunctionRow(*page),
+                ),
+                drawn,
+                "Generated pages are made by the program",
+            ));
             items.push(entry("Page table…", Act::PageTable));
             items.push(off_unless(
                 entry("Page templates…", Act::PageTemplates(*page)),

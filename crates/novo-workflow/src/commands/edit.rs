@@ -54,6 +54,22 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         Needs::Page,
     ),
     verb(
+        cmd(
+            "edit.location_frame",
+            "Location frames...",
+            "Edit",
+            &[
+                "location box",
+                "structure box",
+                "change location",
+                "dashed frame",
+                "field devices",
+            ],
+            Needs::Page,
+        ),
+        &["location frame"],
+    ),
+    verb(
         with_arguments(
             cmd(
                 "edit.select_like",

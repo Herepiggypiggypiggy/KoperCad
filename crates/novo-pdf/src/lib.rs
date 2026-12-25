@@ -315,6 +315,7 @@ pub fn print_style() -> ModelStyle {
         pin_joint_color: ink,
         wire_end_color: ink,
         unconnected_color: ink,
+        paper: true,
         corner_half: 0.0,
         // The screen-size dots of junctions and connected ends are canvas handles: none on paper.
         junction_min_px: 0.0,

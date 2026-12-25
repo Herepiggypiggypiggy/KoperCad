@@ -3,7 +3,7 @@
 //! A contiguous slice of the table; `super::COMMANDS` joins the slices in
 //! order, so the order of the command field and the menus is unchanged.
 
-use super::{CommandInfo, Needs, cmd, verb};
+use super::{CommandInfo, Needs, cmd, verb, with_arguments};
 
 pub(super) const ENTRIES: &[CommandInfo] = &[
     // Project
@@ -315,6 +315,20 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         Needs::Project,
     ),
     cmd(
+        "project.drawing_style",
+        "Drawing style...",
+        "Project",
+        &[
+            "text size",
+            "line width",
+            "tag size",
+            "font size",
+            "bigger text",
+            "line weight",
+        ],
+        Needs::Project,
+    ),
+    cmd(
         "project.wire_texts",
         "Texts on wires...",
         "Project",
@@ -373,6 +387,19 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         "Rename page",
         "Project",
         &["title", "page title"],
+        Needs::Page,
+    ),
+    cmd(
+        "part.descriptions",
+        "Write device descriptions on this page",
+        "Project",
+        &[
+            "description",
+            "function text",
+            "device text",
+            "label",
+            "hide descriptions",
+        ],
         Needs::Page,
     ),
     cmd(
@@ -782,6 +809,24 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
             Needs::Project,
         ),
         &["clean up"],
+    ),
+    verb(
+        with_arguments(
+            cmd(
+                "page.function_row",
+                "Function row on the page",
+                "Project",
+                &[
+                    "function text",
+                    "circuit description",
+                    "path text",
+                    "text under circuits",
+                ],
+                Needs::Page,
+            ),
+            &["all", "none"],
+        ),
+        &["function row"],
     ),
     verb(
         cmd(

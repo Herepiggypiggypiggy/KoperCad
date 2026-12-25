@@ -210,6 +210,21 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
     ),
     verb(
         cmd(
+            "draw.repeat",
+            "Repeat on other pages...",
+            "Draw",
+            &[
+                "every page",
+                "all pages",
+                "general note",
+                "same text on pages",
+            ],
+            Needs::Page,
+        ),
+        &["repeat on pages"],
+    ),
+    verb(
+        cmd(
             "wire.cut",
             "Cut wire into two links",
             "Draw",
@@ -262,12 +277,14 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
                     "ellipse",
                     "circle",
                     "outline",
+                    "qr code",
+                    "dimension",
                 ],
                 Needs::Page,
             ),
             &["shape", "frame"],
         ),
-        &["frame", "line", "arrow", "ellipse"],
+        &["frame", "line", "arrow", "ellipse", "qr", "dimension"],
     ),
     // Cables that exist: the Cables drawer (Ctrl+4) shows the one they act on.
     verb(

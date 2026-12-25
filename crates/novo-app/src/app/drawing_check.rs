@@ -89,6 +89,7 @@ fn button(remedy: Remedy) -> Option<(&'static str, &'static str)> {
         Remedy::TidyRoutes => Some(("Tidy routes", "draw.tidy")),
         Remedy::SnapToGrid => Some(("Snap to grid", "edit.snap_to_grid")),
         Remedy::TitlePage => Some(("Give a title", "page.rename")),
+        Remedy::LocationFrame => Some(("Location frames...", "edit.location_frame")),
         Remedy::ByHand => None,
     }
 }

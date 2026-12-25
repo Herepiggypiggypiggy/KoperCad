@@ -1,5 +1,5 @@
 //! Draw frame or line: the `draw.shape` command. A small window with what to draw (frame, line,
-//! arrow, ellipse) and how it looks; two clicks on the page draw it. With a drawn shape selected
+//! arrow, ellipse, dimension) and how it looks; two clicks on the page draw it. With a drawn shape selected
 //! the same window changes that one: its caption, size and look. A shape is a free text with an
 //! outline (`novo_symbols::page_shape`), so it moves, copies and prints like any text.
 //!
@@ -9,6 +9,7 @@
 use eframe::egui;
 use novo_canvas::model::page_shape;
 use novo_core::{AnyId, Project, Text, TextContent, TextId, Value};
+use novo_symbols::dimension::Along;
 use novo_symbols::page_shape::{LineStyle, PageShape, SHAPE_KEY, ShapeKind, WIDTHS_MM};
 use novo_theme::widgets;
 
@@ -30,6 +31,8 @@ pub(crate) struct ShapesWindow {
     pub(super) look: PageShape,
     /// The caption being typed, with the shape it belongs to.
     caption: Option<(TextId, String)>,
+    /// The field for the words gets the keyboard.
+    ask_words: bool,
 }
 
 fn words(project: &Project, id: TextId) -> String {
@@ -59,9 +62,60 @@ pub(super) fn size_ui(ui: &mut egui::Ui, salt: &str, mm: &mut f64, sizes: &[f64]
     novo_theme::kit::dropdown_of_sized(ui, salt, mm, &choices, 80.0)
 }
 
+/// What a dimension measures, where its line stands and the scale of the drawing.
+fn measure_ui(ui: &mut egui::Ui, shape: &mut PageShape) -> bool {
+    let mut changed = false;
+    let mut measure = shape.measure.unwrap_or_default();
+    ui.horizontal(|ui| {
+        ui.label("Measure");
+        let mut at = Along::ALL
+            .iter()
+            .position(|a| *a == measure.along)
+            .unwrap_or(0);
+        if widgets::segmented(ui, &mut at, &Along::ALL.map(Along::label)) {
+            measure.along = Along::ALL[at];
+            changed = true;
+        }
+    });
+    ui.horizontal(|ui| {
+        ui.label("Line at");
+        let field = ui
+            .add(
+                novo_theme::kit::NumberField::new(&mut measure.away_mm)
+                    .range(-500.0..=500.0)
+                    .decimals(1)
+                    .width(56.0),
+            )
+            .on_hover_text("From what it measures. Below zero it stands on the other side");
+        changed |= novo_theme::kit::number_committed(ui, &field);
+        ui.weak("mm");
+        ui.add_space(8.0);
+        ui.label("Scale 1 :");
+        let field = ui
+            .add(
+                novo_theme::kit::NumberField::new(&mut measure.scale)
+                    .range(0.01..=10_000.0)
+                    .decimals(2)
+                    .width(64.0),
+            )
+            .on_hover_text("The scale of the drawing it is on: the number is the real size");
+        changed |= novo_theme::kit::number_committed(ui, &field);
+    });
+    if changed {
+        shape.measure = Some(measure);
+    }
+    changed
+}
+
 /// The controls for how a shape looks; whether one was changed.
 fn look_ui(ui: &mut egui::Ui, shape: &mut PageShape) -> bool {
     let mut changed = false;
+    if shape.kind == ShapeKind::Dimension {
+        // A dimension is always drawn with whole lines.
+        changed |= measure_ui(ui, shape);
+        ui.horizontal(|ui| changed |= width_ui(ui, shape));
+        return changed;
+    }
     ui.horizontal(|ui| {
         ui.label("Line");
         let mut at = LineStyle::ALL.iter().position(|s| *s == shape.style);
@@ -71,12 +125,15 @@ fn look_ui(ui: &mut egui::Ui, shape: &mut PageShape) -> bool {
             changed = true;
         }
     });
-    ui.horizontal(|ui| {
-        ui.label("Width");
-        changed |= size_ui(ui, "shape_width", &mut shape.width_mm, &WIDTHS_MM);
-        changed |= color_ui(ui, "shape_colour", &mut shape.color);
-    });
+    ui.horizontal(|ui| changed |= width_ui(ui, shape));
     changed
+}
+
+/// The width and colour of the line.
+fn width_ui(ui: &mut egui::Ui, shape: &mut PageShape) -> bool {
+    ui.label("Width");
+    let width = size_ui(ui, "shape_width", &mut shape.width_mm, &WIDTHS_MM);
+    color_ui(ui, "shape_colour", &mut shape.color) || width
 }
 
 impl NovoApp {
@@ -84,10 +141,12 @@ impl NovoApp {
         let typed = argument.map(|a| a.trim().to_lowercase());
         let kind = ShapeKind::ALL
             .into_iter()
-            .find(|k| typed.as_deref() == Some(k.label().to_lowercase().as_str()));
+            .find(|k| typed.as_deref() == Some(k.label().to_lowercase().as_str()))
+            .or((typed.as_deref() == Some("qr")).then_some(ShapeKind::Qr));
         let mut win = self.wb.engineering.shapes.take().unwrap_or(ShapesWindow {
             look: PageShape::new(ShapeKind::Frame, [0.0, 0.0]),
             caption: None,
+            ask_words: false,
         });
         if let Some(kind) = kind {
             win.look.kind = kind;
@@ -136,6 +195,12 @@ impl NovoApp {
         let Some(mut win) = self.wb.engineering.shapes.take() else {
             return;
         };
+        if let Some(view) = self.canvas.schematic()
+            && let Some(code) = view.editor.take_wants_words()
+        {
+            view.select_ids(&[code.into()]);
+            win.ask_words = true;
+        }
         let Some(project) = self.backend.document().map(|d| d.project()) else {
             return;
         };
@@ -158,9 +223,11 @@ impl NovoApp {
             .show(ctx, |ui| {
                 crate::app::window_help::add(
                     ui.ctx(),
-                    "Draws a frame, line, arrow or ellipse on the page: two clicks for each, until \
-Esc. They are drawing only and have no part in the circuit. Select one on the page to change its \
-words, size or look here.",
+                    "Draws a frame, line, arrow, ellipse, cloud, QR code or dimension on the page: two clicks for each, \
+until Esc. They are drawing only and have no part in the circuit. Select one on the page to change \
+its words, size or look here. The words of a QR code are what a phone reads from it, such as the \
+address of a manual. A dimension shows the distance between its two points at the scale you give; \
+words typed on it come after the number.",
                 );
                 ui.horizontal_wrapped(|ui| {
                     for kind in ShapeKind::ALL {
@@ -182,7 +249,9 @@ words, size or look here.",
                     Some((id, shape)) => {
                         widgets::section_label(ui, "Selected");
                         let mut shape = shape.clone();
-                        let picture = shape.kind == ShapeKind::Picture;
+                        // Neither has a line of its own, and both keep their proportions.
+                        let qr = shape.kind == ShapeKind::Qr;
+                        let picture = qr || shape.kind == ShapeKind::Picture;
                         let mut changed = !picture && look_ui(ui, &mut shape);
                         ui.horizontal(|ui| {
                             let names = if shape.kind.encloses() {
@@ -222,8 +291,11 @@ words, size or look here.",
                                 let field = ui.add(
                                     egui::TextEdit::singleline(text)
                                         .desired_width(200.0)
-                                        .hint_text("None"),
+                                        .hint_text(if qr { "https://..." } else { "None" }),
                                 );
+                                if std::mem::take(&mut win.ask_words) {
+                                    field.request_focus();
+                                }
                                 if field.lost_focus() && *text != words(project, *id) {
                                     caption = Some(text.trim().to_owned());
                                 }
@@ -312,5 +384,33 @@ mod tests {
         d.app.run(&ctx, Action::Undo);
         d.app.run(&ctx, Action::Undo);
         assert!(shapes(&d).is_empty());
+    }
+
+    #[test]
+    fn a_drawn_code_is_selected_and_asks_for_its_words() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        let ctx = d.ctx.clone();
+        d.app.run(&ctx, Action::NewProject);
+        d.frame();
+        d.app.run_command(&ctx, "draw.shape", Some("qr"));
+        d.frame();
+        let page = d.app.current_page.unwrap();
+        for (x, y) in [(40.0, 40.0), (80.0, 90.0)] {
+            let doc = d.app.backend.document_mut().unwrap();
+            let view = d.app.canvas.schematic().unwrap();
+            view.editor.hover(doc, page, Point::new(x, y), 1.0);
+            view.editor.click(doc, page, Point::new(x, y), 1.0);
+        }
+        d.frame();
+        let (_, shape) = d.app.selected_shape().expect("the code is selected");
+        assert_eq!((shape.kind, shape.to), (ShapeKind::Qr, [52.0, 52.0]));
+        let view = d.app.canvas.schematic_ref().unwrap();
+        assert!(view.editor.drawing_shape().is_none(), "one at a time");
+        d.frame();
+        assert!(
+            ctx.memory(|m| m.focused()).is_some(),
+            "the words can be typed"
+        );
     }
 }

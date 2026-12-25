@@ -322,12 +322,14 @@ pub const TABLE: &[Presentation] = &[
     ),
     row("file.practice", p(icons::KEYBOARD), "Try the fast keys"),
     row("project.languages", p(icons::TRANSLATE), "Report languages"),
+    row("project.drawing_style", p(icons::TEXT_T), "Drawing style"),
     row("project.wire_texts", p(icons::TEXT_T), "Texts on wires"),
     row("project.title_block", p(icons::SQUARES_FOUR), "Title block"),
     row("file.save", p(icons::FLOPPY_DISK), "Save"),
     row("file.save_as", p(icons::FLOPPY_DISK_BACK), "Save as"),
     row("file.close", p(icons::X_SQUARE), "Close project"),
     row("page.new", p(icons::FILE_PLUS), "New page"),
+    row("part.descriptions", p(icons::TEXT_T), "Descriptions here"),
     row("part.numbers_show", p(icons::TAG), "Show part numbers"),
     row(
         "part.numbers_hide",
@@ -457,6 +459,7 @@ pub const TABLE: &[Presentation] = &[
     row("file.import_crane", p(icons::CRANE), "Import crane project"),
     row("project.clean_up", p(icons::BROOM), "Clean up project"),
     row("page.table", p(icons::TABLE), "Page table"),
+    row("page.function_row", p(icons::TEXT_T), "Function row"),
     row("page.templates", p(icons::STACK), "Page templates"),
     row("file.import_pages", p(icons::FILES), "Insert pages"),
     row(
@@ -476,6 +479,7 @@ pub const TABLE: &[Presentation] = &[
     row("wire.mode", p(icons::ARROW_ELBOW_RIGHT_DOWN), "Wiring mode"),
     row("tool.cable", d(&drawn::CABLE), "Cable"),
     row("draw.text", p(icons::TEXT_T), "Add text"),
+    row("draw.repeat", p(icons::COPY_SIMPLE), "Repeat on pages"),
     row("wire.cut", p(icons::SCISSORS), "Cut wire"),
     row("wire.join", p(icons::LINK), "Join links"),
     row("draw.table", p(icons::TABLE), "Table"),
@@ -541,6 +545,11 @@ pub const TABLE: &[Presentation] = &[
     row("edit.duplicate", p(icons::COPY_SIMPLE), "Duplicate"),
     row("draw.picture", p(icons::IMAGE), "Insert picture"),
     row("edit.swap_symbol", p(icons::SWAP), "Swap symbol"),
+    row(
+        "edit.location_frame",
+        p(icons::SELECTION_ALL),
+        "Location frames",
+    ),
     row(
         "edit.select_like",
         p(icons::SELECTION_ALL),
@@ -950,6 +959,7 @@ pub const TABLE: &[Presentation] = &[
         p(icons::EYE_SLASH),
         "Hide cross refs of device",
     ),
+    row("view.wire_colours", p(icons::PALETTE), "Colour wires by"),
     row("view.changes", p(icons::GIT_DIFF), "Show changes"),
     row(
         "view.commissioning",

@@ -3,7 +3,8 @@
 use super::*;
 use novo_core::DeviceId;
 use novo_symbols::page_shape::{
-    Caption, PICTURE_KEY, PageShape, SHAPE_KEY, ShapeKind, TEXT_COLOR_KEY, parse_color,
+    Caption, PICTURE_KEY, PageShape, SCREEN_ONLY_KEY, SHAPE_KEY, ShapeKind, TEXT_COLOR_KEY,
+    parse_color,
 };
 use novo_symbols::page_table::Cells;
 
@@ -190,6 +191,58 @@ pub(super) fn part_number_lines(
     project.part_number_text(*device).map(|t| vec![t])
 }
 
+/// The device property that writes the device's description on the drawing (`true`). Without it
+/// the description stays in the lists only.
+pub const SHOW_DESCRIPTION_KEY: &str = "show_description";
+
+/// The longest line of a description on the drawing, in characters; a longer one goes on below.
+const DESCRIPTION_LINE: usize = 26;
+
+/// Whether a device writes its description on the drawing.
+pub fn description_wanted(project: &Project, device: DeviceId) -> bool {
+    project
+        .device(device)
+        .and_then(|d| d.properties.get(SHOW_DESCRIPTION_KEY))
+        == Some(&novo_core::Value::Bool(true))
+}
+
+/// The description lines a symbol draws, none when it draws none. They sit with the symbol that
+/// carries the part number, in the language the drawing is shown in.
+pub(super) fn description_lines(
+    project: &Project,
+    sym: &SymbolInstance,
+    language: Option<&super::DrawingLanguage>,
+) -> Vec<String> {
+    let SymbolRole::Device { device, .. } = &sym.role else {
+        return Vec::new();
+    };
+    if !description_wanted(project, *device) || part_number_symbol(project, *device) != Some(sym.id)
+    {
+        return Vec::new();
+    }
+    let typed = project.device(*device).map_or("", |d| d.description.trim());
+    super::language::shown(language, typed, "\n")
+        .lines()
+        .flat_map(|line| wrapped(line, DESCRIPTION_LINE))
+        .collect()
+}
+
+/// `text` in lines of at most `width` characters, broken between words. A single word longer than
+/// that keeps its line.
+pub(super) fn wrapped(text: &str, width: usize) -> Vec<String> {
+    let mut lines: Vec<String> = Vec::new();
+    for word in text.split_whitespace() {
+        match lines.last_mut() {
+            Some(line) if line.chars().count() + 1 + word.chars().count() <= width => {
+                line.push(' ');
+                line.push_str(word);
+            }
+            _ => lines.push(word.to_owned()),
+        }
+    }
+    lines
+}
+
 /// Whether `sym` is a pole symbol: a contact (`contacts/*`) or a single-pole
 /// main contact (`*_1p`), the parts a multi-pole device is drawn from.
 fn is_pole(sym: &SymbolInstance) -> bool {
@@ -262,6 +315,37 @@ fn caption_of(shape: &PageShape, turned: novo_core::Rotation) -> Caption {
         ..shape.clone()
     }
     .caption()
+}
+
+/// A dimension: its lines and the number with the typed words after it. It is worked out as it lies
+/// on the page, so the number reads upright after a turn.
+fn draw_dimension(
+    item: &mut Item,
+    shape: &PageShape,
+    (words, height): (String, f32),
+    turned: novo_core::Rotation,
+    pos: novo_core::Point,
+    stroke: Stroke,
+) {
+    use novo_core::Rotation::{R90, R270};
+    let to = turned.apply(novo_core::Point::new(shape.to[0], shape.to[1]));
+    let quarter = matches!(turned, R90 | R270);
+    let dimension = shape.turned_to([to.x, to.y], quarter).dimension();
+    let place = |[x, y]: [f64; 2]| vec(pos + novo_core::Point::new(x, y));
+    for line in dimension.strokes() {
+        item.primitives.push(Primitive::stroked(
+            Shape::polyline(line.into_iter().map(place), false),
+            stroke,
+        ));
+    }
+    #[allow(clippy::cast_possible_truncation)]
+    let turn = dimension.turn as f32;
+    item.labels.push(
+        Label::new(place(dimension.words_at), dimension.said(&words), height)
+            .anchored(Anchor::BottomCenter)
+            .rotated(turn)
+            .colored(stroke.color),
+    );
 }
 
 impl PageScene {
@@ -399,24 +483,96 @@ impl PageScene {
         }
     }
 
+    /// A QR code, black on white on any background. Without words, or with too many, a frame on the
+    /// screen says so and nothing goes on paper.
+    fn draw_qr(
+        &self,
+        item: &mut Item,
+        words: &str,
+        shape: &PageShape,
+        place: &dyn Fn([f64; 2]) -> Vec2,
+    ) {
+        use novo_symbols::qr::{QUIET, Qr};
+        let [x, y] = shape.to;
+        let side = x.abs().min(y.abs());
+        // The top left corner, whichever way the shape was drawn.
+        let from = [x.min(0.0), y.min(0.0)];
+        let rect = |x: f64, y: f64, w: f64, h: f64| {
+            let (a, b) = (
+                place([from[0] + x, from[1] + y]),
+                place([from[0] + x + w, from[1] + y + h]),
+            );
+            Shape::rect(a.min(b), a.max(b))
+        };
+        let Some(code) = Qr::new(words) else {
+            if !self.style.paper {
+                let ink = self.style.note_warning_color;
+                let line = Stroke::world(0.25, ink);
+                item.primitives
+                    .push(Primitive::stroked(rect(0.0, 0.0, side, side), line));
+                let said = if words.is_empty() {
+                    "QR code without words"
+                } else {
+                    "Too long for a QR code"
+                };
+                item.labels.push(
+                    Label::new(place([from[0], from[1] + side + 1.0]), said, 2.5)
+                        .anchored(Anchor::TopLeft)
+                        .colored(ink),
+                );
+            }
+            return;
+        };
+        let (white, black) = (Color::rgb(255, 255, 255), Color::rgb(0, 0, 0));
+        #[allow(clippy::cast_precision_loss)]
+        let (one, edge) = {
+            let one = side / (code.size + 2 * QUIET) as f64;
+            (one, one * QUIET as f64)
+        };
+        item.primitives
+            .push(Primitive::filled(rect(0.0, 0.0, side, side), white));
+        for (row, column, length) in code.runs() {
+            #[allow(clippy::cast_precision_loss)]
+            let (row, column, length) = (row as f64, column as f64, length as f64);
+            // A hair taller, or a light line shows between the rows.
+            let at = rect(
+                edge + column * one,
+                edge + row * one,
+                length * one,
+                one * 1.02,
+            );
+            item.primitives.push(Primitive::filled(at, black));
+        }
+    }
+
     pub(super) fn sync_text(&mut self, project: &Project, id: TextId) {
         let Some(text) = project.text(id).filter(|t| t.page == self.page) else {
             self.text_hosts.remove(&id);
             self.remove(id.into());
             return;
         };
+        let screen_only =
+            text.properties.get(SCREEN_ONLY_KEY) == Some(&novo_core::Value::Bool(true));
+        if screen_only && self.style.paper {
+            self.text_hosts.remove(&id);
+            self.remove(id.into());
+            return;
+        }
         match text.attached_to {
             Some(host) => self.text_hosts.insert(id, host),
             None => self.text_hosts.remove(&id),
         };
         let shape = page_shape(text);
         let table = (shape.as_ref()).is_some_and(|s| s.kind == ShapeKind::Table);
+        let qr = (shape.as_ref()).is_some_and(|s| s.kind == ShapeKind::Qr);
         // A label whose source is missing (an unnumbered wire) shows nothing
         // and has nothing to pick.
         let typed = project.text_string(id).unwrap_or_default();
         let shown = match text.content {
             // The words of a table are its cells: each is a text of its own.
             _ if table => typed,
+            // One address, whatever the language.
+            _ if qr => typed,
             TextContent::Literal { .. } | TextContent::Property { .. } => {
                 language::shown(self.language.as_ref(), &typed, "\n")
             }
@@ -434,6 +590,8 @@ impl PageScene {
             return;
         };
         let color = match text.content {
+            // Paler, so it is told from what goes on paper.
+            _ if screen_only => self.style.note_dim_color,
             TextContent::DeviceTag => self.style.tag_color,
             TextContent::WireNumber | TextContent::Potential => self.style.wire.color,
             TextContent::Literal { .. } | TextContent::Property { .. } => self.style.symbol.color,
@@ -455,6 +613,24 @@ impl PageScene {
             let stroke = Stroke::world(shape.width_mm as f32, ink);
             if table {
                 self.draw_table(project, &mut item, &shown, &shape, text, stroke, &place);
+                self.put(id.into(), item);
+                return;
+            }
+            if qr {
+                self.draw_qr(&mut item, &shown, &shape, &place);
+                self.put(id.into(), item);
+                return;
+            }
+            if shape.kind == ShapeKind::Dimension {
+                let words = (shown, text.height_mm as f32);
+                draw_dimension(
+                    &mut item,
+                    &shape,
+                    words,
+                    text.placement.rotation,
+                    pos,
+                    stroke,
+                );
                 self.put(id.into(), item);
                 return;
             }

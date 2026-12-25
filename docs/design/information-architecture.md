@@ -4,12 +4,12 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 
 | Home | Count |
 | --- | --- |
-| menu | 189 |
+| menu | 190 |
 | rail | 90 |
-| centre | 118 |
+| centre | 119 |
 | drawer toolbar | 19 |
-| panel | 28 |
-| palette only | 26 |
+| panel | 31 |
+| palette only | 27 |
 
 | Command | Palette name | Home | Shortcut |
 | --- | --- | --- | --- |
@@ -35,6 +35,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `draw.floor_plan` | Floor plan | Draw |  |
 | `draw.insert_object` | Insert on the page... | Draw › Arrange |  |
 | `draw.picture` | Insert picture... | Keys |  |
+| `draw.repeat` | Repeat on other pages... | Text right-click menu |  |
 | `draw.shape` | Draw frame or line | Keys |  |
 | `draw.table` | Table on the page... | Keys |  |
 | `draw.text` | Add text | Draw | Shift+T |
@@ -71,6 +72,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `edit.duplicate` | Duplicate | Edit | Ctrl+D |
 | `edit.escape` | Cancel | Keys | Esc |
 | `edit.find_replace` | Find and replace... | Edit | Ctrl+F |
+| `edit.location_frame` | Location frames... | Symbol right-click menu |  |
 | `edit.numbering_centre` | Numbering... | Edit |  |
 | `edit.parts_centre` | Part tools... | Edit |  |
 | `edit.paste` | Paste | Edit | Ctrl+V |
@@ -247,12 +249,14 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `macro.import` | Import macros | Macros window |  |
 | `page.delete` | Delete page | Pages list |  |
 | `page.duplicate` | Duplicate page | Pages list |  |
+| `page.function_row` | Function row on the page | Pages list |  |
 | `page.move_down` | Move page down | Pages list |  |
 | `page.move_up` | Move page up | Pages list |  |
 | `page.new` | New page | Pages list |  |
 | `page.rename` | Rename page | Pages list |  |
 | `page.table` | Page table | File › Project settings |  |
 | `page.templates` | Page templates | File › Import |  |
+| `part.descriptions` | Write device descriptions on this page | Keys |  |
 | `part.numbers_hide` | Hide part numbers on all devices | Keys |  |
 | `part.numbers_hide_page` | Hide part numbers on this page | Keys |  |
 | `part.numbers_show` | Write part numbers on all devices | Keys |  |
@@ -263,6 +267,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `parts.import_step` | Import 3D model (STEP) | File › Part tools |  |
 | `parts.import_table` | Import parts from a table (CSV or Excel) | File › Import |  |
 | `project.clean_up` | Clean up project | File › Project settings |  |
+| `project.drawing_style` | Drawing style... | File › Project settings |  |
 | `project.generate` | Generate pages from a spec sheet | File › Project settings |  |
 | `project.languages` | Report languages | File › Project settings |  |
 | `project.option` | Switch a machine option | Keys |  |
@@ -461,3 +466,4 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `view.toggle_references` | Show, fade or hide cross references | View › Cross references | Shift+X |
 | `view.top` | Top view (of the selection, if any) | View › 3D views |  |
 | `view.ui_kit_gallery` | UI kit gallery | Keys |  |
+| `view.wire_colours` | Colour wires by... | View › Layers |  |

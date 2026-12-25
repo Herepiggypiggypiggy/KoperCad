@@ -86,6 +86,9 @@ fn changed_part(old: &TextLook, new: &TextLook, of: &mut TextLook) {
     if new.color != old.color {
         of.color = new.color;
     }
+    if new.screen_only != old.screen_only {
+        of.screen_only = new.screen_only;
+    }
 }
 
 fn look_ui(ui: &mut egui::Ui, look: &mut TextLook) {
@@ -109,6 +112,8 @@ fn look_ui(ui: &mut egui::Ui, look: &mut TextLook) {
             }
         }
     });
+    ui.checkbox(&mut look.screen_only, "On screen only")
+        .on_hover_text("A note to yourself or a colleague: not printed, not in a PDF or a picture");
 }
 
 impl NovoApp {

@@ -32,6 +32,7 @@ impl Editor {
             shape: None,
             text_look: super::TextLook::default(),
             text_request: None,
+            wants_words: None,
             notice: None,
             clash: None,
             wiring_note: None,
@@ -523,10 +524,12 @@ impl Editor {
         let picture = hand.picture.take();
         self.shape = Some(hand);
         self.notice = None;
-        if picture.is_some() {
-            // One picture for each file that was picked.
+        let code = drawn.kind == novo_symbols::page_shape::ShapeKind::Qr;
+        if picture.is_some() || code {
+            // One picture for each file that was picked, and a code needs its words first.
             self.leave_tool();
         }
+        let mut new = None;
         let label = format!("Draw {}", drawn.kind.label().to_lowercase());
         self.run(doc, &label, |tx| {
             let text = tx.add_text(
@@ -540,6 +543,7 @@ impl Editor {
                 },
                 None,
             )?;
+            new = Some(text);
             tx.update::<novo_core::Text>(text, |t| {
                 t.properties.insert(
                     novo_symbols::page_shape::SHAPE_KEY.into(),
@@ -553,7 +557,13 @@ impl Editor {
                 }
             })
         });
+        self.wants_words = new.filter(|_| code);
         Clicked::Edited
+    }
+
+    /// A shape that was drawn just now and says nothing until it has words, once.
+    pub fn take_wants_words(&mut self) -> Option<novo_core::TextId> {
+        self.wants_words.take()
     }
 
     /// Whether the text tool is armed.

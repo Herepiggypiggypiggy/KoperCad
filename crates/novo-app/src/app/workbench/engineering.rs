@@ -33,6 +33,8 @@ pub(crate) struct EngineeringWindows {
     /// The Text settings window, while it is open.
     pub(in crate::app) text_settings: Option<crate::app::text_settings::TextSettings>,
     /// The Insert pages window, while it is open.
+    /// The Location frames window while it is open, with the place being typed.
+    pub(in crate::app) location_frame: Option<String>,
     pub(in crate::app) page_templates: Option<crate::app::page_templates::PageTemplates>,
     pub(in crate::app) insert_pages: Option<crate::app::insert_pages::InsertPages>,
     /// The Drawing check window, while it is open.
@@ -43,6 +45,10 @@ pub(crate) struct EngineeringWindows {
     pub(in crate::app) select_like: Option<crate::app::select_like::SelectLike>,
     /// The Copies in a row window, while it is open.
     pub(in crate::app) copies: Option<crate::app::copies::CopiesWindow>,
+    /// The Colour wires by window, while it is open.
+    pub(in crate::app) wire_key: bool,
+    /// The Repeat on other pages window, while it is open.
+    pub(in crate::app) repeat: Option<crate::app::repeat_text::RepeatWindow>,
     /// The "Insert on the page" window is open.
     pub(in crate::app) insert_object: bool,
     /// The Table on the page window, while it is open.

@@ -185,6 +185,8 @@ pub struct TextLook {
     pub anchor: TextAnchor,
     /// `None` is the ink of the drawing.
     pub color: Option<[u8; 3]>,
+    /// Not printed and not in a PDF: a note to whoever draws.
+    pub screen_only: bool,
 }
 
 impl Default for TextLook {
@@ -194,13 +196,14 @@ impl Default for TextLook {
             rotation: novo_core::Rotation::default(),
             anchor: TextAnchor::default(),
             color: None,
+            screen_only: false,
         }
     }
 }
 
 impl TextLook {
     pub fn of(text: &novo_core::Text) -> Self {
-        use novo_symbols::page_shape::{TEXT_COLOR_KEY, parse_color};
+        use novo_symbols::page_shape::{SCREEN_ONLY_KEY, TEXT_COLOR_KEY, parse_color};
         TextLook {
             height_mm: text.height_mm,
             rotation: text.placement.rotation,
@@ -209,11 +212,13 @@ impl TextLook {
                 Some(novo_core::Value::Text(own)) => parse_color(own),
                 _ => None,
             },
+            screen_only: text.properties.get(SCREEN_ONLY_KEY)
+                == Some(&novo_core::Value::Bool(true)),
         }
     }
 
     pub fn put_on(&self, text: &mut novo_core::Text) {
-        use novo_symbols::page_shape::{TEXT_COLOR_KEY, color_text};
+        use novo_symbols::page_shape::{SCREEN_ONLY_KEY, TEXT_COLOR_KEY, color_text};
         text.height_mm = self.height_mm;
         text.placement.rotation = self.rotation;
         text.placement.anchor = self.anchor;
@@ -227,6 +232,12 @@ impl TextLook {
             None => {
                 text.properties.remove(TEXT_COLOR_KEY);
             }
+        }
+        if self.screen_only {
+            let on = novo_core::Value::Bool(true);
+            text.properties.insert(SCREEN_ONLY_KEY.into(), on);
+        } else {
+            text.properties.remove(SCREEN_ONLY_KEY);
         }
     }
 }
@@ -263,6 +274,9 @@ impl ShapeInHand {
         };
         if let Some(picture) = &self.picture {
             shape.keep_aspect(picture.aspect);
+        }
+        if shape.kind == novo_symbols::page_shape::ShapeKind::Qr {
+            shape.keep_aspect(1.0);
         }
         shape
     }
@@ -466,6 +480,8 @@ pub struct Editor {
     pub text_look: TextLook,
     /// Where the click of the text tool was, until the view takes it.
     text_request: Option<Point>,
+    /// The QR code that was drawn last, until the app asked for its words.
+    wants_words: Option<novo_core::TextId>,
     notice: Option<String>,
     /// The two potentials behind a refused wire, for the fixes the view offers.
     clash: Option<crate::clash::PotentialClash>,

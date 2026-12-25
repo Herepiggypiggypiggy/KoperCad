@@ -450,9 +450,12 @@ impl NovoApp {
         self.swap_symbol_window(&ctx);
         self.drawing_check_window(&ctx);
         self.insert_pages_window(&ctx);
+        self.location_frame_window(&ctx);
         self.page_templates_window(&ctx);
         self.shapes_window(&ctx);
         self.table_window(&ctx);
+        self.repeat_window(&ctx);
+        self.wire_key_window(&ctx);
         self.copies_window(&ctx);
         self.insert_object_window(&ctx);
         self.dropped_on_drawing(&ctx);
@@ -501,6 +504,7 @@ impl NovoApp {
         self.languages_window(&ctx);
         self.title_block_window(&ctx);
         self.wire_texts_window(&ctx);
+        self.drawing_style_window(&ctx);
         self.page_table_window(&ctx);
         self.clean_up_window(&ctx);
         self.numbering_window(&ctx);

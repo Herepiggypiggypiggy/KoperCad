@@ -204,15 +204,20 @@ pub const PANEL_BUTTONS: &[(&str, &[&str])] = &[
             "page.delete",
             "page.move_up",
             "page.move_down",
+            "page.function_row",
         ],
     ),
-    ("Text right-click menu", &["draw.text_settings"]),
+    (
+        "Text right-click menu",
+        &["draw.text_settings", "draw.repeat"],
+    ),
     (
         "Symbol right-click menu",
         &[
             "plc.to_plc",
             "macro.save",
             "edit.select_like",
+            "edit.location_frame",
             "wire.cut",
             "wire.join",
             "view.zoom_selection",

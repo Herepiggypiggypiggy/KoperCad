@@ -277,6 +277,15 @@ impl SchematicView {
                     {
                         chosen = Some(MenuChoice::Command("draw.text_settings"));
                     }
+                    if menu.texts > 0
+                        && kit_row(
+                            ui,
+                            "Repeat on other pages…",
+                            Some("The same words, frame or picture at the same place"),
+                        )
+                    {
+                        chosen = Some(MenuChoice::Command("draw.repeat"));
+                    }
                     // On a device or a pin the few actions that are asked for come
                     // first; the rest sit under More. Anything else (wires, feeds,
                     // terminals alone) lists its rows directly.
@@ -398,6 +407,15 @@ impl SchematicView {
                         Some("The same symbol, part or device, the whole circuit, or equal wires"),
                     ) {
                         chosen = Some(MenuChoice::Command("edit.select_like"));
+                    }
+                    if menu.symbols > 0
+                        && kit_row(
+                            ui,
+                            "Location frame…",
+                            Some("A dashed frame that says where these devices are, such as +FLD"),
+                        )
+                    {
+                        chosen = Some(MenuChoice::Command("edit.location_frame"));
                     }
                     if menu.symbols > 0 {
                         submenu(ui, &submenus, "Arrange", |ui| {

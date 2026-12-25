@@ -391,6 +391,7 @@ impl PageScene {
     pub(super) fn frame(&mut self, project: &Project) {
         self.draw_routes(project);
         self.draw_legend(project);
+        self.draw_function_row(project);
         let Some(page) = project.page(self.page) else {
             return;
         };
@@ -773,6 +774,25 @@ impl PageScene {
             item = item.with(Primitive::stroked(Shape::line(a, b), stroke));
         }
         self.scene.insert(BARS_ITEM, item);
+    }
+
+    /// The room the title block and the revision table over it take in the lower right corner of
+    /// the frame.
+    pub(super) fn title_room(&self, page: &novo_core::Page) -> Vec2 {
+        let block = match &self.title {
+            Some(block) => {
+                let inner = page.format.size_mm().0 - 2.0 * f64::from(FRAME_MARGIN);
+                let (w, h) = block.size(inner);
+                Vec2::new(w as f32, h as f32)
+            }
+            None => Vec2::new(TITLE_BLOCK_WIDTH, TITLE_ROW * TITLE_ROWS as f32),
+        };
+        let rows = self.revisions.as_ref().map_or(0, |r| r.table.len());
+        let table = match rows.min(TABLE_ROWS) {
+            0 => 0.0,
+            shown => TABLE_ROW * (shown + 1) as f32,
+        };
+        block + Vec2::new(0.0, table)
     }
 
     /// The revision table: Rev, Date, By and what changed, in the width of

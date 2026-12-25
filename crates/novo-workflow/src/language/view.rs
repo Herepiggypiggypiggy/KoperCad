@@ -266,6 +266,11 @@ pub(super) const ENTRIES: &[Aliases] = &[
             "zachtstarter",
         ],
     ),
+    nl(
+        "view.wire_colours",
+        &["draden kleuren"],
+        &["potentialen kleuren", "ontbrekende nummers", "doorsnede"],
+    ),
     nl("view.changes", &["wijzigingen"], &["vergelijk", "verschil"]),
     nl(
         "view.commissioning",

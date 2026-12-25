@@ -28,6 +28,8 @@ use std::collections::{BTreeSet, HashMap};
 use std::f32::consts::FRAC_PI_2;
 
 mod demo;
+mod drawing_look;
+mod function_row;
 mod glyphs;
 mod hit;
 mod labels;
@@ -39,10 +41,13 @@ mod scene;
 mod sheet;
 mod strips;
 mod style;
+mod wire_key;
 mod wire_text;
 mod wires;
 
 pub use demo::*;
+pub use drawing_look::*;
+pub use function_row::*;
 pub use glyphs::*;
 pub use hit::*;
 pub use labels::*;
@@ -54,6 +59,7 @@ pub use scene::*;
 pub use sheet::*;
 use strips::*;
 pub use style::*;
+pub use wire_key::*;
 pub use wire_text::*;
 use wires::*;
 

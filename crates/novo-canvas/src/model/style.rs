@@ -215,6 +215,8 @@ pub struct ModelStyle {
     pub junction_min_px: f32,
     /// The same for the dot where a wire lands on a pin (a connected end).
     pub pin_joint_min_px: f32,
+    /// The drawing goes on paper or in a file: a text that is for the screen only stays out.
+    pub paper: bool,
     pub tag_height: f32,
     pub tag_color: Color,
     /// Print the pin numbers (13, 14, A1, A2...) of device symbols beside their pins.
@@ -245,6 +247,8 @@ pub struct ModelStyle {
     pub part_numbers_default: bool,
     /// A wire may be drawn in its own colour when the project asks for it; off on black paper.
     pub wire_colors: bool,
+    /// Wires coloured by what they are, on screen only.
+    pub wire_key: Option<super::WireKey>,
 }
 
 impl Default for ModelStyle {
@@ -268,6 +272,7 @@ impl Default for ModelStyle {
             wire_end_cap_px: 4.0,
             junction_min_px: 2.8,
             pin_joint_min_px: 1.8,
+            paper: false,
             tag_height: 2.5,
             tag_color: Color::rgb(20, 24, 32),
             pin_numbers: false,
@@ -283,6 +288,7 @@ impl Default for ModelStyle {
             note_fade_alpha: 70,
             part_numbers_default: true,
             wire_colors: true,
+            wire_key: None,
         }
     }
 }
