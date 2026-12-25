@@ -141,7 +141,7 @@ pub static RULES: &[Rule] = &[
         requirement: "The shielded motor cable's capacitance core to shield is worked out from its length and the maker's pF per metre (else a coaxial formula with assumed insulation), with the leakage current to earth at mains frequency that an RCD sees, and the charging current per kV/us of output edge. Warns above 15 mA, half of a 30 mA RCD.",
         source: "Coaxial capacitance 2 pi eps / ln(D/d) (textbook); I = 2 pi f C V; the half-of-30-mA yardstick is a common rule of thumb for RCD no-trip, not checked against the standard text; not a measurement",
         verify: true,
-        inputs: "Motor cables with a shield, cable length (`length_m` on the cable), maker capacitance (`emc.cable_pf_per_m`)",
+        inputs: "Motor cables with a shield, cable length set on the cable, maker capacitance per metre (cable property “emc.cable_pf_per_m”)",
     },
     Rule {
         id: "EMC-22",

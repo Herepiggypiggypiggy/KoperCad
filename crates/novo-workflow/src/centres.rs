@@ -184,7 +184,12 @@ pub const PROJECT_SECTIONS: &[Section] = &[
     Section {
         name: "Drawing and reports",
         about: "How the drawings are made and numbered, and what language the reports use.",
-        ids: &["project.standard", "project.rules", "project.languages"],
+        ids: &[
+            "project.standard",
+            "project.rules",
+            "project.title_block",
+            "project.languages",
+        ],
     },
     Section {
         name: "Options and variants",
@@ -275,8 +280,9 @@ pub const IMPORT_SECTIONS: &[Section] = &[
     },
     Section {
         name: "Projects",
-        about: "Another tool's project or plant, brought in as pages and devices.",
+        about: "Pages of another KoperCAD project, or another tool's project or plant.",
         ids: &[
+            "file.import_pages",
             "file.import_eplan",
             "file.eplan_export_script",
             "file.import_crane",
@@ -308,6 +314,9 @@ pub const EXPORT_SECTIONS: &[Section] = &[
             "export.variant_pdf",
             "export.dxf_page",
             "export.dxf_all",
+            "export.svg_page",
+            "export.png_page",
+            "edit.copy_picture",
             "export.plate",
             "export.plate_dxf",
             "export.wiring_dxf",
@@ -400,6 +409,9 @@ pub fn describe(id: &str) -> &'static str {
         "export.variant_pdf" => "A PDF of one variant of the project.",
         "export.dxf_page" => "The page you are on as a DXF drawing.",
         "export.dxf_all" => "Every page as DXF drawings.",
+        "export.svg_page" => "The page you are on as a picture that stays sharp at every size.",
+        "export.png_page" => "The page you are on as a picture of 300 dots per inch.",
+        "edit.copy_picture" => "The page you are on as a picture on the clipboard, for a mail.",
         "export.plate" => "The mounting plate drawing.",
         "export.plate_dxf" => "The mounting plate drawing as DXF.",
         "export.wiring_dxf" => "The wiring plan as DXF.",
@@ -446,6 +458,7 @@ pub fn describe(id: &str) -> &'static str {
         "export.eplan" => "The project as an EPLAN PXF file. Not verified with EPLAN.",
         "export.aml" => "The plant as AutomationML.",
         "file.import_dxf_background" => "A DXF drawing behind the page, to trace over.",
+        "file.import_pages" => "Pages of another KoperCAD project, with their devices and wires.",
         "file.import_dwg" => "A DWG drawing behind the page, through a free converter.",
         "file.choose_dwg_converter" => "Pick the program that turns DWG into DXF.",
         "file.remove_background" => "Takes the DXF drawing away from this page.",
@@ -495,7 +508,10 @@ pub fn describe(id: &str) -> &'static str {
         "file.example_emc" => "A drive with a motor cable and signal wires, for the EMC checks.",
         "project.standard" => "The drawing standard: sheet, title block, tag and wire style.",
         "project.rules" => "The rules for wire numbers, tags and numbering of this project.",
-        "project.languages" => "The languages the reports and lists are written in.",
+        "project.title_block" => {
+            "What stands in the corner of every page: a template, or your own."
+        }
+        "project.languages" => "The languages of the reports, and of the texts in the drawings.",
         "check.assembly" => "Rating plate, design and routine verification (IEC 61439).",
         "project.options" => "Machine options and variants, and what each one draws.",
         "project.untie" => "Makes the selected items appear whatever the options are.",
@@ -575,7 +591,7 @@ mod tests {
             assert!(seen.insert(id), "{id} is in two sections");
             assert!(!in_export_centre(id), "{id} is in both centres");
         }
-        assert_eq!(seen.len(), 15);
+        assert_eq!(seen.len(), 16);
     }
 
     #[test]
@@ -603,7 +619,7 @@ mod tests {
             assert_eq!(Centre::of(id), Some(Centre::Project), "{id}");
             assert!(replaces_menu_row(id), "{id}");
         }
-        assert_eq!(seen.len(), 7);
+        assert_eq!(seen.len(), 8);
         for id in ["project.variant", "project.option", "project.tie"] {
             assert!(!seen.contains(id), "{id} takes a name, it is not a tile");
         }
