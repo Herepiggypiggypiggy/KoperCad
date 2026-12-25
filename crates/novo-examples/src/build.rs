@@ -547,6 +547,18 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
             Ok(part)
         };
     for d in &spec.devices.devices {
+        // A reserved place has no symbol to create it: the device is added here, so it takes room
+        // in the cabinet and shows in the lists.
+        if d.text_props.get("reserved").is_some_and(|v| v == "yes")
+            && kit
+                .tx
+                .project()
+                .devices_by_tag(&crate::gallery::kit::tag(&d.tag))
+                .is_empty()
+        {
+            kit.tx
+                .add_device(crate::gallery::kit::tag(&d.tag), d.description.clone())?;
+        }
         let id = kit.device(&d.tag);
         if !d.description.is_empty() {
             kit.describe(&d.tag, &d.description);
@@ -688,6 +700,7 @@ impl SectionBuilt {
 }
 
 /// The settings one section is derived with.
+#[derive(Clone)]
 struct Section<'a> {
     location: &'a str,
     description: &'a str,
@@ -766,6 +779,54 @@ fn finish_derived(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<Vec<SectionBuilt>
     }
     state_supply(tx, spec)?;
     state_extras(tx, spec)?;
+    // While a section was planned the sections after it were not placed yet, and a duct could be
+    // let through up to a small slack over its limit. With every section placed and bolted in their row the limit is exact:
+    // a section whose duct is over it goes into the next larger standard box (wider ducts), as many
+    // steps as it takes. Only sections whose size was not chosen by hand.
+    let mut catalog = EnclosureCatalog::new();
+    catalog.add_starter();
+    let mut by_plate: Vec<_> = catalog.items.iter().collect();
+    by_plate.sort_by(|a, b| {
+        (a.plate_width * a.plate_height).total_cmp(&(b.plate_width * b.plate_height))
+    });
+    for i in 0..all.len() {
+        if all[i].size.is_some() {
+            continue;
+        }
+        for _ in 0..4 {
+            let over = crate::gallery::ducts_overfull(tx.project(), ids[i]);
+            if !over {
+                break;
+            }
+            let Some(now) = by_plate.iter().position(|s| s.name == built[i].enclosure) else {
+                break;
+            };
+            let Some(next) = by_plate[now + 1..].iter().find(|s| {
+                s.plate_width * s.plate_height
+                    > by_plate[now].plate_width * by_plate[now].plate_height
+            }) else {
+                break;
+            };
+            // The entries were placed on the old plate: they are proposed again on the new one.
+            let stale: Vec<String> = tx
+                .project()
+                .get::<novo_core::Structure>(ids[i])
+                .map(|st| {
+                    st.properties
+                        .keys()
+                        .filter(|k| k.starts_with(novo_layout::entries::ENTRY_PREFIX))
+                        .cloned()
+                        .collect()
+                })
+                .unwrap_or_default();
+            for key in stale {
+                tx.set_property(ids[i], &key, None)?;
+            }
+            let mut again = all[i].clone();
+            again.size = Some(next.name.as_str());
+            built[i] = finish_section(tx, spec, &again, ids[i])?;
+        }
+    }
     if !spec.example.safety_functions.is_empty() {
         novo_checks::standards::set_info_property(
             tx,
@@ -838,6 +899,16 @@ fn finish_section(
     add_door_passage(tx, cab)?;
     if sec.auto_entries {
         add_entries(tx, cab)?;
+        // A generated section's door is as wide as the box the planner chose, and the door needs
+        // that much room in front to open: the front room follows the box (rounded up to 50 mm)
+        // instead of leaving a door swing warning on a freshly generated section.
+        if let Some(mut e) = load(tx.project(), cab).and_then(|l| l.enclosure)
+            && let Some(swing) = e.swing()
+            && e.front_clearance.is_none_or(|c| c < swing.front)
+        {
+            e.front_clearance = Some((swing.front / 50.0).ceil() * 50.0);
+            novo_layout::model::set_enclosure(tx, cab, &e)?;
+        }
     }
     let used = load(tx.project(), cab)
         .and_then(|l| l.enclosure)

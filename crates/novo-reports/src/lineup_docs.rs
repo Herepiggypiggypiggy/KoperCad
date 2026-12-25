@@ -159,6 +159,12 @@ pub fn feeders(project: &Project) -> Vec<Feeder> {
                     number_text(num(max)?)
                 ))
             })
+            // A breaker without a setting range (a planning article) is set to the current of
+            // its motor: the schedule says so instead of leaving the cell empty (PW-B-064).
+            .or_else(|| {
+                let amps = part_of(motor)?.properties.get("rated_current_a").and_then(num)?;
+                Some(format!("{} A (motor current)", number_text(amps)))
+            })
             .unwrap_or_default();
         let kw = part_of(motor)
             .and_then(|p| p.properties.get("rated_power_kw"))
