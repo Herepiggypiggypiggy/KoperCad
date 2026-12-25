@@ -560,6 +560,7 @@ impl NovoApp {
             self.flag_click();
             self.wb.pointer.canvas_area = Some((ui.layer_id(), ui.min_rect()));
             self.flag_corner(ui.ctx());
+            self.touch_bar(ui.ctx());
         } else {
             self.start_screen(ui, picked);
         }

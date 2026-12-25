@@ -148,6 +148,7 @@ mod timing_chart;
 mod tips;
 mod title_revisions;
 mod top_bar;
+mod touch_bar;
 mod ui_kit_gallery;
 mod userkeymap;
 mod variants;
