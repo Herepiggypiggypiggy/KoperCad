@@ -2,5 +2,6 @@
 //! windows are in the app).
 
 pub mod crane;
+pub mod crane_parts;
 pub mod plants;
 mod supply;

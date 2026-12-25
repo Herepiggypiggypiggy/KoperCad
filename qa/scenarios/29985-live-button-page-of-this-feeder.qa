@@ -1,0 +1,27 @@
+@title Live view: a power page names the page with its own buttons, not the first page with any
+@sizes 1366x768 1920x1080
+@area Simulate
+fresh
+wait 10
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text Open example: motor control centre
+wait 8
+key Enter
+wait 40
+key PageDown
+wait 10
+key PageDown
+wait 20
+key shift+l
+wait 30
+expect "Go to page 5"
+expect_not "Go to page 4"
+shot 01-buttons-page
+check_layout
+click_text "Go to page 5 Control: star-delta feeder"
+wait 30
+expect "Hold to press"
+shot 02-its-buttons

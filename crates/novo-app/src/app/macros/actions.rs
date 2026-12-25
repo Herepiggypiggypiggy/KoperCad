@@ -116,16 +116,20 @@ pub(in crate::app) fn ghost_landing(
     let want = novo_core::Point::new(at.x - reach, at.y - reach);
     let top_left = macro_place::fit_on_sheet(want, bounds.size, size, 0.0);
     let moved = (top_left.x - want.x).abs() > 0.5 || (top_left.y - want.y).abs() > 0.5;
-    let snap = |v: f64| {
-        if grid > 0.0 {
-            (v / grid).round() * grid
-        } else {
+    // Where the far edge of the sheet pushed it back, the grid step goes back
+    // too: rounding to the nearest step would put it over the frame again.
+    let snap = |v: f64, pushed_back: bool| {
+        if grid <= 0.0 {
             v
+        } else if pushed_back {
+            (v / grid + 1e-6).floor() * grid
+        } else {
+            (v / grid).round() * grid
         }
     };
     let origin = novo_core::Point::new(
-        snap(top_left.x - bounds.min.x),
-        snap(top_left.y - bounds.min.y),
+        snap(top_left.x - bounds.min.x, top_left.x < want.x - 0.5),
+        snap(top_left.y - bounds.min.y, top_left.y < want.y - 0.5),
     );
     (origin, moved)
 }
