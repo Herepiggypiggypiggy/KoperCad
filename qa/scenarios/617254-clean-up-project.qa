@@ -1,0 +1,19 @@
+@title Clean up project: what nothing uses (1366x768)
+@area Project
+@sizes 1366x768
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text "new page"
+wait 8
+key Enter
+wait 15
+key ctrl+k
+wait 6
+text "clean up project"
+wait 8
+key Enter
+wait 15
+shot 01-list
+check_layout

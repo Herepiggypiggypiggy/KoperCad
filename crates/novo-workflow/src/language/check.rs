@@ -85,6 +85,11 @@ pub(super) const ENTRIES: &[Aliases] = &[
         &["pagina's nummeren", "paginatitels", "papierformaat"],
     ),
     nl(
+        "project.clean_up",
+        &["project opruimen"],
+        &["ongebruikt", "lege pagina's", "opschonen"],
+    ),
+    nl(
         "page.templates",
         &["paginasjablonen"],
         &["standaardpagina", "pagina hergebruiken", "sjabloon"],

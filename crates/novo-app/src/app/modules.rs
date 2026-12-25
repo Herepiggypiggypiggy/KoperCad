@@ -18,6 +18,7 @@ mod centre;
 mod change_report;
 mod changes;
 mod checks;
+mod clean_up;
 mod clipboard;
 mod cogs;
 mod commissioning;

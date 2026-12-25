@@ -738,6 +738,7 @@ impl NovoApp {
                 self.export_spreadsheet_csv();
             }
             "page.table" => self.toggle_page_table(),
+            "project.clean_up" => self.toggle_clean_up(),
             "page.templates" => self.toggle_page_templates(),
             "file.import_pages" => self.insert_pages(),
             "file.import_dxf_background" => self.import_dxf_background(),

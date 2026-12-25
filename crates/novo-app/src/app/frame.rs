@@ -493,6 +493,7 @@ impl NovoApp {
         self.title_block_window(&ctx);
         self.wire_texts_window(&ctx);
         self.page_table_window(&ctx);
+        self.clean_up_window(&ctx);
         self.numbering_window(&ctx);
         self.number_prompt_window(&ctx);
         self.net_trace_window(&ctx);
