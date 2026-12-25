@@ -409,18 +409,24 @@ pub fn check(site: &Site) -> Vec<Finding> {
                 format!("{n}: no sensing port (nothing can trigger it)"),
             ));
         }
-        for s in func.sensors.iter().chain(func.reset_point.iter()) {
+        // A reset point may also be the input a reset button drives.
+        let resets = func.reset_point.iter().map(|s| (s, true));
+        for (s, reset) in func.sensors.iter().map(|s| (s, false)).chain(resets) {
             match site.port(s) {
                 Err(e) => out.push(f("SAF-01", Severity::Error, format!("{n}: {e}"))),
-                Ok((i, p)) if !matches!(p.kind, PortKind::Safety | PortKind::SignalOut) => out
-                    .push(f(
+                Ok((i, p))
+                    if !(matches!(p.kind, PortKind::Safety | PortKind::SignalOut)
+                        || reset && p.kind == PortKind::SignalIn) =>
+                {
+                    out.push(f(
                         "SAF-01",
                         Severity::Error,
                         format!(
                             "{n}: {}.{} is not a safety or signal-out port",
                             i.name, p.id
                         ),
-                    )),
+                    ));
+                }
                 Ok(_) => {}
             }
         }
