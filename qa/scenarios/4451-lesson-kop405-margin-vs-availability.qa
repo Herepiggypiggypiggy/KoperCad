@@ -66,7 +66,7 @@ wait 12
 note step 7 guess
 expect "One degree hotter"
 shot 07-guess-card
-click_text "The next size up, a 1600 mm wide line-up"
+click_text "The next size up, a 1600 mm (2 x 800) line-up"
 wait 8
 wait 12
 shot 07-guess-after
