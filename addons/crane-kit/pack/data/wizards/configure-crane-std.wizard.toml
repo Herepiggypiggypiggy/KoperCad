@@ -189,6 +189,18 @@ section = "Supply and control"
 help = "Amperes. 0: from the design."
 
 [[field]]
+id = "supply_cable_m"
+label = "Supply cable length"
+kind = "number"
+param = "supply.cable_m"
+in_step = "project"
+min = 0
+max = 1000
+default = 0
+section = "Supply and control"
+help = "Metres from the feeding point to the cabinet. 0: not given, the drop is not judged."
+
+[[field]]
 id = "door_estop"
 label = "E-stop in the door"
 kind = "toggle"
@@ -302,6 +314,18 @@ options = [
 ]
 default = "2speed"
 section = "Bridge travel"
+
+[[field]]
+id = "bridge_cable_m"
+label = "Cable length"
+kind = "number"
+param = "bridge.cable_m"
+in_step = "bridge"
+min = 0
+max = 1000
+default = 0
+section = "Bridge travel"
+help = "Metres of motor cable. 0: not given, the drop is not judged."
 
 [[field]]
 id = "motors_bridge_count"
@@ -464,6 +488,18 @@ default = "2speed"
 section = "Crab travel"
 
 [[field]]
+id = "crab_cable_m"
+label = "Cable length"
+kind = "number"
+param = "crab.cable_m"
+in_step = "crab"
+min = 0
+max = 1000
+default = 0
+section = "Crab travel"
+help = "Metres of motor cable. 0: not given, the drop is not judged."
+
+[[field]]
 id = "motors_crab_count"
 label = "Motor count"
 kind = "number"
@@ -616,6 +652,18 @@ options = [
 ]
 default = "2speed"
 section = "Hoist unit"
+
+[[field]]
+id = "hoist_lift_m"
+label = "Lift height"
+kind = "number"
+param = "hoist.lift_m"
+in_step = "hoist"
+min = 0
+max = 1000
+default = 0
+section = "Hoist unit"
+help = "Metres of lift. With the crab cable length it gives the hoist cable run. 0: not given, the drop is not judged."
 
 [[field]]
 id = "motors_hoist_count"
