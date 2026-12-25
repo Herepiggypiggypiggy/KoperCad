@@ -42,7 +42,8 @@ wait 20
 shot a-cold
 check_layout
 click_text "10×"
-wait 450
-expect_not "No water over the tower"
+# The basin needs some minutes of its own time to reach the start switch; how many frames that
+# takes depends on the machine.
+wait_text "Tower takes" 200
 shot b-warm
 check_layout
