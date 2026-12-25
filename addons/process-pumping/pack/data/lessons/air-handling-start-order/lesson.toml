@@ -10,6 +10,7 @@ explain = "A fan that starts against a closed damper can damage the ducts, so ea
 explain_nl = "Een ventilator die tegen een dichte klep in start kan de kanalen beschadigen, dus aan elke voorwaarde moet zijn voldaan voordat het volgende deel mag starten."
 track = "process-pumping"
 order = 20
+next = ["filter-backwash-sequence"]
 level = "beginner"
 minutes = 12
 topics = ["simulation", "live", "ventilation"]
