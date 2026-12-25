@@ -42,6 +42,7 @@ pub(in crate::app) fn pump_station_input(get: &dyn Fn(&str) -> Value) -> PumpSta
             standby,
         },
         vfd: text("drive") == "vfd",
+        monitoring: get("monitoring").as_bool().unwrap_or(defaults.monitoring),
         control: if text("control") == "pressure" {
             Control::Pressure {
                 cut_in_bar: num("cut_in_bar", 3.0),

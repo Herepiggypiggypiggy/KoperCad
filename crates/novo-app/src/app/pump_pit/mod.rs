@@ -8,7 +8,9 @@
 
 use eframe::egui;
 use novo_core::Project;
-use novo_examples::pumping::pit::{FLOAT_KEY, Float, PIT_KEY, Pit, PitSpec};
+use novo_examples::pumping::pit::{
+    FLOAT_KEY, Float, PIT_KEY, PUMP_WATCH_KEY, Pit, PitSpec, PumpWatch,
+};
 use novo_theme::kit::NumberField;
 use novo_theme::tokens;
 
@@ -26,6 +28,8 @@ pub(crate) struct Bound {
     pit: Pit,
     pumps: Vec<Pump>,
     floats: Vec<(Float, Sensor)>,
+    /// The sensors inside the pumps, when the station has them.
+    watches: Vec<(PumpWatch, Sensor)>,
     trend: Trend,
     faults: Faults,
 }
@@ -38,6 +42,7 @@ impl Bound {
     fn breakable(&mut self) -> (&mut Faults, Plant<'_>) {
         let plant = Plant {
             pumps: &self.pumps,
+            monitored: !self.watches.is_empty(),
             runs: &mut self.pit.pumps,
             switches: self
                 .floats
@@ -84,6 +89,7 @@ Process and pumping kit: it brings the pit along.",
             pit: Pit::new(spec, pumps.len()),
             pumps,
             floats: process_sim::sensors(scope, FLOAT_KEY, Float::parse),
+            watches: process_sim::sensors(scope, PUMP_WATCH_KEY, PumpWatch::parse),
             trend: Trend::default(),
             faults: Faults::default(),
         })
@@ -109,6 +115,9 @@ Process and pumping kit: it brings the pit along.",
         self.faults.load_motors(live, &self.pumps, &self.pit.pumps);
         for (float, sensor) in &self.floats {
             sensor.hold(live, self.pit.is_up(*float));
+        }
+        for (watch, sensor) in &self.watches {
+            sensor.hold(live, watch.reports(&self.pit.pumps));
         }
         self.trend.push(self.pit.time_s, self.pit.level_m);
     }

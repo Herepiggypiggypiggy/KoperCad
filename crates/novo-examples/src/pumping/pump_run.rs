@@ -14,6 +14,18 @@ const WORN_HEAD: f64 = 0.88;
 const WORN_SLIP: f64 = 1.5;
 /// A blocked inlet lets a tenth of the flow through at the same head: a hundred times the resistance.
 const BLOCKED: f64 = 100.0;
+/// The winding of a submersible motor: how much warmer than the water it gets at the design load, K,
+/// and in which time, s. Estimates for a small motor in class F.
+const WINDING_RISE_K: f64 = 70.0;
+const WINDING_TAU_S: f64 = 1200.0;
+/// Heat of a motor that stands under voltage against the design load: six times the current.
+const LOCKED_HEAT: f64 = 36.0;
+/// Share of the cooling that is left with the motor above the water, and under a crust of grease.
+const COOLING_DRY: f64 = 0.4;
+const COOLING_CRUST: f64 = 0.2;
+/// The thermostat in the winding opens here and closes again below, degrees C (common values).
+pub const THERMOSTAT_OPENS_C: f64 = 130.0;
+pub const THERMOSTAT_CLOSES_C: f64 = 100.0;
 
 /// What is wrong with a pump.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Default)]
@@ -28,16 +40,27 @@ pub enum Trouble {
     Jammed,
     /// The check valve behind the pump does not close.
     LeakyValve,
+    /// The shaft seal lets water into the oil chamber.
+    SealLeak,
+    /// A crust of grease around the motor keeps its heat in.
+    Crust,
 }
 
 impl Trouble {
-    pub const ALL: [Trouble; 5] = [
+    pub const ALL: [Trouble; 7] = [
         Trouble::None,
         Trouble::Worn,
         Trouble::Blocked,
         Trouble::Jammed,
         Trouble::LeakyValve,
+        Trouble::SealLeak,
+        Trouble::Crust,
     ];
+
+    /// Whether only the monitoring of a submersible pump shows it.
+    pub fn needs_monitoring(self) -> bool {
+        matches!(self, Trouble::SealLeak | Trouble::Crust)
+    }
 
     pub fn name(self) -> &'static str {
         match self {
@@ -46,6 +69,8 @@ impl Trouble {
             Trouble::Blocked => "Blocked inlet",
             Trouble::Jammed => "Jammed impeller",
             Trouble::LeakyValve => "Check valve stays open",
+            Trouble::SealLeak => "Leaking shaft seal",
+            Trouble::Crust => "Grease around the motor",
         }
     }
 
@@ -67,6 +92,14 @@ impl Trouble {
             Trouble::LeakyValve => {
                 "Water runs back through this pump while it stands: the other pumps pump it round, \
                  and the pipe empties after every stop."
+            }
+            Trouble::SealLeak => {
+                "Water comes into the oil behind the shaft seal. The pump goes on, and the leak \
+                 sensor asks for a new seal before the motor gets wet."
+            }
+            Trouble::Crust => {
+                "The motor loses its heat badly. After long runs the thermostat in its winding opens \
+                 and stops the pump until it has cooled."
             }
         }
     }
@@ -167,6 +200,12 @@ pub struct PumpRun {
     /// When it started, s of process time.
     pub starts: Vec<f64>,
     pub trouble: Trouble,
+    /// How much warmer than the water its winding is, K.
+    pub winding_rise_k: f64,
+    /// The thermostat in the winding is open.
+    pub hot: bool,
+    /// The motor has voltage, whether it turns or not.
+    pub(super) fed: bool,
 }
 
 impl PumpRun {
@@ -180,6 +219,7 @@ impl PumpRun {
 
     /// Takes over the speed its motor asks for, at `now_s`. A jammed pump stands.
     pub fn drive(&mut self, speed: f64, now_s: f64) {
+        self.fed = speed > 0.0;
         let speed = match self.trouble {
             Trouble::Jammed => 0.0,
             _ => speed.clamp(0.0, 1.2),
@@ -194,7 +234,7 @@ impl PumpRun {
     pub fn unit(&self, h0: f64, k: f64, wet: bool) -> Unit {
         let mut unit = Unit::new(h0, k, if wet { self.speed } else { 0.0 });
         match self.trouble {
-            Trouble::None | Trouble::Jammed => {}
+            Trouble::None | Trouble::Jammed | Trouble::SealLeak | Trouble::Crust => {}
             Trouble::Worn => {
                 unit.head0 *= WORN_HEAD;
                 unit.k *= WORN_SLIP;
@@ -205,15 +245,51 @@ impl PumpRun {
         unit
     }
 
-    /// Writes down a step of `dt_s` seconds at this flow. `shaft_kw`: the power for a flow and speed.
+    /// Whether the leak sensor in the oil chamber reports water.
+    pub fn leaks(&self) -> bool {
+        self.trouble == Trouble::SealLeak
+    }
+
+    /// The winding warms with the square of the load and cools to the water, or badly to the air.
+    fn heat(&mut self, dt_s: f64, wet: bool, water_c: f64, load: f64) {
+        let mut cooling = if wet { 1.0 } else { COOLING_DRY };
+        if self.trouble == Trouble::Crust {
+            cooling *= COOLING_CRUST;
+        }
+        let heat = match (self.fed, self.speed > 0.0) {
+            (false, _) => 0.0,
+            (true, false) => LOCKED_HEAT,
+            (true, true) => load * load,
+        };
+        let ends_at = WINDING_RISE_K * heat / cooling;
+        let left = (-dt_s * cooling / WINDING_TAU_S).exp();
+        self.winding_rise_k = ends_at + (self.winding_rise_k - ends_at) * left;
+        let limit = if self.hot {
+            THERMOSTAT_CLOSES_C
+        } else {
+            THERMOSTAT_OPENS_C
+        };
+        self.hot = water_c + self.winding_rise_k >= limit;
+    }
+
+    /// Writes down a step of `dt_s` seconds at this flow. `shaft_kw`: the power for a flow and speed,
+    /// `design_kw` at the design point.
     pub fn record(
         &mut self,
         flow_m3h: f64,
         dt_s: f64,
         wet: bool,
+        water_c: f64,
+        design_kw: f64,
         shaft_kw: impl Fn(f64, f64) -> f64,
     ) {
         self.flow_m3h = flow_m3h;
+        self.heat(
+            dt_s,
+            wet,
+            water_c,
+            shaft_kw(flow_m3h.max(0.0), self.speed) / design_kw,
+        );
         if self.speed <= 0.0 {
             return;
         }
@@ -309,5 +385,43 @@ mod tests {
             "{each:?}"
         );
         assert!(head > 0.0 && head < 12.0);
+    }
+
+    /// A pump at its design load for this many hours, in water of 15 degrees.
+    fn hours(run: &mut PumpRun, speed: f64, hours: f64) {
+        for _ in 0..(hours * 360.0) as usize {
+            run.drive(speed, 0.0);
+            run.record(36.0, 10.0, true, 15.0, 2.0, |_, _| 2.0);
+        }
+    }
+
+    #[test]
+    fn only_a_motor_that_keeps_its_heat_opens_its_thermostat() {
+        let mut sound = PumpRun::default();
+        hours(&mut sound, 1.0, 5.0);
+        assert!((sound.winding_rise_k - 70.0).abs() < 0.01 && !sound.hot);
+        let mut crust = PumpRun {
+            trouble: Trouble::Crust,
+            ..PumpRun::default()
+        };
+        hours(&mut crust, 1.0, 1.0);
+        assert!(crust.hot, "{}", crust.winding_rise_k);
+        // It closes again thirty degrees lower, not at once.
+        hours(&mut crust, 0.0, 0.1);
+        assert!(crust.hot);
+        hours(&mut crust, 0.0, 2.0);
+        assert!(!crust.hot);
+    }
+
+    #[test]
+    fn a_jammed_motor_is_hot_within_two_minutes() {
+        let mut run = PumpRun {
+            trouble: Trouble::Jammed,
+            ..PumpRun::default()
+        };
+        hours(&mut run, 1.0, 0.01);
+        assert!(!run.hot);
+        hours(&mut run, 1.0, 1.0 / 30.0);
+        assert!(run.hot && run.shaft_kwh == 0.0);
     }
 }

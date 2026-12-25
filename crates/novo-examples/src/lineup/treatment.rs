@@ -539,6 +539,7 @@ fn draw(
                 zone: &zone,
                 release: INLET_OK,
                 call: Some(if j == 0 { "K84" } else { "K85" }),
+                guard: None,
             },
             &mut pins,
         );

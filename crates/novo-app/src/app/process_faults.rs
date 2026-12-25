@@ -21,6 +21,8 @@ const LOCKED_PERCENT: u32 = 600;
 pub(super) struct Plant<'a> {
     pub pumps: &'a [Pump],
     pub runs: &'a mut [PumpRun],
+    /// The pumps have a thermostat and a leak sensor: only then their faults show.
+    pub monitored: bool,
     /// The floats or pressure switches: place in `stuck` and name.
     pub switches: Vec<(usize, String)>,
     pub stuck: &'a mut [Option<bool>; 4],
@@ -73,12 +75,20 @@ impl Plant<'_> {
         }
     }
 
+    /// What can be wrong with a pump of this station.
+    fn troubles(&self) -> Vec<Trouble> {
+        let mut all = Trouble::ALL.to_vec();
+        all.retain(|t| self.monitored || !t.needs_monitoring());
+        all
+    }
+
     fn possible(&self) -> Vec<Fault> {
+        let troubles = self.troubles();
         let pumps = (0..self.pumps.len()).flat_map(|i| {
-            Trouble::ALL
-                .into_iter()
-                .filter(|t| *t != Trouble::None)
-                .map(move |t| Fault::Pump(i, t))
+            troubles
+                .iter()
+                .filter(|t| **t != Trouble::None)
+                .map(move |t| Fault::Pump(i, *t))
         });
         let switches = self
             .switches
@@ -132,7 +142,11 @@ impl Faults {
         egui::Grid::new((id, "breakable"))
             .num_columns(2)
             .show(ui, |ui| {
-                let choices = Trouble::ALL.map(|t| (t, t.name()));
+                let choices: Vec<(Trouble, &str)> = plant
+                    .troubles()
+                    .into_iter()
+                    .map(|t| (t, t.name()))
+                    .collect();
                 for (pump, run) in plant.pumps.iter().zip(plant.runs.iter_mut()) {
                     ui.label(short(&pump.tag)).on_hover_text(&pump.tag);
                     dropdown_of(ui, (id, &pump.tag), &mut run.trouble, &choices);

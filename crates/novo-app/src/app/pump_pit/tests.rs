@@ -327,3 +327,49 @@ fn a_hidden_fault_is_one_thing_that_shows_and_stays_out_of_the_cards() {
     let (count, label) = d.app.wb.live.defects.summary().unwrap();
     assert_eq!((count, label.as_str()), (1, "hidden fault"));
 }
+
+#[test]
+fn a_monitored_pump_stops_when_its_winding_is_hot_and_only_warns_of_a_leak() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let input = PumpStationInput {
+        monitoring: true,
+        ..PumpStationInput::default()
+    };
+    station(&mut d, &input);
+    automatic(&mut d, 2);
+    assert_eq!(bound(&d).watches.len(), 4);
+    let energised = |d: &mut Drive, tag: &str| {
+        let project = d.app.backend.document().unwrap().project().clone();
+        let coils = d.app.wb.live.energized_coils(&project);
+        coils.iter().any(|c| {
+            project
+                .symbol(*c)
+                .and_then(|s| project.device(s.device()?))
+                .is_some_and(|x| x.tag.to_string() == tag)
+        })
+    };
+    let pit = &mut d.app.wb.sim_windows.pump_pit.shown_for_test().pit;
+    pit.pumps[0].trouble = Trouble::Crust;
+    pit.pumps[1].trouble = Trouble::SealLeak;
+    // A wet day: every run is long. Crusted over, the first pump gets hot; then the second does it all.
+    pit.inflow_m3h = 0.9 * input.flow_m3h;
+    let mut hot = false;
+    for _ in 0..80 {
+        minutes(&mut d, 5.0);
+        if bound(&d).pit.pumps[0].hot {
+            hot = true;
+            break;
+        }
+    }
+    assert!(hot, "{}", bound(&d).pit.pumps[0].winding_rise_k);
+    minutes(&mut d, 0.2);
+    assert!(!energised(&mut d, "=PS+CAB-K21") && energised(&mut d, "=PS+CAB-K22"));
+    let before = bound(&d).pit.pumps[0].starts.len();
+    minutes(&mut d, 15.0);
+    let pit = &bound(&d).pit;
+    assert_eq!(pit.pumps[0].starts.len(), before);
+    assert!(pit.pumps[1].starts.len() > 1 && pit.overflow_m3 == 0.0);
+    // The leak only lights its lamp: that pump is the one that works.
+    assert!(energised(&mut d, "=PS+CAB-K31") && !energised(&mut d, "=PS+CAB-K32"));
+}

@@ -614,6 +614,7 @@ fn draw(
                 zone: &zone,
                 release: RELEASE,
                 call: None,
+                guard: None,
             },
             &mut pins,
         );
