@@ -100,8 +100,8 @@ text = """
 text_nl = """
 **Doel:** selecteer het apparaat waar de spanning stopt op weg naar de spoel.
 """
-how = ["Click the tag text beside the device in the drawing to select it. The round badge on the device would switch it in the live view instead."]
-how_nl = ["Klik op de tag naast het apparaat in de tekening om het te selecteren. De ronde badge op het apparaat schakelt het in de live weergave juist om."]
+how = ["An open button stops the colour too, without being at fault. Hold the start button -S1 down (on the Control circuit page) and look where the colour ends then.", "Click the tag text beside the device in the drawing to select it. The round badge on the device would switch it in the live view instead."]
+how_nl = ["Een open knop stopt de kleur ook, zonder dat er iets mis mee is. Houd de startknop -S1 ingedrukt (op de pagina Control circuit) en kijk waar de kleur dan ophoudt.", "Klik op de tag naast het apparaat in de tekening om het te selecteren. De ronde badge op het apparaat schakelt het in de live weergave juist om."]
 hints = [
   "Follow the live voltage from the supply along the coil circuit until it is gone. The last part that still has it is just before the break. A tripped overload shows no colour of its own, so the colour can stop at an open button just before it: look at the protective device after it.",
   "In the circuit to the coil sit the stop button, the start button, the overload contact and the coil itself. Only one of them is a protective device.",
