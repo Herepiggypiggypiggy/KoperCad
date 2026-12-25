@@ -46,6 +46,8 @@ pub struct Facts {
     pub wiring_mode: String,
     /// Whether the live view is on.
     pub live: bool,
+    /// Ids of the view layers on screen (see [`Check::Showing`]).
+    pub showing: BTreeSet<String>,
     /// Tags of the devices whose coil is energized in the live view.
     pub live_coils: BTreeSet<String>,
     /// Tags of the devices whose program (cog) runs in the live view.
@@ -131,6 +133,9 @@ pub enum Check {
     ZoomAtLeast(f64),
     WiringMode(String),
     Live(bool),
+    /// This view layer is on screen now (`cabinet.emc`). For a step that asks to switch a layer on:
+    /// unlike `clicked`, a click that switches it off does not tick it.
+    Showing(String),
     CoilOn(String),
     /// The device with this tag runs its program (cog) in the live view. A program that came with
     /// the project runs once the person has allowed it, also when that was in an earlier session.
@@ -471,6 +476,7 @@ impl Check {
             Check::Variant(name) => variant_saved(cx.project, name),
             Check::OptionDefined(name) => option_defined(cx.project, name),
             Check::Live(on) => cx.facts.live == *on,
+            Check::Showing(id) => cx.facts.showing.contains(id),
             Check::Predicted(want) => cx.facts.predicted == *want,
             Check::EnclosureDepth(mm) => cx
                 .facts
@@ -1606,6 +1612,14 @@ mod tests {
         assert!(yes("{ not = { command = \"x\" } }", &[]));
         assert!(check("{ signal = \"s\" }").reads_events());
         assert!(!check("{ live = true }").reads_events());
+        let shown = Facts {
+            showing: ["cabinet.emc".to_owned()].into(),
+            ..Facts::default()
+        };
+        let layer = check("{ showing = \"cabinet.emc\" }");
+        assert!(holds(&layer, &doc, &shown, &[]));
+        assert!(!yes("{ showing = \"cabinet.emc\" }", &[]));
+        assert!(!layer.reads_events());
     }
 
     #[test]

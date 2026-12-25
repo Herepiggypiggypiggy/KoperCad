@@ -933,16 +933,21 @@ impl NovoApp {
         let Some(path) = dialog.save_file() else {
             return;
         };
+        self.write_field_results(&package, &path);
+    }
+
+    /// Writes `package` to `path` and says so.
+    pub(in crate::app) fn write_field_results(&mut self, package: &FieldPackage, path: &Path) {
         let json = package.to_json();
         let size = if json.len() >= 5_000_000 {
             format!(" ({} MB with photos)", json.len() / 1_000_000)
         } else {
             String::new()
         };
-        match write_replacing(&path, json.as_bytes()) {
+        match write_replacing(path, json.as_bytes()) {
             Ok(()) => {
                 self.job_ok(job::FIELD_EXPORT);
-                self.message_file(format!("Exported {}{size}", path.display()), &path);
+                self.message_file(format!("Exported {}{size}", path.display()), path);
             }
             Err(e) => self.job_error(job::FIELD_EXPORT, "Field results not exported", &e, true),
         }
