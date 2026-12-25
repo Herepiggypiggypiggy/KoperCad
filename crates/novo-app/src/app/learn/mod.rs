@@ -2112,6 +2112,9 @@ impl NovoApp {
         self.dismiss_toasts();
         // An example still building for something else is dropped: this lesson's project replaces it.
         self.example_job = None;
+        // A lesson starts with heat off, so that no panel opens and no run starts by itself
+        // (B7-78). Elsewhere the choice stays with the person.
+        self.cabinet.heat.on = false;
         self.learn.opening = true;
         let saved = self.learn_saved_drawing(&entry.lesson);
         self.learn.resuming = saved.is_some();
