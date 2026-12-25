@@ -2235,6 +2235,54 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         ],
     },
     GeneratorSpec {
+        id: "generate.plc_junction_boxes",
+        makes: "A junction box and multipair cable schedule with pairs, terminals and spare pairs, added as pages to the open project",
+        opens_project: false,
+        into_site: false,
+        params: &[
+            ParamSpec {
+                name: "pairs",
+                kind: ParamKind::Int {
+                    min: 2,
+                    max: 48,
+                    default: 8,
+                },
+            },
+            ParamSpec {
+                name: "spare_pct",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 75.0,
+                    default: 25.0,
+                },
+            },
+            ParamSpec {
+                name: "boxes",
+                kind: ParamKind::Rows {
+                    columns: &[
+                        ("name", ColumnKind::Text),
+                        ("trunk_m", ColumnKind::Number),
+                        ("mm2", ColumnKind::Number),
+                    ],
+                    max_rows: 32,
+                },
+            },
+            ParamSpec {
+                name: "devices",
+                kind: ParamKind::Rows {
+                    columns: &[
+                        ("tag", ColumnKind::Text),
+                        ("box", ColumnKind::Text),
+                        ("signal", ColumnKind::Text),
+                        ("wires", ColumnKind::Number),
+                        ("drop_m", ColumnKind::Number),
+                    ],
+                    max_rows: 256,
+                },
+            },
+        ],
+    },
+    GeneratorSpec {
         id: "generate.plc_barrier_loop",
         makes: "A check of a 2-wire transmitter behind a zener barrier: voltage left and the entity figures you enter (a calculation aid, no new project)",
         opens_project: false,

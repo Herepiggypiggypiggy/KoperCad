@@ -1233,3 +1233,21 @@ fn the_valve_output_check_reports_a_wrong_fail_position() {
         "{report}"
     );
 }
+
+#[test]
+fn the_junction_schedule_reports_pairs_and_terminals() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.frame();
+    let mut params = std::collections::BTreeMap::new();
+    params.insert("boxes".to_owned(), json!([{"name": "JB1"}]));
+    params.insert("devices".to_owned(), json!([{"tag": "PT1", "box": "JB1"}]));
+    d.app
+        .run_generator("generate.plc_junction_boxes", &params, "Junction");
+    d.frame();
+    let report = d.app.wb.addons.sizing_report.clone().unwrap_or_default();
+    assert!(
+        report.contains("1 devices on 1 multipair cables, 7 spare pairs"),
+        "{report}"
+    );
+}

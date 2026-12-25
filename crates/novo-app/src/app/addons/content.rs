@@ -335,6 +335,7 @@ impl NovoApp {
             "generate.plc_iolink_ports" => self.run_plc_iolink_ports(&get),
             "generate.plc_setpoints" => self.run_plc_setpoints(&get),
             "generate.plc_valve_outputs" => self.run_plc_valve_outputs(&get),
+            "generate.plc_junction_boxes" => self.run_plc_junction_boxes(&get),
             "generate.plc_barrier_loop" => self.run_plc_barrier_loop(&get),
             "generate.plc_injector" => self.run_plc_injector(&get),
             "generate.plc_power_check" => self.run_plc_power_check(&get),
@@ -1000,6 +1001,85 @@ Create the board with the board wizard of the Building kit.",
         }
         self.wb.addons.sizing_title = Some("Valve output check");
         self.wb.addons.sizing_report = Some(report);
+    }
+
+    /// The PLC kit's junction box and multipair schedule. With a project open the schedule is added
+    /// to it as pages.
+    fn run_plc_junction_boxes(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_examples::analog::{FieldDevice, FieldSignal, JunctionBox, JunctionPlan};
+        let number = |v: &Value| {
+            v.as_f64()
+                .or_else(|| v.as_str().and_then(|s| s.trim().parse().ok()))
+        };
+        let text = |row: &Value, k: &str| {
+            row.get(k)
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .trim()
+                .to_owned()
+        };
+        let figure = |row: &Value, k: &str, d: f64| row.get(k).and_then(number).unwrap_or(d);
+        let boxes: Vec<JunctionBox> = get("boxes")
+            .as_array()
+            .into_iter()
+            .flatten()
+            .map(|row| JunctionBox {
+                name: text(row, "name"),
+                trunk_m: figure(row, "trunk_m", 50.0),
+                mm2: figure(row, "mm2", 0.75),
+            })
+            .collect();
+        let mut devices = Vec::new();
+        for row in get("devices").as_array().into_iter().flatten() {
+            let tag = text(row, "tag");
+            let Some(signal) = FieldSignal::from_word(&text(row, "signal")) else {
+                let why = format!(
+                    "The schedule cannot be made: {tag} has a signal that is not ma, rtd or di"
+                );
+                self.message(Level::Error, why);
+                return;
+            };
+            devices.push(FieldDevice {
+                tag,
+                junction: text(row, "box"),
+                signal,
+                wires: figure(row, "wires", 2.0) as u32,
+                drop_m: figure(row, "drop_m", 10.0),
+            });
+        }
+        let plan = JunctionPlan {
+            pairs_per_cable: get("pairs").as_f64().unwrap_or(8.0) as u32,
+            spare_pct: get("spare_pct").as_f64().unwrap_or(25.0),
+            boxes,
+            devices,
+        };
+        let result = match plan.allocate() {
+            Ok(r) => r,
+            Err(e) => {
+                self.message(Level::Error, format!("The schedule cannot be made: {e}"));
+                return;
+            }
+        };
+        let report = result.report();
+        let csv = result.csv();
+        if self.backend.document().is_some() {
+            let (kept_report, kept_csv, pages) = (report.clone(), csv.clone(), result.pages());
+            self.edit_project("Junction box schedule", |tx| {
+                list_pages(tx, "plc.junction", "Junction box schedule", &pages)?;
+                novo_checks::standards::set_info_property(
+                    tx,
+                    "plc.junction.report",
+                    Some(kept_report.into()),
+                )?;
+                novo_checks::standards::set_info_property(
+                    tx,
+                    "plc.junction.csv",
+                    Some(kept_csv.into()),
+                )
+            });
+        }
+        self.wb.addons.sizing_title = Some("Junction box schedule");
+        self.wb.addons.sizing_report = Some(format!("{report}\nCSV for a spreadsheet:\n{csv}"));
     }
 
     fn run_plc_iolink_ports(&mut self, get: &dyn Fn(&str) -> Value) {
