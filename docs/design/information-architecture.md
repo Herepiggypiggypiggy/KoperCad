@@ -4,12 +4,12 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 
 | Home | Count |
 | --- | --- |
-| menu | 179 |
+| menu | 189 |
 | rail | 90 |
-| centre | 107 |
+| centre | 112 |
 | drawer toolbar | 19 |
-| panel | 23 |
-| palette only | 31 |
+| panel | 24 |
+| palette only | 30 |
 
 | Command | Palette name | Home | Shortcut |
 | --- | --- | --- | --- |
@@ -32,9 +32,12 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `cable.retype` | Change cable type | Cables drawer |  |
 | `device.create` | Create custom device | Draw |  |
 | `draw.floor_plan` | Floor plan | Draw |  |
+| `draw.shape` | Draw frame or line | Draw › Arrange |  |
 | `draw.text` | Add text | Draw | Shift+T |
 | `draw.tidy` | Tidy routes | Draw |  |
+| `draw.tidy_page` | Tidy page... | Draw › Arrange |  |
 | `edit.mirror` | Mirror | Edit | X |
+| `edit.move_to_page` | Move to page... | Draw › Arrange |  |
 | `edit.reset_note` | Reset note position | Draw |  |
 | `edit.rotate` | Rotate | Edit | R |
 | `place.list` | Place devices from a pasted list... | Keys |  |
@@ -52,11 +55,14 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `wire.end_on_part` | End wire on part | Keys |  |
 | `wire.mode` | Wiring mode | Draw | Shift+W |
 | `wire.next_pin` | Next connection point | Keys |  |
+| `edit.arrange` | Line up selection | Draw › Arrange |  |
 | `edit.copy` | Copy | Edit | Ctrl+C |
+| `edit.copy_picture` | Copy page as picture | File › Export |  |
 | `edit.cut` | Cut | Edit | Ctrl+X |
 | `edit.delete` | Delete | Edit | Delete |
 | `edit.duplicate` | Duplicate | Edit | Ctrl+D |
 | `edit.escape` | Cancel | Keys | Esc |
+| `edit.find_replace` | Find and replace... | Edit | Ctrl+F |
 | `edit.numbering_centre` | Numbering... | Edit |  |
 | `edit.parts_centre` | Part tools... | Edit |  |
 | `edit.paste` | Paste | Edit | Ctrl+V |
@@ -68,6 +74,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `edit.select_all` | Select all on page | Edit | Ctrl+A |
 | `edit.shared_properties` | Properties of the selection | Edit |  |
 | `edit.snap_to_grid` | Snap to grid | Draw |  |
+| `edit.swap_symbol` | Swap symbol... | Draw › Arrange |  |
 | `edit.undo` | Undo | Edit | Ctrl+Z |
 | `feeds.number` | Number feeds automatically | File › Numbering | Shift+N |
 | `interruption.renumber` | Number interruption points automatically | File › Numbering |  |
@@ -104,7 +111,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `terminal.strip_up` | Terminal strip number up | Terminal right-click menu | Up |
 | `terminal.style` | Terminal strip style | Terminals drawer |  |
 | `terminal.toggle_pe` | Toggle PE terminal | Terminal right-click menu |  |
-| `wires.autopilot` | Autopilot: complete the wires | Edit |  |
+| `wires.autopilot` | Autopilot: complete the wires | Draw › Arrange |  |
 | `wires.check_numbers` | Check wire numbers | File › Numbering |  |
 | `wires.number` | Number wires | File › Numbering |  |
 | `wires.numbering` | Wire numbering | File › Numbering |  |
@@ -140,6 +147,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `export.plc_plcopen` | Export PLC tags (PLCopen XML) | File › Export |  |
 | `export.plc_studio5000` | Export PLC tags for Studio 5000 | File › Export |  |
 | `export.plc_tia` | Export PLC tags for TIA Portal | File › Export |  |
+| `export.png_page` | Export this page as PNG | File › Export |  |
 | `export.print_preview` | Print preview and plot sets... | File |  |
 | `export.punch_list` | Export punch list (open items) | File › Export |  |
 | `export.report_pdf` | Export report (PDF) | File › Export |  |
@@ -152,6 +160,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `export.standards_report` | Export standards compliance report | File › Export |  |
 | `export.standards_xlsx` | Export standards compliance report (Excel) | File › Export |  |
 | `export.step` | Export the cabinet as STEP | File › Export |  |
+| `export.svg_page` | Export this page as SVG | File › Export |  |
 | `export.variant_pdf` | Export PDF of a variant | File › Export |  |
 | `export.wirecut` | Export wire cut list (CSV) | File › Export |  |
 | `export.wirecut_page` | Add wire production page | File › Export |  |
@@ -206,6 +215,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `file.import_dwg` | Import DWG as background | File › Import |  |
 | `file.import_dxf_background` | Import DXF as background | File › Import |  |
 | `file.import_eplan` | Import EPLAN project (PXF) | File › Import |  |
+| `file.import_pages` | Insert pages from another project | File › Import |  |
 | `file.new` | New project | File | Ctrl+N |
 | `file.new_mcc` | New motor control centre template | File › Templates and examples |  |
 | `file.new_pump` | New pump station template | File › Templates and examples |  |
@@ -246,6 +256,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `project.rules` | Rules | File › Project settings |  |
 | `project.standard` | Drawing standard | File › Project settings |  |
 | `project.tie` | Tie the selection to an option | Keys |  |
+| `project.title_block` | Title block... | File › Project settings |  |
 | `project.untie` | Selection always appears (untie from options) | File › Project settings |  |
 | `project.variant` | Switch variant | Keys |  |
 | `revision.compare` | Compare revisions | File › Revisions |  |
@@ -410,7 +421,6 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `view.commissioning` | Commissioning | View › Workspace | Ctrl+7 |
 | `view.density_next` | Compact, standard or touch controls | Keys |  |
 | `view.devices_drawer` | Devices | Tool rail | Ctrl+5 |
-| `view.drawing_text_next` | Smallest text on the drawing: next size | Keys |  |
 | `view.emc` | EMC view: cable classes, keep-clear zones and hot spots (indicative model) | Tool rail |  |
 | `view.emc_nets` | EMC net classes on the schematic (indicative) | View |  |
 | `view.fit` | Zoom to fit | View | Home |
@@ -442,4 +452,6 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `view.toggle_marks` | Show or hide marks | View › Layers | Shift+P |
 | `view.toggle_references` | Show, fade or hide cross references | View › Cross references | Shift+X |
 | `view.top` | Top view (of the selection, if any) | View › 3D views |  |
+| `view.touch_layout` | Touch layout | View |  |
 | `view.ui_kit_gallery` | UI kit gallery | Keys |  |
+| `view.zoom_selection` | Zoom to selection | Symbol right-click menu |  |

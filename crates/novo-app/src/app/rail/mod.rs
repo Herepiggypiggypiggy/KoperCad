@@ -32,6 +32,9 @@ pub(super) const WIDTH_EXPANDED: f32 = 228.0;
 pub(super) const ENTRY: f32 = 34.0;
 /// The height of one entry of a rail too short for full ones.
 const ENTRY_COMPACT: f32 = 28.0;
+/// The two heights with touch-sized rows.
+const ENTRY_TOUCH: f32 = 44.0;
+const ENTRY_TOUCH_COMPACT: f32 = 36.0;
 /// The side of the icon inside an entry.
 const ICON: f32 = 20.0;
 /// At most this many entries in one zone (design doc section 2, count test).
@@ -87,7 +90,12 @@ pub(super) fn bar_word(entry: &Entry, short: bool) -> &str {
 
 /// The entry height that lets `rail` stand in `free` points without
 /// scrolling: full when it fits, compact when it does not.
-pub(super) fn entry_height(rail: &Rail, free: f32) -> f32 {
+pub(super) fn entry_height(rail: &Rail, free: f32, touch: bool) -> f32 {
+    let (full, compact) = if touch {
+        (ENTRY_TOUCH, ENTRY_TOUCH_COMPACT)
+    } else {
+        (ENTRY, ENTRY_COMPACT)
+    };
     let zones = [&rail.tools, &rail.assists, &rail.analysis, &rail.panels];
     let rows: usize = zones.iter().map(|z| z.len()).sum();
     let lines = zones
@@ -95,11 +103,11 @@ pub(super) fn entry_height(rail: &Rail, free: f32) -> f32 {
         .filter(|z| !z.is_empty())
         .count()
         .saturating_sub(1);
-    let need = rows as f32 * (ENTRY + 2.0) + lines as f32 * 9.0;
-    if need + foot_height(rail.history.len(), ENTRY) <= free {
-        ENTRY
+    let need = rows as f32 * (full + 2.0) + lines as f32 * 9.0;
+    if need + foot_height(rail.history.len(), full) <= free {
+        full
     } else {
-        ENTRY_COMPACT
+        compact
     }
 }
 
@@ -283,7 +291,8 @@ pub(super) fn show(ui: &mut egui::Ui, rail: &Rail, expanded: &mut bool) -> Shown
             // what is left; the zones scroll rather than clip on a short
             // window.
             let free = ui.available_rect_before_wrap();
-            let height = entry_height(rail, free.height());
+            let touch = ui.spacing().interact_size.y >= novo_canvas::widget::TOUCH_ROW_HEIGHT;
+            let height = entry_height(rail, free.height(), touch);
             let look = Look {
                 height,
                 ..Look::rail(*expanded)

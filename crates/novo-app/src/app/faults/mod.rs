@@ -183,9 +183,12 @@ impl NovoApp {
                 });
             });
         match note {
-            Some(Note::Done(job, text)) => {
+            Some(Note::Done(job, text, file)) => {
                 self.job_ok(job);
-                self.message(Level::Info, text);
+                match file {
+                    Some(file) => self.message_file(text, &file),
+                    None => self.message(Level::Info, text),
+                }
             }
             Some(Note::Failed(job, title, text)) => {
                 self.job_fail(job, title, Level::Error, text);
@@ -200,7 +203,8 @@ impl NovoApp {
 
 /// What a button in the window did: the job, and its words.
 enum Note {
-    Done(&'static str, String),
+    /// The job, the message, and the file it wrote (the message offers its folder).
+    Done(&'static str, String, Option<std::path::PathBuf>),
     Failed(&'static str, &'static str, String),
 }
 
@@ -314,7 +318,11 @@ fn header(ui: &mut egui::Ui, win: &mut FaultsWindow, note: &mut Option<Note>) {
                 match super::pdf::write_replacing(path, win.study.to_json().as_bytes()) {
                     Ok(()) => {
                         win.example = false;
-                        Note::Done("faults.save", format!("Saved {}", path.display()))
+                        Note::Done(
+                            "faults.save",
+                            format!("Saved {}", path.display()),
+                            Some(path.clone()),
+                        )
                     }
                     Err(e) => Note::Failed(
                         "faults.save",
@@ -389,7 +397,7 @@ fn project_faults(ui: &mut egui::Ui, win: &mut FaultsWindow, note: &mut Option<N
         if let Some(path) = &win.path {
             *note = Some(
                 match super::pdf::write_replacing(path, win.study.to_json().as_bytes()) {
-                    Ok(()) => Note::Done("faults.save", format!("Removed fault {id}")),
+                    Ok(()) => Note::Done("faults.save", format!("Removed fault {id}"), None),
                     Err(e) => Note::Failed(
                         "faults.save",
                         "Study not saved",
@@ -426,7 +434,11 @@ fn export(
         _ => result.timing.to_vcd(),
     };
     match super::pdf::write_replacing(&path, text.as_bytes()) {
-        Ok(()) => Note::Done("faults.export", format!("Exported {}", path.display())),
+        Ok(()) => Note::Done(
+            "faults.export",
+            format!("Exported {}", path.display()),
+            Some(path.clone()),
+        ),
         Err(e) => Note::Failed(
             "faults.export",
             "Not exported",
