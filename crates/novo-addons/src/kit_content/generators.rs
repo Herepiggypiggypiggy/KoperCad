@@ -2019,6 +2019,66 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         ],
     },
     GeneratorSpec {
+        id: "generate.conveyor_zones",
+        makes: "A safety zone plan of a conveyor line: which belts a stop in each zone stops, pull cords per zone and the run-on distance of every belt (no new project)",
+        opens_project: false,
+        into_site: false,
+        params: &[
+            ParamSpec {
+                name: "belts",
+                kind: ParamKind::Rows {
+                    columns: &[
+                        ("name", ColumnKind::Text),
+                        ("length_m", ColumnKind::Number),
+                        ("speed_m_s", ColumnKind::Number),
+                        ("accessible", ColumnKind::Bool),
+                    ],
+                    max_rows: 12,
+                },
+            },
+            ParamSpec {
+                name: "cord_span_m",
+                kind: ParamKind::Number {
+                    min: 5.0,
+                    max: 100.0,
+                    default: 25.0,
+                },
+            },
+            ParamSpec {
+                name: "max_belts_per_zone",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 12.0,
+                    default: 3.0,
+                },
+            },
+            ParamSpec {
+                name: "react_s",
+                kind: ParamKind::Number {
+                    min: 0.01,
+                    max: 1.0,
+                    default: 0.1,
+                },
+            },
+            ParamSpec {
+                name: "stop_decel_m_s2",
+                kind: ParamKind::Number {
+                    min: 0.2,
+                    max: 10.0,
+                    default: 2.0,
+                },
+            },
+            ParamSpec {
+                name: "max_run_on_m",
+                kind: ParamKind::Number {
+                    min: 0.05,
+                    max: 2.0,
+                    default: 0.3,
+                },
+            },
+        ],
+    },
+    GeneratorSpec {
         id: "generate.conveyor_line",
         makes: "A new conveyor line project drawn from a belt table: every belt sized (force, power, motor), feeders, end-of-belt sensors, emergency stop, a start sequence from the discharge end, pages and a sized cabinet",
         opens_project: true,

@@ -1,0 +1,9 @@
+format = 1
+
+[template]
+id = "conveyor-zones"
+name = "Conveyor safety zones"
+description = "Cut a line into safety zones: what each stop stops, pull cords per zone and run-on distance of every belt (estimate)."
+verb = "Conveyor safety zones"
+wizard = "plan-conveyor-zones"
+keywords = ["conveyor", "safety", "zones", "pull cord", "stop", "run-on", "emergency stop"]

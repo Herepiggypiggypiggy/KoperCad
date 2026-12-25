@@ -311,6 +311,7 @@ impl NovoApp {
             "generate.crane_duty_check" => self.run_crane_duty_check(&get),
             "generate.crane_handover" => self.run_crane_handover(&get),
             "generate.conveyor_plan" => self.run_conveyor_plan(&get),
+            "generate.conveyor_zones" => self.run_conveyor_zones(&get),
             "generate.pump_station" => self.run_pump_station(&get),
             "generate.mcc_lineup" => self.run_mcc_lineup(&get),
             "generate.mcc_lineup_check" => self.run_mcc_lineup_check(&get),
@@ -1331,6 +1332,44 @@ Type the answers instead, or create the crane with the Crane kit configurator.",
                 self.wb.addons.sizing_report = Some(report);
             }
             Err(e) => self.message(Level::Error, format!("The duty check could not run: {e}")),
+        }
+    }
+
+    /// The Conveyor kit's safety zone plan from the belt table. Opens no project.
+    fn run_conveyor_zones(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_examples::lineup::conveyor::zones::{BeltInfo, ZoneRules, report};
+        let num = |key: &str, d: f64| get(key).as_f64().unwrap_or(d);
+        let belts: Vec<BeltInfo> = get("belts")
+            .as_array()
+            .into_iter()
+            .flatten()
+            .map(|r| BeltInfo {
+                name: r
+                    .get("name")
+                    .and_then(Value::as_str)
+                    .unwrap_or("")
+                    .to_owned(),
+                length_m: r.get("length_m").and_then(Value::as_f64).unwrap_or(0.0),
+                speed_m_s: r.get("speed_m_s").and_then(Value::as_f64).unwrap_or(0.0),
+                accessible: r.get("accessible").and_then(Value::as_bool).unwrap_or(true),
+            })
+            .collect();
+        let rules = ZoneRules {
+            cord_span_m: num("cord_span_m", 25.0),
+            max_belts_per_zone: num("max_belts_per_zone", 3.0) as usize,
+            react_s: num("react_s", 0.1),
+            stop_decel_m_s2: num("stop_decel_m_s2", 2.0),
+            max_run_on_m: num("max_run_on_m", 0.3),
+        };
+        match report(&belts, &rules) {
+            Ok(text) => {
+                self.wb.addons.sizing_title = Some("Conveyor safety zones");
+                self.wb.addons.sizing_report = Some(text);
+            }
+            Err(e) => self.message(
+                Level::Error,
+                format!("The safety zone plan could not be written: {e}"),
+            ),
         }
     }
 
