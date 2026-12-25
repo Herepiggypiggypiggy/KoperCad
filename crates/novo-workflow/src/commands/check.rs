@@ -167,6 +167,16 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
     ),
     verb(
         cmd(
+            "report.symbols",
+            "Symbols used",
+            "View",
+            &["symbol legend", "legend", "key", "explanation of symbols"],
+            Needs::Project,
+        ),
+        &["symbol legend"],
+    ),
+    verb(
+        cmd(
             "report.singleline",
             "Single-line diagram",
             "View",

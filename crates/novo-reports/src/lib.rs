@@ -96,6 +96,7 @@ pub mod issues;
 pub mod kitting;
 mod label_sheet;
 mod labels;
+pub mod legend;
 mod lengths;
 pub mod lineup_docs;
 pub mod pump_docs;
@@ -151,6 +152,7 @@ pub use label_sheet::{
     stock_presets,
 };
 pub use labels::{LABEL_LINES, LabelLayout, Labels, labels_csv};
+pub use legend::SymbolLegend;
 pub use order::{function_of, location_of, location_text, tag_cmp};
 pub use page::{
     Line, Margins, PageLayout, PageSetup, ReportPage, RowBox, TextBox, layout_page, paginate,
@@ -201,6 +203,7 @@ pub fn standard_reports() -> Vec<Box<dyn Report>> {
         Box::new(PlugList),
         Box::new(Labels),
         Box::new(SingleLineDiagram),
+        Box::new(SymbolLegend),
         Box::new(FrontMatter),
         Box::new(query::SavedQueries),
     ]
