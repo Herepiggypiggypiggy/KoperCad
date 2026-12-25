@@ -364,8 +364,9 @@ impl NovoApp {
         }
         if picked {
             // The same click started a wire in the editor; the meter lead is all it was meant for.
+            // Only cancelling the step left the wire tool in hand after a reading.
             if let Some(view) = self.canvas.schematic() {
-                view.editor.cancel_step();
+                view.editor.leave_tool();
             }
             self.learn_event(novo_learn::Event::Clicked("live.measure.probe".to_owned()));
         }
