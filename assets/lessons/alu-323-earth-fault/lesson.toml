@@ -195,8 +195,8 @@ The four methods are a) an earthed control circuit, b) an unearthed one with ins
 text_nl = """
 De vier methoden zijn a) een geaard stuurstroomcircuit, b) een ongeaard circuit met isolatiebewaking, c) een geaarde middenaftakking, d) geen transformator. Het venster Electrical inputs heeft een vak voor de keuze; in dit voorbeeld staat het nog op not stated.
 """
-how = ["Open {ui:menu.Check} and choose {ui:cmd.check.electrical_inputs}.", "Find the control circuit method in the window and read it. You do not have to choose one."]
-how_nl = ["Open {ui:menu.Check} en kies {ui:cmd.check.electrical_inputs}.", "Zoek de methode van het stuurstroomcircuit in het venster en lees haar. Je hoeft er geen te kiezen."]
+how = ["Open {ui:menu.Check} and choose {ui:cmd.check.electrical_inputs}.", "The box is near the bottom: it is the last one in the Machine group. Make the card larger with the full-screen button on its title bar, then scroll to the end.", "Read the box. You do not have to choose a method, so nothing ticks: press Next."]
+how_nl = ["Open {ui:menu.Check} en kies {ui:cmd.check.electrical_inputs}.", "Het vak staat bijna onderaan: het is het laatste in de groep Machine. Maak de kaart groter met de knop voor volledig scherm op de titelbalk en scrol dan naar het einde.", "Lees het vak. Je hoeft geen methode te kiezen, dus er wordt niets afgevinkt: druk op Volgende."]
 hints = ["The window groups its boxes: Supply, Limits, Distribution and Machine."]
 hints_nl = ["Het venster groepeert zijn vakken: Supply, Limits, Distribution en Machine."]
 point = { ui = "cmd.check.electrical_inputs" }

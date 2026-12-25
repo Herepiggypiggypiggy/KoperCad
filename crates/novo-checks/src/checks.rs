@@ -590,7 +590,7 @@ const AMPACITY_B2: [(f64, f64); 10] = [
 
 /// What a conductor of `mm2` carries (see [`AMPACITY_B2`]): the value for
 /// the largest listed section not above it. `None` above the table.
-pub(crate) fn ampacity(mm2: f64) -> Option<f64> {
+pub fn ampacity(mm2: f64) -> Option<f64> {
     let (smallest, smallest_a) = AMPACITY_B2[0];
     let (largest, _) = AMPACITY_B2[AMPACITY_B2.len() - 1];
     if mm2.is_nan() || mm2 <= 0.0 || mm2 > largest + EPS {

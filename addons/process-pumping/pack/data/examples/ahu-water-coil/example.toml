@@ -1,0 +1,84 @@
+schema = 1
+id = "ahu-water-coil"
+name = "Air handling unit with a water coil (example)"
+description = "Ventilation unit, 3000 m3/h supply air and 3000 m3/h extract: fans against 650 Pa with a dirty filter, motors 1.5 and 1.5 kW on frequency drives. Water coil for 8.4 kW. Dampers with end switches, a latching fire and frost release, an airflow proof and filter alarms. Planning values only, not a verified design."
+plant = "=AH"
+cabinet = "+CAB"
+supply_v = 400.0
+short_circuit_ka = 10.0
+default_mm2 = 0.75
+
+[[potential]]
+name = "L1"
+kind = "line"
+
+[[potential]]
+name = "L2"
+kind = "line"
+
+[[potential]]
+name = "L3"
+kind = "line"
+
+[[potential]]
+name = "N"
+kind = "neutral"
+
+[[potential]]
+name = "PE"
+kind = "protective_earth"
+
+[[potential]]
+name = "+24V"
+kind = "dc_positive"
+
+[[potential]]
+name = "0V"
+kind = "dc_negative"
+
+[[page]]
+name = "1"
+title = "Incoming supply and 24 V"
+structure = "=AH+CAB"
+
+[[page]]
+name = "2"
+title = "Power: supply and extract fan"
+structure = "=AH+CAB"
+
+[[page]]
+name = "3"
+title = "Release: fire damper, frost and run command"
+structure = "=AH+CAB"
+
+[[page]]
+name = "4"
+title = "Dampers and fan release"
+structure = "=AH+CAB"
+
+[[page]]
+name = "5"
+title = "Airflow proof and filters"
+structure = "=AH+CAB"
+
+[[page]]
+name = "6"
+title = "Heating: water coil valve"
+structure = "=AH+CAB"
+
+[[page]]
+name = "7"
+title = "Control: supply and extract fan"
+structure = "=AH+CAB"
+
+[[strip]]
+tag = "=AH+CAB-X0"
+blocks = 5
+
+[[strip]]
+tag = "=AH+CAB-X1"
+blocks = 10
+
+[[strip]]
+tag = "=AH+CAB-X2"
+blocks = 26

@@ -1,0 +1,200 @@
+schema = 1
+id = "treatment-skid"
+name = "Water treatment with backwash, dosing and UV (example)"
+description = "Water treatment for 20.0 m3/h: a filter of 2.00 m2 with a 80.0 m3/h backwash (pump motor 5.5 kW), 2 dosing pumps and a UV reactor that must report ready. A sequence controller runs service, settling, backwash and rinse. Planning values only, not a verified design."
+plant = "=WT"
+cabinet = "+CAB"
+supply_v = 400.0
+short_circuit_ka = 10.0
+default_mm2 = 0.75
+
+[[potential]]
+name = "L1"
+kind = "line"
+
+[[potential]]
+name = "L2"
+kind = "line"
+
+[[potential]]
+name = "L3"
+kind = "line"
+
+[[potential]]
+name = "N"
+kind = "neutral"
+
+[[potential]]
+name = "PE"
+kind = "protective_earth"
+
+[[potential]]
+name = "+24V"
+kind = "dc_positive"
+
+[[potential]]
+name = "0V"
+kind = "dc_negative"
+
+[[page]]
+name = "1"
+title = "Incoming supply and 24 V"
+structure = "=WT+CAB"
+
+[[page]]
+name = "2"
+title = "Power: backwash and dosing pumps"
+structure = "=WT+CAB"
+
+[[page]]
+name = "3"
+title = "Power: UV reactor"
+structure = "=WT+CAB"
+
+[[page]]
+name = "4"
+title = "Signals: pressure, filter, UV and run command"
+structure = "=WT+CAB"
+
+[[page]]
+name = "5"
+title = "Filter sequence controller"
+structure = "=WT+CAB"
+
+[[page]]
+name = "6"
+title = "Valves"
+structure = "=WT+CAB"
+
+[[page]]
+name = "7"
+title = "Control: backwash and dosing pumps"
+structure = "=WT+CAB"
+
+[[page]]
+name = "8"
+title = "Control: UV reactor"
+structure = "=WT+CAB"
+
+[[strip]]
+tag = "=WT+CAB-X0"
+blocks = 5
+
+[[strip]]
+tag = "=WT+CAB-X1"
+blocks = 15
+
+[[strip]]
+tag = "=WT+CAB-X2"
+blocks = 16
+
+[properties]
+"cog:filter-backwash.cog.toml" = '''# Filter sequence controller: service, settling, backwash and rinse. Simulation aid.
+[behavior]
+kind = "plc_program"
+program = "filter-backwash.st"
+
+[behavior.inputs]
+"%IX0.0" = { sense = "powered", terminals = ["A1", "A2"] }
+"%IX0.1" = { sense = "powered", terminals = ["EN", "A2"] }
+"%IX0.2" = { sense = "powered", terminals = ["DF", "A2"] }
+"%IX0.3" = { sense = "powered", terminals = ["MB", "A2"] }
+"%IX0.4" = { sense = "powered", terminals = ["UV", "A2"] }
+"%IX0.5" = { sense = "powered", terminals = ["TK", "A2"] }
+"%IX0.6" = { sense = "powered", terminals = ["TP", "A2"] }
+"%IX0.7" = { sense = "powered", terminals = ["RS", "A2"] }
+
+[behavior.outputs]
+"%QX0.0" = { action = "switch_contacts", pairs = [["A1", "V1"]], rest = "open" }
+"%QX0.1" = { action = "switch_contacts", pairs = [["A1", "V2"]], rest = "open" }
+"%QX0.2" = { action = "switch_contacts", pairs = [["A1", "V3"]], rest = "open" }
+"%QX0.3" = { action = "switch_contacts", pairs = [["A1", "PB"]], rest = "open" }
+"%QX0.4" = { action = "switch_contacts", pairs = [["A1", "PD"]], rest = "open" }
+"%QX0.5" = { action = "switch_contacts", pairs = [["A1", "LU"]], rest = "open" }
+"%QX0.6" = { action = "switch_contacts", pairs = [["A1", "FA"]], rest = "open" }
+'''
+"cog:filter-backwash.cog.toml:st" = '''(* Filter sequence: 0 off, 1 waiting for the UV lamp, 2 service, 3 settling, 4 backwash,
+   5 rinse. A fault stays until the reset. Generated for this plant; simulation aid. *)
+PROGRAM FilterBackwash
+VAR
+    supply_ok     AT %IX0.0 : BOOL;
+    run           AT %IX0.1 : BOOL;
+    filter_dirty  AT %IX0.2 : BOOL;
+    manual        AT %IX0.3 : BOOL;
+    uv_ready      AT %IX0.4 : BOOL;
+    tank_ok       AT %IX0.5 : BOOL;
+    pump_trip     AT %IX0.6 : BOOL;
+    reset         AT %IX0.7 : BOOL;
+    service_valve AT %QX0.0 : BOOL;
+    wash_valve    AT %QX0.1 : BOOL;
+    rinse_valve   AT %QX0.2 : BOOL;
+    wash_pump     AT %QX0.3 : BOOL;
+    dosing        AT %QX0.4 : BOOL;
+    uv_lamp       AT %QX0.5 : BOOL;
+    fault         AT %QX0.6 : BOOL;
+    state         : INT := 0;
+    uv_fault      : BOOL := FALSE;
+    wash_fault    : BOOL := FALSE;
+    pump_fault    : BOOL := FALSE;
+    t_uv          : TON;
+    t_dirty       : TON;
+    t_settle      : TON;
+    t_wash        : TON;
+    t_rinse       : TON;
+END_VAR
+
+IF reset THEN
+    uv_fault := FALSE;
+    wash_fault := FALSE;
+    pump_fault := FALSE;
+END_IF;
+
+t_uv(IN := state = 1 AND NOT uv_ready, PT := T#120s);
+t_dirty(IN := state = 2 AND filter_dirty, PT := T#5s);
+t_settle(IN := state = 3, PT := T#5s);
+t_wash(IN := state = 4, PT := T#180s);
+t_rinse(IN := state = 5, PT := T#120s);
+
+IF NOT supply_ok OR NOT run THEN
+    state := 0;
+ELSIF state = 0 THEN
+    state := 1;
+ELSIF state = 1 THEN
+    IF t_uv.Q THEN
+        uv_fault := TRUE;
+    ELSIF uv_ready AND NOT uv_fault THEN
+        state := 2;
+    END_IF;
+ELSIF state = 2 THEN
+    IF NOT uv_ready THEN
+        uv_fault := TRUE;
+        state := 1;
+    ELSIF NOT pump_fault AND (manual OR (t_dirty.Q AND NOT wash_fault)) THEN
+        state := 3;
+    END_IF;
+ELSIF state = 3 THEN
+    IF t_settle.Q THEN
+        state := 4;
+    END_IF;
+ELSIF state = 4 THEN
+    IF pump_trip THEN
+        pump_fault := TRUE;
+        state := 1;
+    ELSIF t_wash.Q THEN
+        state := 5;
+    END_IF;
+ELSIF t_rinse.Q THEN
+    (* Still a high pressure drop with water flowing: the backwash did not clean the filter. *)
+    wash_fault := filter_dirty;
+    state := 1;
+END_IF;
+
+service_valve := state = 2;
+wash_valve := state = 4;
+rinse_valve := state = 5;
+wash_pump := state = 4;
+dosing := state = 2 AND tank_ok;
+uv_lamp := state > 0;
+fault := uv_fault OR wash_fault OR pump_fault OR (state = 2 AND NOT tank_ok);
+END_PROGRAM
+'''

@@ -1,0 +1,213 @@
+{
+  "format": 1,
+  "name": "Start, heat, frost and reset",
+  "description": "The unit starts once the dampers are open, heats when air moves, and a frost alarm stops the fans until the reset.",
+  "tail": 0.5,
+  "steps": [
+    {
+      "t": 0.0,
+      "do": "operate",
+      "device": "=AH+CAB-S111",
+      "operated": true,
+      "note": "supply fan service switch on"
+    },
+    {
+      "t": 0.0,
+      "do": "operate",
+      "device": "=AH+CAB-S121",
+      "operated": true,
+      "note": "extract fan service switch on"
+    },
+    {
+      "t": 0.0,
+      "do": "operate",
+      "device": "=AH+FLD-B1",
+      "operated": true,
+      "note": "fire damper open"
+    },
+    {
+      "t": 0.0,
+      "do": "operate",
+      "device": "=AH+FLD-B2",
+      "operated": true,
+      "note": "no frost"
+    },
+    {
+      "t": 0.0,
+      "do": "operate",
+      "device": "=AH+CAB-S90",
+      "operated": true,
+      "note": "unit switched on"
+    },
+    {
+      "t": 0.4,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=AH+CAB-K93",
+        "on": false
+      },
+      "note": "nothing runs before the reset"
+    },
+    {
+      "t": 0.6,
+      "do": "operate",
+      "device": "=AH+CAB-S91",
+      "operated": true,
+      "note": "reset pressed"
+    },
+    {
+      "t": 0.8,
+      "do": "operate",
+      "device": "=AH+CAB-S91",
+      "operated": false,
+      "note": "reset released"
+    },
+    {
+      "t": 1.2,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=AH+CAB-K93",
+        "on": true
+      },
+      "note": "released: the dampers get their command"
+    },
+    {
+      "t": 1.2,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=AH+CAB-K11",
+        "on": false
+      },
+      "note": "the fans wait for the dampers"
+    },
+    {
+      "t": 1.4,
+      "do": "operate",
+      "device": "=AH+FLD-B3",
+      "operated": true,
+      "note": "outdoor air damper open"
+    },
+    {
+      "t": 1.6,
+      "do": "operate",
+      "device": "=AH+FLD-B4",
+      "operated": true,
+      "note": "extract air damper open"
+    },
+    {
+      "t": 2.2,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=AH+CAB-K11",
+        "on": true
+      },
+      "note": "supply fan runs"
+    },
+    {
+      "t": 2.2,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=AH+CAB-K12",
+        "on": true
+      },
+      "note": "extract fan runs"
+    },
+    {
+      "t": 2.8,
+      "do": "operate",
+      "device": "=AH+FLD-B5",
+      "operated": true,
+      "note": "airflow proven"
+    },
+    {
+      "t": 3.2,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=AH+CAB-K88",
+        "on": true
+      },
+      "note": "heat"
+    },
+    {
+      "t": 3.4,
+      "do": "operate",
+      "device": "=AH+FLD-B8",
+      "operated": true,
+      "note": "supply air is warm enough"
+    },
+    {
+      "t": 3.8,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=AH+CAB-K88",
+        "on": false
+      },
+      "note": "no more heat"
+    },
+    {
+      "t": 4.0,
+      "do": "operate",
+      "device": "=AH+FLD-B2",
+      "operated": false,
+      "note": "frost at the coil"
+    },
+    {
+      "t": 4.4,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=AH+CAB-K11",
+        "on": false
+      },
+      "note": "the supply fan stops"
+    },
+    {
+      "t": 4.6,
+      "do": "operate",
+      "device": "=AH+FLD-B2",
+      "operated": true,
+      "note": "frost is gone"
+    },
+    {
+      "t": 5.0,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=AH+CAB-K11",
+        "on": false
+      },
+      "note": "it stays off until the reset"
+    },
+    {
+      "t": 5.2,
+      "do": "operate",
+      "device": "=AH+CAB-S91",
+      "operated": true,
+      "note": "reset pressed"
+    },
+    {
+      "t": 5.4,
+      "do": "operate",
+      "device": "=AH+CAB-S91",
+      "operated": false,
+      "note": "reset released"
+    },
+    {
+      "t": 5.8,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=AH+CAB-K11",
+        "on": true
+      },
+      "note": "the unit runs again"
+    }
+  ]
+}
