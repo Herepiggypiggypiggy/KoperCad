@@ -16,6 +16,7 @@ mod commissioning;
 mod compare;
 mod cost;
 mod dossier;
+mod drawing;
 mod energy;
 mod example;
 mod faults;

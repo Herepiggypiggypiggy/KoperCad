@@ -67,6 +67,18 @@ pub(super) fn window(ctx: &egui::Context, win: &mut SiteBuilder) -> Option<(Stri
                     let page = super::dossier::build(win, &balance);
                     save = Some(("site-dossier.html".into(), page));
                 }
+                ui.menu_button("Save layout drawing", |ui| {
+                    if ui.button("DXF for CAD…").clicked() {
+                        let text = super::drawing::dxf(&win.site, &win.plan);
+                        save = Some(("site-layout.dxf".into(), text));
+                        ui.close();
+                    }
+                    if ui.button("SVG picture…").clicked() {
+                        let text = super::drawing::svg(&win.site, &win.plan);
+                        save = Some(("site-layout.svg".into(), text));
+                        ui.close();
+                    }
+                });
             });
             ui.separator();
             match tab {
@@ -356,6 +368,8 @@ impl NovoApp {
             .add_filter(
                 if name.ends_with(".svg") {
                     "SVG drawing"
+                } else if name.ends_with(".dxf") {
+                    "DXF drawing"
                 } else if name.ends_with(".html") {
                     "Web page"
                 } else {
