@@ -1,0 +1,1584 @@
+# Rittal AX and KX enclosures. Read from Rittal's per-model data sheets.
+format = 1
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1031.000"
+type_number = "AX 1031.000"
+description = "Basic enclosure AX, sheet steel, W x H x D 380 x 300 x 210 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 380, height_mm = 300, depth_mm = 210 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1031.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1031000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1033.000"
+type_number = "AX 1033.000"
+description = "Basic enclosure AX, sheet steel, W x H x D 300 x 300 x 210 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 300, height_mm = 300, depth_mm = 210 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1033.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1033000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1034.000"
+type_number = "AX 1034.000"
+description = "Basic enclosure AX, sheet steel, W x H x D 300 x 400 x 210 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 300, height_mm = 400, depth_mm = 210 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1034.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1034000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1037.000"
+type_number = "AX 1037.000"
+description = "Basic enclosure AX, sheet steel, W x H x D 400 x 800 x 300 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 400, height_mm = 800, depth_mm = 300 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1037.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1037000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1038.000"
+type_number = "AX 1038.000"
+description = "Basic enclosure AX, sheet steel, W x H x D 380 x 600 x 210 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 380, height_mm = 600, depth_mm = 210 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1038.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1038000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1039.000"
+type_number = "AX 1039.000"
+description = "Basic enclosure AX, sheet steel, W x H x D 600 x 380 x 210 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 600, height_mm = 380, depth_mm = 210 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1039.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1039000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1045.000"
+type_number = "AX 1045.000"
+description = "Basic enclosure AX, sheet steel, W x H x D 400 x 500 x 210 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 400, height_mm = 500, depth_mm = 210 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1045.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1045000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1050.000"
+type_number = "AX 1050.000"
+description = "Basic enclosure AX, sheet steel, W x H x D 500 x 500 x 210 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 500, height_mm = 500, depth_mm = 210 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1050.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1050000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1054.000"
+type_number = "AX 1054.000"
+description = "Basic enclosure AX, sheet steel, W x H x D 600 x 600 x 250 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 600, height_mm = 600, depth_mm = 250 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1054.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1054000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1055.000"
+type_number = "AX 1055.000"
+description = "Basic enclosure AX, sheet steel, W x H x D 800 x 600 x 300 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 800, height_mm = 600, depth_mm = 300 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1055.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1055000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1057.000"
+type_number = "AX 1057.000"
+description = "Basic enclosure AX, sheet steel, W x H x D 500 x 700 x 250 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 500, height_mm = 700, depth_mm = 250 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1057.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1057000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1058.000"
+type_number = "AX 1058.000"
+description = "Basic enclosure AX, sheet steel, W x H x D 600 x 800 x 250 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 600, height_mm = 800, depth_mm = 250 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1058.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1058000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1059.000"
+type_number = "AX 1059.000"
+description = "Basic enclosure AX, sheet steel, W x H x D 600 x 800 x 400 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 600, height_mm = 800, depth_mm = 400 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1059.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1059000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1060.000"
+type_number = "AX 1060.000"
+description = "Basic enclosure AX, sheet steel, W x H x D 600 x 600 x 210 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 600, height_mm = 600, depth_mm = 210 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1060.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1060000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1073.000"
+type_number = "AX 1073.000"
+description = "Basic enclosure AX, sheet steel, W x H x D 760 x 760 x 300 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 760, height_mm = 760, depth_mm = 300 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1073.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1073000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1076.000"
+type_number = "AX 1076.000"
+description = "Basic enclosure AX, sheet steel, W x H x D 600 x 760 x 210 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 600, height_mm = 760, depth_mm = 210 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1076.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1076000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1077.000"
+type_number = "AX 1077.000"
+description = "Basic enclosure AX, sheet steel, W x H x D 760 x 760 x 210 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 760, height_mm = 760, depth_mm = 210 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1077.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1077000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1090.000"
+type_number = "AX 1090.000"
+description = "Basic enclosure AX, sheet steel, W x H x D 600 x 1000 x 250 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 600, height_mm = 1000, depth_mm = 250 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1090.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1090000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1091.000"
+type_number = "AX 1091.000"
+description = "Basic enclosure AX, sheet steel, W x H x D 600 x 1000 x 400 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 600, height_mm = 1000, depth_mm = 400 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1091.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1091000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1094.000"
+type_number = "AX 1094.000"
+description = "Basic enclosure AX, sheet steel, W x H x D 800 x 400 x 250 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 800, height_mm = 400, depth_mm = 250 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1094.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1094000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1095.000"
+type_number = "AX 1095.000"
+description = "Basic enclosure AX, sheet steel, W x H x D 800 x 400 x 300 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 800, height_mm = 400, depth_mm = 300 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1095.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1095000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1096.000"
+type_number = "AX 1096.000"
+description = "Basic enclosure AX, sheet steel, W x H x D 1000 x 600 x 300 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 1000, height_mm = 600, depth_mm = 300 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1096.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1096000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1100.000"
+type_number = "AX 1100.000"
+description = "Basic enclosure AX, sheet steel, W x H x D 1000 x 760 x 210 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 1000, height_mm = 760, depth_mm = 210 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1100.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1100000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1110.000"
+type_number = "AX 1110.000"
+description = "Basic enclosure AX, sheet steel, W x H x D 1000 x 1000 x 300 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 1000, height_mm = 1000, depth_mm = 300 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1110.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1110000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1112.000"
+type_number = "AX 1112.000"
+description = "Basic enclosure AX, sheet steel, W x H x D 1200 x 400 x 300 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 1200, height_mm = 400, depth_mm = 300 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1112.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1112000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1113.000"
+type_number = "AX 1113.000"
+description = "Basic enclosure AX, sheet steel, W x H x D 1200 x 600 x 300 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 1200, height_mm = 600, depth_mm = 300 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1113.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1113000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1114.000"
+type_number = "AX 1114.000"
+description = "Basic enclosure AX, sheet steel, W x H x D 1000 x 1400 x 300 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 1000, height_mm = 1400, depth_mm = 300 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1114.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1114000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1115.000"
+type_number = "AX 1115.000"
+description = "Basic enclosure AX, sheet steel, W x H x D 1000 x 1400 x 400 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 1000, height_mm = 1400, depth_mm = 400 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1115.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1115000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1116.000"
+type_number = "AX 1116.000"
+description = "Basic enclosure AX, sheet steel, W x H x D 1200 x 1200 x 400 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 1200, height_mm = 1200, depth_mm = 400 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1116.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1116000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1130.000"
+type_number = "AX 1130.000"
+description = "Basic enclosure AX, sheet steel, W x H x D 1000 x 760 x 300 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 1000, height_mm = 760, depth_mm = 300 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1130.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1130000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1180.000"
+type_number = "AX 1180.000"
+description = "Basic enclosure AX, sheet steel, W x H x D 800 x 1000 x 300 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 800, height_mm = 1000, depth_mm = 300 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1180.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1180000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1181.000"
+type_number = "AX 1181.000"
+description = "Basic enclosure AX, sheet steel, W x H x D 800 x 1000 x 400 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 800, height_mm = 1000, depth_mm = 400 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1181.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1181000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1213.000"
+type_number = "AX 1213.000"
+description = "Basic enclosure AX, sheet steel, W x H x D 1000 x 1200 x 300 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 1000, height_mm = 1200, depth_mm = 300 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1213.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1213000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1214.000"
+type_number = "AX 1214.000"
+description = "Basic enclosure AX, sheet steel, W x H x D 1000 x 1200 x 400 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 1000, height_mm = 1200, depth_mm = 400 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1214.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1214000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1260.000"
+type_number = "AX 1260.000"
+description = "Basic enclosure AX, sheet steel, W x H x D 600 x 1200 x 300 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 600, height_mm = 1200, depth_mm = 300 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1260.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1260000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1261.000"
+type_number = "AX 1261.000"
+description = "Basic enclosure AX, sheet steel, W x H x D 600 x 1200 x 400 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 600, height_mm = 1200, depth_mm = 400 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1261.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1261000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1280.000"
+type_number = "AX 1280.000"
+description = "Basic enclosure AX, sheet steel, W x H x D 800 x 1200 x 300 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 800, height_mm = 1200, depth_mm = 300 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1280.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1280000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1281.000"
+type_number = "AX 1281.000"
+description = "Basic enclosure AX, sheet steel, W x H x D 800 x 1200 x 400 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 800, height_mm = 1200, depth_mm = 400 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1281.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1281000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1338.000"
+type_number = "AX 1338.000"
+description = "Basic enclosure AX, sheet steel, W x H x D 380 x 600 x 350 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 380, height_mm = 600, depth_mm = 350 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1338.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1338000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1339.000"
+type_number = "AX 1339.000"
+description = "Basic enclosure AX, sheet steel, W x H x D 600 x 380 x 350 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 600, height_mm = 380, depth_mm = 350 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1339.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1339000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1350.000"
+type_number = "AX 1350.000"
+description = "Basic enclosure AX, sheet steel, W x H x D 500 x 500 x 300 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 500, height_mm = 500, depth_mm = 300 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1350.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1350000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1360.000"
+type_number = "AX 1360.000"
+description = "Basic enclosure AX, sheet steel, W x H x D 600 x 600 x 350 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 600, height_mm = 600, depth_mm = 350 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1360.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1360000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1376.000"
+type_number = "AX 1376.000"
+description = "Basic enclosure AX, sheet steel, W x H x D 600 x 760 x 350 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 600, height_mm = 760, depth_mm = 350 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1376.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1376000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1380.000"
+type_number = "AX 1380.000"
+description = "Basic enclosure AX, sheet steel, W x H x D 380 x 380 x 210 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 380, height_mm = 380, depth_mm = 210 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1380.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1380000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1003.000"
+type_number = "AX 1003.000"
+description = "Basic enclosure AX, stainless steel, W x H x D 300 x 300 x 210 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 300, height_mm = 300, depth_mm = 210 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1003.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1003000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1005.000"
+type_number = "AX 1005.000"
+description = "Basic enclosure AX, stainless steel, W x H x D 300 x 380 x 210 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 300, height_mm = 380, depth_mm = 210 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1005.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1005000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1006.000"
+type_number = "AX 1006.000"
+description = "Basic enclosure AX, stainless steel, W x H x D 380 x 380 x 210 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 380, height_mm = 380, depth_mm = 210 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1006.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1006000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1007.000"
+type_number = "AX 1007.000"
+description = "Basic enclosure AX, stainless steel, W x H x D 500 x 500 x 210 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 500, height_mm = 500, depth_mm = 210 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1007.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1007000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1008.000"
+type_number = "AX 1008.000"
+description = "Basic enclosure AX, stainless steel, W x H x D 380 x 600 x 210 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 380, height_mm = 600, depth_mm = 210 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1008.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1008000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1009.000"
+type_number = "AX 1009.000"
+description = "Basic enclosure AX, stainless steel, W x H x D 600 x 380 x 210 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 600, height_mm = 380, depth_mm = 210 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1009.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1009000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1010.000"
+type_number = "AX 1010.000"
+description = "Basic enclosure AX, stainless steel, W x H x D 600 x 600 x 210 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 600, height_mm = 600, depth_mm = 210 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1010.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1010000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1011.000"
+type_number = "AX 1011.000"
+description = "Basic enclosure AX, stainless steel, W x H x D 380 x 300 x 210 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 380, height_mm = 300, depth_mm = 210 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1011.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1011000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1012.000"
+type_number = "AX 1012.000"
+description = "Basic enclosure AX, stainless steel, W x H x D 600 x 760 x 210 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 600, height_mm = 760, depth_mm = 210 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1012.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1012000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1013.000"
+type_number = "AX 1013.000"
+description = "Basic enclosure AX, stainless steel, W x H x D 500 x 500 x 300 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 500, height_mm = 500, depth_mm = 300 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1013.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1013000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1014.000"
+type_number = "AX 1014.000"
+description = "Basic enclosure AX, stainless steel, W x H x D 760 x 760 x 300 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 760, height_mm = 760, depth_mm = 300 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1014.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1014000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1015.000"
+type_number = "AX 1015.000"
+description = "Basic enclosure AX, stainless steel, W x H x D 400 x 500 x 210 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 400, height_mm = 500, depth_mm = 210 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1015.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1015000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1016.000"
+type_number = "AX 1016.000"
+description = "Basic enclosure AX, stainless steel, W x H x D 800 x 1000 x 300 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 800, height_mm = 1000, depth_mm = 300 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1016.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1016000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1017.000"
+type_number = "AX 1017.000"
+description = "Basic enclosure AX, stainless steel, W x H x D 800 x 1200 x 300 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 800, height_mm = 1200, depth_mm = 300 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1017.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1017000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1018.000"
+type_number = "AX 1018.000"
+description = "Basic enclosure AX, stainless steel, W x H x D 1000 x 1000 x 300 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 1000, height_mm = 1000, depth_mm = 300 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1018.000, page 2: https://www.rittal.com/pdf-creator/variant/com-en/1018000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1019.000"
+type_number = "AX 1019.000"
+description = "Basic enclosure AX, stainless steel, W x H x D 1000 x 1200 x 300 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 1000, height_mm = 1200, depth_mm = 300 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1019.000, page 2: https://www.rittal.com/pdf-creator/variant/com-en/1019000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1302.000"
+type_number = "AX 1302.000"
+description = "Basic enclosure AX, stainless steel, W x H x D 300 x 380 x 210 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 300, height_mm = 380, depth_mm = 210 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1302.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1302000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1303.000"
+type_number = "AX 1303.000"
+description = "Basic enclosure AX, stainless steel, W x H x D 380 x 380 x 210 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 380, height_mm = 380, depth_mm = 210 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1303.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1303000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1304.000"
+type_number = "AX 1304.000"
+description = "Basic enclosure AX, stainless steel, W x H x D 600 x 600 x 210 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 600, height_mm = 600, depth_mm = 210 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1304.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1304000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1305.000"
+type_number = "AX 1305.000"
+description = "Basic enclosure AX, stainless steel, W x H x D 1000 x 1200 x 300 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 1000, height_mm = 1200, depth_mm = 300 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1305.000, page 2: https://www.rittal.com/pdf-creator/variant/com-en/1305000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1364.000"
+type_number = "AX 1364.000"
+description = "Basic enclosure AX, stainless steel, W x H x D 300 x 300 x 210 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 300, height_mm = 300, depth_mm = 210 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1364.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1364000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1365.000"
+type_number = "AX 1365.000"
+description = "Basic enclosure AX, stainless steel, W x H x D 500 x 500 x 210 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 500, height_mm = 500, depth_mm = 210 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1365.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1365000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1366.000"
+type_number = "AX 1366.000"
+description = "Basic enclosure AX, stainless steel, W x H x D 380 x 600 x 210 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 380, height_mm = 600, depth_mm = 210 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1366.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1366000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1367.000"
+type_number = "AX 1367.000"
+description = "Basic enclosure AX, stainless steel, W x H x D 600 x 380 x 210 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 600, height_mm = 380, depth_mm = 210 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1367.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1367000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1368.000"
+type_number = "AX 1368.000"
+description = "Basic enclosure AX, stainless steel, W x H x D 380 x 300 x 210 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 380, height_mm = 300, depth_mm = 210 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1368.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1368000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1369.000"
+type_number = "AX 1369.000"
+description = "Basic enclosure AX, stainless steel, W x H x D 600 x 760 x 210 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 600, height_mm = 760, depth_mm = 210 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1369.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1369000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1370.000"
+type_number = "AX 1370.000"
+description = "Basic enclosure AX, stainless steel, W x H x D 500 x 500 x 300 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 500, height_mm = 500, depth_mm = 300 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1370.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1370000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1371.000"
+type_number = "AX 1371.000"
+description = "Basic enclosure AX, stainless steel, W x H x D 760 x 760 x 300 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 760, height_mm = 760, depth_mm = 300 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1371.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1371000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1372.000"
+type_number = "AX 1372.000"
+description = "Basic enclosure AX, stainless steel, W x H x D 400 x 500 x 210 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 400, height_mm = 500, depth_mm = 210 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1372.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1372000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1373.000"
+type_number = "AX 1373.000"
+description = "Basic enclosure AX, stainless steel, W x H x D 800 x 1000 x 300 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 800, height_mm = 1000, depth_mm = 300 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1373.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1373000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1374.000"
+type_number = "AX 1374.000"
+description = "Basic enclosure AX, stainless steel, W x H x D 800 x 1200 x 300 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 800, height_mm = 1200, depth_mm = 300 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1374.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1374000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1375.000"
+type_number = "AX 1375.000"
+description = "Basic enclosure AX, stainless steel, W x H x D 1000 x 1000 x 300 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 1000, height_mm = 1000, depth_mm = 300 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1375.000, page 2: https://www.rittal.com/pdf-creator/variant/com-en/1375000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1545.000"
+type_number = "KX 1545.000"
+description = "E-Box KX, sheet steel, W x H x D 150 x 300 x 80 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 150, height_mm = 300, depth_mm = 80 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1545.000, page 2: https://www.rittal.com/pdf-creator/variant/com-en/1545000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1546.000"
+type_number = "KX 1546.000"
+description = "E-Box KX, sheet steel, W x H x D 200 x 200 x 80 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 200, height_mm = 200, depth_mm = 80 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1546.000, page 2: https://www.rittal.com/pdf-creator/variant/com-en/1546000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1547.000"
+type_number = "KX 1547.000"
+description = "E-Box KX, sheet steel, W x H x D 200 x 400 x 80 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 200, height_mm = 400, depth_mm = 80 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1547.000, page 2: https://www.rittal.com/pdf-creator/variant/com-en/1547000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1548.000"
+type_number = "KX 1548.000"
+description = "E-Box KX, sheet steel, W x H x D 150 x 300 x 120 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 150, height_mm = 300, depth_mm = 120 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1548.000, page 2: https://www.rittal.com/pdf-creator/variant/com-en/1548000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1549.000"
+type_number = "KX 1549.000"
+description = "E-Box KX, sheet steel, W x H x D 200 x 200 x 120 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 200, height_mm = 200, depth_mm = 120 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1549.000, page 2: https://www.rittal.com/pdf-creator/variant/com-en/1549000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1550.000"
+type_number = "KX 1550.000"
+description = "E-Box KX, sheet steel, W x H x D 200 x 400 x 120 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 200, height_mm = 400, depth_mm = 120 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1550.000, page 2: https://www.rittal.com/pdf-creator/variant/com-en/1550000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1551.000"
+type_number = "KX 1551.000"
+description = "E-Box KX, sheet steel, W x H x D 150 x 150 x 80 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 150, height_mm = 150, depth_mm = 80 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1551.000, page 2: https://www.rittal.com/pdf-creator/variant/com-en/1551000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1552.000"
+type_number = "KX 1552.000"
+description = "E-Box KX, sheet steel, W x H x D 200 x 300 x 80 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 200, height_mm = 300, depth_mm = 80 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1552.000, page 2: https://www.rittal.com/pdf-creator/variant/com-en/1552000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1553.000"
+type_number = "KX 1553.000"
+description = "E-Box KX, sheet steel, W x H x D 150 x 150 x 120 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 150, height_mm = 150, depth_mm = 120 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1553.000, page 2: https://www.rittal.com/pdf-creator/variant/com-en/1553000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1554.000"
+type_number = "KX 1554.000"
+description = "E-Box KX, sheet steel, W x H x D 200 x 300 x 120 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 200, height_mm = 300, depth_mm = 120 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1554.000, page 2: https://www.rittal.com/pdf-creator/variant/com-en/1554000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1555.000"
+type_number = "KX 1555.000"
+description = "E-Box KX, sheet steel, W x H x D 300 x 300 x 120 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 300, height_mm = 300, depth_mm = 120 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1555.000, page 2: https://www.rittal.com/pdf-creator/variant/com-en/1555000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1556.000"
+type_number = "KX 1556.000"
+description = "E-Box KX, sheet steel, W x H x D 300 x 400 x 120 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 300, height_mm = 400, depth_mm = 120 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1556.000, page 2: https://www.rittal.com/pdf-creator/variant/com-en/1556000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1557.000"
+type_number = "KX 1557.000"
+description = "E-Box KX, sheet steel, W x H x D 200 x 500 x 120 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 200, height_mm = 500, depth_mm = 120 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1557.000, page 2: https://www.rittal.com/pdf-creator/variant/com-en/1557000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1574.000"
+type_number = "KX 1574.000"
+description = "E-Box KX, sheet steel, W x H x D 200 x 300 x 155 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 200, height_mm = 300, depth_mm = 155 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1574.000, page 2: https://www.rittal.com/pdf-creator/variant/com-en/1574000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1575.000"
+type_number = "KX 1575.000"
+description = "E-Box KX, sheet steel, W x H x D 300 x 300 x 155 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 300, height_mm = 300, depth_mm = 155 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1575.000, page 2: https://www.rittal.com/pdf-creator/variant/com-en/1575000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1576.000"
+type_number = "KX 1576.000"
+description = "E-Box KX, sheet steel, W x H x D 380 x 300 x 155 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 380, height_mm = 300, depth_mm = 155 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1576.000, page 2: https://www.rittal.com/pdf-creator/variant/com-en/1576000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1577.000"
+type_number = "KX 1577.000"
+description = "E-Box KX, sheet steel, W x H x D 300 x 400 x 155 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 300, height_mm = 400, depth_mm = 155 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1577.000, page 2: https://www.rittal.com/pdf-creator/variant/com-en/1577000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1578.000"
+type_number = "KX 1578.000"
+description = "E-Box KX, sheet steel, W x H x D 300 x 600 x 155 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 300, height_mm = 600, depth_mm = 155 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1578.000, page 2: https://www.rittal.com/pdf-creator/variant/com-en/1578000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1579.000"
+type_number = "KX 1579.000"
+description = "E-Box KX, sheet steel, W x H x D 300 x 800 x 155 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 300, height_mm = 800, depth_mm = 155 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1579.000, page 2: https://www.rittal.com/pdf-creator/variant/com-en/1579000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1301.000"
+type_number = "KX 1301.000"
+description = "E-Box KX, W x H x D 200 x 300 x 155 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 200, height_mm = 300, depth_mm = 155 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1301.000, page 2: https://www.rittal.com/pdf-creator/variant/com-en/1301000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1584.000"
+type_number = "KX 1584.000"
+description = "E-Box KX, W x H x D 200 x 300 x 120 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 200, height_mm = 300, depth_mm = 120 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1584.000, page 2: https://www.rittal.com/pdf-creator/variant/com-en/1584000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1587.000"
+type_number = "KX 1587.000"
+description = "E-Box KX, W x H x D 200 x 300 x 155 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 200, height_mm = 300, depth_mm = 155 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1587.000, page 2: https://www.rittal.com/pdf-creator/variant/com-en/1587000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1588.000"
+type_number = "KX 1588.000"
+description = "E-Box KX, W x H x D 380 x 300 x 155 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 380, height_mm = 300, depth_mm = 155 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1588.000, page 2: https://www.rittal.com/pdf-creator/variant/com-en/1588000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1432.000"
+type_number = "AX 1432.000"
+description = "Plastic enclosures AX, W x H x D 250 x 350 x 150 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 250, height_mm = 350, depth_mm = 150 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1432.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1432000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1434.000"
+type_number = "AX 1434.000"
+description = "Plastic enclosures AX, W x H x D 300 x 400 x 200 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 300, height_mm = 400, depth_mm = 200 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1434.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1434000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1444.000"
+type_number = "AX 1444.000"
+description = "Plastic enclosures AX, W x H x D 400 x 400 x 200 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 400, height_mm = 400, depth_mm = 200 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1444.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1444000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1446.000"
+type_number = "AX 1446.000"
+description = "Plastic enclosures AX, W x H x D 400 x 600 x 200 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 400, height_mm = 600, depth_mm = 200 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1446.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1446000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1453.000"
+type_number = "AX 1453.000"
+description = "Plastic enclosures AX, W x H x D 500 x 500 x 300 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 500, height_mm = 500, depth_mm = 300 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1453.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1453000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1466.000"
+type_number = "AX 1466.000"
+description = "Plastic enclosures AX, W x H x D 600 x 600 x 200 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 600, height_mm = 600, depth_mm = 200 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1466.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1466000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1468.000"
+type_number = "AX 1468.000"
+description = "Plastic enclosures AX, W x H x D 600 x 800 x 300 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 600, height_mm = 800, depth_mm = 300 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1468.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1468000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1480.000"
+type_number = "AX 1480.000"
+description = "Plastic enclosures AX, W x H x D 800 x 1000 x 300 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 800, height_mm = 1000, depth_mm = 300 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1480.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1480000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1448.000"
+type_number = "AX 1448.000"
+description = "Plastic enclosures AX, W x H x D 400 x 400 x 200 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 400, height_mm = 400, depth_mm = 200 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1448.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1448000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1449.000"
+type_number = "AX 1449.000"
+description = "Plastic enclosures AX, W x H x D 400 x 600 x 200 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 400, height_mm = 600, depth_mm = 200 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1449.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1449000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1454.000"
+type_number = "AX 1454.000"
+description = "Plastic enclosures AX, W x H x D 500 x 500 x 300 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 500, height_mm = 500, depth_mm = 300 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1454.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1454000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1467.000"
+type_number = "AX 1467.000"
+description = "Plastic enclosures AX, W x H x D 600 x 600 x 200 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 600, height_mm = 600, depth_mm = 200 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1467.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1467000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1469.000"
+type_number = "AX 1469.000"
+description = "Plastic enclosures AX, W x H x D 600 x 800 x 300 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 600, height_mm = 800, depth_mm = 300 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1469.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1469000 No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Rittal"
+order_number = "1479.000"
+type_number = "AX 1479.000"
+description = "Plastic enclosures AX, W x H x D 800 x 1000 x 300 mm"
+letter_codes = ["U"]
+keywords = ["rittal", "enclosure", "cabinet"]
+data = {}
+sources = {}
+dimensions = { width_mm = 800, height_mm = 1000, depth_mm = 300 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rittal data sheet of model 1479.000, page 3: https://www.rittal.com/pdf-creator/variant/com-en/1479000 No second reader has checked these values: not confirmed." }
