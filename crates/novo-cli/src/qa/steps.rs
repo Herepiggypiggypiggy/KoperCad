@@ -1348,6 +1348,26 @@ impl Ctx<'_> {
             // `scroll_text "Defects and walk-throughs" -220` scrolls 40 points under the widget that
             // shows this text, so a scenario aims at a pane by its title and not by a point that
             // lies elsewhere at another window size.
+            // `scroll_to_anchor "Defects and walk-throughs" defects.guess`: scroll the pane under
+            // that header from its top, a little at a time, until the control is on screen. A fixed
+            // distance goes stale every time the card grows.
+            "scroll_to_anchor" => {
+                let header = need(1, "the pane's header")?.to_owned();
+                let id = need(2, "an anchor id")?.to_owned();
+                for step in 0..30 {
+                    let scene = self.srv.send(json!({"cmd": "scene"}))?;
+                    if scene["scene"]["learn_anchors"][id.as_str()][0].is_number() {
+                        return Ok(true);
+                    }
+                    let aim = vec!["click_text".to_owned(), header.clone()];
+                    let (x, y) = self.locate_text(&aim)?;
+                    let dy = if step == 0 { 4000.0 } else { -60.0 };
+                    self.srv
+                        .tool("scroll", &json!({"x": x, "y": y + 40.0, "dy": dy}))?;
+                    self.srv.tool("wait", &json!({"frames": 8}))?;
+                }
+                Err(format!("scroll_to_anchor: `{id}` never came on screen"))
+            }
             "scroll_text" => {
                 let dy = words
                     .get(2)

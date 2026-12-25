@@ -1074,15 +1074,21 @@ fn active_list(ui: &mut egui::Ui, d: &mut DefectsLive, project: &Project, anchor
                 field
             })
             .inner;
-        anchors.push(("defects.guess", typed.rect, "Faulty device"));
+        // Only while they are on screen: a click on a control scrolled out of the card lands
+        // on whatever is drawn there instead.
+        if ui.clip_rect().contains(typed.rect.center()) {
+            anchors.push(("defects.guess", typed.rect, "Faulty device"));
+        }
         let repair_device = ui
             .small_button("Repair this device")
             .on_hover_text("Repairs the hidden fault that sits on the device you chose");
-        anchors.push((
-            "defects.repair_device",
-            repair_device.rect,
-            "Repair this device",
-        ));
+        if ui.clip_rect().contains(repair_device.rect.center()) {
+            anchors.push((
+                "defects.repair_device",
+                repair_device.rect,
+                "Repair this device",
+            ));
+        }
         if repair_device.clicked() {
             let hit = d.hidden_on(project, &d.guess).cloned();
             match hit {

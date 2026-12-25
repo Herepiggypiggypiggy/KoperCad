@@ -198,6 +198,7 @@ pub(crate) const KNOWN_VERBS: &[&str] = &[
     "drag",
     "scroll",
     "scroll_text",
+    "scroll_to_anchor",
     "key",
     "text",
     "answer_dialog",

@@ -86,10 +86,7 @@ click 1351 130
 wait 10
 click 1061 72
 wait 8
-try scroll_text "Defects and walk-throughs" 800
-wait 4
-try scroll_text "Defects and walk-throughs" -120
-wait 6
+scroll_to_anchor "Defects and walk-throughs" defects.repair_device
 click_anchor defects.guess
 wait 6
 text "-K1"
