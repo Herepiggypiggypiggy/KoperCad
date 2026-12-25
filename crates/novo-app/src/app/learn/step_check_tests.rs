@@ -3,6 +3,7 @@
 //! that name them.
 
 use crate::app::lesson::verify_cables_tests::Lv;
+use crate::app::workspace::Workspace;
 
 /// Skips ahead to step `id`.
 fn skip_to(lv: &mut Lv, id: &str) {
@@ -406,6 +407,17 @@ fn the_cable_length_steps_tick_on_the_length_they_ask_for() {
     }
 }
 
+#[test]
+fn the_renumber_preview_ticks_the_step_that_asks_to_read_it() {
+    let mut lv = Lv::start("tin213-numbering-schemes");
+    skip_to(&mut lv, "read-preview");
+    lv.not_yet("read-preview");
+    let ctx = lv.d.ctx.clone();
+    lv.d.app.run_command(&ctx, "wires.renumber", None);
+    lv.frames(3);
+    lv.ticked("read-preview");
+}
+
 /// Writing the field results file ticks the step that waits for it (walk of build 8: the file was
 /// written and the card stayed, because the export named no file to the lesson).
 #[test]
@@ -452,4 +464,30 @@ fn a_real_variant_pdf_export_ticks_the_export_step() {
     lv.not_yet("export-variant");
     lv.palette("export variant with fan");
     lv.ticked("export-variant");
+}
+
+/// Batch 32: F8 starts at the warning (on the plate) and goes on from the Cabinet to the next
+/// problem on the drawing.
+#[test]
+fn f8_goes_from_the_most_serious_problem_on_to_the_drawing() {
+    let mut lv = Lv::start("first-checks");
+    let key = |pressed| eframe::egui::Event::Key {
+        key: eframe::egui::Key::F8,
+        physical_key: None,
+        pressed,
+        repeat: false,
+        modifiers: eframe::egui::Modifiers::NONE,
+    };
+    lv.frames(5);
+    let press = |lv: &mut Lv| {
+        lv.d.frame_with(vec![key(true)]);
+        lv.d.frame_with(vec![key(false)]);
+        lv.frames(4);
+    };
+    press(&mut lv);
+    assert!(lv.last().starts_with("The door of +CAB"), "{}", lv.last());
+    assert_eq!(lv.d.app.workspace(), Workspace::Cabinet);
+    press(&mut lv);
+    assert_eq!(lv.d.app.workspace(), Workspace::Schematic, "{}", lv.last());
+    assert!(!lv.last().starts_with("The door of +CAB"));
 }

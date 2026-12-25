@@ -9,6 +9,7 @@ use std::sync::Arc;
 
 use eframe::egui;
 use novo_examples::plant::demo::{CoSim, DemoKind};
+use novo_examples::plant::io::IoImage;
 use novo_theme::widgets;
 use novo_view3d::camera::{Camera, ViewPreset};
 use novo_view3d::palette::View3dTheme;
@@ -35,6 +36,8 @@ pub(in crate::app) struct PlantRun {
     view: View3d,
     library: Arc<MeshLibrary>,
     fit: bool,
+    /// Run the plant on the PLC program of the drawing instead of on the window's own program.
+    bound: bool,
     /// The size the picture had when it was last fitted, to fit again when the window is resized.
     fitted_for: egui::Vec2,
 }
@@ -53,12 +56,46 @@ impl Default for PlantRun {
             view: View3d::new(VIEW_ID),
             library: novo_examples::plant::scene::shared_library(),
             fit: true,
+            bound: false,
             fitted_for: egui::Vec2::ZERO,
         }
     }
 }
 
 impl PlantRun {
+    /// The signals the plant hands the drawing's PLC this frame, while it runs on that PLC.
+    pub(in crate::app) fn bound_inputs(&self, plc_running: bool) -> Option<IoImage> {
+        if !(self.bound && self.running && plc_running) {
+            return None;
+        }
+        self.sim.as_ref().map(CoSim::bound_inputs)
+    }
+
+    /// The plant runs for `dt` seconds on what the drawing's PLC wrote (speed 1×: the plant
+    /// keeps the clock of the live view).
+    pub(in crate::app) fn bound_step(&mut self, dt: f64, outputs: &IoImage) {
+        if let Some(sim) = self.sim.as_mut().filter(|_| self.bound && self.running) {
+            sim.step_with(dt, outputs);
+        }
+    }
+
+    /// A bound, running plant of `kind` for a test of the closed loop with a drawing.
+    #[cfg(test)]
+    pub(in crate::app) fn bound_for_test(kind: DemoKind) -> Self {
+        Self {
+            kind,
+            sim: CoSim::new(kind).ok(),
+            running: true,
+            bound: true,
+            ..Self::default()
+        }
+    }
+
+    #[cfg(test)]
+    pub(in crate::app) fn sim_for_test(&mut self) -> &mut CoSim {
+        self.sim.as_mut().expect("a plant is running")
+    }
+
     fn pick(&mut self, kind: DemoKind) {
         self.kind = kind;
         self.text = kind.build().program().to_owned();
@@ -85,27 +122,47 @@ impl PlantRun {
     }
 }
 
-/// The standing camera of each plant: an angle that shows its length (belt, door) or all sides
-/// (tank), fitted so the plant fills the picture.
-fn camera_for(kind: DemoKind, bounds: &novo_view3d::Aabb, aspect: f32) -> Camera {
+/// The standing camera of a plant: one rule for all of them. It looks from the front and a
+/// little above; the longer the plant is against its height (a belt), the more it turns to see
+/// the length, and it is fitted so that the plant fills the picture.
+fn camera_for(bounds: &novo_view3d::Aabb, aspect: f32) -> Camera {
     let (yaw, pitch) = ViewPreset::Iso.angles();
-    let mut cam = Camera::default();
-    match kind {
-        DemoKind::SortingConveyor => {
-            cam.yaw = yaw * 0.55;
-            cam.pitch = pitch * 0.85;
-        }
-        DemoKind::SlidingDoor => {
-            cam.yaw = yaw * 0.6;
-            cam.pitch = pitch * 0.6;
-        }
-        DemoKind::TankAndPump => {
-            cam.yaw = yaw;
-            cam.pitch = pitch;
-        }
-    }
+    let size = bounds.size();
+    let length = size.x.max(size.z);
+    let t = ((length / size.y.max(1.0) - 1.0) / 4.0).clamp(0.0, 1.0);
+    let mut cam = Camera {
+        yaw: yaw * (0.75 - 0.2 * t),
+        pitch: pitch * (0.8 + 0.05 * t),
+        ..Camera::default()
+    };
     cam.fit_between(bounds, aspect, 0.0, 0.0);
     cam
+}
+
+/// The wired signals with a lit dot for each one that is on, in a row or in a column.
+fn legend(ui: &mut egui::Ui, rows: &[novo_examples::plant::demo::SignalRow], column: bool) {
+    let one = |ui: &mut egui::Ui, row: &novo_examples::plant::demo::SignalRow| {
+        let (dot, colour) = if row.on {
+            ("\u{25CF}", crate::theme::ui_palette().success)
+        } else {
+            ("\u{25CB}", ui.visuals().weak_text_color())
+        };
+        ui.label(egui::RichText::new(dot).color(colour));
+        let kind = if row.output { "out" } else { "in" };
+        ui.label(format!("{} {} ({kind})", row.name, row.address));
+    };
+    if column {
+        for row in rows {
+            ui.horizontal(|ui| one(ui, row));
+        }
+    } else {
+        ui.horizontal_wrapped(|ui| {
+            for row in rows {
+                one(ui, row);
+                ui.add_space(6.0);
+            }
+        });
+    }
 }
 
 impl NovoApp {
@@ -116,9 +173,12 @@ impl NovoApp {
         let dark = ctx.global_style().visuals.dark_mode;
         let reduced = self.settings.reduce_motion;
         let mut open = true;
+        let plc_running = self.wb.live.plc.is_running();
         let p = &mut self.wb.live.plc.plant;
+        let bound = p.bound && plc_running;
         let frame_s = f64::from(ctx.input(|i| i.stable_dt)).min(MAX_FRAME_S);
         if p.running
+            && !bound
             && let Some(sim) = p.sim.as_mut()
         {
             sim.advance(frame_s * p.speed);
@@ -166,6 +226,25 @@ impl NovoApp {
                         ui.weak(format!("{:.1} s", sim.time_s()));
                     }
                 });
+                ui.horizontal(|ui| {
+                    let hint = if plc_running {
+                        "The plant's sensors go to the inputs of the drawing and the drawn outputs drive the plant, so the program in the PLC program window and the PLC cards of the drawing run it. A push button drawn on the same address keeps working."
+                    } else {
+                        "Run the program in the PLC program window first; then the plant can run on the drawing."
+                    };
+                    let box_ = ui
+                        .add_enabled(plc_running, egui::Checkbox::new(&mut p.bound, "Run on the drawing's PLC"))
+                        .on_hover_text(hint);
+                    if box_.changed() && p.bound {
+                        // The plant starts with the PLC, from its beginning.
+                        p.sim = CoSim::new(p.kind).ok();
+                        p.running = p.sim.is_some();
+                        p.fit = true;
+                    }
+                    if bound {
+                        ui.weak("Sensors drive the drawn inputs, the drawn outputs drive the plant. Speed is 1×.");
+                    }
+                });
                 if let Some(e) = &p.error {
                     ui.colored_label(ui.visuals().error_fg_color, format!("Program not read: {e}"));
                 }
@@ -198,61 +277,65 @@ impl NovoApp {
                             .collect::<Vec<_>>();
                         ui.weak(format!("outputs on: {}", if outs.is_empty() { "none".into() } else { outs.join(" ") }));
                     });
-                    ui.horizontal_wrapped(|ui| {
-                        for row in sim.signals() {
-                            let (dot, colour) = if row.on {
-                                ("\u{25CF}", crate::theme::ui_palette().success)
-                            } else {
-                                ("\u{25CB}", ui.visuals().weak_text_color())
-                            };
-                            ui.label(egui::RichText::new(dot).color(colour));
-                            let kind = if row.output { "out" } else { "in" };
-                            ui.label(format!("{} {} ({kind})", row.name, row.address));
-                            ui.add_space(6.0);
-                        }
-                    });
                     let scene = {
                         let mut s = sim.scene();
-                        s.revision = sim.controller.runtime().scans();
+                        s.revision = sim.revision();
                         s.pose_revision = s.revision;
                         Arc::new(s)
                     };
+                    let rows = sim.signals();
+                    // A compact plant (a tank) in a wide window leaves the sides empty: its
+                    // signals stand in a column beside the picture instead of above it.
+                    let extent = scene.bounds().size();
+                    let compact = extent.x < extent.y * 1.4;
+                    if !compact {
+                        legend(ui, &rows, false);
+                    }
                     let now = ui.input(|i| i.time);
-                    let height = (ui.available_height() - 190.0).max(300.0);
-                    let size = egui::vec2(ui.available_width(), height);
+                    let height = (ui.available_height() - 150.0).max(300.0);
+                    let column = if compact { 300.0 } else { 0.0 };
+                    let size = egui::vec2((ui.available_width() - column).max(300.0), height);
                     // Fitted to the plant at an angle; fitted again when the window is resized.
                     if p.fit || (size - p.fitted_for).abs().max_elem() > 2.0 {
                         p.fit = false;
                         p.fitted_for = size;
                         let aspect = size.x / size.y.max(1.0);
                         p.view
-                            .go_to_camera(camera_for(p.kind, &scene.bounds(), aspect), now, reduced);
+                            .go_to_camera(camera_for(&scene.bounds(), aspect), now, reduced);
                     }
                     let theme = if dark { View3dTheme::Dark } else { View3dTheme::Light };
-                    ui.allocate_ui(size, |ui| {
-                        p.view.show(
-                            ui,
-                            &scene,
-                            &p.library,
-                            &Look::for_theme(theme),
-                            ViewOptions {
-                                reduced_motion: reduced,
-                            },
-                        );
+                    ui.horizontal_top(|ui| {
+                        ui.allocate_ui(size, |ui| {
+                            p.view.show(
+                                ui,
+                                &scene,
+                                &p.library,
+                                &Look::for_theme(theme),
+                                ViewOptions {
+                                    reduced_motion: reduced,
+                                },
+                            );
+                        });
+                        if compact {
+                            ui.vertical(|ui| legend(ui, &rows, true));
+                        }
                     });
                     ui.label(egui::RichText::new("Picture, not measurement").strong());
                     ui.weak("A training plant: speeds, times and sizes are round numbers, products are boxes, there is no friction or slip. A sensor shows the signal the PLC reads, so a broken wire shows as clear.");
                 } else {
                     ui.weak("Press Run plant to start the plant on the program below. The program is a teaching example, not a verified machine program.");
                 }
+                if bound {
+                    return;
+                }
                 egui::ScrollArea::vertical()
                     .id_salt("plant_text")
-                    .max_height(120.0)
+                    .max_height(80.0)
                     .show(ui, |ui| {
                         ui.add(
                             egui::TextEdit::multiline(&mut p.text)
                                 .code_editor()
-                                .desired_rows(5)
+                                .desired_rows(4)
                                 .desired_width(f32::INFINITY),
                         );
                     });

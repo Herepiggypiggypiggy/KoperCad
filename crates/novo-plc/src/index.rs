@@ -34,7 +34,7 @@ impl Functions for FromKey {
             "plc/digital_input" => "plc.input.digital",
             "plc/digital_output" => "plc.output.digital",
             "plc/relay_output" => "plc.output.relay",
-            "plc/analog_input" => "plc.input.analog",
+            "plc/analog_input" | "plc/analog_input_pair" => "plc.input.analog",
             "plc/analog_output" => "plc.output.analog",
             _ => return None,
         })
@@ -107,9 +107,10 @@ pub enum Issue {
     /// A drawn channel with no wire on any of its pins.
     Unconnected { symbol: SymbolId, card: DeviceId },
     /// A channel symbol (PLC input or output) whose device is not a PLC
-    /// card, so it has no address and is not in any card's channels.
+    /// card, so it has no address and is not in any card's channels. One
+    /// finding per device, however many channels it draws.
     NoCard {
-        symbol: SymbolId,
+        symbols: Vec<SymbolId>,
         device: DeviceId,
         kind: ChannelType,
     },
@@ -135,8 +136,8 @@ impl Issue {
             Issue::NoSuchChannel { symbol, .. }
             | Issue::Unnumbered { symbol, .. }
             | Issue::TypeMismatch { symbol, .. }
-            | Issue::NoCard { symbol, .. }
             | Issue::Unconnected { symbol, .. } => vec![(*symbol).into()],
+            Issue::NoCard { symbols, .. } => symbols.iter().map(|s| (*s).into()).collect(),
             Issue::NoLayout { card }
             | Issue::BadLayout { card, .. }
             | Issue::NoStart { card, .. } => {
@@ -209,10 +210,21 @@ impl Issue {
             Issue::Unconnected { card, .. } => {
                 format!("This channel of {} is connected to nothing", tag(card))
             }
-            Issue::NoCard { device, kind, .. } => format!(
-                "{} draws a {kind} channel but is not a PLC card: it has no address (set its type to PLC card or assign a card part)",
-                tag(device)
-            ),
+            Issue::NoCard {
+                symbols,
+                device,
+                kind,
+            } => {
+                let drawn = if symbols.len() == 1 {
+                    format!("a {kind} channel")
+                } else {
+                    format!("{} {kind} channels", symbols.len())
+                };
+                format!(
+                    "{} draws {drawn} but is not a PLC card: it has no address (set its type to PLC card or assign a card part)",
+                    tag(device)
+                )
+            }
             Issue::SharedSlot { cards, slot, .. } => format!(
                 "{} and {} are both in slot {slot}",
                 tag(&cards[0]),
@@ -525,11 +537,21 @@ impl PlcIndex {
                 }
             }
         }
+        let mut without_card: Vec<(DeviceId, ChannelType, Vec<SymbolId>)> = Vec::new();
         for l in &self.loose {
+            match without_card
+                .iter_mut()
+                .find(|(d, k, _)| *d == l.device && *k == l.kind)
+            {
+                Some((_, _, symbols)) => symbols.push(l.symbol),
+                None => without_card.push((l.device, l.kind, vec![l.symbol])),
+            }
+        }
+        for (device, kind, symbols) in without_card {
             issues.push(Issue::NoCard {
-                symbol: l.symbol,
-                device: l.device,
-                kind: l.kind,
+                symbols,
+                device,
+                kind,
             });
         }
         let mut seen: BTreeMap<(DeviceId, ChannelType, u16), Vec<SymbolId>> = BTreeMap::new();

@@ -1271,7 +1271,7 @@ pub struct CabinetSpec {
 /// its first page. Returns the page when one was made.
 pub fn add_cabinet(tx: &mut Tx<'_>, spec: &CabinetSpec) -> Result<Option<PageId>> {
     let tag = cabinet_tag(std::slice::from_ref(&spec.name));
-    let id = match tx.project().structure_by_tag(&tag).map(|s| s.id) {
+    let id = match novo_layout::model::panel_structure(tx.project(), &tag).map(|s| s.id) {
         Some(id) => id,
         None => tx.add_structure(tag, "", true)?,
     };

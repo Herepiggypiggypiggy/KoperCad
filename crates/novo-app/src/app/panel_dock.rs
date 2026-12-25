@@ -188,7 +188,7 @@ fn floated_lesson_id() -> egui::Id {
 }
 
 /// Whether the Learn card is docked and was drawn last pass: a lesson is running.
-fn lesson_card_shown(ctx: &egui::Context) -> bool {
+pub(super) fn lesson_card_shown(ctx: &egui::Context) -> bool {
     slot_of(ctx, "lesson_card")
         .is_some_and(|slot| shown_before(ctx, slot).iter().any(|n| n == "lesson_card"))
 }
@@ -398,6 +398,8 @@ pub(super) fn set_lesson_focus(
         if let Some((_, p)) = &now {
             set_folded(ctx, p, false);
         }
+        // A new step starts from its own layout.
+        ctx.data_mut(|d| d.remove::<String>(hand_opened_id()));
         ctx.data_mut(|d| match now {
             Some(n) => {
                 d.insert_temp(entered_id(), n);
@@ -431,6 +433,16 @@ pub(super) fn first_pass_of_step_in(ctx: &egui::Context, pane: &str) -> bool {
     let n = if was == step { n } else { 0 };
     ctx.data_mut(|d| d.insert_temp(seen, (step, n + 1)));
     n < 12
+}
+
+fn hand_opened_id() -> egui::Id {
+    egui::Id::new("dock_hand_opened")
+}
+
+/// The folded pane the person last unfolded by its header: a lesson card that wants the whole
+/// slot leaves it the room it needs, or the pane would fold again in the same frame.
+fn hand_opened(ctx: &egui::Context) -> Option<String> {
+    ctx.data(|d| d.get_temp(hand_opened_id()))
 }
 
 /// The lesson's pane, only while the lesson card is docked in the stack.
@@ -623,6 +635,9 @@ const FORM_NEED_CAP_UNDER_LESSON: f32 = 360.0;
 /// the part a step sends the person to. The card keeps [`PINNED_MIN`] and scrolls the rest.
 const OPENED_NEED: f32 = 360.0;
 
+/// The pane name of the add-on kit wizard (`modal:` plus the id it is drawn with).
+const WIZARD_PANE: &str = "modal:addon_wizard";
+
 fn room_id(name: &str) -> egui::Id {
     egui::Id::new(("dock_room", name))
 }
@@ -658,8 +673,13 @@ fn stated_need(ctx: &egui::Context, name: &str) -> f32 {
     let newest_under_lesson = slot_of(ctx, "lesson_card").is_some()
         && (last_opened(ctx).as_deref() == Some(name)
             || lesson_focus(ctx).as_deref() == Some(name));
+    // A kit wizard just opened from Ctrl+K has its pages and Create to reach: it is the thing the
+    // person is doing now, so it is not squeezed to a strip beside Heat or the Inspector.
+    let wizard = name == WIZARD_PANE && last_opened(ctx).as_deref() == Some(name);
     let cap = if newest_under_lesson {
         FORM_NEED_CAP_UNDER_LESSON
+    } else if wizard {
+        OPENED_NEED
     } else {
         FORM_NEED_CAP
     };
@@ -671,7 +691,7 @@ fn stated_need(ctx: &egui::Context, name: &str) -> f32 {
     }
     // The form a step works in keeps a usable height even when its content is short at the
     // moment (a program box with two lines, a library with two rows).
-    let usable = if newest_under_lesson {
+    let usable = if newest_under_lesson || wizard {
         FORM_USABLE
     } else {
         0.0
@@ -1216,6 +1236,17 @@ fn pin_rule_keep(
             // step does not work in (Defects, the Inspector) give way to their headers, so the
             // card is whole when the two of them fit (Prove the repair, "Your first fault").
             open.iter().position(spare).unwrap_or(0)
+        } else if !focused
+            && keep.is_some_and(|k| {
+                k != pin
+                    && open.contains(&k)
+                    && need_of(k) > budget - (open.len() as f32 - 1.0) * PANE_MIN_HEIGHT
+            })
+            && open.iter().any(&spare)
+        {
+            // A card the learner just opened by command gets what it needs: the other panes
+            // (Defects, the Inspector) fold to their headers, a click opens them again.
+            open.iter().position(spare).unwrap_or(0)
         } else if wanted_sum <= budget {
             break;
         } else if let Some(at) = open.iter().position(|i| need_of(*i) == 0.0 && spare(i)) {
@@ -1293,7 +1324,8 @@ fn pin_rule_keep(
                 break;
             }
             let more = (items[i].0 - out[i].0).min(spare);
-            if need_of(i) > 0.0 && more > 0.0 {
+            // The pane the learner just opened (a card asked for by command) takes it too.
+            if (need_of(i) > 0.0 || keep == Some(i)) && more > 0.0 {
                 out[i].0 += more;
                 spare -= more;
             }
@@ -1443,10 +1475,29 @@ fn resize_handle(
 /// window, resizable by its edge (a double click on the edge resets it).
 /// Call it once per frame, after the other side panels and drawers and
 /// before the canvas, so the canvas is what is left.
+#[cfg(test)]
 pub(super) fn spacers(ui: &mut egui::Ui) {
+    spacers_of(ui, None);
+}
+
+/// The side slots, shown before the bottom drawer so they keep the whole height beside it: a
+/// Learn card docked right is not cut to the strip above an open Terminals or Cables drawer.
+pub(super) fn spacers_sides(ui: &mut egui::Ui) {
+    spacers_of(ui, Some(true));
+}
+
+/// The bottom slot, after the drawer (the side slots came first, see [`spacers_sides`]).
+pub(super) fn spacers_bottom(ui: &mut egui::Ui) {
+    spacers_of(ui, Some(false));
+}
+
+fn spacers_of(ui: &mut egui::Ui, sides_only: Option<bool>) {
     let ctx = ui.ctx().clone();
     let pal = crate::theme::ui_palette();
     for slot in Slot::ALL {
+        if sides_only.is_some_and(|sides| sides != (slot != Slot::Bottom)) {
+            continue;
+        }
         // This pass's registrations are the next pass's "before".
         let now: Vec<String> = ctx.data_mut(|d| {
             d.get_temp_mut_or_default::<Vec<String>>(shown_id(slot, false))
@@ -1599,7 +1650,10 @@ pub(super) fn show_docked<R>(
             order.iter().map(|n| stated_need(ctx, n)).collect()
         };
         let focus = lesson_focus(ctx).and_then(|f| order.iter().position(|n| *n == f));
-        let keep = focus.or_else(|| {
+        let by_hand = hand_opened(ctx)
+            .and_then(|h| order.iter().position(|n| *n == h))
+            .filter(|k| !raw[*k].1);
+        let keep = by_hand.or(focus).or_else(|| {
             last_opened(ctx)
                 .and_then(|l| order.iter().position(|n| *n == l))
                 .filter(|_| !order.is_empty())
@@ -1607,11 +1661,35 @@ pub(super) fn show_docked<R>(
         let (mut raw, mut needs) = (raw, needs);
         if order.iter().any(|n| is_pinned(n)) {
             for (k, n) in order.iter().enumerate() {
-                if (is_form(n) && keep == Some(k)) || asked_room(ctx, n) {
+                if (is_form(n) && keep == Some(k)) || by_hand == Some(k) || asked_room(ctx, n) {
                     raw[k].0 = raw[k].0.max(OPENED_NEED);
                     needs[k] = needs[k].max(OPENED_NEED);
+                } else if keep == Some(k) && !is_pinned(n) && !is_form(n) {
+                    // A card the learner just opened by command (Protective devices) is asked
+                    // for its content height, so it is not left a strip with its buttons cut.
+                    if let Some(w) = wanted(ctx, n) {
+                        let own = (w.y + HEADER + FORM_CHROME).min(OPENED_NEED);
+                        raw[k].0 = raw[k].0.max(own);
+                        needs[k] = needs[k].max(own);
+                    }
                 }
             }
+        } else if let Some(k) = order.iter().position(|n| n == WIZARD_PANE)
+            && keep == Some(k)
+        {
+            // No lesson card: a kit wizard just opened still gets the room it asks for.
+            raw[k].0 = raw[k].0.max(OPENED_NEED);
+            needs[k] = needs[k].max(OPENED_NEED);
+        }
+        // A Defects card the learner just opened got what the Live card left over, about four
+        // rows (walk rows B5-99, AL-11): Live yields down to the pane minimum. The lesson card
+        // keeps what it had.
+        if lesson_focus(ctx).is_none_or(|f| f == "lesson_card")
+            && last_opened(ctx).as_deref() == Some("defects_card")
+            && order.iter().any(|n| n == "defects_card")
+            && let Some(live) = order.iter().position(|n| n == "live_card")
+        {
+            needs[live] = needs[live].min(PANE_MIN_HEIGHT);
         }
         let (items, auto) = pin_rule_keep(
             slot_area.height(),
@@ -1625,7 +1703,7 @@ pub(super) fn show_docked<R>(
             // The pane the step points at is not open yet (Repair says "open the Defects
             // card"): the card is the pane to read now, so it gets the room too.
             focus.is_none() || lesson_focus(ctx).is_none_or(|f| f == "lesson_card"),
-            keep.filter(|k| order.get(*k).is_some_and(|n| is_form(n))),
+            by_hand.or_else(|| keep.filter(|k| order.get(*k).is_some_and(|n| is_form(n)))),
         );
         if auto.get(at).copied().unwrap_or(false) {
             is_fold = true;
@@ -1848,6 +1926,9 @@ pub(super) fn show_docked<R>(
             .inner
         });
     if fold_clicked {
+        if is_fold {
+            ctx.data_mut(|d| d.insert_temp(hand_opened_id(), name.to_owned()));
+        }
         if auto_folded {
             // Folded by the pinned-pane rule: open this one and fold the other
             // unpinned panes of the stack, so it has the room it asked for.
