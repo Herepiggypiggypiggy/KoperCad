@@ -1,0 +1,36 @@
+@title PLC kit I/O wizard: Omron NX draws its CPU, modules and EtherCAT coupler for a remote node
+@area Add-ons
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+# Fails on main: the family list has no Omron, Rockwell or Mitsubishi.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/plc-kit-0.4.0.kcaddon
+key ctrl+k
+wait 6
+text PLC I/O wizard
+wait 8
+key Enter
+wait 10
+click_text "Planning values"
+wait 4
+click_text "Omron NX"
+wait 4
+shot family-picked
+click_text "Paste rows"
+wait 4
+click 1100 240
+text Limit switch;di_no;10
+key Enter
+text Valve;dq_valve;6;Filling
+key Enter
+text Level;ai_transmitter;3
+wait 2
+click_text "Add pasted rows"
+wait 4
+click_text "Create PLC cabinet"
+wait 40
+expect "Omron NX-series"
+expect_scene "=PLC"
+shot cabinet
+check_layout

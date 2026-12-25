@@ -144,6 +144,7 @@ fn the_other_makers_build_with_their_own_bus() {
             "EK1100",
         ),
         ("wago-750", "WAGO", "Ethernet", "750-881", "750-342"),
+        ("omron-nx", "Omron", "EtherCAT", "NX102-1000", "NX-ECC203"),
     ] {
         let st = station(id, &all);
         let plan = st.plan().unwrap_or_else(|e| panic!("{id}: {e}"));
@@ -209,5 +210,34 @@ fn remote_nodes_get_a_topology_page() {
             .iter()
             .all(|e| { !matches!(e, novo_examples::spec::Element::Text { .. }) })
     );
+    set_addon_parts(Vec::new());
+}
+
+/// Rockwell and Mitsubishi draw a cabinet with their own modules; with no interface module in
+/// the library a remote node is refused in words.
+#[test]
+fn a_family_without_an_interface_module_has_a_cabinet_but_no_remote_nodes() {
+    let all = parts();
+    set_addon_parts(all.clone());
+    for (id, cpu) in [
+        ("rockwell-compact-5000", "5069-L306ERM"),
+        ("mitsubishi-iq-r", "R04CPU"),
+    ] {
+        let mut st = station(id, &all);
+        let e = st.plan().unwrap_err().to_string();
+        assert!(e.contains("no interface module"), "{id}: {e}");
+        for g in &mut st.groups {
+            g.node = String::new();
+        }
+        let spec = st.build_spec().unwrap_or_else(|e| panic!("{id}: {e}"));
+        let mut doc = Document::new(Project::new("family"));
+        novo_examples::build::build_spec(&mut doc, &spec).unwrap_or_else(|e| panic!("{id}: {e}"));
+        assert!(
+            doc.project()
+                .all::<novo_core::Part>()
+                .any(|p| p.order_number == cpu),
+            "{id}: no {cpu}"
+        );
+    }
     set_addon_parts(Vec::new());
 }

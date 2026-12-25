@@ -1,0 +1,31 @@
+# Omron NX-series (family profile, docs/parts/plc-modules.md). No family-wide limits are stated here.
+format = 1
+
+[family]
+id = "omron-nx"
+name = "Omron NX-series (partial library)"
+maker = "Omron"
+address_style = "iec"
+tag_format = "plcopen"
+bus = "ethercat"
+
+[limits]
+
+[station]
+cpu = "NX102-1000"
+coupler = "NX-ECC203"
+rack_cards_max = 32
+remote_cards_max = 63
+cards = [
+  "NX-ID4442", "NX-ID5442", "NX-ID6442",
+  "NX-OD4256", "NX-OD5256", "NX-OD6256",
+  "NX-AD3203", "NX-AD4203",
+  "NX-DA2203", "NX-DA3203",
+]
+remote_cards = [
+  "NX-ID4442", "NX-ID5442", "NX-ID6442",
+  "NX-OD4256", "NX-OD5256", "NX-OD6256",
+  "NX-AD3203", "NX-AD4203",
+  "NX-DA2203", "NX-DA3203",
+]
+source = "Omron specifications pages: NX102 CPU unit (32 NX units on the CPU rack) and NX-ECC203 (63 NX units), https://www.ia.omron.com/products/family/3705/specification.html and https://www.ia.omron.com/products/family/3184/specification.html"

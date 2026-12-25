@@ -73,6 +73,9 @@ options = [
   { value = "schneider-m262", label = "Schneider Modicon M262" },
   { value = "beckhoff-ethercat", label = "Beckhoff EtherCAT" },
   { value = "wago-750", label = "WAGO 750" },
+  { value = "omron-nx", label = "Omron NX" },
+  { value = "rockwell-compact-5000", label = "Rockwell Compact 5000" },
+  { value = "mitsubishi-iq-r", label = "Mitsubishi iQ-R" },
 ]
 
 [[field]]

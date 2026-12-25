@@ -68,8 +68,9 @@ struct File {
 #[serde(deny_unknown_fields)]
 pub struct StationModules {
     pub cpu: String,
-    /// The interface module of a remote I/O node.
-    pub coupler: String,
+    /// The interface module of a remote I/O node; left out where the library has none.
+    #[serde(default)]
+    pub coupler: Option<String>,
     /// Signal modules the CPU rack takes, the CPU not counted.
     /// Left out where the maker states no count: the internal bus current then limits the rack.
     #[serde(default)]
@@ -80,6 +81,7 @@ pub struct StationModules {
     /// Modules of the CPU rack.
     pub cards: Vec<String>,
     /// Modules behind the interface module.
+    #[serde(default)]
     pub remote_cards: Vec<String>,
     /// Where the two card limits come from.
     pub source: String,
@@ -242,13 +244,17 @@ pub fn parse_family(text: &str) -> Result<FamilyProfile, FamilyError> {
         return bad(format!("{}: the backplane current must be above 0", h.id));
     }
     if let Some(st) = &file.station {
-        let words = [&st.cpu, &st.coupler, &st.source];
-        if words.iter().any(|w| w.trim().is_empty())
-            || st.cards.is_empty()
-            || st.remote_cards.is_empty()
-        {
+        let words = [&st.cpu, &st.source];
+        if words.iter().any(|w| w.trim().is_empty()) || st.cards.is_empty() {
             return bad(format!(
-                "{}: [station] needs a cpu, a coupler, cards, remote_cards and a source",
+                "{}: [station] needs a cpu, cards and a source",
+                h.id
+            ));
+        }
+        let coupler = st.coupler.as_deref().is_some_and(|c| !c.trim().is_empty());
+        if coupler == st.remote_cards.is_empty() {
+            return bad(format!(
+                "{}: [station] takes a coupler and remote_cards together or neither",
                 h.id
             ));
         }

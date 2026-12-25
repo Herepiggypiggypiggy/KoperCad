@@ -814,7 +814,10 @@ Create the board with the board wizard of the Building kit.",
                 return;
             }
             Err(why) => {
-                self.message(Level::Error, format!("The I/O list could not be used: {why}"));
+                self.message(
+                    Level::Error,
+                    format!("The I/O list could not be used: {why}"),
+                );
                 return;
             }
         };
@@ -823,7 +826,10 @@ Create the board with the board wizard of the Building kit.",
             Some(id) => match self.station_family(id) {
                 Ok(f) => Some(f),
                 Err(e) => {
-                    self.message(Level::Error, format!("The PLC cabinet could not be made: {e}"));
+                    self.message(
+                        Level::Error,
+                        format!("The PLC cabinet could not be made: {e}"),
+                    );
                     return;
                 }
             },
@@ -837,7 +843,9 @@ Create the board with the board wizard of the Building kit.",
             ..Default::default()
         };
         for note in &list.notes {
-            let at = note.line.map_or_else(String::new, |l| format!("Line {l}: "));
+            let at = note
+                .line
+                .map_or_else(String::new, |l| format!("Line {l}: "));
             self.message(Level::Info, format!("{at}{}", note.text));
         }
         self.new_plc_station(&station);
