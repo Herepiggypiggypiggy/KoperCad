@@ -207,6 +207,32 @@ impl LiveView {
             .collect()
     }
 
+    /// How each motor runs in the last solution.
+    pub(super) fn motor_states(
+        &self,
+        project: &Project,
+    ) -> std::collections::BTreeMap<SymbolId, novo_sim::MotorRun> {
+        self.solved
+            .as_ref()
+            .map(|s| novo_sim::device_states(project, &s.netlist, &s.settled).motors)
+            .unwrap_or_default()
+    }
+
+    /// Whether two pins of a symbol carry different potentials in the last solution: a load
+    /// between them has voltage.
+    pub(super) fn is_fed(&self, symbol: SymbolId, a: u16, b: u16) -> bool {
+        self.solved.as_ref().is_some_and(|s| {
+            let at = |pin| {
+                let live = s
+                    .settled
+                    .solution
+                    .of(&s.netlist, Endpoint::pin(symbol, pin));
+                live.potential()
+            };
+            matches!((at(a), at(b)), (Some(a), Some(b)) if a != b)
+        })
+    }
+
     /// The netlist and settled poles of the last solution, for the analog analysis.
     pub(super) fn solved_parts(&self) -> Option<(std::sync::Arc<Netlist>, PoleState)> {
         let s = self.solved.as_ref()?;
@@ -585,7 +611,10 @@ impl LiveView {
     pub(super) fn measure_update(&mut self, project: &Project) {
         if !self.measure.ready() {
             self.measure.idle();
-            return;
+            // One lead on a turning motor already shows the phase rotation.
+            if self.measure.probes.iter().all(Option::is_none) {
+                return;
+            }
         }
         self.solved(project, 0.0);
         let Some(solved) = self.solved.as_ref() else {
@@ -1544,8 +1573,14 @@ impl NovoApp {
             project,
             dt,
         );
+        let solve_dt = super::process_sim::advance(
+            &mut self.wb.sim_windows,
+            &mut self.wb.live,
+            project,
+            dt,
+            running,
+        );
         let live = &mut self.wb.live;
-        let solve_dt = if running { 0.0 } else { dt };
         let why_target = live.why;
         let hide_flow_marks = live.hide_flow;
         // The symbols a controller held at the end of the last frame (they are not for clicking).
@@ -2345,7 +2380,7 @@ impl NovoApp {
         let mut place_feed = false;
         let mut add_supply = false;
         let has_buttons = operators.iter().any(|o| o.momentary);
-        let elsewhere = if story.is_none() && !has_buttons {
+        let elsewhere = if !has_buttons {
             self.wb.live.operate.elsewhere(project, page)
         } else {
             None
@@ -2433,8 +2468,8 @@ impl NovoApp {
                         let name = symbol_name(project, coil);
                         ui.add(egui::Label::new(format!("{name} is pushed in by hand")).wrap());
                     }
-                    if story.is_none() && supply && !has_buttons {
-                        // The buttons are on another page: say where.
+                    if supply && !has_buttons {
+                        // The buttons are on another page: say where, also while something runs.
                         match &elsewhere {
                             Some((page, name)) => {
                                 ui.add(egui::Label::new(format!("The buttons are on page {name}.")).wrap());
@@ -2442,9 +2477,10 @@ impl NovoApp {
                                     go_to = Some(*page);
                                 }
                             }
-                            None => {
+                            None if story.is_none() => {
                                 ui.weak("This drawing has no push button to press.");
                             }
+                            None => {}
                         }
                     }
                 }
@@ -2856,6 +2892,8 @@ impl NovoApp {
     ) {
         match pressed {
             Some((symbol, group)) if !driven.contains(&symbol) => {
+                // The canvas underneath took the same press as a click on the device.
+                self.live_unselect(symbol);
                 if select {
                     self.live_pole_pressed(symbol, group);
                 } else {
@@ -2869,6 +2907,9 @@ impl NovoApp {
                 ctx.request_repaint();
             }
             None if self.wb.live.held.is_some() => {
+                if let Some((symbol, _)) = self.wb.live.held {
+                    self.live_unselect(symbol);
+                }
                 if let Some(doc) = self.backend.document() {
                     self.wb.live.release(doc.project());
                 }
@@ -2915,6 +2956,19 @@ impl NovoApp {
         }
     }
 
+    /// Pressing a push button presses it and nothing else: no selection, so the Inspector does
+    /// not open over the Live card. A step that asks to select a device keeps the selection.
+    fn live_unselect(&mut self, symbol: SymbolId) {
+        if self.learn_asks_to_select() {
+            return;
+        }
+        if let Some(view) = self.canvas.schematic()
+            && view.selection() == [novo_core::AnyId::Symbol(symbol)]
+        {
+            view.select_ids(&[]);
+        }
+    }
+
     /// A click on a coil badge picks the coil; on a PLC output badge it also switches the output.
     pub(super) fn live_coil_clicked(&mut self, coil: SymbolId, output: bool) {
         self.live_select(coil);
@@ -2928,7 +2982,7 @@ impl NovoApp {
 
     /// A pushbutton's badge goes down: its poles switch until it is let go.
     pub(super) fn live_pole_pressed(&mut self, symbol: SymbolId, group: usize) {
-        if self.wb.live.held.is_none() {
+        if self.wb.live.held.is_none() && self.learn_asks_to_select() {
             self.live_select(symbol);
         }
         self.live_pole_down(symbol, group);
@@ -2991,7 +3045,11 @@ impl NovoApp {
     /// (a plain click), else this pole only (Shift+click).
     pub(super) fn live_pole_clicked(&mut self, symbol: SymbolId, group: usize, together: bool) {
         self.live_select(symbol);
-        self.live_pole_flip(symbol, group, together);
+        // "Click the device" must not work it as well: a learner who did opened the overload
+        // contact and then read it as the fault (walk row B7-54).
+        if !self.learn_asks_to_select() {
+            self.live_pole_flip(symbol, group, together);
+        }
     }
 
     /// [`Self::live_pole_clicked`] without selecting the device.
@@ -3022,7 +3080,24 @@ impl NovoApp {
             };
             self.message(Level::Info, text);
         }
+        // An overload contact opened by a click looks like a fault in the circuit: say what it is.
+        if let Some(doc) = self.backend.document()
+            && is_overload_contact(doc.project(), symbol)
+            && !self.wb.live.poles.is_closed(symbol, group)
+        {
+            let name = symbol_name(doc.project(), symbol);
+            self.message(
+                Level::Info,
+                format!("{name} is opened by hand: click its dot again to close it"),
+            );
+        }
     }
+}
+
+fn is_overload_contact(project: &Project, symbol: SymbolId) -> bool {
+    project
+        .symbol(symbol)
+        .is_some_and(|s| s.symbol.0.ends_with("/thermal_nc"))
 }
 
 /// A symbol's name for a tooltip: its device tag, else its library name.

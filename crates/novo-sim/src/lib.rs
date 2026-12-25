@@ -47,8 +47,8 @@ pub mod winch_build;
 pub mod winch_check;
 
 pub use coupling::{
-    Clock, DEFAULT_DELAY, Faults, Settled, delay_seconds, is_coil, is_timer_contact, settle,
-    settle_faulted, settle_timed, unpowered_poles,
+    Clock, DEFAULT_DELAY, Faults, Settled, TimerMode, delay_seconds, is_coil, is_timer_contact,
+    settle, settle_faulted, settle_timed, timer_mode, unpowered_poles,
 };
 pub use devices::{
     DeviceStates, Direction, MotorRun, TimerKind, TimerProgress, device_states, is_lamp, is_motor,
