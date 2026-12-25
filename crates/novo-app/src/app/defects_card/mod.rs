@@ -50,6 +50,8 @@ pub(crate) struct DefectsLive {
     /// The device a learner names as the fault of a hidden defect, and the last wrong guess.
     guess: String,
     missed: Option<String>,
+    /// Repaired since the lesson last looked, so it can let go of just their circuits.
+    repaired: Vec<Defect>,
     /// The fault exercise opened from a file, while it is being solved.
     exercise: Option<exercise::Running>,
     /// Add form.
@@ -288,6 +290,7 @@ impl DefectsLive {
     pub(super) fn repair(&mut self, defect: &Defect) {
         let t = self.since_start();
         if self.set.clear(defect) {
+            self.repaired.push(defect.clone());
             if self.masked.contains(defect) {
                 self.revealed.push(defect.label());
             }
@@ -302,6 +305,11 @@ impl DefectsLive {
             }
             self.bump();
         }
+    }
+
+    /// The defects repaired one by one since this was last asked.
+    pub(super) fn take_repaired(&mut self) -> Vec<Defect> {
+        std::mem::take(&mut self.repaired)
     }
 
     /// What leaving the live view does: the user's own defects never linger. A lesson's hidden
@@ -332,6 +340,7 @@ impl DefectsLive {
                 rec.recorder.note(t, Action::RepairAll);
             }
             self.set.clear_all();
+            self.repaired.clear();
             self.masked.clear();
             self.revealed.clear();
             self.bump();
