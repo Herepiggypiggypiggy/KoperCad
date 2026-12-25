@@ -1256,6 +1256,7 @@ struct Snap {
     timers: BTreeMap<SymbolId, novo_sim::TimerProgress>,
     names: BTreeMap<SymbolId, String>,
     soft: Vec<SymbolId>,
+    drives: Vec<SymbolId>,
     psu: Vec<novo_sim::psu::SupplyLoad>,
 }
 
@@ -1741,6 +1742,7 @@ impl NovoApp {
             timing,
             psu: novo_sim::psu::loading(project, &solved.netlist, &solved.settled, &analysis),
             soft: novo_sim::softstart::powered(project, &solved.netlist, &solved.settled),
+            drives: novo_sim::softstart::drives_powered(project, &solved.netlist, &solved.settled),
             wires,
             legend,
             badges,
@@ -2539,7 +2541,7 @@ impl NovoApp {
                     ui.colored_label(crate::theme::ui_palette().success, "running");
                 }
             });
-            ramps.ui(ui, project, &snap.soft, ui.input(|i| i.time));
+            ramps.ui(ui, project, &snap.soft, &snap.drives, ui.input(|i| i.time));
             supply_card::ui(ui, project, &snap.psu);
             if why_mode && answer.is_none() {
                 ui.weak("Click a wire or a device");

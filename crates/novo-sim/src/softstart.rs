@@ -42,12 +42,51 @@ impl SoftStart {
 
 /// The soft starters with at least two different phases on their mains side.
 pub fn powered(project: &Project, netlist: &Netlist, settled: &Settled) -> Vec<SymbolId> {
+    on_mains(
+        project,
+        netlist,
+        settled,
+        "/drives/soft_starter",
+        ["1L1", "3L2", "5L3"],
+    )
+}
+
+/// The frequency converters with at least two different phases on their mains side.
+pub fn drives_powered(project: &Project, netlist: &Netlist, settled: &Settled) -> Vec<SymbolId> {
+    on_mains(
+        project,
+        netlist,
+        settled,
+        "/drives/frequency_converter",
+        ["L1", "L2", "L3"],
+    )
+}
+
+/// Output frequency of a drive with no `rated_frequency_hz` property.
+pub const RATED_HZ: f64 = 50.0;
+
+/// The frequency a drive ramps to: its `rated_frequency_hz`.
+pub fn rated_hz(project: &Project, symbol: SymbolId) -> f64 {
+    project
+        .symbol(symbol)
+        .and_then(|s| number(project, s, &["rated_frequency_hz"]))
+        .filter(|f| *f > 0.0)
+        .unwrap_or(RATED_HZ)
+}
+
+fn on_mains(
+    project: &Project,
+    netlist: &Netlist,
+    settled: &Settled,
+    key: &str,
+    inputs: [&str; 3],
+) -> Vec<SymbolId> {
     project
         .symbols()
-        .filter(|s| s.symbol.0.ends_with("/drives/soft_starter"))
+        .filter(|s| s.symbol.0.ends_with(key))
         .filter(|s| {
             let phases: std::collections::BTreeSet<_> = (0..s.pins.len() as u16)
-                .filter(|&i| ["1L1", "3L2", "5L3"].contains(&s.pins[usize::from(i)].name.as_str()))
+                .filter(|&i| inputs.contains(&s.pins[usize::from(i)].name.as_str()))
                 .filter_map(|i| {
                     settled
                         .solution

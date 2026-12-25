@@ -44,8 +44,9 @@ pub(super) struct DeviceInfo {
     pub part_values: Vec<(String, String)>,
     /// The set time in seconds, for a device with a timer contact.
     pub delay: Option<f64>,
-    /// For a soft starter: ramp time in seconds and start voltage in percent.
-    pub soft: Option<(f64, f64)>,
+    /// For a soft starter or drive: ramp time in seconds and, for a soft starter, the start
+    /// voltage in percent.
+    pub soft: Option<(f64, Option<f64>)>,
     /// For a plug or socket: the tag of its other half (`plug.mate`),
     /// empty when none is named. `None` for any other device.
     pub mate: Option<String>,
@@ -623,10 +624,19 @@ pub(super) fn device_info(
     let delay = timed.then(|| novo_sim::delay_seconds(project, device));
     let soft = project
         .symbols()
-        .find(|s| s.device() == Some(device) && s.symbol.0.ends_with("/drives/soft_starter"))
+        .find(|s| {
+            s.device() == Some(device)
+                && (s.symbol.0.ends_with("/drives/soft_starter")
+                    || s.symbol.0.ends_with("/drives/frequency_converter"))
+        })
         .map(|s| {
             let set = novo_sim::softstart::SoftStart::of(project, s.id);
-            (set.ramp_s, set.start * 100.0)
+            let start = s
+                .symbol
+                .0
+                .ends_with("/drives/soft_starter")
+                .then_some(set.start * 100.0);
+            (set.ramp_s, start)
         });
     Some(DeviceInfo {
         device,
@@ -890,7 +900,7 @@ impl NovoApp {
             state.ramp = soft.0.to_string();
         }
         if focused != Some(egui::Id::new("inspector_start")) {
-            state.start = soft.1.to_string();
+            state.start = soft.1.unwrap_or_default().to_string();
         }
         if focused != Some(egui::Id::new("inspector_delay")) {
             state.delay = info.delay.map(|d| d.to_string()).unwrap_or_default();
@@ -1457,16 +1467,17 @@ fn behaviour_fields(
     }
     if let Some((ramp, start)) = info.soft {
         ui.add_space(6.0);
-        for (label, unit, key, id, now) in [
-            ("Ramp time", "s", "ramp_s", "inspector_ramp", ramp),
-            (
+        let mut fields = vec![("Ramp time", "s", "ramp_s", "inspector_ramp", ramp)];
+        if let Some(start) = start {
+            fields.push((
                 "Start voltage",
                 "%",
                 "start_percent",
                 "inspector_start",
                 start,
-            ),
-        ] {
+            ));
+        }
+        for (label, unit, key, id, now) in fields {
             let text = if key == "ramp_s" {
                 &mut state.ramp
             } else {

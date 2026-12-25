@@ -4,7 +4,7 @@ use std::collections::BTreeMap;
 
 use eframe::egui;
 use novo_core::{Project, SymbolId};
-use novo_sim::softstart::SoftStart;
+use novo_sim::softstart::{SoftStart, rated_hz};
 
 use super::symbol_name;
 
@@ -19,15 +19,31 @@ impl Ramps {
         self.since.clear();
     }
 
-    /// One line per powered soft starter; `now` is the frame clock in seconds.
+    /// One line per powered soft starter and drive; `now` is the frame clock in seconds.
     pub(super) fn ui(
         &mut self,
         ui: &mut egui::Ui,
         project: &Project,
         powered: &[SymbolId],
+        drives: &[SymbolId],
         now: f64,
     ) {
-        self.since.retain(|s, _| powered.contains(s));
+        self.since
+            .retain(|s, _| powered.contains(s) || drives.contains(s));
+        for &symbol in drives {
+            let elapsed = now - *self.since.entry(symbol).or_insert(now);
+            let ramp = SoftStart::of(project, symbol).ramp_s;
+            let hz = rated_hz(project, symbol);
+            let name = symbol_name(project, symbol);
+            ui.add(egui::Label::new(drive_line(&name, hz, ramp, elapsed)).wrap())
+                .on_hover_text(
+                    "An estimate: a straight frequency ramp with the voltage following it (V/f). Set the ramp time in the Inspector.",
+                );
+            if elapsed < ramp {
+                ui.ctx()
+                    .request_repaint_after(std::time::Duration::from_millis(100));
+            }
+        }
         for &symbol in powered {
             let elapsed = now - *self.since.entry(symbol).or_insert(now);
             let settings = SoftStart::of(project, symbol);
@@ -58,6 +74,18 @@ fn line(name: &str, settings: SoftStart, elapsed: f64) -> String {
     )
 }
 
+fn drive_line(name: &str, rated_hz: f64, ramp_s: f64, elapsed: f64) -> String {
+    if elapsed >= ramp_s {
+        return format!("{name} at {rated_hz:.0} Hz");
+    }
+    let share = elapsed.max(0.0) / ramp_s;
+    format!(
+        "{name} ramping: {:.0} of {rated_hz:.0} Hz, motor voltage about {:.0} % (V/f), {elapsed:.0} of {ramp_s:.0} s",
+        share * rated_hz,
+        share * 100.0
+    )
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -72,5 +100,15 @@ mod tests {
         assert!(line("-T1", s, 0.0).contains("torque 16 %"));
         assert!(line("-T1", s, 5.0).contains("70 % voltage"));
         assert_eq!(line("-T1", s, 12.0), "-T1 at full voltage");
+    }
+
+    #[test]
+    fn a_drive_ramps_its_frequency_and_voltage_together() {
+        let text = drive_line("-T2", 50.0, 10.0, 4.0);
+        assert!(
+            text.contains("20 of 50 Hz") && text.contains("40 % (V/f)"),
+            "{text}"
+        );
+        assert_eq!(drive_line("-T2", 60.0, 10.0, 11.0), "-T2 at 60 Hz");
     }
 }
