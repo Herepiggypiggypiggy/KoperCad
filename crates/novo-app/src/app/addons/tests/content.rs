@@ -1148,3 +1148,31 @@ fn the_conveyor_safety_zones_come_from_the_belt_table() {
     assert!(report.contains("Fast runs on"), "{report}");
     assert_eq!(d.app.wb.addons.sizing_title, Some("Conveyor safety zones"));
 }
+
+#[test]
+fn the_conveyor_safety_lesson_starts_from_the_three_belt_example() {
+    let (mut d, _dir) = drive_with_conveyor_kit();
+    assert!(
+        d.app
+            .learn
+            .catalog
+            .get("conveyor-safety-set-coverage")
+            .is_some(),
+        "{:?}",
+        d.app.learn.notes
+    );
+    d.app.start_lesson_now("conveyor-safety-set-coverage");
+    d.frame();
+    let has_line_relay = d
+        .app
+        .backend
+        .document()
+        .unwrap()
+        .project()
+        .devices()
+        .any(|dev| dev.tag.to_string().ends_with("-K10"));
+    assert!(
+        has_line_relay,
+        "the three-belt line (line relay K10) is open"
+    );
+}
