@@ -15,10 +15,11 @@ param = "control"
 options = [
   { value = "level", label = "Empties a pit or tank (float switches)" },
   { value = "pressure", label = "Booster set (pressure switches)" },
+  { value = "cooling", label = "Cools water over a tower (temperature switches)" },
 ]
 default = "level"
 section = "Duty"
-help = "A booster keeps a pipe system at pressure."
+help = "A booster keeps a pipe system at pressure; a cooling water station lifts the warm water of a basin over a cooling tower."
 
 [[field]]
 id = "flow_m3h"
@@ -71,6 +72,58 @@ step = 0.1
 default = 4.5
 section = "Duty"
 help = "A booster stops at this gauge pressure."
+
+[[field]]
+id = "load_kw"
+label = "Cooling: heat to remove"
+kind = "number"
+param = "load_kw"
+unit = "kW"
+min = 1
+max = 20000
+step = 1
+default = 200
+section = "Duty"
+help = "Heat the machines give to the water. Only for cooling water; the flow above goes over the tower."
+
+[[field]]
+id = "start_c"
+label = "Cooling: start temperature"
+kind = "number"
+param = "start_c"
+unit = "C"
+min = 5
+max = 85
+step = 0.5
+default = 30
+section = "Duty"
+help = "A pump starts when the basin gets this warm; the second one and the alarm come 2 K above."
+
+[[field]]
+id = "stop_c"
+label = "Cooling: stop temperature"
+kind = "number"
+param = "stop_c"
+unit = "C"
+min = 4
+max = 84
+step = 0.5
+default = 26
+section = "Duty"
+help = "The pumps stop when the basin has cooled to this."
+
+[[field]]
+id = "wet_bulb_c"
+label = "Cooling: wet bulb temperature"
+kind = "number"
+param = "wet_bulb_c"
+unit = "C"
+min = -10
+max = 35
+step = 0.5
+default = 21
+section = "Duty"
+help = "Of the outside air on the design day: a tower cannot cool the water below it."
 
 [[field]]
 id = "medium"

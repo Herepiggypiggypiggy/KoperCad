@@ -2153,6 +2153,7 @@ impl NovoApp {
         sim.process = Default::default();
         sim.pump_pit = Default::default();
         sim.booster_set = Default::default();
+        sim.cooling_loop = Default::default();
         sim.pump_curves = Default::default();
         sim.air_unit = Default::default();
         sim.filter_plant = Default::default();

@@ -1,0 +1,171 @@
+schema = 1
+id = "cooling-water-tower"
+name = "Cooling water, basin and tower with two pumps (example)"
+description = "Cooling water station, 2 pumps (1+1), 60.0 m3/h per pump at 8.5 m: shaft 1.97 kW (estimate), motor 3 kW direct-on-line. Temperature switches start the pumps at 30 °C and stop them at 26 °C, and an alternation controller shares the running hours. The water takes 300 kW over a cooling tower at a wet bulb temperature of 21 °C. Basin at least 2.7 m3 (estimate). Planning values only, not a verified design."
+plant = "=PS"
+cabinet = "+CAB"
+supply_v = 400.0
+short_circuit_ka = 10.0
+default_mm2 = 0.75
+
+[[potential]]
+name = "L1"
+kind = "line"
+voltage = 400.0
+
+[[potential]]
+name = "L2"
+kind = "line"
+voltage = 400.0
+
+[[potential]]
+name = "L3"
+kind = "line"
+voltage = 400.0
+
+[[potential]]
+name = "N"
+kind = "neutral"
+
+[[potential]]
+name = "PE"
+kind = "protective_earth"
+
+[[potential]]
+name = "+24V"
+kind = "dc_positive"
+
+[[potential]]
+name = "0V"
+kind = "dc_negative"
+
+[[page]]
+name = "1"
+title = "Incoming supply and 24 V"
+structure = "=PS+CAB"
+
+[[page]]
+name = "2"
+title = "Power: pumps 1 to 2"
+structure = "=PS+CAB"
+
+[[page]]
+name = "3"
+title = "Temperature sensing: temperature switches"
+structure = "=PS+CAB"
+
+[[page]]
+name = "4"
+title = "Pump alternation controller"
+structure = "=PS+CAB"
+
+[[page]]
+name = "5"
+title = "Control: pumps 1 to 2"
+structure = "=PS+CAB"
+
+[[strip]]
+tag = "=PS+CAB-X0"
+blocks = 5
+
+[[strip]]
+tag = "=PS+CAB-X1"
+blocks = 8
+
+[[strip]]
+tag = "=PS+CAB-X2"
+blocks = 8
+
+[properties]
+"cog:pump-alternation.cog.toml" = '''# Pump alternation controller: lead and lag calls and, per pump, "not available" (tripped
+# or not on automatic) in, one call relay per pump out. Simulation aid.
+[behavior]
+kind = "plc_program"
+program = "pump-alternation.st"
+
+[behavior.inputs]
+"%IX0.0" = { sense = "powered", terminals = ["A1", "A2"] }
+"%IX0.1" = { sense = "powered", terminals = ["LD", "A2"] }
+"%IX0.2" = { sense = "powered", terminals = ["LG", "A2"] }
+"%IX0.3" = { sense = "powered", terminals = ["T1", "A2"] }
+"%IX0.4" = { sense = "powered", terminals = ["T2", "A2"] }
+
+[behavior.outputs]
+"%QX0.0" = { action = "switch_contacts", pairs = [["A1", "Q1"]], rest = "open" }
+"%QX0.1" = { action = "switch_contacts", pairs = [["A1", "Q2"]], rest = "open" }
+'''
+"cog:pump-alternation.cog.toml:st" = '''(* Pump alternation with standby takeover: trip_n means pump n is not available (tripped or
+   not on automatic). Generated for this station; simulation aid. *)
+PROGRAM PumpAlternation
+VAR
+    supply_ok AT %IX0.0 : BOOL;
+    lead_call AT %IX0.1 : BOOL;
+    lag_call AT %IX0.2 : BOOL;
+    trip_1 AT %IX0.3 : BOOL;
+    call_1 AT %QX0.0 : BOOL;
+    trip_2 AT %IX0.4 : BOOL;
+    call_2 AT %QX0.1 : BOOL;
+    lead_was : BOOL := FALSE;
+    turn : INT := 0;
+    need : INT;
+    used : INT;
+END_VAR
+
+IF lead_call AND NOT lead_was THEN
+    turn := turn + 1;
+    IF turn > 2 THEN
+        turn := 1;
+    END_IF;
+END_IF;
+lead_was := lead_call;
+
+need := 0;
+IF supply_ok AND lead_call THEN
+    need := 1;
+END_IF;
+IF supply_ok AND lag_call THEN
+    need := 1;
+END_IF;
+used := 0;
+call_1 := FALSE;
+call_2 := FALSE;
+IF turn <= 1 THEN
+    IF used < need AND NOT trip_1 THEN
+        call_1 := TRUE;
+        used := used + 1;
+    END_IF;
+    IF used < need AND NOT trip_2 THEN
+        call_2 := TRUE;
+        used := used + 1;
+    END_IF;
+END_IF;
+IF turn = 2 THEN
+    IF used < need AND NOT trip_2 THEN
+        call_2 := TRUE;
+        used := used + 1;
+    END_IF;
+    IF used < need AND NOT trip_1 THEN
+        call_1 := TRUE;
+        used := used + 1;
+    END_IF;
+END_IF;
+END_PROGRAM
+'''
+"process.cooling" = '''load_kw = 300.0
+basin_m3 = 2.7032
+stop_c = 26.0
+start_c = 30.0
+high_c = 32.0
+wet_bulb_c = 21.0
+tower_share = 0.6175
+design_flow_m3h = 60.0
+starts_per_hour = 6.0
+pump_flow_m3h = 60.0
+pump_head_m = 8.4849
+efficiency = 0.7
+static_head_m = 7.0
+pipe_length_m = 40.0
+pipe_diameter_mm = 125.0
+pipe_roughness_mm = 0.046
+pipe_minor_k = 10.0
+'''

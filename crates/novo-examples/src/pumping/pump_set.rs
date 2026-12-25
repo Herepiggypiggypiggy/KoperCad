@@ -9,7 +9,7 @@
 use super::hydraulics::{Fluid, PumpCurve, System, planning_power_share, shaft_power_kw};
 use super::pit::PitSpec;
 use super::sizing::{MOTOR_KW, pick_motor};
-use super::{Basis, booster::BoosterSpec};
+use super::{Basis, booster::BoosterSpec, cooling::CoolingSpec};
 
 /// Losses of a frequency drive with its filters, as a share of what it takes (planning).
 pub const DRIVE_EFFICIENCY: f64 = 0.965;
@@ -172,6 +172,20 @@ impl PumpSet {
             [
                 ("at the cut-out pressure", set.system_at(set.cut_out_bar)),
                 ("at the cut-in pressure", set.system_at(set.cut_in_bar)),
+            ],
+        )
+    }
+
+    pub fn of_cooling(station: &CoolingSpec, pumps: usize) -> Option<PumpSet> {
+        PumpSet::new(
+            station.curve(),
+            (station.pump_flow_m3h, station.pump_head_m),
+            station.efficiency,
+            Fluid::Water,
+            pumps,
+            [
+                ("with the strainer half clogged", station.system(0.5)),
+                ("with a clean strainer", station.system(0.0)),
             ],
         )
     }

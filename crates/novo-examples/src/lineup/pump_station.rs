@@ -18,6 +18,7 @@ use super::{
 use crate::pumping::{
     Basis,
     booster::{self, BoosterSpec},
+    cooling::{self, CoolingSpec},
     duty::{Scheme, wet_well_volume_m3},
     hydraulics::{self, Fluid, PumpCurve, System},
     pit::{self, PitSpec},
@@ -35,7 +36,30 @@ pub enum Control {
     /// A booster set: pressure switches start the pumps below the cut-in pressure and stop them
     /// at the cut-out pressure. Gauge pressures in bar.
     Pressure { cut_in_bar: f64, cut_out_bar: f64 },
+    /// Cooling water: temperature switches in a warm basin start the pumps, which lift the water over
+    /// a cooling tower. The heat of the machines in kW, the temperatures and the wet bulb temperature
+    /// of the air on the design day in degrees C.
+    Cooling {
+        load_kw: f64,
+        start_c: f64,
+        stop_c: f64,
+        wet_bulb_c: f64,
+    },
 }
+
+impl Control {
+    /// What a pump motor carries as [`pit::PUMP_KEY`].
+    fn place(self) -> &'static str {
+        match self {
+            Control::Level => "pit",
+            Control::Pressure { .. } => "booster",
+            Control::Cooling { .. } => "cooling",
+        }
+    }
+}
+
+/// The lag pump joins and the alarm comes this far above the start temperature, K (planning).
+const HIGH_ABOVE_START_K: f64 = 2.0;
 
 /// The membrane vessel is precharged this far below the cut-in pressure, bar (a common setting
 /// rule; follow the vessel maker's).
@@ -223,8 +247,55 @@ fn booster_spec(
     }
 }
 
+/// The basin and the tower the live view runs.
+fn cooling_spec(
+    input: &PumpStationInput,
+    report: &PumpStationReport,
+    control: Control,
+) -> Option<CoolingSpec> {
+    let Control::Cooling {
+        load_kw,
+        start_c,
+        stop_c,
+        wet_bulb_c,
+    } = control
+    else {
+        return None;
+    };
+    let s = &input.system;
+    let share =
+        cooling::tower_share(load_kw, input.flow_m3h, (stop_c, start_c), wet_bulb_c).ok()?;
+    Some(CoolingSpec {
+        load_kw,
+        basin_m3: rounded(report.wet_well_m3),
+        stop_c,
+        start_c,
+        high_c: start_c + HIGH_ABOVE_START_K,
+        wet_bulb_c,
+        tower_share: rounded(share),
+        design_flow_m3h: input.flow_m3h,
+        starts_per_hour: input.starts_per_hour,
+        pump_flow_m3h: rounded(report.flow_per_pump_m3h),
+        pump_head_m: rounded(report.head_m),
+        efficiency: input.efficiency,
+        static_head_m: s.static_head_m,
+        pipe_length_m: s.length_m,
+        pipe_diameter_mm: s.diameter_mm,
+        pipe_roughness_mm: s.roughness_mm,
+        pipe_minor_k: s.minor_k,
+        curve: Vec::new(),
+    })
+}
+
 /// Sizes the pumps and draws the station; refuses in plain words what it cannot draw.
 pub fn pump_station(input: &PumpStationInput) -> Result<PumpStation, LineupError> {
+    let mut input = input.clone();
+    if let Control::Cooling { start_c, .. } = input.control {
+        // The basin says what the pumps lift and how warm it is.
+        input.system.fluid = Fluid::Water;
+        input.system.temp_c = start_c;
+    }
+    let input = &input;
     let report = size(input)?;
     let total = input.scheme.total();
     let row = FeederRow {
@@ -267,6 +338,21 @@ pub fn pump_station(input: &PumpStationInput) -> Result<PumpStation, LineupError
                 report.vessel_m3
             ),
         ),
+        Control::Cooling {
+            load_kw,
+            start_c,
+            stop_c,
+            wet_bulb_c,
+        } => (
+            "Cooling water station",
+            format!(
+                "Temperature switches start the pumps at {start_c:.0} \u{b0}C and stop them at \
+                 {stop_c:.0} \u{b0}C, and an alternation controller shares the running hours. The \
+                 water takes {load_kw:.0} kW over a cooling tower at a wet bulb temperature of \
+                 {wet_bulb_c:.0} \u{b0}C. Basin at least {:.1} m3 (estimate).",
+                report.wet_well_m3
+            ),
+        ),
     };
     lineup.description = format!(
         "{kind}, {} pumps ({}), {:.1} m3/h per pump at {:.1} m: shaft {:.2} kW (estimate), \
@@ -285,16 +371,23 @@ pub fn pump_station(input: &PumpStationInput) -> Result<PumpStation, LineupError
     );
     let texts = lineup.generate_with(|s| {
         draw(s, &lineup, input)?;
-        s.properties.push(match input.control {
-            Control::Level => (pit::PIT_KEY.into(), pit_spec(input, &report).to_toml()),
+        let (key, sizes) = match input.control {
+            Control::Level => (pit::PIT_KEY, pit_spec(input, &report).to_toml()),
             Control::Pressure {
                 cut_in_bar,
                 cut_out_bar,
             } => (
-                booster::BOOSTER_KEY.into(),
+                booster::BOOSTER_KEY,
                 booster_spec(input, &report, (cut_in_bar, cut_out_bar)).to_toml(),
             ),
-        });
+            Control::Cooling { .. } => (
+                cooling::COOLING_KEY,
+                cooling_spec(input, &report, input.control)
+                    .ok_or_else(|| LineupError("the cooling tower cannot be sized".into()))?
+                    .to_toml(),
+            ),
+        };
+        s.properties.push((key.into(), sizes));
         Ok(())
     })?;
     Ok(PumpStation {
@@ -309,6 +402,7 @@ pub fn pump_station(input: &PumpStationInput) -> Result<PumpStation, LineupError
 fn most_shaft_kw(i: &PumpStationInput, q_pump: f64, head: f64, design_kw: f64) -> f64 {
     let static_head_m = match i.control {
         Control::Level => i.system.static_head_m - START_ABOVE_STOP_M,
+        Control::Cooling { .. } => i.system.static_head_m,
         Control::Pressure { cut_in_bar, .. } => {
             cut_in_bar * 1e5 / (i.system.fluid.density(i.system.temp_c) * G) - i.suction_level_m
         }
@@ -346,7 +440,7 @@ fn size(i: &PumpStationInput) -> Result<PumpStationReport, LineupError> {
     // All duty pumps discharge into the one pipe. A booster has to reach its cut-out pressure
     // there, less the level that already stands above the pumps.
     let head = match i.control {
-        Control::Level => s.head(i.flow_m3h),
+        Control::Level | Control::Cooling { .. } => s.head(i.flow_m3h),
         Control::Pressure {
             cut_in_bar,
             cut_out_bar,
@@ -386,9 +480,35 @@ fn size(i: &PumpStationInput) -> Result<PumpStationReport, LineupError> {
         })?
         .max(0.37);
     let velocity = s.velocity(i.flow_m3h);
-    let (wet_well, _) = wet_well_volume_m3(q_pump, i.starts_per_hour);
+    let wet_well = match i.control {
+        Control::Cooling {
+            load_kw,
+            start_c,
+            stop_c,
+            wet_bulb_c,
+        } => {
+            if !(load_kw.is_finite() && load_kw > 0.0) {
+                return bad("the heat to remove must be above 0 kW");
+            }
+            if !(start_c >= stop_c + 1.0 && start_c + HIGH_ABOVE_START_K < 90.0) {
+                return bad(
+                    "the start temperature must be at least 1 K above the stop temperature and \
+                     below 88 \u{b0}C",
+                );
+            }
+            cooling::tower_share(load_kw, i.flow_m3h, (stop_c, start_c), wet_bulb_c)
+                .map_err(LineupError)?;
+            cooling::basin_m3(
+                load_kw / i.scheme.duty as f64,
+                start_c - stop_c,
+                i.starts_per_hour,
+                start_c,
+            )
+        }
+        _ => wet_well_volume_m3(q_pump, i.starts_per_hour).0,
+    };
     let vessel = match i.control {
-        Control::Level => 0.0,
+        Control::Level | Control::Cooling { .. } => 0.0,
         Control::Pressure {
             cut_in_bar,
             cut_out_bar,
@@ -402,6 +522,7 @@ fn size(i: &PumpStationInput) -> Result<PumpStationReport, LineupError> {
                 i.flow_m3h,
                 match i.control {
                     Control::Level => "static",
+                    Control::Cooling { .. } => "tower height",
                     Control::Pressure { .. } => "cut-out pressure above the inlet level",
                 },
                 head - s.loss_m(i.flow_m3h),
@@ -422,6 +543,34 @@ fn size(i: &PumpStationInput) -> Result<PumpStationReport, LineupError> {
             format!(
                 "One pump alone on the easy pipe takes up to {most_shaft:.2} kW at the shaft; the \
                  motor covers that too"
+            ),
+            Basis::Estimate,
+        ));
+    }
+    if let Control::Cooling {
+        load_kw,
+        start_c,
+        stop_c,
+        wet_bulb_c,
+    } = i.control
+    {
+        let range = cooling::cooling_range_k(load_kw, i.flow_m3h, start_c);
+        let middle = 0.5 * (start_c + stop_c);
+        notes.push((
+            format!(
+                "{load_kw:.0} kW in {:.1} m3/h cools the water by {range:.1} K, from {middle:.1} to \
+                 {:.1} \u{b0}C; the tower has to bring it {:.0} % of the way to the wet bulb",
+                i.flow_m3h,
+                middle - range,
+                range / (middle - wet_bulb_c) * 100.0
+            ),
+            Basis::Formula,
+        ));
+        notes.push((
+            format!(
+                "Basin at least {wet_well:.1} m3, so that a pump starts no more than {:.0} times an \
+                 hour at half the load",
+                i.starts_per_hour
             ),
             Basis::Estimate,
         ));
@@ -518,7 +667,7 @@ fn draw(s: &mut Draft, lineup: &Lineup, input: &PumpStationInput) -> Result<(), 
         0.0,
         &[("max_ambient_c", 60.0)],
     );
-    if control == Control::Level {
+    if !matches!(control, Control::Pressure { .. }) {
         s.article(
             "FLOAT-NO-10M",
             "Float switch, make contact (closed when the water is above it), 10 m cable",
@@ -526,7 +675,17 @@ fn draw(s: &mut Draft, lineup: &Lineup, input: &PumpStationInput) -> Result<(), 
             0.0,
             &[],
         );
-    } else {
+    }
+    if matches!(control, Control::Cooling { .. }) {
+        s.article(
+            "TEMP-SWITCH-POCKET",
+            "Temperature switch for a pocket in the water, adjustable set point, one make contact",
+            (80.0, 120.0, 80.0),
+            0.0,
+            &[],
+        );
+    }
+    if matches!(control, Control::Pressure { .. }) {
         s.article(
             "PRESSURE-SWITCH-G",
             "Pressure switch, adjustable set point, one contact",
@@ -620,6 +779,7 @@ fn draw(s: &mut Draft, lineup: &Lineup, input: &PumpStationInput) -> Result<(), 
             match control {
                 Control::Level => "Lag pump and high level",
                 Control::Pressure { .. } => "Lag pump and low pressure",
+                Control::Cooling { .. } => "Lag pump and high temperature",
             },
         ),
     ] {
@@ -657,6 +817,7 @@ fn draw(s: &mut Draft, lineup: &Lineup, input: &PumpStationInput) -> Result<(), 
         match control {
             Control::Level => "High level alarm".into(),
             Control::Pressure { .. } => "Low pressure alarm".into(),
+            Control::Cooling { .. } => "High temperature alarm".into(),
         },
         Part::Catalog(("Generic", "GEN-LAMP-22-R")),
     );
@@ -668,11 +829,7 @@ fn draw(s: &mut Draft, lineup: &Lineup, input: &PumpStationInput) -> Result<(), 
             d.text_props.push(("mounting_site", "door"));
         }
         if code.starts_with('M') {
-            let place = match control {
-                Control::Level => "pit",
-                Control::Pressure { .. } => "booster",
-            };
-            d.text_props.push((pit::PUMP_KEY, place));
+            d.text_props.push((pit::PUMP_KEY, control.place()));
         }
     }
     s.device_with(
@@ -715,6 +872,8 @@ fn sensor_loop(
     let tag = format!("{plant}+FLD-B{n}");
     let (symbol, first, second) = match control {
         Control::Level => ("iec/sensors/float_no", "13", "14"),
+        Control::Cooling { .. } if n == 1 => ("iec/sensors/float_no", "13", "14"),
+        Control::Cooling { .. } => ("iec/sensors/temperature_no", "13", "14"),
         // The dry-run switch closes on inlet pressure; the others open when their pressure is
         // reached, so they call for a pump below it.
         Control::Pressure { .. } if n == 1 => ("iec/sensors/pressure_no", "13", "14"),
@@ -774,6 +933,22 @@ fn sensor_loop(
             },
             "PRESSURE-SWITCH-G",
         ),
+        Control::Cooling {
+            start_c, stop_c, ..
+        } => {
+            let set = |what: &str, c: f64| {
+                (
+                    format!("{what} temperature switch, set {c:.0} \u{b0}C"),
+                    "TEMP-SWITCH-POCKET",
+                )
+            };
+            match n {
+                1 => ("Low basin level: dry-run float".to_owned(), "FLOAT-NO-10M"),
+                2 => set("Start", start_c),
+                3 => set("Stop", stop_c),
+                _ => set("High", start_c + HIGH_ABOVE_START_K),
+            }
+        }
     };
     let float = match n {
         1 => pit::Float::Dry,
@@ -787,8 +962,15 @@ fn sensor_loop(
         3 => booster::Watch::CutOut,
         _ => booster::Watch::Lag,
     };
+    let warmth = match n {
+        1 => cooling::Watch::Basin,
+        2 => cooling::Watch::Start,
+        3 => cooling::Watch::Stop,
+        _ => cooling::Watch::High,
+    };
     let props: &[(&str, &str)] = match control {
         Control::Level => &[(pit::FLOAT_KEY, float.key())],
+        Control::Cooling { .. } => &[(cooling::WATCH_KEY, warmth.key())],
         Control::Pressure { .. } => &[(booster::WATCH_KEY, watch.key())],
     };
     s.device_with(tag, what, Part::Article(article.into()), props);
@@ -799,6 +981,7 @@ fn sensor_word(control: Control) -> &'static str {
     match control {
         Control::Level => "Float switch",
         Control::Pressure { .. } => "Pressure switch",
+        Control::Cooling { .. } => "Temperature switch",
     }
 }
 
@@ -808,6 +991,7 @@ fn level_page(s: &mut Draft, cable_m: f64, control: Control, pins: &mut Pins) {
     let page = s.page(match control {
         Control::Level => "Level sensing: float switches",
         Control::Pressure { .. } => "Pressure sensing: pressure switches",
+        Control::Cooling { .. } => "Temperature sensing: temperature switches",
     });
     let page = page.as_str();
     let strip = s.strip(2);
