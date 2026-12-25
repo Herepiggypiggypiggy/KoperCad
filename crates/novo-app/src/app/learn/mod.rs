@@ -528,6 +528,8 @@ pub(crate) struct LearnState {
     first_answers: BTreeMap<(String, String), usize>,
     /// The review page is open in the Learn space.
     pub(in crate::app) review_open: bool,
+    /// The progress page is open.
+    pub(in crate::app) progress_open: bool,
     /// The review question answered and still on screen: lesson, step and the option chosen.
     pub(in crate::app) review_answer: Option<(String, String, usize)>,
     /// Lesson id and how many of its steps have had their `plant` faults put in; set so a
@@ -661,6 +663,7 @@ impl LearnState {
             predicted: None,
             first_answers: BTreeMap::new(),
             review_open: false,
+            progress_open: false,
             review_answer: None,
             planted: None,
             planted_any: false,

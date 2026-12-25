@@ -5,3 +5,4 @@
 3. `claude/quiz-choose-again-1224`: "Choose again" beside the verdict; every quiz tested.
 4. `claude/walk8-step-checks-1225`: build 8 rows (kitting folds, move distance, recalculation).
 5. `claude/lesson-review-1225`: review page for missed questions.
+- claude/lesson-progress-1225: the My progress page (stacked on the review page)

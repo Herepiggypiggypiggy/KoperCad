@@ -442,6 +442,29 @@ impl Catalog {
         self.entries.iter().find(|e| e.lesson.id == id)
     }
 
+    /// The topics of the lessons the person completed, with how many of each,
+    /// the most practised first (then by name). Spelling differences in case
+    /// count as one topic, shown as it was first met.
+    pub fn practised_topics(&self, progress: &Progress, show_drafts: bool) -> Vec<(String, usize)> {
+        let mut seen: BTreeMap<String, (String, usize)> = BTreeMap::new();
+        for e in self
+            .visible(show_drafts)
+            .filter(|e| progress.standing(&e.lesson) == Standing::Completed)
+        {
+            for topic in &e.lesson.topics {
+                seen.entry(topic.to_lowercase())
+                    .or_insert_with(|| (topic.clone(), 0))
+                    .1 += 1;
+            }
+        }
+        let mut out: Vec<(String, usize)> = seen.into_values().collect();
+        out.sort_by(|a, b| {
+            b.1.cmp(&a.1)
+                .then_with(|| a.0.to_lowercase().cmp(&b.0.to_lowercase()))
+        });
+        out
+    }
+
     /// The lessons to list: ready and early-access ones, drafts only when asked for.
     pub fn visible(&self, show_drafts: bool) -> impl Iterator<Item = &Entry> {
         self.entries.iter().filter(move |e| {
@@ -831,5 +854,30 @@ mod tests {
             "{:?}",
             catalog.notes
         );
+    }
+
+    #[test]
+    fn practised_topics_count_completed_lessons_only() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/lessons");
+        let (files, _) = read_dir(&root).expect("lessons");
+        let catalog = Catalog::from_files(&files);
+        let mut progress = Progress::default();
+        assert!(catalog.practised_topics(&progress, false).is_empty());
+        let e = catalog
+            .visible(false)
+            .find(|e| !e.lesson.topics.is_empty())
+            .expect("a lesson with topics");
+        progress.lessons.insert(
+            e.lesson.id.clone(),
+            crate::progress::LessonProgress {
+                version: e.lesson.version,
+                done: e.lesson.steps.iter().map(|s| s.id.clone()).collect(),
+                completed: Some("2026-12-25".into()),
+                ..Default::default()
+            },
+        );
+        let topics = catalog.practised_topics(&progress, false);
+        assert_eq!(topics.len(), e.lesson.topics.len());
+        assert!(topics.iter().all(|(_, n)| *n == 1));
     }
 }
