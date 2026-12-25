@@ -10,7 +10,11 @@
 
 use novo_checks::calc::tables::TableSet;
 use novo_checks::calc_plan::{BASIS_SUFFIX, Target, plan_inputs};
+use std::collections::BTreeMap;
+
+use novo_checks::sections_for_rating;
 use novo_checks::wire_size::size_wires;
+use novo_core::WireId;
 use novo_core::{ChangeSet, Document, Value, Wire};
 
 /// The building kit's two boards stay as the board generator writes them. With planning values
@@ -48,12 +52,19 @@ fn size_to_count(doc: &mut Document) -> Result<ChangeSet, String> {
     }
     // A larger wire can move a run's verdict, so look again.
     for _ in 0..4 {
-        let raise: Vec<_> = {
+        let raise: Vec<(WireId, f64)> = {
             let project = doc.project();
-            size_wires(project, &project.netlist(), &TableSet::builtin())
-                .undersized()
-                .filter_map(|s| Some((s.wire, s.required_mm2?)))
-                .collect()
+            let netlist = project.netlist();
+            let mut raise: BTreeMap<WireId, f64> =
+                size_wires(project, &netlist, &TableSet::builtin())
+                    .undersized()
+                    .filter_map(|s| Some((s.wire, s.required_mm2?)))
+                    .collect();
+            for (wire, mm2) in sections_for_rating(project, &netlist) {
+                let have = raise.entry(wire).or_insert(mm2);
+                *have = have.max(mm2);
+            }
+            raise.into_iter().collect()
         };
         if raise.is_empty() {
             break;

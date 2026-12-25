@@ -689,18 +689,7 @@ fn cable_rating(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
             let Some(section) = wire_section(project, wire) else {
                 continue;
             };
-            // Neutral, earth and the like carry no load of their own.
-            let potential = netlist
-                .net_of_wire(wire)
-                .and_then(|n| netlist.net(n).potential())
-                .and_then(|p| project.potential(p));
-            if potential.is_some_and(|p| {
-                p.voltage.is_some_and(|v| v > 0.0)
-                    && !matches!(
-                        p.kind,
-                        PotentialKind::Line | PotentialKind::DcPositive | PotentialKind::Signal
-                    )
-            }) {
+            if !carries_load(project, netlist, wire) {
                 continue;
             }
             // A net without a potential is read the kindest way, so that only
@@ -793,6 +782,90 @@ fn cable_rating(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
             }
         }
     }
+}
+
+/// The section every conductor behind an overload device needs for
+/// `Ib ≤ In ≤ Iz`, where the drawn one is too small: the Calculations
+/// sheet's rule, with method C where none is stated and the circuits counted
+/// in each duct. For projects KoperCAD draws itself.
+pub fn sections_for_rating(project: &Project, netlist: &Netlist) -> Vec<(WireId, f64)> {
+    let tables = crate::calc::tables::TableSet::builtin();
+    let grouping = crate::wire_size::duct_grouping(project, netlist, &tables);
+    let cx = Context::new(project);
+    let feeds = crate::feeding::Feeds::new(project, netlist);
+    let mut needed: std::collections::BTreeMap<WireId, f64> = Default::default();
+    let mut done: BTreeSet<DeviceId> = BTreeSet::new();
+    for symbol in project.symbols().filter(|s| protects_against_overload(s)) {
+        let SymbolRole::Device { device, .. } = symbol.role else {
+            continue;
+        };
+        let Some(rated) = device_number(project, device, "rated_current_a").filter(|a| *a > 0.0)
+        else {
+            continue;
+        };
+        if !done.insert(device) {
+            continue;
+        }
+        for conductor in device_conductors(&cx, netlist, device) {
+            let Some(wire) = project.wire(conductor.wire) else {
+                continue;
+            };
+            let Some(section) = wire_section(project, wire) else {
+                continue;
+            };
+            if !carries_load(project, netlist, wire) {
+                continue;
+            }
+            let limit = rated * conductor.share;
+            let fits = |s: f64| {
+                check_overload(&Circuit {
+                    design_current: conductor.load_a.unwrap_or(0.0),
+                    device_rating: conductor.relay_setting_a.map_or(limit, |r| r.min(limit)),
+                    section_mm2: s,
+                    insulation: wire_insulation(project, wire),
+                    method: installation_method_text(project, wire)
+                        .as_deref()
+                        .and_then(Method::parse)
+                        .unwrap_or(Method::C),
+                    loaded: wire_loaded(project, netlist, &feeds, wire).unwrap_or(Loaded::Two),
+                    ambient_c: wire_number(project, wire, AMBIENT_C).unwrap_or(30.0),
+                    grouped_circuits: wire_number(project, wire, GROUPED_CIRCUITS)
+                        .or_else(|| grouping.get(&wire.id).map(|n| f64::from(*n)))
+                        .filter(|n| *n >= 1.0)
+                        .map_or(1, |n| n as u32),
+                })
+                .is_empty()
+            };
+            if section < tables.sections()[0] || fits(section) {
+                continue;
+            }
+            if let Some(s) = tables
+                .sections()
+                .iter()
+                .copied()
+                .find(|s| *s > section && fits(*s))
+            {
+                let have = needed.entry(wire.id).or_insert(s);
+                *have = have.max(s);
+            }
+        }
+    }
+    needed.into_iter().collect()
+}
+
+/// Neutral, earth and the like carry no load of their own.
+fn carries_load(project: &Project, netlist: &Netlist, wire: &novo_core::Wire) -> bool {
+    let potential = netlist
+        .net_of_wire(wire)
+        .and_then(|n| netlist.net(n).potential())
+        .and_then(|p| project.potential(p));
+    !potential.is_some_and(|p| {
+        p.voltage.is_some_and(|v| v > 0.0)
+            && !matches!(
+                p.kind,
+                PotentialKind::Line | PotentialKind::DcPositive | PotentialKind::Signal
+            )
+    })
 }
 
 fn device_conductors(
