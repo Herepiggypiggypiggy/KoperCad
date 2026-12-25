@@ -894,7 +894,11 @@ fn draw_card(
     if !d.active() {
         ui.weak("Inject a defect, then operate the circuit.");
     } else if d.any_masked() {
-        ui.weak("Hidden while the fault lesson runs: it would give the fault away.");
+        ui.weak(if d.exercise.is_some() {
+            "Hidden while you look for the fault: it would give it away."
+        } else {
+            "Hidden while the fault lesson runs: it would give the fault away."
+        });
     } else if d.differences.is_empty() {
         ui.weak(
             "Nothing differs yet. Operate the circuit: a defect often shows only when it is used.",
@@ -1098,20 +1102,23 @@ fn repaired_rows(ui: &mut egui::Ui, d: &DefectsLive) {
 
 fn active_list(ui: &mut egui::Ui, d: &mut DefectsLive, project: &Project, anchors: &mut Anchors) {
     ui.label(egui::RichText::new("In the plant now").strong());
-    if let Some(x) = &d.exercise {
+    if let Some(x) = d.exercise.as_mut() {
         ui.add(egui::Label::new(egui::RichText::new(format!("Exercise: {}", x.name))).wrap());
         if !x.brief.is_empty() {
             ui.add(egui::Label::new(&x.brief).wrap());
         }
         if d.set.is_empty() {
-            let wrong = match x.wrong {
-                0 => "no wrong guess".to_owned(),
-                1 => "1 wrong guess".to_owned(),
-                n => format!("{n} wrong guesses"),
-            };
-            ui.label(format!("Solved, with {wrong}."));
+            ui.label(x.solved_line());
         } else {
             ui.weak("Name what is wrong: a device, a pin, a wire number or a supply.");
+            if let Some(defect) = d.set.defects().first() {
+                for which in 1..=x.hints {
+                    ui.add(egui::Label::new(exercise::hint(project, defect, which)).wrap());
+                }
+                if x.hints < 2 && ui.small_button("Hint").clicked() {
+                    x.hints += 1;
+                }
+            }
         }
     }
     if d.set.is_empty() {
