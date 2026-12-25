@@ -72,7 +72,24 @@ fn examples() -> Vec<PlcStation> {
         ],
     );
     sorting.remote_cable_m = 40.0;
-    vec![compact, conveyor, sorting]
+    let mut pumps = station(
+        "plc-pump-station",
+        "Pump station with card pages",
+        "Two pumps and a level measurement, with a protected 24 V branch for each output card and the signal pages drawn card by card with their spare channels.",
+        vec![
+            group("Level switch", DiNc, 4, ""),
+            group("Pump running", DiNo, 2, ""),
+            group("Pump fault", DiNc, 2, ""),
+            group("Tank level", AiTransmitter, 2, ""),
+            group("Pump relay", DqRelay, 6, ""),
+            group("Valve", DqValve, 4, ""),
+            group("Alarm lamp", DqLamp, 4, ""),
+        ],
+    );
+    pumps.dq_per_card = 8;
+    pumps.output_groups = true;
+    pumps.pages_by_card = true;
+    vec![compact, conveyor, sorting, pumps]
 }
 
 #[test]
