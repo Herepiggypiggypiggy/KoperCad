@@ -273,10 +273,8 @@ impl Panel {
         let dockable = self.dockable && self.title_bar && !self.flyout;
         if dockable
             && self.dock_by_default
-            && ctx.content_rect().width() >= DOCK_BY_DEFAULT_FROM
-            && super::panel_dock::dialogs_dock_by_default(ctx)
             && super::panel_dock::slot_of(ctx, self.id).is_none()
-            && !super::panel_dock::was_floated(ctx, self.id)
+            && docks_by_default(ctx, self.id)
         {
             super::panel_dock::set(ctx, self.id, Some(super::panel_dock::Slot::Right));
         }
@@ -554,6 +552,19 @@ fn clear_of_selection(
 /// A window narrower than this does not dock its always-present cards by
 /// default: the strip would take too much of the picture.
 pub(super) const DOCK_BY_DEFAULT_FROM: f32 = 1100.0;
+
+/// Whether a panel that docks by default goes to a dock column when it opens.
+fn docks_by_default(ctx: &egui::Context, name: &str) -> bool {
+    ctx.content_rect().width() >= DOCK_BY_DEFAULT_FROM
+        && super::panel_dock::dialogs_dock_by_default(ctx)
+        && !super::panel_dock::was_floated(ctx, name)
+}
+
+/// Whether the dockable, docking by default panel `name` stands (or will stand) in a dock
+/// column, where it takes no room from the canvas it would otherwise float over.
+pub(super) fn stands_docked(ctx: &egui::Context, name: &str) -> bool {
+    super::panel_dock::slot_of(ctx, name).is_some() || docks_by_default(ctx, name)
+}
 
 /// `title` with room for the "?" icon at the right of the title bar when the
 /// window has help (the title is centred, so the pad shifts it left).

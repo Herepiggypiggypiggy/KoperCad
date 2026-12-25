@@ -744,9 +744,11 @@ impl NovoApp {
             None if self.wb.inspector.pinned => [0.0, card],
             None => [0.0, 0.0],
         };
-        // Split, the card is docked beside the panes or belongs to none of them:
-        // no pane gives up room for it (a narrow one would shrink to a stamp).
-        let room = if self.split.active() {
+        // Docked, the card takes its own column; split, it is beside the panes or
+        // belongs to none of them (a narrow pane would shrink to a stamp). Either
+        // way the drawing gives up no room for it, so a click does not rezoom it
+        // under the pointer (PC2-68).
+        let room = if self.split.active() || super::panel::stands_docked(ctx, "inspector") {
             [0.0, 0.0]
         } else {
             room
