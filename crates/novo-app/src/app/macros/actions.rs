@@ -1302,7 +1302,7 @@ impl NovoApp {
         let Some(doc) = self.backend.document_mut() else {
             return;
         };
-        let (origin, outside) = match at {
+        let (origin, _) = match at {
             Some(at) => (at, false),
             None => macro_place::origin_in_view(
                 doc.project(),
@@ -1360,11 +1360,11 @@ impl NovoApp {
                 }
                 if let Some(view) = self.canvas.schematic() {
                     view.select_ids(&ids);
-                    // No room where the person was looking: the view follows.
-                    if outside {
-                        view.canvas
-                            .reveal(ids.iter().map(|&id| novo_canvas::model::item_id(id)));
-                    }
+                    // No room where the person was looking: the view follows. A view too far
+                    // out to read what was placed comes closer too (walk on build 8: left at
+                    // 25 %). A readable view that already holds it does not move.
+                    view.canvas
+                        .reveal(ids.iter().map(|&id| novo_canvas::model::item_id(id)));
                 }
                 let text = if plc_note {
                     format!(
