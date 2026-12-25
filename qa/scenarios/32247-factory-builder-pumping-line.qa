@@ -14,7 +14,9 @@ click_text Site
 wait 5
 click_text "Factory builder"
 wait 30
-click_text "Load pumping line example"
+click_text "Pumping and filling line"
+wait 30
+click_text "Use this"
 wait 30
 expect "16 machines"
 shot loaded
