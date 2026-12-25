@@ -1419,13 +1419,16 @@ fn a_challenge_gives_its_hints_one_at_a_time_and_is_solved_by_the_fix() {
         .unwrap()
         .solve
         .clone();
-    d.replay_op(&solve[1]).unwrap();
+    // The last op presses start; the ones before it rewire the holding contact.
+    let press = solve.last().unwrap().clone();
+    d.replay_op(&press).unwrap();
     for _ in 0..3 {
         d.frame();
     }
     assert_eq!(step(&d), "hold", "start alone drops out again");
-    d.replay_op(&solve[0]).unwrap();
-    d.replay_op(&solve[1]).unwrap();
+    for op in &solve {
+        d.replay_op(op).unwrap();
+    }
     for _ in 0..3 {
         d.frame();
     }
@@ -1594,7 +1597,7 @@ fn a_challenge_that_was_shown_or_skipped_never_ends_on_solved() {
 }
 
 #[test]
-fn the_bypassed_stop_button_only_stops_the_motor_once_the_jumper_is_gone() {
+fn the_bypassed_stop_button_only_stops_the_motor_once_the_contact_is_rewired() {
     let dir = tempfile::tempdir().unwrap();
     let mut d = Drive::new(&dir.path().join("untitled"));
     d.app.learn.reload();
@@ -1625,16 +1628,17 @@ fn the_bypassed_stop_button_only_stops_the_motor_once_the_jumper_is_gone() {
     }
     assert_eq!(step(&d), "stop", "start holds the contactor in");
     let ops = solve(&d);
-    // Stop with the jumper still there: the coil stays on, the step stays open.
-    d.replay_op(&ops[2]).unwrap();
+    // Stop with the contact still above it: the coil stays on, the step stays open.
+    let press = ops.last().unwrap();
+    d.replay_op(press).unwrap();
     for _ in 0..3 {
         d.frame();
     }
     assert_eq!(step(&d), "stop", "a bypassed stop button stops nothing");
-    // Remove the jumper (select it, Delete) and press stop again.
-    d.replay_op(&ops[0]).unwrap();
-    d.replay_op(&ops[1]).unwrap();
-    d.replay_op(&ops[2]).unwrap();
+    // Delete the wrong wire, draw the right one and press stop again.
+    for op in &ops {
+        d.replay_op(op).unwrap();
+    }
     for _ in 0..4 {
         d.frame();
     }

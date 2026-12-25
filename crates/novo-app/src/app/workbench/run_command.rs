@@ -488,6 +488,9 @@ impl NovoApp {
                 self.export_report("bom", crate::app::reports::view::ReportFormat::Excel);
             }
             "sim.factory" => self.toggle_site_builder(),
+            "sim.pit" => self.toggle_pump_pit(),
+            "sim.air_unit" => self.toggle_air_unit(),
+            "sim.filter_plant" => self.toggle_filter_plant(),
             "export.reports" => {
                 self.export_all_reports();
             }
