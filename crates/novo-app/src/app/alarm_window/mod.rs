@@ -278,6 +278,7 @@ fn row(ui: &mut egui::Ui, entry: &Entry, point: Option<&AlarmPoint>, asked: &mut
 
 /// The alarms the drawing can give, with what the circuit lets set each of them off.
 fn list(ui: &mut egui::Ui, points: &[AlarmPoint], asked: &mut Asked) {
+    let room = (ui.available_width() - 130.0).clamp(140.0, 420.0);
     egui::Grid::new("alarms_list")
         .striped(true)
         .num_columns(3)
@@ -287,10 +288,13 @@ fn list(ui: &mut egui::Ui, points: &[AlarmPoint], asked: &mut Asked) {
                 class_label(ui, p.class, true);
                 tag_link(ui, &p.tag, &p.tag, p.symbol, asked);
                 ui.vertical(|ui| {
-                    ui.set_max_width(380.0);
-                    ui.label(&p.text);
+                    ui.set_max_width(room);
+                    ui.add(egui::Label::new(&p.text).wrap());
                     if !p.causes.is_empty() {
-                        ui.weak(causes_text(&p.causes));
+                        ui.add(
+                            egui::Label::new(egui::RichText::new(causes_text(&p.causes)).weak())
+                                .wrap(),
+                        );
                     }
                     if !p.through.is_empty() {
                         ui.weak(format!("through {}", p.through.join(", ")));

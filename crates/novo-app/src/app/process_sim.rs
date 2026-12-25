@@ -25,6 +25,16 @@ const SCAN_STEP_S: f64 = 0.1;
 pub(super) struct ProcessClock {
     /// Index into [`FACTORS`].
     factor: usize,
+    /// Time the circuit went on in this frame, s, while a process runs: the protective devices
+    /// keep up with it.
+    frame_s: Option<f64>,
+}
+
+impl ProcessClock {
+    /// The time of this frame for what else follows the circuit; `None` when no process runs.
+    pub fn take_frame(&mut self) -> Option<f64> {
+        self.frame_s.take()
+    }
 }
 
 #[cfg(test)]
@@ -60,6 +70,7 @@ pub(super) fn advance(
     };
     // A frame that took long (a dialog, a slow disk) does not make the process jump.
     let time = dt.clamp(0.0, 0.1) * factor;
+    windows.process.frame_s = Some(time);
     let steps = (time / longest).ceil().max(1.0) as usize;
     let step = time / steps as f64;
     for i in 0..steps {
@@ -231,6 +242,11 @@ pub(super) struct Pump {
 }
 
 impl Pump {
+    /// Whether its motor has voltage, also when it does not turn.
+    pub fn is_fed(&self) -> bool {
+        matches!(self.run, Some(MotorRun::Running { .. }))
+    }
+
     /// Takes over how the motor runs, and gives its share of full speed.
     pub fn speed(&mut self, motors: &BTreeMap<SymbolId, MotorRun>) -> f64 {
         self.run = motors.get(&self.motor).copied();

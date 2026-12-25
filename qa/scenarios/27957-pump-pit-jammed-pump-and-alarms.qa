@@ -1,0 +1,80 @@
+@title Pump pit: a jammed pump trips its breaker, the other pump takes over and Alarms says which came first
+@area Live
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+# Simulate > Site > Pump pit > Faults, then Simulate > Site > Alarms. The jammed pump draws its starting
+# current until the motor breaker trips; the controller gives its turn to the other pump.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/process-pumping-0.2.0.kcaddon
+click_text File #1
+wait 6
+click_text "Templates and examples..."
+wait 12
+click_text "Drainage sump, two pumps (example)"
+wait 30
+expect "Incoming supply"
+key shift+l
+wait 30
+expect "Came with this project"
+click_text "Allow"
+wait 20
+key PageDown
+wait 10
+key PageDown
+wait 10
+key PageDown
+wait 10
+key PageDown
+wait 15
+key f
+wait 10
+click_badge -S112
+wait 10
+click_badge -S122
+wait 10
+shot a-on-automatic
+click_text Simulate #1
+wait 6
+click_text "Site"
+wait 6
+click_text "Alarms"
+wait 20
+expect "Nothing came yet"
+click_text "What sets them off (3)"
+wait 10
+expect "Pump 1 motor protection"
+expect "High level alarm"
+shot b-alarms
+check_layout
+click_text Simulate #1
+wait 6
+click_text "Site"
+wait 6
+click_text "Pump pit: water level"
+wait 30
+click_text "Faults"
+wait 10
+scroll 700 480 -600
+wait 6
+expect "Break something for me"
+click_text "Works" #1
+wait 8
+shot c-choices
+click_text "Jammed impeller"
+wait 10
+expect "The motor has voltage and does not turn"
+shot d-jammed
+check_layout
+scroll 700 480 600
+wait 6
+click_text "60×"
+wait 450
+shot e-tripped
+expect "first"
+expect "not seen"
+click_text "Seen" Button
+wait 10
+expect_not "not seen"
+shot f-seen
+check_layout

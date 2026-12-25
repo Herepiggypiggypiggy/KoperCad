@@ -245,6 +245,28 @@ fn stations_of_one_site_run_side_by_side() {
     assert!(after[1].1 > before[1].1 + 0.01, "{before:?} {after:?}");
 }
 
+/// The motor protection runs on the same clock as the water: sped up, the jammed pump trips before
+/// the pit runs over.
+#[test]
+fn sped_up_time_reaches_the_breaker_too() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled.novo"));
+    station(&mut d, &PumpStationInput::default());
+    automatic(&mut d, 2);
+    d.app.wb.sim_windows.pump_pit.shown_for_test().pit.pumps[0].trouble = Trouble::Jammed;
+    minutes(&mut d, 5.0);
+    d.app.wb.sim_windows.process.set_factor_for_test(60.0);
+    frames(&mut d, 240);
+    let guards = &d.app.wb.live.protect.bench.guards;
+    assert_eq!(guards.iter().filter(|g| g.tripped.is_some()).count(), 1);
+    assert_eq!(bound(&d).pit.overflow_m3, 0.0);
+    let log = &d.app.wb.live.alarms.log;
+    // At the current of a jammed rotor a motor breaker needs seconds, not minutes. The five
+    // minutes before pass without the protection, so its clock starts with the frames.
+    let trip = log.entries().iter().find(|e| e.tag == "=PS+CAB-Q11");
+    assert!(trip.is_some_and(|e| e.came_s < 30.0), "{:?}", log.entries());
+}
+
 /// Draws this many frames: the motor protection only runs with them.
 fn frames(d: &mut Drive, n: usize) {
     for _ in 0..n {
