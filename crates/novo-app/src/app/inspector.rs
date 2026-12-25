@@ -47,6 +47,8 @@ pub(super) struct DeviceInfo {
     /// For a plug or socket: the tag of its other half (`plug.mate`),
     /// empty when none is named. `None` for any other device.
     pub mate: Option<String>,
+    /// For a timer with an on-delay contact: what it does with it. `None` for any other device.
+    pub timer_mode: Option<novo_sim::TimerMode>,
     /// The calculation inputs ([`DEVICE_INPUTS`]) as the checks read them:
     /// the device's own value, else its part's. `(value, from the part)`.
     pub calc_inputs: Vec<(String, bool)>,
@@ -323,7 +325,7 @@ fn visible_inputs<'a>(
 fn input_hint(key: &str, typical: &str) -> String {
     if matches!(
         key,
-        "trip_curve" | "vector_group" | "start_method" | "rcd_type" | "rcd_selective"
+        "trip_curve" | "vector_group" | "rcd_type" | "rcd_selective"
     ) {
         typical.to_owned()
     } else {
@@ -458,6 +460,8 @@ pub(super) struct InspectorState {
     /// The pin: a pinned inspector stays where it is with nothing selected
     /// and shows the page (DESIGN.md §3).
     pub(super) pinned: bool,
+    /// What placing left selected, until it is clicked or the selection moves on.
+    just_placed: Vec<AnyId>,
     /// The Part row's search list.
     picker: PartPicker,
     /// What was shown last, drawn while the panel slides away.
@@ -472,6 +476,7 @@ enum InspectorAction {
     Rename(String),
     Describe(String),
     SetDelay(f64),
+    SetTimerMode(novo_sim::TimerMode),
     /// The tag of a plug's other half; empty clears it.
     SetMate(String),
     /// The reset arrow of an overridden property: back to the part's value.
@@ -626,6 +631,11 @@ pub(super) fn device_info(
         properties,
         part_values,
         delay,
+        timer_mode: (timed
+            && project
+                .symbols()
+                .any(|s| s.device() == Some(device) && s.symbol.0.ends_with("_delay_on")))
+        .then(|| novo_sim::timer_mode(project, device)),
         mate: (d.kind == DeviceKind::Connector).then(|| match d.properties.get("plug.mate") {
             Some(Value::Text(t)) => t.clone(),
             _ => String::new(),
@@ -685,10 +695,24 @@ impl NovoApp {
                 novo_editor::tool::Tool::Place(_) | novo_editor::tool::Tool::Paste(_)
             )
         });
+        // During a lesson the symbol just placed does not bring the card up either, unless the
+        // step points at it: it covered the next spot and its labels (R2B41-4). A click on the
+        // sheet or another selection shows it as always.
+        if placing {
+            self.wb.inspector.just_placed = selection.clone();
+        } else if selection != self.wb.inspector.just_placed
+            || ctx.input(|i| {
+                i.pointer.primary_pressed()
+                    && i.pointer.interact_pos().is_some_and(|p| canvas.contains(p))
+            })
+        {
+            self.wb.inspector.just_placed.clear();
+        }
+        let quiet = !self.wb.inspector.just_placed.is_empty() && self.learn_wants_quiet_inspector();
         let device = self
             .backend
             .document()
-            .filter(|_| !placing)
+            .filter(|_| !placing && !quiet)
             .and_then(|doc| selected_device(doc.project(), &selection));
         // An edit not yet committed (the field still has the cursor) is kept
         // when the selection moves off the device, or clears.
@@ -792,6 +816,7 @@ impl NovoApp {
         let leaving = self.wb.inspector.leaving.take();
         self.wb.inspector = InspectorState {
             pinned,
+            just_placed: std::mem::take(&mut self.wb.inspector.just_placed),
             ..InspectorState::default()
         };
         if pinned {
@@ -861,6 +886,7 @@ impl NovoApp {
             *state = InspectorState {
                 device: Some(device),
                 pinned: state.pinned,
+                just_placed: std::mem::take(&mut state.just_placed),
                 ..InspectorState::default()
             };
         }
@@ -903,6 +929,7 @@ impl NovoApp {
                 }
                 InspectorAction::Describe(text) => self.describe(device, text),
                 InspectorAction::SetDelay(seconds) => self.set_delay(device, seconds),
+                InspectorAction::SetTimerMode(mode) => self.set_timer_mode(device, mode),
                 InspectorAction::SetMate(tag) => self.set_mate(device, &tag),
                 InspectorAction::ResetProperty(key) => self.reset_property(device, &key),
                 InspectorAction::Pin(on) => self.wb.inspector.pinned = on,
@@ -1201,6 +1228,22 @@ to see where it is drawn, its part and its properties.",
         }
     }
 
+    /// Sets what an on-delay timer does with its contacts, as one undo step.
+    pub(super) fn set_timer_mode(&mut self, device: DeviceId, mode: novo_sim::TimerMode) {
+        let Some(doc) = self.backend.document_mut() else {
+            return;
+        };
+        let Some(old) = doc.project().device(device) else {
+            return;
+        };
+        let label = format!("Set how {} works", old.tag);
+        let value = mode.property().map(|t| Value::Text(t.to_owned()));
+        match doc.transact(label, |tx| tx.set_property(device, "timer", value)) {
+            Ok(((), changes)) => self.changed_outside_canvas(&changes),
+            Err(e) => self.refuse(Level::Error, format!("Could not change it: {e}")),
+        }
+    }
+
     /// Names the other half of a plug or socket (`plug.mate`), as one undo
     /// step; empty clears it. Design checks compare the wiring of the two
     /// halves.
@@ -1391,6 +1434,14 @@ fn inspector_header(
     }
 }
 
+fn timer_mode_words(mode: novo_sim::TimerMode) -> &'static str {
+    match mode {
+        novo_sim::TimerMode::Delay => "On-delay",
+        novo_sim::TimerMode::Interval => "Interval: on at once, then off",
+        novo_sim::TimerMode::Flasher => "Flasher: off and on in turn",
+    }
+}
+
 /// Behaviour fields that only some devices have: the time and the other half.
 fn behaviour_fields(
     ui: &mut egui::Ui,
@@ -1414,6 +1465,24 @@ fn behaviour_fields(
             && Some(seconds) != info.delay
         {
             actions.push(InspectorAction::SetDelay(seconds));
+        }
+    }
+    if let Some(mode) = info.timer_mode {
+        ui.add_space(6.0);
+        let mut chosen = mode;
+        labelled_edit(ui, "Works as", "", |ui| {
+            egui::ComboBox::from_id_salt("inspector_timer_mode")
+                .selected_text(timer_mode_words(mode))
+                .width(ui.available_width())
+                .show_ui(ui, |ui| {
+                    for m in novo_sim::TimerMode::ALL {
+                        ui.selectable_value(&mut chosen, m, timer_mode_words(m));
+                    }
+                })
+                .response
+        });
+        if chosen != mode {
+            actions.push(InspectorAction::SetTimerMode(chosen));
         }
     }
     if info.mate.is_some() {
@@ -2077,7 +2146,12 @@ fn operator_section(ui: &mut egui::Ui, info: &DeviceInfo, actions: &mut Vec<Insp
                             .hint_text(hint)
                             .desired_width(f32::INFINITY),
                     )
-                    .on_hover_text(key)
+                    // Words, never the property's internal name (R2B52-1).
+                    .on_hover_text(if hint.is_empty() {
+                        label.to_owned()
+                    } else {
+                        format!("{label}, for example {hint}")
+                    })
                 });
                 if r.has_focus() {
                     ui.data_mut(|d| d.insert_temp(id, text.clone()));
@@ -2259,6 +2333,7 @@ mod tests {
             properties: Vec::new(),
             part_values: Vec::new(),
             delay: None,
+            timer_mode: None,
             mate: None,
             calc_inputs: DEVICE_INPUTS
                 .iter()
@@ -2326,6 +2401,7 @@ mod tests {
             properties: Vec::new(),
             part_values: Vec::new(),
             delay: None,
+            timer_mode: None,
             mate: None,
             calc_inputs: DEVICE_INPUTS
                 .iter()

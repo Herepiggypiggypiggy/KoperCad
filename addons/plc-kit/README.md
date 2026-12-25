@@ -41,9 +41,21 @@ Today it carries:
 - **Phoenix Contact Axioline F library** (kind `parts`, `data/parts/plc-phoenix-axioline.parts.toml`): 15 modules and
   couplers from Phoenix Contact data sheets (linked per row, distributor copies). Family profile
   `phoenix-axioline-f`. **A small selection only.**
+- **Allen-Bradley library** (`plc-rockwell-*.parts.toml`): Compact 5000 and 1769 Compact I/O modules from Rockwell
+  Automation technical data publications (distributor copies). CompactLogix 5380 controllers and 1769 power supplies included. **Partial:** see the handoff for what is missing.
+- **Mitsubishi and Omron libraries** (`plc-mitsubishi-iq-r`, `plc-omron-nx`): MELSEC iQ-R and NX-series digital
+  modules, CPUs, power supplies, analog and safety units from the makers' documents. **Partial:** see the handoff for what is missing.
 - **Reading the maker libraries:** `max_ambient_c` is the maker's limit for horizontal mounting; other mounting positions
   often allow less, so check the maker's document. A relay output's `channel_current_a` is the lower of the AC and 24 V DC
   ratings; the row's source note gives the other one.
+  Width, height and depth carry no estimate mark in the app; each row's source note says where they come from.
+  Schneider sizes are read from dimension drawings, and they and the WAGO heights and depths have had no independent check.
+- **Allen-Bradley, Mitsubishi and Omron rows** that no second reader has checked say "not confirmed" in their source note
+  (`not_confirmed = true` in the row). The 1769 modules' 24 V bus draw and the 1769 power supplies' 24 V rail are recorded
+  (`backplane_current_24v_a`, `backplane_supply_24v_a`) but no supply budget adds them up yet; add them by hand.
+  Field-side (SA) supply of the Compact 5000 inputs is not recorded.
+- **Allen-Bradley values** come from distributor-hosted copies of older publication revisions (1769-TD006G of March 2020,
+  5069-TD001M of April 2022 and others); Rockwell's current revisions were not checked.
 - **Family profiles** (kind `plc-family`): `siemens-s7-1200` and `siemens-s7-1500`, limits read from the data sheets.
 - **Machine modules** (kind `machine-module`, file `*.module.toml`, schema in
   `docs/design/site-modules.md`). Content threads add files under `pack/data/` and never edit `pack/manifest.toml`:

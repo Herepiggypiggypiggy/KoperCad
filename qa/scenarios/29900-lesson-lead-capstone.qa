@@ -117,6 +117,7 @@ note step 5 coil
 expect "The coil and its supply"
 shot 05-coil-card
 note NOT BY REAL INPUT: see the summary of `lesson qa`
+wait_s 1
 try click_text "Do it for me"
 wait 25
 shot 05-coil-after
@@ -125,6 +126,7 @@ note step 6 hold
 expect "Add the self-hold"
 shot 06-hold-card
 note NOT BY REAL INPUT: see the summary of `lesson qa`
+wait_s 1
 try click_text "Do it for me"
 wait 25
 shot 06-hold-after
@@ -141,6 +143,7 @@ wait 6
 wait 12
 shot 07-checks-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 8 run
@@ -165,6 +168,7 @@ note step 10 issue
 expect "Issue the drawing"
 shot 10-issue-card
 note NOT BY REAL INPUT: see the summary of `lesson qa`
+wait_s 1
 try click_text "Do it for me"
 wait 25
 shot 10-issue-after
@@ -187,6 +191,7 @@ shot 12-done-card
 wait 12
 shot 12-done-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 shot 99-finished
