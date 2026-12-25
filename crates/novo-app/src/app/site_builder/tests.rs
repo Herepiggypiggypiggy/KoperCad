@@ -180,17 +180,17 @@ fn a_missing_generator_is_said_in_words_and_listed_as_a_finding() {
     let a = place(&mut site, &e, 1000.0, 1000.0, 100.0).unwrap();
     e.generator = Some("generate.crane_project".into());
     let b = place(&mut site, &e, 6000.0, 1000.0, 100.0).unwrap();
-    let missing = generator_note(&site.instances[&a]).unwrap();
-    assert!(missing.contains("not in this program version"), "{missing}");
-    let known = generator_note(&site.instances[&b]).unwrap();
-    assert!(known.contains("does not run it yet"), "{known}");
+    for id in [a, b] {
+        let note = generator_note(&site.instances[&id]).unwrap();
+        assert!(note.starts_with("No schematics are drawn"), "{note}");
+    }
     let f = findings(&site, &Default::default());
     assert_eq!(f.iter().filter(|f| f.code == "SB-01").count(), 2);
     let (_, pages) = desired(&site);
     assert!(
         pages
             .values()
-            .any(|p| p.lines.join(" ").contains("placeholder page"))
+            .any(|p| p.lines.join(" ").contains("only a summary page"))
     );
 }
 

@@ -32,6 +32,7 @@ expect "Step 3 of 6"
 shot walkthrough
 click_text "Generate…"
 wait 10
+expect "No schematics yet"
 shot preview
 click_text "Generate the project"
 wait 60
