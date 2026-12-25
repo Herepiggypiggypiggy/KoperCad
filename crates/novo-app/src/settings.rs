@@ -383,6 +383,8 @@ pub struct PrintChoice {
     pub centre: bool,
     /// `Page n of N` and the sheet name under every sheet.
     pub page_numbers: bool,
+    /// Sheets that share a paper: 1, 2 or 4.
+    pub per_paper: u32,
 }
 
 impl Default for PrintChoice {
@@ -395,6 +397,7 @@ impl Default for PrintChoice {
             margin_mm: 8,
             centre: true,
             page_numbers: true,
+            per_paper: 1,
         }
     }
 }

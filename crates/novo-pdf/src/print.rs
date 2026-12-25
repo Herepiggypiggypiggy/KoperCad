@@ -169,6 +169,24 @@ pub struct PrintSetup {
     /// Add `Page n of N`, the sheet's name and, when the scale is not 100 %,
     /// the scale in the strip under the sheet.
     pub page_numbers: bool,
+    /// How many sheets share a paper: one of [`PER_PAPER`]. Anything else counts as 1.
+    pub per_paper: usize,
+}
+
+/// The choices for [`PrintSetup::per_paper`].
+pub const PER_PAPER: [usize; 3] = [1, 2, 4];
+/// Paper left empty between two sheets on one paper, mm.
+const BETWEEN_MM: f32 = 5.0;
+
+impl PrintSetup {
+    /// [`Self::per_paper`] as it is used.
+    pub fn sheets_per_paper(&self) -> usize {
+        if PER_PAPER.contains(&self.per_paper) {
+            self.per_paper
+        } else {
+            1
+        }
+    }
 }
 
 impl Default for PrintSetup {
@@ -180,6 +198,7 @@ impl Default for PrintSetup {
             margin_mm: 8.0,
             centre: true,
             page_numbers: true,
+            per_paper: 1,
         }
     }
 }
@@ -236,16 +255,18 @@ impl Placement {
     }
 }
 
-/// Where a sheet of `size` (mm) lands under `setup`.
-pub fn place(size: (f32, f32), setup: &PrintSetup) -> Placement {
+/// The paper for a sheet of `size` (mm) and the printable box on it.
+fn paper_and_box(size: (f32, f32), setup: &PrintSetup) -> ((f32, f32), (f32, f32, f32, f32)) {
     let (sw, sh) = (size.0.max(1.0), size.1.max(1.0));
     let paper = match setup.paper.portrait_mm() {
         None => (sw, sh),
         Some((w, h)) => {
+            // Two sheets beside each other want the paper turned the other way.
+            let turned = setup.sheets_per_paper() == 2;
             let landscape = match setup.orientation {
                 Orientation::Landscape => true,
                 Orientation::Portrait => false,
-                Orientation::Auto => sw >= sh,
+                Orientation::Auto => (sw >= sh) != turned,
             };
             if landscape { (h, w) } else { (w, h) }
         }
@@ -265,6 +286,87 @@ pub fn place(size: (f32, f32), setup: &PrintSetup) -> Placement {
         (paper.0 - 2.0 * margin).max(1.0),
         (paper.1 - margin - bottom).max(1.0),
     );
+    (paper, printable)
+}
+
+/// Where a sheet of `size` (mm) lands under `setup` when it has the paper to itself.
+pub fn place(size: (f32, f32), setup: &PrintSetup) -> Placement {
+    let alone = PrintSetup {
+        per_paper: 1,
+        ..*setup
+    };
+    let (paper, printable) = paper_and_box(size, &alone);
+    place_in(size, setup, paper, printable)
+}
+
+/// Where the sheets of these sizes land, [`PrintSetup::sheets_per_paper`] on each paper in reading
+/// order. The first sheet of a paper chooses its size and orientation.
+pub fn place_all(sizes: &[(f32, f32)], setup: &PrintSetup) -> Vec<Placement> {
+    let per = setup.sheets_per_paper();
+    if per == 1 {
+        return sizes.iter().map(|&size| place(size, setup)).collect();
+    }
+    let mut out = Vec::with_capacity(sizes.len());
+    for group in sizes.chunks(per) {
+        let (paper, (x, y, w, h)) = paper_and_box(group[0], setup);
+        // Two go along the longer side.
+        let (columns, rows) = match per {
+            2 if w >= h => (2, 1),
+            2 => (1, 2),
+            _ => (2, 2),
+        };
+        let cell = (
+            ((w - BETWEEN_MM * (columns - 1) as f32) / columns as f32).max(1.0),
+            ((h - BETWEEN_MM * (rows - 1) as f32) / rows as f32).max(1.0),
+        );
+        for (n, &size) in group.iter().enumerate() {
+            let (column, row) = ((n % columns) as f32, (n / columns) as f32);
+            let area = (
+                x + column * (cell.0 + BETWEEN_MM),
+                y + row * (cell.1 + BETWEEN_MM),
+                cell.0,
+                cell.1,
+            );
+            out.push(place_in(size, setup, paper, area));
+        }
+    }
+    out
+}
+
+/// The whole paper of the sheets in `group`, for the strip under them: the first one's scale with
+/// the printable box they share.
+pub fn paper_of(group: &[Placement], setup: &PrintSetup) -> Option<Placement> {
+    let first = *group.first()?;
+    let last = group.last()?;
+    if setup.sheets_per_paper() == 1 {
+        return Some(first);
+    }
+    let left = first.printable.0;
+    let right = group
+        .iter()
+        .map(|p| p.printable.0 + p.printable.2)
+        .fold(left, f32::max)
+        // Also when the last paper is not full.
+        .max(first.paper.0 - left);
+    Some(Placement {
+        printable: (
+            left,
+            first.printable.1,
+            right - left,
+            last.printable.1 + last.printable.3 - first.printable.1,
+        ),
+        cut_off: group.iter().any(|p| p.cut_off),
+        ..first
+    })
+}
+
+fn place_in(
+    size: (f32, f32),
+    setup: &PrintSetup,
+    paper: (f32, f32),
+    printable: (f32, f32, f32, f32),
+) -> Placement {
+    let (sw, sh) = (size.0.max(1.0), size.1.max(1.0));
     let scale = match setup.scale {
         PrintScale::Fit => (printable.2 / sw).min(printable.3 / sh),
         PrintScale::Percent(p) => p.clamp(MIN_PERCENT, MAX_PERCENT) / 100.0,
@@ -445,5 +547,42 @@ mod tests {
         assert_eq!(middle, "Printed at 65 %");
         let q = Placement::identity(A3L);
         assert_eq!(footer_text("12", &q, 1, 1).1, "");
+    }
+
+    #[test]
+    fn two_and_four_sheets_share_a_paper_without_touching() {
+        for (per, turned) in [(2, true), (4, false)] {
+            let setup = PrintSetup {
+                paper: PrintPaper::A4,
+                per_paper: per,
+                ..PrintSetup::default()
+            };
+            let sizes = vec![A3L; per + 1];
+            let places = place_all(&sizes, &setup);
+            // A wide sheet: two of them stand above each other on upright paper.
+            assert_eq!(places[0].paper.1 > places[0].paper.0, turned, "{per}");
+            for (i, p) in places.iter().take(per).enumerate() {
+                assert!(!p.cut_off);
+                let end = p.to_paper(A3L);
+                assert!(p.offset.0 >= 8.0 - 0.01 && end.0 <= p.paper.0 - 8.0 + 0.01);
+                assert!(end.1 <= p.paper.1 - FOOTER_STRIP_MM.max(8.0) + 0.01);
+                for q in &places[..i] {
+                    let theirs = q.to_paper(A3L);
+                    assert!(
+                        theirs.0 < p.offset.0 || theirs.1 < p.offset.1,
+                        "sheet {i} lies on another"
+                    );
+                }
+            }
+            // The next one starts a new paper at the same place.
+            assert_eq!(places[per], places[0]);
+            let whole = paper_of(&places[per..], &setup).unwrap();
+            assert!((whole.printable.2 - (whole.paper.0 - 16.0)).abs() < 0.01);
+        }
+        let odd = PrintSetup {
+            per_paper: 3,
+            ..PrintSetup::default()
+        };
+        assert_eq!(odd.sheets_per_paper(), 1);
     }
 }

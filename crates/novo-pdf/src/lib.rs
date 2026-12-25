@@ -764,13 +764,17 @@ pub fn export_pdf_with_reports(
 ) -> Result<Vec<u8>, PdfError> {
     let sheets = draw_sheets(project, options, art, reports)?;
     let total = sheets.len();
-    let places: Vec<Placement> = sheets
-        .iter()
-        .map(|s| match &options.print {
-            Some(setup) => print::place(s.size_mm, setup),
-            None => Placement::identity(s.size_mm),
-        })
-        .collect();
+    let sizes: Vec<(f32, f32)> = sheets.iter().map(|s| s.size_mm).collect();
+    let places: Vec<Placement> = match &options.print {
+        Some(setup) => print::place_all(&sizes, setup),
+        None => sizes.into_iter().map(Placement::identity).collect(),
+    };
+    // Sheet `n` is on paper `n / per`.
+    let per = options
+        .print
+        .as_ref()
+        .map_or(1, print::PrintSetup::sheets_per_paper);
+    let papers = total.div_ceil(per);
 
     let mut next = 1;
     let mut alloc = || {
@@ -789,7 +793,7 @@ pub fn export_pdf_with_reports(
         content: Ref,
     }
     // An empty selection still gives one blank page, so the result opens.
-    let out: Vec<Out> = (0..total.max(1))
+    let out: Vec<Out> = (0..papers.max(1))
         .map(|_| Out {
             page: alloc(),
             content: alloc(),
@@ -804,7 +808,7 @@ pub fn export_pdf_with_reports(
         catalog.outlines(outline_id);
         catalog.page_mode(PageMode::UseOutlines);
     }
-    let label_ids: Vec<Ref> = (0..total).map(|_| alloc()).collect();
+    let label_ids: Vec<Ref> = (0..papers).map(|_| alloc()).collect();
     if !label_ids.is_empty() {
         let mut labels = catalog.page_labels();
         let mut nums = labels.nums();
@@ -816,7 +820,9 @@ pub fn export_pdf_with_reports(
     for (i, id) in label_ids.iter().enumerate() {
         pdf.indirect(*id)
             .start::<pdf_writer::writers::PageLabel>()
-            .prefix(TextStr(&sheets[i].name));
+            .prefix(TextStr(&names_of(
+                &sheets[i * per..total.min((i + 1) * per)],
+            )));
     }
 
     pdf.pages(tree_id)
@@ -847,16 +853,17 @@ pub fn export_pdf_with_reports(
     let mut photos: BTreeMap<u64, Option<(Ref, photo::PdfPhoto)>> = BTreeMap::new();
     let mut picture_ids: Vec<Option<Ref>> = vec![None; options.cabinet_pictures.len()];
     for (i, o) in out.iter().enumerate() {
-        let (paper, placement) = match places.get(i) {
-            Some(p) => (p.paper, Some(*p)),
-            None => (BLANK_PAGE_MM, None),
-        };
+        let on_paper = (i * per).min(total)..((i + 1) * per).min(total);
+        let paper = places.get(i * per).map_or(BLANK_PAGE_MM, |p| p.paper);
         let (w, h) = paper;
         let mut writer = draw::PageWriter::new(h, &mut inter);
         let mut annotations = Vec::new();
-        let mut uses_picture: Option<usize> = None;
+        let mut uses_pictures: BTreeSet<usize> = BTreeSet::new();
         let mut page_photos: BTreeSet<u64> = BTreeSet::new();
-        if let (Some(sheet), Some(place)) = (sheets.get(i), placement) {
+        for (sheet, place) in sheets[on_paper.clone()]
+            .iter()
+            .zip(places[on_paper.clone()].iter().copied())
+        {
             let printing = options.print.is_some();
             if printing {
                 writer.begin_placed(&place);
@@ -886,15 +893,10 @@ pub fn export_pdf_with_reports(
                     img.w,
                     img.h,
                 );
-                uses_picture = Some(img.picture);
+                uses_pictures.insert(img.picture);
             }
             if printing {
                 writer.end_placed();
-            }
-            if let Some(setup) = &options.print {
-                for l in footer_labels(setup, &sheet.name, &place, i + 1, total) {
-                    writer.label(&l);
-                }
             }
             for link in &sheet.links {
                 let (ti, to) = link.target;
@@ -917,7 +919,7 @@ pub fn export_pdf_with_reports(
                 a.action()
                     .action_type(ActionType::GoTo)
                     .destination()
-                    .page(out[ti].page)
+                    .page(out[ti / per].page)
                     .xyz(x, y, None);
                 a.finish();
                 annotations.push(id);
@@ -943,6 +945,14 @@ pub fn export_pdf_with_reports(
                 annotations.push(id);
             }
         }
+        if let Some(setup) = &options.print
+            && let Some(whole) = print::paper_of(&places[on_paper.clone()], setup)
+        {
+            let names = names_of(&sheets[on_paper]);
+            for l in footer_labels(setup, &names, &whole, i + 1, papers) {
+                writer.label(&l);
+            }
+        }
         let mut page = pdf.page(o.page);
         page.parent(tree_id)
             .media_box(Rect::new(0.0, 0.0, w * PT_PER_MM, h * PT_PER_MM))
@@ -959,9 +969,9 @@ pub fn export_pdf_with_reports(
             fonts.pair(Name(font::BOLD_NAME), id);
         }
         fonts.finish();
-        if uses_picture.is_some() || !page_photos.is_empty() {
+        if !uses_pictures.is_empty() || !page_photos.is_empty() {
             let mut objects = resources.x_objects();
-            if let Some(n) = uses_picture {
+            for n in uses_pictures {
                 let id = *picture_ids[n].get_or_insert_with(&mut alloc);
                 objects.pair(Name(picture_name(n).as_bytes()), id);
             }
@@ -1015,7 +1025,7 @@ pub fn export_pdf_with_reports(
         } else {
             Vec::new()
         };
-        let mut items: Vec<Ref> = label_ids.iter().map(|_| alloc()).collect();
+        let mut items: Vec<Ref> = sheets.iter().map(|_| alloc()).collect();
         let group = (!devices.is_empty()).then(&mut alloc);
         items.extend(group);
         pdf.outline(outline_id)
@@ -1034,7 +1044,13 @@ pub fn export_pdf_with_reports(
             }
             if let Some(sheet) = sheets.get(i) {
                 item.title(TextStr(&sheet.bookmark));
-                item.dest().page(out[i].page).fit();
+                let dest = item.dest().page(out[i / per].page);
+                if per == 1 {
+                    dest.fit();
+                } else {
+                    let (x, y) = landing(&places[i], (0.0, 0.0));
+                    dest.xyz(x, y, None);
+                }
             } else {
                 // Folded (a negative count), so the pages stay in sight.
                 item.title(TextStr("Devices"))
@@ -1053,11 +1069,17 @@ pub fn export_pdf_with_reports(
                 item.next(*next);
             }
             let (x, y) = landing(&places[to.0], to.1);
-            item.dest().page(out[to.0].page).xyz(x, y, None);
+            item.dest().page(out[to.0 / per].page).xyz(x, y, None);
         }
     }
 
     Ok(pdf.finish())
+}
+
+/// The names of the sheets on one paper: `4, 5`.
+fn names_of(sheets: &[DrawnSheet]) -> String {
+    let names: Vec<&str> = sheets.iter().map(|s| s.name.as_str()).collect();
+    names.join(", ")
 }
 
 /// The top left of the view (points) that shows the point `to` of a placed sheet with some of the
