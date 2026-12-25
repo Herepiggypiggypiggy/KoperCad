@@ -255,25 +255,35 @@ fn cable_rating_follows_the_installation_method_and_warns_without_it() {
         tx.set_property(ms.f1, "rated_current_a", Some(20.0.into()))
     })
     .unwrap();
-    // No installation method: the wire list's verdict, as a warning that says
-    // what was taken.
+    // No installation method: the wire list's verdict on the whole run, as
+    // warnings that say what was taken.
     let found = of_kind(&doc, ProblemKind::CableRating);
-    assert_eq!(found.len(), 1, "{found:#?}");
-    assert_eq!(found[0].severity, Severity::Warning);
-    assert!(
-        found[0].message.contains("estimate: installation method C"),
-        "{}",
-        found[0].message
-    );
+    assert!(!found.is_empty());
+    for p in &found {
+        assert_eq!(p.severity, Severity::Warning, "{}", p.message);
+        assert!(
+            p.message.contains("estimate: installation method C"),
+            "{}",
+            p.message
+        );
+    }
 
+    // Once stated on this wire, its own verdict is certain; the rest of the
+    // run stays a warning.
+    let on_wire = |doc: &Document| {
+        of_kind(doc, ProblemKind::CableRating)
+            .into_iter()
+            .filter(|p| p.at.contains(&AnyId::Wire(wire)))
+            .collect::<Vec<_>>()
+    };
     doc.transact("Method C", |tx| {
         tx.set_property(wire, "install_method", Some("C".into()))
     })
     .unwrap();
     // 1.5 mm² PVC, method C, three loaded conductors: 17.5 A, below the 20 A fuse.
-    let found = of_kind(&doc, ProblemKind::CableRating);
+    let found = on_wire(&doc);
     assert_eq!(found.len(), 1, "{found:#?}");
-    assert_eq!(found[0].severity, Severity::Error);
+    assert_eq!(found[0].severity, Severity::Error, "{found:#?}");
     assert!(found[0].message.contains("17.5 A"), "{}", found[0].message);
     assert!(found[0].at.contains(&AnyId::Wire(wire)));
 
@@ -283,12 +293,12 @@ fn cable_rating_follows_the_installation_method_and_warns_without_it() {
         tx.set_property(ms.f1, "rated_current_a", Some(16.0.into()))
     })
     .unwrap();
-    assert!(of_kind(&doc, ProblemKind::CableRating).is_empty());
+    assert!(on_wire(&doc).is_empty());
     doc.transact("Hot", |tx| {
         tx.set_property(wire, "ambient_c", Some(45.0.into()))
     })
     .unwrap();
-    assert_eq!(of_kind(&doc, ProblemKind::CableRating).len(), 1);
+    assert_eq!(on_wire(&doc).len(), 1);
 }
 
 #[test]

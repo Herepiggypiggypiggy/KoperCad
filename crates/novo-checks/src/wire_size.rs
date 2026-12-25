@@ -583,8 +583,8 @@ pub fn size_from(
 /// Undersized wires as design-check problems (Check list, cable rating).
 ///
 /// The same count, method and verdict as the wire list's "Sizing" column.
-/// A result that rests on something the drawing does not state is a warning
-/// that says what was taken; otherwise it is an error. Wires that an earlier
+/// A verdict that rests on a guessed method, load or circuit count is a
+/// warning; otherwise it is an error. The line says what was taken. Wires that an earlier
 /// cable-rating problem already marks are left to that problem.
 pub(crate) fn problems(cx: &crate::Context<'_>, tables: &TableSet, out: &mut Vec<crate::Problem>) {
     use crate::{Problem, ProblemKind, Severity};
@@ -643,7 +643,12 @@ pub(crate) fn problems(cx: &crate::Context<'_>, tables: &TableSet, out: &mut Vec
             vec![AnyId::Wire(size.wire)],
             message,
         );
-        problem.severity = if size.is_estimate() {
+        // Failing with one circuit at 30 °C is certain: those are the kindest
+        // conditions. A guessed method, load or count is not.
+        let guessed = size.assumed.contains(&"installation method C")
+            || matches!(size.load_origin, Origin::Assumed | Origin::Proposed)
+            || cx.grouping.contains_key(&size.wire);
+        problem.severity = if guessed {
             Severity::Warning
         } else {
             Severity::Error
