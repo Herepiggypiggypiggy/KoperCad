@@ -130,6 +130,7 @@ impl NovoApp {
                 ..options::style_of(choice)
             },
             bookmarks: choice.bookmarks,
+            device_bookmarks: choice.bookmarks,
             links: choice.links,
             title: Some(choice.title.trim().to_owned()).filter(|t| !t.is_empty()),
             notes: if choice.xref_notes {

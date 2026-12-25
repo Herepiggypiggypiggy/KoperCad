@@ -127,6 +127,10 @@ pub struct PageSpec {
     pub title: String,
     /// Where the page is filed (`=DOR+CAB`).
     pub structure: String,
+    /// Facts about the page itself, kept as page properties and not drawn (the crane checks read
+    /// `crane.guides` and `crane.column_titles`).
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub properties: std::collections::BTreeMap<String, novo_core::Value>,
 }
 
 /// A terminal strip (`=DOR+CAB-X1`) of `blocks` blocks.

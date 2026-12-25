@@ -67,6 +67,13 @@ impl Editor {
                 c.points.clear();
                 true
             }
+            // Esc first drops the corner of a shape that was clicked, then the tool.
+            Tool::Text if self.shape.as_ref().is_some_and(|s| s.from.is_some()) => {
+                if let Some(shape) = &mut self.shape {
+                    shape.from = None;
+                }
+                true
+            }
             Tool::Move(_) | Tool::Paste(_) | Tool::Text => {
                 self.tool = Tool::Select;
                 true

@@ -1448,6 +1448,29 @@ fn a_connected_wire_flashes_once_where_it_ended() {
     assert!(h.view.connect_flash.is_some(), "the finished wire flashes");
 }
 
+/// B7-206: going back shows a page as it was left, not the whole sheet.
+#[test]
+fn going_back_to_a_page_restores_the_view_it_was_left_at() {
+    let mut h = Harness::new();
+    h.frame(Vec::new());
+    let first = h.page;
+    let second = h.view.editor.new_page(&mut h.doc, first).unwrap();
+    h.view
+        .canvas
+        .set_view(novo_canvas::Vec2::new(50.0, 40.0), 6.0);
+    h.frame(Vec::new());
+    h.page = second;
+    h.frame(Vec::new());
+    h.view.restore_view_on_next_page();
+    h.page = first;
+    h.frame(Vec::new());
+    h.frame(Vec::new());
+    assert_eq!(
+        h.view.canvas.view(),
+        (novo_canvas::Vec2::new(50.0, 40.0), 6.0)
+    );
+}
+
 #[test]
 fn two_selected_devices_swap_their_tags_in_one_undo_step() {
     let mut h = Harness::new();
