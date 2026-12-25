@@ -787,7 +787,13 @@ fn monitor(ui: &mut egui::Ui, looped: &mut ClosedLoop, cpu: &mut CpuUi) {
         }
     });
     if let Some(note) = &cpu.watch_note {
-        ui.colored_label(crate::theme::ui_palette().error, note);
+        note_row(
+            ui,
+            Severity::Red,
+            false,
+            "Could not write the value",
+            std::slice::from_ref(note),
+        );
     } else {
         ui.weak("Write TRUE, 12, 2.5 or T#2s by type. A written value stays until the program writes it again. It is not part of a recording, so a replay of this run can differ.");
     }
