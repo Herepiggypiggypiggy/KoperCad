@@ -14,6 +14,7 @@
 
 pub mod belt;
 
+use super::field::{self, Pins};
 use super::{
     Block, CabinetIntent, CableRow, Catalog, Draft, Lineup, LineupError, Part, SpecTexts, Starter,
     cat, hall, power_column,
@@ -154,16 +155,15 @@ pub fn conveyor_from_rows(rows: &[BeltRow], input: &LineInput) -> Result<FromBel
                 r.support
             ))
         })?;
-        let sizing = belt::size(&BeltLoad {
+        let load = BeltLoad {
             length_m: r.length_m,
             width_mm: r.width_mm,
             speed_m_s: r.speed_m_s,
             load_kg_per_m: r.load_kg_per_m,
             incline_deg: r.incline_deg,
             support,
-        })
-        .map_err(|e| LineupError(format!("{at}: {e}")))?;
-        let (motor_kw, given) = if r.motor_kw > 0.0 {
+        };
+        let (motor_kw, given, sizing) = if r.motor_kw > 0.0 {
             if motor_current_a(r.motor_kw).is_none() {
                 let sizes: Vec<String> = belt::MOTORS.iter().map(|(k, _)| kw_text(*k)).collect();
                 return Err(LineupError(format!(
@@ -172,9 +172,19 @@ pub fn conveyor_from_rows(rows: &[BeltRow], input: &LineInput) -> Result<FromBel
                     sizes.join(", ")
                 )));
             }
-            (r.motor_kw, true)
+            // The typed size is used, but only when it can carry the belt.
+            let need = belt::demand(&load).map_err(|e| LineupError(format!("{at}: {e}")))?;
+            if r.motor_kw + 1e-9 < need.required_kw {
+                return Err(LineupError(format!(
+                    "{at}: a {} kW motor is too small: this belt needs about {:.1} kW to run and start (estimate). Type a larger motor, leave the motor empty, or lighten the belt",
+                    kw_text(r.motor_kw),
+                    need.required_kw
+                )));
+            }
+            (r.motor_kw, true, need)
         } else {
-            (sizing.motor_kw, false)
+            let z = belt::size(&load).map_err(|e| LineupError(format!("{at}: {e}")))?;
+            (z.motor_kw, false, z)
         };
         let starter = match r.drive.trim() {
             "dol" => Starter::Dol,
@@ -206,8 +216,8 @@ pub fn conveyor_from_rows(rows: &[BeltRow], input: &LineInput) -> Result<FromBel
         };
         notes.push(if given {
             format!(
-                "{at}: {motor_kw} kW motor as typed, {starts}. The sizing would have chosen {} kW (estimate).",
-                sizing.motor_kw
+                "{at}: {motor_kw} kW motor as typed, {starts}. The belt needs about {:.1} kW (estimate).",
+                sizing.required_kw
             )
         } else {
             format!(
@@ -615,6 +625,8 @@ impl ConveyorLine {
         self.power_pages(&mut s)?;
         self.sensor_pages(&mut s);
         self.control_pages(&mut s)?;
+        // Stop, start, emergency stop and the run lamp are door devices, not plate devices.
+        field::pilots_on_the_door(&mut s);
 
         let shell = Lineup {
             id: self.id.clone(),
@@ -786,6 +798,7 @@ Sizes and ratings are planning values (estimate), not a verified design.",
     /// Stop, start and line run on the first control page, the belt sequence on the next ones.
     fn control_pages(&self, s: &mut Draft) -> Result<(), LineupError> {
         let n_belts = self.belts.len();
+        let mut pins = Pins::default();
         let page = s.page("Control: stop, start and line run");
         let p = page.as_str();
         s.device(
@@ -897,6 +910,14 @@ Sizes and ratings are planning values (estimate), not a verified design.",
                     from = format!("{full}:12");
                     y += 24.0;
                 }
+                // The motor protection breaker's trip contact opens this belt's coil path, so a
+                // trip drops the contactor and (through the belt-ahead gates) the belts upstream.
+                let trip = format!("Q{}", tag_no(n));
+                let (q1, q2) = pins.nc(&trip);
+                let qa = s.sym(p, "iec/contacts/nc", (xc, y), s.tag(&trip));
+                w(s, from, format!("{qa}:{q1}"));
+                from = format!("{qa}:{q2}");
+                y += 24.0;
                 let kc = s.sym(
                     p,
                     "iec/coils/contactor",
