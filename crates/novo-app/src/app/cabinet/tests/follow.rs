@@ -63,7 +63,7 @@ fn the_cabinet_tab_opens_the_cabinet_of_the_page_shown() {
 }
 
 #[test]
-fn another_project_starts_with_heat_and_emc_off() {
+fn a_lesson_starts_with_heat_and_another_project_with_emc_off() {
     let dir = tempfile::tempdir().unwrap();
     let mut d = Drive::new(&dir.path().join("untitled"));
     d.app.open_example();
@@ -72,8 +72,11 @@ fn another_project_starts_with_heat_and_emc_off() {
     d.app.cabinet.emc.on = true;
     d.app.open_example();
     d.frame();
-    assert!(!d.app.cabinet.heat.on);
     assert!(!d.app.cabinet.emc.on);
+    d.app.cabinet.heat.on = true;
+    d.app.start_lesson_now("heat-and-sizing");
+    d.frame();
+    assert!(!d.app.cabinet.heat.on);
 }
 
 #[test]
@@ -85,7 +88,7 @@ fn another_project_fits_its_plate_afresh() {
     d.app.run(&ctx, Action::ShowCabinet);
     d.frame();
     d.frame();
-    assert!(d.app.cabinet.fitted_panel().is_some());
+    assert!(d.app.cabinet.fitted.as_ref().is_some());
     d.app.open_example();
-    assert!(d.app.cabinet.fitted_panel().is_none());
+    assert!(d.app.cabinet.fitted.as_ref().is_none());
 }

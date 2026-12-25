@@ -605,7 +605,8 @@ fn export_reports_as_excel_and_csv() {
             "Plug connection list",
             "Labels",
             "Single-line diagram",
-            "Front matter"
+            "Front matter",
+            "Weight and lifting"
         ]
     );
 

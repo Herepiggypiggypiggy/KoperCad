@@ -196,11 +196,6 @@ struct Drag {
 }
 
 impl CabinetState {
-    #[cfg(test)]
-    pub(super) fn fitted_panel(&self) -> Option<&DeviceTag> {
-        self.fitted.as_ref()
-    }
-
     /// The next frame fits the plate again.
     pub(super) fn forget_fit(&mut self) {
         self.fitted = None;
