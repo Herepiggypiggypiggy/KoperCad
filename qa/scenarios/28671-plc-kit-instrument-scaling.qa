@@ -1,0 +1,34 @@
+@title PLC kit instrument list: a program range that differs from the transmitter and an alarm outside the range are reported, with a scaling page per instrument
+@area Add-ons
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/plc-kit-0.4.0.kcaddon
+key ctrl+k
+wait 6
+text Instrument list wizard
+wait 8
+key Enter
+wait 10
+click_text "Paste rows"
+wait 4
+click 1100 241
+text PT101;Header;pressure;ma;2;no;40;0.75;0;10;bar;;;;;;0;10;0;16;6;1;12
+key Enter
+wait 2
+click_text "Add pasted rows"
+wait 4
+shot rows-added
+click_text "Draw the list"
+wait 40
+expect "Instrument list"
+shot report
+key Escape
+wait 6
+key PageDown
+wait 6
+key PageDown
+wait 6
+shot scaling-page
+check_layout
