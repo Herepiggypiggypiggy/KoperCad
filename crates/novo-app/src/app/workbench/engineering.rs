@@ -39,6 +39,8 @@ pub(crate) struct EngineeringWindows {
     pub(in crate::app) drawing_check: Option<crate::app::drawing_check::DrawingCheck>,
     /// The Swap symbol window, while it is open.
     pub(in crate::app) swap_symbol: Option<crate::app::swap_symbol::SwapSymbol>,
+    /// The Select the same window, while it is open.
+    pub(in crate::app) select_like: Option<crate::app::select_like::SelectLike>,
     /// The Line up window, while it is open.
     pub(in crate::app) arrange: Option<crate::app::arrange::ArrangeWindow>,
     /// The Tidy page window, while it is open.

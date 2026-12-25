@@ -128,6 +128,7 @@ mod review_notes;
 mod revisions;
 mod safety;
 mod scene_dump;
+mod select_like;
 mod selection_sheet;
 mod shapes;
 mod sheet_import;
