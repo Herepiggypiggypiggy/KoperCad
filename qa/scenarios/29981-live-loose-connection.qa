@@ -1,0 +1,43 @@
+@title A defect can come and go like a loose connection
+@area Simulate
+@sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+fresh
+wait 30
+click_text "Open example"
+wait 30
+click_text "Open conveyor line example"
+wait 10
+try click_text "Open"
+wait 120
+key PageDown
+wait 10
+key PageDown
+wait 10
+key PageDown
+wait 30
+click_text Simulate
+wait 5
+click_text "Defects and walk-throughs"
+wait 30
+click_text "Contact welded closed"
+wait 5
+click_text "Coil open (never operates)"
+wait 5
+click_text "choose..."
+wait 5
+click_text "=CNV+CAB-K10"
+wait 5
+click_text "Comes and goes"
+wait 5
+click_text "Inject defect"
+wait 20
+expect "(comes and goes)"
+shot 01-good-part
+hold_text "Hold to press" #2
+wait 30
+release
+wait 30
+shot 02-running
+wait 300
+shot 03-dropped-out

@@ -25,6 +25,8 @@ use novo_sim::{Clock, PoleState, Settled, rest_state, settle_timed};
 use super::flags::rows::{problem_row, triangle_slot};
 use super::{Level, NovoApp};
 
+mod intermittent;
+
 /// The project property that holds the saved walk-throughs.
 const CAVEAT: &str = "Not a safety function and not a compliance result: it shows what the \
                       drawn circuit does when one thing breaks, not how likely that is.";
@@ -35,6 +37,8 @@ pub(super) const PROPERTY: &str = "walkthroughs.project";
 pub(crate) struct DefectsLive {
     pub(super) open: bool,
     set: DefectSet,
+    /// The defects that come and go.
+    loose: intermittent::Intermittent,
     /// Counts every change of the defect set, so the live solution knows to solve again.
     generation: u64,
     prepared: Option<(u64, u64, Prepared)>,
@@ -289,10 +293,25 @@ impl DefectsLive {
         self.set.defects().contains(defect)
     }
 
+    /// Time passes for the defects that come and go; a change means a new solution.
+    pub(super) fn tick_loose(&mut self, dt: f64) {
+        if self.loose.tick(dt) {
+            // Not `bump`: the healthy comparison plant and what the contactors hold go on.
+            self.generation += 1;
+            self.prepared = None;
+        }
+    }
+
+    /// Something in the plant comes and goes, so the bench has to keep running.
+    pub(super) fn flickering(&self) -> bool {
+        self.loose.any()
+    }
+
     pub(super) fn repair(&mut self, defect: &Defect) {
         let t = self.since_start();
         if self.set.clear(defect) {
             self.repaired.push(defect.clone());
+            self.loose.remove(defect);
             if self.masked.contains(defect) {
                 self.revealed.push(defect.label());
             }
@@ -343,6 +362,7 @@ impl DefectsLive {
             }
             self.set.clear_all();
             self.repaired.clear();
+            self.loose.clear();
             self.masked.clear();
             self.revealed.clear();
             self.bump();
@@ -369,7 +389,7 @@ impl DefectsLive {
             self.prepared = Some((
                 project.revision(),
                 self.generation,
-                self.set.prepare(project),
+                self.loose.now(&self.set).prepare(project),
             ));
         }
         let prepared = &self.prepared.as_ref()?.2;
@@ -1170,6 +1190,8 @@ fn add_form(ui: &mut egui::Ui, d: &mut DefectsLive, project: &Project, anchors: 
         Target::Pin => d.target.contains(':'),
         _ => !d.target.is_empty(),
     };
+    ui.checkbox(&mut d.loose.next, intermittent::CHOICE)
+        .on_hover_text(intermittent::CHOICE_HELP);
     let inject = ui
         .add_enabled(ready, egui::Button::new("Inject defect"))
         .on_hover_text(kind.build(&d.target, &d.second).meaning())
@@ -1177,6 +1199,9 @@ fn add_form(ui: &mut egui::Ui, d: &mut DefectsLive, project: &Project, anchors: 
     anchors.push(("defects.inject", inject.rect, "Inject defect"));
     if inject.clicked() {
         let defect = kind.build(&d.target, &d.second);
+        if d.loose.next {
+            d.loose.add(defect.clone());
+        }
         d.inject(defect);
     }
 }
@@ -1373,7 +1398,12 @@ fn active_list(ui: &mut egui::Ui, d: &mut DefectsLive, project: &Project, anchor
             if button.clicked() {
                 repair = Some(defect.clone());
             }
-            ui.add(egui::Label::new(defect.label()).wrap())
+            let label = if d.loose.has(defect) {
+                format!("{} (comes and goes)", defect.label())
+            } else {
+                defect.label()
+            };
+            ui.add(egui::Label::new(label).wrap())
                 .on_hover_text(defect.meaning());
         });
     }
