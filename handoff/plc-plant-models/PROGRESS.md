@@ -16,3 +16,5 @@ Open: lessons per plant, lesson registry and golden last commit, text editor and
 ## 2026-12-25 10:50Z stack in merge order (all drafts)
 3543 a72f5747 (binding, counters, PLC row fix) <- 3554 3a1cfddc (press, oven) <- 3583 038db2d4 (PID oven, filler; carries both) <- 4069 (pick and place, car park, lift, batch mixer) <- 4070 (packaging line, stacker, heating, palletiser, own plant, fault picker) <- 4080 (gallery, plant from I/O list, neutralisation tank, faults for the older plants). Singles 3701-3711 and 4068 closed. Scenarios 29933-29950.
 Lesson facts for the lesson writer: handoff/plc-plant-models/lesson-facts/ (six sheets). Open: sorter with a robot arm, lessons (writer thread), analog blocks and a text editor for the custom plant, plant trend next to the PLC trend.
+
+- 2026-12-25: robot sorter (plant/robot.rs, DemoKind::Robot, 18 kinds, ids 2000+, scenario 29951, 6 tests, 4 faults) on the 4080 branch; facts sheet lesson-facts/robot-sorter.md.

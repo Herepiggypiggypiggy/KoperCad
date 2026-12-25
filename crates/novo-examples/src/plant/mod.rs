@@ -37,6 +37,7 @@ pub mod palletiser;
 pub mod pickplace;
 pub mod pneumatic;
 pub mod process;
+pub mod robot;
 pub mod scene;
 pub mod sensor;
 pub mod stacker;

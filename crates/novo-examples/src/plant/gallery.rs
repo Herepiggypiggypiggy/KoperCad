@@ -114,6 +114,10 @@ pub fn describe(kind: DemoKind) -> (&'static str, Difficulty) {
             "A batch of acid or alkaline waste water is dosed in pulses to pH 6..9 before it may be discharged; the pH curve is steep near 7.",
             Process,
         ),
+        DemoKind::Robot => (
+            "A servo arm with a vacuum gripper sorts plastic and metal parts from a belt into two bins; the position is an analog setpoint.",
+            Process,
+        ),
         DemoKind::Custom => (
             "A plant you describe with text blocks (cylinders, valves, tanks, buttons, lamps) bound to your addresses.",
             First,
