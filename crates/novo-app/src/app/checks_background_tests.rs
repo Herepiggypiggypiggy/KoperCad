@@ -1,6 +1,8 @@
 //! The design check on a big project runs on a worker thread, so an edit does
 //! not freeze the window (`responsiveness` handoff).
 
+use eframe::egui;
+
 use crate::actions::Action;
 use crate::app::gate1_tests::Drive;
 
@@ -304,4 +306,37 @@ fn f8_walks_only_what_a_narrowed_problems_list_shows() {
     d.app.run_command(&ctx, "check.next_problem", None);
     d.frame();
     assert_eq!(d.app.wb.issue_ui.at, Some(0));
+}
+
+#[test]
+fn enter_in_the_problem_search_walks_the_matches() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::NewProject);
+    d.frame();
+    add_symbols(&mut d, 4);
+    d.app.run_command(&ctx, "check.problems", None);
+    d.app.wb.issue_ui.this_page = true;
+    for _ in 0..3 {
+        d.frame();
+    }
+    let key = |key| egui::Event::Key {
+        key,
+        physical_key: None,
+        pressed: true,
+        repeat: false,
+        modifiers: egui::Modifiers::NONE,
+    };
+    d.ctx
+        .memory_mut(|m| m.request_focus(egui::Id::new("problem_search")));
+    d.frame();
+    d.frame_with(vec![egui::Event::Text("connected".into())]);
+    d.frame();
+    d.frame_with(vec![key(egui::Key::Enter)]);
+    d.frame();
+    assert_eq!(d.app.wb.issue_ui.at, Some(0), "went to the first match");
+    d.frame_with(vec![key(egui::Key::Enter)]);
+    d.frame();
+    assert_eq!(d.app.wb.issue_ui.at, Some(1), "and on to the next");
 }
