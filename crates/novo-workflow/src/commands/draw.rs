@@ -208,6 +208,16 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         ),
         &["text settings"],
     ),
+    verb(
+        cmd(
+            "draw.table",
+            "Table on the page...",
+            "Draw",
+            &["grid", "cells", "from excel", "paste cells", "motor list"],
+            Needs::Page,
+        ),
+        &["draw table"],
+    ),
     with_arguments(
         verb(
             cmd(

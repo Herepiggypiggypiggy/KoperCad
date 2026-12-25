@@ -108,7 +108,9 @@ impl NovoApp {
             return None;
         };
         let project = self.backend.document()?.project();
-        Some((*id, page_shape(project.text(*id)?)?))
+        // A table has a window of its own.
+        let shape = page_shape(project.text(*id)?).filter(|s| s.kind != ShapeKind::Table)?;
+        Some((*id, shape))
     }
 
     pub(super) fn change_shape(&mut self, id: TextId, shape: &PageShape, caption: Option<String>) {

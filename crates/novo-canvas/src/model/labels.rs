@@ -5,6 +5,7 @@ use novo_core::DeviceId;
 use novo_symbols::page_shape::{
     Caption, PICTURE_KEY, PageShape, SHAPE_KEY, ShapeKind, TEXT_COLOR_KEY, parse_color,
 };
+use novo_symbols::page_table::Cells;
 
 /// Which kind of text a label is, for rename and edit.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -346,6 +347,58 @@ impl PageScene {
         }
     }
 
+    /// The lines and cells of a table. `place` turns mm from the corner of the table into a place
+    /// on the page.
+    #[allow(clippy::too_many_arguments)]
+    fn draw_table(
+        &self,
+        project: &Project,
+        item: &mut Item,
+        words: &str,
+        shape: &PageShape,
+        text: &novo_core::Text,
+        stroke: Stroke,
+        place: &dyn Fn([f64; 2]) -> glam::Vec2,
+    ) {
+        let mut cells = Cells::parse(words);
+        for cell in cells.rows.iter_mut().flatten() {
+            let said = language::shown(self.language.as_ref(), cell, " / ");
+            *cell = self.with_fields(project, said);
+        }
+        let advance = crate::text::advance(shape.header);
+        let layout = cells.layout(text.height_mm, f64::from(advance));
+        for line in layout.lines() {
+            item.primitives.push(Primitive::stroked(
+                Shape::polyline(line.into_iter().map(place), false),
+                stroke,
+            ));
+        }
+        let turn = angle(text.placement.rotation);
+        for c in 0..cells.columns() {
+            let right = cells.is_number(c, shape.header);
+            let (x, anchor) = if right {
+                (layout.left(c + 1) - layout.pad, Anchor::CenterRight)
+            } else {
+                (layout.left(c) + layout.pad, Anchor::CenterLeft)
+            };
+            for (r, cell) in cells.rows.iter().map(|row| &row[c]).enumerate() {
+                if cell.is_empty() {
+                    continue;
+                }
+                let y = layout.row * (r as f64 + 0.5);
+                item.labels.push(
+                    Label::new(place([x, y]), cell.clone(), text.height_mm as f32)
+                        .anchored(anchor)
+                        .rotated(turn)
+                        .bolded(shape.header && r == 0)
+                        .fitted_to((layout.columns[c] - layout.pad) as f32)
+                        .inside()
+                        .colored(stroke.color),
+                );
+            }
+        }
+    }
+
     pub(super) fn sync_text(&mut self, project: &Project, id: TextId) {
         let Some(text) = project.text(id).filter(|t| t.page == self.page) else {
             self.text_hosts.remove(&id);
@@ -356,20 +409,23 @@ impl PageScene {
             Some(host) => self.text_hosts.insert(id, host),
             None => self.text_hosts.remove(&id),
         };
+        let shape = page_shape(text);
+        let table = (shape.as_ref()).is_some_and(|s| s.kind == ShapeKind::Table);
         // A label whose source is missing (an unnumbered wire) shows nothing
         // and has nothing to pick.
         let typed = project.text_string(id).unwrap_or_default();
         let shown = match text.content {
+            // The words of a table are its cells: each is a text of its own.
+            _ if table => typed,
             TextContent::Literal { .. } | TextContent::Property { .. } => {
                 language::shown(self.language.as_ref(), &typed, "\n")
             }
             _ => typed,
         };
         let shown = match text.content {
-            TextContent::Literal { .. } => self.with_fields(project, shown),
+            TextContent::Literal { .. } if !table => self.with_fields(project, shown),
             _ => shown,
         };
-        let shape = page_shape(text);
         let Some(pos) = project
             .text_position(id)
             .filter(|_| !shown.is_empty() || shape.is_some())
@@ -397,6 +453,11 @@ impl PageScene {
                 .color
                 .map_or(color, |[r, g, b]| crate::style::Color::rgb(r, g, b));
             let stroke = Stroke::world(shape.width_mm as f32, ink);
+            if table {
+                self.draw_table(project, &mut item, &shown, &shape, text, stroke, &place);
+                self.put(id.into(), item);
+                return;
+            }
             for line in shape.strokes() {
                 item.primitives.push(Primitive::stroked(
                     Shape::polyline(line.into_iter().map(place), false),

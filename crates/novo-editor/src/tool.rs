@@ -238,6 +238,8 @@ pub struct ShapeInHand {
     /// The look of the next shape; `to` is not read.
     pub look: novo_symbols::page_shape::PageShape,
     pub from: Option<Point>,
+    /// The cells and text height of the table to put in: one click places it.
+    pub table: Option<(String, f64)>,
     /// The picture to put in, for a shape of that kind.
     pub picture: Option<PictureInHand>,
 }
