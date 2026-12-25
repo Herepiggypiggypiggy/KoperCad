@@ -724,6 +724,9 @@ impl NovoApp {
                         }
                     });
                 }
+            } else {
+                // Nothing picked: no preview left over from an earlier pick.
+                win.shown = None;
             }
         }
         let mut open = true;
