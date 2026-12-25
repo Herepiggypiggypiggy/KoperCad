@@ -1,6 +1,7 @@
 @title Speed and keys: the Problems list, the drawers and the terminal proposals after ranking once
 @area Schematic
 @sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
 # Where the user finds it: Problems, Terminals and Cables in the tool bar; their keys show in the tooltips.
 open_starter_example
 wait 30
@@ -10,7 +11,7 @@ shot problems
 check_layout
 click_text "Problems"
 wait 10
-click_anchor dock.terminals
+click_text "Terminals" Button
 wait 30
 shot terminals
 check_layout
