@@ -133,8 +133,13 @@ impl NovoApp {
                         (Drawer::Cables, "Cables"),
                         (Drawer::Devices, "Devices"),
                     ] {
-                        let response = ui.selectable_label(tab == t, label);
                         let name = label.to_lowercase();
+                        let response = super::tips::rich(
+                            &self.wb.keymap,
+                            label,
+                            &format!("view.{name}_drawer"),
+                        )
+                        .show(ui.selectable_label(tab == t, label));
                         spots.push((
                             format!("drawer.{name}.tab"),
                             response.rect,
@@ -788,5 +793,22 @@ mod cable_list_tests {
         })
         .unwrap();
         assert!(!std::sync::Arc::ptr_eq(&first, &cable_list(doc.project())));
+    }
+}
+
+#[cfg(test)]
+mod tab_tip_tests {
+    #[test]
+    fn every_drawer_tab_names_a_command_with_a_key() {
+        let keymap = novo_workflow::keymap::Keymap::workflow();
+        for tab in [
+            crate::app::workbench::Drawer::Terminals,
+            crate::app::workbench::Drawer::Cables,
+            crate::app::workbench::Drawer::Devices,
+        ] {
+            let id = format!("view.{}_drawer", super::drawer_name(tab));
+            assert!(novo_workflow::commands::is_known(&id), "{id}");
+            assert!(keymap.shortcut_text(&id).is_some(), "{id}");
+        }
     }
 }
