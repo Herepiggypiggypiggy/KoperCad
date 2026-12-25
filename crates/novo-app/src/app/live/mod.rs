@@ -18,6 +18,7 @@ use novo_core::{
     DeviceId, Endpoint, NetId, Netlist, PageId, PinRef, Potential, PotentialId, PotentialKind,
     Project, SymbolId, SymbolRole, WireId,
 };
+use novo_sim::inject::Defect;
 use novo_sim::{
     Clock, Live, PoleState, Settled, Solution, inputs_seen, is_coil, is_lamp, is_load, is_motor,
     is_plc_input, is_plc_output, loads_on, settle_timed,
@@ -36,6 +37,9 @@ mod order_card;
 const BADGE: f32 = 6.0;
 /// How far left of a vertical pole its badge is painted.
 const BADGE_LEAN: f32 = 3.0;
+/// The room text keeps from the middle of a coil in the live view, in screen points: the ring
+/// round it at the fit zoom of a laptop.
+const COIL_CLEAR: f32 = 13.0;
 /// How close the pointer must be to a wire to describe it, in screen points.
 const HOVER_REACH: f32 = 5.0;
 /// How far beyond a device's pins a click still asks about the device, in
@@ -742,6 +746,51 @@ impl LiveView {
         } else {
             self.leave();
         }
+    }
+
+    /// After a repair: the circuits that depend on the repaired devices come to rest (their
+    /// buttons, hand-switched coils and sealed-in contactors), the rest of the plant keeps
+    /// running. False when that cannot be told, and the caller rests the whole plant.
+    pub(super) fn rest_circuit_of(&mut self, project: &Project, repaired: &[Defect]) -> bool {
+        let devices: Option<Vec<&str>> = repaired.iter().map(Defect::sits_on_device).collect();
+        let Some(devices) = devices.filter(|d| !d.is_empty()) else {
+            return false;
+        };
+        if self.solved.is_none() {
+            return false;
+        }
+        self.release(project);
+        let Some(solved) = self.solved.as_mut() else {
+            return false;
+        };
+        let Some(gone) = novo_sim::inject::resting_after_repair(
+            project,
+            &self.poles,
+            &self.forced,
+            &solved.settled.energized,
+            &self.clock,
+            &devices,
+        ) else {
+            return false;
+        };
+        let rest = novo_sim::rest_state(project);
+        for name in &devices {
+            let Ok(device) = novo_sim::inject::device_by_text(project, name) else {
+                continue;
+            };
+            for symbol in project.symbols_of_device(device) {
+                for group in 0..symbol.pass_through.len() {
+                    self.poles
+                        .set(symbol.id, group, rest.is_closed(symbol.id, group));
+                }
+            }
+        }
+        solved.settled.energized.retain(|coil| !gone.contains(coil));
+        self.forced.retain(|coil| !gone.contains(coil));
+        self.pushing = None;
+        // Solve again from what still holds, whether or not anything else changed.
+        solved.defects = u64::MAX;
+        true
     }
 
     /// Puts every pole in the state of a plant at rest.
@@ -1502,6 +1551,7 @@ impl NovoApp {
 
     /// Paints the live view over the canvas and shows its card and badges.
     pub(super) fn live_view(&mut self, ctx: &egui::Context, canvas: egui::Rect) {
+        self.keep_text_off(Vec::new());
         if !self.wb.live.on {
             // The EMC net class overlay lights the wires itself.
             if !self.wb.emc_sch.on {
@@ -1522,6 +1572,20 @@ impl NovoApp {
             return;
         };
         self.live_dump_badges(&snap);
+        let leads = self
+            .backend
+            .document()
+            .filter(|_| self.wb.live.measure.on)
+            .map(|doc| self.wb.live.measure.leads(doc.project(), snap.page))
+            .unwrap_or_default();
+        self.keep_text_off(
+            snap.badges
+                .iter()
+                .map(|b| (b.at, BADGE + BADGE_LEAN))
+                .chain(snap.coils.iter().map(|b| (b.at, COIL_CLEAR)))
+                .chain(leads.iter().map(|l| (l.1, super::measure::LEAD + 1.0)))
+                .collect(),
+        );
         let animating = self.live_paint_devices(ctx, canvas, &snap);
         self.live_wire_looks(&snap);
         self.live_flow_marks(ctx, canvas, &snap);
@@ -1552,6 +1616,17 @@ impl NovoApp {
         let out = self.live_card(ctx, canvas, &snap, &mut hands);
         self.live_apply(ctx, canvas, &snap, out, hands);
         self.recorder_window(ctx, canvas);
+    }
+
+    /// The badges at these places of the page (mm), each with its radius on screen: enlarged text of
+    /// the drawing steps aside for them from the next frame on (B7-53).
+    fn keep_text_off(&mut self, badges: Vec<(egui::Vec2, f32)>) {
+        if let Some(view) = self.canvas.schematic() {
+            view.canvas.badges = badges
+                .into_iter()
+                .map(|(b, radius)| (novo_canvas::vec2(b.x, b.y), radius))
+                .collect();
+        }
     }
 
     /// One thing at a time has the pointer: taking a drawing tool closes the meter and drops the

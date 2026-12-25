@@ -165,8 +165,16 @@ mod tests {
     const KIT_TABLES: &str =
         include_str!("../../../../addons/crane-kit/pack/data/parts/crane-tables.parts.toml");
 
-    fn tables() -> Tables {
+    /// The kit's planning rows as shipped: every deciding value is estimated.
+    fn shipped() -> Tables {
         let parts = novo_parts::parse_parts_file(KIT_TABLES).expect("kit tables read");
+        catalogue_with_tables(&RuleSet::default(), &parts)
+    }
+
+    /// The same rows as a person would enter them: the deciding values typed in, so they are used.
+    fn tables() -> Tables {
+        let typed = KIT_TABLES.replace("\"estimated\"", "\"typed\"");
+        let parts = novo_parts::parse_parts_file(&typed).expect("kit tables read");
         catalogue_with_tables(&RuleSet::default(), &parts)
     }
 
@@ -188,7 +196,17 @@ mod tests {
     }
 
     #[test]
-    fn kit_tables_are_all_used() {
+    fn the_shipped_planning_rows_are_estimated_and_never_used() {
+        let t = shipped();
+        // 11 contactors, 15 breakers and 12 drives are listed as skipped; the ladders take over.
+        assert_eq!(t.skipped.len(), 38, "{:?}", t.skipped);
+        assert!(t.skipped.iter().all(|(_, why)| why.contains("estimated")));
+        assert!(t.catalogue.drives.is_empty());
+        assert!(t.catalogue.breakers.iter().all(|b| b.source.is_none()));
+    }
+
+    #[test]
+    fn kit_tables_are_all_used_when_typed() {
         let t = tables();
         assert!(t.skipped.is_empty(), "{:?}", t.skipped);
         assert_eq!(t.catalogue.contactors.len(), 11);
@@ -197,9 +215,9 @@ mod tests {
     }
 
     /// Hand calculation: one-speed bridge, 2 motors of 3.1 A.
-    /// Setting = 1.0 x 6.2 A -> the GV2ME range 4 to 6.3 A, the smallest one that holds 6.2 A
-    /// (GV2ME10 covers 4..6.3; GV2ME14 6..10 also holds it but is larger).
-    /// Contactor: 2.5 x 2 x 3.1 = 15.5 A, above the 12 A floor -> smallest AC-3 >= 15.5 A is LC1D18.
+    /// Setting = 1.0 x 6.2 A -> the 4 to 6.3 A range, the smallest one that holds 6.2 A
+    /// (MPCB-4-6.3 covers 4..6.3; MPCB-6-10 also holds it but is larger).
+    /// Contactor: 2.5 x 2 x 3.1 = 15.5 A, above the 12 A floor -> smallest AC-3 >= 15.5 A is the 18 A row.
     #[test]
     fn hand_case_one_speed_bridge() {
         let t = tables();
@@ -210,20 +228,20 @@ mod tests {
         )
         .unwrap();
         let b = d.get("protection_type").unwrap();
-        assert_eq!(b.text, "GV2ME10");
+        assert_eq!(b.text, "MPCB-4-6.3");
         assert_eq!(b.basis, Basis::Catalogue);
         assert!(b.source.as_deref().unwrap().contains("setting max A 6.3"));
         let c = d.get("contactor").unwrap();
-        assert_eq!(c.text, "LC1D18");
+        assert_eq!(c.text, "CONTACTOR-AC3-18");
         assert_eq!(c.number, Some(18.0));
         assert_eq!(c.basis, Basis::Catalogue);
         assert!(c.source.as_deref().unwrap().contains("AC-3 A 18"));
     }
 
-    /// Hand calculation: frequency-drive hoist, 1 motor of 9.5 A.
-    /// Drive output >= 2.0 x 9.5 = 19 A -> smallest row with In >= 19 A is the 11 kW row (27.7 A);
-    /// its line current at 380 V is 36.6 A -> line contactor AC-3 >= 36.6 A -> LC1D38;
-    /// feed breaker setting 36.6 A -> GV2ME has nothing above 32 A -> "none in catalogue".
+    /// Hand calculation: frequency-drive hoist, 1 motor of 9.5 A (rows as typed by a person).
+    /// Drive output >= 2.0 x 9.5 = 19 A -> smallest row with In >= 19 A is the 11 kW row (20.8 A);
+    /// its line current at 380 V is 27.0 A -> line contactor AC-3 >= 27.0 A -> the 32 A row;
+    /// feed breaker setting 27.0 A -> the 24 to 32 A range.
     #[test]
     fn hand_case_drive_hoist() {
         let t = tables();
@@ -233,13 +251,11 @@ mod tests {
             &t.catalogue,
         )
         .unwrap();
-        assert_eq!(d.get("drive").unwrap().text, "ATV320D11N4B");
-        assert_eq!(d.get("drive").unwrap().number, Some(27.7));
-        assert_eq!(d.get("line_contactor").unwrap().text, "LC1D38");
-        assert_eq!(d.get("feed_breaker_setting_a").unwrap().number, Some(36.6));
-        let fb = d.get("feed_breaker_type").unwrap();
-        assert_eq!(fb.text, "none in catalogue");
-        assert_eq!(fb.basis, Basis::ToCheck);
+        assert_eq!(d.get("drive").unwrap().text, "DRIVE-11000W");
+        assert_eq!(d.get("drive").unwrap().number, Some(20.8));
+        assert_eq!(d.get("line_contactor").unwrap().text, "CONTACTOR-AC3-32");
+        assert_eq!(d.get("feed_breaker_setting_a").unwrap().number, Some(27.0));
+        assert_eq!(d.get("feed_breaker_type").unwrap().text, "MPCB-24-32");
     }
 
     /// Too large for any row: the pick says so and never invents a part.
