@@ -22,7 +22,7 @@ click_text "Generate the project"
 wait 90
 expect "Generated:"
 wait 60
-click 92 238
+click_text "Generic motor load"
 wait 5
 click 700 420
 wait 10
