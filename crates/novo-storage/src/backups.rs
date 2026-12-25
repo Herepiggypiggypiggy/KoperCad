@@ -1,0 +1,91 @@
+//! Backups: a whole copy of the project file as it stood after a save, kept
+//! under the person's own profile folder. Each backup is an ordinary project
+//! file with its revisions and their kept copies.
+
+use std::path::{Path, PathBuf};
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
+
+use crate::{PROJECT_EXTENSION, Result, Session};
+
+/// How many backups of one project are kept; the oldest go first.
+pub const KEEP: usize = 30;
+
+/// Saves closer together than this share one backup.
+pub const SPACING: Duration = Duration::from_secs(120);
+
+/// One kept backup.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Backup {
+    pub path: PathBuf,
+    /// When it was made, seconds since 1970 (UTC), from the file name.
+    pub made: u64,
+    pub bytes: u64,
+}
+
+/// The folder for the backups of the project file at `project`, under `base`.
+/// It is named after the file, plus a short hash of the whole path so two
+/// files of the same name keep their own.
+pub fn backup_dir(base: &Path, project: &Path) -> PathBuf {
+    let name: String = project
+        .file_stem()
+        .map(|s| s.to_string_lossy().into_owned())
+        .unwrap_or_default()
+        .chars()
+        .map(|c| if c.is_alphanumeric() { c } else { '-' })
+        .take(40)
+        .collect();
+    // FNV-1a: stable between versions, unlike the std hasher.
+    let hash = project
+        .to_string_lossy()
+        .bytes()
+        .fold(0xcbf2_9ce4_8422_2325_u64, |h, b| {
+            (h ^ u64::from(b)).wrapping_mul(0x0100_0000_01b3)
+        });
+    base.join(format!("{name}-{:08x}", hash as u32))
+}
+
+/// The backups in `dir`, newest first. A missing folder has none.
+pub fn list_backups(dir: &Path) -> Vec<Backup> {
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return Vec::new();
+    };
+    let mut backups: Vec<Backup> = entries
+        .filter_map(|e| {
+            let e = e.ok()?;
+            let path = e.path();
+            if path.extension()? != PROJECT_EXTENSION {
+                return None;
+            }
+            let made = path.file_stem()?.to_str()?.parse().ok()?;
+            let bytes = e.metadata().ok()?.len();
+            Some(Backup { path, made, bytes })
+        })
+        .collect();
+    backups.sort_by_key(|b| std::cmp::Reverse(b.made));
+    backups
+}
+
+impl Session {
+    /// Keeps a copy of the file as it is saved now in `dir`, unless the
+    /// newest one is less than [`SPACING`] old. Returns the copy made.
+    pub fn back_up(&mut self, dir: &Path, now: SystemTime) -> Result<Option<PathBuf>> {
+        let now = now
+            .duration_since(UNIX_EPOCH)
+            .map(|d| d.as_secs())
+            .unwrap_or_default();
+        let kept = list_backups(dir);
+        if kept
+            .first()
+            .is_some_and(|b| now.saturating_sub(b.made) < SPACING.as_secs())
+        {
+            return Ok(None);
+        }
+        std::fs::create_dir_all(dir)?;
+        let path = dir.join(format!("{now}.{PROJECT_EXTENSION}"));
+        self.copy_saved_to(&path)?;
+        for old in kept.iter().skip(KEEP - 1) {
+            let _ = std::fs::remove_file(&old.path);
+        }
+        Ok(Some(path))
+    }
+}

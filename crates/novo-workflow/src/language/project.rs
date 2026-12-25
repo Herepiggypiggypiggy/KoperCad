@@ -24,6 +24,11 @@ pub(super) const ENTRIES: &[Aliases] = &[
         &["alleen lezen openen", "alleen lezen", "inzien", "bekijken"],
     ),
     nl(
+        "file.backups",
+        &["reservekopie"],
+        &["back-ups", "eerdere versie", "veiligheidskopie"],
+    ),
+    nl(
         "file.recover",
         &[],
         &[

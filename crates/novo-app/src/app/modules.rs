@@ -12,6 +12,7 @@ mod cabinet;
 mod cable;
 mod calc_busbar;
 mod calculations;
+mod backups;
 mod centre;
 mod change_report;
 mod changes;

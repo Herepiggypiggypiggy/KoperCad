@@ -1,0 +1,31 @@
+@title A save keeps a backup; the Backups window opens a copy of it
+@area Project
+@env KOPERCAD_MENU_NAMES=1
+fresh
+key ctrl+n
+wait 20
+key q
+wait 4
+text circuit breaker
+wait 6
+click_text "Miniature circuit breaker, 3-pole" Button
+wait 6
+click 700 200
+wait 8
+key Escape
+answer_dialog ~/Documents/KoperCAD/kept.kopercad
+key ctrl+s
+wait 20
+key ctrl+k
+wait 4
+text Backups
+wait 6
+key Enter
+wait 10
+expect "UTC"
+shot 01-backups
+check_layout
+click_text "Open a copy" #1
+wait 20
+expect "(backup"
+shot 02-copy-open

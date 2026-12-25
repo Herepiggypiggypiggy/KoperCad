@@ -310,6 +310,11 @@ impl Session {
         Ok(())
     }
 
+    /// A consistent copy of the file as last saved, at `path`.
+    pub(crate) fn copy_saved_to(&self, path: &Path) -> Result<()> {
+        self.file.copy_to(path)
+    }
+
     /// After a successful save: nothing is pending, and the recovery file
     /// is obsolete. Failing to delete it is harmless, as it refers to an
     /// older save and is discarded at the next open.

@@ -56,6 +56,7 @@ const PLACEMENTS: &[(&str, MenuPlace)] = &[
     ("file.open", under("File", "Open")),
     ("file.open_read_only", under("File", "Open")),
     ("file.recover", under("File", "Open")),
+    ("file.backups", under("File", "Open")),
     ("file.example", under("File", "Open")),
     ("macro.browser", at("File")),
     ("revision.issue", under("File", "Revisions")),
@@ -968,7 +969,8 @@ mod tests {
             // centre, the templates and examples in the Start centre.
             // 23: "Revision history" sits in File > Revisions with the other revision rows;
             // no rail or panel holds it.
-            ("File", 23),
+            // 24: "Backups" sits in File > Open, next to Recover.
+            ("File", 24),
             ("Edit", 19),
             // 14: "Snap to grid" repairs symbols that sit off the grid (#2440); it sits next
             // to Tidy, and no rail or panel holds it.
@@ -1010,7 +1012,7 @@ mod tests {
                 "{menu} has no ceiling"
             );
         }
-        assert!(total <= 180, "the menus hold {total} rows");
+        assert!(total <= 181, "the menus hold {total} rows");
     }
 
     /// The formats are listed in the Export centre, not in the menus: File
@@ -1068,6 +1070,7 @@ mod tests {
                     [
                         "file.open",
                         "file.open_read_only",
+                        "file.backups",
                         "file.recover",
                         "file.example"
                     ]

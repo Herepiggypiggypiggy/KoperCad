@@ -10,6 +10,7 @@ Export
 CommandInfo { id: "file.new", label: "New project", group: "Project", keywords: ["create"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "file.open", label: "Open project", group: "Project", keywords: ["load"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "file.open_read_only", label: "Open read-only", group: "Project", keywords: ["view only", "look", "locked", "share"], verbs: [], arguments: [], needs: Nothing }
+CommandInfo { id: "file.backups", label: "Backups", group: "Project", keywords: ["previous version", "copy", "older save", "undo save"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "file.recover", label: "Recover a damaged project", group: "Project", keywords: ["repair", "corrupt", "broken", "salvage", "restore", "damaged file", "cannot open", "will not open"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "file.example", label: "Open example", group: "Project", keywords: ["sample", "motor starter", "demo", "templates", "examples"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "file.example_starter", label: "Open example: motor starter", group: "Project", keywords: ["sample", "motor starter", "demo", "example", "small"], verbs: [], arguments: [], needs: Nothing }
@@ -507,6 +508,7 @@ Binding { chord: Chord { ctrl: false, shift: false, alt: false, key: F(1) }, sco
 Aliases { command: "file.new", verbs: [], words: ["nieuw project", "nieuw"] }
 Aliases { command: "file.open", verbs: [], words: ["project openen", "openen", "bestand openen", "recent", "onlangs geopend"] }
 Aliases { command: "file.open_read_only", verbs: [], words: ["alleen lezen openen", "alleen lezen", "inzien", "bekijken"] }
+Aliases { command: "file.backups", verbs: ["reservekopie"], words: ["back-ups", "eerdere versie", "veiligheidskopie"] }
 Aliases { command: "file.recover", verbs: [], words: ["beschadigd project herstellen", "herstellen", "repareren", "kapot", "beschadigd"] }
 Aliases { command: "file.example", verbs: [], words: ["voorbeeld openen", "voorbeeld"] }
 Aliases { command: "file.example_starter", verbs: [], words: ["motorstarter voorbeeld"] }
