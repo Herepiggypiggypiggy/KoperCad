@@ -50,6 +50,8 @@ crates/novo-app/src/app/function_row.rs                   Schematic
 crates/novo-app/src/app/location_frame.rs                 Schematic
 crates/novo-app/src/app/repeat_text.rs                    Schematic
 crates/novo-app/src/app/wire_key.rs                       Schematic
+crates/novo-app/src/app/make_room.rs                      Schematic
+crates/novo-app/src/app/revision_matrix.rs                Revisions Reports
 # ---- end of the drawing features ----
 
 # ---- files the app embeds (include_str!): they ARE the program, so they select their window's scenarios ----
