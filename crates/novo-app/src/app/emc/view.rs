@@ -846,7 +846,7 @@ pub(in crate::app) fn panel(
 /// The before/after switch of a previewed fix, with Apply and Cancel.
 fn whatif_banner(ui: &mut egui::Ui, state: &mut EmcState) {
     let Some(w) = state.whatif.as_ref() else {
-        cancelled_banner(ui, state);
+        cancelled_row(ui, state);
         return;
     };
     let pal = crate::theme::ui_palette();
@@ -925,8 +925,9 @@ fn whatif_banner(ui: &mut egui::Ui, state: &mut EmcState) {
     }
 }
 
-/// After Cancel: the preview is one click from coming back.
-fn cancelled_banner(ui: &mut egui::Ui, state: &mut EmcState) {
+/// After Cancel: the preview is one click from coming back. A plain row of
+/// controls, not a problem notice.
+fn cancelled_row(ui: &mut egui::Ui, state: &mut EmcState) {
     let Some(hint) = state.cancelled.clone() else {
         return;
     };
