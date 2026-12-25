@@ -1065,3 +1065,50 @@ fn the_analog_loop_wizard_draws_the_loops_and_reports_their_budget() {
     assert!(report.contains("Tank level"), "{report}");
     assert_eq!(d.app.wb.addons.sizing_title, Some("Analog loop budget"));
 }
+
+fn drive_with_conveyor_kit() -> (Drive, tempfile::TempDir) {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.app.init_addons_at(dir.path().join("addons"));
+    let store = d.app.wb.addons.store.clone().unwrap();
+    store
+        .install_file(
+            &std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("../../qa/fixtures/addons/conveyor-kit-0.1.0.kcaddon"),
+            InstallOptions {
+                accept_unsigned: true,
+                enable: true,
+            },
+        )
+        .unwrap();
+    d.app.refresh_addons();
+    d.frame();
+    (d, dir)
+}
+
+#[test]
+fn the_conveyor_line_plan_is_found_in_ctrl_k_and_shows_its_report() {
+    let (mut d, _dir) = drive_with_conveyor_kit();
+    let found = rows(&mut d, "conveyor line plan");
+    assert!(
+        found.iter().any(|r| r.label.contains("Conveyor line plan")),
+        "Ctrl K row: {:?}",
+        found.iter().map(|r| r.label.clone()).collect::<Vec<_>>()
+    );
+    let mut ask = std::collections::BTreeMap::new();
+    ask.insert("incline_deg".to_owned(), json!(12));
+    d.app
+        .run_generator("generate.conveyor_plan", &ask, "Conveyor line plan");
+    d.frame();
+    let report = d
+        .app
+        .wb
+        .addons
+        .sizing_report
+        .clone()
+        .expect("the plan is up");
+    assert!(report.contains("1. Belt sizing"), "{report}");
+    assert!(report.contains("climbs 12 degrees"), "{report}");
+    assert!(report.contains("estimate"));
+    assert_eq!(d.app.wb.addons.sizing_title, Some("Conveyor line plan"));
+}

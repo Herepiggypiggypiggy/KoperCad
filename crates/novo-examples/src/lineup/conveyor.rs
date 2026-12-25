@@ -12,7 +12,12 @@
 //! (`spec::Spec::parse`, `build::build_spec`). Illustrative: sizes and ratings are planning values
 //! (estimate), not a verified design.
 
+pub mod accumulation;
 pub mod belt;
+pub mod energy;
+pub mod merge;
+pub mod plan;
+pub mod sorting;
 
 use super::{
     Block, CabinetIntent, CableRow, Catalog, Draft, Lineup, LineupError, Part, SpecTexts, Starter,

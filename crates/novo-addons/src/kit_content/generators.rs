@@ -1853,6 +1853,148 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         ],
     },
     GeneratorSpec {
+        id: "generate.conveyor_plan",
+        makes: "A line planning report of one conveyor belt: sizing with its reasons, why a drive or not, energy per day by idle strategy, a sorter layout check and zero-pressure accumulation (no new project)",
+        opens_project: false,
+        into_site: false,
+        params: &[
+            ParamSpec {
+                name: "length_m",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 100.0,
+                    default: 12.0,
+                },
+            },
+            ParamSpec {
+                name: "width_mm",
+                kind: ParamKind::Number {
+                    min: 200.0,
+                    max: 1600.0,
+                    default: 600.0,
+                },
+            },
+            ParamSpec {
+                name: "speed_m_s",
+                kind: ParamKind::Number {
+                    min: 0.05,
+                    max: 3.0,
+                    default: 0.8,
+                },
+            },
+            ParamSpec {
+                name: "load_kg_m",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 400.0,
+                    default: 15.0,
+                },
+            },
+            ParamSpec {
+                name: "incline_deg",
+                kind: ParamKind::Number {
+                    min: -15.0,
+                    max: 20.0,
+                    default: 0.0,
+                },
+            },
+            ParamSpec {
+                name: "support",
+                kind: ParamKind::Choice {
+                    values: &["rollers", "slider"],
+                    default: "rollers",
+                },
+            },
+            ParamSpec {
+                name: "item_mm",
+                kind: ParamKind::Number {
+                    min: 50.0,
+                    max: 2000.0,
+                    default: 400.0,
+                },
+            },
+            ParamSpec {
+                name: "gap_mm",
+                kind: ParamKind::Number {
+                    min: 20.0,
+                    max: 3000.0,
+                    default: 600.0,
+                },
+            },
+            ParamSpec {
+                name: "loaded_h",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 24.0,
+                    default: 6.0,
+                },
+            },
+            ParamSpec {
+                name: "empty_h",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 24.0,
+                    default: 2.0,
+                },
+            },
+            ParamSpec {
+                name: "diverters",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 12.0,
+                    default: 3.0,
+                },
+            },
+            ParamSpec {
+                name: "diverter_kind",
+                kind: ParamKind::Choice {
+                    values: &["pusher", "paddle", "popup"],
+                    default: "pusher",
+                },
+            },
+            ParamSpec {
+                name: "first_diverter_m",
+                kind: ParamKind::Number {
+                    min: 0.1,
+                    max: 20.0,
+                    default: 2.0,
+                },
+            },
+            ParamSpec {
+                name: "diverter_pitch_m",
+                kind: ParamKind::Number {
+                    min: 0.3,
+                    max: 10.0,
+                    default: 1.5,
+                },
+            },
+            ParamSpec {
+                name: "scan_s",
+                kind: ParamKind::Number {
+                    min: 0.01,
+                    max: 1.0,
+                    default: 0.1,
+                },
+            },
+            ParamSpec {
+                name: "plc_s",
+                kind: ParamKind::Number {
+                    min: 0.005,
+                    max: 0.5,
+                    default: 0.05,
+                },
+            },
+            ParamSpec {
+                name: "zones",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 30.0,
+                    default: 6.0,
+                },
+            },
+        ],
+    },
+    GeneratorSpec {
         id: "generate.conveyor_line",
         makes: "A new conveyor line project drawn from a belt table: every belt sized (force, power, motor), feeders, end-of-belt sensors, emergency stop, a start sequence from the discharge end, pages and a sized cabinet",
         opens_project: true,
