@@ -46,10 +46,10 @@ id = "problems"
 title = "Ask the program what is wrong"
 title_nl = "Vraag het programma wat er mis is"
 text = """
-Three wires are missing somewhere in this machine. The counter shows 10 warnings, because a missing wire leaves two open pins and the PLC card adds warnings of its own. The problem list names each one.
+Three wires are missing somewhere in this machine. The counter shows 6 warnings, because a missing wire leaves two open pins and the safety relay has a spare contact. The problem list names each one.
 """
 text_nl = """
-Er ontbreken drie draden ergens in deze machine. De teller toont 10 waarschuwingen, want een ontbrekende draad laat twee pennen open en de PLC-kaart geeft eigen waarschuwingen. De probleemlijst noemt ze allemaal.
+Er ontbreken drie draden ergens in deze machine. De teller toont 6 waarschuwingen, want een ontbrekende draad laat twee pennen open en het veiligheidsrelais heeft een reservecontact. De probleemlijst noemt ze allemaal.
 """
 how = [
   "Click the problem pill in the top bar, or open {ui:menu.Check} and choose {ui:cmd.check.problems}.",
@@ -66,10 +66,10 @@ id = "next"
 title = "Walk the problems"
 title_nl = "Loop de problemen langs"
 text = """
-Step through the problems with the key. Each jump takes you to the page and the pin. The three missing wires are behind six of the warnings. Five will remain: the safety relay's spare contact (41, 42) and four for the PLC card -A2, which has no address yet.
+Step through the problems with the key. Each jump takes you to the page and the pin. The three missing wires are behind the open pins. One warning will remain after the repairs: the safety relay's spare contact (41, 42).
 """
 text_nl = """
-Loop de problemen langs met de toets. Elke sprong brengt je naar de pagina en de pen. Achter zes waarschuwingen zitten de drie ontbrekende draden. Vijf blijven staan: het reservecontact van het veiligheidsrelais (41, 42) en vier voor de PLC-kaart -A2, die nog geen adres heeft.
+Loop de problemen langs met de toets. Elke sprong brengt je naar de pagina en de pen. De open pennen komen van de drie ontbrekende draden. Na de reparaties blijft een waarschuwing staan: het reservecontact van het veiligheidsrelais (41, 42).
 """
 how = [
   "Press {key:check.next_problem}.",
@@ -105,37 +105,26 @@ expect = { wire = { from = "-S1:12", to = "-F2:95" } }
 solve = [ { page = "Conveyor" }, { wire = ["-S1:12", "-F2:95"] } ]
 
 [[step]]
-id = "live"
-title = "Switch the live view on"
-title_nl = "Zet de live-weergave aan"
-text = """
-Now try what you repaired. The live view works on the page you are looking at.
-"""
-text_nl = """
-Probeer nu wat je hebt hersteld. De live-weergave werkt op de pagina waar je naar kijkt.
-"""
-how = [
-  "Press {key:sim.live}.",
-]
-how_nl = [
-  "Druk op {key:sim.live}.",
-]
-expect = { live = true }
-solve = [ { command = "sim.live" } ]
-
-[[step]]
 id = "forward"
 title = "Run the conveyor"
 title_nl = "Laat de band lopen"
 text = """
-**Goal:** press forward (**-S2**) and let go: **-K1** holds itself in. The reverse button **-S3** would now do nothing until you press stop, because of the interlock you know from the reversing lesson.
+**Goal:** switch the live view on, then press forward (**-S2**) and let go: **-K1** holds itself in. The reverse button **-S3** would now do nothing until you press stop, because of the interlock you know from the reversing lesson.
 """
 text_nl = """
-**Doel:** druk op vooruit (**-S2**) en laat los: **-K1** houdt zichzelf vast. De omkeerknop **-S3** doet nu niets tot je op stop drukt, vanwege de blokkering die je kent van de omkeerles.
+**Doel:** zet de live-weergave aan, druk op vooruit (**-S2**) en laat los: **-K1** houdt zichzelf vast. De omkeerknop **-S3** doet nu niets tot je op stop drukt, vanwege de blokkering die je kent van de omkeerles.
 """
+how = [
+  "Press {key:sim.live}. The live view works on the page you are looking at.",
+  "Press **-S2** and let go.",
+]
+how_nl = [
+  "Druk op {key:sim.live}. De live-weergave werkt op de pagina waar je naar kijkt.",
+  "Druk op **-S2** en laat los.",
+]
 point = { at = { device = "-S2" } }
 expect = { all = [ { coil_on = "-K1" }, { not = { coil_on = "-K2" } }, { not = { pole_closed = "-S2" } } ] }
-solve = [ { live_pole = { device = "-S2" } } ]
+solve = [ { command = "sim.live" }, { live_pole = { device = "-S2" } } ]
 
 [[step]]
 id = "mixer"
@@ -254,8 +243,21 @@ pause = true
 solve = [ { choose = 1 } ]
 
 [step.predict]
-options = ["The handover is blocked", "You can hand over, and the open items are listed in the documents", "The open items are deleted"]
-options_nl = ["De overdracht wordt geblokkeerd", "Je kunt overdragen en de open punten staan in de documenten", "De open punten worden verwijderd"]
+options = ["It stays blocked until every item is repaired", "You hand over and open items are listed", "The open items are removed from the drawing"]
+options_nl = ["Het blijft geblokkeerd tot elk punt hersteld is", "Je draagt over en de punten staan vermeld", "De open punten verdwijnen uit de tekening"]
 answer = 1
 why = "Nothing is hidden: whoever receives the machine sees what is still open."
 why_nl = "Niets wordt verborgen: wie de machine ontvangt ziet wat nog openstaat."
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You found three missing wires from the problem list, tried the repairs live, ran a standards check and looked at the handover gate. You can do the same on any line project.
+"""
+text_nl = """
+Je vond drie ontbrekende draden via de probleemlijst, probeerde de reparaties live uit, deed een normencontrole en bekeek de overdrachtscontrole. Dat kun je op elk bandproject.
+"""
+pause = true
+manual = "A reading step: the learner reads what they can do now, then presses Next."

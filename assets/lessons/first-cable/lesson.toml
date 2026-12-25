@@ -75,8 +75,8 @@ solve = [ { choose = 1 } ]
 hints = ["The PE core is the last row, with the code GNYE."]
 hints_nl = ["De PE-ader is de laatste rij, met de code GNYE."]
 [step.predict]
-options = ["Blue", "Green and yellow", "Black"]
-options_nl = ["Blauw", "Groen en geel", "Zwart"]
+options = ["Blue, like neutral", "Green and yellow", "Black, like phase"]
+options_nl = ["Blauw, als nul", "Groen en geel", "Zwart, als fase"]
 answer = 1
 why = "GNYE is green and yellow, the earth core."
 why_nl = "GNYE is groen en geel, de aardader."

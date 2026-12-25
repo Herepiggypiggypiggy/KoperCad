@@ -75,7 +75,7 @@ solve = [ { choose = 1 } ]
 hints = ["The column External is the one that leaves the cabinet."]
 hints_nl = ["De kolom External is de kant die de kast verlaat."]
 [step.predict]
-options = ["Relay -F2, pin 2", "Motor -M1, pin U1", "Supply L1"]
+options = ["Relay -F2, pin 2", "Motor -M1, pin U1", "Supply terminal L1"]
 options_nl = ["Relais -F2, pen 2", "Motor -M1, pen U1", "Voeding L1"]
 answer = 1
 why = "External says M1:U1, the motor. -F2 pin 2 is the inside."
