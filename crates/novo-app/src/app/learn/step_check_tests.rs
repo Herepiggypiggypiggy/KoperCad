@@ -3,6 +3,7 @@
 //! that name them.
 
 use crate::app::lesson::verify_cables_tests::Lv;
+use eframe::egui;
 
 /// Skips ahead to step `id`.
 fn skip_to(lv: &mut Lv, id: &str) {
@@ -403,4 +404,91 @@ fn a_covering_question_moves_a_ticked_step_on() {
         lv.d.app.wb.revisions.handover.is_some(),
         "the question closed"
     );
+}
+
+/// One Next click moves at most one step, also when the next step is already
+/// true when it opens and when the button is held for a while (walk batch 28).
+#[test]
+fn one_next_click_moves_one_step() {
+    for id in [
+        "read-an-example",
+        "first-control",
+        "first-fault",
+        "live-view",
+    ] {
+        for held in [0, 40] {
+            let mut lv = Lv::start(id);
+            // As the product does: a ticked step waits for Next.
+            lv.d.app.learn.advance_after = std::time::Duration::from_secs(3600);
+            for _ in 0..40 {
+                let Some(run) = lv.d.app.learn.run.as_ref() else {
+                    break;
+                };
+                let Some(step) = run.step() else { break };
+                let (before, solve) = (run.index(), step.solve.clone());
+                for op in &solve {
+                    let _ = lv.d.replay_op(op);
+                    lv.frames(3);
+                }
+                lv.frames(2);
+                let next = lv.widgets().into_iter().find(|(l, _)| {
+                    l.trim_end_matches(|c: char| !c.is_alphabetic()).trim() == "Next"
+                });
+                if let Some((_, rect)) = next {
+                    let pos = rect.center();
+                    lv.d.frame_with(vec![egui::Event::PointerMoved(pos)]);
+                    let button = |pressed| egui::Event::PointerButton {
+                        pos,
+                        button: egui::PointerButton::Primary,
+                        pressed,
+                        modifiers: egui::Modifiers::NONE,
+                    };
+                    lv.d.frame_with(vec![button(true)]);
+                    lv.frames(held);
+                    lv.d.frame_with(vec![button(false)]);
+                    lv.frames(8);
+                }
+                let after = |lv: &Lv| lv.d.app.learn.run.as_ref().map(|r| r.index());
+                let moved = after(&lv).unwrap_or(before + 1) - before;
+                assert!(
+                    moved <= 1,
+                    "{id} step {before}: moved {moved} steps (held {held})"
+                );
+                if moved == 0 {
+                    lv.d.app.learn_move(crate::app::learn::Move::Skip);
+                    lv.frames(2);
+                }
+                if after(&lv) == Some(before) {
+                    break;
+                }
+            }
+        }
+    }
+}
+
+/// A step that ticks on opening a menu moves on by itself: Next would close the
+/// menu, and the step after it asks for an entry in it.
+#[test]
+fn an_open_menu_moves_a_ticked_step_on_and_stays_open() {
+    let mut lv = Lv::start("alu-322-several-pages");
+    lv.d.app.learn.advance_after = std::time::Duration::MAX;
+    skip_to(&mut lv, "open-new");
+    // The page list folds behind Pages; its New button opens a menu.
+    let find = |lv: &mut Lv, name: &str| {
+        lv.widgets()
+            .into_iter()
+            .find(|(l, _)| l.trim_start_matches(|c: char| !c.is_alphabetic()) == name)
+            .map(|(_, r)| r)
+    };
+    if find(&mut lv, "New").is_none() {
+        let pages = find(&mut lv, "Pages").expect("Pages");
+        lv.click_screen(pages.center());
+    }
+    let new = find(&mut lv, "New").expect("the New button of the page list");
+    lv.click_screen(new.center());
+    assert!(egui::Popup::is_any_open(&lv.d.ctx), "no menu");
+    std::thread::sleep(std::time::Duration::from_millis(1700));
+    lv.frames(3);
+    assert_eq!(lv.step(), "several");
+    assert!(egui::Popup::is_any_open(&lv.d.ctx), "the menu closed");
 }

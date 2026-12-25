@@ -165,6 +165,14 @@ impl NovoApp {
 
     /// The lesson card, the pointer and the notes, late in the frame.
     pub(in crate::app) fn learn_overlay(&mut self, ctx: &egui::Context, canvas: egui::Rect) {
+        if let Some(id) = self.learn.refocus.take() {
+            ctx.memory_mut(|m| m.request_focus(id));
+        } else if !ctx.input(|i| i.pointer.any_down() || i.pointer.any_released()) {
+            self.learn.typing_in = ctx
+                .egui_wants_keyboard_input()
+                .then(|| ctx.memory(|m| m.focused()))
+                .flatten();
+        }
         // While a lesson card is open the Inspector keeps its Calculation inputs folded (RW-57: twenty
         // rows pushed the lower half of the card out of a small window), unless the step points at one.
         let wants_inputs = self.learn_step_points_at("inspector.");
@@ -285,7 +293,16 @@ impl NovoApp {
         );
         match action {
             Some(CardAction::Move(Move::Skip)) => self.learn_skip(ctx),
-            Some(CardAction::Move(how)) => self.learn_move(how),
+            Some(CardAction::Move(how)) => {
+                // The press on the card took the cursor out of the box it was in
+                // (a form the last step opened): give it back.
+                // Next frame: this one still reads the click as one outside the box.
+                if let Some(id) = self.learn.typing_in {
+                    self.learn.refocus = Some(id);
+                    ctx.request_repaint();
+                }
+                self.learn_move(how);
+            }
             Some(CardAction::ShowMe) => self.learn_show_me(),
             Some(CardAction::StopDemo) => self.learn_stop_demo(),
             Some(CardAction::Restart) => self.learn_restart_pressed(),
@@ -629,6 +646,7 @@ impl NovoApp {
                         if let Some(since) = card.tick_since
                             && card.can_next
                             && ui.memory(|m| m.top_modal_layer()).is_none()
+                            && !egui::Popup::is_any_open(ui.ctx())
                             && ui.clip_rect().contains_rect(button.rect)
                         {
                             crate::control::CardTick::report(ui.ctx(), since, button.rect.center());

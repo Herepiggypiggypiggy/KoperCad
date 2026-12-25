@@ -583,6 +583,10 @@ pub(crate) struct LearnState {
     pub(in crate::app) card_step_frame: u64,
     /// When the card's step last changed (the grace for Do it for me / Skip).
     pub(in crate::app) card_step_at: std::time::Instant,
+    /// The box the cursor was in before the pointer was last pressed.
+    pub(in crate::app) typing_in: Option<egui::Id>,
+    /// A box to give the cursor back to in the next frame.
+    pub(in crate::app) refocus: Option<egui::Id>,
     /// The pointer pulses harder until this moment (Show me how).
     pub(in crate::app) flash_until: Option<Instant>,
     /// The "Show me how" demonstration that is playing, and the how-to line
@@ -686,6 +690,8 @@ impl LearnState {
             card_step: None,
             card_step_frame: 0,
             card_step_at: std::time::Instant::now(),
+            typing_in: None,
+            refocus: None,
             flash_until: None,
             demo: None,
             demo_caption: None,
@@ -1568,7 +1574,10 @@ impl NovoApp {
                 // The person presses Next, except where they cannot: a question
                 // the program asks covers the card, and a press beside it only
                 // closes the question the next step wants answered.
-                let covered = ctx.memory(|m| m.top_modal_layer().is_some());
+                // An open menu counts too: a press on Next would close it, and the next
+                // step may be about an entry in it.
+                let covered =
+                    ctx.memory(|m| m.top_modal_layer().is_some()) || egui::Popup::is_any_open(ctx);
                 #[cfg(test)]
                 let wait = Some(match covered {
                     true => self.learn.advance_after.min(COVERED_ADVANCE),
