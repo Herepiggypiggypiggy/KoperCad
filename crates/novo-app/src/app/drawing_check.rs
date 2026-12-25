@@ -90,6 +90,7 @@ fn button(remedy: Remedy) -> Option<(&'static str, &'static str)> {
         Remedy::SnapToGrid => Some(("Snap to grid", "edit.snap_to_grid")),
         Remedy::TitlePage => Some(("Give a title", "page.rename")),
         Remedy::LocationFrame => Some(("Location frames...", "edit.location_frame")),
+        Remedy::Replace => Some(("Find and replace...", "edit.find_replace")),
         Remedy::ByHand => None,
     }
 }
