@@ -2326,7 +2326,7 @@ kind = "symbol"
 page = "15"
 id = "p15_Ku"
 symbol = "iec/coils/contactor"
-at = [60.0, 104.0]
+at = [60.0, 204.0]
 tag = "=V1HST+A1P1-Q12b2"
 
 [[element]]
@@ -2334,7 +2334,7 @@ kind = "symbol"
 page = "15"
 id = "p15_Kd"
 symbol = "iec/coils/contactor"
-at = [132.0, 104.0]
+at = [132.0, 204.0]
 tag = "=V1HST+A1P1-Q12d"
 
 [[element]]
@@ -2342,7 +2342,7 @@ kind = "symbol"
 page = "15"
 id = "p15_Kf"
 symbol = "iec/coils/contactor"
-at = [276.0, 104.0]
+at = [276.0, 204.0]
 tag = "=V1HST+A1P1-Q12f"
 
 [[element]]
@@ -2350,7 +2350,7 @@ kind = "symbol"
 page = "15"
 id = "p15_Ks"
 symbol = "iec/coils/contactor"
-at = [204.0, 104.0]
+at = [204.0, 204.0]
 tag = "=V1HST+A1P1-Q12h"
 
 [[element]]
@@ -2358,7 +2358,7 @@ kind = "symbol"
 page = "15"
 id = "p15_Kr"
 symbol = "iec/coils/relay"
-at = [348.0, 104.0]
+at = [348.0, 204.0]
 tag = "=V1HST+A1P1-K15j"
 
 [[element]]
@@ -2366,7 +2366,7 @@ kind = "symbol"
 page = "15"
 id = "p15_Kpc"
 symbol = "iec/contacts/no"
-at = [60.0, 244.0]
+at = [60.0, 150.0]
 tag = "=V1HST+A1P1-K14e"
 
 [[element]]
@@ -2374,7 +2374,7 @@ kind = "symbol"
 page = "15"
 id = "p15_Qa"
 symbol = "iec/contacts/no"
-at = [96.0, 244.0]
+at = [96.0, 150.0]
 tag = "=V1HST+A1P1-Q12b"
 
 [[element]]
@@ -2382,7 +2382,7 @@ kind = "symbol"
 page = "15"
 id = "p15_Kol"
 symbol = "iec/contacts/no"
-at = [132.0, 244.0]
+at = [132.0, 150.0]
 tag = "=V1HST+A1P1-K16k"
 
 [[element]]
@@ -2390,7 +2390,7 @@ kind = "symbol"
 page = "15"
 id = "p15_Kdn"
 symbol = "iec/contacts/nc"
-at = [168.0, 244.0]
+at = [168.0, 150.0]
 tag = "=V1HST+A1P1-Q12d"
 
 [[element]]
@@ -2398,7 +2398,7 @@ kind = "symbol"
 page = "15"
 id = "p15_Kun"
 symbol = "iec/contacts/nc"
-at = [204.0, 244.0]
+at = [204.0, 150.0]
 tag = "=V1HST+A1P1-Q12b2"
 
 [[element]]
@@ -2406,7 +2406,7 @@ kind = "symbol"
 page = "15"
 id = "p15_Kua"
 symbol = "iec/contacts/no"
-at = [240.0, 244.0]
+at = [240.0, 150.0]
 tag = "=V1HST+A1P1-Q12b2"
 
 [[element]]
@@ -2414,7 +2414,7 @@ kind = "symbol"
 page = "15"
 id = "p15_Kda"
 symbol = "iec/contacts/no"
-at = [276.0, 244.0]
+at = [276.0, 150.0]
 tag = "=V1HST+A1P1-Q12d"
 
 [[element]]
@@ -2422,7 +2422,7 @@ kind = "symbol"
 page = "15"
 id = "p15_Kra"
 symbol = "iec/contacts/no"
-at = [312.0, 244.0]
+at = [312.0, 150.0]
 tag = "=V1HST+A1P1-K15j"
 
 [[element]]
@@ -2430,7 +2430,7 @@ kind = "symbol"
 page = "15"
 id = "p15_Krn"
 symbol = "iec/contacts/nc"
-at = [348.0, 244.0]
+at = [348.0, 150.0]
 tag = "=V1HST+A1P1-K15j"
 
 [[element]]
@@ -2438,7 +2438,7 @@ kind = "symbol"
 page = "15"
 id = "p15_Kfn"
 symbol = "iec/contacts/nc"
-at = [384.0, 244.0]
+at = [384.0, 150.0]
 tag = "=V1HST+A1P1-Q12f"
 
 [[element]]
@@ -2446,7 +2446,7 @@ kind = "symbol"
 page = "15"
 id = "p15_Ksn"
 symbol = "iec/contacts/nc"
-at = [24.0, 244.0]
+at = [24.0, 150.0]
 tag = "=V1HST+A1P1-Q12h"
 
 [[element]]
