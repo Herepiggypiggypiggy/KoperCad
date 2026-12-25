@@ -4,7 +4,7 @@
 2. #3592 `claude/site-reports` (draft): load balance and cable schedule
 3. #3599 `claude/site-sld` (draft): generated single-line diagram of the site
 4. #3605 `claude/site-throughput` (draft): throughput simulation with bottleneck
-5. `claude/site-energy` (draft): energy per machine and per product
+5. #3625 `claude/site-energy` (draft): energy per machine and per product
 
 Each is stacked on the one before. All live behind Simulate > Factory builder > Site report.
 Before pushing anything that touches the crane or the examples built on it, ask both privacy screeners.
