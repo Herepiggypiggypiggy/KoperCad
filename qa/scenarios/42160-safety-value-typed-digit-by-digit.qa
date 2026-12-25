@@ -1,0 +1,58 @@
+@title Safety functions: a reliability value typed digit by digit into an empty field that completes the rating keeps every digit
+@area Safety
+@sizes 1366x768 1920x1080
+# Guard for walk PC2-63: 1300000 typed into the empty "enter a value" field of the last part became 1 because the
+# result line that appears above the row moved the field's id and ended the edit. One `text` step per digit.
+open_starter_example
+wait 20
+key ctrl+k
+wait 4
+text Safety functions
+wait 6
+key Enter
+wait 8
+click_text "New safety function"
+wait 10
+scroll 400 400 -400 line
+wait 6
+click_text "own value" CheckBox #1
+wait 6
+click_anchor safety.sensor.value
+wait 6
+text 150000
+key Enter
+wait 6
+scroll 400 400 -300 line
+wait 6
+shot logic
+click_text "own value" CheckBox #2
+wait 6
+click_anchor safety.logic.value
+wait 6
+text 150000
+key Enter
+wait 6
+scroll 400 400 -400 line
+wait 6
+click_text "own value" CheckBox #3
+wait 6
+click_anchor safety.actuator.value
+wait 6
+text 1
+wait 4
+text 3
+wait 4
+text 0
+wait 4
+text 0
+wait 4
+text 0
+wait 4
+text 0
+wait 4
+text 0
+wait 4
+key Enter
+wait 8
+shot value-typed
+expect "1300000"
