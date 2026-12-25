@@ -12562,7 +12562,7 @@ kind = "feed"
 page = "53"
 id = "f1615"
 potential = "STOP1.A"
-at = [104.0, 176.0]
+at = [104.0, 168.0]
 down = true
 
 [[element]]
@@ -12578,7 +12578,7 @@ kind = "feed"
 page = "53"
 id = "f1617"
 potential = "STOP1.B"
-at = [112.0, 176.0]
+at = [112.0, 168.0]
 down = true
 
 [[element]]
@@ -12742,7 +12742,7 @@ kind = "feed"
 page = "54"
 id = "f1638"
 potential = "STOP2.A"
-at = [104.0, 176.0]
+at = [104.0, 168.0]
 down = true
 
 [[element]]
@@ -12758,7 +12758,7 @@ kind = "feed"
 page = "54"
 id = "f1640"
 potential = "STOP2.B"
-at = [112.0, 176.0]
+at = [112.0, 168.0]
 down = true
 
 [[element]]
@@ -12922,7 +12922,7 @@ kind = "feed"
 page = "55"
 id = "f1661"
 potential = "STOP3.A"
-at = [104.0, 176.0]
+at = [104.0, 168.0]
 down = true
 
 [[element]]
@@ -12938,7 +12938,7 @@ kind = "feed"
 page = "55"
 id = "f1663"
 potential = "STOP3.B"
-at = [112.0, 176.0]
+at = [112.0, 168.0]
 down = true
 
 [[element]]
@@ -13102,7 +13102,7 @@ kind = "feed"
 page = "56"
 id = "f1684"
 potential = "STOP4.A"
-at = [104.0, 176.0]
+at = [104.0, 168.0]
 down = true
 
 [[element]]
@@ -13118,7 +13118,7 @@ kind = "feed"
 page = "56"
 id = "f1686"
 potential = "STOP4.B"
-at = [112.0, 176.0]
+at = [112.0, 168.0]
 down = true
 
 [[element]]

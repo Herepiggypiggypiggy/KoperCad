@@ -157,13 +157,11 @@ pub(crate) struct CommissioningMode {
 
 impl CommissioningMode {
     fn new(store: CommissioningStore) -> Self {
-        let who = ["USERNAME", "USER"]
-            .iter()
-            .find_map(|k| std::env::var(k).ok())
-            .unwrap_or_default();
         CommissioningMode {
             store,
-            who,
+            // Empty until the person types it: the login name of the machine is not theirs to
+            // put into an exported test sheet.
+            who: String::new(),
             tab: Tab::Checks,
             selected: None,
             value: String::new(),
@@ -765,7 +763,7 @@ impl NovoApp {
             };
             let project: &Project = choice.as_deref().unwrap_or(doc.project());
             mode.generation = generation;
-            mode.large = self.settings.large_buttons || tablet;
+            mode.large = self.settings.touch_layout() || tablet;
             mode.viewer.dir = photos_dir;
             touch_density(ui, mode.large);
             let mut tab = match mode.tab {
@@ -824,7 +822,7 @@ impl NovoApp {
             });
             if large != mode.large {
                 mode.large = large;
-                self.settings.large_buttons = large;
+                self.settings.set_touch_layout(large);
             }
             ui.add_space(space::M);
             // The Test tab counts its own wires in words; the bars count every
@@ -933,16 +931,21 @@ impl NovoApp {
         let Some(path) = dialog.save_file() else {
             return;
         };
+        self.write_field_results(&package, &path);
+    }
+
+    /// Writes `package` to `path` and says so.
+    pub(in crate::app) fn write_field_results(&mut self, package: &FieldPackage, path: &Path) {
         let json = package.to_json();
         let size = if json.len() >= 5_000_000 {
             format!(" ({} MB with photos)", json.len() / 1_000_000)
         } else {
             String::new()
         };
-        match write_replacing(&path, json.as_bytes()) {
+        match write_replacing(path, json.as_bytes()) {
             Ok(()) => {
                 self.job_ok(job::FIELD_EXPORT);
-                self.message(Level::Info, format!("Exported {}{size}", path.display()));
+                self.message_file(format!("Exported {}{size}", file_name(path)), path);
             }
             Err(e) => self.job_error(job::FIELD_EXPORT, "Field results not exported", &e, true),
         }
@@ -1203,7 +1206,7 @@ impl NovoApp {
         match result {
             Ok(()) => {
                 self.job_ok(job::PUNCH_PDF);
-                self.message_file(format!("Exported {}", path.display()), &path);
+                self.message_file(format!("Exported {}", file_name(&path)), &path);
                 self.wb.exports.last = Some(path);
             }
             Err(e) => self.job_error(job::PUNCH_PDF, "Punch list not exported", &e, true),
@@ -1273,7 +1276,7 @@ impl NovoApp {
         match result {
             Ok(()) => {
                 self.job_ok(job::REPORT);
-                self.message_file(format!("Exported {}", path.display()), path);
+                self.message_file(format!("Exported {}", file_name(path)), path);
                 self.wb.exports.last = Some(path.to_owned());
                 Some(path.to_owned())
             }
@@ -1353,7 +1356,13 @@ fn header_menu(
     } else {
         format!("By {}", mode.who.trim())
     };
-    let menu = ui.menu_button(format!("{name}  {}", icons::DOTS_THREE), |ui| {
+    // Stays open while the name is typed: a plain click in the box used to close it.
+    let button = egui::containers::menu::MenuButton::new(format!("{name}  {}", icons::DOTS_THREE))
+        .config(
+            egui::containers::menu::MenuConfig::new()
+                .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside),
+        );
+    let (response, inner) = button.ui(ui, |ui| {
         ui.set_width(220.0);
         widgets::section_label(ui, "By");
         let who = ui.add(egui::TextEdit::singleline(&mut mode.who).desired_width(f32::INFINITY));
@@ -1427,29 +1436,30 @@ fn header_menu(
         }
         ui.add_space(space::S);
         // The tablet layout always has them on.
-        ui.add_enabled(!tablet, egui::Checkbox::new(large, "Large buttons"));
+        ui.add_enabled(!tablet, egui::Checkbox::new(large, "Large buttons"))
+            .on_hover_text("Bigger targets everywhere; the same as View > Touch layout.");
     });
     // The button is the anchor open or shut, so the click that opens the menu is seen (the name box
     // inside has its own anchor). The PDF item stands in until the menu is open.
-    note_ctx(ui.ctx(), "commissioning.who", "By menu", &menu.response);
-    if menu.inner.is_none() {
+    note_ctx(ui.ctx(), "commissioning.who", "By menu", &response);
+    if inner.is_none() {
         note_ctx(
             ui.ctx(),
             "commissioning.report",
             "Write PDF report item",
-            &menu.response,
+            &response,
         );
         note_ctx(
             ui.ctx(),
             "commissioning.field_export",
             "Export field results item",
-            &menu.response,
+            &response,
         );
         note_ctx(
             ui.ctx(),
             "commissioning.field_import",
             "Import field results item",
-            &menu.response,
+            &response,
         );
     }
     (export, field)
@@ -1541,7 +1551,8 @@ fn checks_tab(
             .max_height(card_height)
             .auto_shrink([false, true])
             .show(ui, |ui| {
-                walk_card(ui, mode, project, info, step, current, go);
+                walk_card(ui, mode, project, info, step);
+                walk_buttons(ui, mode, project, info, current, go);
                 ui.add_space(space::S);
                 ui.horizontal(|ui| {
                     ui.add(
@@ -1644,16 +1655,20 @@ fn checks_tab(
                             });
                         }
                     }
-                    if let Some(r) = mode.store.record(info.target, check)
-                        && !r.by.is_empty()
-                    {
+                    if let Some(r) = mode.store.record(info.target, check) {
                         let detail = [r.value.as_str(), r.note.as_str()]
                             .iter()
                             .filter(|t| !t.is_empty())
                             .copied()
                             .collect::<Vec<_>>()
                             .join(" · ");
-                        ui.weak(format!("{}, {} {detail}", r.by, r.at));
+                        // Without a name the time and what was measured still belong to the tick.
+                        let by = if r.by.is_empty() {
+                            "No name"
+                        } else {
+                            r.by.as_str()
+                        };
+                        ui.weak(format!("{by}, {} {detail}", r.at));
                     }
                 }
                 pass_all_open(ui, mode, info.target);
@@ -1881,16 +1896,8 @@ fn walk_card(
     project: &Project,
     info: &TargetInfo,
     step: Option<&WireStep>,
-    current: Option<PageId>,
-    go: &mut Option<Place>,
 ) {
     let p = Palette::of(ui);
-    let open = info
-        .target
-        .checks()
-        .iter()
-        .filter(|&&c| mode.store.state(info.target, c) == CheckState::Pending)
-        .count();
     let order = mode.walk_order(project);
     if let Some(at) = order.iter().position(|i| i.target == info.target) {
         ui.label(
@@ -1976,6 +1983,30 @@ fn walk_card(
             ui.label(egui::RichText::new(format!("Page {pages}")).color(p.text_secondary));
         }
     }
+}
+
+/// The big tick and the walk's Back, Skip and 3D. Compact unless Large buttons is on, so Pass
+/// and Fail of each check below stay in view on a low screen.
+fn walk_buttons(
+    ui: &mut egui::Ui,
+    mode: &mut CommissioningMode,
+    project: &Project,
+    info: &TargetInfo,
+    current: Option<PageId>,
+    go: &mut Option<Place>,
+) {
+    let p = Palette::of(ui);
+    let (tick_height, step_height) = if mode.large {
+        (52.0, 40.0)
+    } else {
+        (36.0, 24.0)
+    };
+    let open = info
+        .target
+        .checks()
+        .iter()
+        .filter(|&&c| mode.store.state(info.target, c) == CheckState::Pending)
+        .count();
     ui.add_space(space::S);
     let label = if open == 0 {
         "All decided".to_owned()
@@ -1999,7 +2030,7 @@ fn walk_card(
         )
         .fill(p.accent)
         .stroke(egui::Stroke::NONE)
-        .min_size(egui::vec2(ui.available_width(), 52.0)),
+        .min_size(egui::vec2(ui.available_width(), tick_height)),
     );
     let vouch = info
         .target
@@ -2011,7 +2042,7 @@ fn walk_card(
         .join(" and ");
     if tick
         .on_hover_text(format!(
-            "Records {vouch} as passed by {} and goes to the next one",
+            "Records {vouch} as passed by {} and goes to the next one\nF fail, N not applicable, Backspace back",
             if mode.who.trim().is_empty() {
                 "you"
             } else {
@@ -2027,7 +2058,7 @@ fn walk_card(
         if ui
             .add_enabled(
                 !mode.walked.is_empty(),
-                egui::Button::new("Back").min_size(egui::vec2(0.0, 40.0)),
+                egui::Button::new("Back").min_size(egui::vec2(0.0, step_height)),
             )
             .on_hover_text("Take back the last pass")
             .clicked()
@@ -2035,7 +2066,7 @@ fn walk_card(
             mode.back(project, current, go);
         }
         if ui
-            .add(egui::Button::new("Skip").min_size(egui::vec2(0.0, 40.0)))
+            .add(egui::Button::new("Skip").min_size(egui::vec2(0.0, step_height)))
             .on_hover_text("Go to the next one without deciding this one")
             .clicked()
             && let Some(next) = mode.next(project, mode.selected, current)
@@ -2046,7 +2077,7 @@ fn walk_card(
             && ui
                 .add(
                     egui::Button::new(format!("{} 3D", icons::canvas::VIEW_3D))
-                        .min_size(egui::vec2(0.0, 40.0)),
+                        .min_size(egui::vec2(0.0, step_height)),
                 )
                 .on_hover_text("Show this wire in the 3D view")
                 .clicked()
@@ -2054,7 +2085,6 @@ fn walk_card(
             mode.show_3d = Some(w);
         }
     });
-    ui.weak("F fail · N n/a · Backspace back");
 }
 
 /// F fails, N marks not applicable (the first open check of the target in
@@ -2407,4 +2437,11 @@ mod tests {
     mod signature;
     mod viewer;
     mod walk;
+}
+
+/// The file's own name, for a message: the folder is a button away, and the full path carries
+/// the account name.
+pub(super) fn file_name(path: &std::path::Path) -> std::borrow::Cow<'_, str> {
+    path.file_name()
+        .map_or_else(|| path.to_string_lossy(), |n| n.to_string_lossy())
 }

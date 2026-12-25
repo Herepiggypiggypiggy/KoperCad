@@ -270,6 +270,9 @@ pub fn place(
 /// be lifted onto it.
 const FEED_REACH_MM: f64 = 6.0;
 
+/// How near (mm) a wire must be to the drop for the feed's pin to be put on it.
+const FEED_ON_WIRE_MM: f64 = 2.0;
+
 /// A potential feed dropped on (or beside) a free pin of a device is moved so its own pin lands
 /// exactly on that pin, and the two connect. Dropped "on" the pin the way a learner reads
 /// "just above the pin", the feed used to sit on the device with its pin inside it: it looked
@@ -316,7 +319,7 @@ pub fn feed_onto_pin(
         }
     }
     let Some((_, q, pin_dir)) = best else {
-        return placement;
+        return feed_onto_wire(project, page, c.at, placement);
     };
     // The feed's wire leaves it the same way as the wire leaves the pin: its arrow would lie on
     // the device (under a coil, L8-08). Unless the user turned it, it goes on the other side.
@@ -341,6 +344,46 @@ pub fn feed_onto_pin(
             placement.origin.x + q.x - own.x,
             placement.origin.y + q.y - own.y,
         ),
+        ..placement
+    }
+}
+
+/// A feed dropped on a wire (PW-A-036): its pin is moved onto the wire where it was dropped, so
+/// the two connect instead of the feed lying over the wire with its pin below.
+fn feed_onto_wire(
+    project: &Project,
+    page: PageId,
+    at: [f64; 2],
+    placement: Placement,
+) -> Placement {
+    let drop = placement.origin;
+    let mut best: Option<(f64, Point)> = None;
+    for &w in &project.page_contents(page).wires {
+        let Some(wire) = project.wire(w) else {
+            continue;
+        };
+        for pair in wire.route.windows(2) {
+            let (a, b) = (pair[0], pair[1]);
+            let (dx, dy) = (b.x - a.x, b.y - a.y);
+            let len2 = dx * dx + dy * dy;
+            if len2 <= 0.0 {
+                continue;
+            }
+            let t = (((drop.x - a.x) * dx + (drop.y - a.y) * dy) / len2).clamp(0.0, 1.0);
+            let q = Point::new(a.x + t * dx, a.y + t * dy);
+            let d = (q.x - drop.x).hypot(q.y - drop.y);
+            // Only where the feed was dropped on the wire itself.
+            if d <= FEED_ON_WIRE_MM && best.is_none_or(|(b, _)| d < b) {
+                best = Some((d, q));
+            }
+        }
+    }
+    let Some((_, q)) = best else {
+        return placement;
+    };
+    let own = placement.apply(Point::new(at[0], at[1]));
+    Placement {
+        origin: Point::new(drop.x + q.x - own.x, drop.y + q.y - own.y),
         ..placement
     }
 }

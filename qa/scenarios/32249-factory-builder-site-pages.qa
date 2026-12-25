@@ -10,11 +10,13 @@ click_text Site
 wait 5
 click_text "Factory builder"
 wait 30
-click_text "Load warehouse example"
+click_text "Warehouse and crane"
+wait 30
+click_text "Use this"
 wait 30
 click_text "Generate…"
 wait 10
-click_text "Generate the project"
+click_text "Add to this project"
 wait 60
 expect "Generated:"
 key Escape

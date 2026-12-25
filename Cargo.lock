@@ -3061,6 +3061,7 @@ dependencies = [
  "sha2",
  "tao",
  "tempfile",
+ "toml",
  "ureq",
  "webpki-root-certs",
  "winresource",
@@ -3257,6 +3258,7 @@ dependencies = [
  "novo-symbols",
  "novo-terminals",
  "novo-thermal",
+ "novo-util",
  "novo-wiring",
  "serde",
  "serde_json",
@@ -3509,6 +3511,7 @@ name = "novo-site"
 version = "0.1.0"
 dependencies = [
  "novo-addons",
+ "novo-checks",
  "novo-core",
  "serde",
  "serde_json",
@@ -3562,6 +3565,7 @@ dependencies = [
  "novo-cli",
  "novo-controller",
  "novo-core",
+ "novo-drive",
  "novo-editor",
  "novo-emc",
  "novo-examples",

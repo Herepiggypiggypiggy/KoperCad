@@ -116,16 +116,20 @@ pub(in crate::app) fn ghost_landing(
     let want = novo_core::Point::new(at.x - reach, at.y - reach);
     let top_left = macro_place::fit_on_sheet(want, bounds.size, size, 0.0);
     let moved = (top_left.x - want.x).abs() > 0.5 || (top_left.y - want.y).abs() > 0.5;
-    let snap = |v: f64| {
-        if grid > 0.0 {
-            (v / grid).round() * grid
-        } else {
+    // Where the far edge of the sheet pushed it back, the grid step goes back
+    // too: rounding to the nearest step would put it over the frame again.
+    let snap = |v: f64, pushed_back: bool| {
+        if grid <= 0.0 {
             v
+        } else if pushed_back {
+            (v / grid + 1e-6).floor() * grid
+        } else {
+            (v / grid).round() * grid
         }
     };
     let origin = novo_core::Point::new(
-        snap(top_left.x - bounds.min.x),
-        snap(top_left.y - bounds.min.y),
+        snap(top_left.x - bounds.min.x, top_left.x < want.x - 0.5),
+        snap(top_left.y - bounds.min.y, top_left.y < want.y - 0.5),
     );
     (origin, moved)
 }
@@ -1353,7 +1357,7 @@ impl NovoApp {
         let Some(doc) = self.backend.document_mut() else {
             return;
         };
-        let (origin, outside) = match at {
+        let (origin, _) = match at {
             Some(at) => (at, false),
             None => macro_place::origin_in_view(
                 doc.project(),
@@ -1411,11 +1415,11 @@ impl NovoApp {
                 }
                 if let Some(view) = self.canvas.schematic() {
                     view.select_ids(&ids);
-                    // No room where the person was looking: the view follows.
-                    if outside {
-                        view.canvas
-                            .reveal(ids.iter().map(|&id| novo_canvas::model::item_id(id)));
-                    }
+                    // No room where the person was looking: the view follows. A view too far
+                    // out to read what was placed comes closer too (walk on build 8: left at
+                    // 25 %). A readable view that already holds it does not move.
+                    view.canvas
+                        .reveal(ids.iter().map(|&id| novo_canvas::model::item_id(id)));
                 }
                 let text = if plc_note {
                     format!(

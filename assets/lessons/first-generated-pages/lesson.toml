@@ -68,10 +68,10 @@ id = "read-toc"
 title = "Which pages are yours"
 title_nl = "Welke pagina's van jou zijn"
 text = """
-The contents lists 12 pages. Pages 1 and 2 are the two you drew. The others are written: 10a and 10b for the parts list, 20 the device list, 30 the wire list, 40a and 40b the terminals, 50a to 50c the cables. A letter means the report needed more than one sheet.
+The contents lists 10 pages. Pages 1 and 2 are the two you drew. The others are written: 10a and 10b for the parts list, 20 the device list, 30 the wire list, 40a and 40b the terminals, 50 the cables. A letter means the report needed more than one sheet.
 """
 text_nl = """
-De inhoudsopgave toont 12 pagina's. Pagina 1 en 2 heb je zelf getekend. De rest is geschreven: 10a en 10b voor de stuklijst, 20 de apparatenlijst, 30 de draadlijst, 40a en 40b de klemmen, 50a tot 50c de kabels. Een letter betekent dat het rapport meer dan één blad nodig had.
+De inhoudsopgave toont 10 pagina's. Pagina 1 en 2 heb je zelf getekend. De rest is geschreven: 10a en 10b voor de stuklijst, 20 de apparatenlijst, 30 de draadlijst, 40a en 40b de klemmen, 50 de kabels. Een letter betekent dat het rapport meer dan één blad nodig had.
 """
 point = { ui = "cmd.report.toc" }
 
@@ -127,10 +127,10 @@ id = "toc-again"
 title = "Open the contents again"
 title_nl = "Open de inhoudsopgave opnieuw"
 text = """
-Nobody refreshed anything. The contents lists your new page too, as 1a with no title, so it now has 13 pages.
+Nobody refreshed anything. The contents lists your new page too, as 1a with no title, so it now has 11 pages.
 """
 text_nl = """
-Niemand heeft iets ververst. De inhoudsopgave noemt je nieuwe pagina ook, als 1a zonder titel, dus hij heeft nu 13 pagina's.
+Niemand heeft iets ververst. De inhoudsopgave noemt je nieuwe pagina ook, als 1a zonder titel, dus hij heeft nu 11 pagina's.
 """
 how = [
   "Click {ui:switcher.reports}, then {ui:cmd.report.toc}.",
