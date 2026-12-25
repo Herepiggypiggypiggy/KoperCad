@@ -328,16 +328,19 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `report.wirecut` | Wire production | Reports |  |
 | `report.wires` | Wire list | Reports |  |
 | `sim.add_fault` | Add fault to selection | Simulate |  |
+| `sim.air_unit` | Air unit: temperature | Simulate › Site |  |
 | `sim.cogs` | Cogs: device behaviour | Simulate |  |
 | `sim.controller` | Controller panel | Simulate |  |
 | `sim.defects` | Defects and walk-throughs | Simulate |  |
 | `sim.drive_run` | Simulate drive run | Simulate |  |
 | `sim.factory` | Factory builder | Simulate › Site |  |
 | `sim.faults` | Simulate fault scenarios | Simulate |  |
+| `sim.filter_plant` | Filter plant: backwash | Simulate › Site |  |
 | `sim.hoist` | Simulate hoist run | Simulate |  |
 | `sim.hoist3d` | Hoist in 3D | Simulate |  |
 | `sim.live` | Simulate live potentials | Simulate | Shift+L |
 | `sim.motor_curves` | Motor at variable frequency | Simulate |  |
+| `sim.pit` | Pump pit: water level | Simulate › Site |  |
 | `sim.plc_program` | Simulate PLC program | Simulate |  |
 | `sim.protection` | Protective devices in the live view | Keys |  |
 | `sim.why` | Why is this lit or dead? | Simulate |  |

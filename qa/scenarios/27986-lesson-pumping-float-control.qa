@@ -1,0 +1,128 @@
+@title Kit lesson walked by hand: Float switches run a pump pit
+@area Learn
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+# Every step as its text says, never "Do it for me". From `kopercad-cli lesson qa`, with the page keys and
+# the switch clicks the text names. The kit and its lesson pack come from the fixture package.
+fresh
+wait 10
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/process-pumping-0.2.0.kcaddon
+wait 10
+key ctrl+k
+wait 4
+text "Float switches run a pump pit"
+wait 6
+key Enter
+wait 40
+note step 1 live-on
+expect "Switch the live view on"
+shot 01-live-on-card
+key shift+l
+wait 6
+wait 12
+shot 01-live-on-after
+check_layout
+note step 2 allow
+expect "Let the controller run its program"
+shot 02-allow-card
+click_anchor cogs.allow
+wait 10
+wait 12
+shot 02-allow-after
+check_layout
+note step 3 water-1
+expect "Water above the two lowest floats"
+shot 03-water-1-card
+click_badge -B1
+wait 8
+click_badge -B3
+wait 8
+wait 12
+shot 03-water-1-after
+check_layout
+note step 4 to-control
+expect "Go to the pump switches"
+shot 04-to-control-card
+key PageDown
+wait 10
+key PageDown
+wait 10
+wait 12
+shot 04-to-control-after
+check_layout
+note step 5 auto
+expect "Both pumps on automatic"
+shot 05-auto-card
+click_badge -S112
+wait 12
+click_badge -S122
+wait 12
+wait 12
+shot 05-auto-after
+check_layout
+note step 6 to-floats
+expect "Go to the floats"
+shot 06-to-floats-card
+key PageUp
+wait 10
+key PageUp
+wait 10
+wait 12
+shot 06-to-floats-after
+check_layout
+note step 7 water-3
+expect "The start level"
+shot 07-water-3-card
+click_badge -B2
+wait 8
+wait 12
+shot 07-water-3-after
+check_layout
+note step 8 predict
+expect "What happens when the level drops?"
+shot 08-predict-card
+click_text "It keeps running" Button
+wait 8
+wait 12
+shot 08-predict-after
+check_layout
+try click_text "Next"
+wait 12
+note step 9 drop-1
+expect "Let the water sink"
+shot 09-drop-1-card
+click_badge -B2
+wait 8
+wait 12
+shot 09-drop-1-after
+check_layout
+note step 10 drop-2
+expect "The stop level"
+shot 10-drop-2-card
+click_badge -B3
+wait 8
+wait 12
+shot 10-drop-2-after
+check_layout
+note step 11 again
+expect "It rains again"
+shot 11-again-card
+click_badge -B3
+wait 8
+click_badge -B2
+wait 8
+wait 12
+shot 11-again-after
+check_layout
+note step 12 done
+expect "What you can do now"
+shot 12-done-card
+wait 12
+shot 12-done-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout
