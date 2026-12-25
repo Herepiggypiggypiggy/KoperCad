@@ -122,7 +122,7 @@ Sleep **-K1** ongeveer 100 mm naar rechts en laat los. De lijnen en de tabel wor
 Er is niets met de hand aangepast; routes worden na elke wijziging opnieuw uit de plaat berekend. Druk daarna op {key:edit.undo}.
 """
 point = { ui = "cabinet.canvas" }
-expect = { signal = "cabinet_dropped" }
+expect = { signal = "cabinet_moved_far" }
 solve = [ { cabinet_place = { device = "-K1", x = 155, y = 210 } } ]
 
 [[step]]

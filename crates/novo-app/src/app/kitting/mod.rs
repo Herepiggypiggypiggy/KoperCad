@@ -268,27 +268,34 @@ pub(super) fn kit_tab(
             });
         }
         if !plan.shopping.is_empty() {
-            egui::CollapsingHeader::new(format!("Shopping list ({})", plan.shopping.len()))
-                .id_salt("kit_shop")
-                .show(ui, |ui| {
-                    egui::Grid::new("kit_shop_grid")
-                        .num_columns(5)
-                        .spacing([10.0, 2.0])
-                        .striped(true)
-                        .show(ui, |ui| {
-                            for h in ["From", "Item", "Need", "Have", "Buy"] {
-                                ui.weak(h);
-                            }
-                            ui.end_row();
-                            for l in &plan.shopping {
-                                shop_row(ui, l);
-                            }
-                        });
-                });
+            let shop =
+                egui::CollapsingHeader::new(format!("Shopping list ({})", plan.shopping.len()))
+                    .id_salt("kit_shop")
+                    .show(ui, |ui| {
+                        egui::Grid::new("kit_shop_grid")
+                            .num_columns(5)
+                            .spacing([10.0, 2.0])
+                            .striped(true)
+                            .show(ui, |ui| {
+                                for h in ["From", "Item", "Need", "Have", "Buy"] {
+                                    ui.weak(h);
+                                }
+                                ui.end_row();
+                                for l in &plan.shopping {
+                                    shop_row(ui, l);
+                                }
+                            });
+                    });
+            note_fold(
+                ui,
+                "kitting.shopping",
+                "Shopping list",
+                &shop.header_response,
+            );
         }
     }
     ui.add_space(6.0);
-    egui::CollapsingHeader::new("Stock the shop buys and holds")
+    let stock = egui::CollapsingHeader::new("Stock the shop buys and holds")
         .id_salt("kit_settings_open")
         .default_open(false)
         .show(ui, |ui| {
@@ -386,6 +393,17 @@ pub(super) fn kit_tab(
         );
     }
         });
+    note_fold(
+        ui,
+        "kitting.stock",
+        "Stock the shop buys and holds",
+        &stock.header_response,
+    );
+}
+
+/// Where a fold of the Kitting tab is, so a lesson can ring it and tick when it is clicked.
+fn note_fold(ui: &egui::Ui, id: &'static str, label: &'static str, header: &egui::Response) {
+    super::cabinet::bar::note_ctx(ui.ctx(), id, label, header);
 }
 
 impl NovoApp {

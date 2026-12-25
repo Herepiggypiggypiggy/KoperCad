@@ -173,6 +173,8 @@ pub(crate) const ANCHOR_LABELS: &[(&str, &str)] = &[
     ("issues.waive_reason", "Reason"),
     ("job.pill", "Failed jobs"),
     ("kitting.export", "Export kitting list (PDF) button"),
+    ("kitting.shopping", "Shopping list"),
+    ("kitting.stock", "Stock the shop buys and holds"),
     ("live.card", "Live potentials"),
     ("live.coil", "Coil badge"),
     ("live.controller", "Controller card"),
