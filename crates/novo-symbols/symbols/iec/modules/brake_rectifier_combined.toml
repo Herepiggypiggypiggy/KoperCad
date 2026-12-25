@@ -29,7 +29,4 @@ graphics = [
 ]
 
 [behavior]
-kind = "converter"
-input = "ac"
-output = "dc"
-ports = [["AC1", "AC2"], ["DC1", "DC2"]]
+kind = "none"

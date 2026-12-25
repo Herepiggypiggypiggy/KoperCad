@@ -1787,7 +1787,11 @@ pub fn emit(
     example = example
         .replacen("@CABINET@", &q(main), 1)
         .replace("@OPEN_POINTS@", main);
-    let mut cabinet = "free_space = 0.2\nduct_allowance = 0.2\nauto_entries = false\n".to_owned();
+    // The room in front is a planning assumption: a wide door (the biggest stock sizes) swings
+    // through more than the default 800 mm.
+    let mut cabinet =
+        "free_space = 0.2\nduct_allowance = 0.2\nauto_entries = false\nfront_clearance_mm = 1400.0\n"
+            .to_owned();
     for location in panels.iter().skip(1) {
         let _ = writeln!(
             cabinet,

@@ -234,12 +234,20 @@ fn converter_gates(project: &Project, netlist: &Netlist) -> Vec<Gate> {
             continue;
         };
         let b = &def.behavior;
-        if !matches!(b.kind.as_str(), "converter" | "transformer")
-            || b.params.get("carries").and_then(|v| v.as_bool()) == Some(true)
+        // A brake rectifier is a plain box in the library (a "converter" there would make its DC
+        // pins supplies to the design checks), but it gives DC only while its AC side is live.
+        let rectifier = symbol.symbol.0.contains("/modules/brake_rectifier");
+        if !rectifier
+            && (!matches!(b.kind.as_str(), "converter" | "transformer")
+                || b.params.get("carries").and_then(|v| v.as_bool()) == Some(true))
         {
             continue;
         }
-        let ports = b.ports();
+        let ports = if rectifier {
+            vec![vec!["AC1", "AC2"], vec!["DC1", "DC2"]]
+        } else {
+            b.ports()
+        };
         let [input, output] = &ports[..] else {
             continue;
         };
