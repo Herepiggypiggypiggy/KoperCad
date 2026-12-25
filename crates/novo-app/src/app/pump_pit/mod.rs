@@ -266,7 +266,7 @@ fn results(ui: &mut egui::Ui, b: &Bound) {
         pit.time_s,
         dry,
     );
-    if pit.is_up(Float::Start) && pit.pumps.iter().all(|p| p.speed <= 0.0) {
+    if pit.is_up(Float::Start) && !b.pumps.iter().any(|p| p.is_fed()) {
         ui.label(
             "The water is above the start float and no pump runs: switch the pumps to automatic in \
 the drawing.",

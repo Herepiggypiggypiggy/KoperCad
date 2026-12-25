@@ -347,7 +347,7 @@ fn results(ui: &mut egui::Ui, b: &Bound) {
         !set.inlet_water,
     );
     if set.pressure_bar < set.spec.lag_bar && set.demand_m3h > 0.0 && set.time_s > 0.0 {
-        let runs = set.pumps.iter().any(|p| p.speed > 0.0);
+        let runs = b.pumps.iter().any(|p| p.is_fed());
         let why = if !set.inlet_water {
             "no water at the inlet"
         } else if !runs {
