@@ -185,28 +185,71 @@ impl RenumberPlan {
     }
 }
 
+/// How a station's addresses are laid out.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct AddressRules {
+    /// First byte of the digital cards, in both inputs and outputs.
+    pub digital_start: u32,
+    /// First byte of the analog cards; `None` packs them after the digital ones.
+    pub analog_start: Option<u32>,
+    /// Every card starts on a multiple of this many bytes (analog cards at least on a word).
+    pub align: u32,
+}
+
+impl Default for AddressRules {
+    fn default() -> Self {
+        AddressRules {
+            digital_start: 0,
+            analog_start: None,
+            align: 1,
+        }
+    }
+}
+
 /// Plans `renumber io` for one station.
 pub fn renumber_plan(project: &Project, station: &str) -> RenumberPlan {
+    renumber_plan_with(project, station, &AddressRules::default())
+}
+
+/// [`renumber_plan`] with the user's own rules. A card with analog channels in a space counts as
+/// analog there. With a separate analog start, digital cards that would run into it are followed
+/// by the analog block instead, so no two cards ever share an address.
+pub fn renumber_plan_with(project: &Project, station: &str, rules: &AddressRules) -> RenumberPlan {
     let mut plan = RenumberPlan::default();
-    let mut next = [0u32; 2];
+    let align = rules.align.max(1);
+    let mut laid = Vec::new();
     for card in cards(project).iter().filter(|c| c.station == station) {
-        let Ok(layout) = &card.layout else {
-            plan.skipped.push(card.device);
-            continue;
-        };
-        for space in Space::ALL {
+        match &card.layout {
+            Ok(layout) => laid.push((card.device, card.start, layout.clone())),
+            Err(_) => plan.skipped.push(card.device),
+        }
+    }
+    for space in Space::ALL {
+        let mut digital = rules.digital_start;
+        // where the digital block ends, so that the analog block never overlaps it
+        let digital_end = laid
+            .iter()
+            .filter(|(_, _, l)| l.bytes(space) > 0 && !l.has_analog(space))
+            .fold(rules.digital_start, |end, (_, _, l)| {
+                end.next_multiple_of(align) + l.bytes(space)
+            });
+        let mut analog = rules.analog_start.map(|a| a.max(digital_end));
+        for (device, start, layout) in &laid {
             let bytes = layout.bytes(space);
             if bytes == 0 {
                 continue;
             }
-            let cursor = &mut next[space as usize];
-            if layout.has_analog(space) {
-                *cursor = cursor.div_ceil(2) * 2;
-            }
-            let from = card.start[space as usize];
+            let is_analog = layout.has_analog(space);
+            let cursor = match analog.as_mut() {
+                Some(a) if is_analog => a,
+                _ => &mut digital,
+            };
+            let step = if is_analog { align.max(2) } else { align };
+            *cursor = cursor.next_multiple_of(step);
+            let from = start[space as usize];
             if from != Some(*cursor) {
                 plan.moves.push(StartMove {
-                    card: card.device,
+                    card: *device,
                     space,
                     from,
                     to: *cursor,

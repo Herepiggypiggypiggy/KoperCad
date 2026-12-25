@@ -336,6 +336,7 @@ impl NovoApp {
             "generate.plc_bus_check" => self.run_plc_bus_check(&get),
             "generate.plc_topology" => self.run_plc_topology(&get),
             "generate.plc_io_import" => self.run_plc_io_import(&get),
+            "generate.plc_address_rules" => self.run_plc_address_rules(&get),
             "generate.plc_io_check_sheet" => self.run_plc_io_check_sheet(),
             "generate.mcc_lineup_documents" => self.run_mcc_lineup_documents(),
             "generate.pump_station_documents" => self.run_pump_station_documents(),
@@ -759,6 +760,64 @@ Create the board with the board wizard of the Building kit.",
             });
         }
         self.wb.addons.sizing_title = Some("Bus line check");
+        self.wb.addons.sizing_report = Some(report);
+    }
+
+    /// The PLC kit's address rules, applied to every station of the open project.
+    fn run_plc_address_rules(&mut self, get: &dyn Fn(&str) -> Value) {
+        let number = |name: &str| get(name).as_f64().map_or(0.0, |v| v.max(0.0)) as u32;
+        let analog = number("analog_start");
+        let rules = novo_plc::AddressRules {
+            digital_start: number("digital_start"),
+            analog_start: (analog > 0).then_some(analog),
+            align: get("align")
+                .as_str()
+                .and_then(|a| a.parse().ok())
+                .unwrap_or(1),
+        };
+        let Some(doc) = self.backend.document() else {
+            self.message(Level::Info, "The address rules need an open project.");
+            return;
+        };
+        let project = doc.project();
+        let cards = novo_plc::cards(project);
+        if cards.is_empty() {
+            self.message(
+                Level::Info,
+                "This project has no PLC card, so there is nothing to address.",
+            );
+            return;
+        }
+        let stations: std::collections::BTreeSet<&str> =
+            cards.iter().map(|c| c.station.as_str()).collect();
+        let plans: Vec<novo_plc::RenumberPlan> = stations
+            .iter()
+            .map(|s| novo_plc::commands::renumber_plan_with(project, s, &rules))
+            .filter(|p| !p.is_empty())
+            .collect();
+        let moved: usize = plans.iter().map(|p| p.moves.len()).sum();
+        let skipped: usize = plans.iter().map(|p| p.skipped.len()).sum();
+        let mut report = if moved == 0 {
+            "Every card already has the address these rules give.".to_owned()
+        } else {
+            format!("Start addresses changed: {moved}. Undo puts the old ones back.")
+        };
+        for m in plans.iter().flat_map(|p| &p.moves) {
+            let tag = project
+                .device(m.card)
+                .map(|d| d.tag.to_string())
+                .unwrap_or_default();
+            report.push_str(&format!("\n{tag}: %{}{}", m.space.letter(), m.to));
+        }
+        if skipped > 0 {
+            report.push_str(&format!(
+                "\n{skipped} cards were left alone because their channel layout cannot be read."
+            ));
+        }
+        if moved > 0 {
+            self.apply_renumber_plans(&plans);
+        }
+        self.wb.addons.sizing_title = Some("I/O address rules");
         self.wb.addons.sizing_report = Some(report);
     }
 
