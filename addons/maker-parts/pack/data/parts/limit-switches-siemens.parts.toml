@@ -224,7 +224,7 @@ type_number = "3SE5232"
 description = "Position switch 3SE5, 31 mm moulded plastic enclosure, twist lever, 1 NO + 1 NC snap action"
 letter_codes = ["B", "S"]
 keywords = ["limit switch", "position switch", "sirius", "3se5"]
-data = { contacts = "1 NO + 1 NC", rated_current_a = 6.0, rated_voltage_v = 230.0 }
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 230.0 }
 sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
 not_confirmed = true
 provenance = { source = "authored", licence_note = "Order number, enclosure width, actuator and contacts (snap action, 1 NO / 1 NC) read from the SIRIUS and SENTRON short form catalogue 2024, page 17: https://assets.new.siemens.com/siemens/assets/api/uuid:537c3dfe-6210-4ea5-9201-630e10be8d28/sirius-and-sentron-short-form-catalogue-2024.pdf . AC-15 current at 230 V read from the 3SE5/3SF1 Position Switches configuration manual, mechanical position switches technical data for the 3SE5232 series: https://cache.industry.siemens.com/dl/files/150/43920150/att_2099/v1/Configuration_Manual_Position_switch_3SE5_en-US.pdf . No second reader has checked these values: not confirmed." }
@@ -248,7 +248,7 @@ type_number = "3SE5242"
 description = "Position switch 3SE5, 50 mm moulded plastic enclosure, roller plunger, 1 NO + 1 NC snap action"
 letter_codes = ["B", "S"]
 keywords = ["limit switch", "position switch", "sirius", "3se5"]
-data = { contacts = "1 NO + 1 NC", rated_current_a = 6.0, rated_voltage_v = 230.0 }
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 230.0 }
 sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
 not_confirmed = true
 provenance = { source = "authored", licence_note = "Order number, enclosure width, actuator and contacts (snap action, 1 NO / 1 NC) read from the SIRIUS and SENTRON short form catalogue 2024, page 17: https://assets.new.siemens.com/siemens/assets/api/uuid:537c3dfe-6210-4ea5-9201-630e10be8d28/sirius-and-sentron-short-form-catalogue-2024.pdf . AC-15 current at 230 V read from the 3SE5/3SF1 Position Switches configuration manual, mechanical position switches technical data for the 3SE5242 series: https://cache.industry.siemens.com/dl/files/150/43920150/att_2099/v1/Configuration_Manual_Position_switch_3SE5_en-US.pdf . No second reader has checked these values: not confirmed." }
@@ -260,7 +260,7 @@ type_number = "3SE5242"
 description = "Position switch 3SE5, 50 mm moulded plastic enclosure, roller lever, 1 NO + 1 NC snap action"
 letter_codes = ["B", "S"]
 keywords = ["limit switch", "position switch", "sirius", "3se5"]
-data = { contacts = "1 NO + 1 NC", rated_current_a = 6.0, rated_voltage_v = 230.0 }
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 230.0 }
 sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
 not_confirmed = true
 provenance = { source = "authored", licence_note = "Order number, enclosure width, actuator and contacts (snap action, 1 NO / 1 NC) read from the SIRIUS and SENTRON short form catalogue 2024, page 17: https://assets.new.siemens.com/siemens/assets/api/uuid:537c3dfe-6210-4ea5-9201-630e10be8d28/sirius-and-sentron-short-form-catalogue-2024.pdf . AC-15 current at 230 V read from the 3SE5/3SF1 Position Switches configuration manual, mechanical position switches technical data for the 3SE5242 series: https://cache.industry.siemens.com/dl/files/150/43920150/att_2099/v1/Configuration_Manual_Position_switch_3SE5_en-US.pdf . No second reader has checked these values: not confirmed." }
@@ -272,7 +272,7 @@ type_number = "3SE5242"
 description = "Position switch 3SE5, 50 mm moulded plastic enclosure, twist lever, 1 NO + 1 NC snap action"
 letter_codes = ["B", "S"]
 keywords = ["limit switch", "position switch", "sirius", "3se5"]
-data = { contacts = "1 NO + 1 NC", rated_current_a = 6.0, rated_voltage_v = 230.0 }
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 230.0 }
 sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
 not_confirmed = true
 provenance = { source = "authored", licence_note = "Order number, enclosure width, actuator and contacts (snap action, 1 NO / 1 NC) read from the SIRIUS and SENTRON short form catalogue 2024, page 17: https://assets.new.siemens.com/siemens/assets/api/uuid:537c3dfe-6210-4ea5-9201-630e10be8d28/sirius-and-sentron-short-form-catalogue-2024.pdf . AC-15 current at 230 V read from the 3SE5/3SF1 Position Switches configuration manual, mechanical position switches technical data for the 3SE5242 series: https://cache.industry.siemens.com/dl/files/150/43920150/att_2099/v1/Configuration_Manual_Position_switch_3SE5_en-US.pdf . No second reader has checked these values: not confirmed." }
@@ -284,7 +284,7 @@ type_number = "3SE5242"
 description = "Position switch 3SE5, 50 mm moulded plastic enclosure, twist lever, 1 NO + 1 NC snap action"
 letter_codes = ["B", "S"]
 keywords = ["limit switch", "position switch", "sirius", "3se5"]
-data = { contacts = "1 NO + 1 NC", rated_current_a = 6.0, rated_voltage_v = 230.0 }
+data = { contacts = "1 NO + 1 NC", rated_current_a = 3.0, rated_voltage_v = 230.0 }
 sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
 not_confirmed = true
 provenance = { source = "authored", licence_note = "Order number, enclosure width, actuator and contacts (snap action, 1 NO / 1 NC) read from the SIRIUS and SENTRON short form catalogue 2024, page 17: https://assets.new.siemens.com/siemens/assets/api/uuid:537c3dfe-6210-4ea5-9201-630e10be8d28/sirius-and-sentron-short-form-catalogue-2024.pdf . AC-15 current at 230 V read from the 3SE5/3SF1 Position Switches configuration manual, mechanical position switches technical data for the 3SE5242 series: https://cache.industry.siemens.com/dl/files/150/43920150/att_2099/v1/Configuration_Manual_Position_switch_3SE5_en-US.pdf . No second reader has checked these values: not confirmed." }

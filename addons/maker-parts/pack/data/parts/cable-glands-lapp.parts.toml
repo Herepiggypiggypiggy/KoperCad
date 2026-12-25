@@ -808,362 +808,362 @@ provenance = { source = "authored", licence_note = "Values read from the Lapp on
 [[part]]
 manufacturer = "Lapp"
 order_number = "53112692"
-type_number = "SKINTOP CLICK light grey PG12"
-description = "SKINTOP CLICK light grey cable gland PG12, clamping 4.5-7.0 mm"
+type_number = "SKINTOP CLICK light grey 12"
+description = "SKINTOP CLICK light grey snap-in cable gland for a 12.3 mm hole, clamping 4.5-7.0 mm"
 letter_codes = ["W"]
-keywords = ["cable gland", "lapp", "skintop", "pg12"]
-data = { thread = "PG12", clamping_min_mm = 4.5, clamping_max_mm = 7 }
-sources = { thread = "maker_datasheet", clamping_min_mm = "maker_datasheet", clamping_max_mm = "maker_datasheet" }
+keywords = ["cable gland", "lapp", "skintop", "m12"]
+data = { thread = "M12x1.5", clamping_min_mm = 4.5, clamping_max_mm = 7 }
+sources = { thread = "estimated", clamping_min_mm = "maker_datasheet", clamping_max_mm = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Lapp online catalogue article list: https://products.lappgroup.com/online-catalogue/cable-glands/skintop-cable-glands-plastic-metric/click-system/skintop-click.html . No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Lapp online catalogue article list: https://products.lappgroup.com/online-catalogue/cable-glands/skintop-cable-glands-plastic-metric/click-system/skintop-click.html . CLICK has no thread: the list gives a 12.3 mm hole; thread M12x1.5 is estimated as the matching metric hole. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Lapp"
 order_number = "53112686"
-type_number = "SKINTOP CLICK light grey PG16"
-description = "SKINTOP CLICK light grey cable gland PG16, clamping 5.0-9.0 mm"
+type_number = "SKINTOP CLICK light grey 16"
+description = "SKINTOP CLICK light grey snap-in cable gland for a 16.3 mm hole, clamping 5.0-9.0 mm"
 letter_codes = ["W"]
-keywords = ["cable gland", "lapp", "skintop", "pg16"]
-data = { thread = "PG16", clamping_min_mm = 5, clamping_max_mm = 9 }
-sources = { thread = "maker_datasheet", clamping_min_mm = "maker_datasheet", clamping_max_mm = "maker_datasheet" }
+keywords = ["cable gland", "lapp", "skintop", "m16"]
+data = { thread = "M16x1.5", clamping_min_mm = 5, clamping_max_mm = 9 }
+sources = { thread = "estimated", clamping_min_mm = "maker_datasheet", clamping_max_mm = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Lapp online catalogue article list: https://products.lappgroup.com/online-catalogue/cable-glands/skintop-cable-glands-plastic-metric/click-system/skintop-click.html . No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Lapp online catalogue article list: https://products.lappgroup.com/online-catalogue/cable-glands/skintop-cable-glands-plastic-metric/click-system/skintop-click.html . CLICK has no thread: the list gives a 16.3 mm hole; thread M16x1.5 is estimated as the matching metric hole. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Lapp"
 order_number = "53112687"
-type_number = "SKINTOP CLICK light grey PG20"
-description = "SKINTOP CLICK light grey cable gland PG20, clamping 7.0-13.0 mm"
+type_number = "SKINTOP CLICK light grey 20"
+description = "SKINTOP CLICK light grey snap-in cable gland for a 20.3 mm hole, clamping 7.0-13.0 mm"
 letter_codes = ["W"]
-keywords = ["cable gland", "lapp", "skintop", "pg20"]
-data = { thread = "PG20", clamping_min_mm = 7, clamping_max_mm = 13 }
-sources = { thread = "maker_datasheet", clamping_min_mm = "maker_datasheet", clamping_max_mm = "maker_datasheet" }
+keywords = ["cable gland", "lapp", "skintop", "m20"]
+data = { thread = "M20x1.5", clamping_min_mm = 7, clamping_max_mm = 13 }
+sources = { thread = "estimated", clamping_min_mm = "maker_datasheet", clamping_max_mm = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Lapp online catalogue article list: https://products.lappgroup.com/online-catalogue/cable-glands/skintop-cable-glands-plastic-metric/click-system/skintop-click.html . No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Lapp online catalogue article list: https://products.lappgroup.com/online-catalogue/cable-glands/skintop-cable-glands-plastic-metric/click-system/skintop-click.html . CLICK has no thread: the list gives a 20.3 mm hole; thread M20x1.5 is estimated as the matching metric hole. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Lapp"
 order_number = "53112688"
-type_number = "SKINTOP CLICK light grey PG25"
-description = "SKINTOP CLICK light grey cable gland PG25, clamping 9.0-17.0 mm"
+type_number = "SKINTOP CLICK light grey 25"
+description = "SKINTOP CLICK light grey snap-in cable gland for a 25.3 mm hole, clamping 9.0-17.0 mm"
 letter_codes = ["W"]
-keywords = ["cable gland", "lapp", "skintop", "pg25"]
-data = { thread = "PG25", clamping_min_mm = 9, clamping_max_mm = 17 }
-sources = { thread = "maker_datasheet", clamping_min_mm = "maker_datasheet", clamping_max_mm = "maker_datasheet" }
+keywords = ["cable gland", "lapp", "skintop", "m25"]
+data = { thread = "M25x1.5", clamping_min_mm = 9, clamping_max_mm = 17 }
+sources = { thread = "estimated", clamping_min_mm = "maker_datasheet", clamping_max_mm = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Lapp online catalogue article list: https://products.lappgroup.com/online-catalogue/cable-glands/skintop-cable-glands-plastic-metric/click-system/skintop-click.html . No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Lapp online catalogue article list: https://products.lappgroup.com/online-catalogue/cable-glands/skintop-cable-glands-plastic-metric/click-system/skintop-click.html . CLICK has no thread: the list gives a 25.3 mm hole; thread M25x1.5 is estimated as the matching metric hole. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Lapp"
 order_number = "53112694"
-type_number = "SKINTOP CLICK light grey PG32"
-description = "SKINTOP CLICK light grey cable gland PG32, clamping 11.0-20.0 mm"
+type_number = "SKINTOP CLICK light grey 32"
+description = "SKINTOP CLICK light grey snap-in cable gland for a 32.3 mm hole, clamping 11.0-20.0 mm"
 letter_codes = ["W"]
-keywords = ["cable gland", "lapp", "skintop", "pg32"]
-data = { thread = "PG32", clamping_min_mm = 11, clamping_max_mm = 20 }
-sources = { thread = "maker_datasheet", clamping_min_mm = "maker_datasheet", clamping_max_mm = "maker_datasheet" }
+keywords = ["cable gland", "lapp", "skintop", "m32"]
+data = { thread = "M32x1.5", clamping_min_mm = 11, clamping_max_mm = 20 }
+sources = { thread = "estimated", clamping_min_mm = "maker_datasheet", clamping_max_mm = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Lapp online catalogue article list: https://products.lappgroup.com/online-catalogue/cable-glands/skintop-cable-glands-plastic-metric/click-system/skintop-click.html . No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Lapp online catalogue article list: https://products.lappgroup.com/online-catalogue/cable-glands/skintop-cable-glands-plastic-metric/click-system/skintop-click.html . CLICK has no thread: the list gives a 32.3 mm hole; thread M32x1.5 is estimated as the matching metric hole. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Lapp"
 order_number = "53112921"
-type_number = "SKINTOP CLICK silver grey PG12"
-description = "SKINTOP CLICK silver grey cable gland PG12, clamping 4.5-7.0 mm"
+type_number = "SKINTOP CLICK silver grey 12"
+description = "SKINTOP CLICK silver grey snap-in cable gland for a 12.3 mm hole, clamping 4.5-7.0 mm"
 letter_codes = ["W"]
-keywords = ["cable gland", "lapp", "skintop", "pg12"]
-data = { thread = "PG12", clamping_min_mm = 4.5, clamping_max_mm = 7 }
-sources = { thread = "maker_datasheet", clamping_min_mm = "maker_datasheet", clamping_max_mm = "maker_datasheet" }
+keywords = ["cable gland", "lapp", "skintop", "m12"]
+data = { thread = "M12x1.5", clamping_min_mm = 4.5, clamping_max_mm = 7 }
+sources = { thread = "estimated", clamping_min_mm = "maker_datasheet", clamping_max_mm = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Lapp online catalogue article list: https://products.lappgroup.com/online-catalogue/cable-glands/skintop-cable-glands-plastic-metric/click-system/skintop-click.html . No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Lapp online catalogue article list: https://products.lappgroup.com/online-catalogue/cable-glands/skintop-cable-glands-plastic-metric/click-system/skintop-click.html . CLICK has no thread: the list gives a 12.3 mm hole; thread M12x1.5 is estimated as the matching metric hole. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Lapp"
 order_number = "53112876"
-type_number = "SKINTOP CLICK silver grey PG16"
-description = "SKINTOP CLICK silver grey cable gland PG16, clamping 5.0-9.0 mm"
+type_number = "SKINTOP CLICK silver grey 16"
+description = "SKINTOP CLICK silver grey snap-in cable gland for a 16.3 mm hole, clamping 5.0-9.0 mm"
 letter_codes = ["W"]
-keywords = ["cable gland", "lapp", "skintop", "pg16"]
-data = { thread = "PG16", clamping_min_mm = 5, clamping_max_mm = 9 }
-sources = { thread = "maker_datasheet", clamping_min_mm = "maker_datasheet", clamping_max_mm = "maker_datasheet" }
+keywords = ["cable gland", "lapp", "skintop", "m16"]
+data = { thread = "M16x1.5", clamping_min_mm = 5, clamping_max_mm = 9 }
+sources = { thread = "estimated", clamping_min_mm = "maker_datasheet", clamping_max_mm = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Lapp online catalogue article list: https://products.lappgroup.com/online-catalogue/cable-glands/skintop-cable-glands-plastic-metric/click-system/skintop-click.html . No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Lapp online catalogue article list: https://products.lappgroup.com/online-catalogue/cable-glands/skintop-cable-glands-plastic-metric/click-system/skintop-click.html . CLICK has no thread: the list gives a 16.3 mm hole; thread M16x1.5 is estimated as the matching metric hole. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Lapp"
 order_number = "53112877"
-type_number = "SKINTOP CLICK silver grey PG20"
-description = "SKINTOP CLICK silver grey cable gland PG20, clamping 7.0-13.0 mm"
+type_number = "SKINTOP CLICK silver grey 20"
+description = "SKINTOP CLICK silver grey snap-in cable gland for a 20.3 mm hole, clamping 7.0-13.0 mm"
 letter_codes = ["W"]
-keywords = ["cable gland", "lapp", "skintop", "pg20"]
-data = { thread = "PG20", clamping_min_mm = 7, clamping_max_mm = 13 }
-sources = { thread = "maker_datasheet", clamping_min_mm = "maker_datasheet", clamping_max_mm = "maker_datasheet" }
+keywords = ["cable gland", "lapp", "skintop", "m20"]
+data = { thread = "M20x1.5", clamping_min_mm = 7, clamping_max_mm = 13 }
+sources = { thread = "estimated", clamping_min_mm = "maker_datasheet", clamping_max_mm = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Lapp online catalogue article list: https://products.lappgroup.com/online-catalogue/cable-glands/skintop-cable-glands-plastic-metric/click-system/skintop-click.html . No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Lapp online catalogue article list: https://products.lappgroup.com/online-catalogue/cable-glands/skintop-cable-glands-plastic-metric/click-system/skintop-click.html . CLICK has no thread: the list gives a 20.3 mm hole; thread M20x1.5 is estimated as the matching metric hole. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Lapp"
 order_number = "53112878"
-type_number = "SKINTOP CLICK silver grey PG25"
-description = "SKINTOP CLICK silver grey cable gland PG25, clamping 9.0-17.0 mm"
+type_number = "SKINTOP CLICK silver grey 25"
+description = "SKINTOP CLICK silver grey snap-in cable gland for a 25.3 mm hole, clamping 9.0-17.0 mm"
 letter_codes = ["W"]
-keywords = ["cable gland", "lapp", "skintop", "pg25"]
-data = { thread = "PG25", clamping_min_mm = 9, clamping_max_mm = 17 }
-sources = { thread = "maker_datasheet", clamping_min_mm = "maker_datasheet", clamping_max_mm = "maker_datasheet" }
+keywords = ["cable gland", "lapp", "skintop", "m25"]
+data = { thread = "M25x1.5", clamping_min_mm = 9, clamping_max_mm = 17 }
+sources = { thread = "estimated", clamping_min_mm = "maker_datasheet", clamping_max_mm = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Lapp online catalogue article list: https://products.lappgroup.com/online-catalogue/cable-glands/skintop-cable-glands-plastic-metric/click-system/skintop-click.html . No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Lapp online catalogue article list: https://products.lappgroup.com/online-catalogue/cable-glands/skintop-cable-glands-plastic-metric/click-system/skintop-click.html . CLICK has no thread: the list gives a 25.3 mm hole; thread M25x1.5 is estimated as the matching metric hole. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Lapp"
 order_number = "53112922"
-type_number = "SKINTOP CLICK silver grey PG32"
-description = "SKINTOP CLICK silver grey cable gland PG32, clamping 11.0-20.0 mm"
+type_number = "SKINTOP CLICK silver grey 32"
+description = "SKINTOP CLICK silver grey snap-in cable gland for a 32.3 mm hole, clamping 11.0-20.0 mm"
 letter_codes = ["W"]
-keywords = ["cable gland", "lapp", "skintop", "pg32"]
-data = { thread = "PG32", clamping_min_mm = 11, clamping_max_mm = 20 }
-sources = { thread = "maker_datasheet", clamping_min_mm = "maker_datasheet", clamping_max_mm = "maker_datasheet" }
+keywords = ["cable gland", "lapp", "skintop", "m32"]
+data = { thread = "M32x1.5", clamping_min_mm = 11, clamping_max_mm = 20 }
+sources = { thread = "estimated", clamping_min_mm = "maker_datasheet", clamping_max_mm = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Lapp online catalogue article list: https://products.lappgroup.com/online-catalogue/cable-glands/skintop-cable-glands-plastic-metric/click-system/skintop-click.html . No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Lapp online catalogue article list: https://products.lappgroup.com/online-catalogue/cable-glands/skintop-cable-glands-plastic-metric/click-system/skintop-click.html . CLICK has no thread: the list gives a 32.3 mm hole; thread M32x1.5 is estimated as the matching metric hole. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Lapp"
 order_number = "53112923"
-type_number = "SKINTOP CLICK black PG12"
-description = "SKINTOP CLICK black cable gland PG12, clamping 4.5-7.0 mm"
+type_number = "SKINTOP CLICK black 12"
+description = "SKINTOP CLICK black snap-in cable gland for a 12.3 mm hole, clamping 4.5-7.0 mm"
 letter_codes = ["W"]
-keywords = ["cable gland", "lapp", "skintop", "pg12"]
-data = { thread = "PG12", clamping_min_mm = 4.5, clamping_max_mm = 7 }
-sources = { thread = "maker_datasheet", clamping_min_mm = "maker_datasheet", clamping_max_mm = "maker_datasheet" }
+keywords = ["cable gland", "lapp", "skintop", "m12"]
+data = { thread = "M12x1.5", clamping_min_mm = 4.5, clamping_max_mm = 7 }
+sources = { thread = "estimated", clamping_min_mm = "maker_datasheet", clamping_max_mm = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Lapp online catalogue article list: https://products.lappgroup.com/online-catalogue/cable-glands/skintop-cable-glands-plastic-metric/click-system/skintop-click.html . No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Lapp online catalogue article list: https://products.lappgroup.com/online-catalogue/cable-glands/skintop-cable-glands-plastic-metric/click-system/skintop-click.html . CLICK has no thread: the list gives a 12.3 mm hole; thread M12x1.5 is estimated as the matching metric hole. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Lapp"
 order_number = "53112882"
-type_number = "SKINTOP CLICK black PG16"
-description = "SKINTOP CLICK black cable gland PG16, clamping 5.0-9.0 mm"
+type_number = "SKINTOP CLICK black 16"
+description = "SKINTOP CLICK black snap-in cable gland for a 16.3 mm hole, clamping 5.0-9.0 mm"
 letter_codes = ["W"]
-keywords = ["cable gland", "lapp", "skintop", "pg16"]
-data = { thread = "PG16", clamping_min_mm = 5, clamping_max_mm = 9 }
-sources = { thread = "maker_datasheet", clamping_min_mm = "maker_datasheet", clamping_max_mm = "maker_datasheet" }
+keywords = ["cable gland", "lapp", "skintop", "m16"]
+data = { thread = "M16x1.5", clamping_min_mm = 5, clamping_max_mm = 9 }
+sources = { thread = "estimated", clamping_min_mm = "maker_datasheet", clamping_max_mm = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Lapp online catalogue article list: https://products.lappgroup.com/online-catalogue/cable-glands/skintop-cable-glands-plastic-metric/click-system/skintop-click.html . No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Lapp online catalogue article list: https://products.lappgroup.com/online-catalogue/cable-glands/skintop-cable-glands-plastic-metric/click-system/skintop-click.html . CLICK has no thread: the list gives a 16.3 mm hole; thread M16x1.5 is estimated as the matching metric hole. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Lapp"
 order_number = "53112883"
-type_number = "SKINTOP CLICK black PG20"
-description = "SKINTOP CLICK black cable gland PG20, clamping 7.0-13.0 mm"
+type_number = "SKINTOP CLICK black 20"
+description = "SKINTOP CLICK black snap-in cable gland for a 20.3 mm hole, clamping 7.0-13.0 mm"
 letter_codes = ["W"]
-keywords = ["cable gland", "lapp", "skintop", "pg20"]
-data = { thread = "PG20", clamping_min_mm = 7, clamping_max_mm = 13 }
-sources = { thread = "maker_datasheet", clamping_min_mm = "maker_datasheet", clamping_max_mm = "maker_datasheet" }
+keywords = ["cable gland", "lapp", "skintop", "m20"]
+data = { thread = "M20x1.5", clamping_min_mm = 7, clamping_max_mm = 13 }
+sources = { thread = "estimated", clamping_min_mm = "maker_datasheet", clamping_max_mm = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Lapp online catalogue article list: https://products.lappgroup.com/online-catalogue/cable-glands/skintop-cable-glands-plastic-metric/click-system/skintop-click.html . No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Lapp online catalogue article list: https://products.lappgroup.com/online-catalogue/cable-glands/skintop-cable-glands-plastic-metric/click-system/skintop-click.html . CLICK has no thread: the list gives a 20.3 mm hole; thread M20x1.5 is estimated as the matching metric hole. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Lapp"
 order_number = "53112884"
-type_number = "SKINTOP CLICK black PG25"
-description = "SKINTOP CLICK black cable gland PG25, clamping 9.0-17.0 mm"
+type_number = "SKINTOP CLICK black 25"
+description = "SKINTOP CLICK black snap-in cable gland for a 25.3 mm hole, clamping 9.0-17.0 mm"
 letter_codes = ["W"]
-keywords = ["cable gland", "lapp", "skintop", "pg25"]
-data = { thread = "PG25", clamping_min_mm = 9, clamping_max_mm = 17 }
-sources = { thread = "maker_datasheet", clamping_min_mm = "maker_datasheet", clamping_max_mm = "maker_datasheet" }
+keywords = ["cable gland", "lapp", "skintop", "m25"]
+data = { thread = "M25x1.5", clamping_min_mm = 9, clamping_max_mm = 17 }
+sources = { thread = "estimated", clamping_min_mm = "maker_datasheet", clamping_max_mm = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Lapp online catalogue article list: https://products.lappgroup.com/online-catalogue/cable-glands/skintop-cable-glands-plastic-metric/click-system/skintop-click.html . No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Lapp online catalogue article list: https://products.lappgroup.com/online-catalogue/cable-glands/skintop-cable-glands-plastic-metric/click-system/skintop-click.html . CLICK has no thread: the list gives a 25.3 mm hole; thread M25x1.5 is estimated as the matching metric hole. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Lapp"
 order_number = "53112924"
-type_number = "SKINTOP CLICK black PG32"
-description = "SKINTOP CLICK black cable gland PG32, clamping 11.0-20.0 mm"
+type_number = "SKINTOP CLICK black 32"
+description = "SKINTOP CLICK black snap-in cable gland for a 32.3 mm hole, clamping 11.0-20.0 mm"
 letter_codes = ["W"]
-keywords = ["cable gland", "lapp", "skintop", "pg32"]
-data = { thread = "PG32", clamping_min_mm = 11, clamping_max_mm = 20 }
-sources = { thread = "maker_datasheet", clamping_min_mm = "maker_datasheet", clamping_max_mm = "maker_datasheet" }
+keywords = ["cable gland", "lapp", "skintop", "m32"]
+data = { thread = "M32x1.5", clamping_min_mm = 11, clamping_max_mm = 20 }
+sources = { thread = "estimated", clamping_min_mm = "maker_datasheet", clamping_max_mm = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Lapp online catalogue article list: https://products.lappgroup.com/online-catalogue/cable-glands/skintop-cable-glands-plastic-metric/click-system/skintop-click.html . No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Lapp online catalogue article list: https://products.lappgroup.com/online-catalogue/cable-glands/skintop-cable-glands-plastic-metric/click-system/skintop-click.html . CLICK has no thread: the list gives a 32.3 mm hole; thread M32x1.5 is estimated as the matching metric hole. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Lapp"
 order_number = "53112925"
-type_number = "SKINTOP CLICK-R light grey PG12"
-description = "SKINTOP CLICK-R light grey cable gland PG12, clamping 3.5-5.0 mm"
+type_number = "SKINTOP CLICK-R light grey 12"
+description = "SKINTOP CLICK-R light grey snap-in cable gland for a 12.3 mm hole, clamping 3.5-5.0 mm"
 letter_codes = ["W"]
-keywords = ["cable gland", "lapp", "skintop", "pg12"]
-data = { thread = "PG12", clamping_min_mm = 3.5, clamping_max_mm = 5 }
-sources = { thread = "maker_datasheet", clamping_min_mm = "maker_datasheet", clamping_max_mm = "maker_datasheet" }
+keywords = ["cable gland", "lapp", "skintop", "m12"]
+data = { thread = "M12x1.5", clamping_min_mm = 3.5, clamping_max_mm = 5 }
+sources = { thread = "estimated", clamping_min_mm = "maker_datasheet", clamping_max_mm = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Lapp online catalogue article list: https://products.lappgroup.com/online-catalogue/cable-glands/skintop-cable-glands-plastic-metric/click-system/skintop-click-r.html . No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Lapp online catalogue article list: https://products.lappgroup.com/online-catalogue/cable-glands/skintop-cable-glands-plastic-metric/click-system/skintop-click-r.html . CLICK has no thread: the list gives a 12.3 mm hole; thread M12x1.5 is estimated as the matching metric hole. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Lapp"
 order_number = "53112689"
-type_number = "SKINTOP CLICK-R light grey PG16"
-description = "SKINTOP CLICK-R light grey cable gland PG16, clamping 4.0-7.0 mm"
+type_number = "SKINTOP CLICK-R light grey 16"
+description = "SKINTOP CLICK-R light grey snap-in cable gland for a 16.3 mm hole, clamping 4.0-7.0 mm"
 letter_codes = ["W"]
-keywords = ["cable gland", "lapp", "skintop", "pg16"]
-data = { thread = "PG16", clamping_min_mm = 4, clamping_max_mm = 7 }
-sources = { thread = "maker_datasheet", clamping_min_mm = "maker_datasheet", clamping_max_mm = "maker_datasheet" }
+keywords = ["cable gland", "lapp", "skintop", "m16"]
+data = { thread = "M16x1.5", clamping_min_mm = 4, clamping_max_mm = 7 }
+sources = { thread = "estimated", clamping_min_mm = "maker_datasheet", clamping_max_mm = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Lapp online catalogue article list: https://products.lappgroup.com/online-catalogue/cable-glands/skintop-cable-glands-plastic-metric/click-system/skintop-click-r.html . No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Lapp online catalogue article list: https://products.lappgroup.com/online-catalogue/cable-glands/skintop-cable-glands-plastic-metric/click-system/skintop-click-r.html . CLICK has no thread: the list gives a 16.3 mm hole; thread M16x1.5 is estimated as the matching metric hole. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Lapp"
 order_number = "53112690"
-type_number = "SKINTOP CLICK-R light grey PG20"
-description = "SKINTOP CLICK-R light grey cable gland PG20, clamping 5.0-10.0 mm"
+type_number = "SKINTOP CLICK-R light grey 20"
+description = "SKINTOP CLICK-R light grey snap-in cable gland for a 20.3 mm hole, clamping 5.0-10.0 mm"
 letter_codes = ["W"]
-keywords = ["cable gland", "lapp", "skintop", "pg20"]
-data = { thread = "PG20", clamping_min_mm = 5, clamping_max_mm = 10 }
-sources = { thread = "maker_datasheet", clamping_min_mm = "maker_datasheet", clamping_max_mm = "maker_datasheet" }
+keywords = ["cable gland", "lapp", "skintop", "m20"]
+data = { thread = "M20x1.5", clamping_min_mm = 5, clamping_max_mm = 10 }
+sources = { thread = "estimated", clamping_min_mm = "maker_datasheet", clamping_max_mm = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Lapp online catalogue article list: https://products.lappgroup.com/online-catalogue/cable-glands/skintop-cable-glands-plastic-metric/click-system/skintop-click-r.html . No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Lapp online catalogue article list: https://products.lappgroup.com/online-catalogue/cable-glands/skintop-cable-glands-plastic-metric/click-system/skintop-click-r.html . CLICK has no thread: the list gives a 20.3 mm hole; thread M20x1.5 is estimated as the matching metric hole. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Lapp"
 order_number = "53112691"
-type_number = "SKINTOP CLICK-R light grey PG25"
-description = "SKINTOP CLICK-R light grey cable gland PG25, clamping 6.0-13.0 mm"
+type_number = "SKINTOP CLICK-R light grey 25"
+description = "SKINTOP CLICK-R light grey snap-in cable gland for a 25.3 mm hole, clamping 6.0-13.0 mm"
 letter_codes = ["W"]
-keywords = ["cable gland", "lapp", "skintop", "pg25"]
-data = { thread = "PG25", clamping_min_mm = 6, clamping_max_mm = 13 }
-sources = { thread = "maker_datasheet", clamping_min_mm = "maker_datasheet", clamping_max_mm = "maker_datasheet" }
+keywords = ["cable gland", "lapp", "skintop", "m25"]
+data = { thread = "M25x1.5", clamping_min_mm = 6, clamping_max_mm = 13 }
+sources = { thread = "estimated", clamping_min_mm = "maker_datasheet", clamping_max_mm = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Lapp online catalogue article list: https://products.lappgroup.com/online-catalogue/cable-glands/skintop-cable-glands-plastic-metric/click-system/skintop-click-r.html . No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Lapp online catalogue article list: https://products.lappgroup.com/online-catalogue/cable-glands/skintop-cable-glands-plastic-metric/click-system/skintop-click-r.html . CLICK has no thread: the list gives a 25.3 mm hole; thread M25x1.5 is estimated as the matching metric hole. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Lapp"
 order_number = "53112926"
-type_number = "SKINTOP CLICK-R light grey PG32"
-description = "SKINTOP CLICK-R light grey cable gland PG32, clamping 7.0-15.0 mm"
+type_number = "SKINTOP CLICK-R light grey 32"
+description = "SKINTOP CLICK-R light grey snap-in cable gland for a 32.3 mm hole, clamping 7.0-15.0 mm"
 letter_codes = ["W"]
-keywords = ["cable gland", "lapp", "skintop", "pg32"]
-data = { thread = "PG32", clamping_min_mm = 7, clamping_max_mm = 15 }
-sources = { thread = "maker_datasheet", clamping_min_mm = "maker_datasheet", clamping_max_mm = "maker_datasheet" }
+keywords = ["cable gland", "lapp", "skintop", "m32"]
+data = { thread = "M32x1.5", clamping_min_mm = 7, clamping_max_mm = 15 }
+sources = { thread = "estimated", clamping_min_mm = "maker_datasheet", clamping_max_mm = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Lapp online catalogue article list: https://products.lappgroup.com/online-catalogue/cable-glands/skintop-cable-glands-plastic-metric/click-system/skintop-click-r.html . No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Lapp online catalogue article list: https://products.lappgroup.com/online-catalogue/cable-glands/skintop-cable-glands-plastic-metric/click-system/skintop-click-r.html . CLICK has no thread: the list gives a 32.3 mm hole; thread M32x1.5 is estimated as the matching metric hole. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Lapp"
 order_number = "53112927"
-type_number = "SKINTOP CLICK-R silver grey PG12"
-description = "SKINTOP CLICK-R silver grey cable gland PG12, clamping 3.5-5.0 mm"
+type_number = "SKINTOP CLICK-R silver grey 12"
+description = "SKINTOP CLICK-R silver grey snap-in cable gland for a 12.3 mm hole, clamping 3.5-5.0 mm"
 letter_codes = ["W"]
-keywords = ["cable gland", "lapp", "skintop", "pg12"]
-data = { thread = "PG12", clamping_min_mm = 3.5, clamping_max_mm = 5 }
-sources = { thread = "maker_datasheet", clamping_min_mm = "maker_datasheet", clamping_max_mm = "maker_datasheet" }
+keywords = ["cable gland", "lapp", "skintop", "m12"]
+data = { thread = "M12x1.5", clamping_min_mm = 3.5, clamping_max_mm = 5 }
+sources = { thread = "estimated", clamping_min_mm = "maker_datasheet", clamping_max_mm = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Lapp online catalogue article list: https://products.lappgroup.com/online-catalogue/cable-glands/skintop-cable-glands-plastic-metric/click-system/skintop-click-r.html . No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Lapp online catalogue article list: https://products.lappgroup.com/online-catalogue/cable-glands/skintop-cable-glands-plastic-metric/click-system/skintop-click-r.html . CLICK has no thread: the list gives a 12.3 mm hole; thread M12x1.5 is estimated as the matching metric hole. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Lapp"
 order_number = "53112879"
-type_number = "SKINTOP CLICK-R silver grey PG16"
-description = "SKINTOP CLICK-R silver grey cable gland PG16, clamping 4.0-7.0 mm"
+type_number = "SKINTOP CLICK-R silver grey 16"
+description = "SKINTOP CLICK-R silver grey snap-in cable gland for a 16.3 mm hole, clamping 4.0-7.0 mm"
 letter_codes = ["W"]
-keywords = ["cable gland", "lapp", "skintop", "pg16"]
-data = { thread = "PG16", clamping_min_mm = 4, clamping_max_mm = 7 }
-sources = { thread = "maker_datasheet", clamping_min_mm = "maker_datasheet", clamping_max_mm = "maker_datasheet" }
+keywords = ["cable gland", "lapp", "skintop", "m16"]
+data = { thread = "M16x1.5", clamping_min_mm = 4, clamping_max_mm = 7 }
+sources = { thread = "estimated", clamping_min_mm = "maker_datasheet", clamping_max_mm = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Lapp online catalogue article list: https://products.lappgroup.com/online-catalogue/cable-glands/skintop-cable-glands-plastic-metric/click-system/skintop-click-r.html . No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Lapp online catalogue article list: https://products.lappgroup.com/online-catalogue/cable-glands/skintop-cable-glands-plastic-metric/click-system/skintop-click-r.html . CLICK has no thread: the list gives a 16.3 mm hole; thread M16x1.5 is estimated as the matching metric hole. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Lapp"
 order_number = "53112880"
-type_number = "SKINTOP CLICK-R silver grey PG20"
-description = "SKINTOP CLICK-R silver grey cable gland PG20, clamping 5.0-10.0 mm"
+type_number = "SKINTOP CLICK-R silver grey 20"
+description = "SKINTOP CLICK-R silver grey snap-in cable gland for a 20.3 mm hole, clamping 5.0-10.0 mm"
 letter_codes = ["W"]
-keywords = ["cable gland", "lapp", "skintop", "pg20"]
-data = { thread = "PG20", clamping_min_mm = 5, clamping_max_mm = 10 }
-sources = { thread = "maker_datasheet", clamping_min_mm = "maker_datasheet", clamping_max_mm = "maker_datasheet" }
+keywords = ["cable gland", "lapp", "skintop", "m20"]
+data = { thread = "M20x1.5", clamping_min_mm = 5, clamping_max_mm = 10 }
+sources = { thread = "estimated", clamping_min_mm = "maker_datasheet", clamping_max_mm = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Lapp online catalogue article list: https://products.lappgroup.com/online-catalogue/cable-glands/skintop-cable-glands-plastic-metric/click-system/skintop-click-r.html . No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Lapp online catalogue article list: https://products.lappgroup.com/online-catalogue/cable-glands/skintop-cable-glands-plastic-metric/click-system/skintop-click-r.html . CLICK has no thread: the list gives a 20.3 mm hole; thread M20x1.5 is estimated as the matching metric hole. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Lapp"
 order_number = "53112881"
-type_number = "SKINTOP CLICK-R silver grey PG25"
-description = "SKINTOP CLICK-R silver grey cable gland PG25, clamping 6.0-13.0 mm"
+type_number = "SKINTOP CLICK-R silver grey 25"
+description = "SKINTOP CLICK-R silver grey snap-in cable gland for a 25.3 mm hole, clamping 6.0-13.0 mm"
 letter_codes = ["W"]
-keywords = ["cable gland", "lapp", "skintop", "pg25"]
-data = { thread = "PG25", clamping_min_mm = 6, clamping_max_mm = 13 }
-sources = { thread = "maker_datasheet", clamping_min_mm = "maker_datasheet", clamping_max_mm = "maker_datasheet" }
+keywords = ["cable gland", "lapp", "skintop", "m25"]
+data = { thread = "M25x1.5", clamping_min_mm = 6, clamping_max_mm = 13 }
+sources = { thread = "estimated", clamping_min_mm = "maker_datasheet", clamping_max_mm = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Lapp online catalogue article list: https://products.lappgroup.com/online-catalogue/cable-glands/skintop-cable-glands-plastic-metric/click-system/skintop-click-r.html . No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Lapp online catalogue article list: https://products.lappgroup.com/online-catalogue/cable-glands/skintop-cable-glands-plastic-metric/click-system/skintop-click-r.html . CLICK has no thread: the list gives a 25.3 mm hole; thread M25x1.5 is estimated as the matching metric hole. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Lapp"
 order_number = "53112928"
-type_number = "SKINTOP CLICK-R silver grey PG32"
-description = "SKINTOP CLICK-R silver grey cable gland PG32, clamping 7.0-15.0 mm"
+type_number = "SKINTOP CLICK-R silver grey 32"
+description = "SKINTOP CLICK-R silver grey snap-in cable gland for a 32.3 mm hole, clamping 7.0-15.0 mm"
 letter_codes = ["W"]
-keywords = ["cable gland", "lapp", "skintop", "pg32"]
-data = { thread = "PG32", clamping_min_mm = 7, clamping_max_mm = 15 }
-sources = { thread = "maker_datasheet", clamping_min_mm = "maker_datasheet", clamping_max_mm = "maker_datasheet" }
+keywords = ["cable gland", "lapp", "skintop", "m32"]
+data = { thread = "M32x1.5", clamping_min_mm = 7, clamping_max_mm = 15 }
+sources = { thread = "estimated", clamping_min_mm = "maker_datasheet", clamping_max_mm = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Lapp online catalogue article list: https://products.lappgroup.com/online-catalogue/cable-glands/skintop-cable-glands-plastic-metric/click-system/skintop-click-r.html . No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Lapp online catalogue article list: https://products.lappgroup.com/online-catalogue/cable-glands/skintop-cable-glands-plastic-metric/click-system/skintop-click-r.html . CLICK has no thread: the list gives a 32.3 mm hole; thread M32x1.5 is estimated as the matching metric hole. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Lapp"
 order_number = "53112929"
-type_number = "SKINTOP CLICK-R black PG12"
-description = "SKINTOP CLICK-R black cable gland PG12, clamping 3.5-5.0 mm"
+type_number = "SKINTOP CLICK-R black 12"
+description = "SKINTOP CLICK-R black snap-in cable gland for a 12.3 mm hole, clamping 3.5-5.0 mm"
 letter_codes = ["W"]
-keywords = ["cable gland", "lapp", "skintop", "pg12"]
-data = { thread = "PG12", clamping_min_mm = 3.5, clamping_max_mm = 5 }
-sources = { thread = "maker_datasheet", clamping_min_mm = "maker_datasheet", clamping_max_mm = "maker_datasheet" }
+keywords = ["cable gland", "lapp", "skintop", "m12"]
+data = { thread = "M12x1.5", clamping_min_mm = 3.5, clamping_max_mm = 5 }
+sources = { thread = "estimated", clamping_min_mm = "maker_datasheet", clamping_max_mm = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Lapp online catalogue article list: https://products.lappgroup.com/online-catalogue/cable-glands/skintop-cable-glands-plastic-metric/click-system/skintop-click-r.html . No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Lapp online catalogue article list: https://products.lappgroup.com/online-catalogue/cable-glands/skintop-cable-glands-plastic-metric/click-system/skintop-click-r.html . CLICK has no thread: the list gives a 12.3 mm hole; thread M12x1.5 is estimated as the matching metric hole. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Lapp"
 order_number = "53112885"
-type_number = "SKINTOP CLICK-R black PG16"
-description = "SKINTOP CLICK-R black cable gland PG16, clamping 4.0-7.0 mm"
+type_number = "SKINTOP CLICK-R black 16"
+description = "SKINTOP CLICK-R black snap-in cable gland for a 16.3 mm hole, clamping 4.0-7.0 mm"
 letter_codes = ["W"]
-keywords = ["cable gland", "lapp", "skintop", "pg16"]
-data = { thread = "PG16", clamping_min_mm = 4, clamping_max_mm = 7 }
-sources = { thread = "maker_datasheet", clamping_min_mm = "maker_datasheet", clamping_max_mm = "maker_datasheet" }
+keywords = ["cable gland", "lapp", "skintop", "m16"]
+data = { thread = "M16x1.5", clamping_min_mm = 4, clamping_max_mm = 7 }
+sources = { thread = "estimated", clamping_min_mm = "maker_datasheet", clamping_max_mm = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Lapp online catalogue article list: https://products.lappgroup.com/online-catalogue/cable-glands/skintop-cable-glands-plastic-metric/click-system/skintop-click-r.html . No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Lapp online catalogue article list: https://products.lappgroup.com/online-catalogue/cable-glands/skintop-cable-glands-plastic-metric/click-system/skintop-click-r.html . CLICK has no thread: the list gives a 16.3 mm hole; thread M16x1.5 is estimated as the matching metric hole. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Lapp"
 order_number = "53112886"
-type_number = "SKINTOP CLICK-R black PG20"
-description = "SKINTOP CLICK-R black cable gland PG20, clamping 5.0-10.0 mm"
+type_number = "SKINTOP CLICK-R black 20"
+description = "SKINTOP CLICK-R black snap-in cable gland for a 20.3 mm hole, clamping 5.0-10.0 mm"
 letter_codes = ["W"]
-keywords = ["cable gland", "lapp", "skintop", "pg20"]
-data = { thread = "PG20", clamping_min_mm = 5, clamping_max_mm = 10 }
-sources = { thread = "maker_datasheet", clamping_min_mm = "maker_datasheet", clamping_max_mm = "maker_datasheet" }
+keywords = ["cable gland", "lapp", "skintop", "m20"]
+data = { thread = "M20x1.5", clamping_min_mm = 5, clamping_max_mm = 10 }
+sources = { thread = "estimated", clamping_min_mm = "maker_datasheet", clamping_max_mm = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Lapp online catalogue article list: https://products.lappgroup.com/online-catalogue/cable-glands/skintop-cable-glands-plastic-metric/click-system/skintop-click-r.html . No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Lapp online catalogue article list: https://products.lappgroup.com/online-catalogue/cable-glands/skintop-cable-glands-plastic-metric/click-system/skintop-click-r.html . CLICK has no thread: the list gives a 20.3 mm hole; thread M20x1.5 is estimated as the matching metric hole. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Lapp"
 order_number = "53112887"
-type_number = "SKINTOP CLICK-R black PG25"
-description = "SKINTOP CLICK-R black cable gland PG25, clamping 6.0-13.0 mm"
+type_number = "SKINTOP CLICK-R black 25"
+description = "SKINTOP CLICK-R black snap-in cable gland for a 25.3 mm hole, clamping 6.0-13.0 mm"
 letter_codes = ["W"]
-keywords = ["cable gland", "lapp", "skintop", "pg25"]
-data = { thread = "PG25", clamping_min_mm = 6, clamping_max_mm = 13 }
-sources = { thread = "maker_datasheet", clamping_min_mm = "maker_datasheet", clamping_max_mm = "maker_datasheet" }
+keywords = ["cable gland", "lapp", "skintop", "m25"]
+data = { thread = "M25x1.5", clamping_min_mm = 6, clamping_max_mm = 13 }
+sources = { thread = "estimated", clamping_min_mm = "maker_datasheet", clamping_max_mm = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Lapp online catalogue article list: https://products.lappgroup.com/online-catalogue/cable-glands/skintop-cable-glands-plastic-metric/click-system/skintop-click-r.html . No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Lapp online catalogue article list: https://products.lappgroup.com/online-catalogue/cable-glands/skintop-cable-glands-plastic-metric/click-system/skintop-click-r.html . CLICK has no thread: the list gives a 25.3 mm hole; thread M25x1.5 is estimated as the matching metric hole. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Lapp"
 order_number = "53112931"
-type_number = "SKINTOP CLICK-R black PG32"
-description = "SKINTOP CLICK-R black cable gland PG32, clamping 7.0-15.0 mm"
+type_number = "SKINTOP CLICK-R black 32"
+description = "SKINTOP CLICK-R black snap-in cable gland for a 32.3 mm hole, clamping 7.0-15.0 mm"
 letter_codes = ["W"]
-keywords = ["cable gland", "lapp", "skintop", "pg32"]
-data = { thread = "PG32", clamping_min_mm = 7, clamping_max_mm = 15 }
-sources = { thread = "maker_datasheet", clamping_min_mm = "maker_datasheet", clamping_max_mm = "maker_datasheet" }
+keywords = ["cable gland", "lapp", "skintop", "m32"]
+data = { thread = "M32x1.5", clamping_min_mm = 7, clamping_max_mm = 15 }
+sources = { thread = "estimated", clamping_min_mm = "maker_datasheet", clamping_max_mm = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Lapp online catalogue article list: https://products.lappgroup.com/online-catalogue/cable-glands/skintop-cable-glands-plastic-metric/click-system/skintop-click-r.html . No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Lapp online catalogue article list: https://products.lappgroup.com/online-catalogue/cable-glands/skintop-cable-glands-plastic-metric/click-system/skintop-click-r.html . CLICK has no thread: the list gives a 32.3 mm hole; thread M32x1.5 is estimated as the matching metric hole. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Lapp"
