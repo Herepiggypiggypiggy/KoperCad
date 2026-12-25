@@ -34,10 +34,18 @@ fn place_all_adds_a_hinge_loop_for_wired_door_devices() {
     })
     .expect("emptied");
     assert!(hinge_loops::door_loops(d.doc().project(), s).is_empty());
-    d.app.cabinet_ask(Ask::PlaceAll, Some(s), novo_layout::model::load(d.doc().project(), s), &novo_layout::model::candidates(d.doc().project(), s));
+    d.app.cabinet_ask(
+        Ask::PlaceAll,
+        Some(s),
+        novo_layout::model::load(d.doc().project(), s),
+        &novo_layout::model::candidates(d.doc().project(), s),
+    );
     d.frame();
     d.app.cabinet_ask(Ask::Accept, Some(s), None, &[]);
     d.frame();
-    assert!(hinge_loops::has_door_devices(d.doc().project(), s), "the starter has pilots");
+    assert!(
+        hinge_loops::has_door_devices(d.doc().project(), s),
+        "the starter has pilots"
+    );
     assert_eq!(hinge_loops::door_loops(d.doc().project(), s).len(), 1);
 }

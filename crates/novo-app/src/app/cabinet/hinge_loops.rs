@@ -49,7 +49,8 @@ pub(in crate::app) fn door_needs_a_loop(project: &Project, structure: StructureI
         return false;
     };
     let on_door = |d: u64| layout.off_plate.get(&d).is_some_and(|s| s == "door");
-    let on_plate = |d: u64| !layout.off_plate.contains_key(&d) && layout.placements.iter().any(|p| p.id == d);
+    let on_plate =
+        |d: u64| !layout.off_plate.contains_key(&d) && layout.placements.iter().any(|p| p.id == d);
     novo_emc::project::input_of(project, &project.netlist())
         .runs
         .iter()
