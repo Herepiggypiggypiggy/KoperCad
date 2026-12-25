@@ -1,0 +1,24 @@
+@title Purchase lists: the kitting tab writes one CSV per supplier
+@area Reports
+open qa/fixtures/cabinet-cooling-advice.novo
+wait 30
+key ctrl+k
+wait 6
+text kitting
+wait 8
+key Enter
+wait 20
+key ctrl+k
+wait 6
+text "bench output"
+wait 8
+key Enter
+wait 20
+try click_text "Kitting"
+wait 16
+shot 01-tab
+click_text "Export purchase lists (CSV)" Button
+wait 30
+shot 02-exported
+expect "purchase list"
+check_layout

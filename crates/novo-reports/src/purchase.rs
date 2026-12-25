@@ -15,6 +15,9 @@ use crate::kitting::{KitPlan, Shop};
 /// The list for lines no supplier can be named for.
 pub const NO_SUPPLIER: &str = "No supplier yet";
 
+/// The list price of one, by maker and order number, with its currency.
+pub type ListPrice<'a> = dyn Fn(&str, &str) -> Option<(f64, String)> + 'a;
+
 /// One line to order.
 #[derive(Debug, Clone, PartialEq)]
 pub struct PurchaseLine {
@@ -108,7 +111,7 @@ fn supplier_of(suppliers: &str, keys: &[&str]) -> Option<String> {
 pub fn purchase_lists(
     plan: &KitPlan,
     project: &Project,
-    price: &dyn Fn(&str, &str) -> Option<(f64, String)>,
+    price: &ListPrice<'_>,
 ) -> Vec<PurchaseList> {
     let mut lists: BTreeMap<String, Vec<PurchaseLine>> = BTreeMap::new();
     for line in plan.shopping.iter().filter(|l| l.buy > 0.0) {
@@ -176,8 +179,10 @@ mod tests {
             }),
         })
         .unwrap();
-        let mut settings = KitSettings::default();
-        settings.suppliers = "siemens = Rexel\nDIN rail 2000 mm bar = Rail shop".to_owned();
+        let settings = KitSettings {
+            suppliers: "siemens = Rexel\nDIN rail 2000 mm bar = Rail shop".to_owned(),
+            ..Default::default()
+        };
         let plan = KitPlan {
             settings,
             saw: Vec::new(),
