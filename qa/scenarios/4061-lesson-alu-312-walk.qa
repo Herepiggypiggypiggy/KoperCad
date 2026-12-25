@@ -88,6 +88,7 @@ wait 12
 shot 09-reason-after
 check_layout
 note step 10 done
+wait_s 2
 expect "What you can do now"
 shot 10-done-card
 wait 12
