@@ -456,6 +456,15 @@ impl SchematicView {
                     {
                         chosen = Some(MenuChoice::Command("edit.contact"));
                     }
+                    if menu.symbols > 1
+                        && kit_row(
+                            ui,
+                            "Connect in a row…",
+                            Some("The same point of every selected device, from each one to the next"),
+                        )
+                    {
+                        chosen = Some(MenuChoice::Command("wire.row"));
+                    }
                     if menu.symbols > 0
                         && kit_row(
                             ui,

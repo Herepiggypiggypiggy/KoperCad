@@ -165,7 +165,10 @@ impl NovoApp {
                 None => (hint, false),
             }
         } else {
-            (hint, false)
+            // The pin under the pointer is no step in progress: what a command just answered
+            // may stand in its place.
+            let tip = hint == novo_editor::tool::PIN_HINT;
+            (hint, tip)
         };
         ToolHint {
             text: hint,

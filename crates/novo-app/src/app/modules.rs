@@ -211,6 +211,7 @@ mod census_safety_tests;
 mod checks_background_tests;
 mod chrome;
 mod connect_list;
+mod connect_row;
 mod construct;
 #[cfg(test)]
 mod context_menu_tests;

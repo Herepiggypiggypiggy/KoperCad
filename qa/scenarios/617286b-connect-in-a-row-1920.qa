@@ -1,0 +1,31 @@
+@title Connect in a row: one point of every selected device (1920x1080)
+@area Schematic
+@sizes 1920x1080
+click_text "New project"
+wait 20
+key q
+text relay coil
+key Return
+click_sheet 80 80
+wait 8
+click_sheet 120 80
+wait 8
+key Escape
+wait 6
+key Escape
+wait 6
+key ctrl+a
+wait 6
+key ctrl+k
+wait 6
+text "connect in a row"
+wait 8
+key Enter
+wait 15
+expect "A2"
+shot 01-window
+click_text "A2" Button
+wait 10
+expect "A2 connected in a row: 1 wire"
+shot 02-drawn
+check_layout

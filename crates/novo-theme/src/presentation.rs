@@ -538,6 +538,7 @@ pub const TABLE: &[Presentation] = &[
         p(icons::ARROW_SQUARE_OUT),
         "Move to page",
     ),
+    row("wire.row", p(icons::LINE_SEGMENTS), "Connect in a row"),
     row("wire.list", p(icons::CLIPBOARD_TEXT), "Connect from list"),
     row("place.list", p(icons::CLIPBOARD_TEXT), "Place from list"),
     row("edit.undo", p(icons::ARROW_COUNTER_CLOCKWISE), "Undo"),

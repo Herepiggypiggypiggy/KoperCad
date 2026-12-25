@@ -133,8 +133,8 @@ impl NovoApp {
                     ui.scope(|ui| {
                         ui.set_max_width(room);
                         // A refusal, a step in progress and the rest of a
-                        // device outrank a message; only the empty-page tip
-                        // gives way to one.
+                        // device outrank a message; only the tips
+                        // (empty page, pin under the pointer) give way to one.
                         let hint = (tool.refused || !tool.tip || message.is_none())
                             .then_some(&tool.text)
                             .filter(|t| !t.is_empty());

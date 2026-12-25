@@ -885,6 +885,7 @@ impl NovoApp {
             "project.tie" => self.tie_command(argument),
             "project.untie" => self.untie_command(),
             "project.generate" => self.open_generate(),
+            "wire.row" => self.open_connect_row(argument),
             "wire.list" => self.open_connect_list(),
             "place.list" => self.open_place_list(),
             "export.variant_pdf" => {
