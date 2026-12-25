@@ -69,3 +69,30 @@ pub fn target(project: &Project, end: Endpoint) -> Option<String> {
         _ => designation(project, end),
     }
 }
+
+/// Where a wire end really lands: an end on an interruption point is followed to the other
+/// point of the same name and the wire there, when that leads to exactly one device pin (a
+/// cable drawn on one page arrives on another). Anything else is the end itself.
+pub fn through(project: &Project, end: Endpoint) -> Endpoint {
+    let Some(pin) = end.as_pin() else {
+        return end;
+    };
+    let partners = project.interruption_partners(pin.symbol);
+    let [partner] = partners.as_slice() else {
+        return end;
+    };
+    let on = |e: Endpoint| e.as_pin().is_some_and(|p| p.symbol == partner.symbol);
+    let mut beyond = project.wires().filter_map(|w| {
+        if on(w.from) {
+            Some(w.to)
+        } else if on(w.to) {
+            Some(w.from)
+        } else {
+            None
+        }
+    });
+    match (beyond.next(), beyond.next()) {
+        (Some(far), None) if owner(project, far).is_some() => far,
+        _ => end,
+    }
+}
