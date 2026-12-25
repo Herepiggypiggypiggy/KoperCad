@@ -1,7 +1,5 @@
 @title Lesson walk by real input: Walk a panel with the tick list (alu-312-walk)
 @area Learn
-@sizes 1920x1080
-# 1366x768 is left out: at step 9 the Commissioning panel cuts off its Fail button (an app finding).
 # Started from the output of `kopercad-cli lesson qa alu-312-walk`, then edited by hand (waits, sizes). "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
 key ctrl+k
 wait 4

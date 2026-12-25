@@ -1,8 +1,6 @@
 @title Lesson walk by real input: Where cut lengths come from (cut-lengths)
 @area Learn
-@sizes 1366x768
-# Started from the output of `kopercad-cli lesson qa cut-lengths`, then edited by hand: with the lesson card open at 1366 the
-# outline is folded behind the Pages button, and the Wire list page is at its end. "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
+# Started from the output of `kopercad-cli lesson qa cut-lengths`, then edited by hand (waits). "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
 key ctrl+k
 wait 4
 text "Where cut lengths come from"
@@ -13,13 +11,12 @@ note step 1 open-wire-list
 expect "Open the wire list"
 shot 01-open-wire-list-card
 key ctrl+1
-wait 10
-click_text "Pages"
-wait 10
-scroll 135 500 -3000
-wait 15
-shot 01-outline
-click 140 466
+wait 6
+key ctrl+k
+wait 4
+text "Wire list"
+wait 6
+key Enter
 wait 10
 wait 12
 shot 01-open-wire-list-after
