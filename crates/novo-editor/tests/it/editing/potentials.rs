@@ -567,6 +567,50 @@ fn a_feed_dropped_on_a_lower_pin_is_turned_to_hang_below_it() {
     }
 }
 
+/// A feed clicked on a wire (or just beside it) lands its pin on that wire and taps it
+/// (PW-A-036: it hung 8 mm past the wire, looking connected).
+#[test]
+fn a_feed_clicked_on_a_wire_taps_it() {
+    for off in [0.0, 4.0, -4.0] {
+        let (mut doc, page, mut editor) = setup();
+        doc.transact("wire", |tx| {
+            tx.insert(|id| novo_core::Wire {
+                id,
+                from: Endpoint::free(p(40.0, 100.0)),
+                to: Endpoint::free(p(120.0, 100.0)),
+                route: vec![],
+                hand_drawn: false,
+                number: None,
+                potential: None,
+                cross_section_mm2: None,
+                color: None,
+                page,
+                properties: Default::default(),
+            })
+        })
+        .unwrap();
+        editor.begin_place("iec/connectivity/potential_feed", None);
+        editor.click(&mut doc, page, p(80.0, 100.0 + off), TOL);
+        editor.leave_tool();
+        let project = doc.project();
+        let feed = project
+            .symbols()
+            .find(|s| matches!(s.role, SymbolRole::PotentialFeed { .. }))
+            .unwrap();
+        assert!(
+            feed.pin_position(0)
+                .unwrap()
+                .approx_eq(p(80.0, 100.0), 1e-3),
+            "{off}"
+        );
+        assert_eq!(
+            project.wires_at(Endpoint::pin(feed.id, 0)).count(),
+            2,
+            "{off}"
+        );
+    }
+}
+
 /// The release probe: breaker, motor, then the contactor's power contacts
 /// dropped on the three feed wires. Each wire is split by the contacts, so
 /// L1, L2 and L3 run breaker pin to contact pin to motor pin.
