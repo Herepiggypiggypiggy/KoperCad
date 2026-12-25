@@ -432,7 +432,7 @@ fn f8_goes_from_the_most_serious_problem_on_to_the_drawing() {
         modifiers: eframe::egui::Modifiers::NONE,
     };
     lv.frames(5);
-    let mut press = |lv: &mut Lv| {
+    let press = |lv: &mut Lv| {
         lv.d.frame_with(vec![key(true)]);
         lv.d.frame_with(vec![key(false)]);
         lv.frames(4);
