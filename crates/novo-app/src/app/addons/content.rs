@@ -336,6 +336,7 @@ impl NovoApp {
             "generate.plc_setpoints" => self.run_plc_setpoints(&get),
             "generate.plc_valve_outputs" => self.run_plc_valve_outputs(&get),
             "generate.plc_junction_boxes" => self.run_plc_junction_boxes(&get),
+            "generate.plc_loop_checks" => self.run_plc_loop_checks(&get),
             "generate.plc_barrier_loop" => self.run_plc_barrier_loop(&get),
             "generate.plc_injector" => self.run_plc_injector(&get),
             "generate.plc_power_check" => self.run_plc_power_check(&get),
@@ -838,7 +839,7 @@ Create the board with the board wizard of the Building kit.",
     /// The PLC kit's alarm and trip setpoint list. With a project open the list is added to it as
     /// pages, replacing the pages an earlier run added.
     fn run_plc_setpoints(&mut self, get: &dyn Fn(&str) -> Value) {
-        use novo_examples::analog::{Limit, Setpoint, SetpointList, SetpointRange, Signal};
+        use novo_examples::analog::{SetpointList, SetpointRange, Signal};
         let number = |v: &Value| {
             v.as_f64()
                 .or_else(|| v.as_str().and_then(|s| s.trim().parse().ok()))
@@ -876,23 +877,12 @@ Create the board with the board wizard of the Building kit.",
                     .filter(|v| *v > 0.0),
             });
         }
-        for row in get("setpoints").as_array().into_iter().flatten() {
-            let tag = text(row, "tag");
-            let Some(limit) = Limit::from_word(&text(row, "limit")) else {
-                let why = format!(
-                    "The list cannot be made: {tag} has a limit that is not LL, L, H or HH"
-                );
-                self.message(Level::Error, why);
+        match setpoints_of(&get("setpoints")) {
+            Ok(found) => list.setpoints = found,
+            Err(why) => {
+                self.message(Level::Error, format!("The list cannot be made: {why}"));
                 return;
-            };
-            list.setpoints.push(Setpoint {
-                tag,
-                limit,
-                value: row.get("value").and_then(number).unwrap_or(0.0),
-                hysteresis: row.get("hysteresis").and_then(number).unwrap_or(0.0),
-                delay_s: row.get("delay_s").and_then(number).unwrap_or(0.0),
-                trip: row.get("trip").and_then(Value::as_bool).unwrap_or(false),
-            });
+            }
         }
         let made = list
             .report()
@@ -1080,6 +1070,74 @@ Create the board with the board wizard of the Building kit.",
         }
         self.wb.addons.sizing_title = Some("Junction box schedule");
         self.wb.addons.sizing_report = Some(format!("{report}\nCSV for a spreadsheet:\n{csv}"));
+    }
+
+    /// The PLC kit's loop check sheets. With a project open they are added to it as pages.
+    fn run_plc_loop_checks(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_examples::analog::{
+            AnalogCard, SetpointRange, Signal, check_sheets, sheet_pages, sheets_report,
+        };
+        let number = |v: &Value| {
+            v.as_f64()
+                .or_else(|| v.as_str().and_then(|s| s.trim().parse().ok()))
+        };
+        let text = |row: &Value, k: &str| {
+            row.get(k)
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .trim()
+                .to_owned()
+        };
+        let mut ranges = Vec::new();
+        for row in get("ranges").as_array().into_iter().flatten() {
+            let tag = text(row, "tag");
+            let signal = match text(row, "signal").to_ascii_lowercase().as_str() {
+                "" | "ma" => Signal::Current,
+                "v" => Signal::Voltage,
+                other => {
+                    let why = format!(
+                        "The sheets cannot be made: {tag} has the signal {other:?}, which is not ma or v"
+                    );
+                    self.message(Level::Error, why);
+                    return;
+                }
+            };
+            ranges.push(SetpointRange {
+                tag,
+                low: row.get("low").and_then(number).unwrap_or(0.0),
+                high: row.get("high").and_then(number).unwrap_or(100.0),
+                unit: text(row, "unit"),
+                signal,
+                accuracy_pct: None,
+            });
+        }
+        let card = get("card")
+            .as_str()
+            .and_then(AnalogCard::from_word)
+            .unwrap_or(AnalogCard::Generic);
+        let made = setpoints_of(&get("setpoints"))
+            .and_then(|s| check_sheets(&ranges, &s, card).map_err(|e| e.to_string()));
+        let sheets = match made {
+            Ok(s) => s,
+            Err(why) => {
+                self.message(Level::Error, format!("The sheets cannot be made: {why}"));
+                return;
+            }
+        };
+        let report = sheets_report(&sheets);
+        if self.backend.document().is_some() {
+            let (kept, pages) = (report.clone(), sheet_pages(&sheets));
+            self.edit_project("Loop check sheets", |tx| {
+                list_pages(tx, "plc.loopcheck", "Loop check sheet", &pages)?;
+                novo_checks::standards::set_info_property(
+                    tx,
+                    "plc.loopcheck.report",
+                    Some(kept.into()),
+                )
+            });
+        }
+        self.wb.addons.sizing_title = Some("Loop check sheets");
+        self.wb.addons.sizing_report = Some(report);
     }
 
     fn run_plc_iolink_ports(&mut self, get: &dyn Fn(&str) -> Value) {
@@ -2099,4 +2157,32 @@ fn list_pages(
         }
     }
     Ok(())
+}
+
+/// The setpoints typed in a wizard table.
+fn setpoints_of(rows: &Value) -> Result<Vec<novo_examples::analog::Setpoint>, String> {
+    use novo_examples::analog::{Limit, Setpoint};
+    let number = |v: &Value| {
+        v.as_f64()
+            .or_else(|| v.as_str().and_then(|s| s.trim().parse().ok()))
+    };
+    rows.as_array()
+        .into_iter()
+        .flatten()
+        .map(|row| {
+            let text = |k: &str| row.get(k).and_then(Value::as_str).unwrap_or("").trim();
+            let figure = |k: &str| row.get(k).and_then(number).unwrap_or(0.0);
+            let tag = text("tag").to_owned();
+            let limit = Limit::from_word(text("limit"))
+                .ok_or_else(|| format!("{tag} has a limit that is not LL, L, H or HH"))?;
+            Ok(Setpoint {
+                tag,
+                limit,
+                value: figure("value"),
+                hysteresis: figure("hysteresis"),
+                delay_s: figure("delay_s"),
+                trip: row.get("trip").and_then(Value::as_bool).unwrap_or(false),
+            })
+        })
+        .collect()
 }

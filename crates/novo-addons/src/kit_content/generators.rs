@@ -2283,6 +2283,47 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         ],
     },
     GeneratorSpec {
+        id: "generate.plc_loop_checks",
+        makes: "A loop check sheet per instrument for commissioning: signals to apply, readings to expect, setpoint and wire break tests, added as pages to the open project",
+        opens_project: false,
+        into_site: false,
+        params: &[
+            ParamSpec {
+                name: "card",
+                kind: ParamKind::Choice {
+                    values: &["generic", "siemens_ai8_hf", "siemens_ai8_rtd_tc"],
+                    default: "generic",
+                },
+            },
+            ParamSpec {
+                name: "ranges",
+                kind: ParamKind::Rows {
+                    columns: &[
+                        ("tag", ColumnKind::Text),
+                        ("low", ColumnKind::Number),
+                        ("high", ColumnKind::Number),
+                        ("unit", ColumnKind::Text),
+                        ("signal", ColumnKind::Text),
+                    ],
+                    max_rows: 64,
+                },
+            },
+            ParamSpec {
+                name: "setpoints",
+                kind: ParamKind::Rows {
+                    columns: &[
+                        ("tag", ColumnKind::Text),
+                        ("limit", ColumnKind::Text),
+                        ("value", ColumnKind::Number),
+                        ("delay_s", ColumnKind::Number),
+                        ("trip", ColumnKind::Bool),
+                    ],
+                    max_rows: 256,
+                },
+            },
+        ],
+    },
+    GeneratorSpec {
         id: "generate.plc_barrier_loop",
         makes: "A check of a 2-wire transmitter behind a zener barrier: voltage left and the entity figures you enter (a calculation aid, no new project)",
         opens_project: false,
