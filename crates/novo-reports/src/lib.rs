@@ -101,6 +101,7 @@ mod labels;
 mod layout_options;
 mod lengths;
 pub mod lineup_docs;
+mod mounting;
 pub mod pump_docs;
 pub mod snapshot;
 mod spare;
@@ -159,6 +160,7 @@ pub use label_sheet::{
 };
 pub use labels::{LABEL_LINES, LabelLayout, Labels, labels_csv};
 pub use layout_options::{LayoutOption, apply_layout_option, layout_options};
+pub use mounting::{MountingHardware, fixing_screws};
 pub use order::{function_of, location_of, location_text, tag_cmp};
 pub use page::{
     Line, Margins, PageLayout, PageSetup, ReportPage, RowBox, TextBox, layout_page, paginate,
@@ -215,6 +217,7 @@ pub fn standard_reports() -> Vec<Box<dyn Report>> {
         Box::new(BusbarSupports),
         Box::new(DoorWiring),
         Box::new(StockBars),
+        Box::new(MountingHardware),
         Box::new(FrontMatter),
         Box::new(query::SavedQueries),
     ]

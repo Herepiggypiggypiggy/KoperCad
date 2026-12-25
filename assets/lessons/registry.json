@@ -266,6 +266,7 @@
     "report.door_wiring",
     "report.io",
     "report.labels",
+    "report.mounting_hardware",
     "report.plugs",
     "report.queries",
     "report.singleline",
