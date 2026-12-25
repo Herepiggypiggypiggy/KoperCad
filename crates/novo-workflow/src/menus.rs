@@ -286,6 +286,10 @@ const PALETTE_ONLY: &[(&str, &str)] = &[
     ),
     ("tool.repeat", "the key that repeats the last tool"),
     (
+        "draw.text_circuit",
+        "typed in the command field (circuit from text), then type the circuit into its window",
+    ),
+    (
         "wire.list",
         "typed in the command field (connection list), then paste the lines into its window",
     ),

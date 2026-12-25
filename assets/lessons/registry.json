@@ -48,6 +48,7 @@
     "draw.shape",
     "draw.table",
     "draw.text",
+    "draw.text_circuit",
     "draw.text_settings",
     "draw.tidy",
     "draw.tidy_page",

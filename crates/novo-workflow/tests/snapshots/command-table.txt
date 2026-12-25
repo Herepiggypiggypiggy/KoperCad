@@ -129,6 +129,7 @@ CommandInfo { id: "proposal.next", label: "Next proposal", group: "Draw", keywor
 CommandInfo { id: "wire.terminals", label: "Terminals in wires...", group: "Draw", keywords: ["terminal row", "insert terminals", "terminals in selection"], verbs: ["terminals in wires"], arguments: [], needs: Selection }
 CommandInfo { id: "wire.supply", label: "Supply at each device...", group: "Draw", keywords: ["power symbol at each", "0 V at each", "earth each device", "feed each"], verbs: ["supply at each"], arguments: [], needs: Selection }
 CommandInfo { id: "wire.row", label: "Connect in a row...", group: "Draw", keywords: ["daisy chain", "loop through", "common wire", "connect all", "bridge devices"], verbs: ["connect in a row"], arguments: [], needs: Selection }
+CommandInfo { id: "draw.text_circuit", label: "Circuit from text...", group: "Draw", keywords: ["type a circuit", "write a rung", "one line circuit"], verbs: ["circuit from text"], arguments: [], needs: Page }
 CommandInfo { id: "wire.list", label: "Connections from a pasted list...", group: "Draw", keywords: ["connect from list", "wire list in", "netlist", "wires from excel"], verbs: ["connection list"], arguments: [], needs: Page }
 CommandInfo { id: "place.list", label: "Place devices from a pasted list...", group: "Draw", keywords: ["paste list", "parts list", "bill of materials in", "from excel", "place many", "bulk place"], verbs: ["place list", "paste list"], arguments: [], needs: Page }
 CommandInfo { id: "draw.tidy", label: "Tidy routes", group: "Draw", keywords: ["reroute"], verbs: ["tidy"], arguments: [], needs: Selection }
@@ -682,6 +683,7 @@ Aliases { command: "edit.move_to_page", verbs: ["naar pagina verplaatsen"], word
 Aliases { command: "wire.terminals", verbs: ["klemmen in draden"], words: ["rij klemmen", "klemmen tussenvoegen"] }
 Aliases { command: "wire.supply", verbs: ["voeding per apparaat"], words: ["0 V per spoel", "aarde per apparaat"] }
 Aliases { command: "wire.row", verbs: ["verbind op rij"], words: ["doorlussen", "alles verbinden", "gemeenschappelijke draad"] }
+Aliases { command: "draw.text_circuit", verbs: ["schakeling uit tekst"], words: ["schakeling typen", "stroomkring uit tekst"] }
 Aliases { command: "wire.list", verbs: ["verbindingen uit lijst"], words: ["verbindingslijst", "draden uit excel"] }
 Aliases { command: "place.list", verbs: ["plaats lijst"], words: ["onderdelenlijst plakken", "uit excel plaatsen"] }
 Aliases { command: "edit.undo", verbs: [], words: ["ongedaan maken", "terugdraaien"] }
