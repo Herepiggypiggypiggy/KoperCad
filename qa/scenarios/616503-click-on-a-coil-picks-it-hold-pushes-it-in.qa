@@ -1,0 +1,26 @@
+@title Live view: a click on a contactor's coil only picks it; holding pushes it in and it springs back
+@area Live
+@sizes 1366x768 1920x1080
+# Walk row B7-13: one plain click on the coil pulled -K1 in for good, whatever its circuit, and only
+# Live Reset dropped it.
+open_starter_example
+wait 20
+key shift+l
+wait 20
+try click_text "Go to page 2 Control circuit"
+wait 20
+click_badge -K1 coil
+wait 20
+expect_scene_not "live coil on =A1+CAB-K1"
+expect_not "pushed in by hand"
+shot clicked
+hold_badge -K1 coil
+wait 60
+expect "-K1 is pushed in by hand"
+expect_scene "live coil on =A1+CAB-K1"
+shot held
+release
+wait 20
+expect_not "pushed in by hand"
+shot released
+check_layout
