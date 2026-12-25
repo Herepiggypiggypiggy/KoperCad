@@ -381,7 +381,9 @@ impl NovoApp {
         crate::app::panel::dialog(ctx, "PLC program", [600.0, 700.0])
             .open(crate::app::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
-                ui.horizontal(|ui| {
+                // Wraps: with the PLCopen, Sequence and Training plants buttons the row is wider than
+                // the docked window at 1366 px, and the last buttons would be cut off.
+                ui.horizontal_wrapped(|ui| {
                     if ui.button("Open…").clicked() {
                         action = Some(PlcAction::Open);
                     }
