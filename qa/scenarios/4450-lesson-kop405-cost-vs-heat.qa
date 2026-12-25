@@ -56,7 +56,7 @@ check_layout
 try click_text "Next"
 wait 12
 note step 6 smallest
-expect "The smallest box that holds it"
+expect "The box it recommends, and the small one"
 shot 06-smallest-card
 wait 12
 shot 06-smallest-after
