@@ -753,6 +753,22 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
     ),
     verb(
         cmd(
+            "page.table",
+            "Page table",
+            "Project",
+            &[
+                "renumber pages",
+                "page titles",
+                "all pages",
+                "paper size",
+                "page numbers",
+            ],
+            Needs::Project,
+        ),
+        &["page table"],
+    ),
+    verb(
+        cmd(
             "page.templates",
             "Page templates",
             "Project",

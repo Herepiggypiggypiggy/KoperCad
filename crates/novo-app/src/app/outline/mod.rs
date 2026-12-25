@@ -1849,6 +1849,7 @@ impl NovoApp {
                 self.ol.reveal = Some(Reveal::Cabinet(levels));
             }
             Act::Properties(key) => self.open_props(key),
+            Act::PageTable => self.wb.queued.push("page.table"),
             Act::PageTemplates(page) => {
                 self.show_page(page);
                 self.wb.queued.push("page.templates");

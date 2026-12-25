@@ -266,6 +266,7 @@ pub(in crate::app) const APP_COMMANDS: &[&str] = &[
     "file.import_dxf_background",
     "file.import_pages",
     "page.templates",
+    "page.table",
     "view.background",
     "view.background_place",
     "ai.assistant",

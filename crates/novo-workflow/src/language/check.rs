@@ -80,6 +80,11 @@ pub(super) const ENTRIES: &[Aliases] = &[
         &["pagina's uit ander project", "projecten samenvoegen"],
     ),
     nl(
+        "page.table",
+        &["paginatabel"],
+        &["pagina's nummeren", "paginatitels", "papierformaat"],
+    ),
+    nl(
         "page.templates",
         &["paginasjablonen"],
         &["standaardpagina", "pagina hergebruiken", "sjabloon"],
