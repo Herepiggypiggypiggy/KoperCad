@@ -489,6 +489,13 @@ fn the_water_bottling_example_loads_without_errors_and_generates() {
 
 /// The core stand-ins and every kit module the examples use, read from the repository.
 fn example_palette() -> Vec<Entry> {
+    let mut entries = palette(None).0;
+    entries.extend(kit_descriptors().iter().map(entry_of));
+    entries
+}
+
+/// The modules of the kits the examples use, read from the add-on sources.
+fn kit_descriptors() -> Vec<novo_site::interface::ModuleDescriptor> {
     use novo_site::interface::ModuleDescriptor;
     macro_rules! kit {
         ($kit:literal, $id:literal) => {
@@ -501,8 +508,7 @@ fn example_palette() -> Vec<Entry> {
             ))
         };
     }
-    let mut entries = palette(None).0;
-    for text in [
+    [
         kit!("process-pumping", "tank.process"),
         kit!("process-pumping", "pump-station.duplex"),
         kit!("process-pumping", "pump-station.booster"),
@@ -517,10 +523,10 @@ fn example_palette() -> Vec<Entry> {
         kit!("conveyor-kit", "packaging.case-packer"),
         kit!("conveyor-kit", "packaging.palletiser"),
         kit!("mcc-kit", "mcc-lineup"),
-    ] {
-        entries.push(entry_of(&ModuleDescriptor::from_toml(text).unwrap()));
-    }
-    entries
+    ]
+    .into_iter()
+    .map(|text| ModuleDescriptor::from_toml(text).unwrap())
+    .collect()
 }
 
 type Load = fn(&mut Site, &[Entry]) -> Result<(), String>;
@@ -955,4 +961,26 @@ fn an_emergency_stop_on_the_site_gives_the_switchboard_a_safety_section() {
         doc.project().devices().count()
     };
     assert!(count(&safe) > count(&plain));
+}
+
+#[test]
+fn no_shipped_example_asks_a_feeder_for_more_than_it_gives() {
+    let entries = example_palette();
+    let ratings = novo_site::report::ratings_of(
+        novo_site::standin::catalog::core_descriptors()
+            .into_iter()
+            .chain(kit_descriptors()),
+    );
+    for (name, load) in EXAMPLES {
+        let mut site = Site::new("t");
+        load(&mut site, &entries).unwrap();
+        let balance = novo_site::report::load::load_balance(&site, &ratings);
+        let over: Vec<&str> = balance
+            .notes
+            .iter()
+            .filter(|n| n.message.contains("asked for") || n.message.contains("supply rated"))
+            .map(|n| n.message.as_str())
+            .collect();
+        assert!(over.is_empty(), "{name}: {over:?}");
+    }
 }
