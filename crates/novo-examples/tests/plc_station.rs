@@ -259,3 +259,41 @@ fn every_bus_hop_names_both_ends_and_the_signal_lamps_are_on_the_door() {
         );
     }
 }
+
+#[test]
+fn sensors_and_valves_are_in_the_field_on_their_own_cables() {
+    let st = PlcStation {
+        groups: vec![
+            group("Gate", SignalKind::DiNo, 2),
+            group("Valve", SignalKind::DqValve, 1),
+            group("Level", SignalKind::AiTransmitter, 1),
+            group("Run lamp", SignalKind::DqLamp, 1),
+        ],
+        ..PlcStation::default()
+    };
+    let spec = st.build_spec().unwrap();
+    assert_eq!(validate(&spec), vec![]);
+    let mut doc = Document::default();
+    novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+    let project = doc.project();
+    let field: Vec<String> = project
+        .devices()
+        .map(|d| d.tag.to_string())
+        .filter(|t| t.contains("+FLD"))
+        .collect();
+    assert_eq!(field.len(), 4, "{field:?}");
+    let cables: Vec<_> = novo_cables::screen::overview(project)
+        .into_iter()
+        .filter(|c| c.tag.contains("-W3"))
+        .collect();
+    assert_eq!(cables.len(), 4);
+    for c in &cables {
+        assert_eq!(c.used, 2, "{}", c.tag);
+        assert_eq!(
+            (c.from.as_str(), c.to.as_str()),
+            ("+CAB", "+FLD"),
+            "{}",
+            c.tag
+        );
+    }
+}
