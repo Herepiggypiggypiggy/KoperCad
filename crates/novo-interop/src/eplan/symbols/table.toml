@@ -267,6 +267,10 @@ names = ["soft starter", "softstarter", "soft start", "zachtanloop", "sanftanlau
 
 # ---------------------------------------------------------------- earth
 [[entry]]
+symbol = "drives/analog_input"
+letters = ["U", "T"]
+names = ["drive analog input", "vfd analog input", "analoge ingang regelaar", "analogeingang umrichter"]
+[[entry]]
 symbol = "earth/earth"
 letters = []
 names = ["earth", "ground", "earth connection", "aarde", "aardverbinding", "erde", "erdung"]
