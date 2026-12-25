@@ -1,0 +1,26 @@
+@title At 1920: crane workspace: a preset fills the form so a new user can create at once, with the estimates named
+@area Add-ons
+@sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# Without a preset Create is disabled until three motor currents are typed. A preset fills them with
+# planning values, marks them as estimates, and Create asks the person to confirm. Fails on main (no presets).
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
+key ctrl+k
+wait 6
+text Crane project
+wait 8
+key Enter
+wait 16
+expect "Start from a preset"
+expect "enter a value"
+shot presets-offered
+click_text "Single girder, about 5 t"
+wait 30
+expect "chosen"
+expect "To confirm (estimated)"
+expect_not "enter a value"
+expect "I have looked at"
+shot preset-chosen
+check_layout

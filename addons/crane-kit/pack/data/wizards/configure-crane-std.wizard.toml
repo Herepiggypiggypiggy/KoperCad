@@ -1876,3 +1876,46 @@ any = [
 [[derive]]
 param = "doc.layout_any"
 any = [[{ field = "doc_cabinet_layout", equals = true }], [{ field = "doc_install_overview", equals = true }]]
+
+[[preset]]
+id = "light_1t"
+title = "Light crane, about 1 t"
+help = "One bridge motor, small hoist. Two-speed contactor drives. Motor currents are planning estimates."
+estimates = ["motors_bridge_current_fast_a", "motors_bridge_current_slow_a", "motors_crab_current_fast_a", "motors_crab_current_slow_a", "motors_hoist_current_fast_a", "motors_hoist_current_slow_a"]
+[preset.values]
+motors_bridge_current_fast_a = 1.4
+motors_bridge_current_slow_a = 1.0
+motors_crab_current_fast_a = 1.1
+motors_crab_current_slow_a = 0.8
+motors_hoist_current_fast_a = 4.6
+motors_hoist_current_slow_a = 2.6
+motors_bridge_count = 1
+
+[[preset]]
+id = "single_girder_5t"
+title = "Single girder, about 5 t"
+help = "Two bridge motors. Two-speed contactor drives. Motor currents are planning estimates."
+estimates = ["motors_bridge_current_fast_a", "motors_bridge_current_slow_a", "motors_crab_current_fast_a", "motors_crab_current_slow_a", "motors_hoist_current_fast_a", "motors_hoist_current_slow_a"]
+[preset.values]
+motors_bridge_current_fast_a = 2.4
+motors_bridge_current_slow_a = 1.6
+motors_crab_current_fast_a = 1.8
+motors_crab_current_slow_a = 1.2
+motors_hoist_current_fast_a = 13.0
+motors_hoist_current_slow_a = 6.5
+motors_bridge_count = 2
+
+[[preset]]
+id = "double_girder_10t"
+title = "Double girder, about 10 t"
+help = "Two bridge motors, two crab motors. Two-speed contactor drives. Motor currents are planning estimates."
+estimates = ["motors_bridge_current_fast_a", "motors_bridge_current_slow_a", "motors_crab_current_fast_a", "motors_crab_current_slow_a", "motors_hoist_current_fast_a", "motors_hoist_current_slow_a"]
+[preset.values]
+motors_bridge_current_fast_a = 4.2
+motors_bridge_current_slow_a = 2.6
+motors_crab_current_fast_a = 2.6
+motors_crab_current_slow_a = 1.7
+motors_hoist_current_fast_a = 25.0
+motors_hoist_current_slow_a = 12.0
+motors_bridge_count = 2
+motors_crab_count = 2

@@ -262,7 +262,7 @@ fn body(
                     .count()
         }
         Err(_) => 0,
-    };
+    } + window.estimated().len();
     let mut create = false;
     let mut accept = accepted;
     // Create row, then the problems strip above it.
@@ -414,6 +414,10 @@ fn group_fields(
     for note in window.notes.clone() {
         ui.label(egui::RichText::new(note).small().color(pal.text_tertiary));
     }
+    if page_is_first(page) && !window.wizard.presets.is_empty() {
+        presets(ui, window);
+    }
+    let estimated = window.estimated();
     let before = window.answers.clone();
     let mut section = String::new();
     let mut first = true;
@@ -433,6 +437,13 @@ fn group_fields(
                     .color(pal.text_tertiary),
             );
         }
+        if estimated.iter().any(|(id, _)| id == &f.id) {
+            ui.label(
+                egui::RichText::new("Estimated planning value. Type the nameplate value.")
+                    .small()
+                    .color(pal.warning),
+            );
+        }
         for p in problems.iter().filter(|p| p.field == f.id) {
             ui.label(egui::RichText::new(&p.why).small().color(pal.error));
         }
@@ -444,6 +455,38 @@ fn group_fields(
             .map(|(k, _)| k.clone())
             .collect();
         window.after_edit(edited.first().map_or("", String::as_str));
+    }
+}
+
+/// Whether the group on screen is the first one, where the presets are offered.
+fn page_is_first(page: &novo_addons::kit_content::flow::Page) -> bool {
+    page.fields.first() == Some(&0)
+}
+
+/// The ready answer sets: one press fills the form, ready to create.
+fn presets(ui: &mut egui::Ui, window: &mut WizardWindow) {
+    let pal = crate::theme::ui_palette();
+    super::super::dialog_ui::section(ui, "Start from a preset", true);
+    let mut pick = None;
+    for (i, p) in window.wizard.presets.iter().enumerate() {
+        ui.horizontal(|ui| {
+            if widgets::ghost_button(ui, &p.title).clicked() {
+                pick = Some(i);
+            }
+            if window.preset == Some(i) {
+                ui.label(egui::RichText::new("chosen").small().color(pal.success));
+            }
+        });
+        if !p.help.is_empty() {
+            ui.label(
+                egui::RichText::new(&p.help)
+                    .small()
+                    .color(pal.text_tertiary),
+            );
+        }
+    }
+    if let Some(i) = pick {
+        window.apply_preset(i);
     }
 }
 
@@ -773,6 +816,7 @@ fn problems_strip(
     ui.add_space(4.0);
     let mut jump = None;
     ui.horizontal_wrapped(|ui| {
+        let estimated = window.estimated();
         if problems.is_empty() && to_check == 0 && preview.is_ok() {
             ui.label(egui::RichText::new("No problems").color(pal.success));
             return;
@@ -808,6 +852,18 @@ fn problems_strip(
         if said.len() > 4 {
             ui.label(format!("and {} more", said.len() - 4));
         }
+        if !estimated.is_empty() {
+            let names: Vec<&str> = estimated.iter().map(|(_, l)| l.as_str()).collect();
+            if ui
+                .link(
+                    egui::RichText::new(format!("To confirm (estimated): {}", names.join(", ")))
+                        .color(pal.warning),
+                )
+                .clicked()
+            {
+                jump = Some(estimated[0].0.clone());
+            }
+        }
         if let (Err(why), true) = (preview, problems.is_empty()) {
             ui.label(egui::RichText::new(why).color(pal.error));
         }
@@ -815,7 +871,7 @@ fn problems_strip(
             for t in p.problems.iter().take(3) {
                 ui.label(egui::RichText::new(t).color(pal.warning));
             }
-            let flagged = to_check.saturating_sub(p.problems.len());
+            let flagged = to_check.saturating_sub(p.problems.len() + estimated.len());
             if flagged > 0 {
                 ui.label(
                     egui::RichText::new(format!(

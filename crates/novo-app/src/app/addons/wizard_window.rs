@@ -25,6 +25,8 @@ pub(in crate::app) struct WizardWindow {
     pub(super) wizard: Wizard,
     pub(super) answers: Answers,
     pub(super) flow: Flow,
+    /// The preset the answers were last started from, by its place in the wizard.
+    pub(super) preset: Option<usize>,
     /// Set after a press of Next or Create that found problems: the page names them.
     pub(super) tried: bool,
     /// What the form changed by itself after the last edit (a choice that no longer fits).
@@ -59,6 +61,7 @@ impl WizardWindow {
             answers: wizard.defaults(GENERATORS),
             wizard,
             flow: Flow::new(),
+            preset: None,
             tried: false,
             notes: Vec::new(),
             parts,
@@ -172,6 +175,49 @@ impl WizardWindow {
             .filter_map(|id| self.wizard.fields.iter().find(|f| &f.id == id))
             .map(|f| format!("{} was changed because an earlier answer changed", f.label))
             .collect();
+    }
+
+    /// Starts the form again from a preset: the defaults with the preset's answers over them.
+    /// The project name the person typed is kept.
+    pub(super) fn apply_preset(&mut self, index: usize) {
+        let Some(preset) = self.wizard.presets.get(index).cloned() else {
+            return;
+        };
+        let mut answers = self.wizard.defaults(GENERATORS);
+        for (id, v) in &self.answers {
+            if id.contains("name") {
+                answers.insert(id.clone(), v.clone());
+            }
+        }
+        answers.extend(preset.values.clone());
+        self.answers = answers;
+        self.preset = Some(index);
+        self.after_edit("");
+    }
+
+    /// The fields that still hold the preset's planning value, as (id, label).
+    pub(super) fn estimated(&self) -> Vec<(String, String)> {
+        let Some(preset) = self.preset.and_then(|i| self.wizard.presets.get(i)) else {
+            return Vec::new();
+        };
+        self.wizard
+            .fields
+            .iter()
+            .enumerate()
+            .filter(|(i, f)| {
+                preset.estimates.contains(&f.id)
+                    && self.wizard.is_visible(*i, &self.answers)
+                    && self.answers.get(&f.id) == preset.values.get(&f.id)
+            })
+            .map(|(_, f)| {
+                let label = if f.section.is_empty() {
+                    f.label.clone()
+                } else {
+                    format!("{}: {}", f.section, f.label)
+                };
+                (f.id.clone(), label)
+            })
+            .collect()
     }
 
     pub(super) fn next(&mut self) {
