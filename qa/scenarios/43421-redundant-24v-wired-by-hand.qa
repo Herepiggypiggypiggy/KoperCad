@@ -63,25 +63,25 @@ shot 04-place-module-after
 check_layout
 note step 5 unhook by hand
 expect "Take -G1 off the rail"
-click_sheet 120 144
+click_sheet 120 156
 wait 6
 key Delete
 wait 8
-click_sheet 128 144
+click_sheet 128 156
 wait 6
 key Delete
 wait 40
 note step 6 wire-module by hand
 expect "Put the module between the supplies and the rail"
-drag_sheet 112 146 136 168 10
+drag_sheet 112 158 136 180 10
 wait 6
 shot 06-arrows-boxed
-drag_sheet 120 153 136 209 12
+drag_sheet 120 165 136 201 12
 wait 8
 shot 06-arrows-moved
-drag_sheet 160 180 136 204 12
+drag_sheet 160 180 136 196 12
 wait 8
-drag_sheet 168 180 144 204 12
+drag_sheet 168 180 144 196 12
 wait 8
 drag_pin -G1:L+ -T2:+IN1 12
 wait 8
