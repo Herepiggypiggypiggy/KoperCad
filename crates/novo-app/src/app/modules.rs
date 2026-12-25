@@ -210,6 +210,7 @@ mod census_safety_tests;
 #[cfg(test)]
 mod checks_background_tests;
 mod chrome;
+mod connect_list;
 mod construct;
 #[cfg(test)]
 mod context_menu_tests;

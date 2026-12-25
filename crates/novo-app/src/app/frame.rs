@@ -466,6 +466,7 @@ impl NovoApp {
         self.options_window(&ctx);
         self.generate_window(&ctx);
         self.place_list_window(&ctx);
+        self.connect_list_window(&ctx);
         self.issue_revision_dialog(&ctx);
         self.restore_ask_dialog(&ctx);
         self.handover_ask_dialog(&ctx);

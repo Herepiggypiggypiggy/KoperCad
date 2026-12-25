@@ -287,6 +287,10 @@ const PALETTE_ONLY: &[(&str, &str)] = &[
     ),
     ("tool.repeat", "the key that repeats the last tool"),
     (
+        "wire.list",
+        "typed in the command field (connection list), then paste the lines into its window",
+    ),
+    (
         "place.list",
         "typed in the command field (place list), then paste the lines into its window",
     ),
