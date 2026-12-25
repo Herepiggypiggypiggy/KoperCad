@@ -83,7 +83,7 @@ fn core_end(project: &Project, end: Endpoint) -> Option<CoreEnd> {
         location: ends::location(project, end)
             .map(|l| ends::location_text(&l))
             .unwrap_or_default(),
-        target: ends::designation(project, end)?,
+        target: ends::target(project, end)?,
     })
 }
 
