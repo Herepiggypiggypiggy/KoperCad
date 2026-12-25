@@ -489,6 +489,7 @@ impl NovoApp {
             "sim.cooling" => self.toggle_cooling_loop(),
             "sim.pump_curves" => self.toggle_pump_curves(),
             "sim.alarms" => self.toggle_alarms(),
+            "sim.station_tests" => self.toggle_station_tests(),
             "sim.air_unit" => self.toggle_air_unit(),
             "sim.filter_plant" => self.toggle_filter_plant(),
             "export.reports" => {

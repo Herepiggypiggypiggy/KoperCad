@@ -76,7 +76,7 @@ not a measurement.",
 Process and pumping kit: it brings its vessel and set points along.",
         what: "water",
         runs: "Water runs",
-        ten: None,
+        ten: Some("booster.time"),
         size: [440.0, 580.0],
     };
 
@@ -127,7 +127,7 @@ Process and pumping kit: it brings its vessel and set points along.",
         picture(ui, self);
     }
 
-    fn controls(&mut self, ui: &mut egui::Ui, _marks: &mut Marks) {
+    fn controls(&mut self, ui: &mut egui::Ui, marks: &mut Marks) {
         let most = most_demand(self);
         ui.horizontal_wrapped(|ui| {
             ui.label("Water used");
@@ -140,12 +140,14 @@ Process and pumping kit: it brings its vessel and set points along.",
             );
         });
         ui.horizontal_wrapped(|ui| {
-            ui.checkbox(&mut self.set.inlet_water, "Water at the inlet");
+            let inlet = ui.checkbox(&mut self.set.inlet_water, "Water at the inlet");
+            marks.push(("booster.inlet", inlet, "Water at the inlet"));
             let mut air = !self.set.air_lost;
-            ui.checkbox(&mut air, "Air in the vessel").on_hover_text(
+            let vessel = ui.checkbox(&mut air, "Air in the vessel").on_hover_text(
                 "Without its air the vessel gives no water: the pumps start and stop all the time",
             );
             self.set.air_lost = !air;
+            marks.push(("booster.air", vessel, "Air in the vessel"));
         });
     }
 
@@ -304,6 +306,16 @@ fn picture(ui: &mut egui::Ui, b: &Bound) {
             },
         );
     }
+    if let Some(bar) = spec.setpoint_bar {
+        p.hline(plot.x_range(), y(bar), egui::Stroke::new(1.0, pal.info));
+        p.text(
+            egui::pos2(plot.right(), y(bar) - 1.0),
+            egui::Align2::RIGHT_BOTTOM,
+            format!("drives {bar:.1}"),
+            font.clone(),
+            pal.info,
+        );
+    }
     p.add(b.trend.line((set.time_s, set.pressure_bar), plot, y));
     p.text(
         egui::pos2(area.right(), rect.bottom() - 1.0),
@@ -323,6 +335,18 @@ fn picture(ui: &mut egui::Ui, b: &Bound) {
 fn results(ui: &mut egui::Ui, b: &Bound) {
     let pal = crate::theme::ui_palette();
     let set = &b.set;
+    if let Some(bar) = set.spec.setpoint_bar {
+        ui.label(if !b.pumps.iter().any(|p| p.is_fed()) {
+            format!("The drives hold {bar:.1} bar when a pump runs")
+        } else if set.filling {
+            "Hardly any water is used: the drives fill the vessel and stop".into()
+        } else {
+            format!(
+                "The drives hold {bar:.1} bar at {:.0} % speed",
+                set.drive_speed * 100.0
+            )
+        });
+    }
     ui.label(format!(
         "Used {:.1} m³/h · pumped {:.1} m³/h · after {} min",
         set.taken_m3h,

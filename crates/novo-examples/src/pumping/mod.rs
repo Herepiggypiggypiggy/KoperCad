@@ -25,6 +25,7 @@ pub mod library;
 pub mod pit;
 pub mod pump_run;
 pub mod pump_set;
+pub mod site_test;
 pub mod sizing;
 pub mod treatment;
 pub mod water;

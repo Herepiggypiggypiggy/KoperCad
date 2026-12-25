@@ -1,0 +1,51 @@
+@title Constant pressure booster set: the drives follow the pressure transmitter (1920)
+@area Live
+@sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# Simulate > Site > Booster set on a set with frequency converters: the speed is shown as it is
+# regulated.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/process-pumping-0.2.0.kcaddon
+click_text File #1
+wait 6
+click_text "Templates and examples..."
+wait 12
+click_text "Booster set on drives, constant pressure (example)"
+wait 30
+expect "Incoming supply"
+key shift+l
+wait 30
+expect "Came with this project"
+click_text "Allow"
+wait 20
+key PageDown
+wait 10
+key PageDown
+wait 10
+key PageDown
+wait 10
+key PageDown
+wait 10
+key PageDown
+wait 10
+key f
+wait 10
+click_badge -S112
+wait 10
+click_badge -S122
+wait 10
+click_text Simulate #1
+wait 6
+click_text "Site"
+wait 6
+click_text "Booster set: pressure"
+wait 20
+shot a-start
+check_layout
+click_text "10×"
+wait 200
+expect "The drives hold 3.6 bar"
+expect_not "The pressure is too low"
+shot b-regulated
+check_layout

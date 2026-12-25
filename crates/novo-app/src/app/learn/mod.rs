@@ -114,6 +114,9 @@ pub(crate) const ANCHORS: &[&str] = &[
     "bench.tab.kitting",
     "bench.tab.labels",
     "bench.window",
+    "booster.air",
+    "booster.inlet",
+    "booster.time",
     "build.done",
     "build.problem",
     "build.raise",
@@ -193,6 +196,8 @@ pub(crate) const ANCHORS: &[&str] = &[
     "commissioning.test_record",
     "commissioning.who",
     "commissioning.who_name",
+    "cooling.fan",
+    "cooling.time",
     "defects.device",
     "defects.guess",
     "defects.inject",
@@ -328,7 +333,9 @@ pub(crate) const ANCHORS: &[&str] = &[
     "protection.tab.selectivity",
     "pump_curves.add",
     "pump_curves.library",
+    "pump_curves.library_open",
     "pump_curves.use",
+    "pump_pit.time",
     "renumber.devices_apply",
     "renumber.devices_window",
     "review.add",
@@ -423,6 +430,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "standards.save_pdf",
     "standards.ul508a",
     "start.learn",
+    "station_tests.run",
     "switcher.cabinet",
     "switcher.commissioning",
     "switcher.learn",
@@ -2156,6 +2164,7 @@ impl NovoApp {
         sim.booster_set = Default::default();
         sim.cooling_loop = Default::default();
         sim.pump_curves = Default::default();
+        sim.station_tests = Default::default();
         sim.air_unit = Default::default();
         sim.filter_plant = Default::default();
         if entry.lesson.page.is_none() && self.workspace() != Workspace::Schematic {

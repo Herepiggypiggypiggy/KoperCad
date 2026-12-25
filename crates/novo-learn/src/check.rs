@@ -52,7 +52,8 @@ pub struct Facts {
     pub live_cogs: BTreeSet<String>,
     /// Pin designations (`-K1:A1`) that carry voltage in the live view.
     pub live_pins: BTreeSet<String>,
-    /// Tags of the devices with a pole closed in the live view.
+    /// Tags of the devices with a pole closed in the live view, and the pins of the closed poles
+    /// (`-S1:13`).
     pub live_closed: BTreeSet<String>,
     /// The learner has answered the open step's prediction question.
     pub predicted: bool,
@@ -507,11 +508,9 @@ impl Check {
                         .any(|have| have == tag || tag_matches_text(have, tag))
                 }
             }
-            Check::PoleClosed(tag) => cx
-                .facts
-                .live_closed
-                .iter()
-                .any(|have| tag_matches_text(have, tag)),
+            Check::PoleClosed(tag) => cx.facts.live_closed.iter().any(|have| {
+                tag_matches_text(have, tag) || same_pin(have, tag) && tag.contains(':')
+            }),
             Check::PotentialKind(p) => potential_kind_holds(cx, p),
             Check::Lit(pin) => cx.facts.live_pins.iter().any(|have| same_pin(have, pin)),
             Check::Potential(p) => potential_holds(cx, p),
@@ -1715,6 +1714,10 @@ mod tests {
         let yes = |text: &str, facts: &Facts| holds(&check(text), &doc, facts, &[]);
         assert!(yes("{ pole_closed = \"-K1\" }", &facts));
         assert!(!yes("{ pole_closed = \"-F1\" }", &facts));
+        // One contact of a device that has more, by its pin.
+        facts.live_closed.insert("=A1+CAB-S1:21".into());
+        assert!(yes("{ pole_closed = \"-S1:21\" }", &facts));
+        assert!(!yes("{ pole_closed = \"-S1:13\" }", &facts));
         // Feed symbols plus pins that define a potential.
         let feeds: usize = doc
             .project()

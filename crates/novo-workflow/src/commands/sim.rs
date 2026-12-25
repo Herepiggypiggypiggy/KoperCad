@@ -250,6 +250,21 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         Needs::Page,
     ),
     cmd(
+        "sim.station_tests",
+        "Station tests",
+        "View",
+        &[
+            "commissioning",
+            "function test",
+            "site acceptance test",
+            "SAT",
+            "test sheet",
+            "dry-run test",
+            "pump station test",
+        ],
+        Needs::Page,
+    ),
+    cmd(
         "sim.filter_plant",
         "Filter plant: backwash",
         "View",

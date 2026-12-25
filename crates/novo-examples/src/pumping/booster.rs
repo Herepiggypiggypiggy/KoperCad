@@ -5,14 +5,17 @@
 //! it between the cut-out and the cut-in pressure. The pumps deliver what their curve gives against
 //! the pressure behind the pipe ([`share`]), and the taps take more at a higher pressure
 //! (they are openings: flow with the square root of the pressure). Each step is solved for the
-//! pressure at its end, so a vessel that lost its air cannot make the step unstable. Not modelled:
+//! pressure at its end, so a vessel that lost its air cannot make the step unstable. Pumps on
+//! frequency drives can hold a set pressure ([`BoosterSpec::setpoint_bar`]): each drive reads the
+//! pressure and turns its pump faster or slower, and when next to no water is used it fills the vessel
+//! and lets the cut-out switch stop it (what drive makers call sleep with boost). Not modelled:
 //! run-up of the motors, water hammer, and the net's own hills and lengths.
 
 use serde::{Deserialize, Serialize};
 
 use super::hydraulics::{Fluid, PumpCurve, System, planning_power_share, shaft_power_kw};
 use super::pump_run::{PumpRun, Unit, share};
-use super::{G, pump_set};
+use super::{G, pump_set, pump_set::MIN_SPEED};
 
 /// The project property that holds a [`BoosterSpec`] as TOML.
 pub const BOOSTER_KEY: &str = "process.booster";
@@ -25,6 +28,14 @@ pub const ATMOSPHERE_BAR: f64 = 1.013;
 pub const SWITCH_DIFFERENTIAL_BAR: f64 = 0.1;
 /// Longest step of the integration, seconds.
 pub const MAX_STEP_S: f64 = 1.0;
+/// The pressure control of a drive: share of full speed per bar, per bar and second, and the fastest
+/// change in a second (planning values for a vessel sized for pumps that start and stop).
+const GAIN: f64 = 0.4;
+const RESET: f64 = 0.03;
+const RAMP: f64 = 0.1;
+/// A pump that gives less than this share of its design flow for this long is not needed.
+const IDLE_SHARE: f64 = 0.1;
+const IDLE_S: f64 = 10.0;
 /// Water that the pipes and a vessel without air still give by their own stretch, as a share of the
 /// vessel (planning).
 const STRETCH: f64 = 0.004;
@@ -64,6 +75,9 @@ pub struct BoosterSpec {
     pub cut_in_bar: f64,
     pub cut_out_bar: f64,
     pub lag_bar: f64,
+    /// The pressure the drives hold; `None` for pumps that only start and stop.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub setpoint_bar: Option<f64>,
     /// Total volume of the membrane vessel and the pressure of its air without water.
     pub vessel_m3: f64,
     pub precharge_bar: f64,
@@ -124,6 +138,12 @@ impl BoosterSpec {
                  air must be below cut-out"
                     .into(),
             );
+        }
+        if spec
+            .setpoint_bar
+            .is_some_and(|bar| !(bar > spec.cut_in_bar && bar < spec.cut_out_bar))
+        {
+            return Err("the drives must hold a pressure between cut-in and cut-out".into());
         }
         if !spec.curve.is_empty() {
             pump_set::fit(&spec.curve)?;
@@ -204,6 +224,13 @@ pub struct Booster {
     /// A switch that hangs: it says its pressure is there or not, whatever the water does.
     pub stuck: [Option<bool>; 4],
     held: [bool; 4],
+    /// Share of full speed the drives give their pumps now.
+    pub drive_speed: f64,
+    /// Bar below the set pressure at the last step.
+    missing_bar: f64,
+    idle_s: f64,
+    /// The drives fill the vessel to stop.
+    pub filling: bool,
 }
 
 impl Booster {
@@ -224,6 +251,10 @@ impl Booster {
             air_lost: false,
             stuck: [None; 4],
             held: [false; 4],
+            drive_speed: MIN_SPEED,
+            missing_bar: 0.0,
+            idle_s: 0.0,
+            filling: false,
             spec,
         };
         b.settle_switches();
@@ -301,8 +332,39 @@ impl Booster {
         }
         let steps = (dt_s / MAX_STEP_S).ceil().max(1.0) as usize;
         for _ in 0..steps {
+            self.regulate(dt_s / steps as f64);
             self.small_step(dt_s / steps as f64);
             self.settle_switches();
+        }
+    }
+
+    /// The drives turn the pumps that run at the speed that holds the set pressure.
+    fn regulate(&mut self, dt_s: f64) {
+        let Some(set) = self.spec.setpoint_bar else {
+            return;
+        };
+        let missing = set - self.pressure_bar;
+        if !self.pumps.iter().any(|p| p.speed > 0.0) {
+            (self.drive_speed, self.missing_bar) = (MIN_SPEED, missing);
+            (self.idle_s, self.filling) = (0.0, false);
+            return;
+        }
+        // Below the pressure of its air the vessel gives no slack to control on: full speed until then.
+        let wanted = if self.filling || self.pressure_bar < self.spec.lag_bar {
+            1.0
+        } else {
+            self.drive_speed + GAIN * (missing - self.missing_bar) + RESET * missing * dt_s
+        };
+        self.missing_bar = missing;
+        let ramp = RAMP * dt_s;
+        self.drive_speed = wanted
+            .clamp(self.drive_speed - ramp, self.drive_speed + ramp)
+            .clamp(MIN_SPEED, 1.0);
+        let needed = self.inflow_m3h() > IDLE_SHARE * self.spec.pump_flow_m3h || missing > 0.1;
+        self.idle_s = if needed { 0.0 } else { self.idle_s + dt_s };
+        self.filling |= self.idle_s > IDLE_S;
+        for pump in self.pumps.iter_mut().filter(|p| p.speed > 0.0) {
+            pump.speed = self.drive_speed;
         }
     }
 
@@ -394,6 +456,7 @@ mod tests {
             cut_in_bar: 3.0,
             cut_out_bar: 4.5,
             lag_bar: 2.8,
+            setpoint_bar: None,
             vessel_m3: 1.0,
             precharge_bar: 2.8,
             starts_per_hour: 10.0,
@@ -465,6 +528,58 @@ mod tests {
             "{}",
             lost.starts_last_hour()
         );
+    }
+
+    /// Pumps on drives hold their pressure without starting and stopping, and use less for the same water.
+    #[test]
+    fn drives_hold_the_pressure_and_sleep_when_nobody_uses_water() {
+        let held = BoosterSpec {
+            setpoint_bar: Some(3.6),
+            ..spec()
+        };
+        assert_eq!(BoosterSpec::parse(&held.to_toml()).unwrap(), held);
+        let mut b = Booster::new(held, 1);
+        run(&mut b, 1200);
+        b.demand_m3h = 5.0;
+        run(&mut b, 1200);
+        for _ in 0..3600 {
+            run(&mut b, 1);
+            assert!((b.pressure_bar - 3.6).abs() < 0.05, "{}", b.pressure_bar);
+        }
+        assert_eq!(b.starts_last_hour(), 0);
+        assert!(
+            b.drive_speed > 0.7 && b.drive_speed < 0.98,
+            "{}",
+            b.drive_speed
+        );
+        // A tap opens: it comes back to the set pressure.
+        b.demand_m3h = 9.0;
+        let mut low = f64::MAX;
+        for _ in 0..600 {
+            run(&mut b, 1);
+            low = low.min(b.pressure_bar);
+        }
+        assert!(low > 3.2 && (b.pressure_bar - 3.6).abs() < 0.05, "{low}");
+        // Nobody uses water: it fills the vessel and stops, and does not start again.
+        b.demand_m3h = 0.0;
+        run(&mut b, 600);
+        assert_eq!(b.pumps[0].speed, 0.0);
+        assert!(b.pressure_bar > 4.3, "{}", b.pressure_bar);
+
+        let per_m3 = |setpoint_bar| {
+            let mut b = Booster::new(
+                BoosterSpec {
+                    setpoint_bar,
+                    ..spec()
+                },
+                1,
+            );
+            b.demand_m3h = 8.0;
+            run(&mut b, 4 * 3600);
+            b.pumps[0].shaft_kwh / b.delivered_m3
+        };
+        let (on_drives, on_and_off) = (per_m3(Some(3.6)), per_m3(None));
+        assert!(on_drives < on_and_off, "{on_drives} {on_and_off}");
     }
 
     #[test]

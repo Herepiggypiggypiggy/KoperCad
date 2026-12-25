@@ -82,7 +82,7 @@ impl NovoApp {
             },
             SolveOp::Measure(m) => self.solve_measure(&m.measure),
             SolveOp::MarkLogRow(m) => self.solve_mark_log_row(&m.mark_log_row),
-            SolveOp::LiveProcess(p) => self.solve_live_process(p.live_process),
+            SolveOp::LiveProcess(p) => self.solve_live_process(p),
             SolveOp::ShowWhere(s) => self.solve_show_where(&s.show_where),
             SolveOp::Repair(r) => match self.wb.live.defects.repair_named(&r.repair) {
                 0 => Err(format!("no fault on `{}` to repair", r.repair)),
@@ -442,13 +442,19 @@ impl NovoApp {
     /// point by name, or a device by tag.
     /// A step of the Project options and variants window (`options = { ... }`).
     /// Lets the water or air of an open process window run on, with the drawing it works.
-    fn solve_live_process(&mut self, seconds: f64) -> Result<(), String> {
+    fn solve_live_process(&mut self, op: &novo_learn::lesson::LiveProcessOp) -> Result<(), String> {
         let doc = self.backend.document().ok_or("no project")?;
         let (windows, live) = (&mut self.wb.sim_windows, &mut self.wb.live);
-        if crate::app::process_sim::run_for(windows, live, doc.project(), seconds) {
+        if crate::app::process_sim::run_for(
+            windows,
+            live,
+            doc.project(),
+            op.live_process,
+            op.until.as_deref(),
+        ) {
             Ok(())
         } else {
-            Err("no process window runs (Pump pit, Air unit or Filter plant)".into())
+            Err("no process window runs (Pump pit, Booster set, Filter plant, ...)".into())
         }
     }
 

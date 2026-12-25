@@ -1,0 +1,118 @@
+format = 1
+id = "pump-from-the-library"
+version = 1
+status = "ready"
+title = "Pick a real pump by its curve"
+title_nl = "Kies een echte pomp op zijn curve"
+summary = "Read where a pump works, see what a year of pumping costs in energy and choose a pump from the parts library."
+summary_nl = "Lees waar een pomp werkt, zie wat een jaar pompen aan energie kost en kies een pomp uit de onderdelenbibliotheek."
+explain = "A pump gives less water when it has to press harder. Where that curve meets the resistance of the pipe, the pump works."
+explain_nl = "Een pomp geeft minder water als hij harder moet persen. Waar die curve de weerstand van de leiding kruist, werkt de pomp."
+track = "process-pumping"
+order = 18
+next = ["cooling-water-temperature"]
+level = "intermediate"
+minutes = 10
+topics = ["calculation", "pumps", "parts"]
+project = "@example:booster-set"
+page = "Power: pumps 1 to 3"
+
+[[step]]
+id = "open"
+title = "Open the pump curves"
+title_nl = "Open de pompcurves"
+text = """
+This booster set was drawn with a planning curve: a typical pump, not one you can buy. The window **Pump curves** shows how it would work.
+"""
+text_nl = """
+Deze drukverhogingsset is getekend met een plancurve: een typische pomp, niet een die je kunt kopen. Het venster **Pump curves** laat zien hoe hij zou werken.
+"""
+how = [
+  "Open {ui:menu.Simulate}, **Site**, {ui:cmd.sim.pump_curves}.",
+]
+how_nl = [
+  "Open {ui:menu.Simulate}, **Site**, {ui:cmd.sim.pump_curves}.",
+]
+expect = { command = "sim.pump_curves" }
+solve = [ { command = "sim.pump_curves" } ]
+
+[[step]]
+id = "point"
+title = "The working point"
+title_nl = "Het werkpunt"
+text = """
+The falling line is the pump, the rising line is the pipe. They cross at the **working point**: the flow and the pressure this pump gives in this pipe. The head is a pressure written as metres of water; 10 m is about 1 bar.
+"""
+text_nl = """
+De dalende lijn is de pomp, de stijgende lijn is de leiding. Ze kruisen in het **werkpunt**: het debiet en de druk die deze pomp in deze leiding geeft. De opvoerhoogte is een druk, geschreven als meters water; 10 m is ongeveer 1 bar.
+"""
+
+[[step]]
+id = "predict"
+title = "A second pump"
+title_nl = "Een tweede pomp"
+text = """
+One pump runs, and then a second pump of the same type joins it on the same pipe. How much water do they give together?
+"""
+text_nl = """
+Eén pomp draait, en dan komt er een tweede pomp van hetzelfde type bij op dezelfde leiding. Hoeveel water geven ze samen?
+"""
+expect = { predicted = true }
+solve = [ { choose = 0 } ]
+[step.predict]
+options = ["Less than twice as much", "Exactly twice as much", "More than twice as much"]
+options_nl = ["Minder dan twee keer zoveel", "Precies twee keer zoveel", "Meer dan twee keer zoveel"]
+answer = 0
+why = "More water through the same pipe meets more friction, so both pumps have to press harder and each gives a little less. You can see it in the window: the lines of one and two pumps cross the pipe at different heads."
+why_nl = "Meer water door dezelfde leiding geeft meer wrijving, dus beide pompen moeten harder persen en geven elk iets minder. Je ziet het in het venster: de lijnen van één en twee pompen kruisen de leiding op verschillende hoogten."
+
+[[step]]
+id = "fold"
+title = "Look in the parts library"
+title_nl = "Kijk in de onderdelenbibliotheek"
+text = """
+The kit brings real pumps with the tables of their makers. KoperCAD lists the ones that give the flow and head of this station.
+"""
+text_nl = """
+De kit brengt echte pompen mee met de tabellen van hun makers. KoperCAD toont de pompen die het debiet en de opvoerhoogte van dit station halen.
+"""
+how = [
+  "Scroll down in the window and press {ui:pump_curves.library_open}.",
+]
+how_nl = [
+  "Scrol omlaag in het venster en druk op {ui:pump_curves.library_open}.",
+]
+point = { ui = "pump_curves.library_open" }
+expect = { clicked = "pump_curves.library_open" }
+solve = [ { ui_click = "pump_curves.library_open" } ]
+
+[[step]]
+id = "use"
+title = "Take one"
+title_nl = "Neem er een"
+text = """
+The list starts with the smallest motor. A pump that gives much more head than you need wastes energy, so the best choice is often near the top.
+"""
+text_nl = """
+De lijst begint met de kleinste motor. Een pomp die veel meer opvoert dan nodig verspilt energie, dus de beste keuze staat vaak bovenaan.
+"""
+how = [
+  "Press {ui:pump_curves.library} in the first row. The curve in the picture changes to the one of this pump.",
+]
+how_nl = [
+  "Druk op {ui:pump_curves.library} in de eerste rij. De curve in het beeld wordt die van deze pomp.",
+]
+point = { ui = "pump_curves.library" }
+expect = { clicked = "pump_curves.library" }
+solve = [ { ui_click = "pump_curves.library" } ]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can read a pump curve and choose a pump that fits the station. Compare its motor with the motor in the drawing before you order: a bigger motor needs another protection and cable. The windows with moving water use the curve of your pump from now on.
+"""
+text_nl = """
+Je kunt een pompcurve lezen en een pomp kiezen die bij het station past. Vergelijk zijn motor met die in de tekening voordat je bestelt: een grotere motor heeft een andere beveiliging en kabel nodig. De vensters met bewegend water gebruiken vanaf nu de curve van jouw pomp.
+"""

@@ -116,6 +116,7 @@ pub(in crate::app) const APP_COMMANDS: &[&str] = &[
     "sim.cooling",
     "sim.pump_curves",
     "sim.alarms",
+    "sim.station_tests",
     "sim.filter_plant",
     "sim.faults",
     "sim.hoist",

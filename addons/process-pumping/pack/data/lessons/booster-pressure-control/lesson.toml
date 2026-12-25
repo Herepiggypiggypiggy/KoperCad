@@ -1,0 +1,191 @@
+format = 1
+id = "booster-pressure-control"
+version = 1
+status = "ready"
+title = "A booster set keeps the pressure"
+title_nl = "Een drukverhogingsset houdt de druk vast"
+summary = "Let water run in a building and see how pressure switches start and stop the pumps, and what the vessel is for."
+summary_nl = "Laat water stromen in een gebouw en zie hoe drukschakelaars de pompen starten en stoppen, en waar het vat voor is."
+explain = "One switch starts the pumps at a low pressure and another stops them at a high one. The air in the vessel gives water in between, so the pumps can rest."
+explain_nl = "Eén schakelaar start de pompen bij lage druk en een andere stopt ze bij hoge druk. De lucht in het vat geeft daartussen water, zodat de pompen kunnen rusten."
+track = "process-pumping"
+order = 17
+next = ["pump-from-the-library"]
+level = "beginner"
+minutes = 12
+topics = ["simulation", "live", "pumps"]
+project = "@example:booster-set"
+page = "Control: pumps 1 to 3"
+
+[[step]]
+id = "live-on"
+title = "Switch the live view on"
+title_nl = "Zet de live-weergave aan"
+text = """
+The mains pressure does not reach the top floors of a tall building. Three pumps lift it. Start with the live view.
+"""
+text_nl = """
+De druk van de waterleiding reikt niet tot de bovenste verdiepingen van een hoog gebouw. Drie pompen verhogen hem. Begin met de live-weergave.
+"""
+how = [
+  "Press {key:sim.live} if the live view is not on yet.",
+]
+how_nl = [
+  "Druk op {key:sim.live} als de live-weergave nog niet aan staat.",
+]
+expect = { live = true }
+solve = [ { command = "sim.live" } ]
+
+[[step]]
+id = "allow"
+title = "Let the controller run its program"
+title_nl = "Laat de regelaar zijn programma draaien"
+text = """
+The controller **-A1** has a small program that lets the pumps take turns. It came with this project, so KoperCAD asks before it runs. The **Cogs** window shows the question.
+"""
+text_nl = """
+De regelaar **-A1** heeft een klein programma dat de pompen om de beurt laat draaien. Het kwam met dit project mee, dus KoperCAD vraagt het eerst. Het venster **Cogs** toont de vraag.
+"""
+how = [
+  "Press {ui:cogs.allow} in the **Cogs** window. If you allowed it before, this step is done already.",
+]
+how_nl = [
+  "Druk op {ui:cogs.allow} in het venster **Cogs**. Heb je het al eerder toegestaan, dan is deze stap al klaar.",
+]
+point = { ui = "cogs.allow" }
+expect = { cog_runs = "-A1" }
+solve = [ { ui_click = "cogs.allow" } ]
+
+[[step]]
+id = "auto"
+title = "Three pumps on automatic"
+title_nl = "Drie pompen op automatisch"
+text = """
+Two pumps can carry the whole building and the third is a spare. On automatic the controller gives each its turn.
+"""
+text_nl = """
+Twee pompen kunnen het hele gebouw aan en de derde is reserve. Op automatisch geeft de regelaar elke pomp zijn beurt.
+"""
+how = [
+  "Press {key:view.fit} so the whole page is in view.",
+  "Click the round badge on the switch **-S112**. It stays closed; you do not have to hold it.",
+  "Click the round badges on **-S122** and **-S132** for the other two pumps.",
+]
+how_nl = [
+  "Druk op {key:view.fit} zodat de hele pagina in beeld is.",
+  "Klik op de ronde knop van de schakelaar **-S112**. Hij blijft gesloten; je hoeft hem niet vast te houden.",
+  "Klik op de ronde knoppen van **-S122** en **-S132** voor de andere twee pompen.",
+]
+point = { at = { device = "-S112" } }
+expect = { all = [ { pole_closed = "-S112:14" }, { pole_closed = "-S122:14" }, { pole_closed = "-S132:14" } ] }
+solve = [ { live_pole = { device = "-S112" } }, { live_pole = { device = "-S122" } }, { live_pole = { device = "-S132" } } ]
+
+[[step]]
+id = "fill"
+title = "Fill the pipes"
+title_nl = "Vul de leidingen"
+text = """
+The **Booster set** window holds the water of this drawing. The pipes are empty, so the pressure is far below the start pressure and two pumps run at once.
+"""
+text_nl = """
+Het venster **Booster set** bevat het water van deze tekening. De leidingen zijn leeg, dus de druk ligt ver onder de startdruk en er draaien meteen twee pompen.
+"""
+how = [
+  "Open {ui:menu.Simulate}, **Site**, {ui:cmd.sim.booster}. The window opens with the water running. The contactors **-K11** and **-K12** pull in.",
+]
+how_nl = [
+  "Open {ui:menu.Simulate}, **Site**, {ui:cmd.sim.booster}. Het venster opent en het water loopt. De contactoren **-K11** en **-K12** trekken aan.",
+]
+expect = { all = [ { coil_on = "-K11" }, { coil_on = "-K12" } ] }
+solve = [ { command = "sim.booster" }, { live_process = 5 } ]
+
+[[step]]
+id = "stop"
+title = "The stop pressure"
+title_nl = "De stopdruk"
+text = """
+The pressure climbs. At 4.5 bar the switch **-B3** changes over and both pumps stop.
+"""
+text_nl = """
+De druk stijgt. Bij 4,5 bar schakelt **-B3** om en stoppen beide pompen.
+"""
+how = [
+  "Press {ui:booster.time} in the window, so time runs ten times faster.",
+  "Watch the line rise until the pumps stop.",
+]
+how_nl = [
+  "Druk op {ui:booster.time} in het venster, dan loopt de tijd tien keer sneller.",
+  "Zie de lijn stijgen tot de pompen stoppen.",
+]
+point = { ui = "booster.time" }
+expect = { all = [ { not = { coil_on = "-K11" } }, { not = { coil_on = "-K12" } } ] }
+solve = [ { ui_click = "booster.time" }, { live_process = 600, until = "-K11" }, { live_process = 2 } ]
+
+[[step]]
+id = "predict"
+title = "Water without a pump"
+title_nl = "Water zonder pomp"
+text = """
+No pump runs now, but people still use water. Where does it come from?
+"""
+text_nl = """
+Er draait nu geen pomp, maar mensen gebruiken nog wel water. Waar komt dat vandaan?
+"""
+expect = { predicted = true }
+solve = [ { choose = 2 } ]
+[step.predict]
+options = ["From the pipes, which hold enough", "From the standby pump", "From the vessel, pushed by its air"]
+options_nl = ["Uit de leidingen, die houden genoeg vast", "Van de reservepomp", "Uit het vat, geduwd door de lucht"]
+answer = 2
+why = "The vessel holds water with a cushion of air behind a rubber membrane. The pumps pressed the air together, and now it pushes the water out. Water itself can hardly be pressed together, so full pipes alone give next to nothing."
+why_nl = "In het vat zit water met een luchtkussen achter een rubber membraan. De pompen persten de lucht samen, en nu duwt die het water eruit. Water zelf laat zich nauwelijks samenpersen, dus volle leidingen alleen geven bijna niets."
+
+[[step]]
+id = "again"
+title = "The next start"
+title_nl = "De volgende start"
+text = """
+The vessel empties and the pressure falls to 3.0 bar. The switch **-B2** calls a pump again. The controller lets pump 2 go first this time.
+"""
+text_nl = """
+Het vat loopt leeg en de druk zakt naar 3,0 bar. De schakelaar **-B2** roept weer een pomp. De regelaar laat nu pomp 2 voorgaan.
+"""
+how = [
+  "Wait until **-K12** pulls in. **-K11** stays off.",
+]
+how_nl = [
+  "Wacht tot **-K12** aantrekt. **-K11** blijft uit.",
+]
+expect = { all = [ { coil_on = "-K12" }, { not = { coil_on = "-K11" } } ] }
+solve = [ { live_process = 900, until = "-K12" } ]
+
+[[step]]
+id = "inlet"
+title = "The water main is shut"
+title_nl = "De waterleiding is dicht"
+text = """
+Someone closes the main in the street. Pumps that run without water break within minutes, so the switch **-B1** watches the inlet.
+"""
+text_nl = """
+Iemand sluit de leiding in de straat. Pompen die zonder water draaien gaan binnen minuten kapot, dus schakelaar **-B1** bewaakt de inlaat.
+"""
+how = [
+  "Clear the check mark at {ui:booster.inlet}. The relay **-K90** lets go and no pump runs.",
+]
+how_nl = [
+  "Haal het vinkje weg bij {ui:booster.inlet}. Het relais **-K90** valt af en er draait geen pomp.",
+]
+point = { ui = "booster.inlet" }
+expect = { all = [ { not = { coil_on = "-K90" } }, { not = { coil_on = "-K12" } } ] }
+solve = [ { ui_click = "booster.inlet" }, { live_process = 3 } ]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can read a booster set: one switch starts the pumps, one stops them, one calls a second pump and one protects them all. Put the check mark back, clear {ui:booster.air} and see how often the pumps start when the vessel has lost its air.
+"""
+text_nl = """
+Je kunt een drukverhogingsset lezen: één schakelaar start de pompen, één stopt ze, één roept een tweede pomp en één beschermt ze allemaal. Zet het vinkje terug, haal dat bij {ui:booster.air} weg en zie hoe vaak de pompen starten als het vat zijn lucht kwijt is.
+"""

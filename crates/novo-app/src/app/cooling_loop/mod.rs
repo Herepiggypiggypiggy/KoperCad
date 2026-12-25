@@ -78,7 +78,7 @@ you gave the points of a data sheet: an estimate, not a measurement.",
 tower with the Process and pumping kit: it brings its basin and tower along.",
         what: "water",
         runs: "Water runs",
-        ten: None,
+        ten: Some("cooling.time"),
         size: [440.0, 600.0],
     };
 
@@ -131,7 +131,7 @@ tower with the Process and pumping kit: it brings its basin and tower along.",
         picture(ui, self);
     }
 
-    fn controls(&mut self, ui: &mut egui::Ui, _marks: &mut Marks) {
+    fn controls(&mut self, ui: &mut egui::Ui, marks: &mut Marks) {
         let s = &mut self.station;
         let most = (1.5 * s.spec.load_kw / 10.0).ceil() * 10.0;
         let air = (s.spec.wet_bulb_c - 15.0).max(-10.0)..=s.spec.wet_bulb_c + 10.0;
@@ -147,8 +147,10 @@ tower with the Process and pumping kit: it brings its basin and tower along.",
             });
         }
         ui.horizontal_wrapped(|ui| {
-            ui.checkbox(&mut s.fan, "Tower fan")
+            let fan = ui
+                .checkbox(&mut s.fan, "Tower fan")
                 .on_hover_text("Without its fan a tower keeps about a tenth of its draught");
+            marks.push(("cooling.fan", fan, "Tower fan"));
             ui.checkbox(&mut s.make_up, "Make-up water")
                 .on_hover_text("Replaces the water that evaporates in the tower");
         });

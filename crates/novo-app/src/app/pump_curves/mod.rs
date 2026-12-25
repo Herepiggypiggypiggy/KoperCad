@@ -241,6 +241,11 @@ guarantee.",
                         keep = Some((station.key.clone(), station.sizes.to_toml()));
                     }
                 });
+            marks.push((
+                "pump_curves.library_open",
+                fold.header_response.clone(),
+                "Pumps from the parts library",
+            ));
             if fold.fully_closed() {
                 // Parts can change while the fold is closed.
                 state.library = None;
