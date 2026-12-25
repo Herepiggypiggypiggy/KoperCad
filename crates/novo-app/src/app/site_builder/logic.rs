@@ -32,6 +32,8 @@ pub(in crate::app) struct Entry {
     pub snapshot: DescriptorSnapshot,
     /// The generator the descriptor names for this machine, if any.
     pub generator: Option<String>,
+    /// The module's own answers for its generator.
+    pub answers: Vec<(String, String)>,
 }
 
 /// The core stand-ins and every machine module of the running add-ons. A module that cannot be
@@ -85,6 +87,15 @@ pub(super) fn entry_of(d: &ModuleDescriptor) -> Entry {
         domain: format!("{:?}", d.module.domain).to_lowercase(),
         snapshot: snapshot_of(d),
         generator: d.module.generator.clone(),
+        answers: d
+            .module
+            .wizard_defaults
+            .iter()
+            .map(|(k, v)| {
+                let text = v.as_str().map_or_else(|| v.to_string(), str::to_owned);
+                (k.clone(), text)
+            })
+            .collect(),
     }
 }
 
@@ -147,13 +158,40 @@ pub(in crate::app) fn place(
         area,
         placement: Placement::at(px, py),
         wizard: entry
-            .generator
+            .answers
             .iter()
-            .map(|g| ("generator".to_string(), g.clone()))
+            .cloned()
+            .chain(
+                entry
+                    .generator
+                    .iter()
+                    .map(|g| ("generator".to_string(), g.clone())),
+            )
             .collect(),
         snapshot: entry.snapshot.clone(),
     })
     .map_err(|e| e.to_string())
+}
+
+/// Gives machines saved before the module's answers were kept those answers.
+pub(in crate::app) fn fill_answers(site: &mut Site, palette: &[Entry]) {
+    let ids: Vec<InstanceId> = site.instances.keys().copied().collect();
+    for id in ids {
+        let Ok(inst) = site.instance_mut(id) else {
+            continue;
+        };
+        let Some(entry) = palette
+            .iter()
+            .find(|e| e.snapshot.module_id == inst.snapshot.module_id)
+        else {
+            continue;
+        };
+        for (key, value) in &entry.answers {
+            inst.wizard
+                .entry(key.clone())
+                .or_insert_with(|| value.clone());
+        }
+    }
 }
 
 /// Adds a rectangular area of 8 m by 6 m with its top-left corner at `(x, y)` mm.
@@ -236,8 +274,14 @@ pub(in crate::app) fn port_spots(inst: &Instance) -> Vec<(String, PortKind, (f64
 /// program even has the generator the descriptor names.
 pub(in crate::app) fn generator_note(inst: &Instance) -> Option<String> {
     let g = inst.wizard.get("generator")?;
-    if machine::runnable(g) {
+    if machine::draws(inst) {
         return None;
+    }
+    if machine::runnable(g) {
+        return Some(
+            "There is no design for this kind of machine yet: Generate makes only a summary page for it."
+                .into(),
+        );
     }
     Some(
         if novo_addons::kit_content::generators::generator(g).is_some() {
@@ -313,7 +357,7 @@ pub(in crate::app) fn desired(site: &Site) -> (Vec<Desired>, BTreeMap<String, Pa
             &page.hash_text(),
         ));
         pages.insert(format!("{}:{}", i.id, key), page);
-        if let Some(g) = i.wizard.get("generator").filter(|g| machine::runnable(g)) {
+        if let Some(g) = i.wizard.get("generator").filter(|_| machine::draws(i)) {
             want.push(Desired::new(
                 Owner::Instance(i.id),
                 PROJECT_KEY,
@@ -533,7 +577,7 @@ pub(in crate::app) fn build_projects(
         let Some(g) = inst.wizard.get("generator") else {
             continue;
         };
-        let doc = machine::build(g).map_err(|why| format!("{}: {why}", inst.name))?;
+        let doc = machine::build(g, &inst.wizard).map_err(|why| format!("{}: {why}", inst.name))?;
         out.insert(id, (doc, machine::structure(site, inst)));
     }
     Ok(out)

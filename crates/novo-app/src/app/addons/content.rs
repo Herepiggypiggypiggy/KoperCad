@@ -1746,17 +1746,27 @@ pub(in crate::app) fn conveyor_section_input(
 ) {
     let num = |key: &str, d: f64| get(key).as_f64().unwrap_or(d);
     let text = |key: &str, d: &str| get(key).as_str().unwrap_or(d).to_owned();
+    let item = text("item", "bottle-1l");
+    // Drums, IBC totes and pallets ride on rollers and weigh far more per metre than bottles.
+    let heavy = ["drum", "ibc", "pallet"]
+        .iter()
+        .any(|h| item.starts_with(h));
     let row = novo_examples::lineup::BeltRow {
-        // The item only names the belt; the sizing follows the load per metre.
-        name: format!("Belt for {}", text("item", "bottle-1l")),
+        // The item names the conveyor and sets the usual load per metre.
+        name: if heavy {
+            format!("Roller conveyor for {item}")
+        } else {
+            format!("Belt for {item}")
+        },
         length_m: num("length_m", 6.0),
         width_mm: num("width_mm", 500.0),
         speed_m_s: num("speed_m_s", 0.5),
-        load_kg_per_m: num("load_kg_m", 15.0),
+        load_kg_per_m: num("load_kg_m", if heavy { 400.0 } else { 15.0 }),
         incline_deg: num("incline_deg", 0.0),
         support: text("support", "rollers"),
         drive: text("drive", "auto"),
-        motor_kw: 0.0,
+        // The heavy roller module is planned with a 1.5 kW gear motor.
+        motor_kw: num("motor_kw", if heavy { 1.5 } else { 0.0 }),
         sensor: get("sensor").as_bool().unwrap_or(false),
         cable_m: 12.0,
     };
