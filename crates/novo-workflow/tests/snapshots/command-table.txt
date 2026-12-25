@@ -164,6 +164,7 @@ CommandInfo { id: "edit.series", label: "Contact in series...", group: "Edit", k
 CommandInfo { id: "edit.across_coil", label: "Part across the coil...", group: "Edit", keywords: ["suppressor", "varistor each", "freewheeling diode", "coil lamp"], verbs: ["across the coil"], arguments: [], needs: Selection }
 CommandInfo { id: "edit.step_back", label: "One place up in its line", group: "Edit", keywords: ["swap with the one above", "contact up", "order in the circuit"], verbs: ["one place up"], arguments: [], needs: Selection }
 CommandInfo { id: "edit.step_on", label: "One place down in its line", group: "Edit", keywords: ["swap with the one below", "contact down", "series order"], verbs: ["one place down"], arguments: [], needs: Selection }
+CommandInfo { id: "edit.interlock", label: "Interlock two coils", group: "Edit", keywords: ["reversing", "lock each other out", "break contact of the other"], verbs: ["interlock"], arguments: [], needs: Selection }
 CommandInfo { id: "edit.parallel", label: "Contact in parallel...", group: "Edit", keywords: ["seal-in contact", "holding contact", "latch contact", "or contact", "branch"], verbs: ["contact in parallel", "seal in"], arguments: [], needs: Selection }
 CommandInfo { id: "edit.flip_contact", label: "Make or break contact", group: "Edit", keywords: ["normally open", "normally closed", "NO NC", "invert contact", "toggle contact"], verbs: ["make or break contact"], arguments: [], needs: Selection }
 CommandInfo { id: "edit.contacts_order", label: "Contacts in reading order", group: "Edit", keywords: ["renumber contacts", "sort contacts", "contact numbers in order"], verbs: ["contacts in order"], arguments: [], needs: Selection }
@@ -714,6 +715,7 @@ Aliases { command: "edit.series", verbs: ["contact in serie"], words: ["vergrend
 Aliases { command: "edit.across_coil", verbs: ["over de spoel"], words: ["varistor per spoel", "vrijloopdiode", "ontstoring"] }
 Aliases { command: "edit.step_back", verbs: ["plaats omhoog"], words: ["wissel met boven", "contact omhoog"] }
 Aliases { command: "edit.step_on", verbs: ["plaats omlaag"], words: ["wissel met onder", "contact omlaag"] }
+Aliases { command: "edit.interlock", verbs: ["vergrendel spoelen"], words: ["omkeerschakeling", "elkaar vergrendelen"] }
 Aliases { command: "edit.parallel", verbs: ["contact parallel"], words: ["overneemcontact", "houdcontact", "zelfhoudcontact"] }
 Aliases { command: "edit.flip_contact", verbs: ["maak of verbreek"], words: ["maakcontact", "verbreekcontact", "contact omkeren"] }
 Aliases { command: "edit.contacts_order", verbs: ["contacten op volgorde"], words: ["contacten hernummeren", "contacten sorteren"] }

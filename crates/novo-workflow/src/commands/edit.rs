@@ -313,6 +313,20 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
     ),
     verb(
         cmd(
+            "edit.interlock",
+            "Interlock two coils",
+            "Edit",
+            &[
+                "reversing",
+                "lock each other out",
+                "break contact of the other",
+            ],
+            Needs::Selection,
+        ),
+        &["interlock"],
+    ),
+    verb(
+        cmd(
             "edit.parallel",
             "Contact in parallel...",
             "Edit",

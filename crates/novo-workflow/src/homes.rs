@@ -224,6 +224,7 @@ pub const PANEL_BUTTONS: &[(&str, &[&str])] = &[
             "edit.across_coil",
             "edit.step_back",
             "edit.step_on",
+            "edit.interlock",
             "edit.parallel",
             "edit.circuit_left",
             "edit.circuit_right",

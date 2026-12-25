@@ -409,6 +409,7 @@ pub(in crate::app) const APP_COMMANDS: &[&str] = &[
     "edit.across_coil",
     "edit.step_back",
     "edit.step_on",
+    "edit.interlock",
     "edit.parallel",
     "edit.circuit_left",
     "edit.circuit_right",

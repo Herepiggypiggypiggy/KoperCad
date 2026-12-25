@@ -269,6 +269,7 @@ impl NovoApp {
             "edit.across_coil" => self.open_across_coil(),
             "edit.step_back" => self.step_in_line(false),
             "edit.step_on" => self.step_in_line(true),
+            "edit.interlock" => self.interlock_coils(),
             "edit.parallel" => self.open_parallel_contact(argument),
             "wire.swap_ends" => self.swap_connections(),
             "edit.flip_contact" => self.flip_contacts(),

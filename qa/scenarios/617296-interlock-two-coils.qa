@@ -1,0 +1,36 @@
+@title Interlock two coils: each gets a break contact of the other in its line (1366x768)
+@area Schematic
+@sizes 1366x768
+click_text "New project"
+wait 20
+key ctrl+k
+wait 6
+text "circuit from text"
+wait 8
+key Enter
+wait 15
+text "L1, S1 pushbutton no, K1 contactor coil, N"
+click_text "Draw" Button
+wait 12
+key ctrl+k
+wait 6
+text "circuit from text"
+wait 8
+key Enter
+wait 15
+text "L1, S2 pushbutton no, K2 contactor coil, N"
+click_text "Draw" Button
+wait 12
+key ctrl+a
+wait 6
+shot 01-before
+key ctrl+k
+wait 6
+text "interlock"
+wait 8
+key Enter
+wait 15
+wait 6
+expect_scene "iec/contacts/nc"
+shot 02-after
+check_layout
