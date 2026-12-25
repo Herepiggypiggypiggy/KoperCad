@@ -131,6 +131,7 @@ mod sizing;
 mod snap_grid;
 #[cfg(test)]
 mod snap_grid_tests;
+mod spares_export;
 mod split;
 mod standards;
 mod start_screen;

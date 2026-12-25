@@ -483,6 +483,9 @@ impl NovoApp {
             "export.bom" => {
                 self.export_report("bom", crate::app::reports::view::ReportFormat::Excel);
             }
+            "export.spares" => {
+                self.export_spares();
+            }
             "export.cost" => {
                 self.export_cost();
             }

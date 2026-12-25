@@ -396,6 +396,7 @@ CommandInfo { id: "heat.open_paraview", label: "Open heat result in ParaView", g
 CommandInfo { id: "export.plate_dxf", label: "Export plate drawing as DXF", group: "Export", keywords: ["mounting plate", "drill table", "cnc", "cad"], verbs: ["export plate dxf"], arguments: [], needs: Project }
 CommandInfo { id: "export.bom", label: "Export bill of materials", group: "Export", keywords: ["parts list"], verbs: ["export bom"], arguments: [], needs: Project }
 CommandInfo { id: "export.cost", label: "Export cost estimate", group: "Export", keywords: ["cost", "price", "budget", "quote", "what does it cost"], verbs: [], arguments: [], needs: Project }
+CommandInfo { id: "export.spares", label: "Export spare parts list", group: "Export", keywords: ["spares", "spare parts", "maintenance stock", "handover"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "export.reports", label: "Export all reports to Excel", group: "Export", keywords: ["excel", "xlsx", "spreadsheet", "all reports"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "export.sheets", label: "Export for bulk edit (.xlsx)", group: "Export", keywords: ["excel", "xlsx", "spreadsheet", "round trip"], verbs: ["export bulk edit", "export for editing"], arguments: [], needs: Project }
 CommandInfo { id: "export.wirecut", label: "Export wire cut list (CSV)", group: "Export", keywords: ["wire cut", "wire machine", "ferrule", "labels", "production"], verbs: ["export wire cut", "wire cut"], arguments: [], needs: Project }
@@ -788,6 +789,7 @@ Aliases { command: "file.choose_dwg_converter", verbs: [], words: ["dwg converte
 Aliases { command: "export.pdf", verbs: ["exporteer pdf", "pdf exporteren"], words: ["afdrukken"] }
 Aliases { command: "export.bom", verbs: ["exporteer stuklijst"], words: ["onderdelenlijst"] }
 Aliases { command: "export.cost", verbs: ["materiaalkosten exporteren", "kostenraming"], words: ["prijs", "begroting", "wat kost het", "offerte"] }
+Aliases { command: "export.spares", verbs: ["reserveonderdelenlijst exporteren"], words: ["reserveonderdelen", "onderhoud", "voorraad"] }
 Aliases { command: "import.spreadsheet", verbs: ["importeer spreadsheet", "importeer excel"], words: ["spreadsheet", "excel", "csv"] }
 Aliases { command: "export.change_report", verbs: ["wijzigingenrapport exporteren", "wijzigingsrapport"], words: ["wijzigingen pdf", "revisierapport"] }
 Aliases { command: "export.commissioning", verbs: ["exporteer inbedrijfstelling", "inbedrijfstellingsrapport"], words: ["restpuntenlijst", "oplevering"] }

@@ -1190,6 +1190,11 @@ pub const TABLE: &[Presentation] = &[
     row("export.bom", p(icons::PACKAGE), "Export bill of materials"),
     row("export.cost", p(icons::PACKAGE), "Export cost estimate"),
     row(
+        "export.spares",
+        p(icons::PACKAGE),
+        "Export spare parts list",
+    ),
+    row(
         "export.reports",
         p(icons::FILE_XLS),
         "Export reports to Excel",

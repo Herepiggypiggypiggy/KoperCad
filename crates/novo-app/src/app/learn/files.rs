@@ -23,6 +23,7 @@ const COMMANDS: &[(&str, FileWork)] = &[
     ("export.bench_packet", FileWork::Written),
     ("export.bom", FileWork::Written),
     ("export.cost", FileWork::Written),
+    ("export.spares", FileWork::Written),
     ("export.change_report", FileWork::Written),
     ("export.drill_plan", FileWork::Written),
     ("export.dxf_all", FileWork::Written),

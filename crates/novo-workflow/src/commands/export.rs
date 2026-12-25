@@ -311,6 +311,13 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         Needs::Project,
     ),
     cmd(
+        "export.spares",
+        "Export spare parts list",
+        "Export",
+        &["spares", "spare parts", "maintenance stock", "handover"],
+        Needs::Project,
+    ),
+    cmd(
         "export.reports",
         "Export all reports to Excel",
         "Export",
