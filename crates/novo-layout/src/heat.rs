@@ -615,11 +615,9 @@ fn best_move(
     let mut moves: Vec<(Tweaks, Vec<u64>)> = Vec::new();
     let mut consider = |next: Tweaks, touched: Vec<u64>| moves.push((next, touched));
     for (id, _) in picked {
-        // Modules of a rack (`-A`: controller, interface and I/O cards) plug into their
-        // neighbour: they stay side by side in the order of their numbers.
-        if specs
-            .iter()
-            .any(|s| s.id == id && s.kind.eq_ignore_ascii_case("A"))
+        // Modules of a rack (controller, interface and I/O cards) plug into their neighbour:
+        // they stay side by side in the order of their numbers. A lone controller is not a rack.
+        if specs.iter().any(|s| s.id == id && s.rack) && specs.iter().filter(|s| s.rack).count() > 1
         {
             continue;
         }
@@ -718,6 +716,7 @@ mod tests {
             loss_w: Some(loss),
             limit_c: limit,
             surface: None,
+            rack: false,
         }
     }
 
@@ -917,6 +916,7 @@ mod tests {
                 let limit = (n % 3 == 0).then_some(40.0);
                 let mut s = spec(n, "A", 35.0, 100.0, loss, limit);
                 s.sort_key = format!("A{n:06}");
+                s.rack = true;
                 s
             })
             .collect();
