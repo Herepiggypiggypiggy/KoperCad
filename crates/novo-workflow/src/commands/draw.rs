@@ -459,6 +459,16 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
     ),
     verb(
         cmd(
+            "draw.text_circuit",
+            "Circuit from text...",
+            "Draw",
+            &["type a circuit", "write a rung", "one line circuit"],
+            Needs::Page,
+        ),
+        &["circuit from text"],
+    ),
+    verb(
+        cmd(
             "wire.list",
             "Connections from a pasted list...",
             "Draw",

@@ -52,6 +52,7 @@ pub mod suppress;
 pub mod swap_ends;
 pub mod take_out;
 pub mod taps;
+pub mod text_circuit;
 pub mod tidy_page;
 pub mod wire_terminals;
 
