@@ -29,6 +29,7 @@ R2B32-5 (fast typing into a drag value). Both need a real-window re-walk with ti
 | 3883 | circuit-torque | Stated tightening torque on the circuit sheets | draft |
 | 3897 | spare-io | Free PLC channels in Spare capacity | draft |
 | 3945 | workshop-dutch | Dutch words for the workshop lists | draft |
+| 4031 | gland-order | Glands and holes to order, in the cable entry schedule | draft |
 
 Independent, in review: 3692 (commissioning walk fixes, second even), 3708 (EMC walk fixes, Main A). Open LOW: Calculate goes from 88 to 104 objects without saying what it added.
 
