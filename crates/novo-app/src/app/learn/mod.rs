@@ -526,6 +526,10 @@ pub(crate) struct LearnState {
     /// The first answer given to each prediction step of this run, by lesson and step: a
     /// second answer never counts as a right first one.
     first_answers: BTreeMap<(String, String), usize>,
+    /// The review page is open in the Learn space.
+    pub(in crate::app) review_open: bool,
+    /// The review question answered and still on screen: lesson, step and the option chosen.
+    pub(in crate::app) review_answer: Option<(String, String, usize)>,
     /// Lesson id and how many of its steps have had their `plant` faults put in; set so a
     /// repaired fault is not planted again on the next frame.
     pub(in crate::app) planted: Option<(String, usize)>,
@@ -656,6 +660,8 @@ impl LearnState {
             helped: false,
             predicted: None,
             first_answers: BTreeMap::new(),
+            review_open: false,
+            review_answer: None,
             planted: None,
             planted_any: false,
             faults_were_active: false,
@@ -790,6 +796,23 @@ impl LearnState {
 
     pub(in crate::app) fn progress(&self) -> &Progress {
         &self.progress
+    }
+
+    #[cfg(test)]
+    pub(in crate::app) fn miss_for_test(&mut self, lesson: &str, step: &str, due: &str) {
+        self.progress.miss(lesson, step, due);
+    }
+
+    /// An answer given on the review page.
+    pub(in crate::app) fn review(
+        &mut self,
+        lesson: &str,
+        step: &str,
+        right: bool,
+        after: impl Fn(u32) -> String,
+    ) {
+        self.progress.reviewed(lesson, step, right, after);
+        self.save();
     }
 
     pub(in crate::app) fn reset_progress(&mut self) {
@@ -1137,11 +1160,16 @@ fn example_project() -> Option<Project> {
 }
 
 /// Today as `YYYY-MM-DD` (UTC), for the progress file.
-fn today() -> String {
+pub(in crate::app) fn today() -> String {
+    date_in(0)
+}
+
+/// The date `days` from today.
+pub(in crate::app) fn date_in(days: u32) -> String {
     let secs = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map_or(0, |d| d.as_secs());
-    civil_date((secs / 86_400) as i64)
+    civil_date((secs / 86_400) as i64 + i64::from(days))
 }
 
 /// The date `days` after 1970-01-01, proleptic Gregorian.
@@ -1719,11 +1747,23 @@ impl NovoApp {
         if choice >= predict.options.len() {
             return Err("there is no such option".into());
         }
+        let key = (run.lesson().id.clone(), step.id.clone());
+        let right = choice == predict.answer;
+        let first = !self.learn.first_answers.contains_key(&key);
         self.learn
             .first_answers
-            .entry((run.lesson().id.clone(), step.id.clone()))
+            .entry(key.clone())
             .or_insert(choice);
-        self.learn.predicted = Some((run.lesson().id.clone(), step.id.clone(), choice));
+        self.learn.predicted = Some((key.0.clone(), key.1.clone(), choice));
+        if first {
+            if right {
+                self.learn.progress.forget_missed(&key.0, &key.1);
+            } else {
+                let due = date_in(novo_learn::REVIEW_DAYS[0]);
+                self.learn.progress.miss(&key.0, &key.1, &due);
+            }
+            self.learn.save();
+        }
         Ok(())
     }
 
