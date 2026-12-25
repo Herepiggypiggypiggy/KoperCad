@@ -2156,6 +2156,156 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         ],
     },
     GeneratorSpec {
+        id: "generate.plc_barrier_loop",
+        makes: "A check of a 2-wire transmitter behind a zener barrier: voltage left and the entity figures you enter (a calculation aid, no new project)",
+        opens_project: false,
+        into_site: false,
+        params: &[
+            ParamSpec {
+                name: "tag",
+                kind: ParamKind::Text {
+                    max_len: 40,
+                    default: "",
+                },
+            },
+            ParamSpec {
+                name: "barrier",
+                kind: ParamKind::Choice {
+                    values: &["z787f", "z787h"],
+                    default: "z787f",
+                },
+            },
+            ParamSpec {
+                name: "supply_v",
+                kind: ParamKind::Number {
+                    min: 12.0,
+                    max: 30.0,
+                    default: 24.0,
+                },
+            },
+            ParamSpec {
+                name: "tolerance_pct",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 30.0,
+                    default: 5.0,
+                },
+            },
+            ParamSpec {
+                name: "loop_max_ma",
+                kind: ParamKind::Number {
+                    min: 3.8,
+                    max: 25.0,
+                    default: 22.0,
+                },
+            },
+            ParamSpec {
+                name: "tx_min_v",
+                kind: ParamKind::Number {
+                    min: 5.0,
+                    max: 30.0,
+                    default: 12.0,
+                },
+            },
+            ParamSpec {
+                name: "length_m",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 5000.0,
+                    default: 100.0,
+                },
+            },
+            ParamSpec {
+                name: "mm2",
+                kind: ParamKind::Number {
+                    min: 0.5,
+                    max: 2.5,
+                    default: 0.75,
+                },
+            },
+            ParamSpec {
+                name: "card_ohm",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 500.0,
+                    default: 67.0,
+                },
+            },
+            ParamSpec {
+                name: "cable_pf_m",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 1000.0,
+                    default: 200.0,
+                },
+            },
+            ParamSpec {
+                name: "cable_uh_m",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 10.0,
+                    default: 1.0,
+                },
+            },
+            ParamSpec {
+                name: "co_nf",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 100000.0,
+                    default: 0.0,
+                },
+            },
+            ParamSpec {
+                name: "lo_uh",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 100000.0,
+                    default: 0.0,
+                },
+            },
+            ParamSpec {
+                name: "ui_v",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 100.0,
+                    default: 0.0,
+                },
+            },
+            ParamSpec {
+                name: "ii_ma",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 2000.0,
+                    default: 0.0,
+                },
+            },
+            ParamSpec {
+                name: "pi_mw",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 10000.0,
+                    default: 0.0,
+                },
+            },
+            ParamSpec {
+                name: "ci_nf",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 10000.0,
+                    default: 0.0,
+                },
+            },
+            ParamSpec {
+                name: "li_uh",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 10000.0,
+                    default: 0.0,
+                },
+            },
+        ],
+    },
+    GeneratorSpec {
         id: "generate.plc_bus_check",
         makes: "A report of a fieldbus line from a list of devices: segments, repeaters, addresses and the cable limits it breaks (estimate, no new project)",
         opens_project: false,

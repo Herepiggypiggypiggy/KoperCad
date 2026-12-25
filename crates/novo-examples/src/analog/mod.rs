@@ -6,6 +6,7 @@
 //! estimate the user can change. Copper is flexible conductor (planning resistances per
 //! km at 20 C), corrected for temperature.
 
+mod barrier;
 mod calibration;
 mod draw;
 mod hart;
@@ -15,6 +16,10 @@ mod scaling;
 mod supply;
 mod temperature;
 
+pub use barrier::{
+    Barrier, BarrierLoop, BarrierResult, CABLE_PF_PER_M, CABLE_UH_PER_M, DIODE_RETURN_V, Entity,
+    Z787F_SOURCE, Z787H_SOURCE,
+};
 pub use calibration::{Assessment, Calibration, Expected, POINTS, Reading, Row};
 pub use draw::{AnalogProject, TextPage};
 pub use hart::{HART_MAX_OHM, HART_MIN_OHM, HART_RESISTOR_OHM, HART_SOURCE};
