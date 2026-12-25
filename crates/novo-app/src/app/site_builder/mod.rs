@@ -55,6 +55,10 @@ pub(in crate::app) struct SiteBuilder {
     pub zoom: f32,
     pub origin: (f64, f64),
     pub fitted: bool,
+    /// Two fingers touched the plan and some finger is still down.
+    two_fingers: bool,
+    /// Where the machine being dragged stood when the drag began.
+    drag_from: Option<(novo_site::model::InstanceId, (f64, f64))>,
     pub dirty: bool,
     pub findings: Vec<Finding>,
     pub notice: Option<String>,
@@ -82,6 +86,8 @@ impl SiteBuilder {
             zoom: 0.08,
             origin: (-1000.0, -1000.0),
             fitted: false,
+            two_fingers: false,
+            drag_from: None,
             dirty: false,
             findings,
             notice: None,

@@ -296,6 +296,7 @@ fn plan(ui: &mut egui::Ui, win: &mut SiteBuilder, resp: &egui::Response, painter
             );
         }
     }
+    let gesture = two_fingers(ui, win, resp);
     let map = Map {
         rect,
         zoom: win.zoom,
@@ -448,7 +449,9 @@ fn plan(ui: &mut egui::Ui, win: &mut SiteBuilder, resp: &egui::Response, painter
             }
         });
     }
-    interact(ui, win, resp, &map, port_hit, body_hit, link_hit);
+    if !gesture {
+        interact(ui, win, resp, &map, port_hit, body_hit, link_hit);
+    }
     // Empty-plan hint.
     if win.site.instances.is_empty() && win.site.areas.is_empty() {
         painter.text(
@@ -459,6 +462,43 @@ fn plan(ui: &mut egui::Ui, win: &mut SiteBuilder, resp: &egui::Response, painter
             p.text_tertiary,
         );
     }
+}
+
+/// Two fingers pan and pinch the plan. True until the last finger lifts: no
+/// click or drag counts meanwhile, and a machine one finger had moved goes back.
+fn two_fingers(ui: &egui::Ui, win: &mut SiteBuilder, resp: &egui::Response) -> bool {
+    let (fingers, any) = ui.input(|i| (i.multi_touch(), i.any_touches()));
+    if let Some(t) = fingers
+        && resp.rect.contains(t.start_pos)
+        && ui.ctx().layer_id_at(t.start_pos) == Some(resp.layer_id)
+    {
+        win.two_fingers = true;
+        // The point under the old centre of the fingers ends up under the new one.
+        let map = Map {
+            rect: resp.rect,
+            zoom: win.zoom,
+            origin: win.origin,
+        };
+        let held = map.to_mm(t.center_pos - t.translation_delta);
+        win.zoom = (win.zoom * t.zoom_delta).clamp(0.005, 2.0);
+        win.origin = (
+            held.0 - f64::from((t.center_pos.x - resp.rect.left()) / win.zoom),
+            held.1 - f64::from((t.center_pos.y - resp.rect.top()) / win.zoom),
+        );
+    }
+    let gesture = win.two_fingers;
+    win.two_fingers &= any;
+    if gesture
+        && let Some((id, (x, y))) = win.drag_from.take()
+        && let Ok(i) = win.site.instance(id)
+    {
+        let mut placement = i.placement;
+        (placement.x_mm, placement.y_mm) = (x, y);
+        if win.site.move_instance(id, placement).is_ok() {
+            win.changed();
+        }
+    }
+    gesture
 }
 
 fn kind_link(k: PortKind) -> LinkKind {
@@ -533,10 +573,16 @@ fn interact(
             && let Some(id) = body_hit
         {
             win.sel = Sel::Instance(id);
+            win.drag_from = win
+                .site
+                .instance(id)
+                .ok()
+                .map(|i| (id, (i.placement.x_mm, i.placement.y_mm)));
             ui.memory_mut(|m| m.data.insert_temp(egui::Id::new("site_drag_inst"), true));
         }
     }
     if resp.drag_stopped() {
+        win.drag_from = None;
         // Snap a moved machine to the grid when the drag ends.
         if let Sel::Instance(id) = win.sel
             && ui.memory(|m| {
@@ -884,5 +930,106 @@ fn findings_panel(ui: &mut egui::Ui, win: &SiteBuilder) {
             ui.colored_label(col, f.code);
             ui.label(&f.message).on_hover_text(f.basis);
         });
+    }
+}
+
+#[cfg(test)]
+mod touch_tests {
+    use super::*;
+    use egui::{Event, TouchPhase};
+
+    fn finger(id: u64, phase: TouchPhase, x: f32, y: f32) -> Event {
+        Event::Touch {
+            device_id: egui::TouchDeviceId(1),
+            id: egui::TouchId(id),
+            phase,
+            pos: Pos2::new(x, y),
+            force: None,
+        }
+    }
+
+    fn frame(ctx: &egui::Context, win: &mut SiteBuilder, events: Vec<Event>) {
+        let input = egui::RawInput {
+            screen_rect: Some(Rect::from_min_size(Pos2::ZERO, Vec2::new(800.0, 600.0))),
+            events,
+            ..Default::default()
+        };
+        let mut out = ctx.run_ui(input, |ui| {
+            egui::CentralPanel::default()
+                .frame(egui::Frame::NONE)
+                .show(ui, |ui| {
+                    let (resp, painter) =
+                        ui.allocate_painter(ui.available_size(), Sense::click_and_drag());
+                    plan(ui, win, &resp, &painter);
+                });
+        });
+        out.textures_delta.clear();
+    }
+
+    #[test]
+    fn a_pinch_zooms_the_plan_about_its_centre() {
+        let ctx = egui::Context::default();
+        let mut win = SiteBuilder::new(novo_site::model::Site::new("T"), Default::default(), None);
+        frame(&ctx, &mut win, Vec::new());
+        let zoom = win.zoom;
+        let origin = win.origin;
+        let under_mid = |zoom: f32, origin: (f64, f64)| {
+            (
+                origin.0 + f64::from(400.0 / zoom),
+                origin.1 + f64::from(300.0 / zoom),
+            )
+        };
+        let held = under_mid(zoom, origin);
+        let pointer = Event::PointerMoved(Pos2::new(300.0, 300.0));
+        frame(
+            &ctx,
+            &mut win,
+            vec![finger(1, TouchPhase::Start, 300.0, 300.0), pointer],
+        );
+        frame(
+            &ctx,
+            &mut win,
+            vec![finger(2, TouchPhase::Start, 500.0, 300.0)],
+        );
+        frame(
+            &ctx,
+            &mut win,
+            vec![
+                finger(1, TouchPhase::Move, 200.0, 300.0),
+                finger(2, TouchPhase::Move, 600.0, 300.0),
+            ],
+        );
+        assert!((win.zoom / zoom - 2.0).abs() < 0.05, "{}", win.zoom / zoom);
+        let now = under_mid(win.zoom, win.origin);
+        assert!((now.0 - held.0).abs() < 50.0 && (now.1 - held.1).abs() < 50.0);
+    }
+
+    #[test]
+    fn a_second_finger_puts_a_dragged_machine_back() {
+        let ctx = egui::Context::default();
+        let mut win = SiteBuilder::new(novo_site::model::Site::new("T"), Default::default(), None);
+        let e = win.palette[0].clone();
+        let id = super::super::logic::place(&mut win.site, &e, 1000.0, 1000.0, GRID_MM).unwrap();
+        frame(&ctx, &mut win, Vec::new());
+        // One finger has dragged the machine two metres.
+        let mut moved = win.site.instances[&id].placement;
+        win.drag_from = Some((id, (moved.x_mm, moved.y_mm)));
+        let start = moved.x_mm;
+        moved.x_mm += 2000.0;
+        win.site.move_instance(id, moved).unwrap();
+        frame(
+            &ctx,
+            &mut win,
+            vec![
+                finger(1, TouchPhase::Start, 300.0, 300.0),
+                Event::PointerMoved(Pos2::new(300.0, 300.0)),
+            ],
+        );
+        frame(
+            &ctx,
+            &mut win,
+            vec![finger(2, TouchPhase::Start, 500.0, 300.0)],
+        );
+        assert_eq!(win.site.instances[&id].placement.x_mm, start);
     }
 }
