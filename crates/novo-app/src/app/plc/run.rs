@@ -491,6 +491,13 @@ impl NovoApp {
                     {
                         plc.text = EXAMPLE_LANGUAGE.to_owned();
                     }
+                    if ui
+                        .button("From drawing")
+                        .on_hover_text("Writes a program for the open cabinet: every drawn PLC channel as a variable at its address, named after its signal")
+                        .clicked()
+                    {
+                        action = Some(PlcAction::FromDrawing);
+                    }
                     let mixing = ui
                         .button("Mixing line")
                         .on_hover_text("The program of the PLC cabinet example: conveyor, mixer, valves and faults");
@@ -645,12 +652,32 @@ impl NovoApp {
                     self.learn_signal("plc_program_run");
                 }
             }
+            Some(PlcAction::FromDrawing) => {
+                let (Some(doc), Some(view)) =
+                    (self.backend.document(), self.canvas.schematic_ref())
+                else {
+                    return;
+                };
+                let project = doc.project();
+                let index = PlcIndex::build(project, view.editor.catalog.library());
+                let result = super::skeleton::skeleton(&index.io_rows(project));
+                let plc = &mut self.wb.live.plc;
+                match result {
+                    Ok(text) => {
+                        plc.text = text;
+                        plc.path = None;
+                        plc.error = None;
+                    }
+                    Err(e) => plc.error = Some(e),
+                }
+            }
             None => {}
         }
     }
 }
 
 enum PlcAction {
+    FromDrawing,
     Open,
     Save,
     ImportXml,
