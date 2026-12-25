@@ -50,6 +50,7 @@ mod faults;
 mod field_anchors;
 mod flags;
 mod floor_plan;
+pub(crate) mod frame_budget;
 mod handover;
 mod heat;
 mod hoist_3d;
