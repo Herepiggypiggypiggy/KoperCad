@@ -462,6 +462,14 @@ impl PortMigration {
     }
 }
 
+/// The key figures of the site as it was when the user kept them.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Variant {
+    pub name: String,
+    /// Figure name to value, see `report::compare`.
+    pub figures: std::collections::BTreeMap<String, f64>,
+}
+
 /// The working time and money the site reports count with. Every figure is a planning default
 /// until the engineer types their own.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -506,6 +514,9 @@ pub struct Site {
     /// Commissioning checks ticked off, by their stable key.
     #[serde(default, skip_serializing_if = "std::collections::BTreeSet::is_empty")]
     pub commissioned: std::collections::BTreeSet<String>,
+    /// Figures kept from earlier states of the site, to compare the present one with.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub variants: Vec<Variant>,
     next_id: u32,
 }
 
@@ -526,6 +537,7 @@ impl Site {
             safety: SafetyModel::default(),
             economics: Economics::default(),
             commissioned: Default::default(),
+            variants: Vec::new(),
             next_id: 1,
         }
     }

@@ -9,10 +9,17 @@
 
 Each is stacked on the one before. All live behind Simulate > Factory builder > Site report.
 The site view by power, control and network is #3797; the 3D walk (`claude/site-walk`) is stacked on it.
+Then, in order: #3818 3D walk, #3830 I/O and bus, #3837 cause and effect, #3845 test sheets,
+#3858 what-if faults, #3862 dossier, `claude/site-variants`.
+
+## To do after #3855 (another thread's cost estimate) merges
+Agreed one source for part prices: the part catalog, computed by `novo_reports::CostEstimate::of(project, price)`.
+The site cost's machine lines should take that total for a machine that has a generated project with parts
+(count and state the lines without a price); otherwise keep the site rate and label it a planning figure.
 Before pushing anything that touches the crane or the examples built on it, ask both privacy screeners.
 
 ## Still to do, in order
-1. Rest of the plan (`/mnt/project-files/handoff/kits/factory-builder-plan.md`): site sequencer and cause-and-effect
+1. Rest of the plan (sheets, cause and effect, bus and I/O, faults and dossier are done) (`/mnt/project-files/handoff/kits/factory-builder-plan.md`): site sequencer and cause-and-effect
    matrix, commissioning plan and test sheets from the site, site documents (I/O list, bus topology), fault injection,
    generators the builder cannot draw yet (process tank, packaging cell, MCC lineup), scorecard rows and defect projects.
 

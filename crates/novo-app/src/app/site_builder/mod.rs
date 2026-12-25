@@ -13,6 +13,7 @@
 
 mod causes;
 mod commissioning;
+mod compare;
 mod cost;
 mod dossier;
 mod energy;
