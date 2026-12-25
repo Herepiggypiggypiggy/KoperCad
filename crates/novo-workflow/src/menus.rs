@@ -243,9 +243,18 @@ const PALETTE_ONLY: &[(&str, &str)] = &[
         "edit.copies",
         "the right-click menu of a selection, under Arrange",
     ),
-    ("draw.shape", "offered by Draw > Arrange > Insert on the page..."),
-    ("draw.picture", "offered by Draw > Arrange > Insert on the page..."),
-    ("draw.table", "offered by Draw > Arrange > Insert on the page..."),
+    (
+        "draw.shape",
+        "offered by Draw > Arrange > Insert on the page...",
+    ),
+    (
+        "draw.picture",
+        "offered by Draw > Arrange > Insert on the page...",
+    ),
+    (
+        "draw.table",
+        "offered by Draw > Arrange > Insert on the page...",
+    ),
     (
         "part.numbers_show",
         "the Inspector Part row switch, Preferences > Part numbers on the drawing and the command field; the menus are at their row ceiling",
