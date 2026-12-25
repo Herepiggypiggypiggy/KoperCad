@@ -506,3 +506,25 @@ fn keeping_a_recording_ticks_the_stop_and_keep_step() {
     lv.frames(2);
     assert!(done(&lv), "keeping the recording ticks the step");
 }
+
+#[test]
+fn repairing_does_not_move_the_walk_throughs_part() {
+    let mut lv = crate::app::lesson::verify_cables_tests::Lv::start("alu-323-fault-set");
+    for _ in 0..30 {
+        if lv.step() == "inject-weld" {
+            break;
+        }
+        lv.d.app.learn_move(crate::app::learn::Move::Skip);
+        lv.frames(1);
+    }
+    lv.d.app.wb.live.on = true;
+    lv.d.app.wb.live.defects.open = true;
+    let weld = DefectKind::CoilOpen.build("-K1", "");
+    lv.d.app.wb.live.defects.inject(weld.clone());
+    lv.frames(4);
+    let injected = lv.d.app.wb.live.defects.walk_top;
+    assert!(injected > 0.0, "the card was drawn");
+    lv.d.app.wb.live.defects.repair(&weld);
+    lv.frames(4);
+    assert_eq!(lv.d.app.wb.live.defects.walk_top, injected);
+}
