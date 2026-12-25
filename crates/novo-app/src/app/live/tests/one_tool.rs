@@ -69,12 +69,7 @@ fn taking_the_wire_tool_closes_the_meter_and_says_so() {
     assert!(matches!(tool(&d), Tool::Wire(_)));
     assert!(!d.app.wb.live.measure.on && !d.app.wb.live.why_mode);
     assert!(d.app.wb.live.on, "the live view stays on");
-    assert!(
-        d.app
-            .messages
-            .iter()
-            .any(|m| m.text.starts_with("Measure closed"))
-    );
+    assert!(d.app.tool_hint().text.starts_with("Measure closed"));
     // The click starts a wire now.
     let pin = a_pin(&d);
     click(&mut d, pin);
@@ -107,4 +102,27 @@ fn a_reading_leaves_no_wire_tool_in_hand_and_the_meter_open() {
         assert!(matches!(tool(&d), Tool::Select), "{:?}", tool(&d));
         assert!(d.app.wb.live.measure.on);
     }
+}
+
+/// Right after a click on the Measure button the pointer is still on the Live card. The editor
+/// reads W only with the pointer on the drawing, so the key did nothing there.
+#[test]
+fn the_wire_key_works_with_the_pointer_beside_the_drawing() {
+    let (_dir, mut d) = started();
+    d.app.wb.live.measure.on = true;
+    let (_, canvas) = d.app.wb.pointer.canvas_area.expect("a canvas");
+    let beside = egui::pos2(canvas.center().x, canvas.min.y - 12.0);
+    assert!(!canvas.contains(beside));
+    d.frame_with(vec![egui::Event::PointerMoved(beside)]);
+    d.frame_with(Vec::new());
+    d.frame_with(vec![egui::Event::Key {
+        key: egui::Key::W,
+        physical_key: None,
+        pressed: true,
+        repeat: false,
+        modifiers: egui::Modifiers::NONE,
+    }]);
+    d.frame_with(Vec::new());
+    assert!(matches!(tool(&d), Tool::Wire(_)), "{:?}", tool(&d));
+    assert!(!d.app.wb.live.measure.on);
 }

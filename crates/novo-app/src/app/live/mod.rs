@@ -91,6 +91,8 @@ pub(crate) struct LiveView {
     pub(super) tool_at_start: bool,
     /// A drawing tool was in hand at the last frame ([`NovoApp::live_one_tool`]).
     had_tool: bool,
+    /// Taking the tool in hand closed the meter: its step hint says so.
+    pub(super) tool_closed_meter: bool,
     /// What the explanation is about.
     why: Option<Target>,
     /// The PLC program window and the program running in it.
@@ -1435,16 +1437,12 @@ impl NovoApp {
             });
         let taken = in_hand && !self.wb.live.had_tool;
         self.wb.live.had_tool = in_hand;
+        self.wb.live.tool_closed_meter &= in_hand;
         if !taken {
             return;
         }
         self.wb.live.why_mode = false;
-        if std::mem::take(&mut self.wb.live.measure.on) {
-            self.message(
-                Level::Info,
-                "Measure closed, because a drawing tool is in hand. Its readings are kept",
-            );
-        }
+        self.wb.live.tool_closed_meter = std::mem::take(&mut self.wb.live.measure.on);
     }
 
     /// The other way round: the meter or the Why? question takes the pointer from a drawing tool.

@@ -21,8 +21,13 @@ click_pin -S2:14
 wait 6
 click_pin -K1:A1
 wait 6
-expect "no free pins"
+key Escape
+wait 6
+expect_not "Measure closed"
+expect_enabled "Undo"
 shot 02-wired
+click_text "Live potentials"
+wait 6
 click_text "Measure"
 wait 6
 expect "Click a pin of the drawing for the red lead"
