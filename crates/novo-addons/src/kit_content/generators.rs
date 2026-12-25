@@ -1363,6 +1363,54 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         ],
     },
     GeneratorSpec {
+        id: "generate.crane_runway_clearance",
+        makes: "A runway end clearance check of a crane travel after its limit switch, from typed answers (no new project)",
+        opens_project: false,
+        into_site: false,
+        params: &[
+            ParamSpec {
+                name: "speed_m_s",
+                kind: ParamKind::Number {
+                    min: 0.01,
+                    max: 5.0,
+                    default: 0.5,
+                },
+            },
+            ParamSpec {
+                name: "delay_s",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 5.0,
+                    default: 0.2,
+                },
+            },
+            ParamSpec {
+                name: "deceleration_m_s2",
+                kind: ParamKind::Number {
+                    min: 0.01,
+                    max: 10.0,
+                    default: 0.5,
+                },
+            },
+            ParamSpec {
+                name: "limit_to_stop_m",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 50.0,
+                    default: 1.0,
+                },
+            },
+            ParamSpec {
+                name: "buffer_stroke_m",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 2.0,
+                    default: 0.0,
+                },
+            },
+        ],
+    },
+    GeneratorSpec {
         id: "generate.crane_duty_check",
         makes: "A duty class and motor check report of a crane hoist, from the open crane project or from typed answers (no new project)",
         opens_project: false,

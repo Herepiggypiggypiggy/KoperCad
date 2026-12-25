@@ -1167,3 +1167,24 @@ fn the_load_spectrum_sheet_gives_the_mean_cube_and_names_no_class() {
     assert!(report.contains("Mean-cube factor: 0.56"), "{report}");
     assert!(report.contains("Class: not judged"), "{report}");
 }
+
+#[test]
+fn the_runway_check_shows_its_report_without_a_project() {
+    let (mut d, _dir) = drive_with_crane_kit();
+    let none = std::collections::BTreeMap::new();
+    d.app
+        .run_generator("generate.crane_runway_clearance", &none, "Runway check");
+    d.frame();
+    let report = d
+        .app
+        .wb
+        .addons
+        .sizing_report
+        .clone()
+        .expect("the report is up");
+    assert!(
+        report.contains("stops in front of the end stop"),
+        "{report}"
+    );
+    assert_eq!(d.app.wb.addons.sizing_title, Some("Runway end clearance"));
+}

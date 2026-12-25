@@ -314,6 +314,7 @@ impl NovoApp {
             "generate.crane_brake_cycle" => self.run_crane_brake_cycle(&get),
             "generate.crane_inspection_book" => self.run_crane_inspection_book(&get),
             "generate.crane_load_spectrum" => self.run_crane_load_spectrum(&get),
+            "generate.crane_runway_clearance" => self.run_crane_runway_clearance(&get),
             "generate.crane_handover" => self.run_crane_handover(&get),
             "generate.pump_station" => self.run_pump_station(&get),
             "generate.ventilation_unit" => {
@@ -1497,6 +1498,29 @@ Type the answers instead, or create the crane with the Crane kit configurator.",
             Err(e) => self.message(
                 Level::Error,
                 format!("The load spectrum sheet could not be made: {e}"),
+            ),
+        }
+    }
+
+    /// The crane kit's runway end clearance check, from the typed answers.
+    fn run_crane_runway_clearance(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_drive::sizing::runway_clearance::{ClearanceInputs, check_clearance};
+        let num = |key: &str| get(key).as_f64().unwrap_or(0.0);
+        let inputs = ClearanceInputs {
+            speed_m_s: num("speed_m_s"),
+            delay_s: num("delay_s"),
+            deceleration_m_s2: num("deceleration_m_s2"),
+            limit_to_stop_m: num("limit_to_stop_m"),
+            buffer_stroke_m: num("buffer_stroke_m"),
+        };
+        match check_clearance(&inputs) {
+            Ok(check) => {
+                self.wb.addons.sizing_title = Some("Runway end clearance");
+                self.wb.addons.sizing_report = Some(check.report(&inputs));
+            }
+            Err(e) => self.message(
+                Level::Error,
+                format!("The clearance check could not run: {e}"),
             ),
         }
     }

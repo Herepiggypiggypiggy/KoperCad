@@ -25,6 +25,7 @@ pub mod inspection_book;
 pub mod load_spectrum;
 pub mod rope_wheel;
 pub mod rules_file;
+pub mod runway_clearance;
 pub mod travel;
 
 /// Whether a table or coefficient has been checked against the licensed standard.
