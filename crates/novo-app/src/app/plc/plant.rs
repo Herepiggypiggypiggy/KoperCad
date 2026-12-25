@@ -29,6 +29,8 @@ pub(in crate::app) struct PlantRun {
     pub(in crate::app) open: bool,
     kind: DemoKind,
     text: String,
+    /// The blocks of "Your own plant", one line per block.
+    blocks: String,
     sim: Option<CoSim>,
     running: bool,
     speed: f64,
@@ -49,6 +51,7 @@ impl Default for PlantRun {
             open: false,
             kind,
             text: kind.build().program().to_owned(),
+            blocks: novo_examples::plant::custom::SAMPLE.to_owned(),
             sim: None,
             running: false,
             speed: 1.0,
@@ -105,9 +108,20 @@ impl PlantRun {
         self.fit = true;
     }
 
+    /// A fresh plant on the program text; "Your own plant" is built from the block lines first.
+    fn make_sim(&self) -> Result<CoSim, String> {
+        if self.kind == DemoKind::Custom {
+            let plant = novo_examples::plant::custom::Custom::parse(&self.blocks)
+                .map_err(|e| format!("Blocks not read, {e}"))?;
+            CoSim::with_demo(Box::new(plant), &self.text).map_err(|e| e.to_string())
+        } else {
+            CoSim::with_program(self.kind, &self.text).map_err(|e| e.to_string())
+        }
+    }
+
     /// Parse the text and start a fresh plant on it.
     fn start(&mut self) {
-        match CoSim::with_program(self.kind, &self.text) {
+        match self.make_sim() {
             Ok(sim) => {
                 self.sim = Some(sim);
                 self.running = true;
@@ -115,7 +129,7 @@ impl PlantRun {
                 self.fit = self.fit || self.sim.is_none();
             }
             Err(e) => {
-                self.error = Some(e.to_string());
+                self.error = Some(e);
                 self.running = false;
             }
         }
@@ -147,9 +161,21 @@ fn legend(ui: &mut egui::Ui, rows: &[novo_examples::plant::demo::SignalRow], col
         } else {
             ("\u{25CB}", ui.visuals().weak_text_color())
         };
-        ui.label(egui::RichText::new(dot).color(colour));
         let kind = if row.output { "out" } else { "in" };
-        ui.label(format!("{} {} ({kind})", row.name, row.address));
+        // The dot and the text are one unit that never breaks across two lines.
+        let mut job = egui::text::LayoutJob::default();
+        let font = egui::TextStyle::Body.resolve(ui.style());
+        job.append(
+            &format!("{dot} "),
+            0.0,
+            egui::TextFormat::simple(font.clone(), colour),
+        );
+        job.append(
+            &format!("{} {} ({kind})", row.name, row.address),
+            0.0,
+            egui::TextFormat::simple(font, ui.visuals().text_color()),
+        );
+        ui.add(egui::Label::new(job).wrap_mode(egui::TextWrapMode::Extend));
     };
     if column {
         for row in rows {
@@ -163,6 +189,98 @@ fn legend(ui: &mut egui::Ui, rows: &[novo_examples::plant::demo::SignalRow], col
             }
         });
     }
+}
+
+/// The plant trend: what the plant did against plant time, lane by lane like the PLC trend.
+/// Each lane is scaled to its own range; a bit is a step between its low and high.
+fn plant_trend(ui: &mut egui::Ui, sim: &mut CoSim) {
+    let rows = sim.signals();
+    egui::CollapsingHeader::new("Plant trend")
+        .id_salt("plant-trend")
+        .default_open(false)
+        .show(ui, |ui| {
+            let p = crate::theme::ui_palette();
+            ui.horizontal_wrapped(|ui| {
+                for r in &rows {
+                    let mut on = sim.trend.has(r.address);
+                    if ui.checkbox(&mut on, r.name).on_hover_text(r.address).changed() {
+                        if on {
+                            sim.trend.add(r);
+                        } else {
+                            sim.trend.remove(r.address);
+                        }
+                    }
+                }
+                if ui.button("Clear").clicked() {
+                    sim.trend.clear();
+                }
+            });
+            if sim.trend.channels.is_empty() {
+                ui.weak("Tick a signal to record it against plant time.");
+                return;
+            }
+            let colors = [p.accent, p.success, p.warning, p.error, p.info];
+            let lane = 34.0_f32;
+            let lanes = sim.trend.channels.len() as f32;
+            let (rect, _) = ui.allocate_exact_size(
+                egui::vec2(ui.available_width().min(760.0), lane * lanes),
+                egui::Sense::hover(),
+            );
+            ui.painter().rect_filled(rect, 2.0, p.sunken);
+            let times: Vec<(f64, f64)> = sim.trend.series(0);
+            let (t0, t1) = (
+                times.first().map_or(0.0, |s| s.0),
+                times.last().map_or(1.0, |s| s.0),
+            );
+            let width = (t1 - t0).max(1e-9);
+            for (i, c) in sim.trend.channels.iter().enumerate() {
+                let series = sim.trend.series(i);
+                let color = colors[i % colors.len()];
+                let top = rect.top() + lane * i as f32;
+                let (lo, hi) = if c.analog {
+                    let (l, h) = series
+                        .iter()
+                        .map(|s| s.1)
+                        .fold((f64::MAX, f64::MIN), |(l, h), v| (l.min(v), h.max(v)));
+                    (l, h.max(l + 1e-9))
+                } else {
+                    (0.0, 1.0)
+                };
+                let points: Vec<egui::Pos2> = series
+                    .iter()
+                    .map(|(t, v)| {
+                        egui::pos2(
+                            rect.left() + ((t - t0) / width) as f32 * rect.width(),
+                            top + lane - 5.0 - ((v - lo) / (hi - lo)) as f32 * (lane - 10.0),
+                        )
+                    })
+                    .collect();
+                if points.len() >= 2 {
+                    ui.painter()
+                        .add(egui::Shape::line(points, egui::Stroke::new(1.5, color)));
+                }
+                ui.painter().text(
+                    egui::pos2(rect.left() + 4.0, top + 2.0),
+                    egui::Align2::LEFT_TOP,
+                    {
+                        let v = sim.trend.latest(i).unwrap_or(0.0);
+                        if c.analog {
+                            format!("{} = {v:.0} counts", c.name)
+                        } else {
+                            format!("{} = {}", c.name, if v > 0.5 { "on" } else { "off" })
+                        }
+                    },
+                    egui::FontId::proportional(11.0),
+                    color,
+                );
+            }
+            ui.weak(format!(
+                "{} samples, {:.0} s of plant time, one every {:.1} s; each lane scaled to its own range",
+                sim.trend.len(),
+                t1 - t0,
+                sim.trend.every_s
+            ));
+        });
 }
 
 impl NovoApp {
@@ -242,7 +360,7 @@ impl NovoApp {
                         .on_hover_text(hint);
                     if box_.changed() && p.bound {
                         // The plant starts with the PLC, from its beginning.
-                        p.sim = CoSim::new(p.kind).ok();
+                        p.sim = p.make_sim().ok();
                         p.running = p.sim.is_some();
                         p.fit = true;
                     }
@@ -251,7 +369,31 @@ impl NovoApp {
                     }
                 });
                 if let Some(e) = &p.error {
-                    ui.colored_label(ui.visuals().error_fg_color, format!("Program not read: {e}"));
+                    let note = if e.starts_with("Blocks not read") {
+                        e.clone()
+                    } else {
+                        format!("Program not read: {e}")
+                    };
+                    ui.colored_label(ui.visuals().error_fg_color, note);
+                }
+                if p.kind == DemoKind::Custom {
+                    egui::CollapsingHeader::new("Plant blocks")
+                        .id_salt("plant-blocks")
+                        .default_open(true)
+                        .show(ui, |ui| {
+                            ui.weak("One line per block: cylinder, valve, tank, lag (analog process), servo (analog axis), button, switch, lamp. Press Run plant or Restart plant to build it. The program below is written for the sample blocks: change it to match your addresses.");
+                            egui::ScrollArea::vertical()
+                                .id_salt("plant_blocks")
+                                .max_height(110.0)
+                                .show(ui, |ui| {
+                                    ui.add(
+                                        egui::TextEdit::multiline(&mut p.blocks)
+                                            .code_editor()
+                                            .desired_rows(5)
+                                            .desired_width(f32::INFINITY),
+                                    );
+                                });
+                        });
                 }
                 if let Some(sim) = p.sim.as_mut() {
                     ui.horizontal_wrapped(|ui| {
@@ -296,6 +438,7 @@ impl NovoApp {
                                 }
                             });
                     }
+                    plant_trend(ui, sim);
                     let scene = {
                         let mut s = sim.scene();
                         s.revision = sim.revision();
@@ -381,6 +524,21 @@ mod tests {
         p.start();
         assert!(p.error.is_some());
         assert!(!p.running && p.sim.is_none());
+    }
+
+    #[test]
+    fn a_block_mistake_is_reported_with_its_line_and_your_own_blocks_run() {
+        let mut p = PlantRun::default();
+        p.pick(DemoKind::Custom);
+        p.blocks = "lamp a address=%QX0.0\nlag b drive=%QX0.1 value=%IW64".into();
+        p.start();
+        let e = p.error.clone().unwrap();
+        assert!(e.starts_with("Blocks not read, line 2"), "{e}");
+        assert!(p.sim.is_none());
+        p.blocks = "servo arm setpoint=%QW64 position=%IW64\nlamp a address=%QX0.0".into();
+        p.start();
+        assert!(p.running && p.error.is_none());
+        assert_eq!(p.sim.as_ref().unwrap().demo.status()[0].1, "2");
     }
 
     #[test]

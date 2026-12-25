@@ -110,6 +110,14 @@ pub fn describe(kind: DemoKind) -> (&'static str, Difficulty) {
             "A servo gantry stacks boxes in a brick pattern, layer by layer, without crushing the lowest ones.",
             Process,
         ),
+        DemoKind::Neutral => (
+            "A batch of acid or alkaline waste water is dosed in pulses to pH 6..9 before it may be discharged; the pH curve is steep near 7.",
+            Process,
+        ),
+        DemoKind::Robot => (
+            "A servo arm with a vacuum gripper sorts plastic and metal parts from a belt into two bins; the position is an analog setpoint.",
+            Process,
+        ),
         DemoKind::Custom => (
             "A plant you describe with text blocks (cylinders, valves, tanks, buttons, lamps) bound to your addresses.",
             First,
@@ -162,6 +170,71 @@ mod tests {
     fn the_planted_faults_start_cleared() {
         for c in gallery() {
             assert!(c.faults.iter().all(|f| !f.on), "{} starts faulty", c.title);
+        }
+    }
+
+    #[test]
+    fn a_planted_wire_break_changes_what_the_plc_reads() {
+        let mut oven = DemoKind::OvenThermostat.build();
+        assert_eq!(oven.faults().len(), 2);
+        oven.set_fault("Probe wire broken", true);
+        assert!(oven.faults()[0].on && !oven.faults()[1].on);
+        oven.set_fault("Probe wire broken", false);
+        assert!(oven.faults().iter().all(|f| !f.on));
+        let mut tank = DemoKind::TankAndPump.build();
+        tank.set_fault("Low level wire broken", true);
+        tank.set_fault("Level transmitter wire broken", true);
+        let on: Vec<_> = tank
+            .faults()
+            .into_iter()
+            .filter(|f| f.on)
+            .map(|f| f.name)
+            .collect();
+        assert_eq!(
+            on,
+            ["Low level wire broken", "Level transmitter wire broken"]
+        );
+        tank.set_fault("Low level wire broken", false);
+        assert_eq!(tank.faults().iter().filter(|f| f.on).count(), 1);
+    }
+
+    #[test]
+    fn every_listed_fault_can_be_planted_and_cleared_by_name() {
+        for kind in DemoKind::ALL {
+            let mut demo = kind.build();
+            for f in demo.faults() {
+                demo.set_fault(f.name, true);
+                let now = demo.faults();
+                assert!(
+                    now.iter().any(|g| g.name == f.name && g.on),
+                    "{}: {} did not switch on",
+                    kind.title(),
+                    f.name
+                );
+                demo.set_fault(f.name, false);
+                assert!(
+                    demo.faults().iter().all(|g| !g.on),
+                    "{}: {} did not clear",
+                    kind.title(),
+                    f.name
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn the_older_plants_list_faults_too() {
+        for kind in [
+            DemoKind::SlidingDoor,
+            DemoKind::PressStation,
+            DemoKind::OvenThermostat,
+            DemoKind::OvenPid,
+            DemoKind::TankAndPump,
+            DemoKind::BottleFiller,
+            DemoKind::CarPark,
+            DemoKind::Lift,
+        ] {
+            assert!(!kind.build().faults().is_empty(), "{}", kind.title());
         }
     }
 }

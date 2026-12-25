@@ -38,11 +38,13 @@ pub enum DemoKind {
     Stacker,
     Heating,
     Palletiser,
+    Neutral,
+    Robot,
     Custom,
 }
 
 impl DemoKind {
-    pub const ALL: [DemoKind; 16] = [
+    pub const ALL: [DemoKind; 18] = [
         DemoKind::SortingConveyor,
         DemoKind::TankAndPump,
         DemoKind::SlidingDoor,
@@ -58,6 +60,8 @@ impl DemoKind {
         DemoKind::Stacker,
         DemoKind::Heating,
         DemoKind::Palletiser,
+        DemoKind::Neutral,
+        DemoKind::Robot,
         DemoKind::Custom,
     ];
 
@@ -78,6 +82,8 @@ impl DemoKind {
             DemoKind::Stacker => "Stacker lane",
             DemoKind::Heating => "Heating plant",
             DemoKind::Palletiser => "Palletiser",
+            DemoKind::Neutral => "Neutralisation tank",
+            DemoKind::Robot => "Robot sorter",
             DemoKind::Custom => "Your own plant",
         }
     }
@@ -99,6 +105,8 @@ impl DemoKind {
             DemoKind::Stacker => Box::new(super::stacker::Stacker::new()),
             DemoKind::Heating => Box::new(super::heating::Heating::new()),
             DemoKind::Palletiser => Box::new(super::palletiser::Palletiser::new()),
+            DemoKind::Neutral => Box::new(super::neutral::Neutral::new()),
+            DemoKind::Robot => Box::new(super::robot::Robot::new()),
             DemoKind::Custom => Box::new(
                 super::custom::Custom::parse(super::custom::SAMPLE).expect("the sample parses"),
             ),
@@ -380,6 +388,8 @@ const TANK_OPS: &[Operator] = &[
 
 pub struct TankPump {
     station: TankStation,
+    /// Names of the faults planted from the viewer.
+    planted: Vec<&'static str>,
 }
 
 impl TankPump {
@@ -395,7 +405,10 @@ impl TankPump {
             "%IX0.1",
             "%IW64",
         );
-        Self { station }
+        Self {
+            station,
+            planted: Vec::new(),
+        }
     }
 
     pub fn station(&self) -> &TankStation {
@@ -426,6 +439,49 @@ impl Plant for TankPump {
 }
 
 impl Demo for TankPump {
+    fn faults(&self) -> Vec<FaultInfo> {
+        const LIST: [(&str, &str); 3] = [
+            (
+                "Low level wire broken",
+                "The low switch cable is cut: it reads dry (FALSE) whatever the level",
+            ),
+            (
+                "High level wire broken",
+                "The high switch cable is cut: it never reports full",
+            ),
+            (
+                "Level transmitter wire broken",
+                "The 4-20 mA loop reads 0 mA: the analog level falls to zero",
+            ),
+        ];
+        LIST.iter()
+            .map(|(n, h)| FaultInfo::new(n, h, self.planted.contains(n)))
+            .collect()
+    }
+
+    fn set_fault(&mut self, name: &str, on: bool) {
+        let key = match name {
+            "Low level wire broken" => "Low level wire broken",
+            "High level wire broken" => "High level wire broken",
+            "Level transmitter wire broken" => "Level transmitter wire broken",
+            _ => return,
+        };
+        self.planted.retain(|n| *n != key);
+        self.station.clear_faults();
+        if on {
+            self.planted.push(key);
+        }
+        for n in self.planted.clone() {
+            let signal = match n {
+                "Low level wire broken" => "low",
+                "High level wire broken" => "high",
+                _ => "level",
+            };
+            self.station
+                .inject(signal, crate::plant::FieldFault::WireBreak);
+        }
+    }
+
     fn signals(&self, inputs: &IoImage, outputs: &IoImage) -> Vec<SignalRow> {
         rows(
             &[
@@ -532,6 +588,7 @@ const DOOR_OPS: &[Operator] = &[
 
 pub struct Door {
     leaf: ValveEl,
+    planted: Vec<&'static str>,
 }
 
 const DOOR_TRAVEL_MM: f32 = 1000.0;
@@ -540,6 +597,7 @@ impl Door {
     pub fn new() -> Self {
         Self {
             leaf: ValveEl::new("door", Valve::new(2.0, 2.0), "%QX0.0", "%IX0.0", "%IX0.1"),
+            planted: Vec::new(),
         }
     }
 
@@ -567,6 +625,42 @@ impl Plant for Door {
 }
 
 impl Demo for Door {
+    fn faults(&self) -> Vec<FaultInfo> {
+        vec![
+            FaultInfo::new(
+                "Closed switch wire broken",
+                "The closed end switch reads FALSE even with the door shut: a program that waits for it never sees the door closed",
+                self.planted.contains(&"Closed switch wire broken"),
+            ),
+            FaultInfo::new(
+                "Open switch stuck on",
+                "The open end switch reads TRUE whatever the leaf does: a program stops driving the leaf open too early",
+                self.planted.contains(&"Open switch stuck on"),
+            ),
+        ]
+    }
+
+    fn set_fault(&mut self, name: &str, on: bool) {
+        use crate::plant::FieldFault;
+        let key = match name {
+            "Closed switch wire broken" => "Closed switch wire broken",
+            "Open switch stuck on" => "Open switch stuck on",
+            _ => return,
+        };
+        self.planted.retain(|n| *n != key);
+        if on {
+            self.planted.push(key);
+        }
+        self.leaf.clear_faults();
+        for n in self.planted.clone() {
+            if n == "Closed switch wire broken" {
+                self.leaf.inject("closed", FieldFault::WireBreak);
+            } else {
+                self.leaf.inject("open", FieldFault::Stuck(true));
+            }
+        }
+    }
+
     fn signals(&self, inputs: &IoImage, outputs: &IoImage) -> Vec<SignalRow> {
         rows(
             &[
@@ -626,6 +720,8 @@ pub struct CoSim {
     last_outputs: IoImage,
     time_s: f64,
     steps: u64,
+    /// What the plant did, recorded against plant time (empty until channels are added).
+    pub trend: super::trend::PlantTrend,
 }
 
 impl CoSim {
@@ -652,9 +748,11 @@ impl CoSim {
             last_outputs: IoImage::new(),
             time_s: 0.0,
             steps: 0,
+            trend: super::trend::PlantTrend::for_rows(&[]),
         };
         // The plant presents its start state before the first scan.
         sim.plant_inputs = sim.demo.step(0.0, &IoImage::new());
+        sim.trend = super::trend::PlantTrend::for_rows(&sim.signals());
         Ok(sim)
     }
 
@@ -695,6 +793,7 @@ impl CoSim {
         self.plant_inputs = self.demo.step(dt, &self.last_outputs);
         self.time_s += dt;
         self.steps += 1;
+        self.record_trend();
         report
     }
 
@@ -717,6 +816,14 @@ impl CoSim {
             self.time_s += slice;
             self.steps += 1;
             left -= slice;
+        }
+        self.record_trend();
+    }
+
+    fn record_trend(&mut self) {
+        if !self.trend.channels.is_empty() {
+            let inputs = self.inputs();
+            self.trend.record(self.time_s, &inputs, &self.last_outputs);
         }
     }
 

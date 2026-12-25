@@ -1,0 +1,37 @@
+@title PLC program: the Training plants window runs a robot sorter that puts a plastic part and a metal part into their bins
+@area Simulate
+@env KOPERCAD_MENU_NAMES=1
+# Auto on, feed a plastic part, then a metal part: the arm picks each by vacuum and sorts it by the inductive sensor.
+fresh
+wait 10
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text Simulate PLC program
+wait 8
+key Enter
+wait 30
+click_text "Training plants…"
+wait 20
+click_text "Robot sorter"
+wait 10
+click_text "▶ Run plant"
+wait 10
+click_text "10×"
+click_text "Auto"
+wait_s 0.5
+hold_text "Feed part"
+wait_s 0.5
+release
+wait_s 3.0
+shot picking
+wait_s 3.0
+click_text "Metal part"
+hold_text "Feed part"
+wait_s 0.5
+release
+wait_s 5.0
+shot sorted
+expect "Sorted right"
+check_layout

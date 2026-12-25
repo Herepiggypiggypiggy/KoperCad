@@ -31,14 +31,17 @@ pub mod heating;
 pub mod io;
 pub mod lift;
 pub mod mixer;
+pub mod neutral;
 pub mod packline;
 pub mod palletiser;
 pub mod pickplace;
 pub mod pneumatic;
 pub mod process;
+pub mod robot;
 pub mod scene;
 pub mod sensor;
 pub mod stacker;
+pub mod trend;
 
 pub use bench::{Bench, Element};
 pub use fault::{FieldFault, Rng};

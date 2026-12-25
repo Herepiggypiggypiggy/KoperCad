@@ -1,0 +1,30 @@
+@title PLC program: the Training plants window runs a neutralisation tank that doses acid waste water to a pH inside the discharge limits
+@area Simulate
+@env KOPERCAD_MENU_NAMES=1
+# Start fills the tank, the base pump doses until the pH is 6.5..8.5, then the water is discharged.
+fresh
+wait 10
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text Simulate PLC program
+wait 8
+key Enter
+wait 30
+click_text "Training plants…"
+wait 20
+click_text "Neutralisation tank"
+wait 10
+click_text "▶ Run plant"
+wait 10
+click_text "10×"
+hold_text "Start"
+wait_s 0.5
+release
+wait_s 5.0
+shot filling
+wait_s 40.0
+shot dosing
+expect "pH (true)"
+check_layout

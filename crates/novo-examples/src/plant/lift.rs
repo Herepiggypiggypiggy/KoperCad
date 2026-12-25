@@ -10,7 +10,7 @@
 use novo_scene3d::scene::{ItemKind, Scene};
 
 use super::cells::rows;
-use super::demo::{Demo, DemoKind, Operator, SignalRow};
+use super::demo::{Demo, DemoKind, FaultInfo, Operator, SignalRow};
 use super::io::{IoImage, Plant};
 use super::pneumatic::G;
 use super::scene::{Builder, colour, lit, on_off, signal_label};
@@ -171,6 +171,8 @@ const DOOR_TIME_S: f64 = 2.0;
 
 /// The lift plant.
 pub struct Lift {
+    /// Fault: the door closed switch reads TRUE even with the door open.
+    pub door_switch_stuck_closed: bool,
     y_m: f64,
     v: f64,
     door: f64,
@@ -183,6 +185,7 @@ pub struct Lift {
 impl Lift {
     pub fn new() -> Self {
         Self {
+            door_switch_stuck_closed: false,
             y_m: 0.0,
             v: 0.0,
             door: 0.0,
@@ -317,7 +320,10 @@ impl Plant for Lift {
             inp.set_bool(&format!("%IX0.{f}"), self.level(f));
             inp.set_bool(&format!("%IX0.{}", 4 + f), self.zone(f));
         }
-        inp.set_bool("%IX1.0", self.door_closed());
+        inp.set_bool(
+            "%IX1.0",
+            self.door_closed() || self.door_switch_stuck_closed,
+        );
         inp.set_bool("%IX1.1", self.door_open());
         inp
     }
@@ -361,6 +367,20 @@ impl Demo for Lift {
 
     fn operator_defaults(&self) -> IoImage {
         IoImage::new()
+    }
+
+    fn faults(&self) -> Vec<FaultInfo> {
+        vec![FaultInfo::new(
+            "Door closed switch stuck on",
+            "The closed switch reads TRUE with the door open: a program that trusts it drives the car with the door open",
+            self.door_switch_stuck_closed,
+        )]
+    }
+
+    fn set_fault(&mut self, name: &str, on: bool) {
+        if name == "Door closed switch stuck on" {
+            self.door_switch_stuck_closed = on;
+        }
     }
 
     fn operators_changed(&mut self, operator: &IoImage) {

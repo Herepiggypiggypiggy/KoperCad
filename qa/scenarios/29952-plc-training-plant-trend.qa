@@ -1,0 +1,27 @@
+@title PLC program: the Plant trend in the Training plants window draws the oven temperature against plant time
+@area Simulate
+@env KOPERCAD_MENU_NAMES=1
+# Run the PID oven for a while, open Plant trend: lanes with the temperature and the heater, each scaled to its own range.
+fresh
+wait 10
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text Simulate PLC program
+wait 8
+key Enter
+wait 30
+click_text "Training plants…"
+wait 20
+click_text "Oven (PID)"
+wait 10
+click_text "▶ Run plant"
+wait 10
+click_text "10×"
+wait_s 3.0
+click_text "Plant trend"
+wait_s 1.0
+shot trend
+expect "samples"
+check_layout

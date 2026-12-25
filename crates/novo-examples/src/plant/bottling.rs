@@ -9,7 +9,7 @@ use novo_scene3d::scene::{ItemKind, Scene};
 
 use super::actuator::Valve;
 use super::bench::Element;
-use super::demo::{Demo, DemoKind, Operator, SignalRow};
+use super::demo::{Demo, DemoKind, FaultInfo, Operator, SignalRow};
 use super::flow::{End, FlowEl, Line, Source, Stopper};
 use super::io::{IoImage, IoValue, Plant};
 use super::scene::{Builder, colour, lit, on_off, signal_label};
@@ -104,6 +104,7 @@ pub struct Filler {
     pub tally: Tally,
     pub spilled_ml: f64,
     flow_ml_s: f64,
+    beam_dead: bool,
 }
 
 impl Filler {
@@ -127,6 +128,7 @@ impl Filler {
             tally: Tally::default(),
             spilled_ml: 0.0,
             flow_ml_s: 0.0,
+            beam_dead: false,
         }
     }
 
@@ -226,6 +228,25 @@ impl Demo for Filler {
         let mut i = IoImage::new();
         i.set_bool("%IX0.2", true);
         i
+    }
+
+    fn faults(&self) -> Vec<FaultInfo> {
+        vec![FaultInfo::new(
+            "Bottle sensor wire broken",
+            "The photo-eye at the filler reads FALSE: a program waiting for a bottle never fills",
+            self.beam_dead,
+        )]
+    }
+
+    fn set_fault(&mut self, name: &str, on: bool) {
+        if name == "Bottle sensor wire broken" {
+            self.beam_dead = on;
+            self.belt.clear_faults();
+            if on {
+                self.belt
+                    .inject("beam0", crate::plant::FieldFault::WireBreak);
+            }
+        }
     }
 
     fn signals(&self, inputs: &IoImage, outputs: &IoImage) -> Vec<SignalRow> {
