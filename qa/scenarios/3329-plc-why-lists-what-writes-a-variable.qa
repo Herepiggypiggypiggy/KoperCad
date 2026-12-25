@@ -22,8 +22,10 @@ wait 40
 click_text "Live potentials"
 wait 30
 scroll 1100 600 -900
+scroll 1700 600 -900
 wait 10
 scroll 1100 600 -900
+scroll 1700 600 -900
 wait 10
 click_text "Why?" "Button" "#2"
 wait 20
