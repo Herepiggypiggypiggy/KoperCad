@@ -44,6 +44,11 @@ pub(super) const ENTRIES: &[Aliases] = &[
         &["ander symbool", "symbool vervangen"],
     ),
     nl(
+        "edit.select_like",
+        &["selecteer hetzelfde"],
+        &["zelfde symbool", "hele schakeling", "gelijke selecteren"],
+    ),
+    nl(
         "edit.arrange",
         &["uitlijnen"],
         &["verdelen", "op een lijn", "gelijke afstand"],

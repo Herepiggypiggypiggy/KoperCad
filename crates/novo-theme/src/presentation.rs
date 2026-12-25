@@ -536,6 +536,11 @@ pub const TABLE: &[Presentation] = &[
     row("edit.duplicate", p(icons::COPY_SIMPLE), "Duplicate"),
     row("draw.picture", p(icons::IMAGE), "Insert picture"),
     row("edit.swap_symbol", p(icons::SWAP), "Swap symbol"),
+    row(
+        "edit.select_like",
+        p(icons::SELECTION_ALL),
+        "Select the same",
+    ),
     row("edit.arrange", p(icons::ALIGN_LEFT), "Line up"),
     row(
         "edit.find_replace",

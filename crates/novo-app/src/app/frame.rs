@@ -438,6 +438,7 @@ impl NovoApp {
         self.tidy_page_window(&ctx);
         self.find_replace_window(&ctx);
         self.arrange_window(&ctx);
+        self.select_like_window(&ctx);
         self.swap_symbol_window(&ctx);
         self.drawing_check_window(&ctx);
         self.insert_pages_window(&ctx);
