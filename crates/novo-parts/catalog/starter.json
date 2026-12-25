@@ -5,7 +5,7 @@
       "manufacturer": "Siemens", "order_number": "3RT2016-1BB41", "type_number": "3RT2016",
       "description": "Contactor S00, 3 pole, AC-3 9 A / 4 kW at 400 V, coil 24 V DC, 1 NO",
       "letter_codes": ["K", "Q"], "keywords": ["contactor", "coil 24vdc", "s00"],
-      "dimensions": { "width_mm": 45.0, "height_mm": 60.0, "depth_mm": 75.0 },
+      "dimensions": { "width_mm": 45.0, "height_mm": 55.0, "depth_mm": 75.0 },
       "dimensions_source": "estimated",
       "data": { "rated_voltage": "690 V", "ac3_current_a": 9.0, "power_loss_w": 2.5, "max_ambient_c": 60.0, "poles": 3, "rated_current_a": 9.0, "rated_power_kw": 4.0, "coil_voltage": "24 V DC", "auxiliary_contacts": "1 NO", "mounting": "DIN rail 35 mm" },
       "sources": { "rated_voltage": "estimated", "ac3_current_a": "estimated", "power_loss_w": "estimated", "max_ambient_c": "estimated", "poles": "estimated", "rated_current_a": "estimated", "rated_power_kw": "estimated", "coil_voltage": "estimated", "auxiliary_contacts": "estimated", "mounting": "estimated" }
@@ -14,7 +14,7 @@
       "manufacturer": "Siemens", "order_number": "3RT2016-1AP01", "type_number": "3RT2016",
       "description": "Contactor S00, 3 pole, AC-3 9 A / 4 kW at 400 V, coil 230 V AC, 1 NO",
       "letter_codes": ["K", "Q"], "keywords": ["contactor", "coil 230vac", "s00"],
-      "dimensions": { "width_mm": 45.0, "height_mm": 60.0, "depth_mm": 75.0 },
+      "dimensions": { "width_mm": 45.0, "height_mm": 55.0, "depth_mm": 75.0 },
       "dimensions_source": "estimated",
       "data": { "rated_voltage": "690 V", "ac3_current_a": 9.0, "power_loss_w": 2.3, "max_ambient_c": 60.0, "poles": 3, "rated_current_a": 9.0, "rated_power_kw": 4.0, "coil_voltage": "230 V AC", "auxiliary_contacts": "1 NO", "mounting": "DIN rail 35 mm" },
       "sources": { "rated_voltage": "estimated", "ac3_current_a": "estimated", "power_loss_w": "estimated", "max_ambient_c": "estimated", "poles": "estimated", "rated_current_a": "estimated", "rated_power_kw": "estimated", "coil_voltage": "estimated", "auxiliary_contacts": "estimated", "mounting": "estimated" }
@@ -23,7 +23,7 @@
       "manufacturer": "Siemens", "order_number": "3RT2017-1BB41", "type_number": "3RT2017",
       "description": "Contactor S00, 3 pole, AC-3 12 A / 5.5 kW at 400 V, coil 24 V DC, 1 NO",
       "letter_codes": ["K", "Q"], "keywords": ["contactor", "coil 24vdc", "s00"],
-      "dimensions": { "width_mm": 45.0, "height_mm": 60.0, "depth_mm": 75.0 },
+      "dimensions": { "width_mm": 45.0, "height_mm": 55.0, "depth_mm": 75.0 },
       "dimensions_source": "estimated",
       "data": { "rated_voltage": "690 V", "ac3_current_a": 12.0, "power_loss_w": 2.7, "max_ambient_c": 60.0, "poles": 3, "rated_current_a": 12.0, "rated_power_kw": 5.5, "coil_voltage": "24 V DC", "auxiliary_contacts": "1 NO", "mounting": "DIN rail 35 mm" },
       "sources": { "rated_voltage": "estimated", "ac3_current_a": "estimated", "power_loss_w": "estimated", "max_ambient_c": "estimated", "poles": "estimated", "rated_current_a": "estimated", "rated_power_kw": "estimated", "coil_voltage": "estimated", "auxiliary_contacts": "estimated", "mounting": "estimated" }
@@ -32,7 +32,7 @@
       "manufacturer": "Siemens", "order_number": "3RH2122-1BB40", "type_number": "3RH2122",
       "description": "Contactor relay S00, 2 NO + 2 NC, coil 24 V DC",
       "letter_codes": ["K"], "keywords": ["contactor relay", "relay", "auxiliary", "coil 24vdc"],
-      "dimensions": { "width_mm": 45.0, "height_mm": 60.0, "depth_mm": 75.0 },
+      "dimensions": { "width_mm": 45.0, "height_mm": 55.0, "depth_mm": 75.0 },
       "dimensions_source": "estimated",
       "data": { "power_loss_w": 1.8, "max_ambient_c": 60.0, "coil_voltage": "24 V DC", "auxiliary_contacts": "2 NO + 2 NC", "mounting": "DIN rail 35 mm" },
       "sources": { "power_loss_w": "estimated", "max_ambient_c": "estimated", "coil_voltage": "estimated", "auxiliary_contacts": "estimated", "mounting": "estimated" }
@@ -68,7 +68,7 @@
       "manufacturer": "Siemens", "order_number": "3RT2016-1AH02", "type_number": "3RT2016",
       "description": "Contactor S00, 3 pole, AC-3 9 A / 4 kW at 400 V, coil 48 V AC, 1 NC",
       "letter_codes": ["K", "Q"], "keywords": ["contactor", "coil 48vac", "s00"],
-      "dimensions": { "width_mm": 45.0, "height_mm": 60.0, "depth_mm": 75.0 },
+      "dimensions": { "width_mm": 45.0, "height_mm": 55.0, "depth_mm": 75.0 },
       "dimensions_source": "estimated",
       "data": { "rated_voltage": "400 V", "ac3_current_a": 9.0, "power_loss_w": 2.5, "max_ambient_c": 55.0, "poles": 3, "rated_current_a": 9.0, "rated_power_kw": 4.0, "coil_voltage": "48 V AC", "auxiliary_contacts": "1 NC", "mounting": "DIN rail 35 mm" },
       "sources": { "rated_voltage": "estimated", "ac3_current_a": "estimated", "power_loss_w": "estimated", "max_ambient_c": "estimated", "poles": "estimated", "rated_current_a": "estimated", "rated_power_kw": "estimated", "coil_voltage": "estimated", "auxiliary_contacts": "estimated", "mounting": "estimated" }
@@ -77,7 +77,7 @@
       "manufacturer": "Siemens", "order_number": "3RT2018-1AH02", "type_number": "3RT2018",
       "description": "Contactor S00, 3 pole, AC-3 16 A / 7.5 kW at 400 V, coil 48 V AC, 1 NC",
       "letter_codes": ["K", "Q"], "keywords": ["contactor", "coil 48vac", "s00"],
-      "dimensions": { "width_mm": 45.0, "height_mm": 60.0, "depth_mm": 75.0 },
+      "dimensions": { "width_mm": 45.0, "height_mm": 55.0, "depth_mm": 75.0 },
       "dimensions_source": "estimated",
       "data": { "rated_voltage": "400 V", "ac3_current_a": 16.0, "power_loss_w": 3.5, "max_ambient_c": 55.0, "poles": 3, "rated_current_a": 16.0, "rated_power_kw": 7.5, "coil_voltage": "48 V AC", "auxiliary_contacts": "1 NC", "mounting": "DIN rail 35 mm" },
       "sources": { "rated_voltage": "estimated", "ac3_current_a": "estimated", "power_loss_w": "estimated", "max_ambient_c": "estimated", "poles": "estimated", "rated_current_a": "estimated", "rated_power_kw": "estimated", "coil_voltage": "estimated", "auxiliary_contacts": "estimated", "mounting": "estimated" }
