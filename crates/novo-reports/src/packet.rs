@@ -434,8 +434,8 @@ pub fn cover(
         "facts",
         &format!("{title} · bench packet"),
         vec![
-            Column::new("item", "", 34.0),
-            Column::new("value", "", 120.0),
+            Column::new("item", "Item", 34.0),
+            Column::new("value", "Value", 120.0),
         ],
     );
     let fact = |s: &mut Section, a: &str, b: String| {

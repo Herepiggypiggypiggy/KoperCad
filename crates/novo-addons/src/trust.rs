@@ -354,7 +354,7 @@ impl Trust {
     pub fn sentence(&self) -> String {
         match self {
             Trust::Signed { owner, .. } => format!("Signed by {owner}"),
-            Trust::Unsigned { note } => format!("Unsigned, from file: {note}"),
+            Trust::Unsigned { note } => format!("Unsigned: {note}"),
             Trust::UnknownKey { key_id } => {
                 format!("Signed with an unknown key ({key_id}): this PC cannot tell who made it")
             }
@@ -902,5 +902,20 @@ mod tests {
         assert!(!is_date("2026-11-0x") && !is_date("20261101") && !is_date("2026-11-32"));
         assert!(is_key_id("koper-vonk-2026") && !is_key_id("ab") && !is_key_id("Koper"));
         assert!(!is_key_id("-lead") && !is_key_id("has space"));
+    }
+}
+
+#[cfg(test)]
+mod wording_tests {
+    use super::*;
+
+    /// The same package is shown whether it was picked from disk or downloaded from the
+    /// catalogue, so the words must not say where it came from (ledger B7-24).
+    #[test]
+    fn an_unsigned_package_does_not_claim_to_come_from_a_file() {
+        let t = Trust::Unsigned {
+            note: "the package has no signature".into(),
+        };
+        assert_eq!(t.sentence(), "Unsigned: the package has no signature");
     }
 }

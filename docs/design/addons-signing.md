@@ -68,7 +68,7 @@ Every state has its own words, its own mark and a different colour family; the w
 | State | Window wording | Mark | Install |
 | --- | --- | --- | --- |
 | Signed | "Signed by KoperVonk" | seal with check, green | no tick |
-| Unsigned | "Unsigned, from file: the package has no signature" | shield with warning, amber | tick "I trust this file" |
+| Unsigned | "Unsigned: the package has no signature" | shield with warning, amber | tick "I trust this file" |
 | Unknown key | "Signed with an unknown key (id): this PC cannot tell who made it" | seal with question mark, amber | tick (the banner says the key is unknown, "it could be anyone") |
 | Revoked | "Signed with a revoked key (id), reason: the publisher withdrew it" | prohibited, red | refused; no tick |
 | Does not match | "Signature does not match (key id): the file was changed after it was signed" | octagon warning, red | refused; no tick |

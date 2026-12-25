@@ -1,0 +1,92 @@
+@title Lesson walk by real input: Belt 2 never starts (alu-323-belt-two-waits)
+@area Learn
+# Started from `kopercad-cli lesson qa alu-323-belt-two-waits`. The timed steps are real presses with waits, by hand.
+key ctrl+k
+wait 4
+text "Belt 2 never starts"
+wait 6
+key Enter
+wait 40
+note step 1 live
+expect "Switch the live view on"
+shot 01-live-card
+key shift+l
+wait 6
+wait 12
+shot 01-live-after
+check_layout
+note step 2 report
+expect "The report"
+shot 02-report-card
+wait 12
+shot 02-report-after
+check_layout
+try click_text "Next"
+wait 12
+note step 3 try
+expect "Try it yourself"
+shot 03-try-card
+hold_device -S2
+wait 12
+wait 12
+shot 03-try-after
+check_layout
+note step 4 suspect
+expect "Where does the chain stop?"
+shot 04-suspect-card
+click_text "The timed contact 17-18 of -K11 before the coil of -K2" Button
+wait 8
+wait 12
+shot 04-suspect-after
+check_layout
+try click_text "Next"
+wait 12
+note step 5 trace
+expect "Follow the colours"
+shot 05-trace-card
+wait 12
+shot 05-trace-after
+check_layout
+try click_text "Next"
+wait 12
+note step 6 repair
+expect "Repair the faulty device"
+shot 06-repair-card
+key ctrl+k
+wait 4
+text "Defects and walk-throughs"
+wait 6
+key Enter
+wait 6
+try scroll_text "Defects and walk-throughs" 800
+wait 4
+try scroll_text "Defects and walk-throughs" -220
+wait 6
+click_anchor defects.guess
+wait 8
+key ctrl+a
+text "-K11"
+wait 8
+click_anchor defects.repair_device
+wait 10
+wait 12
+shot 06-repair-after
+check_layout
+note step 7 prove
+expect "Prove the repair"
+shot 07-prove-card
+note a real press; the belts pull in after their timer delays
+hold_device -S2
+wait_s 14
+shot 07-prove-after
+check_layout
+note step 8 report-back
+expect "Write the fault report"
+shot 08-report-back-card
+wait 12
+shot 08-report-back-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

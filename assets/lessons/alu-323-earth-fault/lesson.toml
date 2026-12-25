@@ -84,18 +84,8 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 0 } ]
 [step.predict]
-options = [
-  "A live conductor touches protective earth",
-  "The coil winding is open",
-  "A contact is welded closed",
-  "The overload relay has tripped",
-]
-options_nl = [
-  "Een spanningvoerende geleider raakt beschermingsaarde",
-  "De spoelwikkeling is onderbroken",
-  "Een contact is vastgelast",
-  "Het overstroomrelais is uitgeschakeld",
-]
+options = ["A live conductor touches protective earth", "The coil winding is open or its wiring is cut", "A contact is welded closed", "The overload relay has tripped"]
+options_nl = ["Een spanningvoerende geleider raakt beschermingsaarde", "De spoelwikkeling is onderbroken of de bedrading is stuk", "Een contact is vastgelast", "Het overstroomrelais is uitgeschakeld"]
 answer = 0
 why = "The coil and its contacts are fine and no overload has tripped. The live conductor between the stop and start buttons is tied to protective earth, so no voltage is left for the coil."
 why_nl = "De spoel en zijn contacten zijn in orde en geen overstroomrelais is uitgeschakeld. De spanningvoerende geleider tussen de stop- en startknop zit vast aan beschermingsaarde, dus er blijft geen spanning over voor de spoel."
@@ -141,18 +131,8 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 0 } ]
 [step.predict]
-options = [
-  "The live conductor is shorted to earth: the coil stays off and the overcurrent device trips",
-  "The coil pulls in by itself",
-  "Nothing happens: an earth fault is harmless",
-  "The motor runs without a start command",
-]
-options_nl = [
-  "De spanningvoerende geleider is kortgesloten naar aarde: de spoel blijft uit en de overstroombeveiliging schakelt uit",
-  "De spoel trekt uit zichzelf aan",
-  "Er gebeurt niets: een aardsluiting is ongevaarlijk",
-  "De motor draait zonder startcommando",
-]
+options = ["The live conductor shorts to earth: the coil stays off and the breaker trips", "The coil pulls in by itself, as the earth fault feeds it through the common conductor", "Nothing happens: an earth fault is harmless", "The motor runs without a start command"]
+options_nl = ["De spanningvoerende geleider sluit kort naar aarde: de spoel blijft uit en de automaat schakelt uit", "De spoel trekt uit zichzelf aan, want de aardsluiting voedt hem via de gemeenschappelijke geleider", "Er gebeurt niets: een aardsluiting is ongevaarlijk", "De motor draait zonder startcommando"]
 answer = 0
 why = "On the switched side an earth fault shorts the live conductor, it cannot energise the coil. That is the design intent of the earthed method. The live view shows the short at once: the breaker -F3 trips with a short-circuit message, the coil stays off, and you read the place of the short from the colours."
 why_nl = "Aan de geschakelde kant sluit een aardsluiting de spanningvoerende geleider kort, de spoel kan niet bekrachtigd worden. Dat is het ontwerpdoel van de geaarde methode. De live-weergave toont de sluiting meteen: de automaat -F3 schakelt uit met een kortsluitmelding, de spoel blijft uit en je leest de plek van de sluiting uit de kleuren."
@@ -215,8 +195,8 @@ The four methods are a) an earthed control circuit, b) an unearthed one with ins
 text_nl = """
 De vier methoden zijn a) een geaard stuurstroomcircuit, b) een ongeaard circuit met isolatiebewaking, c) een geaarde middenaftakking, d) geen transformator. Het venster Electrical inputs heeft een vak voor de keuze; in dit voorbeeld staat het nog op not stated.
 """
-how = ["Open {ui:menu.Check} and choose {ui:cmd.check.electrical_inputs}.", "Find the control circuit method in the window and read it. You do not have to choose one."]
-how_nl = ["Open {ui:menu.Check} en kies {ui:cmd.check.electrical_inputs}.", "Zoek de methode van het stuurstroomcircuit in het venster en lees haar. Je hoeft er geen te kiezen."]
+how = ["Open {ui:menu.Check} and choose {ui:cmd.check.electrical_inputs}.", "The box is near the bottom: it is the last one in the Machine group. Make the card larger with the full-screen button on its title bar, then scroll to the end.", "Read the box. You do not have to choose a method, so nothing ticks: press Next."]
+how_nl = ["Open {ui:menu.Check} en kies {ui:cmd.check.electrical_inputs}.", "Het vak staat bijna onderaan: het is het laatste in de groep Machine. Maak de kaart groter met de knop voor volledig scherm op de titelbalk en scrol dan naar het einde.", "Lees het vak. Je hoeft geen methode te kiezen, dus er wordt niets afgevinkt: druk op Volgende."]
 hints = ["The window groups its boxes: Supply, Limits, Distribution and Machine."]
 hints_nl = ["Het venster groepeert zijn vakken: Supply, Limits, Distribution en Machine."]
 point = { ui = "cmd.check.electrical_inputs" }

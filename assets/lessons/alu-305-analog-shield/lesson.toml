@@ -203,18 +203,8 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
-options = [
-  "One of them is simply wrong",
-  "They protect different kinds of signal",
-  "The voltage is different",
-  "Only the cable length differs",
-]
-options_nl = [
-  "Een van de twee heeft gewoon ongelijk",
-  "Ze beschermen verschillende soorten signaal",
-  "De spanning is anders",
-  "Alleen de kabellengte verschilt",
-]
+options = ["One of the two sources is plainly wrong", "They protect different kinds of signal", "The voltage is different", "Only the cable length differs between them"]
+options_nl = ["Een van de twee bronnen heeft duidelijk ongelijk", "Ze beschermen verschillende soorten signaal", "De spanning is anders", "Alleen de kabellengte verschilt tussen beide"]
 answer = 1
 why = "Different earth potentials at the two ends drive a current through a screen that is tied at both ends, and a slow signal picks it up. A signal with high-frequency content loses the screen above some frequency if one end is loose. Some experts dispute single-ended screens even for analog: take the instrument maker's and your site rule, which the program cannot decide for you."
 why_nl = "Verschillende aardpotentialen aan de twee uiteinden drijven een stroom door een scherm dat aan beide kanten vastzit, en een traag signaal vangt die op. Een signaal met hoogfrequente inhoud verliest het scherm boven een bepaalde frequentie als één uiteinde los is. Sommige deskundigen betwisten schermen met één uiteinde zelfs voor analoog: neem de regel van de instrumentmaker en van je locatie, die het programma niet voor je kan beslissen."

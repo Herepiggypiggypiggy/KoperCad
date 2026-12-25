@@ -46,15 +46,7 @@ how = [
 how_nl = [
   "Kies op de kaart het antwoord dat jij juist denkt.",
 ]
-predict = { options = [
-  "Yes, the e-stop is fine again so the run condition is true.",
-  "No: the fault is still set, and the run condition needs it to be clear.",
-  "Only if the start button is held.",
-], options_nl = [
-  "Ja, de noodstop is weer goed dus de bedrijfsvoorwaarde is waar.",
-  "Nee: de storing staat nog en de bedrijfsvoorwaarde vraagt dat hij gewist is.",
-  "Alleen als de startknop wordt vastgehouden.",
-], answer = 1, why = "The fault is kept in its own variable, so it outlives the signal that caused it. Releasing the e-stop never restarts the machine by itself: a person must reset it.", why_nl = "De storing zit in een eigen variabele en leeft dus langer dan het signaal dat hem veroorzaakte. Het loslaten van de noodstop herstart de machine nooit uit zichzelf: iemand moet resetten." }
+predict = { options = ["Yes, the e-stop is fine again so the run condition is true again.", "No: the fault is still set, and the run needs it to be clear.", "Only if the start button is held."], options_nl = ["Ja, de noodstop is weer goed dus de bedrijfsvoorwaarde is weer waar.", "Nee: de storing staat nog en de bedrijfsvoorwaarde vraagt dat hij gewist is.", "Alleen als de startknop wordt vastgehouden."], answer = 1, why = "The fault is kept in its own variable, so it outlives the signal that caused it. Releasing the e-stop never restarts the machine by itself: a person must reset it.", why_nl = "De storing zit in een eigen variabele en leeft dus langer dan het signaal dat hem veroorzaakte. Het loslaten van de noodstop herstart de machine nooit uit zichzelf: iemand moet resetten." }
 expect = { predicted = true }
 solve = [ { choose = 1 } ]
 

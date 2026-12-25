@@ -10,7 +10,7 @@ text PLC panel
 wait 8
 shot learn-search
 check_layout
-click_text Start #1
+click_text Start #2
 wait 40
 shot step1-open
 check_layout

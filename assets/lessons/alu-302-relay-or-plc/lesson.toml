@@ -47,15 +47,7 @@ how = [
 how_nl = [
   "Kies op de kaart het antwoord dat jij juist denkt.",
 ]
-predict = { options = [
-  "A safety relay: fixed logic, cheap, no accidental changes.",
-  "A safety controller, because it is newer and can do more than a relay can.",
-  "No safety device: a plain control relay is enough for two inputs.",
-], options_nl = [
-  "Een veiligheidsrelais: vaste logica, goedkoop, geen wijziging per ongeluk.",
-  "Een veiligheidsbesturing, want die is nieuwer en kan meer dan een relais.",
-  "Geen veiligheidsapparaat: een gewoon hulprelais is genoeg voor twee ingangen.",
-], answer = 0, why = "With two inputs and one output the relay does everything needed, with no software to validate. A controller is worth its price when there are many inputs, zones, or logic that changes.", why_nl = "Met twee ingangen en een uitgang doet het relais alles wat nodig is, zonder software om te valideren. Een besturing loont als er veel ingangen zijn, zones, of logica die verandert." }
+predict = { options = ["A safety relay: fixed logic, cheap, no accidental changes.", "A safety controller, because it is newer and can do more than a relay can.", "No safety device: a plain control relay is enough."], options_nl = ["Een veiligheidsrelais: vaste logica, goedkoop, geen wijziging per ongeluk.", "Een veiligheidsbesturing, want die is nieuwer en kan meer dan een relais.", "Geen veiligheidsapparaat: een hulprelais is genoeg."], answer = 0, why = "With two inputs and one output the relay does everything needed, with no software to validate. A controller is worth its price when there are many inputs, zones, or logic that changes.", why_nl = "Met twee ingangen en een uitgang doet het relais alles wat nodig is, zonder software om te valideren. Een besturing loont als er veel ingangen zijn, zones, of logica die verandert." }
 expect = { predicted = true }
 pause = true
 solve = [ { choose = 0 } ]

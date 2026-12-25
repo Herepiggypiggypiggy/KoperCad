@@ -94,8 +94,8 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
-options = ["Stops about as before", "Stops, but four times later and much further", "The load runs away"]
-options_nl = ["Stopt ongeveer als eerst", "Stopt, maar vier keer later en veel verder", "De last loopt weg"]
+options = ["Stops about as before, since the brake is stronger than the load", "Stops, but four times later and much further", "The load runs away, because the motor no longer holds it"]
+options_nl = ["Stopt ongeveer als eerst, want de rem is sterker dan de last", "Stopt, maar vier keer later en veel verder", "De last loopt weg, omdat de motor hem niet meer vasthoudt"]
 answer = 1
 why = "Only the 2 Nm left over plus 0.5 Nm friction slow the axis, a quarter of the 10.5 Nm on the flat, so it takes about four times as long."
 why_nl = "Alleen de overgebleven 2 Nm plus 0,5 Nm wrijving remmen de as af, een kwart van de 10,5 Nm op de vlakke baan, dus het duurt ongeveer vier keer zo lang."

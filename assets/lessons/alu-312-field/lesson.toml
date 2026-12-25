@@ -97,8 +97,8 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
-options = ["The whole drawing, so the desk needs no project", "The ticks, punch items, redlines and photos, so both sides must hold the same drawing", "Only the open punch items"]
-options_nl = ["De hele tekening, zodat het bureau geen project nodig heeft", "De vinkjes, punten, redlines en foto's, dus beide kanten moeten dezelfde tekening hebben", "Alleen de open punten"]
+options = ["The whole drawing and all its pages, so the desk does not need the project at all", "The ticks, punch items, redlines and photos; both sides need the same drawing", "Only the open punch items"]
+options_nl = ["De hele tekening met alle pagina's, zodat het bureau het project helemaal niet nodig heeft", "De vinkjes, punten, redlines en foto's; beide kanten hebben dezelfde tekening nodig", "Alleen de open punten"]
 answer = 1
 why = "The file carries results, not the drawing. Each result is tied to a wire, terminal or device by its number or tag, so it can only land on the same drawing."
 why_nl = "Het bestand draagt resultaten, niet de tekening. Elk resultaat hangt aan een draad, klem of component via nummer of tag, dus het kan alleen op dezelfde tekening landen."

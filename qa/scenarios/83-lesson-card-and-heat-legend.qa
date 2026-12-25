@@ -8,7 +8,7 @@ click_text "All lessons"
 wait 15
 text cabinet layout
 wait 8
-click_text Start #1
+click_text Start #2
 wait 40
 click_text Cabinet #1
 wait 40

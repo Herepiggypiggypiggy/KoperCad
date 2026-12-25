@@ -12,7 +12,7 @@ wait 4
 key Enter
 wait 40
 shot list-open
-click_text "2   365 mm"
+click_text "2   232 mm"
 wait 30
 shot wire-picked
 click_text Hide

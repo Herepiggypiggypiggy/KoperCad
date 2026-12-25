@@ -542,6 +542,23 @@ impl NovoApp {
                     ui.ctx(),
                     "A cog says how a device behaves in the live view: a .cog.toml file binds its terminals to a Structured Text program. Devices that share behaviour share one file. Select a device, press Use on a cog, then run live.",
                 );
+                // The question stands above the folds: with live on, Setup is folded, and the program
+                // waits for this answer.
+                for (n, (file, id, what)) in cogs.pending.iter().enumerate() {
+                    ui.horizontal_wrapped(|ui| {
+                        ui.colored_label(
+                            ui.visuals().warn_fg_color,
+                            format!("Came with this project: {} ({what})", cog_title(file)),
+                        );
+                        let button = ui.button("Allow");
+                        if n == 0 {
+                            marks.push(("cogs.allow", button.rect, "Allow"));
+                        }
+                        if button.clicked() {
+                            allow = Some(id.clone());
+                        }
+                    });
+                }
                 // While live runs, Setup starts folded (its own fold state) so the monitor in Result is in
                 // view in the docked window; it can be opened by hand.
                 let fold = if live_on { "cogs_live" } else { "cogs" };
@@ -575,17 +592,6 @@ impl NovoApp {
                     });
                     if !cogs.note.is_empty() {
                         ui.label(&cogs.note);
-                    }
-                    for (file, id, what) in &cogs.pending {
-                        ui.horizontal(|ui| {
-                            ui.colored_label(
-                                ui.visuals().warn_fg_color,
-                                format!("Came with this project: {} ({what})", cog_title(file)),
-                            );
-                            if ui.button("Allow").clicked() {
-                                allow = Some(id.clone());
-                            }
-                        });
                     }
                     ui.separator();
                     match (&tag_of, &current_of) {

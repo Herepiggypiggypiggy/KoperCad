@@ -228,7 +228,7 @@ An add-on keeps its data in the project with `Tx::set_addon_block(addon_id, bloc
 - Names are 1 to 64 of `a-z 0-9 - _ .`; a block is at most 8 MB; empty text removes the block.
 - The block stays when the add-on is not installed, is off, or is newer than this program, and a save from such a session writes it back unchanged. Nothing deletes it but the person: **File > Add-ons**, section **Data in this project** (left column), lists every add-on id the open project holds data for, installed or not, with a *Remove...* button (one undo step).
 - The controller add-on stores its instances and bindings in block `controllers` / `project`. Projects written before the block kept the same text in the property `controllers.project`; that is read as a fallback and replaced by the block at the next write.
-- Tests: `crates/novo-core/tests/addon_data.rs`, `crates/novo-storage/tests/addon_data.rs`, `crates/novo-app/src/app/addons_tests.rs`.
+- Tests: `crates/novo-core/tests/it/addon_data.rs`, `crates/novo-storage/tests/addon_data.rs`, `crates/novo-app/src/app/addons_tests.rs`.
 
 ## Follow-ups (not in this lane)
 

@@ -18,7 +18,7 @@ wait 12
 note step 2 predict-fault
 expect "Predict: the fault stays"
 shot 02-predict-fault-card
-click_text "No: the fault is still set, and the run condition needs it to be clear." Button
+click_text "No: the fault is still set, and the run needs it to be clear." Button
 wait 8
 wait 12
 shot 02-predict-fault-after

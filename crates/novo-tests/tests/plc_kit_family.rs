@@ -36,6 +36,7 @@ fn the_kit_has_family_profiles() {
 #[test]
 fn every_module_row_names_a_family_of_the_kit() {
     let known = families();
+    let mut checked = 0;
     for e in std::fs::read_dir(data("parts")).unwrap() {
         let path = e.unwrap().path();
         if !path.to_string_lossy().ends_with(".parts.toml") {
@@ -45,6 +46,7 @@ fn every_module_row_names_a_family_of_the_kit() {
             let Some(Value::Text(family)) = row.data.get("plc_family") else {
                 continue;
             };
+            checked += 1;
             assert!(
                 known.contains(family),
                 "{}: family {family} has no profile",
@@ -52,4 +54,5 @@ fn every_module_row_names_a_family_of_the_kit() {
             );
         }
     }
+    assert!(checked > 0, "no module row names a family");
 }

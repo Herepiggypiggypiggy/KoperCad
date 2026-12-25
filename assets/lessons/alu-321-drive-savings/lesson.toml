@@ -79,18 +79,8 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 2 } ]
 [step.predict]
-options = [
-  "50 %",
-  "25 %",
-  "12.5 %",
-  "6 %",
-]
-options_nl = [
-  "50 %",
-  "25 %",
-  "12,5 %",
-  "6 %",
-]
+options = ["50 %: power follows the speed", "25 %: power follows the square of speed", "12.5 %: power follows the cube of speed", "6 %: power follows the fourth power of speed"]
+options_nl = ["50 %: het vermogen volgt het toerental", "25 %: het vermogen volgt het kwadraat van het toerental", "12,5 %: het vermogen volgt de derde macht van het toerental", "6 %: het vermogen volgt de vierde macht van het toerental"]
 answer = 2
 why = "Half cubed is one eighth, 12.5 %. For -M1 that is 0.275 kW of shaft power instead of 2.2 kW."
 why_nl = "De helft tot de derde is een achtste, 12,5 %. Voor -M1 is dat 0,275 kW asvermogen in plaats van 2,2 kW."

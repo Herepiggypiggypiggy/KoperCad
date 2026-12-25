@@ -124,7 +124,7 @@ hints_nl = [
   "Rechtsklikken op de selectie heeft ook een rij Save as macro.",
 ]
 expect = { command = "macro.save" }
-solve = [ { command = "macro.save", arg = "feeder" } ]
+solve = [ { command = "macro.save", arg = "feeder" }, { ui_click = "macro.save_confirm" } ]
 
 [[step]]
 id = "editor"

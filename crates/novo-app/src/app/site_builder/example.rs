@@ -97,7 +97,8 @@ pub(in crate::app) fn warehouse(site: &mut Site, palette: &[Entry]) -> Result<()
 }
 
 /// Pump station with fluid packaging: seed oil from a storage tank through a duplex pump station into a
-/// one litre bottle line. Needs the process pumping and the conveyor kits.
+/// one litre bottle line, a 200 l drum filler and a 1000 l tote filler, filled by volume and by weight.
+/// Needs the process pumping and the conveyor kits.
 pub(in crate::app) fn pumping_line(site: &mut Site, palette: &[Entry]) -> Result<(), String> {
     if !site.instances.is_empty() || !site.areas.is_empty() {
         return Err("The example needs an empty site".into());
@@ -116,6 +117,9 @@ pub(in crate::app) fn pumping_line(site: &mut Site, palette: &[Entry]) -> Result
         "tank.process",
         "pump-station.duplex",
         "packaging.filler-oil",
+        "packaging.filler-drum",
+        "packaging.filler-ibc",
+        "conveyor.heavy-roller",
         "conveyor.belt",
         "packaging.labeller",
         "packaging.case-packer",
@@ -128,19 +132,19 @@ pub(in crate::app) fn pumping_line(site: &mut Site, palette: &[Entry]) -> Result
             "Tank farm",
             "TF",
             AreaKind::Yard,
-            (0.0, 0.0, 9000.0, 9000.0),
+            (0.0, 0.0, 9000.0, 10000.0),
         ),
         (
             "Panel",
             "CR",
             AreaKind::ControlRoom,
-            (0.0, 10000.0, 9000.0, 6000.0),
+            (0.0, 11000.0, 9000.0, 9000.0),
         ),
         (
             "Hall",
             "PH",
             AreaKind::ProcessHall,
-            (10000.0, 0.0, 19000.0, 16000.0),
+            (10000.0, 0.0, 19000.0, 30000.0),
         ),
     ] {
         let (x, y, w, h) = outline;
@@ -153,17 +157,22 @@ pub(in crate::app) fn pumping_line(site: &mut Site, palette: &[Entry]) -> Result
         inst.name = name.into();
         Ok(id)
     };
-    let tank = put("tank.process", "Oil tank", 2000.0, 3000.0)?;
-    let pumps = put("pump-station.duplex", "Transfer pumps", 6000.0, 6500.0)?;
+    let tank = put("tank.process", "Oil tank", 2000.0, 4000.0)?;
+    let pumps = put("pump-station.duplex", "Transfer pumps", 6000.0, 7500.0)?;
     let filler = put("packaging.filler-oil", "Filler", 13000.0, 3000.0)?;
     let belt = put("conveyor.belt", "Conveyor", 18000.0, 3000.0)?;
     let labeller = put("packaging.labeller", "Labeller", 23000.0, 3000.0)?;
     let packer = put("packaging.case-packer", "Case packer", 25000.0, 8500.0)?;
     let palletiser = put("packaging.palletiser", "Palletiser", 18000.0, 12500.0)?;
-    let line = put("core.plc", "Line PLC", 2500.0, 12000.0)?;
-    let packing = put("core.plc", "Packing PLC", 2500.0, 14500.0)?;
-    let estop = put("core.e-stop", "E-stop", 7000.0, 13000.0)?;
-    for quiet in [tank, line, packing, estop] {
+    let drums = put("packaging.filler-drum", "Drum filler", 14000.0, 20000.0)?;
+    let drum_roller = put("conveyor.heavy-roller", "Drum conveyor", 21000.0, 20000.0)?;
+    let totes = put("packaging.filler-ibc", "IBC filler", 14000.0, 26000.0)?;
+    let tote_roller = put("conveyor.heavy-roller", "Tote conveyor", 21000.0, 26000.0)?;
+    let bulk = put("core.plc", "Bulk PLC", 2500.0, 18500.0)?;
+    let line = put("core.plc", "Line PLC", 2500.0, 13500.0)?;
+    let packing = put("core.plc", "Packing PLC", 2500.0, 16000.0)?;
+    let estop = put("core.e-stop", "E-stop", 7000.0, 15000.0)?;
+    for quiet in [tank, line, packing, bulk, estop] {
         site.instance_mut(quiet)
             .map_err(|e| e.to_string())?
             .needs_estop = false;
@@ -192,6 +201,18 @@ pub(in crate::app) fn pumping_line(site: &mut Site, palette: &[Entry]) -> Result
     wire((packer, "fault"), (packing, "di0"))?;
     wire((palletiser, "fault"), (packing, "di1"))?;
     wire((estop, "status"), (line, "di4"))?;
+    wire((pumps, "outlet"), (drums, "inlet"))?;
+    wire((pumps, "outlet"), (totes, "inlet"))?;
+    wire((drums, "discharge"), (drum_roller, "infeed"))?;
+    wire((totes, "discharge"), (tote_roller, "infeed"))?;
+    wire((bulk, "do0"), (drums, "run_cmd"))?;
+    wire((bulk, "do1"), (drum_roller, "run_cmd"))?;
+    wire((bulk, "do2"), (totes, "run_cmd"))?;
+    wire((bulk, "do3"), (tote_roller, "run_cmd"))?;
+    wire((drums, "fault"), (bulk, "di0"))?;
+    wire((totes, "fault"), (bulk, "di1"))?;
+    wire((drums, "weight"), (bulk, "ai0"))?;
+    wire((totes, "weight"), (bulk, "ai1"))?;
 
     let stop = site
         .safety
@@ -200,10 +221,154 @@ pub(in crate::app) fn pumping_line(site: &mut Site, palette: &[Entry]) -> Result
         f.sensors = vec![PortRef::new(estop, "chain")];
         f.reset = ResetKind::Manual;
         f.safe_state = "Motors de-energised, filling valves closed".into();
-        f.actuations = [pumps, filler, belt, labeller, packer, palletiser]
-            .into_iter()
-            .map(|m| Actuation::new(m, SafeAction::PowerOff, StopCategory::Cat0))
-            .collect();
+        f.actuations = [
+            pumps,
+            filler,
+            belt,
+            labeller,
+            packer,
+            palletiser,
+            drums,
+            drum_roller,
+            totes,
+            tote_roller,
+        ]
+        .into_iter()
+        .map(|m| Actuation::new(m, SafeAction::PowerOff, StopCategory::Cat0))
+        .collect();
+    }
+    Ok(())
+}
+
+/// Water treatment and packaging: an intake booster set feeds a treatment skid, which fills one litre
+/// water bottles; two motor control centres feed the drives. Needs the process pumping, conveyor and
+/// MCC kits.
+pub(in crate::app) fn water_bottling(site: &mut Site, palette: &[Entry]) -> Result<(), String> {
+    if !site.instances.is_empty() || !site.areas.is_empty() {
+        return Err("The example needs an empty site".into());
+    }
+    let entry = |id: &str| {
+        palette
+            .iter()
+            .find(|e| e.snapshot.module_id == id)
+            .ok_or_else(|| {
+                "Install the process pumping, conveyor and packaging, and MCC kits from Add-ons first"
+                    .to_string()
+            })
+    };
+    // Check the kits before the first change, so a missing one leaves the site empty.
+    for id in [
+        "pump-station.booster",
+        "water-treatment.unit",
+        "packaging.filler-water",
+        "conveyor.belt",
+        "packaging.labeller",
+        "packaging.case-packer",
+        "packaging.palletiser",
+        "mcc.lineup",
+    ] {
+        entry(id)?;
+    }
+    for (name, code, kind, outline) in [
+        ("Intake", "IN", AreaKind::Yard, (0.0, 0.0, 13000.0, 10000.0)),
+        (
+            "Water",
+            "WT",
+            AreaKind::ProcessHall,
+            (14000.0, 0.0, 15000.0, 10000.0),
+        ),
+        (
+            "Filling",
+            "FH",
+            AreaKind::ProcessHall,
+            (14000.0, 11000.0, 15000.0, 21000.0),
+        ),
+        (
+            "MCC",
+            "MR",
+            AreaKind::MccRoom,
+            (0.0, 11000.0, 13000.0, 11000.0),
+        ),
+        (
+            "Panel",
+            "CR",
+            AreaKind::ControlRoom,
+            (0.0, 23000.0, 13000.0, 9000.0),
+        ),
+    ] {
+        let (x, y, w, h) = outline;
+        site.add_area(name, code, kind, None, Some(Rect::new(x, y, w, h)))
+            .map_err(|e| e.to_string())?;
+    }
+    let mut put = |id: &str, name: &str, x: f64, y: f64| -> Result<InstanceId, String> {
+        let id = place(site, entry(id)?, x, y, GRID_MM)?;
+        let inst = site.instance_mut(id).map_err(|e| e.to_string())?;
+        inst.name = name.into();
+        Ok(id)
+    };
+    let booster = put("pump-station.booster", "Intake pumps", 6000.0, 5500.0)?;
+    let treatment = put("water-treatment.unit", "Water treatment", 21500.0, 5500.0)?;
+    let filler = put("packaging.filler-water", "Filler", 18000.0, 15000.0)?;
+    let belt = put("conveyor.belt", "Conveyor", 25000.0, 17500.0)?;
+    let labeller = put("packaging.labeller", "Labeller", 18000.0, 21000.0)?;
+    let packer = put("packaging.case-packer", "Case packer", 25000.0, 24500.0)?;
+    let palletiser = put("packaging.palletiser", "Palletiser", 18500.0, 28500.0)?;
+    let water_mcc = put("mcc.lineup", "Water MCC", 5000.0, 14500.0)?;
+    let line_mcc = put("mcc.lineup", "Filling MCC", 5000.0, 19000.0)?;
+    let water_plc = put("core.plc", "Water PLC", 3500.0, 26000.0)?;
+    let line_plc = put("core.plc", "Line PLC", 3500.0, 29500.0)?;
+    let estop = put("core.e-stop", "E-stop", 10000.0, 28000.0)?;
+    for quiet in [water_mcc, line_mcc, water_plc, line_plc, estop] {
+        site.instance_mut(quiet)
+            .map_err(|e| e.to_string())?
+            .needs_estop = false;
+    }
+
+    let mut wire = |a: (InstanceId, &str), b: (InstanceId, &str)| {
+        link(site, PortRef::new(a.0, a.1), PortRef::new(b.0, b.1)).map(|_| ())
+    };
+    wire((water_mcc, "feeder_drive"), (booster, "supply"))?;
+    wire((water_mcc, "feeder_star_delta"), (treatment, "supply"))?;
+    wire((line_mcc, "feeder_drive"), (filler, "supply"))?;
+    wire((line_mcc, "feeder_dol"), (belt, "supply"))?;
+    wire((line_mcc, "feeder_star_delta"), (palletiser, "supply"))?;
+    wire((water_mcc, "feeder_dol"), (packer, "supply"))?;
+    wire((booster, "outlet"), (treatment, "raw_in"))?;
+    wire((treatment, "treated_out"), (filler, "inlet"))?;
+    wire((filler, "discharge"), (belt, "infeed"))?;
+    wire((belt, "discharge"), (labeller, "bottles_in"))?;
+    wire((labeller, "bottles_out"), (packer, "bottles_in"))?;
+    wire((packer, "cases_out"), (palletiser, "cases_in"))?;
+    wire((water_plc, "do0"), (booster, "run_cmd"))?;
+    wire((water_plc, "do1"), (treatment, "run_cmd"))?;
+    wire((line_plc, "do0"), (filler, "run_cmd"))?;
+    wire((line_plc, "do1"), (belt, "run_cmd"))?;
+    wire((line_plc, "do2"), (labeller, "run_cmd"))?;
+    wire((line_plc, "do3"), (packer, "run_cmd"))?;
+    wire((water_plc, "do2"), (palletiser, "run_cmd"))?;
+    wire((booster, "fault"), (water_plc, "di0"))?;
+    wire((treatment, "fault"), (water_plc, "di1"))?;
+    wire((treatment, "flow_pv"), (water_plc, "ai0"))?;
+    wire((palletiser, "fault"), (water_plc, "di2"))?;
+    wire((filler, "fault"), (line_plc, "di0"))?;
+    wire((belt, "run_fb"), (line_plc, "di1"))?;
+    wire((labeller, "fault"), (line_plc, "di2"))?;
+    wire((packer, "fault"), (line_plc, "di3"))?;
+    wire((estop, "status"), (line_plc, "di4"))?;
+
+    let stop = site
+        .safety
+        .add_function("Plant emergency stop", FunctionKind::EmergencyStop);
+    if let Some(f) = site.safety.functions.get_mut(&stop) {
+        f.sensors = vec![PortRef::new(estop, "chain")];
+        f.reset = ResetKind::Manual;
+        f.safe_state = "Motors de-energised, valves closed".into();
+        f.actuations = [
+            booster, treatment, filler, belt, labeller, packer, palletiser,
+        ]
+        .into_iter()
+        .map(|m| Actuation::new(m, SafeAction::PowerOff, StopCategory::Cat0))
+        .collect();
     }
     Ok(())
 }

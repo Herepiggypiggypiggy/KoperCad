@@ -94,8 +94,8 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
-options = ["Nothing, the stop time is the same", "A red line that this needs both channels wired separately", "Only a yellow note"]
-options_nl = ["Niets, de stoptijd is gelijk", "Een rode regel dat beide kanalen apart bedraad moeten zijn", "Alleen een gele opmerking"]
+options = ["Nothing: the stop time is the same, so the result stays as it was", "A red line that this needs both channels wired separately", "Only a yellow note that the second channel is advisable"]
+options_nl = ["Niets: de stoptijd is gelijk, dus het resultaat blijft zoals het was", "Een rode regel dat beide kanalen apart bedraad moeten zijn", "Alleen een gele opmerking dat het tweede kanaal aan te raden is"]
 answer = 1
 why = "With the box PL d or better ticked the tab expects both STO channels, so one channel gives a red Drive line. The stop time itself does not change."
 why_nl = "Met het vinkje PL d or better aan verwacht het tabblad beide STO-kanalen, dus één kanaal geeft een rode regel Drive. De stoptijd zelf verandert niet."

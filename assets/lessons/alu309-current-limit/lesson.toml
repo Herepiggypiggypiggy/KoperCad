@@ -72,14 +72,14 @@ pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
 options = [
-  "In every row up to 100 Hz",
+  "In every row of the table up to 100 Hz",
   "Only at 50 Hz, the rated point",
-  "In none",
+  "In none, as there is no margin left",
 ]
 options_nl = [
-  "In elke rij tot 100 Hz",
+  "In elke rij van de tabel tot 100 Hz",
   "Alleen bij 50 Hz, het nominale punt",
-  "In geen enkele",
+  "In geen enkele, want er is geen marge",
 ]
 answer = 1
 why = "With 100 % of rated current the motor has torque to spare only at its rated point: 50 Hz reads 1419 rpm and 4.6 A, every other row shows a triangle."

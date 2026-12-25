@@ -70,6 +70,10 @@ impl NovoApp {
     }
 
     pub(super) fn raise(&mut self, level: Level, text: String, file: Option<PathBuf>) {
+        // A message that names a file says it was written.
+        if file.is_some() && level != Level::Error {
+            self.learn_file(crate::app::learn::files::FileWork::Written, "");
+        }
         self.raise_with(level, text, file, None);
     }
 

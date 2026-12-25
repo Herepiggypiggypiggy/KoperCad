@@ -15,7 +15,9 @@ Today it carries:
   screened cables and screens, and a report gives loop resistance, burden, the voltage left at the transmitter,
   the longest cable, accuracy and scaling. Generator `generate.plc_analog_loops` (`novo_examples::analog`).
   Card figures: planning estimate, or Siemens AI 8xU/I HF from its data sheet; isolator: estimate, or Phoenix
-  Contact MINI MCR-2-RPSS-I-I from its data sheet. RTD and thermocouple inputs are not covered. No PLC program.
+  Contact MINI MCR-2-RPSS-I-I from its data sheet. Resistance thermometers (Pt100, Pt1000 on 2, 3 or 4 wires) and thermocouples
+  (J, K, N, T) are drawn straight to the card, with lead error, cold junction and cable length; card figures from the
+  Siemens AI 8xU/I/RTD/TC ST manual or a planning estimate, sensor tolerance an estimate. No PLC program.
 - **Siemens module library** (kind `parts`, `data/parts/*.parts.toml`): 222 Siemens parts in three files (S7-1200
   including G2, S7-1500 with ET 200MP, ET 200SP): CPUs, I/O, fail-safe and technology modules, communication modules,
   power supplies, interface modules, BaseUnits, front connectors, rails and memory cards. Every technical value was

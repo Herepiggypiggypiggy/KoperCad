@@ -151,8 +151,8 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 2 } ]
 [step.predict]
-options = ["About 0.2 V, nothing to worry about", "About 1 V, the loop is 1 ohm", "About 2.1 V, the loop is about 2.1 ohm"]
-options_nl = ["Ongeveer 0,2 V, geen zorg", "Ongeveer 1 V, de lus is 1 ohm", "Ongeveer 2,1 V, de lus is ongeveer 2,1 ohm"]
+options = ["About 0.2 V, nothing to worry about", "About 1 V, because only one way is counted", "About 2.1 V, the loop is about 2.1 ohm"]
+options_nl = ["Ongeveer 0,2 V, geen zorg", "Ongeveer 1 V, want maar één kant is geteld", "Ongeveer 2,1 V, de lus is ongeveer 2,1 ohm"]
 answer = 2
 why = "The loop is 2 x 20 m x 0.105 ohm per metre, about 2.1 ohm, and at 1 A that is about 2.1 V gone from a 24 V supply. Compare what is left with the minimum supply voltage in the device data sheet; the specification also limits the loop resistance, but its figures are not quoted here because KoperCAD holds no copy. A thicker cable or a shorter run cuts the drop. This is an estimate at 20 degrees C."
 why_nl = "De lus is 2 x 20 m x 0,105 ohm per meter, ongeveer 2,1 ohm, en bij 1 A gaat dat ongeveer 2,1 V van een voeding van 24 V af. Vergelijk wat overblijft met de minimale voedingsspanning in het gegevensblad van het apparaat; de specificatie begrenst ook de lusweerstand, maar die cijfers staan hier niet omdat KoperCAD geen exemplaar heeft. Een dikkere kabel of een kortere weg verkleint het verlies. Dit is een schatting bij 20 graden C."
@@ -177,8 +177,8 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
-options = ["Class A: one supply for the sensors", "Class B: a second isolated 24 V, with a wire for it", "Either: the class does not matter"]
-options_nl = ["Klasse A: één voeding voor de sensoren", "Klasse B: een tweede gescheiden 24 V, met een extra ader", "Beide: de klasse maakt niet uit"]
+options = ["Class A: one supply, shared by all the sensors on it", "Class B: a second isolated 24 V, with a wire for it", "Either: the class does not matter"]
+options_nl = ["Klasse A: één voeding, gedeeld door alle sensoren erop", "Klasse B: een tweede gescheiden 24 V, met een extra ader", "Beide: de klasse maakt niet uit"]
 answer = 1
 why = "Class A has one supply, meant for sensors. Class B adds an isolated second supply for actuators and needs a cable with more wires. A class A device that uses a wire for something else may not fit a class B port, so check the pin use in the data sheet, not only the plug. Currents and pin numbers are not quoted here: KoperCAD holds no copy of the specification."
 why_nl = "Klasse A heeft één voeding, bedoeld voor sensoren. Klasse B voegt een gescheiden tweede voeding voor actuatoren toe en vraagt een kabel met meer aders. Een klasse-A-apparaat dat een ader voor iets anders gebruikt past misschien niet op een klasse-B-poort, dus controleer het penbezit in het gegevensblad en niet alleen de stekker. Stromen en pennummers staan hier niet: KoperCAD heeft geen exemplaar van de specificatie."
@@ -203,8 +203,8 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 0 } ]
 [step.predict]
-options = ["The master loads the stored settings into the new sensor", "The technician must type every setting again", "The sensor keeps the factory defaults forever"]
-options_nl = ["De master laadt de opgeslagen instellingen in de nieuwe sensor", "De monteur moet elke instelling opnieuw typen", "De sensor houdt voor altijd de fabrieksinstellingen"]
+options = ["The master loads its stored copy into the new sensor", "The technician must type every setting in again by hand", "The sensor keeps the factory defaults forever"]
+options_nl = ["De master laadt zijn opgeslagen kopie in de nieuwe sensor", "De monteur moet elke instelling met de hand opnieuw typen", "De sensor houdt voor altijd de fabrieksinstellingen"]
 answer = 0
 why = "That is the point of the parameter server (data storage): the master keeps a copy of each device's settings and downloads it to a replacement of the same type. The details depend on the master and on how it is configured; the lesson states the principle, not a procedure for one maker."
 why_nl = "Dat is het doel van de parameterserver (dataopslag): de master bewaart een kopie van de instellingen van elk apparaat en laadt die in een vervanger van hetzelfde type. De details hangen af van de master en de configuratie; de les noemt het principe, geen procedure voor één fabrikant."
@@ -229,8 +229,8 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
-options = ["Yes: it is only a contact", "No: IO-Link is not a safety bus, keep safety signals on safety channels", "Yes, if the cable is shielded"]
-options_nl = ["Ja: het is maar een contact", "Nee: IO-Link is geen veiligheidsbus, houd veiligheidssignalen op veiligheidskanalen", "Ja, als de kabel afgeschermd is"]
+options = ["Yes: it is only a contact, so the hub input reads it like any other", "No: IO-Link is no safety bus, keep safety on safety channels", "Yes, as long as the cable is shielded and short"]
+options_nl = ["Ja: het is maar een contact, dus de hubingang leest het als elk ander", "Nee: IO-Link is geen veiligheidsbus, houd veiligheid op veiligheidskanalen", "Ja, zolang de kabel afgeschermd en kort is"]
 answer = 1
 why = "IO-Link as such carries no safety rating. Emergency stop, guard doors and other safety signals stay on their own safe channels (the safety courses show how). Use IO-Link for plain sensors, smart sensors and valve blocks that are not part of a safety function."
 why_nl = "IO-Link als zodanig heeft geen veiligheidswaardering. Noodstop, afschermingen en andere veiligheidssignalen blijven op hun eigen veilige kanalen (de veiligheidscursussen laten zien hoe). Gebruik IO-Link voor gewone sensoren, slimme sensoren en ventielblokken die geen deel van een veiligheidsfunctie zijn."

@@ -443,6 +443,10 @@ fn a_hidden_fault_is_repaired_by_naming_its_device_not_by_a_blanket_repair() {
     assert!(d.hidden_on(&project, "nonsense").is_none());
     let hit = d.hidden_on(&project, "=CNV+CAB-K2").cloned();
     assert!(hit.is_some(), "the faulty device, by its full tag");
+    // A tag typed without its dash is the same device; another device's ending is not.
+    assert!(d.hidden_on(&project, "K2").is_some(), "K2 means -K2");
+    assert!(d.hidden_on(&project, "K1").is_none(), "K1 is healthy");
+    assert!(d.hidden_on(&project, "2").is_none(), "a number is no tag");
     d.repair(&hit.unwrap());
     assert!(d.summary().is_none());
 }

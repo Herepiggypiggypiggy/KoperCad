@@ -78,12 +78,12 @@ text_nl = "De Standards check leest de tekening tegen IEC 60204-1. Vink de norm 
 how = [
   "Press {key:view.command_palette}, type standards check and press Enter.",
   "Tick {ui:standards.iec60204} under **Check against**.",
-  "Close the Standards check window with its x once it is ticked. The tick stays, and the Inspector gets its room back.",
+  "Close the Standards check window with its x once it is ticked. The tick stays. If the Inspector is now folded to its title bar, click that title to open it again.",
 ]
 how_nl = [
   "Druk op {key:view.command_palette}, typ standards check en druk op Enter.",
   "Vink {ui:standards.iec60204} aan onder **Check against**.",
-  "Sluit het venster Standards check met het kruisje zodra het is aangevinkt. Het vinkje blijft staan en de Inspector krijgt zijn ruimte terug.",
+  "Sluit het venster Standards check met het kruisje zodra het is aangevinkt. Het vinkje blijft staan. Staat de Inspector nu ingeklapt tot zijn titelbalk, klik dan op die titel om hem weer te openen.",
 ]
 point = { ui = "standards.iec60204" }
 expect = { signal = "standards_chosen" }

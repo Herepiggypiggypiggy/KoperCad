@@ -80,18 +80,8 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
-options = [
-  "Both class 1 or better",
-  "Incomer class 1 or better, pump feeder class 2 or better",
-  "Both class 2 or better",
-  "The standard sets no classes",
-]
-options_nl = [
-  "Beide klasse 1 of beter",
-  "Voeding klasse 1 of beter, pompgroep klasse 2 of beter",
-  "Beide klasse 2 of beter",
-  "De norm stelt geen klassen",
-]
+options = ["Both class 1 or better, because both are billing-level meters", "Incomer class 1 or better, pump feeder class 2 or better", "Both class 2 or better", "The standard sets no classes"]
+options_nl = ["Beide klasse 1 of beter, want beide zijn meters op factureringsniveau", "Voeding klasse 1 of beter, pompgroep klasse 2 of beter", "Beide klasse 2 of beter", "De norm stelt geen klassen"]
 answer = 1
 why = "Table 81.2 asks system accuracy class 1 or better at the incomer and class 2 or better for main, sub and final meters. The system includes the current sensors, which must be of the same class or better than the meter."
 why_nl = "Tabel 81.2 vraagt systeemnauwkeurigheid klasse 1 of beter bij de voeding en klasse 2 of beter voor hoofd-, sub- en eindmeters. Het systeem omvat de stroomsensoren, die van dezelfde klasse of beter moeten zijn dan de meter."

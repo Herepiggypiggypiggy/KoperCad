@@ -84,18 +84,8 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 0 } ]
 [step.predict]
-options = [
-  "A protective device in the coil circuit is open",
-  "The holding contact does not close",
-  "A contact is welded closed",
-  "The motor winding is open",
-]
-options_nl = [
-  "Een beveiliging in het spoelcircuit is open",
-  "Het houdcontact sluit niet",
-  "Een contact is vastgelast",
-  "De motorwikkeling is onderbroken",
-]
+options = ["A protective device in the coil circuit is open", "The holding contact does not close when start is released", "A contact is welded closed", "The motor winding is open"]
+options_nl = ["Een beveiliging in het spoelcircuit is open", "Het houdcontact sluit niet als start wordt losgelaten", "Een contact is vastgelast", "De motorwikkeling is onderbroken"]
 answer = 0
 why = "Not even the start button alone pulls the coil in, so the break is in the series path to the coil: stop, the overload contact or the coil wiring. A faulty holding contact would still let the coil pull in while you hold start."
 why_nl = "Zelfs de startknop alleen trekt de spoel niet aan, dus de onderbreking zit in het seriepad naar de spoel: stop, het overstroomcontact of de spoelbedrading. Een defect houdcontact zou de spoel nog wel laten aantrekken zolang je start ingedrukt houdt."

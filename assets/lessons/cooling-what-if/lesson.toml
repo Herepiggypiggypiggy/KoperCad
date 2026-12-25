@@ -13,7 +13,7 @@ level = "intermediate"
 minutes = 10
 topics = ["cooling", "heat", "fan", "vent", "what-if", "layout"]
 needs = ["heat-and-sizing"]
-next = ["commissioning"]
+next = ["alu-312-walk"]
 project = "project.json"
 
 [[step]]

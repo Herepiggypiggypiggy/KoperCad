@@ -31,7 +31,7 @@ check_layout
 note step 3 who-protects
 expect "Who clears the first earth fault?"
 shot 03-who-protects-card
-click_text "IT: nothing trips, a monitor only signals" Button
+click_text "IT: nothing trips, a monitor signals" Button
 wait 8
 wait 12
 shot 03-who-protects-after
@@ -71,7 +71,7 @@ wait 12
 note step 7 tt-puzzle
 expect "Why TT needs an RCD"
 shot 07-tt-puzzle-card
-click_text "The soil adds so much resistance that the current stays below the trip point" Button
+click_text "The soil adds so much resistance that the current stays too low" Button
 wait 8
 wait 12
 shot 07-tt-puzzle-after

@@ -37,8 +37,8 @@ solve = [ { command = "check.calculations" } ]
 id = "calcs"
 title = "Every circuit gets its inputs"
 title_nl = "Elke groep krijgt haar invoer"
-text = "The gate is met when no circuit lacks an input and none fails. A circuit that fails needs another cable, device or length, never a number you do not believe."
-text_nl = "De poort is gehaald als geen groep invoer mist en geen groep faalt. Een groep die faalt vraagt een andere kabel, ander apparaat of andere lengte, nooit een getal dat je niet gelooft."
+text = "The gate is met when no circuit lacks an input and none fails. A circuit that fails needs another cable, device or length, never a number you do not believe. A check that still reads unknown is not a pass: KoperCAD could not answer it. This gate only asks that no input is missing and nothing fails, so it lets it through. In real work, find out why before you sign a circuit off."
+text_nl = "De poort is gehaald als geen groep invoer mist en geen groep faalt. Een groep die faalt vraagt een andere kabel, ander apparaat of andere lengte, nooit een getal dat je niet gelooft. Een controle die nog unknown toont is niet geslaagd: KoperCAD kon haar niet beantwoorden. Deze poort vraagt alleen dat geen invoer mist en niets faalt, dus ze laat haar door. Zoek in echt werk eerst uit waarom, voordat je een groep aftekent."
 expect = { gate = "calcs" }
 manual = "graded by the engine on the learner's own project"
 

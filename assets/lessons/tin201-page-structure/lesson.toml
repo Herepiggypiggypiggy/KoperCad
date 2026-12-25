@@ -141,7 +141,7 @@ how = [
 how_nl = [
   "Open het opdrachtveld, typ **delete page** en kies {ui:cmd.page.delete}.",
 ]
-point = { ui = "cmd.page.delete" }
+point = { ui = "palette.button" }
 expect = { command = "page.delete" }
 solve = [ { command = "page.delete" } ]
 

@@ -1,3 +1,4 @@
 # Conveyor kit thread: progress
 
 - 2026-12-23: read plan and kit review (KQ-03: kit held modules only). Built the line configurator: belt sizing engine with hand-calculation tests, generator for 1 to 12 belts (relay control, sequence start from the discharge end, end-of-belt sensors, emergency stop, DOL or drive per belt, incoming switch sized from the demand), wizard and template in the kit, kit gate, fixture, CI job, QA scenarios 27994 to 27997 at both sizes.
+- 2026-12-24: conveyor safety function set (6 functions) and generate.conveyor_section (into_site true; belt and heavy-roller descriptors point at it). Tested: kit_conveyor, conveyor_kit_wizard, site_builder, add-on content and every-generator start tests, kit gate. Still open from the plan: sourced parts file (needs data sheets read), packaging line example, lessons, cogs, simulation bound to plant::flow, Dutch strings.

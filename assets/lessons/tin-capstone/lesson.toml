@@ -20,7 +20,7 @@ order = 980
 level = "intermediate"
 minutes = 45
 topics = ["capstone", "safety", "calculations", "cabinet", "heat", "handover"]
-needs = ["safety-functions", "protection-and-single-line", "standards-check", "heat-and-sizing", "cabinet-layout"]
+needs = ["safety-functions", "tin208-protection-curves", "standards-check", "heat-and-sizing", "cabinet-layout"]
 project = "@example:roller-door"
 
 [[step]]

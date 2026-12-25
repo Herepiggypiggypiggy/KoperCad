@@ -101,7 +101,7 @@ A centre window (960 x 640, resizable). Left: the installed add-ons, each with i
 | Enabled | On | check-circle, success |
 | Disabled | Off, row dimmed | toggle-left |
 | Signed by KoperVonk | Signed | seal-check, success |
-| Unsigned, from file | Unsigned | shield-warning, warning |
+| Unsigned | Unsigned | shield-warning, warning |
 | Needs a newer app or API | Needs app 0.2 | prohibit, neutral |
 | Failed (trap, timeout, budget) | Failed, with the reason in the details | warning-octagon, error |
 

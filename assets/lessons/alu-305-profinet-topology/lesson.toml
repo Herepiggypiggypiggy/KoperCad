@@ -101,8 +101,8 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
-options = ["A line: the traffic ends at the node", "A ring: the cable leaves one CPU port and returns to the other", "A star: every device has its own cable to a switch"]
-options_nl = ["Een lijn: het verkeer eindigt bij het station", "Een ring: de kabel verlaat de ene CPU-poort en komt terug op de andere", "Een ster: elk apparaat heeft een eigen kabel naar een switch"]
+options = ["A line: the traffic ends at the node and goes no further", "A ring: the cable returns to the other CPU port", "A star: every device has a cable to a switch"]
+options_nl = ["Een lijn: het verkeer eindigt bij het station en gaat niet verder", "Een ring: de kabel komt terug op de andere CPU-poort", "Een ster: elk apparaat heeft een kabel naar een switch"]
 answer = 1
 why = "A closed loop of cables is a ring. A ring only works as a redundant network when every node supports media redundancy (MRP) and exactly one node is the manager; often the CPU or a managed switch takes that role. With one node the ring is small, but it already shows the pattern."
 why_nl = "Een gesloten lus van kabels is een ring. Een ring werkt alleen als redundant netwerk wanneer elk station mediaredundantie (MRP) ondersteunt en precies één station manager is; vaak neemt de CPU of een beheerde switch die rol. Met één station is de ring klein, maar hij toont al het patroon."
@@ -127,8 +127,8 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 0 } ]
 [step.predict]
-options = ["None: the ring becomes a line and everything stays reachable", "The node: it has no cable to the CPU any more", "All devices: a ring stops when it is cut"]
-options_nl = ["Geen: de ring wordt een lijn en alles blijft bereikbaar", "Het station: het heeft geen kabel naar de CPU meer", "Alle apparaten: een ring stopt als hij doorgesneden wordt"]
+options = ["None: the ring becomes a line, all stay reachable", "The node: it has no direct cable to the CPU any more", "All devices: a ring stops when it is cut"]
+options_nl = ["Geen: de ring wordt een lijn, alles blijft bereikbaar", "Het station: het heeft geen directe kabel naar de CPU meer", "Alle apparaten: een ring stopt als hij doorgesneden wordt"]
 answer = 0
 why = "The manager opens the ring when all is well and closes the path when it sees a break, so traffic reaches the node over the other cable. A second break splits the plant. The ring tolerates the first fault, not the second, so a break must be reported and repaired."
 why_nl = "De manager houdt de ring open als alles goed gaat en sluit het pad als hij een breuk ziet, zodat het verkeer het station via de andere kabel bereikt. Een tweede breuk splitst de installatie. De ring verdraagt de eerste storing, niet de tweede, dus een breuk moet gemeld en hersteld worden."
@@ -153,8 +153,8 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
-options = ["Nothing: every switch only forwards, so any number works", "The switch type and the update time: a faster update allows fewer switches in a line", "Only the cable length between the drives"]
-options_nl = ["Niets: elke switch stuurt alleen door, dus elk aantal werkt", "Het switchtype en de updatetijd: een snellere update staat minder switches in een lijn toe", "Alleen de kabellengte tussen de aandrijvingen"]
+options = ["Nothing: every switch only forwards, so any number of drives works", "The switch type and the update time: faster means fewer switches", "Only the cable length between the drives"]
+options_nl = ["Niets: elke switch stuurt alleen door, dus elk aantal aandrijvingen werkt", "Het switchtype en de updatetijd: sneller betekent minder switches", "Alleen de kabellengte tussen de aandrijvingen"]
 answer = 1
 why = "Each switch adds delay, so the number of switches between the controller and the last device is limited, and the limit shrinks as the update time shortens. It also depends on the switch type. Forty drives in one line is deep: split the chain into shorter lines, which also makes a ring and diagnosis practical later. Look the figure up in the PROFINET design guideline for your switches and update time; KoperCAD holds no copy, so no table is quoted here."
 why_nl = "Elke switch voegt vertraging toe, dus het aantal switches tussen de controller en het laatste apparaat is begrensd, en de grens wordt kleiner naarmate de updatetijd korter is. Ook het switchtype speelt mee. Veertig aandrijvingen in één lijn is diep: splits de keten in kortere lijnen, dat maakt ook een ring en diagnose later praktisch. Zoek het cijfer op in de PROFINET-ontwerprichtlijn voor jouw switches en updatetijd; KoperCAD heeft geen exemplaar, dus er staat hier geen tabel."
@@ -179,8 +179,8 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
-options = ["Yes: any value under 100 % works", "Take it as a planning warning: check the load, and use another topology so fewer devices share the link", "No: only an empty link is allowed"]
-options_nl = ["Ja: elke waarde onder 100 % werkt", "Neem het als planningswaarschuwing: controleer de belasting en kies een andere topologie zodat minder apparaten de verbinding delen", "Nee: alleen een lege verbinding is toegestaan"]
+options = ["Yes: any value under 100 % works, the rest is just spare capacity for later", "A planning warning: check the load and let fewer devices share the link", "No: only a link without any cyclic traffic is allowed"]
+options_nl = ["Ja: elke waarde onder 100 % werkt, de rest is reserve voor later", "Een planningswaarschuwing: controleer de belasting en laat minder apparaten de verbinding delen", "Nee: alleen een verbinding zonder cyclisch verkeer is toegestaan"]
 answer = 1
 why = "Cyclic traffic should leave plenty of room on the busiest link; a share this high is a reason to look at the plan and to reduce the load, for example with a topology where fewer devices share a link. Mixing link speeds, such as 10 Mbit/s next to 100 Mbit/s, can congest a switch. The guideline gives its own bands; KoperCAD holds no copy, so none is quoted here."
 why_nl = "Cyclisch verkeer moet veel ruimte laten op de drukste verbinding; een aandeel zo hoog is een reden om het plan te bekijken en de belasting te verlagen, bijvoorbeeld met een topologie waarbij minder apparaten een verbinding delen. Verschillende linksnelheden, zoals 10 Mbit/s naast 100 Mbit/s, kunnen een switch laten vollopen. De richtlijn geeft zijn eigen banden; KoperCAD heeft geen exemplaar, dus er staat hier geen band."
@@ -205,8 +205,8 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 2 } ]
 [step.predict]
-options = ["-A3: the tag as drawn", "=A1+CAB-A3: the full name", "A converted name such as cab-a3: lower case, no leading hyphen"]
-options_nl = ["-A3: de tag zoals getekend", "=A1+CAB-A3: de volledige naam", "Een omgezette naam zoals cab-a3: kleine letters, geen koppelteken vooraan"]
+options = ["-A3: the tag as drawn", "=A1+CAB-A3: the full name with plant and place", "A converted name such as cab-a3 (lower case)"]
+options_nl = ["-A3: de tag zoals getekend", "=A1+CAB-A3: de volledige naam met installatie en plaats", "Een omgezette naam zoals cab-a3 (kleine letters)"]
 answer = 2
 why = "The device name follows the PROFINET naming rules, a restricted character set, so the drawn tag with its leading hyphen and the full name with = and + both need converting; the engineering tool shows what it accepts. Names must also be unique in the whole plant, switches included. The diagram designation is the best source, because then the drawing, the plan and the device agree."
 why_nl = "De apparaatnaam volgt de PROFINET-naamregels, een beperkte tekenset, dus de getekende tag met zijn koppelteken vooraan en de volledige naam met = en + moeten beide worden omgezet; het engineeringprogramma laat zien wat het accepteert. Namen moeten ook uniek zijn in de hele installatie, switches inbegrepen. De aanduiding uit het schema is de beste bron, want dan komen tekening, plan en apparaat overeen."
@@ -231,8 +231,8 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
-options = ["Shielded copper: it is only a little over", "Fibre: copper segments have a maximum length", "Two copper cables joined in a junction box"]
-options_nl = ["Afgeschermd koper: het is maar een beetje te lang", "Glasvezel: koperen segmenten hebben een maximale lengte", "Twee koperkabels gekoppeld in een aansluitdoos"]
+options = ["Shielded copper: it is only a little over the limit", "Fibre: copper segments have a maximum length", "Two copper cables joined in a box"]
+options_nl = ["Afgeschermd koper: het is maar een beetje over de grens", "Glasvezel: koperen segmenten hebben een maximale lengte", "Twee koperkabels gekoppeld in een doos"]
 answer = 1
 why = "A copper segment has a maximum length set by the cable standard; the figure is not quoted here, take it from the cable data. Fibre has no such limit between buildings and also needs no equipotential bonding between the two ends, which removes a ground current path and the EMC exposure."
 why_nl = "Een koperen segment heeft een maximale lengte uit de kabelnorm; het cijfer staat hier niet, neem het uit de kabelgegevens. Glasvezel kent die grens tussen gebouwen niet en heeft ook geen potentiaalvereffening tussen de twee uiteinden nodig, wat een aardstroompad en de EMC-blootstelling wegneemt."
@@ -257,8 +257,8 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 0 } ]
 [step.predict]
-options = ["At the entry, with a clamp over a large area, and again at each device", "Only at the field end, so no current flows", "Nowhere: Ethernet needs no shield"]
-options_nl = ["Bij de ingang, met een klem over een groot oppervlak, en bij elk apparaat opnieuw", "Alleen aan de veldkant, zodat er geen stroom loopt", "Nergens: Ethernet heeft geen scherm nodig"]
+options = ["At the entry with a clamp, and at each device", "Only at the field end, so that no current flows in it", "Nowhere: Ethernet needs no shield"]
+options_nl = ["Bij de ingang met een klem, en bij elk apparaat", "Alleen aan de veldkant, zodat er geen stroom in loopt", "Nergens: Ethernet heeft geen scherm nodig"]
 answer = 0
 why = "For data with high frequencies the shield is bonded at both ends, and at the cabinet entry with a clamp that touches the shield all round, not a wire pigtail. This differs from the one-end rule for slow analog signals, which the next lesson treats. The bonding conductor must exist, or the shield becomes a current path. This is installation practice from the PROFINET guidelines, which KoperCAD does not hold: check it there."
 why_nl = "Voor data met hoge frequenties wordt het scherm aan beide kanten verbonden, en bij de kastingang met een klem die het scherm rondom raakt, niet met een draadstaartje. Dit verschilt van de regel met één kant voor langzame analoge signalen, die de volgende les behandelt. De aardverbinding moet bestaan, anders wordt het scherm een stroompad. Dit is installatiepraktijk uit de PROFINET-richtlijnen, die KoperCAD niet heeft: controleer het daar."

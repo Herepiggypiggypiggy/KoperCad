@@ -1,0 +1,190 @@
+[set]
+id = "conveyor"
+title = "Conveyor line safety functions"
+summary = "Safety functions of a belt conveyor line with emergency stop, pull cords and guards. Starting values to confirm, not a risk assessment or certification."
+
+[[function]]
+name = "Emergency stop"
+kind = "estop"
+severity = "S2"
+frequency = "F1"
+avoidance = "P2"
+stop_category = 0
+reset = "manual"
+requirement = "Any emergency stop button on the line removes power from every belt at once. Resetting does not start a belt; the start sequence runs again from the start button."
+
+[[function.block]]
+role = "sensor"
+name = "Emergency stop buttons"
+category = "4"
+dc_percent = 99
+channels = 2
+
+[[function.block]]
+role = "logic"
+name = "Safety relay"
+category = "4"
+dc_percent = 99
+channels = 2
+
+[[function.block]]
+role = "actuator"
+name = "Belt contactors and line relay"
+category = "3"
+dc_percent = 90
+channels = 2
+
+[[function]]
+name = "Pull-cord stop along the belt"
+kind = "estop"
+severity = "S2"
+frequency = "F2"
+avoidance = "P2"
+stop_category = 0
+reset = "manual"
+requirement = "A pulled cord along an open belt stops the belts of its zone and every belt upstream of it. The cord stays latched until it is reset at the cord switch."
+
+[[function.block]]
+role = "sensor"
+name = "Pull-cord switches"
+category = "3"
+dc_percent = 90
+channels = 2
+
+[[function.block]]
+role = "logic"
+name = "Safety relay"
+category = "3"
+dc_percent = 90
+channels = 2
+
+[[function.block]]
+role = "actuator"
+name = "Belt contactors"
+category = "3"
+dc_percent = 90
+channels = 2
+
+[[function]]
+name = "Guard at a nip point or transfer"
+kind = "protective"
+severity = "S2"
+frequency = "F2"
+avoidance = "P1"
+stop_category = 0
+reset = "manual"
+requirement = "Opening the guard over a roller, drive or transfer point stops the belt it guards. The belt does not start again when the guard closes; a start command is needed."
+
+[[function.block]]
+role = "sensor"
+name = "Guard interlock switches"
+category = "3"
+dc_percent = 90
+channels = 2
+
+[[function.block]]
+role = "logic"
+name = "Safety relay"
+category = "3"
+dc_percent = 90
+channels = 2
+
+[[function.block]]
+role = "actuator"
+name = "Belt contactors"
+category = "3"
+dc_percent = 90
+channels = 2
+
+[[function]]
+name = "No restart after a stop"
+kind = "other"
+severity = "S2"
+frequency = "F1"
+avoidance = "P2"
+stop_category = 0
+reset = "manual"
+requirement = "After an emergency stop, a cord stop or a guard stop, the line stays off until the stop is reset by hand and the start button is pressed. A reset alone does not run a belt."
+
+[[function.block]]
+role = "sensor"
+name = "Reset and start buttons"
+category = "3"
+dc_percent = 60
+channels = 1
+
+[[function.block]]
+role = "logic"
+name = "Safety relay with manual reset"
+category = "3"
+dc_percent = 90
+channels = 2
+
+[[function.block]]
+role = "actuator"
+name = "Belt contactors"
+category = "3"
+dc_percent = 90
+channels = 2
+
+[[function]]
+name = "Warning before the line starts"
+kind = "other"
+severity = "S1"
+frequency = "F1"
+avoidance = "P1"
+stop_category = 1
+reset = "auto"
+requirement = "A horn and a beacon run for the start delay before the first belt moves, so a person near the line can step away."
+
+[[function.block]]
+role = "sensor"
+name = "Start command"
+category = "B"
+dc_percent = 0
+channels = 1
+
+[[function.block]]
+role = "logic"
+name = "Start delay timer"
+category = "B"
+dc_percent = 0
+channels = 1
+
+[[function.block]]
+role = "actuator"
+name = "Horn and beacon"
+category = "B"
+dc_percent = 0
+channels = 1
+
+[[function]]
+name = "Isolation for maintenance"
+kind = "other"
+severity = "S2"
+frequency = "F1"
+avoidance = "P1"
+stop_category = 0
+reset = "manual"
+requirement = "A lockable main switch removes power from the whole line while a belt is cleaned or repaired, and its auxiliary contact stops the control first."
+
+[[function.block]]
+role = "sensor"
+name = "Main switch auxiliary contact"
+category = "3"
+dc_percent = 60
+channels = 2
+
+[[function.block]]
+role = "logic"
+name = "Safety relay"
+category = "3"
+dc_percent = 90
+channels = 2
+
+[[function.block]]
+role = "actuator"
+name = "Main switch"
+category = "3"
+dc_percent = 60
+channels = 1

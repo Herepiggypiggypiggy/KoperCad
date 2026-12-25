@@ -80,8 +80,8 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 0 } ]
 [step.predict]
-options = ["It gets no ferrule and the sheet is short by exactly those wires", "It gets the smallest ferrule, to be safe", "It gets the ferrule of the wire next to it"]
-options_nl = ["Hij krijgt geen adereindhuls en het blad is precies die draden te kort", "Hij krijgt de kleinste adereindhuls, voor de zekerheid", "Hij krijgt de adereindhuls van de draad ernaast"]
+options = ["It gets no ferrule, so the sheet is short by those wires", "It gets the smallest ferrule, to be safe, and the sheet stays complete", "It gets the ferrule of the wire next to it"]
+options_nl = ["Hij krijgt geen adereindhuls, dus het blad is die draden te kort", "Hij krijgt de kleinste adereindhuls, voor de zekerheid, en het blad blijft compleet", "Hij krijgt de adereindhuls van de draad ernaast"]
 answer = 0
 why = "Nothing is assumed: a wire with no size gets no ferrule and sits in one group. Fix the size first, or the sheet is short by exactly those wires."
 why_nl = "Er wordt niets aangenomen: een draad zonder doorsnede krijgt geen adereindhuls en staat in één groep. Los eerst de doorsnede op, anders is het blad precies die draden te kort."

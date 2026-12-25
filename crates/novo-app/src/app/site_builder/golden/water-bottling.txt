@@ -1,0 +1,116 @@
+machines 12, links 28, areas 5
+machine -B1 Intake pumps pump-station.booster in IN
+machine -U1 Water treatment water-treatment.unit in WT
+machine -FW1 Filler packaging.filler-water in FH
+machine -B2 Conveyor conveyor.belt in FH
+machine -L1 Labeller packaging.labeller in FH
+machine -CP1 Case packer packaging.case-packer in FH
+machine -P1 Palletiser packaging.palletiser in FH
+machine -L2 Water MCC mcc.lineup in MR
+machine -L3 Filling MCC mcc.lineup in MR
+machine -P2 Water PLC core.plc in CR
+machine -P3 Line PLC core.plc in CR
+machine -ES1 E-stop core.e-stop in CR
+finding SAF-05 Warning Plant emergency stop: manual reset but no reset point named
+finding SAF-08 Info Plant emergency stop: no target PL or SIL recorded (take it from the risk assessment)
+finding SB-01 Warning Case packer: Its generator generate.packaging_cell is not in this program version: Generate makes a placeholder page for this machine, with no schematics.
+finding SB-01 Warning Filler: Its generator generate.packaging_cell is not in this program version: Generate makes a placeholder page for this machine, with no schematics.
+finding SB-01 Warning Filling MCC: Its generator generate.mcc_lineup exists, but the Factory builder does not run it yet: Generate makes a placeholder page for this machine.
+finding SB-01 Warning Labeller: Its generator generate.packaging_cell is not in this program version: Generate makes a placeholder page for this machine, with no schematics.
+finding SB-01 Warning Palletiser: Its generator generate.packaging_cell is not in this program version: Generate makes a placeholder page for this machine, with no schematics.
+finding SB-01 Warning Water MCC: Its generator generate.mcc_lineup exists, but the Factory builder does not run it yet: Generate makes a placeholder page for this machine.
+finding SB-01 Warning Water treatment: Its generator generate.water_treatment is not in this program version: Generate makes a placeholder page for this machine, with no schematics.
+finding SITE-04 Info Case packer is a placeholder for conveyor-kit (not installed)
+finding SITE-04 Info Conveyor is a placeholder for conveyor-kit (not installed)
+finding SITE-04 Info E-stop is a placeholder for core (not installed)
+finding SITE-04 Info Filler is a placeholder for conveyor-kit (not installed)
+finding SITE-04 Info Filling MCC is a placeholder for mcc-kit (not installed)
+finding SITE-04 Info Intake pumps is a placeholder for process-pumping (not installed)
+finding SITE-04 Info Labeller is a placeholder for conveyor-kit (not installed)
+finding SITE-04 Info Line PLC is a placeholder for core (not installed)
+finding SITE-04 Info Palletiser is a placeholder for conveyor-kit (not installed)
+finding SITE-04 Info Water MCC is a placeholder for mcc-kit (not installed)
+finding SITE-04 Info Water PLC is a placeholder for core (not installed)
+finding SITE-04 Info Water treatment is a placeholder for process-pumping (not installed)
+finding SITE-08 Warning Filling MCC.supply has no feeder
+finding SITE-08 Warning Labeller.supply has no feeder
+finding SITE-08 Warning Line PLC.supply has no feeder
+finding SITE-08 Warning Water MCC.supply has no feeder
+finding SITE-08 Warning Water PLC.supply has no feeder
+finding SPLAN-05 Warning The Power link Filling MCC to Conveyor has no tray route; its length of 24.5 m is the straight distance
+finding SPLAN-05 Warning The Power link Filling MCC to Filler has no tray route; its length of 20.0 m is the straight distance
+finding SPLAN-05 Warning The Power link Filling MCC to Palletiser has no tray route; its length of 26.0 m is the straight distance
+finding SPLAN-05 Warning The Power link Water MCC to Case packer has no tray route; its length of 33.0 m is the straight distance
+finding SPLAN-05 Warning The Power link Water MCC to Intake pumps has no tray route; its length of 13.0 m is the straight distance
+finding SPLAN-05 Warning The Power link Water MCC to Water treatment has no tray route; its length of 28.6 m is the straight distance
+finding SPLAN-05 Warning The Process link Case packer to Palletiser has no tray route; its length of 13.5 m is the straight distance
+finding SPLAN-05 Warning The Process link Conveyor to Labeller has no tray route; its length of 13.5 m is the straight distance
+finding SPLAN-05 Warning The Process link Filler to Conveyor has no tray route; its length of 12.5 m is the straight distance
+finding SPLAN-05 Warning The Process link Intake pumps to Water treatment has no tray route; its length of 18.6 m is the straight distance
+finding SPLAN-05 Warning The Process link Labeller to Case packer has no tray route; its length of 13.5 m is the straight distance
+finding SPLAN-05 Warning The Process link Water treatment to Filler has no tray route; its length of 16.1 m is the straight distance
+finding SPLAN-05 Warning The Signal link Case packer to Line PLC has no tray route; its length of 29.5 m is the straight distance
+finding SPLAN-05 Warning The Signal link Conveyor to Line PLC has no tray route; its length of 36.5 m is the straight distance
+finding SPLAN-05 Warning The Signal link E-stop to Line PLC has no tray route; its length of 11.0 m is the straight distance
+finding SPLAN-05 Warning The Signal link Filler to Line PLC has no tray route; its length of 32.0 m is the straight distance
+finding SPLAN-05 Warning The Signal link Intake pumps to Water PLC has no tray route; its length of 26.0 m is the straight distance
+finding SPLAN-05 Warning The Signal link Labeller to Line PLC has no tray route; its length of 26.0 m is the straight distance
+finding SPLAN-05 Warning The Signal link Line PLC to Case packer has no tray route; its length of 29.5 m is the straight distance
+finding SPLAN-05 Warning The Signal link Line PLC to Conveyor has no tray route; its length of 36.5 m is the straight distance
+finding SPLAN-05 Warning The Signal link Line PLC to Filler has no tray route; its length of 32.0 m is the straight distance
+finding SPLAN-05 Warning The Signal link Line PLC to Labeller has no tray route; its length of 26.0 m is the straight distance
+finding SPLAN-05 Warning The Signal link Palletiser to Water PLC has no tray route; its length of 20.5 m is the straight distance
+finding SPLAN-05 Warning The Signal link Water PLC to Intake pumps has no tray route; its length of 26.0 m is the straight distance
+finding SPLAN-05 Warning The Signal link Water PLC to Palletiser has no tray route; its length of 20.5 m is the straight distance
+finding SPLAN-05 Warning The Signal link Water PLC to Water treatment has no tray route; its length of 41.5 m is the straight distance
+finding SPLAN-05 Warning The Signal link Water treatment to Water PLC has no tray route; its length of 41.5 m is the straight distance
+finding SPLAN-05 Warning The Signal link Water treatment to Water PLC has no tray route; its length of 41.5 m is the straight distance
+finding SPLAN-11 Info The supply voltage, frequency, short-circuit current are typical or estimated values, not entered; results that use them are estimates
+link Power Filling MCC.feeder_dol -> Conveyor.supply
+link Power Filling MCC.feeder_drive -> Filler.supply
+link Power Filling MCC.feeder_star_delta -> Palletiser.supply
+link Power Water MCC.feeder_dol -> Case packer.supply
+link Power Water MCC.feeder_drive -> Intake pumps.supply
+link Power Water MCC.feeder_star_delta -> Water treatment.supply
+link Process Case packer.cases_out -> Palletiser.cases_in
+link Process Conveyor.discharge -> Labeller.bottles_in
+link Process Filler.discharge -> Conveyor.infeed
+link Process Intake pumps.outlet -> Water treatment.raw_in
+link Process Labeller.bottles_out -> Case packer.bottles_in
+link Process Water treatment.treated_out -> Filler.inlet
+link Signal Case packer.fault -> Line PLC.di3
+link Signal Conveyor.run_fb -> Line PLC.di1
+link Signal E-stop.status -> Line PLC.di4
+link Signal Filler.fault -> Line PLC.di0
+link Signal Intake pumps.fault -> Water PLC.di0
+link Signal Labeller.fault -> Line PLC.di2
+link Signal Line PLC.do0 -> Filler.run_cmd
+link Signal Line PLC.do1 -> Conveyor.run_cmd
+link Signal Line PLC.do2 -> Labeller.run_cmd
+link Signal Line PLC.do3 -> Case packer.run_cmd
+link Signal Palletiser.fault -> Water PLC.di2
+link Signal Water PLC.do0 -> Intake pumps.run_cmd
+link Signal Water PLC.do1 -> Water treatment.run_cmd
+link Signal Water PLC.do2 -> Palletiser.run_cmd
+link Signal Water treatment.fault -> Water PLC.di1
+link Signal Water treatment.flow_pv -> Water PLC.ai0
+safety Plant emergency stop removes power from Case packer
+safety Plant emergency stop removes power from Conveyor
+safety Plant emergency stop removes power from Filler
+safety Plant emergency stop removes power from Intake pumps
+safety Plant emergency stop removes power from Labeller
+safety Plant emergency stop removes power from Palletiser
+safety Plant emergency stop removes power from Water treatment
+page -L1 Labeller (12 lines)
+page -CP1 Case packer (13 lines)
+page -P1 Palletiser (12 lines)
+page -L2 Water MCC (11 lines)
+page -L3 Filling MCC (11 lines)
+page -P2 Water PLC (12 lines)
+page -P3 Line PLC (14 lines)
+page -ES1 E-stop (6 lines)
+page -B1 Intake pumps (9 lines)
+page -U1 Water treatment (14 lines)
+page -FW1 Filler (13 lines)
+page -B2 Conveyor (10 lines)
+page Site Example (45 lines)

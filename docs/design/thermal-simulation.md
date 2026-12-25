@@ -124,7 +124,7 @@ and name hot spots.
 
 ## 4. Validation (tests that fail when the physics is wrong)
 
-`crates/novo-thermal/tests/physics.rs` and `advice.rs`. Each check is a hand
+`crates/novo-thermal/tests/it/physics.rs` and `advice.rs`. Each check is a hand
 calculation, a published formula or a conservation law, with the tolerance
 stated in the test.
 

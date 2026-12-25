@@ -88,15 +88,7 @@ how = [
 how_nl = [
   "Kies op de kaart het antwoord dat jij juist denkt.",
 ]
-predict = { options = [
-  "Plan spare channels on every card from the start, about one in five.",
-  "Add a new card then and renumber every address after it.",
-  "Use the analog card for the extra sensors.",
-], options_nl = [
-  "Plan vanaf het begin reservekanalen op elke kaart, ongeveer een op de vijf.",
-  "Voeg dan een nieuwe kaart toe en hernummer alle adressen erna.",
-  "Gebruik de analoge kaart voor de extra sensoren.",
-], answer = 0, why = "Spares on the same card and in the same terminal block cost almost nothing at the start. A new card changes the address of every channel after it, and the program, the HMI and the documents all follow.", why_nl = "Reserves op dezelfde kaart en in hetzelfde klemmenblok kosten aan het begin bijna niets. Een nieuwe kaart verandert het adres van elk kanaal erna en het programma, de HMI en de documenten volgen." }
+predict = { options = ["Plan spares on every card from the start, about one in five.", "Add a new card when needed and renumber every address after it.", "Use the analog card for the extra sensors."], options_nl = ["Plan vanaf het begin reserves op elke kaart, ongeveer een op de vijf.", "Voeg een nieuwe kaart toe als het nodig is en hernummer alle adressen erna.", "Gebruik de analoge kaart voor de extra sensoren."], answer = 0, why = "Spares on the same card and in the same terminal block cost almost nothing at the start. A new card changes the address of every channel after it, and the program, the HMI and the documents all follow.", why_nl = "Reserves op dezelfde kaart en in hetzelfde klemmenblok kosten aan het begin bijna niets. Een nieuwe kaart verandert het adres van elk kanaal erna en het programma, de HMI en de documenten volgen." }
 expect = { predicted = true }
 solve = [ { choose = 0 } ]
 

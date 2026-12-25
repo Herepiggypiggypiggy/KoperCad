@@ -25,12 +25,12 @@ shot layers-menu-build-order-on
 key Escape
 wait 20
 shot step-0-start
-expect "Start (0 of 18)"
+expect "Start (0 of 15)"
 check_layout
 click_text "Next"
 wait 12
 shot step-1-first-rail
-expect "Step 1 of 18"
+expect "Step 1 of 15"
 click_text "Next"
 wait 12
 click_text "Next"
@@ -57,24 +57,18 @@ click_text "Next"
 wait 12
 click_text "Next"
 wait 12
-click_text "Next"
-wait 12
-click_text "Next"
-wait 12
-click_text "Next"
-wait 12
-shot step-16
+shot step-13
 check_layout
 click_text "Next"
 wait 12
 wait 20
-# The starter example has one more part now (18 steps): one more Next reaches the last step.
+# The starter example has 15 steps now (it had 18 before the cabinet refit): one more Next reaches the last step.
 click_text "Next"
 wait 10
-shot step-17-wires
-expect "Step 18 of 18"
+shot step-15-wires
+expect "Step 15 of 15"
 check_layout
 click_text "Show all"
 wait 30
 shot shown-all
-expect_not "Step 18 of 18"
+expect_not "Step 15 of 15"

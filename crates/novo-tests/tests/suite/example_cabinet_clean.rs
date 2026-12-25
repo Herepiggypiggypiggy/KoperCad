@@ -102,9 +102,7 @@ fn no_example_gets_more_unconnected_wires() {
 fn every_cable_entry_is_on_a_plate_edge_and_no_wire_leaves_the_plate() {
     for spec in novo_examples::registry::registry() {
         let mut doc = Document::new(Project::new(""));
-        if (spec.build)(&mut doc).is_err() {
-            continue;
-        }
+        (spec.build)(&mut doc).unwrap_or_else(|e| panic!("{}: {e}", spec.id));
         let project = doc.project();
         let routed = route_project(project);
         for s in project.all::<novo_core::Structure>() {
@@ -160,9 +158,7 @@ fn a_wire_leaves_the_plate_in_3d_only_at_its_cable_entry() {
     for with_body in [false, true] {
         for spec in novo_examples::registry::registry() {
             let mut doc = Document::new(Project::new(""));
-            if (spec.build)(&mut doc).is_err() {
-                continue;
-            }
+            (spec.build)(&mut doc).unwrap_or_else(|e| panic!("{}: {e}", spec.id));
             let ids: Vec<_> = doc
                 .project()
                 .all::<novo_core::Structure>()

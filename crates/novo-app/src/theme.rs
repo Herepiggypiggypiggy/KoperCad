@@ -99,12 +99,11 @@ fn canvas_style_from(p: &CanvasPalette) -> CanvasStyle {
             color: color(p.hover),
             ..defaults.hover
         },
-        // What a selection is linked to (a coil's contacts, a net) reads
-        // like a cross reference.
+        // What a selection is linked to (a coil's contacts, a net).
         // Wider than the wire's own potential colour: "Show where it goes" lit its wires in a
         // blue that the blue wires around them hid (walk W-POT, R1-2).
         related: Highlight {
-            color: color(p.cross_reference),
+            color: color(p.related),
             extra_width: 5.0,
             ..defaults.related
         },

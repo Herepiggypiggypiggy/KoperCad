@@ -59,7 +59,7 @@ time (at most 100 ms per scan).
 
 `pnoz-x3p` is the sample from the feedback, unchanged: dual channel, monitored start. The relay starts only
 after a healthy scan with the start loop open; a start loop that is closed before the channels are healthy
-does not start it. Tests: `crates/novo-sim/tests/cog.rs`; real-app scenarios 24800 to 24802.
+does not start it. Tests: `crates/novo-sim/tests/it/cog.rs`; real-app scenarios 24800 to 24802.
 
 ## The built-in safety relay
 

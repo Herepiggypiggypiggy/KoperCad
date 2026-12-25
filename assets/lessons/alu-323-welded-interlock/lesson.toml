@@ -84,18 +84,8 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 0 } ]
 [step.predict]
-options = [
-  "Power contacts are welded closed",
-  "The stop button is stuck",
-  "A supply phase is gone",
-  "The limit switch does not open",
-]
-options_nl = [
-  "Vermogenscontacten zijn vastgelast",
-  "De stopknop zit vast",
-  "Een voedingsfase is weg",
-  "De eindschakelaar opent niet",
-]
+options = ["Power contacts are welded closed", "The stop button is stuck", "A supply phase is gone", "The limit switch does not open when it should"]
+options_nl = ["Vermogenscontacten zijn vastgelast", "De stopknop zit vast", "Een voedingsfase is weg", "De eindschakelaar opent niet als hij hoort"]
 answer = 0
 why = "The coil of -K1 dropped, so the control circuit and stop work. The motor still has voltage, so the path from supply to motor is closed with the coil off: welded power poles."
 why_nl = "De spoel van -K1 viel af, dus de stuurstroom en stop werken. De motor heeft nog spanning, dus het pad van voeding naar motor is gesloten terwijl de spoel uit is: vastgelaste vermogenspolen."

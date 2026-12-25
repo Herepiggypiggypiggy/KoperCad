@@ -8,10 +8,10 @@ fn built() -> Vec<(String, Document)> {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     novo_examples::all_examples(&root)
         .into_iter()
-        .filter_map(|spec| {
+        .map(|spec| {
             let mut doc = Document::default();
-            (spec.build)(&mut doc).ok()?;
-            Some((spec.id.to_string(), doc))
+            (spec.build)(&mut doc).unwrap_or_else(|e| panic!("{}: {e}", spec.id));
+            (spec.id.to_string(), doc)
         })
         .collect()
 }

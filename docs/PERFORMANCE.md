@@ -19,7 +19,7 @@ The short version runs in `cargo test` (600 operations, about 4 s). The long ver
 The soak drives the model, storage and autosave. It does not drive the window: the 20-hour GUI run needs the QA runner with a GPU and stays on the Windows run list.
 
 ## Dirty-flag audit
-`crates/novo-core/tests/dirty_flag.rs`: 40 random histories (edit, amended step, undo, redo, save, history limit, cleared history). Result: `Document::is_dirty` is sound; it never hides a difference from the saved state. Note for anyone comparing project JSON: undo does not give back the id counter (`next_id`), so compare without it.
+`crates/novo-core/tests/it/dirty_flag.rs`: 40 random histories (edit, amended step, undo, redo, save, history limit, cleared history). Result: `Document::is_dirty` is sound; it never hides a difference from the saved state. Note for anyone comparing project JSON: undo does not give back the id counter (`next_id`), so compare without it.
 
 ## Background execution
 Already off the window thread: design checks (`app/checks.rs`), heat and CFD runs with cancel (`app/heat/*`, `novo-cfd` scheduler), parts import and health, interop imports, Ask Claude, drive and crane loads, busbar calc.

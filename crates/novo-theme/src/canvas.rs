@@ -31,6 +31,9 @@ pub struct CanvasPalette {
     pub text: [u8; 4],
     /// Cross reference text, which reads as a link.
     pub cross_reference: [u8; 4],
+    /// What a selection is linked to and the potential "Show where it goes" lights:
+    /// violet, a hue no wire or cross reference has.
+    pub related: [u8; 4],
     /// Unconnected connection points.
     pub connection_point: [u8; 4],
     /// Selected items.
@@ -120,6 +123,7 @@ pub const CANVAS_DARK: CanvasPalette = CanvasPalette {
     wire: [0x6F, 0x9B, 0xDB, 0xFF],
     text: [0xC4, 0xC2, 0xBD, 0xFF],
     cross_reference: [0x8F, 0xA8, 0xC8, 0xFF],
+    related: [0xD9, 0x8C, 0xF5, 0xFF],
     connection_point: [0x7F, 0xB0, 0x86, 0xFF],
     selection: [0xE0, 0xA0, 0x70, 0xFF],
     hover: [0x8F, 0xA8, 0xC8, 0xFF],
@@ -151,6 +155,7 @@ pub const CANVAS_LIGHT: CanvasPalette = CanvasPalette {
     wire: [0x25, 0x63, 0xC4, 0xFF],
     text: [0x3A, 0x38, 0x35, 0xFF],
     cross_reference: [0x28, 0x54, 0x88, 0xFF],
+    related: [0x8E, 0x24, 0xAA, 0xFF],
     connection_point: [0x27, 0x6B, 0x36, 0xFF],
     selection: [0xB3, 0x5A, 0x18, 0xFF],
     hover: [0x28, 0x54, 0x88, 0xFF],
@@ -198,6 +203,7 @@ pub const CANVAS_HIGH_CONTRAST_DARK: CanvasPalette = CanvasPalette {
     wire: [0x5C, 0xB8, 0xFF, 0xFF],
     text: [0xFF, 0xFF, 0xFF, 0xFF],
     cross_reference: [0x9E, 0xD0, 0xFF, 0xFF],
+    related: [0xF2, 0xA6, 0xFF, 0xFF],
     connection_point: [0x6C, 0xF0, 0x84, 0xFF],
     selection: [0xFF, 0xD6, 0x0A, 0xFF],
     hover: [0x9E, 0xD0, 0xFF, 0xFF],
@@ -230,6 +236,7 @@ pub const CANVAS_HIGH_CONTRAST_LIGHT: CanvasPalette = CanvasPalette {
     wire: [0x0A, 0x3F, 0xC8, 0xFF],
     text: [0x00, 0x00, 0x00, 0xFF],
     cross_reference: [0x0B, 0x3D, 0x91, 0xFF],
+    related: [0x66, 0x00, 0x77, 0xFF],
     connection_point: [0x0B, 0x5D, 0x1E, 0xFF],
     selection: [0x8F, 0x33, 0x00, 0xFF],
     hover: [0x0B, 0x3D, 0x91, 0xFF],
@@ -371,6 +378,7 @@ mod tests {
                 p.text,
                 p.sheet_text,
                 p.cross_reference,
+                p.related,
                 p.connection_point,
                 p.selection,
                 p.error,
@@ -408,6 +416,19 @@ mod tests {
                 assert_ne!(rgb(c), rgb(p.selection));
             }
             assert_eq!(rgb(p.unconnected_flag), rgb(p.warning));
+        }
+    }
+
+    #[test]
+    fn the_lit_potential_is_not_a_shade_of_wire_blue() {
+        for p in ALL_CANVAS {
+            // Violet: much more red than the blue wire, with blue still over green.
+            let (lit, wire) = (p.related, p.wire);
+            assert!(
+                i16::from(lit[0]) - i16::from(lit[1]) >= 60,
+                "{lit:?} against {wire:?}"
+            );
+            assert!(lit[2] > lit[1], "{lit:?}");
         }
     }
 

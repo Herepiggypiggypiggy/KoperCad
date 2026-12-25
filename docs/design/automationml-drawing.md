@@ -81,7 +81,7 @@ Every build of the crane configurator writes `<order>.aml` next to the EPLAN pro
 also be exported on its own with `scripts/kopercad_export.py`. In KoperCAD: File > Import and export > Import
 AutomationML. The EPLAN route stays as it is.
 
-Tests: `crates/novo-interop/tests/aml_drawing.rs` (a hand-written file; an opt-in test reads a real export
+Tests: `crates/novo-interop/tests/it/aml_drawing.rs` (a hand-written file; an opt-in test reads a real export
 named by `KOPERCAD_CRANE_AML`) and `crates/novo-cli/tests/aml_geometry.rs`, which looks at the result as
 geometry: pins on the file's spots, wires between their pins on their routes, no wire across a symbol it does
 not connect to (invented page `tests/fixtures/aml/hoist-feeder.aml`; the same checks run on a real export).
