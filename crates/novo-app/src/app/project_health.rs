@@ -1,0 +1,94 @@
+//! The "Project health" summary under the Problems list: how complete the project is.
+
+use novo_checks::{Problem, ProblemKind, Severity};
+use novo_core::Project;
+
+/// One line of the summary. `search` is what typing into the list's search shows for it.
+#[derive(Debug, Clone, PartialEq)]
+pub(in crate::app) struct Line {
+    pub(in crate::app) text: String,
+    pub(in crate::app) search: Option<String>,
+}
+
+fn line(text: String, search: Option<ProblemKind>, problems: &[Problem]) -> Line {
+    let search = search
+        .filter(|k| problems.iter().any(|p| p.kind == *k))
+        .map(|k| k.label().to_owned());
+    Line { text, search }
+}
+
+fn share(done: usize, all: usize, what: &str) -> String {
+    format!("{done} of {all} {what}")
+}
+
+fn pages(n: usize) -> String {
+    format!("{n} page{}", if n == 1 { "" } else { "s" })
+}
+
+/// The summary of `project`, given the problems found and how many were waived.
+pub(in crate::app) fn health(project: &Project, problems: &[Problem], waived: usize) -> Vec<Line> {
+    let count = |severity| problems.iter().filter(|p| p.severity == severity).count();
+    let (errors, warnings) = (count(Severity::Error), count(Severity::Warning));
+    let state = match (errors, warnings) {
+        (0, 0) => "No errors or warnings".to_owned(),
+        (e, w) => format!("{e} to fix first, {w} to look at"),
+    };
+    let devices = project.devices().count();
+    let with_part = project.devices().filter(|d| !d.parts.is_empty()).count();
+    let wires = project.wires().count();
+    let numbered = project
+        .wires()
+        .filter(|w| w.number.as_deref().is_some_and(|n| !n.is_empty()))
+        .count();
+    let mut lines = vec![
+        line(state, None, problems),
+        line(
+            share(with_part, devices, "devices have a part"),
+            Some(ProblemKind::MissingPart),
+            problems,
+        ),
+        line(pages(project.pages().count()), None, problems),
+    ];
+    if wires > 0 {
+        let numbered = share(numbered, wires, "wires have a number");
+        lines.insert(2, line(numbered, None, problems));
+    }
+    if waived > 0 {
+        lines.push(line(
+            format!("{waived} waived, with reasons below"),
+            None,
+            problems,
+        ));
+    }
+    lines
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use novo_core::{DeviceTag, Project};
+
+    #[test]
+    fn the_summary_counts_parts_and_searches_only_what_is_listed() {
+        let mut project = Project::default();
+        project
+            .transact("build", |tx| {
+                let k1 = tx.add_device(DeviceTag::product("K1"), "")?;
+                tx.add_device(DeviceTag::product("K2"), "")?;
+                let part = tx.add_part("Acme", "A1")?;
+                tx.assign_part(k1, part)
+            })
+            .unwrap();
+        let lines = health(&project, &[], 2);
+        assert_eq!(lines[0].text, "No errors or warnings");
+        assert_eq!(lines[1].text, "1 of 2 devices have a part");
+        assert_eq!(lines[1].search, None);
+        assert!(lines.last().unwrap().text.starts_with("2 waived"));
+        let missing = Problem::new(ProblemKind::MissingPart, Vec::new(), "x".into());
+        let lines = health(&project, &[missing], 0);
+        assert_eq!(
+            lines[1].search.as_deref(),
+            Some(ProblemKind::MissingPart.label())
+        );
+    }
+}
