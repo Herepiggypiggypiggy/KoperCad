@@ -98,3 +98,30 @@ fn the_phase_risk_statement_is_set_as_the_window_stores_it_and_read_as_yes() {
         "only yes or no are offered"
     );
 }
+
+#[test]
+fn the_earth_fault_lesson_opens_the_electrical_inputs_at_the_method_row() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.app.learn.reload();
+    d.app.learn.use_progress_file(dir.path().join("learn.json"));
+    d.app.start_lesson("alu-323-earth-fault");
+    d.frame();
+    for _ in 0..20 {
+        if d.app.learn_step_is("alu-323-earth-fault", "method") {
+            break;
+        }
+        d.app.learn_move(super::Move::Skip);
+    }
+    assert!(d.app.learn_step_is("alu-323-earth-fault", "method"));
+    d.app.toggle_electrical();
+    assert_eq!(
+        d.app
+            .wb
+            .engineering
+            .electrical
+            .as_ref()
+            .and_then(|w| w.reveal),
+        Some("electrical.control_method")
+    );
+}

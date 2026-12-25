@@ -21,6 +21,8 @@ const TOL: f64 = 1.0;
 pub(super) struct Drive {
     pub(super) ctx: egui::Context,
     pub(super) app: NovoApp,
+    /// The macro folder of this drive alone; it goes away with it.
+    macros: tempfile::TempDir,
 }
 
 impl Drive {
@@ -37,9 +39,21 @@ impl Drive {
                 ..Settings::default()
             },
         );
-        let mut drive = Drive { ctx, app };
+        let macros = tempfile::tempdir().unwrap();
+        let mut drive = Drive { ctx, app, macros };
+        drive.empty_macro_library();
         drive.frame();
         drive
+    }
+
+    /// Gives the app an empty macro folder of its own: not the person's, and not one that another
+    /// test, or an earlier run with the same process number, saved a macro in.
+    pub(super) fn empty_macro_library(&mut self) {
+        self.macros = tempfile::tempdir().unwrap();
+        let library = novo_parts::MacroLibrary::new(self.macros.path(), "user");
+        self.app.wb.macro_windows.place.library = Some(library.clone());
+        self.app.wb.macro_windows.browser =
+            super::macros::browser::MacroBrowser::with_library(library);
     }
 
     pub(super) fn frame_with(&mut self, events: Vec<egui::Event>) {
