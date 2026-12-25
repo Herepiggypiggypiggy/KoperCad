@@ -402,45 +402,24 @@ impl NovoApp {
         self.new_board(&rows, &input);
     }
 
-    /// The Building kit's circuit wizard: the open board's kept room list plus the added rows, drawn
-    /// again as a new project. The open board is replaced; the wizard help says to save it first.
+    /// The Building kit's circuit wizard: adds circuits to the open board in place, as one undo
+    /// step. The old circuits, positions and the user's own edits stay; the new circuits go on a
+    /// new sheet, on the least loaded phase, with their own device or in a group device that has
+    /// room (with the reason), and into the free room of the cabinet. Refused, with the reason,
+    /// when the main fuse cannot carry the new total or the enclosure is full.
     fn run_board_add_circuit(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_examples::board::addition::{plan_addition, used_circuit_number};
         use novo_examples::board::{CircuitRow, kept};
         let Some(doc) = self.backend.document() else {
             self.message(Level::Info, "Adding a circuit needs an open board project.");
             return;
         };
-        // Nobody loses work: the board is drawn again from its kept room list, so edits made by
-        // hand after it was drawn would be dropped. Two tests: the undo history (this session)
-        // and the fingerprint of the drawing kept when it was drawn (also after save and reopen,
-        // when the history is gone). A board without a fingerprint cannot be shown untouched.
-        let kept_fingerprint = match doc
-            .project()
-            .info()
-            .properties
-            .get("board.drawing_fingerprint")
-        {
-            Some(novo_core::Value::Text(t)) => Some(t.clone()),
-            _ => None,
-        };
-        let changed = doc.can_undo()
-            || kept_fingerprint.as_deref()
-                != Some(&novo_examples::board::kept::drawing_fingerprint(
-                    doc.project(),
-                ));
-        if changed {
-            self.message(
-                Level::Warning,
-                "The open board differs from the one that was drawn from its room list (you changed it by hand). Adding a circuit draws the board again and would drop those changes, so nothing was changed. Add the circuit by hand, or make it in a new board from the room list.",
-            );
-            return;
-        }
         let props = &doc.project().info().properties;
         let text = |key: &str| match props.get(&format!("board.{key}")) {
             Some(novo_core::Value::Text(t)) => Some(t.clone()),
             _ => None,
         };
-        let Some((mut input, mut rows)) = kept::from_pairs(text) else {
+        let Some((input, rows)) = kept::from_pairs(text) else {
             self.message(
                 Level::Info,
                 "The open project is not a board from the board wizard (it keeps no room list). \
@@ -476,16 +455,150 @@ Create the board with the board wizard of the Building kit first.",
             self.message(Level::Info, "Add at least one circuit row.");
             return;
         }
-        rows.extend(added);
-        input.id = format!("{}-plus", input.id.trim_end_matches("-plus"));
-        input.name = format!(
-            "{} (circuits added)",
-            input.name.trim_end_matches(" (circuits added)")
-        );
-        self.new_board(&rows, &input);
+        let used = used_circuit_number(doc.project());
+        let first = match plan_addition(&rows, &input, &added, &[], used) {
+            Ok(add) => add,
+            Err(e) => {
+                self.message(Level::Error, format!("The circuit could not be added: {e}"));
+                return;
+            }
+        };
+        // Level 2: with "join a group", every new circuit goes to the group with the most room.
+        let wants_group = get("join").as_str() == Some("group");
+        let mut add = first.clone();
+        if wants_group && !first.offers.is_empty() {
+            let count = first.plan.circuits.len() - first.first_new;
+            let mut join: Vec<Option<usize>> = vec![None; count];
+            for offer in &first.offers {
+                let room = |g: usize| first.plan.groups[g].in_a - first.plan.groups[g].sum_ib_a;
+                let better = join[offer.circuit].is_none_or(|g| room(offer.group) > room(g));
+                if better {
+                    join[offer.circuit] = Some(offer.group);
+                }
+            }
+            if let Ok(joined) = plan_addition(&rows, &input, &added, &join, used) {
+                add = joined;
+            }
+        }
+        if !add.main_ok {
+            self.message(Level::Warning, add.notes.join(" "));
+            return;
+        }
+        let page = novo_examples::board::addition::next_page_number(doc.project());
+        let spec = match novo_examples::board::spec_addition(&add.plan, add.first_new, page) {
+            Ok(spec) => spec,
+            Err(e) => {
+                self.message(Level::Error, format!("The circuit could not be drawn: {e}"));
+                return;
+            }
+        };
+        let problems = novo_examples::spec_validate::validate(&spec);
+        if !problems.is_empty() {
+            let why: Vec<String> = problems.iter().map(ToString::to_string).collect();
+            self.message(
+                Level::Error,
+                format!("The circuit could not be drawn: {}", why.join("; ")),
+            );
+            return;
+        }
+        let mut all_rows = rows.clone();
+        all_rows.extend(added.iter().cloned());
+        let mut keep: Vec<(String, String)> = novo_examples::board::BoardConfig::of(&add.plan)
+            .to_pairs()
+            .into_iter()
+            .map(|(k, v)| (format!("config.{k}"), v))
+            .collect();
+        keep.extend(kept::to_pairs(&input, &all_rows));
+        // The group devices a new circuit joined list their circuits by name.
+        let group_names: Vec<(String, String)> = add.plan.circuits[add.first_new..]
+            .iter()
+            .filter_map(|c| c.group)
+            .map(|g| {
+                let group = &add.plan.groups[g];
+                let names: Vec<&str> = group
+                    .circuits
+                    .iter()
+                    .map(|&i| add.plan.circuits[i].name.as_str())
+                    .collect();
+                (
+                    format!("{}{}-F{}", input.plant, "+CAB", 100 + group.n),
+                    format!("Group {} RCD: {}", group.n, names.join(", ")),
+                )
+            })
+            .collect();
+        let ok = self.edit_project("Add circuit", |tx| {
+            novo_examples::build::append_into(tx, &spec)?;
+            for (tag, description) in &group_names {
+                let id = novo_core::DeviceTag::parse(tag)
+                    .ok()
+                    .and_then(|t| tx.project().devices_by_tag(&t).first().copied());
+                if let Some(id) = id {
+                    tx.update::<novo_core::Device>(id, |d| d.description = description.clone())?;
+                }
+            }
+            for (key, value) in &keep {
+                novo_checks::standards::set_info_property(
+                    tx,
+                    &format!("board.{key}"),
+                    Some(value.clone().into()),
+                )?;
+            }
+            // The fingerprint of the drawing as it is now (see the redraw that keeps positions).
+            let fingerprint = novo_examples::board::kept::drawing_fingerprint(tx.project());
+            novo_checks::standards::set_info_property(
+                tx,
+                "board.drawing_fingerprint",
+                Some(fingerprint.into()),
+            )
+        });
+        if !ok {
+            return;
+        }
+        let mut told = Vec::new();
+        for c in &add.plan.circuits[add.first_new..] {
+            let how = match (c.group, &c.own_rcd) {
+                (Some(g), _) => format!("in group {}", add.plan.groups[g].n),
+                (None, Some(_)) => "with its own residual current device".to_owned(),
+                (None, None) => "without a residual current device (none required)".to_owned(),
+            };
+            let phase = if c.three_phase {
+                "three phases".to_owned()
+            } else {
+                format!("phase L{}", c.phase)
+            };
+            told.push(format!(
+                "{}: {} A {} on {phase}, {how}, cable {} mm\u{b2}",
+                c.name, c.in_a, c.curve, c.mm2
+            ));
+        }
+        if !wants_group {
+            for offer in &first.offers {
+                self.message(
+                    Level::Info,
+                    format!(
+                        "It could join a group instead: {}. Undo (Ctrl+Z) and choose \"Join a group with room\" to do that.",
+                        offer.reason
+                    ),
+                );
+            }
+        }
+        let new_page = self.backend.document().and_then(|d| {
+            d.project()
+                .pages()
+                .find(|p| p.name == page.to_string())
+                .map(|p| p.id)
+        });
+        if let Some(id) = new_page {
+            self.current_page = Some(id);
+        }
         self.message(
             Level::Info,
-            "The board was planned again with your added circuits and replaces the one that was open.",
+            format!(
+                "Added to the open board (one undo step, nothing else moved): {}. Estimated demand {:.0} A of the {:.0} A main fuse (estimate). The sheet is called {page}.",
+                told.join("; "),
+                add.plan.demand_a,
+                input.main_a
+            ),
         );
     }
 

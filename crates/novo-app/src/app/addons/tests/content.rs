@@ -873,111 +873,12 @@ fn the_board_check_reads_what_the_wizard_kept() {
 }
 
 #[test]
-fn a_circuit_is_added_to_the_open_board_and_the_board_is_planned_again() {
-    let (mut d, _dir) = drive_with_building_kit();
-    let mut added = std::collections::BTreeMap::new();
-    added.insert(
-        "added".to_owned(),
-        json!([room("Garage", "sockets", 2300.0, 1)]),
-    );
-    // No board yet: said in words, nothing created.
-    d.app
-        .run_generator("generate.board_add_circuit", &added, "Add circuit");
-    d.frame();
-    d.app.run_generator(
-        "generate.board_from_room_list",
-        &house_params(),
-        "Board wizard",
-    );
-    d.frame();
-    let kept = |d: &Drive, key: &str| match d
-        .app
-        .backend
-        .document()
-        .unwrap()
-        .project()
-        .info()
-        .properties
-        .get(key)
-    {
-        Some(novo_core::Value::Text(t)) => t.clone(),
-        _ => String::new(),
-    };
-    assert_eq!(kept(&d, "board.config.circuits"), "6", "2 + 3 + 1 circuits");
-    d.app
-        .run_generator("generate.board_add_circuit", &added, "Add circuit");
-    d.frame();
-    assert_eq!(
-        kept(&d, "board.config.circuits"),
-        "7",
-        "the new board has the added circuit"
-    );
-    assert!(
-        kept(&d, "board.rows").contains("Garage"),
-        "the room list is kept again for the next addition"
-    );
-}
-
-#[test]
-fn adding_a_circuit_never_drops_the_users_own_changes() {
-    let (mut d, _dir) = drive_with_building_kit();
-    let mut added = std::collections::BTreeMap::new();
-    added.insert(
-        "added".to_owned(),
-        json!([room("Garage", "sockets", 2300.0, 1)]),
-    );
-    d.app.run_generator(
-        "generate.board_from_room_list",
-        &house_params(),
-        "Board wizard",
-    );
-    d.frame();
-    // Running the board check keeps its report as an edit that is not the user's.
-    let none = std::collections::BTreeMap::new();
-    d.app
-        .run_generator("generate.board_check", &none, "Board check");
-    d.frame();
-    assert!(!d.app.backend.document().unwrap().can_undo());
-    // A change by hand: the circuit wizard refuses and the change stays.
-    d.app.edit_project("My change", |tx| {
-        novo_checks::standards::set_info_property(tx, "my.note", Some("kept".into()))
-    });
-    let before = d.app.messages().len();
-    d.app
-        .run_generator("generate.board_add_circuit", &added, "Add circuit");
-    d.frame();
-    let doc = d.app.backend.document().unwrap();
-    assert!(
-        doc.project().info().properties.contains_key("my.note"),
-        "the user's change is still there"
-    );
-    assert!(
-        d.app.messages()[before..]
-            .iter()
-            .any(|m| m.text.contains("differs from")),
-        "the refusal says why"
-    );
-    // Undo the change and the circuit is added.
-    d.app.backend.document_mut().unwrap().undo().unwrap();
-    d.app
-        .run_generator("generate.board_add_circuit", &added, "Add circuit");
-    d.frame();
-    assert!(
-        matches!(
-            d.app.backend.document().unwrap().project().info().properties.get("board.config.circuits"),
-            Some(novo_core::Value::Text(t)) if t == "7"
-        ),
-        "with no change of the user's, the circuit is added"
-    );
-}
-
-#[test]
-fn a_hand_edit_is_seen_after_saving_and_reopening_the_board() {
+fn a_circuit_is_added_in_place_keeping_the_users_edits_and_one_undo_takes_it_back() {
     let (mut d, dir) = drive_with_building_kit();
     let mut added = std::collections::BTreeMap::new();
     added.insert(
         "added".to_owned(),
-        json!([room("Garage", "sockets", 2300.0, 1)]),
+        json!([room("Garage", "lighting", 300.0, 1)]),
     );
     d.app.run_generator(
         "generate.board_from_room_list",
@@ -998,31 +899,7 @@ fn a_hand_edit_is_seen_after_saving_and_reopening_the_board() {
         Some(novo_core::Value::Text(t)) => t.clone(),
         _ => String::new(),
     };
-    let before = circuits(&d);
-    // Saved and opened again with no change: the history is empty and the drawing is as drawn.
-    let path = dir.path().join("board-untouched.kopercad");
-    assert!(d.app.save_to(&path));
-    let ctx = d.ctx.clone();
-    d.app.run(&ctx, crate::actions::Action::CloseProject);
-    d.frame();
-    d.app.open_path(&path);
-    d.frame();
-    d.app
-        .run_generator("generate.board_add_circuit", &added, "Add circuit");
-    d.frame();
-    assert_ne!(
-        circuits(&d),
-        before,
-        "an untouched board reopened takes the circuit"
-    );
-    // Moved by hand, saved, opened again: the history is gone, the edit must still be seen.
-    assert!(d.app.save_to(&dir.path().join("board-added.kopercad")));
-    d.app.run_generator(
-        "generate.board_from_room_list",
-        &house_params(),
-        "Board wizard",
-    );
-    d.frame();
+    // The user moves a symbol by hand, saves, closes and opens the board again.
     let (id, mut placement) = {
         let p = d.app.backend.document().unwrap().project();
         let s = p.symbols().next().unwrap();
@@ -1031,29 +908,66 @@ fn a_hand_edit_is_seen_after_saving_and_reopening_the_board() {
     placement.origin.x += 7.0;
     d.app
         .edit_project("Move by hand", |tx| tx.move_symbol(id, placement));
-    let path = dir.path().join("board-moved.kopercad");
+    let path = dir.path().join("board.kopercad");
     assert!(d.app.save_to(&path));
     let ctx = d.ctx.clone();
     d.app.run(&ctx, crate::actions::Action::CloseProject);
     d.frame();
     d.app.open_path(&path);
     d.frame();
-    let doc = d.app.backend.document().unwrap();
-    assert!(
-        !doc.can_undo(),
-        "history after reopen: {:?}",
-        doc.undo_label()
-    );
-    let kept = circuits(&d);
-    d.app
-        .run_generator("generate.board_add_circuit", &added, "Add circuit");
-    d.frame();
-    assert_eq!(circuits(&d), kept, "nothing was redrawn");
-    let moved = d
+    let devices_before = d
         .app
         .backend
         .document()
         .unwrap()
+        .project()
+        .devices()
+        .count();
+    let symbols_before = d
+        .app
+        .backend
+        .document()
+        .unwrap()
+        .project()
+        .symbols()
+        .count();
+    let name_before = d
+        .app
+        .backend
+        .document()
+        .unwrap()
+        .project()
+        .info()
+        .name
+        .clone();
+    assert_eq!(circuits(&d), "6");
+    d.app
+        .run_generator("generate.board_add_circuit", &added, "Add circuit");
+    d.frame();
+    let doc = d.app.backend.document().unwrap();
+    assert_eq!(
+        circuits(&d),
+        "7",
+        "the new circuit is counted: {:?}",
+        d.app
+            .messages()
+            .iter()
+            .rev()
+            .take(3)
+            .map(|m| &m.text)
+            .collect::<Vec<_>>()
+    );
+    assert_eq!(
+        doc.project().info().name,
+        name_before,
+        "the project is the same one"
+    );
+    assert!(
+        doc.project().devices().count() >= devices_before + 2,
+        "the breaker and the load were added"
+    );
+    assert!(doc.project().symbols().count() > symbols_before);
+    let moved = doc
         .project()
         .symbols()
         .find(|s| s.id == id)
@@ -1062,6 +976,60 @@ fn a_hand_edit_is_seen_after_saving_and_reopening_the_board() {
     assert_eq!(
         moved, placement,
         "the moved symbol is where the user put it"
+    );
+    assert_eq!(doc.undo_depth(), 1, "one undo step");
+    let rows = match doc.project().info().properties.get("board.rows") {
+        Some(novo_core::Value::Text(t)) => t.clone(),
+        _ => String::new(),
+    };
+    assert!(
+        rows.contains("Garage"),
+        "the room list is kept for the next addition"
+    );
+    // One Ctrl+Z takes the circuit back, the user's move stays.
+    d.app.backend.document_mut().unwrap().undo().unwrap();
+    assert_eq!(circuits(&d), "6");
+    let doc = d.app.backend.document().unwrap();
+    assert_eq!(doc.project().devices().count(), devices_before);
+    assert_eq!(doc.project().symbols().count(), symbols_before);
+    assert_eq!(
+        doc.project()
+            .symbols()
+            .find(|s| s.id == id)
+            .unwrap()
+            .placement,
+        placement
+    );
+}
+
+#[test]
+fn a_circuit_the_main_fuse_cannot_carry_changes_nothing_and_says_why() {
+    let (mut d, _dir) = drive_with_building_kit();
+    let mut added = std::collections::BTreeMap::new();
+    added.insert(
+        "added".to_owned(),
+        json!([room("Sauna", "appliance", 30000.0, 1)]),
+    );
+    d.app.run_generator(
+        "generate.board_from_room_list",
+        &house_params(),
+        "Board wizard",
+    );
+    d.frame();
+    let before = d.app.messages().len();
+    d.app
+        .run_generator("generate.board_add_circuit", &added, "Add circuit");
+    d.frame();
+    assert!(!d.app.backend.document().unwrap().can_undo());
+    assert!(
+        d.app.messages()[before..]
+            .iter()
+            .any(|m| m.text.contains("main fuse") || m.text.contains("could not be added")),
+        "{:?}",
+        d.app.messages()[before..]
+            .iter()
+            .map(|m| &m.text)
+            .collect::<Vec<_>>()
     );
 }
 

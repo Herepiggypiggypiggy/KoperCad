@@ -1769,23 +1769,32 @@ pub const GENERATORS: &[GeneratorSpec] = &[
     },
     GeneratorSpec {
         id: "generate.board_add_circuit",
-        makes: "The open board's room list (kept by the board wizard) plus the circuits you add, planned again so groups, phases, cables and the cabinet follow, drawn as a new project that replaces the open board",
+        makes: "Circuits added to the open board (a board from the board wizard) in place, as one undo step: a new sheet, the least loaded phase, an own residual current device or a group device with room, a place in the cabinet; everything that is drawn stays where it is",
         opens_project: false,
         into_site: false,
-        params: &[ParamSpec {
-            name: "added",
-            kind: ParamKind::Rows {
-                columns: &[
-                    ("name", ColumnKind::Text),
-                    ("kind", ColumnKind::Text),
-                    ("power_w", ColumnKind::Number),
-                    ("count", ColumnKind::Number),
-                    ("length_m", ColumnKind::Number),
-                    ("spare", ColumnKind::Bool),
-                ],
-                max_rows: 20,
+        params: &[
+            ParamSpec {
+                name: "added",
+                kind: ParamKind::Rows {
+                    columns: &[
+                        ("name", ColumnKind::Text),
+                        ("kind", ColumnKind::Text),
+                        ("power_w", ColumnKind::Number),
+                        ("count", ColumnKind::Number),
+                        ("length_m", ColumnKind::Number),
+                        ("spare", ColumnKind::Bool),
+                    ],
+                    max_rows: 20,
+                },
             },
-        }],
+            ParamSpec {
+                name: "join",
+                kind: ParamKind::Choice {
+                    values: &["own", "group"],
+                    default: "own",
+                },
+            },
+        ],
     },
     GeneratorSpec {
         id: "generate.board_check",
