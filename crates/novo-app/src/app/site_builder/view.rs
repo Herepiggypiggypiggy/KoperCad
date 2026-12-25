@@ -4,7 +4,7 @@ use eframe::egui::{self, Align2, Color32, FontId, Pos2, Rect, Sense, Stroke, Vec
 use novo_site::model::{AreaKind, LinkKind, PortKind, PortRef, Severity};
 use novo_theme::kit;
 
-use super::{Acts, Sel, SiteBuilder, logic, walkthrough};
+use super::{Acts, Sel, SiteBuilder, logic, template, walkthrough};
 use crate::theme::ui_palette;
 
 const GRID_MM: f64 = 100.0;
@@ -47,6 +47,16 @@ fn area_kind_word(k: AreaKind) -> &'static str {
         AreaKind::CraneBay => "Crane bay",
         AreaKind::Warehouse => "Warehouse",
         AreaKind::Other => "Other",
+    }
+}
+
+/// The code and name on the plan, with the kind only where the name does not say it.
+fn area_label(code: &str, name: &str, kind: AreaKind) -> String {
+    let word = area_kind_word(kind);
+    if name.eq_ignore_ascii_case(word) {
+        format!("+{code} {name}")
+    } else {
+        format!("+{code} {name} ({word})")
     }
 }
 
@@ -119,6 +129,16 @@ pub(super) fn body(ui: &mut egui::Ui, win: &mut SiteBuilder, acts: &mut Acts) {
             && ui.button("Load water bottling example").clicked()
         {
             acts.load_water = true;
+        }
+        if win.site.instances.is_empty() && win.site.areas.is_empty() {
+            ui.menu_button("Start from a template", |ui| {
+                for (i, t) in template::TEMPLATES.iter().enumerate() {
+                    if ui.button(t.name).clicked() {
+                        acts.load_template = Some(i);
+                        ui.close();
+                    }
+                }
+            });
         }
         if ui.button("Add area").clicked() {
             acts.add_area = true;
@@ -336,13 +356,27 @@ fn plan(ui: &mut egui::Ui, win: &mut SiteBuilder, resp: &egui::Response, painter
             ),
             egui::StrokeKind::Inside,
         );
-        painter.text(
-            r.left_top() + Vec2::new(6.0, 4.0),
-            Align2::LEFT_TOP,
-            format!("+{} {} ({})", a.code, a.name, area_kind_word(a.kind)),
+        // The label wraps inside its room and never runs over the neighbour.
+        let galley = painter.layout(
+            area_label(&a.code, &a.name, a.kind),
             FontId::proportional(12.0),
             p.text_secondary,
+            (r.width() - 12.0).max(24.0),
         );
+        painter.with_clip_rect(r.shrink(2.0)).galley(
+            r.left_top() + Vec2::new(6.0, 4.0),
+            galley,
+            p.text_secondary,
+        );
+    }
+    // Cable trays and pipe corridors, under the links.
+    for tray in win.plan.trays.values() {
+        let pts: Vec<Pos2> = tray
+            .points
+            .iter()
+            .map(|&(x, y)| map.to_screen(x, y))
+            .collect();
+        painter.add(egui::Shape::line(pts, Stroke::new(4.0, p.border_strong)));
     }
     // Remember where every port is, for links and hit tests.
     let mut spots: Vec<(PortRef, PortKind, Pos2)> = Vec::new();
@@ -680,6 +714,8 @@ fn inspector(ui: &mut egui::Ui, win: &mut SiteBuilder) {
     let p = ui_palette();
     egui::ScrollArea::vertical()
         .id_salt("site_inspector")
+        // Always shown, so a cut-off column reads as one that scrolls.
+        .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysVisible)
         .show(ui, |ui| {
             walkthrough_panel(ui, win);
             ui.label(egui::RichText::new("Selection").strong());
@@ -761,6 +797,12 @@ fn instance_panel(ui: &mut egui::Ui, win: &mut SiteBuilder, id: novo_site::model
     };
     let mut name = inst.name.clone();
     let mut estop = inst.needs_estop;
+    let mut mains = inst.fed_by_mains;
+    let hands_on = inst
+        .snapshot
+        .ports
+        .iter()
+        .any(|q| q.kind == PortKind::PowerOut);
     let areas: Vec<(novo_site::model::AreaId, String)> = win
         .site
         .areas
@@ -804,6 +846,20 @@ fn instance_panel(ui: &mut egui::Ui, win: &mut SiteBuilder, id: novo_site::model
         && let Ok(i) = win.site.instance_mut(id)
     {
         i.needs_estop = estop;
+        changed = true;
+    }
+    if hands_on
+        && ui
+            .checkbox(&mut mains, "The site's mains comes in here")
+            .changed()
+    {
+        // A site has one point of connection: ticking it here unticks the others.
+        let ids: Vec<_> = win.site.instances.keys().copied().collect();
+        for other in ids {
+            if let Ok(i) = win.site.instance_mut(other) {
+                i.fed_by_mains = mains && other == id;
+            }
+        }
         changed = true;
     }
     ui.horizontal(|ui| {
