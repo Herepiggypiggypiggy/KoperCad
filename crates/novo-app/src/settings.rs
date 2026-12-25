@@ -115,6 +115,9 @@ pub struct Settings {
     pub text_floor: u32,
     /// Draw moving things (fans, live flow, the 3D spin) half as often.
     pub light_animation: bool,
+    /// How long the pointer rests before a tooltip opens: `"quick"`,
+    /// `"slow"` or empty (the standard half second).
+    pub tooltip_wait: String,
     /// The optional Claude assistant (off until the person turns it on).
     pub ai: novo_ai::config::AiSettings,
     /// Whether the status bar is switched off (docs/design/workspaces.md §7).
@@ -503,6 +506,15 @@ impl Settings {
             150 => 1.5,
             200 => 2.0,
             _ => 1.0,
+        }
+    }
+
+    /// The seconds the pointer rests before a tooltip opens.
+    pub fn tooltip_delay(&self) -> f32 {
+        match self.tooltip_wait.as_str() {
+            "quick" => 0.15,
+            "slow" => 1.5,
+            _ => 0.5,
         }
     }
 

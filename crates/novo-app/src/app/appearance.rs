@@ -96,6 +96,11 @@ impl NovoApp {
             ctx.data_mut(|d| d.insert_temp(id, scale));
         }
         // Set every frame: a canvas made later (a split pane) takes it too.
+        // A restyle puts egui's own delay back, so compare with the style.
+        let delay = self.settings.tooltip_delay();
+        if (ctx.global_style().interaction.tooltip_delay - delay).abs() > f32::EPSILON {
+            ctx.all_styles_mut(|s| s.interaction.tooltip_delay = delay);
+        }
         super::motion::publish_light(ctx, self.settings.light_animation);
         let floor = self.settings.text_floor_px();
         self.canvas.set_text_floor(floor);
@@ -194,6 +199,19 @@ mod tests {
         d.frame();
         assert_eq!(d.app.settings.ui_scale, 100);
         assert!(!d.app.settings.high_contrast());
+    }
+
+    #[test]
+    fn the_tooltip_wait_survives_a_theme_change() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        d.app.settings.tooltip_wait = "slow".into();
+        d.frame();
+        d.app.settings.appearance_theme = "light".into();
+        d.frame();
+        d.frame();
+        assert_eq!(d.ctx.global_style().interaction.tooltip_delay, 1.5);
+        novo_theme::set_dark(true);
     }
 
     #[test]
