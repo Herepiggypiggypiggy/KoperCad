@@ -556,8 +556,10 @@ impl NovoApp {
     pub(super) fn workspace_view(&mut self, ui: &mut egui::Ui, picked: &mut Vec<Action>) {
         if self.is_open() && self.workspace() == workspace::Workspace::Cabinet {
             self.cabinet_show(ui);
+            self.touch_bar(ui.ctx(), ui.min_rect());
         } else if self.is_open() && self.workspace() == workspace::Workspace::View3d {
             self.view3d_show(ui);
+            self.touch_bar(ui.ctx(), ui.min_rect());
             for a in cabinet::bar::take_noted(ui.ctx()) {
                 self.anchor_clicked(a.id, a.rect, a.label, a.clicked);
             }
@@ -581,6 +583,7 @@ impl NovoApp {
             self.flag_click();
             self.wb.pointer.canvas_area = Some((ui.layer_id(), ui.min_rect()));
             self.flag_corner(ui.ctx());
+            self.touch_bar(ui.ctx(), ui.min_rect());
         } else {
             self.start_screen(ui, picked);
         }

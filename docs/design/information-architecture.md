@@ -4,7 +4,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 
 | Home | Count |
 | --- | --- |
-| menu | 188 |
+| menu | 189 |
 | rail | 90 |
 | centre | 112 |
 | drawer toolbar | 19 |
@@ -452,5 +452,6 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `view.toggle_marks` | Show or hide marks | View › Layers | Shift+P |
 | `view.toggle_references` | Show, fade or hide cross references | View › Cross references | Shift+X |
 | `view.top` | Top view (of the selection, if any) | View › 3D views |  |
+| `view.touch_layout` | Touch layout | View |  |
 | `view.ui_kit_gallery` | UI kit gallery | Keys |  |
 | `view.zoom_selection` | Zoom to selection | Symbol right-click menu |  |
