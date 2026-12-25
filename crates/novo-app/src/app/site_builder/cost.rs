@@ -4,6 +4,7 @@
 use eframe::egui;
 use novo_site::report::cables::Schedule;
 use novo_site::report::cost::{self, RATES};
+use novo_theme::kit;
 
 use super::SiteBuilder;
 
@@ -41,9 +42,9 @@ pub(super) fn show(
                         let mut v = cost::value(&win.site.economics, r.key);
                         if ui
                             .add(
-                                egui::DragValue::new(&mut v)
+                                kit::NumberField::new(&mut v)
                                     .range(0.0..=1_000_000.0)
-                                    .speed((r.default / 100.0).max(0.01)),
+                                    .step((r.default / 100.0).max(0.01)),
                             )
                             .changed()
                         {

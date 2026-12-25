@@ -5,6 +5,7 @@ use eframe::egui;
 use novo_site::report::throughput::{
     AVAILABILITY, BUFFER, RATE_SCALE, REPAIR, Settings, Shares, Throughput, throughput,
 };
+use novo_theme::kit;
 
 use super::SiteBuilder;
 
@@ -54,10 +55,11 @@ pub(super) fn show(ui: &mut egui::Ui, win: &mut SiteBuilder) {
     ui.horizontal(|ui| {
         ui.label("Shift");
         ui.add(
-            egui::DragValue::new(&mut win.shift_h)
+            kit::NumberField::new(&mut win.shift_h)
                 .range(0.5..=24.0)
-                .speed(0.25)
-                .suffix(" h"),
+                .step(0.25)
+                .unit("h")
+                .width(72.0),
         );
     });
     let t = run(win);
@@ -130,10 +132,12 @@ pub(super) fn show(ui: &mut egui::Ui, win: &mut SiteBuilder) {
                     let mut v = value;
                     if ui
                         .add(
-                            egui::DragValue::new(&mut v)
+                            kit::NumberField::new(&mut v)
                                 .range(lo..=hi)
-                                .speed(0.5)
-                                .suffix(suffix),
+                                .step(0.5)
+                                .decimals(1)
+                                .unit(suffix.trim())
+                                .width(72.0),
                         )
                         .changed()
                     {
