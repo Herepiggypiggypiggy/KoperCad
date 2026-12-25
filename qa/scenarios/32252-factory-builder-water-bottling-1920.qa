@@ -19,7 +19,7 @@ wait 30
 shot empty
 click_text "Load water bottling example"
 wait 30
-expect "12 machines"
+expect "13 machines"
 shot loaded
 expect "Step 1 of 6"
 click_text "Next step"
