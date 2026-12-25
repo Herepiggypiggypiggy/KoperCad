@@ -1,0 +1,1934 @@
+# Siemens SIRIUS 3SK safety relays and 3SE5 position and safety switches. Read from a Siemens catalogue.
+format = 1
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SK1111-1AB30"
+type_number = "3SK1111-1AB30"
+description = "SIRIUS 3SK1 safety relay, standard basic unit, relay outputs, screw terminals"
+letter_codes = ["K"]
+keywords = ["safety relay", "3sk1"]
+data = { supply_voltage = "24 V AC/DC", contacts = "3 enabling + 1 signalling" }
+sources = { supply_voltage = "maker_datasheet", contacts = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SK1111-2AB30"
+type_number = "3SK1111-2AB30"
+description = "SIRIUS 3SK1 safety relay, standard basic unit, relay outputs, spring-type (push-in) terminals"
+letter_codes = ["K"]
+keywords = ["safety relay", "3sk1"]
+data = { supply_voltage = "24 V AC/DC", contacts = "3 enabling + 1 signalling" }
+sources = { supply_voltage = "maker_datasheet", contacts = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SK1111-1AW20"
+type_number = "3SK1111-1AW20"
+description = "SIRIUS 3SK1 safety relay, standard basic unit, relay outputs, screw terminals"
+letter_codes = ["K"]
+keywords = ["safety relay", "3sk1"]
+data = { supply_voltage = "110 to 240 V AC/DC", contacts = "3 enabling + 1 signalling" }
+sources = { supply_voltage = "maker_datasheet", contacts = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SK1111-2AW20"
+type_number = "3SK1111-2AW20"
+description = "SIRIUS 3SK1 safety relay, standard basic unit, relay outputs, spring-type (push-in) terminals"
+letter_codes = ["K"]
+keywords = ["safety relay", "3sk1"]
+data = { supply_voltage = "110 to 240 V AC/DC", contacts = "3 enabling + 1 signalling" }
+sources = { supply_voltage = "maker_datasheet", contacts = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SK1112-1BB40"
+type_number = "3SK1112-1BB40"
+description = "SIRIUS 3SK1 safety relay, standard basic unit, semiconductor outputs, screw terminals"
+letter_codes = ["K"]
+keywords = ["safety relay", "3sk1"]
+data = { supply_voltage = "24 V DC", contacts = "2 enabling + 1 signalling" }
+sources = { supply_voltage = "maker_datasheet", contacts = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SK1112-2BB40"
+type_number = "3SK1112-2BB40"
+description = "SIRIUS 3SK1 safety relay, standard basic unit, semiconductor outputs, spring-type (push-in) terminals"
+letter_codes = ["K"]
+keywords = ["safety relay", "3sk1"]
+data = { supply_voltage = "24 V DC", contacts = "2 enabling + 1 signalling" }
+sources = { supply_voltage = "maker_datasheet", contacts = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SK1121-1AB40"
+type_number = "3SK1121-1AB40"
+description = "SIRIUS 3SK1 safety relay, advanced basic unit, relay outputs, screw terminals"
+letter_codes = ["K"]
+keywords = ["safety relay", "3sk1"]
+data = { supply_voltage = "24 V DC", contacts = "3 enabling + 1 signalling" }
+sources = { supply_voltage = "maker_datasheet", contacts = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SK1121-2AB40"
+type_number = "3SK1121-2AB40"
+description = "SIRIUS 3SK1 safety relay, advanced basic unit, relay outputs, spring-type (push-in) terminals"
+letter_codes = ["K"]
+keywords = ["safety relay", "3sk1"]
+data = { supply_voltage = "24 V DC", contacts = "3 enabling + 1 signalling" }
+sources = { supply_voltage = "maker_datasheet", contacts = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SK1121-1CB41"
+type_number = "3SK1121-1CB41"
+description = "SIRIUS 3SK1 safety relay, advanced basic unit, relay outputs, off-delay 0.05 to 3 s, screw terminals"
+letter_codes = ["K"]
+keywords = ["safety relay", "3sk1"]
+data = { supply_voltage = "24 V DC", contacts = "2 enabling + 2 delayed enabling" }
+sources = { supply_voltage = "maker_datasheet", contacts = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SK1121-2CB41"
+type_number = "3SK1121-2CB41"
+description = "SIRIUS 3SK1 safety relay, advanced basic unit, relay outputs, off-delay 0.05 to 3 s, spring-type (push-in) terminals"
+letter_codes = ["K"]
+keywords = ["safety relay", "3sk1"]
+data = { supply_voltage = "24 V DC", contacts = "2 enabling + 2 delayed enabling" }
+sources = { supply_voltage = "maker_datasheet", contacts = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SK1121-1CB42"
+type_number = "3SK1121-1CB42"
+description = "SIRIUS 3SK1 safety relay, advanced basic unit, relay outputs, off-delay 0.5 to 30 s, screw terminals"
+letter_codes = ["K"]
+keywords = ["safety relay", "3sk1"]
+data = { supply_voltage = "24 V DC", contacts = "2 enabling + 2 delayed enabling" }
+sources = { supply_voltage = "maker_datasheet", contacts = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SK1121-2CB42"
+type_number = "3SK1121-2CB42"
+description = "SIRIUS 3SK1 safety relay, advanced basic unit, relay outputs, off-delay 0.5 to 30 s, spring-type (push-in) terminals"
+letter_codes = ["K"]
+keywords = ["safety relay", "3sk1"]
+data = { supply_voltage = "24 V DC", contacts = "2 enabling + 2 delayed enabling" }
+sources = { supply_voltage = "maker_datasheet", contacts = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SK1122-1AB40"
+type_number = "3SK1122-1AB40"
+description = "SIRIUS 3SK1 safety relay, advanced basic unit, semiconductor outputs, screw terminals"
+letter_codes = ["K"]
+keywords = ["safety relay", "3sk1"]
+data = { supply_voltage = "24 V DC", contacts = "3 enabling + 1 signalling" }
+sources = { supply_voltage = "maker_datasheet", contacts = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SK1122-2AB40"
+type_number = "3SK1122-2AB40"
+description = "SIRIUS 3SK1 safety relay, advanced basic unit, semiconductor outputs, spring-type (push-in) terminals"
+letter_codes = ["K"]
+keywords = ["safety relay", "3sk1"]
+data = { supply_voltage = "24 V DC", contacts = "3 enabling + 1 signalling" }
+sources = { supply_voltage = "maker_datasheet", contacts = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SK1122-1CB42"
+type_number = "3SK1122-1CB42"
+description = "SIRIUS 3SK1 safety relay, advanced basic unit, semiconductor outputs, off-delay 0.5 to 30 s, screw terminals"
+letter_codes = ["K"]
+keywords = ["safety relay", "3sk1"]
+data = { supply_voltage = "24 V DC", contacts = "2 enabling + 2 delayed enabling" }
+sources = { supply_voltage = "maker_datasheet", contacts = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SK1122-2CB42"
+type_number = "3SK1122-2CB42"
+description = "SIRIUS 3SK1 safety relay, advanced basic unit, semiconductor outputs, off-delay 0.5 to 30 s, spring-type (push-in) terminals"
+letter_codes = ["K"]
+keywords = ["safety relay", "3sk1"]
+data = { supply_voltage = "24 V DC", contacts = "2 enabling + 2 delayed enabling" }
+sources = { supply_voltage = "maker_datasheet", contacts = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SK1220-1AB40"
+type_number = "3SK1220-1AB40"
+description = "SIRIUS 3SK1 safety relay, sensor expansion module, screw terminals"
+letter_codes = ["K"]
+keywords = ["safety relay", "3sk1"]
+data = { supply_voltage = "24 V DC" }
+sources = { supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SK1220-2AB40"
+type_number = "3SK1220-2AB40"
+description = "SIRIUS 3SK1 safety relay, sensor expansion module, spring-type (push-in) terminals"
+letter_codes = ["K"]
+keywords = ["safety relay", "3sk1"]
+data = { supply_voltage = "24 V DC" }
+sources = { supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SK1211-1BB40"
+type_number = "3SK1211-1BB40"
+description = "SIRIUS 3SK1 safety relay, output expansion module, 4 relay outputs, screw terminals"
+letter_codes = ["K"]
+keywords = ["safety relay", "3sk1"]
+data = { supply_voltage = "24 V DC", contacts = "4 enabling + 1 signalling" }
+sources = { supply_voltage = "maker_datasheet", contacts = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SK1211-2BB40"
+type_number = "3SK1211-2BB40"
+description = "SIRIUS 3SK1 safety relay, output expansion module, 4 relay outputs, spring-type (push-in) terminals"
+letter_codes = ["K"]
+keywords = ["safety relay", "3sk1"]
+data = { supply_voltage = "24 V DC", contacts = "4 enabling + 1 signalling" }
+sources = { supply_voltage = "maker_datasheet", contacts = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SK1230-1AW20"
+type_number = "3SK1230-1AW20"
+description = "SIRIUS 3SK power supply for 3SK1 Advanced and 3SK2"
+letter_codes = ["K"]
+keywords = ["safety relay", "3sk", "power supply"]
+data = { supply_voltage = "110 to 240 V AC/DC" }
+sources = { supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SK1230-2AW20"
+type_number = "3SK1230-2AW20"
+description = "SIRIUS 3SK power supply for 3SK1 Advanced and 3SK2"
+letter_codes = ["K"]
+keywords = ["safety relay", "3sk", "power supply"]
+data = { supply_voltage = "110 to 240 V AC/DC" }
+sources = { supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SK2112-1AA10"
+type_number = "3SK2112-1AA10"
+description = "SIRIUS 3SK2 safety relay basic unit, 10 F-DI, 2 F-DQ, 1 DQ, 22.5 mm wide, screw connection"
+letter_codes = ["K"]
+keywords = ["safety relay", "3sk2"]
+data = { supply_voltage = "24 V DC" }
+sources = { supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SK2112-2AA10"
+type_number = "3SK2112-2AA10"
+description = "SIRIUS 3SK2 safety relay basic unit, 10 F-DI, 2 F-DQ, 1 DQ, 22.5 mm wide, spring-type connection"
+letter_codes = ["K"]
+keywords = ["safety relay", "3sk2"]
+data = { supply_voltage = "24 V DC" }
+sources = { supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SK2122-1AA10"
+type_number = "3SK2122-1AA10"
+description = "SIRIUS 3SK2 safety relay basic unit, 20 F-DI, 4 F-DQ, 2 DQ, 45 mm wide, screw connection"
+letter_codes = ["K"]
+keywords = ["safety relay", "3sk2"]
+data = { supply_voltage = "24 V DC" }
+sources = { supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SK2122-2AA10"
+type_number = "3SK2122-2AA10"
+description = "SIRIUS 3SK2 safety relay basic unit, 20 F-DI, 4 F-DQ, 2 DQ, 45 mm wide, spring-type connection"
+letter_codes = ["K"]
+keywords = ["safety relay", "3sk2"]
+data = { supply_voltage = "24 V DC" }
+sources = { supply_voltage = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SK2611-3AA00"
+type_number = "3SK2611-3AA00"
+description = "Diagnostic display for SIRIUS 3SK2 and 3RK3 MSS"
+letter_codes = ["K"]
+keywords = ["safety relay", "display"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5232-0CC05"
+type_number = "3SE5232-0CC05"
+description = "SIRIUS 3SE5 plastic position switch (EN 50047), Teflon plunger (basic switch), type B to EN 50047"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 10.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5232-0HD03"
+type_number = "3SE5232-0HD03"
+description = "SIRIUS 3SE5 plastic position switch (EN 50047), Plastic plunger, with plastic roller 10mm, type C to EN 50047"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 10.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5232-0HE10"
+type_number = "3SE5232-0HE10"
+description = "SIRIUS 3SE5 plastic position switch (EN 50047), Plastic roller lever, with 13mm plastic roller, type E to EN 50047"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 10.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5232-0HF10"
+type_number = "3SE5232-0HF10"
+description = "SIRIUS 3SE5 plastic position switch (EN 50047), 90° plastic roller lever, with 13mm plastic roller, sideways operation"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 10.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5232-0HK21"
+type_number = "3SE5232-0HK21"
+description = "SIRIUS 3SE5 plastic position switch (EN 50047), Plastic twist lever, with 19mm plastic roller, type A to EN 50047"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 10.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5232-0HK60"
+type_number = "3SE5232-0HK60"
+description = "SIRIUS 3SE5 plastic position switch (EN 50047), Plastic twist lever, with 19mm plastic roller, adjustable length"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 10.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5232-0HK82"
+type_number = "3SE5232-0HK82"
+description = "SIRIUS 3SE5 plastic position switch (EN 50047), Plastic actuator rod, adjustable length"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 10.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5232-0HK80"
+type_number = "3SE5232-0HK80"
+description = "SIRIUS 3SE5 plastic position switch (EN 50047), Aluminium actuator rod, adjustable length"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 10.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5232-0HR01"
+type_number = "3SE5232-0HR01"
+description = "SIRIUS 3SE5 plastic position switch (EN 50047), Spring lever with plastic top"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 10.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5232-0LC05"
+type_number = "3SE5232-0LC05"
+description = "SIRIUS 3SE5 plastic position switch (EN 50047), Teflon plunger (basic switch), type B to EN 50047"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = { contacts = "1 NO + 2 NC", rated_current_a = 6.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5232-0LD03"
+type_number = "3SE5232-0LD03"
+description = "SIRIUS 3SE5 plastic position switch (EN 50047), Plastic plunger, with 10mm plastic roller, type C to EN 50047"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = { contacts = "1 NO + 2 NC", rated_current_a = 6.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5232-0LE10"
+type_number = "3SE5232-0LE10"
+description = "SIRIUS 3SE5 plastic position switch (EN 50047), Plastic roller lever, with 13mm plastic roller, type E to EN 50047"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = { contacts = "1 NO + 2 NC", rated_current_a = 6.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5232-0LF10"
+type_number = "3SE5232-0LF10"
+description = "SIRIUS 3SE5 plastic position switch (EN 50047), 90° plastic roller lever, with 13mm plastic roller, sideways operation"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = { contacts = "1 NO + 2 NC", rated_current_a = 6.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5232-0LK21"
+type_number = "3SE5232-0LK21"
+description = "SIRIUS 3SE5 plastic position switch (EN 50047), Plastic twist lever, with 19mm plastic roller, type A to EN 50047"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = { contacts = "1 NO + 2 NC", rated_current_a = 6.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5242-0LC05"
+type_number = "3SE5242-0LC05"
+description = "SIRIUS 3SE5 plastic position switch (EN 50047), Teflon plunger (basic switch)"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = { contacts = "1 NO + 2 NC", rated_current_a = 6.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5242-0LD03"
+type_number = "3SE5242-0LD03"
+description = "SIRIUS 3SE5 plastic position switch (EN 50047), Plastic plunger, with 10mm plastic roller"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = { contacts = "1 NO + 2 NC", rated_current_a = 6.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5242-0LE10"
+type_number = "3SE5242-0LE10"
+description = "SIRIUS 3SE5 plastic position switch (EN 50047), Plastic roller lever, with 13mm plastic roller"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = { contacts = "1 NO + 2 NC", rated_current_a = 6.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5242-0LK21"
+type_number = "3SE5242-0LK21"
+description = "SIRIUS 3SE5 plastic position switch (EN 50047), Plastic twist lever, with 19mm plastic roller"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = { contacts = "1 NO + 2 NC", rated_current_a = 6.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5212-0CC05"
+type_number = "3SE5212-0CC05"
+description = "SIRIUS 3SE5 metal position switch (EN 50047), Teflon plunger (basic switch), type B to EN 50047"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 10.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5212-0CB01"
+type_number = "3SE5212-0CB01"
+description = "SIRIUS 3SE5 metal position switch (EN 50047), Stainless steel plunger"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 10.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5212-0CD03"
+type_number = "3SE5212-0CD03"
+description = "SIRIUS 3SE5 metal position switch (EN 50047), Plastic plunger, with 10mm plastic roller, type C to EN 50047"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 10.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5212-0CE10"
+type_number = "3SE5212-0CE10"
+description = "SIRIUS 3SE5 metal position switch (EN 50047), Plastic roller lever, with 13mm plastic roller, type E to EN 50047"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 10.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5212-0CF10"
+type_number = "3SE5212-0CF10"
+description = "SIRIUS 3SE5 metal position switch (EN 50047), 90° plastic roller lever, with 13mm plastic roller, sideways operation"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 10.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5212-0CK21"
+type_number = "3SE5212-0CK21"
+description = "SIRIUS 3SE5 metal position switch (EN 50047), Plastic twist lever, with 19mm plastic roller, type A to EN 50047"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 10.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5212-0CK60"
+type_number = "3SE5212-0CK60"
+description = "SIRIUS 3SE5 metal position switch (EN 50047), Plastic twist lever, with 19mm plastic roller, adjustable length"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 10.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5212-0LC05"
+type_number = "3SE5212-0LC05"
+description = "SIRIUS 3SE5 metal position switch (EN 50047), Teflon plunger (basic switch), type B to EN 50047"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = { contacts = "1 NO + 2 NC", rated_current_a = 6.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5212-0LB01"
+type_number = "3SE5212-0LB01"
+description = "SIRIUS 3SE5 metal position switch (EN 50047), Stainless steel plunger"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = { contacts = "1 NO + 2 NC", rated_current_a = 6.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5212-0LD03"
+type_number = "3SE5212-0LD03"
+description = "SIRIUS 3SE5 metal position switch (EN 50047), Plastic plunger, with 10mm plastic roller, type C to EN 50047"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = { contacts = "1 NO + 2 NC", rated_current_a = 6.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5212-0LE10"
+type_number = "3SE5212-0LE10"
+description = "SIRIUS 3SE5 metal position switch (EN 50047), Plastic roller lever, with 13mm plastic roller, type E to EN 50047"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = { contacts = "1 NO + 2 NC", rated_current_a = 6.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5212-0LF10"
+type_number = "3SE5212-0LF10"
+description = "SIRIUS 3SE5 metal position switch (EN 50047), 90° plastic roller lever, with 13mm plastic roller, sideways operation"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = { contacts = "1 NO + 2 NC", rated_current_a = 6.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5212-0LK21"
+type_number = "3SE5212-0LK21"
+description = "SIRIUS 3SE5 metal position switch (EN 50047), Plastic twist lever, with 19mm plastic roller, type A to EN 50047"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = { contacts = "1 NO + 2 NC", rated_current_a = 6.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5212-0LK60"
+type_number = "3SE5212-0LK60"
+description = "SIRIUS 3SE5 metal position switch (EN 50047), Plastic twist lever, with 19mm plastic roller, adjustable length"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = { contacts = "1 NO + 2 NC", rated_current_a = 6.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5112-0CA00"
+type_number = "3SE5112-0CA00"
+description = "SIRIUS 3SE5 metal position switch (EN 50041), Teflon plunger (basic switch)"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 10.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5112-0CC02"
+type_number = "3SE5112-0CC02"
+description = "SIRIUS 3SE5 metal position switch (EN 50041), Metal plunger, type B to EN 50041"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 10.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5112-0CD02"
+type_number = "3SE5112-0CD02"
+description = "SIRIUS 3SE5 metal position switch (EN 50041), Metal plunger, with 13mm plastic roller, type C to EN 50041"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 10.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5112-0CE01"
+type_number = "3SE5112-0CE01"
+description = "SIRIUS 3SE5 metal position switch (EN 50041), Metal roller lever, with 22mm plastic roller"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 10.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5112-0CF01"
+type_number = "3SE5112-0CF01"
+description = "SIRIUS 3SE5 metal position switch (EN 50041), 90° metal roller lever, with 22mm plastic roller, sideways operation"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 10.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5112-0CH01"
+type_number = "3SE5112-0CH01"
+description = "SIRIUS 3SE5 metal position switch (EN 50041), Metal twist lever, with 19mm plastic roller, type A to EN 50041"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 10.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5112-0CH60"
+type_number = "3SE5112-0CH60"
+description = "SIRIUS 3SE5 metal position switch (EN 50041), Metal twist lever, with 19mm plastic roller, adjustable length"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 10.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5112-0CH82"
+type_number = "3SE5112-0CH82"
+description = "SIRIUS 3SE5 metal position switch (EN 50041), Plastic actuator rod, adjustable length, type D to EN 50041"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 10.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5112-0CH80"
+type_number = "3SE5112-0CH80"
+description = "SIRIUS 3SE5 metal position switch (EN 50041), Aluminium actuator rod, adjustable length, type D to EN 50041"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 10.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5112-0CR01"
+type_number = "3SE5112-0CR01"
+description = "SIRIUS 3SE5 metal position switch (EN 50041), Spring lever with plastic top"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 10.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5112-0CT11"
+type_number = "3SE5112-0CT11"
+description = "SIRIUS 3SE5 metal position switch (EN 50041), Fork lever actuator with 2 rollers"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = { contacts = "1 NO + 1 NC", rated_current_a = 10.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5112-0LA00"
+type_number = "3SE5112-0LA00"
+description = "SIRIUS 3SE5 metal position switch (EN 50041), Teflon plunger (basic switch)"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = { contacts = "1 NO + 2 NC", rated_current_a = 6.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5112-0LC02"
+type_number = "3SE5112-0LC02"
+description = "SIRIUS 3SE5 metal position switch (EN 50041), Metal plunger, type B to EN 50041"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = { contacts = "1 NO + 2 NC", rated_current_a = 6.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5112-0LD02"
+type_number = "3SE5112-0LD02"
+description = "SIRIUS 3SE5 metal position switch (EN 50041), Metal plunger, with 13mm plastic roller, type C to EN 50041"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = { contacts = "1 NO + 2 NC", rated_current_a = 6.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5112-0LE01"
+type_number = "3SE5112-0LE01"
+description = "SIRIUS 3SE5 metal position switch (EN 50041), Metal roller lever, with 22mm plastic roller"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = { contacts = "1 NO + 2 NC", rated_current_a = 6.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5112-0LF01"
+type_number = "3SE5112-0LF01"
+description = "SIRIUS 3SE5 metal position switch (EN 50041), 90° metal roller lever, with 22mm plastic roller, sideways operation"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = { contacts = "1 NO + 2 NC", rated_current_a = 6.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5112-0LH01"
+type_number = "3SE5112-0LH01"
+description = "SIRIUS 3SE5 metal position switch (EN 50041), Metal twist lever, with 19mm plastic roller, type A to EN 50041"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = { contacts = "1 NO + 2 NC", rated_current_a = 6.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5122-0LA00"
+type_number = "3SE5122-0LA00"
+description = "SIRIUS 3SE5 metal position switch (EN 50041), Teflon plunger (basic switch)"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = { contacts = "1 NO + 2 NC", rated_current_a = 6.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5122-0LC02"
+type_number = "3SE5122-0LC02"
+description = "SIRIUS 3SE5 metal position switch (EN 50041), Metal plunger"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = { contacts = "1 NO + 2 NC", rated_current_a = 6.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5122-0LD02"
+type_number = "3SE5122-0LD02"
+description = "SIRIUS 3SE5 metal position switch (EN 50041), Metal plunger, with 13mm metal roller"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = { contacts = "1 NO + 2 NC", rated_current_a = 6.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5122-0LE01"
+type_number = "3SE5122-0LE01"
+description = "SIRIUS 3SE5 metal position switch (EN 50041), Metal roller lever, with 22mm plastic roller"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = { contacts = "1 NO + 2 NC", rated_current_a = 6.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5122-0LH01"
+type_number = "3SE5122-0LH01"
+description = "SIRIUS 3SE5 metal position switch (EN 50041), Metal twist lever, with 19mm plastic roller"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = { contacts = "1 NO + 2 NC", rated_current_a = 6.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5000-0AB01"
+type_number = "3SE5000-0AB01"
+description = "SIRIUS 3SE5 position switch lever or head: Plunger lever with stainless plunger"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5000-0AD03"
+type_number = "3SE5000-0AD03"
+description = "SIRIUS 3SE5 position switch lever or head: Plastic plunger lever, with 10mm plastic roller, type C to EN 50047"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5000-0AD04"
+type_number = "3SE5000-0AD04"
+description = "SIRIUS 3SE5 position switch lever or head: Plastic plunger lever, with 10mm stainless steel roller, type C to EN 50047"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5000-0AE10"
+type_number = "3SE5000-0AE10"
+description = "SIRIUS 3SE5 position switch lever or head: Metal roller lever, with 13mm plastic roller, type E to EN 50047"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5000-0AE13"
+type_number = "3SE5000-0AE13"
+description = "SIRIUS 3SE5 position switch lever or head: Stainless steel roller lever, with 13mm stainless steel roller, type E to EN 50047"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5000-0AK00"
+type_number = "3SE5000-0AK00"
+description = "SIRIUS 3SE5 position switch lever or head: Plastic actuator head, with round spindle, for twist lever type A to EN 50047 (excl. twist lever)"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5000-0AA21"
+type_number = "3SE5000-0AA21"
+description = "SIRIUS 3SE5 position switch lever or head: Metal twist lever, with 19mm plastic roller, type A to EN 50047"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5000-0AA32"
+type_number = "3SE5000-0AA32"
+description = "SIRIUS 3SE5 position switch lever or head: Stainless steel twist lever, with stainless steel 19mm roller, type A to EN 50047"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5000-0AC02"
+type_number = "3SE5000-0AC02"
+description = "SIRIUS 3SE5 position switch lever or head: Metal plunger lever, stainless steel plunger, type B to EN 50041"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5000-0AD02"
+type_number = "3SE5000-0AD02"
+description = "SIRIUS 3SE5 position switch lever or head: Metal plunger lever, with 13mm stainless steel roller, type C to EN 50041"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5000-0AE01"
+type_number = "3SE5000-0AE01"
+description = "SIRIUS 3SE5 position switch lever or head: Metal roller lever, with 22mm plastic roller, type E to EN 50041"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5000-0AE04"
+type_number = "3SE5000-0AE04"
+description = "SIRIUS 3SE5 position switch lever or head: Stainless steel roller lever, with 22mm stainless steel roller, type E to EN 50041"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5000-0AH00"
+type_number = "3SE5000-0AH00"
+description = "SIRIUS 3SE5 position switch lever or head: Metal actuator head with round spindle, for twist lever type A to EN 50041 (excl. twist lever)"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5000-0AA01"
+type_number = "3SE5000-0AA01"
+description = "SIRIUS 3SE5 position switch lever or head: Metal twist lever, with 22mm plastic roller, type A to EN 50041"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5000-0AA12"
+type_number = "3SE5000-0AA12"
+description = "SIRIUS 3SE5 position switch lever or head: Stainless steel twist lever, with stainless steel 22mm roller, type A to EN 50041"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5000-0AA50"
+type_number = "3SE5000-0AA50"
+description = "SIRIUS 3SE5 position switch lever or head: Metal twist lever, with 22mm plastic roller, adjustable length"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5000-0AA53"
+type_number = "3SE5000-0AA53"
+description = "SIRIUS 3SE5 position switch lever or head: Stainless steel twist lever, with 22mm stainless steel roller, adjustable length"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5000-0AR01"
+type_number = "3SE5000-0AR01"
+description = "SIRIUS 3SE5 position switch lever or head: Spring lever with plastic top"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5000-0AR02"
+type_number = "3SE5000-0AR02"
+description = "SIRIUS 3SE5 position switch lever or head: Spring lever with stainless steel top"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5000-0AA80"
+type_number = "3SE5000-0AA80"
+description = "SIRIUS 3SE5 position switch lever or head: Aluminium actuator rod, adjustable length"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5000-0AA82"
+type_number = "3SE5000-0AA82"
+description = "SIRIUS 3SE5 position switch lever or head: Plastic actuator rod, adjustable length"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5000-0BA00"
+type_number = "3SE5000-0BA00"
+description = "SIRIUS 3SE5 contact block 1NO +1NC, slide contacts"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = { contacts = "1 NO + 1 NC" }
+sources = { contacts = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5000-0CA00"
+type_number = "3SE5000-0CA00"
+description = "SIRIUS 3SE5 contact block 1 1NO +1NC, snap-action contacts"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = { contacts = "1 NO + 1 NC" }
+sources = { contacts = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5000-0KA00"
+type_number = "3SE5000-0KA00"
+description = "SIRIUS 3SE5 contact block 1 1NO +2NC, slide contacts"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = { contacts = "1 NO + 2 NC" }
+sources = { contacts = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5000-0LA00"
+type_number = "3SE5000-0LA00"
+description = "SIRIUS 3SE5 contact block 1 1NO +2NC, snap-action contacts"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = { contacts = "1 NO + 2 NC" }
+sources = { contacts = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5230-1AA00"
+type_number = "3SE5230-1AA00"
+description = "SIRIUS 3SE5 lED cover, electric blue colour, plastic, for position switch 31mm wide (EN 50047), 24 VDC"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5230-0AA00-1AG0"
+type_number = "3SE5230-0AA00-1AG0"
+description = "SIRIUS 3SE5 lED cover, yellow colour, plastic, for safety position switch 31mm wide (EN 50047), 24 VDC"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5230-1AA00-1AG0"
+type_number = "3SE5230-1AA00-1AG0"
+description = "SIRIUS 3SE5 lED cover, yellow colour, plastic, for safety position switch 31mm wide (EN 50047), 24 VDC"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5110-1AA00"
+type_number = "3SE5110-1AA00"
+description = "SIRIUS 3SE5 lED cover, electric blue colour, metal, for position switch 40mm wide (EN 50041), 24 VDC"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5110-0AA00-1AG0"
+type_number = "3SE5110-0AA00-1AG0"
+description = "SIRIUS 3SE5 lED cover, yellow colour, metal, for safety position switch 40mm wide (EN 50041), 24 VDC"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5110-1AA00-1AG0"
+type_number = "3SE5110-1AA00-1AG0"
+description = "SIRIUS 3SE5 lED cover, yellow colour, metal, for safety position switch 40mm wide (EN 50041), 24 VDC"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5413-0CC20-1EA2"
+type_number = "3SE5413-0CC20-1EA2"
+description = "SIRIUS 3SE5 position switch with moulded cable, Metal plunger, 2m moulded cable (5x0.75mm2), with side cable exit"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5413-0CC20-1EA5"
+type_number = "3SE5413-0CC20-1EA5"
+description = "SIRIUS 3SE5 position switch with moulded cable, Metal plunger, 5m moulded cable (5x0.75mm2), with side cable exit"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5413-0CC20-1EB1"
+type_number = "3SE5413-0CC20-1EB1"
+description = "SIRIUS 3SE5 position switch with moulded cable, Metal plunger, M12 plug connector on side of enclosure"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5413-0CC21-1EA2"
+type_number = "3SE5413-0CC21-1EA2"
+description = "SIRIUS 3SE5 position switch with moulded cable, Metal plunger with central fixing (M12), 2m moulded cable (5x0.75mm2), with side cable exit"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5413-0CC22-1EA2"
+type_number = "3SE5413-0CC22-1EA2"
+description = "SIRIUS 3SE5 position switch with moulded cable, Metal plunger with rubber seal, 2m moulded cable (5x0.75mm2), with side cable exit"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5413-0CD20-1EA2"
+type_number = "3SE5413-0CD20-1EA2"
+description = "SIRIUS 3SE5 position switch with moulded cable, Plunger with roller, 2m moulded cable with side cable exit"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5413-0CD20-1EA5"
+type_number = "3SE5413-0CD20-1EA5"
+description = "SIRIUS 3SE5 position switch with moulded cable, Plunger with roller, 5m moulded cable with side cable exit"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5413-0CD20-1EB1"
+type_number = "3SE5413-0CD20-1EB1"
+description = "SIRIUS 3SE5 position switch with moulded cable, Plunger with roller, M12 plug connector on side of enclosure"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5413-0CD21-1EA2"
+type_number = "3SE5413-0CD21-1EA2"
+description = "SIRIUS 3SE5 position switch with moulded cable, Plunger with roller and central fixing (M12), 2m moulded cable (5x0.75mm2), with side cable exit"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5413-0CD23-1EA2"
+type_number = "3SE5413-0CD23-1EA2"
+description = "SIRIUS 3SE5 position switch with moulded cable, Plunger with roller twisted 90°, 2m moulded cable with side cable exit"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5413-0CN20-1EA2"
+type_number = "3SE5413-0CN20-1EA2"
+description = "SIRIUS 3SE5 position switch with moulded cable, Twist lever with roller, 2m moulded cable with side cable exit"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5413-0CN20-1EA5"
+type_number = "3SE5413-0CN20-1EA5"
+description = "SIRIUS 3SE5 position switch with moulded cable, Twist lever with roller, 5m moulded cable with side cable exit"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5413-0CN20-1EB1"
+type_number = "3SE5413-0CN20-1EB1"
+description = "SIRIUS 3SE5 position switch with moulded cable, Twist lever with roller, M12 plug connector on side of enclosure"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5423-0CC20-1EA2"
+type_number = "3SE5423-0CC20-1EA2"
+description = "SIRIUS 3SE5 position switch with moulded cable, Metal plunger, 2m moulded cable (5x0.75mm2), with bottom cable exit"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5423-0CC20-1EB1"
+type_number = "3SE5423-0CC20-1EB1"
+description = "SIRIUS 3SE5 position switch with moulded cable, Metal plunger, M12 plug connector on bottom of enclosure"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5423-0CC21-1EA2"
+type_number = "3SE5423-0CC21-1EA2"
+description = "SIRIUS 3SE5 position switch with moulded cable, Metal plunger with central fixing (M12), 2m moulded cable (5x0.75mm2), with bottom cable exit"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5423-0CC22-1EA2"
+type_number = "3SE5423-0CC22-1EA2"
+description = "SIRIUS 3SE5 position switch with moulded cable, Metal plunger with rubber seal, 2m moulded cable (5x0.75mm2), with bottom cable exit"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5423-0CD20-1EA2"
+type_number = "3SE5423-0CD20-1EA2"
+description = "SIRIUS 3SE5 position switch with moulded cable, Plunger with roller, 2m moulded cable with bottom cable exit"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5423-0CD20-1EB1"
+type_number = "3SE5423-0CD20-1EB1"
+description = "SIRIUS 3SE5 position switch with moulded cable, Plunger with roller, M12 plug connector on bottom of enclosure"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5423-0CD21-1EA2"
+type_number = "3SE5423-0CD21-1EA2"
+description = "SIRIUS 3SE5 position switch with moulded cable, Plunger with roller and central fixing (M12), 2m moulded cable (5x0.75mm2), with bottom cable exit"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5423-0CN20-1EA2"
+type_number = "3SE5423-0CN20-1EA2"
+description = "SIRIUS 3SE5 position switch with moulded cable, Twist lever with roller, 2m moulded cable with bottom cable exit"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5423-0CN20-1EB1"
+type_number = "3SE5423-0CN20-1EB1"
+description = "SIRIUS 3SE5 position switch with moulded cable, Twist lever with roller, M12 plug connector on bottom of enclosure"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5250-0BC05"
+type_number = "3SE5250-0BC05"
+description = "SIRIUS 3SE5 position switch without enclosure, 1NO+1NC, slide contacts, IP20"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = { contacts = "1 NO + 1 NC" }
+sources = { contacts = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5250-0CC05"
+type_number = "3SE5250-0CC05"
+description = "SIRIUS 3SE5 position switch without enclosure, 1NO+1NC, snap-action contacts, IP20"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = { contacts = "1 NO + 1 NC" }
+sources = { contacts = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5250-0KC05"
+type_number = "3SE5250-0KC05"
+description = "SIRIUS 3SE5 position switch without enclosure, 1NO+2NC, slide contacts, IP20"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = { contacts = "1 NO + 2 NC" }
+sources = { contacts = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5250-0LC05"
+type_number = "3SE5250-0LC05"
+description = "SIRIUS 3SE5 position switch without enclosure, 1NO+2NC, snap-action contacts, IP20"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = { contacts = "1 NO + 2 NC" }
+sources = { contacts = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5322-0SD21"
+type_number = "3SE5322-0SD21"
+description = "SIRIUS 3SE5 gate locking switch, Spring locked, 1300N, with auxiliary release"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5322-0SE21"
+type_number = "3SE5322-0SE21"
+description = "SIRIUS 3SE5 gate locking switch, Spring locked, 1300N, auxiliary release with lock"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5322-0SF21"
+type_number = "3SE5322-0SF21"
+description = "SIRIUS 3SE5 gate locking switch, Spring locked, 1300N, escape release from front"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5322-0SG21"
+type_number = "3SE5322-0SG21"
+description = "SIRIUS 3SE5 gate locking switch, Spring locked, 1300N, escape release from back and auxiliary release from front"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5322-0SB21"
+type_number = "3SE5322-0SB21"
+description = "SIRIUS 3SE5 gate locking switch, Magnetically locked, 1300N, with auxiliary release"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5312-0SD11"
+type_number = "3SE5312-0SD11"
+description = "SIRIUS 3SE5 gate locking switch, Spring locked, 2600N, with auxiliary release"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5312-0SE11"
+type_number = "3SE5312-0SE11"
+description = "SIRIUS 3SE5 gate locking switch, Spring locked, 2600N, auxiliary release with lock"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5312-0SF11"
+type_number = "3SE5312-0SF11"
+description = "SIRIUS 3SE5 gate locking switch, Spring locked, 2600N, escape release from front"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5312-0SG11"
+type_number = "3SE5312-0SG11"
+description = "SIRIUS 3SE5 gate locking switch, Spring locked, 2600N, escape release from back and auxiliary release from front"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5312-0SB11"
+type_number = "3SE5312-0SB11"
+description = "SIRIUS 3SE5 gate locking switch, Magnetically locked, 2600N, with auxiliary release"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5000-0AV01"
+type_number = "3SE5000-0AV01"
+description = "SIRIUS 3SE5 actuator straight (for gate monitoring switch)"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5000-0AV02"
+type_number = "3SE5000-0AV02"
+description = "SIRIUS 3SE5 actuator 90°, vertical (for gate monitoring switch)"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5000-0AV03"
+type_number = "3SE5000-0AV03"
+description = "SIRIUS 3SE5 actuator 90°, horizontal (for gate monitoring switch)"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5000-0AV05"
+type_number = "3SE5000-0AV05"
+description = "SIRIUS 3SE5 position switch lever or head: Universal radius actuator (for gate monitoring switch)"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5000-0AV07"
+type_number = "3SE5000-0AV07"
+description = "SIRIUS 3SE5 position switch lever or head: Universal radius actuator (for gate monitoring switch)"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5232-0QV40"
+type_number = "3SE5232-0QV40"
+description = "SIRIUS 3SE5 plastic enclosure, gate monitoring switch with separate actuator"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5212-0QV40"
+type_number = "3SE5212-0QV40"
+description = "SIRIUS 3SE5 metal enclosure, gate monitoring switch with separate actuator"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5132-0QV20"
+type_number = "3SE5132-0QV20"
+description = "SIRIUS 3SE5 plastic enclosure, gate monitoring switch with separate actuator"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5112-0QV10"
+type_number = "3SE5112-0QV10"
+description = "SIRIUS 3SE5 metal enclosure, gate monitoring switch with separate actuator"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = {  }
+sources = {  }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5232-0LU21"
+type_number = "3SE5232-0LU21"
+description = "SIRIUS 3SE5 metal position switch (EN 50041), Hinge switch, hollow pin, opening angle 10°"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = { contacts = "1 NO + 2 NC", rated_current_a = 6.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5232-0LU22"
+type_number = "3SE5232-0LU22"
+description = "SIRIUS 3SE5 metal position switch (EN 50041), Hinge switch, solid pin, opening angle 10°"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = { contacts = "1 NO + 2 NC", rated_current_a = 6.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5112-0LU21"
+type_number = "3SE5112-0LU21"
+description = "SIRIUS 3SE5 metal position switch (EN 50041), Hinge switch, hollow pin, opening angle 10°"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = { contacts = "1 NO + 2 NC", rated_current_a = 6.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "3SE5112-0LU22"
+type_number = "3SE5112-0LU22"
+description = "SIRIUS 3SE5 metal position switch (EN 50041), Hinge switch, solid pin, opening angle 10°"
+letter_codes = ["S"]
+keywords = ["position switch", "3se5", "safety switch"]
+data = { contacts = "1 NO + 2 NC", rated_current_a = 6.0 }
+sources = { contacts = "maker_datasheet", rated_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens SIRIUS Safety Integrated quick-search catalogue 2023 (article number tables, pages 13-16): https://assets.new.siemens.com/siemens/assets/api/uuid:9e690a16-d022-45a5-9fab-95d5d8df4cc4/sirius-safety-integrated-quick-search-catalogue-2023.pdf No second reader has checked these values: not confirmed." }
