@@ -2454,6 +2454,12 @@ impl NovoApp {
         // A search typed in the lesson before would hide what this one asks for (RW-98).
         self.page_filter.clear();
         self.wb.macro_windows.browser.query.clear();
+        // Nor do the macro windows: docked, they squeeze the Learn card (B7-91).
+        self.wb.macro_windows.browser.open = false;
+        self.wb.macro_windows.place.open = false;
+        self.wb.macro_windows.place.ghost = None;
+        self.wb.macro_windows.editor.open = false;
+        self.wb.macro_windows.save = None;
         self.learn.confirm_restart = false;
         self.learn.revealed = None;
         #[cfg(test)]
