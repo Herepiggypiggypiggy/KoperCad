@@ -17,4 +17,4 @@ pub use plan::{
     Shop, ShopLine, kit_plan, num as num_text,
 };
 pub use report::{KITTING_BOX, Kitting};
-pub use settings::{KitSettings, OnHand, SETTINGS_KEY};
+pub use settings::{KitSettings, OnHand, PICKED_KEY, SETTINGS_KEY, picked, set_picked};

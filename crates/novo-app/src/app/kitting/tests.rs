@@ -164,3 +164,22 @@ fn the_workshop_pack_carries_the_kitting_list() {
         std::fs::read_dir(&folder).map(|r| r.count())
     );
 }
+
+#[test]
+fn a_ticked_pick_line_stays_in_the_project_and_undoes() {
+    let (_dir, mut d) = app_with_cabinet();
+    let ctx = d.ctx.clone();
+    let line = {
+        let project = d.app.backend.document().unwrap().project();
+        novo_reports::kitting::kit_plan(project, &KitSettings::default()).picks[0].key()
+    };
+    let lines = std::iter::once(line.clone()).collect();
+    assert!(d.app.cabinet_edit("Pick kit line", |tx| {
+        novo_reports::kitting::set_picked(tx, &lines)
+    }));
+    let picked =
+        |d: &Drive| novo_reports::kitting::picked(d.app.backend.document().unwrap().project());
+    assert!(picked(&d).contains(&line));
+    d.app.run(&ctx, Action::Undo);
+    assert!(picked(&d).is_empty());
+}

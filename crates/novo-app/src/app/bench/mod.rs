@@ -565,6 +565,7 @@ impl NovoApp {
         let stored_standard = FerruleStandard::of(project);
         let stored_labels = LabelSettings::of(project);
         let stored_kitting = novo_reports::KitSettings::of(project);
+        let picked = novo_reports::kitting::picked(project);
         if matches!(state.tab, Tab::Kitting) {
             state.kit.refresh(project, &stored_kitting);
         }
@@ -641,13 +642,22 @@ impl NovoApp {
                     Tab::Labels => label_tab(ui, &mut state, &stored_labels, &mut action),
                     Tab::Kitting => {
                         let mut kit_act = None;
-                        super::kitting::kit_tab(ui, &mut state.kit, &stored_kitting, &mut kit_act);
+                        super::kitting::kit_tab(
+                            ui,
+                            &mut state.kit,
+                            &stored_kitting,
+                            &picked,
+                            &mut kit_act,
+                        );
                         match kit_act {
                             Some(super::kitting::KitAct::Export) => {
                                 action = Some(Act::ExportKitting)
                             }
                             Some(super::kitting::KitAct::Save(s)) => {
                                 action = Some(Act::SaveKitting(s));
+                            }
+                            Some(super::kitting::KitAct::Pick(line, on)) => {
+                                action = Some(Act::PickKit(line, on));
                             }
                             None => {}
                         }
@@ -711,6 +721,22 @@ impl NovoApp {
             Some(Act::ExportKitting) => {
                 self.export_kitting();
             }
+            Some(Act::PickKit(line, on)) => {
+                let mut lines = picked.clone();
+                if on {
+                    lines.insert(line);
+                } else {
+                    lines.remove(&line);
+                }
+                let label = if on {
+                    "Pick kit line"
+                } else {
+                    "Unpick kit line"
+                };
+                self.cabinet_edit(label, move |tx| {
+                    novo_reports::kitting::set_picked(tx, &lines)
+                });
+            }
             Some(Act::SaveKitting(settings)) => {
                 self.cabinet_edit("Kitting settings", move |tx| {
                     novo_reports::KitSettings::store(tx, &settings)
@@ -746,6 +772,7 @@ enum Act {
     ExportLabelsCsv,
     ExportKitting,
     SaveKitting(novo_reports::KitSettings),
+    PickKit(String, bool),
     FillDefaults(WireDefaults),
     SaveStandard(FerruleStandard),
     SaveLabels(LabelSettings),
