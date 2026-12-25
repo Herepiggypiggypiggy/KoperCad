@@ -1,0 +1,85 @@
+format = 1
+
+[wizard]
+id = "open-loop-injector"
+title = "Loop injector"
+generator = "generate.plc_injector"
+submit = "Open the injector"
+help = "Opens a window where you set the current or voltage of a loop and see what the input card and the program read, with wire break, overrange and alarms."
+
+[[field]]
+id = "tag"
+label = "Loop tag"
+kind = "text"
+optional = true
+param = "tag"
+section = "Loop"
+
+[[field]]
+id = "signal"
+label = "Signal"
+kind = "choice"
+param = "signal"
+section = "Loop"
+default = "ma"
+options = [
+  { value = "ma", label = "4-20 mA" },
+  { value = "v", label = "0-10 V" },
+]
+
+[[field]]
+id = "card"
+label = "Input card"
+kind = "choice"
+param = "card"
+section = "Loop"
+default = "generic"
+options = [
+  { value = "generic", label = "Planning card (estimate)" },
+  { value = "siemens_ai8_hf", label = "Siemens AI 8xU/I HF 6ES7531-7NF00" },
+  { value = "siemens_ai8_rtd_tc", label = "Siemens AI 8xU/I/RTD/TC ST 6ES7531-7KF00" },
+]
+
+[[field]]
+id = "low"
+label = "Range low"
+kind = "number"
+param = "low"
+section = "Loop"
+min = -100000
+max = 100000
+default = 0
+
+[[field]]
+id = "high"
+label = "Range high"
+kind = "number"
+param = "high"
+section = "Loop"
+min = -100000
+max = 100000
+default = 100
+
+[[field]]
+id = "unit"
+label = "Unit"
+kind = "text"
+optional = true
+param = "unit"
+section = "Loop"
+
+[[field]]
+id = "alarm_low"
+label = "Low alarm"
+kind = "text"
+optional = true
+param = "alarm_low"
+section = "Loop"
+
+[[field]]
+id = "alarm_high"
+label = "High alarm"
+kind = "text"
+optional = true
+param = "alarm_high"
+section = "Loop"

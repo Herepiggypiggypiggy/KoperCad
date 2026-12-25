@@ -1147,3 +1147,20 @@ fn the_barrier_check_reports_and_says_what_is_not_checked() {
     assert!(report.contains("Not checked: the zone"), "{report}");
     assert!(report.contains("was not entered"), "{report}");
 }
+
+#[test]
+fn the_loop_injector_opens_and_reads_the_middle_of_the_range() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.frame();
+    let mut params = std::collections::BTreeMap::new();
+    params.insert("tag".to_owned(), json!("PT101"));
+    params.insert("high".to_owned(), json!(10.0));
+    d.app
+        .run_generator("generate.plc_injector", &params, "Injector");
+    d.frame();
+    let injector = d.app.wb.addons.injector.as_ref().unwrap();
+    assert_eq!(injector.tag, "PT101");
+    assert_eq!(injector.signal, 12.0);
+    assert_eq!(injector.loop_.inject(injector.signal).value, Some(5.0));
+}
