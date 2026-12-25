@@ -592,6 +592,13 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         Needs::Nothing,
     ),
     cmd(
+        "view.drawing_text_next",
+        "Smallest text on the drawing: next size",
+        "View",
+        &["readability", "tag size", "accessibility", "larger labels"],
+        Needs::Nothing,
+    ),
+    cmd(
         "view.high_contrast",
         "High contrast on or off",
         "View",

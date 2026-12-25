@@ -53,6 +53,17 @@ impl NovoApp {
         self.message(Level::Info, format!("Density: {}", next.label()));
     }
 
+    /// `view.drawing_text_next`: Standard, Larger, Largest and round again.
+    pub(super) fn next_drawing_text_size(&mut self) {
+        let (next, name) = match self.settings.text_floor {
+            11 => (13, "Largest"),
+            13 => (0, "Standard"),
+            _ => (11, "Larger"),
+        };
+        self.settings.text_floor = next;
+        self.message(Level::Info, format!("Smallest drawing text: {name}"));
+    }
+
     /// `view.high_contrast`: the Contrast choice of Preferences, flipped.
     pub(super) fn toggle_high_contrast(&mut self) {
         let on = !self.settings.high_contrast();
@@ -212,6 +223,20 @@ mod tests {
         d.frame();
         assert_eq!(d.ctx.global_style().interaction.tooltip_delay, 1.5);
         novo_theme::set_dark(true);
+    }
+
+    #[test]
+    fn the_drawing_text_command_goes_round_the_three_sizes() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        let mut floors = Vec::new();
+        for _ in 0..3 {
+            d.app.wb.queued.push("view.drawing_text_next");
+            d.frame();
+            d.frame();
+            floors.push(d.app.cabinet.view.min_text_px);
+        }
+        assert_eq!(floors, [11.0, 13.0, 9.0]);
     }
 
     #[test]

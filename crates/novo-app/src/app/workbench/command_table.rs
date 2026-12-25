@@ -299,6 +299,7 @@ pub(in crate::app) const APP_COMMANDS: &[&str] = &[
     "view.reduce_motion",
     "view.density_next",
     "view.frame_time",
+    "view.drawing_text_next",
     "view.high_contrast",
     "view.interface_larger",
     "view.interface_smaller",
