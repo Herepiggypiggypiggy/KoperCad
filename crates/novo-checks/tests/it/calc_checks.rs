@@ -394,3 +394,43 @@ fn disconnection_time_follows_the_device_band_not_only_the_instant_trip() {
         found[0].message
     );
 }
+
+#[test]
+fn a_breaker_the_generator_cannot_trip_instantly_is_warned_about() {
+    let (mut doc, ms) = starter();
+    doc.transact("Numbers", |tx| {
+        for id in [ms.l1, ms.l2, ms.l3] {
+            tx.update::<Potential>(id, |p| p.voltage = Some(400.0))?;
+        }
+        tx.update::<Potential>(ms.l, |p| p.voltage = Some(230.0))?;
+        tx.set_property(ms.f3, "rated_current_a", Some(16.0.into()))?;
+        tx.set_property(ms.f3, "trip_curve", Some("C".into()))
+    })
+    .unwrap();
+    // Without a generator nothing is said.
+    let said = |doc: &Document| {
+        of_kind(doc, ProblemKind::DisconnectionTime)
+            .into_iter()
+            .filter(|p| p.message.contains("generator"))
+            .collect::<Vec<_>>()
+    };
+    assert!(said(&doc).is_empty());
+    let size = |doc: &mut Document, kva: f64| {
+        doc.transact("Generator", |tx| {
+            tx.set_info(|info| {
+                info.properties
+                    .insert("supply.generator_kva".into(), kva.into());
+            })
+        })
+        .unwrap();
+    };
+    // 20 kVA is 28.9 A, held at 3 times: 87 A, under the 160 A of a C16.
+    size(&mut doc, 20.0);
+    let found = said(&doc);
+    assert_eq!(found.len(), 1, "{found:#?}");
+    assert!(found[0].message.contains("160 A"), "{}", found[0].message);
+    assert!(found[0].message.contains("87 A"), "{}", found[0].message);
+    // 60 kVA holds 260 A: the breaker fires.
+    size(&mut doc, 60.0);
+    assert!(said(&doc).is_empty());
+}
