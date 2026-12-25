@@ -77,7 +77,8 @@ const HINT_PX: f32 = 11.0;
 /// After Tab the highlight stays put until the pointer travels this far,
 /// in screen points (DESIGN.md §5).
 const HOLD_PX: f32 = 24.0;
-/// A pin wins over the symbol body within this many screen points.
+/// A pin wins over the symbol body within this many screen points
+/// (times the canvas's touch factor).
 const PIN_RADIUS: f32 = 10.0;
 /// Radius on the screen, in pixels, of the ring on a pin that can take a wire.
 const PIN_RING_PX: f32 = 4.5;
@@ -354,6 +355,11 @@ fn point(v: Vec2) -> Point {
 }
 
 impl SchematicView {
+    /// [`PIN_RADIUS`], larger for a finger.
+    fn pin_radius(&self) -> f32 {
+        PIN_RADIUS * self.canvas.touch_scale()
+    }
+
     /// "Show where it goes" is lighting something up (a lesson step waits for it).
     pub fn showing_where(&self) -> bool {
         self.where_shown.is_some()
@@ -711,7 +717,7 @@ impl SchematicView {
         let tol = self
             .canvas
             .viewport
-            .screen_to_world_len(self.canvas.pick_tolerance);
+            .screen_to_world_len(self.canvas.pick_points());
         let hit = scene.scene().pick(w, tol, self.canvas.viewport.zoom)?;
         scene.model_id(hit.id)
     }
@@ -1027,7 +1033,7 @@ impl SchematicView {
             });
         }
         let zoom = self.canvas.viewport.zoom;
-        let tolerance = f64::from(self.canvas.pick_tolerance.max(PIN_RADIUS) / zoom);
+        let tolerance = f64::from(self.canvas.pick_points().max(self.pin_radius()) / zoom);
         // A drag from a pin connects (DESIGN.md §4): the pin under the
         // press, not under the pointer once the drag is recognised.
         if response.drag_started_by(egui::PointerButton::Primary)
@@ -1132,7 +1138,7 @@ impl SchematicView {
             let tol = self
                 .canvas
                 .viewport
-                .screen_to_world_len(self.canvas.pick_tolerance);
+                .screen_to_world_len(self.canvas.pick_points());
             if let Some(hit) = scene.scene().pick(w, tol, self.canvas.viewport.zoom)
                 && scene.model_id(hit.id).is_some()
             {
@@ -1327,7 +1333,7 @@ impl SchematicView {
         let wire_tol = self
             .canvas
             .viewport
-            .screen_to_world_len(self.canvas.pick_tolerance);
+            .screen_to_world_len(self.canvas.pick_points());
         self.wire_parts(document, &out, &response);
 
         // Keys, only while the drawing has the keyboard.

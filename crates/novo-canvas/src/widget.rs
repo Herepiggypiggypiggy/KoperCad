@@ -260,8 +260,11 @@ pub struct CanvasView {
     pub selection: Selection,
     pub style: CanvasStyle,
     pub interaction: Interaction,
-    /// Pick tolerance in screen points.
+    /// Pick tolerance in screen points, before the touch factor
+    /// ([`Self::pick_points`]).
     pub pick_tolerance: f32,
+    /// [`TOUCH_TARGET_SCALE`] while the interface has touch-sized rows.
+    touch_scale: f32,
     /// Zoom factor per wheel notch.
     pub wheel_zoom_step: f32,
     /// Labels smaller than this many screen points are not drawn.
@@ -438,6 +441,12 @@ fn dashes(a: Vec2, b: Vec2, dash: f32, gap: f32) -> Vec<[Vec2; 2]> {
     out
 }
 
+/// Rows at least this tall are a touch interface (the theme's Touch density
+/// has 36, the others under 30).
+pub const TOUCH_ROW_HEIGHT: f32 = 32.0;
+/// How much larger hit targets are for a finger than for a mouse.
+pub const TOUCH_TARGET_SCALE: f32 = 2.0;
+
 /// Most items a selection box lights up while it is dragged.
 const BAND_HIGHLIGHT_MAX: usize = 2000;
 
@@ -525,6 +534,7 @@ impl CanvasView {
             style: CanvasStyle::default(),
             interaction: Interaction::default(),
             pick_tolerance: 5.0,
+            touch_scale: 1.0,
             wheel_zoom_step: 1.2,
             min_label_size: 4.0,
             min_text_px: crate::declutter::MIN_TEXT_PX,
@@ -560,6 +570,18 @@ impl CanvasView {
             bold_family: None,
             stats: FrameStats::default(),
         }
+    }
+
+    /// How far from a thing, in screen points, a press still picks it: a
+    /// finger gets [`TOUCH_TARGET_SCALE`] times the mouse's tolerance.
+    pub fn pick_points(&self) -> f32 {
+        self.pick_tolerance * self.touch_scale
+    }
+
+    /// The factor for hit targets (pins, grips) as of the last frame: 1 for
+    /// a mouse, [`TOUCH_TARGET_SCALE`] at touch density.
+    pub fn touch_scale(&self) -> f32 {
+        self.touch_scale
     }
 
     /// One Escape press without a tool: cancels a selection band in
@@ -1019,7 +1041,12 @@ impl CanvasView {
         }
         let context_click = context_click && !fingers;
 
-        let tol = self.viewport.screen_to_world_len(self.pick_tolerance);
+        self.touch_scale = if ui.spacing().interact_size.y >= TOUCH_ROW_HEIGHT {
+            TOUCH_TARGET_SCALE
+        } else {
+            1.0
+        };
+        let tol = self.viewport.screen_to_world_len(self.pick_points());
         let cursor_raw = hover_local.map(|p| self.viewport.screen_to_world(p));
         let cursor = cursor_raw
             .map(|w| snap::snap(scene, &self.viewport, Some(&self.grid), &self.snap, w, &[]));
@@ -2384,6 +2411,33 @@ mod tests {
         let tap = vec![moved(p.x, p.y), left(p.x, p.y, true)];
         frame_at(&ctx, &mut view, &scene, 3.0, tap);
         frame_at(&ctx, &mut view, &scene, 3.05, vec![left(p.x, p.y, false)]);
+        assert_eq!(view.selection.ids(), &[ItemId(1)]);
+    }
+
+    #[test]
+    fn a_finger_picks_from_further_away_than_a_mouse() {
+        let (ctx, mut view, scene) = setup();
+        assert_eq!(view.pick_points(), view.pick_tolerance);
+        // 8 points above the line: past the mouse's reach, inside a finger's.
+        let p = view.viewport.world_to_screen(Vec2::new(50.0, 0.0));
+        let tap = |view: &mut CanvasView, t: f64| {
+            let down = vec![moved(p.x, p.y - 8.0), left(p.x, p.y - 8.0, true)];
+            frame_at(&ctx, view, &scene, t, down);
+            frame_at(
+                &ctx,
+                view,
+                &scene,
+                t + 0.05,
+                vec![left(p.x, p.y - 8.0, false)],
+            );
+        };
+        tap(&mut view, 1.0);
+        assert!(view.selection.is_empty());
+        for theme in [egui::Theme::Dark, egui::Theme::Light] {
+            ctx.style_mut_of(theme, |s| s.spacing.interact_size.y = 36.0);
+        }
+        frame_at(&ctx, &mut view, &scene, 2.0, vec![]);
+        tap(&mut view, 3.0);
         assert_eq!(view.selection.ids(), &[ItemId(1)]);
     }
 

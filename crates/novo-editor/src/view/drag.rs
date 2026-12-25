@@ -51,7 +51,7 @@ impl SchematicView {
             let tol = self
                 .canvas
                 .viewport
-                .screen_to_world_len(self.canvas.pick_tolerance);
+                .screen_to_world_len(self.canvas.pick_points());
             if scene
                 .scene()
                 .pick(w, tol, self.canvas.viewport.zoom)
@@ -93,7 +93,7 @@ impl SchematicView {
         let tol = self
             .canvas
             .viewport
-            .screen_to_world_len(self.canvas.pick_tolerance);
+            .screen_to_world_len(self.canvas.pick_points());
         at.zip(self.scene.as_ref())
             .is_some_and(|(w, scene)| scene.wire_part_at(document.project(), w, tol).is_some())
     }
@@ -119,7 +119,7 @@ impl SchematicView {
         let tol = self
             .canvas
             .viewport
-            .screen_to_world_len(self.canvas.pick_tolerance);
+            .screen_to_world_len(self.canvas.pick_points());
         let Some(scene) = &mut self.scene else {
             return;
         };

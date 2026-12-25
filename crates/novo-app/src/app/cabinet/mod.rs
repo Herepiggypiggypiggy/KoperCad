@@ -2689,9 +2689,10 @@ impl NovoApp {
                         }
                         self.cabinet.rails.selected = None;
                         Target::Device(p.id)
-                    } else if let Some(rail) =
-                        structure.and_then(|s| self::rails::pick(project, s, wx, wy, 3.0 / zoom))
-                    {
+                    } else if let Some(rail) = structure.and_then(|s| {
+                        let slack = 3.0 * f64::from(self.cabinet.view.touch_scale()) / zoom;
+                        self::rails::pick(project, s, wx, wy, slack)
+                    }) {
                         self.cabinet.view.selection.clear();
                         self.cabinet.rails.selected = Some(rail);
                         Target::Rail(rail)
@@ -2863,10 +2864,14 @@ impl NovoApp {
                             .screen_to_world(vec2(press.x - rect.min.x, press.y - rect.min.y));
                         let (wx, wy) = (f64::from(world.x), f64::from(world.y));
                         let zoom = f64::from(self.cabinet.view.viewport.zoom.max(0.01));
+                        // Grips are wider for a finger.
+                        let finger = f64::from(self.cabinet.view.touch_scale());
                         let on_entry = self.cabinet.entries_open
                             && structure.is_some_and(|s| {
                                 self::entries::EntriesView::light(project, s)
-                                    .and_then(|v| self::entries::pick(&v, wx, wy, 6.0 / zoom))
+                                    .and_then(|v| {
+                                        self::entries::pick(&v, wx, wy, 6.0 * finger / zoom)
+                                    })
                                     .is_some()
                             });
                         let on_grip = on_entry
@@ -2876,8 +2881,8 @@ impl NovoApp {
                                     s,
                                     wx,
                                     wy,
-                                    3.0 / zoom,
-                                    (14.0 / zoom).max(8.0),
+                                    3.0 * finger / zoom,
+                                    (14.0 * finger / zoom).max(8.0),
                                 )
                                 .is_some()
                             })
@@ -2887,7 +2892,7 @@ impl NovoApp {
                                     id,
                                     wx,
                                     wy,
-                                    3.0 / zoom,
+                                    3.0 * finger / zoom,
                                     self::rail_ends::handle_size(zoom),
                                 )
                                 .is_some()
@@ -2944,8 +2949,9 @@ impl NovoApp {
                             })
                         };
                         let zoom = f64::from(self.cabinet.view.viewport.zoom.max(0.01));
-                        let slack = 3.0 / zoom;
-                        let grip = (14.0 / zoom).max(8.0);
+                        let finger = f64::from(self.cabinet.view.touch_scale());
+                        let slack = 3.0 * finger / zoom;
+                        let grip = (14.0 * finger / zoom).max(8.0);
                         // A grip wins over the devices on its rail; the rail
                         // itself only where no device is.
                         let pick_at = |w: (f64, f64)| {
