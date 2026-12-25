@@ -588,6 +588,8 @@ pub enum Act {
     RenameCabinet(Levels),
     Properties(Key),
     DuplicatePage(PageId),
+    /// Opens the page table.
+    PageTable,
     /// Opens the page and the window that keeps it as a template.
     PageTemplates(PageId),
     /// Several pages at once (a multi-selection), one undo step.
@@ -933,6 +935,7 @@ pub fn menu(project: &Project, target: &Target) -> Vec<Item> {
                 label: "Move to".into(),
                 items: move_to_items(project, *page),
             });
+            items.push(entry("Page table…", Act::PageTable));
             items.push(off_unless(
                 entry("Page templates…", Act::PageTemplates(*page)),
                 drawn,
