@@ -2511,15 +2511,19 @@ impl NovoApp {
                 if let Some(s) = structure {
                     let rect = out.response.rect;
                     let zoom = f64::from(self.cabinet.view.viewport.zoom.max(0.01));
-                    self::rails::draw_grips(
-                        &ui.painter_at(rect),
-                        rect,
-                        &self.cabinet.view.viewport,
-                        project,
-                        s,
-                        (self.cabinet.rails.hover, self.cabinet.rails.selected),
-                        ((14.0 / zoom).max(8.0), novo_theme::Palette::of(ui)),
-                    );
+                    // Rails and cable glands belong to the mounting plate: another surface
+                    // would show their grips and rings at plate coordinates.
+                    if !on_surface {
+                        self::rails::draw_grips(
+                            &ui.painter_at(rect),
+                            rect,
+                            &self.cabinet.view.viewport,
+                            project,
+                            s,
+                            (self.cabinet.rails.hover, self.cabinet.rails.selected),
+                            ((14.0 / zoom).max(8.0), novo_theme::Palette::of(ui)),
+                        );
+                    }
                     let (openings, _) = novo_layout::model::openings_of(project, s);
                     let opening_tip = self::openings::draw(
                         &ui.painter_at(rect),
@@ -2534,8 +2538,9 @@ impl NovoApp {
                     if let Some(tip) = opening_tip {
                         out.response.clone().on_hover_text(tip);
                     }
-                    if let Some(a) =
-                        self::entries::plate(&mut self.cabinet, ui, &out.response, project, s)
+                    if !on_surface
+                        && let Some(a) =
+                            self::entries::plate(&mut self.cabinet, ui, &out.response, project, s)
                     {
                         ask = Some(a);
                     }
@@ -2545,7 +2550,7 @@ impl NovoApp {
                             .on_hover_text("Drag to move. Click to select, Delete removes.");
                     }
                 }
-                if let Some(rail) = self.cabinet.rails.selected {
+                if let Some(rail) = self.cabinet.rails.selected.filter(|_| !on_surface) {
                     let rect = out.response.rect;
                     let moved = self
                         .cabinet
@@ -2856,14 +2861,15 @@ impl NovoApp {
                             .screen_to_world(vec2(press.x - rect.min.x, press.y - rect.min.y));
                         let (wx, wy) = (f64::from(world.x), f64::from(world.y));
                         let zoom = f64::from(self.cabinet.view.viewport.zoom.max(0.01));
-                        let on_entry = self.cabinet.entries_open
+                        let on_entry = !on_surface
+                            && self.cabinet.entries_open
                             && structure.is_some_and(|s| {
                                 self::entries::EntriesView::light(project, s)
                                     .and_then(|v| self::entries::pick(&v, wx, wy, 6.0 / zoom))
                                     .is_some()
                             });
                         let on_grip = on_entry
-                            || structure.is_some_and(|s| {
+                            || structure.filter(|_| !on_surface).is_some_and(|s| {
                                 self::rails::pick_grip(
                                     project,
                                     s,
