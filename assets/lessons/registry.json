@@ -383,6 +383,7 @@
     "view.commissioning",
     "view.density_next",
     "view.devices_drawer",
+    "view.drawing_text_next",
     "view.emc",
     "view.emc_nets",
     "view.fit",
