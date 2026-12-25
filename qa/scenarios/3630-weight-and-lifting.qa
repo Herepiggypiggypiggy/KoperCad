@@ -1,6 +1,7 @@
 @title Weight and lifting report lists the cabinet, a total and how to carry it
 @area Reports
 @sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
 open_starter_example
 wait 40
 click_text Reports
