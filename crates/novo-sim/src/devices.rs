@@ -41,6 +41,11 @@ pub enum Direction {
 pub struct DeviceStates {
     pub lamps: BTreeMap<SymbolId, bool>,
     pub motors: BTreeMap<SymbolId, MotorRun>,
+    /// Motors on a powered frequency drive that stand because their brake is shut.
+    pub waiting: std::collections::BTreeSet<SymbolId>,
+    /// Motors on a powered frequency drive without a shut brake: they run because the drive is
+    /// taken to have its run command, which the drive symbol cannot show.
+    pub assumed: std::collections::BTreeSet<SymbolId>,
 }
 
 /// Whether a symbol is an indicator lamp.
@@ -91,6 +96,10 @@ pub fn device_states(project: &Project, netlist: &Netlist, settled: &Settled) ->
             }
             out.motors.insert(symbol.id, run);
         }
+    }
+    (out.waiting, out.assumed) = crate::motors_waiting(project, netlist, settled);
+    for motor in &out.waiting {
+        out.motors.insert(*motor, MotorRun::Stopped);
     }
     out
 }
