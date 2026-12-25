@@ -1,0 +1,266 @@
+# Omron 1S servo drives. Read from Omron's 1S datasheet.
+format = 1
+
+[[part]]
+manufacturer = "Omron"
+order_number = "R88D-1SN01L-ECT"
+type_number = "1S"
+description = "1S servo drive with EtherCAT, 0.1 kW, 1.5 A, single-phase 100-120 V AC"
+letter_codes = ["T", "Q"]
+keywords = ["omron", "servo", "servo drive", "ethercat"]
+data = { power_kw = 0.1, rated_current_a = 1.5, supply_voltage = "single-phase 100-120 V AC, control 24 V DC", power_loss_w = 25.8 }
+sources = { power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron 1S-series datasheet, specification tables on pages 4 to 7: https://assets.omron.com/m/24715fd06537f0f5/original/1S-Datasheet.pdf power_loss_w is estimated: the maximum main-circuit heat value plus the control-circuit heat value of the table, added here. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "R88D-1SN02L-ECT"
+type_number = "1S"
+description = "1S servo drive with EtherCAT, 0.2 kW, 2.5 A, single-phase 100-120 V AC"
+letter_codes = ["T", "Q"]
+keywords = ["omron", "servo", "servo drive", "ethercat"]
+data = { power_kw = 0.2, rated_current_a = 2.5, supply_voltage = "single-phase 100-120 V AC, control 24 V DC", power_loss_w = 34.4 }
+sources = { power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron 1S-series datasheet, specification tables on pages 4 to 7: https://assets.omron.com/m/24715fd06537f0f5/original/1S-Datasheet.pdf power_loss_w is estimated: the maximum main-circuit heat value plus the control-circuit heat value of the table, added here. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "R88D-1SN04L-ECT"
+type_number = "1S"
+description = "1S servo drive with EtherCAT, 0.4 kW, 4.8 A, single-phase 100-120 V AC"
+letter_codes = ["T", "Q"]
+keywords = ["omron", "servo", "servo drive", "ethercat"]
+data = { power_kw = 0.4, rated_current_a = 4.8, supply_voltage = "single-phase 100-120 V AC, control 24 V DC", power_loss_w = 46.3 }
+sources = { power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron 1S-series datasheet, specification tables on pages 4 to 7: https://assets.omron.com/m/24715fd06537f0f5/original/1S-Datasheet.pdf power_loss_w is estimated: the maximum main-circuit heat value plus the control-circuit heat value of the table, added here. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "R88D-1SN01H-ECT"
+type_number = "1S"
+description = "1S servo drive with EtherCAT, 0.1 kW, 0.8 A, single- or 3-phase 200-240 V AC"
+letter_codes = ["T", "Q"]
+keywords = ["omron", "servo", "servo drive", "ethercat"]
+data = { power_kw = 0.1, rated_current_a = 0.8, supply_voltage = "single- or 3-phase 200-240 V AC, control 24 V DC", power_loss_w = 26.7 }
+sources = { power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron 1S-series datasheet, specification tables on pages 4 to 7: https://assets.omron.com/m/24715fd06537f0f5/original/1S-Datasheet.pdf power_loss_w is estimated: the maximum main-circuit heat value plus the control-circuit heat value of the table, added here. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "R88D-1SN02H-ECT"
+type_number = "1S"
+description = "1S servo drive with EtherCAT, 0.2 kW, 1.5 A, single- or 3-phase 200-240 V AC"
+letter_codes = ["T", "Q"]
+keywords = ["omron", "servo", "servo drive", "ethercat"]
+data = { power_kw = 0.2, rated_current_a = 1.5, supply_voltage = "single- or 3-phase 200-240 V AC, control 24 V DC", power_loss_w = 26.2 }
+sources = { power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron 1S-series datasheet, specification tables on pages 4 to 7: https://assets.omron.com/m/24715fd06537f0f5/original/1S-Datasheet.pdf power_loss_w is estimated: the maximum main-circuit heat value plus the control-circuit heat value of the table, added here. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "R88D-1SN04H-ECT"
+type_number = "1S"
+description = "1S servo drive with EtherCAT, 0.4 kW, 2.5 A, single- or 3-phase 200-240 V AC"
+letter_codes = ["T", "Q"]
+keywords = ["omron", "servo", "servo drive", "ethercat"]
+data = { power_kw = 0.4, rated_current_a = 2.5, supply_voltage = "single- or 3-phase 200-240 V AC, control 24 V DC", power_loss_w = 33.4 }
+sources = { power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron 1S-series datasheet, specification tables on pages 4 to 7: https://assets.omron.com/m/24715fd06537f0f5/original/1S-Datasheet.pdf power_loss_w is estimated: the maximum main-circuit heat value plus the control-circuit heat value of the table, added here. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "R88D-1SN08H-ECT"
+type_number = "1S"
+description = "1S servo drive with EtherCAT, 0.75 kW, 4.6 A, single- or 3-phase 200-240 V AC"
+letter_codes = ["T", "Q"]
+keywords = ["omron", "servo", "servo drive", "ethercat"]
+data = { power_kw = 0.75, rated_current_a = 4.6, supply_voltage = "single- or 3-phase 200-240 V AC, control 24 V DC", power_loss_w = 53.2 }
+sources = { power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron 1S-series datasheet, specification tables on pages 4 to 7: https://assets.omron.com/m/24715fd06537f0f5/original/1S-Datasheet.pdf power_loss_w is estimated: the maximum main-circuit heat value plus the control-circuit heat value of the table, added here. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "R88D-1SN10H-ECT"
+type_number = "1S"
+description = "1S servo drive with EtherCAT, 1 kW, 7.7 A, 3-phase 200-240 V AC"
+letter_codes = ["T", "Q"]
+keywords = ["omron", "servo", "servo drive", "ethercat"]
+data = { power_kw = 1, rated_current_a = 7.7, supply_voltage = "3-phase 200-240 V AC, control 24 V DC", power_loss_w = 59.7 }
+sources = { power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron 1S-series datasheet, specification tables on pages 4 to 7: https://assets.omron.com/m/24715fd06537f0f5/original/1S-Datasheet.pdf power_loss_w is estimated: the maximum main-circuit heat value plus the control-circuit heat value of the table, added here. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "R88D-1SN15H-ECT"
+type_number = "1S"
+description = "1S servo drive with EtherCAT, 1.5 kW, 9.7 A, single- or 3-phase 200-240 V AC"
+letter_codes = ["T", "Q"]
+keywords = ["omron", "servo", "servo drive", "ethercat"]
+data = { power_kw = 1.5, rated_current_a = 9.7, supply_voltage = "single- or 3-phase 200-240 V AC, control 24 V DC", power_loss_w = 105.9 }
+sources = { power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron 1S-series datasheet, specification tables on pages 4 to 7: https://assets.omron.com/m/24715fd06537f0f5/original/1S-Datasheet.pdf power_loss_w is estimated: the maximum main-circuit heat value plus the control-circuit heat value of the table, added here. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "R88D-1SN20H-ECT"
+type_number = "1S"
+description = "1S servo drive with EtherCAT, 2 kW, 16.2 A, 3-phase 200-240 V AC"
+letter_codes = ["T", "Q"]
+keywords = ["omron", "servo", "servo drive", "ethercat"]
+data = { power_kw = 2, rated_current_a = 16.2, supply_voltage = "3-phase 200-240 V AC, control 24 V DC", power_loss_w = 149.3 }
+sources = { power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron 1S-series datasheet, specification tables on pages 4 to 7: https://assets.omron.com/m/24715fd06537f0f5/original/1S-Datasheet.pdf power_loss_w is estimated: the maximum main-circuit heat value plus the control-circuit heat value of the table, added here. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "R88D-1SN30H-ECT"
+type_number = "1S"
+description = "1S servo drive with EtherCAT, 3 kW, 22.3 A, 3-phase 200-240 V AC"
+letter_codes = ["T", "Q"]
+keywords = ["omron", "servo", "servo drive", "ethercat"]
+data = { power_kw = 3, rated_current_a = 22.3, supply_voltage = "3-phase 200-240 V AC, control 24 V DC", power_loss_w = 187.9 }
+sources = { power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron 1S-series datasheet, specification tables on pages 4 to 7: https://assets.omron.com/m/24715fd06537f0f5/original/1S-Datasheet.pdf power_loss_w is estimated: the maximum main-circuit heat value plus the control-circuit heat value of the table, added here. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "R88D-1SN55H-ECT"
+type_number = "1S"
+description = "1S servo drive with EtherCAT, 5.5 kW, 28.6 A, 3-phase 200-240 V AC"
+letter_codes = ["T", "Q"]
+keywords = ["omron", "servo", "servo drive", "ethercat"]
+data = { power_kw = 5.5, rated_current_a = 28.6, supply_voltage = "3-phase 200-240 V AC, control 24 V DC", power_loss_w = 339.9 }
+sources = { power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron 1S-series datasheet, specification tables on pages 4 to 7: https://assets.omron.com/m/24715fd06537f0f5/original/1S-Datasheet.pdf power_loss_w is estimated: the maximum main-circuit heat value plus the control-circuit heat value of the table, added here. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "R88D-1SN75H-ECT"
+type_number = "1S"
+description = "1S servo drive with EtherCAT, 7.5 kW, 42.0 A, 3-phase 200-240 V AC"
+letter_codes = ["T", "Q"]
+keywords = ["omron", "servo", "servo drive", "ethercat"]
+data = { power_kw = 7.5, rated_current_a = 42.0, supply_voltage = "3-phase 200-240 V AC, control 24 V DC", power_loss_w = 379.9 }
+sources = { power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron 1S-series datasheet, specification tables on pages 4 to 7: https://assets.omron.com/m/24715fd06537f0f5/original/1S-Datasheet.pdf power_loss_w is estimated: the maximum main-circuit heat value plus the control-circuit heat value of the table, added here. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "R88D-1SN150H-ECT"
+type_number = "1S"
+description = "1S servo drive with EtherCAT, 15 kW, 70.0 A, 3-phase 200-240 V AC"
+letter_codes = ["T", "Q"]
+keywords = ["omron", "servo", "servo drive", "ethercat"]
+data = { power_kw = 15, rated_current_a = 70.0, supply_voltage = "3-phase 200-240 V AC, control 24 V DC", power_loss_w = 639.7 }
+sources = { power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron 1S-series datasheet, specification tables on pages 4 to 7: https://assets.omron.com/m/24715fd06537f0f5/original/1S-Datasheet.pdf power_loss_w is estimated: the maximum main-circuit heat value plus the control-circuit heat value of the table, added here. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "R88D-1SN06F-ECT"
+type_number = "1S"
+description = "1S servo drive with EtherCAT, 0.6 kW, 1.8 A, 3-phase 380-480 V AC"
+letter_codes = ["T", "Q"]
+keywords = ["omron", "servo", "servo drive", "ethercat"]
+data = { power_kw = 0.6, rated_current_a = 1.8, supply_voltage = "3-phase 380-480 V AC, control 24 V DC", power_loss_w = 40.6 }
+sources = { power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron 1S-series datasheet, specification tables on pages 4 to 7: https://assets.omron.com/m/24715fd06537f0f5/original/1S-Datasheet.pdf power_loss_w is estimated: the maximum main-circuit heat value plus the control-circuit heat value of the table, added here. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "R88D-1SN10F-ECT"
+type_number = "1S"
+description = "1S servo drive with EtherCAT, 1 kW, 4.1 A, 3-phase 380-480 V AC"
+letter_codes = ["T", "Q"]
+keywords = ["omron", "servo", "servo drive", "ethercat"]
+data = { power_kw = 1, rated_current_a = 4.1, supply_voltage = "3-phase 380-480 V AC, control 24 V DC", power_loss_w = 72.5 }
+sources = { power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron 1S-series datasheet, specification tables on pages 4 to 7: https://assets.omron.com/m/24715fd06537f0f5/original/1S-Datasheet.pdf power_loss_w is estimated: the maximum main-circuit heat value plus the control-circuit heat value of the table, added here. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "R88D-1SN15F-ECT"
+type_number = "1S"
+description = "1S servo drive with EtherCAT, 1.5 kW, 4.7 A, 3-phase 380-480 V AC"
+letter_codes = ["T", "Q"]
+keywords = ["omron", "servo", "servo drive", "ethercat"]
+data = { power_kw = 1.5, rated_current_a = 4.7, supply_voltage = "3-phase 380-480 V AC, control 24 V DC", power_loss_w = 97.9 }
+sources = { power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron 1S-series datasheet, specification tables on pages 4 to 7: https://assets.omron.com/m/24715fd06537f0f5/original/1S-Datasheet.pdf power_loss_w is estimated: the maximum main-circuit heat value plus the control-circuit heat value of the table, added here. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "R88D-1SN20F-ECT"
+type_number = "1S"
+description = "1S servo drive with EtherCAT, 2 kW, 7.8 A, 3-phase 380-480 V AC"
+letter_codes = ["T", "Q"]
+keywords = ["omron", "servo", "servo drive", "ethercat"]
+data = { power_kw = 2, rated_current_a = 7.8, supply_voltage = "3-phase 380-480 V AC, control 24 V DC", power_loss_w = 127.2 }
+sources = { power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron 1S-series datasheet, specification tables on pages 4 to 7: https://assets.omron.com/m/24715fd06537f0f5/original/1S-Datasheet.pdf power_loss_w is estimated: the maximum main-circuit heat value plus the control-circuit heat value of the table, added here. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "R88D-1SN30F-ECT"
+type_number = "1S"
+description = "1S servo drive with EtherCAT, 3 kW, 11.3 A, 3-phase 380-480 V AC"
+letter_codes = ["T", "Q"]
+keywords = ["omron", "servo", "servo drive", "ethercat"]
+data = { power_kw = 3, rated_current_a = 11.3, supply_voltage = "3-phase 380-480 V AC, control 24 V DC", power_loss_w = 163.7 }
+sources = { power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron 1S-series datasheet, specification tables on pages 4 to 7: https://assets.omron.com/m/24715fd06537f0f5/original/1S-Datasheet.pdf power_loss_w is estimated: the maximum main-circuit heat value plus the control-circuit heat value of the table, added here. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "R88D-1SN55F-ECT"
+type_number = "1S"
+description = "1S servo drive with EtherCAT, 5.5 kW, 14.5 A, 3-phase 380-480 V AC"
+letter_codes = ["T", "Q"]
+keywords = ["omron", "servo", "servo drive", "ethercat"]
+data = { power_kw = 5.5, rated_current_a = 14.5, supply_voltage = "3-phase 380-480 V AC, control 24 V DC", power_loss_w = 299.9 }
+sources = { power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron 1S-series datasheet, specification tables on pages 4 to 7: https://assets.omron.com/m/24715fd06537f0f5/original/1S-Datasheet.pdf power_loss_w is estimated: the maximum main-circuit heat value plus the control-circuit heat value of the table, added here. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "R88D-1SN75F-ECT"
+type_number = "1S"
+description = "1S servo drive with EtherCAT, 7.5 kW, 22.6 A, 3-phase 380-480 V AC"
+letter_codes = ["T", "Q"]
+keywords = ["omron", "servo", "servo drive", "ethercat"]
+data = { power_kw = 7.5, rated_current_a = 22.6, supply_voltage = "3-phase 380-480 V AC, control 24 V DC", power_loss_w = 299.9 }
+sources = { power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron 1S-series datasheet, specification tables on pages 4 to 7: https://assets.omron.com/m/24715fd06537f0f5/original/1S-Datasheet.pdf power_loss_w is estimated: the maximum main-circuit heat value plus the control-circuit heat value of the table, added here. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "R88D-1SN150F-ECT"
+type_number = "1S"
+description = "1S servo drive with EtherCAT, 15 kW, 33.9 A, 3-phase 380-480 V AC"
+letter_codes = ["T", "Q"]
+keywords = ["omron", "servo", "servo drive", "ethercat"]
+data = { power_kw = 15, rated_current_a = 33.9, supply_voltage = "3-phase 380-480 V AC, control 24 V DC", power_loss_w = 469.7 }
+sources = { power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron 1S-series datasheet, specification tables on pages 4 to 7: https://assets.omron.com/m/24715fd06537f0f5/original/1S-Datasheet.pdf power_loss_w is estimated: the maximum main-circuit heat value plus the control-circuit heat value of the table, added here. No second reader has checked these values: not confirmed." }
