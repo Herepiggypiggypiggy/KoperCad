@@ -11,7 +11,7 @@ Pos.,Qty,Manufacturer,Order number,Type,Description,Length (m),Used by
 9,2,Generic,LAMP-22-A-48VAC,LAMP-22-A-48VAC,"Indicator lamp 22 mm, amber, LED, 48 V AC",,"=""=CRN+CAB1-H3, =CRN+CAB2-H3"""
 10,4,Generic,LAMP-22-R-48VAC,LAMP-22-R-48VAC,"Indicator lamp 22 mm, red, LED, 48 V AC",,"=""=CRN+CAB1-H1, =CRN+CAB1-H2, =CRN+CAB2-H1, =CRN+CAB2-H2"""
 11,12,Generic,LIMIT-ROT-1NC,LIMIT-ROT-1NC,"Rotary limit switch, 1 NC, for hoist end position",,"=""=CRN+CAB1-S11, =CRN+CAB1-S12, =CRN+CAB2-S11, =CRN+CAB2-S12, =CRN+FLD1-S21, =CRN+FLD1-S22, =CRN+FLD1-S23, =CRN+FLD1-S24, =CRN+FLD2-S21, =CRN+FLD2-S22, =CRN+FLD2-S23, =CRN+FLD2-S24"""
-12,6,Generic,MCB-2P-C6,MCB-2P-C6,"Miniature circuit breaker 2 pole, C 6 A, 6 kA",,"=""=CRN+CAB1-Q1, =CRN+CAB1-Q2, =CRN+CAB1-Q12, =CRN+CAB2-Q1, =CRN+CAB2-Q2, =CRN+CAB2-Q12"""
+12,6,Generic,MCB-2P-C6,MCB-2P-C6,"Miniature circuit breaker 2 pole, C 6 A, 10 kA",,"=""=CRN+CAB1-Q1, =CRN+CAB1-Q2, =CRN+CAB1-Q12, =CRN+CAB2-Q1, =CRN+CAB2-Q2, =CRN+CAB2-Q12"""
 13,2,Generic,MOTOR-2SPEED-4/16P,MOTOR-2SPEED-4/16P,"Pole-changing motor 4/16 pole, 5.5 / 1.4 kW, with spring brake",,"=""=CRN+FLD1-M11, =CRN+FLD2-M11"""
 14,4,Generic,MOTOR-3KW-4P-IE3,MOTOR-3KW-4P-IE3,"Three phase induction motor 3 kW, 4 pole, IE3, for drive operation",,"=""=CRN+FLD1-M21, =CRN+FLD1-M22, =CRN+FLD2-M21, =CRN+FLD2-M22"""
 15,2,Generic,PB-22MM-1NO,PB-22MM-1NO,"Push button 22 mm, black, momentary, 1 NO (reset)",,"=""=CRN+CAB1-S1, =CRN+CAB2-S1"""

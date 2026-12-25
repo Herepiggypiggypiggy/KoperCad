@@ -9,7 +9,7 @@ Pos.,Qty,Manufacturer,Order number,Type,Description,Length (m),Used by
 7,1,Generic,LAMP-22-G-48VAC,LAMP-22-G-48VAC,"Indicator lamp 22 mm, green, LED, 48 V AC",,"=""=GNT+CAB-H4"""
 8,3,Generic,LAMP-22-R-48VAC,LAMP-22-R-48VAC,"Indicator lamp 22 mm, red, LED, 48 V AC",,"=""=GNT+CAB-H1, =GNT+CAB-H2, =GNT+CAB-H3"""
 9,9,Generic,LIMIT-ROT-1NC,LIMIT-ROT-1NC,"Rotary limit switch, 1 NC, for hoist end position",,"=""=GNT+CAB-S11, =GNT+CAB-S12, =GNT+FLD-S21, =GNT+FLD-S22, =GNT+FLD-S23, =GNT+FLD-S24, =GNT+FLD-S31, =GNT+FLD-S32, =GNT+FLD-S33"""
-10,3,Generic,MCB-2P-C6,MCB-2P-C6,"Miniature circuit breaker 2 pole, C 6 A, 6 kA",,"=""=GNT+CAB-Q1, =GNT+CAB-Q2, =GNT+CAB-Q12"""
+10,3,Generic,MCB-2P-C6,MCB-2P-C6,"Miniature circuit breaker 2 pole, C 6 A, 10 kA",,"=""=GNT+CAB-Q1, =GNT+CAB-Q2, =GNT+CAB-Q12"""
 11,1,Generic,MOTOR-2SPEED-4/16P,MOTOR-2SPEED-4/16P,"Pole-changing motor 4/16 pole, 5.5 / 1.4 kW, with spring brake",,"=""=GNT+FLD-M11"""
 12,3,Generic,MOTOR-3KW-4P-IE3,MOTOR-3KW-4P-IE3,"Three phase induction motor 3 kW, 4 pole, IE3, for drive operation",,"=""=GNT+FLD-M21, =GNT+FLD-M22, =GNT+FLD-M23"""
 13,1,Generic,MOTOR-REEL-2.2KW,MOTOR-REEL-2.2KW,"Cable reel torque motor 2.2 kW, 4 pole",,"=""=GNT+FLD-M41"""
