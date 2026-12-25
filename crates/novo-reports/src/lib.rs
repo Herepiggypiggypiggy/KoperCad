@@ -91,6 +91,7 @@ mod distribution;
 mod export;
 mod front;
 pub mod handover;
+mod hinge_loops;
 pub mod i18n;
 mod io;
 pub mod issues;
@@ -147,6 +148,7 @@ pub use diagrams::{CableDiagram, TerminalDiagram};
 pub use distribution::TerminalDistribution;
 pub use export::{CsvOptions, ExportError, save_xlsx, to_csv, xlsx_bytes};
 pub use front::{FrontMatter, keys as front_keys};
+pub use hinge_loops::{DoorWiring, bundle_diameter_mm};
 pub use io::IoList;
 pub use kitting::{KitPlan, KitSettings, Kitting};
 pub use label_sheet::{
@@ -209,6 +211,7 @@ pub fn standard_reports() -> Vec<Box<dyn Report>> {
         Box::new(SingleLineDiagram),
         Box::new(SpareSpace),
         Box::new(BusbarSupports),
+        Box::new(DoorWiring),
         Box::new(FrontMatter),
         Box::new(query::SavedQueries),
     ]

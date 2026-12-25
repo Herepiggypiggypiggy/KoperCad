@@ -188,6 +188,7 @@ fn xlsx_round_trips() {
             "Single-line diagram",
             "Spare space",
             "Busbar supports",
+            "Door wiring",
             "Front matter"
         ]
     );
