@@ -47,6 +47,7 @@ pub mod rules;
 mod sccr;
 mod shared;
 pub(crate) mod symbols;
+pub mod thresholds;
 mod ul508a;
 
 use std::collections::HashMap;
