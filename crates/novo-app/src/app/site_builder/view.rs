@@ -164,6 +164,9 @@ pub(super) fn body(ui: &mut egui::Ui, win: &mut SiteBuilder, acts: &mut Acts) {
         if !win.site.instances.is_empty() && ui.button("Site report").clicked() {
             win.report = Some(super::report::Tab::default());
         }
+        if !win.site.instances.is_empty() && ui.button("3D walk").clicked() {
+            win.walk = Some(super::walk::Walk::new(&win.site));
+        }
         if ui.button("Add area").clicked() {
             acts.add_area = true;
         }

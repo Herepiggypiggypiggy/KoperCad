@@ -8,14 +8,11 @@
 6. `claude/site-cost` (draft): cost estimate with editable rates
 
 Each is stacked on the one before. All live behind Simulate > Factory builder > Site report.
+The site view by power, control and network is #3797; the 3D walk (`claude/site-walk`) is stacked on it.
 Before pushing anything that touches the crane or the examples built on it, ask both privacy screeners.
 
 ## Still to do, in order
-1. Cost estimate with its assumptions shown (`novo-site::report::cost`; rates go in `Site::economics.rates`).
-2. Site templates for five more industries (`site_builder/template.rs`).
-3. Site view that joins machines by power, control and network (layer filter on the plan).
-4. Walk through the site in 3D (`novo-scene3d` / `novo-view3d`).
-5. Rest of the plan (`/mnt/project-files/handoff/kits/factory-builder-plan.md`): site sequencer and cause-and-effect
+1. Rest of the plan (`/mnt/project-files/handoff/kits/factory-builder-plan.md`): site sequencer and cause-and-effect
    matrix, commissioning plan and test sheets from the site, site documents (I/O list, bus topology), fault injection,
    generators the builder cannot draw yet (process tank, packaging cell, MCC lineup), scorecard rows and defect projects.
 

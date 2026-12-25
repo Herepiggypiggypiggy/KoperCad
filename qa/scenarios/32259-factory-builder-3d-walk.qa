@@ -1,0 +1,31 @@
+@title Factory builder: walk through a site in 3D
+@area Schematic
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+open crates/novo-tests/tests/golden/v0.1-motor-starter.novo
+wait 30
+click_text Simulate
+wait 5
+click_text Site
+wait 5
+click_text "Factory builder"
+wait 30
+click_text "Start from a template"
+wait 5
+click_text "Water treatment works"
+wait 30
+click_text "3D walk"
+wait 60
+shot overview
+click_text "Walk"
+wait 30
+shot walk
+click_text "Forward"
+wait 10
+click_text "Forward"
+wait 20
+shot nearer
+click_text "Tour the machines"
+wait 90
+shot tour
+check_layout
