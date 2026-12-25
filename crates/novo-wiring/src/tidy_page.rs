@@ -21,6 +21,7 @@ use crate::geometry::wire_points;
 use crate::overlap::page_overlaps;
 use crate::relocate::{Box2, extent, gather, overlap, owner, symbol_box};
 use crate::row::{SheetSize, off_sheet};
+use crate::swap_ends::crosses_over;
 
 /// Two pins on one wire that are this far or less out of line were meant to line up, in mm.
 const ALMOST: f64 = 6.0;
@@ -272,6 +273,8 @@ pub fn score(project: &Project, catalog: &Catalog, page: PageId) -> Score {
         slanted: segs
             .iter()
             .filter(|(_, a, b)| (a.x - b.x).abs() > EPS && (a.y - b.y).abs() > EPS)
+            // A diagonal cross is drawn that way on purpose.
+            .filter(|(_, a, b)| !crosses_over(*a, *b, &segs))
             .count(),
         tight,
     }

@@ -90,19 +90,24 @@ pub fn swap(
     for wire in wires {
         edit::reroute(tx, wire)?;
     }
+    let routed = wires.map(|w| tx.project().wire(w).map(|w| w.route.clone()));
     let fits = |tx: &Tx<'_>| harm(tx.project(), catalog, page).no_worse_than(&before);
-    if !fits(tx) && !cross(tx, wires, place, &fits)? {
-        return Err(refused(
-            "there is no room for the crossing; move the two devices further apart first",
-        ));
+    if !cross(tx, wires, place, &fits)? {
+        for (wire, route) in wires.into_iter().zip(routed) {
+            tx.update::<Wire>(wire, |w| w.route = route.unwrap_or_default())?;
+        }
+        if !fits(tx) {
+            return Err(refused(
+                "there is no room for the crossing; move the two devices further apart first",
+            ));
+        }
     }
     Ok(())
 }
 
-/// Draws the two wires as a plain crossing. One goes straight down and steps over to the other
-/// column at one height. The other needs a column of its own between the two there, or the wires
-/// would run along each other: it steps halfway above that height and the rest below it. Tries the
-/// heights from the device upwards; says whether one of them `fits`.
+/// Draws the two wires as a diagonal cross: each runs straight to one height, slants over to the
+/// other's column and runs straight on. Tries 45 degrees first, then flatter, from the device
+/// outwards; says whether one of them `fits`.
 fn cross(
     tx: &mut Tx<'_>,
     wires: [WireId; 2],
@@ -123,10 +128,16 @@ fn cross(
     let (Some(a), Some(b)) = (ends(0), ends(1)) else {
         return Ok(false);
     };
-    let halfway =
-        |(far, pin, _): (Point, Point, bool)| far.x + ((pin.x - far.x) / 2.0 / GRID).round() * GRID;
+    // Pins side by side take wires from above or below. On a turned device they stand above each
+    // other and the wires come from the side: the same picture with x and y changed over.
+    let turned = (a.1.x - b.1.x).abs() < GRID;
+    let turn = |p: Point| match turned {
+        true => Point::new(p.y, p.x),
+        false => p,
+    };
+    let (a, b) = ((turn(a.0), turn(a.1), a.2), (turn(b.0), turn(b.1), b.2));
     let way = (pin_side(a) + pin_side(b)) / 2.0;
-    if way.abs() < 1.0 || (a.0.x - a.1.x).abs() < 2.0 * GRID {
+    if way.abs() < 1.0 || (a.1.x - b.1.x).abs() < GRID {
         return Ok(false);
     }
     // From the pin that is farthest from the device outwards to the nearest of the two other ends.
@@ -136,26 +147,28 @@ fn cross(
     };
     let room = way * (start - a.0.y);
     let steps = (room.min(way * (start - b.0.y)) / GRID) as i32;
-    for step in 2..steps - 1 {
-        for plain_is_first in [true, false] {
-            let level = |by: i32| start - way * f64::from(step + by) * GRID;
-            for (i, end) in [(0, a), (1, b)] {
-                let (far, pin, reversed) = end;
-                let mut route = match (i == 0) == plain_is_first {
-                    true => vec![Point::new(far.x, level(0)), Point::new(pin.x, level(0))],
-                    false => {
-                        let mid = halfway(end);
-                        vec![
-                            Point::new(far.x, level(1)),
-                            Point::new(mid, level(1)),
-                            Point::new(mid, level(-1)),
-                            Point::new(pin.x, level(-1)),
-                        ]
+    let square = ((a.1.x - b.1.x).abs() / GRID).round() as i32;
+    for height in (1..=square).rev() {
+        for step in 2..steps - height {
+            let level = |by: i32| start - way * f64::from(by) * GRID;
+            let top = step + height;
+            for (i, (far, pin, reversed), column) in [(0, a, b.1.x), (1, b, a.1.x)] {
+                // Each starts the cross in the other's column, stepping into it above the cross.
+                let mut route = vec![
+                    Point::new(column, level(top)),
+                    Point::new(pin.x, level(step)),
+                ];
+                if (far.x - column).abs() > 0.1 {
+                    let jog = top + 1 + i as i32;
+                    if jog >= steps {
+                        return Ok(false);
                     }
-                };
+                    route.splice(0..0, [far.x, column].map(|x| Point::new(x, level(jog))));
+                }
                 if reversed {
                     route.reverse();
                 }
+                let route = route.into_iter().map(turn).collect();
                 tx.update::<Wire>(wires[i], |w| w.route = route)?;
             }
             if fits(tx) {
@@ -164,6 +177,16 @@ fn cross(
         }
     }
     Ok(false)
+}
+
+/// Whether the slanted stretch `a`-`b` is one arm of a diagonal cross: among `lines` there is its
+/// mirror image, running between the same two heights and columns.
+pub(crate) fn crosses_over(a: Point, b: Point, lines: &[(WireId, Point, Point)]) -> bool {
+    let same = |p: Point, x: f64, y: f64| (p.x - x).abs() < 0.1 && (p.y - y).abs() < 0.1;
+    lines.iter().any(|&(_, p, q)| {
+        let mirrored = |p, q| same(p, b.x, a.y) && same(q, a.x, b.y);
+        mirrored(p, q) || mirrored(q, p)
+    })
 }
 
 /// `1` when the pin of an end lies below the other end, `-1` when above.
@@ -177,6 +200,7 @@ mod tests {
 
     use super::*;
     use crate::edit::{PlaceOptions, place};
+    use crate::tidy_page::{score, segments};
 
     /// A three-pole contact over a three-phase motor, wired straight down.
     fn drawn() -> (Document, SymbolId, SymbolId, Vec<WireId>) {
@@ -236,12 +260,71 @@ mod tests {
         );
         assert_eq!(name(&doc, wires[1]), "V1");
         assert!(harm(doc.project(), &c, page).no_worse_than(&before));
+        // A diagonal cross: each wire has one slanted stretch, the mirror image of the other's.
+        let lines = segments(doc.project(), &pair);
+        let slanted: Vec<_> = lines
+            .iter()
+            .filter(|l| (l.1.x - l.2.x).abs() > 0.1 && (l.1.y - l.2.y).abs() > 0.1)
+            .collect();
+        assert_eq!(slanted.len(), 2);
+        assert!(slanted.iter().all(|l| crosses_over(l.1, l.2, &lines)));
+        assert_eq!(score(doc.project(), &c, page).slanted, 0);
         let back = places(doc.project(), pair)[0];
         doc.transact("swap", |tx| swap(tx, &c, pair, back)).unwrap();
         assert_eq!(
             (&*name(&doc, wires[0]), &*name(&doc, wires[2])),
             ("U1", "W1")
         );
+    }
+
+    /// Turned and mirrored every way, the two wires cross as a diagonal X.
+    #[test]
+    fn the_cross_is_an_x_in_every_rotation_and_mirroring() {
+        use novo_core::{Rotation, SymbolInstance};
+        let c = Catalog::builtin();
+        for rotation in [Rotation::R0, Rotation::R90, Rotation::R180, Rotation::R270] {
+            for mirrored in [false, true] {
+                let (mut doc, poles, motor, wires) = drawn();
+                // Turns the whole circuit about a point, then draws the wires afresh.
+                doc.transact("turn", |tx| {
+                    for s in [poles, motor] {
+                        let at = tx.project().symbol(s).unwrap().placement.origin;
+                        let (mut dx, dy) = (at.x - 100.0, at.y - 100.0);
+                        if mirrored {
+                            dx = -dx;
+                        }
+                        let d = rotation.apply(Point::new(dx, dy));
+                        tx.update::<SymbolInstance>(s, |s| {
+                            s.placement.origin = Point::new(150.0 + d.x, 148.0 + d.y);
+                            s.placement.rotation = rotation;
+                            s.placement.mirrored = mirrored;
+                        })?;
+                    }
+                    for &w in &wires {
+                        tx.update::<Wire>(w, |w| w.route.clear())?;
+                        edit::reroute(tx, w)?;
+                    }
+                    Ok(())
+                })
+                .unwrap();
+                let pair = [wires[0], wires[2]];
+                let place = places(doc.project(), pair)
+                    .into_iter()
+                    .find(|p| p.symbol == motor)
+                    .unwrap();
+                doc.transact("swap", |tx| swap(tx, &c, pair, place))
+                    .unwrap_or_else(|e| panic!("{rotation:?} {mirrored}: {e}"));
+                let lines = segments(doc.project(), &pair);
+                let slanted: Vec<_> = lines
+                    .iter()
+                    .filter(|l| (l.1.x - l.2.x).abs() > 0.1 && (l.1.y - l.2.y).abs() > 0.1)
+                    .collect();
+                assert_eq!(slanted.len(), 2, "{rotation:?} {mirrored}: {lines:?}");
+                for l in slanted {
+                    assert!(crosses_over(l.1, l.2, &lines), "{rotation:?} {mirrored}");
+                }
+            }
+        }
     }
 
     #[test]
