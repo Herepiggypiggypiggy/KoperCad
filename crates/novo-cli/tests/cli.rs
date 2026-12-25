@@ -606,7 +606,8 @@ fn export_reports_as_excel_and_csv() {
             "Labels",
             "Single-line diagram",
             "Front matter",
-            "Weight and lifting"
+            "Weight and lifting",
+            "Cable entry schedule"
         ]
     );
 
