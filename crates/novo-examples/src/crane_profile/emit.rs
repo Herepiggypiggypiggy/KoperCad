@@ -577,7 +577,7 @@ struct PageState {
 /// Deals the places of a row of terminals out again in the order of the device pins they are wired
 /// to, so their wires run down without crossing. Terminals on a rail or interruption point, and
 /// those with no device pin, stay where they are.
-fn line_up_terminals(st: &mut PageState) {
+fn line_up_terminals(st: &mut PageState, right: f64) {
     let mut rows: BTreeMap<i64, Vec<(f64, String)>> = BTreeMap::new();
     for (id, at) in &st.term_partners {
         if st.term_fed.contains(id) {
@@ -590,16 +590,49 @@ fn line_up_terminals(st: &mut PageState) {
                 .push((mean, id.clone()));
         }
     }
-    for row in rows.values_mut() {
+    for (y, row) in &mut rows {
         row.sort_by(|a, b| a.0.total_cmp(&b.0).then_with(|| a.1.cmp(&b.1)));
+        // The terminals of this row that stay put.
+        let fixed: Vec<f64> = st
+            .term_elems
+            .iter()
+            .filter(|(id, t)| {
+                (t.3 * 10.0).round() as i64 == *y && !row.iter().any(|(_, moved)| moved == *id)
+            })
+            .map(|(_, t)| t.2)
+            .collect();
+        let wanted: Vec<f64> = row.iter().map(|(at, _)| *at).collect();
         let mut places: Vec<f64> = row.iter().map(|(_, id)| st.term_elems[id].2).collect();
         places.sort_by(f64::total_cmp);
+        let places = under_partners(&wanted, &fixed, right).unwrap_or(places);
         for ((_, id), x) in row.iter().zip(places) {
             if let Some(t) = st.term_elems.get_mut(id) {
                 t.2 = x;
             }
         }
     }
+}
+
+/// A place for each terminal near the pin it is wired to (`wanted`, left to right), on the 4 mm
+/// grid, 8 mm apart and clear of the terminals that stay put. `None` when the pins are too close
+/// together for that to untangle anything, or the row would leave the sheet.
+fn under_partners(wanted: &[f64], fixed: &[f64], right: f64) -> Option<Vec<f64>> {
+    let (first, last) = (wanted.first()?, wanted.last()?);
+    if last - first < 16.0 * (wanted.len() as f64 - 1.0) {
+        return None;
+    }
+    let mut out: Vec<f64> = Vec::with_capacity(wanted.len());
+    for at in wanted {
+        let mut x = (at / 4.0).round() * 4.0;
+        if let Some(prev) = out.last() {
+            x = x.max(prev + 8.0);
+        }
+        while fixed.iter().any(|f| (x - f).abs() < 8.0) {
+            x += 4.0;
+        }
+        out.push(x);
+    }
+    (out.last()? <= &right).then_some(out)
 }
 
 /// The strip a terminal-strip device stands for, read from its note (`strip -T3 ...`).
@@ -1523,7 +1556,10 @@ pub fn emit(
                 top + 16.0 + 10.0 * (i % 3) as f64
             );
         }
-        line_up_terminals(&mut st);
+        let sheet_right = profile.frame.origin_mm
+            + f64::from(profile.frame.ruler_columns) * profile.frame.column_width_mm
+            - 8.0;
+        line_up_terminals(&mut st, sheet_right);
         for (id, (strip, name, x, y)) in &st.term_elems {
             let tag = format!(
                 "{}{}{strip}",
@@ -1896,5 +1932,18 @@ symbol = "iec/contacts/nc"
         assert!(!t.drawing.contains("kind = \"symbol\""));
         assert!(t.wiring.is_empty());
         assert!(!e.skipped_wires.is_empty());
+    }
+
+    #[test]
+    fn terminals_stand_under_their_pins_clear_of_each_other_and_of_fixed_ones() {
+        // Far apart: each under its pin, on the grid, moved off a terminal that stays.
+        assert_eq!(
+            under_partners(&[40.0, 101.0, 102.0, 200.0], &[40.0], 400.0),
+            Some(vec![48.0, 100.0, 108.0, 200.0])
+        );
+        // Pins closer together than the row: the places are only dealt out again.
+        assert_eq!(under_partners(&[40.0, 42.0, 44.0], &[], 400.0), None);
+        // It would leave the sheet.
+        assert_eq!(under_partners(&[0.0, 399.0, 399.0], &[], 400.0), None);
     }
 }
