@@ -524,8 +524,16 @@ impl Palette {
                         best_greyed = Some((raw, raw - DISABLED_PENALTY));
                     }
                 }
+                // Its whole name typed: it stays on top with its reason, so
+                // Enter never runs a different command ("Delete" must not
+                // delete the page because nothing is selected).
                 row.score -= DISABLED_PENALTY;
-                if let Some(best) = best_enabled {
+                // Its whole name typed: it stays on top with its reason, so
+                // Enter never runs a different command ("Delete" must not
+                // delete the page because nothing is selected).
+                if let Some(best) = best_enabled
+                    && !(row.kind == Kind::Command && names(query, &row.label))
+                {
                     row.score = row.score.min(best - 1);
                 }
             }
@@ -924,6 +932,18 @@ fn plain_words(text: &str) -> String {
 }
 
 /// The query is the whole of `label`, punctuation and case aside.
+/// The query is the whole of `label`, punctuation and case aside.
+/// The query is this label, give or take case, spaces and a trailing "...".
+fn spelled(query: &str, label: &str) -> bool {
+    let plain = |s: &str| {
+        s.trim()
+            .trim_end_matches('…')
+            .trim_end_matches("...")
+            .to_lowercase()
+    };
+    plain(query) == plain(label)
+}
+
 fn names(query: &str, label: &str) -> bool {
     let q = plain_words(query);
     !q.is_empty() && q == plain_words(label)

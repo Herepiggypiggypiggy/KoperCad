@@ -1039,3 +1039,30 @@ fn a_label_that_starts_with_the_typed_word_leads_with_a_selection() {
         }
     }
 }
+
+/// Product walk PW-C-005: with nothing selected, "delete" then Enter must not
+/// run another command (it deleted the page).
+#[test]
+fn a_greyed_command_typed_by_its_whole_name_leads() {
+    let library = Library::builtin().unwrap();
+    let keymap = Keymap::workflow();
+    let palette = Palette::default();
+    let sources = Sources {
+        project: None,
+        library: Some(&library),
+        keymap: &keymap,
+        context: context(),
+        lessons: &[],
+        macros: &[],
+        addons: &[],
+    };
+    for (typed, id) in [
+        ("Delete", "edit.delete"),
+        ("Cut", "edit.cut"),
+        ("Duplicate", "edit.duplicate"),
+        ("Copy", "edit.copy"),
+    ] {
+        let rows = palette.search(typed, &sources);
+        assert_eq!(position(&rows, id), Some(0), "{typed}");
+    }
+}
