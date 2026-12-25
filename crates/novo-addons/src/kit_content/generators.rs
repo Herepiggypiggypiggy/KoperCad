@@ -2011,6 +2011,43 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         ],
     },
     GeneratorSpec {
+        id: "generate.board_inspection",
+        makes: "The inspection report of the open board as one Excel workbook: measured insulation, loop impedance and residual current trip per way next to the values the program calculated; limits only where you enter them (no new project)",
+        opens_project: false,
+        into_site: false,
+        params: &[
+            ParamSpec {
+                name: "measured",
+                kind: ParamKind::Rows {
+                    columns: &[
+                        ("way", ColumnKind::Number),
+                        ("insulation_mohm", ColumnKind::Number),
+                        ("zs_ohm", ColumnKind::Number),
+                        ("rcd_trip_ma", ColumnKind::Number),
+                        ("rcd_trip_ms", ColumnKind::Number),
+                    ],
+                    max_rows: 60,
+                },
+            },
+            ParamSpec {
+                name: "insulation_min_mohm",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 1000.0,
+                    default: 0.0,
+                },
+            },
+            ParamSpec {
+                name: "rcd_max_ms",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 5000.0,
+                    default: 0.0,
+                },
+            },
+        ],
+    },
+    GeneratorSpec {
         id: "generate.board_documents",
         makes: "The documents of the open distribution board as one Excel workbook: circuit schedule, schedule per room, group devices and the user card for the board door (no new project)",
         opens_project: false,

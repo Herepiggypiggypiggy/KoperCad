@@ -335,6 +335,7 @@ impl NovoApp {
             "generate.plc_bus_check" => self.run_plc_bus_check(&get),
             "generate.mcc_lineup_documents" => self.run_mcc_lineup_documents(),
             "generate.board_documents" => self.run_board_documents(),
+            "generate.board_inspection" => self.run_board_inspection(&get),
             "generate.board_charging_points" => self.run_board_charging(&get),
             "generate.pump_station_documents" => self.run_pump_station_documents(),
             "generate.plant_project" => {

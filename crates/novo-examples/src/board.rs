@@ -20,6 +20,7 @@ pub mod addition;
 pub mod charging;
 pub mod check;
 mod draw;
+pub mod inspection;
 pub mod kept;
 mod rules;
 

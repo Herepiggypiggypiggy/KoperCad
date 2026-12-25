@@ -1,0 +1,49 @@
+format = 1
+
+[wizard]
+id = "inspection-report"
+title = "Inspection report"
+generator = "generate.board_inspection"
+submit = "Write the report"
+help = "Writes the inspection report of the open board as one Excel workbook: your measured values per way next to the loop impedance the program calculated. Insulation and residual current values are judged only against limits you enter."
+
+[[field]]
+id = "measured"
+label = "Measured values"
+kind = "table"
+param = "measured"
+min_rows = 1
+max_rows = 60
+section = "Measurements"
+help = "One row per way: the breaker number F, insulation in Mohm, loop impedance in ohm, residual current trip in mA and ms. Leave 0 for what you did not measure."
+columns = [
+  { id = "way", label = "Way F", kind = "number", integer = true, min = 1, max = 99, default = 1 },
+  { id = "insulation_mohm", label = "Insulation", kind = "number", unit = "Mohm", min = 0, max = 10000, default = 0 },
+  { id = "zs_ohm", label = "Loop impedance", kind = "number", unit = "ohm", min = 0, max = 100, default = 0 },
+  { id = "rcd_trip_ma", label = "Trip current", kind = "number", unit = "mA", min = 0, max = 1000, default = 0 },
+  { id = "rcd_trip_ms", label = "Trip time", kind = "number", unit = "ms", min = 0, max = 5000, default = 0 },
+]
+
+[[field]]
+id = "insulation_min"
+label = "Insulation limit (at least)"
+kind = "number"
+param = "insulation_min_mohm"
+unit = "Mohm"
+min = 0
+max = 1000
+default = 0
+section = "Limits"
+help = "From the standard you work to. 0: not judged."
+
+[[field]]
+id = "rcd_max"
+label = "Trip time limit (at most)"
+kind = "number"
+param = "rcd_max_ms"
+unit = "ms"
+min = 0
+max = 5000
+default = 0
+section = "Limits"
+help = "From the standard you work to. 0: not judged."
