@@ -286,6 +286,7 @@ pub fn export(project: &Project, id: &str) -> Exported {
                             Rotation::R180 => 180,
                             Rotation::R270 => 270,
                         },
+                        spare: s.properties.contains_key(novo_plc::card::SPARE),
                     });
                 }
                 role => {

@@ -453,6 +453,8 @@ struct Elem {
     down: bool,
     leaves_down: bool,
     pe: bool,
+    /// A PLC channel left unwired on purpose.
+    spare: bool,
 }
 
 struct Wire {
@@ -626,6 +628,7 @@ impl Draft {
             down: false,
             leaves_down: false,
             pe: false,
+            spare: false,
         }
     }
 
@@ -683,6 +686,21 @@ impl Draft {
         let id = e.id.clone();
         self.elements.push(e);
         id
+    }
+
+    /// A spare channel of a card: drawn but not wired, and not a fault.
+    fn spare_channel(
+        &mut self,
+        page: &str,
+        card: &str,
+        channel: &str,
+        symbol: &str,
+        at: (f64, f64),
+    ) {
+        self.channel(page, card, channel, symbol, at);
+        if let Some(e) = self.elements.last_mut() {
+            e.spare = true;
+        }
     }
 
     fn junction(&mut self, page: &str, at: (f64, f64)) -> String {
@@ -1907,6 +1925,9 @@ fn drawing_text(s: &Draft) -> String {
         }
         if let Some(v) = &e.channel {
             out.push(format!("channel = {}", q(v)));
+        }
+        if e.spare {
+            out.push("spare = true".to_owned());
         }
         if let Some(v) = &e.symbol {
             out.push(format!("symbol = {}", q(v)));

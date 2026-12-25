@@ -270,3 +270,68 @@ fn every_output_card_gets_its_own_protected_branch() {
     st.output_groups = false;
     assert_eq!(st.plan().unwrap().branches.len(), 3);
 }
+
+/// Card by card: a page per card, named by it, with its spare channels drawn as well.
+#[test]
+fn signal_pages_by_card_show_every_channel_of_the_card() {
+    let st = PlcStation {
+        groups: vec![
+            group("Switch", SignalKind::DiNo, 5, ""),
+            group("Lamp", SignalKind::DqLamp, 10, ""),
+        ],
+        di_per_card: 8,
+        dq_per_card: 8,
+        pages_by_card: true,
+        ..PlcStation::default()
+    };
+    let plan = st.plan().unwrap();
+    let spec = st.build_spec().unwrap();
+    let mut doc = Document::new(Project::new("cards"));
+    novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+    let channels = doc
+        .project()
+        .all::<novo_core::SymbolInstance>()
+        .filter(|s| {
+            matches!(
+                s.symbol.0.as_str(),
+                "iec/plc/digital_input" | "iec/plc/digital_output"
+            )
+        })
+        .count();
+    let all: usize = plan.cards.iter().map(|c| c.signals + c.spares).sum();
+    assert_eq!(channels, all, "{:?}", plan.cards);
+    let titles: Vec<String> = doc
+        .project()
+        .all::<novo_core::Page>()
+        .map(|p| p.title.clone())
+        .collect();
+    assert!(
+        titles.iter().filter(|t| t.contains(" on ")).count() >= plan.cards.len(),
+        "{titles:?}"
+    );
+}
+
+/// The spare channels a card page shows are left open on purpose: the checks stay quiet.
+#[test]
+fn a_drawn_spare_channel_is_not_an_open_end() {
+    let st = PlcStation {
+        groups: vec![group("Lamp", SignalKind::DqLamp, 3, "")],
+        dq_per_card: 8,
+        pages_by_card: true,
+        ..PlcStation::default()
+    };
+    let spec = st.build_spec().unwrap();
+    let mut doc = Document::new(Project::new("spares"));
+    novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+    let project = doc.project();
+    let spares = project
+        .all::<novo_core::SymbolInstance>()
+        .filter(|s| s.properties.contains_key("plc.spare"))
+        .count();
+    assert_eq!(spares, 5);
+    let open: Vec<_> = novo_checks::check(project)
+        .into_iter()
+        .filter(|p| p.kind == novo_checks::ProblemKind::UnconnectedPin)
+        .collect();
+    assert!(open.is_empty(), "{open:?}");
+}

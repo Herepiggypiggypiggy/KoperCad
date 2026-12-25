@@ -404,16 +404,27 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
                     symbol,
                     at,
                     rotation,
+                    spare,
                     ..
-                } => Ref::Symbol(crate::gallery::plc::place_card_channel(
-                    kit.tx,
-                    pages[page.name.as_str()],
-                    cards[card.as_str()],
-                    channel,
-                    symbol,
-                    (at[0], at[1]),
-                    *rotation,
-                )?),
+                } => {
+                    let placed = crate::gallery::plc::place_card_channel(
+                        kit.tx,
+                        pages[page.name.as_str()],
+                        cards[card.as_str()],
+                        channel,
+                        symbol,
+                        (at[0], at[1]),
+                        *rotation,
+                    )?;
+                    if *spare {
+                        kit.tx.set_property(
+                            placed,
+                            novo_plc::card::SPARE,
+                            Some(novo_core::Value::Bool(true)),
+                        )?;
+                    }
+                    Ref::Symbol(placed)
+                }
             };
             if !e.id().is_empty() {
                 refs.insert(e.id(), r);

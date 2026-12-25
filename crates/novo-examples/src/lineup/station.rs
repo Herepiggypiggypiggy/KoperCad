@@ -163,6 +163,9 @@ pub struct PlcStation {
     /// Give every output card its own protected 24 V branch, so one tripped breaker or one
     /// faulty load takes only that card's outputs down.
     pub output_groups: bool,
+    /// Draw the signal pages card by card, with each card's spare channels on its page, instead
+    /// of by signal type.
+    pub pages_by_card: bool,
 }
 
 /// A station with the usual choices: 16 digital channels, 4 analog inputs, 2 analog outputs per
@@ -185,6 +188,7 @@ impl Default for PlcStation {
             remote_cable_m: 20.0,
             family: None,
             output_groups: false,
+            pages_by_card: false,
         }
     }
 }
@@ -833,7 +837,12 @@ impl PlcStation {
         s.device(s.tag("A1"), "PLC CPU".into(), cpu);
 
         let mut counters = Counters::default();
-        draw_signals(&mut s, &signals, 0, &plan.cards, &card_tags, &mut counters);
+        let pages = if self.pages_by_card {
+            draw_cards
+        } else {
+            draw_signals
+        };
+        pages(&mut s, &signals, 0, &plan.cards, &card_tags, &mut counters);
 
         let main_location = s.cur.clone();
         for (i, r) in plan.remotes.iter().enumerate() {
@@ -846,7 +855,7 @@ impl PlcStation {
             branches_page(&mut s, &r.branches, k);
             let card_tags = add_cards(&mut s, &r.cards, &r.name);
             card_supplies(&mut s, &r.cards, &card_tags, &r.branches, k);
-            draw_signals(&mut s, &signals, k, &r.cards, &card_tags, &mut counters);
+            pages(&mut s, &signals, k, &r.cards, &card_tags, &mut counters);
         }
         s.cur = main_location;
         if !plan.remotes.is_empty() {
@@ -1499,6 +1508,57 @@ fn card_supplies(
 }
 
 /// The channel pages of one cabinet.
+/// The signal pages card by card: every channel of the card in order, spare ones as open
+/// channel symbols, so a card can be read and wired from its own page.
+fn draw_cards(
+    s: &mut Draft,
+    signals: &[Signal],
+    node: usize,
+    cards: &[PlannedStationCard],
+    card_tags: &[String],
+    counters: &mut Counters,
+) {
+    if !signals.iter().any(|g| g.node == node) {
+        return;
+    }
+    let x1 = s.strip(1);
+    let mut index_in = [0usize; 4];
+    for (c, card) in cards.iter().enumerate() {
+        let f = family_of(&card.layout).0;
+        let slot = Family::ALL.iter().position(|a| *a == f).unwrap_or(0);
+        let index = index_in[slot];
+        index_in[slot] += 1;
+        let mine: Vec<&Signal> = signals
+            .iter()
+            .filter(|g| g.node == node && g.kind.family() == f && g.card == index)
+            .collect();
+        let tag = &card_tags[c];
+        let channels: Vec<usize> = (0..card.signals + card.spares).collect();
+        for (pi, chunk) in channels.chunks(f.per_page()).enumerate() {
+            let title = format!("{} on {tag}", f.title());
+            let page = if pi == 0 {
+                s.page(&title)
+            } else {
+                s.page(&format!("{title}, page {}", pi + 1))
+            };
+            for (j, &k) in chunk.iter().enumerate() {
+                if let Some(sig) = mine.get(k) {
+                    draw_signal(s, &page, &x1, tag, f, j, sig, pots(node)[1], counters);
+                } else {
+                    let (x, y, symbol) = match f {
+                        Family::Di => (40.0 + 36.0 * j as f64, 132.0, "iec/plc/digital_input"),
+                        Family::Dq => (40.0 + 36.0 * j as f64, 40.0, "iec/plc/digital_output"),
+                        Family::Ai => (84.0 + 80.0 * j as f64, 124.0, "iec/plc/analog_input"),
+                        Family::Ao => (40.0 + 36.0 * j as f64, 40.0, "iec/plc/analog_output"),
+                    };
+                    let name = format!("{} {k}", f.code());
+                    s.spare_channel(&page, tag, &name, symbol, (x, y));
+                }
+            }
+        }
+    }
+}
+
 fn draw_signals(
     s: &mut Draft,
     signals: &[Signal],

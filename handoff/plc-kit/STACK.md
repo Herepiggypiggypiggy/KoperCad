@@ -6,4 +6,5 @@
 4. PR 3662: commissioning I/O check sheet (draft)
 5. PR 3678: Omron, Rockwell, Mitsubishi station families (draft; needs PR 3418)
 6. PR 3715: address rules (draft)
-7. branch claude/project-thread-cuunt0-plc-supply: a 24 V branch per output card (draft)
+7. PR 3727: a 24 V branch per output card (draft)
+8. branch claude/project-thread-cuunt0-plc-pages: signal pages card by card (draft)
