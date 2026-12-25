@@ -198,3 +198,15 @@ uv_lamp := state > 0;
 fault := uv_fault OR wash_fault OR pump_fault OR (state = 2 AND NOT tank_ok);
 END_PROGRAM
 '''
+"process.filter" = '''flow_m3h = 20.0
+area_m2 = 2.0
+bed_m = 1.0
+grain_mm = 0.9
+dirty_kpa = 50.0
+capacity_kg_m2 = 2.0
+backwash_m3h = 80.0
+dosing_lph = [4.0, 4.0]
+solution_g_l = [10.0, 10.0]
+tank_l = 192.0
+uv = true
+'''
