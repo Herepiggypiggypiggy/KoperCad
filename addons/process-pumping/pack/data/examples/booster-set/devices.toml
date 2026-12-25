@@ -238,6 +238,8 @@ catalog = ["Generic", "GEN-PSU-24V20A"]
 tag = "=PS+CAB-Q11"
 description = "Pump 1 motor protection"
 catalog = ["Siemens", "3RV2011-1JA10"]
+[device.props]
+setting_a = 8.4
 
 [[device]]
 tag = "=PS+CAB-K11"
@@ -255,6 +257,8 @@ catalog = ["Generic", "GEN-MOT-4K0"]
 tag = "=PS+CAB-Q12"
 description = "Pump 2 motor protection"
 catalog = ["Siemens", "3RV2011-1JA10"]
+[device.props]
+setting_a = 8.4
 
 [[device]]
 tag = "=PS+CAB-K12"
@@ -272,6 +276,8 @@ catalog = ["Generic", "GEN-MOT-4K0"]
 tag = "=PS+CAB-Q13"
 description = "Pump 3 motor protection"
 catalog = ["Siemens", "3RV2011-1JA10"]
+[device.props]
+setting_a = 8.4
 
 [[device]]
 tag = "=PS+CAB-K13"

@@ -419,6 +419,8 @@ catalog = ["Generic", "GEN-PSU-24V20A"]
 tag = "=WT+CAB-Q11"
 description = "Backwash pump motor protection"
 article = "MPCB-16A"
+[device.props]
+setting_a = 11.4
 
 [[device]]
 tag = "=WT+CAB-K11"
@@ -436,6 +438,8 @@ article = "MOTOR-5.5KW-4P-IE3"
 tag = "=WT+CAB-Q12"
 description = "Dosing pump 1 motor protection"
 article = "MPCB-1.6A"
+[device.props]
+setting_a = 1.0
 
 [[device]]
 tag = "=WT+CAB-K12"
@@ -453,6 +457,8 @@ article = "MOTOR-0.37KW-4P-IE3"
 tag = "=WT+CAB-Q13"
 description = "Dosing pump 2 motor protection"
 article = "MPCB-1.6A"
+[device.props]
+setting_a = 1.0
 
 [[device]]
 tag = "=WT+CAB-K13"

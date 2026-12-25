@@ -514,6 +514,9 @@ struct Draft {
     cur: String,
     n: usize,
     potentials: Vec<(String, String)>,
+    /// Voltage between the phases, for the potentials to state it, with the settings of the motor
+    /// breakers: what the live view needs to compute currents. The other lineups do without.
+    mains_v: Option<f64>,
     /// Page name, title, the enclosure it is filed under.
     pages: Vec<(String, String, String)>,
     cards: Vec<Card>,
@@ -548,6 +551,7 @@ impl Draft {
             .iter()
             .map(|(a, b)| ((*a).to_owned(), (*b).to_owned()))
             .collect(),
+            mains_v: None,
             pages: Vec::new(),
             cards: Vec::new(),
             strips: Vec::new(),
@@ -581,6 +585,32 @@ impl Draft {
     fn potential(&mut self, name: &str, kind: &str) {
         if self.potentials.iter().all(|(n, _)| n != name) {
             self.potentials.push((name.to_owned(), kind.to_owned()));
+        }
+    }
+
+    /// Gives every motor breaker its setting, which is the current of its motor: without one the
+    /// live view takes the highest of the range and a jammed motor stands too long.
+    fn set_breakers(&mut self) {
+        let currents: Vec<(String, f64)> = self
+            .devices
+            .iter()
+            .filter_map(|motor| {
+                let (_, n) = motor.tag.rsplit_once("+FLD-M")?;
+                let amps = match &motor.part {
+                    Part::Article(id) => sizing::current_of_motor(id)?,
+                    Part::Catalog(row) => ["m_22", "m_4"]
+                        .into_iter()
+                        .zip([2.2, 4.0])
+                        .find(|(key, _)| parts(key).as_ref() == Some(row))
+                        .and_then(|(_, kw)| sizing::full_load_a(kw))?,
+                };
+                Some((format!("-Q{n}"), amps))
+            })
+            .collect();
+        for breaker in &mut self.devices {
+            if let Some((_, amps)) = currents.iter().find(|(tag, _)| breaker.tag.ends_with(tag)) {
+                breaker.num_props.push(("setting_a", *amps));
+            }
         }
     }
 
@@ -1504,6 +1534,9 @@ impl Lineup {
         ));
 
         draw(&mut s)?;
+        if s.mains_v.is_some() {
+            s.set_breakers();
+        }
 
         Ok(SpecTexts {
             example: self.example_text(&s, cabinet_loc),
@@ -1751,8 +1784,11 @@ fn example_text(s: &Draft, h: &ExampleHead<'_>) -> String {
                 "[[potential]]".into(),
                 format!("name = {}", q(name)),
                 format!("kind = {}", q(kind)),
-                String::new(),
             ]);
+            if let Some(volts) = s.mains_v.filter(|_| kind == "line") {
+                out.push(format!("voltage = {}", num(volts)));
+            }
+            out.push(String::new());
         }
         for (name, title, structure) in &s.pages {
             out.extend([

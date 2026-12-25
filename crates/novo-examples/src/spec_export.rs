@@ -86,6 +86,7 @@ pub fn export(project: &Project, id: &str) -> Exported {
         potentials.push(PotentialSpec {
             name: p.name.clone(),
             kind,
+            voltage: p.voltage,
         });
     }
     let pages: Vec<PageSpec> = project
