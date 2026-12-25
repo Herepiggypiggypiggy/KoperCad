@@ -264,18 +264,18 @@ id = "live-on"
 title = "Turn on the live view"
 title_nl = "Zet de live-weergave aan"
 text = """
-Live potentials colours every wire by what it carries right now. Everything starts switched off: contacts are open and the PLC outputs are off. A card at the top left of the drawing says so.
+Live potentials colours every wire by what it carries right now. Everything starts switched off: contacts are open and the PLC outputs are off. A card on the right says so.
 """
 text_nl = """
-Live potentials kleurt elke draad naar wat hij nu voert. Alles begint uitgeschakeld: contacten zijn open en de PLC-uitgangen staan uit. Linksboven op de tekening zegt een kaart dat.
+Live potentials kleurt elke draad naar wat hij nu voert. Alles begint uitgeschakeld: contacten zijn open en de PLC-uitgangen staan uit. Een kaart rechts zegt dat.
 """
 how = [
   "Move the pointer over the drawing",
-  "Press {key:sim.live}; a card Live potentials appears at the top left",
+  "Press {key:sim.live}; a card Live potentials appears on the right",
 ]
 how_nl = [
   "Beweeg de aanwijzer over de tekening",
-  "Druk op {key:sim.live}; linksboven verschijnt de kaart Live potentials",
+  "Druk op {key:sim.live}; rechts verschijnt de kaart Live potentials",
 ]
 demo = [
   { press = "sim.live" },
