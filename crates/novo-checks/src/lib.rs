@@ -148,6 +148,7 @@ mod pin_names;
 pub mod plan;
 pub mod plant;
 pub mod potential_look;
+pub mod power_quality;
 mod source_interlock;
 mod starter_coordination;
 mod transformer_regulation;

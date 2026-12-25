@@ -475,6 +475,7 @@
     "calc.tab.circuits",
     "calc.tab.energy",
     "calc.tab.mechanical",
+    "calc.tab.power_quality",
     "calc.tab.sccr",
     "calc.tab.starters",
     "cmd.addons.manage",

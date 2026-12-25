@@ -65,6 +65,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `calc.tab.circuits`: {ui:calc.tab.circuits} shows **Circuits tab**
 - `calc.tab.energy`: {ui:calc.tab.energy} shows **Energy tab**
 - `calc.tab.mechanical`: {ui:calc.tab.mechanical} shows **Mechanical tab**
+- `calc.tab.power_quality`: {ui:calc.tab.power_quality} shows **Power quality tab**
 - `calc.tab.sccr`: {ui:calc.tab.sccr} shows **Panel SCCR tab**
 - `calc.tab.starters`: {ui:calc.tab.starters} shows **Motor starters tab**
 - `cogs.add_examples`: {ui:cogs.add_examples} shows **Add examples**

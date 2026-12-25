@@ -27,6 +27,7 @@ pub(in crate::app) mod assembly_heat;
 pub(in crate::app) mod busbar;
 pub(in crate::app) mod energy;
 pub(in crate::app) mod mechanical;
+pub(in crate::app) mod power_quality;
 
 #[cfg(test)]
 mod window_tests;
@@ -48,6 +49,7 @@ pub(super) struct CalcWindow {
     busbar_cache: Option<(busbar::BusbarForm, busbar::BusbarReport)>,
     assembly: assembly_heat::AssemblyForm,
     energy: energy::EnergyForm,
+    power_quality: power_quality::PowerQualityForm,
     /// The licensed cable tables loaded into this window (none: built-in
     /// planning values), and why the last file was refused.
     tables: Option<TableSet>,
@@ -86,7 +88,7 @@ impl CalcWindow {
     }
 }
 
-const TABS: [&str; 8] = [
+const TABS: [&str; 9] = [
     "Circuits",
     "Motor starters",
     "Panel SCCR",
@@ -95,6 +97,7 @@ const TABS: [&str; 8] = [
     "Busbar heat",
     "Assembly heat",
     "Energy",
+    "Power quality",
 ];
 
 /// The warning every calculation view carries.
@@ -351,6 +354,7 @@ impl NovoApp {
                             energy_edits =
                                 energy::tab(ui, project, &mut win.energy, &mut copy);
                         }
+                        8 => power_quality::tab(ui, &mut win.power_quality, &mut copy),
                         _ => busbar::tab(
                             ui,
                             &mut win.busbar,
@@ -371,6 +375,7 @@ impl NovoApp {
                 ("calc.tab.busbar_heat", "Busbar heat tab"),
                 ("calc.tab.assembly_heat", "Assembly heat tab"),
                 ("calc.tab.energy", "Energy tab"),
+                ("calc.tab.power_quality", "Power quality tab"),
             ])
             .enumerate()
         {
