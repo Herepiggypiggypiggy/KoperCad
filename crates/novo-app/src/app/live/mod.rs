@@ -2842,7 +2842,7 @@ impl NovoApp {
                     ui.colored_label(crate::theme::ui_palette().success, "running");
                 }
             });
-            ramps.ui(ui, project, &snap.soft, &snap.drives, ui.input(|i| i.time));
+            ramps.ui(ui, project, &snap.soft, &snap.drives, pace.now());
             supply_card::ui(ui, project, &snap.psu);
             if why_mode && answer.is_none() {
                 ui.weak("Click a wire or a device");

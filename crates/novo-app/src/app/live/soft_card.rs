@@ -8,7 +8,7 @@ use novo_sim::softstart::{SoftStart, rated_hz};
 
 use super::symbol_name;
 
-/// When mains reached each soft starter, on the frame clock.
+/// When mains reached each soft starter, on the bench clock.
 #[derive(Debug, Default)]
 pub(super) struct Ramps {
     since: BTreeMap<SymbolId, f64>,
@@ -19,7 +19,7 @@ impl Ramps {
         self.since.clear();
     }
 
-    /// One line per powered soft starter and drive; `now` is the frame clock in seconds.
+    /// One line per powered soft starter and drive; `now` is the bench clock in seconds.
     pub(super) fn ui(
         &mut self,
         ui: &mut egui::Ui,
@@ -40,8 +40,8 @@ impl Ramps {
                     "An estimate: a straight frequency ramp with the voltage following it (V/f). Set the ramp time in the Inspector.",
                 );
             if elapsed < ramp {
-                ui.ctx()
-                    .request_repaint_after(std::time::Duration::from_millis(100));
+                // Every frame, so the bench clock gets real frame times.
+                ui.ctx().request_repaint();
             }
         }
         for &symbol in powered {
@@ -52,8 +52,8 @@ impl Ramps {
                     "An estimate: a straight voltage ramp. Set the ramp time and start voltage in the Inspector.",
                 );
             if elapsed < settings.ramp_s {
-                ui.ctx()
-                    .request_repaint_after(std::time::Duration::from_millis(100));
+                // Every frame, so the bench clock gets real frame times.
+                ui.ctx().request_repaint();
             }
         }
     }

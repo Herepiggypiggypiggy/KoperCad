@@ -54,6 +54,8 @@ pub(in crate::app) struct Pace {
     step: bool,
     /// Bench seconds the last frame moved.
     last: f64,
+    /// Bench seconds since the live view came on.
+    clock: f64,
 }
 
 impl Pace {
@@ -72,12 +74,18 @@ impl Pace {
         } else {
             raw * self.rate.factor()
         };
+        self.clock += self.last;
         self.last
     }
 
     /// Bench seconds this frame moved.
     pub(in crate::app) fn frame_dt(&self) -> f64 {
         self.last
+    }
+
+    /// Bench seconds since the live view came on: what a ramp counts from.
+    pub(super) fn now(&self) -> f64 {
+        self.clock
     }
 
     /// The time controls belong on the Live card: something counts seconds, or time is not real.
@@ -125,6 +133,7 @@ mod tests {
         pace.step = true;
         assert_eq!(pace.apply(0.02), STEP_S);
         assert_eq!(pace.apply(0.02), 0.0);
+        assert_eq!(pace.now(), STEP_S);
     }
 
     #[test]
