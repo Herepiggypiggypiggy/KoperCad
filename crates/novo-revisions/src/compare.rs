@@ -21,7 +21,7 @@ pub enum Side {
 /// Why two states could not be compared.
 #[derive(Debug, thiserror::Error)]
 pub enum CompareError {
-    #[error("no revision {0:?} in this project")]
+    #[error("that revision is not in this project")]
     UnknownRevision(RevisionId),
     /// The revision is issued but its snapshot is not in the file.
     #[error("revision {index} has no kept copy to compare with")]

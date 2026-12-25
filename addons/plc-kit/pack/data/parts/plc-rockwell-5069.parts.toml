@@ -12,8 +12,9 @@ letter_codes = ["A"]
 keywords = ["plc", "rockwell", "allen-bradley", "di"]
 dimensions = { width_mm = 22.0, height_mm = 144.57, depth_mm = 105.42 }
 data = { plc_role = "di", plc_family = "rockwell-compact-5000", power_loss_w = 3.5, "plc.channels" = "DI16", supply_voltage_v = 24.0, supply_current_a = 0.075, bus_protocol = "ethernet-ip" }
-sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", bus_protocol = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values from Rockwell Automation publication 5069-TD001, compared by a second reader with Rockwell's own document: https://literature.rockwellautomation.com/idc/groups/literature/documents/td/5069-td001_-en-p.pdf Size (width, height, depth) is taken from the same source and has had no independent check." }
+sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "estimated", "plc.channels" = "estimated", supply_voltage_v = "estimated", supply_current_a = "estimated", bus_protocol = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values from Rockwell Automation publication 5069-TD001, read from Rockwell's document: https://literature.rockwellautomation.com/idc/groups/literature/documents/td/5069-td001_-en-p.pdf Size (width, height, depth) is taken from the same source and has had no independent check. Not confirmed. The cited site refuses automated access and these values should not have been read from it that way: they are marked estimated until a person checks them." }
 
 [[part]]
 manufacturer = "Rockwell Automation"
@@ -24,8 +25,9 @@ letter_codes = ["A"]
 keywords = ["plc", "rockwell", "allen-bradley", "di"]
 dimensions = { width_mm = 22.0, height_mm = 144.57, depth_mm = 105.42 }
 data = { plc_role = "di", plc_family = "rockwell-compact-5000", power_loss_w = 3.9, "plc.channels" = "DI16", supply_voltage_v = 24.0, supply_current_a = 0.075, bus_protocol = "ethernet-ip" }
-sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", bus_protocol = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values from Rockwell Automation publication 5069-TD001, compared by a second reader with Rockwell's own document: https://literature.rockwellautomation.com/idc/groups/literature/documents/td/5069-td001_-en-p.pdf Size (width, height, depth) is taken from the same source and has had no independent check." }
+sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "estimated", "plc.channels" = "estimated", supply_voltage_v = "estimated", supply_current_a = "estimated", bus_protocol = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values from Rockwell Automation publication 5069-TD001, read from Rockwell's document: https://literature.rockwellautomation.com/idc/groups/literature/documents/td/5069-td001_-en-p.pdf Size (width, height, depth) is taken from the same source and has had no independent check. Not confirmed. The cited site refuses automated access and these values should not have been read from it that way: they are marked estimated until a person checks them." }
 
 [[part]]
 manufacturer = "Rockwell Automation"
@@ -62,8 +64,9 @@ letter_codes = ["A"]
 keywords = ["plc", "rockwell", "allen-bradley", "di"]
 dimensions = { width_mm = 22.0, height_mm = 144.57, depth_mm = 105.42 }
 data = { plc_role = "di", plc_family = "rockwell-compact-5000", power_loss_w = 2.4, "plc.channels" = "DI6", supply_voltage_v = 24.0, supply_current_a = 0.075, bus_protocol = "ethernet-ip" }
-sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", bus_protocol = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values from Rockwell Automation publication 5069-TD001, compared by a second reader with Rockwell's own document: https://literature.rockwellautomation.com/idc/groups/literature/documents/td/5069-td001_-en-p.pdf Size (width, height, depth) is taken from the same source and has had no independent check." }
+sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "estimated", "plc.channels" = "estimated", supply_voltage_v = "estimated", supply_current_a = "estimated", bus_protocol = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values from Rockwell Automation publication 5069-TD001, read from Rockwell's document: https://literature.rockwellautomation.com/idc/groups/literature/documents/td/5069-td001_-en-p.pdf Size (width, height, depth) is taken from the same source and has had no independent check. Not confirmed. The cited site refuses automated access and these values should not have been read from it that way: they are marked estimated until a person checks them." }
 
 [[part]]
 manufacturer = "Rockwell Automation"
@@ -74,8 +77,9 @@ letter_codes = ["A"]
 keywords = ["plc", "rockwell", "allen-bradley", "dq"]
 dimensions = { width_mm = 22.0, height_mm = 144.57, depth_mm = 105.42 }
 data = { plc_role = "dq", plc_family = "rockwell-compact-5000", power_loss_w = 3.2, "plc.channels" = "DQ8", supply_voltage_v = 24.0, supply_current_a = 0.075, bus_protocol = "ethernet-ip", channel_current_a = 2.0 }
-sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", bus_protocol = "maker_datasheet", channel_current_a = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values from Rockwell Automation publication 5069-TD001, compared by a second reader with Rockwell's own document: https://literature.rockwellautomation.com/idc/groups/literature/documents/td/5069-td001_-en-p.pdf Size (width, height, depth) is taken from the same source and has had no independent check." }
+sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "estimated", "plc.channels" = "estimated", supply_voltage_v = "estimated", supply_current_a = "estimated", bus_protocol = "estimated", channel_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values from Rockwell Automation publication 5069-TD001, read from Rockwell's document: https://literature.rockwellautomation.com/idc/groups/literature/documents/td/5069-td001_-en-p.pdf Size (width, height, depth) is taken from the same source and has had no independent check. Not confirmed. The cited site refuses automated access and these values should not have been read from it that way: they are marked estimated until a person checks them." }
 
 [[part]]
 manufacturer = "Rockwell Automation"
@@ -86,8 +90,9 @@ letter_codes = ["A"]
 keywords = ["plc", "rockwell", "allen-bradley", "dq"]
 dimensions = { width_mm = 22.0, height_mm = 144.57, depth_mm = 105.42 }
 data = { plc_role = "dq", plc_family = "rockwell-compact-5000", power_loss_w = 3.25, "plc.channels" = "DQ16", supply_voltage_v = 24.0, supply_current_a = 0.075, bus_protocol = "ethernet-ip", channel_current_a = 0.5 }
-sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", bus_protocol = "maker_datasheet", channel_current_a = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values from Rockwell Automation publication 5069-TD001, compared by a second reader with Rockwell's own document: https://literature.rockwellautomation.com/idc/groups/literature/documents/td/5069-td001_-en-p.pdf Size (width, height, depth) is taken from the same source and has had no independent check." }
+sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "estimated", "plc.channels" = "estimated", supply_voltage_v = "estimated", supply_current_a = "estimated", bus_protocol = "estimated", channel_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values from Rockwell Automation publication 5069-TD001, read from Rockwell's document: https://literature.rockwellautomation.com/idc/groups/literature/documents/td/5069-td001_-en-p.pdf Size (width, height, depth) is taken from the same source and has had no independent check. Not confirmed. The cited site refuses automated access and these values should not have been read from it that way: they are marked estimated until a person checks them." }
 
 [[part]]
 manufacturer = "Rockwell Automation"
@@ -124,8 +129,9 @@ letter_codes = ["A"]
 keywords = ["plc", "rockwell", "allen-bradley", "dq"]
 dimensions = { width_mm = 36.0, height_mm = 144.57, depth_mm = 105.42 }
 data = { plc_role = "dq", plc_family = "rockwell-compact-5000", power_loss_w = 3.0, "plc.channels" = "RO16", supply_voltage_v = 24.0, supply_current_a = 0.225, bus_protocol = "ethernet-ip", channel_current_a = 2.0 }
-sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", bus_protocol = "maker_datasheet", channel_current_a = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values from Rockwell Automation publication 5069-TD001, compared by a second reader with Rockwell's own document: https://literature.rockwellautomation.com/idc/groups/literature/documents/td/5069-td001_-en-p.pdf Size (width, height, depth) is taken from the same source and has had no independent check. Module supply is the series C figure; series A and B draw 0.075 A there and 0.15 A on the field supply." }
+sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "estimated", "plc.channels" = "estimated", supply_voltage_v = "estimated", supply_current_a = "estimated", bus_protocol = "estimated", channel_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values from Rockwell Automation publication 5069-TD001, read from Rockwell's document: https://literature.rockwellautomation.com/idc/groups/literature/documents/td/5069-td001_-en-p.pdf Size (width, height, depth) is taken from the same source and has had no independent check. Module supply is the series C figure; series A and B draw 0.075 A there and 0.15 A on the field supply. Not confirmed. The cited site refuses automated access and these values should not have been read from it that way: they are marked estimated until a person checks them." }
 
 [[part]]
 manufacturer = "Rockwell Automation"
