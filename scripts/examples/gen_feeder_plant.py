@@ -97,7 +97,7 @@ def main(preset, out):
               {"max_ambient_c": 60.0, "poles": 3.0, "rated_current_a": 40.0})
     s.article("SD-3P-63A", "Switch-disconnector 3 pole, 63 A, lockable handle", (54, 90, 70), 9.0,
               {"max_ambient_c": 60.0, "poles": 3.0, "rated_current_a": 63.0})
-    s.article("MCB-2P-C6", "Miniature circuit breaker 2 pole, C 6 A, 6 kA", (36, 90, 70), 3.0,
+    s.article("MCB-2P-C6", "Miniature circuit breaker 2 pole, C 6 A, 10 kA", (36, 90, 70), 3.0,
               {"max_ambient_c": 60.0, "poles": 2.0, "rated_current_a": 6.0})
     s.article("SD-3P-125A", "Switch-disconnector 3 pole, 125 A, lockable handle", (90, 150, 100), 25.0,
               {"max_ambient_c": 60.0, "poles": 3.0, "rated_current_a": 125.0})
@@ -170,7 +170,7 @@ def main_sections(preset, out):
     s = Spec(preset, p["name"], p["description"], p["plant"], cabinet="+CAB1", ik_ka=p["ik_ka"])
     s.article("SD-3P-400A", "Switch-disconnector 3 pole, 400 A, lockable handle", (180, 260, 140), 60.0,
               {"max_ambient_c": 60.0, "poles": 3.0, "rated_current_a": 400.0})
-    s.article("MCB-2P-C6", "Miniature circuit breaker 2 pole, C 6 A, 6 kA", (36, 90, 70), 3.0,
+    s.article("MCB-2P-C6", "Miniature circuit breaker 2 pole, C 6 A, 10 kA", (36, 90, 70), 3.0,
               {"max_ambient_c": 60.0, "poles": 2.0, "rated_current_a": 6.0})
     s.article("CABLE-5G120", "Power cable 5G120 mm\u00b2", (0, 0, 0), 0.0)
     F.planning_articles(s)

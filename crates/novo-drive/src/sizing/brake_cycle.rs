@@ -109,8 +109,8 @@ pub fn check_brake_cycle(i: &BrakeCycleInputs) -> Result<BrakeCycleCheck, InputE
     let energy_per_stop_j = kinetic + rotating + potential;
     let power_average_w = energy_per_stop_j * i.stops_per_hour / 3600.0;
     let rise_per_stop_k = (i.brake_mass_kg > 0.0)
-        .then(|| energy_per_stop_j / (i.brake_mass_kg * STEEL_SPECIFIC_HEAT));
-    let load_of_rating = (i.rating_w > 0.0).then(|| power_average_w / i.rating_w);
+        .then_some(energy_per_stop_j / (i.brake_mass_kg * STEEL_SPECIFIC_HEAT));
+    let load_of_rating = (i.rating_w > 0.0).then_some(power_average_w / i.rating_w);
     Ok(BrakeCycleCheck {
         energy_per_stop_j,
         power_average_w,
