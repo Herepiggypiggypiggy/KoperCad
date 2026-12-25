@@ -137,6 +137,7 @@ CommandInfo { id: "edit.paste", label: "Paste", group: "Edit", keywords: ["smart
 CommandInfo { id: "edit.paste_keep_tags", label: "Paste, keep the original tags", group: "Edit", keywords: [], verbs: [], arguments: [], needs: Clipboard }
 CommandInfo { id: "edit.paste_in_place", label: "Paste in place", group: "Edit", keywords: ["same position"], verbs: [], arguments: [], needs: Clipboard }
 CommandInfo { id: "edit.snap_to_grid", label: "Snap to grid", group: "Edit", keywords: ["align", "off grid", "repair", "straighten", "dog leg", "misaligned"], verbs: [], arguments: [], needs: Page }
+CommandInfo { id: "edit.location_frame", label: "Location frames...", group: "Edit", keywords: ["location box", "structure box", "change location", "dashed frame", "field devices"], verbs: ["location frame"], arguments: [], needs: Page }
 CommandInfo { id: "edit.select_like", label: "Select the same...", group: "Edit", keywords: ["select similar", "all like this", "whole circuit", "same symbol", "same part"], verbs: ["select the same", "select same", "select similar"], arguments: ["symbol", "part", "device", "circuit", "wire", "text"], needs: Selection }
 CommandInfo { id: "edit.arrange", label: "Line up selection", group: "Edit", keywords: ["align", "arrange", "distribute", "spread", "even spacing"], verbs: ["line up", "align"], arguments: ["column", "row", "across", "down"], needs: Selection }
 CommandInfo { id: "edit.swap_symbol", label: "Swap symbol...", group: "Edit", keywords: ["replace symbol", "change symbol", "other symbol", "exchange"], verbs: ["swap"], arguments: [], needs: Selection }
@@ -678,6 +679,7 @@ Aliases { command: "edit.delete", verbs: [], words: ["verwijderen", "wissen"] }
 Aliases { command: "edit.rename", verbs: [], words: ["hernoemen", "tag wijzigen"] }
 Aliases { command: "edit.copy_picture", verbs: ["kopieer als afbeelding"], words: ["pagina als plaatje", "schermafdruk"] }
 Aliases { command: "edit.swap_symbol", verbs: ["symbool wisselen"], words: ["ander symbool", "symbool vervangen"] }
+Aliases { command: "edit.location_frame", verbs: ["locatiekader"], words: ["inbouwplaats", "locatie wijzigen", "kader"] }
 Aliases { command: "edit.select_like", verbs: ["selecteer hetzelfde"], words: ["zelfde symbool", "hele schakeling", "gelijke selecteren"] }
 Aliases { command: "edit.arrange", verbs: ["uitlijnen"], words: ["verdelen", "op een lijn", "gelijke afstand"] }
 Aliases { command: "edit.find_replace", verbs: ["zoeken en vervangen"], words: ["vervangen", "tekst zoeken"] }

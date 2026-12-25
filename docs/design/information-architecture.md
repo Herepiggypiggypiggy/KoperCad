@@ -8,7 +8,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | rail | 90 |
 | centre | 119 |
 | drawer toolbar | 19 |
-| panel | 30 |
+| panel | 31 |
 | palette only | 23 |
 
 | Command | Palette name | Home | Shortcut |
@@ -71,6 +71,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `edit.duplicate` | Duplicate | Edit | Ctrl+D |
 | `edit.escape` | Cancel | Keys | Esc |
 | `edit.find_replace` | Find and replace... | Edit | Ctrl+F |
+| `edit.location_frame` | Location frames... | Symbol right-click menu |  |
 | `edit.numbering_centre` | Numbering... | Edit |  |
 | `edit.parts_centre` | Part tools... | Edit |  |
 | `edit.paste` | Paste | Edit | Ctrl+V |

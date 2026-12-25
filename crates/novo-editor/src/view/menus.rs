@@ -417,6 +417,15 @@ impl SchematicView {
                     ) {
                         chosen = Some(MenuChoice::Command("edit.select_like"));
                     }
+                    if menu.symbols > 0
+                        && kit_row(
+                            ui,
+                            "Location frame…",
+                            Some("A dashed frame that says where these devices are, such as +FLD"),
+                        )
+                    {
+                        chosen = Some(MenuChoice::Command("edit.location_frame"));
+                    }
                     ui.separator();
                     for (label, id) in [
                         ("Cut", "edit.cut"),

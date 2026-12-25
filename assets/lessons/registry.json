@@ -60,6 +60,7 @@
     "edit.duplicate",
     "edit.escape",
     "edit.find_replace",
+    "edit.location_frame",
     "edit.mirror",
     "edit.move_to_page",
     "edit.numbering_centre",

@@ -80,6 +80,7 @@ mod learn;
 mod link;
 mod link_wire;
 mod live;
+mod location_frame;
 mod machine;
 mod macros;
 mod manual;

@@ -30,6 +30,7 @@ pub enum Look {
     Slanted,
     AlmostInLine,
     OffGrid,
+    OtherPlace,
     NoTitle,
 }
 
@@ -44,12 +45,14 @@ pub enum Remedy {
     SnapToGrid,
     /// `page.rename`
     TitlePage,
+    /// `edit.location_frame`
+    LocationFrame,
     /// Only a person can tell where it should go.
     ByHand,
 }
 
 impl Look {
-    pub const ALL: [Look; 10] = [
+    pub const ALL: [Look; 11] = [
         Look::PartsOverlap,
         Look::OffSheet,
         Look::WireThroughPart,
@@ -59,6 +62,7 @@ impl Look {
         Look::Slanted,
         Look::AlmostInLine,
         Look::OffGrid,
+        Look::OtherPlace,
         Look::NoTitle,
     ];
 
@@ -74,6 +78,7 @@ impl Look {
             Look::Slanted => "Slanted wires",
             Look::AlmostInLine => "Parts almost in line",
             Look::OffGrid => "Off the grid",
+            Look::OtherPlace => "In a frame of another location",
             Look::NoTitle => "Pages without a title",
         }
     }
@@ -83,6 +88,7 @@ impl Look {
             Look::WireThroughPart | Look::WireAlongWire | Look::Slanted => Remedy::TidyRoutes,
             Look::AlmostInLine => Remedy::TidyPage,
             Look::OffGrid => Remedy::SnapToGrid,
+            Look::OtherPlace => Remedy::LocationFrame,
             Look::NoTitle => Remedy::TitlePage,
             Look::PartsOverlap | Look::OffSheet | Look::TextHidden | Look::TextOffSheet => {
                 Remedy::ByHand
@@ -247,6 +253,16 @@ pub fn check_page(project: &Project, catalog: &Catalog, page: PageId, grid: f64)
                 _ => "A junction".to_owned(),
             };
             add(Look::OffGrid, vec![id], format!("{what} is off the grid"));
+        }
+    }
+    for wrong in crate::location_frame::misplaced(project, catalog, page) {
+        if let Some(device) = project.device(wrong.device) {
+            let text = format!(
+                "{} stands in the frame of {}",
+                device.tag,
+                wrong.to.parent()
+            );
+            add(Look::OtherPlace, vec![wrong.symbol.into()], text);
         }
     }
     if this.title.trim().is_empty() && !contents.symbols.is_empty() {
