@@ -101,8 +101,8 @@ impl Qr {
     fn marks(&mut self, version: usize) {
         let n = self.size;
         for i in 0..n {
-            self.set(6, i, i % 2 == 0);
-            self.set(i, 6, i % 2 == 0);
+            self.set(6, i, i.is_multiple_of(2));
+            self.set(i, 6, i.is_multiple_of(2));
         }
         for (top, left) in [(0, 0), (0, n - 7), (n - 7, 0)] {
             // With the light line round the mark, as far as it is inside.
@@ -256,14 +256,14 @@ fn remainder(value: usize, by: usize, degree: u32) -> usize {
 fn masked(mask: usize, row: usize, column: usize) -> bool {
     let (r, c) = (row, column);
     match mask {
-        0 => (r + c) % 2 == 0,
-        1 => r % 2 == 0,
-        2 => c % 3 == 0,
-        3 => (r + c) % 3 == 0,
-        4 => (r / 2 + c / 3) % 2 == 0,
+        0 => (r + c).is_multiple_of(2),
+        1 => r.is_multiple_of(2),
+        2 => c.is_multiple_of(3),
+        3 => (r + c).is_multiple_of(3),
+        4 => (r / 2 + c / 3).is_multiple_of(2),
         5 => r * c % 2 + r * c % 3 == 0,
-        6 => (r * c % 2 + r * c % 3) % 2 == 0,
-        _ => ((r + c) % 2 + r * c % 3) % 2 == 0,
+        6 => (r * c % 2 + r * c % 3).is_multiple_of(2),
+        _ => ((r + c) % 2 + r * c % 3).is_multiple_of(2),
     }
 }
 
