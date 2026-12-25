@@ -290,6 +290,22 @@ const PALETTE_ONLY: &[(&str, &str)] = &[
         "view.ui_kit_gallery",
         "a design reference for the controls, opened from the command field",
     ),
+    (
+        "view.high_contrast",
+        "the same choice is in Preferences; the View menu is full",
+    ),
+    (
+        "view.interface_larger",
+        "the same choice is in Preferences; the View menu is full",
+    ),
+    (
+        "view.interface_smaller",
+        "the same choice is in Preferences; the View menu is full",
+    ),
+    (
+        "view.interface_reset",
+        "the same choice is in Preferences; the View menu is full",
+    ),
     ("edit.escape", "Esc"),
     (
         "view.command_field_here",

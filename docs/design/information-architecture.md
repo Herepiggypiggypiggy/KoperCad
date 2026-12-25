@@ -4,12 +4,12 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 
 | Home | Count |
 | --- | --- |
-| menu | 178 |
+| menu | 179 |
 | rail | 90 |
 | centre | 107 |
 | drawer toolbar | 19 |
 | panel | 23 |
-| palette only | 21 |
+| palette only | 26 |
 
 | Command | Palette name | Home | Shortcut |
 | --- | --- | --- | --- |
@@ -31,6 +31,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `cable.restore_proposals` | Restore declined cable proposals | Cables drawer |  |
 | `cable.retype` | Change cable type | Cables drawer |  |
 | `device.create` | Create custom device | Draw |  |
+| `draw.floor_plan` | Floor plan | Draw |  |
 | `draw.text` | Add text | Draw | Shift+T |
 | `draw.tidy` | Tidy routes | Draw |  |
 | `edit.mirror` | Mirror | Edit | X |
@@ -340,6 +341,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `sim.motor_curves` | Motor at variable frequency | Simulate |  |
 | `sim.plc_program` | Simulate PLC program | Simulate |  |
 | `sim.protection` | Protective devices in the live view | Keys |  |
+| `sim.recorder` | Signal recorder | Keys |  |
 | `sim.why` | Why is this lit or dead? | Simulate |  |
 | `sim.winches` | Simulate winch scenarios | Simulate |  |
 | `simulate.motor-start` | Simulate motor start | Simulate |  |
@@ -414,7 +416,11 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `view.grid` | Grid and snap | View |  |
 | `view.hide_references_device` | Hide or show cross references of the selected device | View › Cross references |  |
 | `view.hide_references_page` | Hide or show cross references on this page | View › Cross references |  |
+| `view.high_contrast` | High contrast on or off | Keys |  |
 | `view.icon_gallery` | Icon gallery | Keys |  |
+| `view.interface_larger` | Larger interface | Keys |  |
+| `view.interface_reset` | Interface size 100 percent | Keys |  |
+| `view.interface_smaller` | Smaller interface | Keys |  |
 | `view.iso` | Isometric view (of the selection, if any) | View › 3D views |  |
 | `view.left_out` | Ghost what the options leave out | View › Layers |  |
 | `view.override_marks` | Show override marks | View › Layers | Shift+O |

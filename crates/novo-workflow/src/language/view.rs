@@ -151,6 +151,26 @@ pub(super) const ENTRIES: &[Aliases] = &[
     nl("view.devices_drawer", &[], &["apparaten", "onderdelen"]),
     nl("view.focus", &[], &["focusmodus"]),
     nl(
+        "view.high_contrast",
+        &[],
+        &["hoog contrast", "toegankelijkheid", "leesbaarheid"],
+    ),
+    nl(
+        "view.interface_larger",
+        &[],
+        &["grotere tekst", "interface groter", "tekstgrootte"],
+    ),
+    nl(
+        "view.interface_smaller",
+        &[],
+        &["kleinere tekst", "interface kleiner"],
+    ),
+    nl(
+        "view.interface_reset",
+        &[],
+        &["interfacegrootte herstellen", "normale grootte"],
+    ),
+    nl(
         "view.pin_outline",
         &[],
         &["overzicht vastzetten", "paginaoverzicht"],

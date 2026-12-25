@@ -2,9 +2,42 @@
 
 use eframe::egui;
 
+use super::Level;
 use super::NovoApp;
 
+/// The interface sizes a person can choose, in percent.
+pub(crate) const UI_SCALES: [u32; 4] = [100, 125, 150, 200];
+
+/// The size one step from `now` (`step` above 0 larger, below 0 smaller, 0
+/// back to 100 percent), staying within [`UI_SCALES`].
+pub(crate) fn next_scale(now: u32, step: i32) -> u32 {
+    if step == 0 {
+        return UI_SCALES[0];
+    }
+    let at = UI_SCALES.iter().position(|&s| s == now).unwrap_or(0);
+    UI_SCALES[at
+        .saturating_add_signed(step as isize)
+        .min(UI_SCALES.len() - 1)]
+}
+
 impl NovoApp {
+    /// `view.high_contrast`: the Contrast choice of Preferences, flipped.
+    pub(super) fn toggle_high_contrast(&mut self) {
+        let on = !self.settings.high_contrast();
+        self.settings.appearance_contrast = if on { "high" } else { "" }.into();
+    }
+
+    /// `view.interface_larger`, `_smaller` and `_reset`: the Interface size
+    /// of Preferences. Saved with the other settings.
+    pub(super) fn step_interface_size(&mut self, step: i32) {
+        let now = (self.settings.ui_scale_factor() * 100.0).round() as u32;
+        self.settings.ui_scale = next_scale(now, step);
+        self.message(
+            Level::Info,
+            format!("Interface size {}%", self.settings.ui_scale),
+        );
+    }
+
     /// Applies the chosen theme and density when they changed, and restyles
     /// the canvases when the resolved theme (dark or light) differs from
     /// the one they were drawn with. Cheap when nothing changed.
@@ -72,5 +105,42 @@ impl NovoApp {
         if seen.is_some_and(|s| s != size) && ctx.memory(|m| m.top_modal_layer().is_some()) {
             ctx.memory_mut(|m| m.reset_areas());
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::next_scale;
+    use crate::app::gate1_tests::Drive;
+
+    #[test]
+    fn the_size_steps_and_stops_at_both_ends() {
+        assert_eq!(next_scale(100, 1), 125);
+        assert_eq!(next_scale(200, 1), 200);
+        assert_eq!(next_scale(100, -1), 100);
+        assert_eq!(next_scale(150, -1), 125);
+        assert_eq!(next_scale(150, 0), 100);
+    }
+
+    #[test]
+    fn the_commands_change_the_saved_settings() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        d.app.wb.queued.push("view.interface_larger");
+        for _ in 0..4 {
+            d.frame();
+        }
+        assert_eq!(d.app.settings.ui_scale, 125);
+        assert_eq!(d.ctx.zoom_factor(), 1.25);
+        d.app.wb.queued.push("view.high_contrast");
+        d.frame();
+        d.frame();
+        assert!(d.app.settings.high_contrast());
+        d.app.wb.queued.push("view.interface_reset");
+        d.app.wb.queued.push("view.high_contrast");
+        d.frame();
+        d.frame();
+        assert_eq!(d.app.settings.ui_scale, 100);
+        assert!(!d.app.settings.high_contrast());
     }
 }

@@ -832,6 +832,22 @@ pub const TABLE: &[Presentation] = &[
     row("view.cables_drawer", d(&drawn::CABLE), "Cables"),
     row("view.devices_drawer", p(icons::PACKAGE), "Devices"),
     row("view.focus", p(icons::ARROWS_IN), "Focus mode"),
+    row("view.high_contrast", p(icons::CIRCLE_HALF), "High contrast"),
+    row(
+        "view.interface_larger",
+        p(icons::MAGNIFYING_GLASS_PLUS),
+        "Larger interface",
+    ),
+    row(
+        "view.interface_smaller",
+        p(icons::MAGNIFYING_GLASS_MINUS),
+        "Smaller interface",
+    ),
+    row(
+        "view.interface_reset",
+        p(icons::ARROW_COUNTER_CLOCKWISE),
+        "Interface 100%",
+    ),
     row("view.pin_outline", p(icons::PUSH_PIN), "Pin outline"),
     row("view.full_screen", p(icons::ARROWS_OUT), "Full screen"),
     row("cabinet.place-all", p(icons::SQUARES_FOUR), "Place all"),
