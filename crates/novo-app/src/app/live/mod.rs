@@ -2515,6 +2515,11 @@ impl NovoApp {
                     ui.add_space(2.0);
                 }
                 if badges.is_empty() {
+                    // What the plant does is still worth reading on a page that only has
+                    // lamps and coils (walk, batch 25: a lesson sends the reader there).
+                    if let Some(said) = story.as_deref().filter(|_| supply) {
+                        ui.add(egui::Label::new(egui::RichText::new(said).strong()).wrap());
+                    }
                     ui.weak("No switched contacts on this page");
                 } else {
                     // "At rest" only for the plant at rest: after a switch or a fault is changed
