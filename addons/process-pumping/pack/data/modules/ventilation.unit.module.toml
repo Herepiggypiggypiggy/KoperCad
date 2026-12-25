@@ -5,17 +5,16 @@ schema = 1
 
 [module]
 id = "ventilation.unit"
-version = "0.1.0"
+version = "0.2.0"
 name = "Air handling unit"
 kit = "process-pumping"
-kit_version = "0.1.0"
+kit_version = "0.2.0"
 domain = "pump-station"
 generator = "generate.ventilation_unit"
 
 [module.wizard_defaults]
 flow_m3h = 3000.0
 heater = "water-coil"
-frost_protection = true
 
 [physical]
 footprint_mm = [3200.0, 1100.0]

@@ -11,10 +11,14 @@ use novo_plc::{CardLayout, ChannelType, PlcIndex, Space, cards};
 
 use super::{Level, NovoApp};
 
+mod bench_ui;
+mod bus_ui;
 pub(in crate::app) mod card;
 mod cpu;
+mod hmi_ui;
 mod link;
 pub(in crate::app) mod list;
+pub(in crate::app) mod plant;
 pub(in crate::app) mod run;
 pub(in crate::app) mod style;
 

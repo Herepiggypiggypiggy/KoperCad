@@ -1,0 +1,200 @@
+format = 1
+
+[wizard]
+id = "configure-ventilation-unit"
+title = "Ventilation unit configurator"
+generator = "generate.ventilation_unit"
+submit = "Create ventilation unit"
+help = "Draws an air handling unit: supply and extract fan, dampers, fire damper and frost release with reset, airflow proof, filter alarms, heater and a sized cabinet. Sizes are planning values (estimate), not a verified design. No cooling and no temperature control loop."
+
+[[field]]
+id = "flow_m3h"
+label = "Supply air flow"
+kind = "number"
+param = "flow_m3h"
+unit = "m3/h"
+min = 100
+max = 60000
+step = 50
+default = 3000
+section = "Air"
+help = "To the rooms."
+
+[[field]]
+id = "extract_share"
+label = "Extract air, share of the supply"
+kind = "number"
+param = "extract_share"
+min = 0
+max = 1.5
+step = 0.05
+default = 1.0
+section = "Air"
+help = "1 is as much out as in; 0 leaves the extract fan out."
+
+[[field]]
+id = "external_pa"
+label = "Pressure loss of the ducts"
+kind = "number"
+param = "external_pa"
+unit = "Pa"
+min = 0
+max = 1000
+step = 10
+default = 200
+section = "Air"
+help = "Each side, from the duct design."
+
+[[field]]
+id = "internal_pa"
+label = "Pressure loss inside the unit"
+kind = "number"
+param = "internal_pa"
+unit = "Pa"
+min = 0
+max = 1000
+step = 10
+default = 250
+section = "Air"
+help = "Each side, without the filter; from the maker of the unit."
+
+[[field]]
+id = "filter_final_pa"
+label = "Filter loss when it is changed"
+kind = "number"
+param = "filter_final_pa"
+unit = "Pa"
+min = 0
+max = 500
+step = 10
+default = 200
+section = "Air"
+help = "The fans are sized for a dirty filter."
+
+[[field]]
+id = "drive"
+label = "Fan starting"
+kind = "choice"
+param = "drive"
+options = [
+  { value = "vfd", label = "Frequency drive" },
+  { value = "dol", label = "Direct-on-line" },
+]
+default = "vfd"
+section = "Fans"
+help = "Each fan gets its own breaker and contactor."
+
+[[field]]
+id = "fan_efficiency"
+label = "Fan efficiency"
+kind = "number"
+param = "fan_efficiency"
+min = 0.1
+max = 0.9
+step = 0.01
+default = 0.55
+section = "Fans"
+help = "At the duty point, from the maker curve if you have it (estimate otherwise)."
+
+[[field]]
+id = "heater"
+label = "Heating"
+kind = "choice"
+param = "heater"
+options = [
+  { value = "water-coil", label = "Water coil with frost protection" },
+  { value = "electric", label = "Electric heater" },
+  { value = "none", label = "No heating" },
+]
+default = "water-coil"
+section = "Heating"
+help = "A water coil gets a valve that opens on frost; an electric heater gets an overheat limiter and fan run-on."
+
+[[field]]
+id = "heater_stages"
+label = "Electric heater stages"
+kind = "number"
+param = "heater_stages"
+min = 1
+max = 3
+step = 1
+default = 2
+section = "Heating"
+help = "One contactor and one thermostat each. Only used by an electric heater."
+
+[[field]]
+id = "outdoor_c"
+label = "Winter design temperature"
+kind = "number"
+param = "outdoor_c"
+unit = "C"
+min = -40
+max = 20
+step = 1
+default = -10
+section = "Heating"
+help = "Outdoor air."
+
+[[field]]
+id = "supply_c"
+label = "Supply air temperature"
+kind = "number"
+param = "supply_c"
+unit = "C"
+min = 5
+max = 45
+step = 1
+default = 20
+section = "Heating"
+help = "Wanted after the heater."
+
+[[field]]
+id = "extract_c"
+label = "Extract air temperature"
+kind = "number"
+param = "extract_c"
+unit = "C"
+min = 5
+max = 45
+step = 1
+default = 21
+section = "Heating"
+help = "Used by the heat recovery."
+
+[[field]]
+id = "recovery"
+label = "Heat recovery efficiency"
+kind = "number"
+param = "recovery"
+min = 0
+max = 0.95
+step = 0.01
+default = 0.7
+section = "Heating"
+help = "Temperature efficiency; 0 without heat recovery."
+
+[[field]]
+id = "cable_m"
+label = "Cable length to the unit"
+kind = "number"
+param = "cable_m"
+unit = "m"
+min = 1
+max = 500
+step = 1
+default = 20
+section = "Electrical"
+help = "Fans, heater and field devices."
+
+[[field]]
+id = "short_circuit_ka"
+label = "Short-circuit current at the supply"
+kind = "number"
+param = "short_circuit_ka"
+unit = "kA"
+min = 1
+max = 100
+step = 1
+default = 10
+section = "Electrical"
+help = "Prospective value."

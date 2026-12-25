@@ -1,0 +1,9 @@
+format = 1
+
+[template]
+id = "crane-load-spectrum"
+name = "Load spectrum sheet"
+description = "Mean-cube load factor of a list of lifts (planning aid, no class named)."
+verb = "Crane check"
+wizard = "crane-load-spectrum"
+keywords = ["crane", "load", "spectrum", "lifts", "duty", "mean cube"]

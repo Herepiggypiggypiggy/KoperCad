@@ -70,7 +70,7 @@ fn place_all_follows_the_rules_with_ducts_and_says_why_in_one_undo_step() {
     assert_eq!(why.decisions.len(), 3);
     assert!(
         why.describe(why.decisions[0].id, &d.app.cabinet.rules.rules)
-            .starts_with("Rule `")
+            .starts_with("Rule \"")
     );
     d.app.cabinet_ask(Ask::Accept, Some(cab), None, &[]);
     d.frame();
@@ -163,7 +163,7 @@ fn the_inspector_names_the_rule_and_the_rule_a_hand_edit_breaks() {
             .rule
             .as_deref()
             .unwrap()
-            .starts_with("rule Q F G zone=top")
+            .starts_with("Devices with letter Q, F, G go to the top of the plate")
     );
     // The broken rule is a flag of the store, drawn on the plate.
     let _ = d.app.shown_problems();

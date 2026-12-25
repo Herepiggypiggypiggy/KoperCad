@@ -21,6 +21,7 @@ shot 02-report-card
 wait 12
 shot 02-report-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 3 list
@@ -82,7 +83,7 @@ key Enter
 wait 6
 try scroll_text "Defects and walk-throughs" 800
 wait 4
-try scroll_text "Defects and walk-throughs" -220
+try scroll_text "Defects and walk-throughs" -120
 wait 6
 click_anchor defects.guess
 wait 8
@@ -114,6 +115,7 @@ shot 10-done-card
 wait 12
 shot 10-done-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 shot 99-finished

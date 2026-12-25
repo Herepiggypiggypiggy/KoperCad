@@ -95,6 +95,13 @@ impl NovoApp {
                 }
                 self.switch_workspace(Workspace::Cabinet);
             }
+            "view.zoom_selection" => {
+                let selection = self.selection();
+                if let Some(view) = self.canvas.schematic() {
+                    view.canvas
+                        .zoom_to(selection.iter().map(|&id| novo_canvas::model::item_id(id)));
+                }
+            }
             "view.fit_sheet" if self.is_open() => {
                 if self.workspace() == Workspace::View3d {
                     self.view3d.pending = Some(crate::app::view3d::Pending::Fit);
@@ -251,6 +258,10 @@ impl NovoApp {
             }
             "edit.duplicate" => self.duplicate_selection(),
             "edit.snap_to_grid" => self.snap_to_grid_command(),
+            "draw.shape" => self.open_shapes(argument),
+            "edit.swap_symbol" => self.open_swap_symbol(),
+            "edit.arrange" => self.open_arrange(argument),
+            "edit.find_replace" => self.open_find_replace(),
             "edit.copy" => self.copy_selection(ctx, false),
             "edit.cut" => self.copy_selection(ctx, true),
             "edit.paste" | "edit.paste_keep_tags" | "edit.paste_in_place" => self.paste_command(id),
@@ -355,6 +366,10 @@ impl NovoApp {
             "view.devices_drawer" => self.toggle_drawer(Drawer::Devices),
             "view.toggle_marks" => self.wb.marks ^= true,
             "view.grid" => self.grid_command(argument),
+            "view.touch_layout" => {
+                let on = !self.settings.touch_layout();
+                self.settings.set_touch_layout(on);
+            }
             "view.toggle_references" => self.cycle_xref_view(),
             "view.hide_references_page" => self.toggle_page_references(),
             "view.hide_references_device" => self.toggle_device_references(),
@@ -484,6 +499,9 @@ impl NovoApp {
                 self.export_report("bom", crate::app::reports::view::ReportFormat::Excel);
             }
             "sim.factory" => self.toggle_site_builder(),
+            "sim.pit" => self.toggle_pump_pit(),
+            "sim.air_unit" => self.toggle_air_unit(),
+            "sim.filter_plant" => self.toggle_filter_plant(),
             "export.reports" => {
                 self.export_all_reports();
             }
@@ -507,6 +525,10 @@ impl NovoApp {
                     self.toggle_controller_panel();
                 } else if id == "sim.defects" {
                     self.toggle_defects_panel();
+                    // A card left folded from before would make the command seem to do nothing.
+                    if self.wb.live.defects.open {
+                        crate::app::panel_dock::set_folded(ctx, "defects_card", false);
+                    }
                     // The Live card stays open where the stack has room for both; the stack
                     // folds panes itself (Inspector first) when it has not (R2B72-4).
                 } else if id == "sim.protection" {
@@ -558,6 +580,7 @@ impl NovoApp {
             "check.risk" => self.toggle_risk(),
             "check.assembly" => self.toggle_assembly_doc(),
             "project.languages" => self.toggle_languages(),
+            "project.title_block" => self.toggle_title_block(),
             "check.next_problem" => self.step_problem(true),
             "check.previous_problem" => self.step_problem(false),
             "edit.escape" => {
@@ -716,6 +739,7 @@ impl NovoApp {
             "export.sheets_csv" => {
                 self.export_spreadsheet_csv();
             }
+            "file.import_pages" => self.insert_pages(),
             "file.import_dxf_background" => self.import_dxf_background(),
             "view.background" => self.toggle_background(),
             "view.background_place" => self.open_background_panel(),
@@ -724,6 +748,13 @@ impl NovoApp {
             "export.dxf_page" => {
                 self.export_dxf(crate::app::dxf::DxfScope::CurrentPage);
             }
+            "export.svg_page" => {
+                self.export_page_picture(crate::app::page_export::Format::Svg);
+            }
+            "export.png_page" => {
+                self.export_page_picture(crate::app::page_export::Format::Png);
+            }
+            "edit.copy_picture" => self.copy_page_picture(ctx),
             "export.dxf_all" => {
                 self.export_dxf(crate::app::dxf::DxfScope::AllPages);
             }
@@ -820,6 +851,8 @@ impl NovoApp {
             "project.rules" => self.wb.project.rules = true,
             "edit.renumber" => self.open_device_renumber(argument),
             "draw.tidy" => self.tidy_selection(),
+            "draw.tidy_page" => self.open_tidy_page(),
+            "edit.move_to_page" => self.open_move_to_page(argument),
             "macro.browser" => self.wb.macro_windows.browser.show(),
             "macro.import" => self.macro_import(),
             "macro.export_pack" => self.macro_export_pack(),

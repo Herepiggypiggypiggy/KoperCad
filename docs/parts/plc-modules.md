@@ -19,6 +19,7 @@ row that breaks these rules. The reader already refuses a data value without a s
 | `field_supply_current_a` | current the module draws from the load supply (L+) when it has one, A | I/O roles, optional |
 | `channel_current_a`, `group_current_a` | per channel and per group output current, A | dq |
 | `output_voltage_v`, `output_current_a` | what a load power supply gives | psu (a system supply states `backplane_supply_w` instead) |
+| `backplane_current_24v_a`, `backplane_supply_24v_a` | 24 V bus draw of a module, 24 V bus rail of a supply, A; recorded, not yet budgeted | where a system has a second rail |
 | `power_loss_w` | heat in the cabinet, W | all except accessory |
 | `bus_protocol`, `max_nodes` | bus a coupler or comm module serves | coupler, comm |
 
@@ -26,6 +27,10 @@ Rules: every value is `maker_datasheet`, `typed` or `estimated`; the row's `prov
 sheet (title or order number, edition or date) and a link, or says the value is not read; public data only, no maker
 CAD, logos or EPLAN part data; estimates are shown as "(estimate)" in the interface. A row whose layout and role
 disagree (a `di` module with output channels) is refused by the test.
+
+A row's size has its own mark beside `dimensions`: `dimensions_source = "maker_datasheet"`, `"typed"` or
+`"estimated"`. Set `maker_datasheet` only for a size that was checked against the maker's document; a row without the
+mark shows its size as "not confirmed". An older program skips the field, so a kit with it still installs there.
 
 ## Family profiles (T2)
 

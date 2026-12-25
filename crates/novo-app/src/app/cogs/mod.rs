@@ -60,8 +60,21 @@ const EXAMPLES: [(&str, &str, &str, &str); 5] = [
 ];
 
 /// The folder the person's own cogs live in.
+#[cfg(not(test))]
 pub(super) fn cog_folder() -> Option<PathBuf> {
     novo_storage::profile::data_dir().map(|d| d.join("KoperCAD").join("cogs"))
+}
+
+/// In a test: a folder of its own (each test runs on its own thread), so a test neither reads what
+/// the person allowed nor writes an allowance or a cog into their profile.
+#[cfg(test)]
+pub(super) fn cog_folder() -> Option<PathBuf> {
+    let name = format!(
+        "kopercad-test-cogs-{}-{:?}",
+        std::process::id(),
+        std::thread::current().id()
+    );
+    Some(std::env::temp_dir().join(name.replace(['(', ')'], "")))
 }
 
 /// True when the copy is byte for byte one of the cogs that ship with the program (the shipped
@@ -129,6 +142,8 @@ pub(crate) fn walkthrough_cogs(project: &Project) -> impl Fn(&str) -> Result<Cog
 #[derive(Default)]
 pub(crate) struct CogsLive {
     pub(super) window: bool,
+    /// The window opened by itself to ask about a program: it closes once that is answered.
+    asked: bool,
     bench: CogBench,
     folder: Option<PathBuf>,
     library: Vec<(String, Result<Cog, CogError>)>,
@@ -219,7 +234,10 @@ impl CogsLive {
                 }
             }
             if !pending.is_empty() && pending != self.pending {
+                self.asked = !self.window;
                 self.window = true;
+            } else if pending.is_empty() && std::mem::take(&mut self.asked) {
+                self.window = false;
             }
             self.pending = pending;
             self.copies = self
@@ -271,6 +289,14 @@ impl CogsLive {
         for id in ids {
             self.allow(&id);
         }
+    }
+
+    /// Tags of the devices whose program runs.
+    pub(crate) fn running_tags(&self, project: &Project) -> std::collections::BTreeSet<String> {
+        self.bench
+            .devices()
+            .filter_map(|d| Some(project.device(d)?.tag.to_string()))
+            .collect()
     }
 
     pub(crate) fn bench_mut(&mut self) -> &mut CogBench {
@@ -542,6 +568,23 @@ impl NovoApp {
                     ui.ctx(),
                     "A cog says how a device behaves in the live view: a .cog.toml file binds its terminals to a Structured Text program. Devices that share behaviour share one file. Select a device, press Use on a cog, then run live.",
                 );
+                // The question stands above the folds: with live on, Setup is folded, and the program
+                // waits for this answer.
+                for (n, (file, id, what)) in cogs.pending.iter().enumerate() {
+                    ui.horizontal_wrapped(|ui| {
+                        ui.colored_label(
+                            ui.visuals().warn_fg_color,
+                            format!("Came with this project: {} ({what})", cog_title(file)),
+                        );
+                        let button = ui.button("Allow");
+                        if n == 0 {
+                            marks.push(("cogs.allow", button.rect, "Allow"));
+                        }
+                        if button.clicked() {
+                            allow = Some(id.clone());
+                        }
+                    });
+                }
                 // While live runs, Setup starts folded (its own fold state) so the monitor in Result is in
                 // view in the docked window; it can be opened by hand.
                 let fold = if live_on { "cogs_live" } else { "cogs" };
@@ -575,17 +618,6 @@ impl NovoApp {
                     });
                     if !cogs.note.is_empty() {
                         ui.label(&cogs.note);
-                    }
-                    for (file, id, what) in &cogs.pending {
-                        ui.horizontal(|ui| {
-                            ui.colored_label(
-                                ui.visuals().warn_fg_color,
-                                format!("Came with this project: {} ({what})", cog_title(file)),
-                            );
-                            if ui.button("Allow").clicked() {
-                                allow = Some(id.clone());
-                            }
-                        });
                     }
                     ui.separator();
                     match (&tag_of, &current_of) {
@@ -680,6 +712,7 @@ impl NovoApp {
             self.anchor(id, rect, label);
         }
         if do_examples {
+            self.learn_event(novo_learn::Event::Clicked("cogs.add_examples".to_owned()));
             self.cogs_add_examples();
         }
         if do_addon_cogs {

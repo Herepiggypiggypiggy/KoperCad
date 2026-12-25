@@ -20,8 +20,9 @@ order = 980
 level = "intermediate"
 minutes = 45
 topics = ["capstone", "safety", "calculations", "cabinet", "heat", "handover"]
-needs = ["safety-functions", "protection-and-single-line", "standards-check", "heat-and-sizing", "cabinet-layout"]
+needs = ["safety-functions", "tin208-protection-curves", "standards-check", "heat-and-sizing", "cabinet-layout"]
 project = "@example:roller-door"
+show_problems = true
 
 [[step]]
 id = "brief"
@@ -120,8 +121,8 @@ text_nl = """
 Elk apparaat met een temperatuurgrens moet er in de stationaire schatting binnen blijven. Meer apparaten betekent meer verlies.
 Warmte is een schatting, zoals overal in het programma: een kleine marge is een reden om beter te kijken, geen bewijs.
 """
-how = ["Press {key:view.command_palette}, type heat and choose {ui:cmd.heat.simulate}."]
-how_nl = ["Druk op {key:view.command_palette}, typ heat en kies {ui:cmd.heat.simulate}."]
+how = ["Press {key:view.command_palette}, type simulate heat and choose {ui:cmd.heat.simulate}."]
+how_nl = ["Druk op {key:view.command_palette}, typ simulate heat en kies {ui:cmd.heat.simulate}."]
 expect = { gate = "heat" }
 pause = true
 manual = "graded by the engine on the learner's own project"

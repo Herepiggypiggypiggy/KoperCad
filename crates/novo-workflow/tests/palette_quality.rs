@@ -890,6 +890,36 @@ fn a_lesson_typed_by_its_whole_title_leads_greyed_commands() {
 }
 
 #[test]
+fn a_lesson_title_that_starts_like_a_command_still_leads() {
+    // "Wire list ..." also reads as the Wire list command with a filter; that
+    // greyed echo of the typed words must not sit above the lesson.
+    let (palette, keymap) = (Palette::default(), Keymap::workflow());
+    let title = "Wire List and Bill of Materials";
+    let lessons = [LessonEntry {
+        id: "wire-list-and-bom".to_owned(),
+        title: title.to_owned(),
+        detail: String::new(),
+        words: String::new(),
+    }];
+    let library = Library::builtin().unwrap();
+    let sources = Sources {
+        project: None,
+        library: Some(&library),
+        keymap: &keymap,
+        context: Context::default(),
+        lessons: &lessons,
+        macros: &[],
+        addons: &[],
+    };
+    let rows = palette.search(title, &sources);
+    assert_eq!(
+        rows[0].target,
+        Target::Lesson("wire-list-and-bom".into()),
+        "{rows:?}"
+    );
+}
+
+#[test]
 fn a_greyed_command_still_ranks_above_the_lesson_about_it() {
     // Nothing is selected, so "Save selection as macro" is greyed; the lesson
     // about macros must not lead the list over the command that was asked for.

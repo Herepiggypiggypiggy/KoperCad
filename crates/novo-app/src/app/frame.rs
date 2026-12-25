@@ -245,6 +245,10 @@ impl NovoApp {
         }
         self.sync_commissioning_workspace();
         self.open_strip_for_clicked_terminal(ui.ctx());
+        // The side docks come before the drawer, so they run the whole height beside it.
+        #[cfg(not(test))]
+        panel_dock::set_dialogs_dock_by_default(ui.ctx(), true);
+        panel_dock::spacers_sides(ui);
         if !self.learn.window {
             self.drawer(ui);
         }
@@ -254,7 +258,7 @@ impl NovoApp {
         // tests of single windows look at floating ones and leave this off).
         #[cfg(not(test))]
         panel_dock::set_dialogs_dock_by_default(ui.ctx(), true);
-        panel_dock::spacers(ui);
+        panel_dock::spacers_bottom(ui);
         if pages_docked && let Some(slot) = panel_dock::pages_docked(&ctx) {
             let shown = panel_dock::show_docked(
                 &ctx,
@@ -367,6 +371,7 @@ impl NovoApp {
             self.live_view(&ctx, canvas_rect);
             self.emc_schematic(&ctx, canvas_rect);
             self.plc_window(&ctx);
+            self.plant_window(&ctx);
             self.cogs_window(&ctx);
             self.site_builder_window(&ctx);
             self.tour_watch(&ctx);
@@ -404,6 +409,10 @@ impl NovoApp {
         self.renumber_dialog(&ctx);
         self.plc_card_dialog(&ctx);
         self.plc_overview_window(&ctx);
+        // While a meter is out a click on a pin is a lead, not the start of a wire.
+        if let Some(view) = self.canvas.schematic() {
+            view.probing = self.wb.live.on && self.wb.live.measure.on;
+        }
         self.eplan_parts_dialog(&ctx);
         self.parts_table_dialog(&ctx);
         self.eplan_export_dialog(&ctx);
@@ -434,6 +443,13 @@ impl NovoApp {
         self.plant_options_dialog(&ctx);
         self.project_rules_dialog(&ctx);
         self.device_renumber_dialog(&ctx);
+        self.tidy_page_window(&ctx);
+        self.find_replace_window(&ctx);
+        self.arrange_window(&ctx);
+        self.swap_symbol_window(&ctx);
+        self.insert_pages_window(&ctx);
+        self.shapes_window(&ctx);
+        self.move_to_page_window(&ctx);
         self.selection_sheet_window(&ctx);
         self.macro_browser_window(&ctx);
         self.macro_save_dialog(&ctx);
@@ -464,6 +480,9 @@ impl NovoApp {
         self.drive_run_window(&ctx);
         self.winch_scenarios_window(&ctx);
         self.motor_freq_window(&ctx);
+        self.pump_pit_window(&ctx);
+        self.air_unit_window(&ctx);
+        self.filter_plant_window(&ctx);
         self.add_fault_window(&ctx);
         self.calculations_window(&ctx);
         self.design_review_window(&ctx);
@@ -472,6 +491,7 @@ impl NovoApp {
         self.risk_window(&ctx);
         self.assembly_doc_window(&ctx);
         self.languages_window(&ctx);
+        self.title_block_window(&ctx);
         self.numbering_window(&ctx);
         self.number_prompt_window(&ctx);
         self.net_trace_window(&ctx);
@@ -535,8 +555,10 @@ impl NovoApp {
     pub(super) fn workspace_view(&mut self, ui: &mut egui::Ui, picked: &mut Vec<Action>) {
         if self.is_open() && self.workspace() == workspace::Workspace::Cabinet {
             self.cabinet_show(ui);
+            self.touch_bar(ui.ctx(), ui.min_rect());
         } else if self.is_open() && self.workspace() == workspace::Workspace::View3d {
             self.view3d_show(ui);
+            self.touch_bar(ui.ctx(), ui.min_rect());
             for a in cabinet::bar::take_noted(ui.ctx()) {
                 self.anchor_clicked(a.id, a.rect, a.label, a.clicked);
             }
@@ -554,11 +576,13 @@ impl NovoApp {
                 .current_page
                 .and_then(|page| OpenPage::new(&mut *self.backend, page));
             self.canvas.show(ui, open);
+            self.wb.clip.shift_held = ui.input(|i| i.modifiers.shift);
             self.after_canvas();
             self.after_canvas_frame();
             self.flag_click();
             self.wb.pointer.canvas_area = Some((ui.layer_id(), ui.min_rect()));
             self.flag_corner(ui.ctx());
+            self.touch_bar(ui.ctx(), ui.min_rect());
         } else {
             self.start_screen(ui, picked);
         }
@@ -589,7 +613,7 @@ impl NovoApp {
         if let Some(page) = self.canvas.take_page_request() {
             self.show_page(page);
         }
-        self.after_paste_click();
+        self.after_paste_click(self.wb.clip.shift_held);
         let asked = self.canvas.take_commands();
         self.wb.queued.extend(asked);
         self.follow_note_jump();

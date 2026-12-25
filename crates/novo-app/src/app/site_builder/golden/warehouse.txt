@@ -1,0 +1,42 @@
+machines 7, links 12, areas 3
+machine -B1 Distribution board core.board in CR
+machine -P1 PLC core.plc in CR
+machine -ES1 E-stop core.e-stop in CR
+machine -B2 Infeed belt core.belt in WH
+machine -B3 Outfeed belt core.belt in WH
+machine -ML1 Palletiser core.motor-load in WH
+machine -ML2 Crane (stand-in) core.motor-load in CB
+finding SAF-08 Info Site emergency stop: no target PL or SIL recorded (take it from the risk assessment)
+finding SITE-04 Info Crane (stand-in) is a placeholder for core (not installed)
+finding SITE-04 Info Distribution board is a placeholder for core (not installed)
+finding SITE-04 Info E-stop is a placeholder for core (not installed)
+finding SITE-04 Info Infeed belt is a placeholder for core (not installed)
+finding SITE-04 Info Outfeed belt is a placeholder for core (not installed)
+finding SITE-04 Info PLC is a placeholder for core (not installed)
+finding SITE-04 Info Palletiser is a placeholder for core (not installed)
+finding SITE-08 Info Distribution board.supply takes its supply from the site's mains
+finding SPLAN-11 Info The supply voltage, frequency, short-circuit current are typical or estimated values, not entered; results that use them are estimates
+link Power Distribution board.out24 -> PLC.supply
+link Power Distribution board.out400 -> Crane (stand-in).supply
+link Power Distribution board.out400 -> Infeed belt.supply
+link Power Distribution board.out400 -> Outfeed belt.supply
+link Power Distribution board.out400 -> Palletiser.supply
+link Process Infeed belt.discharge -> Outfeed belt.inlet
+link Signal E-stop.status -> PLC.di2
+link Signal Infeed belt.run_fb -> PLC.di0
+link Signal Outfeed belt.run_fb -> PLC.di1
+link Signal PLC.do0 -> Infeed belt.run_cmd
+link Signal PLC.do1 -> Outfeed belt.run_cmd
+link Signal PLC.do2 -> Palletiser.run_cmd
+safety Site emergency stop removes power from Crane (stand-in)
+safety Site emergency stop removes power from Infeed belt
+safety Site emergency stop removes power from Outfeed belt
+safety Site emergency stop removes power from Palletiser
+page -ML2 Crane (stand-in) (6 lines)
+page -B1 Distribution board (10 lines)
+page -P1 PLC (12 lines)
+page -ES1 E-stop (6 lines)
+page -B2 Infeed belt (9 lines)
+page -B3 Outfeed belt (9 lines)
+page -ML1 Palletiser (7 lines)
+page Site Example (24 lines)

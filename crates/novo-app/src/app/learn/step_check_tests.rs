@@ -261,6 +261,18 @@ fn stop_must_stop_does_not_tick_from_the_edit_alone() {
     }
 }
 
+/// B7-22: the Problems button on the bottom bar ticks the step that waits for Problems.
+#[test]
+fn the_problems_button_of_the_bar_ticks_the_problems_step() {
+    let mut lv = Lv::start("alu-selfcheck-faults");
+    skip_to(&mut lv, "run-checks");
+    lv.not_yet("run-checks");
+    let ctx = lv.d.ctx.clone();
+    lv.d.app.rail_click(&ctx, "check.problems");
+    lv.frames(3);
+    assert!(lv.d.app.learn.run.as_ref().unwrap().is_done("run-checks"));
+}
+
 /// NEW-IMPORT-TICK: a file the import refuses leaves the import step unticked.
 #[test]
 fn a_failed_macro_import_does_not_tick_the_import_step() {
@@ -356,4 +368,63 @@ fn a_cancelled_import_does_not_tick_the_import_step() {
             "{lesson}: a cancelled import ticked `{step}`"
         );
     }
+}
+
+#[test]
+fn the_renumber_preview_ticks_the_step_that_asks_to_read_it() {
+    let mut lv = Lv::start("tin213-numbering-schemes");
+    skip_to(&mut lv, "read-preview");
+    lv.not_yet("read-preview");
+    let ctx = lv.d.ctx.clone();
+    lv.d.app.run_command(&ctx, "wires.renumber", None);
+    lv.frames(3);
+    lv.ticked("read-preview");
+}
+
+/// Writing the field results file ticks the step that waits for it (walk of build 8: the file was
+/// written and the card stayed, because the export named no file to the lesson).
+#[test]
+fn writing_the_field_results_ticks_the_export_step() {
+    let mut lv = Lv::start("alu-312-field");
+    lv.d.app.learn.advance_after = std::time::Duration::MAX;
+    for _ in 0..3 {
+        lv.d.app.learn_move(crate::app::learn::Move::Skip);
+        lv.frames(2);
+    }
+    assert_eq!(lv.step(), "export");
+    lv.d.app.learn_event(novo_learn::Event::Clicked(
+        "commissioning.field_export".to_owned(),
+    ));
+    lv.frames(2);
+    lv.not_yet("export");
+    let dir = tempfile::tempdir().unwrap();
+    let project = lv.d.doc().project();
+    let package =
+        novo_commissioning::FieldPackage::new("p", "q", "2026-12-25", &Default::default(), project);
+    lv.d.app
+        .write_field_results(&package, &dir.path().join("p.kcfield"));
+    lv.frames(2);
+    lv.ticked("export");
+}
+
+/// The export step of the variants lesson ticks on a real export: the PDF is written and the
+/// message names it (it did not before, so the step never ticked).
+#[test]
+fn a_real_variant_pdf_export_ticks_the_export_step() {
+    let mut lv = Lv::start("alu-315-variants");
+    skip_to(&mut lv, "export-variant");
+    // The two choices are saved by hand in the steps before, which Skip does not do.
+    lv.d.app
+        .backend
+        .document_mut()
+        .unwrap()
+        .transact("save", |tx| {
+            novo_workflow::options::save_variant(tx, "With fan", "")
+        })
+        .unwrap();
+    let out = tempfile::tempdir().unwrap();
+    lv.d.app.set_output_folder(Some(out.path().to_owned()));
+    lv.not_yet("export-variant");
+    lv.palette("export variant with fan");
+    lv.ticked("export-variant");
 }

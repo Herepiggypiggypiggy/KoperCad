@@ -1,0 +1,9 @@
+format = 1
+
+[template]
+id = "plc-bus-check"
+name = "Bus line check"
+description = "Segments, repeaters, addresses and cable limits of a PROFINET, EtherCAT, Modbus, PROFIBUS or IO-Link line (estimate)."
+verb = "Bus line check"
+wizard = "check-plc-bus"
+keywords = ["plc", "bus", "profinet", "ethercat", "modbus", "profibus", "io-link", "topology", "address"]

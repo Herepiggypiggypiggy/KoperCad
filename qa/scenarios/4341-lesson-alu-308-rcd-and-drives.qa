@@ -36,6 +36,7 @@ wait 8
 wait 12
 shot 03-type-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 4 budget
@@ -64,6 +65,7 @@ wait 8
 wait 12
 shot 06-two-drives-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 7 order

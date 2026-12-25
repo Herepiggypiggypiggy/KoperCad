@@ -34,7 +34,7 @@ impl Functions for FromKey {
             "plc/digital_input" => "plc.input.digital",
             "plc/digital_output" => "plc.output.digital",
             "plc/relay_output" => "plc.output.relay",
-            "plc/analog_input" => "plc.input.analog",
+            "plc/analog_input" | "plc/analog_input_pair" => "plc.input.analog",
             "plc/analog_output" => "plc.output.analog",
             _ => return None,
         })
