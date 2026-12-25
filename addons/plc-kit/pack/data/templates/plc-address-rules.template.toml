@@ -1,0 +1,9 @@
+format = 1
+
+[template]
+id = "plc-address-rules"
+name = "I/O address rules"
+description = "Readdress the open PLC project: choose where digital and analog addresses start and the boundary of each card."
+verb = "Set address rules"
+wizard = "plc-address-rules"
+keywords = ["plc", "io", "address", "addressing", "renumber", "byte", "analog", "offset"]

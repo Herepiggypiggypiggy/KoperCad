@@ -299,7 +299,7 @@ impl NovoApp {
         }
     }
 
-    fn apply_renumber_plans(&mut self, plans: &[RenumberPlan]) {
+    pub(in crate::app) fn apply_renumber_plans(&mut self, plans: &[RenumberPlan]) {
         let Some(doc) = self.backend.document_mut() else {
             return;
         };

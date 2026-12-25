@@ -1,0 +1,43 @@
+format = 1
+
+[wizard]
+id = "plc-address-rules"
+title = "I/O address rules"
+generator = "generate.plc_address_rules"
+submit = "Readdress the cards"
+help = "Readdresses every PLC card of the open project by your rules, station by station, in slot order. Undo puts the old addresses back. Rockwell addresses name slot and channel, so only the card starts change."
+
+[[field]]
+id = "digital_start"
+label = "Digital addresses start at byte"
+kind = "number"
+param = "digital_start"
+min = 0
+max = 1000
+default = 0
+section = "Rules"
+
+[[field]]
+id = "analog_start"
+label = "Analog addresses start at byte"
+kind = "number"
+param = "analog_start"
+min = 0
+max = 4000
+default = 0
+section = "Rules"
+help = "0 keeps analog cards in line behind the digital ones. Siemens projects often start analog values at a higher byte."
+
+[[field]]
+id = "align"
+label = "Each card starts on a multiple of"
+kind = "choice"
+param = "align"
+default = "1"
+section = "Rules"
+options = [
+  { value = "1", label = "1 byte" },
+  { value = "2", label = "2 bytes" },
+  { value = "4", label = "4 bytes" },
+  { value = "8", label = "8 bytes" },
+]

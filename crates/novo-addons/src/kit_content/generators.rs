@@ -1980,6 +1980,37 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         params: &[],
     },
     GeneratorSpec {
+        id: "generate.plc_address_rules",
+        makes: "Readdresses the open project's PLC cards by your rules: where digital and analog addresses start and the boundary each card starts on, undone with Undo (no new project)",
+        opens_project: false,
+        into_site: false,
+        params: &[
+            ParamSpec {
+                name: "digital_start",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 1000.0,
+                    default: 0.0,
+                },
+            },
+            ParamSpec {
+                name: "analog_start",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 4000.0,
+                    default: 0.0,
+                },
+            },
+            ParamSpec {
+                name: "align",
+                kind: ParamKind::Choice {
+                    values: &["1", "2", "4", "8"],
+                    default: "1",
+                },
+            },
+        ],
+    },
+    GeneratorSpec {
         id: "generate.plc_io_import",
         makes: "A new PLC cabinet drawn from a machine's I/O list in Excel or CSV (the same headings the program's I/O list import reads)",
         opens_project: true,
