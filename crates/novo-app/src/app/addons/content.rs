@@ -333,6 +333,7 @@ impl NovoApp {
             "generate.plc_instruments" => self.run_plc_instruments(&get),
             "generate.plc_calibration" => self.run_plc_calibration(&get),
             "generate.plc_iolink_ports" => self.run_plc_iolink_ports(&get),
+            "generate.plc_setpoints" => self.run_plc_setpoints(&get),
             "generate.plc_barrier_loop" => self.run_plc_barrier_loop(&get),
             "generate.plc_injector" => self.run_plc_injector(&get),
             "generate.plc_power_check" => self.run_plc_power_check(&get),
@@ -832,6 +833,95 @@ Create the board with the board wizard of the Building kit.",
 
     /// The PLC kit's IO-Link port check: length, cross section, current and voltage per port. It
     /// needs no project; with one open the report is kept with it.
+    /// The PLC kit's alarm and trip setpoint list. With a project open the list is added to it as
+    /// pages, replacing the pages an earlier run added.
+    fn run_plc_setpoints(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_examples::analog::{Limit, Setpoint, SetpointList, SetpointRange, Signal};
+        let number = |v: &Value| {
+            v.as_f64()
+                .or_else(|| v.as_str().and_then(|s| s.trim().parse().ok()))
+        };
+        let text = |row: &Value, k: &str| {
+            row.get(k)
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .trim()
+                .to_owned()
+        };
+        let mut list = SetpointList::default();
+        for row in get("ranges").as_array().into_iter().flatten() {
+            let tag = text(row, "tag");
+            let signal = match text(row, "signal").to_ascii_lowercase().as_str() {
+                "" | "ma" => Signal::Current,
+                "v" => Signal::Voltage,
+                other => {
+                    let why = format!(
+                        "The list cannot be made: {tag} has the signal {other:?}, which is not ma or v"
+                    );
+                    self.message(Level::Error, why);
+                    return;
+                }
+            };
+            list.ranges.push(SetpointRange {
+                tag,
+                low: row.get("low").and_then(number).unwrap_or(0.0),
+                high: row.get("high").and_then(number).unwrap_or(100.0),
+                unit: text(row, "unit"),
+                signal,
+                accuracy_pct: row
+                    .get("accuracy_pct")
+                    .and_then(number)
+                    .filter(|v| *v > 0.0),
+            });
+        }
+        for row in get("setpoints").as_array().into_iter().flatten() {
+            let tag = text(row, "tag");
+            let Some(limit) = Limit::from_word(&text(row, "limit")) else {
+                let why = format!(
+                    "The list cannot be made: {tag} has a limit that is not LL, L, H or HH"
+                );
+                self.message(Level::Error, why);
+                return;
+            };
+            list.setpoints.push(Setpoint {
+                tag,
+                limit,
+                value: row.get("value").and_then(number).unwrap_or(0.0),
+                hysteresis: row.get("hysteresis").and_then(number).unwrap_or(0.0),
+                delay_s: row.get("delay_s").and_then(number).unwrap_or(0.0),
+                trip: row.get("trip").and_then(Value::as_bool).unwrap_or(false),
+            });
+        }
+        let made = list
+            .report()
+            .and_then(|r| Ok((r, list.csv()?, list.pages()?)));
+        let (report, csv, pages) = match made {
+            Ok(m) => m,
+            Err(e) => {
+                self.message(Level::Error, format!("The list cannot be made: {e}"));
+                return;
+            }
+        };
+        if self.backend.document().is_some() {
+            let (kept_report, kept_csv) = (report.clone(), csv.clone());
+            self.edit_project("Alarm and trip list", |tx| {
+                setpoint_pages(tx, &pages)?;
+                novo_checks::standards::set_info_property(
+                    tx,
+                    "plc.setpoints.report",
+                    Some(kept_report.into()),
+                )?;
+                novo_checks::standards::set_info_property(
+                    tx,
+                    "plc.setpoints.csv",
+                    Some(kept_csv.into()),
+                )
+            });
+        }
+        self.wb.addons.sizing_title = Some("Alarm and trip list");
+        self.wb.addons.sizing_report = Some(format!("{report}\nCSV for a spreadsheet:\n{csv}"));
+    }
+
     fn run_plc_iolink_ports(&mut self, get: &dyn Fn(&str) -> Value) {
         use novo_examples::analog::{IoLinkPort, check_ports, ports_report};
         let number = |v: &Value| {
@@ -1802,4 +1892,46 @@ fn analog_setup(get: &dyn Fn(&str) -> Value) -> novo_examples::analog::Setup {
         shield_both_ends: get("shield").as_str() == Some("both_ends"),
         ..defaults
     }
+}
+
+/// Writes the alarm and trip list onto pages named after it. The texts of an earlier run are
+/// removed first; anything the user put on those pages stays.
+fn setpoint_pages(
+    tx: &mut novo_core::Tx,
+    pages: &[novo_examples::analog::TextPage],
+) -> novo_core::Result<()> {
+    const KEY: &str = "plc.setpoints";
+    let old: Vec<_> = tx
+        .project()
+        .texts()
+        .filter(|t| t.properties.contains_key(KEY))
+        .map(|t| t.id)
+        .collect();
+    for id in old {
+        tx.remove(id)?;
+    }
+    for sheet in pages {
+        let found = tx
+            .project()
+            .pages()
+            .find(|p| p.name == sheet.title)
+            .map(|p| p.id);
+        let page = match found {
+            Some(p) => p,
+            None => tx.add_page(sheet.title.clone())?,
+        };
+        for (x, y, text) in &sheet.texts {
+            let id = tx.add_text(
+                page,
+                novo_core::TextContent::Literal { text: text.clone() },
+                novo_core::TextPlacement {
+                    offset: novo_core::Point::new(*x, *y),
+                    ..Default::default()
+                },
+                None,
+            )?;
+            tx.set_property(id, KEY, Some("1".to_owned().into()))?;
+        }
+    }
+    Ok(())
 }

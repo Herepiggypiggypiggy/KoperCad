@@ -26,7 +26,10 @@ fn scaling_lesson_quotes_the_raw_values() {
 #[test]
 fn scaling_lesson_quotes_the_wrong_range_and_wire_break() {
     let half = counts(Signal::Current, 12.0);
-    assert_eq!(16.0 * f64::from(u32::try_from(half).unwrap()) / 27648.0, 8.0);
+    assert_eq!(
+        16.0 * f64::from(u32::try_from(half).unwrap()) / 27648.0,
+        8.0
+    );
     says(SCALING, "half of 16 bar: 8 bar");
     let l = InjectLoop {
         signal: Signal::Current,

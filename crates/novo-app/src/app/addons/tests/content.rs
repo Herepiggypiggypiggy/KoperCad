@@ -1164,3 +1164,42 @@ fn the_loop_injector_opens_and_reads_the_middle_of_the_range() {
     assert_eq!(injector.signal, 12.0);
     assert_eq!(injector.loop_.inject(injector.signal).value, Some(5.0));
 }
+
+#[test]
+fn the_setpoint_list_adds_pages_once_and_reports() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.frame();
+    d.app.run_generator(
+        "generate.direct_online",
+        &std::collections::BTreeMap::new(),
+        "Start",
+    );
+    d.frame();
+    let mut params = std::collections::BTreeMap::new();
+    params.insert(
+        "ranges".to_owned(),
+        json!([{"tag": "PT101", "low": 0, "high": 10, "unit": "bar"}]),
+    );
+    params.insert(
+        "setpoints".to_owned(),
+        json!([{"tag": "PT101", "limit": "h", "value": 8, "hysteresis": 0.2, "trip": true}]),
+    );
+    let run = |d: &mut Drive| {
+        d.app
+            .run_generator("generate.plc_setpoints", &params, "Setpoints");
+        d.frame();
+    };
+    run(&mut d);
+    let report = d.app.wb.addons.sizing_report.clone().unwrap_or_default();
+    assert!(report.contains("1 setpoints: 0 wrong"), "{report}");
+    let count = |d: &Drive| {
+        d.app
+            .backend
+            .document()
+            .map(|doc| (doc.project().pages().count(), doc.project().texts().count()))
+    };
+    let first = count(&d);
+    run(&mut d);
+    assert_eq!(count(&d), first, "a second run replaces the list");
+}

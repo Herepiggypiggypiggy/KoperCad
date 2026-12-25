@@ -14,6 +14,7 @@ mod inject;
 mod instruments;
 mod iolink;
 mod scaling;
+mod setpoints;
 mod supply;
 mod temperature;
 
@@ -28,6 +29,7 @@ pub use inject::{InjectLoop, Injection};
 pub use instruments::{Instrument, InstrumentList, Measured};
 pub use iolink::{IOLINK_MIN_V, IOLINK_SOURCE, IoLinkPort, PortResult, check_ports, ports_report};
 pub use scaling::{Chain, Point, Scaling, chain, counts, signal_at};
+pub use setpoints::{Limit, Setpoint, SetpointList, SetpointRange, SetpointRow};
 pub use supply::{BRANCH_A, LoopSupply};
 pub use temperature::{Rtd, Tc, TcReference};
 
