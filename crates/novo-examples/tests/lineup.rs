@@ -333,21 +333,33 @@ fn the_kept_answers_round_trip_and_the_check_says_what_it_estimated() {
 fn every_standard_motor_size_builds_direct_and_on_a_drive() {
     // The smallest, a middle one and the largest size of the series; every size shares the same
     // table code, and the heat sweep makes each build take seconds.
-    for kw in [0.37, 5.5, 15.0, 37.0] {
-        for starter in ["dol", "drive"] {
-            let rows = vec![row("Motor", 2, kw, starter)];
-            let got = lineup::lineup_from_rows(&rows, &supply())
-                .unwrap_or_else(|e| panic!("{kw} kW {starter}: {e}"));
-            let spec = got
-                .lineup
-                .build_spec()
-                .unwrap_or_else(|e| panic!("{kw} kW {starter}: {e}"));
-            assert_eq!(validate(&spec), vec![], "{kw} kW {starter}");
-            let mut doc = Document::default();
-            novo_examples::build::build_spec(&mut doc, &spec)
-                .unwrap_or_else(|e| panic!("{kw} kW {starter}: {e}"));
+    // The eight builds do not depend on each other, so each runs on its own thread.
+    std::thread::scope(|scope| {
+        let builds: Vec<_> = [0.37, 5.5, 15.0, 37.0]
+            .into_iter()
+            .flat_map(|kw| ["dol", "drive"].map(|starter| (kw, starter)))
+            .map(|(kw, starter)| {
+                scope.spawn(move || {
+                    let rows = vec![row("Motor", 2, kw, starter)];
+                    let got = lineup::lineup_from_rows(&rows, &supply())
+                        .unwrap_or_else(|e| panic!("{kw} kW {starter}: {e}"));
+                    let spec = got
+                        .lineup
+                        .build_spec()
+                        .unwrap_or_else(|e| panic!("{kw} kW {starter}: {e}"));
+                    assert_eq!(validate(&spec), vec![], "{kw} kW {starter}");
+                    let mut doc = Document::default();
+                    novo_examples::build::build_spec(&mut doc, &spec)
+                        .unwrap_or_else(|e| panic!("{kw} kW {starter}: {e}"));
+                })
+            })
+            .collect();
+        for build in builds {
+            if let Err(panic) = build.join() {
+                std::panic::resume_unwind(panic);
+            }
         }
-    }
+    });
 }
 
 #[test]
