@@ -34,10 +34,12 @@ pub(in crate::app) struct EmcState {
     done: Option<String>,
     /// The fix being previewed and what it would change, for the revision
     /// of the project it was worked out on.
-    preview: Option<(u64, Fix, Result<emc::Preview, String>)>,
+    preview: Option<Previewed>,
     /// The previewed copy of the project for the 3D and plate views, set
     /// with the preview and dropped with it.
     whatif: Option<WhatIf>,
+    /// The preview Cancel put aside, so that it can be brought back.
+    cancelled: Option<(Previewed, WhatIf)>,
     /// The preview card has just opened: scroll it into view once.
     preview_fresh: bool,
     /// The control a lesson step points at in this window: scrolled into view
@@ -56,6 +58,9 @@ impl EmcState {
         self.done.as_deref()
     }
 }
+
+/// A previewed fix: the finding it belongs to, the fix and what it would change.
+type Previewed = (u64, Fix, Result<emc::Preview, String>);
 
 struct WhatIf {
     id: u64,
@@ -826,6 +831,14 @@ impl NovoApp {
             self.emc.whatif = None;
             self.emc.preview = None;
         }
+        if self
+            .emc
+            .cancelled
+            .as_ref()
+            .is_some_and(|(_, w)| Some(w.revision) != revision)
+        {
+            self.emc.cancelled = None;
+        }
         let action = self
             .view3d
             .emc
@@ -839,9 +852,15 @@ impl NovoApp {
                 }
             }
             Some(WhatIfAction::Cancel) => {
-                self.emc.whatif = None;
-                self.emc.preview = None;
+                self.emc.cancelled = self.emc.preview.take().zip(self.emc.whatif.take());
             }
+            Some(WhatIfAction::Restore) => {
+                if let Some((preview, whatif)) = self.emc.cancelled.take() {
+                    self.emc.preview = Some(preview);
+                    self.emc.whatif = Some(whatif);
+                }
+            }
+            Some(WhatIfAction::Dismiss) => self.emc.cancelled = None,
             Some(WhatIfAction::Apply) => {
                 if let Some((_, fix, _)) = self.emc.preview.take() {
                     self.emc.whatif = None;
@@ -869,6 +888,17 @@ impl NovoApp {
             };
             self.view3d.emc.whatif = wanted.map(view);
             self.cabinet.emc.whatif = wanted.map(view);
+        }
+        let back = self
+            .emc
+            .cancelled
+            .as_ref()
+            .filter(|_| self.emc.whatif.is_none())
+            .map(|((_, fix, _), _)| fix.hint());
+        if self.cabinet.emc.cancelled != back {
+            self.view3d.emc.cancelled.clone_from(&back);
+            self.cabinet.emc.cancelled = back;
+            ctx.request_repaint();
         }
         if changed || action.is_some() {
             ctx.request_repaint();
