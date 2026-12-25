@@ -720,6 +720,8 @@ pub struct CoSim {
     last_outputs: IoImage,
     time_s: f64,
     steps: u64,
+    /// What the plant did, recorded against plant time (empty until channels are added).
+    pub trend: super::trend::PlantTrend,
 }
 
 impl CoSim {
@@ -746,9 +748,11 @@ impl CoSim {
             last_outputs: IoImage::new(),
             time_s: 0.0,
             steps: 0,
+            trend: super::trend::PlantTrend::for_rows(&[]),
         };
         // The plant presents its start state before the first scan.
         sim.plant_inputs = sim.demo.step(0.0, &IoImage::new());
+        sim.trend = super::trend::PlantTrend::for_rows(&sim.signals());
         Ok(sim)
     }
 
@@ -789,6 +793,7 @@ impl CoSim {
         self.plant_inputs = self.demo.step(dt, &self.last_outputs);
         self.time_s += dt;
         self.steps += 1;
+        self.record_trend();
         report
     }
 
@@ -811,6 +816,14 @@ impl CoSim {
             self.time_s += slice;
             self.steps += 1;
             left -= slice;
+        }
+        self.record_trend();
+    }
+
+    fn record_trend(&mut self) {
+        if !self.trend.channels.is_empty() {
+            let inputs = self.inputs();
+            self.trend.record(self.time_s, &inputs, &self.last_outputs);
         }
     }
 

@@ -177,6 +177,98 @@ fn legend(ui: &mut egui::Ui, rows: &[novo_examples::plant::demo::SignalRow], col
     }
 }
 
+/// The plant trend: what the plant did against plant time, lane by lane like the PLC trend.
+/// Each lane is scaled to its own range; a bit is a step between its low and high.
+fn plant_trend(ui: &mut egui::Ui, sim: &mut CoSim) {
+    let rows = sim.signals();
+    egui::CollapsingHeader::new("Plant trend")
+        .id_salt("plant-trend")
+        .default_open(false)
+        .show(ui, |ui| {
+            let p = crate::theme::ui_palette();
+            ui.horizontal_wrapped(|ui| {
+                for r in &rows {
+                    let mut on = sim.trend.has(r.address);
+                    if ui.checkbox(&mut on, r.name).on_hover_text(r.address).changed() {
+                        if on {
+                            sim.trend.add(r);
+                        } else {
+                            sim.trend.remove(r.address);
+                        }
+                    }
+                }
+                if ui.button("Clear").clicked() {
+                    sim.trend.clear();
+                }
+            });
+            if sim.trend.channels.is_empty() {
+                ui.weak("Tick a signal to record it against plant time.");
+                return;
+            }
+            let colors = [p.accent, p.success, p.warning, p.error, p.info];
+            let lane = 34.0_f32;
+            let lanes = sim.trend.channels.len() as f32;
+            let (rect, _) = ui.allocate_exact_size(
+                egui::vec2(ui.available_width().min(760.0), lane * lanes),
+                egui::Sense::hover(),
+            );
+            ui.painter().rect_filled(rect, 2.0, p.sunken);
+            let times: Vec<(f64, f64)> = sim.trend.series(0);
+            let (t0, t1) = (
+                times.first().map_or(0.0, |s| s.0),
+                times.last().map_or(1.0, |s| s.0),
+            );
+            let width = (t1 - t0).max(1e-9);
+            for (i, c) in sim.trend.channels.iter().enumerate() {
+                let series = sim.trend.series(i);
+                let color = colors[i % colors.len()];
+                let top = rect.top() + lane * i as f32;
+                let (lo, hi) = if c.analog {
+                    let (l, h) = series
+                        .iter()
+                        .map(|s| s.1)
+                        .fold((f64::MAX, f64::MIN), |(l, h), v| (l.min(v), h.max(v)));
+                    (l, h.max(l + 1e-9))
+                } else {
+                    (0.0, 1.0)
+                };
+                let points: Vec<egui::Pos2> = series
+                    .iter()
+                    .map(|(t, v)| {
+                        egui::pos2(
+                            rect.left() + ((t - t0) / width) as f32 * rect.width(),
+                            top + lane - 5.0 - ((v - lo) / (hi - lo)) as f32 * (lane - 10.0),
+                        )
+                    })
+                    .collect();
+                if points.len() >= 2 {
+                    ui.painter()
+                        .add(egui::Shape::line(points, egui::Stroke::new(1.5, color)));
+                }
+                ui.painter().text(
+                    egui::pos2(rect.left() + 4.0, top + 2.0),
+                    egui::Align2::LEFT_TOP,
+                    {
+                        let v = sim.trend.latest(i).unwrap_or(0.0);
+                        if c.analog {
+                            format!("{} = {v:.0} counts", c.name)
+                        } else {
+                            format!("{} = {}", c.name, if v > 0.5 { "on" } else { "off" })
+                        }
+                    },
+                    egui::FontId::proportional(11.0),
+                    color,
+                );
+            }
+            ui.weak(format!(
+                "{} samples, {:.0} s of plant time, one every {:.1} s; each lane scaled to its own range",
+                sim.trend.len(),
+                t1 - t0,
+                sim.trend.every_s
+            ));
+        });
+}
+
 impl NovoApp {
     pub(in crate::app) fn plant_window(&mut self, ctx: &egui::Context) {
         if !self.wb.live.plc.plant.open {
@@ -308,6 +400,7 @@ impl NovoApp {
                                 }
                             });
                     }
+                    plant_trend(ui, sim);
                     let scene = {
                         let mut s = sim.scene();
                         s.revision = sim.revision();
