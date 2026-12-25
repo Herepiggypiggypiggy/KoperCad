@@ -9,7 +9,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | centre | 107 |
 | drawer toolbar | 19 |
 | panel | 23 |
-| palette only | 24 |
+| palette only | 25 |
 
 | Command | Palette name | Home | Shortcut |
 | --- | --- | --- | --- |
@@ -315,6 +315,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `learn.restart` | Lesson: start over | Lesson card |  |
 | `report.add_page` | Add report as drawing page | Reports |  |
 | `report.bom` | Bill of materials | Reports |  |
+| `report.busbar_supports` | Busbar supports | Keys |  |
 | `report.cable_schedule` | Cable schedule | Reports |  |
 | `report.cables` | Cable diagram | Reports |  |
 | `report.cutlist` | Cut list | Reports |  |

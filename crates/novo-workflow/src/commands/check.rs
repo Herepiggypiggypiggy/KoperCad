@@ -114,6 +114,16 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
     ),
     verb(
         cmd(
+            "report.busbar_supports",
+            "Busbar supports",
+            "View",
+            &["busbar", "support spacing", "insulator", "short circuit"],
+            Needs::Project,
+        ),
+        &["busbar supports"],
+    ),
+    verb(
+        cmd(
             "report.labels",
             "Labels",
             "View",

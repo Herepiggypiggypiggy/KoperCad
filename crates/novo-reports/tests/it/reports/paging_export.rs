@@ -187,6 +187,7 @@ fn xlsx_round_trips() {
             "Labels",
             "Single-line diagram",
             "Spare space",
+            "Busbar supports",
             "Front matter"
         ]
     );

@@ -79,6 +79,7 @@ mod assembly;
 pub mod autopilot;
 pub(crate) mod bench;
 mod bom;
+mod busbar_supports;
 pub mod commissioning;
 mod counts;
 mod cutlist;
@@ -134,6 +135,7 @@ pub use bench::{
     is_estimate, with_spares,
 };
 pub use bom::BillOfMaterials;
+pub use busbar_supports::{BusbarSupports, SupportPlan, support_plan};
 pub use counts::{WireSet, count_text, headline_count, wire_set_mismatch};
 pub use cutlist::CutList;
 pub use defaults::{
@@ -206,6 +208,7 @@ pub fn standard_reports() -> Vec<Box<dyn Report>> {
         Box::new(Labels),
         Box::new(SingleLineDiagram),
         Box::new(SpareSpace),
+        Box::new(BusbarSupports),
         Box::new(FrontMatter),
         Box::new(query::SavedQueries),
     ]

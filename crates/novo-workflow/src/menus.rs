@@ -230,6 +230,10 @@ const REGROUPED: &[(&str, MenuPlace)] = &[
 /// Commands that are a key or a pointer gesture and have no menu row.
 const PALETTE_ONLY: &[(&str, &str)] = &[
     (
+        "report.busbar_supports",
+        "the Reports workspace lists it and the command field finds it; the Reports menu is at its row ceiling",
+    ),
+    (
         "cabinet.layouts",
         "it sits in the Cabinet's right-click menu beside the rails and the cooler layout, where the plate is in view; the Simulate menu is at its row ceiling",
     ),
