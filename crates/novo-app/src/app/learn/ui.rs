@@ -728,6 +728,7 @@ impl NovoApp {
                 }
                 if let Some(chosen) = predict.chosen {
                     ui.add_space(2.0);
+                    let feedback_top = ui.cursor().min.y;
                     let right = chosen == predict.answer;
                     let ui_palette = crate::theme::ui_palette();
                     ui.label(
@@ -746,6 +747,24 @@ impl NovoApp {
                     self.markup(ui, &predict.why);
                     if !right && ui.small_button(&card.words.predict_again).clicked() {
                         action = Some(CardAction::PredictAgain);
+                    }
+                    // The answer shows its explanation and "Choose again" below the options: a
+                    // squeezed card (Live beside it) cut them mid-sentence. Once per answer the
+                    // card scrolls to the whole feedback, or to its start when all of it and
+                    // the navigation do not fit.
+                    let key = egui::Id::new(("learn_feedback_seen", &card.step_title, chosen));
+                    if ui.data(|d| d.get_temp::<bool>(key)).is_none() {
+                        ui.data_mut(|d| d.insert_temp(key, true));
+                        let feedback = egui::Rect::from_min_max(
+                            egui::pos2(ui.max_rect().min.x, feedback_top),
+                            egui::pos2(ui.max_rect().max.x, ui.cursor().min.y),
+                        );
+                        let room = ui.clip_rect().height();
+                        if feedback.max.y - nav_rect.min.y <= room || feedback.height() <= room {
+                            ui.scroll_to_rect(feedback, Some(egui::Align::BOTTOM));
+                        } else {
+                            ui.scroll_to_rect(feedback, Some(egui::Align::TOP));
+                        }
                     }
                 }
             }
@@ -936,7 +955,17 @@ impl NovoApp {
         {
             targets.push((None, point.clone(), None));
         }
+        // While a demonstration that marks where a wire starts and ends is on, the callouts on the
+        // sheet step back: both drew a 1 and a 2 at the same pins.
+        let marked = self
+            .learn
+            .demo
+            .as_ref()
+            .is_some_and(|run| !run.demo.wire_ends().is_empty());
         for (i, note) in step.note.iter().enumerate() {
+            if marked && note.target.ui.is_none() {
+                continue;
+            }
             targets.push((
                 Some(i + 1),
                 note.target.clone(),
@@ -1093,6 +1122,12 @@ impl NovoApp {
         }
     }
 
+    /// The texts and warning signs of the shown page, in screen points.
+    pub(super) fn sheet_texts(&self, canvas: egui::Rect) -> Vec<egui::Rect> {
+        let ink = self.drawing_ink(canvas);
+        ink.texts.into_iter().chain(ink.marks).collect()
+    }
+
     /// Where the shown page has texts, lines and warning signs, in screen points:
     /// a callout keeps off them when it can, so it does not hide a pin number.
     fn drawing_ink(&self, canvas: egui::Rect) -> Ink {
@@ -1112,7 +1147,6 @@ impl NovoApp {
             let r = egui::Rect::from_two_pos(to_screen(b.min), to_screen(b.max));
             r.expand(1.0).intersects(canvas).then_some(r)
         };
-        let zoom = view.canvas.viewport.zoom;
         let mut ink = Ink::default();
         for (_, item) in scene.iter().filter(|(_, item)| item.layer != frame) {
             ink.lines.extend(
@@ -1121,20 +1155,19 @@ impl NovoApp {
                     .filter_map(|p| on_screen(p.shape.bounds()))
                     .map(|r| r.expand(1.0)),
             );
-            ink.texts.extend(item.labels.iter().filter_map(|l| {
-                let r = on_screen(l.bounds())?;
-                // Small text is drawn larger than the sheet asks, growing from its anchor.
-                let grow = novo_canvas::declutter::MIN_TEXT_PX / (l.height * zoom).max(0.1);
-                if !(1.0..=novo_canvas::declutter::SECONDARY_MAX_BOOST).contains(&grow) {
-                    return Some(r);
-                }
-                let anchor = to_screen(l.pos);
-                Some(egui::Rect::from_min_max(
-                    anchor + (r.min - anchor) * grow,
-                    anchor + (r.max - anchor) * grow,
-                ))
-            }));
         }
+        // Text as the canvas drew it: small text is larger there than the sheet asks.
+        let corner = canvas.min.to_vec2();
+        ink.texts = view
+            .canvas
+            .labels_drawn()
+            .iter()
+            .map(|d| {
+                let b = d.bounds;
+                egui::Rect::from_min_max(egui::pos2(b.min.x, b.min.y), egui::pos2(b.max.x, b.max.y))
+                    .translate(corner)
+            })
+            .collect();
         ink.marks = novo_canvas::marks::layout(&view.canvas.marks, scene, &view.canvas.viewport)
             .iter()
             .filter_map(|placed| match placed {
@@ -1370,7 +1403,7 @@ fn ring_at_pin(at: egui::Pos2, towards: egui::Vec2, texts: &[egui::Rect]) -> egu
 }
 
 /// How much of `rects` lies under `cover`, in square points.
-fn hidden_area(cover: egui::Rect, rects: &[egui::Rect]) -> f32 {
+pub(super) fn hidden_area(cover: egui::Rect, rects: &[egui::Rect]) -> f32 {
     rects
         .iter()
         .map(|r| r.intersect(cover))
@@ -1421,7 +1454,11 @@ fn badge_spots(ring: egui::Rect) -> Vec<egui::Pos2> {
 /// R2B71-3: on the end of the pin, where a "1" read as the pin's name). What must stay readable
 /// (`ink`: texts, warning signs, pin ends, other callouts) counts far more than a line, and of
 /// spots as good as each other the one nearest the ring wins.
-fn badge_position(ring: egui::Rect, ink: &[egui::Rect], lines: &[egui::Rect]) -> egui::Pos2 {
+pub(super) fn badge_position(
+    ring: egui::Rect,
+    ink: &[egui::Rect],
+    lines: &[egui::Rect],
+) -> egui::Pos2 {
     let spots = badge_spots(ring);
     let cost = |at: &egui::Pos2| {
         let dot = egui::Rect::from_center_size(*at, egui::Vec2::splat(2.0 * BADGE_RADIUS));

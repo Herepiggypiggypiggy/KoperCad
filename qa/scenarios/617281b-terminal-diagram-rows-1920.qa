@@ -1,0 +1,17 @@
+@title Terminal diagram: every terminal of the strip (1920)
+@area Learn
+@sizes 1920x1080
+key ctrl+k
+wait 4
+text terminal connection screens
+wait 6
+key Enter
+wait 40
+key ctrl+k
+wait 4
+text page 40
+wait 6
+key Enter
+wait 20
+shot 03-diagram
+check_layout
