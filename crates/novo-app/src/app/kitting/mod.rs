@@ -382,6 +382,7 @@ pub(super) fn kit_tab(
             .on_hover_text("rail 1200 x2\nduct 50x60 1500\nwire 1.5 BK 37.5 m\nhave A1.5-10 x40");
         ui.add(
             egui::TextEdit::multiline(&mut s.on_hand)
+                .id_salt("kitting_on_hand")
                 .desired_rows(3)
                 .desired_width(f32::INFINITY)
                 .hint_text("rail 1200 x2\nduct 50x60 1500\nwire 1.5 BK 37.5 m\nhave A1.5-10 x40"),
@@ -401,6 +402,7 @@ pub(super) fn kit_tab(
             );
         ui.add(
             egui::TextEdit::multiline(&mut s.articles)
+                .id_salt("kitting_articles")
                 .desired_rows(2)
                 .desired_width(f32::INFINITY)
                 .hint_text("DIN rail 2000 mm bar = 1201578"),

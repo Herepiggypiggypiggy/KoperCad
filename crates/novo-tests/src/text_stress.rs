@@ -53,9 +53,9 @@ pub fn is_crane_kit_symbol(id: &str) -> bool {
     CRANE_KIT_SYMBOLS.lines().any(|l| l.trim() == id)
 }
 
-/// The analog loop symbols of the PLC kit, in the order they came. Like the junction columns they
+/// The analog loop symbols of the PLC kit and the two step push button, in the order they came. Like the junction columns they
 /// come after every other symbol, and each batch after the one before, so no symbol changes cell.
-const LATE_SYMBOLS: [&[&str]; 2] = [
+const LATE_SYMBOLS: [&[&str]; 3] = [
     &[
         "/transmitter_3wire",
         "/transmitter_4wire",
@@ -68,6 +68,7 @@ const LATE_SYMBOLS: [&[&str]; 2] = [
         "/rtd_4wire",
         "/thermocouple",
     ],
+    &["/pushbutton_2step"],
 ];
 
 /// 0 for an ordinary symbol, else the batch of [`LATE_SYMBOLS`] it belongs to.
@@ -97,6 +98,12 @@ fn is_tall_junction_column(id: &str) -> bool {
         .is_some_and(|n| n >= 8)
 }
 
+/// The one-sided plug boxes of the crane kit (`modules/socket_box_N`, 4 mm a pin): one shape at
+/// every width, checked on its own in novo-symbols (`tests/library.rs`).
+fn is_socket_box(id: &str) -> bool {
+    id.contains("/socket_box_")
+}
+
 /// Module blocks wider than a cell of either matrix (84 mm): packed at those pitches they only
 /// collide with their neighbours, so [`wide_matrix`] tests each alone on a page.
 pub const WIDE_SYMBOLS: [&str; 2] = [
@@ -115,7 +122,7 @@ fn library_ids(b: &Builder<'_, '_>, crane: bool) -> Vec<String> {
         .iter()
         .map(|s| s.id.clone())
         .filter(|id| is_crane_kit_symbol(id) == crane)
-        .filter(|id| !is_tall_junction_column(id))
+        .filter(|id| !is_tall_junction_column(id) && !is_socket_box(id))
         .filter(|id| !is_installation_symbol(id))
         .filter(|id| !WIDE_SYMBOLS.contains(&id.as_str()))
         .collect();

@@ -474,6 +474,10 @@ impl NovoApp {
         // Flags built from the old project's problems and Cabinet rules.
         self.wb.flags.forget_project();
         self.learn_project_changed();
+        // Compare marks and the Changes view describe the old project: a new one starts without
+        // the red dashed "removed" boxes and a Changes pane that counts them (build 8).
+        self.wb.changes_ui = Default::default();
+        self.wb.revisions.compare = None;
         // The cross-reference index is keyed by revision, which two projects can share: the
         // Inspector's Relations of a motor starter showed the roller door's.
         self.wb.xref.invalidate();
@@ -482,6 +486,10 @@ impl NovoApp {
         self.wb.reports = Default::default();
         // Row counts are keyed by revision, which two projects can share.
         self.reports_view.forget_counts();
+        // The EMC layer and its chips belong to the project they were switched on for: a
+        // lesson's "Click EMC" must switch it on.
+        self.cabinet.emc = Default::default();
+        self.view3d.emc = Default::default();
         // The openings of the Heat panel belong to the project's enclosure.
         self.cabinet.heat.settings.load(Vec::new(), None);
         self.cabinet.heat.settings.stored = None;
@@ -528,6 +536,8 @@ impl NovoApp {
         self.wb.modes.bench = None;
         self.wb.modes.autopilot = None;
         self.wb.revisions.handover = None;
+        // It compares revisions of the old project (build 8 walk).
+        self.wb.revisions.compare = None;
         self.wb.exports.print_preview = None;
         self.wb.engineering.calculations = None;
         self.wb.engineering.electrical = None;

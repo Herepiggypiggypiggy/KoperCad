@@ -488,6 +488,13 @@ fn op_lines(
                 }
             }
         }
+        SolveOp::LiveProcess(p) => {
+            // A walk's frame is a twentieth of a second, and the lesson has set the window to 10×.
+            let frames = (p.live_process * 2.0).ceil() as usize;
+            for part in (0..frames).step_by(600) {
+                let _ = writeln!(out, "wait {}", (frames - part).min(600));
+            }
+        }
         SolveOp::TypeText(t) => {
             let _ = writeln!(out, "text {}\nwait 6", quote(&t.type_text));
         }
@@ -626,7 +633,9 @@ pub(crate) fn walk(lesson: &Lesson, library: &Library) -> Walk {
             } else {
                 "Do it for me"
             };
-            let _ = writeln!(text, "try click_text \"{button}\"\nwait 25");
+            // The card ignores this button for 0.8 s after it changes step, so that a click aimed at
+            // Next does not skip the new one.
+            let _ = writeln!(text, "wait_s 1\ntry click_text \"{button}\"\nwait 25");
         } else {
             real += 1;
             text.push_str(&body);

@@ -84,6 +84,7 @@ mod cost;
 mod counts;
 mod cutlist;
 mod defaults;
+mod design;
 pub mod designer;
 mod devices;
 mod diagrams;
@@ -143,6 +144,7 @@ pub use defaults::{
     GeneratedPageSpec, add_generated_pages, default_generated_pages, default_generated_pages_with,
     generated_page_spec,
 };
+pub use design::{DesignReport, PROPERTY as DESIGN_REPORT_PROPERTY};
 pub use devices::DeviceList;
 pub use diagrams::{CableDiagram, TerminalDiagram};
 pub use distribution::TerminalDistribution;
@@ -208,6 +210,7 @@ pub fn standard_reports() -> Vec<Box<dyn Report>> {
         Box::new(Labels),
         Box::new(SingleLineDiagram),
         Box::new(FrontMatter),
+        Box::new(DesignReport),
         Box::new(query::SavedQueries),
     ]
 }
@@ -219,7 +222,8 @@ pub fn generate_all(project: &Project) -> Vec<ReportOutput> {
         .iter()
         // "My reports" is left out of an export until the project has one.
         .filter(|report| {
-            report.id() != query::SavedQueries::ID || !query::Presets::of(project).list.is_empty()
+            (report.id() != query::SavedQueries::ID || !query::Presets::of(project).list.is_empty())
+                && (report.id() != DesignReport::ID || DesignReport::present(project))
         })
         .map(|report| report.generate(project))
         .collect()

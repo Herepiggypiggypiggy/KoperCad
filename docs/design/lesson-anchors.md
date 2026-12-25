@@ -150,6 +150,9 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `emc.whatif.after`: {ui:emc.whatif.after} shows **After**
 - `emc.whatif.apply`: {ui:emc.whatif.apply} shows **Apply**
 - `emc.whatif.before`: {ui:emc.whatif.before} shows **Before**
+- `filter_plant.dirty`: {ui:filter_plant.dirty} shows **Nearly dirty filter**
+- `filter_plant.lamp`: {ui:filter_plant.lamp} shows **UV lamp works**
+- `filter_plant.time`: {ui:filter_plant.time} shows **10×**
 - `handover.anyway`: {ui:handover.anyway} shows **Hand over anyway**
 - `handover.fix`: {ui:handover.fix} shows **Fix these first**
 - `heat.advice.add`: {ui:heat.advice.add} shows **Add button of the best option**
@@ -223,6 +226,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `plc.example`: {ui:plc.example} shows **Example**
 - `plc.mixing`: {ui:plc.mixing} shows **Mixing line**
 - `plc.run`: {ui:plc.run} shows **▶ Run**
+- `plc.sequence`: {ui:plc.sequence} shows **Sequence**
 - `plc.text`: {ui:plc.text} shows **Program text box**
 - `protection.supply`: {ui:protection.supply} shows **Fault current box**
 - `protection.tab.curves`: {ui:protection.tab.curves} shows **Curves tab**
