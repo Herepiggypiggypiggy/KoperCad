@@ -190,6 +190,58 @@ pub(super) fn part_number_lines(
     project.part_number_text(*device).map(|t| vec![t])
 }
 
+/// The device property that writes the device's description on the drawing (`true`). Without it
+/// the description stays in the lists only.
+pub const SHOW_DESCRIPTION_KEY: &str = "show_description";
+
+/// The longest line of a description on the drawing, in characters; a longer one goes on below.
+const DESCRIPTION_LINE: usize = 26;
+
+/// Whether a device writes its description on the drawing.
+pub fn description_wanted(project: &Project, device: DeviceId) -> bool {
+    project
+        .device(device)
+        .and_then(|d| d.properties.get(SHOW_DESCRIPTION_KEY))
+        == Some(&novo_core::Value::Bool(true))
+}
+
+/// The description lines a symbol draws, none when it draws none. They sit with the symbol that
+/// carries the part number, in the language the drawing is shown in.
+pub(super) fn description_lines(
+    project: &Project,
+    sym: &SymbolInstance,
+    language: Option<&super::DrawingLanguage>,
+) -> Vec<String> {
+    let SymbolRole::Device { device, .. } = &sym.role else {
+        return Vec::new();
+    };
+    if !description_wanted(project, *device) || part_number_symbol(project, *device) != Some(sym.id)
+    {
+        return Vec::new();
+    }
+    let typed = project.device(*device).map_or("", |d| d.description.trim());
+    super::language::shown(language, typed, "\n")
+        .lines()
+        .flat_map(|line| wrapped(line, DESCRIPTION_LINE))
+        .collect()
+}
+
+/// `text` in lines of at most `width` characters, broken between words. A single word longer than
+/// that keeps its line.
+fn wrapped(text: &str, width: usize) -> Vec<String> {
+    let mut lines: Vec<String> = Vec::new();
+    for word in text.split_whitespace() {
+        match lines.last_mut() {
+            Some(line) if line.chars().count() + 1 + word.chars().count() <= width => {
+                line.push(' ');
+                line.push_str(word);
+            }
+            _ => lines.push(word.to_owned()),
+        }
+    }
+    lines
+}
+
 /// Whether `sym` is a pole symbol: a contact (`contacts/*`) or a single-pole
 /// main contact (`*_1p`), the parts a multi-pole device is drawn from.
 fn is_pole(sym: &SymbolInstance) -> bool {

@@ -241,6 +241,7 @@
     "page.rename",
     "page.table",
     "page.templates",
+    "part.descriptions",
     "part.numbers_hide",
     "part.numbers_hide_page",
     "part.numbers_show",

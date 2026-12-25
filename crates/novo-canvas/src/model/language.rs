@@ -145,8 +145,8 @@ pub(super) fn caption(language: Option<&DrawingLanguage>, english: &str) -> Stri
 }
 
 /// Every typed text the drawings of a project show, once each, in the order of the pages: page
-/// titles, free texts and the texts that show a property (a function text). Numbers and tags are
-/// not texts to translate.
+/// titles, device descriptions written on the drawing, free texts and the texts that show a property
+/// (a function text). Numbers and tags are not texts to translate.
 pub fn drawing_texts(project: &Project) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
     let mut seen = std::collections::BTreeSet::new();
@@ -158,6 +158,14 @@ pub fn drawing_texts(project: &Project) -> Vec<String> {
     };
     for page in project.pages_in_order() {
         add(page.title.trim());
+        for id in project.page_contents(page.id).symbols {
+            let device = project.symbol(id).and_then(|s| s.device());
+            if let Some(device) = device.filter(|&d| super::description_wanted(project, d))
+                && let Some(device) = project.device(device)
+            {
+                add(device.description.trim());
+            }
+        }
         for id in project.page_contents(page.id).texts {
             let Some(text) = project.text(id) else {
                 continue;

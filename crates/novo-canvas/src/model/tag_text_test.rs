@@ -316,3 +316,38 @@ fn a_long_part_number_wraps_on_dashes_into_two_or_three_lines() {
         Some("Siemens/\n3SU1100")
     );
 }
+
+#[test]
+fn a_description_is_written_once_when_the_device_asks_for_it() {
+    use novo_core::Value;
+    let mut doc = Document::default();
+    let (device, syms) = doc
+        .transact("setup", |tx| {
+            let page = tx.add_page("05")?;
+            let dev = tx.add_device(
+                DeviceTag::parse("-M1")?,
+                "Circulation pump of the heating circuit",
+            )?;
+            Ok((dev, pins(tx, page, dev, "iec/connectivity/device_pin", 2)))
+        })
+        .unwrap()
+        .0;
+    let lines = |p: &novo_core::Project| {
+        syms.iter()
+            .map(|s| super::description_lines(p, p.symbol(*s).unwrap(), None))
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(lines(doc.project()), vec![Vec::<String>::new(); 2]);
+    assert!(super::drawing_texts(doc.project()).is_empty());
+    doc.transact("on", |tx| {
+        tx.set_property(device, super::SHOW_DESCRIPTION_KEY, Some(Value::Bool(true)))
+    })
+    .unwrap();
+    let words = ["Circulation pump of the", "heating circuit"].map(str::to_owned);
+    assert_eq!(lines(doc.project()), vec![words.to_vec(), Vec::new()]);
+    assert_eq!(
+        super::drawing_texts(doc.project()),
+        ["Circulation pump of the heating circuit"],
+        "it can be translated"
+    );
+}
