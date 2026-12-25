@@ -671,10 +671,40 @@ impl NovoApp {
                     self.wb.live.defects.start_recording(&poles);
                 }
                 CardAction::Import => self.walkthrough_import(),
+                CardAction::SaveReport => self.walkthrough_save_report(),
                 CardAction::StopRecord => self.keep_walkthrough(),
             }
         }
         self.defects_save();
+    }
+
+    /// Writes the last walk-through's report to a Markdown file.
+    fn walkthrough_save_report(&mut self) {
+        let Some(report) = self.wb.live.defects.report.clone() else {
+            return;
+        };
+        let name: String = report
+            .name
+            .chars()
+            .map(|c| {
+                if c.is_alphanumeric() || c == ' ' || c == '-' {
+                    c
+                } else {
+                    '_'
+                }
+            })
+            .collect();
+        let Some(path) = crate::dialogs::FileDialog::new()
+            .add_filter("Markdown", &["md"])
+            .set_file_name(format!("{name} report.md"))
+            .save_file()
+        else {
+            return;
+        };
+        match std::fs::write(&path, report.to_markdown()) {
+            Ok(()) => self.message(Level::Info, format!("Saved the report of {}", report.name)),
+            Err(e) => self.refuse(Level::Warning, format!("Could not save the report: {e}")),
+        }
     }
 
     /// Reads a walk-through file and adds it to the list.
@@ -758,6 +788,7 @@ enum CardAction {
     Record,
     StopRecord,
     Import,
+    SaveReport,
 }
 
 /// Controls of the card a lesson or a QA walk can point at: anchor id, where, and its name.
@@ -1168,11 +1199,11 @@ fn walkthroughs(
     }
     if let Some(report) = d.report.clone() {
         ui.separator();
-        report_view(ui, &report);
+        report_view(ui, &report, actions);
     }
 }
 
-fn report_view(ui: &mut egui::Ui, report: &Report) {
+fn report_view(ui: &mut egui::Ui, report: &Report, actions: &mut Vec<CardAction>) {
     let palette = crate::theme::ui_palette();
     let verdict = format!(
         "{}: {} passed, {} failed",
@@ -1223,9 +1254,18 @@ fn report_view(ui: &mut egui::Ui, report: &Report) {
             );
         }
     }
-    if ui.small_button("Copy report").clicked() {
-        ui.ctx().copy_text(report.to_markdown());
-    }
+    ui.horizontal(|ui| {
+        if ui.small_button("Copy report").clicked() {
+            ui.ctx().copy_text(report.to_markdown());
+        }
+        if ui
+            .small_button("Save report…")
+            .on_hover_text("Save the report as a text file for the job's records")
+            .clicked()
+        {
+            actions.push(CardAction::SaveReport);
+        }
+    });
 }
 
 /// Plays a walk-through with everything the project can run besides its circuit: hoists,
