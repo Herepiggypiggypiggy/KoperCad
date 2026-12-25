@@ -49,3 +49,11 @@ at most and a unit 8 characters, or the card silently disappears; text fields ar
 Not checked anywhere: HART, IO-Link and barrier figures that are marked estimated; no calibration or Ex standard is held.
 
 2026-12-25 03:15Z: main merged into 3602 (head 87d32701) and up the stack. Package order agreed with the PLC kit thread: 3602, then 3545, then 3560; tell that thread when 3602 is in main.
+
+## Instrument loops (2026-12-25, branch `claude/analog-index-qfi850`, stacked on the bundle PR 3921)
+- `novo_examples::analog::InstrumentIndex`, kept in the project property `plc.instruments.index` (JSON).
+- Window: Ctrl+K "Instrument loops" (`app/addons/loops.rs`, generator `generate.plc_loops`, scenario 28679).
+- The instrument list fills it; a filled setpoint table is kept in it; empty setpoint, junction and
+  calibration-range tables read from it.
+- Next: loop checks and valve outputs from the index, a junction box editor in the window, table pages
+  with a title block, loop checks as Commissioning items (that crate has its own thread).
