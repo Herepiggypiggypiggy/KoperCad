@@ -135,6 +135,7 @@ impl Sheet {
     fn page(&mut self, title: &str) -> String {
         let name = (self.pages.len() + 1).to_string();
         self.pages.push(PageSpec {
+            properties: Default::default(),
             name: name.clone(),
             title: title.into(),
             structure: format!("{}{}", self.plan_plant, self.cab),

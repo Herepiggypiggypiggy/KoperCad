@@ -144,3 +144,30 @@ fn the_snap_command_is_in_the_draw_menu_and_the_command_field() {
         "Draw > Snap to grid"
     );
 }
+
+#[test]
+fn shift_on_the_drop_keeps_the_paste_on_the_pointer() {
+    let (_dir, mut d) = drive();
+    let a = d.place("mcb3", 80.0, 48.0);
+    select(&mut d, &[a]);
+    d.frame_with(vec![egui::Event::Copy]);
+    let clip = d.app.wb.clip.last.clone().expect("copied");
+    d.frame_with(vec![egui::Event::Paste(clip.to_text())]);
+    let drop = |d: &mut Drive, x: f64, shift: bool| {
+        let page = d.app.current_page.expect("a page");
+        let view = d.app.canvas.schematic().expect("the editor canvas");
+        let doc = d.app.backend.document_mut().expect("a project");
+        view.editor.click(doc, page, Point::new(x, 300.0), 1.0);
+        let held = if shift {
+            egui::Modifiers::SHIFT
+        } else {
+            egui::Modifiers::NONE
+        };
+        d.frame_held(held, Vec::new());
+    };
+    drop(&mut d, 80.0, true);
+    drop(&mut d, 160.0, false);
+    assert_eq!(d.doc().project().symbols().count(), 3);
+    drop(&mut d, 240.0, false);
+    assert_eq!(d.doc().project().symbols().count(), 3, "the paste is over");
+}
