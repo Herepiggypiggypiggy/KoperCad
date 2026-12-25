@@ -830,7 +830,10 @@ fn a_starter_held_low_on_the_page_stays_inside_the_frame() {
             let at = novo_core::Point::new(140.0, at_y);
             let (origin, _) = ghost_landing(at, bounds, Some((420.0, 297.0)), 4.0);
             let bottom = origin.y + bounds.min.y + bounds.size.1;
-            assert!(bottom <= 287.0 + 1e-6, "{name} at y={at_y}: bottom {bottom}");
+            assert!(
+                bottom <= 287.0 + 1e-6,
+                "{name} at y={at_y}: bottom {bottom}"
+            );
         }
     }
 }
