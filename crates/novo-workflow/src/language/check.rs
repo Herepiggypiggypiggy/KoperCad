@@ -80,6 +80,11 @@ pub(super) const ENTRIES: &[Aliases] = &[
         &["pagina's uit ander project", "projecten samenvoegen"],
     ),
     nl(
+        "page.copy_group",
+        &["kopieer groep"],
+        &["machine kopieren", "bladen dupliceren"],
+    ),
+    nl(
         "page.table",
         &["paginatabel"],
         &["pagina's nummeren", "paginatitels", "papierformaat"],

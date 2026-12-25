@@ -244,6 +244,7 @@
     "notes.add",
     "notes.next",
     "notes.panel",
+    "page.copy_group",
     "page.delete",
     "page.duplicate",
     "page.function_row",

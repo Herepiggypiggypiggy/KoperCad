@@ -122,7 +122,7 @@ impl NovoApp {
         let problems = page_table::problems(&win.rows);
         let changed = page_table::changed(project, &win.rows).len();
         let mut open = true;
-        let (mut apply, mut again) = (false, false);
+        let (mut apply, mut again, mut group) = (false, false, false);
         super::panel::dialog(ctx, "Page table", [760.0, 560.0])
             .open(super::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
@@ -170,6 +170,12 @@ changes until you press Apply.",
                         .add_enabled(changed > 0, egui::Button::new("Start again"))
                         .on_hover_text("Forgets what was typed here")
                         .clicked();
+                    group = ui
+                        .button("Copy a group…")
+                        .on_hover_text(
+                            "The pages of a function or location once more, such as =A2 after =A1",
+                        )
+                        .clicked();
                     match problems.values().next() {
                         Some(why) => ui.colored_label(ui.visuals().warn_fg_color, why),
                         None if changed == 1 => ui.weak("1 page will change"),
@@ -179,6 +185,9 @@ changes until you press Apply.",
             });
         if apply && self.apply_page_table(&win) {
             return;
+        }
+        if group {
+            self.wb.queued.push("page.copy_group");
         }
         if again {
             self.toggle_page_table();

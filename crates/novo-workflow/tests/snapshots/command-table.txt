@@ -75,6 +75,7 @@ CommandInfo { id: "revision.restore_page", label: "Restore page to revision", gr
 CommandInfo { id: "file.quit", label: "Quit", group: "Project", keywords: ["exit"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "help.about", label: "About", group: "Project", keywords: ["version", "credits", "kopervonk"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "file.import_pages", label: "Insert pages from another project", group: "Project", keywords: ["copy pages", "reuse", "merge projects", "import pages"], verbs: ["insert pages", "import pages"], arguments: [], needs: Project }
+CommandInfo { id: "page.copy_group", label: "Copy a group of pages...", group: "Project", keywords: ["duplicate machine", "copy function", "second machine", "duplicate pages"], verbs: ["copy group"], arguments: [], needs: Project }
 CommandInfo { id: "page.table", label: "Page table", group: "Project", keywords: ["renumber pages", "page titles", "all pages", "paper size", "page numbers"], verbs: ["page table"], arguments: [], needs: Project }
 CommandInfo { id: "project.clean_up", label: "Clean up project", group: "Project", keywords: ["unused", "empty pages", "leftovers", "purge", "remove unused potentials"], verbs: ["clean up"], arguments: [], needs: Project }
 CommandInfo { id: "page.function_row", label: "Function row on the page", group: "Project", keywords: ["function text", "circuit description", "path text", "text under circuits"], verbs: ["function row"], arguments: ["all", "none"], needs: Page }
@@ -846,6 +847,7 @@ Aliases { command: "check.assembly", verbs: [], words: ["kastbouwer", "typeplaat
 Aliases { command: "check.next_problem", verbs: [], words: ["volgend probleem"] }
 Aliases { command: "check.previous_problem", verbs: [], words: ["vorig probleem"] }
 Aliases { command: "file.import_pages", verbs: ["pagina's invoegen"], words: ["pagina's uit ander project", "projecten samenvoegen"] }
+Aliases { command: "page.copy_group", verbs: ["kopieer groep"], words: ["machine kopieren", "bladen dupliceren"] }
 Aliases { command: "page.table", verbs: ["paginatabel"], words: ["pagina's nummeren", "paginatitels", "papierformaat"] }
 Aliases { command: "project.clean_up", verbs: ["project opruimen"], words: ["ongebruikt", "lege pagina's", "opschonen"] }
 Aliases { command: "page.function_row", verbs: ["functieregel"], words: ["functietekst", "omschrijving onder stroomkring"] }
