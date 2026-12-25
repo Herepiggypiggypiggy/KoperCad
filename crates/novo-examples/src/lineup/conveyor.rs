@@ -16,6 +16,7 @@ pub mod accumulation;
 pub mod belt;
 pub mod energy;
 pub mod merge;
+pub mod overview;
 pub mod plan;
 pub mod sorting;
 pub mod transfer;

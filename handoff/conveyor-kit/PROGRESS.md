@@ -9,3 +9,5 @@
 2. claude/conveyor-sorting: sorting model, energy per day, zero-pressure accumulation, merging lanes, line plan report (wizard plan-conveyor-line, generator generate.conveyor_plan, Ctrl+K "Conveyor line plan"), stacked on 3520
 3. claude/conveyor-transfer: lifts and turntables (motion profile, power, cycle, overhang check), added to the line plan report; stacked on claude/conveyor-sorting
 4. claude/conveyor-safety-zones: safety zone plan (stop propagation, pull cords, run-on), wizard plan-conveyor-zones; stacked on claude/conveyor-transfer
+5. claude/conveyor-overview: overview state model (cards, bottleneck, totals); screen wiring still to do; stacked on claude/conveyor-safety-zones
+6. claude/conveyor-lessons: track conveyor-kit, lesson conveyor-safety-set-coverage (project @example:conveyor-line-three-belts); stacked on claude/conveyor-overview

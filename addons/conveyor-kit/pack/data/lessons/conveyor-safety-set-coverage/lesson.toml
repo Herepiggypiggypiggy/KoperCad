@@ -1,0 +1,92 @@
+format = 1
+id = "conveyor-safety-set-coverage"
+version = 1
+status = "early"
+title = "Check a conveyor line's safety functions"
+title_nl = "Controleer de veiligheidsfuncties van een transportbandlijn"
+explain = "Open the Safety functions window of the three-belt conveyor line, see what a stop must do along a line and use Set coverage as the to-do list."
+summary = "See how the kit's conveyor safety set gives a line its list of safety functions, why a stop reaches the belts upstream and what is still open."
+summary_nl = "Zie hoe de transport-veiligheidsset van de kit een lijn zijn lijst veiligheidsfuncties geeft, waarom een stop de banden stroomopwaarts bereikt en wat er nog openstaat."
+track = "conveyor-kit"
+order = 10
+level = "intermediate"
+minutes = 8
+topics = ["conveyor", "safety", "emergency stop", "pull cord"]
+project = "@example:conveyor-line-three-belts"
+
+[[step]]
+id = "overview"
+title = "A line has more than one safety function"
+title_nl = "Een lijn heeft meer dan één veiligheidsfunctie"
+text = """
+An emergency stop is only one thing that must stop a conveyor line. Pull cords along the belt, guards at the drive and tail pulleys, a stop of the belts upstream when a belt stops, and a restart that needs a deliberate start each have their own job.
+The Conveyor kit brings this list as a safety set, so a line starts with every function named instead of the ones somebody remembered.
+"""
+text_nl = """
+Een noodstop is maar één van de dingen die een transportbandlijn moeten stoppen. Trekkoorden langs de band, afschermingen bij de aandrijf- en staartrol, een stop van de banden stroomopwaarts als een band stopt, en een herstart die een bewuste start vraagt hebben elk hun eigen taak.
+De Transportkit levert deze lijst als veiligheidsset, zodat een lijn begint met alle functies benoemd in plaats van de functies die iemand nog wist.
+"""
+
+[[step]]
+id = "upstream"
+title = "Why a stop reaches the belts upstream"
+title_nl = "Waarom een stop de banden stroomopwaarts bereikt"
+text = """
+In this line every belt starts a set time after the belt it feeds is running, and a belt that stops, by a motor protection trip or by its end sensor, stops every belt before it. A belt that kept feeding a stopped belt would only pile items up.
+The belts after the stopped one run on and empty, which is why a stop zone is planned as the zone and everything upstream of it.
+"""
+text_nl = """
+In deze lijn start elke band een ingestelde tijd nadat de band die hij voedt loopt, en een band die stopt, door een motorbeveiliging of door zijn eindsensor, stopt elke band ervoor. Een band die een stilstaande band bleef voeden zou alleen producten opstapelen.
+De banden na de gestopte band lopen door en lopen leeg, daarom wordt een stopzone gepland als de zone en alles stroomopwaarts ervan.
+"""
+
+[[step]]
+id = "open"
+title = "Open the safety functions"
+title_nl = "Open de veiligheidsfuncties"
+text = "Open the Safety functions window of this line to see which functions it carries and which the kit's set still lists."
+text_nl = "Open het venster Veiligheidsfuncties van deze lijn om te zien welke functies hij heeft en welke de set van de kit nog noemt."
+how = [
+  "Open {ui:menu.Check} and choose {ui:cmd.check.safety}.",
+  "Or press {key:view.command_palette}, type safety functions and press Enter.",
+]
+how_nl = [
+  "Open {ui:menu.Check} en kies {ui:cmd.check.safety}.",
+  "Of druk op {key:view.command_palette}, typ safety functions en druk op Enter.",
+]
+point = { ui = "cmd.check.safety" }
+expect = { command = "check.safety" }
+solve = [ { command = "check.safety" } ]
+
+[[step]]
+id = "rating"
+title = "What a rated level means"
+title_nl = "Wat een berekend niveau betekent"
+text = """
+A function in the window is rated against the level its set entry asks for. The rating is a calculation aid: it combines the reliability values of the parts bound to the function. The values in the set are illustrative starting values, to replace with the maker's data.
+It is not a certification, and the risk graph values of the set are a starting point you confirm for your own machine.
+"""
+text_nl = """
+Een functie in het venster wordt beoordeeld tegen het niveau dat haar setregel vraagt. De beoordeling is een rekenhulp: zij combineert de betrouwbaarheidswaarden van de onderdelen die aan de functie gekoppeld zijn. De waarden in de set zijn illustratieve beginwaarden, te vervangen door de gegevens van de fabrikant.
+Het is geen certificering, en de risicograafwaarden van de set zijn een startpunt dat je voor je eigen machine bevestigt.
+"""
+
+[[step]]
+id = "coverage"
+title = "Set coverage is the to-do list"
+title_nl = "Set coverage is de to-do-lijst"
+text = """
+Under the function buttons, the lines starting with Set coverage say how many functions of the set are done and name each one that is not added yet, has parts not bound to a device, or does not reach its required level.
+Use From add-on set to add the next function, bind each of its parts to a device of the drawing and confirm the risk graph values. Repeat until Set coverage reports every function done.
+"""
+text_nl = """
+Onder de functieknoppen zeggen de regels die met Set coverage beginnen hoeveel functies van de set klaar zijn en noemen elke functie die nog niet is toegevoegd, onderdelen heeft die niet aan een apparaat gekoppeld zijn of haar vereiste niveau niet haalt.
+Gebruik From add-on set om de volgende functie toe te voegen, koppel elk onderdeel aan een apparaat van de tekening en bevestig de risicograafwaarden. Herhaal tot Set coverage meldt dat elke functie klaar is.
+"""
+
+[[step]]
+id = "now"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = "You can open the Safety functions of a conveyor line, read the rating and its limits, and use Set coverage to see which safety functions the line still lacks."
+text_nl = "Je kunt de veiligheidsfuncties van een transportbandlijn openen, de beoordeling en haar grenzen lezen en met Set coverage zien welke veiligheidsfuncties de lijn nog mist."
