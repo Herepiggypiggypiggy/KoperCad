@@ -3,7 +3,7 @@
 //! (see [`keys`](crate::keys)), so a project file and a catalog carry them
 //! without any new model type. See `docs/audit/PRO-PANEL-GAP-ANALYSIS.md` (R0, R1).
 
-use novo_core::{Properties, Value};
+use novo_core::{Device, Part, Project, Properties, Value};
 
 use crate::catalog::keys;
 
@@ -91,6 +91,24 @@ impl Clearances {
 
 /// Value of `power_loss_source` for a loss that is a planning estimate.
 pub const ESTIMATED: &str = "estimated";
+
+/// Whether the device's power loss comes from a part whose values no second
+/// reader has checked. A figure typed on the device itself does not.
+pub fn loss_unconfirmed(project: &Project, device: &Device) -> bool {
+    let has_loss = |p: &Properties| PanelData::of_properties(p).power_loss_w.is_some();
+    !has_loss(&device.properties)
+        && device
+            .parts
+            .iter()
+            .filter_map(|id| project.get::<Part>(*id))
+            .find(|p| has_loss(&p.properties))
+            .is_some_and(|p| {
+                matches!(
+                    p.properties.get(crate::catalog::keys::NOT_CONFIRMED),
+                    Some(Value::Bool(true))
+                )
+            })
+}
 
 /// The panel-building data found in a part's properties.
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
@@ -312,5 +330,43 @@ mod temperature_tests {
         let d = PanelData::of_properties(&p);
         assert_eq!(d.max_ambient_c, Some(-20.0));
         assert_eq!(d.max_surface_c, None);
+    }
+}
+
+#[cfg(test)]
+mod unconfirmed_tests {
+    use super::*;
+    use crate::CatalogPart;
+    use novo_core::DeviceTag;
+
+    #[test]
+    fn a_loss_from_an_unconfirmed_part_says_so_until_the_device_has_its_own() {
+        let mut row = CatalogPart {
+            manufacturer: "Maker".into(),
+            order_number: "A1".into(),
+            not_confirmed: true,
+            ..Default::default()
+        };
+        row.data
+            .insert(keys::POWER_LOSS_W.into(), Value::Float(2.0));
+        let mut project = Project::default();
+        let (id, _) = project
+            .transact("add", |tx| {
+                let part = tx.add_part("Maker", "A1")?;
+                let properties = row.to_model(part).properties;
+                tx.update::<Part>(part, |p| p.properties = properties)?;
+                let k1 = tx.add_device(DeviceTag::parse("-K1")?, "Relay")?;
+                tx.assign_part(k1, part)?;
+                Ok(k1)
+            })
+            .unwrap();
+        let part = project.parts().next().unwrap();
+        assert!(CatalogPart::from_model(part).not_confirmed);
+        let mut device = project.get::<Device>(id).unwrap().clone();
+        assert!(loss_unconfirmed(&project, &device));
+        device
+            .properties
+            .insert(keys::POWER_LOSS_W.into(), Value::Float(3.0));
+        assert!(!loss_unconfirmed(&project, &device));
     }
 }
