@@ -60,6 +60,23 @@ pub(in crate::app) fn door_needs_a_loop(project: &Project, structure: StructureI
         })
 }
 
+/// Adds a hinge loop when the wires need one, inside the edit that moved devices to the door. A
+/// plate with no free place keeps the layout; returns whether a loop was added.
+pub(in crate::app) fn add_loop_if_needed(
+    tx: &mut novo_core::Tx<'_>,
+    structure: StructureId,
+) -> bool {
+    door_needs_a_loop(tx.project(), structure)
+        && novo_emc::project::apply(
+            tx,
+            &novo_emc::Fix::AddHingeLoop {
+                plate: structure.raw(),
+                class: EmcClass::Control,
+            },
+        )
+        .is_ok()
+}
+
 /// The section under the entries. Nothing is shown for a door with no devices and no loop.
 pub(in crate::app) fn section(
     ui: &mut egui::Ui,

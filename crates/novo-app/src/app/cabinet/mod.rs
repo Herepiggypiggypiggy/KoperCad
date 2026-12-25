@@ -3992,16 +3992,9 @@ impl NovoApp {
                             self::surface_move::set(tx, structure, p.id, surface)?;
                         }
                     }
-                    // Devices that went to the door need a way across for their wires. A plate
-                    // with no free place keeps the layout; the Cable entries tab says why.
-                    if !others.is_empty()
-                        && self::hinge_loops::door_needs_a_loop(tx.project(), structure)
-                    {
-                        let fix = novo_emc::Fix::AddHingeLoop {
-                            plate: structure.raw(),
-                            class: novo_emc::EmcClass::Control,
-                        };
-                        *added = novo_emc::project::apply(tx, &fix).is_ok();
+                    // Devices that went to the door need a way across for their wires.
+                    if !others.is_empty() {
+                        *added = self::hinge_loops::add_loop_if_needed(tx, structure);
                     }
                     Ok(())
                 }) {
