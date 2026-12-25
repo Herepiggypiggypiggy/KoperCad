@@ -1,0 +1,9 @@
+format = 1
+
+[template]
+id = "crane-brake-check"
+name = "Brake heat check"
+description = "Heat of a hoist brake per stop and per hour over a working cycle (estimate)."
+verb = "Crane check"
+wizard = "check-crane-brake"
+keywords = ["crane", "hoist", "brake", "heat", "stops", "thermal"]
