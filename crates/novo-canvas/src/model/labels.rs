@@ -546,6 +546,7 @@ impl PageScene {
     }
 
     pub(super) fn sync_text(&mut self, project: &Project, id: TextId) {
+        self.sync_fill(project, id);
         let Some(text) = project.text(id).filter(|t| t.page == self.page) else {
             self.text_hosts.remove(&id);
             self.remove(id.into());
