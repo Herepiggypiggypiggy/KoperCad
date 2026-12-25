@@ -37,10 +37,25 @@ fn measured_loop_impedance_is_compared_with_the_calculated_one() {
     let lines = inspect(doc.project(), &[better.clone(), worse.clone()], &none);
     assert_eq!(lines.len(), 2);
     assert!(!lines[0].problem);
-    assert!(lines[0].verdicts.iter().any(|v| v.contains("calculated disconnection time stands")));
+    assert!(
+        lines[0]
+            .verdicts
+            .iter()
+            .any(|v| v.contains("calculated disconnection time stands"))
+    );
     // Without entered limits the other values are listed, not judged.
-    assert!(lines[0].verdicts.iter().any(|v| v.contains("not judged: no limit entered")));
-    assert!(lines[0].verdicts.iter().any(|v| v.contains("Residual current trip 25 ms listed, not judged")));
+    assert!(
+        lines[0]
+            .verdicts
+            .iter()
+            .any(|v| v.contains("not judged: no limit entered"))
+    );
+    assert!(
+        lines[0]
+            .verdicts
+            .iter()
+            .any(|v| v.contains("Residual current trip 25 ms listed, not judged"))
+    );
     // Way 2 has its own calculated value; a much higher measurement is a problem.
     assert!(lines[1].problem, "{:?}", lines[1]);
     assert!(lines[1].verdicts[0].contains("redo the disconnection check"));
@@ -51,8 +66,18 @@ fn measured_loop_impedance_is_compared_with_the_calculated_one() {
     };
     let judged = inspect(doc.project(), &[better], &limits);
     assert!(judged[0].problem);
-    assert!(judged[0].verdicts.iter().any(|v| v.contains("below the entered 500.0 Mohm")));
-    assert!(judged[0].verdicts.iter().any(|v| v.contains("above the entered 20 ms")));
+    assert!(
+        judged[0]
+            .verdicts
+            .iter()
+            .any(|v| v.contains("below the entered 500.0 Mohm"))
+    );
+    assert!(
+        judged[0]
+            .verdicts
+            .iter()
+            .any(|v| v.contains("above the entered 20 ms"))
+    );
     let out = report(&judged, &limits);
     assert_eq!(out.sections.len(), 2);
 }
