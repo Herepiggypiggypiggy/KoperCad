@@ -88,6 +88,7 @@ pub mod designer;
 mod devices;
 mod diagrams;
 mod distribution;
+pub mod enclosure_sheet;
 pub mod entry_schedule;
 mod export;
 mod front;
@@ -213,6 +214,7 @@ pub fn standard_reports() -> Vec<Box<dyn Report>> {
         Box::new(spare::SpareCapacity),
         Box::new(build_progress::BuildProgress),
         Box::new(spare_parts::SpareParts),
+        Box::new(enclosure_sheet::EnclosureSheet),
     ]
 }
 

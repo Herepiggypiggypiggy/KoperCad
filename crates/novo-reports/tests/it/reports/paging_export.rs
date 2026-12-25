@@ -191,7 +191,8 @@ fn xlsx_round_trips() {
             "Cable entry schedule",
             "Spare capacity",
             "Build progress",
-            "Recommended spare parts"
+            "Recommended spare parts",
+            "Enclosure order sheet"
         ]
     );
     // Cell by cell for the one-table sheets (a sheet with several sections

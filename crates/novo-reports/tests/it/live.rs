@@ -191,7 +191,7 @@ fn reports_regenerate_within_a_second_on_10k_objects() {
             .expect("edit");
         let start = Instant::now();
         stale = reports.notify(doc.project(), &changes).len();
-        assert_eq!(stale, 21);
+        assert_eq!(stale, 22);
         pages = 0;
         for output in reports.all(doc.project()) {
             let paged = paginate(output, &setup);
