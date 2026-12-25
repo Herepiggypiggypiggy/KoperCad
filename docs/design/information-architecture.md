@@ -9,7 +9,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | centre | 107 |
 | drawer toolbar | 19 |
 | panel | 23 |
-| palette only | 27 |
+| palette only | 28 |
 
 | Command | Palette name | Home | Shortcut |
 | --- | --- | --- | --- |
@@ -324,6 +324,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `report.door_wiring` | Door wiring | Keys |  |
 | `report.io` | I/O list | Reports |  |
 | `report.labels` | Labels | Reports |  |
+| `report.mounting_hardware` | Mounting hardware | Keys |  |
 | `report.plugs` | Plug connection list | Reports › More reports |  |
 | `report.queries` | My reports | Reports › More reports |  |
 | `report.singleline` | Single-line diagram | Reports › More reports |  |

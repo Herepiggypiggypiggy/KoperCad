@@ -190,6 +190,7 @@ fn xlsx_round_trips() {
             "Busbar supports",
             "Door wiring",
             "Stock bars",
+            "Mounting hardware",
             "Front matter"
         ]
     );

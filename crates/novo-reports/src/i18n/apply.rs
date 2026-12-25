@@ -60,6 +60,7 @@ pub const FIXED_SECTION_TITLE_PATTERNS: &[&str] = &[
     "Wire labels · {n} (one per wire end: two for each wire to cut; in wire list order, not by number)",
     "Routine verification (clause 11), unit {unit}",
     "{cabinet} DIN rails",
+    "{cabinet} mounting hardware (estimated from the layout)",
     "DIN rail, bars of {n} mm",
     "Wiring duct, bars of {n} mm",
     "longer than a bar",
