@@ -563,11 +563,6 @@ pub const TABLE: &[Presentation] = &[
         "Remove unused parts",
     ),
     row("parts.table", p(icons::TABLE), "Device table"),
-    row(
-        "edit.find_replace",
-        p(icons::MAGNIFYING_GLASS),
-        "Find and replace",
-    ),
     row("edit.renumber", p(icons::LIST_NUMBERS), "Renumber devices"),
     row("plc.renumber_io", d(&drawn::PLC), "Renumber I/O"),
     row("xref.link", d(&drawn::XREF), "Link cross reference"),
