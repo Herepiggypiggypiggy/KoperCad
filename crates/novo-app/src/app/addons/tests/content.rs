@@ -1299,3 +1299,101 @@ fn the_instrument_list_wizard_draws_data_sheets_and_loops() {
     assert!(report.contains("tag,service,measured"), "{report}");
     assert_eq!(d.app.wb.addons.sizing_title, Some("Instrument list"));
 }
+
+#[test]
+fn a_refused_wizard_stays_open_and_names_the_bad_rows() {
+    use super::super::content::row_is_named;
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.frame();
+    let source = include_str!(
+        "../../../../../../addons/plc-kit/pack/data/wizards/configure-analog-loops.wizard.toml"
+    );
+    let wizard = novo_addons::kit_content::wizard::Wizard::parse(
+        source,
+        novo_addons::kit_content::generators::GENERATORS,
+    )
+    .unwrap();
+    let window = super::super::wizard_window::WizardWindow::new(
+        "PLC kit".into(),
+        "Loops".into(),
+        wizard,
+        Vec::new(),
+        Vec::new(),
+        &Default::default(),
+    );
+    let mut params = std::collections::BTreeMap::new();
+    let rows = json!([{"name": "PT1"}, {"name": "PT1"}, {"name": "PT10"}]);
+    params.insert("loops".to_owned(), rows.clone());
+    d.app.submit_wizard(window, &params);
+    d.frame();
+    let window = d.app.wb.addons.wizard.as_ref().expect("still open");
+    let why = window.refused.clone().expect("a reason");
+    assert!(why.contains("PT1"), "{why}");
+    let columns = &window
+        .wizard
+        .fields
+        .iter()
+        .find(|f| f.id == "loops")
+        .expect("the loop table")
+        .columns;
+    assert!(row_is_named(&why, columns, 0, &rows[0]));
+    assert!(!row_is_named(&why, columns, 2, &rows[2]), "PT10 is not PT1");
+}
+
+/// A 60-circuit board shown whole has rows of 18 mm breakers, whose enlarged tags move to the
+/// side. None may end up under the grip that moves a rail.
+#[test]
+fn on_a_large_board_no_tag_is_painted_under_a_rail_grip() {
+    use novo_core::Rail;
+    let (mut d, _dir) = drive_with_building_kit();
+    let mut params = house_params();
+    params.insert(
+        "rooms".to_owned(),
+        json!([
+            room("Lighting", "lighting", 600.0, 30),
+            room("Sockets", "sockets", 2300.0, 30),
+        ]),
+    );
+    d.app
+        .run_generator("generate.board_from_room_list", &params, "Board wizard");
+    d.app
+        .run(&d.ctx.clone(), crate::actions::Action::ShowCabinet);
+    for _ in 0..8 {
+        d.frame();
+    }
+    let fitted = d.app.cabinet.view.viewport.zoom;
+    let mut hidden = Vec::new();
+    let mut tags = 0;
+    for zoom in [fitted, fitted * 1.3, fitted * 1.8] {
+        d.app.cabinet.view.viewport.zoom = zoom;
+        for _ in 0..3 {
+            d.frame();
+        }
+        let view = &d.app.cabinet.view;
+        let zoom = f64::from(view.viewport.zoom);
+        let doc = d.app.backend.document().unwrap();
+        for r in doc.project().all::<Rail>() {
+            let (l, t, rt, b) = crate::app::cabinet::rails::grip_of(r, (14.0 / zoom).max(8.0));
+            let at = |x: f64, y: f64| {
+                view.viewport
+                    .world_to_screen(novo_canvas::vec2(x as f32, y as f32))
+            };
+            let (min, max) = (at(l, t), at(rt, b));
+            for label in view.labels_drawn() {
+                tags += 1;
+                let across = label.bounds.max.x.min(max.x) - label.bounds.min.x.max(min.x);
+                let down = label.bounds.max.y.min(max.y) - label.bounds.min.y.max(min.y);
+                // A tag may graze the edge of a grip.
+                if across > 2.0 && down > 2.0 {
+                    hidden.push((zoom, r.y, label.bounds));
+                }
+            }
+        }
+    }
+    assert!(tags > 0, "no tags were drawn");
+    assert!(
+        hidden.is_empty(),
+        "fitted {fitted}: tags under a grip: {hidden:?}"
+    );
+}

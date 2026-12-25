@@ -145,6 +145,7 @@ mod start_screen;
 mod status_bar;
 #[cfg(test)]
 mod strip_grouping_tests;
+mod suite;
 mod supply_feeds;
 mod swap_symbol;
 mod symbol_folder;

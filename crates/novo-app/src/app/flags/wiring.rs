@@ -253,4 +253,24 @@ impl Fields {
             ask_popover(&mut self.asked, flag.id, &response);
         }
     }
+
+    /// Why the last edit of `field` was refused, written under its row: the
+    /// triangle alone told nobody what to type instead (build 8 walk).
+    pub(in crate::app) fn why(&self, ui: &mut egui::Ui, field: &str) {
+        if let Some(text) = self.refusal(field) {
+            let colour = crate::theme::ui_palette().warning;
+            ui.add(egui::Label::new(egui::RichText::new(text).color(colour)).wrap());
+        }
+    }
+
+    /// The sentence `why` writes: what was wrong, and that nothing changed.
+    pub(in crate::app) fn refusal(&self, field: &str) -> Option<String> {
+        let reason = self.flags.get(field)?.detail.0.first()?;
+        // The model's "invalid project data: " lead is for the log.
+        let reason = reason.to_string();
+        let reason = reason
+            .strip_prefix("invalid project data: ")
+            .unwrap_or(&reason);
+        Some(format!("Not changed: {reason}"))
+    }
 }
