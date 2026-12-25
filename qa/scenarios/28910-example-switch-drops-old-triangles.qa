@@ -10,7 +10,7 @@ wait 20
 click_text 3D #1
 wait 40
 shot starter-3d
-install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
+install_addon qa/fixtures/addons/crane-kit-0.2.0.kcaddon
 key ctrl+k
 wait 6
 text Open example: overhead crane cabinet

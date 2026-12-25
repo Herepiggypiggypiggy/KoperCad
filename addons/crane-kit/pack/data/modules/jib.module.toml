@@ -4,7 +4,7 @@ schema = 1
 id = "crane.jib"
 name = "Jib crane"
 kit = "crane-kit"
-kit_version = "0.1.0"
+kit_version = "0.2.0"
 domain = "crane"
 generator = "generate.crane_configured"
 

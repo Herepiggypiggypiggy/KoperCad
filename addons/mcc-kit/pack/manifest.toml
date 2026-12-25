@@ -10,7 +10,7 @@
 [addon]
 id = "mcc-kit"
 name = "MCC and switchgear kit"
-version = "0.1.0"
+version = "0.2.0"
 publisher = "KoperVonk"
 description = "Motor control centres and distribution boards: lineup configurator, feeder wizards, examples, parts, safety functions and lessons."
 requires_app = ">=0.1.0"

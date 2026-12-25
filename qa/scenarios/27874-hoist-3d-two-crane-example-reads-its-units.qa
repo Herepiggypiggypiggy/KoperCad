@@ -5,7 +5,7 @@
 # The two-crane example carries the Hoist in 3D setup of both cranes (bridge and crab axes, each crane's distance unit relays). With Drive run going and crane 1 driving backward, Hoist in 3D shows both bridges on the runway and reads the zone of each distance unit from the live view: the units' outputs start open, so both read as stop: unit outputs open until they are operated. Fails on main: no second bridge opens and no unit reading exists.
 open_starter_example
 wait 20
-install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
+install_addon qa/fixtures/addons/crane-kit-0.2.0.kcaddon
 key ctrl+k
 wait 4
 text Open example: two cranes

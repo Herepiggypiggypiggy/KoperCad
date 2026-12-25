@@ -6,7 +6,7 @@
 # while Hoist Up is still held the hoist stops at 0 Hz (the model trips the drive on the lost mains: MainsPhaseLoss, shown at 1920). Passes on main too (the behaviour merged with #2933); 27962 is the control run without the press.
 open_starter_example
 wait 20
-install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
+install_addon qa/fixtures/addons/crane-kit-0.2.0.kcaddon
 key ctrl+k
 wait 4
 text Open example: overhead crane with drive

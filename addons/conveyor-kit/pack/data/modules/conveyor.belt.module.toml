@@ -10,7 +10,7 @@ id = "conveyor.belt"
 version = "0.1.0"
 name = "Belt conveyor section"
 kit = "conveyor-kit"
-kit_version = "0.1.0"
+kit_version = "0.2.0"
 domain = "conveyor"
 generator = "generate.conveyor_section"
 

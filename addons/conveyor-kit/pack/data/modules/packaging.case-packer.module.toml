@@ -7,7 +7,7 @@ id = "packaging.case-packer"
 version = "0.1.0"
 name = "Case packer, 6 x 1 l"
 kit = "conveyor-kit"
-kit_version = "0.1.0"
+kit_version = "0.2.0"
 domain = "packaging"
 generator = "generate.packaging_cell"
 

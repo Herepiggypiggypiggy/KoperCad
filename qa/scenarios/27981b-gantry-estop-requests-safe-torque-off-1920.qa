@@ -5,7 +5,7 @@
 # The safety relay -K1 is reset first, so the two safe torque off channels (-K17, -K18, contacts 23/24 and 33/34 of -K1) are energised when the run starts. The long travel runs at 50 Hz; then the two-channel emergency stop -S0 of the cabinet is pressed: both channels open and the run lists "Safe torque off: both channels are low". Fails before this change: the travel drives have no STO input and the example has no -K17/-K18.
 open_starter_example
 wait 20
-install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
+install_addon qa/fixtures/addons/crane-kit-0.2.0.kcaddon
 key ctrl+k
 wait 4
 text Open example: gantry crane

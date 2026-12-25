@@ -16,7 +16,7 @@ sandboxed engine is `novo-controller` (the C1 crate) behind add-on host API 1; t
 rustup target add wasm32-unknown-unknown
 scripts/build-controllers-addon.sh          # engine.wasm (cap 4 MiB) and target/addons/controllers-<version>.kcaddon
 cargo test -p novo-tests --test controllers_addon -- --nocapture   # the package, installed and driven through the host
-kopercad-cli addons install target/addons/controllers-0.2.0.kcaddon --trust-unsigned
+kopercad-cli addons install target/addons/controllers-0.2.1.kcaddon --trust-unsigned
 ```
 
 CI job `controllers add-on` does the same on every pull request that touches an add-on part and

@@ -6,7 +6,7 @@
 # (functions of a set not added, parts not bound, level not met). Fails on main: no Set coverage there, and no crane set.
 open_starter_example
 wait 20
-install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
+install_addon qa/fixtures/addons/crane-kit-0.2.0.kcaddon
 key ctrl+k
 wait 6
 text Safety functions

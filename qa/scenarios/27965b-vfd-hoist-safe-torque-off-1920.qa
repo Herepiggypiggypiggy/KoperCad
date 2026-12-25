@@ -7,7 +7,7 @@
 # Fails on main: the example has no -K17/-K18 and the drive has no STO input, so that line never appears. The control run without the press is 27966 (27966b at 1920).
 open_starter_example
 wait 20
-install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
+install_addon qa/fixtures/addons/crane-kit-0.2.0.kcaddon
 key ctrl+k
 wait 4
 text Open example: overhead crane with drive

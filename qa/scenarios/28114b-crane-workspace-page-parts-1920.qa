@@ -7,7 +7,7 @@
 # Entry: Ctrl+K "Crane project", pick a page in "Pages this makes".
 open_starter_example
 wait 20
-install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
+install_addon qa/fixtures/addons/crane-kit-0.2.0.kcaddon
 key ctrl+k
 wait 6
 text Crane project

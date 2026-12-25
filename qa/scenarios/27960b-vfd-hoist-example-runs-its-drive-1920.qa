@@ -7,7 +7,7 @@
 # drawing. Fails on main and on the kit before this change, where the hoist had no drive model.
 open_starter_example
 wait 20
-install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
+install_addon qa/fixtures/addons/crane-kit-0.2.0.kcaddon
 key ctrl+k
 wait 4
 text Open example: overhead crane with drive

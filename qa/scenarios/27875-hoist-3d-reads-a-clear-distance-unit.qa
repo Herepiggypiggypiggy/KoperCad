@@ -5,7 +5,7 @@
 # Same start as 27874. Page 7 of the example: the unit -B2 of crane 1 is selected and its outputs are switched in the live view (one click on a pole badge switches the unit's poles; two clicks leave them closed, the way is clear). Hoist in 3D then reads crane 1 as clear while crane 2's unit, never operated, still reads stop zone, and the strips are lit with the worse reading. Fails before this change: there is no unit reading.
 open_starter_example
 wait 20
-install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
+install_addon qa/fixtures/addons/crane-kit-0.2.0.kcaddon
 key ctrl+k
 wait 4
 text Open example: two cranes

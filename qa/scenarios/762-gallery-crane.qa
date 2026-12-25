@@ -4,7 +4,7 @@
 fresh
 wait 10
 # The crane examples live in the crane kit add-on.
-install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
+install_addon qa/fixtures/addons/crane-kit-0.2.0.kcaddon
 key ctrl+k
 wait 6
 text Open example: overhead crane cabinet

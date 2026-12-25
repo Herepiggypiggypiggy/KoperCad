@@ -3,7 +3,7 @@
 @sizes 1366x768
 @env KOPERCAD_MENU_NAMES=1
 # K14c (docs/design/crane-kit.md): the gantry crane cabinet example of the crane kit (addons/crane-kit/pack/data/examples/gantry-crane).
-# Without the kit Ctrl+K has no row for it; with the kit installed (qa/fixtures/addons/crane-kit-0.1.0.kcaddon) the row opens the project.
+# Without the kit Ctrl+K has no row for it; with the kit installed (qa/fixtures/addons/crane-kit-0.2.0.kcaddon) the row opens the project.
 # Fails on main, where no gantry crane example exists.
 open_starter_example
 wait 20
@@ -16,7 +16,7 @@ expect_not "gantry crane cabinet"
 check_layout
 key Escape
 wait 4
-install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
+install_addon qa/fixtures/addons/crane-kit-0.2.0.kcaddon
 key ctrl+k
 wait 6
 text Open example: gantry crane

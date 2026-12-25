@@ -6,7 +6,7 @@
 # runs both legs and the trolley from the drawn relays. Fails on main and on the kit before this change.
 open_starter_example
 wait 20
-install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
+install_addon qa/fixtures/addons/crane-kit-0.2.0.kcaddon
 key ctrl+k
 wait 4
 text Open example: gantry crane

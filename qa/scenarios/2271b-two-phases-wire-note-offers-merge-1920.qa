@@ -7,7 +7,7 @@
 open_starter_example
 wait 20
 # The crane examples live in the crane kit add-on: install it, then open the example from Ctrl+K.
-install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
+install_addon qa/fixtures/addons/crane-kit-0.2.0.kcaddon
 key ctrl+k
 wait 4
 text Open example: overhead crane cabinet

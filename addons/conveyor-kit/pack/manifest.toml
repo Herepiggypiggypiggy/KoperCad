@@ -9,7 +9,7 @@
 [addon]
 id = "conveyor-kit"
 name = "Conveyor and packaging kit"
-version = "0.1.0"
+version = "0.2.0"
 publisher = "KoperVonk"
 description = "Belt and roller conveyors, filler, labeller, case packer and palletiser for sites: machine modules for the Factory builder (more content follows)."
 requires_app = ">=0.1.0"

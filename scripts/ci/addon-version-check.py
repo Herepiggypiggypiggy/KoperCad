@@ -3,11 +3,13 @@
 under the same id and version: the pack changed, the version did not, so people who install from
 File > Add-ons > Available get the old content.
 
-  scripts/ci/addon-version-check.py [--report] [--index URL_OR_PATH] [ID ...]
+  scripts/ci/addon-version-check.py [--report] [--offline-ok] [--index URL_OR_PATH] [ID ...]
 
---report is for the nightly run: it lists which published kits are behind main and always exits 0;
-a catalogue that cannot be fetched is "not checked", not a failure. Versions are raised once, when a
-kit is published, so this is not a check on pull requests.
+The lint job runs it on every pull request with --offline-ok: the first change to a published kit
+must raise its version, and later changes pass until that version is published. A catalogue that
+cannot be fetched is then a warning, not a failure.
+
+--report is for the nightly run: it lists which published kits are behind main and always exits 0.
 
 The released package carries a [files] table (sha256 per file). The pack's files are hashed the
 way the packer does (dotfiles such as .gitkeep are left out) and compared with it. Files only the package has (built
@@ -42,6 +44,7 @@ def pack_hashes(pack):
 def main(argv):
     index_src = INDEX
     report = False
+    offline_ok = False
     ids = []
     it = iter(argv)
     for a in it:
@@ -49,13 +52,15 @@ def main(argv):
             index_src = next(it)
         elif a == "--report":
             report = True
+        elif a == "--offline-ok":
+            offline_ok = True
         else:
             ids.append(a)
     try:
         index = json.loads(fetch(index_src))
     except Exception as e:  # network, DNS, bad JSON
-        print(f"catalogue not fetched ({e}): not checked")
-        return 0 if report else 1
+        print(f"::warning::catalogue not fetched ({e}): add-on versions not checked")
+        return 0 if report or offline_ok else 1
     rows = {(r["id"], r["version"]): r for r in index["addons"]}
     bad = 0
     for name in sorted(os.listdir(os.path.join(root, "addons"))):
@@ -81,7 +86,7 @@ def main(argv):
         if changed:
             bad += 1
             print(f"{name}: BEHIND MAIN: the pack differs from the released {man['id']} {man['version']} in {len(changed)} file(s) "
-                  f"(e.g. {', '.join(changed[:4])}). Raise `version` when publishing.")
+                  f"(e.g. {', '.join(changed[:4])}). Raise `version` in its manifest.toml.")
         else:
             print(f"{name}: same as released {man['version']}: ok")
     return 0 if report else (1 if bad else 0)

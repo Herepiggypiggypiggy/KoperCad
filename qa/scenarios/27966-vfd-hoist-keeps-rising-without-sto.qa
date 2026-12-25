@@ -5,7 +5,7 @@
 # Control for 27965: the same run, same time, no press of -S0. The hoist is still running at 10.0 Hz and the run lists no safe torque off line, so the stop and the line in 27965 are caused by the press.
 open_starter_example
 wait 20
-install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
+install_addon qa/fixtures/addons/crane-kit-0.2.0.kcaddon
 key ctrl+k
 wait 4
 text Open example: overhead crane with drive
