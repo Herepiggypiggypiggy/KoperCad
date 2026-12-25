@@ -248,24 +248,16 @@ fn rail_pieces(project: &Project, enclosure: &Structure) -> Vec<RailPiece> {
         .filter(|r| r.structure == enclosure.id)
         .collect();
     rails.sort_by(|a, b| position_cmp(a, b));
-    let (mut din, mut duct, mut bar) = (0, 0, 0);
+    let names = novo_layout::marks::structure_names(project, enclosure.id);
     let mut out = Vec::new();
     for rail in rails {
         if !(rail.length.is_finite() && rail.length > 0.0) {
             continue;
         }
-        let (mark, material, name, is_duct) = match rail.kind {
-            RailKind::DinRail => {
-                din += 1;
-                (
-                    format!("R{din}"),
-                    "din".into(),
-                    "DIN rail".to_owned(),
-                    false,
-                )
-            }
+        let mark = &names[&rail.id.raw()];
+        let (material, name, is_duct) = match rail.kind {
+            RailKind::DinRail => ("din".into(), "DIN rail".to_owned(), false),
             RailKind::Duct => {
-                duct += 1;
                 let sized = rail.width > 0.0 && rail.height > 0.0;
                 let name = if sized {
                     format!("Wiring duct {} x {}", num(rail.width), num(rail.height))
@@ -277,17 +269,16 @@ fn rail_pieces(project: &Project, enclosure: &Structure) -> Vec<RailPiece> {
                 } else {
                     "duct".to_owned()
                 };
-                (format!("D{duct}"), key, name, true)
+                (key, name, true)
             }
             RailKind::Busbar => {
-                bar += 1;
                 let sized = rail.width > 0.0 && rail.height > 0.0;
                 let name = if sized {
                     format!("Busbar {} x {}", num(rail.width), num(rail.height))
                 } else {
                     "Busbar".to_owned()
                 };
-                (format!("B{bar}"), "busbar".into(), name, false)
+                ("busbar".into(), name, false)
             }
         };
         out.push(RailPiece {

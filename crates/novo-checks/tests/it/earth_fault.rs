@@ -358,6 +358,52 @@ fn the_live_view_drives_an_earth_fault_through_the_calculated_loop() {
     assert!(close(230.0 / ohm, c.ik_a.unwrap(), 0.01), "{ohm}");
 }
 
+/// 10 m to a terminal, 10 m on from it: the loop runs through both cables.
+#[test]
+fn a_terminal_in_the_run_does_not_hide_the_cable_before_it() {
+    let mut b = board(&[20.0], false);
+    b.doc
+        .transact("Terminal", |tx| {
+            let page = tx.project().pages().next().expect("page").id;
+            let socket = tx
+                .project()
+                .symbols()
+                .find(|s| s.symbol.0.ends_with("socket_outlet"))
+                .expect("outlet")
+                .id;
+            let wire = tx
+                .project()
+                .wires_at(Endpoint::pin(socket, 0))
+                .next()
+                .expect("cable");
+            let w = tx.project().wire(wire).expect("wire").clone();
+            let supply = if w.from == Endpoint::pin(socket, 0) {
+                w.to
+            } else {
+                w.from
+            };
+            tx.remove(wire)?;
+            let strip = tx.add_terminal_strip(DeviceTag::product("X9"))?;
+            let terminal = tx.add_terminal(strip, "1")?;
+            let t = tx.place_symbol(
+                page,
+                "iec/terminals/terminal",
+                Placement::at(Point::new(40.0, 40.0)),
+                pins(&["1", "2"]),
+                SymbolRole::Terminal {
+                    terminals: vec![terminal],
+                },
+            )?;
+            tx.update::<SymbolInstance>(t, |s| s.bridges = vec![vec![0, 1]])?;
+            cable(tx, supply, Endpoint::pin(t, 0), 10.0)?;
+            cable(tx, Endpoint::pin(t, 1), Endpoint::pin(socket, 0), 10.0)
+        })
+        .unwrap();
+    let c = b.circuit();
+    assert_eq!(c.length_m, Some(20.0), "{}", c.text);
+    assert!(close(c.zs_ohm.unwrap(), 0.68, 0.005), "{:?}", c.zs_ohm);
+}
+
 /// A board drawn with potentials: the supply L1, a junction naming it
 /// `L1.1` behind the group RCD (or straight through without one), and on
 /// another sheet B16 `-Q1` drawn from `L1.1`. `-Q3` hangs from the supply
