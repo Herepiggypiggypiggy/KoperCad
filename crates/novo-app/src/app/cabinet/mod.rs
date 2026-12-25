@@ -3985,6 +3985,8 @@ impl NovoApp {
                 };
                 let others = std::mem::take(&mut self.cabinet.surface_preview);
                 let label = plan.title.clone().unwrap_or_else(|| "Place all".into());
+                let mut looped = false;
+                let added = &mut looped;
                 if self.cabinet_edit(&label, move |tx| {
                     apply_plan(tx, structure, &plan)?;
                     for (surface, plan) in &others {
@@ -3993,9 +3995,19 @@ impl NovoApp {
                             self::surface_move::set(tx, structure, p.id, surface)?;
                         }
                     }
+                    // Devices that went to the door need a way across for their wires.
+                    if !others.is_empty() {
+                        *added = self::hinge_loops::add_loop_if_needed(tx, structure);
+                    }
                     Ok(())
                 }) {
                     self.learn_signal("cabinet_plan_accepted");
+                    if looped {
+                        self.message(
+                            Level::Info,
+                            "Added a hinge loop so the wires reach the door. Move or split it under Cable entries.",
+                        );
+                    }
                 }
             }
             Ask::Drop(device, x, y) => {
@@ -4624,6 +4636,7 @@ pub(in crate::app) mod tests {
     mod arrange;
     mod busbar_collision;
     pub(in crate::app) mod cabinet;
+    mod door_loop;
     mod entries;
     mod flags;
     mod group;

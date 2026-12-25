@@ -40,6 +40,43 @@ pub(in crate::app) fn has_door_devices(project: &Project, structure: StructureId
         .is_some_and(|l| l.off_plate.values().any(|s| s == "door"))
 }
 
+/// Whether a signal runs between the plate and the door and the door has no way across.
+pub(in crate::app) fn door_needs_a_loop(project: &Project, structure: StructureId) -> bool {
+    if !door_loops(project, structure).is_empty() {
+        return false;
+    }
+    let Some(layout) = novo_layout::model::load(project, structure) else {
+        return false;
+    };
+    let on_door = |d: u64| layout.off_plate.get(&d).is_some_and(|s| s == "door");
+    let on_plate =
+        |d: u64| !layout.off_plate.contains_key(&d) && layout.placements.iter().any(|p| p.id == d);
+    novo_emc::project::input_of(project, &project.netlist())
+        .runs
+        .iter()
+        .any(|r| match (r.from, r.to) {
+            (Some(a), Some(b)) => (on_door(a) && on_plate(b)) || (on_door(b) && on_plate(a)),
+            _ => false,
+        })
+}
+
+/// Adds a hinge loop when the wires need one, inside the edit that moved devices to the door. A
+/// plate with no free place keeps the layout; returns whether a loop was added.
+pub(in crate::app) fn add_loop_if_needed(
+    tx: &mut novo_core::Tx<'_>,
+    structure: StructureId,
+) -> bool {
+    door_needs_a_loop(tx.project(), structure)
+        && novo_emc::project::apply(
+            tx,
+            &novo_emc::Fix::AddHingeLoop {
+                plate: structure.raw(),
+                class: EmcClass::Control,
+            },
+        )
+        .is_ok()
+}
+
 /// The section under the entries. Nothing is shown for a door with no devices and no loop.
 pub(in crate::app) fn section(
     ui: &mut egui::Ui,
