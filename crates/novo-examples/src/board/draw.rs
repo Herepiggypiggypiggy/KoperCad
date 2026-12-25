@@ -498,7 +498,18 @@ Illustration only, not a verified design.",
             })
             .collect(),
         safety_functions: Vec::new(),
-        properties: BTreeMap::new(),
+        // What the project check compares: the estimated demand of the busiest phase against the
+        // main fuse, both in A.
+        properties: BTreeMap::from([
+            (
+                "board.demand_a".to_owned(),
+                novo_core::Value::Float((plan.demand_a * 10.0).round() / 10.0),
+            ),
+            (
+                "board.main_a".to_owned(),
+                novo_core::Value::Float(inp.main_a),
+            ),
+        ]),
         reports: true,
         split_fanouts: true,
         route_detours: false,
