@@ -32,6 +32,10 @@ Second slice on branch claude/analog-rtd-tc-qfi850: RTD (Pt100/Pt1000, 2/3/4-wir
 | 7 | 3740 | claude/analog-injector-qfi850 | loop injector window |
 | 8 | 3750 | claude/analog-lessons-qfi850 | three lessons |
 | 9 | 3769 | claude/analog-setpoints-qfi850 | alarm and trip setpoint list |
+| 10 | 3783 | claude/analog-outputs-qfi850 | valve positioner output check |
+| 11 | 3790 | claude/analog-junction-qfi850 | junction box and multipair schedule |
+| 12 | 3800 | claude/analog-loopcheck-qfi850 | loop check sheets |
+| 13 | next | claude/analog-scenarios-qfi850 | scenarios 28676 to 28678 |
 
 Each is based on the one above it; all but the first are drafts. Where each is found: PLC kit wizards (Ctrl+K), lessons
 under Learn > PLC analog and fieldbus. Code: `novo-examples/src/analog/`, app glue `novo-app/src/app/addons/content.rs`
