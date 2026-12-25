@@ -1039,3 +1039,32 @@ fn a_label_that_starts_with_the_typed_word_leads_with_a_selection() {
         }
     }
 }
+
+#[test]
+fn a_lesson_title_that_starts_with_an_open_command_still_leads() {
+    // "Parts from a price list ..." also reads as Parts with a search text.
+    let (palette, keymap) = (Palette::default(), Keymap::workflow());
+    let title = "Parts from a price list: the table import";
+    let lessons = [LessonEntry {
+        id: "alu-316-parts-table".to_owned(),
+        title: title.to_owned(),
+        detail: String::new(),
+        words: String::new(),
+    }];
+    let library = Library::builtin().unwrap();
+    let sources = Sources {
+        project: None,
+        library: Some(&library),
+        keymap: &keymap,
+        context: Context::default(),
+        lessons: &lessons,
+        macros: &[],
+        addons: &[],
+    };
+    let rows = palette.search(title, &sources);
+    assert_eq!(
+        rows[0].target,
+        Target::Lesson("alu-316-parts-table".into()),
+        "{rows:?}"
+    );
+}
