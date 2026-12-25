@@ -3442,6 +3442,7 @@ dependencies = [
  "novo-plc",
  "novo-routing",
  "novo-storage",
+ "novo-symbols",
  "novo-terminals",
  "novo-tests",
  "novo-util",

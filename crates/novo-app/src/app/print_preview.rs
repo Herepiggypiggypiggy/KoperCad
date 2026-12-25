@@ -67,6 +67,16 @@ pub(crate) struct PrintPreview {
     set_name: String,
     /// Said under the controls: what went wrong or what was done.
     pub(super) note: Option<String>,
+    /// The word across every sheet, from the PDF options that opened the window.
+    stamp: String,
+}
+
+impl PrintPreview {
+    /// Prints `stamp` across every sheet for as long as the window is open.
+    pub(super) fn stamp_with(&mut self, stamp: String) {
+        self.stamp = stamp;
+        self.built_for = None;
+    }
 }
 
 /// What the buttons of one frame asked for.
@@ -128,6 +138,7 @@ impl NovoApp {
             set: None,
             set_name: String::new(),
             note: None,
+            stamp: String::new(),
         };
         self.refresh_pages(&mut state);
         state.pick = state.pages.iter().map(|(id, ..)| *id).collect();
@@ -209,6 +220,7 @@ impl NovoApp {
         pages: &BTreeSet<PageId>,
     ) -> novo_pdf::PdfOptions {
         let mut choice = self.settings.pdf_choice.clone();
+        choice.stamp = state.stamp.clone();
         choice.look = if state.colour { "colour" } else { "black" }.into();
         choice.checks_appendix = state.checks;
         choice.cabinet_picture = state.picture;
@@ -502,6 +514,7 @@ impl NovoApp {
             set: None,
             set_name: String::new(),
             note: None,
+            stamp: String::new(),
         };
         let options = self.print_options(&as_state, ids);
         self.export_options_to(path, &options)
