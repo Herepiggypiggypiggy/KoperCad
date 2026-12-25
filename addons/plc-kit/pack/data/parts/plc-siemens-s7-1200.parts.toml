@@ -12,8 +12,9 @@ letter_codes = ["A"]
 keywords = ["plc", "siemens", "s7-1200", "CPU"]
 dimensions = { width_mm = 90.0, height_mm = 100.0, depth_mm = 75.0 }
 data = { plc_role = "cpu", plc_family = "siemens-s7-1200", "plc.channels" = "DI6 DQ4 AI2", supply_current_a = 0.3, supply_voltage_v = 24.0, supply_current_max_a = 0.9, backplane_output_current_a = 0.75, channel_current_a = 0.5, power_loss_w = 8.0, max_ambient_c = 60.0, max_nodes = 16 }
-sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", max_nodes = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7211-1AE40-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7211-1AE40-0XB0&language=en" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", supply_current_max_a = "estimated", backplane_output_current_a = "estimated", channel_current_a = "estimated", power_loss_w = "estimated", max_ambient_c = "estimated", max_nodes = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7211-1AE40-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7211-1AE40-0XB0&language=en. Not confirmed. The site's robots.txt disallows the path these values were read from, so they should not have been read that way: they are marked estimated until a person checks them or another source is used." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -24,8 +25,9 @@ letter_codes = ["A"]
 keywords = ["plc", "siemens", "s7-1200", "CPU"]
 dimensions = { width_mm = 90.0, height_mm = 100.0, depth_mm = 75.0 }
 data = { plc_role = "cpu", plc_family = "siemens-s7-1200", "plc.channels" = "DI6 RO4 AI2", supply_current_a = 0.03, supply_voltage_v = 240.0, supply_current_max_a = 0.09, backplane_output_current_a = 0.75, channel_current_a = 2.0, power_loss_w = 10.0, max_ambient_c = 60.0, max_nodes = 16 }
-sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", max_nodes = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7211-1BE40-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7211-1BE40-0XB0&language=en" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", supply_current_max_a = "estimated", backplane_output_current_a = "estimated", channel_current_a = "estimated", power_loss_w = "estimated", max_ambient_c = "estimated", max_nodes = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7211-1BE40-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7211-1BE40-0XB0&language=en. Not confirmed. The site's robots.txt disallows the path these values were read from, so they should not have been read that way: they are marked estimated until a person checks them or another source is used." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -36,8 +38,9 @@ letter_codes = ["A"]
 keywords = ["plc", "siemens", "s7-1200", "CPU"]
 dimensions = { width_mm = 90.0, height_mm = 100.0, depth_mm = 75.0 }
 data = { plc_role = "cpu", plc_family = "siemens-s7-1200", "plc.channels" = "DI6 RO4 AI2", supply_current_a = 0.3, supply_voltage_v = 24.0, supply_current_max_a = 0.9, backplane_output_current_a = 0.75, channel_current_a = 2.0, power_loss_w = 8.0, max_ambient_c = 60.0, max_nodes = 16 }
-sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", max_nodes = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7211-1HE40-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7211-1HE40-0XB0&language=en" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", supply_current_max_a = "estimated", backplane_output_current_a = "estimated", channel_current_a = "estimated", power_loss_w = "estimated", max_ambient_c = "estimated", max_nodes = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7211-1HE40-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7211-1HE40-0XB0&language=en. Not confirmed. The site's robots.txt disallows the path these values were read from, so they should not have been read that way: they are marked estimated until a person checks them or another source is used." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -48,8 +51,9 @@ letter_codes = ["A"]
 keywords = ["plc", "siemens", "s7-1200", "CPU"]
 dimensions = { width_mm = 90.0, height_mm = 100.0, depth_mm = 75.0 }
 data = { plc_role = "cpu", plc_family = "siemens-s7-1200", "plc.channels" = "DI8 DQ6 AI2", supply_current_a = 0.4, supply_voltage_v = 24.0, supply_current_max_a = 1.2, backplane_output_current_a = 1.0, channel_current_a = 0.5, power_loss_w = 9.0, max_ambient_c = 60.0, max_nodes = 16 }
-sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", max_nodes = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7212-1AE40-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7212-1AE40-0XB0&language=en" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", supply_current_max_a = "estimated", backplane_output_current_a = "estimated", channel_current_a = "estimated", power_loss_w = "estimated", max_ambient_c = "estimated", max_nodes = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7212-1AE40-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7212-1AE40-0XB0&language=en. Not confirmed. The site's robots.txt disallows the path these values were read from, so they should not have been read that way: they are marked estimated until a person checks them or another source is used." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -60,8 +64,9 @@ letter_codes = ["A"]
 keywords = ["plc", "siemens", "s7-1200", "fail-safe", "CPU"]
 dimensions = { width_mm = 90.0, height_mm = 100.0, depth_mm = 75.0 }
 data = { plc_role = "cpu", plc_family = "siemens-s7-1200", "plc.channels" = "DI8 DQ6 AI2", supply_current_a = 0.4, supply_voltage_v = 24.0, supply_current_max_a = 1.2, backplane_output_current_a = 1.0, channel_current_a = 0.5, power_loss_w = 9.0, max_ambient_c = 55.0, max_nodes = 16 }
-sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", max_nodes = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7212-1AF40-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7212-1AF40-0XB0&language=en" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", supply_current_max_a = "estimated", backplane_output_current_a = "estimated", channel_current_a = "estimated", power_loss_w = "estimated", max_ambient_c = "estimated", max_nodes = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7212-1AF40-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7212-1AF40-0XB0&language=en. Not confirmed. The site's robots.txt disallows the path these values were read from, so they should not have been read that way: they are marked estimated until a person checks them or another source is used." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -72,8 +77,9 @@ letter_codes = ["A"]
 keywords = ["plc", "siemens", "s7-1200", "g2", "CPU"]
 dimensions = { width_mm = 70.0, height_mm = 125.0, depth_mm = 100.0 }
 data = { plc_role = "cpu", plc_family = "siemens-s7-1200", "plc.channels" = "DI8 DQ6", supply_current_a = 0.125, supply_voltage_v = 24.0, supply_current_max_a = 0.7, backplane_output_current_a = 1.0, channel_current_a = 0.5, power_loss_w = 3.0, max_ambient_c = 60.0, max_nodes = 31 }
-sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", max_nodes = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7212-1AG50-0XB0 dated 11/9/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7212-1AG50-0XB0&language=en" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", supply_current_max_a = "estimated", backplane_output_current_a = "estimated", channel_current_a = "estimated", power_loss_w = "estimated", max_ambient_c = "estimated", max_nodes = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7212-1AG50-0XB0 dated 11/9/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7212-1AG50-0XB0&language=en. Not confirmed. The site's robots.txt disallows the path these values were read from, so they should not have been read that way: they are marked estimated until a person checks them or another source is used." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -84,8 +90,9 @@ letter_codes = ["A"]
 keywords = ["plc", "siemens", "s7-1200", "CPU"]
 dimensions = { width_mm = 90.0, height_mm = 100.0, depth_mm = 75.0 }
 data = { plc_role = "cpu", plc_family = "siemens-s7-1200", "plc.channels" = "DI8 RO6 AI2", supply_current_a = 0.04, supply_voltage_v = 240.0, supply_current_max_a = 0.12, backplane_output_current_a = 1.0, channel_current_a = 2.0, power_loss_w = 11.0, max_ambient_c = 60.0, max_nodes = 16 }
-sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", max_nodes = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7212-1BE40-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7212-1BE40-0XB0&language=en" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", supply_current_max_a = "estimated", backplane_output_current_a = "estimated", channel_current_a = "estimated", power_loss_w = "estimated", max_ambient_c = "estimated", max_nodes = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7212-1BE40-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7212-1BE40-0XB0&language=en. Not confirmed. The site's robots.txt disallows the path these values were read from, so they should not have been read that way: they are marked estimated until a person checks them or another source is used." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -96,8 +103,9 @@ letter_codes = ["A"]
 keywords = ["plc", "siemens", "s7-1200", "g2", "CPU"]
 dimensions = { width_mm = 70.0, height_mm = 125.0, depth_mm = 100.0 }
 data = { plc_role = "cpu", plc_family = "siemens-s7-1200", "plc.channels" = "DI8 RO6", supply_current_a = 0.038, supply_voltage_v = 240.0, supply_current_max_a = 0.2, backplane_output_current_a = 1.0, channel_current_a = 2.0, power_loss_w = 4.0, max_ambient_c = 60.0, max_nodes = 31 }
-sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", max_nodes = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7212-1BG50-0XB0 dated 11/9/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7212-1BG50-0XB0&language=en" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", supply_current_max_a = "estimated", backplane_output_current_a = "estimated", channel_current_a = "estimated", power_loss_w = "estimated", max_ambient_c = "estimated", max_nodes = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7212-1BG50-0XB0 dated 11/9/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7212-1BG50-0XB0&language=en. Not confirmed. The site's robots.txt disallows the path these values were read from, so they should not have been read that way: they are marked estimated until a person checks them or another source is used." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -108,8 +116,9 @@ letter_codes = ["A"]
 keywords = ["plc", "siemens", "s7-1200", "CPU"]
 dimensions = { width_mm = 90.0, height_mm = 100.0, depth_mm = 75.0 }
 data = { plc_role = "cpu", plc_family = "siemens-s7-1200", "plc.channels" = "DI8 RO6 AI2", supply_current_a = 0.4, supply_voltage_v = 24.0, supply_current_max_a = 1.2, backplane_output_current_a = 1.0, channel_current_a = 2.0, power_loss_w = 9.0, max_ambient_c = 60.0, max_nodes = 16 }
-sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", max_nodes = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7212-1HE40-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7212-1HE40-0XB0&language=en" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", supply_current_max_a = "estimated", backplane_output_current_a = "estimated", channel_current_a = "estimated", power_loss_w = "estimated", max_ambient_c = "estimated", max_nodes = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7212-1HE40-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7212-1HE40-0XB0&language=en. Not confirmed. The site's robots.txt disallows the path these values were read from, so they should not have been read that way: they are marked estimated until a person checks them or another source is used." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -120,8 +129,9 @@ letter_codes = ["A"]
 keywords = ["plc", "siemens", "s7-1200", "g2", "CPU"]
 dimensions = { width_mm = 70.0, height_mm = 125.0, depth_mm = 100.0 }
 data = { plc_role = "cpu", plc_family = "siemens-s7-1200", "plc.channels" = "DI8 RO6", supply_current_a = 0.185, supply_voltage_v = 24.0, supply_current_max_a = 0.765, backplane_output_current_a = 1.0, channel_current_a = 2.0, power_loss_w = 3.0, max_ambient_c = 60.0, max_nodes = 31 }
-sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", max_nodes = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7212-1HG50-0XB0 dated 11/9/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7212-1HG50-0XB0&language=en" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", supply_current_max_a = "estimated", backplane_output_current_a = "estimated", channel_current_a = "estimated", power_loss_w = "estimated", max_ambient_c = "estimated", max_nodes = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7212-1HG50-0XB0 dated 11/9/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7212-1HG50-0XB0&language=en. Not confirmed. The site's robots.txt disallows the path these values were read from, so they should not have been read that way: they are marked estimated until a person checks them or another source is used." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -132,8 +142,9 @@ letter_codes = ["A"]
 keywords = ["plc", "siemens", "s7-1200", "fail-safe", "CPU"]
 dimensions = { width_mm = 110.0, height_mm = 100.0, depth_mm = 75.0 }
 data = { plc_role = "cpu", plc_family = "siemens-s7-1200", "plc.channels" = "DI14 DQ10 AI2", supply_current_a = 0.5, supply_voltage_v = 24.0, supply_current_max_a = 1.5, backplane_output_current_a = 1.6, channel_current_a = 0.5, power_loss_w = 12.0, max_ambient_c = 55.0, max_nodes = 16 }
-sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", max_nodes = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7214-1AF40-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7214-1AF40-0XB0&language=en" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", supply_current_max_a = "estimated", backplane_output_current_a = "estimated", channel_current_a = "estimated", power_loss_w = "estimated", max_ambient_c = "estimated", max_nodes = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7214-1AF40-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7214-1AF40-0XB0&language=en. Not confirmed. The site's robots.txt disallows the path these values were read from, so they should not have been read that way: they are marked estimated until a person checks them or another source is used." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -144,8 +155,9 @@ letter_codes = ["A"]
 keywords = ["plc", "siemens", "s7-1200", "CPU"]
 dimensions = { width_mm = 110.0, height_mm = 100.0, depth_mm = 75.0 }
 data = { plc_role = "cpu", plc_family = "siemens-s7-1200", "plc.channels" = "DI14 DQ10 AI2", supply_current_a = 0.5, supply_voltage_v = 24.0, supply_current_max_a = 1.5, backplane_output_current_a = 1.6, channel_current_a = 0.5, power_loss_w = 12.0, max_ambient_c = 60.0, max_nodes = 16 }
-sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", max_nodes = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7214-1AG40-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7214-1AG40-0XB0&language=en" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", supply_current_max_a = "estimated", backplane_output_current_a = "estimated", channel_current_a = "estimated", power_loss_w = "estimated", max_ambient_c = "estimated", max_nodes = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7214-1AG40-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7214-1AG40-0XB0&language=en. Not confirmed. The site's robots.txt disallows the path these values were read from, so they should not have been read that way: they are marked estimated until a person checks them or another source is used." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -156,8 +168,9 @@ letter_codes = ["A"]
 keywords = ["plc", "siemens", "s7-1200", "g2", "CPU"]
 dimensions = { width_mm = 80.0, height_mm = 125.0, depth_mm = 100.0 }
 data = { plc_role = "cpu", plc_family = "siemens-s7-1200", "plc.channels" = "DI14 DQ10", supply_current_a = 0.145, supply_voltage_v = 24.0, supply_current_max_a = 1.0, backplane_output_current_a = 1.6, channel_current_a = 0.5, power_loss_w = 3.5, max_ambient_c = 60.0, max_nodes = 31 }
-sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", max_nodes = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7214-1AH50-0XB0 dated 11/9/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7214-1AH50-0XB0&language=en" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", supply_current_max_a = "estimated", backplane_output_current_a = "estimated", channel_current_a = "estimated", power_loss_w = "estimated", max_ambient_c = "estimated", max_nodes = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7214-1AH50-0XB0 dated 11/9/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7214-1AH50-0XB0&language=en. Not confirmed. The site's robots.txt disallows the path these values were read from, so they should not have been read that way: they are marked estimated until a person checks them or another source is used." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -168,8 +181,9 @@ letter_codes = ["A"]
 keywords = ["plc", "siemens", "s7-1200", "CPU"]
 dimensions = { width_mm = 110.0, height_mm = 100.0, depth_mm = 75.0 }
 data = { plc_role = "cpu", plc_family = "siemens-s7-1200", "plc.channels" = "DI14 RO10 AI2", supply_current_a = 0.05, supply_voltage_v = 240.0, supply_current_max_a = 0.15, backplane_output_current_a = 1.6, channel_current_a = 2.0, power_loss_w = 14.0, max_ambient_c = 60.0, max_nodes = 16 }
-sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", max_nodes = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7214-1BG40-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7214-1BG40-0XB0&language=en" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", supply_current_max_a = "estimated", backplane_output_current_a = "estimated", channel_current_a = "estimated", power_loss_w = "estimated", max_ambient_c = "estimated", max_nodes = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7214-1BG40-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7214-1BG40-0XB0&language=en. Not confirmed. The site's robots.txt disallows the path these values were read from, so they should not have been read that way: they are marked estimated until a person checks them or another source is used." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -180,8 +194,9 @@ letter_codes = ["A"]
 keywords = ["plc", "siemens", "s7-1200", "g2", "CPU"]
 dimensions = { width_mm = 80.0, height_mm = 125.0, depth_mm = 100.0 }
 data = { plc_role = "cpu", plc_family = "siemens-s7-1200", "plc.channels" = "DI14 RO10", supply_current_a = 0.044, supply_voltage_v = 240.0, supply_current_max_a = 0.275, backplane_output_current_a = 1.6, channel_current_a = 2.0, power_loss_w = 4.0, max_ambient_c = 60.0, max_nodes = 31 }
-sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", max_nodes = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7214-1BH50-0XB0 dated 11/9/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7214-1BH50-0XB0&language=en" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", supply_current_max_a = "estimated", backplane_output_current_a = "estimated", channel_current_a = "estimated", power_loss_w = "estimated", max_ambient_c = "estimated", max_nodes = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7214-1BH50-0XB0 dated 11/9/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7214-1BH50-0XB0&language=en. Not confirmed. The site's robots.txt disallows the path these values were read from, so they should not have been read that way: they are marked estimated until a person checks them or another source is used." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -192,8 +207,9 @@ letter_codes = ["A"]
 keywords = ["plc", "siemens", "s7-1200", "fail-safe", "CPU"]
 dimensions = { width_mm = 110.0, height_mm = 100.0, depth_mm = 75.0 }
 data = { plc_role = "cpu", plc_family = "siemens-s7-1200", "plc.channels" = "DI14 RO10 AI2", supply_current_a = 0.5, supply_voltage_v = 24.0, supply_current_max_a = 1.5, backplane_output_current_a = 1.6, channel_current_a = 2.0, power_loss_w = 12.0, max_ambient_c = 55.0, max_nodes = 16 }
-sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", max_nodes = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7214-1HF40-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7214-1HF40-0XB0&language=en" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", supply_current_max_a = "estimated", backplane_output_current_a = "estimated", channel_current_a = "estimated", power_loss_w = "estimated", max_ambient_c = "estimated", max_nodes = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7214-1HF40-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7214-1HF40-0XB0&language=en. Not confirmed. The site's robots.txt disallows the path these values were read from, so they should not have been read that way: they are marked estimated until a person checks them or another source is used." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -204,8 +220,9 @@ letter_codes = ["A"]
 keywords = ["plc", "siemens", "s7-1200", "CPU"]
 dimensions = { width_mm = 110.0, height_mm = 100.0, depth_mm = 75.0 }
 data = { plc_role = "cpu", plc_family = "siemens-s7-1200", "plc.channels" = "DI14 RO10 AI2", supply_current_a = 0.5, supply_voltage_v = 24.0, supply_current_max_a = 1.5, backplane_output_current_a = 1.6, channel_current_a = 2.0, power_loss_w = 12.0, max_ambient_c = 60.0, max_nodes = 16 }
-sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", max_nodes = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7214-1HG40-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7214-1HG40-0XB0&language=en" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", supply_current_max_a = "estimated", backplane_output_current_a = "estimated", channel_current_a = "estimated", power_loss_w = "estimated", max_ambient_c = "estimated", max_nodes = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7214-1HG40-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7214-1HG40-0XB0&language=en. Not confirmed. The site's robots.txt disallows the path these values were read from, so they should not have been read that way: they are marked estimated until a person checks them or another source is used." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -216,8 +233,9 @@ letter_codes = ["A"]
 keywords = ["plc", "siemens", "s7-1200", "g2", "CPU"]
 dimensions = { width_mm = 80.0, height_mm = 125.0, depth_mm = 100.0 }
 data = { plc_role = "cpu", plc_family = "siemens-s7-1200", "plc.channels" = "DI14 RO10", supply_current_a = 0.245, supply_voltage_v = 24.0, supply_current_max_a = 1.1, backplane_output_current_a = 1.6, channel_current_a = 2.0, power_loss_w = 3.5, max_ambient_c = 60.0, max_nodes = 31 }
-sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", max_nodes = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7214-1HH50-0XB0 dated 11/9/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7214-1HH50-0XB0&language=en" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", supply_current_max_a = "estimated", backplane_output_current_a = "estimated", channel_current_a = "estimated", power_loss_w = "estimated", max_ambient_c = "estimated", max_nodes = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7214-1HH50-0XB0 dated 11/9/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7214-1HH50-0XB0&language=en. Not confirmed. The site's robots.txt disallows the path these values were read from, so they should not have been read that way: they are marked estimated until a person checks them or another source is used." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -228,8 +246,9 @@ letter_codes = ["A"]
 keywords = ["plc", "siemens", "s7-1200", "fail-safe", "CPU"]
 dimensions = { width_mm = 130.0, height_mm = 100.0, depth_mm = 75.0 }
 data = { plc_role = "cpu", plc_family = "siemens-s7-1200", "plc.channels" = "DI14 DQ10 AI2 AQ2", supply_current_a = 0.5, supply_voltage_v = 24.0, supply_current_max_a = 1.5, backplane_output_current_a = 1.6, channel_current_a = 0.5, power_loss_w = 12.0, max_ambient_c = 55.0, max_nodes = 16, bus_protocol = "profinet" }
-sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", max_nodes = "maker_datasheet", bus_protocol = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7215-1AF40-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7215-1AF40-0XB0&language=en" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", supply_current_max_a = "estimated", backplane_output_current_a = "estimated", channel_current_a = "estimated", power_loss_w = "estimated", max_ambient_c = "estimated", max_nodes = "estimated", bus_protocol = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7215-1AF40-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7215-1AF40-0XB0&language=en. Not confirmed. The site's robots.txt disallows the path these values were read from, so they should not have been read that way: they are marked estimated until a person checks them or another source is used." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -240,8 +259,9 @@ letter_codes = ["A"]
 keywords = ["plc", "siemens", "s7-1200", "CPU"]
 dimensions = { width_mm = 130.0, height_mm = 100.0, depth_mm = 75.0 }
 data = { plc_role = "cpu", plc_family = "siemens-s7-1200", "plc.channels" = "DI14 DQ10 AI2 AQ2", supply_current_a = 0.5, supply_voltage_v = 24.0, supply_current_max_a = 1.5, backplane_output_current_a = 1.6, channel_current_a = 0.5, power_loss_w = 12.0, max_ambient_c = 60.0, max_nodes = 16, bus_protocol = "profinet" }
-sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", max_nodes = "maker_datasheet", bus_protocol = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7215-1AG40-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7215-1AG40-0XB0&language=en" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", supply_current_max_a = "estimated", backplane_output_current_a = "estimated", channel_current_a = "estimated", power_loss_w = "estimated", max_ambient_c = "estimated", max_nodes = "estimated", bus_protocol = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7215-1AG40-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7215-1AG40-0XB0&language=en. Not confirmed. The site's robots.txt disallows the path these values were read from, so they should not have been read that way: they are marked estimated until a person checks them or another source is used." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -252,8 +272,9 @@ letter_codes = ["A"]
 keywords = ["plc", "siemens", "s7-1200", "CPU"]
 dimensions = { width_mm = 130.0, height_mm = 100.0, depth_mm = 75.0 }
 data = { plc_role = "cpu", plc_family = "siemens-s7-1200", "plc.channels" = "DI14 RO10 AI2 AQ2", supply_current_a = 0.05, supply_voltage_v = 240.0, supply_current_max_a = 0.15, backplane_output_current_a = 1.6, channel_current_a = 2.0, power_loss_w = 14.0, max_ambient_c = 60.0, max_nodes = 16, bus_protocol = "profinet" }
-sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", max_nodes = "maker_datasheet", bus_protocol = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7215-1BG40-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7215-1BG40-0XB0&language=en" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", supply_current_max_a = "estimated", backplane_output_current_a = "estimated", channel_current_a = "estimated", power_loss_w = "estimated", max_ambient_c = "estimated", max_nodes = "estimated", bus_protocol = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7215-1BG40-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7215-1BG40-0XB0&language=en. Not confirmed. The site's robots.txt disallows the path these values were read from, so they should not have been read that way: they are marked estimated until a person checks them or another source is used." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -264,8 +285,9 @@ letter_codes = ["A"]
 keywords = ["plc", "siemens", "s7-1200", "CPU"]
 dimensions = { width_mm = 130.0, height_mm = 100.0, depth_mm = 75.0 }
 data = { plc_role = "cpu", plc_family = "siemens-s7-1200", "plc.channels" = "DI14 RO10 AI2 AQ2", supply_current_a = 0.5, supply_voltage_v = 24.0, supply_current_max_a = 1.5, backplane_output_current_a = 1.6, channel_current_a = 2.0, power_loss_w = 12.0, max_ambient_c = 60.0, max_nodes = 16, bus_protocol = "profinet" }
-sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", max_nodes = "maker_datasheet", bus_protocol = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7215-1HG40-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7215-1HG40-0XB0&language=en" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", supply_current_max_a = "estimated", backplane_output_current_a = "estimated", channel_current_a = "estimated", power_loss_w = "estimated", max_ambient_c = "estimated", max_nodes = "estimated", bus_protocol = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7215-1HG40-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7215-1HG40-0XB0&language=en. Not confirmed. The site's robots.txt disallows the path these values were read from, so they should not have been read that way: they are marked estimated until a person checks them or another source is used." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -276,8 +298,9 @@ letter_codes = ["A"]
 keywords = ["plc", "siemens", "s7-1200", "CPU"]
 dimensions = { width_mm = 150.0, height_mm = 100.0, depth_mm = 75.0 }
 data = { plc_role = "cpu", plc_family = "siemens-s7-1200", "plc.channels" = "DI14 DQ10 AI2 AQ2", supply_current_a = 0.6, supply_voltage_v = 24.0, supply_current_max_a = 1.6, backplane_output_current_a = 1.6, channel_current_a = 0.5, power_loss_w = 12.0, max_ambient_c = 60.0, max_nodes = 16, bus_protocol = "profinet" }
-sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", max_nodes = "maker_datasheet", bus_protocol = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7217-1AG40-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7217-1AG40-0XB0&language=en" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", supply_current_max_a = "estimated", backplane_output_current_a = "estimated", channel_current_a = "estimated", power_loss_w = "estimated", max_ambient_c = "estimated", max_nodes = "estimated", bus_protocol = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7217-1AG40-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7217-1AG40-0XB0&language=en. Not confirmed. The site's robots.txt disallows the path these values were read from, so they should not have been read that way: they are marked estimated until a person checks them or another source is used." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -288,8 +311,9 @@ letter_codes = ["T"]
 keywords = ["plc", "siemens", "s7-1200", "power supply"]
 dimensions = { width_mm = 70.0, height_mm = 100.0, depth_mm = 75.0 }
 data = { plc_role = "psu", plc_family = "siemens-s7-1200", output_current_a = 2.5, output_voltage_v = 24.0, power_loss_w = 12.0 }
-sources = { plc_role = "typed", plc_family = "typed", output_current_a = "maker_datasheet", output_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6EP1332-1SH71 dated 8/29/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6EP1332-1SH71&language=en" }
+sources = { plc_role = "typed", plc_family = "typed", output_current_a = "estimated", output_voltage_v = "estimated", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6EP1332-1SH71 dated 8/29/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6EP1332-1SH71&language=en. Not confirmed. The site's robots.txt disallows the path these values were read from, so they should not have been read that way: they are marked estimated until a person checks them or another source is used." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -300,8 +324,9 @@ letter_codes = ["A"]
 keywords = ["plc", "siemens", "s7-1200", "digital input module"]
 dimensions = { width_mm = 45.0, height_mm = 100.0, depth_mm = 75.0 }
 data = { plc_role = "di", plc_family = "siemens-s7-1200", "plc.channels" = "DI8", backplane_current_a = 0.105, backplane_voltage_v = 5.0, power_loss_w = 1.5, max_ambient_c = 60.0 }
-sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7221-1BF32-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7221-1BF32-0XB0&language=en" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", backplane_current_a = "estimated", backplane_voltage_v = "estimated", power_loss_w = "estimated", max_ambient_c = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7221-1BF32-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7221-1BF32-0XB0&language=en. Not confirmed. The site's robots.txt disallows the path these values were read from, so they should not have been read that way: they are marked estimated until a person checks them or another source is used." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -312,8 +337,9 @@ letter_codes = ["A"]
 keywords = ["plc", "siemens", "s7-1200", "digital input module"]
 dimensions = { width_mm = 45.0, height_mm = 100.0, depth_mm = 75.0 }
 data = { plc_role = "di", plc_family = "siemens-s7-1200", "plc.channels" = "DI16", backplane_current_a = 0.13, backplane_voltage_v = 5.0, power_loss_w = 2.5 }
-sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7221-1BH32-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7221-1BH32-0XB0&language=en" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", backplane_current_a = "estimated", backplane_voltage_v = "estimated", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7221-1BH32-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7221-1BH32-0XB0&language=en. Not confirmed. The site's robots.txt disallows the path these values were read from, so they should not have been read that way: they are marked estimated until a person checks them or another source is used." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -324,8 +350,9 @@ letter_codes = ["A"]
 keywords = ["plc", "siemens", "s7-1200", "g2", "digital input module"]
 dimensions = { width_mm = 30.0, height_mm = 125.0, depth_mm = 100.0 }
 data = { plc_role = "di", plc_family = "siemens-s7-1200", "plc.channels" = "DI16", backplane_current_a = 0.09, backplane_voltage_v = 5.0, power_loss_w = 3.2, max_ambient_c = 60.0 }
-sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7221-1BH50-0XB0 dated 9/11/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7221-1BH50-0XB0&language=en" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", backplane_current_a = "estimated", backplane_voltage_v = "estimated", power_loss_w = "estimated", max_ambient_c = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7221-1BH50-0XB0 dated 9/11/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7221-1BH50-0XB0&language=en. Not confirmed. The site's robots.txt disallows the path these values were read from, so they should not have been read that way: they are marked estimated until a person checks them or another source is used." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -336,8 +363,9 @@ letter_codes = ["A"]
 keywords = ["plc", "siemens", "s7-1200", "digital input module"]
 dimensions = { width_mm = 38.0, height_mm = 62.0, depth_mm = 21.0 }
 data = { plc_role = "di", plc_family = "siemens-s7-1200", "plc.channels" = "DI4", backplane_current_a = 0.04, backplane_voltage_v = 5.0, power_loss_w = 1.0, max_ambient_c = 60.0 }
-sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7221-3AD30-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7221-3AD30-0XB0&language=en" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", backplane_current_a = "estimated", backplane_voltage_v = "estimated", power_loss_w = "estimated", max_ambient_c = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7221-3AD30-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7221-3AD30-0XB0&language=en. Not confirmed. The site's robots.txt disallows the path these values were read from, so they should not have been read that way: they are marked estimated until a person checks them or another source is used." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -348,8 +376,9 @@ letter_codes = ["A"]
 keywords = ["plc", "siemens", "s7-1200", "digital input module"]
 dimensions = { width_mm = 38.0, height_mm = 62.0, depth_mm = 21.0 }
 data = { plc_role = "di", plc_family = "siemens-s7-1200", "plc.channels" = "DI4", backplane_current_a = 0.04, backplane_voltage_v = 5.0, power_loss_w = 1.0, max_ambient_c = 60.0 }
-sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7221-3BD30-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7221-3BD30-0XB0&language=en" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", backplane_current_a = "estimated", backplane_voltage_v = "estimated", power_loss_w = "estimated", max_ambient_c = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7221-3BD30-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7221-3BD30-0XB0&language=en. Not confirmed. The site's robots.txt disallows the path these values were read from, so they should not have been read that way: they are marked estimated until a person checks them or another source is used." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -360,8 +389,9 @@ letter_codes = ["A"]
 keywords = ["plc", "siemens", "s7-1200", "digital output module"]
 dimensions = { width_mm = 38.0, height_mm = 62.0, depth_mm = 21.0 }
 data = { plc_role = "dq", plc_family = "siemens-s7-1200", "plc.channels" = "DQ4", backplane_current_a = 0.035, backplane_voltage_v = 5.0, channel_current_a = 0.1, power_loss_w = 0.5, max_ambient_c = 60.0 }
-sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7222-1AD30-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7222-1AD30-0XB0&language=en" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", backplane_current_a = "estimated", backplane_voltage_v = "estimated", channel_current_a = "estimated", power_loss_w = "estimated", max_ambient_c = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7222-1AD30-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7222-1AD30-0XB0&language=en. Not confirmed. The site's robots.txt disallows the path these values were read from, so they should not have been read that way: they are marked estimated until a person checks them or another source is used." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -372,8 +402,9 @@ letter_codes = ["A"]
 keywords = ["plc", "siemens", "s7-1200", "digital output module"]
 dimensions = { width_mm = 38.0, height_mm = 62.0, depth_mm = 21.0 }
 data = { plc_role = "dq", plc_family = "siemens-s7-1200", "plc.channels" = "DQ4", backplane_current_a = 0.035, backplane_voltage_v = 5.0, channel_current_a = 0.1, power_loss_w = 0.5, max_ambient_c = 60.0 }
-sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7222-1BD30-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7222-1BD30-0XB0&language=en" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", backplane_current_a = "estimated", backplane_voltage_v = "estimated", channel_current_a = "estimated", power_loss_w = "estimated", max_ambient_c = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7222-1BD30-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7222-1BD30-0XB0&language=en. Not confirmed. The site's robots.txt disallows the path these values were read from, so they should not have been read that way: they are marked estimated until a person checks them or another source is used." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -384,8 +415,9 @@ letter_codes = ["A"]
 keywords = ["plc", "siemens", "s7-1200", "digital output module"]
 dimensions = { width_mm = 45.0, height_mm = 100.0, depth_mm = 75.0 }
 data = { plc_role = "dq", plc_family = "siemens-s7-1200", "plc.channels" = "DQ8", backplane_current_a = 0.12, backplane_voltage_v = 5.0, channel_current_a = 0.5, power_loss_w = 1.5, max_ambient_c = 60.0 }
-sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7222-1BF32-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7222-1BF32-0XB0&language=en" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", backplane_current_a = "estimated", backplane_voltage_v = "estimated", channel_current_a = "estimated", power_loss_w = "estimated", max_ambient_c = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7222-1BF32-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7222-1BF32-0XB0&language=en. Not confirmed. The site's robots.txt disallows the path these values were read from, so they should not have been read that way: they are marked estimated until a person checks them or another source is used." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -396,8 +428,9 @@ letter_codes = ["A"]
 keywords = ["plc", "siemens", "s7-1200", "digital output module"]
 dimensions = { width_mm = 45.0, height_mm = 100.0, depth_mm = 75.0 }
 data = { plc_role = "dq", plc_family = "siemens-s7-1200", "plc.channels" = "DQ16", backplane_current_a = 0.14, backplane_voltage_v = 5.0, channel_current_a = 0.5, power_loss_w = 2.5, max_ambient_c = 60.0 }
-sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7222-1BH32-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7222-1BH32-0XB0&language=en" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", backplane_current_a = "estimated", backplane_voltage_v = "estimated", channel_current_a = "estimated", power_loss_w = "estimated", max_ambient_c = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7222-1BH32-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7222-1BH32-0XB0&language=en. Not confirmed. The site's robots.txt disallows the path these values were read from, so they should not have been read that way: they are marked estimated until a person checks them or another source is used." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -408,8 +441,9 @@ letter_codes = ["A"]
 keywords = ["plc", "siemens", "s7-1200", "digital output module"]
 dimensions = { width_mm = 45.0, height_mm = 100.0, depth_mm = 75.0 }
 data = { plc_role = "dq", plc_family = "siemens-s7-1200", "plc.channels" = "RO8", backplane_current_a = 0.12, backplane_voltage_v = 5.0, relay_coil_current_a = 0.011, channel_current_a = 2.0, power_loss_w = 4.5, max_ambient_c = 60.0 }
-sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", relay_coil_current_a = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7222-1HF32-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7222-1HF32-0XB0&language=en" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", backplane_current_a = "estimated", backplane_voltage_v = "estimated", relay_coil_current_a = "estimated", channel_current_a = "estimated", power_loss_w = "estimated", max_ambient_c = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7222-1HF32-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7222-1HF32-0XB0&language=en. Not confirmed. The site's robots.txt disallows the path these values were read from, so they should not have been read that way: they are marked estimated until a person checks them or another source is used." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -420,8 +454,9 @@ letter_codes = ["A"]
 keywords = ["plc", "siemens", "s7-1200", "digital output module"]
 dimensions = { width_mm = 45.0, height_mm = 100.0, depth_mm = 75.0 }
 data = { plc_role = "dq", plc_family = "siemens-s7-1200", "plc.channels" = "RO16", backplane_current_a = 0.135, backplane_voltage_v = 5.0, relay_coil_current_a = 0.011, channel_current_a = 2.0, power_loss_w = 8.5, max_ambient_c = 60.0 }
-sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", relay_coil_current_a = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7222-1HH32-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7222-1HH32-0XB0&language=en" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", backplane_current_a = "estimated", backplane_voltage_v = "estimated", relay_coil_current_a = "estimated", channel_current_a = "estimated", power_loss_w = "estimated", max_ambient_c = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7222-1HH32-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7222-1HH32-0XB0&language=en. Not confirmed. The site's robots.txt disallows the path these values were read from, so they should not have been read that way: they are marked estimated until a person checks them or another source is used." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -432,8 +467,9 @@ letter_codes = ["A"]
 keywords = ["plc", "siemens", "s7-1200", "digital output module"]
 dimensions = { width_mm = 70.0, height_mm = 100.0, depth_mm = 75.0 }
 data = { plc_role = "dq", plc_family = "siemens-s7-1200", "plc.channels" = "RO8", backplane_current_a = 0.14, backplane_voltage_v = 5.0, relay_coil_current_a = 0.0167, channel_current_a = 2.0, power_loss_w = 5.0, max_ambient_c = 60.0 }
-sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", relay_coil_current_a = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7222-1XF32-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7222-1XF32-0XB0&language=en" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", backplane_current_a = "estimated", backplane_voltage_v = "estimated", relay_coil_current_a = "estimated", channel_current_a = "estimated", power_loss_w = "estimated", max_ambient_c = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7222-1XF32-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7222-1XF32-0XB0&language=en. Not confirmed. The site's robots.txt disallows the path these values were read from, so they should not have been read that way: they are marked estimated until a person checks them or another source is used." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -444,8 +480,9 @@ letter_codes = ["A"]
 keywords = ["plc", "siemens", "s7-1200", "analog input module"]
 dimensions = { width_mm = 38.0, height_mm = 62.0, depth_mm = 21.0 }
 data = { plc_role = "ai", plc_family = "siemens-s7-1200", "plc.channels" = "AI1", backplane_current_a = 0.055, backplane_voltage_v = 5.0, power_loss_w = 0.4, max_ambient_c = 60.0 }
-sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7231-4HA30-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7231-4HA30-0XB0&language=en" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", backplane_current_a = "estimated", backplane_voltage_v = "estimated", power_loss_w = "estimated", max_ambient_c = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7231-4HA30-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7231-4HA30-0XB0&language=en. Not confirmed. The site's robots.txt disallows the path these values were read from, so they should not have been read that way: they are marked estimated until a person checks them or another source is used." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -456,8 +493,9 @@ letter_codes = ["A"]
 keywords = ["plc", "siemens", "s7-1200", "analog input module"]
 dimensions = { width_mm = 45.0, height_mm = 100.0, depth_mm = 75.0 }
 data = { plc_role = "ai", plc_family = "siemens-s7-1200", "plc.channels" = "AI4", supply_current_a = 0.045, supply_voltage_v = 24.0, backplane_current_a = 0.08, backplane_voltage_v = 5.0, power_loss_w = 1.5, max_ambient_c = 60.0 }
-sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7231-4HD32-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7231-4HD32-0XB0&language=en" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", backplane_current_a = "estimated", backplane_voltage_v = "estimated", power_loss_w = "estimated", max_ambient_c = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7231-4HD32-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7231-4HD32-0XB0&language=en. Not confirmed. The site's robots.txt disallows the path these values were read from, so they should not have been read that way: they are marked estimated until a person checks them or another source is used." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -468,8 +506,9 @@ letter_codes = ["A"]
 keywords = ["plc", "siemens", "s7-1200", "g2", "analog input module"]
 dimensions = { width_mm = 15.0, height_mm = 62.0, depth_mm = 63.0 }
 data = { plc_role = "ai", plc_family = "siemens-s7-1200", "plc.channels" = "AI4", supply_current_a = 0.03, supply_voltage_v = 24.0, backplane_current_a = 0.028, backplane_voltage_v = 5.0, power_loss_w = 1.4, max_ambient_c = 60.0 }
-sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7231-4HD50-0XB0 dated 9/11/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7231-4HD50-0XB0&language=en" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", backplane_current_a = "estimated", backplane_voltage_v = "estimated", power_loss_w = "estimated", max_ambient_c = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7231-4HD50-0XB0 dated 9/11/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7231-4HD50-0XB0&language=en. Not confirmed. The site's robots.txt disallows the path these values were read from, so they should not have been read that way: they are marked estimated until a person checks them or another source is used." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -480,8 +519,9 @@ letter_codes = ["A"]
 keywords = ["plc", "siemens", "s7-1200", "analog input module"]
 dimensions = { width_mm = 45.0, height_mm = 100.0, depth_mm = 75.0 }
 data = { plc_role = "ai", plc_family = "siemens-s7-1200", "plc.channels" = "AI8", supply_current_a = 0.06, supply_voltage_v = 24.0, backplane_current_a = 0.09, backplane_voltage_v = 5.0, power_loss_w = 1.5, max_ambient_c = 60.0 }
-sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7231-4HF32-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7231-4HF32-0XB0&language=en" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", backplane_current_a = "estimated", backplane_voltage_v = "estimated", power_loss_w = "estimated", max_ambient_c = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7231-4HF32-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7231-4HF32-0XB0&language=en. Not confirmed. The site's robots.txt disallows the path these values were read from, so they should not have been read that way: they are marked estimated until a person checks them or another source is used." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -492,8 +532,9 @@ letter_codes = ["A"]
 keywords = ["plc", "siemens", "s7-1200", "g2", "analog input module"]
 dimensions = { width_mm = 30.0, height_mm = 125.0, depth_mm = 100.0 }
 data = { plc_role = "ai", plc_family = "siemens-s7-1200", "plc.channels" = "AI8", supply_current_a = 0.045, supply_voltage_v = 24.0, backplane_current_a = 0.075, backplane_voltage_v = 5.0, power_loss_w = 2.5, max_ambient_c = 60.0 }
-sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7231-4HF50-0XB0 dated 9/11/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7231-4HF50-0XB0&language=en" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", backplane_current_a = "estimated", backplane_voltage_v = "estimated", power_loss_w = "estimated", max_ambient_c = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7231-4HF50-0XB0 dated 9/11/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7231-4HF50-0XB0&language=en. Not confirmed. The site's robots.txt disallows the path these values were read from, so they should not have been read that way: they are marked estimated until a person checks them or another source is used." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -504,8 +545,9 @@ letter_codes = ["A"]
 keywords = ["plc", "siemens", "s7-1200", "analog input module"]
 dimensions = { width_mm = 45.0, height_mm = 100.0, depth_mm = 75.0 }
 data = { plc_role = "ai", plc_family = "siemens-s7-1200", "plc.channels" = "AI4", supply_current_a = 0.065, supply_voltage_v = 24.0, backplane_current_a = 0.08, backplane_voltage_v = 5.0, power_loss_w = 1.8, max_ambient_c = 60.0 }
-sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7231-5ND32-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7231-5ND32-0XB0&language=en" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", backplane_current_a = "estimated", backplane_voltage_v = "estimated", power_loss_w = "estimated", max_ambient_c = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7231-5ND32-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7231-5ND32-0XB0&language=en. Not confirmed. The site's robots.txt disallows the path these values were read from, so they should not have been read that way: they are marked estimated until a person checks them or another source is used." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -516,8 +558,9 @@ letter_codes = ["A"]
 keywords = ["plc", "siemens", "s7-1200", "analog input module"]
 dimensions = { width_mm = 38.0, height_mm = 62.0, depth_mm = 21.0 }
 data = { plc_role = "ai", plc_family = "siemens-s7-1200", "plc.channels" = "AI1", supply_current_a = 0.005, supply_voltage_v = 24.0, backplane_current_a = 0.02, backplane_voltage_v = 5.0, power_loss_w = 0.5, max_ambient_c = 60.0 }
-sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7231-5PA30-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7231-5PA30-0XB0&language=en" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", backplane_current_a = "estimated", backplane_voltage_v = "estimated", power_loss_w = "estimated", max_ambient_c = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7231-5PA30-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7231-5PA30-0XB0&language=en. Not confirmed. The site's robots.txt disallows the path these values were read from, so they should not have been read that way: they are marked estimated until a person checks them or another source is used." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -528,8 +571,9 @@ letter_codes = ["A"]
 keywords = ["plc", "siemens", "s7-1200", "analog input module"]
 dimensions = { width_mm = 45.0, height_mm = 100.0, depth_mm = 75.0 }
 data = { plc_role = "ai", plc_family = "siemens-s7-1200", "plc.channels" = "AI4", supply_current_a = 0.04, supply_voltage_v = 24.0, backplane_current_a = 0.08, backplane_voltage_v = 5.0, power_loss_w = 1.5, max_ambient_c = 60.0 }
-sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7231-5PD32-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7231-5PD32-0XB0&language=en" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", backplane_current_a = "estimated", backplane_voltage_v = "estimated", power_loss_w = "estimated", max_ambient_c = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7231-5PD32-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7231-5PD32-0XB0&language=en. Not confirmed. The site's robots.txt disallows the path these values were read from, so they should not have been read that way: they are marked estimated until a person checks them or another source is used." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -540,8 +584,9 @@ letter_codes = ["A"]
 keywords = ["plc", "siemens", "s7-1200", "g2", "analog input module"]
 dimensions = { width_mm = 30.0, height_mm = 125.0, depth_mm = 100.0 }
 data = { plc_role = "ai", plc_family = "siemens-s7-1200", "plc.channels" = "AI4", supply_current_a = 0.015, supply_voltage_v = 24.0, backplane_current_a = 0.065, backplane_voltage_v = 5.0, power_loss_w = 0.6, max_ambient_c = 60.0 }
-sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7231-5PD50-0XB0 dated 9/11/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7231-5PD50-0XB0&language=en" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", backplane_current_a = "estimated", backplane_voltage_v = "estimated", power_loss_w = "estimated", max_ambient_c = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7231-5PD50-0XB0 dated 9/11/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7231-5PD50-0XB0&language=en. Not confirmed. The site's robots.txt disallows the path these values were read from, so they should not have been read that way: they are marked estimated until a person checks them or another source is used." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -552,8 +597,9 @@ letter_codes = ["A"]
 keywords = ["plc", "siemens", "s7-1200", "analog input module"]
 dimensions = { width_mm = 70.0, height_mm = 100.0, depth_mm = 75.0 }
 data = { plc_role = "ai", plc_family = "siemens-s7-1200", "plc.channels" = "AI8", supply_current_a = 0.04, supply_voltage_v = 24.0, backplane_current_a = 0.08, backplane_voltage_v = 5.0, power_loss_w = 1.5, max_ambient_c = 60.0 }
-sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7231-5PF32-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7231-5PF32-0XB0&language=en" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", backplane_current_a = "estimated", backplane_voltage_v = "estimated", power_loss_w = "estimated", max_ambient_c = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7231-5PF32-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7231-5PF32-0XB0&language=en. Not confirmed. The site's robots.txt disallows the path these values were read from, so they should not have been read that way: they are marked estimated until a person checks them or another source is used." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -564,8 +610,9 @@ letter_codes = ["A"]
 keywords = ["plc", "siemens", "s7-1200", "analog input module"]
 dimensions = { width_mm = 38.0, height_mm = 62.0, depth_mm = 21.0 }
 data = { plc_role = "ai", plc_family = "siemens-s7-1200", "plc.channels" = "AI1", supply_current_a = 0.005, supply_voltage_v = 24.0, backplane_current_a = 0.02, backplane_voltage_v = 5.0, power_loss_w = 0.5, max_ambient_c = 60.0 }
-sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7231-5QA30-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7231-5QA30-0XB0&language=en" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", backplane_current_a = "estimated", backplane_voltage_v = "estimated", power_loss_w = "estimated", max_ambient_c = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7231-5QA30-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7231-5QA30-0XB0&language=en. Not confirmed. The site's robots.txt disallows the path these values were read from, so they should not have been read that way: they are marked estimated until a person checks them or another source is used." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -576,8 +623,9 @@ letter_codes = ["A"]
 keywords = ["plc", "siemens", "s7-1200", "analog input module"]
 dimensions = { width_mm = 45.0, height_mm = 100.0, depth_mm = 75.0 }
 data = { plc_role = "ai", plc_family = "siemens-s7-1200", "plc.channels" = "AI4", supply_current_a = 0.04, supply_voltage_v = 24.0, backplane_current_a = 0.08, backplane_voltage_v = 5.0, power_loss_w = 1.5, max_ambient_c = 60.0 }
-sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7231-5QD32-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7231-5QD32-0XB0&language=en" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", backplane_current_a = "estimated", backplane_voltage_v = "estimated", power_loss_w = "estimated", max_ambient_c = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7231-5QD32-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7231-5QD32-0XB0&language=en. Not confirmed. The site's robots.txt disallows the path these values were read from, so they should not have been read that way: they are marked estimated until a person checks them or another source is used." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -588,8 +636,9 @@ letter_codes = ["A"]
 keywords = ["plc", "siemens", "s7-1200", "g2", "analog input module"]
 dimensions = { width_mm = 15.0, height_mm = 62.0, depth_mm = 63.0 }
 data = { plc_role = "ai", plc_family = "siemens-s7-1200", "plc.channels" = "AI4", backplane_current_a = 0.02, backplane_voltage_v = 5.0, power_loss_w = 0.1, max_ambient_c = 60.0 }
-sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7231-5QD50-0XB0 dated 9/11/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7231-5QD50-0XB0&language=en" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", backplane_current_a = "estimated", backplane_voltage_v = "estimated", power_loss_w = "estimated", max_ambient_c = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7231-5QD50-0XB0 dated 9/11/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7231-5QD50-0XB0&language=en. Not confirmed. The site's robots.txt disallows the path these values were read from, so they should not have been read that way: they are marked estimated until a person checks them or another source is used." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -600,8 +649,9 @@ letter_codes = ["A"]
 keywords = ["plc", "siemens", "s7-1200", "analog input module"]
 dimensions = { width_mm = 45.0, height_mm = 100.0, depth_mm = 75.0 }
 data = { plc_role = "ai", plc_family = "siemens-s7-1200", "plc.channels" = "AI8", supply_current_a = 0.04, supply_voltage_v = 24.0, backplane_current_a = 0.08, backplane_voltage_v = 5.0, power_loss_w = 1.5, max_ambient_c = 60.0 }
-sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7231-5QF32-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7231-5QF32-0XB0&language=en" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", backplane_current_a = "estimated", backplane_voltage_v = "estimated", power_loss_w = "estimated", max_ambient_c = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7231-5QF32-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7231-5QF32-0XB0&language=en. Not confirmed. The site's robots.txt disallows the path these values were read from, so they should not have been read that way: they are marked estimated until a person checks them or another source is used." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -612,8 +662,9 @@ letter_codes = ["A"]
 keywords = ["plc", "siemens", "s7-1200", "analog output module"]
 dimensions = { width_mm = 38.0, height_mm = 62.0, depth_mm = 21.0 }
 data = { plc_role = "ao", plc_family = "siemens-s7-1200", "plc.channels" = "AQ1", backplane_current_a = 0.015, backplane_voltage_v = 5.0, power_loss_w = 1.5, max_ambient_c = 60.0 }
-sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7232-4HA30-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7232-4HA30-0XB0&language=en" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", backplane_current_a = "estimated", backplane_voltage_v = "estimated", power_loss_w = "estimated", max_ambient_c = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7232-4HA30-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7232-4HA30-0XB0&language=en. Not confirmed. The site's robots.txt disallows the path these values were read from, so they should not have been read that way: they are marked estimated until a person checks them or another source is used." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -624,8 +675,9 @@ letter_codes = ["A"]
 keywords = ["plc", "siemens", "s7-1200", "analog output module"]
 dimensions = { width_mm = 45.0, height_mm = 100.0, depth_mm = 75.0 }
 data = { plc_role = "ao", plc_family = "siemens-s7-1200", "plc.channels" = "AQ2", supply_current_a = 0.045, supply_voltage_v = 24.0, backplane_current_a = 0.08, backplane_voltage_v = 5.0, power_loss_w = 1.5, max_ambient_c = 60.0 }
-sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7232-4HB32-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7232-4HB32-0XB0&language=en" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", backplane_current_a = "estimated", backplane_voltage_v = "estimated", power_loss_w = "estimated", max_ambient_c = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7232-4HB32-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7232-4HB32-0XB0&language=en. Not confirmed. The site's robots.txt disallows the path these values were read from, so they should not have been read that way: they are marked estimated until a person checks them or another source is used." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -636,8 +688,9 @@ letter_codes = ["A"]
 keywords = ["plc", "siemens", "s7-1200", "analog output module"]
 dimensions = { width_mm = 45.0, height_mm = 100.0, depth_mm = 75.0 }
 data = { plc_role = "ao", plc_family = "siemens-s7-1200", "plc.channels" = "AQ4", supply_current_a = 0.045, supply_voltage_v = 24.0, backplane_current_a = 0.08, backplane_voltage_v = 5.0, power_loss_w = 1.5, max_ambient_c = 60.0 }
-sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7232-4HD32-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7232-4HD32-0XB0&language=en" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", backplane_current_a = "estimated", backplane_voltage_v = "estimated", power_loss_w = "estimated", max_ambient_c = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7232-4HD32-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7232-4HD32-0XB0&language=en. Not confirmed. The site's robots.txt disallows the path these values were read from, so they should not have been read that way: they are marked estimated until a person checks them or another source is used." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -648,8 +701,9 @@ letter_codes = ["A"]
 keywords = ["plc", "siemens", "s7-1200", "g2", "analog output module"]
 dimensions = { width_mm = 15.0, height_mm = 62.0, depth_mm = 63.0 }
 data = { plc_role = "ao", plc_family = "siemens-s7-1200", "plc.channels" = "AQ4", supply_current_a = 0.03, supply_voltage_v = 24.0, backplane_current_a = 0.025, backplane_voltage_v = 5.0, power_loss_w = 3.0, max_ambient_c = 60.0 }
-sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7232-4HD50-0XB0 dated 9/11/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7232-4HD50-0XB0&language=en" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", backplane_current_a = "estimated", backplane_voltage_v = "estimated", power_loss_w = "estimated", max_ambient_c = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7232-4HD50-0XB0 dated 9/11/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7232-4HD50-0XB0&language=en. Not confirmed. The site's robots.txt disallows the path these values were read from, so they should not have been read that way: they are marked estimated until a person checks them or another source is used." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -660,8 +714,9 @@ letter_codes = ["A"]
 keywords = ["plc", "siemens", "s7-1200", "digital/analog or technology module"]
 dimensions = { width_mm = 38.0, height_mm = 62.0, depth_mm = 21.0 }
 data = { plc_role = "mixed_io", plc_family = "siemens-s7-1200", "plc.channels" = "DI2 DQ2", backplane_current_a = 0.05, backplane_voltage_v = 5.0, channel_current_a = 0.5, power_loss_w = 1.0, max_ambient_c = 60.0 }
-sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7223-0BD30-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7223-0BD30-0XB0&language=en" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", backplane_current_a = "estimated", backplane_voltage_v = "estimated", channel_current_a = "estimated", power_loss_w = "estimated", max_ambient_c = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7223-0BD30-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7223-0BD30-0XB0&language=en. Not confirmed. The site's robots.txt disallows the path these values were read from, so they should not have been read that way: they are marked estimated until a person checks them or another source is used." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -672,8 +727,9 @@ letter_codes = ["A"]
 keywords = ["plc", "siemens", "s7-1200", "digital/analog or technology module"]
 dimensions = { width_mm = 45.0, height_mm = 100.0, depth_mm = 75.0 }
 data = { plc_role = "mixed_io", plc_family = "siemens-s7-1200", "plc.channels" = "DI8 DQ8", backplane_current_a = 0.145, backplane_voltage_v = 5.0, channel_current_a = 0.5, power_loss_w = 2.5, max_ambient_c = 60.0 }
-sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7223-1BH32-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7223-1BH32-0XB0&language=en" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", backplane_current_a = "estimated", backplane_voltage_v = "estimated", channel_current_a = "estimated", power_loss_w = "estimated", max_ambient_c = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7223-1BH32-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7223-1BH32-0XB0&language=en. Not confirmed. The site's robots.txt disallows the path these values were read from, so they should not have been read that way: they are marked estimated until a person checks them or another source is used." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -684,8 +740,9 @@ letter_codes = ["A"]
 keywords = ["plc", "siemens", "s7-1200", "digital/analog or technology module"]
 dimensions = { width_mm = 70.0, height_mm = 100.0, depth_mm = 75.0 }
 data = { plc_role = "mixed_io", plc_family = "siemens-s7-1200", "plc.channels" = "DI16 DQ16", backplane_current_a = 0.185, backplane_voltage_v = 5.0, channel_current_a = 0.5, power_loss_w = 4.5, max_ambient_c = 60.0 }
-sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7223-1BL32-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7223-1BL32-0XB0&language=en" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", backplane_current_a = "estimated", backplane_voltage_v = "estimated", channel_current_a = "estimated", power_loss_w = "estimated", max_ambient_c = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7223-1BL32-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7223-1BL32-0XB0&language=en. Not confirmed. The site's robots.txt disallows the path these values were read from, so they should not have been read that way: they are marked estimated until a person checks them or another source is used." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -696,8 +753,9 @@ letter_codes = ["A"]
 keywords = ["plc", "siemens", "s7-1200", "digital/analog or technology module"]
 dimensions = { width_mm = 45.0, height_mm = 100.0, depth_mm = 75.0 }
 data = { plc_role = "mixed_io", plc_family = "siemens-s7-1200", "plc.channels" = "DI8 RO8", backplane_current_a = 0.145, backplane_voltage_v = 5.0, channel_current_a = 2.0, power_loss_w = 5.5, max_ambient_c = 60.0 }
-sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7223-1PH32-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7223-1PH32-0XB0&language=en" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", backplane_current_a = "estimated", backplane_voltage_v = "estimated", channel_current_a = "estimated", power_loss_w = "estimated", max_ambient_c = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7223-1PH32-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7223-1PH32-0XB0&language=en. Not confirmed. The site's robots.txt disallows the path these values were read from, so they should not have been read that way: they are marked estimated until a person checks them or another source is used." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -708,8 +766,9 @@ letter_codes = ["A"]
 keywords = ["plc", "siemens", "s7-1200", "digital/analog or technology module"]
 dimensions = { width_mm = 70.0, height_mm = 100.0, depth_mm = 75.0 }
 data = { plc_role = "mixed_io", plc_family = "siemens-s7-1200", "plc.channels" = "DI16 RO16", backplane_current_a = 0.18, backplane_voltage_v = 5.0, channel_current_a = 2.0, power_loss_w = 10.0, max_ambient_c = 60.0 }
-sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7223-1PL32-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7223-1PL32-0XB0&language=en" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", backplane_current_a = "estimated", backplane_voltage_v = "estimated", channel_current_a = "estimated", power_loss_w = "estimated", max_ambient_c = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7223-1PL32-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7223-1PL32-0XB0&language=en. Not confirmed. The site's robots.txt disallows the path these values were read from, so they should not have been read that way: they are marked estimated until a person checks them or another source is used." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -720,8 +779,9 @@ letter_codes = ["A"]
 keywords = ["plc", "siemens", "s7-1200", "digital/analog or technology module"]
 dimensions = { width_mm = 45.0, height_mm = 100.0, depth_mm = 75.0 }
 data = { plc_role = "mixed_io", plc_family = "siemens-s7-1200", "plc.channels" = "DI8 RO8", backplane_current_a = 0.12, backplane_voltage_v = 5.0, channel_current_a = 2.0, power_loss_w = 7.5, max_ambient_c = 60.0 }
-sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7223-1QH32-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7223-1QH32-0XB0&language=en" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", backplane_current_a = "estimated", backplane_voltage_v = "estimated", channel_current_a = "estimated", power_loss_w = "estimated", max_ambient_c = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7223-1QH32-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7223-1QH32-0XB0&language=en. Not confirmed. The site's robots.txt disallows the path these values were read from, so they should not have been read that way: they are marked estimated until a person checks them or another source is used." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -732,8 +792,9 @@ letter_codes = ["A"]
 keywords = ["plc", "siemens", "s7-1200", "digital/analog or technology module"]
 dimensions = { width_mm = 38.0, height_mm = 62.0, depth_mm = 21.0 }
 data = { plc_role = "mixed_io", plc_family = "siemens-s7-1200", "plc.channels" = "DI2 DQ2", backplane_current_a = 0.035, backplane_voltage_v = 5.0, channel_current_a = 0.1, power_loss_w = 0.5, max_ambient_c = 60.0 }
-sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7223-3AD30-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7223-3AD30-0XB0&language=en" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", backplane_current_a = "estimated", backplane_voltage_v = "estimated", channel_current_a = "estimated", power_loss_w = "estimated", max_ambient_c = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7223-3AD30-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7223-3AD30-0XB0&language=en. Not confirmed. The site's robots.txt disallows the path these values were read from, so they should not have been read that way: they are marked estimated until a person checks them or another source is used." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -744,8 +805,9 @@ letter_codes = ["A"]
 keywords = ["plc", "siemens", "s7-1200", "digital/analog or technology module"]
 dimensions = { width_mm = 38.0, height_mm = 62.0, depth_mm = 21.0 }
 data = { plc_role = "mixed_io", plc_family = "siemens-s7-1200", "plc.channels" = "DI2 DQ2", backplane_current_a = 0.035, backplane_voltage_v = 5.0, channel_current_a = 0.1, power_loss_w = 0.5, max_ambient_c = 60.0 }
-sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7223-3BD30-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7223-3BD30-0XB0&language=en" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", backplane_current_a = "estimated", backplane_voltage_v = "estimated", channel_current_a = "estimated", power_loss_w = "estimated", max_ambient_c = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7223-3BD30-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7223-3BD30-0XB0&language=en. Not confirmed. The site's robots.txt disallows the path these values were read from, so they should not have been read that way: they are marked estimated until a person checks them or another source is used." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -756,8 +818,9 @@ letter_codes = ["A"]
 keywords = ["plc", "siemens", "s7-1200", "digital/analog or technology module"]
 dimensions = { width_mm = 45.0, height_mm = 100.0, depth_mm = 75.0 }
 data = { plc_role = "mixed_io", plc_family = "siemens-s7-1200", "plc.channels" = "AI4 AQ2", supply_current_a = 0.06, supply_voltage_v = 24.0, backplane_current_a = 0.08, backplane_voltage_v = 5.0, power_loss_w = 2.0, max_ambient_c = 60.0 }
-sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7234-4HE32-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7234-4HE32-0XB0&language=en" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", backplane_current_a = "estimated", backplane_voltage_v = "estimated", power_loss_w = "estimated", max_ambient_c = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7234-4HE32-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7234-4HE32-0XB0&language=en. Not confirmed. The site's robots.txt disallows the path these values were read from, so they should not have been read that way: they are marked estimated until a person checks them or another source is used." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -768,8 +831,9 @@ letter_codes = ["A"]
 keywords = ["plc", "siemens", "s7-1200", "communication module"]
 dimensions = { width_mm = 30.0, height_mm = 100.0, depth_mm = 75.0 }
 data = { plc_role = "comm", plc_family = "siemens-s7-1200", backplane_current_a = 0.2, backplane_voltage_v = 5.0, power_loss_w = 1.1, max_ambient_c = 60.0 }
-sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7241-1AH32-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7241-1AH32-0XB0&language=en" }
+sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "estimated", backplane_voltage_v = "estimated", power_loss_w = "estimated", max_ambient_c = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7241-1AH32-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7241-1AH32-0XB0&language=en. Not confirmed. The site's robots.txt disallows the path these values were read from, so they should not have been read that way: they are marked estimated until a person checks them or another source is used." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -780,8 +844,9 @@ letter_codes = ["A"]
 keywords = ["plc", "siemens", "s7-1200", "communication module"]
 dimensions = { width_mm = 30.0, height_mm = 100.0, depth_mm = 75.0 }
 data = { plc_role = "comm", plc_family = "siemens-s7-1200", backplane_current_a = 0.22, backplane_voltage_v = 5.0, power_loss_w = 1.1, max_ambient_c = 60.0 }
-sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7241-1CH32-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7241-1CH32-0XB0&language=en" }
+sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "estimated", backplane_voltage_v = "estimated", power_loss_w = "estimated", max_ambient_c = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6ES7241-1CH32-0XB0 dated 11/3/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6ES7241-1CH32-0XB0&language=en. Not confirmed. The site's robots.txt disallows the path these values were read from, so they should not have been read that way: they are marked estimated until a person checks them or another source is used." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -792,8 +857,9 @@ letter_codes = ["A"]
 keywords = ["plc", "siemens", "s7-1200", "communication module"]
 dimensions = { width_mm = 30.0, height_mm = 100.0, depth_mm = 75.0 }
 data = { plc_role = "comm", plc_family = "siemens-s7-1200", backplane_current_a = 0.15, backplane_voltage_v = 5.0, power_loss_w = 0.75, bus_protocol = "profibus" }
-sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet", bus_protocol = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6GK7242-5DX30-0XE0 dated 11/17/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6GK7242-5DX30-0XE0&language=en" }
+sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "estimated", backplane_voltage_v = "estimated", power_loss_w = "estimated", bus_protocol = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6GK7242-5DX30-0XE0 dated 11/17/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6GK7242-5DX30-0XE0&language=en. Not confirmed. The site's robots.txt disallows the path these values were read from, so they should not have been read that way: they are marked estimated until a person checks them or another source is used." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -804,8 +870,9 @@ letter_codes = ["A"]
 keywords = ["plc", "siemens", "s7-1200", "communication module"]
 dimensions = { width_mm = 30.0, height_mm = 110.0, depth_mm = 75.0 }
 data = { plc_role = "comm", plc_family = "siemens-s7-1200", backplane_current_a = 0.25, backplane_voltage_v = 5.0, power_loss_w = 1.25 }
-sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6GK7243-1BX30-0XE0 dated 11/17/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6GK7243-1BX30-0XE0&language=en" }
+sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "estimated", backplane_voltage_v = "estimated", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6GK7243-1BX30-0XE0 dated 11/17/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6GK7243-1BX30-0XE0&language=en. Not confirmed. The site's robots.txt disallows the path these values were read from, so they should not have been read that way: they are marked estimated until a person checks them or another source is used." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -816,5 +883,6 @@ letter_codes = ["A"]
 keywords = ["plc", "siemens", "s7-1200", "communication module"]
 dimensions = { width_mm = 30.0, height_mm = 100.0, depth_mm = 75.0 }
 data = { plc_role = "comm", plc_family = "siemens-s7-1200", supply_current_a = 0.1, supply_voltage_v = 24.0, power_loss_w = 2.4, max_nodes = 32, bus_protocol = "profibus" }
-sources = { plc_role = "typed", plc_family = "typed", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet", max_nodes = "maker_datasheet", bus_protocol = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6GK7243-5DX30-0XE0 dated 3/10/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6GK7243-5DX30-0XE0&language=en" }
+sources = { plc_role = "typed", plc_family = "typed", supply_current_a = "estimated", supply_voltage_v = "estimated", power_loss_w = "estimated", max_nodes = "estimated", bus_protocol = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens data sheet of 6GK7243-5DX30-0XE0 dated 3/10/2026: https://mall.industry.siemens.com/teddatasheet/?format=PDF&mlfbs=6GK7243-5DX30-0XE0&language=en. Not confirmed. The site's robots.txt disallows the path these values were read from, so they should not have been read that way: they are marked estimated until a person checks them or another source is used." }

@@ -440,8 +440,9 @@ letter_codes = ["A"]
 keywords = ["plc", "rockwell", "power supply", "psu"]
 dimensions = { width_mm = 70.0, height_mm = 118.0, depth_mm = 87.0 }
 data = { plc_role = "psu", plc_family = "rockwell-compact-1769", backplane_supply_w = 10.0, power_loss_w = 8.0, backplane_supply_24v_a = 0.8 }
-sources = { plc_role = "typed", plc_family = "typed", backplane_supply_w = "maker_datasheet", power_loss_w = "maker_datasheet", backplane_supply_24v_a = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Rockwell Automation CompactLogix power supply specifications (copy hosted by a distributor): https://d14aeh40s5zf9b.cloudfront.net/userfiles/productdocuments/ALBR1769PB4/SPEC_47783660_SpecificationSheet.pdf Supply watts are the 5 V capacity only. Size (width, height, depth) is taken from the same source and has had no independent check." }
+sources = { plc_role = "typed", plc_family = "typed", backplane_supply_w = "estimated", power_loss_w = "estimated", backplane_supply_24v_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rockwell Automation CompactLogix power supply specifications (copy hosted by a distributor): https://d14aeh40s5zf9b.cloudfront.net/userfiles/productdocuments/ALBR1769PB4/SPEC_47783660_SpecificationSheet.pdf Supply watts are the 5 V capacity only. Size (width, height, depth) is taken from the same source and has had no independent check. Not confirmed. The hosting site answers 403 to its robots rules, so automated reading is treated as not allowed: the values are marked estimated until a person checks them." }
 
 [[part]]
 manufacturer = "Rockwell Automation"
@@ -452,8 +453,9 @@ letter_codes = ["A"]
 keywords = ["plc", "rockwell", "power supply", "psu"]
 dimensions = { width_mm = 70.0, height_mm = 118.0, depth_mm = 87.0 }
 data = { plc_role = "psu", plc_family = "rockwell-compact-1769", backplane_supply_w = 10.0, power_loss_w = 7.5, backplane_supply_24v_a = 0.8 }
-sources = { plc_role = "typed", plc_family = "typed", backplane_supply_w = "maker_datasheet", power_loss_w = "maker_datasheet", backplane_supply_24v_a = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Rockwell Automation CompactLogix power supply specifications (copy hosted by a distributor): https://d14aeh40s5zf9b.cloudfront.net/userfiles/productdocuments/ALBR1769PB4/SPEC_47783660_SpecificationSheet.pdf Supply watts are the 5 V capacity only. Size (width, height, depth) is taken from the same source and has had no independent check." }
+sources = { plc_role = "typed", plc_family = "typed", backplane_supply_w = "estimated", power_loss_w = "estimated", backplane_supply_24v_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rockwell Automation CompactLogix power supply specifications (copy hosted by a distributor): https://d14aeh40s5zf9b.cloudfront.net/userfiles/productdocuments/ALBR1769PB4/SPEC_47783660_SpecificationSheet.pdf Supply watts are the 5 V capacity only. Size (width, height, depth) is taken from the same source and has had no independent check. Not confirmed. The hosting site answers 403 to its robots rules, so automated reading is treated as not allowed: the values are marked estimated until a person checks them." }
 
 [[part]]
 manufacturer = "Rockwell Automation"
@@ -464,8 +466,9 @@ letter_codes = ["A"]
 keywords = ["plc", "rockwell", "power supply", "psu"]
 dimensions = { width_mm = 70.0, height_mm = 118.0, depth_mm = 87.0 }
 data = { plc_role = "psu", plc_family = "rockwell-compact-1769", backplane_supply_w = 20.0, power_loss_w = 18.0, backplane_supply_24v_a = 2.0 }
-sources = { plc_role = "typed", plc_family = "typed", backplane_supply_w = "maker_datasheet", power_loss_w = "maker_datasheet", backplane_supply_24v_a = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Rockwell Automation CompactLogix power supply specifications (copy hosted by a distributor): https://d14aeh40s5zf9b.cloudfront.net/userfiles/productdocuments/ALBR1769PB4/SPEC_47783660_SpecificationSheet.pdf Supply watts are the 5 V capacity only. Size (width, height, depth) is taken from the same source and has had no independent check." }
+sources = { plc_role = "typed", plc_family = "typed", backplane_supply_w = "estimated", power_loss_w = "estimated", backplane_supply_24v_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rockwell Automation CompactLogix power supply specifications (copy hosted by a distributor): https://d14aeh40s5zf9b.cloudfront.net/userfiles/productdocuments/ALBR1769PB4/SPEC_47783660_SpecificationSheet.pdf Supply watts are the 5 V capacity only. Size (width, height, depth) is taken from the same source and has had no independent check. Not confirmed. The hosting site answers 403 to its robots rules, so automated reading is treated as not allowed: the values are marked estimated until a person checks them." }
 
 [[part]]
 manufacturer = "Rockwell Automation"
@@ -476,5 +479,6 @@ letter_codes = ["A"]
 keywords = ["plc", "rockwell", "power supply", "psu"]
 dimensions = { width_mm = 70.0, height_mm = 118.0, depth_mm = 87.0 }
 data = { plc_role = "psu", plc_family = "rockwell-compact-1769", backplane_supply_w = 20.0, power_loss_w = 14.5, backplane_supply_24v_a = 2.0 }
-sources = { plc_role = "typed", plc_family = "typed", backplane_supply_w = "maker_datasheet", power_loss_w = "maker_datasheet", backplane_supply_24v_a = "maker_datasheet" }
-provenance = { source = "authored", licence_note = "Values read from the Rockwell Automation CompactLogix power supply specifications (copy hosted by a distributor): https://d14aeh40s5zf9b.cloudfront.net/userfiles/productdocuments/ALBR1769PB4/SPEC_47783660_SpecificationSheet.pdf Supply watts are the 5 V capacity only. Size (width, height, depth) is taken from the same source and has had no independent check." }
+sources = { plc_role = "typed", plc_family = "typed", backplane_supply_w = "estimated", power_loss_w = "estimated", backplane_supply_24v_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Rockwell Automation CompactLogix power supply specifications (copy hosted by a distributor): https://d14aeh40s5zf9b.cloudfront.net/userfiles/productdocuments/ALBR1769PB4/SPEC_47783660_SpecificationSheet.pdf Supply watts are the 5 V capacity only. Size (width, height, depth) is taken from the same source and has had no independent check. Not confirmed. The hosting site answers 403 to its robots rules, so automated reading is treated as not allowed: the values are marked estimated until a person checks them." }
