@@ -21,6 +21,7 @@ pub mod arrange;
 pub mod catalog;
 pub mod circuit_order;
 pub mod clash;
+pub mod connect_list;
 pub mod edit;
 pub mod feed_name;
 pub mod flip_contact;

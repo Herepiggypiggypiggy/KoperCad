@@ -453,6 +453,7 @@
     "wire.cut",
     "wire.end_on_part",
     "wire.join",
+    "wire.list",
     "wire.mode",
     "wire.next_pin",
     "wire.swap_ends",

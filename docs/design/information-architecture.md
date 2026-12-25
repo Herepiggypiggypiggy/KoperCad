@@ -9,7 +9,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | centre | 119 |
 | drawer toolbar | 19 |
 | panel | 41 |
-| palette only | 23 |
+| palette only | 24 |
 
 | Command | Palette name | Home | Shortcut |
 | --- | --- | --- | --- |
@@ -60,6 +60,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `wire.cut` | Cut wire into two links | Symbol right-click menu |  |
 | `wire.end_on_part` | End wire on part | Keys |  |
 | `wire.join` | Join links into one wire | Symbol right-click menu |  |
+| `wire.list` | Connections from a pasted list... | Keys |  |
 | `wire.mode` | Wiring mode | Draw | Shift+W |
 | `wire.next_pin` | Next connection point | Keys |  |
 | `wire.swap_ends` | Swap connections | Symbol right-click menu |  |
