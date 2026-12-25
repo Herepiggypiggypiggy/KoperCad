@@ -21,6 +21,16 @@ pub struct AnalogProject {
     pub short_circuit_ka: f64,
     pub setup: Setup,
     pub loops: Vec<LoopSpec>,
+    /// Pages of text drawn before the schematic pages (instrument list, data sheets).
+    pub sheets: Vec<TextPage>,
+}
+
+/// A page that holds only text.
+#[derive(Debug, Clone, PartialEq)]
+pub struct TextPage {
+    pub title: String,
+    /// Where each text starts, in millimetres, and what it says.
+    pub texts: Vec<(f64, f64, String)>,
 }
 
 impl Default for AnalogProject {
@@ -32,6 +42,7 @@ impl Default for AnalogProject {
             short_circuit_ka: 10.0,
             setup: Setup::default(),
             loops: Vec::new(),
+            sheets: Vec::new(),
         }
     }
 }
@@ -266,7 +277,7 @@ fn width(l: &LoopSpec) -> usize {
 }
 
 /// (card, first channel) of every loop, a pair starting on an even channel.
-fn channels(loops: &[LoopSpec], per_card: usize) -> Vec<(usize, usize)> {
+pub(super) fn channels(loops: &[LoopSpec], per_card: usize) -> Vec<(usize, usize)> {
     let mut used: Vec<Vec<bool>> = Vec::new();
     loops
         .iter()
@@ -396,6 +407,13 @@ impl AnalogProject {
         };
         let card = s.card.data();
         self.articles(&mut o);
+
+        for sheet in &self.sheets {
+            let page = o.page(&sheet.title);
+            for (x, y, text) in &sheet.texts {
+                o.element("text", &page, (*x, *y), &format!("text = {}\n", q(text)));
+            }
+        }
 
         // incoming supply and the 24 V power supply
         let page = o.page("Incoming supply and 24 V");
