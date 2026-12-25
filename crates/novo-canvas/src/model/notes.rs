@@ -78,38 +78,7 @@ fn note_offset(sym: &SymbolInstance) -> Option<Vec2> {
     (dx.is_some() || dy.is_some()).then(|| Vec2::new(dx.unwrap_or(0.0), dy.unwrap_or(0.0)))
 }
 
-/// `text` on `lines` lines, cut at the `-` or space nearest to each equal
-/// share of its length (the dash stays on its line); `None` when there are
-/// not enough places to cut.
-pub(super) fn wrap_lines(text: &str, lines: usize) -> Option<String> {
-    let chars: Vec<char> = text.chars().collect();
-    let spots: Vec<usize> = (1..chars.len().saturating_sub(1))
-        .filter(|&i| chars[i] == '-' || chars[i] == ' ')
-        .collect();
-    let mut cuts: Vec<usize> = Vec::new();
-    for k in 1..lines {
-        let want = chars.len() * k / lines;
-        let cut = spots
-            .iter()
-            .copied()
-            .filter(|c| !cuts.contains(c))
-            .min_by_key(|&i| i.abs_diff(want))?;
-        cuts.push(cut);
-    }
-    cuts.sort_unstable();
-    let mut out = Vec::new();
-    let mut from = 0;
-    for cut in cuts.iter().copied().chain([chars.len() - 1]) {
-        let part: String = chars[from..=cut].iter().collect();
-        let part = part.trim().to_owned();
-        if part.is_empty() {
-            return None;
-        }
-        out.push(part);
-        from = cut + 1;
-    }
-    (out.len() == lines).then(|| out.join("\n"))
-}
+pub(super) use crate::text::wrap_lines;
 
 /// A device's tag in its symbol's item (the first label): where the symbol's
 /// library asks for it, and where it is drawn after the free place search
@@ -158,6 +127,26 @@ enum NoteWhat {
     Table { note: SymbolNote, size: Vec2 },
 }
 
+/// The strip where a wire leaves the pin at `at` on the edge of its symbol's `ink`, or `None` for
+/// a pin inside the symbol.
+fn pin_lane(at: Vec2, ink: &crate::Aabb) -> Option<crate::Aabb> {
+    const LONG: f32 = 6.0;
+    const HALF: f32 = 0.5;
+    const EDGE: f32 = 0.6;
+    let out = if at.y >= ink.max.y - EDGE {
+        Vec2::new(0.0, LONG)
+    } else if at.y <= ink.min.y + EDGE {
+        Vec2::new(0.0, -LONG)
+    } else if at.x >= ink.max.x - EDGE {
+        Vec2::new(LONG, 0.0)
+    } else if at.x <= ink.min.x + EDGE {
+        Vec2::new(-LONG, 0.0)
+    } else {
+        return None;
+    };
+    Some(crate::Aabb::new(at, at + out).expand(HALF))
+}
+
 /// The least distance from its symbol's ink, in mm, that a change can still
 /// move a note from (see [`NoteSlot::reach`] for the real, per-note value).
 const NOTE_REACH: f32 = 60.0;
@@ -190,99 +179,137 @@ pub const NOTE_DX: &str = "note_dx";
 
 pub const NOTE_DY: &str = "note_dy";
 
+/// How much nearer a part number stands to its own device than to another, in mm.
+const CLEARLY: f32 = 1.0;
+
+/// Air between a part number and the drawing or tag of another device, in mm: a number that runs
+/// up to the `Q` of the flow switch beside it reads as if the `Q` belonged to it.
+const FOREIGN_AIR: f32 = 1.5;
+
+/// Air between a contact table and its coil or the names of the pins, in mm.
+const TABLE_AIR: f32 = 2.0;
+
 /// Two names of one row of terminals, in mm, need this much room between
 /// them besides their own width: the terminal's body and some air.
 const NAME_ROOM: f64 = 4.6;
 
-/// Level value of a name that stands above its terminal, right of the wire (see
-/// [`terminal_levels`]); the other levels are small shifts along the symbol's y axis.
-pub(super) const ABOVE: f32 = 99.0;
+/// Where the name of a terminal in a tight row goes instead of the place its symbol asks for.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(super) enum NameSpot {
+    /// A small shift along the symbol's y axis (mm).
+    Shift(f32),
+    /// Right of the lead, centred on this height in the symbol (mm).
+    Beside(f32),
+    /// Right of the lead and standing upright, over this span in the symbol (mm).
+    Upright(f32, f32),
+}
 
-/// A name above its terminal starts 1.6 mm right of the wire and must end before the next wire:
-/// the pitch needs the widest name plus this.
-const ABOVE_ROOM: f64 = 2.4;
+/// A name right of its lead starts this far from it (mm).
+pub(super) const NAME_OFF_LEAD: f32 = 1.6;
+
+/// A name beside its lead must end before the next terminal's: the gap needs its width plus this.
+const BESIDE_ROOM: f64 = 2.4;
+
+/// The gap an upright name needs (mm): its offset, its height and some air.
+const UPRIGHT_ROOM: f64 = 5.6;
+
+/// The free stretch of lead beside which a terminal's name fits, as the height of a level name's
+/// centre in the symbol and whether an upright name runs up from there (`true`) or down. The
+/// drawing right of the circle (the earth sign, the N) and the bar of connected terminals are
+/// kept clear. `None` for a shape without such a stretch.
+fn lead_spot(symbol: &str) -> Option<(f32, bool)> {
+    match novo_symbols::Pack::path_of(symbol) {
+        "terminals/terminal" | "terminals/terminal_n" | "terminals/terminal_pe" => {
+            Some((0.9, true))
+        }
+        "terminals/terminal_fused" | "terminals/terminal_disconnect" => Some((0.0, true)),
+        "terminals/terminal_end" | "terminals/terminal_n_end" | "terminals/terminal_pe_end" => {
+            Some((4.8, true))
+        }
+        // The jumper bar runs over the upper leads.
+        "terminals/terminal_bridged" => Some((7.2, false)),
+        "terminals/terminal_end_bridged" => Some((4.8, true)),
+        _ => None,
+    }
+}
 
 /// Where the names of a row of terminals go when they are so tight that the names beside the
-/// circles would run into the next terminal: the whole run puts its names on one row above the
-/// terminals, right of the wire ([`ABOVE`]); only when even that is too tight, on two levels,
-/// alternately (a shift along the symbol's y axis, mm). Only terminals whose wires run up and down
-/// (a row side by side on the page); a column of terminals has room already.
-pub(super) fn terminal_levels(project: &Project, page: PageId) -> HashMap<SymbolId, f32> {
+/// circles would run into the next terminal: right of the lead, on one row, each checked against
+/// the gap to its own neighbour (of any strip), and upright where it is wider than that gap. A
+/// row with a shape that has no room there (a stacked terminal) alternates on two levels
+/// instead. Only terminals whose wires run up and down (a row side by side on the page); a
+/// column of terminals has room already.
+pub(super) fn terminal_levels(project: &Project, page: PageId) -> HashMap<SymbolId, NameSpot> {
     use novo_core::Rotation;
     // Level shift: the name's anchor sits at the body's middle, 4 mm down.
     const LEVEL: f32 = 2.4;
-    // One strip per row: where another strip starts in the row its name
-    // sits among these terminals (a strip name is placed per run, stage 3b).
-    // Per (row, strip): x, symbol and name width.
-    type Row = Vec<(f64, SymbolId, f64)>;
-    let mut rows: HashMap<(i64, novo_core::DeviceId), Row> = HashMap::new();
+    struct Name {
+        x: f64,
+        id: SymbolId,
+        width: f64,
+        spot: Option<(f32, bool)>,
+        /// The name grows to the right on the page (a half turn or a mirror turns it).
+        right: bool,
+    }
+    let mut rows: HashMap<i64, Vec<Name>> = HashMap::new();
     for id in project.page_contents(page).symbols {
         let Some(sym) = project.symbol(id) else {
             continue;
         };
-        if !matches!(sym.placement.rotation, Rotation::R0 | Rotation::R180) {
-            continue;
-        }
-        if !matches!(sym.role, SymbolRole::Terminal { .. }) {
+        if !matches!(sym.placement.rotation, Rotation::R0 | Rotation::R180)
+            || !matches!(sym.role, SymbolRole::Terminal { .. })
+        {
             continue;
         }
         let Some(text) = symbol_text(project, sym) else {
             continue;
         };
-        let width = text.chars().count() as f64 * 3.0 * f64::from(crate::text::ADVANCE);
-        let SymbolRole::Terminal { terminals } = &sym.role else {
-            continue;
-        };
-        let Some(strip) = terminals
-            .first()
-            .and_then(|t| project.terminal(*t))
-            .map(|t| t.strip)
-        else {
-            continue;
-        };
-        let row = (sym.placement.origin.y / 2.5).round() as i64;
-        rows.entry((row, strip))
+        rows.entry((sym.placement.origin.y / 2.5).round() as i64)
             .or_default()
-            .push((sym.placement.origin.x, id, width));
+            .push(Name {
+                x: sym.placement.origin.x,
+                id,
+                width: text.chars().count() as f64 * 3.0 * f64::from(crate::text::ADVANCE),
+                spot: lead_spot(&sym.symbol.0),
+                right: (sym.placement.rotation == Rotation::R0) != sym.placement.mirrored,
+            });
     }
     let mut levels = HashMap::new();
     for (_, mut row) in rows {
-        row.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
+        row.sort_by(|a, b| a.x.total_cmp(&b.x).then(a.id.cmp(&b.id)));
         // Runs: neighbours at most STRIP_RUN_GAP apart.
-        let mut start = 0;
-        while start < row.len() {
-            let mut end = start + 1;
-            while end < row.len() && row[end].0 - row[end - 1].0 <= STRIP_RUN_GAP {
-                end += 1;
-            }
-            let run = &row[start..end];
+        for run in row.chunk_by(|a, b| b.x - a.x <= STRIP_RUN_GAP) {
             let pitch = run
                 .windows(2)
-                .map(|w| w[1].0 - w[0].0)
+                .map(|w| w[1].x - w[0].x)
                 .fold(f64::INFINITY, f64::min);
-            let widest = run.iter().map(|r| r.2).fold(0.0, f64::max);
-            if run.len() > 1 && pitch < widest + NAME_ROOM {
-                // The plain feed-through terminal has room above its circle for a name; the other
-                // shapes (PE, N, fused, levels) carry their own drawing there and keep theirs left.
-                let is_plain = |id: &SymbolId| {
-                    project
-                        .symbol(*id)
-                        .is_some_and(|s| s.symbol.0 == "iec/terminals/terminal")
-                };
-                if pitch >= widest + ABOVE_ROOM {
-                    for (_, id, _) in run {
-                        if is_plain(id) {
-                            levels.insert(*id, ABOVE);
-                        }
-                    }
-                } else {
-                    // Too tight even for that: two levels, alternately.
-                    for (i, (_, id, _)) in run.iter().enumerate() {
-                        levels.insert(*id, if i % 2 == 0 { -LEVEL } else { LEVEL });
-                    }
-                }
+            let widest = run.iter().map(|r| r.width).fold(0.0, f64::max);
+            if run.len() < 2 || pitch >= widest + NAME_ROOM {
+                continue;
             }
-            start = end;
+            let gap = |i: usize| {
+                let next = if run[i].right {
+                    run.get(i + 1)
+                } else {
+                    i.checked_sub(1).map(|k| &run[k])
+                };
+                next.map_or(f64::INFINITY, |n| (n.x - run[i].x).abs())
+            };
+            let fits = |i: usize| {
+                run[i].spot.is_some() && gap(i) >= UPRIGHT_ROOM.min(run[i].width + BESIDE_ROOM)
+            };
+            let beside = (0..run.len()).all(fits);
+            for (i, name) in run.iter().enumerate() {
+                let spot = match name.spot.filter(|_| beside) {
+                    None => NameSpot::Shift(if i % 2 == 0 { -LEVEL } else { LEVEL }),
+                    Some((y, _)) if gap(i) >= name.width + BESIDE_ROOM => NameSpot::Beside(y),
+                    Some((y, up)) => {
+                        let (near, width) = (if up { y + 1.5 } else { y - 1.5 }, name.width as f32);
+                        NameSpot::Upright(near, if up { near - width } else { near + width })
+                    }
+                };
+                levels.insert(name.id, spot);
+            }
         }
     }
     levels
@@ -439,13 +466,16 @@ impl PageScene {
             bounds.extend(self.scene.item_bounds(key));
         }
         if !touched.is_empty() {
-            // Drawing a symbol again takes its pin names off: place them again, now that the
-            // note is in the way too (C3-4: a coil's contacts lost their pin numbers).
-            self.place_pin_names(Some(&bounds));
             // Drawing a symbol again puts its part text back at the
             // preferred place: place the part texts against the drawing as
             // it is now (the tables just drawn are in the way too).
-            self.place_part_labels(None);
+            bounds.extend(self.place_part_labels(None));
+            // The first table of a row found its place before the tags and part texts after it
+            // had theirs: beside its coil it lay on the tag of the next one.
+            let moved = self.refresh_notes(Some(&bounds));
+            // Drawing a symbol again takes its pin names off: place them again, now that the
+            // note is in the way too (C3-4: a coil's contacts lost their pin numbers).
+            self.place_pin_names((!moved).then_some(&bounds));
         }
         !touched.is_empty()
     }
@@ -694,19 +724,66 @@ impl PageScene {
                     })
                 }))
         };
+        // A part text keeps off the way out of the pins, where the wire of an open one will run and
+        // its warning sign stands: under a breaker with a free pin below it lay on that pin.
+        let lanes: Vec<crate::Aabb> = item
+            .snap_points
+            .iter()
+            .filter_map(|pin| pin_lane(pin.pos, &slot.ink))
+            .collect();
+        let on_a_lane = |b: &crate::Aabb| lanes.iter().any(|lane| lane.intersects(b));
         // Two passes over the same places: first only those inside the frame,
         // then (a cross reference may cross a frame line) any free one. So a
         // table such as a contact mirror leaves the sheet only when the sheet
         // has no free place for it. A one-line reference stays beside its pole,
         // where the others of its row are.
-        for inside in [true, false] {
-            for (i, at) in crate::note_place::note_candidates(preferred, &slot.ink, height)
-                .into_iter()
-                .enumerate()
-            {
+        // A table beside its coil keeps some air to it and to the names of its pins, where there is
+        // room: a small screen enlarges the texts, and `13` ran into the coil and `33` into `A2`.
+        let table = matches!(slot.what, NoteWhat::Table { .. });
+        let close: Vec<crate::Aabb> = std::iter::once(slot.ink.expand(TABLE_AIR))
+            .chain(lanes.iter().map(|lane| lane.expand(TABLE_AIR)))
+            .collect();
+        // A part number likewise keeps clear of the neighbour first, and only then stands closer.
+        for (inside, airy) in [(true, true), (true, false), (false, false)] {
+            if airy && !table && !slot.off_frame {
+                continue;
+            }
+            let mut places = if slot.off_frame {
+                crate::note_place::part_candidates(preferred, &slot.ink, height)
+            } else {
+                crate::note_place::note_candidates(preferred, &slot.ink, height)
+            };
+            if let (true, NoteWhat::Table { size, .. }) = (inside, &slot.what) {
+                places.extend(crate::note_place::sideways_candidates(&slot.ink, size.x));
+            }
+            for (i, at) in places.into_iter().enumerate() {
                 let (p, l) = self.note_parts(slot, at, false);
+                // The first two places are where a table always stands.
+                if airy
+                    && table
+                    && i > 1
+                    && l.iter()
+                        .any(|l| close.iter().any(|c| c.intersects(&l.bounds())))
+                {
+                    continue;
+                }
                 // The corner place (second) is new: it never goes onto a frame line or off the
                 // sheet, whatever kind of note this is.
+                if inside && slot.off_frame && l.iter().any(|l| on_a_lane(&l.bounds())) {
+                    continue;
+                }
+                // A part number that stands as near to the neighbour reads as the neighbour's.
+                // Under its own tag it only has to be nearer; anywhere else it is clearly nearer.
+                if slot.off_frame
+                    && let [label] = l.as_slice()
+                {
+                    let (own, other) = self.nearest_devices(id, item, &label.bounds());
+                    let clear = if i == 0 { 0.0 } else { CLEARLY };
+                    let air = if airy { FOREIGN_AIR } else { 0.0 };
+                    if other.is_some_and(|(gap, _)| gap <= (own + clear).max(air)) {
+                        continue;
+                    }
+                }
                 if !on_frame(&l, (inside && l.len() > 1) || i == 1) && !obstacles.blocks(&p, &l) {
                     return (at, false);
                 }
@@ -714,6 +791,143 @@ impl PageScene {
         }
         // Nowhere is free: it stays at the preferred place, crossed.
         (preferred, true)
+    }
+
+    /// How far `label` stands from the device of `id` (drawn as `item`) and from the nearest other
+    /// device, with the symbol of that one: to the drawing of a symbol or to its tag.
+    pub(super) fn nearest_devices(
+        &self,
+        id: SymbolId,
+        item: &Item,
+        label: &crate::Aabb,
+    ) -> (f32, Option<(f32, SymbolId)>) {
+        let key = item_id(AnyId::Symbol(id));
+        let found = crate::owner::nearest(&self.scene, key, item, label);
+        let (own, other) = found.unwrap_or((0.0, None));
+        let symbol = |key| match self.ids.get(&key) {
+            Some(AnyId::Symbol(s)) => Some(*s),
+            _ => None,
+        };
+        (own, other.and_then(|(gap, key)| Some((gap, symbol(key)?))))
+    }
+
+    /// Settles the strip names that stand above their row: 1 mm above it, clear of the circles
+    /// beside them, or half that where the name of a terminal next to them hangs so low that
+    /// the two would touch, and right of its own terminal where a wire runs left of it. `changed` limits the work to names near those boxes. Returns where
+    /// names were and are.
+    pub(super) fn settle_strip_names(
+        &mut self,
+        changed: Option<&[crate::Aabb]>,
+    ) -> Vec<crate::Aabb> {
+        const LOWER: f32 = 0.5;
+        // A label's box has this much air inside it all round.
+        const AIR: f32 = 0.15;
+        let mut heads: Vec<(SymbolId, crate::Aabb)> =
+            self.strips_above.iter().map(|(s, b)| (*s, *b)).collect();
+        heads.sort_by_key(|(s, _)| *s);
+        let mut changed: Option<Vec<crate::Aabb>> = changed.map(<[_]>::to_vec);
+        let mut touched = Vec::new();
+        for (id, ends) in heads {
+            let key = item_id(AnyId::Symbol(id));
+            let (Some(item), Some(&slot)) = (self.scene.get(key), self.strip_tag_slots.get(&id))
+            else {
+                continue;
+            };
+            let Some(mut label) = item.labels.get(slot).cloned() else {
+                continue;
+            };
+            let was = (label.pos, label.anchor);
+            let y = ends.min.y;
+            (label.pos, label.anchor) = (ends.min, Anchor::BottomRight);
+            let mut right = label.clone();
+            (right.pos, right.anchor) = (Vec2::new(ends.max.x, y), Anchor::BottomLeft);
+            if changed.as_ref().is_some_and(|boxes| {
+                let reach = label
+                    .bounds()
+                    .union(&right.bounds())
+                    .expand(2.0 * self.style.tag_height);
+                !boxes.iter().any(|b| b.intersects(&reach))
+            }) {
+                continue;
+            }
+            // Over a wire or a symbol: right of its terminal instead, when that place is free.
+            let crossed = |label: &Label| {
+                let rect = label.bounds().expand(-AIR);
+                self.scene.query(&rect).into_iter().any(|other| {
+                    other != key
+                        && self.scene.get(other).is_some_and(|item| {
+                            item.primitives
+                                .iter()
+                                .any(|p| p.shape.outline_intersects(&rect))
+                        })
+                })
+            };
+            // Nor onto a text: its own terminal's, a neighbour's, or the name of another strip. One
+            // that is settled after this counts where it asks to stand.
+            let on_a_text = |label: &Label| {
+                let own = label.bounds();
+                // Clear of the texts of others, not just off them.
+                let rect = own.expand(crate::note_place::PAD);
+                let own_text = |(i, text): (usize, &Label)| {
+                    i != slot && text.bounds().expand(-AIR).intersects(&own)
+                };
+                let other_text = |other: ItemId| {
+                    let Some(item) = self.scene.get(other).filter(|_| other != key) else {
+                        return false;
+                    };
+                    let waiting = match self.ids.get(&other) {
+                        Some(AnyId::Symbol(s)) if *s > id => {
+                            self.strips_above.get(s).zip(self.strip_tag_slots.get(s))
+                        }
+                        _ => None,
+                    };
+                    item.labels.iter().enumerate().any(|(i, l)| {
+                        let at = match waiting {
+                            Some((ends, slot)) if *slot == i => Label {
+                                pos: ends.min,
+                                anchor: Anchor::BottomRight,
+                                ..l.clone()
+                            }
+                            .bounds(),
+                            _ => l.bounds(),
+                        };
+                        at.intersects(&rect)
+                    })
+                };
+                item.labels.iter().enumerate().any(own_text)
+                    || self.scene.query(&rect).into_iter().any(other_text)
+            };
+            if crossed(&label) && !on_a_text(&right) && !crossed(&right) {
+                label = right;
+            }
+            let rect = label.bounds();
+            let rect = rect.expand(-AIR);
+            // Terminal names stay where they are; device tags are placed after this.
+            let under_a_name = self.scene.query(&rect).into_iter().any(|other| {
+                other != key
+                    && matches!(self.ids.get(&other), Some(AnyId::Symbol(s))
+                        if !self.tag_slots.contains_key(s))
+                    && self
+                        .scene
+                        .get(other)
+                        .and_then(|item| item.labels.first())
+                        .is_some_and(|name| name.bounds().expand(-AIR).intersects(&rect))
+            });
+            let to = if under_a_name { y + LOWER } else { y };
+            label.pos.y = to;
+            if (label.pos, label.anchor) == was {
+                continue;
+            }
+            touched.extend(self.scene.item_bounds(key));
+            let mut item = item.clone();
+            item.labels[slot] = label;
+            self.scene.insert(key, item);
+            touched.extend(self.scene.item_bounds(key));
+            if let Some(boxes) = &mut changed {
+                boxes.extend(self.scene.item_bounds(key));
+            }
+        }
+        touched
     }
 
     /// Places every device tag against the drawing as it is now: the tag
@@ -762,12 +976,18 @@ impl PageScene {
                 no_tag: &later_tag,
             };
             let mut at = slot.preferred;
-            // Two passes over the same places: first with room round the tag
+            // Three passes over the same places: first with room round the tag
             // to the frame (see `TAG_FRAME_CLEAR`), then with the bare
             // minimum. A place that is only tight against the frame is used
-            // when no roomier place is free, never traded for a wire.
-            'passes: for roomy in [true, false] {
-                for cand in crate::note_place::candidates(slot.preferred, &slot.ink, height) {
+            // when no roomier place is free, never traded for a wire. Last a
+            // place that is tight against its neighbours too: close to a line
+            // still reads, on it does not. That pass also searches in finer steps.
+            'passes: for (roomy, tight) in [(true, false), (false, false), (false, true)] {
+                let mut places = crate::note_place::candidates(slot.preferred, &slot.ink, height);
+                if tight {
+                    places.extend(crate::note_place::fine_candidates(&slot.ink, height));
+                }
+                for cand in places {
                     let mut label = base.clone();
                     label.pos = cand.0;
                     label.anchor = cand.1;
@@ -784,7 +1004,12 @@ impl PageScene {
                                 .iter()
                                 .any(|(p, q)| crate::geom::segment_intersects_aabb(*p, *q, &b))
                     });
-                    if !on_frame && !obstacles.blocks(&[], std::slice::from_ref(&label)) {
+                    let blocked = if tight {
+                        obstacles.crowds(&label)
+                    } else {
+                        obstacles.blocks(&[], std::slice::from_ref(&label))
+                    };
+                    if !on_frame && !blocked {
                         at = cand;
                         break 'passes;
                     }
@@ -909,6 +1134,16 @@ impl PageScene {
             if slot.labels < others.labels.len() {
                 others.labels.remove(slot.labels);
             }
+            // The part text goes with its tag, which may stand elsewhere than its symbol's
+            // library asks for by now.
+            let mut slot = slot.clone();
+            if !slot.moved
+                && self.tag_slots.contains_key(&id)
+                && let Some(tag) = item.labels.first()
+            {
+                slot.preferred = part_place(tag, self.style.tag_height);
+            }
+            let slot = &slot;
             let probe = |s: &NoteSlot| NoteSlot {
                 primitives: usize::MAX,
                 labels: usize::MAX,
@@ -922,6 +1157,37 @@ impl PageScene {
             // across a wire or another text (the part stays in the reports).
             let mut alt = slot.clone();
             let mut wrapped = false;
+            // On two lines beside its tag rather than on one line somewhere else, or up against the
+            // drawing of the neighbour.
+            let cramped = |s: &NoteSlot, at| {
+                let label = self.note_parts(&probe(s), at, false).1.into_iter().next();
+                label.is_some_and(|l| {
+                    let (_, other) = self.nearest_devices(id, item, &l.bounds());
+                    other.is_some_and(|(gap, _)| gap <= FOREIGN_AIR)
+                })
+            };
+            if (at != slot.preferred || cramped(slot, at))
+                && let NoteWhat::Text(base) = &slot.what
+                && let Some(text) = wrap_lines(&base.text, 2)
+            {
+                let mut label = base.clone();
+                label.text = text;
+                alt.what = NoteWhat::Text(label);
+                // The contact table of the same symbol looks for its place after this.
+                let mut before_note = others.clone();
+                if let Some(note) = self.note_slots.get(&id).filter(|n| !n.moved) {
+                    before_note.primitives.truncate(note.primitives);
+                    let mut at = 0;
+                    before_note.labels.retain(|l| {
+                        at += 1;
+                        at < note.labels || l.alt.is_some()
+                    });
+                }
+                let (a, c) = self.chosen_place(&probe(&alt), &before_note, id);
+                if !c && a == slot.preferred && !cramped(&alt, a) {
+                    (at, crossed, wrapped) = (a, c, true);
+                }
+            }
             if crossed && let NoteWhat::Text(base) = &slot.what {
                 for lines in [2, 3] {
                     let Some(text) = wrap_lines(&base.text, lines) else {
@@ -1163,30 +1429,11 @@ impl PageScene {
             ),
             NoteAnchor::Below => (Vec2::new(ink.min.x, ink.max.y + 1.0), Anchor::TopLeft),
             NoteAnchor::Right | NoteAnchor::Part => match tag {
+                Some(t) if note.anchor == NoteAnchor::Part => part_place(t, h),
                 // One line under the tag, aligned with it.
                 Some(t) => {
                     let b = t.bounds();
-                    // The part text keeps clear of its tag once the screen
-                    // lifts the tag to the text floor (the tag grows about
-                    // its anchor and would otherwise cover the note, which
-                    // the declutter then drops).
-                    let gap = if note.anchor == NoteAnchor::Part {
-                        1.0
-                    } else {
-                        0.2
-                    };
-                    let y = b.max.y + gap * h;
-                    // A tag left of its symbol (right-aligned) keeps a part
-                    // note on its right edge, so it grows away from the
-                    // symbol like the tag does.
-                    match t.anchor {
-                        Anchor::TopRight | Anchor::CenterRight | Anchor::BottomRight
-                            if note.anchor == NoteAnchor::Part =>
-                        {
-                            (Vec2::new(b.max.x, y), Anchor::TopRight)
-                        }
-                        _ => (Vec2::new(b.min.x, y), Anchor::TopLeft),
-                    }
+                    (Vec2::new(b.min.x, b.max.y + 0.2 * h), Anchor::TopLeft)
                 }
                 None => (
                     Vec2::new(ink.max.x + 1.0, ink.center().y),
@@ -1194,9 +1441,14 @@ impl PageScene {
                 ),
             },
         };
-        let label = Label::new(pos, note.lines.join("\n"), h).anchored(anchor);
+        let label = Label::new(pos, note.lines.join("\n"), h)
+            .anchored(anchor)
+            .as_note();
         let label = if note.anchor == NoteAnchor::Part {
-            label
+            Label {
+                names_part: true,
+                ..label
+            }
         } else {
             label.secondary()
         };
@@ -1208,6 +1460,21 @@ impl PageScene {
             label.colored(self.note_tone(self.style.note_color, note, false))
         };
         (ink, label)
+    }
+}
+
+/// Where the part text of `tag` goes: one line under it, aligned with it. It keeps clear of the
+/// tag once the screen lifts the tag to the text floor (the tag grows about its anchor and would
+/// otherwise cover the text, which the declutter then drops). A tag left of its symbol
+/// (right-aligned) keeps it on its right edge, so it grows away from the symbol like the tag does.
+fn part_place(tag: &Label, height: f32) -> (Vec2, Anchor) {
+    let b = tag.bounds();
+    let y = b.max.y + height;
+    match tag.anchor {
+        Anchor::TopRight | Anchor::CenterRight | Anchor::BottomRight => {
+            (Vec2::new(b.max.x, y), Anchor::TopRight)
+        }
+        _ => (Vec2::new(b.min.x, y), Anchor::TopLeft),
     }
 }
 

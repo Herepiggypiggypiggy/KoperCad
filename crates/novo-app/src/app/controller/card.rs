@@ -31,6 +31,39 @@ enum CardAction {
     Flags(Vec<novo_flags::FlagDraft>),
     /// A triangle on a signal row was clicked.
     FlagOpen(novo_flags::FlagId, egui::Pos2),
+    /// Start drive run, which works the drives' brake relays.
+    StartDriveRun,
+}
+
+/// The drives whose brake relay only Drive run closes, as short tags ("-U11").
+fn drive_relays(project: &Project) -> Vec<String> {
+    const KEYS: [&str; 3] = ["dh_brake_relay", "trav_brake_relay", "cw_brake_relay"];
+    let mut tags: Vec<String> = project
+        .devices()
+        .flat_map(|d| KEYS.iter().filter_map(|k| d.properties.get(*k)))
+        .map(|v| {
+            let v = v.to_string();
+            format!("-{}", v.rsplit('-').next().unwrap_or(&v))
+        })
+        .collect();
+    tags.sort();
+    tags.dedup();
+    tags
+}
+
+fn relay_note(ui: &mut egui::Ui, relays: &[String], actions: &mut Vec<CardAction>) {
+    if relays.is_empty() {
+        return;
+    }
+    // Guidance about the mode, like the Live card's "The buttons are on page 1", not a fault
+    // of the drawing: plain text, no flag.
+    ui.label(format!(
+        "The brake relay of {} works only in Drive run, so the brake stays shut here.",
+        relays.join(", ")
+    ));
+    if ui.button("Start drive run").clicked() {
+        actions.push(CardAction::StartDriveRun);
+    }
 }
 
 /// The keys of the keyboard map (see [`key_map`]).
@@ -288,6 +321,12 @@ impl NovoApp {
             return;
         };
         let project = doc.project();
+        // Only Drive run works a drive's brake relay; say so while it does not run.
+        let idle_relays = if self.wb.sim_windows.drive_run.is_running() {
+            Vec::new()
+        } else {
+            drive_relays(project)
+        };
         let flags = self.sim_flags_of(crate::app::sim::flags::CONTROLLER);
         // A switched-on control whose coil does not pull in: the reset, an interlock, a breaker.
         let waiting = {
@@ -328,6 +367,7 @@ impl NovoApp {
             .dockable()
             .scrolls()
             .show(ctx, |ui| {
+                relay_note(ui, &idle_relays, &mut actions);
                 draw_card(ui, ctl, project, &flags, &mut actions);
             })
         } else {
@@ -355,6 +395,10 @@ impl NovoApp {
             match action {
                 CardAction::OpenWizard => self.open_controller_import(),
                 CardAction::Close => self.wb.live.ctl.open = false,
+                CardAction::StartDriveRun => {
+                    self.toggle_drive_run();
+                    self.start_drive_run();
+                }
                 CardAction::Pad(crate::app::controller::pad::PadAction::OpenEditor) => {
                     self.wb.live.ctl.pad.editor = true;
                 }

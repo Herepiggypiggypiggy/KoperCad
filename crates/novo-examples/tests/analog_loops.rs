@@ -329,3 +329,67 @@ fn every_temperature_sensor_draws_a_project_that_builds() {
         novo_examples::build::build_spec(&mut doc, &spec).unwrap();
     }
 }
+
+#[test]
+fn every_wired_channel_carries_its_loop_name_and_no_pin_is_left_open() {
+    let loop_of = |name: &str, signal: &str, wiring: &str| {
+        let (signal, wiring) = LoopSpec::words(signal, wiring).unwrap();
+        LoopSpec {
+            name: name.into(),
+            signal,
+            wiring,
+            isolated: false,
+            length_m: 20.0,
+            mm2: 0.75,
+            low: 0.0,
+            high: 100.0,
+            unit: "%".into(),
+        }
+    };
+    let project = AnalogProject {
+        loops: vec![
+            loop_of("TT101", "pt100", "3"),
+            loop_of("TT102", "pt1000", "4"),
+            loop_of("TE103", "tc_k", "2"),
+            loop_of("PT104", "ma", "2"),
+        ],
+        ..AnalogProject::default()
+    };
+    let spec = project.build_spec().unwrap();
+    assert_eq!(validate(&spec), vec![]);
+    let mut doc = Document::default();
+    novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+    let index = novo_plc::PlcIndex::build(doc.project(), &novo_plc::FromKey);
+    let wired: Vec<String> = index
+        .io_rows(doc.project())
+        .into_iter()
+        .filter(|r| !r.spare)
+        .map(|r| r.signal)
+        .collect();
+    for name in ["TT101", "TT102", "TE103", "PT104"] {
+        assert!(wired.iter().any(|s| s == name), "{name}: {wired:?}");
+    }
+    assert_eq!(wired.len(), 6, "{wired:?}");
+}
+
+#[test]
+fn two_loops_of_one_name_are_refused() {
+    let (signal, wiring) = LoopSpec::words("ma", "2").unwrap();
+    let one = LoopSpec {
+        name: "PT101".into(),
+        signal,
+        wiring,
+        isolated: false,
+        length_m: 20.0,
+        mm2: 0.75,
+        low: 0.0,
+        high: 100.0,
+        unit: "bar".into(),
+    };
+    let project = AnalogProject {
+        loops: vec![one.clone(), one],
+        ..AnalogProject::default()
+    };
+    let why = project.check().unwrap_err().to_string();
+    assert!(why.contains("PT101"), "{why}");
+}

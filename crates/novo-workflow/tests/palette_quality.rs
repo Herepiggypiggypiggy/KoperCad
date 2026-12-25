@@ -890,6 +890,36 @@ fn a_lesson_typed_by_its_whole_title_leads_greyed_commands() {
 }
 
 #[test]
+fn a_lesson_title_that_starts_like_a_command_still_leads() {
+    // "Wire list ..." also reads as the Wire list command with a filter; that
+    // greyed echo of the typed words must not sit above the lesson.
+    let (palette, keymap) = (Palette::default(), Keymap::workflow());
+    let title = "Wire List and Bill of Materials";
+    let lessons = [LessonEntry {
+        id: "wire-list-and-bom".to_owned(),
+        title: title.to_owned(),
+        detail: String::new(),
+        words: String::new(),
+    }];
+    let library = Library::builtin().unwrap();
+    let sources = Sources {
+        project: None,
+        library: Some(&library),
+        keymap: &keymap,
+        context: Context::default(),
+        lessons: &lessons,
+        macros: &[],
+        addons: &[],
+    };
+    let rows = palette.search(title, &sources);
+    assert_eq!(
+        rows[0].target,
+        Target::Lesson("wire-list-and-bom".into()),
+        "{rows:?}"
+    );
+}
+
+#[test]
 fn a_greyed_command_still_ranks_above_the_lesson_about_it() {
     // Nothing is selected, so "Save selection as macro" is greyed; the lesson
     // about macros must not lead the list over the command that was asked for.
@@ -1007,5 +1037,35 @@ fn a_label_that_starts_with_the_typed_word_leads_with_a_selection() {
         if let Some(n) = net {
             assert!(p < n, "{id} at {p} must lead net.trace at {n}");
         }
+    }
+}
+
+/// Build 8 walk: after "add card" the word `plc` ran Add PLC card instead of what it runs on a
+/// fresh install. While a lesson runs, what was picked before never decides what a word does.
+#[test]
+fn recency_does_not_change_what_a_word_runs_in_a_lesson() {
+    let keymap = Keymap::workflow();
+    let in_lesson = |palette: &Palette, query: &str| {
+        let library = Library::builtin().unwrap();
+        let sources = Sources {
+            project: None,
+            library: Some(&library),
+            keymap: &keymap,
+            context: Context {
+                lesson_running: true,
+                ..context()
+            },
+            lessons: &[],
+            macros: &[],
+            addons: &[],
+        };
+        palette.search(query, &sources)[0].target.clone()
+    };
+    let fresh = Palette::default();
+    let mut used = Palette::default();
+    used.picked(Target::Command("plc.add_card"));
+    used.picked(Target::Command("edit.mirror"));
+    for query in ["plc", "m", "to plc", "add"] {
+        assert_eq!(in_lesson(&used, query), in_lesson(&fresh, query), "{query}");
     }
 }

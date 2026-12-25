@@ -31,6 +31,7 @@ use serde_json::{Value, json};
 
 use super::{Level, NovoApp};
 
+mod adds;
 mod catalogue_net;
 pub(super) mod content;
 mod crane_run;
@@ -74,6 +75,8 @@ pub(super) struct AddonsState {
     pub(super) pending_example: Option<(String, String)>,
     /// The wizard that is open.
     pub(super) wizard: Option<wizard_window::WizardWindow>,
+    /// The last error said, so that a wizard whose answers were refused can stay open.
+    pub(in crate::app) refusal: Option<String>,
     /// Crane projects a run made beyond the first (one project per crane), waiting to be opened.
     pub(in crate::app) crane_next: std::collections::VecDeque<crane_run::CraneJob>,
     /// The first sizing a configurator made, shown in a window until it is closed.
@@ -1819,9 +1822,9 @@ fn details_ui(
                     any = true;
                     ui.label(format!("•  Panel: {}", panel.title));
                 }
-                for c in &manifest.contributions {
+                for line in adds::lines(manifest, |file| set.read_file(&entry.id, file).ok()) {
                     any = true;
-                    ui.label(format!("•  Data: {} ({})", c.file, c.kind));
+                    ui.label(format!("•  {line}"));
                 }
                 if !entry.icons.is_empty() {
                     any = true;

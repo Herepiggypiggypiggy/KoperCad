@@ -4,7 +4,7 @@
 use novo_checks::potential_look::{Origin, Phase, wire_potential};
 use novo_core::{Document, Endpoint};
 
-use super::example::gallery::GALLERY;
+use super::example::gallery::{Entry, GALLERY};
 
 fn pin_names(p: &novo_core::Project, w: &novo_core::Wire) -> Vec<String> {
     [w.from, w.to]
@@ -19,71 +19,76 @@ fn pin_names(p: &novo_core::Project, w: &novo_core::Wire) -> Vec<String> {
         .collect()
 }
 
+/// Building every example is the slow part, so each one is built once, side by side, and
+/// all the audits read that one build.
 #[test]
-fn power_wires_of_every_example_carry_a_declared_potential() {
-    for entry in GALLERY {
-        let mut doc = Document::default();
-        (entry.build)(&mut doc).unwrap();
-        let p = doc.project();
-        let netlist = p.netlist();
-        let power = [
-            "L1", "L2", "L3", "T1", "T2", "T3", "1L1", "3L2", "5L3", "2T1", "4T2", "6T3", "U", "V",
-            "W", "N", "PE",
-        ];
-        let mut bare = Vec::new();
-        for w in p.wires() {
-            if pin_names(p, w).iter().any(|n| power.contains(&n.as_str()))
-                && wire_potential(p, &netlist, w.id).is_none()
-            {
-                bare.push(format!("{:?}", pin_names(p, w)));
+fn the_wire_potentials_of_every_example_hold_up() {
+    let next = std::sync::atomic::AtomicUsize::new(0);
+    let workers = std::thread::available_parallelism().map_or(1, |n| n.get());
+    std::thread::scope(|scope| {
+        let running: Vec<_> = (0..workers)
+            .map(|_| {
+                scope.spawn(|| {
+                    while let Some(entry) =
+                        GALLERY.get(next.fetch_add(1, std::sync::atomic::Ordering::Relaxed))
+                    {
+                        audit(entry);
+                    }
+                })
+            })
+            .collect();
+        for worker in running {
+            if let Err(panic) = worker.join() {
+                std::panic::resume_unwind(panic);
             }
         }
-        assert!(bare.is_empty(), "{}: {bare:?}", entry.name);
-    }
+    });
+    assert!(GALLERY.iter().any(|e| e.name.starts_with("PLC")));
 }
 
-#[test]
-fn every_wire_that_has_a_potential_says_where_it_comes_from() {
-    // Declared on its net or carried in through switching devices: never inferred.
-    for entry in GALLERY {
-        let mut doc = Document::default();
-        (entry.build)(&mut doc).unwrap();
-        let p = doc.project();
-        let netlist = p.netlist();
-        let mut declared = 0;
-        let mut carried = 0;
-        for w in p.wires() {
-            match wire_potential(p, &netlist, w.id).map(|x| x.origin) {
-                Some(Origin::Declared) => declared += 1,
-                Some(Origin::Carried) => carried += 1,
-                None => {}
-            }
-        }
-        assert!(
-            declared > 0 && carried > 0,
-            "{}: {declared}/{carried}",
-            entry.name
-        );
-    }
-}
-
-#[test]
-fn wires_with_no_potential_are_signals_not_power_or_dc() {
-    // What stays without a potential in the examples is analog and signal wiring.
+fn audit(entry: &Entry) {
     let mut doc = Document::default();
-    (GALLERY
-        .iter()
-        .find(|e| e.name.starts_with("PLC"))
-        .unwrap()
-        .build)(&mut doc)
-    .unwrap();
+    (entry.build)(&mut doc).unwrap();
     let p = doc.project();
     let netlist = p.netlist();
-    let bare = p
-        .wires()
-        .filter(|w| wire_potential(p, &netlist, w.id).is_none())
-        .count();
-    assert!(bare <= 8, "{bare}");
+    let power = [
+        "L1", "L2", "L3", "T1", "T2", "T3", "1L1", "3L2", "5L3", "2T1", "4T2", "6T3", "U", "V",
+        "W", "N", "PE",
+    ];
+    let mut bare_power = Vec::new();
+    let mut bare = Vec::new();
+    // Declared on its net or carried in through switching devices: never inferred.
+    let (mut declared, mut carried) = (0, 0);
+    for w in p.wires() {
+        match wire_potential(p, &netlist, w.id).map(|x| x.origin) {
+            Some(Origin::Declared) => declared += 1,
+            Some(Origin::Carried) => carried += 1,
+            None => {
+                bare.push(w);
+                if pin_names(p, w).iter().any(|n| power.contains(&n.as_str())) {
+                    bare_power.push(format!("{:?}", pin_names(p, w)));
+                }
+            }
+        }
+    }
+    // The table the QA report quotes: wires without a potential per example. What stays
+    // bare must be signal or analog wiring, never a wire on a power pin.
+    println!(
+        "BARE {}: wires {}, without potential {}",
+        entry.name,
+        p.wires().count(),
+        bare.len()
+    );
+    assert!(bare_power.is_empty(), "{}: {bare_power:?}", entry.name);
+    assert!(
+        declared > 0 && carried > 0,
+        "{}: {declared}/{carried}",
+        entry.name
+    );
+    // What stays without a potential in the PLC example is analog and signal wiring.
+    if entry.name.starts_with("PLC") {
+        assert!(bare.len() <= 8, "{}: {}", entry.name, bare.len());
+    }
 }
 
 #[test]

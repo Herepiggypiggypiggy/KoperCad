@@ -151,6 +151,9 @@ pub(crate) const ANCHOR_LABELS: &[(&str, &str)] = &[
     ("emc.whatif.after", "After"),
     ("emc.whatif.apply", "Apply"),
     ("emc.whatif.before", "Before"),
+    ("filter_plant.dirty", "Nearly dirty filter"),
+    ("filter_plant.lamp", "UV lamp works"),
+    ("filter_plant.time", "10×"),
     ("handover.anyway", "Hand over anyway"),
     ("handover.fix", "Fix these first"),
     ("heat.advice.add", "Add button of the best option"),
@@ -166,6 +169,7 @@ pub(crate) const ANCHOR_LABELS: &[(&str, &str)] = &[
     ("heat.whatif.go", "Try the fixes button"),
     ("help.button", "Help button"),
     ("inspector.description", "Description field"),
+    ("inspector.part", "Choose..."),
     ("inspector.rated_current", "Rated current field"),
     ("issue.pill", "Issues"),
     ("issues.list", "Issues list"),
@@ -318,12 +322,16 @@ pub(crate) const ANCHOR_LABELS: &[(&str, &str)] = &[
     ("sizing.enclosures", "Enclosures button"),
     ("sizing.free_space", "Free space input"),
     ("sizing.inside_max", "Inside max input"),
+    ("standards.assumptions", "Assumptions block"),
     ("standards.calculations", "Calculations button"),
-    ("standards.iec60204", "IEC 60204-1 tick"),
+    ("standards.iec60204", "IEC 60204-1"),
     ("standards.inputs", "Electrical inputs button"),
-    ("standards.nfpa79", "NFPA 79 tick"),
+    ("standards.limit_reason", "Reason for the limit box"),
+    ("standards.limit_value", "New limit value box"),
+    ("standards.limits", "Limits of the standard"),
+    ("standards.nfpa79", "NFPA 79"),
     ("standards.save_pdf", "Save report as PDF"),
-    ("standards.ul508a", "UL 508A tick"),
+    ("standards.ul508a", "UL 508A"),
     ("start.learn", "Learn"),
     ("switcher.cabinet", "Cabinet chip"),
     ("switcher.commissioning", "Commissioning chip"),
@@ -505,6 +513,9 @@ pub(crate) fn anchor_fallback(id: &str) -> Option<String> {
             Some("outline.toggle".to_owned())
         }
         "pages.form" => Some("outline.new".to_owned()),
+        // F8 to a problem in another workspace leaves the list; the pill
+        // brings it back.
+        "issues.list" => Some("issue.pill".to_owned()),
         "macros.window" => Some("cmd.macro.browser".to_owned()),
         "palette.field" => Some("palette.button".to_owned()),
         // Inside a window: not there until its tab is open and it is scrolled or unfolded to.

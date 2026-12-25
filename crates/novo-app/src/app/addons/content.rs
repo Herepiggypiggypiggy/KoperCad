@@ -310,6 +310,12 @@ impl NovoApp {
                 self.new_crane_configured(options, &inputs);
             }
             "generate.crane_duty_check" => self.run_crane_duty_check(&get),
+            "generate.crane_cable_run" => self.run_crane_cable_run(&get),
+            "generate.crane_brake_cycle" => self.run_crane_brake_cycle(&get),
+            "generate.crane_inspection_book" => self.run_crane_inspection_book(&get),
+            "generate.crane_load_spectrum" => self.run_crane_load_spectrum(&get),
+            "generate.crane_runway_clearance" => self.run_crane_runway_clearance(&get),
+            "generate.crane_anti_collision" => self.run_crane_anti_collision(&get),
             "generate.crane_handover" => self.run_crane_handover(&get),
             "generate.pump_station" => self.run_pump_station(&get),
             "generate.ventilation_unit" => {
@@ -332,6 +338,7 @@ impl NovoApp {
             "generate.plc_analog_loops" => self.run_plc_analog_loops(&get),
             "generate.plc_instruments" => self.run_plc_instruments(&get),
             "generate.plc_power_check" => self.run_plc_power_check(&get),
+            "generate.mcc_lineup_rebalance" => self.run_mcc_lineup_rebalance(),
             "generate.plc_bus_check" => self.run_plc_bus_check(&get),
             "generate.mcc_lineup_documents" => self.run_mcc_lineup_documents(),
             "generate.pump_station_documents" => self.run_pump_station_documents(),
@@ -782,7 +789,10 @@ Create the board with the board wizard of the Building kit.",
         let report = match line.plan() {
             Ok(plan) => plan.report(&line),
             Err(e) => {
-                self.message(Level::Error, format!("The bus line does not work: {e}"));
+                // The wizard stays open with the typed rows and says why (PW-B-034).
+                let why = format!("The bus line does not work: {e}");
+                self.wb.addons.refusal = Some(why.clone());
+                self.message(Level::Error, why);
                 return;
             }
         };
@@ -839,11 +849,26 @@ Create the board with the board wizard of the Building kit.",
         };
         let (open, params) = super::wizard_window::draw(ctx, &mut window);
         if let Some(params) = params {
-            let generator = window.wizard.generator.clone();
-            self.run_generator(&generator, &params, &window.template_name);
+            self.submit_wizard(window, &params);
             return;
         }
         if open {
+            self.wb.addons.wizard = Some(window);
+        }
+    }
+
+    /// Runs the wizard's generator. A wizard whose answers are refused stays open with every
+    /// answer as typed, says why and marks the rows the reason names.
+    pub(super) fn submit_wizard(
+        &mut self,
+        mut window: super::wizard_window::WizardWindow,
+        params: &BTreeMap<String, Value>,
+    ) {
+        let generator = window.wizard.generator.clone();
+        self.wb.addons.refusal = None;
+        self.run_generator(&generator, params, &window.template_name);
+        if let Some(why) = self.wb.addons.refusal.take() {
+            window.refused = Some(why);
             self.wb.addons.wizard = Some(window);
         }
     }
@@ -1228,6 +1253,56 @@ fn table_cell(
     }
 }
 
+/// Where the reason a wizard was refused is kept while the window is drawn.
+pub(super) fn refusal_id() -> egui::Id {
+    egui::Id::new("wizard_refusal")
+}
+
+/// Whether `why` names `row`: by its first text cell, or by its number when it has none.
+pub(super) fn row_is_named(
+    why: &str,
+    columns: &[novo_addons::kit_content::wizard::ColumnDecl],
+    n: usize,
+    row: &Value,
+) -> bool {
+    use novo_addons::kit_content::wizard::ColumnType;
+    let name = columns
+        .iter()
+        .find(|c| c.kind == ColumnType::Text)
+        .and_then(|c| row.get(&c.id))
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|s| !s.is_empty());
+    // a row left without a name is called by its number, such as "Loop 3" or "B3"
+    let fallbacks = [
+        format!("Loop {}", n + 1),
+        format!("B{}", n + 1),
+        format!("row {}", n + 1),
+    ];
+    let names: Vec<&str> = match name {
+        Some(name) => vec![name],
+        None => fallbacks.iter().map(String::as_str).collect(),
+    };
+    let free = |c: Option<char>| !c.is_some_and(char::is_alphanumeric);
+    names.iter().any(|name| {
+        why.match_indices(name).any(|(at, found)| {
+            free(why[..at].chars().next_back()) && free(why[at + found.len()..].chars().next())
+        })
+    })
+}
+
+fn bad_row_mark(
+    ui: &mut egui::Ui,
+    columns: &[novo_addons::kit_content::wizard::ColumnDecl],
+    n: usize,
+    row: &Value,
+) {
+    let why: Option<String> = ui.data(|d| d.get_temp(refusal_id()));
+    if why.is_some_and(|why| row_is_named(&why, columns, n, row)) {
+        ui.colored_label(crate::theme::ui_palette().error, "Check this row");
+    }
+}
+
 fn table_field(ui: &mut egui::Ui, f: &FieldDecl, value: &mut Value) {
     let mut rows = value.as_array().cloned().unwrap_or_default();
     let max = f.max_rows.unwrap_or(32);
@@ -1243,6 +1318,7 @@ fn table_field(ui: &mut egui::Ui, f: &FieldDecl, value: &mut Value) {
                     if widgets::ghost_button(ui, "Remove").clicked() {
                         remove = Some(n);
                     }
+                    bad_row_mark(ui, &f.columns, n, row);
                 });
                 // Cells go left to right and start a new line when the next one would pass the panel edge
                 // (a wrapped layout decides per widget, so it cut cells off).
@@ -1290,6 +1366,7 @@ fn table_field(ui: &mut egui::Ui, f: &FieldDecl, value: &mut Value) {
                 if widgets::ghost_button(ui, "Remove").clicked() {
                     remove = Some(n);
                 }
+                bad_row_mark(ui, &f.columns, n, row);
                 ui.end_row();
             }
         });
@@ -1304,22 +1381,25 @@ fn table_field(ui: &mut egui::Ui, f: &FieldDecl, value: &mut Value) {
     });
     // Paste rows: a spreadsheet copy or CSV text, one line per row, checked like typed rows.
     let id = egui::Id::new(("wizard_paste", &f.id));
-    egui::CollapsingHeader::new("Paste rows")
+    egui::CollapsingHeader::new(format!("Paste rows (the table takes at most {max})"))
         .id_salt(id)
         .show(ui, |ui| {
             let mut text: String = ui.data_mut(|d| d.get_temp(id).unwrap_or_default());
             let mut problem: String =
                 ui.data_mut(|d| d.get_temp(id.with("why")).unwrap_or_default());
-            if ui
-                .add(
-                    egui::TextEdit::multiline(&mut text)
+            // A long list scrolls inside its box, so the button and the page stay in reach
+            // (PW-B-012, PW-B-039).
+            egui::ScrollArea::vertical()
+                .id_salt(id.with("box"))
+                .max_height(96.0)
+                .show(ui, |ui| {
+                    let edit = egui::TextEdit::multiline(&mut text)
                         .desired_rows(3)
-                        .desired_width(f32::INFINITY),
-                )
-                .changed()
-            {
-                problem.clear();
-            }
+                        .desired_width(f32::INFINITY);
+                    if ui.add(edit).changed() {
+                        problem.clear();
+                    }
+                });
             if widgets::ghost_button(ui, "Add pasted rows").clicked() {
                 match novo_addons::kit_content::wizard::parse_rows(&f.columns, &text) {
                     Ok(new) if rows.len() + new.len() > max => {
@@ -1454,6 +1534,158 @@ Type the answers instead, or create the crane with the Crane kit configurator.",
                 self.wb.addons.sizing_report = Some(report);
             }
             Err(e) => self.message(Level::Error, format!("The duty check could not run: {e}")),
+        }
+    }
+
+    /// The crane kit's cable reel and festoon check: cable length and voltage drop of one run, from
+    /// the typed answers. Shows the report; keeps nothing in a project.
+    fn run_crane_cable_run(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_drive::sizing::cable_run::{CableRunInputs, Carrier, check_cable_run_default};
+        use novo_drive::sizing::drive_design::RuleSet;
+        let num = |key: &str| get(key).as_f64().unwrap_or(0.0);
+        let inputs = CableRunInputs {
+            carrier: if get("carrier").as_str() == Some("reel") {
+                Carrier::Reel
+            } else {
+                Carrier::Festoon
+            },
+            travel_m: num("travel_m"),
+            fixed_m: num("fixed_m"),
+            current_a: num("current_a"),
+            starting_a: num("starting_a"),
+            section_mm2: num("section_mm2"),
+        };
+        match check_cable_run_default(&inputs) {
+            Ok(check) => {
+                self.wb.addons.sizing_title = Some("Cable reel and festoon check");
+                self.wb.addons.sizing_report = Some(check.report(&inputs, &RuleSet::default()));
+            }
+            Err(e) => self.message(Level::Error, format!("The cable check could not run: {e}")),
+        }
+    }
+
+    /// The crane kit's brake heat check over a working cycle, from the typed answers.
+    fn run_crane_brake_cycle(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_drive::sizing::brake_cycle::{BrakeCycleInputs, check_brake_cycle};
+        let num = |key: &str| get(key).as_f64().unwrap_or(0.0);
+        let inputs = BrakeCycleInputs {
+            load_kg: num("load_kg"),
+            speed_m_s: num("speed_m_s"),
+            rotor_inertia_kg_m2: num("rotor_inertia_kg_m2"),
+            shaft_rpm: num("shaft_rpm"),
+            stop_distance_m: num("stop_distance_m"),
+            lowering_share: num("lowering_share"),
+            stops_per_hour: num("stops_per_hour"),
+            brake_mass_kg: num("brake_mass_kg"),
+            rating_w: num("rating_w"),
+        };
+        match check_brake_cycle(&inputs) {
+            Ok(check) => {
+                self.wb.addons.sizing_title = Some("Brake heat check");
+                self.wb.addons.sizing_report = Some(check.report(&inputs));
+            }
+            Err(e) => self.message(Level::Error, format!("The brake check could not run: {e}")),
+        }
+    }
+
+    /// The crane kit's inspection book, from the typed rows. Shows the report; keeps nothing.
+    fn run_crane_inspection_book(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_drive::sizing::inspection_book::{Entry, inspection_book, report};
+        let text = |row: &Value, key: &str| {
+            row.get(key)
+                .and_then(Value::as_str)
+                .unwrap_or_default()
+                .trim()
+                .to_owned()
+        };
+        let number = |row: &Value, key: &str| row.get(key).and_then(Value::as_f64);
+        let entries: Vec<Entry> = get("rows")
+            .as_array()
+            .map(|rows| {
+                rows.iter()
+                    .filter(|r| !text(r, "part").is_empty())
+                    .map(|r| Entry {
+                        part: text(r, "part"),
+                        interval_days: number(r, "interval").unwrap_or(0.0),
+                        days_since: number(r, "since"),
+                        note: text(r, "note"),
+                    })
+                    .collect()
+            })
+            .unwrap_or_default();
+        let lines = inspection_book(&entries, get("warn_days").as_f64().unwrap_or(30.0));
+        self.wb.addons.sizing_title = Some("Inspection book");
+        self.wb.addons.sizing_report = Some(report(&lines));
+    }
+
+    /// The crane kit's load spectrum sheet, from the typed lifts. Shows the report; keeps nothing.
+    fn run_crane_load_spectrum(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_drive::sizing::load_spectrum::{Lift, load_spectrum};
+        let lifts: Vec<Lift> = get("rows")
+            .as_array()
+            .map(|rows| {
+                rows.iter()
+                    .map(|r| Lift {
+                        load_kg: r.get("load").and_then(Value::as_f64).unwrap_or(0.0),
+                        count: r.get("count").and_then(Value::as_f64).unwrap_or(0.0),
+                    })
+                    .collect()
+            })
+            .unwrap_or_default();
+        match load_spectrum(get("rated_kg").as_f64().unwrap_or(0.0), &lifts) {
+            Ok(sheet) => {
+                self.wb.addons.sizing_title = Some("Load spectrum sheet");
+                self.wb.addons.sizing_report = Some(sheet.report());
+            }
+            Err(e) => self.message(
+                Level::Error,
+                format!("The load spectrum sheet could not be made: {e}"),
+            ),
+        }
+    }
+
+    /// The crane kit's runway end clearance check, from the typed answers.
+    fn run_crane_runway_clearance(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_drive::sizing::runway_clearance::{ClearanceInputs, check_clearance};
+        let num = |key: &str| get(key).as_f64().unwrap_or(0.0);
+        let inputs = ClearanceInputs {
+            speed_m_s: num("speed_m_s"),
+            delay_s: num("delay_s"),
+            deceleration_m_s2: num("deceleration_m_s2"),
+            limit_to_stop_m: num("limit_to_stop_m"),
+            buffer_stroke_m: num("buffer_stroke_m"),
+        };
+        match check_clearance(&inputs) {
+            Ok(check) => {
+                self.wb.addons.sizing_title = Some("Runway end clearance");
+                self.wb.addons.sizing_report = Some(check.report(&inputs));
+            }
+            Err(e) => self.message(
+                Level::Error,
+                format!("The clearance check could not run: {e}"),
+            ),
+        }
+    }
+
+    /// The crane kit's anti-collision distance check of two cranes, from the typed answers.
+    fn run_crane_anti_collision(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_drive::sizing::anti_collision::{CraneApproach, check_anti_collision};
+        let num = |key: &str| get(key).as_f64().unwrap_or(0.0);
+        let crane = |n: u8| CraneApproach {
+            speed_m_s: num(&format!("speed{n}_m_s")),
+            delay_s: num(&format!("delay{n}_s")),
+            deceleration_m_s2: num(&format!("decel{n}_m_s2")),
+        };
+        let gap = num("sensor_distance_m");
+        match check_anti_collision(&crane(1), &crane(2), gap) {
+            Ok(check) => {
+                self.wb.addons.sizing_title = Some("Anti-collision distance");
+                self.wb.addons.sizing_report = Some(check.report(gap));
+            }
+            Err(e) => self.message(
+                Level::Error,
+                format!("The distance check could not run: {e}"),
+            ),
         }
     }
 

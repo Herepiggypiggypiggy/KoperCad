@@ -553,3 +553,16 @@ fn the_wire_shape_rows_show_the_key_the_keymap_has() {
         );
     }
 }
+
+#[test]
+fn touch_density_makes_the_rail_rows_finger_sized() {
+    let size = egui::vec2(1920.0, 1080.0);
+    let (_dir, mut d) = open(size);
+    let row = |d: &Drive| d.app.learn_anchor("dock.select").expect("Select").height();
+    assert!(row(&d) < 36.0, "{}", row(&d));
+    d.app.settings.appearance_density = "touch".into();
+    for _ in 0..4 {
+        d.frame_sized(size, Vec::new());
+    }
+    assert!(row(&d) >= 36.0, "{}", row(&d));
+}

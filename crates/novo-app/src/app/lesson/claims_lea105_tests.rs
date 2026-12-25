@@ -84,30 +84,28 @@ fn the_starter_reports_one_warning_and_three_infos_as_first_checks_says() {
         "the warning is about the door of +CAB: {messages:?}"
     );
     assert!(
-        messages.iter().any(|m| m.starts_with("21 wires")),
-        "the note the lesson waives starts with 21 wires: {messages:?}"
+        messages.iter().any(|m| m.starts_with("20 wires")),
+        "the note the lesson waives starts with 20 wires: {messages:?}"
     );
     assert!(messages.iter().any(|m| m.contains("=A1-W0 has no part")));
 }
 
 #[test]
-fn the_contents_lists_twelve_pages_and_thirteen_after_a_new_page() {
+fn the_contents_lists_ten_pages_and_eleven_after_a_new_page() {
     let (_dir, mut d) = example_with_checks();
     let toc = report(&d, "toc");
     let rows = texts(&toc);
     let pages: Vec<&str> = rows.iter().map(|r| r[0].as_str()).collect();
     assert_eq!(
         pages,
-        [
-            "0", "1", "2", "10a", "10b", "20", "30", "40a", "40b", "50a", "50b", "50c"
-        ],
-        "12 pages: 1 and 2 drawn, the rest written"
+        ["0", "1", "2", "10a", "10b", "20", "30", "40a", "40b", "50"],
+        "10 pages: 1 and 2 drawn, the rest written"
     );
     let ctx = d.ctx.clone();
     d.app.run_command(&ctx, "page.new", None);
     d.frame();
     let rows = texts(&report(&d, "toc"));
-    assert_eq!(rows.len(), 13, "13 pages after adding one");
+    assert_eq!(rows.len(), 11, "11 pages after adding one");
     assert!(
         rows.iter().any(|r| r[0] == "1a"),
         "the new page is 1a: {rows:?}"

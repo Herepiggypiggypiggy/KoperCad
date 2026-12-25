@@ -28,6 +28,8 @@ use novo_sim::timing::format_time;
 
 use super::{Level, NovoApp};
 
+mod from_drawing;
+
 /// Which band of the curves the run uses.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum BandChoice {
@@ -183,9 +185,12 @@ impl NovoApp {
                 });
             });
         match note {
-            Some(Note::Done(job, text)) => {
+            Some(Note::Done(job, text, file)) => {
                 self.job_ok(job);
-                self.message(Level::Info, text);
+                match file {
+                    Some(file) => self.message_file(text, &file),
+                    None => self.message(Level::Info, text),
+                }
             }
             Some(Note::Failed(job, title, text)) => {
                 self.job_fail(job, title, Level::Error, text);
@@ -200,7 +205,8 @@ impl NovoApp {
 
 /// What a button in the window did: the job, and its words.
 enum Note {
-    Done(&'static str, String),
+    /// The job, the message, and the file it wrote (the message offers its folder).
+    Done(&'static str, String, Option<std::path::PathBuf>),
     Failed(&'static str, &'static str, String),
 }
 
@@ -314,7 +320,11 @@ fn header(ui: &mut egui::Ui, win: &mut FaultsWindow, note: &mut Option<Note>) {
                 match super::pdf::write_replacing(path, win.study.to_json().as_bytes()) {
                     Ok(()) => {
                         win.example = false;
-                        Note::Done("faults.save", format!("Saved {}", path.display()))
+                        Note::Done(
+                            "faults.save",
+                            format!("Saved {}", path.display()),
+                            Some(path.clone()),
+                        )
                     }
                     Err(e) => Note::Failed(
                         "faults.save",
@@ -389,7 +399,7 @@ fn project_faults(ui: &mut egui::Ui, win: &mut FaultsWindow, note: &mut Option<N
         if let Some(path) = &win.path {
             *note = Some(
                 match super::pdf::write_replacing(path, win.study.to_json().as_bytes()) {
-                    Ok(()) => Note::Done("faults.save", format!("Removed fault {id}")),
+                    Ok(()) => Note::Done("faults.save", format!("Removed fault {id}"), None),
                     Err(e) => Note::Failed(
                         "faults.save",
                         "Study not saved",
@@ -426,7 +436,11 @@ fn export(
         _ => result.timing.to_vcd(),
     };
     match super::pdf::write_replacing(&path, text.as_bytes()) {
-        Ok(()) => Note::Done("faults.export", format!("Exported {}", path.display())),
+        Ok(()) => Note::Done(
+            "faults.export",
+            format!("Exported {}", path.display()),
+            Some(path.clone()),
+        ),
         Err(e) => Note::Failed(
             "faults.export",
             "Not exported",
@@ -670,11 +684,11 @@ pub(crate) struct AddFault {
     at_s: f64,
 }
 
-/// Adds a fault to the study file at `path` (made if missing). Returns the
-/// new fault's id.
+/// Adds a fault to the study file at `path` (made from `first` if missing).
+/// Returns the new fault's id.
 pub(super) fn store_fault(
     path: &std::path::Path,
-    name: &str,
+    first: impl FnOnce() -> Study,
     target: &str,
     what: FaultWhat,
     fault_ohm: f64,
@@ -684,7 +698,7 @@ pub(super) fn store_fault(
         let text = std::fs::read_to_string(path).map_err(|e| e.to_string())?;
         Study::from_json(&text)?
     } else {
-        Study::empty(name)
+        first()
     };
     let id = study.add_fault(target, what, fault_ohm, at_s)?;
     super::pdf::write_replacing(path, study.to_json().as_bytes()).map_err(|e| e.to_string())?;
@@ -804,13 +818,28 @@ impl NovoApp {
             .and_then(|n| n.strip_suffix(".faults.json"))
             .unwrap_or("Project")
             .to_owned();
-        match store_fault(&path, &name, target, what, fault_ohm, at_s) {
+        let drawn = (!path.exists())
+            .then(|| self.backend.document())
+            .flatten()
+            .and_then(|doc| {
+                let project = doc.project();
+                from_drawing::study_from_project(project, &project.netlist(), &name)
+            });
+        let (drawn, notes) = drawn.map_or((None, Vec::new()), |(s, n)| (Some(s), n));
+        let first = || drawn.unwrap_or_else(|| Study::empty(&name));
+        match store_fault(&path, first, target, what, fault_ohm, at_s) {
             Ok(id) => {
                 self.job_ok("faults.store");
                 self.message(
                     Level::Info,
                     format!("Added fault {id} at {target} (Simulate > Fault scenarios)"),
                 );
+                if !notes.is_empty() {
+                    self.message(
+                        Level::Info,
+                        format!("Study built from the drawing; {}", notes.join("; ")),
+                    );
+                }
                 self.wb.sim_windows.faults = None;
                 self.open_faults(Some(&id));
             }
