@@ -51,6 +51,9 @@ pub(in crate::app) struct Card {
     /// Steps done of the lesson, 0 to 1, for the bar under the header.
     fraction: f32,
     ticked: bool,
+    /// The step was already done when it opened: the card says the tick is not for something
+    /// the person just did.
+    held_on_open: bool,
     /// When this step was ticked, while it is still on screen since and is of the kind the
     /// card once moved on from by itself. The app does nothing with it; QA walk scripts that
     /// ask for it click Next for it ([`crate::control::CardTick`]).
@@ -110,6 +113,7 @@ struct Words {
     back: String,
     show_me: String,
     how_title: String,
+    held_on_open: String,
     replay: String,
     stop: String,
     skip: String,
@@ -355,6 +359,7 @@ impl NovoApp {
             back: say("back"),
             show_me: say("show_me"),
             how_title: say("how_title"),
+            held_on_open: say("held_on_open"),
             replay: say("demo_replay"),
             stop: say("demo_stop"),
             skip: say("skip_step"),
@@ -444,6 +449,7 @@ impl NovoApp {
                 (behind as f32 / total as f32).clamp(0.0, 1.0)
             },
             ticked: run.phase() == Phase::Ticked,
+            held_on_open: run.held_on_open(),
             tick_since: self.learn.tick_since(),
             finished,
             can_next: run.can_advance(),
@@ -689,6 +695,9 @@ impl NovoApp {
             } else {
                 title
             });
+            if card.held_on_open {
+                ui.label(egui::RichText::new(&card.words.held_on_open).italics());
+            }
             self.markup(ui, &card.text);
             if !card.steps.is_empty() {
                 ui.add_space(4.0);
