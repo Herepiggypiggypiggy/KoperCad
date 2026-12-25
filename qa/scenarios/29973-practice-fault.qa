@@ -1,0 +1,23 @@
+@title Practise: one hidden fault is planted in the motor starter
+@sizes 1366x768 1920x1080
+@area Simulate
+fresh
+wait 30
+click_text "Open example"
+wait 30
+click_text "Open motor starter example"
+wait 10
+try click_text "Open"
+wait 90
+key ctrl+k
+wait 4
+text Defects and walk
+wait 6
+key Enter
+wait 40
+scroll 1200 600 -600
+wait 30
+click_text "Practise"
+wait 60
+expect "Exercise: Practice"
+shot 01-practice

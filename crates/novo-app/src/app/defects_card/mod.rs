@@ -685,6 +685,7 @@ impl NovoApp {
                 CardAction::Import => self.walkthrough_import(),
                 CardAction::SaveExercise => self.exercise_save(),
                 CardAction::OpenExercise => self.exercise_open(),
+                CardAction::PracticeFault => self.practice_fault(),
                 CardAction::StopRecord => self.keep_walkthrough(),
             }
         }
@@ -735,6 +736,28 @@ impl NovoApp {
             exercise::read(&path).and_then(|x| self.wb.live.defects.open_exercise(&project, x));
         if let Err(e) = opened {
             self.refuse(Level::Warning, format!("Could not open the exercise: {e}"));
+        }
+    }
+
+    /// Plants one random fault, hidden.
+    fn practice_fault(&mut self) {
+        let Some(project) = self.document().map(|d| d.project().clone()) else {
+            return;
+        };
+        let seed = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_or(0, |t| t.as_nanos() as u64);
+        let planted = novo_sim::practice::pick(&project, seed)
+            .ok_or_else(|| "no fault changes what this drawing does".to_owned())
+            .and_then(|defect| {
+                let practice = exercise::Exercise::of("Practice", vec![defect]);
+                self.wb.live.defects.open_exercise(&project, practice)
+            });
+        if let Err(e) = planted {
+            self.refuse(
+                Level::Warning,
+                format!("Could not set a practice fault: {e}"),
+            );
         }
     }
 
@@ -821,6 +844,7 @@ enum CardAction {
     Import,
     SaveExercise,
     OpenExercise,
+    PracticeFault,
 }
 
 /// Controls of the card a lesson or a QA walk can point at: anchor id, where, and its name.
@@ -1222,6 +1246,15 @@ fn exercise_rows(ui: &mut egui::Ui, d: &DefectsLive, actions: &mut Vec<CardActio
             .clicked()
         {
             actions.push(CardAction::OpenExercise);
+        }
+        if ui
+            .add_enabled(!d.any_masked(), egui::Button::new("Practise").small())
+            .on_hover_text(
+                "Hide one random fault that changes what this drawing does, for you to find",
+            )
+            .clicked()
+        {
+            actions.push(CardAction::PracticeFault);
         }
     });
 }

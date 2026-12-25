@@ -33,6 +33,7 @@ pub mod measure;
 pub mod network;
 pub mod pins;
 mod plc;
+pub mod practice;
 pub mod program;
 pub mod protection;
 pub mod recorder;

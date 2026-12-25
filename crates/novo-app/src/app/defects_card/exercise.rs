@@ -26,6 +26,17 @@ pub(in crate::app) struct Exercise {
     pub defects: Vec<Defect>,
 }
 
+impl Exercise {
+    pub(super) fn of(name: &str, defects: Vec<Defect>) -> Exercise {
+        Exercise {
+            format: VERSION,
+            name: name.to_owned(),
+            brief: "One fault is hidden. Find it.".to_owned(),
+            defects,
+        }
+    }
+}
+
 /// The exercise being solved.
 #[derive(Debug, Clone, Default)]
 pub(super) struct Running {
@@ -144,5 +155,26 @@ mod tests {
             defects.as_exercise("copy", "").is_none(),
             "no reading the answer by saving"
         );
+    }
+
+    #[test]
+    fn a_practice_fault_fits_and_is_hidden() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = crate::app::gate1_tests::Drive::new(&dir.path().join("untitled"));
+        d.app.learn.reload();
+        d.app.learn.use_progress_file(dir.path().join("learn.json"));
+        d.app.start_lesson("fault-start-dead");
+        for _ in 0..3 {
+            d.frame();
+        }
+        let project = d.app.document().expect("open").project().clone();
+        for seed in 0..5 {
+            let defect = novo_sim::practice::pick(&project, seed).expect("something to plant");
+            let defects = &mut d.app.wb.live.defects;
+            defects
+                .open_exercise(&project, Exercise::of("Practice", vec![defect]))
+                .unwrap();
+            assert!(defects.any_masked());
+        }
     }
 }
