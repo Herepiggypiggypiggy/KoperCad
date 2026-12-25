@@ -20,9 +20,11 @@ R2B32-5 (fast typing into a drag value). Both need a real-window re-walk with ti
 | 3630 | weight-sheet | Weight and lifting report | draft, on 3608 |
 | 3640 | kit-progress | Kitting: tick off pick-list lines | draft, on 3630 |
 | 3652 | entry-schedule | Cable entry schedule report | draft, on 3640 |
+| 3661 | spare | Spare capacity report | draft, on 3652 |
+| 3670 | build-progress | Build progress report | draft, on 3661 |
 
 Independent, waiting for review or merge: 3549 (one name for rails and ducts), 3565 (bench packet wording), 3572 (place rules in words; pictures added).
 
 The workshop list mostly exists already: build order and wire-it (3D), wire production and bench cut list, label sheet, kitting, commissioning checks, drill plan for plate, door and named surfaces.
 
-Golden outputs of 3630 and 3652 (the reports workbook gains a sheet each) are not regenerated.
+3630, 3652, 3661 and 3670 change the reports workbook (label golden-outputs-change; there is no committed baseline).
