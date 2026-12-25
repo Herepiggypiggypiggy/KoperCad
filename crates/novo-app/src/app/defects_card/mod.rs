@@ -772,11 +772,15 @@ impl NovoApp {
                 let practice = exercise::Exercise::of("Practice", vec![defect]);
                 self.wb.live.defects.open_exercise(&project, practice)
             });
-        if let Err(e) = planted {
-            self.refuse(
-                Level::Warning,
-                format!("Could not set a practice fault: {e}"),
-            );
+        match planted {
+            Ok(()) => self.job_ok("walkthrough.practice"),
+            Err(e) => self.job_flag(
+                "walkthrough.practice",
+                false,
+                "Could not set a practice fault",
+                e,
+                None,
+            ),
         }
     }
 
