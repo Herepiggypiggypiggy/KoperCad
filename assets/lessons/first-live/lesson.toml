@@ -72,12 +72,12 @@ De installatie is in rust. De automaten staan aan en de stopknop is gesloten: hi
 how = [
   "Read the status line at the bottom of the window.",
   "A round badge sits on every switch: empty is open, green is closed.",
-  "The other buttons on the card, such as Details and Controller, are for later lessons.",
+  "The other buttons on the card, such as Details and Protection, are for later lessons.",
 ]
 how_nl = [
   "Lees de statusregel onderaan het venster.",
   "Op elke schakelaar staat een ronde knop: leeg is open, groen is gesloten.",
-  "De andere knoppen op de kaart, zoals Details en Controller, zijn voor latere lessen.",
+  "De andere knoppen op de kaart, zoals Details en Protection, zijn voor latere lessen.",
 ]
 pause = true
 manual = "A reading step: the learner looks at the rest state; nothing to check."

@@ -141,7 +141,7 @@ pub static RULES: &[Rule] = &[
         requirement: "The shielded motor cable's capacitance core to shield is worked out from its length and the maker's pF per metre (else a coaxial formula with assumed insulation), with the leakage current to earth at mains frequency that an RCD sees, and the charging current per kV/us of output edge. Warns above 15 mA, half of a 30 mA RCD.",
         source: "Coaxial capacitance 2 pi eps / ln(D/d) (textbook); I = 2 pi f C V; the half-of-30-mA yardstick is a common rule of thumb for RCD no-trip, not checked against the standard text; not a measurement",
         verify: true,
-        inputs: "Motor cables with a shield, cable length (`length_m` on the cable), maker capacitance (`emc.cable_pf_per_m`)",
+        inputs: "Motor cables with a shield, cable length set on the cable, maker capacitance per metre (cable property “emc.cable_pf_per_m”)",
     },
     Rule {
         id: "EMC-22",
@@ -175,6 +175,17 @@ impl<'a> Ctx<'a> {
         self.devices
             .get(&id)
             .map_or_else(|| format!("device {id}"), |d| d.tag.clone())
+    }
+    /// "the motor cable -W3 of -T1", so two cables of one drive read apart.
+    fn motor_cable(&self, cable: Option<u64>, drive: &str) -> String {
+        match cable
+            .and_then(|id| self.input.cables.iter().find(|c| c.id == id))
+            .map(|c| c.tag.as_str())
+            .filter(|t| !t.is_empty())
+        {
+            Some(tag) => format!("The motor cable {tag} of {drive}"),
+            None => format!("The motor cable of {drive}"),
+        }
     }
     fn plate(&self, id: u64) -> String {
         self.plates
@@ -814,7 +825,7 @@ fn motor_cables(cx: &Ctx<'_>, out: &mut Vec<Finding>) {
                     subjects,
                     points: vec![(Subject::Run(r.id), 50)],
                     message: if r.cable.is_some() {
-                        format!("The motor cable of {drive} has no shield: its steep edges leave the cabinet as noise.")
+                        format!("{} has no shield: its steep edges leave the cabinet as noise.", cx.motor_cable(r.cable, &drive))
                     } else {
                         format!("The motor wires of {drive} are single wires, not a shielded cable: put them in a shielded motor cable.")
                     },
@@ -855,7 +866,7 @@ fn motor_cables(cx: &Ctx<'_>, out: &mut Vec<Finding>) {
                     severity: sev,
                     subjects,
                     points: vec![(Subject::Run(r.id), pts)],
-                    message: format!("The motor cable of {drive}: {why}. A shield only works carrying current, from drive to motor frame."),
+                    message: format!("{}: {why}. A shield only works carrying current, from drive to motor frame.", cx.motor_cable(Some(c), &drive)),
                     metrics: Vec::new(),
                     fixes: vec![Fix::Terminate360 { cable: c }],
                     at: None,

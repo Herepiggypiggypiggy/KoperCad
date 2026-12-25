@@ -1,6 +1,7 @@
 @title Lesson walk by real input at 1920: Can the breaker break the fault? (tin208-short-circuit)
 @area Learn
 @sizes 1920x1080
+@auto_next
 key ctrl+k
 wait 4
 text "breaker break the fault"
@@ -37,7 +38,7 @@ key Enter
 wait 14
 shot 04-curve-typed
 note step 5 pick wire 10 (manual, Next)
-click 975 647
+click 966 630
 wait 80
 shot 05-wire-picked
 click_text "Next"
@@ -81,7 +82,7 @@ key Enter
 wait 14
 shot 09-breaking-10-typed
 note step 10 long run 250 m (window still folded)
-click 975 647
+click 966 630
 wait 6
 scroll 1740 850 -300 line
 wait 6

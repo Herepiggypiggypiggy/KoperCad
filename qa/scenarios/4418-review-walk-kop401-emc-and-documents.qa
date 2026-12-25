@@ -33,6 +33,8 @@ wait 10
 wait 12
 shot 02-project-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 screen
 expect "A screen works only at both ends"
 shot 03-screen-card
@@ -68,6 +70,8 @@ wait 10
 wait 12
 shot 05-f-screen-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 docs
 expect "Documents are the part a stranger sees"
 shot 06-docs-card
@@ -105,6 +109,8 @@ wait 10
 wait 12
 shot 08-f-doc-after
 check_layout
+try click_text "Next"
+wait 12
 note step 9 f-rest
 expect "File the thin cable"
 shot 09-f-rest-card
@@ -117,6 +123,8 @@ wait 10
 wait 12
 shot 09-f-rest-after
 check_layout
+try click_text "Next"
+wait 12
 note step 10 f-rest2
 expect "File the motor without earth"
 shot 10-f-rest2-card
@@ -129,6 +137,8 @@ wait 10
 wait 12
 shot 10-f-rest2-after
 check_layout
+try click_text "Next"
+wait 12
 note step 11 grade
 expect "Grade the review"
 shot 11-grade-card
@@ -136,6 +146,8 @@ click_anchor review.grade
 wait 8
 shot 11-grade-after
 check_layout
+try click_text "Next"
+wait 12
 note step 12 done
 expect "What you can do now"
 shot 12-done-card

@@ -228,6 +228,10 @@ text_nl = "Les: {title}"
 text = "No lesson matches. Try fewer words."
 text_nl = "Geen les gevonden. Probeer minder woorden."
 
+[no_match_drafts]
+text = "Only draft lessons match ({n}). They are not finished yet."
+text_nl = "Alleen conceptlessen gevonden ({n}). Die zijn nog niet af."
+
 [early_access]
 text = "Early access"
 text_nl = "Vroege toegang"

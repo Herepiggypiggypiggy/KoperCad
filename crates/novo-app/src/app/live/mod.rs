@@ -18,6 +18,7 @@ use novo_core::{
     DeviceId, Endpoint, NetId, Netlist, PageId, PinRef, Potential, PotentialId, PotentialKind,
     Project, SymbolId, SymbolRole, WireId,
 };
+use novo_sim::inject::Defect;
 use novo_sim::{
     Clock, Live, PoleState, Settled, Solution, inputs_seen, is_coil, is_lamp, is_load, is_motor,
     is_plc_input, is_plc_output, loads_on, settle_timed,
@@ -30,11 +31,15 @@ use super::{Level, NovoApp};
 pub(in crate::app) mod anim;
 pub(in crate::app) mod cabinet;
 pub(in crate::app) mod flow;
+mod order_card;
 
 /// Radius of a pole badge, in screen points.
 const BADGE: f32 = 6.0;
 /// How far left of a vertical pole its badge is painted.
 const BADGE_LEAN: f32 = 3.0;
+/// The room text keeps from the middle of a coil in the live view, in screen points: the ring
+/// round it at the fit zoom of a laptop.
+const COIL_CLEAR: f32 = 13.0;
 /// How close the pointer must be to a wire to describe it, in screen points.
 const HOVER_REACH: f32 = 5.0;
 /// How far beyond a device's pins a click still asks about the device, in
@@ -54,6 +59,8 @@ struct Refused {
 #[derive(Default)]
 pub(crate) struct LiveView {
     pub(super) on: bool,
+    /// What the last actions switched, in order.
+    pub(in crate::app) order: order_card::SwitchHistory,
     /// Poles closed by hand. A contact whose device draws a coil follows the
     /// coil instead; a hand-set state only adds to it.
     pub(super) poles: PoleState,
@@ -91,6 +98,10 @@ pub(crate) struct LiveView {
     pub(super) popup_at_start: bool,
     /// A drawing tool was active as the frame began.
     pub(super) tool_at_start: bool,
+    /// A drawing tool was in hand at the last frame ([`NovoApp::live_one_tool`]).
+    had_tool: bool,
+    /// Taking the tool in hand closed the meter: its step hint says so.
+    pub(super) tool_closed_meter: bool,
     /// What the explanation is about.
     why: Option<Target>,
     /// The PLC program window and the program running in it.
@@ -318,7 +329,12 @@ impl LiveView {
             self.protect.log.insert(0, format!("{tag}: {why}"));
             self.protect.log.truncate(6);
             self.protect.refused = None;
-            notices.push(format!("{tag} tripped: {why}"));
+            // A lesson's hidden fault: that it tripped is evidence, why it tripped is the answer.
+            notices.push(if self.defects.any_masked() {
+                format!("{tag} tripped")
+            } else {
+                format!("{tag} tripped: {why}")
+            });
         }
         notices
     }
@@ -462,10 +478,17 @@ impl LiveView {
                 || !(defects_on || s.netlist.is_current(project))
         });
         let counting = self.solved.as_ref().is_some_and(|s| s.settled.timing);
+        let before = self
+            .solved
+            .as_ref()
+            .filter(|_| changed || counting)
+            .map(|s| (s.settled.poles.clone(), s.settled.energized.clone()));
+        let mut clock_before = None;
         if counting && !changed {
             // A timer is running: time passes and the contacts may follow.
             self.clock.advance(dt);
             self.defects.advance(dt);
+            clock_before = Some(self.clock.clone());
             if let Some(s) = self.solved.as_mut() {
                 s.settled = match self.defects.settle(
                     project,
@@ -494,6 +517,7 @@ impl LiveView {
                 .as_ref()
                 .map(|s| s.settled.energized.clone())
                 .unwrap_or_default();
+            clock_before = Some(self.clock.clone());
             let settled = match self.defects.settle(
                 project,
                 &self.poles,
@@ -527,7 +551,48 @@ impl LiveView {
                 cogs: false,
             });
         }
+        if let (Some(before), Some(clock)) = (before, clock_before) {
+            self.note_order(project, before, clock);
+        }
         self.solved.as_ref().expect("solved above")
+    }
+
+    /// Adds what just switched to the order list, when something did.
+    fn note_order(
+        &mut self,
+        project: &Project,
+        (poles, coils): (PoleState, BTreeSet<SymbolId>),
+        mut clock: Clock,
+    ) {
+        let Some(solved) = self.solved.as_ref() else {
+            return;
+        };
+        if solved.settled.poles == poles && solved.settled.energized == coils {
+            return;
+        }
+        let replay =
+            |project: &Project, netlist: &Netlist, faults: &novo_sim::Faults, clock: &mut Clock| {
+                novo_sim::order::switching_order(
+                    project,
+                    netlist,
+                    &poles,
+                    &coils,
+                    &solved.poles,
+                    &solved.forced,
+                    clock,
+                    faults,
+                )
+            };
+        let steps = match self.defects.prepare(project) {
+            Some(p) => replay(p.project(project), p.netlist(), p.faults(), &mut clock),
+            None => replay(
+                project,
+                &solved.netlist,
+                &novo_sim::Faults::default(),
+                &mut clock,
+            ),
+        };
+        self.order.push(project, &steps);
     }
 
     /// One step of the hoist run (`hoist_run`): the circuit settles over `dt` seconds and the
@@ -662,6 +727,7 @@ impl LiveView {
     /// Switches the live view off and drops what it was asking.
     pub(super) fn leave(&mut self) {
         self.on = false;
+        self.order.clear();
         self.defects.leave();
         self.protect.leave();
         self.why_mode = false;
@@ -682,6 +748,51 @@ impl LiveView {
         }
     }
 
+    /// After a repair: the circuits that depend on the repaired devices come to rest (their
+    /// buttons, hand-switched coils and sealed-in contactors), the rest of the plant keeps
+    /// running. False when that cannot be told, and the caller rests the whole plant.
+    pub(super) fn rest_circuit_of(&mut self, project: &Project, repaired: &[Defect]) -> bool {
+        let devices: Option<Vec<&str>> = repaired.iter().map(Defect::sits_on_device).collect();
+        let Some(devices) = devices.filter(|d| !d.is_empty()) else {
+            return false;
+        };
+        if self.solved.is_none() {
+            return false;
+        }
+        self.release(project);
+        let Some(solved) = self.solved.as_mut() else {
+            return false;
+        };
+        let Some(gone) = novo_sim::inject::resting_after_repair(
+            project,
+            &self.poles,
+            &self.forced,
+            &solved.settled.energized,
+            &self.clock,
+            &devices,
+        ) else {
+            return false;
+        };
+        let rest = novo_sim::rest_state(project);
+        for name in &devices {
+            let Ok(device) = novo_sim::inject::device_by_text(project, name) else {
+                continue;
+            };
+            for symbol in project.symbols_of_device(device) {
+                for group in 0..symbol.pass_through.len() {
+                    self.poles
+                        .set(symbol.id, group, rest.is_closed(symbol.id, group));
+                }
+            }
+        }
+        solved.settled.energized.retain(|coil| !gone.contains(coil));
+        self.forced.retain(|coil| !gone.contains(coil));
+        self.pushing = None;
+        // Solve again from what still holds, whether or not anything else changed.
+        solved.defects = u64::MAX;
+        true
+    }
+
     /// Puts every pole in the state of a plant at rest.
     pub(super) fn reset_poles(&mut self, project: &Project) {
         self.poles = novo_sim::rest_state(project);
@@ -691,6 +802,7 @@ impl LiveView {
         self.forced.clear();
         self.pushing = None;
         self.solved = None;
+        self.order.clear();
     }
 
     /// Whether a push button is held down right now.
@@ -719,6 +831,48 @@ impl LiveView {
             }
         }
     }
+}
+
+/// A red problem triangle on every pin whose conductor was broken on the Defects card. The
+/// wire stays coloured, because it is still live from its other end up to the break.
+fn paint_breaks(
+    ctx: &egui::Context,
+    canvas: egui::Rect,
+    to_screen: &impl Fn(egui::Vec2) -> egui::Pos2,
+    project: &Project,
+    page: PageId,
+    breaks: &[&str],
+) {
+    if breaks.is_empty() {
+        return;
+    }
+    let painter = ctx
+        .layer_painter(egui::LayerId::new(
+            egui::Order::Background,
+            egui::Id::new("live_breaks"),
+        ))
+        .with_clip_rect(canvas);
+    let palette = novo_theme::Palette::of_ctx(ctx);
+    for at in break_points(project, page, breaks) {
+        novo_theme::widgets::flag_triangle(&painter, to_screen(at), 18.0, true, false, palette);
+    }
+}
+
+/// Where on `page` the pins named in `breaks` sit, in drawing coordinates.
+pub(super) fn break_points(project: &Project, page: PageId, breaks: &[&str]) -> Vec<egui::Vec2> {
+    breaks
+        .iter()
+        .filter_map(|at| novo_sim::inject::pin_endpoints(project, at).ok())
+        .flatten()
+        .filter(|end| match end {
+            novo_core::Endpoint::Pin { symbol, .. } => {
+                project.symbol(*symbol).is_some_and(|s| s.page == page)
+            }
+            _ => false,
+        })
+        .filter_map(|end| project.endpoint_position(end))
+        .map(|p| egui::vec2(p.x as f32, p.y as f32))
+        .collect()
 }
 
 /// One row per device to work by hand: a button to hold, or one to click.
@@ -1060,18 +1214,34 @@ fn operators_against(
     out
 }
 
-/// The first other page, in page order, that has a push button to press, with the name to show for it ("2 Control circuit").
+/// The other page to go to for the push buttons, with the name to show for it ("2 Control
+/// circuit"): the one that draws the most coils of the devices whose contacts are on this page,
+/// else the first page in page order that has a button.
 pub(super) fn operator_page(project: &Project, current: PageId) -> Option<(PageId, String)> {
     let rest = novo_sim::rest_state(project);
+    let here: BTreeSet<DeviceId> = project
+        .symbols()
+        .filter(|s| s.page == current)
+        .filter_map(|s| s.device())
+        .collect();
+    let coils_of_here = |page: PageId| {
+        project
+            .symbols()
+            .filter(|s| s.page == page && is_coil(s))
+            .filter(|s| s.device().is_some_and(|d| here.contains(&d)))
+            .count()
+    };
     project
         .pages_in_order()
         .into_iter()
         .filter(|p| p.id != current)
-        .find(|p| {
+        .filter(|p| {
             operators_against(project, p.id, &rest, &rest, &rest)
                 .iter()
                 .any(|o| o.momentary)
         })
+        // The first of the best, so page order settles a tie.
+        .min_by_key(|p| std::cmp::Reverse(coils_of_here(p.id)))
         .map(|p| {
             let name = if p.title.is_empty() {
                 p.name.clone()
@@ -1378,6 +1548,7 @@ impl NovoApp {
             self.toggle_live();
         }
         self.wb.live.why_mode = true;
+        self.put_tool_away();
         self.message(
             Level::Info,
             "Click a wire or a device to see why it is lit or dead",
@@ -1396,6 +1567,7 @@ impl NovoApp {
 
     /// Paints the live view over the canvas and shows its card and badges.
     pub(super) fn live_view(&mut self, ctx: &egui::Context, canvas: egui::Rect) {
+        self.keep_text_off(Vec::new());
         if !self.wb.live.on {
             // The EMC net class overlay lights the wires itself.
             if !self.wb.emc_sch.on {
@@ -1411,10 +1583,25 @@ impl NovoApp {
             }
             return;
         }
+        self.live_one_tool();
         let Some(snap) = self.live_snapshot(ctx) else {
             return;
         };
         self.live_dump_badges(&snap);
+        let leads = self
+            .backend
+            .document()
+            .filter(|_| self.wb.live.measure.on)
+            .map(|doc| self.wb.live.measure.leads(doc.project(), snap.page))
+            .unwrap_or_default();
+        self.keep_text_off(
+            snap.badges
+                .iter()
+                .map(|b| (b.at, BADGE + BADGE_LEAN))
+                .chain(snap.coils.iter().map(|b| (b.at, COIL_CLEAR)))
+                .chain(leads.iter().map(|l| (l.1, super::measure::LEAD + 1.0)))
+                .collect(),
+        );
         let animating = self.live_paint_devices(ctx, canvas, &snap);
         self.live_wire_looks(&snap);
         self.live_flow_marks(ctx, canvas, &snap);
@@ -1447,6 +1634,48 @@ impl NovoApp {
         self.recorder_window(ctx, canvas);
     }
 
+    /// The badges at these places of the page (mm), each with its radius on screen: enlarged text of
+    /// the drawing steps aside for them from the next frame on (B7-53).
+    fn keep_text_off(&mut self, badges: Vec<(egui::Vec2, f32)>) {
+        if let Some(view) = self.canvas.schematic() {
+            view.canvas.badges = badges
+                .into_iter()
+                .map(|(b, radius)| (novo_canvas::vec2(b.x, b.y), radius))
+                .collect();
+        }
+    }
+
+    /// One thing at a time has the pointer: taking a drawing tool closes the meter and drops the
+    /// Why? question. Before, the tool was lit and said "Click a pin to start", but every click
+    /// went to the meter (walk B7-56).
+    fn live_one_tool(&mut self) {
+        let in_hand = self
+            .canvas
+            .schematic_ref()
+            .is_some_and(|v| match v.editor.tool() {
+                novo_editor::Tool::Select | novo_editor::Tool::Move(_) => false,
+                // A press on a pin starts a wire with nothing in hand.
+                novo_editor::Tool::Wire(w) => !(w.drag || w.picked || w.pull),
+                _ => true,
+            });
+        let taken = in_hand && !self.wb.live.had_tool;
+        self.wb.live.had_tool = in_hand;
+        self.wb.live.tool_closed_meter &= in_hand;
+        if !taken {
+            return;
+        }
+        self.wb.live.why_mode = false;
+        self.wb.live.tool_closed_meter = std::mem::take(&mut self.wb.live.measure.on);
+    }
+
+    /// The other way round: the meter or the Why? question takes the pointer from a drawing tool.
+    fn put_tool_away(&mut self) {
+        if let Some(view) = self.canvas.schematic() {
+            view.editor.leave_tool();
+        }
+        self.wb.live.had_tool = false;
+    }
+
     /// A push button is pressed by its symbol too, not only by its round badge: the mouse button
     /// held on it holds it (B5-73). Measuring keeps its own clicks.
     fn live_symbol_press(
@@ -1456,7 +1685,10 @@ impl NovoApp {
         snap: &Snap,
         hands: &mut Hands,
     ) {
+        // While a lesson asks to select a device, a click on it (its tag is part of it) selects
+        // and does not work the button.
         if hands.pressed.is_some()
+            || self.learn_asks_to_select()
             || self.wb.live.measure.on
             || !ctx.input(|i| i.pointer.primary_pressed() && !i.modifiers.shift)
         {
@@ -1830,6 +2062,18 @@ impl NovoApp {
             dt: dt as f32,
         });
 
+        paint_breaks(
+            ctx,
+            canvas,
+            &to_screen,
+            project,
+            page,
+            &self.wb.live.defects.visible_breaks(),
+        );
+        self.wb
+            .live
+            .order
+            .paint(ctx, canvas, &to_screen, project, page);
         super::hoist_run::paint_badges(
             ctx,
             canvas,
@@ -2108,7 +2352,7 @@ impl NovoApp {
             }
             let id = egui::Id::new(("live_pole", badge.symbol, badge.group));
             egui::Area::new(id)
-                .order(egui::Order::Middle)
+                .order(egui::Order::Background)
                 .pivot(egui::Align2::CENTER_CENTER)
                 .fixed_pos(at)
                 .interactable(!explaining)
@@ -2208,7 +2452,7 @@ impl NovoApp {
             }
             let id = egui::Id::new(("live_coil", badge.symbol));
             egui::Area::new(id)
-                .order(egui::Order::Middle)
+                .order(egui::Order::Background)
                 .pivot(egui::Align2::CENTER_CENTER)
                 .fixed_pos(at)
                 .interactable(!explaining)
@@ -2258,7 +2502,7 @@ impl NovoApp {
                 continue;
             }
             egui::Area::new(egui::Id::new(("live_input", n)))
-                .order(egui::Order::Middle)
+                .order(egui::Order::Background)
                 .pivot(egui::Align2::CENTER_CENTER)
                 .fixed_pos(at)
                 .interactable(false)
@@ -2344,7 +2588,16 @@ impl NovoApp {
         let mut open_controller = false;
         let mut open_protection = false;
         let plc_running = self.wb.live.plc.is_running();
+        // Only what the drawing can use: no PLC or radio buttons on a plain starter.
+        let has_plc = plc_running
+            || project
+                .symbols()
+                .any(|s| s.symbol.0.starts_with("iec/plc/"));
+        let has_receiver = self.wb.live.ctl.open
+            || !super::controller::live::stored(project).is_empty()
+            || !super::controller::live::receivers(project).is_empty();
         let mut open_motor: Option<SymbolId> = None;
+        let mut order = std::mem::take(&mut self.wb.live.order);
         let mut toggle_why = false;
         let mut toggle_measure = false;
         let mut toggle_recorder = false;
@@ -2449,6 +2702,11 @@ impl NovoApp {
                     ui.add_space(2.0);
                 }
                 if badges.is_empty() {
+                    // What the plant does is still worth reading on a page that only has
+                    // lamps and coils (walk, batch 25: a lesson sends the reader there).
+                    if let Some(said) = story.as_deref().filter(|_| supply) {
+                        ui.add(egui::Label::new(egui::RichText::new(said).strong()).wrap());
+                    }
                     ui.weak("No switched contacts on this page");
                 } else {
                     // "At rest" only for the plant at rest: after a switch or a fault is changed
@@ -2550,14 +2808,16 @@ impl NovoApp {
                     });
             }
             ui.horizontal(|ui| {
-                if ui
+                if has_plc
+                    && ui
                     .small_button("PLC program…")
                     .on_hover_text("Run a ladder or Structured Text program on the drawn I/O")
                     .clicked()
                 {
                     open_plc = true;
                 }
-                if ui
+                if has_receiver
+                    && ui
                     .small_button("Controller…")
                     .on_hover_text(
                         "A virtual radio or pendant that presses the contacts of a receiver in the drawing (Simulate > Controller panel)",
@@ -2634,6 +2894,7 @@ impl NovoApp {
                     toggle_flow = true;
                 }
             }
+            order.ui(ui);
             egui::CollapsingHeader::new("Details")
                 .id_salt("live_details")
                 .default_open(false)
@@ -2660,6 +2921,7 @@ impl NovoApp {
                 }
                 });
         });
+        self.wb.live.order = order;
         CardOut {
             leave,
             open_all,
@@ -2816,10 +3078,16 @@ impl NovoApp {
         if toggle_measure {
             self.wb.live.measure.on ^= true;
             self.wb.live.measure.open_pending = self.wb.live.measure.on;
+            if self.wb.live.measure.on {
+                self.put_tool_away();
+            }
             self.learn_event(novo_learn::Event::Clicked("live.measure".to_owned()));
         }
         if toggle_why {
             self.wb.live.why_mode ^= true;
+            if self.wb.live.why_mode {
+                self.put_tool_away();
+            }
             self.learn_event(novo_learn::Event::Clicked("live.why".to_owned()));
         }
         if clear_why {
@@ -2913,6 +3181,7 @@ impl NovoApp {
                 if let Some(doc) = self.backend.document() {
                     self.wb.live.release(doc.project());
                 }
+                self.learn_signal("live_button_let_go");
                 ctx.request_repaint();
             }
             _ => {}
@@ -3129,6 +3398,7 @@ mod tests {
     mod changeover;
     mod dock_resize;
     mod hold;
+    mod one_tool;
     mod operator_list;
     mod planted;
     mod select;
@@ -3565,6 +3835,35 @@ mod tests {
         assert_eq!(page, control);
         assert!(name.starts_with('2'));
         assert!(operator_page(project, control).is_none());
+    }
+
+    /// With several control pages, the one that drives this page's contacts is named (PW-B-066).
+    #[test]
+    fn the_button_page_named_is_the_one_that_drives_this_pages_contacts() {
+        let mut doc = Document::default();
+        let (out, _) = doc
+            .transact("Draw", |tx| {
+                let power = tx.add_page("1")?;
+                let pages = [tx.add_page("2")?, tx.add_page("3")?];
+                let device = |device| SymbolRole::Device { device, main: true };
+                for (page, n) in pages.into_iter().zip(1..) {
+                    let s = tx.add_device(novo_core::DeviceTag::product(format!("S{n}")), "")?;
+                    let start = part(tx, page, "iec/operators/pushbutton_no", 0.0, device(s));
+                    tx.update::<novo_core::SymbolInstance>(start, |s| {
+                        s.pass_through = vec![vec![0, 1]]
+                    })?;
+                }
+                let k2 = tx.add_device(novo_core::DeviceTag::product("K2"), "")?;
+                part(tx, pages[1], "iec/coils/relay", 40.0, device(k2));
+                part(tx, power, "iec/contacts/no", 0.0, device(k2));
+                Ok((power, pages))
+            })
+            .unwrap();
+        let (power, pages) = out;
+        let project = doc.project();
+        assert_eq!(operator_page(project, power).unwrap().0, pages[1]);
+        // A page with no contacts of theirs keeps the first page with a button.
+        assert_eq!(operator_page(project, pages[1]).unwrap().0, pages[0]);
     }
 
     /// The Operate list holds the hand devices only, with plain-words state.

@@ -1,0 +1,249 @@
+format = 1
+id = "filter-backwash-sequence"
+version = 1
+status = "ready"
+title = "A sand filter washes itself"
+title_nl = "Een zandfilter spoelt zichzelf"
+summary = "Run a water treatment plant, let its filter get dirty and follow the controller through the backwash, the rinse and a broken UV lamp."
+summary_nl = "Laat een waterbehandeling draaien, laat het filter vuil worden en volg de regelaar door het spoelen, het naspoelen en een kapotte UV-lamp."
+explain = "A filter that is never washed blocks, and one washed too weakly stays dirty. The controller therefore works in fixed steps and checks the result."
+explain_nl = "Een filter dat nooit gespoeld wordt raakt verstopt, en te zwak gespoeld blijft het vuil. Daarom werkt de regelaar in vaste stappen en controleert hij het resultaat."
+track = "process-pumping"
+order = 30
+level = "beginner"
+minutes = 15
+topics = ["simulation", "live", "water treatment"]
+project = "@example:treatment-skid"
+page = "Control: backwash and dosing pumps"
+
+[[step]]
+id = "live-on"
+title = "Switch the live view on"
+title_nl = "Zet de live-weergave aan"
+text = """
+This plant presses water through a bed of sand. The sand holds the dirt back until it is full, and then the plant has to wash it. You will make it do that. Start with the live view.
+"""
+text_nl = """
+Deze installatie drukt water door een bed van zand. Het zand houdt het vuil tegen tot het vol is, en dan moet de installatie het spoelen. Dat ga jij laten gebeuren. Begin met de live-weergave.
+"""
+how = [
+  "Press {key:sim.live} if the live view is not on yet.",
+]
+how_nl = [
+  "Druk op {key:sim.live} als de live-weergave nog niet aan staat.",
+]
+expect = { live = true }
+solve = [ { command = "sim.live" } ]
+
+[[step]]
+id = "allow"
+title = "Let the controller run its program"
+title_nl = "Laat de regelaar zijn programma draaien"
+text = """
+The controller **-A1** has a program with the steps of the backwash. It came with this project, so KoperCAD asks before it runs. The **Cogs** window shows the question.
+"""
+text_nl = """
+De regelaar **-A1** heeft een programma met de stappen van het spoelen. Het kwam met dit project mee, dus KoperCAD vraagt het eerst. Het venster **Cogs** toont de vraag.
+"""
+how = [
+  "Press {ui:cogs.allow} in the **Cogs** window. If you allowed it before, this step is done already.",
+]
+how_nl = [
+  "Druk op {ui:cogs.allow} in het venster **Cogs**. Heb je het al eerder toegestaan, dan is deze stap al klaar.",
+]
+point = { ui = "cogs.allow" }
+expect = { cog_runs = "-A1" }
+solve = [ { ui_click = "cogs.allow" } ]
+
+[[step]]
+id = "auto"
+title = "Three pumps on automatic"
+title_nl = "Drie pompen op automatisch"
+text = """
+One pump washes the filter, the other two add small amounts of a solution to the water. On automatic the controller decides when they run.
+"""
+text_nl = """
+Eén pomp spoelt het filter, de andere twee voegen kleine beetjes oplossing toe aan het water. Op automatisch bepaalt de regelaar wanneer ze draaien.
+"""
+how = [
+  "Press {key:view.fit} so the whole page is in view.",
+  "Click the round badge on the switch **-S112**. It stays closed; you do not have to hold it.",
+  "Click the round badges on **-S122** and **-S132** for the two small pumps.",
+]
+how_nl = [
+  "Druk op {key:view.fit} zodat de hele pagina in beeld is.",
+  "Klik op de ronde knop van de schakelaar **-S112**. Hij blijft gesloten; je hoeft hem niet vast te houden.",
+  "Klik op de ronde knoppen van **-S122** en **-S132** voor de twee kleine pompen.",
+]
+point = { at = { device = "-S112" } }
+expect = { all = [ { pole_closed = "-S112" }, { pole_closed = "-S122" }, { pole_closed = "-S132" } ] }
+solve = [ { live_pole = { device = "-S112" } }, { live_pole = { device = "-S122" } }, { live_pole = { device = "-S132" } } ]
+
+[[step]]
+id = "to-signals"
+title = "Go to the signals"
+title_nl = "Ga naar de signalen"
+text = """
+The switches that feel the water are three pages back.
+"""
+text_nl = """
+De schakelaars die het water voelen staan drie pagina's terug.
+"""
+how = [
+  "Press {key:nav.previous_page} (Page Up) three times. The page **Signals: pressure, filter, UV and run command** opens.",
+]
+how_nl = [
+  "Druk drie keer op {key:nav.previous_page} (Page Up). De pagina **Signals: pressure, filter, UV and run command** opent.",
+]
+expect = { page = "Signals: pressure, filter, UV and run command" }
+solve = [ { page = "Signals: pressure, filter, UV and run command" } ]
+
+[[step]]
+id = "on"
+title = "Switch the plant on"
+title_nl = "Zet de installatie aan"
+text = """
+Switch the plant on. Nothing starts yet: the pressure switch **-B1** feels no water, so the relay **-K93** stays off.
+"""
+text_nl = """
+Zet de installatie aan. Er start nog niets: de drukschakelaar **-B1** voelt geen water, dus het relais **-K93** blijft uit.
+"""
+how = [
+  "Click the round badge on **-S90**, at the right of the page.",
+]
+how_nl = [
+  "Klik op de ronde knop van **-S90**, rechts op de pagina.",
+]
+point = { at = { device = "-S90" } }
+expect = { pole_closed = "-S90" }
+solve = [ { live_pole = { device = "-S90" } } ]
+
+[[step]]
+id = "water"
+title = "Let the water in"
+title_nl = "Laat het water binnen"
+text = """
+The **Filter plant** window holds the water of this drawing. From now on the water works the switches, not you. The controller first switches the UV lamp on.
+"""
+text_nl = """
+Het venster **Filter plant** bevat het water van deze tekening. Vanaf nu bedient het water de schakelaars, niet jij. De regelaar zet eerst de UV-lamp aan.
+"""
+how = [
+  "Open {ui:menu.Simulate}, **Site**, {ui:cmd.sim.filter_plant}. The window opens with the water running.",
+]
+how_nl = [
+  "Open {ui:menu.Simulate}, **Site**, {ui:cmd.sim.filter_plant}. Het venster opent en het water loopt.",
+]
+expect = { coil_on = "-K86" }
+solve = [ { command = "sim.filter_plant" }, { live_process = 3 } ]
+
+[[step]]
+id = "service"
+title = "Wait for the lamp"
+title_nl = "Wacht op de lamp"
+text = """
+UV light kills germs, but the lamp has to warm up first. Until it reports ready no water may pass, so the valve **-Y1** stays closed.
+"""
+text_nl = """
+UV-licht doodt ziektekiemen, maar de lamp moet eerst opwarmen. Tot hij klaar meldt mag er geen water door, dus klep **-Y1** blijft dicht.
+"""
+how = [
+  "Press {ui:filter_plant.time} in the window, so time runs ten times faster. After a few seconds **-Y1** opens and the pipes turn blue.",
+]
+how_nl = [
+  "Druk op {ui:filter_plant.time} in het venster, dan loopt de tijd tien keer sneller. Na een paar seconden opent **-Y1** en worden de leidingen blauw.",
+]
+point = { ui = "filter_plant.time" }
+expect = { coil_on = "-K81" }
+solve = [ { ui_click = "filter_plant.time" }, { live_process = 60 } ]
+
+[[step]]
+id = "wash"
+title = "The filter gets dirty"
+title_nl = "Het filter wordt vuil"
+text = """
+Dirt makes it harder to press water through the sand: the pressure drop rises. At 50 kPa the switch **-B2** closes, and the controller washes the sand with water from below.
+"""
+text_nl = """
+Vuil maakt het moeilijker om water door het zand te drukken: het drukverschil stijgt. Bij 50 kPa sluit de schakelaar **-B2**, en de regelaar spoelt het zand met water van onderaf.
+"""
+how = [
+  "Press {ui:filter_plant.dirty}. Without it you would wait hours.",
+  "Watch the line climb to **dirty**. After about half a minute the valve **-Y2** opens and the pump **-M11** runs.",
+]
+how_nl = [
+  "Druk op {ui:filter_plant.dirty}. Anders zou je uren wachten.",
+  "Zie de lijn stijgen tot **dirty**. Na ongeveer een halve minuut opent klep **-Y2** en draait pomp **-M11**.",
+]
+point = { ui = "filter_plant.dirty" }
+expect = { coil_on = "-K82" }
+solve = [ { ui_click = "filter_plant.dirty" }, { live_process = 290 } ]
+
+[[step]]
+id = "back"
+title = "Rinse and go on"
+title_nl = "Naspoelen en verder"
+text = """
+The backwash lifts the sand and carries the dirt to the drain. Then the first water through the clean sand also goes to the drain, through **-Y3**, because it is still cloudy. After that the plant treats water again.
+"""
+text_nl = """
+Het spoelen tilt het zand op en voert het vuil af. Daarna gaat ook het eerste water door het schone zand naar de afvoer, via **-Y3**, omdat het nog troebel is. Dan behandelt de installatie weer water.
+"""
+how = [
+  "Watch the window for about half a minute, until **-Y1** opens again. The bed is now nearly empty of dirt.",
+]
+how_nl = [
+  "Kijk ongeveer een halve minuut naar het venster, tot **-Y1** weer opent. In het bed zit nu bijna geen vuil meer.",
+]
+expect = { coil_on = "-K81" }
+solve = [ { live_process = 340 } ]
+
+[[step]]
+id = "predict"
+title = "A worn backwash pump"
+title_nl = "Een versleten spoelpomp"
+text = """
+The backwash pump is worn and gives only a third of its flow. That is too little to lift the sand. What happens to a dirty filter?
+"""
+text_nl = """
+De spoelpomp is versleten en geeft nog maar een derde van zijn debiet. Dat is te weinig om het zand op te tillen. Wat gebeurt er met een vuil filter?
+"""
+expect = { predicted = true }
+solve = [ { choose = 0 } ]
+[step.predict]
+options = ["It stays mostly dirty", "It gets clean, but slowly", "The sand washes to the drain"]
+options_nl = ["Het blijft grotendeels vuil", "Het wordt schoon, maar traag", "Het zand spoelt naar de afvoer"]
+answer = 0
+why = "Sand that lies still keeps its dirt between the grains. When the filter is still dirty after the rinse, the controller stops washing and lights the fault lamp. You can try it later with **Backwash flow** in the window."
+why_nl = "Zand dat stil ligt houdt het vuil tussen de korrels. Is het filter na het naspoelen nog vuil, dan stopt de regelaar met spoelen en gaat de storingslamp aan. Je kunt het later proberen met **Backwash flow** in het venster."
+
+[[step]]
+id = "lamp"
+title = "The lamp breaks"
+title_nl = "De lamp gaat kapot"
+text = """
+Without UV light the water is not safe. Break the lamp and see what the plant does.
+"""
+text_nl = """
+Zonder UV-licht is het water niet veilig. Maak de lamp kapot en kijk wat de installatie doet.
+"""
+how = [
+  "Clear the check mark at {ui:filter_plant.lamp}. The valve **-Y1** closes at once and the controller reports a fault.",
+]
+how_nl = [
+  "Haal het vinkje weg bij {ui:filter_plant.lamp}. Klep **-Y1** sluit meteen en de regelaar meldt een storing.",
+]
+point = { ui = "filter_plant.lamp" }
+expect = { all = [ { coil_on = "-K87" }, { not = { coil_on = "-K81" } } ] }
+solve = [ { ui_click = "filter_plant.lamp" }, { live_process = 3 } ]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can follow a filter through service, backwash and rinse, and see which signal starts each step. Repair the lamp and press the reset **-S91** on the next page to start again. The water treatment configurator of this kit draws the same plant for your own flow. The window shows estimates, not measurements.
+"""
+text_nl = """
+Je kunt een filter volgen door bedrijf, spoelen en naspoelen, en zien welk signaal elke stap start. Herstel de lamp en druk op de reset **-S91** op de volgende pagina om opnieuw te starten. De configurator voor waterbehandeling uit deze kit tekent dezelfde installatie voor je eigen debiet. Het venster toont schattingen, geen metingen.
+"""

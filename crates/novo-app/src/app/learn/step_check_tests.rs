@@ -3,6 +3,7 @@
 //! that name them.
 
 use crate::app::lesson::verify_cables_tests::Lv;
+use crate::app::workspace::Workspace;
 use eframe::egui;
 
 /// Skips ahead to step `id`.
@@ -491,4 +492,89 @@ fn an_open_menu_moves_a_ticked_step_on_and_stays_open() {
     lv.frames(3);
     assert_eq!(lv.step(), "several");
     assert!(egui::Popup::is_any_open(&lv.d.ctx), "the menu closed");
+}
+
+#[test]
+fn the_renumber_preview_ticks_the_step_that_asks_to_read_it() {
+    let mut lv = Lv::start("tin213-numbering-schemes");
+    skip_to(&mut lv, "read-preview");
+    lv.not_yet("read-preview");
+    let ctx = lv.d.ctx.clone();
+    lv.d.app.run_command(&ctx, "wires.renumber", None);
+    lv.frames(3);
+    lv.ticked("read-preview");
+}
+
+/// Writing the field results file ticks the step that waits for it (walk of build 8: the file was
+/// written and the card stayed, because the export named no file to the lesson).
+#[test]
+fn writing_the_field_results_ticks_the_export_step() {
+    let mut lv = Lv::start("alu-312-field");
+    lv.d.app.learn.advance_after = std::time::Duration::MAX;
+    for _ in 0..3 {
+        lv.d.app.learn_move(crate::app::learn::Move::Skip);
+        lv.frames(2);
+    }
+    assert_eq!(lv.step(), "export");
+    lv.d.app.learn_event(novo_learn::Event::Clicked(
+        "commissioning.field_export".to_owned(),
+    ));
+    lv.frames(2);
+    lv.not_yet("export");
+    let dir = tempfile::tempdir().unwrap();
+    let project = lv.d.doc().project();
+    let package =
+        novo_commissioning::FieldPackage::new("p", "q", "2026-12-25", &Default::default(), project);
+    lv.d.app
+        .write_field_results(&package, &dir.path().join("p.kcfield"));
+    lv.frames(2);
+    lv.ticked("export");
+}
+
+/// The export step of the variants lesson ticks on a real export: the PDF is written and the
+/// message names it (it did not before, so the step never ticked).
+#[test]
+fn a_real_variant_pdf_export_ticks_the_export_step() {
+    let mut lv = Lv::start("alu-315-variants");
+    skip_to(&mut lv, "export-variant");
+    // The two choices are saved by hand in the steps before, which Skip does not do.
+    lv.d.app
+        .backend
+        .document_mut()
+        .unwrap()
+        .transact("save", |tx| {
+            novo_workflow::options::save_variant(tx, "With fan", "")
+        })
+        .unwrap();
+    let out = tempfile::tempdir().unwrap();
+    lv.d.app.set_output_folder(Some(out.path().to_owned()));
+    lv.not_yet("export-variant");
+    lv.palette("export variant with fan");
+    lv.ticked("export-variant");
+}
+
+/// Batch 32: F8 starts at the warning (on the plate) and goes on from the Cabinet to the next
+/// problem on the drawing.
+#[test]
+fn f8_goes_from_the_most_serious_problem_on_to_the_drawing() {
+    let mut lv = Lv::start("first-checks");
+    let key = |pressed| eframe::egui::Event::Key {
+        key: eframe::egui::Key::F8,
+        physical_key: None,
+        pressed,
+        repeat: false,
+        modifiers: eframe::egui::Modifiers::NONE,
+    };
+    lv.frames(5);
+    let press = |lv: &mut Lv| {
+        lv.d.frame_with(vec![key(true)]);
+        lv.d.frame_with(vec![key(false)]);
+        lv.frames(4);
+    };
+    press(&mut lv);
+    assert!(lv.last().starts_with("The door of +CAB"), "{}", lv.last());
+    assert_eq!(lv.d.app.workspace(), Workspace::Cabinet);
+    press(&mut lv);
+    assert_eq!(lv.d.app.workspace(), Workspace::Schematic, "{}", lv.last());
+    assert!(!lv.last().starts_with("The door of +CAB"));
 }

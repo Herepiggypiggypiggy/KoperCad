@@ -67,6 +67,7 @@ pub(crate) const SIGNALS: &[&str] = &[
     "commissioning_failed",
     "device_rename_started",
     "dol_starter_placed",
+    "live_button_let_go",
     "live_reset",
     "live_why_asked",
     "macro_parameters_saved",
@@ -95,8 +96,12 @@ pub(crate) const SIGNALS: &[&str] = &[
     "where_shown",
     "wire_cut_exported",
     "wire_number_refused",
+    "wire_numbering_by_page_all",
+    "wire_numbering_by_page_this",
     "wire_numbering_closed",
+    "wire_numbering_scheme_open",
     "wire_numbers_applied",
+    "wire_numbers_preview",
     "wire_numbers_project",
     "wire_rule_restored",
 ];
@@ -246,6 +251,9 @@ pub(crate) const ANCHORS: &[&str] = &[
     "emc.whatif.after",
     "emc.whatif.apply",
     "emc.whatif.before",
+    "filter_plant.dirty",
+    "filter_plant.lamp",
+    "filter_plant.time",
     "handover.anyway",
     "handover.fix",
     "heat.advice.add",
@@ -261,6 +269,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "heat.whatif.go",
     "help.button",
     "inspector.description",
+    "inspector.part",
     "inspector.rated_current",
     "issue.pill",
     "issues.list",
@@ -413,9 +422,13 @@ pub(crate) const ANCHORS: &[&str] = &[
     "sizing.enclosures",
     "sizing.free_space",
     "sizing.inside_max",
+    "standards.assumptions",
     "standards.calculations",
     "standards.iec60204",
     "standards.inputs",
+    "standards.limit_reason",
+    "standards.limit_value",
+    "standards.limits",
     "standards.nfpa79",
     "standards.save_pdf",
     "standards.ul508a",
@@ -586,6 +599,9 @@ pub(crate) struct LearnState {
     pub(in crate::app) card_step_at: std::time::Instant,
     /// The box the cursor was in before the pointer was last pressed.
     pub(in crate::app) typing_in: Option<egui::Id>,
+    /// When the card last moved on by itself (behind a window or menu): a Next pressed just
+    /// then was aimed at the step that went away and is ignored (B5-12).
+    pub(in crate::app) auto_advanced_at: Option<Instant>,
     /// A box to give the cursor back to in the next frame.
     pub(in crate::app) refocus: Option<egui::Id>,
     /// The pointer pulses harder until this moment (Show me how).
@@ -693,6 +709,7 @@ impl LearnState {
             card_step_at: std::time::Instant::now(),
             typing_in: None,
             refocus: None,
+            auto_advanced_at: None,
             flash_until: None,
             demo: None,
             demo_caption: None,
@@ -1472,6 +1489,9 @@ impl NovoApp {
         if matches!(self.workspace(), Workspace::Cabinet | Workspace::View3d) {
             facts.selection = plate;
         }
+        if self.workspace() == Workspace::Cabinet && self.cabinet.emc.on {
+            facts.showing.insert("cabinet.emc".into());
+        }
         facts.enclosure_depth = self.learn_enclosure_depth(project);
         facts.faults = self.wb.live.defects.fault_names();
         facts.fault_count = self.wb.live.defects.count();
@@ -1593,6 +1613,7 @@ impl NovoApp {
                     });
                 if auto && due && run.advance() {
                     self.learn.ticked_at = None;
+                    self.learn.auto_advanced_at = Some(Instant::now());
                     changed = true;
                 } else if covered && auto {
                     ctx.request_repaint_after(COVERED_ADVANCE / 4);
@@ -1654,7 +1675,11 @@ impl NovoApp {
             .run
             .as_ref()
             .and_then(|r| r.step())
-            .is_some_and(|s| matches!(s.expect, Some(novo_learn::Check::Selected(_))))
+            .is_some_and(|s| {
+                s.expect
+                    .as_ref()
+                    .is_some_and(novo_learn::Check::asks_to_select)
+            })
     }
 
     /// Puts the `plant` faults of the steps that opened into the live circuit, in order,
@@ -1697,15 +1722,20 @@ impl NovoApp {
                 Err(why) => self.message(Level::Warning, format!("Lesson fault: {why}")),
             }
         }
-        // The last defect repaired: the plant is as drawn again and at rest, so a verify step
-        // sees only a new start, and a stop where its text asks for one (B5-38, B5-44, F16-1).
+        // The last defect repaired: the circuit it sat in comes to rest, so a verify step sees
+        // only a new start, and a stop where its text asks for one (B5-38, B5-44, F16-1). What
+        // does not depend on the repaired device keeps running.
         let active = self.wb.live.defects.active();
         if self.learn.faults_were_active
             && !active
             && let Some(doc) = self.backend.document()
         {
-            self.wb.live.reset_poles(doc.project());
-            self.wb.live.invalidate();
+            let repaired = self.wb.live.defects.take_repaired();
+            let project = doc.project();
+            if !self.wb.live.rest_circuit_of(project, &repaired) {
+                self.wb.live.reset_poles(project);
+                self.wb.live.invalidate();
+            }
         }
         self.learn.faults_were_active = active;
     }
@@ -1938,6 +1968,7 @@ impl NovoApp {
         if self.current_page != Some(spot.page) {
             self.show_page(spot.page);
         }
+        let drop = self.learn_drop_area(spot.page);
         let Some(view) = self.canvas.schematic() else {
             return;
         };
@@ -1954,6 +1985,11 @@ impl NovoApp {
         {
             bounds = novo_canvas::Aabb::new(bounds.center(), bounds.center());
         }
+        // Where the step's part is to be dropped stays in view too, ring and all (B7-210):
+        // it can lie well off the thing the step points at.
+        if let Some(drop) = drop {
+            bounds = bounds.union(&drop);
+        }
         self.learn.jump = Some(Jump {
             page: spot.page,
             bounds,
@@ -1961,6 +1997,28 @@ impl NovoApp {
             until: Instant::now() + JUMP_SETTLES,
         });
         show_jump(view, &bounds);
+    }
+
+    /// The places on `page` where the step's demonstration drops a part, with room for the
+    /// ring drawn round each.
+    fn learn_drop_area(&self, page: PageId) -> Option<novo_canvas::Aabb> {
+        let step = self.learn.run.as_ref()?.step()?;
+        let project = self.backend.document()?.project();
+        let page = project.pages().find(|p| p.id == page)?;
+        let demo = novo_learn::demo::Demo::for_step(step);
+        demo.ops()
+            .iter()
+            .filter_map(|op| match op {
+                novo_learn::demo::DemoOp::Ghost(g)
+                    if g.ghost.page == page.name || g.ghost.page == page.title =>
+                {
+                    let at = novo_canvas::vec2(g.ghost.x as f32, g.ghost.y as f32);
+                    let room = novo_canvas::Vec2::splat(RING_ROOM_MM);
+                    Some(novo_canvas::Aabb::new(at - room, at + room))
+                }
+                _ => None,
+            })
+            .reduce(|a, b| a.union(&b))
     }
 
     /// The panes open a frame or more after the step: the jump was measured on a canvas as wide
@@ -2187,6 +2245,9 @@ impl NovoApp {
         self.dismiss_toasts();
         // An example still building for something else is dropped: this lesson's project replaces it.
         self.example_job = None;
+        // A lesson starts with heat off, so that no panel opens and no run starts by itself
+        // (B7-78). Elsewhere the choice stays with the person.
+        self.cabinet.heat.on = false;
         self.learn.opening = true;
         let saved = self.learn_saved_drawing(&entry.lesson);
         self.learn.resuming = saved.is_some();
@@ -2207,6 +2268,12 @@ impl NovoApp {
         }
         self.job_ok("learn.open");
         // An example builds on a worker in the real app: the lesson starts when it lands.
+        // The live view and PLC of the drawing being left stop now, so they do not run beside
+        // the build (walk B7-267: 50 s with them on, under 10 s without).
+        if self.example_job.is_some() {
+            self.wb.live = Default::default();
+            self.wb.plc = Default::default();
+        }
         if let Some(job) = self.example_job.as_mut() {
             job.lesson = Some((id.to_owned(), left));
             return;
@@ -2414,7 +2481,6 @@ impl NovoApp {
         self.project_path = None;
         self.current_page = None;
         self.document_replaced();
-        self.cabinet.heat.on = false;
         self.fix_current_page();
         if let Some(doc) = self.backend.document_mut() {
             doc.mark_saved();
@@ -2514,10 +2580,6 @@ impl NovoApp {
         self.project_path = None;
         self.current_page = None;
         self.document_replaced();
-        // Heat is one switch shared by the Cabinet and the 3D view (it used to be a
-        // separate 3D panel that started off): a lesson that points at the Heat
-        // button starts with it off.
-        self.cabinet.heat.on = false;
         self.fix_current_page();
         if let Some(doc) = self.backend.document_mut() {
             doc.mark_saved();
@@ -3006,6 +3068,9 @@ pub(crate) enum Move {
     Back,
     Skip,
 }
+
+/// Millimetres kept around a drop point for the ring drawn there.
+const RING_ROOM_MM: f32 = 8.0;
 
 /// How long after a step opens its jump follows the canvas when panes open around it.
 const JUMP_SETTLES: Duration = Duration::from_millis(1500);
