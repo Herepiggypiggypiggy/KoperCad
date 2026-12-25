@@ -1,0 +1,11 @@
+format = 1
+
+[template]
+id = "plc-omron"
+name = "PLC cabinet, Omron NX"
+description = "The I/O wizard set to Omron NX: CPU, units and EtherCAT coupler for remote nodes, with their order numbers."
+wizard = "configure-plc-station"
+keywords = ["plc", "omron", "cabinet", "i/o"]
+
+[template.params]
+family = "omron-nx"

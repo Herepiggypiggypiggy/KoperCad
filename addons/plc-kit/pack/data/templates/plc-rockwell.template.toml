@@ -1,0 +1,11 @@
+format = 1
+
+[template]
+id = "plc-rockwell"
+name = "PLC cabinet, Rockwell Compact 5000"
+description = "The I/O wizard set to Allen-Bradley Compact 5000: your signal list drawn with that maker's controller and modules."
+wizard = "configure-plc-station"
+keywords = ["plc", "rockwell", "cabinet", "i/o"]
+
+[template.params]
+family = "rockwell-compact-5000"
