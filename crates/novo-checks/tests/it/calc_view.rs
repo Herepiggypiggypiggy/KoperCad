@@ -274,3 +274,32 @@ fn calculations_and_the_protection_window_give_one_panel_rating() {
     assert_eq!(calc, Some(10.0));
     assert_eq!(study.sccr("Gate 1").panel_sccr_ka, 10.0);
 }
+
+#[test]
+fn the_report_states_every_input_formula_and_verdict() {
+    let (mut doc, ms) = starter();
+    feed(&mut doc, &ms, 2.5, 20.0);
+    let s = sheet(&doc);
+    let text = novo_checks::calc_report::calculation_report(&s);
+    for wanted in [
+        "| Load current Ib | 12 A |",
+        "| Length L | 20 m |",
+        "| Device rating In | 16 A |",
+        "### Overload: pass",
+        "Ib <= In <= Iz",
+        "At the cable end: Ik3 max",
+        "Planning values",
+    ] {
+        assert!(text.contains(wanted), "{wanted} is missing:\n{text}");
+    }
+    // Every judged row has its rule written out.
+    for c in s.circuits.iter().filter_map(|c| c.report.as_ref()) {
+        for row in &c.rows {
+            assert!(
+                !novo_checks::calc_report::formula(row.title).is_empty(),
+                "no formula for {}",
+                row.title
+            );
+        }
+    }
+}

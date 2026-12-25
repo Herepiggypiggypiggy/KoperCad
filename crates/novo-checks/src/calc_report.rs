@@ -1,0 +1,167 @@
+//! The calculation report: every circuit of the Calculations sheet with its
+//! inputs, the fault currents, and each question as formula, numbers and
+//! verdict. Plain Markdown, so it pastes into a document or a mail.
+
+use std::fmt::Write;
+
+use crate::calc::circuit::{CircuitDesign, CircuitReport, Status};
+use crate::calc::drop::Supply;
+use crate::calc::network::FaultLevels;
+use crate::calc::num;
+use crate::calc_view::{CalcSheet, CircuitEntry, clause};
+
+/// The formula behind each report row, by row title, as the engine
+/// computes it.
+pub fn formula(title: &str) -> &'static str {
+    match title {
+        "Overload" => {
+            "Ib <= In <= Iz and I2 <= 1.45 Iz, with Iz = table rating x ambient factor x grouping factor x parallel cables"
+        }
+        "Voltage drop" => {
+            "u = k I (R cos φ + X sin φ), k = 2 for two wires and √3 for three phases; R = ρ L / S, X = λ L; u% = 100 u / U"
+        }
+        "Breaking capacity" => "Icu >= largest prospective current at the device",
+        "Short-circuit (maximum)" => "I²t let through <= k² S²",
+        "Short-circuit (minimum)" => "clearing time at Ik min <= k² S² / Ik min²",
+        "Disconnection" => "clearing time at the earth fault current Ik1 min <= time required",
+        "Protective conductor" => "S PE >= √(I²t) / k",
+        _ => "",
+    }
+}
+
+/// The whole report.
+pub fn calculation_report(sheet: &CalcSheet) -> String {
+    let mut out = String::from("# Calculation report\n\n");
+    if sheet.planning_values {
+        out.push_str(
+            "**Planning values.** Ampacity tables and defaults are not checked against the standard. Read the clauses in your licensed copy before relying on a number.\n\n",
+        );
+    }
+    let _ = writeln!(out, "- Tables: {}", sheet.tables);
+    let _ = writeln!(
+        out,
+        "- Supply: {}",
+        sheet.supply.as_deref().unwrap_or("not stated")
+    );
+    let _ = writeln!(
+        out,
+        "- Voltage drop limit: {} %",
+        num(sheet.drop_limit_percent)
+    );
+    for m in &sheet.missing {
+        let _ = writeln!(out, "- Missing: {m}");
+    }
+    for c in &sheet.circuits {
+        circuit(&mut out, c);
+    }
+    out
+}
+
+fn circuit(out: &mut String, c: &CircuitEntry) {
+    let wire = if c.wire_label.is_empty() {
+        String::new()
+    } else {
+        format!(", {}", c.wire_label)
+    };
+    let _ = writeln!(out, "\n## Circuit {}{wire}\n", c.tag);
+    match (&c.design, &c.report) {
+        (Some(design), Some(report)) => {
+            inputs(out, design);
+            faults(out, report);
+            results(out, report);
+        }
+        _ => out.push_str("Not judged.\n"),
+    }
+    for m in &c.missing {
+        let _ = writeln!(out, "- Missing: {m}");
+    }
+}
+
+fn inputs(out: &mut String, d: &CircuitDesign) {
+    let cable = &d.cable;
+    let mut line = |name: &str, value: String| {
+        let _ = writeln!(out, "| {name} | {value} |");
+    };
+    line("Input", "Value".to_owned());
+    line("---", "---".to_owned());
+    line("Load current Ib", format!("{} A", num(d.load_current_a)));
+    line("Power factor cos φ", num(d.power_factor));
+    let supply = match d.supply {
+        Supply::ThreePhase => "three-phase",
+        Supply::TwoWire => "two wires",
+    };
+    line("Voltage U", format!("{} V, {supply}", num(d.voltage)));
+    line("Device rating In", format!("{} A", num(d.device.rated_a)));
+    if let Some(a) = d.overload_setting_a {
+        line("Overload relay setting", format!("{} A", num(a)));
+    }
+    if let Some(i) = d.device.icu_ka {
+        line("Breaking capacity Icu", format!("{} kA", num(i)));
+    }
+    if let Some(e) = d.device.let_through_i2t {
+        line(
+            "Let-through I²t",
+            format!(
+                "{} A²s ({})",
+                num(e.round()),
+                d.device.let_through_source.phrase()
+            ),
+        );
+    }
+    line("Cross-section S", format!("{} mm²", num(cable.section_mm2)));
+    if let Some(pe) = cable.pe_mm2 {
+        line("Protective conductor S PE", format!("{} mm²", num(pe)));
+    }
+    line("Insulation", format!("{:?}", cable.insulation));
+    line("Installation method", format!("{:?}", cable.method));
+    line(
+        "Ambient temperature",
+        format!("{} °C", num(cable.ambient_c)),
+    );
+    line("Grouped circuits", cable.grouped_circuits.to_string());
+    line("Length L", format!("{} m", num(cable.length_m)));
+}
+
+fn faults(out: &mut String, report: &CircuitReport) {
+    out.push_str("\nShort-circuit currents (IEC 60909 method):\n\n");
+    fault_line(out, "At the device", &report.at_device);
+    fault_line(out, "At the cable end", &report.at_load);
+}
+
+fn fault_line(out: &mut String, name: &str, f: &Option<FaultLevels>) {
+    let Some(f) = f else { return };
+    let opt = |a: Option<f64>| a.map_or("unknown".to_owned(), |a| num(a.round()));
+    let _ = writeln!(
+        out,
+        "- {name}: Ik3 max {} A, ip {} A, Ik1 max {} A, Ik2 min {} A, Ik1 min {} A, motor share {} %",
+        num(f.ik3_max_a.round()),
+        num(f.ip_a.round()),
+        opt(f.ik1_max_a),
+        num(f.ik2_min_a.round()),
+        opt(f.ik1_min_a),
+        num((f.motor_share * 100.0).round()),
+    );
+}
+
+fn results(out: &mut String, report: &CircuitReport) {
+    for row in &report.rows {
+        let verdict = match row.status {
+            Status::Pass => "pass",
+            Status::Fail => "FAIL",
+            Status::Warning => "warning",
+            Status::Unknown => "unknown",
+        };
+        let _ = writeln!(out, "\n### {}: {verdict}\n", row.title);
+        let f = formula(row.title);
+        if !f.is_empty() {
+            let _ = writeln!(out, "- Rule: {f} ({})", clause(row.title));
+        }
+        let _ = writeln!(out, "- Result: {}", row.text);
+    }
+    if !report.assumptions.is_empty() {
+        out.push_str("\nAssumed:\n\n");
+        for a in &report.assumptions {
+            let _ = writeln!(out, "- {a}");
+        }
+    }
+}

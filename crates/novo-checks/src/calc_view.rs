@@ -88,6 +88,8 @@ pub struct CircuitEntry {
     /// What set that size: the next smaller section and the checks it fails.
     pub decided_by: Option<(f64, Vec<&'static str>)>,
     pub section_mm2: Option<f64>,
+    /// Everything the report was judged from.
+    pub design: Option<CircuitDesign>,
 }
 
 /// A motor's starter sized from its current.
@@ -311,6 +313,7 @@ fn circuit_entry(
         smallest_section_mm2: None,
         decided_by: None,
         section_mm2: None,
+        design: None,
     };
     let wires: BTreeSet<WireId> = cx
         .by_device
@@ -511,6 +514,7 @@ fn circuit_entry(
             smallest_section_mm2: smallest,
             decided_by,
             section_mm2: Some(section),
+            design: Some(design),
             ..entry.clone()
         };
         let better = best
