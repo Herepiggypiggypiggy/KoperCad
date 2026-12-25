@@ -17,6 +17,7 @@ impl SchematicView {
             })
             .collect();
         let swaps = self.editor.swap_options(document, &symbols);
+        let tag_pair = self.editor.swappable_devices(document, &symbols);
         let Some(menu) = &mut self.menu else {
             return;
         };
@@ -391,6 +392,11 @@ impl SchematicView {
                         {
                             chosen = Some(MenuChoice::Command("edit.duplicate_series"));
                         }
+                        if let Some(pair) = tag_pair
+                            && kit_row(ui, "Swap tags", None)
+                        {
+                            chosen = Some(MenuChoice::SwapTags(pair));
+                        }
                         if !swaps.is_empty() {
                             ui.menu_button("Change to", |ui| {
                                 ui.set_width(260.0);
@@ -602,6 +608,9 @@ impl SchematicView {
             Some(MenuChoice::ChangeSymbol(key)) => {
                 self.editor.change_symbol(document, &symbols, &key);
             }
+            Some(MenuChoice::SwapTags(pair)) => {
+                self.editor.swap_tags(document, pair);
+            }
             Some(MenuChoice::Command(id)) => self.commands.push(id),
             Some(MenuChoice::MakeCable) => self.editor.request_cable(menu_wires),
             Some(MenuChoice::NewPage) => {
@@ -664,6 +673,8 @@ enum MenuChoice {
     ConnectFrom(novo_core::SymbolId, u16),
     /// Redraw the selected symbols with this library symbol.
     ChangeSymbol(String),
+    /// Give each of the two selected devices the other's tag.
+    SwapTags([novo_core::DeviceId; 2]),
     NewPage,
     MakeCable,
     Command(&'static str),

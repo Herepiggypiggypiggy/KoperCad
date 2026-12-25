@@ -1543,3 +1543,22 @@ fn a_contact_changes_to_another_symbol_with_the_same_pins_and_keeps_its_wire() {
         0
     );
 }
+
+#[test]
+fn two_selected_devices_swap_their_tags_in_one_undo_step() {
+    let mut h = Harness::new();
+    h.view.editor.auto_connect = false;
+    h.view.editor.begin_place("iec/coils/relay", None);
+    h.click(60.0, 60.0, egui::PointerButton::Primary);
+    h.click(100.0, 60.0, egui::PointerButton::Primary);
+    h.view.editor.leave_tool();
+    let ids: Vec<_> = h.doc.project().symbols().map(|s| s.id).collect();
+    let pair = h.view.editor.swappable_devices(&h.doc, &ids).unwrap();
+    let tag = |h: &Harness, i: usize| h.doc.project().device(pair[i]).unwrap().tag.to_string();
+    let (a, b) = (tag(&h, 0), tag(&h, 1));
+    assert_ne!(a, b);
+    assert!(h.view.editor.swap_tags(&mut h.doc, pair));
+    assert_eq!((tag(&h, 0), tag(&h, 1)), (b.clone(), a.clone()));
+    let _ = h.doc.undo();
+    assert_eq!((tag(&h, 0), tag(&h, 1)), (a, b));
+}
