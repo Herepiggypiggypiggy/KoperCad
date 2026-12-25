@@ -226,3 +226,42 @@ options = [
 ]
 default = "pusher"
 help = "How a diverter moves the item off the belt."
+
+[[field]]
+id = "item_kg"
+label = "Item mass"
+kind = "number"
+param = "item_kg"
+unit = "kg"
+min = 0.1
+max = 2000
+step = 0.5
+default = 12
+section = "Items"
+help = "Mass of one item, used for the lift and the turntable."
+
+[[field]]
+id = "lift_height_m"
+label = "Lift height"
+kind = "number"
+param = "lift_height_m"
+unit = "m"
+min = 0
+max = 10
+step = 0.1
+default = 0
+section = "Lift and turntable"
+help = "Height of a lift after the belt; 0 leaves the lift out."
+
+[[field]]
+id = "turntable_m"
+label = "Turntable diameter"
+kind = "number"
+param = "turntable_m"
+unit = "m"
+min = 0
+max = 3
+step = 0.1
+default = 0
+section = "Lift and turntable"
+help = "Disc diameter of a 90 degree turntable; 0 leaves it out."

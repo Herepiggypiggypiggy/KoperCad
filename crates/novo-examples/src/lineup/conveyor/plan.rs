@@ -10,6 +10,7 @@ use super::accumulation::{Release, ZeroPressure};
 use super::belt::{BeltLoad, BeltSizing, MOTORS, items_per_minute, size};
 use super::energy::{Day, IdleStrategy, day_energy};
 use super::sorting::{Diverter, DiverterKind, Item, Outcome, Sorter, stream};
+use super::transfer::{Lift, Load, Turntable};
 
 /// What the report is asked to cover.
 #[derive(Debug, Clone, PartialEq)]
@@ -31,6 +32,12 @@ pub struct PlanInput {
     pub plc_s: f64,
     /// Zero-pressure zones; 0 leaves the accumulation section out.
     pub zones: u32,
+    /// Mass of one item, kg (for the lift and the turntable).
+    pub item_kg: f64,
+    /// Lift height in m; 0 leaves the lift out.
+    pub lift_height_m: f64,
+    /// Turntable disc diameter in m; 0 leaves the turntable out.
+    pub turntable_m: f64,
 }
 
 /// Why the drive came out as it did: each reason in plain words.
@@ -191,6 +198,54 @@ pub fn report(i: &PlanInput) -> Result<String, String> {
             slug
         ));
     }
+    let load = Load {
+        mass_kg: i.item_kg,
+        length_mm: i.item_mm,
+        width_mm: (b.width_mm - 100.0).max(50.0),
+    };
+    if i.lift_height_m > 0.0 {
+        out.push_str("6. Lift\n");
+        let lift = Lift {
+            height_m: i.lift_height_m,
+            speed_m_s: 0.5,
+            accel_m_s2: 1.0,
+            carriage_kg: 40.0 + 20.0 * i.lift_height_m,
+            counterweight_kg: 0.0,
+            transfer_s: 4.0,
+        };
+        match lift.size(&load) {
+            Ok(z) => out.push_str(&format!(
+                "  {:.1} m at 0.5 m/s: {:.1} s per trip, {:.1} items per minute, peak {:.2} kW, average {:.2} kW, motor {} kW\n",
+                i.lift_height_m, z.move_s, z.cycles_per_min, z.peak_kw, z.average_kw, z.motor_kw
+            )),
+            Err(e) => out.push_str(&format!("  lift: {e}\n")),
+        }
+        out.push('\n');
+    }
+    if i.turntable_m > 0.0 {
+        out.push_str("7. Turntable\n");
+        let t = Turntable {
+            disc_diameter_m: i.turntable_m,
+            disc_kg: 25.0 * i.turntable_m * i.turntable_m,
+            angle_deg: 90.0,
+            omega_rad_s: 2.0,
+            alpha_rad_s2: 4.0,
+            transfer_s: 3.0,
+        };
+        match t.size(&load, 0.0) {
+            Ok(z) => {
+                out.push_str(&format!(
+                    "  {:.2} m disc, 90 degrees: {:.1} s per turn, {:.1} turns per minute, peak {:.2} kW, motor {} kW\n",
+                    i.turntable_m, z.move_s, z.cycles_per_min, z.peak_kw, z.motor_kw
+                ));
+                for n in &z.notes {
+                    out.push_str(&format!("  {n}\n"));
+                }
+            }
+            Err(e) => out.push_str(&format!("  turntable: {e}\n")),
+        }
+        out.push('\n');
+    }
     out.push_str(
         "All figures are planning values (estimate): friction, efficiencies, actuator times and latencies come from the data sheets of the parts finally chosen. Not a design approval.\n",
     );
@@ -224,6 +279,9 @@ mod tests {
             scan_s: 0.1,
             plc_s: 0.05,
             zones: 6,
+            item_kg: 12.0,
+            lift_height_m: 1.5,
+            turntable_m: 1.0,
         }
     }
 
@@ -247,8 +305,12 @@ mod tests {
         let mut i = input();
         i.diverters = 0;
         i.zones = 0;
+        i.lift_height_m = 0.0;
+        i.turntable_m = 0.0;
         let r = report(&i).unwrap();
-        assert!(!r.contains("4. Sorting") && !r.contains("5. Accumulation"));
+        assert!(
+            !r.contains("4. Sorting") && !r.contains("5. Accumulation") && !r.contains("6. Lift")
+        );
     }
 
     #[test]

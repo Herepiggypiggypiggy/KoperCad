@@ -1992,6 +1992,30 @@ pub const GENERATORS: &[GeneratorSpec] = &[
                     default: 6.0,
                 },
             },
+            ParamSpec {
+                name: "item_kg",
+                kind: ParamKind::Number {
+                    min: 0.1,
+                    max: 2000.0,
+                    default: 12.0,
+                },
+            },
+            ParamSpec {
+                name: "lift_height_m",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 10.0,
+                    default: 0.0,
+                },
+            },
+            ParamSpec {
+                name: "turntable_m",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 3.0,
+                    default: 0.0,
+                },
+            },
         ],
     },
     GeneratorSpec {
