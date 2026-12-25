@@ -47,11 +47,11 @@ text_nl = """
 Teken schakelaar, contactor en motor links in één kolom en verbind ze pool voor pool: schakelaar naar contactor, contactor naar motor. Houd rechts ruimte vrij voor de stuurstroom en boven de schakelaar ruimte voor de voeding.
 """
 how = [
-  "Press {key:tool.place} and type **motor protection** for the breaker, **contactor** for the contactor and **motor** for the motor. Parts placed directly below each other are wired for you.",
+  "Press {key:tool.place} and type **motor protection** for the breaker, **contactor** for the contactor (take the second tile, Contactor main contacts, 3-pole; the coil comes first) and **motor** for the motor. Parts placed directly below each other are wired for you.",
   "Check the tags on the drawing: **-Q1**, **-K1** and **-M1**.",
 ]
 how_nl = [
-  "Druk op {key:tool.place} en typ **motor protection** voor de schakelaar, **contactor** voor de contactor en **motor** voor de motor. Onderdelen die recht onder elkaar staan, worden voor je verbonden.",
+  "Druk op {key:tool.place} en typ **motor protection** voor de schakelaar, **contactor** voor de contactor (neem de tweede tegel, Contactor main contacts, 3-pole; de spoel staat eerst) en **motor** voor de motor. Onderdelen die recht onder elkaar staan, worden voor je verbonden.",
   "Controleer de tags op de tekening: **-Q1**, **-K1** en **-M1**.",
 ]
 point = { at = { page = "1", x = 80, y = 52 } }
