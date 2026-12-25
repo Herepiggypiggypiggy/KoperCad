@@ -77,6 +77,22 @@ pub(super) fn split_wheel(
     (zoom, pan)
 }
 
+/// What this frame pans, zooms and points at, given two fingers on the view
+/// (`pinch`): their movement pans, their spread zooms about their centre.
+/// Fingers elsewhere on the screen (`fingers` without a `pinch`) must not zoom
+/// this view, though egui folds their pinch into the zoom delta.
+pub(super) fn two_fingers(
+    pinch: Option<&egui::MultiTouchInfo>,
+    fingers: bool,
+    (pan, zoom, pointer): (Vec2, f32, Option<Pos2>),
+) -> (Vec2, f32, Option<Pos2>) {
+    match pinch {
+        Some(t) => (pan + t.translation_delta, t.zoom_delta, Some(t.center_pos)),
+        None if fingers => (pan, 1.0, pointer),
+        None => (pan, zoom, pointer),
+    }
+}
+
 /// Adds this frame's wheel points to what is pending and returns the share to
 /// apply now: a notch eases in over a handful of frames instead of jumping.
 pub(super) fn smooth_wheel(pending: &mut f32, add: f32, dt: f32) -> f32 {
