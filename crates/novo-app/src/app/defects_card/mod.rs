@@ -66,6 +66,8 @@ pub(crate) struct DefectsLive {
     /// Why the walk-throughs could not be kept in the project; the card shows a triangle.
     save_failed: Option<String>,
     report: Option<Report>,
+    /// The reports of the last "Run all", in list order.
+    all_reports: Vec<Report>,
     /// Run was just pressed: the card scrolls to the report once.
     show_report: bool,
     rec: Option<Rec>,
@@ -711,12 +713,25 @@ impl NovoApp {
                         }
                     }
                 }
+                CardAction::RunAll => {
+                    if let Some(doc) = self.backend.document() {
+                        let defects = &mut self.wb.live.defects;
+                        defects.all_reports = defects
+                            .walk
+                            .iter()
+                            .map(|w| run_walkthrough(doc.project(), w))
+                            .collect();
+                        defects.report = None;
+                    }
+                }
+                CardAction::SaveAllReports => self.walkthrough_save_all(),
                 CardAction::Delete(index) => {
                     let defects = &mut self.wb.live.defects;
                     if index < defects.walk.len() {
                         defects.walk.remove(index);
                         defects.dirty = true;
                         defects.report = None;
+                        defects.all_reports.clear();
                     }
                 }
                 CardAction::Record => {
@@ -727,6 +742,7 @@ impl NovoApp {
                 CardAction::Import => self.walkthrough_import(),
                 CardAction::SaveExercise => self.exercise_save(),
                 CardAction::OpenExercise => self.exercise_open(),
+                CardAction::SaveReport => self.walkthrough_save_report(),
                 CardAction::StopRecord => self.keep_walkthrough(),
             }
         }
@@ -794,6 +810,69 @@ impl NovoApp {
                 false,
                 "Could not open the exercise",
                 e,
+                None,
+            ),
+        }
+    }
+
+    /// Writes the last walk-through's report to a Markdown file.
+    fn walkthrough_save_report(&mut self) {
+        let Some(report) = self.wb.live.defects.report.clone() else {
+            return;
+        };
+        let name: String = report
+            .name
+            .chars()
+            .map(|c| {
+                if c.is_alphanumeric() || c == ' ' || c == '-' {
+                    c
+                } else {
+                    '_'
+                }
+            })
+            .collect();
+        let Some(path) = crate::dialogs::FileDialog::new()
+            .add_filter("Markdown", &["md"])
+            .set_file_name(format!("{name} report.md"))
+            .save_file()
+        else {
+            return;
+        };
+        match std::fs::write(&path, report.to_markdown()) {
+            Ok(()) => {
+                self.job_ok("walkthrough.report");
+                self.message(Level::Info, format!("Saved the report of {}", report.name));
+            }
+            Err(e) => self.job_flag(
+                "walkthrough.report",
+                false,
+                "Could not save the report",
+                e.to_string(),
+                None,
+            ),
+        }
+    }
+
+    /// Writes every report of the last "Run all" to one Markdown file, a summary first.
+    fn walkthrough_save_all(&mut self) {
+        let text = combined_report(&self.wb.live.defects.all_reports);
+        let Some(path) = crate::dialogs::FileDialog::new()
+            .add_filter("Markdown", &["md"])
+            .set_file_name("walk-through reports.md")
+            .save_file()
+        else {
+            return;
+        };
+        match std::fs::write(&path, text) {
+            Ok(()) => {
+                self.job_ok("walkthrough.reports");
+                self.message(Level::Info, "Saved the walk-through reports".to_owned());
+            }
+            Err(e) => self.job_flag(
+                "walkthrough.reports",
+                false,
+                "Could not save the reports",
+                e.to_string(),
                 None,
             ),
         }
@@ -882,6 +961,9 @@ enum CardAction {
     Import,
     SaveExercise,
     OpenExercise,
+    SaveReport,
+    RunAll,
+    SaveAllReports,
 }
 
 /// Controls of the card a lesson or a QA walk can point at: anchor id, where, and its name.
@@ -1343,6 +1425,14 @@ fn walkthroughs(
     if d.walk.is_empty() {
         ui.weak("None saved");
     }
+    if d.walk.len() > 1
+        && ui
+            .button("▶ Run all")
+            .on_hover_text("Runs every walk-through in the list, for one commissioning report")
+            .clicked()
+    {
+        actions.push(CardAction::RunAll);
+    }
     for (index, walk) in d.walk.iter().enumerate() {
         ui.horizontal(|ui| {
             if ui.small_button("▶ Run").clicked() {
@@ -1355,10 +1445,28 @@ fn walkthroughs(
                 .on_hover_text(&walk.description);
         });
     }
+    if !d.all_reports.is_empty() {
+        ui.separator();
+        let failed = d.all_reports.iter().filter(|r| !r.ok()).count();
+        ui.strong(summary_line(&d.all_reports));
+        for report in d.all_reports.iter().filter(|r| !r.ok()) {
+            problem_row(
+                ui,
+                true,
+                format!("{}: {} failed", report.name, report.failed),
+            );
+        }
+        if failed == 0 {
+            ui.weak("Every walk-through ran without a failed check.");
+        }
+        if ui.small_button("Save all reports…").clicked() {
+            actions.push(CardAction::SaveAllReports);
+        }
+    }
     if let Some(report) = d.report.clone() {
         ui.separator();
         let top = ui.cursor().min;
-        report_view(ui, &report);
+        report_view(ui, &report, actions);
         // A report just asked for comes into view: it lies below the fold (R2B54-3).
         if std::mem::take(&mut d.show_report) {
             ui.scroll_to_rect(
@@ -1369,7 +1477,39 @@ fn walkthroughs(
     }
 }
 
-fn report_view(ui: &mut egui::Ui, report: &Report) {
+/// "3 walk-throughs: 2 passed, 1 with failures".
+fn summary_line(reports: &[Report]) -> String {
+    let failed = reports.iter().filter(|r| !r.ok()).count();
+    format!(
+        "{} walk-throughs: {} passed, {failed} with failures",
+        reports.len(),
+        reports.len() - failed
+    )
+}
+
+fn combined_report(reports: &[Report]) -> String {
+    let mut out = format!(
+        "# Commissioning walk-throughs\n\n{}\n\n",
+        summary_line(reports)
+    );
+    out.push_str("| Walk-through | Checks passed | Failed | Result |\n| --- | --- | --- | --- |\n");
+    for r in reports {
+        out.push_str(&format!(
+            "| {} | {} | {} | {} |\n",
+            r.name.replace('|', "/"),
+            r.passed,
+            r.failed,
+            if r.ok() { "pass" } else { "FAIL" }
+        ));
+    }
+    for r in reports {
+        out.push('\n');
+        out.push_str(&r.to_markdown());
+    }
+    out
+}
+
+fn report_view(ui: &mut egui::Ui, report: &Report, actions: &mut Vec<CardAction>) {
     let palette = crate::theme::ui_palette();
     let verdict = format!(
         "{}: {} passed, {} failed",
@@ -1420,9 +1560,18 @@ fn report_view(ui: &mut egui::Ui, report: &Report) {
             );
         }
     }
-    if ui.small_button("Copy report").clicked() {
-        ui.ctx().copy_text(report.to_markdown());
-    }
+    ui.horizontal(|ui| {
+        if ui.small_button("Copy report").clicked() {
+            ui.ctx().copy_text(report.to_markdown());
+        }
+        if ui
+            .small_button("Save report…")
+            .on_hover_text("Save the report as a text file for the job's records")
+            .clicked()
+        {
+            actions.push(CardAction::SaveReport);
+        }
+    });
 }
 
 /// Plays a walk-through with everything the project can run besides its circuit: hoists,
@@ -1492,5 +1641,30 @@ mod missed_line_tests {
             "Type the tag of the device first, as the drawing writes it."
         );
         assert!(missed_line(" -K1 ").starts_with("No hidden fault sits on -K1."));
+    }
+}
+
+#[cfg(test)]
+mod run_all_tests {
+    use super::*;
+
+    fn report(name: &str, failed: usize) -> Report {
+        Report {
+            name: name.to_owned(),
+            steps: Vec::new(),
+            passed: 1,
+            failed,
+            problems: Vec::new(),
+            duration: 1.0,
+            end_differences: Vec::new(),
+        }
+    }
+
+    #[test]
+    fn the_combined_report_opens_with_a_summary_and_holds_every_report() {
+        let text = combined_report(&[report("Start and stop", 0), report("E-stop", 2)]);
+        assert!(text.contains("2 walk-throughs: 1 passed, 1 with failures"));
+        assert!(text.contains("| E-stop | 1 | 2 | FAIL |"));
+        assert!(text.contains("# Walk-through: Start and stop"));
     }
 }
