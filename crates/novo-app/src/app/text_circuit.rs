@@ -3,7 +3,8 @@
 //! circuit at a free place on the page, as one undo step. The window says what it reads in every
 //! piece before anything is drawn. The work is `novo_editor::text_circuit`.
 //!
-//! Where the user finds it: Ctrl+K "circuit from text".
+//! Where the user finds it: Draw > Arrange > Insert on page > Circuit from text, or Ctrl+K
+//! "circuit from text".
 
 use eframe::egui;
 use novo_core::{AnyId, SymbolId};

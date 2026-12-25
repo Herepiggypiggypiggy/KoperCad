@@ -428,6 +428,7 @@ impl SchematicView {
                             for (label, id, least) in [
                                 ("Line up…", "edit.arrange", 2),
                                 ("Copies in a row…", "edit.copies", 1),
+                                ("Make room…", "edit.make_room", 1),
                                 ("Swap symbol…", "edit.swap_symbol", 1),
                                 ("Take out, join wires", "edit.take_out", 1),
                                 ("Make or break contact", "edit.flip_contact", 1),

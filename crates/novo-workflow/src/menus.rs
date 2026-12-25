@@ -101,17 +101,13 @@ const PLACEMENTS: &[(&str, MenuPlace)] = &[
     // Draw
     ("xref.link", at("Draw")),
     ("draw.text", at("Draw")),
+    ("draw.insert_object", under("Draw", "Arrange")),
     ("draw.floor_plan", at("Draw")),
     ("edit.snap_to_grid", at("Draw")),
     // What moves drawn parts about as a whole: the Draw menu itself is full.
     ("edit.move_to_page", under("Draw", "Arrange")),
     ("draw.tidy_page", under("Draw", "Arrange")),
     ("edit.arrange", under("Draw", "Arrange")),
-    ("edit.copies", under("Draw", "Arrange")),
-    ("edit.make_room", under("Draw", "Arrange")),
-    ("draw.shape", under("Draw", "Arrange")),
-    ("draw.picture", under("Draw", "Arrange")),
-    ("draw.table", under("Draw", "Arrange")),
     ("wires.autopilot", under("Draw", "Arrange")),
     ("edit.swap_symbol", under("Draw", "Arrange")),
     ("net.select", under("Edit", "Net")),
@@ -245,8 +241,28 @@ const REGROUPED: &[(&str, MenuPlace)] = &[
 /// Commands that are a key or a pointer gesture and have no menu row.
 const PALETTE_ONLY: &[(&str, &str)] = &[
     (
+        "edit.make_room",
+        "the right-click menu of a selection, under Arrange",
+    ),
+    (
         "part.descriptions",
         "the Inspector switch \"Description on the drawing\" and the command field; the menus are at their row ceiling",
+    ),
+    (
+        "edit.copies",
+        "the right-click menu of a selection, under Arrange",
+    ),
+    (
+        "draw.shape",
+        "offered by Draw > Arrange > Insert on the page...",
+    ),
+    (
+        "draw.picture",
+        "offered by Draw > Arrange > Insert on the page...",
+    ),
+    (
+        "draw.table",
+        "offered by Draw > Arrange > Insert on the page...",
     ),
     (
         "part.numbers_show",
@@ -287,12 +303,9 @@ const PALETTE_ONLY: &[(&str, &str)] = &[
     ("tool.repeat", "the key that repeats the last tool"),
     (
         "draw.text_circuit",
-        "typed in the command field (circuit from text), then type the circuit into its window",
+        "offered by Draw > Arrange > Insert on page",
     ),
-    (
-        "wire.list",
-        "typed in the command field (connection list), then paste the lines into its window",
-    ),
+    ("wire.list", "offered by Draw > Arrange > Insert on page"),
     (
         "place.list",
         "typed in the command field (place list), then paste the lines into its window",
@@ -1013,15 +1026,11 @@ mod tests {
             // rail or panel holds it. The rows below stand beside it for the same reason.
             // 17: "Tidy page".
             // 19: "Line up selection", and "Autopilot", which came from the Edit menu.
-            // 20: "Draw frame or line".
+            // 20: "Insert on the page", one row for frames and lines, pictures and tables.
             // 21: "Swap symbol".
-            // 22: "Insert picture".
-            // 23: "Table on the page".
-            // 24: "Copies in a row".
-            // 25: "Make room".
-            ("Draw", 25),
             // 54: "Colour wires by" changes what is seen, not the project; it stands with the
             // other layers, and no rail or panel holds it.
+            ("Draw", 21),
             ("View", 54),
             // 12: "Risk assessment" (hazard register) sits beside Safety functions; no rail or
             // panel holds it.
@@ -1060,7 +1069,7 @@ mod tests {
                 "{menu} has no ceiling"
             );
         }
-        assert!(total <= 194, "the menus hold {total} rows");
+        assert!(total <= 190, "the menus hold {total} rows");
     }
 
     /// The formats are listed in the Export centre, not in the menus: File
