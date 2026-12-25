@@ -214,7 +214,23 @@ pub(super) fn input_applies(key: &str, letter: &str, protective: bool) -> bool {
     // A push button or selector (class S) switches a control circuit: it protects nothing
     // and carries no load of its own (finding L8-11).
     let control = letter.starts_with('S') && !protective;
+    // A transmitter or sensor breaks no fault current and has no relay setting.
+    let sensor = letter.starts_with('B') && !protective;
     match key {
+        "breaking_capacity_ka"
+        | "trip_curve"
+        | "let_through_i2t"
+        | "let_through_i2t_source"
+        | "setting_min_a"
+        | "setting_max_a"
+        | "selectivity_pairs"
+        | "backup_pairs"
+        | "trip_unit"
+        | "ac3_current_a"
+            if sensor =>
+        {
+            false
+        }
         "sccr_ka"
         | "setting_min_a"
         | "setting_max_a"
@@ -2691,6 +2707,23 @@ mod start_input_tests {
 #[cfg(test)]
 mod plant_row_tests {
     use super::{DEVICE_INPUTS, input_applies};
+
+    #[test]
+    fn a_transmitter_or_sensor_has_no_breaker_rows() {
+        for letter in ["B", "BT"] {
+            for key in [
+                "trip_curve",
+                "breaking_capacity_ka",
+                "setting_min_a",
+                "ac3_current_a",
+            ] {
+                assert!(!input_applies(key, letter, false), "{letter} {key}");
+            }
+            assert!(input_applies("rated_current_a", letter, false));
+        }
+        assert!(input_applies("flc_a", "M", false));
+        assert!(input_applies("trip_curve", "Q", true));
+    }
 
     #[test]
     fn a_zone_can_be_typed_on_any_device_and_leakage_on_drives() {
