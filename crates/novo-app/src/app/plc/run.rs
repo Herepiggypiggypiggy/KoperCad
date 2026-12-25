@@ -161,6 +161,7 @@ pub(crate) struct PlcRun {
     bus: super::bus_ui::BusUi,
     /// The program check of the text in the editor.
     check: super::check_ui::CheckUi,
+    record: super::record_ui::RecordSel,
     /// The cross-reference of program and drawing.
     xref: super::xref_ui::XrefUi,
     /// The Training plant window (a plant in 3D run by a program).
@@ -204,6 +205,15 @@ fn io_map(project: &Project, index: &PlcIndex) -> (IoMap, Vec<String>) {
 }
 
 impl PlcRun {
+    /// The program variables the signal recorder draws with the circuit this frame: none unless the
+    /// CPU is running.
+    pub(in crate::app) fn recorded_values(&self) -> Vec<(String, novo_sim::recorder::ProgramValue)> {
+        match self.looped.as_ref().filter(|_| self.running) {
+            Some(l) => self.record.values(l.bench.runtime()),
+            None => Vec::new(),
+        }
+    }
+
     pub(in crate::app) fn is_running(&self) -> bool {
         self.running && self.looped.is_some()
     }
@@ -591,6 +601,14 @@ impl NovoApp {
                 super::hmi_ui::section(ui, &mut plc.hmi, ctrl);
                 super::bus_ui::section(ui, &mut plc.bus, ctrl);
                 super::check_ui::section(ui, &plc.text, &mut plc.check);
+                super::record_ui::section(
+                    ui,
+                    &mut plc.record,
+                    plc.looped
+                        .as_ref()
+                        .filter(|_| plc.running)
+                        .map(|l| l.bench.runtime()),
+                );
                 if let Some(t) = super::blocklib_ui::section(ui, &plc.text) {
                     plc.text = t;
                     plc.error = None;

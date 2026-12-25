@@ -16,6 +16,7 @@ mod bus_ui;
 pub(in crate::app) mod card;
 mod blocklib_ui;
 mod check_ui;
+mod record_ui;
 mod cpu;
 mod hmi_ui;
 mod link;

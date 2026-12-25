@@ -54,6 +54,14 @@ pub struct Watch {
     pub address: Option<Address>,
 }
 
+/// One variable's value for a recorder, see [`Runtime::readings`].
+#[derive(Debug, Clone, PartialEq)]
+pub struct Reading {
+    pub name: String,
+    pub value: Value,
+    pub addressed: bool,
+}
+
 /// A program with its state: variables, block instances, the I/O image and
 /// the clock.
 #[derive(Debug, Clone)]
@@ -328,6 +336,27 @@ impl Runtime {
             },
             Cell::Block(_) => false,
         }
+    }
+
+    /// Every number or switch variable the author declared, for a recorder: elementary values
+    /// only (no text, time or block instance), each with whether it sits at a direct address.
+    pub fn readings(&self) -> Vec<Reading> {
+        self.program
+            .vars
+            .iter()
+            .zip(&self.cells)
+            .filter(|(d, _)| !d.hidden)
+            .filter_map(|(d, cell)| match cell {
+                Cell::Val(_, v @ (Value::Bool(_) | Value::Int(_) | Value::Real(_))) => {
+                    Some(Reading {
+                        name: d.name.clone(),
+                        value: *v,
+                        addressed: d.address.is_some(),
+                    })
+                }
+                _ => None,
+            })
+            .collect()
     }
 
     /// Every variable the author declared, for a watch table: its name, its
