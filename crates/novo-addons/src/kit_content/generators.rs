@@ -1970,6 +1970,44 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         }],
     },
     GeneratorSpec {
+        id: "generate.plc_io_import",
+        makes: "A new PLC cabinet drawn from a machine's I/O list in Excel or CSV (the same headings the program's I/O list import reads)",
+        opens_project: true,
+        into_site: false,
+        params: &[
+            ParamSpec {
+                name: "file",
+                kind: ParamKind::Text {
+                    max_len: 400,
+                    default: "",
+                },
+            },
+            ParamSpec {
+                name: "family",
+                kind: ParamKind::Choice {
+                    values: &[
+                        "generic",
+                        "siemens-s7-1200",
+                        "siemens-s7-1500",
+                        "schneider-m241",
+                        "schneider-m262",
+                        "beckhoff-ethercat",
+                        "wago-750",
+                    ],
+                    default: "generic",
+                },
+            },
+            ParamSpec {
+                name: "spare_percent",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 100.0,
+                    default: 20.0,
+                },
+            },
+        ],
+    },
+    GeneratorSpec {
         id: "generate.mcc_lineup_documents",
         makes: "The documents of the open motor control centre lineup as one Excel workbook: feeder schedule, section schedule and nameplates (no new project)",
         opens_project: false,
