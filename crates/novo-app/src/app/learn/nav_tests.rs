@@ -363,3 +363,32 @@ fn every_quiz_can_be_chosen_again_after_a_wrong_answer() {
     }
     assert!(broken.is_empty(), "{broken:#?}");
 }
+
+/// A question answered wrong comes back on the review page, and a right answer there puts it
+/// further off.
+#[test]
+fn a_wrong_answer_comes_back_for_review() {
+    let mut lv = Lv::start("predict-the-starter");
+    while lv.d.app.card().is_some_and(|c| c.predict.is_none()) {
+        lv.d.app.learn_move(crate::app::learn::Move::Skip);
+        lv.frames(1);
+    }
+    let quiz = lv.d.app.card().unwrap().predict.unwrap();
+    let (answer, right) = (quiz.answer, quiz.options[quiz.answer].clone());
+    let wrong = usize::from(answer == 0);
+    lv.d.app.learn_predict(wrong).unwrap();
+    let missed = lv.d.app.learn.progress().missed.clone();
+    assert_eq!(missed.len(), 1);
+    assert!(missed[0].due.as_str() > crate::app::learn::today().as_str());
+    // The days pass.
+    let (lesson, step) = (missed[0].lesson.clone(), missed[0].step.clone());
+    let today = crate::app::learn::today();
+    lv.d.app.learn.miss_for_test(&lesson, &step, &today);
+    lv.d.app.learn.window = true;
+    lv.d.app.learn.review_open = true;
+    lv.frames(3);
+    click(&mut lv, &right.to_lowercase());
+    let after = lv.d.app.learn.progress().missed.clone();
+    assert_eq!(after[0].right, 1);
+    assert!(after[0].due.as_str() > today.as_str());
+}

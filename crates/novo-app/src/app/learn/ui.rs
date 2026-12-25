@@ -807,7 +807,7 @@ impl NovoApp {
     }
 
     /// Step text with its keys, control names and glossary words.
-    fn markup(&self, ui: &mut egui::Ui, text: &str) {
+    pub(in crate::app) fn markup(&self, ui: &mut egui::Ui, text: &str) {
         let spans = match parse_markup(text) {
             Ok(spans) => spans,
             Err(e) => {

@@ -14,6 +14,21 @@ use crate::runner::{Phase, Run};
 /// The progress file layout this build reads and writes.
 pub const FORMAT: u32 = 1;
 
+/// Days until a missed question comes back: after the lesson, then after each right answer.
+pub const REVIEW_DAYS: [u32; 3] = [2, 7, 21];
+
+/// A question answered wrong, waiting to be asked again.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Missed {
+    pub lesson: String,
+    pub step: String,
+    /// `YYYY-MM-DD` from which it is asked.
+    pub due: String,
+    /// Right answers in a row in the review.
+    #[serde(default)]
+    pub right: u8,
+}
+
 /// How far one lesson is.
 #[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(default)]
@@ -52,6 +67,9 @@ pub struct Progress {
     /// The completion record: programme id to the `YYYY-MM-DD` it was earned.
     #[serde(default)]
     pub programmes: BTreeMap<String, String>,
+    /// Questions answered wrong, waiting to be asked again.
+    #[serde(default)]
+    pub missed: Vec<Missed>,
     /// The lesson recorded last, which Continue goes back to.
     #[serde(default)]
     pub last: Option<String>,
@@ -64,6 +82,7 @@ impl Default for Progress {
             lessons: BTreeMap::new(),
             grades: BTreeMap::new(),
             programmes: BTreeMap::new(),
+            missed: Vec::new(),
             last: None,
         }
     }
@@ -195,7 +214,68 @@ impl Progress {
         self.lessons.clear();
         self.grades.clear();
         self.programmes.clear();
+        self.missed.clear();
         self.last = None;
+    }
+
+    /// A question was answered wrong in its lesson: it comes back from `due`, from the start of
+    /// the schedule.
+    pub fn miss(&mut self, lesson: &str, step: &str, due: &str) {
+        self.forget_missed(lesson, step);
+        self.missed.push(Missed {
+            lesson: lesson.to_owned(),
+            step: step.to_owned(),
+            due: due.to_owned(),
+            right: 0,
+        });
+    }
+
+    /// The question is no longer waiting (answered right at the first try in its lesson).
+    pub fn forget_missed(&mut self, lesson: &str, step: &str) {
+        self.missed.retain(|m| m.lesson != lesson || m.step != step);
+    }
+
+    /// The questions to ask on `today` (`YYYY-MM-DD`), the longest waiting first.
+    pub fn due(&self, today: &str) -> Vec<&Missed> {
+        let mut due: Vec<&Missed> = self
+            .missed
+            .iter()
+            .filter(|m| m.due.as_str() <= today)
+            .collect();
+        due.sort_by(|a, b| a.due.cmp(&b.due));
+        due
+    }
+
+    /// An answer in the review. A right one puts the question further off each time and drops
+    /// it after the last; a wrong one starts over tomorrow. `after` gives the date that many
+    /// days from today.
+    pub fn reviewed(
+        &mut self,
+        lesson: &str,
+        step: &str,
+        right: bool,
+        after: impl Fn(u32) -> String,
+    ) {
+        let Some(at) = self
+            .missed
+            .iter()
+            .position(|m| m.lesson == lesson && m.step == step)
+        else {
+            return;
+        };
+        let m = &mut self.missed[at];
+        if right {
+            m.right += 1;
+            match REVIEW_DAYS.get(m.right as usize) {
+                Some(days) => m.due = after(*days),
+                None => {
+                    self.missed.remove(at);
+                }
+            }
+        } else {
+            m.right = 0;
+            m.due = after(1);
+        }
     }
 }
 
@@ -338,5 +418,31 @@ text = "t"
         assert!(progress.of("a").is_none());
         progress.reset_all();
         assert!(progress.lessons.is_empty());
+    }
+}
+
+#[cfg(test)]
+mod review_tests {
+    use super::Progress;
+
+    #[test]
+    fn a_missed_question_comes_back_later_each_time_and_then_goes() {
+        let mut p = Progress::default();
+        p.miss("a", "q", "2026-01-03");
+        assert!(p.due("2026-01-02").is_empty());
+        assert_eq!(p.due("2026-01-03").len(), 1);
+        let after = |days: u32| format!("2026-02-{days:02}");
+        p.reviewed("a", "q", true, after);
+        assert_eq!(p.missed[0].due, "2026-02-07");
+        p.reviewed("a", "q", false, after);
+        assert_eq!(
+            (p.missed[0].due.as_str(), p.missed[0].right),
+            ("2026-02-01", 0)
+        );
+        p.reviewed("a", "q", true, after);
+        p.reviewed("a", "q", true, after);
+        assert_eq!(p.missed[0].due, "2026-02-21");
+        p.reviewed("a", "q", true, after);
+        assert!(p.missed.is_empty());
     }
 }

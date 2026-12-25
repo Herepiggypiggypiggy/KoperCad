@@ -31,7 +31,7 @@ pub use lint::{Finding, Registry, Report, Severity, lint};
 pub use markup::{Span, parse_markup};
 pub use pack::{Pack, PackReport};
 pub use programme::{Course, Programme, ProgrammeStanding};
-pub use progress::{Progress, Standing};
+pub use progress::{Missed, Progress, REVIEW_DAYS, Standing};
 pub use quality::{lesson_quality, quality};
 pub use runner::{Phase, Run};
 pub use ui::UiStrings;

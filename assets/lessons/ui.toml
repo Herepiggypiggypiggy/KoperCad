@@ -605,3 +605,19 @@ text_nl = "Klik op een regel om hem te markeren."
 [log_close]
 text = "Close"
 text_nl = "Sluiten"
+
+[review_due]
+text = "Review {n} questions you got wrong"
+text_nl = "Herhaal {n} vragen die je fout had"
+
+[review_title]
+text = "Review"
+text_nl = "Herhalen"
+
+[review_done]
+text = "Nothing to review. A question you get wrong comes back after a few days."
+text_nl = "Niets te herhalen. Een vraag die je fout hebt, komt na een paar dagen terug."
+
+[review_next]
+text = "Next question"
+text_nl = "Volgende vraag"
