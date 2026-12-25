@@ -298,6 +298,10 @@ pub fn export(project: &Project, id: &str) -> Exported {
                             Rotation::R180 => 180,
                             Rotation::R270 => 270,
                         },
+                        signal: match s.properties.get(novo_plc::card::SIGNAL) {
+                            Some(Value::Text(t)) => t.clone(),
+                            _ => String::new(),
+                        },
                     });
                 }
                 role => {
