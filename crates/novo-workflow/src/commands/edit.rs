@@ -259,6 +259,22 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
     ),
     verb(
         cmd(
+            "edit.parallel",
+            "Contact in parallel...",
+            "Edit",
+            &[
+                "seal-in contact",
+                "holding contact",
+                "latch contact",
+                "or contact",
+                "branch",
+            ],
+            Needs::Selection,
+        ),
+        &["contact in parallel", "seal in"],
+    ),
+    verb(
+        cmd(
             "edit.contact",
             "Another contact...",
             "Edit",

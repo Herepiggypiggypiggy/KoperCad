@@ -416,6 +416,7 @@ impl SchematicView {
                                 ("Copies in a row…", "edit.copies", 1),
                                 ("Swap symbol…", "edit.swap_symbol", 1),
                                 ("Take out, join wires", "edit.take_out", 1),
+                                ("Contact in parallel…", "edit.parallel", 1),
                                 ("Circuit to the left", "edit.circuit_left", 1),
                                 ("Circuit to the right", "edit.circuit_right", 1),
                             ] {

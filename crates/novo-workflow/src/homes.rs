@@ -219,6 +219,7 @@ pub const PANEL_BUTTONS: &[(&str, &[&str])] = &[
             "edit.take_out",
             "edit.select_like",
             "edit.contact",
+            "edit.parallel",
             "edit.circuit_left",
             "edit.circuit_right",
             "edit.location_frame",
