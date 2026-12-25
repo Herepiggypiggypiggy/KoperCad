@@ -54,13 +54,13 @@ id = "accepts"
 title = "Read the Accepts column"
 title_nl = "Lees de kolom Accepts"
 text = """
-Accepts shows the conductor range and, if the part states one, the torque. Hover a cell to see where a figure comes from: the maker, a person or an estimate. The feed-through terminals are Phoenix Contact UT 2,5 (3044076), from the maker's sheet: phoenixcontact.com/gb/products/3044076/pdf. Check the sheet of the part you fit.
+Accepts shows the wire range and torque a part states; hover a cell for who gave it. These are Phoenix Contact UT 2,5 (maker's sheet, article 3044076).
 """
 text_nl = """
-Accepts toont het bereik en, als het onderdeel dat opgeeft, het moment. Houd de muis boven een cel om te zien van wie een cijfer komt: de fabrikant, een persoon of een schatting. De doorgangsklemmen zijn Phoenix Contact UT 2,5 (3044076), uit het blad van de fabrikant: phoenixcontact.com/gb/products/3044076/pdf. Controleer het blad van jouw onderdeel.
+Accepts toont bereik en moment van het onderdeel; houd de muis erop voor de bron. Dit zijn Phoenix Contact UT 2,5 (blad van de fabrikant, artikel 3044076).
 """
-how = ["Find the row N in the drawer and read its Accepts cell. Then pick the answer."]
-how_nl = ["Zoek in de lade de regel N en lees de cel Accepts. Kies daarna het antwoord."]
+how = ["Read the Accepts cell of row N, then pick."]
+how_nl = ["Lees de cel Accepts van regel N en kies."]
 point = { ui = "drawer.terminals" }
 expect = { predicted = true }
 pause = true
@@ -69,8 +69,8 @@ solve = [ { choose = 0 } ]
 options = ["0.14 to 4 mm², 0.5 to 0.6 Nm", "1.5 to 6 mm², 1.2 to 1.5 Nm", "Any size, a terminal is only a symbol"]
 options_nl = ["0,14 tot 4 mm², 0,5 tot 0,6 Nm", "1,5 tot 6 mm², 1,2 tot 1,5 Nm", "Elke maat, een klem is maar een symbool"]
 answer = 0
-why = "The part states a conductor range of 0.14 to 4 mm² and a tightening torque of 0.5 to 0.6 Nm. With a ferrule, the maker's sheet allows less: up to 2.5 mm² for a flexible wire."
-why_nl = "Het onderdeel geeft een bereik van 0,14 tot 4 mm² en een aanhaalmoment van 0,5 tot 0,6 Nm. Met een adereindhuls staat het blad van de fabrikant minder toe: tot 2,5 mm² voor een soepele draad."
+why = "The part states 0.14 to 4 mm² and 0.5 to 0.6 Nm. A flexible wire with a ferrule may be 2.5 mm² at most."
+why_nl = "Het onderdeel geeft 0,14 tot 4 mm² en 0,5 tot 0,6 Nm. Een soepele draad met huls mag hoogstens 2,5 mm² zijn."
 
 [[step]]
 id = "source"
