@@ -197,6 +197,7 @@ mod window2;
 mod window_help;
 mod wire;
 mod wire_key;
+mod wire_terminals;
 mod wire_texts;
 mod workbench;
 mod workpack;

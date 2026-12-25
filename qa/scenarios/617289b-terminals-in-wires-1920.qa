@@ -1,0 +1,23 @@
+@title Terminals in wires: a row of terminals in the selected wires (1920x1080)
+@area Schematic
+@sizes 1920x1080
+open_starter_example
+wait 20
+click_sheet 40 184
+wait 6
+click_sheet 48 184 ctrl
+wait 6
+expect "2 wires"
+key ctrl+k
+wait 6
+text "terminals in wires"
+wait 8
+key Enter
+wait 15
+expect "a new one"
+shot 01-window
+click_text "The strip beside them, or a new one" Button
+wait 12
+expect "Terminals drawn"
+shot 02-drawn
+check_layout
