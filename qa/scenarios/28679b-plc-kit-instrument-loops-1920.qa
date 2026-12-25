@@ -22,3 +22,7 @@ click_text "Add a limit"
 wait 10
 expect "Trip"
 shot limit
+click_text "Alarm and trip list"
+wait 10
+expect "0 wrong"
+shot made

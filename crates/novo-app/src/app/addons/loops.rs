@@ -22,7 +22,16 @@ pub(in crate::app) struct Loops {
 enum Ask {
     Add,
     Remove,
+    /// Run a tool on the list: the generator and its name.
+    Make(&'static str, &'static str),
 }
+
+/// What can be made from the list with one press.
+const MAKE: [(&str, &str); 3] = [
+    ("generate.plc_setpoints", "Alarm and trip list"),
+    ("generate.plc_junction_boxes", "Junction box schedule"),
+    ("generate.plc_loop_checks", "Loop check sheets"),
+];
 
 fn mark(ui: &egui::Ui, level: Level) -> (&'static str, egui::Color32) {
     match level {
@@ -58,27 +67,36 @@ fn form(ui: &mut egui::Ui, e: &mut IndexEntry) {
         ui.end_row();
         number(ui, "Range from", &mut e.low, &unit);
         number(ui, "Range to", &mut e.high, &unit);
-        ui.label("Signal");
-        ui.horizontal_wrapped(|ui| {
-            for s in IndexSignal::ALL {
-                ui.selectable_value(&mut e.signal, s, s.words());
-            }
-        });
-        ui.end_row();
-        ui.label("Wires");
-        ui.horizontal(|ui| {
-            for n in [2, 3, 4] {
-                ui.selectable_value(&mut e.wires, n, n.to_string());
-            }
-        });
-        ui.end_row();
-        number(ui, "Cable length", &mut e.length_m, "m");
-        number(ui, "Cross section", &mut e.mm2, "mm2");
-        number(ui, "Accuracy", &mut e.accuracy_pct, "%");
-        ui.label("Junction box");
-        ui.text_edit_singleline(&mut e.junction);
-        ui.end_row();
     });
+    limits(ui, e);
+    egui::Grid::new("loop_wiring")
+        .num_columns(2)
+        .show(ui, |ui| {
+            ui.label("Signal");
+            ui.horizontal_wrapped(|ui| {
+                for s in IndexSignal::ALL {
+                    ui.selectable_value(&mut e.signal, s, s.words());
+                }
+            });
+            ui.end_row();
+            ui.label("Wires");
+            ui.horizontal(|ui| {
+                for n in [2, 3, 4] {
+                    ui.selectable_value(&mut e.wires, n, n.to_string());
+                }
+            });
+            ui.end_row();
+            number(ui, "Cable length", &mut e.length_m, "m");
+            number(ui, "Cross section", &mut e.mm2, "mm2");
+            number(ui, "Accuracy", &mut e.accuracy_pct, "%");
+            ui.label("Junction box");
+            ui.text_edit_singleline(&mut e.junction);
+            ui.end_row();
+        });
+}
+
+fn limits(ui: &mut egui::Ui, e: &mut IndexEntry) {
+    let unit = e.unit.clone();
     ui.strong("Alarms and trips");
     let mut drop = None;
     for (i, s) in e.setpoints.iter_mut().enumerate() {
@@ -150,6 +168,16 @@ fn body(ui: &mut egui::Ui, state: &mut Loops, index: &InstrumentIndex) -> Option
             ask = Some(Ask::Remove);
         }
     });
+    if !index.entries.is_empty() {
+        ui.horizontal_wrapped(|ui| {
+            ui.label("Make:");
+            for (id, name) in MAKE {
+                if ui.button(name).clicked() {
+                    ask = Some(Ask::Make(id, name));
+                }
+            }
+        });
+    }
     if !state.note.is_empty() {
         ui.colored_label(ui.visuals().warn_fg_color, &state.note);
     }
@@ -288,6 +316,10 @@ impl NovoApp {
                     state.draft = None;
                     self.keep_instrument_index("Remove loop", &index);
                 }
+            }
+            Some(Ask::Make(id, name)) => {
+                self.keep_loop_draft(&mut state);
+                self.run_generator(id, &Default::default(), name);
             }
             None => {
                 let busy = ctx.egui_wants_keyboard_input() || ctx.input(|i| i.pointer.any_down());

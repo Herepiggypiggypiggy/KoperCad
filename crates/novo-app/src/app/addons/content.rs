@@ -1203,6 +1203,10 @@ Create the board with the board wizard of the Building kit.",
             .and_then(AnalogCard::from_word)
             .unwrap_or(AnalogCard::Generic);
         let made = setpoints_of(&get("setpoints"))
+            .map(|s| match s.is_empty() {
+                true => self.instrument_index().setpoints(),
+                false => s,
+            })
             .and_then(|s| check_sheets(&ranges, &s, card).map_err(|e| e.to_string()));
         let sheets = match made {
             Ok(s) => s,

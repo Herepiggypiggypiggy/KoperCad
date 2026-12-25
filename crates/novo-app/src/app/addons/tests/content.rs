@@ -1357,4 +1357,9 @@ fn empty_setpoint_and_junction_tables_take_the_loop_list() {
     d.frame();
     let report = d.app.wb.addons.sizing_report.take().unwrap_or_default();
     assert!(report.contains("1 devices"), "{report}");
+    d.app
+        .run_generator("generate.plc_loop_checks", &none, "Checks");
+    d.frame();
+    let report = d.app.wb.addons.sizing_report.take().unwrap_or_default();
+    assert!(report.contains("PT101"), "{report}");
 }
