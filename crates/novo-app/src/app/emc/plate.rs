@@ -205,6 +205,18 @@ pub(in crate::app) struct Device {
 /// Screen area, square points, that one hot spot badge needs around it.
 const ROOM_PER_BADGE: f32 = 8000.0;
 
+/// A small plate has room for fewer badges than the cap; zooming in brings the rest. The list is
+/// worst first, and the picked one is kept even when it is not among the worst.
+fn thin_to_plate<T>(spots: &mut Vec<T>, plate_area: f32, picked: impl Fn(&T) -> bool) {
+    let room = ((plate_area / ROOM_PER_BADGE) as usize).max(12);
+    if let Some(on) = spots.iter().position(&picked)
+        && on >= room
+    {
+        spots.swap(room - 1, on);
+    }
+    spots.truncate(room);
+}
+
 /// Paints the picture over the plate. `rect` is the canvas widget's screen
 /// rectangle. Returns the hot spot whose badge was clicked.
 pub(in crate::app) fn draw(
@@ -422,14 +434,7 @@ pub(in crate::app) fn draw(
         );
         // The worst are placed first, so they stay nearest their points.
         spots.sort_by(|a, b| b.risk.total_cmp(&a.risk).then(a.id.cmp(&b.id)));
-        // A small plate has room for fewer badges than the cap; zooming in brings the rest.
-        let room = ((plate_rect.area() / ROOM_PER_BADGE) as usize).max(12);
-        if let Some(on) = spots.iter().position(|h| selected == Some(h.id))
-            && on >= room
-        {
-            spots.swap(room - 1, on);
-        }
-        spots.truncate(room);
+        thin_to_plate(&mut spots, plate_rect.area(), |h| selected == Some(h.id));
         crate::app::emc::view::badge_note(ui, rect, spots.len(), total);
         let badges: Vec<_> = spots
             .iter()
@@ -507,10 +512,24 @@ pub(in crate::app) fn draw(
 
 #[cfg(test)]
 mod tests {
-    use super::{BAND_ALPHA, Bands, place_badges};
+    use super::{BAND_ALPHA, Bands, ROOM_PER_BADGE, place_badges, thin_to_plate};
     use crate::actions::Action;
     use crate::app::gate1_tests::Drive;
     use eframe::egui::{Rect, pos2, vec2};
+
+    #[test]
+    fn a_small_plate_keeps_the_worst_badges_and_the_picked_one() {
+        let mut spots: Vec<u32> = (0..60).collect();
+        thin_to_plate(&mut spots, 25.0 * ROOM_PER_BADGE, |_| false);
+        assert_eq!(spots, (0..25).collect::<Vec<_>>());
+        let mut spots: Vec<u32> = (0..60).collect();
+        thin_to_plate(&mut spots, ROOM_PER_BADGE, |&h| h == 40);
+        assert_eq!(spots.len(), 12, "never fewer than twelve");
+        assert_eq!(spots[11], 40);
+        let mut spots: Vec<u32> = (0..5).collect();
+        thin_to_plate(&mut spots, ROOM_PER_BADGE, |&h| h == 4);
+        assert_eq!(spots, (0..5).collect::<Vec<_>>());
+    }
 
     #[test]
     fn a_badge_never_lands_on_a_device_name() {

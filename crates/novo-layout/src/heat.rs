@@ -773,6 +773,33 @@ mod tests {
         }
     }
 
+    /// The search tries its moves on several threads; the plan it picks must not depend on that.
+    #[test]
+    fn the_chosen_plan_is_pinned() {
+        let specs: Vec<Spec> = (1..=8)
+            .map(|i| {
+                let hot = i <= 3;
+                spec(i, "K", 45.0, 90.0, if hot { 20.0 } else { 0.5 }, Some(60.0))
+            })
+            .collect();
+        let rules = RuleSet::standard();
+        let chosen = || {
+            let (plan, _) = crate::rules::place_all_around(&plate(), &specs, &rules, 1, 0.0, &[]);
+            let mut at: Vec<(u64, i64, i64)> = plan
+                .placements
+                .iter()
+                .map(|p| (p.id, p.x.round() as i64, p.y.round() as i64))
+                .collect();
+            at.sort_unstable();
+            at
+        };
+        let first = chosen();
+        let x = [20, 75, 250, 905, 960, 1015, 1070, 1125];
+        let pinned: Vec<(u64, i64, i64)> = (1..=8).zip(x).map(|(id, x)| (id, x, 10)).collect();
+        assert_eq!(first, pinned);
+        assert_eq!(chosen(), first);
+    }
+
     /// The plan's devices as placements, for the rule check.
     fn placements(plan: &Plan, specs: &[Spec]) -> Vec<crate::Placement> {
         plan.placements
