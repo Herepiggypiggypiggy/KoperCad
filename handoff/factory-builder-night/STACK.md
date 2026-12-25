@@ -12,6 +12,15 @@ The site view by power, control and network is #3797; the 3D walk (`claude/site-
 Then, in order: #3818 3D walk, #3830 I/O and bus, #3837 cause and effect, #3845 test sheets,
 #3858 what-if faults, #3862 dossier, `claude/site-variants`.
 
+## State at 2026-12-25 05:20Z (paused: no session slots)
+#3555 is merged. #3592 is READY at 16e32cfc, base main, evidence qa/pr3592-16e32cfc, waits for a full run: leave that head alone.
+The rest are drafts, each stacked on the one before, up to date with main as of 9237d7e4:
+#3599 single line, #3605 throughput, #3625 energy, #3741 cost, #3789 industry templates, #3797 site views,
+#3818 3D walk, #3830 I/O and bus, #3837 cause and effect, #3845 test sheets, #3858 what-if, #3862 dossier,
+#3875 variants, #3890 layout drawing, #3909 wire the gaps, #3937 user guide, then `claude/site-import` (machine list).
+After #3592 merges: merge main into claude/site-sld (merge-base = 16e32cfc if squashed), then up the stack.
+Each needs its evidence folder (scripts/qa-evidence-build.sh <PR>) before it is marked ready.
+
 ## To do after #3855 (another thread's cost estimate) merges
 Agreed one source for part prices: the part catalog, computed by `novo_reports::CostEstimate::of(project, price)`.
 The site cost's machine lines should take that total for a machine that has a generated project with parts
