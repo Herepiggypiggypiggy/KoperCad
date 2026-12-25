@@ -3108,7 +3108,7 @@ fn pin_spot(project: &Project, pin: PinRef) -> Option<(PageId, (f64, f64))> {
 #[cfg(test)]
 mod capstone_tests;
 pub(in crate::app) mod files;
-mod focus;
+pub(super) mod focus;
 
 #[cfg(test)]
 mod clean_start_tests;
