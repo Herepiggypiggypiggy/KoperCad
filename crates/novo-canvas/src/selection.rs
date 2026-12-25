@@ -15,6 +15,7 @@ pub enum SelectOp {
 /// Shift and Ctrl for a click in this frame: what is held now, or what the
 /// primary button said when it went down or up. A quick Shift+click can reach a
 /// slow frame together with Shift going up again, and must still add.
+#[cfg(feature = "egui")]
 pub fn click_modifiers(input: &egui::InputState) -> egui::Modifiers {
     let mut held = input.modifiers;
     for event in &input.events {
