@@ -4,7 +4,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 
 | Home | Count |
 | --- | --- |
-| menu | 189 |
+| menu | 190 |
 | rail | 90 |
 | centre | 112 |
 | drawer toolbar | 19 |
@@ -15,6 +15,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | --- | --- | --- | --- |
 | `check.assembly` | Assembly (IEC 61439) | File › Project settings |  |
 | `check.calculations` | Calculations | Check |  |
+| `check.drawing` | Drawing check | Check |  |
 | `check.electrical_inputs` | Electrical inputs | Check |  |
 | `check.emc` | EMC check | Check |  |
 | `check.next_problem` | Next problem | Check | F8 |

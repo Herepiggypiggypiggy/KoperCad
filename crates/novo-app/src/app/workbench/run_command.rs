@@ -563,6 +563,7 @@ impl NovoApp {
             "notes.add" => self.begin_note(),
             "notes.next" => self.next_note(),
             "check.problems" => self.show_issues(false),
+            "check.drawing" => self.toggle_drawing_check(),
             "check.calculations" => self.toggle_calculations(),
             "help.design_review" => self.toggle_design_review(),
             "check.electrical_inputs" => self.toggle_electrical(),
