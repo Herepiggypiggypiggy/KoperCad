@@ -74,6 +74,11 @@ pub(super) const ENTRIES: &[Aliases] = &[
         &["overneemcontact", "houdcontact", "zelfhoudcontact"],
     ),
     nl(
+        "edit.flip_contact",
+        &["maak of verbreek"],
+        &["maakcontact", "verbreekcontact", "contact omkeren"],
+    ),
+    nl(
         "edit.contact",
         &["ander contact"],
         &["vrij contact", "contacten wisselen", "contactnummers"],

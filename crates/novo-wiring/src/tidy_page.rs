@@ -168,7 +168,11 @@ pub(crate) fn out_of_line(project: &Project, wire: &Wire) -> Option<(bool, f64)>
 }
 
 /// The circuits of a page with the box each is drawn in, from left to right.
-pub(crate) fn circuits(project: &Project, catalog: &Catalog, page: PageId) -> Vec<(Vec<AnyId>, Box2)> {
+pub(crate) fn circuits(
+    project: &Project,
+    catalog: &Catalog,
+    page: PageId,
+) -> Vec<(Vec<AnyId>, Box2)> {
     let contents = project.page_contents(page);
     let mut left: BTreeSet<AnyId> = contents
         .symbols

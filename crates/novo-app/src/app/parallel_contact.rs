@@ -197,7 +197,13 @@ mod tests {
         d.frame();
         let project = d.app.backend.document().unwrap().project();
         assert_eq!(project.symbols().count(), 3);
-        assert_eq!(project.symbols().filter(|s| s.device() == Some(coil)).count(), 2);
+        assert_eq!(
+            project
+                .symbols()
+                .filter(|s| s.device() == Some(coil))
+                .count(),
+            2
+        );
         assert_eq!(project.wires().count(), 2);
     }
 }

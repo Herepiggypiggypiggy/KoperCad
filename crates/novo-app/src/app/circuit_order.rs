@@ -39,7 +39,9 @@ impl NovoApp {
                 let side = if right { "right" } else { "left" };
                 self.message(
                     Level::Info,
-                    format!("Circuit moved one place to the {side}; device numbers stay as they are"),
+                    format!(
+                        "Circuit moved one place to the {side}; device numbers stay as they are"
+                    ),
                 );
             }
             Err(e) => self.message(Level::Info, e.to_string()),
