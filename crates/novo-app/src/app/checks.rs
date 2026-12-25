@@ -1170,7 +1170,7 @@ mod jump_order_tests {
         let problem = |severity, drawn: bool| {
             let mut p = Problem::new(ProblemKind::MissingPart, Vec::new(), String::new());
             p.severity = severity;
-            p.page = drawn.then(|| novo_core::PageId(1));
+            p.page = drawn.then_some(novo_core::PageId(1));
             p
         };
         let problems = [
