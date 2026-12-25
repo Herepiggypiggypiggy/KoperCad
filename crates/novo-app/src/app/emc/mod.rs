@@ -291,9 +291,25 @@ pub(in crate::app) fn preview_card(
     let card = egui::Frame::group(ui.style()).show(ui, |ui| {
         ui.horizontal_wrapped(|ui| {
             ui.label(egui::RichText::new("Preview on a copy of the project").strong());
-            if preview.is_ok() {
+            if let Ok(v) = preview {
+                // A fix that adds findings is still the person's call, but it says so on the
+                // button (walk PC2-21: 63 findings before, 67 after, plain Apply).
+                let worse = v.findings_after > v.findings_before;
+                if worse {
+                    ui.colored_label(
+                        p.warning,
+                        format!(
+                            "This fix makes it worse: {} findings before, {} after.",
+                            v.findings_before, v.findings_after
+                        ),
+                    );
+                }
                 let button = ui
-                    .button("Apply (one undo step)")
+                    .button(if worse {
+                        "Apply anyway (one undo step)"
+                    } else {
+                        "Apply (one undo step)"
+                    })
                     .on_hover_text("Do this on the project; Edit > Undo takes it back");
                 *apply_at = Some(button.rect);
                 if button.clicked() {
@@ -345,7 +361,14 @@ pub(in crate::app) fn preview_card(
                     ui.weak("No finding is cleared or added by this fix.");
                 }
                 for (_, name, before, after) in &v.scores {
-                    ui.weak(format!("Risk of {name}: {before} of 100 to {after} of 100"));
+                    let what = if name.chars().all(|c| c.is_ascii_digit()) {
+                        format!("wire {name}")
+                    } else {
+                        name.clone()
+                    };
+                    ui.weak(format!(
+                        "Risk score of {what}: {before} to {after} out of 100 (higher is worse)"
+                    ));
                 }
                 // What this fix did and did not check is part of its result,
                 // not background: it stays on the screen. The general
@@ -561,8 +584,10 @@ impl NovoApp {
                                 for fix in &f.fixes {
                                     if fix.applicable() {
                                         let open = shown.as_ref().is_some_and(|(_, f, _)| f == fix);
+                                        // A framed button: as plain text it did not look
+                                        // clickable (walk PC2-22).
                                         let row = ui
-                                            .selectable_label(open, format!("Preview: {}", fix.hint()))
+                                            .add(egui::Button::new(format!("Preview: {}", fix.hint())).selected(open).wrap())
                                             .on_hover_text("See what it clears before anything changes");
                                         // The lesson points at a repair the plate can show.
                                         if first_preview.is_none() && drawn_on_plate(fix) {
