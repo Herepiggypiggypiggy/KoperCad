@@ -135,6 +135,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `emc.check.apply`: {ui:emc.check.apply} shows **Apply**
 - `emc.check.preview`: {ui:emc.check.preview} shows **Preview**
 - `emc.check.show_plate`: {ui:emc.check.show_plate} shows **On the plate**
+- `emc.check.switch`: {ui:emc.check.switch} shows **EMC rules switch**
 - `emc.hotspot.worst`: {ui:emc.hotspot.worst} shows **Worst hot spot**
 - `emc.nets.apply`: {ui:emc.nets.apply} shows **Apply**
 - `emc.nets.close`: {ui:emc.nets.close} shows **Close**
