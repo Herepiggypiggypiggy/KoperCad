@@ -254,6 +254,42 @@ pub mod pictures {
         ));
     }
 
+    fn elbow(painter: &Painter, r: Rect, p: &Palette, points: &[(f32, f32)]) {
+        let at_each: Vec<Pos2> = points.iter().map(|&(x, y)| at(r, x, y)).collect();
+        if let (Some(&from), Some(&to)) = (at_each.first(), at_each.last()) {
+            pin(painter, from, p);
+            pin(painter, to, p);
+        }
+        painter.add(egui::Shape::line(at_each, Stroke::new(2.0, p.accent)));
+    }
+
+    /// A wire that turns at right angles.
+    pub fn wire_corners(painter: &Painter, r: Rect, p: &Palette) {
+        elbow(
+            painter,
+            r,
+            p,
+            &[(0.12, 0.2), (0.55, 0.2), (0.55, 0.8), (0.88, 0.8)],
+        );
+    }
+
+    /// A wire that runs at any angle.
+    pub fn wire_lines(painter: &Painter, r: Rect, p: &Palette) {
+        elbow(painter, r, p, &[(0.12, 0.2), (0.5, 0.45), (0.88, 0.8)]);
+    }
+
+    /// Two pins that touch, and the wire that joins them by itself.
+    pub fn auto_connect(painter: &Painter, r: Rect, p: &Palette) {
+        let size = vec2(26.0, 18.0);
+        device(painter, at(r, 0.5, 0.2), size, p.text_secondary);
+        device(painter, at(r, 0.5, 0.8), size, p.text_secondary);
+        let from = at(r, 0.5, 0.2) + vec2(0.0, size.y / 2.0);
+        let to = at(r, 0.5, 0.8) - vec2(0.0, size.y / 2.0);
+        painter.line_segment([from, to], Stroke::new(2.0, p.accent));
+        pin(painter, from, p);
+        pin(painter, to, p);
+    }
+
     /// A box dragged over devices; the ones inside are marked.
     pub fn box_select(painter: &Painter, r: Rect, p: &Palette) {
         let size = vec2(20.0, 16.0);
@@ -348,6 +384,9 @@ mod tests {
                 pictures::place,
                 pictures::cable,
                 pictures::box_select,
+                pictures::wire_corners,
+                pictures::wire_lines,
+                pictures::auto_connect,
             ] {
                 let tip = Tooltip::new("Connect")
                     .key(Some("W"))
