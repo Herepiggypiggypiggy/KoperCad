@@ -37,6 +37,10 @@ shot list-page
 check_layout
 key PageDown
 wait 6
+shot loop-supply
+check_layout
+key PageDown
+wait 6
 shot data-sheet-lt101
 check_layout
 key PageDown
