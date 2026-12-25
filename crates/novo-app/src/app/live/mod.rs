@@ -2339,8 +2339,15 @@ impl NovoApp {
         else {
             return;
         };
-        if let Err(e) = std::fs::write(&path, self.wb.live.order.timeline()) {
-            self.refuse(Level::Error, format!("Could not save the timeline: {e}"));
+        match std::fs::write(&path, self.wb.live.order.timeline()) {
+            Ok(()) => self.job_ok("live.timeline"),
+            Err(e) => self.job_flag(
+                "live.timeline",
+                true,
+                "Could not save the timeline",
+                e.to_string(),
+                None,
+            ),
         }
     }
 
