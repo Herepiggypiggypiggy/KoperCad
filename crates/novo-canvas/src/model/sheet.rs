@@ -1,6 +1,6 @@
 //! Page frame, title block, revision table and the imported underlay.
 
-use novo_symbols::title_block::{TITLE_BLOCK_KEY, TitleBlock, fill};
+use novo_symbols::title_block::{LOGO_FIELD, LOGO_KEY, TITLE_BLOCK_KEY, TitleBlock, fill};
 
 use super::*;
 
@@ -541,7 +541,11 @@ impl PageScene {
                     },
                 })
             };
-            self.template_block(block, corner, &count, fields, item);
+            let logo = match info.get(LOGO_KEY) {
+                Some(novo_core::Value::Text(data)) => Some(data.as_str()),
+                _ => None,
+            };
+            self.template_block(block, corner, &count, fields, logo, item);
             return;
         }
         item.primitives
@@ -597,6 +601,7 @@ impl PageScene {
         corner: Vec2,
         count: &str,
         fields: impl Fn(&str) -> Option<String>,
+        logo: Option<&str>,
         item: &mut Item,
     ) {
         const CAPTION: f32 = 1.8;
@@ -640,6 +645,21 @@ impl PageScene {
                     left += label.size().x + INSET;
                 }
                 item.labels.push(label);
+            }
+            if cell.cell.text.trim() == LOGO_FIELD {
+                let top = if stacked && !cell.cell.caption.is_empty() {
+                    CAPTION + 0.8
+                } else {
+                    0.0
+                };
+                let room = crate::Aabb::new(
+                    Vec2::new(left, at.y + top + 0.8),
+                    at + area - Vec2::new(INSET, 0.8),
+                );
+                if item.photo.is_none() && !room.is_empty() {
+                    item.photo = logo.and_then(|data| crate::Photo::fitted(room, data));
+                }
+                continue;
             }
             let text = if cell.cell.text == "{page} of {pages}" {
                 count.to_owned()
@@ -798,6 +818,56 @@ mod template_tests {
                 }
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod logo_tests {
+    use super::*;
+    use novo_core::{Document, Value};
+
+    #[test]
+    fn the_logo_stands_in_its_cell_and_an_empty_cell_shows_nothing() {
+        let mut file = std::io::Cursor::new(Vec::new());
+        image::RgbImage::new(30, 10)
+            .write_to(&mut file, image::ImageFormat::Png)
+            .unwrap();
+        let mut block = TitleBlock::builtin()[0].clone();
+        block.add_logo();
+        let once = block.clone();
+        block.add_logo();
+        assert_eq!(block, once);
+        assert!(block.problem().is_none() && block.has_logo());
+        let mut doc = Document::new(Project::new("Line 3"));
+        let (page, _) = doc
+            .transact("draw", |tx| {
+                let page = tx.add_page("7")?;
+                tx.set_info(|i| {
+                    let text = Value::Text(block.to_text());
+                    i.properties.insert(TITLE_BLOCK_KEY.into(), text);
+                })?;
+                Ok(page)
+            })
+            .unwrap();
+        let frame = |doc: &Document| {
+            let scene = PageScene::new(doc.project(), page, &PlaceholderArt);
+            scene.scene().get(item_id(page)).unwrap().clone()
+        };
+        let empty = frame(&doc);
+        assert!(empty.photo.is_none());
+        assert!(!empty.labels.iter().any(|l| l.text.contains("logo")));
+        doc.transact("logo", |tx| {
+            tx.set_info(|i| {
+                let logo = crate::photo::to_base64(file.get_ref());
+                i.properties.insert(LOGO_KEY.into(), Value::Text(logo));
+            })
+        })
+        .unwrap();
+        let with = frame(&doc);
+        let area = with.photo.unwrap().area;
+        let size = area.size();
+        assert!((size.x / size.y - 3.0).abs() < 1e-3, "{size:?}");
+        assert!(with.labels.iter().all(|l| !l.intersects(&area)));
     }
 }
 
