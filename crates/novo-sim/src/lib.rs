@@ -31,6 +31,7 @@ mod loads;
 pub mod machine;
 pub mod measure;
 pub mod network;
+pub mod order;
 mod outlet;
 pub mod pins;
 mod plc;

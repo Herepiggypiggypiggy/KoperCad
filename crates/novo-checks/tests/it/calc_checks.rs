@@ -394,3 +394,32 @@ fn disconnection_time_follows_the_device_band_not_only_the_instant_trip() {
         found[0].message
     );
 }
+
+#[test]
+fn a_single_phase_circuit_on_a_400_v_net_has_two_loaded_conductors() {
+    let (mut doc, ms) = starter();
+    let wire = doc
+        .project()
+        .wires_at(Endpoint::pin(ms.f3_sym, 1))
+        .next()
+        .expect("wire on the control breaker's load side");
+    doc.transact("Numbers", |tx| {
+        tx.update::<Potential>(ms.l, |p| p.voltage = Some(400.0))?;
+        tx.update::<Wire>(wire, |w| w.cross_section_mm2 = Some(1.5))?;
+        tx.set_property(wire, "install_method", Some("C".into()))?;
+        tx.set_property(ms.f3, "rated_current_a", Some(18.0.into()))
+    })
+    .unwrap();
+    // 1.5 mm² PVC, method C: 19.5 A with two loaded conductors, 17.5 A with
+    // three. One line conductor and its neutral are two.
+    assert!(of_kind(&doc, ProblemKind::CableRating).is_empty());
+    doc.transact("Bigger", |tx| {
+        tx.set_property(ms.f3, "rated_current_a", Some(20.0.into()))
+    })
+    .unwrap();
+    let found = of_kind(&doc, ProblemKind::CableRating);
+    assert!(
+        found.iter().any(|p| p.message.contains("19.5 A")),
+        "{found:#?}"
+    );
+}
