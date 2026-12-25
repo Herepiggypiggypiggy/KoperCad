@@ -5,6 +5,7 @@ use eframe::egui;
 use novo_site::model::InstanceId;
 use novo_site::report::energy::{self, Energy, IDLE_SHARE, RUN_PERCENT};
 use novo_site::report::throughput::{Throughput, Unit, throughput};
+use novo_theme::kit;
 
 use super::SiteBuilder;
 
@@ -32,19 +33,27 @@ pub(super) fn show(ui: &mut egui::Ui, win: &mut SiteBuilder) -> Option<(String, 
     ui.horizontal(|ui| {
         ui.label("Working day");
         ui.add(
-            egui::DragValue::new(&mut eco.hours_per_day)
+            kit::NumberField::new(&mut eco.hours_per_day)
                 .range(1.0..=24.0)
-                .speed(0.25)
-                .suffix(" h"),
+                .step(0.25)
+                .unit("h")
+                .width(72.0),
         );
         ui.label("Days a year");
-        ui.add(egui::DragValue::new(&mut eco.days_per_year).range(1.0..=366.0));
+        ui.add(
+            kit::NumberField::new(&mut eco.days_per_year)
+                .range(1.0..=366.0)
+                .step(1.0)
+                .decimals(0)
+                .width(56.0),
+        );
         ui.label(format!("Price per kWh ({})", eco.currency));
         ui.add(
-            egui::DragValue::new(&mut eco.price_per_kwh)
+            kit::NumberField::new(&mut eco.price_per_kwh)
                 .range(0.0..=10.0)
-                .speed(0.005)
-                .fixed_decimals(3),
+                .step(0.005)
+                .decimals(3)
+                .width(72.0),
         );
     });
     let changed_eco = eco != win.site.economics;
@@ -91,7 +100,14 @@ pub(super) fn show(ui: &mut egui::Ui, win: &mut SiteBuilder) -> Option<(String, 
             } else {
                 let mut v = r.full_share * 100.0;
                 if ui
-                    .add(egui::DragValue::new(&mut v).range(0.0..=100.0).suffix(" %"))
+                    .add(
+                        kit::NumberField::new(&mut v)
+                            .range(0.0..=100.0)
+                            .step(1.0)
+                            .decimals(0)
+                            .unit("%")
+                            .width(64.0),
+                    )
                     .changed()
                 {
                     changed.push((r.instance, v));
