@@ -10,6 +10,8 @@ click_text Site
 wait 5
 click_text "Factory builder"
 wait 30
+click_text "Design"
+wait 10
 click_text "Generic pump"
 wait 5
 click 400 330

@@ -15,6 +15,7 @@ mod example;
 mod logic;
 mod machine;
 mod report;
+mod start;
 mod template;
 mod view;
 mod walkthrough;
@@ -66,6 +67,9 @@ pub(in crate::app) struct SiteBuilder {
     pub ratings: novo_site::report::Ratings,
     /// The open tab of the site report window.
     pub report: Option<report::Tab>,
+    /// The step of the suite's step bar: Start, Design, Check or Deliver.
+    pub step: usize,
+    pub start: start::StartStep,
 }
 
 impl SiteBuilder {
@@ -76,7 +80,11 @@ impl SiteBuilder {
     ) -> Self {
         let (palette, palette_problems) = logic::palette(set);
         let findings = logic::findings(&site, &plan);
+        // An empty site opens on the gallery; anything drawn opens on the plan.
+        let step = usize::from(!(site.instances.is_empty() && site.areas.is_empty()));
         Self {
+            step,
+            start: start::StartStep::default(),
             site,
             plan,
             palette,
@@ -177,7 +185,7 @@ impl NovoApp {
             .show(ctx, |ui| {
                 super::window_help::add(
                     ui.ctx(),
-                    "Pick a machine on the left and click the plan to place it. Click one port and then another to link them; the link is refused with the reason when they do not fit. Generate writes the site into the project and makes one page per machine.",
+                    "Start with a preset or an empty site, then design, check and deliver; the steps at the top can be opened in any order. In Design, pick a machine on the left and click the plan to place it. Click one port and then another to link them; the link is refused with the reason when they do not fit. Generate writes the site into the project and makes one page per machine.",
                 );
                 view::body(ui, &mut win, &mut acts);
             });
