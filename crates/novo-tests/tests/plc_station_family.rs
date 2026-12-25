@@ -241,3 +241,32 @@ fn a_family_without_an_interface_module_has_a_cabinet_but_no_remote_nodes() {
     }
     set_addon_parts(Vec::new());
 }
+
+/// One 24 V branch per output card: the pages carry a breaker and a potential per card, and
+/// each card is fed from its own.
+#[test]
+fn every_output_card_gets_its_own_protected_branch() {
+    let mut st = PlcStation {
+        groups: vec![group("Lamp", SignalKind::DqLamp, 20, "")],
+        dq_per_card: 8,
+        output_groups: true,
+        ..PlcStation::default()
+    };
+    let plan = st.plan().unwrap();
+    let pots: Vec<&str> = plan.branches.iter().map(|b| b.0.as_str()).collect();
+    assert_eq!(
+        pots,
+        ["+24V.PLC", "+24V.IN", "+24V.OUT1", "+24V.OUT2", "+24V.OUT3"]
+    );
+    let spec = st.build_spec().unwrap();
+    let mut doc = Document::new(Project::new("supply"));
+    novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+    let breakers = doc
+        .project()
+        .devices()
+        .filter(|d| d.description.starts_with("24 V branch: outputs of card"))
+        .count();
+    assert_eq!(breakers, 3);
+    st.output_groups = false;
+    assert_eq!(st.plan().unwrap().branches.len(), 3);
+}

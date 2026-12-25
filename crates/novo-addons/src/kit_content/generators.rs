@@ -1698,6 +1698,13 @@ pub const GENERATORS: &[GeneratorSpec] = &[
                 },
             },
             ParamSpec {
+                name: "output_supply",
+                kind: ParamKind::Choice {
+                    values: &["one", "per_card"],
+                    default: "one",
+                },
+            },
+            ParamSpec {
                 name: "spare_percent",
                 kind: ParamKind::Number {
                     min: 0.0,
@@ -2039,6 +2046,13 @@ pub const GENERATORS: &[GeneratorSpec] = &[
                         "mitsubishi-iq-r",
                     ],
                     default: "generic",
+                },
+            },
+            ParamSpec {
+                name: "output_supply",
+                kind: ParamKind::Choice {
+                    values: &["one", "per_card"],
+                    default: "one",
                 },
             },
             ParamSpec {
