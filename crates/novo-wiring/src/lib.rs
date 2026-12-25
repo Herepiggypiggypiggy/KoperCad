@@ -40,6 +40,7 @@ pub mod repeat;
 pub mod row;
 pub mod select_like;
 pub mod sources;
+pub mod take_out;
 pub mod taps;
 pub mod tidy_page;
 
