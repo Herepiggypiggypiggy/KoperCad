@@ -321,6 +321,7 @@ impl NovoApp {
             "generate.mcc_lineup" => self.run_mcc_lineup(&get),
             "generate.mcc_lineup_check" => self.run_mcc_lineup_check(&get),
             "generate.mcc_busbar_check" => self.run_mcc_busbar_check(&get),
+            "generate.mcc_transfer_check" => self.run_mcc_transfer_check(&get),
             "generate.mcc_separation_check" => self.run_mcc_separation_check(&get),
             "generate.mcc_lineup_import" => self.run_mcc_lineup_import(&get),
             "generate.board_from_room_list" => self.run_board_from_room_list(&get),
@@ -1337,6 +1338,51 @@ Create the lineup with the MCC lineup configurator of the MCC kit.",
         };
         self.wb.addons.sizing_title = Some("Forms of separation");
         self.wb.addons.sizing_report = Some(report_text(&input));
+    }
+
+    /// The automatic transfer report: sizing and the switching sequence over one supply failure.
+    fn run_mcc_transfer_check(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_examples::lineup::transfer::{
+            Return, Second, TransferInput, report_text, simulate,
+        };
+        let num = |key: &str, d: f64| get(key).as_f64().unwrap_or(d);
+        let loss = num("loss_at_s", 10.0);
+        let back = num("back_at_s", 200.0);
+        let mut events = vec![(loss, 1u8, false)];
+        if back > loss {
+            events.push((back, 1, true));
+        }
+        let input = TransferInput {
+            demand_a: num("demand_a", 400.0),
+            second: if get("second").as_str() == Some("feeder") {
+                Second::Feeder
+            } else {
+                Second::Generator
+            },
+            on_return: if get("on_return").as_str() == Some("manual") {
+                Return::Manual
+            } else {
+                Return::Auto
+            },
+            loss_delay_s: num("loss_delay_s", 3.0),
+            return_delay_s: num("return_delay_s", 60.0),
+            dead_time_s: num("dead_time_s", 1.0),
+            gen_start_s: num("gen_start_s", 10.0),
+            gen_cooldown_s: num("gen_cooldown_s", 120.0),
+            horizon_s: (back.max(loss)
+                + num("return_delay_s", 60.0)
+                + num("gen_cooldown_s", 120.0)
+                + 60.0)
+                .min(7200.0),
+            events,
+        };
+        match simulate(&input) {
+            Ok(r) => {
+                self.wb.addons.sizing_title = Some("Automatic transfer");
+                self.wb.addons.sizing_report = Some(report_text(&input, &r));
+            }
+            Err(e) => self.message(Level::Info, &e.0),
+        }
     }
 
     /// The busbar report: forces, stress and heating of the typed bar arrangement (estimate).

@@ -11,3 +11,9 @@
 3. Busbar check: `lineup/busbar.rs`, `generate.mcc_busbar_check`, wizard `check-mcc-busbar` (claude/mcc-night-1, draft, on 3506)
 4. Forms of separation and withdrawable positions: `lineup/separation.rs`, `generate.mcc_separation_check`, wizard `check-mcc-separation` (claude/mcc-night-2, draft, on #3591)
 5. Unit data sheets: `lineup_docs::unit_data_sheets` (one row per fact with its basis), sheet in the lineup documents workbook (claude/mcc-night-3, draft, on #3600)
+6. Automatic transfer: `lineup/transfer.rs`, `generate.mcc_transfer_check`, wizard `check-mcc-transfer` (claude/mcc-night-4, draft, on #3619). Note: #3506 is closed, replaced by #3697 (from main).
+
+## State at 2026-12-24 23:58Z (paused by the coordinator, session limit)
+Stack in merge order: #3476, #3506, #3591 (busbar), #3600 (separation), #3619 (unit data sheets), all drafts from #3591 up. Branch claude/mcc-night-4 is empty (starts feature 4).
+Remaining list, in order: 4 automatic transfer between two supplies (drawn power and control page: two incomers with interlock, voltage monitoring, timers; own generator `lineup/transfer.rs`, pattern station.rs), 5 metering, power quality and power factor correction (capacitor step sizing, detuning note), 6 lineup view with drag and drop of units (app UI, QA at both sizes), 7 lineup in 3D (with the 3D thread), then fault simulation T10, start sequences T9, isolation trainer T13, load profile T11, MDB configurator T7, more examples T15, KQ-07/KQ-08. Arc fault notes only where a source is held (none yet).
+Not done for the stack: QA evidence and local CI at the new heads (#3591 and up are drafts), 3506 note about the water-bottling golden (fixed in main #3571), message to the template-supply thread that #3240 merged.

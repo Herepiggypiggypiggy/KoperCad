@@ -1,0 +1,9 @@
+format = 1
+
+[template]
+id = "mcc-transfer-check"
+name = "MCC automatic transfer"
+description = "Incoming device sizing and the switching sequence of an automatic transfer between two supplies or a generator (estimate)."
+verb = "Automatic transfer"
+wizard = "check-mcc-transfer"
+keywords = ["mcc", "transfer", "ats", "generator", "two supplies", "changeover", "dead time", "incomer", "interlock"]
