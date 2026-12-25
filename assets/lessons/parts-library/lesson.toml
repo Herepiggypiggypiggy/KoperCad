@@ -31,13 +31,11 @@ De contactor **-K1** en het thermisch relais **-F2** hebben nog geen onderdeel, 
 """
 how = [
   "Open the **Check** menu and click **Problems**, or press {key:view.command_palette}, type **problems** and press Enter.",
-  "In the list, click the **infos** filter.",
-  "Two rows read **has no part**: one for -K1 and one for -F2.",
+  "Two rows in the list read **has no part**: one for -K1 and one for -F2.",
 ]
 how_nl = [
   "Open het menu **Check** en klik op **Problems**, of druk op {key:view.command_palette}, typ **problems** en druk op Enter.",
-  "Klik in de lijst op het filter **infos**.",
-  "Twee regels zeggen **has no part**: één voor -K1 en één voor -F2.",
+  "Twee regels in de lijst zeggen **has no part**: één voor -K1 en één voor -F2.",
 ]
 point = { ui = "palette.button" }
 expect = { command = "check.problems" }
@@ -82,10 +80,10 @@ id = "one-click-import"
 title = "Import with one click"
 title_nl = "Importeer met één klik"
 text = """
-A part you do not have yet shows a small **Import** button. This saves you hunting for the manufacturer's file yourself. It needs an internet connection, so you can read this step and do it later.
+A part you do not have yet shows a small **Import** button, so you need not hunt for the maker's file yourself. It needs internet: without it, read this step and the next and go on.
 """
 text_nl = """
-Een onderdeel dat je nog niet hebt, toont een kleine knop **Import**. Zo hoef je het bestand van de fabrikant niet zelf te zoeken. Hiervoor heb je internet nodig; je kunt deze stap dus lezen en later doen.
+Een onderdeel dat je nog niet hebt, toont een kleine knop **Import**; zo hoef je het bestand van de fabrikant niet zelf te zoeken. Dit vraagt internet: lees anders deze en de volgende stap en ga door.
 """
 how = [
   "Find a row without a green **In library** label.",
@@ -125,14 +123,29 @@ how_nl = [
 
 [[step]]
 id = "not-yet"
-title = "Putting the part on a device"
-title_nl = "Het onderdeel op een apparaat zetten"
+title = "Put a part on the contactor"
+title_nl = "Zet een onderdeel op de contactor"
 text = """
-In a finished project each device carries its part, so the bill of materials is complete. Choosing a library part for a device from the inspector is not in the program yet; this lesson gets that step as soon as it is.
+Each device in a finished project carries its part, so the bill of materials is complete. The built-in catalog is enough for this, without internet or an imported file.
 """
 text_nl = """
-In een afgerond project draagt elk apparaat zijn onderdeel, zodat de stuklijst compleet is. Een bibliotheekonderdeel voor een apparaat kiezen in de inspector kan nog niet; deze les krijgt die stap zodra het kan.
+In een afgerond project draagt elk apparaat zijn onderdeel, zodat de stuklijst compleet is. De ingebouwde catalogus is hiervoor genoeg, zonder internet of binnengehaald bestand.
 """
+how = [
+  "Close the Parts window.",
+  "Click the contactor **-K1** on the drawing.",
+  "In the Inspector, under **Part**, press **Choose...**, type **3RT2016-1AP01** and click that row.",
+]
+how_nl = [
+  "Sluit het venster Parts.",
+  "Klik op de tekening op de contactor **-K1**.",
+  "Druk in de Inspector onder **Part** op **Choose...**, typ **3RT2016-1AP01** en klik op die regel.",
+]
+point = { at = { device = "-K1" } }
+expect = { field = { device = "-K1", name = "part", is_set = true } }
+solve = [ { assign_part = { device = "-K1", manufacturer = "Siemens", order_number = "3RT2016-1AP01" } } ]
+hints = ["The Parts window has its own button, Use for selected device, that does the same."]
+hints_nl = ["Het venster Parts heeft een eigen knop, Use for selected device, die hetzelfde doet."]
 
 [[step]]
 id = "drop-in"
@@ -155,5 +168,5 @@ how_nl = [
 id = "done"
 title = "Parts in your library"
 title_nl = "Onderdelen in je bibliotheek"
-text = "Next time you need a part, search first and import second. Next: spreadsheets, to change many devices at once."
-text_nl = "Heb je een onderdeel nodig, zoek dan eerst en importeer daarna. Hierna: spreadsheets, om veel apparaten tegelijk te wijzigen."
+text = "Next time you need a part, search first: the built-in catalog works offline, and Import fetches what it lacks. -K1 now has its part; -F2 is yours to do the same way."
+text_nl = "Zoek een onderdeel eerst: de ingebouwde catalogus werkt offline en Import haalt wat ontbreekt. -K1 heeft nu zijn onderdeel; -F2 doe je op dezelfde manier."
