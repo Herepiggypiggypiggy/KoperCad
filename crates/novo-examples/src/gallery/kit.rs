@@ -68,6 +68,11 @@ impl<'a, 't> Kit<'a, 't> {
         }
     }
 
+    /// The transaction the kit draws in, for reading.
+    pub fn tx(&self) -> &Tx<'t> {
+        self.tx
+    }
+
     /// Continues on another page.
     pub fn on(&mut self, page: PageId) {
         self.page = page;
