@@ -13,6 +13,7 @@ use novo_layout::entries::{
     self, Assignment, CableNeed, Entry, GLANDS, Side, Size, Source, gland, gland_for,
 };
 use novo_layout::entry_project as ep;
+use novo_layout::entry_space;
 
 use super::{Ask, CabinetState};
 
@@ -41,6 +42,10 @@ pub(in crate::app) struct EntriesView {
     pub(in crate::app) needs: Vec<CableNeed>,
     pub(in crate::app) assignment: Assignment,
     pub(in crate::app) plate: (f64, f64),
+    /// One line per gland plate: how much of it the lock nuts take.
+    pub(in crate::app) plate_lines: Vec<String>,
+    /// Lock nuts over a plate edge and cables without room to bend.
+    pub(in crate::app) room_problems: Vec<String>,
 }
 
 /// The cables that leave the enclosure as assignment sees them (the same facts routing uses).
@@ -59,7 +64,22 @@ impl EntriesView {
         let (entries, unreadable) = ep::read(project, structure);
         let needs = needs(project, structure);
         let assignment = entries::assign(&entries, &needs);
+        let factor = match project
+            .get::<Structure>(structure)?
+            .properties
+            .get(entry_space::BEND_FACTOR_KEY)
+        {
+            Some(novo_core::Value::Float(v)) if *v > 0.0 => *v,
+            Some(novo_core::Value::Int(v)) if *v > 0 => *v as f64,
+            _ => entry_space::BEND_FACTOR,
+        };
+        let (plate_lines, room_problems) =
+            novo_layout::model::load(project, structure).map_or_else(Default::default, |l| {
+                entry_space::notes(&l, &needs, &assignment, factor)
+            });
         Some(Self {
+            plate_lines,
+            room_problems,
             entries,
             unreadable,
             needs,
@@ -73,6 +93,8 @@ impl EntriesView {
         let plate = project.get::<Structure>(structure)?.plate?;
         let (entries, unreadable) = ep::read(project, structure);
         (!entries.is_empty()).then(|| Self {
+            plate_lines: Vec::new(),
+            room_problems: Vec::new(),
             entries,
             unreadable,
             needs: Vec::new(),
@@ -325,6 +347,12 @@ pub(in crate::app) fn tab_body(
         if let Some(a) = entry_row(ui, data, state, structure, e) {
             ask = Some(a);
         }
+    }
+    for line in &data.plate_lines {
+        ui.weak(line);
+    }
+    for p in &data.room_problems {
+        ui.colored_label(crate::theme::ui_palette().warning, p);
     }
     ui.add_space(8.0);
     ui.separator();
@@ -640,6 +668,8 @@ mod tests {
 
     fn view() -> EntriesView {
         EntriesView {
+            plate_lines: Vec::new(),
+            room_problems: Vec::new(),
             entries: vec![Entry::parse("e1", "bottom 300 800 M25").unwrap()],
             unreadable: vec![],
             needs: vec![],
