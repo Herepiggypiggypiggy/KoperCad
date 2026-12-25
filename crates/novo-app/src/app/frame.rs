@@ -102,6 +102,8 @@ impl NovoApp {
             commands.retain(|id| {
                 Action::from_id(id).is_some()
                     || *id == "view.cabinet_table"
+                    // F8 goes on from the plate: the first problem may be there.
+                    || matches!(*id, "check.next_problem" | "check.previous_problem")
                     || matches!(
                         *id,
                         "view.terminals_drawer" | "view.cables_drawer" | "view.devices_drawer"

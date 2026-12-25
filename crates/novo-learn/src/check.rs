@@ -574,6 +574,15 @@ impl Check {
         }
     }
 
+    /// True when selecting a device is part of what ticks the step.
+    pub fn asks_to_select(&self) -> bool {
+        match self {
+            Check::Selected(_) => true,
+            Check::All(v) | Check::Any(v) => v.iter().any(Check::asks_to_select),
+            _ => false,
+        }
+    }
+
     /// Whether the check holds because something is absent (it has a `not`).
     pub fn has_negation(&self) -> bool {
         match self {
@@ -1968,5 +1977,14 @@ mod tests {
         assert!(!holds(&marked, &doc, &facts, &[]));
         facts.log_marked.insert("faults/r2".into());
         assert!(holds(&marked, &doc, &facts, &[]));
+    }
+
+    #[test]
+    fn a_step_that_takes_either_of_two_devices_asks_to_select() {
+        let one = |t: &str| Check::Selected(t.to_owned());
+        assert!(one("-S1").asks_to_select());
+        assert!(Check::Any(vec![one("-S1"), one("-S0")]).asks_to_select());
+        assert!(!Check::Not(Box::new(one("-S1"))).asks_to_select());
+        assert!(!Check::SelectedCount(1).asks_to_select());
     }
 }
