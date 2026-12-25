@@ -619,6 +619,7 @@ impl NovoApp {
                         }
                         if let Some(since) = card.tick_since
                             && card.can_next
+                            && ui.memory(|m| m.top_modal_layer()).is_none()
                             && ui.clip_rect().contains_rect(button.rect)
                         {
                             crate::control::CardTick::report(ui.ctx(), since, button.rect.center());

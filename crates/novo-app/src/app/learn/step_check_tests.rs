@@ -370,3 +370,22 @@ fn a_cancelled_macro_export_does_not_tick_the_export_step() {
     lv.frames(3);
     assert!(!lv.d.app.learn.run.as_ref().unwrap().is_done(step));
 }
+
+/// A question the program asks covers the lesson card, so Next cannot be pressed: the ticked step
+/// moves on by itself, and the step that wants the question answered opens with it still there.
+#[test]
+fn a_covering_question_moves_a_ticked_step_on() {
+    let mut lv = Lv::start("first-handover");
+    lv.d.app.learn.advance_after = std::time::Duration::MAX;
+    lv.d.app.learn_move(crate::app::learn::Move::Next);
+    lv.frames(3);
+    assert_eq!(lv.step(), "start");
+    let ctx = lv.d.ctx.clone();
+    lv.d.app.run_command(&ctx, "export.handover", None);
+    lv.frames(3);
+    assert!(lv.d.app.wb.revisions.handover.is_some(), "no question");
+    std::thread::sleep(std::time::Duration::from_millis(1700));
+    lv.frames(3);
+    assert_eq!(lv.step(), "choose");
+    assert!(lv.d.app.wb.revisions.handover.is_some(), "the question closed");
+}

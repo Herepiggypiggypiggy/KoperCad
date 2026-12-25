@@ -443,6 +443,10 @@ pub(crate) const ANCHORS: &[&str] = &[
 #[cfg(test)]
 pub(in crate::app) type Settle = std::rc::Rc<dyn Fn(&mut NovoApp)>;
 
+/// How long a ticked step stays on a card that a question covers, before the
+/// lesson moves on by itself: long enough to see the tick.
+const COVERED_ADVANCE: Duration = Duration::from_millis(1500);
+
 /// What the shell keeps about learning.
 pub(crate) struct LearnState {
     /// Where the lesson card was drawn last: a click on it keeps the floating Navigator open.
@@ -1528,23 +1532,35 @@ impl NovoApp {
         {
             self.learn.ticked_at = Some(Instant::now());
             self.learn.ticked_index = run.index();
+            ctx.request_repaint_after(COVERED_ADVANCE);
             #[cfg(test)]
             ctx.request_repaint_after(self.learn.advance_after);
             changed = true;
         }
         match run.phase() {
             Phase::Active => self.learn.ticked_at = None,
-            #[cfg(test)]
             Phase::Ticked => {
+                // The person presses Next, except where they cannot: a question
+                // the program asks covers the card, and a press beside it only
+                // closes the question the next step wants answered.
+                let covered = ctx.memory(|m| m.top_modal_layer().is_some());
+                #[cfg(test)]
+                let wait = Some(match covered {
+                    true => self.learn.advance_after.min(COVERED_ADVANCE),
+                    false => self.learn.advance_after,
+                });
+                #[cfg(not(test))]
+                let wait = covered.then_some(COVERED_ADVANCE);
                 let auto = run.step().is_some_and(|s| s.auto_advances());
                 let due = self.learn.ticked_index == run.index()
-                    && self
-                        .learn
-                        .ticked_at
-                        .is_some_and(|at| at.elapsed() >= self.learn.advance_after);
+                    && wait.is_some_and(|wait| {
+                        self.learn.ticked_at.is_some_and(|at| at.elapsed() >= wait)
+                    });
                 if auto && due && run.advance() {
                     self.learn.ticked_at = None;
                     changed = true;
+                } else if covered && auto {
+                    ctx.request_repaint_after(COVERED_ADVANCE / 4);
                 }
             }
             _ => {}
@@ -2967,3 +2983,4 @@ mod tests {
         assert_eq!(civil_date(11_016), "2000-02-29");
     }
 }
+
