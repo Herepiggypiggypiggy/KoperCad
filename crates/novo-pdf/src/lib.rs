@@ -319,6 +319,7 @@ pub fn print_style() -> ModelStyle {
         // The screen-size dots of junctions and connected ends are canvas handles: none on paper.
         junction_min_px: 0.0,
         pin_joint_min_px: 0.0,
+        wire_colors: false,
         ..ModelStyle::default()
     }
 }

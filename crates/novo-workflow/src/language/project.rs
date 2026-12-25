@@ -228,6 +228,11 @@ pub(super) const ENTRIES: &[Aliases] = &[
         ],
     ),
     nl(
+        "project.wire_texts",
+        &["teksten op draden"],
+        &["draadkleur", "doorsnede tonen", "gekleurde draden"],
+    ),
+    nl(
         "project.title_block",
         &[],
         &["titelblok", "stempel", "tekeningkader", "bedrijfsnaam"],

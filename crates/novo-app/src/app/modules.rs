@@ -174,6 +174,7 @@ mod winch_scenarios;
 mod window2;
 mod window_help;
 mod wire;
+mod wire_texts;
 mod workbench;
 mod workpack;
 mod workshop;
