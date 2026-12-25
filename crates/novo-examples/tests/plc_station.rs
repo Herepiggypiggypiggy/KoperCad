@@ -209,6 +209,7 @@ fn a_long_run_takes_a_thicker_cable_and_too_long_is_refused() {
 }
 
 #[test]
+
 fn the_budget_check_agrees_with_the_supply_the_generator_chose() {
     let mut st = with_nodes();
     st.groups
@@ -227,4 +228,20 @@ fn the_budget_check_agrees_with_the_supply_the_generator_chose() {
         plan.load_a
     );
     assert!(budget.branches.iter().all(|b| b.breaker_a.is_some()));
+}
+
+#[test]
+fn every_channel_of_a_station_with_remote_nodes_has_its_own_address() {
+    let spec = with_nodes().build_spec().unwrap();
+    let mut doc = Document::default();
+    novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+    let project = doc.project();
+    let library = novo_symbols::Library::shared(novo_symbols::Pack::Iec);
+    let rows = novo_plc::PlcIndex::build(project, library).io_rows(project);
+    let mut seen = std::collections::BTreeSet::new();
+    for row in &rows {
+        let address = row.address.clone().expect("every channel has an address");
+        assert!(seen.insert(address.clone()), "{address} twice");
+    }
+    assert!(rows.iter().any(|r| !r.station.is_empty()));
 }

@@ -1,10 +1,12 @@
-//! The site report window: the load balance and the cable schedule of the whole site.
+//! The site report window: the load balance, cable schedule, single-line diagram and
+//! throughput of the site.
 //! The numbers come from `novo_site::report`; this only shows them and saves them as CSV.
 
 use eframe::egui;
 use novo_site::model::Severity;
 use novo_site::report::cables::{self, Purpose, Schedule};
 use novo_site::report::load::{self, LoadBalance, load_balance};
+use novo_site::report::sld::{self, Anchor, Diagram};
 
 use super::SiteBuilder;
 use crate::app::NovoApp;
@@ -15,11 +17,19 @@ pub(in crate::app) enum Tab {
     #[default]
     Loads,
     Cables,
+    SingleLine,
+    Throughput,
+    Energy,
+    Cost,
 }
 
-const TABS: [(Tab, &str); 2] = [
+const TABS: [(Tab, &str); 6] = [
     (Tab::Loads, "Load balance"),
     (Tab::Cables, "Cable schedule"),
+    (Tab::SingleLine, "Single line"),
+    (Tab::Throughput, "Throughput"),
+    (Tab::Energy, "Energy"),
+    (Tab::Cost, "Cost"),
 ];
 
 /// Draws the window. Returns a file name and CSV text when the user asks to save.
@@ -28,7 +38,7 @@ pub(super) fn window(ctx: &egui::Context, win: &mut SiteBuilder) -> Option<(Stri
     let mut open = true;
     let mut save = None;
     let balance = load_balance(&win.site, &win.ratings);
-    crate::app::panel::dialog(ctx, "Site report", [760.0, 520.0])
+    crate::app::panel::dialog(ctx, "Site report", [880.0, 540.0])
         .id(egui::Id::new("site_report_window"))
         .open(crate::app::panel::esc(ctx, &mut open))
         .show(ctx, |ui| {
@@ -39,6 +49,30 @@ pub(super) fn window(ctx: &egui::Context, win: &mut SiteBuilder) -> Option<(Stri
             });
             ui.separator();
             match tab {
+                Tab::Cost => {
+                    let s = cables::schedule(&win.site, &win.plan, &win.ratings, &balance);
+                    egui::ScrollArea::both()
+                        .auto_shrink([false, false])
+                        .show(ui, |ui| {
+                            if let Some(file) = super::cost::show(ui, win, &s) {
+                                save = Some(file);
+                            }
+                        });
+                }
+                Tab::Energy => {
+                    egui::ScrollArea::both()
+                        .auto_shrink([false, false])
+                        .show(ui, |ui| {
+                            if let Some(file) = super::energy::show(ui, win) {
+                                save = Some(file);
+                            }
+                        });
+                }
+                Tab::Throughput => {
+                    egui::ScrollArea::both()
+                        .auto_shrink([false, false])
+                        .show(ui, |ui| super::throughput::show(ui, win));
+                }
                 Tab::Loads => {
                     if ui.button("Save load balance as CSV…").clicked() {
                         save = Some(("load-balance.csv".into(), load::to_csv(&balance)));
@@ -55,6 +89,16 @@ pub(super) fn window(ctx: &egui::Context, win: &mut SiteBuilder) -> Option<(Stri
                     egui::ScrollArea::both()
                         .auto_shrink([false, false])
                         .show(ui, |ui| schedule(ui, &s));
+                }
+                Tab::SingleLine => {
+                    let s = cables::schedule(&win.site, &win.plan, &win.ratings, &balance);
+                    let d = sld::diagram(&win.site, &balance, &s);
+                    if ui.button("Save single-line diagram as SVG…").clicked() {
+                        save = Some(("site-single-line.svg".into(), d.to_svg()));
+                    }
+                    egui::ScrollArea::both()
+                        .auto_shrink([false, false])
+                        .show(ui, |ui| single_line(ui, &d));
                 }
             }
         });
@@ -198,18 +242,63 @@ fn schedule(ui: &mut egui::Ui, s: &Schedule) {
     }
 }
 
+/// Paints the diagram, as large as the pane is wide but never so small that it cannot be read.
+fn single_line(ui: &mut egui::Ui, d: &Diagram) {
+    let p = crate::theme::ui_palette();
+    let k = (ui.available_width() / d.width as f32).clamp(2.6, 4.0);
+    let size = egui::Vec2::new(d.width as f32 * k, d.height as f32 * k);
+    let (resp, painter) = ui.allocate_painter(size, egui::Sense::hover());
+    let o = resp.rect.min;
+    let at = |x: f64, y: f64| o + egui::Vec2::new(x as f32 * k, y as f32 * k);
+    let stroke = egui::Stroke::new(1.0, p.text_primary);
+    for (a, b) in &d.lines {
+        painter.line_segment([at(a.0, a.1), at(b.0, b.1)], stroke);
+    }
+    for (x, y, w, h) in &d.boxes {
+        painter.rect_stroke(
+            egui::Rect::from_min_max(at(*x, *y), at(x + w, y + h)),
+            0.0,
+            stroke,
+            egui::StrokeKind::Middle,
+        );
+    }
+    for (x, y, r) in &d.circles {
+        painter.circle_stroke(at(*x, *y), *r as f32 * k, stroke);
+    }
+    for t in &d.texts {
+        let align = match t.anchor {
+            Anchor::Start => egui::Align2::LEFT_BOTTOM,
+            Anchor::Middle => egui::Align2::CENTER_BOTTOM,
+        };
+        painter.text(
+            at(t.x, t.y),
+            align,
+            &t.text,
+            egui::FontId::proportional((t.size as f32 * k).max(9.0)),
+            if t.warn { p.warning } else { p.text_primary },
+        );
+    }
+}
+
 impl NovoApp {
     /// Asks where to save a site report and writes it; returns the line to show.
-    pub(super) fn save_site_csv(&mut self, name: &str, csv: &str) -> String {
+    pub(super) fn save_site_file(&mut self, name: &str, text: &str) -> String {
         let Some(path) = crate::dialogs::FileDialog::new()
             .set_title("Save the site report")
-            .add_filter("CSV", &["csv"])
+            .add_filter(
+                if name.ends_with(".svg") {
+                    "SVG drawing"
+                } else {
+                    "CSV"
+                },
+                &[name.rsplit('.').next().unwrap_or("csv")],
+            )
             .set_file_name(name)
             .save_file()
         else {
             return "Nothing saved".into();
         };
-        match std::fs::write(&path, csv) {
+        match std::fs::write(&path, text) {
             Ok(()) => format!("Saved {}", path.display()),
             Err(e) => format!("Could not save {}: {e}", path.display()),
         }
