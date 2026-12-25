@@ -429,11 +429,7 @@ fn with_alpha(c: Color32, alpha: u8) -> Color32 {
 }
 
 fn nothing_wins(evaluated: usize) -> String {
-    let layouts = if evaluated == 1 {
-        "layout"
-    } else {
-        "layouts"
-    };
+    let layouts = if evaluated == 1 { "layout" } else { "layouts" };
     format!("Tried {evaluated} {layouts}: no move along the rails wins enough.")
 }
 
