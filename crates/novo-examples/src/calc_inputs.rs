@@ -8,7 +8,9 @@
 //! alone. The Aluminium capstone lesson keeps its own copy of the project with these inputs
 //! stripped, so its Calculations gate still starts open.
 
+use novo_checks::calc::tables::TableSet;
 use novo_checks::calc_plan::{BASIS_SUFFIX, Target, plan_inputs};
+use novo_checks::wire_size::size_wires;
 use novo_core::{ChangeSet, Document, Value, Wire};
 
 /// The building kit's two boards stay as the board generator writes them. With planning values
@@ -30,7 +32,43 @@ pub fn complete_tracked(doc: &mut Document) -> Result<ChangeSet, String> {
     if BOARD_KIT.contains(&doc.project().info().name.as_str()) {
         return Ok(ChangeSet::default());
     }
-    complete_with(doc, true)
+    let mut changes = complete_with(doc, true)?;
+    changes.merge(&size_to_count(doc)?);
+    Ok(changes)
+}
+
+/// Raises every drawn section that the wire sizing calls too small once the
+/// circuits sharing its duct are counted: the examples and generated
+/// projects are sized by the same function that checks them. Only for
+/// projects KoperCAD has just drawn, never for a person's own wires.
+fn size_to_count(doc: &mut Document) -> Result<ChangeSet, String> {
+    let mut changes = ChangeSet::default();
+    if doc.project().info().name == crate::gallery::emc_demo::EMC_EXAMPLE_NAME {
+        return Ok(changes);
+    }
+    // A larger wire can move a run's verdict, so look again.
+    for _ in 0..4 {
+        let raise: Vec<_> = {
+            let project = doc.project();
+            size_wires(project, &project.netlist(), &TableSet::builtin())
+                .undersized()
+                .filter_map(|s| Some((s.wire, s.required_mm2?)))
+                .collect()
+        };
+        if raise.is_empty() {
+            break;
+        }
+        let ((), more) = doc
+            .transact("Wire sizes for the circuits in each duct", |tx| {
+                for (wire, mm2) in &raise {
+                    tx.update::<Wire>(*wire, |w| w.cross_section_mm2 = Some(*mm2))?;
+                }
+                Ok(())
+            })
+            .map_err(|e| e.to_string())?;
+        changes.merge(&more);
+    }
+    Ok(changes)
 }
 
 fn complete_with(doc: &mut Document, ratings: bool) -> Result<ChangeSet, String> {

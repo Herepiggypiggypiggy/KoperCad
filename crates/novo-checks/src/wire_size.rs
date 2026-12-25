@@ -57,6 +57,9 @@ pub enum Verdict {
     Undersized,
     /// The wire has no section: the one it needs is shown.
     NoSection,
+    /// Thinner than the rating table starts, with no protective device to
+    /// show it too small: its rating is not checked.
+    NotRated,
 }
 
 impl Verdict {
@@ -65,6 +68,7 @@ impl Verdict {
             Verdict::Adequate => "ok",
             Verdict::Undersized => "undersized",
             Verdict::NoSection => "no section",
+            Verdict::NotRated => "not rated",
         }
     }
 }
@@ -160,6 +164,7 @@ impl WireSize {
                 self.reasons.first().map_or("see the Check list", |r| r)
             ),
             Verdict::NoSection => "no section".to_owned(),
+            Verdict::NotRated => "below the rating table".to_owned(),
         }
     }
 }
@@ -510,6 +515,13 @@ pub fn size_from(
             let mut reasons = Vec::new();
             let verdict = match (stated, required) {
                 (None, _) => Verdict::NoSection,
+                (Some(s), Some(r))
+                    if s < tables.sections()[0]
+                        && r <= tables.sections()[0]
+                        && link.protected_by.is_none() =>
+                {
+                    Verdict::NotRated
+                }
                 (Some(s), Some(r)) if s + 1e-9 < r => {
                     match governs {
                         Governs::Current => reasons.push(format!(
