@@ -33,6 +33,8 @@ pub(crate) struct EngineeringWindows {
     /// The Text settings window, while it is open.
     pub(in crate::app) text_settings: Option<crate::app::text_settings::TextSettings>,
     /// The Insert pages window, while it is open.
+    /// The Location frames window while it is open, with the place being typed.
+    pub(in crate::app) location_frame: Option<String>,
     pub(in crate::app) page_templates: Option<crate::app::page_templates::PageTemplates>,
     pub(in crate::app) insert_pages: Option<crate::app::insert_pages::InsertPages>,
     /// The Drawing check window, while it is open.

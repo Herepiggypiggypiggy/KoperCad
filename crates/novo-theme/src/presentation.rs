@@ -545,6 +545,11 @@ pub const TABLE: &[Presentation] = &[
     row("draw.picture", p(icons::IMAGE), "Insert picture"),
     row("edit.swap_symbol", p(icons::SWAP), "Swap symbol"),
     row(
+        "edit.location_frame",
+        p(icons::SELECTION_ALL),
+        "Location frames",
+    ),
+    row(
         "edit.select_like",
         p(icons::SELECTION_ALL),
         "Select the same",
