@@ -51,3 +51,20 @@ fn the_command_compares_and_use_is_one_undo_step() {
     );
     assert_eq!(before, back, "one undo step puts it back");
 }
+
+#[test]
+fn asked_from_the_schematic_it_opens_on_the_cabinet() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::OpenStarterExample);
+    d.frame();
+    d.app.run_command(&ctx, "cabinet.layouts", None);
+    for _ in 0..4 {
+        d.frame();
+    }
+    assert!(
+        d.app.cabinet.layouts.is_some(),
+        "no window for the starter's plate"
+    );
+}
