@@ -48,7 +48,6 @@ mod error_words;
 pub(crate) mod example;
 mod faults;
 mod field_anchors;
-mod find_replace;
 mod flags;
 mod floor_plan;
 mod handover;
