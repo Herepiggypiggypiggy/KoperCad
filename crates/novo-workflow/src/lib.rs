@@ -57,7 +57,6 @@ pub mod outputs;
 pub mod palette;
 pub mod parametric;
 pub mod renumber;
-pub mod replace;
 pub mod switch;
 pub mod userkeys;
 

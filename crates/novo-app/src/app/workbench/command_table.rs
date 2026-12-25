@@ -319,7 +319,6 @@ pub(in crate::app) const APP_COMMANDS: &[&str] = &[
     "project.standard",
     "project.rules",
     "edit.renumber",
-    "edit.find_replace",
     "draw.tidy",
     "macro.browser",
     "macro.import",
