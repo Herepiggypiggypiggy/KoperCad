@@ -308,6 +308,7 @@ impl NovoApp {
             ctx.cumulative_frame_nr(),
             f64::from(ctx.input(|i| i.stable_dt)),
         );
+        let dt = live.pace.apply(dt);
         let running = crate::app::hoist_run::advance(
             &mut self.wb.sim_windows.hoist,
             &mut self.wb.live,

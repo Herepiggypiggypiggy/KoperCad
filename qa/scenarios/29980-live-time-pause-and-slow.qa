@@ -1,0 +1,33 @@
+@title The bench can be paused, stepped and slowed while Live runs
+@area Simulate
+@sizes 1366x768 1920x1080
+fresh
+wait 30
+click_text "Open example"
+wait 30
+click_text "Open conveyor line example"
+wait 10
+try click_text "Open"
+wait 120
+key PageDown
+wait 10
+key PageDown
+wait 10
+key PageDown
+wait 30
+key shift+l
+wait 60
+expect "Time"
+shot 01-time-row
+hold_text "Hold to press" #2
+wait 30
+release
+wait 60
+click_text "Pause"
+wait 20
+click_text "Step 0.1 s"
+wait 20
+shot 02-paused
+click_text "×0.1"
+wait 20
+shot 03-slow

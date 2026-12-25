@@ -30,6 +30,7 @@ use super::{Level, NovoApp};
 pub(in crate::app) mod anim;
 pub(in crate::app) mod cabinet;
 pub(in crate::app) mod flow;
+pub(in crate::app) mod pace;
 
 /// Radius of a pole badge, in screen points.
 const BADGE: f32 = 6.0;
@@ -70,6 +71,8 @@ pub(crate) struct LiveView {
     pub(super) forced: BTreeSet<SymbolId>,
     /// Seconds the bench has run, for timer contacts.
     clock: Clock,
+    /// Paused, slow motion or real time.
+    pub(super) pace: pace::Pace,
     /// Easing state of the device animation (lamps, motors, coils).
     anim: Anim,
     solved: Option<Solved>,
@@ -1320,6 +1323,7 @@ impl NovoApp {
             }
             self.wb.live.cogs.reset();
             self.wb.live.recorder.restart();
+            self.wb.live.pace = Default::default();
             self.tour_tick("live");
             let (supply, badges) = match (self.current_page, self.backend.document()) {
                 (Some(page), Some(doc)) => {
@@ -1530,6 +1534,7 @@ impl NovoApp {
             ctx.cumulative_frame_nr(),
             f64::from(ctx.input(|i| i.stable_dt)),
         );
+        let dt = live.pace.apply(dt);
         // A hoist run steps the circuit itself, in small fixed ticks; the frame only reads it.
         let running = super::hoist_run::advance(
             &mut self.wb.sim_windows.hoist,
@@ -2312,6 +2317,8 @@ impl NovoApp {
         let mut flow_rect: Option<egui::Rect> = None;
         let mut flag_click = None;
         let hide_flow = self.wb.live.hide_flow;
+        let mut pace = self.wb.live.pace;
+        let counts_seconds = project.symbols().any(novo_sim::is_timer_contact);
         // A lesson step that points at "Current paths" (inside Details) opens Details, so the
         // learner can reach the box.
         let details_for_lesson = self.learn.run.as_ref().is_some_and(|run| {
@@ -2375,6 +2382,9 @@ impl NovoApp {
                 .clicked()
             {
                 leave = true;
+            }
+            if pace.wanted(counts_seconds) {
+                pace.row(ui);
             }
             // Everything above the Operate buttons sits in one block that never gets shorter
             // while Live runs: the story line and the hint change length as contacts close.
@@ -2613,6 +2623,7 @@ impl NovoApp {
                 }
                 });
         });
+        self.wb.live.pace = pace;
         CardOut {
             leave,
             open_all,
