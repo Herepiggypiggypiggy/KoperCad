@@ -129,7 +129,11 @@ impl Sketch {
             painter.text(
                 into.center(),
                 egui::Align2::CENTER_CENTER,
-                "Nothing drawn yet",
+                if self.why.is_some() {
+                    "Install its kit to see it"
+                } else {
+                    "Nothing drawn yet"
+                },
                 egui::FontId::proportional(12.0),
                 p.text_tertiary,
             );

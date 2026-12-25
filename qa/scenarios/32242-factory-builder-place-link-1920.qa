@@ -24,9 +24,9 @@ click_text Fit
 wait 10
 expect "2 machines"
 shot placed
-click 455 547
+click 455 569
 wait 5
-click 679 519
+click 679 541
 wait 10
 expect "1 link,"
 shot linked
