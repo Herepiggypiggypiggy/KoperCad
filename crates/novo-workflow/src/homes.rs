@@ -232,6 +232,7 @@ pub const PANEL_BUTTONS: &[(&str, &[&str])] = &[
         ],
     ),
     ("Select the same window", &["edit.pick_only"]),
+    ("Another contact window", &["edit.contacts_order"]),
     (
         "Terminal right-click menu",
         &[
