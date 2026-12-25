@@ -78,7 +78,9 @@ impl NovoApp {
         let selection = self.selection_summary();
         let values = self.status_values();
         let zoom = self.status_zoom();
+        let grid = self.status_grid();
         let mut zoom_to = None;
+        let mut grid_to = None;
         let chips = self.mode_chips();
         // The simulation status: a slot of the bar in the two cabinet views.
         let sim = matches!(self.workspace(), Workspace::Cabinet | Workspace::View3d)
@@ -116,7 +118,10 @@ impl NovoApp {
                         right += measure(values, mono.clone()) + 24.0;
                     }
                     if let Some(zoom) = zoom {
-                        right += measure(&zoom_label(zoom), mono) + 24.0;
+                        right += measure(&zoom_label(zoom), mono.clone()) + 24.0;
+                    }
+                    if let Some(grid) = &grid {
+                        right += measure(grid, mono) + 24.0;
                     }
                     for chip in &chips {
                         right += measure(&chip.label, small.clone()) + 24.0;
@@ -238,6 +243,10 @@ impl NovoApp {
                                 None => {}
                             }
                         }
+                        if let Some(grid) = &grid {
+                            ui.separator();
+                            grid_to = grid_menu(ui, grid);
+                        }
                         if let Some(values) = &values {
                             ui.separator();
                             ui.label(egui::RichText::new(values).monospace());
@@ -280,6 +289,23 @@ impl NovoApp {
             view.canvas
                 .set_view(center, percent / 100.0 * POINTS_PER_MM_TRUE_SIZE);
         }
+        if let Some(argument) = grid_to {
+            self.grid_command(Some(argument));
+        }
+    }
+
+    /// The schematic grid as the status bar words it.
+    fn status_grid(&self) -> Option<String> {
+        if self.workspace() != Workspace::Schematic || self.backend.document().is_none() {
+            return None;
+        }
+        self.canvas.schematic_ref().map(|view| {
+            if view.canvas.grid.visible {
+                format!("Grid {} mm", view.canvas.grid.spacing)
+            } else {
+                "Grid off".to_owned()
+            }
+        })
     }
 
     /// The schematic zoom in percent of true size.
@@ -380,19 +406,11 @@ impl NovoApp {
     fn status_values(&self) -> Option<String> {
         match self.workspace() {
             Workspace::Schematic if self.backend.document().is_none() => None,
-            Workspace::Schematic => self.canvas.schematic_ref().map(|view| {
-                let grid = if view.canvas.grid.visible {
-                    format!("Grid {} mm", view.canvas.grid.spacing)
-                } else {
-                    "Grid off".to_owned()
-                };
-                let at = view
-                    .editor
-                    .cursor()
-                    .map(|p| format!("X {:.1} mm  Y {:.1} mm  ", p.x, p.y))
-                    .unwrap_or_default();
-                format!("{at}{grid}")
-            }),
+            Workspace::Schematic => self
+                .canvas
+                .schematic_ref()
+                .and_then(|view| view.editor.cursor())
+                .map(|p| format!("X {:.1} mm  Y {:.1} mm", p.x, p.y)),
             Workspace::Cabinet => self.canvas.status_text(),
             _ => None,
         }
@@ -570,6 +588,30 @@ enum ZoomPick {
 
 fn zoom_label(percent: f32) -> String {
     format!("Zoom {percent:.0}%")
+}
+
+/// The grid spacings the status bar offers, in mm.
+const GRID_STEPS: [&str; 4] = ["1", "2", "4", "8"];
+
+/// "Grid 4 mm" as a menu: another spacing, or off. Returns the argument of
+/// the `grid` command.
+fn grid_menu(ui: &mut egui::Ui, label: &str) -> Option<&'static str> {
+    let mut picked = None;
+    let title = egui::RichText::new(label).monospace();
+    let button = egui::Button::new(title).frame(false).small();
+    let (response, _) = egui::containers::menu::MenuButton::from_button(button).ui(ui, |ui| {
+        for step in GRID_STEPS {
+            if ui.button(format!("{step} mm")).clicked() {
+                picked = Some(step);
+            }
+        }
+        ui.separator();
+        if ui.button("Grid and snap off").clicked() {
+            picked = Some("off");
+        }
+    });
+    response.on_hover_text("Change the grid");
+    picked
 }
 
 /// "Zoom 53%" as a menu: fit the drawing or the sheet, or a fixed size.
