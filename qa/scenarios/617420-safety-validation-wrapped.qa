@@ -1,0 +1,24 @@
+@title Safety functions: test steps and the Expected sentence wrap inside the window
+@area Check
+# B7-135: the sentence was cut at the right edge. The title also sums up the pre-test (B7-87).
+open_starter_example
+wait 20
+key ctrl+k
+text Safety functions
+wait 3
+key Enter
+wait 10
+scroll 360 400 -2000
+wait 3
+click_text "Validation plan"
+wait 5
+scroll 360 400 -2000
+wait 3
+click_text "Run pre-tests"
+wait 10
+expect "pre-test: none would fail"
+click_text "Operate"
+wait 6
+expect "Expected:"
+shot wrapped-test
+check_layout
