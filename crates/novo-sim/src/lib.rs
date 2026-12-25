@@ -35,6 +35,7 @@ pub mod order;
 mod outlet;
 pub mod pins;
 mod plc;
+pub mod practice;
 pub mod program;
 pub mod protection;
 pub mod psu;

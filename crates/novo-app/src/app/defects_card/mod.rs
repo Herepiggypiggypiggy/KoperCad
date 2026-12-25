@@ -743,6 +743,7 @@ impl NovoApp {
                 CardAction::SaveExercise => self.exercise_save(),
                 CardAction::OpenExercise => self.exercise_open(),
                 CardAction::SaveReport => self.walkthrough_save_report(),
+                CardAction::PracticeFault => self.practice_fault(),
                 CardAction::StopRecord => self.keep_walkthrough(),
             }
         }
@@ -878,6 +879,32 @@ impl NovoApp {
         }
     }
 
+    /// Plants one random fault, hidden.
+    fn practice_fault(&mut self) {
+        let Some(project) = self.document().map(|d| d.project().clone()) else {
+            return;
+        };
+        let seed = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_or(0, |t| t.as_nanos() as u64);
+        let planted = novo_sim::practice::pick(&project, seed)
+            .ok_or_else(|| "no fault changes what this drawing does".to_owned())
+            .and_then(|defect| {
+                let practice = exercise::Exercise::of("Practice", vec![defect]);
+                self.wb.live.defects.open_exercise(&project, practice)
+            });
+        match planted {
+            Ok(()) => self.job_ok("walkthrough.practice"),
+            Err(e) => self.job_flag(
+                "walkthrough.practice",
+                false,
+                "Could not set a practice fault",
+                e,
+                None,
+            ),
+        }
+    }
+
     /// Reads a walk-through file and adds it to the list.
     fn walkthrough_import(&mut self) {
         let Some(path) = crate::dialogs::FileDialog::new()
@@ -964,6 +991,7 @@ enum CardAction {
     SaveReport,
     RunAll,
     SaveAllReports,
+    PracticeFault,
 }
 
 /// Controls of the card a lesson or a QA walk can point at: anchor id, where, and its name.
@@ -1002,7 +1030,11 @@ fn draw_card(
     if !d.active() {
         ui.weak("Inject a defect, then operate the circuit.");
     } else if d.any_masked() {
-        ui.weak("Hidden while the fault lesson runs: it would give the fault away.");
+        ui.weak(if d.exercise.is_some() {
+            "Hidden while you look for the fault: it would give it away."
+        } else {
+            "Hidden while the fault lesson runs: it would give the fault away."
+        });
     } else if d.differences.is_empty() {
         ui.weak(
             "Nothing differs yet. Operate the circuit: a defect often shows only when it is used.",
@@ -1229,20 +1261,23 @@ fn repaired_rows(ui: &mut egui::Ui, d: &DefectsLive) {
 
 fn active_list(ui: &mut egui::Ui, d: &mut DefectsLive, project: &Project, anchors: &mut Anchors) {
     ui.label(egui::RichText::new("In the plant now").strong());
-    if let Some(x) = &d.exercise {
+    if let Some(x) = d.exercise.as_mut() {
         ui.add(egui::Label::new(egui::RichText::new(format!("Exercise: {}", x.name))).wrap());
         if !x.brief.is_empty() {
             ui.add(egui::Label::new(&x.brief).wrap());
         }
         if d.set.is_empty() {
-            let wrong = match x.wrong {
-                0 => "no wrong guess".to_owned(),
-                1 => "1 wrong guess".to_owned(),
-                n => format!("{n} wrong guesses"),
-            };
-            ui.label(format!("Solved, with {wrong}."));
+            ui.label(x.solved_line());
         } else {
             ui.weak("Name what is wrong: a device, a pin, a wire number or a supply.");
+            if let Some(defect) = d.set.defects().first() {
+                for which in 1..=x.hints {
+                    ui.add(egui::Label::new(exercise::hint(project, defect, which)).wrap());
+                }
+                if x.hints < 2 && ui.small_button("Hint").clicked() {
+                    x.hints += 1;
+                }
+            }
         }
     }
     if d.set.is_empty() {
@@ -1383,6 +1418,15 @@ fn exercise_rows(ui: &mut egui::Ui, d: &DefectsLive, actions: &mut Vec<CardActio
             .clicked()
         {
             actions.push(CardAction::OpenExercise);
+        }
+        if ui
+            .add_enabled(!d.any_masked(), egui::Button::new("Practise").small())
+            .on_hover_text(
+                "Hide one random fault that changes what this drawing does, for you to find",
+            )
+            .clicked()
+        {
+            actions.push(CardAction::PracticeFault);
         }
     });
 }
