@@ -1,0 +1,1452 @@
+[[block]]
+kind = "supply"
+page = "1"
+strip = "=WT+CAB-X0"
+mm2 = 10.0
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "f1"
+potential = "L1"
+at = [40.0, 24.0]
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "f2"
+potential = "L2"
+at = [48.0, 24.0]
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "f3"
+potential = "L3"
+at = [56.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "s4"
+symbol = "iec/protection/motor_protection_breaker"
+tag = "=WT+CAB-Q11"
+at = [40.0, 48.0]
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "s5"
+symbol = "iec/contactors/main_3p"
+tag = "=WT+CAB-K11"
+at = [40.0, 84.0]
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "f6"
+potential = "PE"
+at = [64.0, 24.0]
+pe = true
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "t7"
+strip = "=WT+CAB-X1"
+name = "11U"
+at = [40.0, 124.0]
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "t8"
+strip = "=WT+CAB-X1"
+name = "11V"
+at = [48.0, 124.0]
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "t9"
+strip = "=WT+CAB-X1"
+name = "11W"
+at = [56.0, 124.0]
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "t10"
+symbol = "terminal_pe"
+strip = "=WT+CAB-X1"
+name = "11PE"
+at = [64.0, 124.0]
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "s11"
+symbol = "iec/motors/motor_3ph"
+tag = "=WT+FLD-M11"
+at = [40.0, 160.0]
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "f12"
+potential = "L1"
+at = [150.0, 24.0]
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "f13"
+potential = "L2"
+at = [158.0, 24.0]
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "f14"
+potential = "L3"
+at = [166.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "s15"
+symbol = "iec/protection/motor_protection_breaker"
+tag = "=WT+CAB-Q12"
+at = [150.0, 48.0]
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "s16"
+symbol = "iec/contactors/main_3p"
+tag = "=WT+CAB-K12"
+at = [150.0, 84.0]
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "f17"
+potential = "PE"
+at = [174.0, 24.0]
+pe = true
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "t18"
+strip = "=WT+CAB-X1"
+name = "12U"
+at = [150.0, 124.0]
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "t19"
+strip = "=WT+CAB-X1"
+name = "12V"
+at = [158.0, 124.0]
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "t20"
+strip = "=WT+CAB-X1"
+name = "12W"
+at = [166.0, 124.0]
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "t21"
+symbol = "terminal_pe"
+strip = "=WT+CAB-X1"
+name = "12PE"
+at = [174.0, 124.0]
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "s22"
+symbol = "iec/motors/motor_3ph"
+tag = "=WT+FLD-M12"
+at = [150.0, 160.0]
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "f23"
+potential = "L1"
+at = [260.0, 24.0]
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "f24"
+potential = "L2"
+at = [268.0, 24.0]
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "f25"
+potential = "L3"
+at = [276.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "s26"
+symbol = "iec/protection/motor_protection_breaker"
+tag = "=WT+CAB-Q13"
+at = [260.0, 48.0]
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "s27"
+symbol = "iec/contactors/main_3p"
+tag = "=WT+CAB-K13"
+at = [260.0, 84.0]
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "f28"
+potential = "PE"
+at = [284.0, 24.0]
+pe = true
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "t29"
+strip = "=WT+CAB-X1"
+name = "13U"
+at = [260.0, 124.0]
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "t30"
+strip = "=WT+CAB-X1"
+name = "13V"
+at = [268.0, 124.0]
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "t31"
+strip = "=WT+CAB-X1"
+name = "13W"
+at = [276.0, 124.0]
+
+[[element]]
+kind = "terminal"
+page = "2"
+id = "t32"
+symbol = "terminal_pe"
+strip = "=WT+CAB-X1"
+name = "13PE"
+at = [284.0, 124.0]
+
+[[element]]
+kind = "symbol"
+page = "2"
+id = "s33"
+symbol = "iec/motors/motor_3ph"
+tag = "=WT+FLD-M13"
+at = [260.0, 160.0]
+
+[[element]]
+kind = "symbol"
+page = "3"
+id = "s34"
+symbol = "iec/protection/mcb_2p"
+tag = "=WT+CAB-Q14"
+at = [40.0, 48.0]
+
+[[element]]
+kind = "symbol"
+page = "3"
+id = "s35"
+symbol = "iec/contactors/main_2p"
+tag = "=WT+CAB-K14"
+at = [40.0, 84.0]
+
+[[element]]
+kind = "symbol"
+page = "3"
+id = "s36"
+symbol = "iec/loads/load_1ph"
+tag = "=WT+FLD-E14"
+at = [40.0, 160.0]
+
+[[element]]
+kind = "feed"
+page = "3"
+id = "f37"
+potential = "L1"
+at = [40.0, 24.0]
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "t38"
+strip = "=WT+CAB-X1"
+name = "14L"
+at = [40.0, 124.0]
+
+[[element]]
+kind = "feed"
+page = "3"
+id = "f39"
+potential = "N"
+at = [48.0, 24.0]
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "t40"
+strip = "=WT+CAB-X1"
+name = "14N"
+at = [48.0, 124.0]
+
+[[element]]
+kind = "feed"
+page = "3"
+id = "f41"
+potential = "PE"
+at = [56.0, 24.0]
+pe = true
+
+[[element]]
+kind = "terminal"
+page = "3"
+id = "t42"
+symbol = "terminal_pe"
+strip = "=WT+CAB-X1"
+name = "14PE"
+at = [56.0, 124.0]
+
+[[element]]
+kind = "feed"
+page = "4"
+id = "f43"
+potential = "+24V"
+at = [48.0, 24.0]
+
+[[element]]
+kind = "terminal"
+page = "4"
+id = "t44"
+strip = "=WT+CAB-X2"
+name = "1A"
+at = [48.0, 40.0]
+
+[[element]]
+kind = "terminal"
+page = "4"
+id = "t45"
+strip = "=WT+CAB-X2"
+name = "1B"
+at = [48.0, 96.0]
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s46"
+symbol = "iec/sensors/pressure_no"
+tag = "=WT+FLD-B1"
+at = [48.0, 64.0]
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s47"
+symbol = "iec/coils/relay"
+tag = "=WT+CAB-K90"
+at = [48.0, 112.0]
+
+[[element]]
+kind = "feed"
+page = "4"
+id = "f48"
+potential = "0V"
+at = [48.0, 136.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "4"
+id = "f49"
+potential = "+24V"
+at = [112.0, 24.0]
+
+[[element]]
+kind = "terminal"
+page = "4"
+id = "t50"
+strip = "=WT+CAB-X2"
+name = "2A"
+at = [112.0, 40.0]
+
+[[element]]
+kind = "terminal"
+page = "4"
+id = "t51"
+strip = "=WT+CAB-X2"
+name = "2B"
+at = [112.0, 96.0]
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s52"
+symbol = "iec/sensors/pressure_no"
+tag = "=WT+FLD-B2"
+at = [112.0, 64.0]
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s53"
+symbol = "iec/coils/relay"
+tag = "=WT+CAB-K91"
+at = [112.0, 112.0]
+
+[[element]]
+kind = "feed"
+page = "4"
+id = "f54"
+potential = "0V"
+at = [112.0, 136.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "4"
+id = "f55"
+potential = "+24V"
+at = [176.0, 24.0]
+
+[[element]]
+kind = "terminal"
+page = "4"
+id = "t56"
+strip = "=WT+CAB-X2"
+name = "3A"
+at = [176.0, 40.0]
+
+[[element]]
+kind = "terminal"
+page = "4"
+id = "t57"
+strip = "=WT+CAB-X2"
+name = "3B"
+at = [176.0, 96.0]
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s58"
+symbol = "iec/controllers/output_dry"
+tag = "=WT+FLD-B3"
+at = [176.0, 64.0]
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s59"
+symbol = "iec/coils/relay"
+tag = "=WT+CAB-K92"
+at = [176.0, 112.0]
+
+[[element]]
+kind = "feed"
+page = "4"
+id = "f60"
+potential = "0V"
+at = [176.0, 136.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "4"
+id = "f61"
+potential = "+24V"
+at = [240.0, 24.0]
+
+[[element]]
+kind = "terminal"
+page = "4"
+id = "t62"
+strip = "=WT+CAB-X2"
+name = "4A"
+at = [240.0, 40.0]
+
+[[element]]
+kind = "terminal"
+page = "4"
+id = "t63"
+strip = "=WT+CAB-X2"
+name = "4B"
+at = [240.0, 96.0]
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s64"
+symbol = "iec/sensors/float_no"
+tag = "=WT+FLD-B4"
+at = [240.0, 64.0]
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s65"
+symbol = "iec/coils/relay"
+tag = "=WT+CAB-K95"
+at = [240.0, 112.0]
+
+[[element]]
+kind = "feed"
+page = "4"
+id = "f66"
+potential = "0V"
+at = [240.0, 136.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "4"
+id = "f67"
+potential = "+24V"
+at = [304.0, 24.0]
+
+[[element]]
+kind = "terminal"
+page = "4"
+id = "t68"
+strip = "=WT+CAB-X2"
+name = "20A"
+at = [304.0, 40.0]
+
+[[element]]
+kind = "terminal"
+page = "4"
+id = "t69"
+strip = "=WT+CAB-X2"
+name = "20B"
+at = [304.0, 96.0]
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s70"
+symbol = "iec/controllers/output_dry"
+tag = "=WT+FLD-B20"
+at = [304.0, 64.0]
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s71"
+symbol = "iec/coils/relay"
+tag = "=WT+CAB-K89"
+at = [304.0, 112.0]
+
+[[element]]
+kind = "feed"
+page = "4"
+id = "f72"
+potential = "0V"
+at = [304.0, 136.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "4"
+id = "f73"
+potential = "+24V"
+at = [364.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s74"
+symbol = "iec/contacts/no"
+tag = "=WT+CAB-K90"
+at = [364.0, 40.0]
+
+[[element]]
+kind = "junction"
+page = "4"
+id = "j75"
+at = [364.0, 64.0]
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s76"
+symbol = "iec/operators/selector_no"
+tag = "=WT+CAB-S90"
+at = [364.0, 80.0]
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s77"
+symbol = "iec/contacts/no"
+tag = "=WT+CAB-K89"
+at = [388.0, 80.0]
+
+[[element]]
+kind = "junction"
+page = "4"
+id = "j78"
+at = [364.0, 104.0]
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "s79"
+symbol = "iec/coils/relay"
+tag = "=WT+CAB-K93"
+at = [364.0, 120.0]
+
+[[element]]
+kind = "feed"
+page = "4"
+id = "f80"
+potential = "0V"
+at = [364.0, 144.0]
+down = true
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "s81"
+symbol = "iec/controllers/filter_backwash"
+tag = "=WT+CAB-A1"
+at = [296.0, 112.0]
+
+[[element]]
+kind = "feed"
+page = "5"
+id = "f82"
+potential = "+24V"
+at = [40.0, 24.0]
+
+[[element]]
+kind = "feed"
+page = "5"
+id = "f83"
+potential = "+24V"
+at = [72.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "s84"
+symbol = "iec/contacts/no"
+tag = "=WT+CAB-K93"
+at = [72.0, 36.0]
+
+[[element]]
+kind = "feed"
+page = "5"
+id = "f85"
+potential = "+24V"
+at = [104.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "s86"
+symbol = "iec/contacts/no"
+tag = "=WT+CAB-K91"
+at = [104.0, 36.0]
+
+[[element]]
+kind = "feed"
+page = "5"
+id = "f87"
+potential = "+24V"
+at = [136.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "s88"
+symbol = "iec/operators/pushbutton_no"
+tag = "=WT+CAB-S92"
+at = [136.0, 36.0]
+
+[[element]]
+kind = "feed"
+page = "5"
+id = "f89"
+potential = "+24V"
+at = [168.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "s90"
+symbol = "iec/contacts/no"
+tag = "=WT+CAB-K92"
+at = [168.0, 36.0]
+
+[[element]]
+kind = "feed"
+page = "5"
+id = "f91"
+potential = "+24V"
+at = [200.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "s92"
+symbol = "iec/contacts/no"
+tag = "=WT+CAB-K95"
+at = [200.0, 36.0]
+
+[[element]]
+kind = "feed"
+page = "5"
+id = "f93"
+potential = "+24V"
+at = [232.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "s94"
+symbol = "iec/contacts/thermal_no"
+tag = "=WT+CAB-Q11"
+at = [232.0, 36.0]
+
+[[element]]
+kind = "feed"
+page = "5"
+id = "f95"
+potential = "+24V"
+at = [264.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "s96"
+symbol = "iec/operators/pushbutton_no"
+tag = "=WT+CAB-S91"
+at = [264.0, 36.0]
+
+[[element]]
+kind = "feed"
+page = "5"
+id = "f97"
+potential = "0V"
+at = [296.0, 156.0]
+down = true
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "s98"
+symbol = "iec/coils/relay"
+tag = "=WT+CAB-K81"
+at = [40.0, 228.0]
+
+[[element]]
+kind = "feed"
+page = "5"
+id = "f99"
+potential = "0V"
+at = [40.0, 252.0]
+down = true
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "s100"
+symbol = "iec/coils/relay"
+tag = "=WT+CAB-K82"
+at = [72.0, 228.0]
+
+[[element]]
+kind = "feed"
+page = "5"
+id = "f101"
+potential = "0V"
+at = [72.0, 252.0]
+down = true
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "s102"
+symbol = "iec/coils/relay"
+tag = "=WT+CAB-K83"
+at = [104.0, 228.0]
+
+[[element]]
+kind = "feed"
+page = "5"
+id = "f103"
+potential = "0V"
+at = [104.0, 252.0]
+down = true
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "s104"
+symbol = "iec/coils/relay"
+tag = "=WT+CAB-K84"
+at = [136.0, 228.0]
+
+[[element]]
+kind = "feed"
+page = "5"
+id = "f105"
+potential = "0V"
+at = [136.0, 252.0]
+down = true
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "s106"
+symbol = "iec/coils/relay"
+tag = "=WT+CAB-K85"
+at = [168.0, 228.0]
+
+[[element]]
+kind = "feed"
+page = "5"
+id = "f107"
+potential = "0V"
+at = [168.0, 252.0]
+down = true
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "s108"
+symbol = "iec/coils/relay"
+tag = "=WT+CAB-K86"
+at = [200.0, 228.0]
+
+[[element]]
+kind = "feed"
+page = "5"
+id = "f109"
+potential = "0V"
+at = [200.0, 252.0]
+down = true
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "s110"
+symbol = "iec/coils/relay"
+tag = "=WT+CAB-K87"
+at = [232.0, 228.0]
+
+[[element]]
+kind = "feed"
+page = "5"
+id = "f111"
+potential = "0V"
+at = [232.0, 252.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "5"
+id = "f112"
+potential = "+24V"
+at = [392.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "s113"
+symbol = "iec/contacts/no"
+tag = "=WT+CAB-K87"
+at = [392.0, 40.0]
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "s114"
+symbol = "iec/signalling/lamp_red"
+tag = "=WT+CAB-H90"
+at = [392.0, 64.0]
+
+[[element]]
+kind = "feed"
+page = "5"
+id = "f115"
+potential = "0V"
+at = [392.0, 88.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "6"
+id = "f116"
+potential = "+24V"
+at = [64.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "6"
+id = "s117"
+symbol = "iec/contacts/no"
+tag = "=WT+CAB-K81"
+at = [64.0, 40.0]
+
+[[element]]
+kind = "terminal"
+page = "6"
+id = "t118"
+strip = "=WT+CAB-X2"
+name = "Y1P"
+at = [64.0, 64.0]
+
+[[element]]
+kind = "terminal"
+page = "6"
+id = "t119"
+strip = "=WT+CAB-X2"
+name = "Y1Z"
+at = [64.0, 120.0]
+
+[[element]]
+kind = "symbol"
+page = "6"
+id = "s120"
+symbol = "iec/coils/solenoid_valve"
+tag = "=WT+FLD-Y1"
+at = [64.0, 88.0]
+
+[[element]]
+kind = "feed"
+page = "6"
+id = "f121"
+potential = "0V"
+at = [64.0, 136.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "6"
+id = "f122"
+potential = "+24V"
+at = [152.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "6"
+id = "s123"
+symbol = "iec/contacts/no"
+tag = "=WT+CAB-K82"
+at = [152.0, 40.0]
+
+[[element]]
+kind = "terminal"
+page = "6"
+id = "t124"
+strip = "=WT+CAB-X2"
+name = "Y2P"
+at = [152.0, 64.0]
+
+[[element]]
+kind = "terminal"
+page = "6"
+id = "t125"
+strip = "=WT+CAB-X2"
+name = "Y2Z"
+at = [152.0, 120.0]
+
+[[element]]
+kind = "symbol"
+page = "6"
+id = "s126"
+symbol = "iec/coils/solenoid_valve"
+tag = "=WT+FLD-Y2"
+at = [152.0, 88.0]
+
+[[element]]
+kind = "feed"
+page = "6"
+id = "f127"
+potential = "0V"
+at = [152.0, 136.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "6"
+id = "f128"
+potential = "+24V"
+at = [240.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "6"
+id = "s129"
+symbol = "iec/contacts/no"
+tag = "=WT+CAB-K83"
+at = [240.0, 40.0]
+
+[[element]]
+kind = "terminal"
+page = "6"
+id = "t130"
+strip = "=WT+CAB-X2"
+name = "Y3P"
+at = [240.0, 64.0]
+
+[[element]]
+kind = "terminal"
+page = "6"
+id = "t131"
+strip = "=WT+CAB-X2"
+name = "Y3Z"
+at = [240.0, 120.0]
+
+[[element]]
+kind = "symbol"
+page = "6"
+id = "s132"
+symbol = "iec/coils/solenoid_valve"
+tag = "=WT+FLD-Y3"
+at = [240.0, 88.0]
+
+[[element]]
+kind = "feed"
+page = "6"
+id = "f133"
+potential = "0V"
+at = [240.0, 136.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "7"
+id = "f134"
+potential = "+24V"
+at = [40.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "7"
+id = "s135"
+symbol = "iec/operators/emergency_stop"
+tag = "=WT+CAB-S01"
+at = [40.0, 40.0]
+
+[[element]]
+kind = "symbol"
+page = "7"
+id = "s136"
+symbol = "iec/contacts/no"
+tag = "=WT+CAB-K90"
+at = [40.0, 64.0]
+
+[[element]]
+kind = "junction"
+page = "7"
+id = "j137"
+at = [40.0, 88.0]
+
+[[element]]
+kind = "symbol"
+page = "7"
+id = "s138"
+symbol = "iec/operators/selector_no"
+tag = "=WT+CAB-S111"
+at = [40.0, 104.0]
+
+[[element]]
+kind = "symbol"
+page = "7"
+id = "s139"
+symbol = "iec/operators/selector_no"
+tag = "=WT+CAB-S112"
+at = [64.0, 96.0]
+
+[[element]]
+kind = "symbol"
+page = "7"
+id = "s140"
+symbol = "iec/contacts/no"
+tag = "=WT+CAB-K84"
+at = [64.0, 120.0]
+
+[[element]]
+kind = "junction"
+page = "7"
+id = "j141"
+at = [40.0, 144.0]
+
+[[element]]
+kind = "symbol"
+page = "7"
+id = "s142"
+symbol = "iec/contacts/nc"
+tag = "=WT+CAB-Q11"
+at = [40.0, 160.0]
+
+[[element]]
+kind = "symbol"
+page = "7"
+id = "s143"
+symbol = "iec/coils/contactor"
+tag = "=WT+CAB-K11"
+at = [40.0, 184.0]
+
+[[element]]
+kind = "feed"
+page = "7"
+id = "f144"
+potential = "0V"
+at = [40.0, 208.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "7"
+id = "f145"
+potential = "+24V"
+at = [96.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "7"
+id = "s146"
+symbol = "iec/contacts/no"
+tag = "=WT+CAB-K11"
+at = [96.0, 48.0]
+
+[[element]]
+kind = "symbol"
+page = "7"
+id = "s147"
+symbol = "iec/signalling/lamp_green"
+tag = "=WT+CAB-H11"
+at = [96.0, 80.0]
+
+[[element]]
+kind = "feed"
+page = "7"
+id = "f148"
+potential = "0V"
+at = [96.0, 112.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "7"
+id = "f149"
+potential = "+24V"
+at = [150.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "7"
+id = "s150"
+symbol = "iec/contacts/nc"
+tag = "=WT+CAB-S01"
+at = [150.0, 40.0]
+
+[[element]]
+kind = "symbol"
+page = "7"
+id = "s151"
+symbol = "iec/contacts/no"
+tag = "=WT+CAB-K90"
+at = [150.0, 64.0]
+
+[[element]]
+kind = "junction"
+page = "7"
+id = "j152"
+at = [150.0, 88.0]
+
+[[element]]
+kind = "symbol"
+page = "7"
+id = "s153"
+symbol = "iec/operators/selector_no"
+tag = "=WT+CAB-S121"
+at = [150.0, 104.0]
+
+[[element]]
+kind = "symbol"
+page = "7"
+id = "s154"
+symbol = "iec/operators/selector_no"
+tag = "=WT+CAB-S122"
+at = [174.0, 96.0]
+
+[[element]]
+kind = "symbol"
+page = "7"
+id = "s155"
+symbol = "iec/contacts/no"
+tag = "=WT+CAB-K85"
+at = [174.0, 120.0]
+
+[[element]]
+kind = "junction"
+page = "7"
+id = "j156"
+at = [150.0, 144.0]
+
+[[element]]
+kind = "symbol"
+page = "7"
+id = "s157"
+symbol = "iec/contacts/nc"
+tag = "=WT+CAB-Q12"
+at = [150.0, 160.0]
+
+[[element]]
+kind = "symbol"
+page = "7"
+id = "s158"
+symbol = "iec/coils/contactor"
+tag = "=WT+CAB-K12"
+at = [150.0, 184.0]
+
+[[element]]
+kind = "feed"
+page = "7"
+id = "f159"
+potential = "0V"
+at = [150.0, 208.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "7"
+id = "f160"
+potential = "+24V"
+at = [206.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "7"
+id = "s161"
+symbol = "iec/contacts/no"
+tag = "=WT+CAB-K12"
+at = [206.0, 48.0]
+
+[[element]]
+kind = "symbol"
+page = "7"
+id = "s162"
+symbol = "iec/signalling/lamp_green"
+tag = "=WT+CAB-H12"
+at = [206.0, 80.0]
+
+[[element]]
+kind = "feed"
+page = "7"
+id = "f163"
+potential = "0V"
+at = [206.0, 112.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "7"
+id = "f164"
+potential = "+24V"
+at = [260.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "7"
+id = "s165"
+symbol = "iec/contacts/nc"
+tag = "=WT+CAB-S01"
+at = [260.0, 40.0]
+
+[[element]]
+kind = "symbol"
+page = "7"
+id = "s166"
+symbol = "iec/contacts/no"
+tag = "=WT+CAB-K90"
+at = [260.0, 64.0]
+
+[[element]]
+kind = "junction"
+page = "7"
+id = "j167"
+at = [260.0, 88.0]
+
+[[element]]
+kind = "symbol"
+page = "7"
+id = "s168"
+symbol = "iec/operators/selector_no"
+tag = "=WT+CAB-S131"
+at = [260.0, 104.0]
+
+[[element]]
+kind = "symbol"
+page = "7"
+id = "s169"
+symbol = "iec/operators/selector_no"
+tag = "=WT+CAB-S132"
+at = [284.0, 96.0]
+
+[[element]]
+kind = "symbol"
+page = "7"
+id = "s170"
+symbol = "iec/contacts/no"
+tag = "=WT+CAB-K85"
+at = [284.0, 120.0]
+
+[[element]]
+kind = "junction"
+page = "7"
+id = "j171"
+at = [260.0, 144.0]
+
+[[element]]
+kind = "symbol"
+page = "7"
+id = "s172"
+symbol = "iec/contacts/nc"
+tag = "=WT+CAB-Q13"
+at = [260.0, 160.0]
+
+[[element]]
+kind = "symbol"
+page = "7"
+id = "s173"
+symbol = "iec/coils/contactor"
+tag = "=WT+CAB-K13"
+at = [260.0, 184.0]
+
+[[element]]
+kind = "feed"
+page = "7"
+id = "f174"
+potential = "0V"
+at = [260.0, 208.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "7"
+id = "f175"
+potential = "+24V"
+at = [316.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "7"
+id = "s176"
+symbol = "iec/contacts/no"
+tag = "=WT+CAB-K13"
+at = [316.0, 48.0]
+
+[[element]]
+kind = "symbol"
+page = "7"
+id = "s177"
+symbol = "iec/signalling/lamp_green"
+tag = "=WT+CAB-H13"
+at = [316.0, 80.0]
+
+[[element]]
+kind = "feed"
+page = "7"
+id = "f178"
+potential = "0V"
+at = [316.0, 112.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "8"
+id = "f179"
+potential = "+24V"
+at = [40.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "8"
+id = "s180"
+symbol = "iec/contacts/nc"
+tag = "=WT+CAB-S01"
+at = [40.0, 40.0]
+
+[[element]]
+kind = "symbol"
+page = "8"
+id = "s181"
+symbol = "iec/contacts/no"
+tag = "=WT+CAB-K86"
+at = [40.0, 64.0]
+
+[[element]]
+kind = "symbol"
+page = "8"
+id = "s182"
+symbol = "iec/coils/contactor"
+tag = "=WT+CAB-K14"
+at = [40.0, 88.0]
+
+[[element]]
+kind = "feed"
+page = "8"
+id = "f183"
+potential = "0V"
+at = [40.0, 112.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "8"
+id = "f184"
+potential = "+24V"
+at = [96.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "8"
+id = "s185"
+symbol = "iec/contacts/no"
+tag = "=WT+CAB-K14"
+at = [96.0, 48.0]
+
+[[element]]
+kind = "symbol"
+page = "8"
+id = "s186"
+symbol = "iec/signalling/lamp_green"
+tag = "=WT+CAB-H14"
+at = [96.0, 80.0]
+
+[[element]]
+kind = "feed"
+page = "8"
+id = "f187"
+potential = "0V"
+at = [96.0, 112.0]
+down = true

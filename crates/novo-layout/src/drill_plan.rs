@@ -19,7 +19,7 @@ use std::collections::HashMap;
 use crate::drill::{CutoutShape, DrillTable, RAIL_HOLE_DIA_MM, Surface, mm};
 use crate::plate_drawing::{HAlign, Layer, Marks, VAlign, sheet_size, sheet_surfaces};
 use crate::state::CabinetLayout;
-use crate::workpack::{duct_fixings, half_mm};
+use crate::workpack::half_mm;
 
 /// Part key: where a part's `hole_pattern` and `cutout` came from. `maker`
 /// for data read from a maker's file, `typed` for values the user entered;
@@ -286,32 +286,18 @@ pub fn plan(
         }
 
         // Duct fixings: the plate only, apart from the drill table.
-        if ducts && surface == Surface::Plate && !layout.ducts.is_empty() {
-            let mut ds: Vec<_> = layout.ducts.iter().collect();
-            ds.sort_by(|a, b| {
-                a.y.total_cmp(&b.y)
-                    .then(a.x.total_cmp(&b.x))
-                    .then(a.id.cmp(&b.id))
-            });
+        if ducts && surface == Surface::Plate {
             let mut steps = Vec::new();
-            for (i, d) in ds.iter().enumerate() {
-                for at in duct_fixings(d.length) {
-                    let (x, y) = if d.vertical {
-                        (d.x, d.y + at)
-                    } else {
-                        (d.x + at, d.y)
-                    };
-                    let (x, y) = ((x * 100.0).round() / 100.0, (y * 100.0).round() / 100.0);
-                    sketch_holes.push((x, y, DUCT_HOLE_DIA_MM));
-                    steps.push(Step {
-                        label: format!("D{}", steps.len() + 1),
-                        x,
-                        y,
-                        edges: edges_text(x, y, size),
-                        source: format!("Duct {}", i + 1),
-                        basis: Basis::Rule,
-                    });
-                }
+            for h in &table.duct_holes {
+                sketch_holes.push((h.x, h.y, h.dia));
+                steps.push(Step {
+                    label: h.label(),
+                    x: h.x,
+                    y: h.y,
+                    edges: edges_text(h.x, h.y, size),
+                    source: h.source.clone(),
+                    basis: Basis::Rule,
+                });
             }
             if !steps.is_empty() {
                 let heading = format!(

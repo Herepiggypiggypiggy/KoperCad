@@ -27,6 +27,10 @@ sheet (title or order number, edition or date) and a link, or says the value is 
 CAD, logos or EPLAN part data; estimates are shown as "(estimate)" in the interface. A row whose layout and role
 disagree (a `di` module with output channels) is refused by the test.
 
+A row's size has its own mark beside `dimensions`: `dimensions_source = "maker_datasheet"`, `"typed"` or
+`"estimated"`. Set `maker_datasheet` only for a size that was checked against the maker's document; a row without the
+mark shows its size as "not confirmed". An older program skips the field, so a kit with it still installs there.
+
 ## Family profiles (T2)
 
 A family profile is a `*.family.toml` file (add-on content kind `plc-family`, folder `data/families`), read by

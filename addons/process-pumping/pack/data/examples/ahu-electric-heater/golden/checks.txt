@@ -1,0 +1,6 @@
+Info check.unplaced_device: =AH+FLD-B1 is not placed on a mounting plate
+Info check.unplaced_device: =AH+FLD-B20 is not placed on a mounting plate
+Info check.unplaced_device: =AH+FLD-B3 is not placed on a mounting plate
+Info check.unplaced_device: =AH+FLD-B4 is not placed on a mounting plate
+Info check.unplaced_device: =AH+FLD-E13 is not placed on a mounting plate
+Info check.unplaced_device: =AH+FLD-E14 is not placed on a mounting plate

@@ -206,8 +206,13 @@ impl Editor {
                     };
                 }
                 c.points.push(at);
+                // The second click says where the corner goes.
+                let done = c.kind == LineKind::MoveCorner && c.points.len() == 2;
                 self.tool = Tool::Cable(c);
                 self.notice = None;
+                if done {
+                    self.finish_cable(doc, page, tolerance);
+                }
                 Clicked::Step
             }
             Tool::Move(m) => {

@@ -26,7 +26,7 @@ wait 10
 shot outline-padlocks
 check_layout
 # The contents list carries Issued and Locked.
-click_text Reports #1
+click_text Reports #2
 wait 6
 click_text Contents
 wait 20

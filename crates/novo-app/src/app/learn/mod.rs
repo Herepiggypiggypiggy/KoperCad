@@ -162,6 +162,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "calc.tab.sccr",
     "calc.tab.starters",
     "cogs.add_examples",
+    "cogs.allow",
     "cogs.import",
     "commissioning.fail",
     "commissioning.field_export",
@@ -527,6 +528,9 @@ pub(crate) struct LearnState {
     /// Whether a defect was in the plant at the last look: when the last one is repaired during
     /// a lesson the poles go back to rest, so a latched coil does not carry on (B5-38, B5-44).
     faults_were_active: bool,
+    /// Another project took the lesson's unrepaired faults away. No step ticks until the
+    /// lesson's own drawing is back and they are planted again: an empty plant is no repair.
+    faults_dropped: bool,
     /// The id of the lesson log the log pane shows (`show_log` of a step, or the learner's
     /// own reopening), and the rows marked in it as `log/row`.
     pub(in crate::app) log_open: Option<String>,
@@ -559,6 +563,8 @@ pub(crate) struct LearnState {
     pub(in crate::app) labels: BTreeMap<String, String>,
     /// The step whose target was last revealed: lesson and step id.
     revealed: Option<(String, String)>,
+    /// The last jump of the drawing, kept while the panes around it may still be opening.
+    jump: Option<Jump>,
     ticked_at: Option<Instant>,
     /// The step whose tick `ticked_at` times: it belongs to that step only and means nothing
     /// once another step is open.
@@ -652,6 +658,7 @@ impl LearnState {
             planted: None,
             planted_any: false,
             faults_were_active: false,
+            faults_dropped: false,
             log_open: None,
             log_marked: BTreeSet::new(),
             log_row: None,
@@ -668,6 +675,7 @@ impl LearnState {
             seen: BTreeMap::new(),
             labels: BTreeMap::new(),
             revealed: None,
+            jump: None,
             ticked_at: None,
             ticked_index: 0,
             keep_save_prompt: false,
@@ -1528,6 +1536,7 @@ impl NovoApp {
         let mut changed = false;
         let was_finished = run.phase() == Phase::Finished;
         if let Some(doc) = self.backend.document()
+            && !self.learn.faults_dropped
             && run.update(doc.project(), &facts).is_some()
         {
             self.learn.ticked_at = Some(Instant::now());
@@ -1768,9 +1777,11 @@ impl NovoApp {
         };
         let key = (run.lesson().id.clone(), step.id.clone());
         if self.learn.revealed.as_ref() == Some(&key) {
+            self.learn_jump_again();
             return;
         }
         self.learn.revealed = Some(key);
+        self.learn.jump = None;
         self.wb.emc_sch.reveal = None;
         self.cabinet.emc.reveal = None;
         self.emc.reveal = None;
@@ -1896,14 +1907,38 @@ impl NovoApp {
         {
             bounds = novo_canvas::Aabb::new(bounds.center(), bounds.center());
         }
-        let readable = view.canvas.reveal_zoom;
-        let margin = view.canvas.reveal_margin;
-        view.canvas.viewport.reveal(&bounds, margin, readable);
-        // A step near the sheet's edge centres on empty paper: keep the view inside the sheet,
-        // so no black band shows beside it.
-        if let Some(sheet) = view.scene().map(|s| s.scene().bounds()) {
-            view.canvas.keep_in_sheet(&sheet);
+        self.learn.jump = Some(Jump {
+            page: spot.page,
+            bounds,
+            size: view.canvas.viewport.size,
+            until: Instant::now() + JUMP_SETTLES,
+        });
+        show_jump(view, &bounds);
+    }
+
+    /// The panes open a frame or more after the step: the jump was measured on a canvas as wide
+    /// as the window, and what it centred ended up under a pane or past the edge (F8-3). While
+    /// the canvas is still changing size, show the same spot again.
+    fn learn_jump_again(&mut self) {
+        let Some(jump) = self.learn.jump else {
+            return;
+        };
+        if Instant::now() > jump.until {
+            self.learn.jump = None;
+            return;
         }
+        if self.current_page != Some(jump.page) {
+            return;
+        }
+        let Some(view) = self.canvas.schematic() else {
+            return;
+        };
+        let size = view.canvas.viewport.size;
+        if size == jump.size {
+            return;
+        }
+        self.learn.jump = Some(Jump { size, ..jump });
+        show_jump(view, &jump.bounds);
     }
 
     /// Where a canvas target is on its page, in millimetres.
@@ -2190,6 +2225,7 @@ impl NovoApp {
             Run::new(entry.lesson.clone())
         });
         self.learn.away = false;
+        self.learn.faults_dropped = false;
         self.learn.kept = None;
         self.show_lesson_page();
         // The drawing kept for "Back to my work" belonged to the lesson before.
@@ -2396,6 +2432,7 @@ impl NovoApp {
             self.learn.away = true;
             self.learn.my_work = None;
             // A lesson's faults never reach the other project.
+            self.learn.faults_dropped |= self.wb.live.defects.any_masked();
             self.wb.live.measure.reset();
             if std::mem::take(&mut self.learn.planted_any) {
                 self.wb.live.defects.repair_all();
@@ -2869,6 +2906,30 @@ pub(crate) enum Move {
     Skip,
 }
 
+/// How long after a step opens its jump follows the canvas when panes open around it.
+const JUMP_SETTLES: Duration = Duration::from_millis(1500);
+
+/// A jump of the drawing to the step's target.
+#[derive(Clone, Copy)]
+struct Jump {
+    page: PageId,
+    bounds: novo_canvas::Aabb,
+    /// The canvas size the view was measured on.
+    size: novo_canvas::Vec2,
+    until: Instant,
+}
+
+/// Brings `bounds` into view and keeps the view on the sheet.
+fn show_jump(view: &mut novo_editor::view::SchematicView, bounds: &novo_canvas::Aabb) {
+    let (margin, readable) = (view.canvas.reveal_margin, view.canvas.reveal_zoom);
+    view.canvas.viewport.reveal(bounds, margin, readable);
+    // A step near the sheet's edge centres on empty paper: keep the view inside the sheet,
+    // so no black band shows beside it.
+    if let Some(sheet) = view.scene().map(|s| s.scene().bounds()) {
+        view.canvas.keep_in_sheet(&sheet);
+    }
+}
+
 /// A place on a page, in millimetres: a point has `min == max`.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) struct Spot {
@@ -2939,6 +3000,8 @@ mod fault_tests;
 #[cfg(test)]
 mod framework_tests;
 #[cfg(test)]
+mod jump_tests;
+#[cfg(test)]
 mod nav_tests;
 #[cfg(test)]
 mod project_field_tests;
@@ -2983,4 +3046,3 @@ mod tests {
         assert_eq!(civil_date(11_016), "2000-02-29");
     }
 }
-

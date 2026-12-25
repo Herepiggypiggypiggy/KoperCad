@@ -338,13 +338,18 @@ impl Ctx<'_> {
         let tick = self.srv.send(json!({"cmd": "card_tick"}))?;
         if let Some((x, y)) = card_next_to_press(&tick, presses_next(before)) {
             self.srv.tool("click", &json!({"x": x, "y": y}))?;
-            self.srv.tool("wait", &json!({"frames": 4}))?;
-            // Back to where it was, as a hand does: keys such as Escape go to whatever the
-            // pointer is over.
-            if let (Some(x), Some(y)) = (tick["from_x"].as_f64(), tick["from_y"].as_f64()) {
-                self.srv.tool("move", &json!({"x": x, "y": y}))?;
-                self.srv.tool("wait", &json!({"frames": 2}))?;
-            }
+            self.pointer_back(&tick)?;
+        }
+        Ok(())
+    }
+
+    /// Puts the pointer back where `tick` saw it, as a hand does after a click on the card:
+    /// keys such as Escape go to whatever the pointer is over.
+    fn pointer_back(&mut self, tick: &Value) -> Result<(), String> {
+        self.srv.tool("wait", &json!({"frames": 4}))?;
+        if let (Some(x), Some(y)) = (tick["from_x"].as_f64(), tick["from_y"].as_f64()) {
+            self.srv.tool("move", &json!({"x": x, "y": y}))?;
+            self.srv.tool("wait", &json!({"frames": 2}))?;
         }
         Ok(())
     }
@@ -1229,7 +1234,19 @@ impl Ctx<'_> {
                 if right {
                     args["button"] = json!("right");
                 }
-                self.srv.tool("click", &args).map(|_| ())
+                // The lesson card's Next is pressed in passing: the next step's keys go to
+                // whatever the pointer is over, so it goes back where it was, as for
+                // `@auto_next`.
+                let from = if words.get(1).is_some_and(|w| w == "Next") {
+                    Some(self.srv.send(json!({"cmd": "card_tick"}))?)
+                } else {
+                    None
+                };
+                self.srv.tool("click", &args)?;
+                match from {
+                    Some(at) => self.pointer_back(&at),
+                    None => Ok(()),
+                }
             }
             // `move_text "Label" [Role] [#n]` puts the pointer on the widget with that label and
             // leaves it there (a hover, for a tag or tooltip that a shot should catch).
