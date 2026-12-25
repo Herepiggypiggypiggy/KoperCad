@@ -1,5 +1,6 @@
 mod addons;
 mod air_unit;
+mod another_contact;
 mod app_menu;
 mod appearance;
 mod arrange;
