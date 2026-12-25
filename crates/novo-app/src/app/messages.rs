@@ -41,15 +41,6 @@ impl NovoApp {
         self.raise(Level::Info, text, Some(file.to_owned()));
     }
 
-    /// [`Self::message_file`] with a toast that stays until it is clicked away (PC2-97: the
-    /// handover folder is read after the message would have faded).
-    pub(super) fn message_file_that_stays(&mut self, text: impl Into<String>, file: &Path) {
-        self.message_file(text, file);
-        if let Some(m) = self.messages.last_mut() {
-            m.stays = true;
-        }
-    }
-
     /// Puts a message in the log only (no toast): a failed job shows as a flag.
     /// Returns the plain words it logged. Never touches another message.
     pub(super) fn log_only(&mut self, level: Level, text: String) -> String {
@@ -68,7 +59,6 @@ impl NovoApp {
             file: None,
             more_files: 0,
             action: None,
-            stays: false,
         });
         if self.messages.len() > MESSAGE_HISTORY {
             let excess = self.messages.len() - MESSAGE_HISTORY;
@@ -170,7 +160,6 @@ impl NovoApp {
             file,
             more_files,
             action,
-            stays: false,
         });
         if self.messages.len() > MESSAGE_HISTORY {
             let excess = self.messages.len() - MESSAGE_HISTORY;
