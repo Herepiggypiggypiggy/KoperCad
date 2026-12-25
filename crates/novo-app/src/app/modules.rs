@@ -109,6 +109,7 @@ mod panel;
 mod panel_dock;
 #[cfg(test)]
 mod panel_windows_tests;
+mod parallel_contact;
 mod part_number;
 mod part_picker;
 mod parts;
