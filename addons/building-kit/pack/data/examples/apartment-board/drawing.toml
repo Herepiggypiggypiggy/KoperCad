@@ -142,9 +142,16 @@ down = false
 pe = false
 
 [[element]]
+kind = "text"
+page = "2"
+id = "x19"
+text = "Lighting living and kitchen"
+at = [44.0, 12.0]
+
+[[element]]
 kind = "feed"
 page = "2"
-id = "f19"
+id = "f20"
 potential = "PE"
 at = [60.0, 28.0]
 down = false
@@ -153,7 +160,7 @@ pe = true
 [[element]]
 kind = "terminal"
 page = "2"
-id = "t20"
+id = "t21"
 strip = "=APT+CAB-X1"
 name = "1L"
 symbol = "terminal"
@@ -162,7 +169,7 @@ at = [44.0, 100.0]
 [[element]]
 kind = "terminal"
 page = "2"
-id = "t21"
+id = "t22"
 strip = "=APT+CAB-X1"
 name = "1N"
 symbol = "terminal"
@@ -171,7 +178,7 @@ at = [52.0, 100.0]
 [[element]]
 kind = "terminal"
 page = "2"
-id = "t22"
+id = "t23"
 strip = "=APT+CAB-X0"
 name = "1PE"
 symbol = "terminal_pe"
@@ -180,7 +187,7 @@ at = [60.0, 100.0]
 [[element]]
 kind = "symbol"
 page = "2"
-id = "s23"
+id = "s24"
 symbol = "iec/loads/load_1ph"
 at = [44.0, 140.0]
 tag = "=APT+FLD-E1"
@@ -188,7 +195,7 @@ tag = "=APT+FLD-E1"
 [[element]]
 kind = "symbol"
 page = "2"
-id = "s24"
+id = "s25"
 symbol = "iec/protection/mcb_1p_n"
 at = [84.0, 52.0]
 tag = "=APT+CAB-F2"
@@ -196,7 +203,7 @@ tag = "=APT+CAB-F2"
 [[element]]
 kind = "feed"
 page = "2"
-id = "f25"
+id = "f26"
 potential = "L.2"
 at = [84.0, 28.0]
 down = false
@@ -205,16 +212,23 @@ pe = false
 [[element]]
 kind = "feed"
 page = "2"
-id = "f26"
+id = "f27"
 potential = "N.2"
 at = [92.0, 28.0]
 down = false
 pe = false
 
 [[element]]
+kind = "text"
+page = "2"
+id = "x28"
+text = "Lighting bedrooms and hall"
+at = [84.0, 12.0]
+
+[[element]]
 kind = "feed"
 page = "2"
-id = "f27"
+id = "f29"
 potential = "PE"
 at = [100.0, 28.0]
 down = false
@@ -223,7 +237,7 @@ pe = true
 [[element]]
 kind = "terminal"
 page = "2"
-id = "t28"
+id = "t30"
 strip = "=APT+CAB-X1"
 name = "2L"
 symbol = "terminal"
@@ -232,7 +246,7 @@ at = [84.0, 100.0]
 [[element]]
 kind = "terminal"
 page = "2"
-id = "t29"
+id = "t31"
 strip = "=APT+CAB-X1"
 name = "2N"
 symbol = "terminal"
@@ -241,7 +255,7 @@ at = [92.0, 100.0]
 [[element]]
 kind = "terminal"
 page = "2"
-id = "t30"
+id = "t32"
 strip = "=APT+CAB-X0"
 name = "2PE"
 symbol = "terminal_pe"
@@ -250,7 +264,7 @@ at = [100.0, 100.0]
 [[element]]
 kind = "symbol"
 page = "2"
-id = "s31"
+id = "s33"
 symbol = "iec/loads/load_1ph"
 at = [84.0, 140.0]
 tag = "=APT+FLD-E2"
@@ -258,7 +272,7 @@ tag = "=APT+FLD-E2"
 [[element]]
 kind = "symbol"
 page = "2"
-id = "s32"
+id = "s34"
 symbol = "iec/protection/mcb_1p_n"
 at = [124.0, 52.0]
 tag = "=APT+CAB-F3"
@@ -266,7 +280,7 @@ tag = "=APT+CAB-F3"
 [[element]]
 kind = "feed"
 page = "2"
-id = "f33"
+id = "f35"
 potential = "L.1"
 at = [124.0, 28.0]
 down = false
@@ -275,16 +289,23 @@ pe = false
 [[element]]
 kind = "feed"
 page = "2"
-id = "f34"
+id = "f36"
 potential = "N.1"
 at = [132.0, 28.0]
 down = false
 pe = false
 
 [[element]]
+kind = "text"
+page = "2"
+id = "x37"
+text = "Sockets living room"
+at = [124.0, 12.0]
+
+[[element]]
 kind = "feed"
 page = "2"
-id = "f35"
+id = "f38"
 potential = "PE"
 at = [140.0, 28.0]
 down = false
@@ -293,7 +314,7 @@ pe = true
 [[element]]
 kind = "terminal"
 page = "2"
-id = "t36"
+id = "t39"
 strip = "=APT+CAB-X1"
 name = "3L"
 symbol = "terminal"
@@ -302,7 +323,7 @@ at = [124.0, 100.0]
 [[element]]
 kind = "terminal"
 page = "2"
-id = "t37"
+id = "t40"
 strip = "=APT+CAB-X1"
 name = "3N"
 symbol = "terminal"
@@ -311,7 +332,7 @@ at = [132.0, 100.0]
 [[element]]
 kind = "terminal"
 page = "2"
-id = "t38"
+id = "t41"
 strip = "=APT+CAB-X0"
 name = "3PE"
 symbol = "terminal_pe"
@@ -320,7 +341,7 @@ at = [140.0, 100.0]
 [[element]]
 kind = "symbol"
 page = "2"
-id = "s39"
+id = "s42"
 symbol = "iec/loads/load_1ph"
 at = [124.0, 140.0]
 tag = "=APT+FLD-E3"
@@ -328,7 +349,7 @@ tag = "=APT+FLD-E3"
 [[element]]
 kind = "symbol"
 page = "2"
-id = "s40"
+id = "s43"
 symbol = "iec/protection/mcb_1p_n"
 at = [164.0, 52.0]
 tag = "=APT+CAB-F4"
@@ -336,7 +357,7 @@ tag = "=APT+CAB-F4"
 [[element]]
 kind = "feed"
 page = "2"
-id = "f41"
+id = "f44"
 potential = "L.2"
 at = [164.0, 28.0]
 down = false
@@ -345,16 +366,23 @@ pe = false
 [[element]]
 kind = "feed"
 page = "2"
-id = "f42"
+id = "f45"
 potential = "N.2"
 at = [172.0, 28.0]
 down = false
 pe = false
 
 [[element]]
+kind = "text"
+page = "2"
+id = "x46"
+text = "Sockets bedrooms"
+at = [164.0, 12.0]
+
+[[element]]
 kind = "feed"
 page = "2"
-id = "f43"
+id = "f47"
 potential = "PE"
 at = [180.0, 28.0]
 down = false
@@ -363,7 +391,7 @@ pe = true
 [[element]]
 kind = "terminal"
 page = "2"
-id = "t44"
+id = "t48"
 strip = "=APT+CAB-X1"
 name = "4L"
 symbol = "terminal"
@@ -372,7 +400,7 @@ at = [164.0, 100.0]
 [[element]]
 kind = "terminal"
 page = "2"
-id = "t45"
+id = "t49"
 strip = "=APT+CAB-X1"
 name = "4N"
 symbol = "terminal"
@@ -381,7 +409,7 @@ at = [172.0, 100.0]
 [[element]]
 kind = "terminal"
 page = "2"
-id = "t46"
+id = "t50"
 strip = "=APT+CAB-X0"
 name = "4PE"
 symbol = "terminal_pe"
@@ -390,7 +418,7 @@ at = [180.0, 100.0]
 [[element]]
 kind = "symbol"
 page = "2"
-id = "s47"
+id = "s51"
 symbol = "iec/loads/load_1ph"
 at = [164.0, 140.0]
 tag = "=APT+FLD-E4"
@@ -398,7 +426,7 @@ tag = "=APT+FLD-E4"
 [[element]]
 kind = "symbol"
 page = "2"
-id = "s48"
+id = "s52"
 symbol = "iec/protection/mcb_1p_n"
 at = [204.0, 52.0]
 tag = "=APT+CAB-F5"
@@ -406,7 +434,7 @@ tag = "=APT+CAB-F5"
 [[element]]
 kind = "feed"
 page = "2"
-id = "f49"
+id = "f53"
 potential = "L.1"
 at = [204.0, 28.0]
 down = false
@@ -415,16 +443,23 @@ pe = false
 [[element]]
 kind = "feed"
 page = "2"
-id = "f50"
+id = "f54"
 potential = "N.1"
 at = [212.0, 28.0]
 down = false
 pe = false
 
 [[element]]
+kind = "text"
+page = "2"
+id = "x55"
+text = "Sockets kitchen"
+at = [204.0, 12.0]
+
+[[element]]
 kind = "feed"
 page = "2"
-id = "f51"
+id = "f56"
 potential = "PE"
 at = [220.0, 28.0]
 down = false
@@ -433,7 +468,7 @@ pe = true
 [[element]]
 kind = "terminal"
 page = "2"
-id = "t52"
+id = "t57"
 strip = "=APT+CAB-X1"
 name = "5L"
 symbol = "terminal"
@@ -442,7 +477,7 @@ at = [204.0, 100.0]
 [[element]]
 kind = "terminal"
 page = "2"
-id = "t53"
+id = "t58"
 strip = "=APT+CAB-X1"
 name = "5N"
 symbol = "terminal"
@@ -451,7 +486,7 @@ at = [212.0, 100.0]
 [[element]]
 kind = "terminal"
 page = "2"
-id = "t54"
+id = "t59"
 strip = "=APT+CAB-X0"
 name = "5PE"
 symbol = "terminal_pe"
@@ -460,7 +495,7 @@ at = [220.0, 100.0]
 [[element]]
 kind = "symbol"
 page = "2"
-id = "s55"
+id = "s60"
 symbol = "iec/loads/load_1ph"
 at = [204.0, 140.0]
 tag = "=APT+FLD-E5"
@@ -468,7 +503,7 @@ tag = "=APT+FLD-E5"
 [[element]]
 kind = "symbol"
 page = "2"
-id = "s56"
+id = "s61"
 symbol = "iec/protection/mcb_1p_n"
 at = [244.0, 52.0]
 tag = "=APT+CAB-F6"
@@ -476,7 +511,7 @@ tag = "=APT+CAB-F6"
 [[element]]
 kind = "feed"
 page = "2"
-id = "f57"
+id = "f62"
 potential = "L.2"
 at = [244.0, 28.0]
 down = false
@@ -485,16 +520,23 @@ pe = false
 [[element]]
 kind = "feed"
 page = "2"
-id = "f58"
+id = "f63"
 potential = "N.2"
 at = [252.0, 28.0]
 down = false
 pe = false
 
 [[element]]
+kind = "text"
+page = "2"
+id = "x64"
+text = "Induction hob"
+at = [244.0, 12.0]
+
+[[element]]
 kind = "feed"
 page = "2"
-id = "f59"
+id = "f65"
 potential = "PE"
 at = [260.0, 28.0]
 down = false
@@ -503,7 +545,7 @@ pe = true
 [[element]]
 kind = "terminal"
 page = "2"
-id = "t60"
+id = "t66"
 strip = "=APT+CAB-X1"
 name = "6L"
 symbol = "terminal"
@@ -512,7 +554,7 @@ at = [244.0, 100.0]
 [[element]]
 kind = "terminal"
 page = "2"
-id = "t61"
+id = "t67"
 strip = "=APT+CAB-X1"
 name = "6N"
 symbol = "terminal"
@@ -521,7 +563,7 @@ at = [252.0, 100.0]
 [[element]]
 kind = "terminal"
 page = "2"
-id = "t62"
+id = "t68"
 strip = "=APT+CAB-X0"
 name = "6PE"
 symbol = "terminal_pe"
@@ -530,7 +572,7 @@ at = [260.0, 100.0]
 [[element]]
 kind = "symbol"
 page = "2"
-id = "s63"
+id = "s69"
 symbol = "iec/loads/load_1ph"
 at = [244.0, 140.0]
 tag = "=APT+FLD-E6"
@@ -538,7 +580,7 @@ tag = "=APT+FLD-E6"
 [[element]]
 kind = "symbol"
 page = "2"
-id = "s64"
+id = "s70"
 symbol = "iec/protection/mcb_1p_n"
 at = [284.0, 52.0]
 tag = "=APT+CAB-F7"
@@ -546,7 +588,7 @@ tag = "=APT+CAB-F7"
 [[element]]
 kind = "feed"
 page = "2"
-id = "f65"
+id = "f71"
 potential = "L.1"
 at = [284.0, 28.0]
 down = false
@@ -555,16 +597,23 @@ pe = false
 [[element]]
 kind = "feed"
 page = "2"
-id = "f66"
+id = "f72"
 potential = "N.1"
 at = [292.0, 28.0]
 down = false
 pe = false
 
 [[element]]
+kind = "text"
+page = "2"
+id = "x73"
+text = "Washing machine"
+at = [284.0, 12.0]
+
+[[element]]
 kind = "feed"
 page = "2"
-id = "f67"
+id = "f74"
 potential = "PE"
 at = [300.0, 28.0]
 down = false
@@ -573,7 +622,7 @@ pe = true
 [[element]]
 kind = "terminal"
 page = "2"
-id = "t68"
+id = "t75"
 strip = "=APT+CAB-X1"
 name = "7L"
 symbol = "terminal"
@@ -582,7 +631,7 @@ at = [284.0, 100.0]
 [[element]]
 kind = "terminal"
 page = "2"
-id = "t69"
+id = "t76"
 strip = "=APT+CAB-X1"
 name = "7N"
 symbol = "terminal"
@@ -591,7 +640,7 @@ at = [292.0, 100.0]
 [[element]]
 kind = "terminal"
 page = "2"
-id = "t70"
+id = "t77"
 strip = "=APT+CAB-X0"
 name = "7PE"
 symbol = "terminal_pe"
@@ -600,7 +649,7 @@ at = [300.0, 100.0]
 [[element]]
 kind = "symbol"
 page = "2"
-id = "s71"
+id = "s78"
 symbol = "iec/loads/load_1ph"
 at = [284.0, 140.0]
 tag = "=APT+FLD-E7"
@@ -608,7 +657,7 @@ tag = "=APT+FLD-E7"
 [[element]]
 kind = "symbol"
 page = "2"
-id = "s72"
+id = "s79"
 symbol = "iec/protection/mcb_1p_n"
 at = [324.0, 52.0]
 tag = "=APT+CAB-F8"
@@ -616,7 +665,7 @@ tag = "=APT+CAB-F8"
 [[element]]
 kind = "feed"
 page = "2"
-id = "f73"
+id = "f80"
 potential = "L.2"
 at = [324.0, 28.0]
 down = false
@@ -625,16 +674,23 @@ pe = false
 [[element]]
 kind = "feed"
 page = "2"
-id = "f74"
+id = "f81"
 potential = "N.2"
 at = [332.0, 28.0]
 down = false
 pe = false
 
 [[element]]
+kind = "text"
+page = "2"
+id = "x82"
+text = "Dishwasher"
+at = [324.0, 12.0]
+
+[[element]]
 kind = "feed"
 page = "2"
-id = "f75"
+id = "f83"
 potential = "PE"
 at = [340.0, 28.0]
 down = false
@@ -643,7 +699,7 @@ pe = true
 [[element]]
 kind = "terminal"
 page = "2"
-id = "t76"
+id = "t84"
 strip = "=APT+CAB-X1"
 name = "8L"
 symbol = "terminal"
@@ -652,7 +708,7 @@ at = [324.0, 100.0]
 [[element]]
 kind = "terminal"
 page = "2"
-id = "t77"
+id = "t85"
 strip = "=APT+CAB-X1"
 name = "8N"
 symbol = "terminal"
@@ -661,7 +717,7 @@ at = [332.0, 100.0]
 [[element]]
 kind = "terminal"
 page = "2"
-id = "t78"
+id = "t86"
 strip = "=APT+CAB-X0"
 name = "8PE"
 symbol = "terminal_pe"
@@ -670,7 +726,7 @@ at = [340.0, 100.0]
 [[element]]
 kind = "symbol"
 page = "2"
-id = "s79"
+id = "s87"
 symbol = "iec/loads/load_1ph"
 at = [324.0, 140.0]
 tag = "=APT+FLD-E8"
@@ -678,7 +734,7 @@ tag = "=APT+FLD-E8"
 [[element]]
 kind = "symbol"
 page = "3"
-id = "s80"
+id = "s88"
 symbol = "iec/protection/mcb_1p_n"
 at = [44.0, 52.0]
 tag = "=APT+CAB-F9"
@@ -686,7 +742,7 @@ tag = "=APT+CAB-F9"
 [[element]]
 kind = "feed"
 page = "3"
-id = "f81"
+id = "f89"
 potential = "L.1"
 at = [44.0, 28.0]
 down = false
@@ -695,16 +751,23 @@ pe = false
 [[element]]
 kind = "feed"
 page = "3"
-id = "f82"
+id = "f90"
 potential = "N.1"
 at = [52.0, 28.0]
 down = false
 pe = false
 
 [[element]]
+kind = "text"
+page = "3"
+id = "x91"
+text = "Bathroom sockets"
+at = [44.0, 12.0]
+
+[[element]]
 kind = "feed"
 page = "3"
-id = "f83"
+id = "f92"
 potential = "PE"
 at = [60.0, 28.0]
 down = false
@@ -713,7 +776,7 @@ pe = true
 [[element]]
 kind = "terminal"
 page = "3"
-id = "t84"
+id = "t93"
 strip = "=APT+CAB-X1"
 name = "9L"
 symbol = "terminal"
@@ -722,7 +785,7 @@ at = [44.0, 100.0]
 [[element]]
 kind = "terminal"
 page = "3"
-id = "t85"
+id = "t94"
 strip = "=APT+CAB-X1"
 name = "9N"
 symbol = "terminal"
@@ -731,7 +794,7 @@ at = [52.0, 100.0]
 [[element]]
 kind = "terminal"
 page = "3"
-id = "t86"
+id = "t95"
 strip = "=APT+CAB-X0"
 name = "9PE"
 symbol = "terminal_pe"
@@ -740,7 +803,7 @@ at = [60.0, 100.0]
 [[element]]
 kind = "symbol"
 page = "3"
-id = "s87"
+id = "s96"
 symbol = "iec/loads/load_1ph"
 at = [44.0, 140.0]
 tag = "=APT+FLD-E9"
@@ -748,6 +811,6 @@ tag = "=APT+FLD-E9"
 [[element]]
 kind = "text"
 page = "3"
-id = "x88"
+id = "x97"
 text = "3 spare way(s) kept free in the enclosure"
 at = [44.0, 276.0]
