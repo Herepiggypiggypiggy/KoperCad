@@ -177,3 +177,29 @@ fn the_filter_shows_only_the_generated_sheets_it_names() {
     assert_eq!(names(" WIRE "), ["Wire list 1"]);
     assert!(names("cable").is_empty());
 }
+
+/// A second copy of the project on disk compares with the one that is open,
+/// without any issued revision.
+#[test]
+fn another_copy_on_disk_compares_with_the_open_project() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::NewProject);
+    d.frame();
+    d.place("mcb3", 80.0, 48.0);
+    d.frame();
+    let copy = dir.path().join("copy.kopercad");
+    let project = d.app.backend.document().unwrap().project().clone();
+    drop(novo_storage::Session::create(&copy, &project).unwrap());
+    d.place("mcb3", 120.0, 48.0);
+    d.frame();
+    d.app.compare_with_file(&copy);
+    d.frame();
+    d.frame();
+    let shown = d.app.wb.revisions.compare.as_ref().unwrap();
+    let (_, from, to, result) = shown.shown.as_ref().unwrap();
+    assert_eq!((*from, *to), (Side::File, Side::Now));
+    let rows = &result.as_ref().unwrap().rows;
+    assert!(rows.iter().any(|r| r.kind == ChangeKind::Added), "{rows:?}");
+}

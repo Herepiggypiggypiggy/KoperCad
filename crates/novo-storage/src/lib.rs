@@ -43,7 +43,9 @@ mod salvage;
 pub mod schema;
 mod session;
 
-pub use backups::{Backup, KEEP as KEEP_BACKUPS, SPACING as BACKUP_SPACING, backup_dir, list_backups};
+pub use backups::{
+    Backup, KEEP as KEEP_BACKUPS, SPACING as BACKUP_SPACING, backup_dir, list_backups,
+};
 pub use error::{Result, StorageError};
 pub use file::{
     LEGACY_PROJECT_EXTENSION, PROJECT_EXTENSION, PROJECT_EXTENSIONS, ProjectFile,

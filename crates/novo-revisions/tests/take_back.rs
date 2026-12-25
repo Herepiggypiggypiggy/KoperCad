@@ -97,8 +97,10 @@ fn a_locked_page_stays_as_issued_or_as_it_is() {
         })
         .unwrap();
         let placed = place(&mut doc, page, "-K1", 0.0);
-        doc.transact("Lock", |tx| tx.update::<Page>(page, |p| p.locked = Some("A".into())))
-            .unwrap();
+        doc.transact("Lock", |tx| {
+            tx.update::<Page>(page, |p| p.locked = Some("A".into()))
+        })
+        .unwrap();
         placed
     };
     assert!(take_back(&mut doc, &issued, symbol.into()).is_err());

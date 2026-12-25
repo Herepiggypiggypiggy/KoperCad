@@ -29,6 +29,8 @@ pub(crate) struct CompareWindow {
     filter: String,
     /// Only this kind of object, or every kind.
     only: Option<Group>,
+    /// Another copy of the project, picked from a file: its name and state.
+    other: Option<(String, Project)>,
     /// The read-only drawing of one side, while "Show drawing" is on.
     drawing: Option<DrawView>,
 }
@@ -142,8 +144,9 @@ fn revision_text(project: &Project, id: RevisionId) -> String {
     })
 }
 
-fn side_text(project: &Project, side: Side) -> String {
+fn side_text(project: &Project, side: Side, other: Option<&str>) -> String {
     match side {
+        Side::File => other.unwrap_or("Another copy").to_owned(),
         Side::Now => "Now".to_owned(),
         Side::Revision(id) => revision_text(project, id),
     }
@@ -216,11 +219,46 @@ impl NovoApp {
                     shown: None,
                     filter: String::new(),
                     only: None,
+                    other: None,
                     drawing: None,
                 });
             }
             Err(text) => self.message(Level::Info, text),
         }
+    }
+
+    /// Asks for a second copy of the project and compares it with this one.
+    pub(super) fn pick_compare_file(&mut self) {
+        if let Some(path) = self.pick_project("Compare with another copy of this project") {
+            self.compare_with_file(&path);
+        }
+    }
+
+    /// Opens Compare with the file at `path` on the From side and this
+    /// project on the To side. The file is only read.
+    pub(super) fn compare_with_file(&mut self, path: &std::path::Path) {
+        if self.backend.document().is_none() {
+            return;
+        }
+        let other = match novo_storage::ProjectFile::read(path) {
+            Ok(project) => project,
+            Err(e) => {
+                self.message(Level::Warning, format!("That file could not be read: {e}"));
+                return;
+            }
+        };
+        let name = path
+            .file_name()
+            .map_or_else(String::new, |n| n.to_string_lossy().into_owned());
+        self.wb.revisions.compare = Some(CompareWindow {
+            from: Side::File,
+            to: Side::Now,
+            shown: None,
+            filter: String::new(),
+            only: None,
+            other: Some((name, other)),
+            drawing: None,
+        });
     }
 
     /// Opens the window on the revision Changes mode compares with, against
@@ -246,13 +284,32 @@ impl NovoApp {
             *rev != project.revision() || *f != win.from || *t != win.to
         });
         if stale {
-            let result = novo_revisions::compare(
-                project,
-                |id| Ok::<_, String>(self.backend.revision_snapshot(id)),
-                win.from,
-                win.to,
-            )
-            .map_err(|e| e.to_string());
+            let result = if win.from == Side::File || win.to == Side::File {
+                let load = |side: Side| match side {
+                    Side::Now => Ok(project.clone()),
+                    Side::File => win
+                        .other
+                        .as_ref()
+                        .map(|(_, p)| p.clone())
+                        .ok_or_else(|| "No other file has been picked".to_owned()),
+                    Side::Revision(id) => self
+                        .backend
+                        .revision_snapshot(id)
+                        .ok_or_else(|| "That revision has no kept copy".to_owned()),
+                };
+                load(win.from).and_then(|old| {
+                    load(win.to)
+                        .map(|new| novo_revisions::compare_states(&old, &new, win.from, win.to))
+                })
+            } else {
+                novo_revisions::compare(
+                    project,
+                    |id| Ok::<_, String>(self.backend.revision_snapshot(id)),
+                    win.from,
+                    win.to,
+                )
+                .map_err(|e| e.to_string())
+            };
             win.shown = Some((project.revision(), win.from, win.to, result));
         }
         // Newest first, then Now.
@@ -263,6 +320,7 @@ impl NovoApp {
                 let state = match side {
                     Side::Now => Some(project.clone()),
                     Side::Revision(id) => self.backend.revision_snapshot(id),
+                    Side::File => win.other.as_ref().map(|(_, p)| p.clone()),
                 };
                 d.state = state.map(|p| (key.0, key.1, p));
                 d.scene = None;
@@ -273,6 +331,11 @@ impl NovoApp {
         let mut options: Vec<Side> = project.revisions().map(|r| Side::Revision(r.id)).collect();
         options.reverse();
         options.push(Side::Now);
+        if win.other.is_some() {
+            options.push(Side::File);
+        }
+        let other_name = win.other.as_ref().map(|(name, _)| name.clone());
+        let mut pick_file = false;
         let mut open = true;
         let mut jump: Option<PageId> = None;
         let mut restore: Option<(RevisionId, RestoreScope)> = None;
@@ -282,7 +345,7 @@ impl NovoApp {
             .show(ctx, |ui| {
                 ui.horizontal(|ui| {
                     ui.label("From");
-                    side_picker(ui, "compare_from", project, &options, &mut win.from);
+                    side_picker(ui, "compare_from", project, &options, &other_name, &mut win.from);
                     if novo_theme::widgets::icon_button(
                         ui,
                         novo_theme::icons::action::CROSS_REFERENCE,
@@ -293,8 +356,24 @@ impl NovoApp {
                         std::mem::swap(&mut win.from, &mut win.to);
                     }
                     ui.label("To");
-                    side_picker(ui, "compare_to", project, &options, &mut win.to);
+                    side_picker(ui, "compare_to", project, &options, &other_name, &mut win.to);
                 });
+                if ui
+                    .button("Compare with another copy…")
+                    .on_hover_text(
+                        "Pick a second copy of this project, for example a backup or a \
+                         colleague's file. It is only read",
+                    )
+                    .clicked()
+                {
+                    pick_file = true;
+                }
+                if other_name.is_some() {
+                    ui.weak(
+                        "Meant for two copies of one project: a different project shows as \
+                         all removed and all added",
+                    );
+                }
                 let mut drawing_on = win.drawing.is_some();
                 if ui
                     .checkbox(&mut drawing_on, "Show drawing")
@@ -421,6 +500,9 @@ impl NovoApp {
         if open {
             self.wb.revisions.compare = Some(win);
         }
+        if pick_file {
+            self.pick_compare_file();
+        }
     }
 }
 
@@ -500,10 +582,17 @@ fn counts(c: &Comparison) -> String {
     )
 }
 
-fn side_picker(ui: &mut egui::Ui, id: &str, project: &Project, options: &[Side], value: &mut Side) {
+fn side_picker(
+    ui: &mut egui::Ui,
+    id: &str,
+    project: &Project,
+    options: &[Side],
+    other: &Option<String>,
+    value: &mut Side,
+) {
     let choices: Vec<(Side, String)> = options
         .iter()
-        .map(|s| (*s, side_text(project, *s)))
+        .map(|s| (*s, side_text(project, *s, other.as_deref())))
         .collect();
     novo_theme::kit::dropdown_of_sized(ui, id, value, &choices, 170.0);
 }

@@ -19,7 +19,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use novo_core::{AnyId, PageId, Project, Record, Revision, RevisionId};
 
-pub use compare::{CompareError, Comparison, Group, Side, compare, group_of};
+pub use compare::{CompareError, Comparison, Group, Side, compare, compare_states, group_of};
 pub use fields::{FieldChange, field_changes};
 pub use history::{Counts, History, HistoryEntry, history};
 pub use issue::{

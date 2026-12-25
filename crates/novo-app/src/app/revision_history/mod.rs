@@ -29,6 +29,7 @@ enum Ask {
     Compare(String),
     Restore(RevisionId),
     Issue,
+    File,
 }
 
 /// `3 added · 1 changed`, leaving out what is zero.
@@ -147,6 +148,9 @@ impl NovoApp {
                     if ui.button("Issue revision…").clicked() {
                         ask = Some(Ask::Issue);
                     }
+                    if ui.button("Compare with another copy…").clicked() {
+                        ask = Some(Ask::File);
+                    }
                     return;
                 }
                 if let (Some(pending), Some(latest)) = (history.pending, history.entries.first()) {
@@ -173,6 +177,9 @@ impl NovoApp {
                         .hint_text("Filter by name, date or words")
                         .desired_width(260.0),
                 );
+                if ui.button("Compare with another copy…").clicked() {
+                    ask = Some(Ask::File);
+                }
                 ui.separator();
                 let needle = win.filter.trim().to_lowercase();
                 egui::ScrollArea::vertical().show(ui, |ui| {
@@ -192,6 +199,7 @@ impl NovoApp {
             Some(Ask::Compare(argument)) => self.open_compare(Some(&argument)),
             Some(Ask::Restore(id)) => self.ask_restore(id, RestoreScope::Project),
             Some(Ask::Issue) => self.open_issue_revision(None),
+            Some(Ask::File) => self.pick_compare_file(),
             None => {}
         }
         if open {

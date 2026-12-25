@@ -60,7 +60,10 @@ impl NovoApp {
         };
         let copy = copy_name(&project, backup.made);
         if let Err(e) = std::fs::copy(&backup.path, &copy) {
-            self.message(Level::Warning, format!("The backup could not be copied: {e}"));
+            self.message(
+                Level::Warning,
+                format!("The backup could not be copied: {e}"),
+            );
             return;
         }
         self.wb.revisions.backups = None;

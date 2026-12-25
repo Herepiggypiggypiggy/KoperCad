@@ -162,3 +162,17 @@ fn a_missing_or_unknown_revision_is_an_error() {
     let err = compare(doc.project(), none, Side::Revision(unknown), Side::Now).unwrap_err();
     assert!(matches!(err, CompareError::UnknownRevision(_)));
 }
+
+/// Two copies of one project compare without any issued revision.
+#[test]
+fn two_copies_compare_without_a_revision() {
+    let mut doc = Document::default();
+    doc.transact("Page", |tx| tx.add_page("1")).unwrap();
+    let other = doc.project().clone();
+    doc.transact("Page", |tx| tx.add_page("2")).unwrap();
+    let c = novo_revisions::compare_states(&other, doc.project(), Side::File, Side::Now);
+    assert_eq!(c.rows.len(), 1);
+    assert_eq!((c.from, c.to), (Side::File, Side::Now));
+    let none = |_| Ok::<_, String>(None);
+    assert!(compare(doc.project(), none, Side::File, Side::Now).is_err());
+}

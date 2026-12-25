@@ -28,7 +28,10 @@ fn the_history_says_who_when_why_and_how_much_changed() {
 
     doc.transact("Draw", |tx| tx.add_page("1")).unwrap();
     issue(&mut doc, &mut session, "KV", "First", "Order placed");
-    let page = doc.transact("Second page", |tx| tx.add_page("2")).unwrap().0;
+    let page = doc
+        .transact("Second page", |tx| tx.add_page("2"))
+        .unwrap()
+        .0;
     issue(&mut doc, &mut session, "AB", "Page 2", "");
 
     let h = read(&session, &doc);

@@ -19,13 +19,19 @@ fn a_save_is_kept_spaced_and_trimmed() {
         ProjectFile::read(&first).unwrap().to_json(),
         doc.project().to_json()
     );
-    assert!(session.back_up(&folder, at(60)).unwrap().is_none(), "too soon");
+    assert!(
+        session.back_up(&folder, at(60)).unwrap().is_none(),
+        "too soon"
+    );
 
     let (_, changes) = doc.transact("Page", |tx| tx.add_page("2")).unwrap();
     session.record(&changes);
     session.save(doc.project()).unwrap();
     for i in 1..=40 {
-        session.back_up(&folder, at(i * 300)).unwrap().expect("kept");
+        session
+            .back_up(&folder, at(i * 300))
+            .unwrap()
+            .expect("kept");
     }
     let kept = list_backups(&folder);
     assert_eq!(kept.len(), novo_storage::KEEP_BACKUPS);

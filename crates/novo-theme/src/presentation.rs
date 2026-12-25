@@ -241,11 +241,7 @@ pub const TABLE: &[Presentation] = &[
         "Open read-only",
     ),
     row("file.recover", p(icons::FIRST_AID_KIT), "Recover project"),
-    row(
-        "file.backups",
-        p(icons::CLOCK_COUNTER_CLOCKWISE),
-        "Backups",
-    ),
+    row("file.backups", p(icons::CLOCK_COUNTER_CLOCKWISE), "Backups"),
     row("file.example", p(icons::LIGHTBULB), "Open example"),
     row(
         "file.example_starter",

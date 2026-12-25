@@ -16,6 +16,8 @@ pub enum Side {
     Revision(RevisionId),
     /// The project as it is now.
     Now,
+    /// Another copy of the project, read from its file.
+    File,
 }
 
 /// Why two states could not be compared.
@@ -30,6 +32,9 @@ pub enum CompareError {
     /// migration upgraded).
     #[error("revision {index} could not be read: {reason}")]
     Unreadable { index: String, reason: String },
+    /// A side names another file and none was given.
+    #[error("no other file has been picked")]
+    NoOtherFile,
 }
 
 /// The result: `from` is the older side as the person picked it, so
@@ -64,6 +69,7 @@ pub fn compare<E: Display>(
     let mut load = |side: Side| -> Result<Project, CompareError> {
         match side {
             Side::Now => Ok(current.clone()),
+            Side::File => Err(CompareError::NoOtherFile),
             Side::Revision(id) => {
                 let index = current
                     .issued_revision(id)
@@ -82,22 +88,28 @@ pub fn compare<E: Display>(
         }
     };
     let (old, new) = (load(from)?, load(to)?);
-    let set = diff(&old, &new);
-    let mut rows = list_of(&set, &old, &new);
+    Ok(compare_states(&old, &new, from, to))
+}
+
+/// Compares two states already in hand, for example this project with
+/// another copy of it. `from` and `to` only label the result.
+pub fn compare_states(old: &Project, new: &Project, from: Side, to: Side) -> Comparison {
+    let set = diff(old, new);
+    let mut rows = list_of(&set, old, new);
     // Issuing is not a change to the project: the revision records
     // themselves are not listed.
     rows.retain(|row| !matches!(row.id, AnyId::Revision(_)));
     for row in &mut rows {
-        row.fields = field_changes(row, &old, &new);
+        row.fields = field_changes(row, old, new);
     }
-    let info = crate::fields::info_changes(&old, &new, &set.info);
-    Ok(Comparison {
+    let info = crate::fields::info_changes(old, new, &set.info);
+    Comparison {
         from,
         to,
         rows,
-        sheets: changed_sheets(&old, &new),
+        sheets: changed_sheets(old, new),
         info,
-    })
+    }
 }
 
 /// What kind of thing a row is, for grouping a list.
