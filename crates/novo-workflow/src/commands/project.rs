@@ -709,6 +709,16 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         ),
         &["compare"],
     ),
+    verb(
+        cmd(
+            "revision.compare_file",
+            "Compare with another file...",
+            "Project",
+            &["diff", "copy", "what changed", "two projects", "colleague"],
+            Needs::Project,
+        ),
+        &["compare file"],
+    ),
     cmd(
         "revision.lock_page",
         "Lock page",

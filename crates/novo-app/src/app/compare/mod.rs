@@ -1,7 +1,8 @@
 //! The Compare window (DESIGN §7, "any two revisions can be picked"): what
 //! changed between two states of the project, each a revision or now, as a
 //! list grouped by kind of object with old and new values, and ("Show drawing") the two drawings
-//! laid over each other or one side with its changes outlined. Read only; the comparison is
+//! laid over each other or one side with its changes outlined. A side can also be a copy of the
+//! project in another file (File > Revisions > Compare with another file). Read only; the comparison is
 //! `novo_revisions::compare`, the overlay `novo_canvas::model::overlay`.
 
 use eframe::egui;
@@ -26,6 +27,8 @@ pub(crate) struct CompareWindow {
     /// The comparison for `(from, to)` at project revision `.0`, or why
     /// there is none.
     pub(super) shown: Option<(u64, Side, Side, Result<Comparison, String>)>,
+    /// The other file that is one of the sides, with its name.
+    file: Option<(String, Project)>,
     filter: String,
     /// The read-only drawing of one side, while "Show drawing" is on.
     drawing: Option<DrawView>,
@@ -107,6 +110,7 @@ impl DrawView {
 fn refresh(
     state: &mut State,
     project: &Project,
+    file: Option<&Project>,
     side: Side,
     snapshot: impl FnOnce(RevisionId) -> Option<Project>,
 ) {
@@ -114,6 +118,7 @@ fn refresh(
     if state.as_ref().is_none_or(|(r, s, _)| (*r, *s) != key) {
         let read = match side {
             Side::Now => Some(project.clone()),
+            Side::File => file.cloned(),
             Side::Revision(id) => snapshot(id),
         };
         *state = Some((key.0, key.1, read));
@@ -168,6 +173,24 @@ fn group_title(group: Group) -> &'static str {
     }
 }
 
+/// Whether two projects come from one another. What is drawn keeps its number in a copy; numbers
+/// alone say little, since every project counts from one, so the symbol has to be the same too.
+fn same_origin(a: &Project, b: &Project) -> bool {
+    let (small, large) = if a.symbols().count() <= b.symbols().count() {
+        (a, b)
+    } else {
+        (b, a)
+    };
+    let same = |s: &&novo_core::SymbolInstance| {
+        (large.symbol(s.id)).is_some_and(|o| o.symbol == s.symbol && o.page == s.page)
+    };
+    let (kept, all) = (
+        small.symbols().filter(same).count(),
+        small.symbols().count(),
+    );
+    kept > 0 && kept * 3 >= all
+}
+
 fn kind_word(kind: &ChangeKind) -> &'static str {
     match kind {
         ChangeKind::Added => "added",
@@ -197,8 +220,9 @@ fn revision_text(project: &Project, id: RevisionId) -> String {
     })
 }
 
-fn side_text(project: &Project, side: Side) -> String {
+fn side_text(project: &Project, file: Option<&str>, side: Side) -> String {
     match side {
+        Side::File => file.unwrap_or("Another file").to_owned(),
         Side::Now => "Now".to_owned(),
         Side::Revision(id) => revision_text(project, id),
     }
@@ -260,12 +284,56 @@ impl NovoApp {
                     from,
                     to,
                     shown: None,
+                    file: None,
                     filter: String::new(),
                     drawing: None,
                 });
             }
             Err(text) => self.message(Level::Info, text),
         }
+    }
+
+    /// The `revision.compare_file` command: asks for the file and compares it with now.
+    pub(super) fn compare_with_file(&mut self) {
+        if let Some(path) = self.pick_project("Compare with another file") {
+            self.compare_with(&path);
+        }
+    }
+
+    /// Reads the project at `path` and opens the window on it against now.
+    pub fn compare_with(&mut self, path: &std::path::Path) -> bool {
+        let name = path
+            .file_name()
+            .map(|n| n.to_string_lossy().into_owned())
+            .unwrap_or_default();
+        let other = match novo_storage::ProjectFile::read(path) {
+            Ok(other) => other,
+            Err(e) => {
+                self.refuse(Level::Error, format!("{name} cannot be read: {e}"));
+                return false;
+            }
+        };
+        let Some(project) = self.backend.document().map(|d| d.project()) else {
+            return false;
+        };
+        if !same_origin(project, &other) {
+            self.refuse(
+                Level::Warning,
+                format!(
+                    "{name} is another project, not a copy of this one: their drawings have too little in common"
+                ),
+            );
+            return false;
+        }
+        self.wb.revisions.compare = Some(CompareWindow {
+            from: Side::File,
+            to: Side::Now,
+            shown: None,
+            file: Some((name, other)),
+            filter: String::new(),
+            drawing: None,
+        });
+        true
     }
 
     /// Opens the window on the revision Changes mode compares with, against
@@ -280,6 +348,35 @@ impl NovoApp {
         self.open_compare(base.as_deref());
     }
 
+    /// The comparison the window asks for, or why there is none.
+    fn compared(&self, win: &CompareWindow, project: &Project) -> Result<Comparison, String> {
+        let snapshot = |id| self.backend.revision_snapshot(id);
+        let Some((_, other)) = win
+            .file
+            .as_ref()
+            .filter(|_| [win.from, win.to].contains(&Side::File))
+        else {
+            let read = |id| Ok::<_, String>(snapshot(id));
+            return novo_revisions::compare(project, read, win.from, win.to)
+                .map_err(|e| e.to_string());
+        };
+        let state = |side| -> Result<std::borrow::Cow<'_, Project>, String> {
+            use std::borrow::Cow;
+            match side {
+                Side::Now => Ok(Cow::Borrowed(project)),
+                Side::File => Ok(Cow::Borrowed(other)),
+                Side::Revision(id) => snapshot(id)
+                    .map(Cow::Owned)
+                    .ok_or_else(|| "This revision has no stored drawing".to_owned()),
+            }
+        };
+        let (old, new) = (state(win.from)?, state(win.to)?);
+        Ok(novo_revisions::compare_states(
+            (win.from, &old),
+            (win.to, &new),
+        ))
+    }
+
     pub(super) fn compare_window(&mut self, ctx: &egui::Context) {
         let Some(mut win) = self.wb.revisions.compare.take() else {
             return;
@@ -291,18 +388,13 @@ impl NovoApp {
             *rev != project.revision() || *f != win.from || *t != win.to
         });
         if stale {
-            let result = novo_revisions::compare(
-                project,
-                |id| Ok::<_, String>(self.backend.revision_snapshot(id)),
-                win.from,
-                win.to,
-            )
-            .map_err(|e| e.to_string());
+            let result = self.compared(&win, project);
             win.shown = Some((project.revision(), win.from, win.to, result));
         }
         if let Some(d) = win.drawing.as_mut() {
             for (state, side) in [(&mut d.from, win.from), (&mut d.to, win.to)] {
-                refresh(state, project, side, |id| {
+                let file = win.file.as_ref().map(|(_, other)| other);
+                refresh(state, project, file, side, |id| {
                     self.backend.revision_snapshot(id)
                 });
             }
@@ -312,6 +404,11 @@ impl NovoApp {
         let mut options: Vec<Side> = project.revisions().map(|r| Side::Revision(r.id)).collect();
         options.reverse();
         options.push(Side::Now);
+        if win.file.is_some() {
+            options.push(Side::File);
+        }
+        let file = win.file.as_ref().map(|(name, _)| name.clone());
+        let file = file.as_deref();
         let mut open = true;
         let mut jump: Option<PageId> = None;
         let mut restore: Option<(RevisionId, RestoreScope)> = None;
@@ -320,7 +417,7 @@ impl NovoApp {
             .show(ctx, |ui| {
                 ui.horizontal(|ui| {
                     ui.label("From");
-                    side_picker(ui, "compare_from", project, &options, &mut win.from);
+                    side_picker(ui, "compare_from", (project, file), &options, &mut win.from);
                     if novo_theme::widgets::icon_button(
                         ui,
                         novo_theme::icons::action::CROSS_REFERENCE,
@@ -331,7 +428,7 @@ impl NovoApp {
                         std::mem::swap(&mut win.from, &mut win.to);
                     }
                     ui.label("To");
-                    side_picker(ui, "compare_to", project, &options, &mut win.to);
+                    side_picker(ui, "compare_to", (project, file), &options, &mut win.to);
                 });
                 let mut drawing_on = win.drawing.is_some();
                 if ui
@@ -566,10 +663,16 @@ fn counts(c: &Comparison) -> String {
     )
 }
 
-fn side_picker(ui: &mut egui::Ui, id: &str, project: &Project, options: &[Side], value: &mut Side) {
+fn side_picker(
+    ui: &mut egui::Ui,
+    id: &str,
+    (project, file): (&Project, Option<&str>),
+    options: &[Side],
+    value: &mut Side,
+) {
     let choices: Vec<(Side, String)> = options
         .iter()
-        .map(|s| (*s, side_text(project, *s)))
+        .map(|s| (*s, side_text(project, file, *s)))
         .collect();
     novo_theme::kit::dropdown_of_sized(ui, id, value, &choices, 170.0);
 }

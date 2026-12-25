@@ -357,6 +357,7 @@ pub(in crate::app) const APP_COMMANDS: &[&str] = &[
     "export.spec",
     "revision.issue",
     "revision.compare",
+    "revision.compare_file",
     "revision.lock_page",
     "revision.unlock_page",
     "revision.restore_page",

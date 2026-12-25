@@ -380,6 +380,11 @@ pub(super) const ENTRIES: &[Aliases] = &[
         &["verschil", "revisies vergelijken"],
     ),
     nl(
+        "revision.compare_file",
+        &["vergelijk bestand"],
+        &["met ander bestand vergelijken", "kopie vergelijken"],
+    ),
+    nl(
         "revision.lock_page",
         &["vergrendel"],
         &["blad vergrendelen", "beveiligen"],

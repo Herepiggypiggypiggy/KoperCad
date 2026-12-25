@@ -60,6 +60,7 @@ const PLACEMENTS: &[(&str, MenuPlace)] = &[
     ("macro.browser", at("File")),
     ("revision.issue", under("File", "Revisions")),
     ("revision.compare", under("File", "Revisions")),
+    ("revision.compare_file", under("File", "Revisions")),
     ("revision.lock_page", under("File", "Revisions")),
     ("revision.unlock_page", under("File", "Revisions")),
     ("revision.restore_page", under("File", "Revisions")),
@@ -982,7 +983,9 @@ mod tests {
         let ceilings: &[(&str, usize)] = &[
             // The export formats are in the Export centre, the imports in the Import
             // centre, the templates and examples in the Start centre.
-            ("File", 22),
+            // 23: "Compare with another file" stands beside Compare revisions; no rail or panel
+            // holds it, and it works before there is a revision.
+            ("File", 23),
             // 19: "Find and replace" is looked for in the Edit menu of every program; no rail or
             // panel holds it. "Autopilot", which is on the rail, went to Draw > Arrange for it.
             ("Edit", 19),
@@ -1039,7 +1042,7 @@ mod tests {
                 "{menu} has no ceiling"
             );
         }
-        assert!(total <= 190, "the menus hold {total} rows");
+        assert!(total <= 191, "the menus hold {total} rows");
     }
 
     /// The formats are listed in the Export centre, not in the menus: File

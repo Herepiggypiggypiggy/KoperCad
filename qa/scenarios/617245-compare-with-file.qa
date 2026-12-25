@@ -1,0 +1,14 @@
+@title Compare with another file stands beside Compare revisions (1366x768)
+@area Revisions
+@sizes 1366x768
+open_starter_example
+wait 20
+click_text "KoperCAD" #1
+wait 6
+click_text "File"
+wait 5
+click_text "Revisions"
+wait 6
+expect "Compare with file"
+shot 01-menu
+check_layout

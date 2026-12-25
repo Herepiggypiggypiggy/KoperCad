@@ -137,3 +137,49 @@ fn compare_draws_a_side_read_only_with_the_changes_outlined() {
     // Drawing is read only: the project is untouched by it.
     assert!(d.app.backend.document().unwrap().project().revision() > 0);
 }
+
+#[test]
+fn a_copy_in_another_file_is_compared_and_a_project_of_its_own_is_refused() {
+    let dir = tempfile::tempdir().unwrap();
+    let ours = dir.path().join("ours");
+    let mut d = Drive::new(&ours);
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::NewProject);
+    d.frame();
+    let moved = d.place("mcb3", 80.0, 48.0);
+    d.frame();
+    let copy = dir.path().join("copy.kopercad");
+    let save = |d: &Drive, to: &std::path::Path| {
+        novo_storage::ProjectFile::create(to, d.app.backend.document().unwrap().project()).unwrap();
+    };
+    save(&d, &copy);
+    d.app
+        .backend
+        .document_mut()
+        .unwrap()
+        .transact("Move", |tx| {
+            tx.update::<SymbolInstance>(moved, |s| s.placement.origin.x += 10.0)
+        })
+        .unwrap();
+    assert!(crate::app::workbench::app_runs("revision.compare_file"));
+    assert!(d.app.compare_with(&copy));
+    d.app.wb.revisions.compare.as_mut().unwrap().show_overlay();
+    d.frame();
+    d.frame();
+    let win = d.app.wb.revisions.compare.as_ref().unwrap();
+    let (_, from, to, result) = win.shown.as_ref().unwrap();
+    assert_eq!((*from, *to), (Side::File, Side::Now));
+    let rows = &result.as_ref().unwrap().rows;
+    assert!(rows.iter().any(|r| r.id == moved.into()), "{rows:?}");
+    let count = win.overlay_count().unwrap();
+    assert!(count.old > 0 && count.new > 0, "{count:?}");
+
+    // A project of its own shares no page: a list of everything would say nothing.
+    d.app.wb.revisions.compare = None;
+    let mut other = Drive::new(&dir.path().join("other"));
+    let ctx = other.ctx.clone();
+    other.app.run(&ctx, Action::NewProject);
+    other.frame();
+    assert!(!other.app.compare_with(&copy));
+    assert!(other.app.wb.revisions.compare.is_none());
+}

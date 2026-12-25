@@ -401,6 +401,11 @@ pub const TABLE: &[Presentation] = &[
     ),
     row("revision.issue", p(icons::FLAG), "Issue revision"),
     row("revision.compare", p(icons::GIT_DIFF), "Compare revisions"),
+    row(
+        "revision.compare_file",
+        p(icons::FILES),
+        "Compare with file",
+    ),
     row("revision.lock_page", p(icons::LOCK_SIMPLE), "Lock page"),
     row(
         "revision.unlock_page",

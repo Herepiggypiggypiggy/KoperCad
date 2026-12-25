@@ -16,11 +16,16 @@ pub enum Side {
     Revision(RevisionId),
     /// The project as it is now.
     Now,
+    /// The project in another file: a copy that went its own way. Only [`compare_states`] knows
+    /// it, because the caller holds the file.
+    File,
 }
 
 /// Why two states could not be compared.
 #[derive(Debug, thiserror::Error)]
 pub enum CompareError {
+    #[error("no other file was read")]
+    NoFile,
     #[error("no revision {0:?} in this project")]
     UnknownRevision(RevisionId),
     /// The revision is issued but its snapshot is not in the file.
@@ -64,6 +69,7 @@ pub fn compare<E: Display>(
     let mut load = |side: Side| -> Result<Project, CompareError> {
         match side {
             Side::Now => Ok(current.clone()),
+            Side::File => Err(CompareError::NoFile),
             Side::Revision(id) => {
                 let index = current
                     .issued_revision(id)
@@ -82,19 +88,24 @@ pub fn compare<E: Display>(
         }
     };
     let (old, new) = (load(from)?, load(to)?);
-    let set = diff(&old, &new);
-    let mut rows = list_of(&set, &old, &new);
+    Ok(compare_states((from, &old), (to, &new)))
+}
+
+/// Compares two states the caller holds.
+pub fn compare_states((from, old): (Side, &Project), (to, new): (Side, &Project)) -> Comparison {
+    let set = diff(old, new);
+    let mut rows = list_of(&set, old, new);
     for row in &mut rows {
-        row.fields = field_changes(row, &old, &new);
+        row.fields = field_changes(row, old, new);
     }
-    let info = crate::fields::info_changes(&old, &new, &set.info);
-    Ok(Comparison {
+    let info = crate::fields::info_changes(old, new, &set.info);
+    Comparison {
         from,
         to,
         rows,
-        sheets: changed_sheets(&old, &new),
+        sheets: changed_sheets(old, new),
         info,
-    })
+    }
 }
 
 /// What kind of thing a row is, for grouping a list.

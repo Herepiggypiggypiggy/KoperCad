@@ -4,7 +4,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 
 | Home | Count |
 | --- | --- |
-| menu | 190 |
+| menu | 191 |
 | rail | 90 |
 | centre | 117 |
 | drawer toolbar | 19 |
@@ -268,6 +268,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `project.variant` | Switch variant | Keys |  |
 | `project.wire_texts` | Texts on wires... | File › Project settings |  |
 | `revision.compare` | Compare revisions | File › Revisions |  |
+| `revision.compare_file` | Compare with another file... | File › Revisions |  |
 | `revision.issue` | Issue revision | File › Revisions |  |
 | `revision.lock_page` | Lock page | File › Revisions |  |
 | `revision.restore_page` | Restore page to revision | File › Revisions |  |
