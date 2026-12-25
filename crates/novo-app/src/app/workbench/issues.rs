@@ -2,6 +2,10 @@
 
 /// The issue pill and problem list: results, the check job, row layout, flash and waiving.
 pub(crate) struct IssueState {
+    /// "Copy list" was pressed: the rows as shown go to the clipboard once they are built.
+    pub(in crate::app) copy_asked: bool,
+    /// When the list was last copied: the button says so for a moment.
+    pub(in crate::app) copied_at: Option<std::time::Instant>,
     /// Design-check results for one project revision.
     pub(in crate::app) problems: Option<(u64, Vec<novo_checks::Problem>)>,
     /// The waived problems of one revision: finding them runs every check.
@@ -52,6 +56,8 @@ pub(crate) struct IssueState {
 impl Default for IssueState {
     fn default() -> Self {
         Self {
+            copy_asked: false,
+            copied_at: None,
             problems: None,
             waived: None,
             check_job: None,
