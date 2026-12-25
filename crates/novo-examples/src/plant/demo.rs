@@ -34,10 +34,15 @@ pub enum DemoKind {
     CarPark,
     Lift,
     Mixer,
+    PackLine,
+    Stacker,
+    Heating,
+    Palletiser,
+    Custom,
 }
 
 impl DemoKind {
-    pub const ALL: [DemoKind; 11] = [
+    pub const ALL: [DemoKind; 16] = [
         DemoKind::SortingConveyor,
         DemoKind::TankAndPump,
         DemoKind::SlidingDoor,
@@ -49,6 +54,11 @@ impl DemoKind {
         DemoKind::CarPark,
         DemoKind::Lift,
         DemoKind::Mixer,
+        DemoKind::PackLine,
+        DemoKind::Stacker,
+        DemoKind::Heating,
+        DemoKind::Palletiser,
+        DemoKind::Custom,
     ];
 
     pub fn title(self) -> &'static str {
@@ -64,6 +74,11 @@ impl DemoKind {
             DemoKind::CarPark => "Car park barrier",
             DemoKind::Lift => "Lift",
             DemoKind::Mixer => "Batch mixer",
+            DemoKind::PackLine => "Packaging line",
+            DemoKind::Stacker => "Stacker lane",
+            DemoKind::Heating => "Heating plant",
+            DemoKind::Palletiser => "Palletiser",
+            DemoKind::Custom => "Your own plant",
         }
     }
 
@@ -80,6 +95,13 @@ impl DemoKind {
             DemoKind::CarPark => Box::new(super::carpark::CarPark::new()),
             DemoKind::Lift => Box::new(super::lift::Lift::new()),
             DemoKind::Mixer => Box::new(super::mixer::Mixer::new()),
+            DemoKind::PackLine => Box::new(super::packline::PackLine::new()),
+            DemoKind::Stacker => Box::new(super::stacker::Stacker::new()),
+            DemoKind::Heating => Box::new(super::heating::Heating::new()),
+            DemoKind::Palletiser => Box::new(super::palletiser::Palletiser::new()),
+            DemoKind::Custom => Box::new(
+                super::custom::Custom::parse(super::custom::SAMPLE).expect("the sample parses"),
+            ),
         }
     }
 }
@@ -136,6 +158,27 @@ pub trait Demo: Plant {
     /// The operator inputs (buttons, switches a person sets) before each step, for a plant on
     /// which a person acts physically: a door opened, a part put in.
     fn operators_changed(&mut self, _operator: &IoImage) {}
+    /// The faults a person can plant in this plant, with their present state.
+    fn faults(&self) -> Vec<FaultInfo> {
+        Vec::new()
+    }
+    /// Plants (`on`) or clears a fault by the name `faults` lists.
+    fn set_fault(&mut self, _name: &str, _on: bool) {}
+}
+
+/// A fault a person can plant in a training plant, for the viewer's fault list.
+#[derive(Clone, Debug, PartialEq)]
+pub struct FaultInfo {
+    pub name: &'static str,
+    /// What the fault is, and what the PLC will see of it.
+    pub hint: &'static str,
+    pub on: bool,
+}
+
+impl FaultInfo {
+    pub fn new(name: &'static str, hint: &'static str, on: bool) -> Self {
+        Self { name, hint, on }
+    }
 }
 
 // ---------------------------------------------------------------- sorting conveyor

@@ -198,6 +198,10 @@ impl NovoApp {
                         p.pick(kind);
                     }
                 });
+                {
+                    let (summary, difficulty) = novo_examples::plant::gallery::describe(p.kind);
+                    ui.weak(format!("{}: {summary}", difficulty.label()));
+                }
                 ui.horizontal(|ui| {
                     if p.running {
                         if widgets::primary_button(ui, "■ Stop plant").clicked() {
@@ -278,6 +282,20 @@ impl NovoApp {
                             .collect::<Vec<_>>();
                         ui.weak(format!("outputs on: {}", if outs.is_empty() { "none".into() } else { outs.join(" ") }));
                     });
+                    let faults = sim.demo.faults();
+                    if !faults.is_empty() {
+                        egui::CollapsingHeader::new("Plant a fault")
+                            .id_salt("plant-faults")
+                            .default_open(false)
+                            .show(ui, |ui| {
+                                for f in faults {
+                                    let mut on = f.on;
+                                    if ui.checkbox(&mut on, f.name).on_hover_text(f.hint).changed() {
+                                        sim.demo.set_fault(f.name, on);
+                                    }
+                                }
+                            });
+                    }
                     let scene = {
                         let mut s = sim.scene();
                         s.revision = sim.revision();

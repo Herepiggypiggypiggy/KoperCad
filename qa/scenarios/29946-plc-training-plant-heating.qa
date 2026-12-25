@@ -1,0 +1,25 @@
+@title PLC program: the Training plants window runs a heating plant with weather compensation, pump and mixing valve
+@area Simulate
+@env KOPERCAD_MENU_NAMES=1
+# Run the heating plant at 10x: the burner fires, the pump runs and the mixing valve opens.
+fresh
+wait 10
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text Simulate PLC program
+wait 8
+key Enter
+wait 30
+click_text "Training plants…"
+wait 20
+click_text "Heating plant"
+wait 10
+click_text "▶ Run plant"
+wait 10
+click_text "10×"
+wait_s 8.0
+shot heating-up
+expect "Room:"
+check_layout

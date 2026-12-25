@@ -1,0 +1,33 @@
+@title PLC program: the Training plants window runs a packaging line that loads, seals and labels cases at three stations
+@area Simulate
+@env KOPERCAD_MENU_NAMES=1
+# Start the belt, feed a case at 5x: it stops at the loader, then the press, then the labeller.
+fresh
+wait 10
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text Simulate PLC program
+wait 8
+key Enter
+wait 30
+click_text "Training plants…"
+wait 20
+click_text "Packaging line"
+wait 10
+click_text "▶ Run plant"
+wait 10
+click_text "5×"
+hold_text "Start"
+wait_s 0.5
+release
+hold_text "Feed case"
+wait_s 0.5
+release
+wait_s 2.0
+shot loading
+wait_s 3.0
+shot sealing
+expect "Good cases"
+check_layout

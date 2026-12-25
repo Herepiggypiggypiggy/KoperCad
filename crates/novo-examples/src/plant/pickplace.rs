@@ -10,7 +10,7 @@
 use novo_scene3d::scene::{ItemKind, Scene};
 
 use super::cells::rows;
-use super::demo::{Demo, DemoKind, Operator, SignalRow};
+use super::demo::{Demo, DemoKind, FaultInfo, Operator, SignalRow};
 use super::io::{IoImage, Plant};
 use super::pneumatic::{Axis, AxisSpec, Drive, G, Gripper, Orientation};
 use super::scene::{Builder, colour, lit, on_off, signal_label};
@@ -376,6 +376,35 @@ impl Demo for PickPlace {
         IoImage::new()
     }
 
+    fn faults(&self) -> Vec<FaultInfo> {
+        vec![
+            FaultInfo::new(
+                "Low air pressure",
+                "Supply 2 bar instead of 6: the lift axis stalls under the load",
+                self.x.supply_bar < 3.0,
+            ),
+            FaultInfo::new(
+                "Leaking cup",
+                "The cups only reach a fifth of the vacuum: the vacuum switch never closes",
+                self.gripper.leak_fraction < 0.5,
+            ),
+            FaultInfo::new(
+                "Vacuum switch stuck off",
+                "The switch reads FALSE whatever the cups hold",
+                self.switch_stuck == Some(false),
+            ),
+        ]
+    }
+
+    fn set_fault(&mut self, name: &str, on: bool) {
+        match name {
+            "Low air pressure" => self.set_supply_bar(if on { 2.0 } else { 6.0 }),
+            "Leaking cup" => self.set_cup_leak(if on { 0.2 } else { 1.0 }),
+            "Vacuum switch stuck off" => self.switch_stuck = on.then_some(false),
+            _ => {}
+        }
+    }
+
     fn operators_changed(&mut self, operator: &IoImage) {
         let down = operator.bool_at("%IX1.1");
         if down
@@ -686,5 +715,22 @@ mod tests {
         ids.sort_by_key(|i| format!("{i:?}"));
         ids.dedup();
         assert_eq!(ids.len(), n);
+    }
+
+    #[test]
+    fn faults_are_listed_and_planted_by_name() {
+        let mut p = PickPlace::new();
+        assert!(p.faults().iter().all(|f| !f.on), "a new plant is healthy");
+        p.set_fault("Leaking cup", true);
+        p.set_fault("Low air pressure", true);
+        let on: Vec<_> = p
+            .faults()
+            .into_iter()
+            .filter(|f| f.on)
+            .map(|f| f.name)
+            .collect();
+        assert_eq!(on, ["Low air pressure", "Leaking cup"]);
+        p.set_fault("Leaking cup", false);
+        assert!(!p.faults().iter().any(|f| f.name == "Leaking cup" && f.on));
     }
 }

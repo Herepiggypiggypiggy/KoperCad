@@ -11,7 +11,7 @@
 use novo_scene3d::scene::{ItemKind, Scene};
 
 use super::cells::rows;
-use super::demo::{Demo, DemoKind, Operator, SignalRow};
+use super::demo::{Demo, DemoKind, FaultInfo, Operator, SignalRow};
 use super::io::{IoImage, IoValue, Plant};
 use super::scene::{Builder, colour, lit, on_off, signal_label};
 
@@ -361,6 +361,35 @@ impl Demo for Mixer {
 
     fn operator_defaults(&self) -> IoImage {
         IoImage::new()
+    }
+
+    fn faults(&self) -> Vec<FaultInfo> {
+        vec![
+            FaultInfo::new(
+                "Valve A stuck shut",
+                "Ingredient A never flows: the load cell does not rise",
+                self.valve_a_stuck == Some(false),
+            ),
+            FaultInfo::new(
+                "Valve B stuck open",
+                "Ingredient B keeps flowing past the recipe",
+                self.valve_b_stuck == Some(true),
+            ),
+            FaultInfo::new(
+                "Drain leaks",
+                "The closed drain loses 0.5 kg/s: the weight sinks while heating",
+                self.vessel_leak_kgs > 0.0,
+            ),
+        ]
+    }
+
+    fn set_fault(&mut self, name: &str, on: bool) {
+        match name {
+            "Valve A stuck shut" => self.valve_a_stuck = on.then_some(false),
+            "Valve B stuck open" => self.valve_b_stuck = on.then_some(true),
+            "Drain leaks" => self.vessel_leak_kgs = if on { 0.5 } else { 0.0 },
+            _ => {}
+        }
     }
 
     fn operators_changed(&mut self, operator: &IoImage) {
