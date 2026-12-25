@@ -461,6 +461,7 @@
     "wire.row",
     "wire.supply",
     "wire.swap_ends",
+    "wire.terminals",
     "wires.autopilot",
     "wires.check_numbers",
     "wires.number",

@@ -388,6 +388,10 @@ impl SchematicView {
                         {
                             chosen = Some(MenuChoice::Command("edit.series"));
                         }
+                        if kit_row(ui, "Terminals in wires…", Some("A terminal in each selected wire, in one row"))
+                        {
+                            chosen = Some(MenuChoice::Command("wire.terminals"));
+                        }
                         if kit_row(ui, "Cut into two links", Some("A short piece at each end, with one name"))
                         {
                             chosen = Some(MenuChoice::Command("wire.cut"));
