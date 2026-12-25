@@ -110,10 +110,10 @@ how = [
 how_nl = [
   "Tik op {key:tool.place}, typ **red24**, druk op Enter, klik op de ring en druk op {key:edit.escape} om hem los te laten.",
 ]
-point = { at = { page = "1", x = 160, y = 156 } }
-note = [ { at = { page = "1", x = 160, y = 156 }, text = "Decoupling module", text_nl = "Ontkoppelmodule" } ]
+point = { at = { page = "1", x = 152, y = 156 } }
+note = [ { at = { page = "1", x = 152, y = 156 }, text = "Decoupling module", text_nl = "Ontkoppelmodule" } ]
 expect = { device = { symbol = "iec/supplies/redundancy_module" } }
-solve = [ { place = { symbol = "iec/supplies/redundancy_module", page = "1", x = 160, y = 156 } } ]
+solve = [ { place = { symbol = "iec/supplies/redundancy_module", page = "1", x = 152, y = 156 } } ]
 
 [[step]]
 id = "wire-module"
@@ -126,10 +126,12 @@ text_nl = """
 Elke voeding gaat naar zijn eigen paar ingangen, +IN1 en -IN1 voor de eerste, +IN2 en -IN2 voor de tweede. Het uitgangspaar voedt dan de 24 V-rail. Verbind de twee voedingsuitgangen nooit buiten de module.
 """
 how = [
-  "Drag a wire from each supply output pin to its input pin of the module.",
+  "The new supply is wired already: its pins line up with +IN2 and -IN2.",
+  "Drag a wire from L+ of -G1 to +IN1, and one from L- of -G1 to -IN1.",
 ]
 how_nl = [
-  "Sleep een draad van elke uitgangspen van een voeding naar de ingangspen van de module.",
+  "De nieuwe voeding is al bedraad: de pinnen staan recht boven +IN2 en -IN2.",
+  "Sleep een draad van L+ van -G1 naar +IN1 en een van L- van -G1 naar -IN1.",
 ]
 manual = "four wire drags whose tags are assigned when the parts are placed; no script wires them yet"
 
