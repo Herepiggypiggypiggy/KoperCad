@@ -366,6 +366,10 @@ impl NovoApp {
             "view.devices_drawer" => self.toggle_drawer(Drawer::Devices),
             "view.toggle_marks" => self.wb.marks ^= true,
             "view.grid" => self.grid_command(argument),
+            "view.touch_layout" => {
+                let on = !self.settings.touch_layout();
+                self.settings.set_touch_layout(on);
+            }
             "view.toggle_references" => self.cycle_xref_view(),
             "view.hide_references_page" => self.toggle_page_references(),
             "view.hide_references_device" => self.toggle_device_references(),

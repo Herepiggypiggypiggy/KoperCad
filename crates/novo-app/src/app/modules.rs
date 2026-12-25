@@ -144,6 +144,7 @@ mod start_screen;
 mod status_bar;
 #[cfg(test)]
 mod strip_grouping_tests;
+mod suite;
 mod supply_feeds;
 mod swap_symbol;
 mod symbol_folder;
@@ -164,6 +165,7 @@ mod tips;
 mod title_block;
 mod title_revisions;
 mod top_bar;
+mod touch_bar;
 mod ui_kit_gallery;
 mod userkeymap;
 mod variants;
