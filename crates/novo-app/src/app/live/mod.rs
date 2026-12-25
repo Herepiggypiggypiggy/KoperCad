@@ -542,6 +542,8 @@ impl LiveView {
                     faults,
                 )
             };
+        // A planted fault is for the learner to find: no causes are named while one is in.
+        let tell_why = !self.defects.any_masked();
         let steps = match self.defects.prepare(project) {
             Some(p) => replay(p.project(project), p.netlist(), p.faults(), &mut clock),
             None => replay(
@@ -551,7 +553,11 @@ impl LiveView {
                 &mut clock,
             ),
         };
-        self.order.push(project, &steps);
+        self.order.push(project, &steps, &|step| {
+            tell_why
+                .then(|| order_card::reason(project, &solved.netlist, &solved.settled, step))
+                .flatten()
+        });
     }
 
     /// One step of the hoist run (`hoist_run`): the circuit settles over `dt` seconds and the

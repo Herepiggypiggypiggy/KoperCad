@@ -5,7 +5,9 @@
 use std::collections::{BTreeSet, VecDeque};
 
 use eframe::egui;
-use novo_core::{PageId, Project, SymbolId};
+use novo_core::{Netlist, PageId, Project, SymbolId};
+use novo_sim::Settled;
+use novo_sim::explain::{Verdict, explain_symbol};
 use novo_sim::order::{Change, SwitchStep};
 
 use super::symbol_name;
@@ -34,13 +36,24 @@ impl SwitchHistory {
         self.playing = None;
     }
 
-    pub(super) fn push(&mut self, project: &Project, steps: &[SwitchStep]) {
+    pub(super) fn push(
+        &mut self,
+        project: &Project,
+        steps: &[SwitchStep],
+        why: &dyn Fn(&SwitchStep) -> Option<String>,
+    ) {
         if steps.is_empty() {
             return;
         }
         let steps = steps
             .iter()
-            .map(|s| (s.round, s.symbol, words(project, s)))
+            .map(|s| {
+                let mut text = words(project, s);
+                if let Some(why) = why(s) {
+                    text = format!("{text} ({why})");
+                }
+                (s.round, s.symbol, text)
+            })
             .collect();
         self.events.push_front(Event { steps });
         self.events.truncate(KEEP);
@@ -173,13 +186,54 @@ fn lines(event: &Event) -> Vec<String> {
         .collect()
 }
 
+/// What a coil that switched says about its supply: the hand devices and contacts it is fed
+/// through, or the open one that stops it. `None` for a contact, or with nothing to name.
+pub(super) fn reason(
+    project: &Project,
+    netlist: &Netlist,
+    settled: &Settled,
+    step: &SwitchStep,
+) -> Option<String> {
+    let fed = match step.change {
+        Change::PullsIn => true,
+        Change::DropsOut => false,
+        _ => return None,
+    };
+    let mut names: Vec<String> = Vec::new();
+    for pin in explain_symbol(project, netlist, settled, step.symbol) {
+        let route = match pin.explanation.verdict {
+            Verdict::Carries(route) if fed => route,
+            Verdict::Cut(route) if !fed => route,
+            _ => continue,
+        };
+        for hop in route.steps.iter().filter(|hop| hop.closed == fed) {
+            let name = short(project, hop.pole.symbol);
+            if !names.contains(&name) {
+                names.push(name);
+            }
+        }
+    }
+    if names.is_empty() {
+        return None;
+    }
+    Some(match (fed, names.len()) {
+        (true, _) => format!("fed through {}", names.join(", ")),
+        (false, 1) => format!("{} is open", names[0]),
+        (false, _) => format!("{} are open", names.join(", ")),
+    })
+}
+
+/// The device's own letter and number: "-K1" of "=A1+CAB-K1".
+fn short(project: &Project, symbol: SymbolId) -> String {
+    let full = symbol_name(project, symbol);
+    full.rsplit_once('-')
+        .filter(|(_, n)| !n.is_empty())
+        .map_or_else(|| full.clone(), |(_, n)| format!("-{n}"))
+}
+
 /// "-K1 pulls in", "-K1 13-14 closes".
 fn words(project: &Project, step: &SwitchStep) -> String {
-    let full = symbol_name(project, step.symbol);
-    let name = full
-        .rsplit_once('-')
-        .filter(|(_, n)| !n.is_empty())
-        .map_or_else(|| full.clone(), |(_, n)| format!("-{n}"));
+    let name = short(project, step.symbol);
     let verb = match step.change {
         Change::Closes => "closes",
         Change::Opens => "opens",
@@ -248,7 +302,11 @@ mod tests {
         let actions = d.app.wb.live.order.all();
         let press = actions
             .iter()
-            .find(|lines| lines.iter().any(|l| l.contains("-K1 pulls in")))
+            .find(|lines| {
+                lines
+                    .iter()
+                    .any(|l| l.contains("-K1 pulls in (fed through"))
+            })
             .unwrap_or_else(|| panic!("no action pulls in -K1: {actions:?}"));
         assert!(press[0].starts_with("1. -S1"), "{press:?}");
         d.app.wb.live.leave();
