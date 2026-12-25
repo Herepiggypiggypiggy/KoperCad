@@ -28,7 +28,7 @@ pub struct StationFamily {
     pub id: String,
     pub name: String,
     pub cpu: StationModule,
-    pub coupler: StationModule,
+    pub coupler: Option<StationModule>,
     pub cards: Vec<StationModule>,
     pub remote_cards: Vec<StationModule>,
     pub rack_cards_max: Option<usize>,
@@ -85,9 +85,17 @@ impl StationFamily {
             orders.iter().map(|o| module(o, parts)).collect()
         };
         let cpu = module(&st.cpu, parts)?;
-        let coupler = module(&st.coupler, parts)?;
+        let coupler = st
+            .coupler
+            .as_deref()
+            .map(|c| module(c, parts))
+            .transpose()?;
         // a rack without a stated count must at least have a current limit
-        for (max, head) in [(st.rack_cards_max, &cpu), (st.remote_cards_max, &coupler)] {
+        let remote = coupler.as_ref().map(|c| (st.remote_cards_max, c));
+        for (max, head) in [Some((st.rack_cards_max, &cpu)), remote]
+            .into_iter()
+            .flatten()
+        {
             if max.is_none() && head.backplane_out_a.is_none() {
                 return Err(format!(
                     "{}: no module count and no internal bus current for {}",

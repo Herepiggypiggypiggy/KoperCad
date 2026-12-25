@@ -10,3 +10,11 @@ tag_format = "csv"
 bus = "none"
 
 [limits]
+
+[station]
+cpu = "R04CPU"
+rack_cards_max = 12
+cards = [
+  "RX40C7", "RX41C4", "RY40PT5P", "RY41PT1P", "R60AD4", "R60DA4",
+]
+source = "The R312B main base unit, 12 I/O slots by its product name (no extension bases planned). No remote head module in this library, so no remote nodes."

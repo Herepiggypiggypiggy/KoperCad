@@ -10,3 +10,11 @@ tag_format = "studio5000"
 bus = "ethernet-ip"
 
 [limits]
+
+[station]
+cpu = "5069-L306ERM"
+rack_cards_max = 8
+cards = [
+  "5069-IB16", "5069-OB8", "5069-OB16", "5069-IF8", "5069-OF4", "5069-OF8",
+]
+source = "Rockwell Automation product cut sheet 5069-L306ERM (8 I/O modules), https://configurator.rockwellautomation.com/api/Product/5069-L306ERM/cutsheet. No interface module in this library, so no remote nodes."

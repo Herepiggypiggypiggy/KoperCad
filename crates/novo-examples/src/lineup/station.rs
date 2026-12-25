@@ -441,6 +441,14 @@ impl PlcStation {
                 "the remote node cable is 1 to 100 m (the PROFINET copper limit)".into(),
             ));
         }
+        if let Some(fam) = self.family.as_ref().filter(|f| f.coupler.is_none())
+            && !self.nodes().is_empty()
+        {
+            return Err(LineupError(format!(
+                "the {} library has no interface module for remote nodes; leave the node column empty",
+                fam.name
+            )));
+        }
         if let Some(fam) = &self.family {
             for g in self.groups.iter().filter(|g| g.count > 0) {
                 let remote = !g.node.trim().is_empty();
@@ -583,7 +591,10 @@ impl PlcStation {
                     cards.len()
                 )));
             }
-            let head = if remote { &fam.coupler } else { &fam.cpu };
+            let head = match &fam.coupler {
+                Some(coupler) if remote => coupler,
+                _ => &fam.cpu,
+            };
             let draws: Option<f64> = cards
                 .iter()
                 .map(|c| c.module.as_ref().and_then(|m| m.backplane_a))
@@ -647,7 +658,10 @@ impl PlcStation {
         for (i, name) in self.nodes().into_iter().enumerate() {
             let k = i + 1;
             // A1 is the interface module (0.4 A, estimate)
-            let head = self.family.as_ref().and_then(|f| f.coupler.supply_a);
+            let head = self
+                .family
+                .as_ref()
+                .and_then(|f| f.coupler.as_ref()?.supply_a);
             let unit = self.unit(&of(k), head.unwrap_or(0.4), 2, pots(k), true)?;
             load += unit.raw_a;
             let load_a = (unit.raw_a * 1.25 * 100.0).round() / 100.0;
@@ -700,10 +714,9 @@ impl PlcStation {
             notes.push(format!("Remote nodes (estimate): {}", list.join("; ")));
         }
         if let Some(fam) = &self.family {
-            let coupler = if remotes.is_empty() {
-                String::new()
-            } else {
-                format!(", interface module {}", fam.coupler.order)
+            let coupler = match &fam.coupler {
+                Some(c) if !remotes.is_empty() => format!(", interface module {}", c.order),
+                _ => String::new(),
             };
             notes.push(format!(
                 "{}: CPU {}{coupler}; 24 V draw and losses from the maker's data where stated",
@@ -802,7 +815,7 @@ impl PlcStation {
             s.cur = main_location.clone();
             node_supply(&mut s, r, k, self.remote_cable_m);
             s.cur = format!("{}{}", self.plant, r.location);
-            let coupler = self.family.as_ref().map(|f| &f.coupler);
+            let coupler = self.family.as_ref().and_then(|f| f.coupler.as_ref());
             node_interface(&mut s, &plan, k, coupler);
             branches_page(&mut s, &r.branches, k);
             let card_tags = add_cards(&mut s, &r.cards, &r.name);
