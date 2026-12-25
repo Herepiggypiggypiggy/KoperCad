@@ -476,6 +476,9 @@ pub const STATION_KEY: &str = "station";
 /// Device property: the label symbol of an emergency stop device.
 pub const LABEL_SYMBOL_KEY: &str = "label_symbol";
 
+/// Part property: the explosion protection marking as written on the plate
+/// or certificate. Stored as written, never parsed.
+pub const EX_MARKING_KEY: &str = "ex_marking";
 /// Panel-building keys shown on every part, in this order.
 const PANEL_KEYS: &[&str] = &[
     keys::POWER_LOSS_W,
@@ -484,6 +487,7 @@ const PANEL_KEYS: &[&str] = &[
     keys::CLEARANCE_BELOW_MM,
     keys::CLEARANCE_LEFT_MM,
     keys::CLEARANCE_RIGHT_MM,
+    EX_MARKING_KEY,
 ];
 
 fn panel_choices(key: &str) -> &'static [&'static str] {

@@ -1223,12 +1223,23 @@ fn field_holds(project: &Project, check: &FieldCheck) -> bool {
     let text = match check.name.as_str() {
         "description" => Some(device.description.clone()).filter(|d| !d.is_empty()),
         "part" => device.parts.first().map(|_| String::from("part")),
-        name => device.properties.get(name).map(|v| match v {
-            Value::Bool(b) => b.to_string(),
-            Value::Int(i) => i.to_string(),
-            Value::Float(f) => f.to_string(),
-            Value::Text(t) => t.clone(),
-        }),
+        // A field of the device, or else of its part.
+        name => device
+            .properties
+            .get(name)
+            .or_else(|| {
+                device
+                    .parts
+                    .iter()
+                    .filter_map(|p| project.part(*p))
+                    .find_map(|p| p.properties.get(name))
+            })
+            .map(|v| match v {
+                Value::Bool(b) => b.to_string(),
+                Value::Int(i) => i.to_string(),
+                Value::Float(f) => f.to_string(),
+                Value::Text(t) => t.clone(),
+            }),
     };
     let is_set = text.is_some();
     check.is_set.is_none_or(|want| want == is_set)
