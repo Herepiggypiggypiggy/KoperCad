@@ -89,14 +89,11 @@ impl NovoApp {
         };
         let mut open = true;
         let mut chosen = None;
-        egui::Window::new("Compare layouts")
-            .id(egui::Id::new("cabinet.layouts"))
-            .open(&mut open)
-            .resizable(false)
-            .collapsible(false)
-            .anchor(egui::Align2::CENTER_CENTER, egui::Vec2::ZERO)
+        crate::app::panel::dialog(ctx, "Compare layouts", [760.0, 0.0])
+            .open(crate::app::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
-                ui.label(
+                crate::app::window_help::add(
+                    ui.ctx(),
                     "Each row places every device again with its own rules. Nothing changes until you choose one.",
                 );
                 egui::Grid::new("cabinet.layouts.grid")
