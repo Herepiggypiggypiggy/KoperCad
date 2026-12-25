@@ -717,3 +717,7 @@ text_nl = "Uitgegeven op {date}"
 [certificate_note]
 text = "A record of practice in KoperCAD's built-in lessons. It is not a trade or safety qualification."
 text_nl = "Een verslag van oefening in de ingebouwde lessen van KoperCAD. Het is geen vakdiploma of veiligheidscertificaat."
+
+[found_in_steps]
+text = "No lesson is named that. These teach it in their steps."
+text_nl = "Geen les heet zo. Deze behandelen het in hun stappen."

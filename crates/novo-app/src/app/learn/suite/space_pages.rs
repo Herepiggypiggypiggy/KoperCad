@@ -1184,6 +1184,9 @@ impl NovoApp {
                     }));
                     return;
                 }
+                if self.found_in_steps(&rows, &words) {
+                    ui.weak(self.learn.say("found_in_steps"));
+                }
                 let tracks = self.learn.catalog.tracks.clone();
                 for track in &tracks {
                     let of_track: Vec<&Entry> =
