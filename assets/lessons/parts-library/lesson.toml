@@ -134,12 +134,12 @@ In een afgerond project draagt elk apparaat zijn onderdeel, zodat de stuklijst c
 how = [
   "Close the Parts window.",
   "Click the contactor **-K1** on the drawing.",
-  "In the Inspector, under **Part**, press **Choose...**, type **3RT2016-1AP01** and click that row.",
+  "In the Inspector, under **Part**, press {ui:inspector.part}, type **3RT2016-1AP01** and click that row.",
 ]
 how_nl = [
   "Sluit het venster Parts.",
   "Klik op de tekening op de contactor **-K1**.",
-  "Druk in de Inspector onder **Part** op **Choose...**, typ **3RT2016-1AP01** en klik op die regel.",
+  "Druk in de Inspector onder **Part** op {ui:inspector.part}, typ **3RT2016-1AP01** en klik op die regel.",
 ]
 point = { at = { device = "-K1" } }
 expect = { field = { device = "-K1", name = "part", is_set = true } }

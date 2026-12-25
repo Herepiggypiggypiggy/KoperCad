@@ -166,6 +166,7 @@ pub(crate) const ANCHOR_LABELS: &[(&str, &str)] = &[
     ("heat.whatif.go", "Try the fixes button"),
     ("help.button", "Help button"),
     ("inspector.description", "Description field"),
+    ("inspector.part", "Choose..."),
     ("inspector.rated_current", "Rated current field"),
     ("issue.pill", "Issues"),
     ("issues.list", "Issues list"),
