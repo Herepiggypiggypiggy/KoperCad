@@ -71,6 +71,7 @@ description = "Modicon M262 motion controller with Sercos TM262M25MESS8T, 4 fast
 letter_codes = ["A"]
 keywords = ["plc", "schneider", "modicon", "m262", "CPU"]
 dimensions = { width_mm = 125.0, height_mm = 100.0, depth_mm = 84.3 }
+dimensions_source = "maker_datasheet"
 data = { plc_role = "cpu", plc_family = "schneider-m262", "plc.channels" = "DI4 DQ4", supply_voltage_v = 24.0, supply_current_a = 0.5, supply_current_max_a = 3.42, power_loss_w = 12.0, max_ambient_c = 60.0, max_modules = 7.0, bus_protocol = "ethernet-ip" }
 sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "estimated", supply_current_max_a = "estimated", power_loss_w = "estimated", max_ambient_c = "maker_datasheet", max_modules = "maker_datasheet", bus_protocol = "estimated" }
 provenance = { source = "authored", licence_note = "Values read from the Schneider Electric Modicon M262 Logic/Motion Controller Hardware Guide (EIO0000003659): https://download.se.com/files?p_Doc_Ref=EIO0000003659&p_enDocType=User+guide Estimated, not stated there: own supply current and heat (12 W: the stated 82 W maximum less the 25 W for TM3 and 45 W for TMS modules); the maximum current is 82 W at 24 V. Size (width, height, depth) is read from the maker's hardware guide." }

@@ -22,6 +22,7 @@ minutes = 45
 topics = ["capstone", "safety", "calculations", "cabinet", "heat", "handover"]
 needs = ["safety-functions", "tin208-protection-curves", "standards-check", "heat-and-sizing", "cabinet-layout"]
 project = "@example:roller-door"
+show_problems = true
 
 [[step]]
 id = "brief"
