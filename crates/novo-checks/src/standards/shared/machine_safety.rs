@@ -34,7 +34,7 @@ pub(in crate::standards) fn estop_reset(e: &Env<'_>, s: &mut Sink, id: &'static 
         s.unknown(
             id,
             unknown,
-            "Emergency stop devices without `latching` (true or false) on the device or its part"
+            "Emergency stop devices without the property “latching” (true or false) on the device or its part"
                 .to_owned(),
         );
     }
@@ -211,7 +211,7 @@ pub(in crate::standards) fn estop_label(e: &Env<'_>, s: &mut Sink, id: &'static 
         s.unknown(
             id,
             unknown,
-            "Emergency stop devices without `label_symbol` (for example \"IEC 60417-5638\") on the device or its part".to_owned(),
+            "Emergency stop devices without a label symbol (for example \"IEC 60417-5638\") on the device or its part".to_owned(),
         );
     }
 }

@@ -267,6 +267,27 @@ fn every_wired_channel_shows_its_name_and_address_and_analog_outputs_keep_their_
 }
 
 #[test]
+fn the_budget_check_agrees_with_the_supply_the_generator_chose() {
+    let mut st = with_nodes();
+    st.groups
+        .push(at("Infeed", group("Gate", SignalKind::DqRelay, 40)));
+    st.groups.push(group("Valve", SignalKind::DqValve, 24));
+    let plan = st.plan().unwrap();
+    let mut doc = Document::default();
+    novo_examples::build::build_spec(&mut doc, &st.build_spec().unwrap()).unwrap();
+    let library = novo_symbols::Library::shared(novo_symbols::Pack::Iec);
+    let rows = novo_plc::PlcIndex::build(doc.project(), library).io_rows(doc.project());
+    let budget = novo_plc::budget::budget(&rows, 25.0);
+    assert!(
+        (budget.total_a - plan.load_a).abs() < 0.05,
+        "check {} A, generator {} A",
+        budget.total_a,
+        plan.load_a
+    );
+    assert!(budget.branches.iter().all(|b| b.breaker_a.is_some()));
+}
+
+#[test]
 fn every_channel_of_a_station_with_remote_nodes_has_its_own_address() {
     let spec = with_nodes().build_spec().unwrap();
     let mut doc = Document::default();
