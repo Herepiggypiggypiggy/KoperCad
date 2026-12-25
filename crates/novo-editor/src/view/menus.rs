@@ -373,6 +373,11 @@ impl SchematicView {
                     }
                                     let fault_row = !menu.wires.is_empty() || menu.symbols > 0;
                     let mut rows = |ui: &mut egui::Ui| {
+                        if menu.symbols > 0
+                            && menu_row(ui, &self.shortcuts, "Zoom to selection", "view.zoom_selection")
+                        {
+                            chosen = Some(MenuChoice::Command("view.zoom_selection"));
+                        }
                         if menu.symbols > 0 && kit_row(ui, "Save as macro", None) {
                             chosen = Some(MenuChoice::Command("macro.save"));
                         }

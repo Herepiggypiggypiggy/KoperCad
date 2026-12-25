@@ -357,6 +357,7 @@ pub(in crate::app) const APP_COMMANDS: &[&str] = &[
     "edit.select_all",
     "view.cabinet_table",
     "view.fit_sheet",
+    "view.zoom_selection",
     "cabinet.place-all",
     "heat.toggle",
     "heat.show",
