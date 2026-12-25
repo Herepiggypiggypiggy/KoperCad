@@ -6,11 +6,14 @@
 //! ([`NovoApp::show`]); it leaves out the graphics card and the wait for the
 //! screen. All budgets are in [`BUDGETS`] and `docs/PERFORMANCE.md`.
 //!
-//! Where the user finds it: Help, "Copy problem report", and "Open log folder".
+//! Where the user finds it: Help, "Copy problem report", and "Open log folder";
+//! Ctrl K, "frame time" shows the figure on screen.
 
 use std::fmt::Write as _;
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
+
+use eframe::egui;
 
 use super::NovoApp;
 
@@ -129,6 +132,46 @@ impl FrameLog {
     }
 }
 
+/// The figure on screen (`view.frame_time`): the last UI pass and the
+/// slowest since it was switched on. Not saved.
+#[derive(Debug, Default)]
+pub(crate) struct Readout {
+    pub(crate) on: bool,
+    view: Option<Screen>,
+    last: Duration,
+    slowest: Duration,
+}
+
+impl Readout {
+    pub(crate) fn toggle(&mut self) {
+        *self = Self {
+            on: !self.on,
+            ..Self::default()
+        };
+    }
+
+    /// A change of view starts the slowest figure afresh.
+    fn note(&mut self, view: Screen, took: Duration) {
+        if self.view != Some(view) {
+            self.view = Some(view);
+            self.slowest = Duration::ZERO;
+        }
+        self.last = took;
+        self.slowest = self.slowest.max(took);
+    }
+
+    /// The words of the readout; `None` when it is off or nothing was drawn.
+    pub(crate) fn text(&self) -> Option<String> {
+        let view = self.view.filter(|_| self.on)?;
+        let (_, name, limit) = row(view);
+        Some(format!(
+            "{name}: {} ms, slowest {} ms, budget {limit} ms",
+            self.last.as_millis(),
+            self.slowest.as_millis()
+        ))
+    }
+}
+
 static LOG: Mutex<FrameLog> = Mutex::new(FrameLog::new());
 
 /// The slow frames of this run, for the problem report.
@@ -152,9 +195,29 @@ impl NovoApp {
         }
     }
 
+    /// Draws the frame time at the top right of the drawing while it is on.
+    pub(super) fn frame_readout(&self, ctx: &egui::Context, canvas: egui::Rect) {
+        let Some(text) = self.wb.shell.frame_readout.text() else {
+            return;
+        };
+        egui::Area::new(egui::Id::new("frame_readout"))
+            .order(egui::Order::Foreground)
+            .pivot(egui::Align2::RIGHT_TOP)
+            .fixed_pos(canvas.right_top() + egui::vec2(-8.0, 8.0))
+            .interactable(false)
+            .show(ctx, |ui| {
+                egui::Frame::popup(ui.style()).show(ui, |ui| {
+                    ui.add(egui::Label::new(egui::RichText::new(text).monospace()).extend());
+                });
+            });
+    }
+
     /// Counts the UI pass that took `took`.
     pub(crate) fn note_frame(&mut self, took: Duration) {
         let view = self.frame_view();
+        if self.wb.shell.frame_readout.on {
+            self.wb.shell.frame_readout.note(view, took);
+        }
         if let Ok(mut log) = LOG.lock()
             && let Some(line) = log.note(view, took, Instant::now())
         {
@@ -195,6 +258,25 @@ mod tests {
         assert!(log.note(Screen::Cabinet, SLOW, now).is_some());
         let line = log.note(Screen::Schematic, SLOW, now + LOG_GAP).unwrap();
         assert!(line.ends_with("1 more since the last line"), "{line}");
+    }
+
+    #[test]
+    fn the_readout_says_nothing_while_off_and_restarts_on_another_view() {
+        let mut r = Readout::default();
+        r.note(Screen::Cabinet, SLOW);
+        assert_eq!(r.text(), None);
+        r.toggle();
+        r.note(Screen::Cabinet, SLOW);
+        r.note(Screen::Cabinet, Duration::from_millis(5));
+        assert_eq!(
+            r.text().unwrap(),
+            "Cabinet: 5 ms, slowest 200 ms, budget 33 ms"
+        );
+        r.note(Screen::Schematic, Duration::from_millis(3));
+        assert_eq!(
+            r.text().unwrap(),
+            "Schematic: 3 ms, slowest 3 ms, budget 33 ms"
+        );
     }
 
     #[test]

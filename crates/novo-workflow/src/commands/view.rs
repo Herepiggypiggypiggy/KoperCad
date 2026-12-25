@@ -585,6 +585,13 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         Needs::Nothing,
     ),
     cmd(
+        "view.frame_time",
+        "Show frame time",
+        "View",
+        &["performance", "slow", "lag", "speed", "frames per second"],
+        Needs::Nothing,
+    ),
+    cmd(
         "view.high_contrast",
         "High contrast on or off",
         "View",

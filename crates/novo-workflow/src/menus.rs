@@ -303,6 +303,10 @@ const PALETTE_ONLY: &[(&str, &str)] = &[
         "the same choice is in Preferences; the View menu is full",
     ),
     (
+        "view.frame_time",
+        "a measuring aid for a slow computer, opened from the command field",
+    ),
+    (
         "view.high_contrast",
         "the same choice is in Preferences; the View menu is full",
     ),

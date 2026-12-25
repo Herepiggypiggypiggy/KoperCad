@@ -802,6 +802,7 @@ impl NovoApp {
             "view.theme_toggle" => self.toggle_theme(ctx),
             "view.reduce_motion" => self.toggle_reduce_motion(),
             "view.density_next" => self.next_density(),
+            "view.frame_time" => self.wb.shell.frame_readout.toggle(),
             "view.high_contrast" => self.toggle_high_contrast(),
             "view.interface_larger" => self.step_interface_size(1),
             "view.interface_smaller" => self.step_interface_size(-1),

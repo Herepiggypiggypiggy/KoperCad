@@ -166,6 +166,11 @@ pub(super) const ENTRIES: &[Aliases] = &[
         &["dichtheid", "compacte knoppen", "aanraakscherm"],
     ),
     nl(
+        "view.frame_time",
+        &[],
+        &["snelheid", "traag", "beelden per seconde"],
+    ),
+    nl(
         "view.high_contrast",
         &[],
         &["hoog contrast", "toegankelijkheid", "leesbaarheid"],

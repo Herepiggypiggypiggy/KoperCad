@@ -9,7 +9,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | centre | 107 |
 | drawer toolbar | 19 |
 | panel | 23 |
-| palette only | 29 |
+| palette only | 30 |
 
 | Command | Palette name | Home | Shortcut |
 | --- | --- | --- | --- |
@@ -412,6 +412,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `view.fit` | Zoom to fit | View | Home |
 | `view.fit_sheet` | Fit whole sheet | View |  |
 | `view.focus` | Focus mode | View | Ctrl+Shift+F |
+| `view.frame_time` | Show frame time | Keys |  |
 | `view.front` | Front view (of the selection, if any) | View › 3D views |  |
 | `view.full_screen` | Full screen | View | F11 |
 | `view.grid` | Grid and snap | View |  |
