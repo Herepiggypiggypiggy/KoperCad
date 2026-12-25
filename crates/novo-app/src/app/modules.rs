@@ -159,6 +159,7 @@ mod terminals;
 mod test_support;
 #[cfg(test)]
 mod test_wait;
+mod text_settings;
 mod tidy;
 mod tidy_page;
 mod timing_chart;

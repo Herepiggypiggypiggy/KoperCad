@@ -8,7 +8,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | rail | 90 |
 | centre | 117 |
 | drawer toolbar | 19 |
-| panel | 24 |
+| panel | 25 |
 | palette only | 22 |
 
 | Command | Palette name | Home | Shortcut |
@@ -36,6 +36,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `draw.picture` | Insert picture... | Draw › Arrange |  |
 | `draw.shape` | Draw frame or line | Draw › Arrange |  |
 | `draw.text` | Add text | Draw | Shift+T |
+| `draw.text_settings` | Text settings... | Text right-click menu |  |
 | `draw.tidy` | Tidy routes | Draw |  |
 | `draw.tidy_page` | Tidy page... | Draw › Arrange |  |
 | `edit.mirror` | Mirror | Edit | X |

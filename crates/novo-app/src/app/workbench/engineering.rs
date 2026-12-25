@@ -30,6 +30,8 @@ pub(crate) struct EngineeringWindows {
     pub(in crate::app) find_replace: Option<crate::app::find_replace::FindReplace>,
     /// The Frames and lines window, while it is open.
     pub(in crate::app) shapes: Option<crate::app::shapes::ShapesWindow>,
+    /// The Text settings window, while it is open.
+    pub(in crate::app) text_settings: Option<crate::app::text_settings::TextSettings>,
     /// The Insert pages window, while it is open.
     pub(in crate::app) page_templates: Option<crate::app::page_templates::PageTemplates>,
     pub(in crate::app) insert_pages: Option<crate::app::insert_pages::InsertPages>,

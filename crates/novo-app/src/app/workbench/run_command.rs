@@ -252,6 +252,7 @@ impl NovoApp {
             "edit.duplicate" => self.duplicate_selection(),
             "edit.snap_to_grid" => self.snap_to_grid_command(),
             "draw.shape" => self.open_shapes(argument),
+            "draw.text_settings" => self.open_text_settings(),
             "edit.swap_symbol" => self.open_swap_symbol(),
             "draw.picture" => self.insert_picture(),
             "edit.arrange" => self.open_arrange(argument),

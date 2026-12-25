@@ -99,6 +99,16 @@ pub(super) const ENTRIES: &[Aliases] = &[
         &["foto", "logo", "plaatje"],
     ),
     nl(
+        "draw.text_settings",
+        &["tekstinstellingen"],
+        &[
+            "tekstgrootte",
+            "tekst draaien",
+            "tekstkleur",
+            "veld invoegen",
+        ],
+    ),
+    nl(
         "draw.shape",
         &["kader", "kader tekenen"],
         &["lijn tekenen", "pijl", "rechthoek", "ellips"],

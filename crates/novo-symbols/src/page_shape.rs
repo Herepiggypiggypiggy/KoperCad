@@ -10,6 +10,24 @@ use serde::{Deserialize, Serialize};
 /// The text property that holds the shape.
 pub const SHAPE_KEY: &str = "shape";
 
+/// The property that gives a text on a page a colour of its own, `#rrggbb`.
+pub const TEXT_COLOR_KEY: &str = "text_color";
+
+/// `#rrggbb`, as [`TEXT_COLOR_KEY`] stores it.
+pub fn color_text([r, g, b]: [u8; 3]) -> String {
+    format!("#{r:02x}{g:02x}{b:02x}")
+}
+
+/// Reads [`color_text`]; `None` for anything else.
+pub fn parse_color(text: &str) -> Option<[u8; 3]> {
+    let hex = text.trim().strip_prefix('#')?;
+    if hex.len() != 6 || !hex.is_ascii() {
+        return None;
+    }
+    let part = |at: usize| u8::from_str_radix(&hex[at..at + 2], 16).ok();
+    Some([part(0)?, part(2)?, part(4)?])
+}
+
 /// The text property that holds the file of a [`ShapeKind::Picture`] (PNG or JPEG), as base64.
 pub const PICTURE_KEY: &str = "picture";
 
@@ -319,5 +337,13 @@ mod tests {
     fn a_click_without_a_drag_is_no_shape() {
         assert!(PageShape::new(ShapeKind::Frame, [30.0, 0.0]).is_tiny());
         assert!(!PageShape::new(ShapeKind::Line, [30.0, 0.0]).is_tiny());
+    }
+
+    #[test]
+    fn a_colour_reads_back_and_nonsense_is_none() {
+        assert_eq!(parse_color(&color_text([205, 50, 5])), Some([205, 50, 5]));
+        for bad in ["", "red", "#12", "#12345g", "#ééé"] {
+            assert_eq!(parse_color(bad), None, "{bad}");
+        }
     }
 }
