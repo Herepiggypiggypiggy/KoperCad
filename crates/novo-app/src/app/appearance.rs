@@ -96,6 +96,7 @@ impl NovoApp {
             ctx.data_mut(|d| d.insert_temp(id, scale));
         }
         // Set every frame: a canvas made later (a split pane) takes it too.
+        super::motion::publish_light(ctx, self.settings.light_animation);
         let floor = self.settings.text_floor_px();
         self.canvas.set_text_floor(floor);
         self.cabinet.set_text_floor(floor);
@@ -193,6 +194,18 @@ mod tests {
         d.frame();
         assert_eq!(d.app.settings.ui_scale, 100);
         assert!(!d.app.settings.high_contrast());
+    }
+
+    #[test]
+    fn light_animation_halves_the_frame_rate() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        d.app.settings.light_animation = true;
+        d.frame();
+        assert_eq!(crate::app::motion::frame_spacing(&d.ctx).as_millis(), 66);
+        d.app.settings.light_animation = false;
+        d.frame();
+        assert_eq!(crate::app::motion::frame_spacing(&d.ctx).as_millis(), 33);
     }
 
     #[test]

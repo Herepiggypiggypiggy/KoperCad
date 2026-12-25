@@ -113,6 +113,8 @@ pub struct Settings {
     /// The smallest text on the drawing, in screen points: 11 or 13; empty
     /// or 0 is the standard 9.
     pub text_floor: u32,
+    /// Draw moving things (fans, live flow, the 3D spin) half as often.
+    pub light_animation: bool,
     /// The optional Claude assistant (off until the person turns it on).
     pub ai: novo_ai::config::AiSettings,
     /// Whether the status bar is switched off (docs/design/workspaces.md §7).

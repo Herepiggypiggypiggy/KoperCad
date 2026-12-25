@@ -1484,7 +1484,8 @@ impl NovoApp {
             if tracing || (moving_on && mode.move_controls.playing) {
                 ui.ctx().request_repaint();
             } else {
-                ui.ctx().request_repaint_after(super::motion::FRAME);
+                ui.ctx()
+                    .request_repaint_after(super::motion::frame_spacing(ui.ctx()));
             }
         }
         mode.view.drag_items =

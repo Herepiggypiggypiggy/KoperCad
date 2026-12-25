@@ -2504,7 +2504,8 @@ impl NovoApp {
                             now,
                             crate::theme::ui_palette().info,
                         );
-                        ui.ctx().request_repaint_after(super::motion::FRAME);
+                        ui.ctx()
+                            .request_repaint_after(super::motion::frame_spacing(ui.ctx()));
                     } else if self.settings.reduce_motion || crate::control::still_pictures() {
                         self.cabinet.drill_cue.cues.clear();
                     }
