@@ -942,7 +942,7 @@ impl NovoApp {
         match write_replacing(&path, json.as_bytes()) {
             Ok(()) => {
                 self.job_ok(job::FIELD_EXPORT);
-                self.message(Level::Info, format!("Exported {}{size}", path.display()));
+                self.message_file(format!("Exported {}{size}", path.display()), &path);
             }
             Err(e) => self.job_error(job::FIELD_EXPORT, "Field results not exported", &e, true),
         }
