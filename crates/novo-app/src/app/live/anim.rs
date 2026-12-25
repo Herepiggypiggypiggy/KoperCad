@@ -196,8 +196,9 @@ impl Anim {
         let ease_dt = if f.reduced { 10.0 } else { dt };
         let painter = f
             .ctx
+            // Background, like the current paths: a window over the sheet must cover it (the
+            // Calculations window had lamps and coil marks drawn across it, build 8 walk).
             .layer_painter(egui::LayerId::new(
-                // Background: above the drawing, below every window and card (B7-82).
                 egui::Order::Background,
                 egui::Id::new("live_anim"),
             ))
@@ -378,8 +379,8 @@ impl Anim {
         // (off-delay) with the time left.
         if let Some(t) = f.timers.get(&symbol.id) {
             let share = match t.kind {
-                TimerKind::OnDelay => t.elapsed,
-                TimerKind::OffDelay => 1.0 - t.elapsed,
+                TimerKind::OnDelay | TimerKind::Flasher => t.elapsed,
+                TimerKind::OffDelay | TimerKind::Interval => 1.0 - t.elapsed,
             } as f32;
             let ring = r * 1.9;
             pen.painter.circle_stroke(

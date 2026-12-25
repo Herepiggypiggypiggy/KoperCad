@@ -74,12 +74,12 @@ id = "print-order"
 title = "What to print first"
 title_nl = "Wat je eerst print"
 text = """
-Open `0 Bench packet.pdf` first: its cover says which files must be printed at 100 %.
-Print `0 Print scale check.pdf` on the printer you will use for the templates, and measure it before you trust a template.
+Start with the Bench packet, the file named "0 Bench packet.pdf" (the 0 only keeps it at the top of the folder): its cover says which files must be printed at 100 %.
+Then print the file named "0 Print scale check.pdf" on the printer you will use for the templates, and measure it before you trust a template.
 """
 text_nl = """
-Open eerst `0 Bench packet.pdf`: de omslag zegt welke bestanden op 100 % geprint moeten worden.
-Print `0 Print scale check.pdf` op de printer die je voor de sjablonen gebruikt en meet hem na voordat je een sjabloon vertrouwt.
+Begin met het werkbankpakket, het bestand met de naam "0 Bench packet.pdf" (de 0 houdt het alleen bovenaan in de map): de omslag zegt welke bestanden op 100 % geprint moeten worden.
+Print daarna het bestand met de naam "0 Print scale check.pdf" op de printer die je voor de sjablonen gebruikt en meet hem na voordat je een sjabloon vertrouwt.
 """
 
 [[step]]
