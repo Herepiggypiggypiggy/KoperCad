@@ -11,7 +11,7 @@
 use novo_scene3d::scene::{ItemKind, Scene};
 
 use super::cells::rows;
-use super::demo::{Demo, DemoKind, Operator, SignalRow};
+use super::demo::{Demo, DemoKind, FaultInfo, Operator, SignalRow};
 use super::io::{IoImage, IoValue, Plant};
 use super::scene::{Builder, colour, lit, on_off, signal_label};
 
@@ -323,6 +323,29 @@ impl Demo for Heating {
 
     fn operator_defaults(&self) -> IoImage {
         IoImage::new()
+    }
+
+    fn faults(&self) -> Vec<FaultInfo> {
+        vec![
+            FaultInfo::new(
+                "Pump dead",
+                "The pump does not run whatever the PLC says: the radiators stay cold",
+                self.pump_dead,
+            ),
+            FaultInfo::new(
+                "Mixing valve stuck",
+                "The valve stays where it is: the flow temperature follows the boiler",
+                self.valve_stuck,
+            ),
+        ]
+    }
+
+    fn set_fault(&mut self, name: &str, on: bool) {
+        match name {
+            "Pump dead" => self.pump_dead = on,
+            "Mixing valve stuck" => self.valve_stuck = on,
+            _ => {}
+        }
     }
 
     fn operators_changed(&mut self, operator: &IoImage) {

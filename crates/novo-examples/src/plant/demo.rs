@@ -158,6 +158,27 @@ pub trait Demo: Plant {
     /// The operator inputs (buttons, switches a person sets) before each step, for a plant on
     /// which a person acts physically: a door opened, a part put in.
     fn operators_changed(&mut self, _operator: &IoImage) {}
+    /// The faults a person can plant in this plant, with their present state.
+    fn faults(&self) -> Vec<FaultInfo> {
+        Vec::new()
+    }
+    /// Plants (`on`) or clears a fault by the name `faults` lists.
+    fn set_fault(&mut self, _name: &str, _on: bool) {}
+}
+
+/// A fault a person can plant in a training plant, for the viewer's fault list.
+#[derive(Clone, Debug, PartialEq)]
+pub struct FaultInfo {
+    pub name: &'static str,
+    /// What the fault is, and what the PLC will see of it.
+    pub hint: &'static str,
+    pub on: bool,
+}
+
+impl FaultInfo {
+    pub fn new(name: &'static str, hint: &'static str, on: bool) -> Self {
+        Self { name, hint, on }
+    }
 }
 
 // ---------------------------------------------------------------- sorting conveyor

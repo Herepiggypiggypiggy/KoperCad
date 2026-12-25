@@ -11,7 +11,7 @@ use novo_scene3d::scene::{ItemKind, Scene};
 
 use super::actuator::{Cylinder, CylinderDrive};
 use super::cells::rows;
-use super::demo::{Demo, DemoKind, Operator, SignalRow};
+use super::demo::{Demo, DemoKind, FaultInfo, Operator, SignalRow};
 use super::io::{IoImage, IoValue, Plant};
 use super::scene::{Builder, colour, lit, on_off, signal_label};
 
@@ -478,6 +478,20 @@ impl Demo for Stacker {
 
     fn operator_defaults(&self) -> IoImage {
         IoImage::new()
+    }
+
+    fn faults(&self) -> Vec<FaultInfo> {
+        vec![FaultInfo::new(
+            "Travel encoder offset",
+            "The travel encoder reads 60 mm too far: the fork misses the slot and collides",
+            self.x_encoder_offset_m != 0.0,
+        )]
+    }
+
+    fn set_fault(&mut self, name: &str, on: bool) {
+        if name == "Travel encoder offset" {
+            self.x_encoder_offset_m = if on { 0.06 } else { 0.0 };
+        }
     }
 
     fn operators_changed(&mut self, operator: &IoImage) {

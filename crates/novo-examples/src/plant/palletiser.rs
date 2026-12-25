@@ -11,7 +11,7 @@
 use novo_scene3d::scene::{ItemKind, Scene};
 
 use super::cells::rows;
-use super::demo::{Demo, DemoKind, Operator, SignalRow};
+use super::demo::{Demo, DemoKind, FaultInfo, Operator, SignalRow};
 use super::io::{IoImage, IoValue, Plant};
 use super::scene::{Builder, colour, lit, on_off, signal_label};
 
@@ -464,6 +464,20 @@ impl Demo for Palletiser {
 
     fn operator_defaults(&self) -> IoImage {
         IoImage::new()
+    }
+
+    fn faults(&self) -> Vec<FaultInfo> {
+        vec![FaultInfo::new(
+            "Gripper weak",
+            "The gripper loses the box when it lifts: the box drops and counts as a hard drop",
+            self.gripper_weak,
+        )]
+    }
+
+    fn set_fault(&mut self, name: &str, on: bool) {
+        if name == "Gripper weak" {
+            self.gripper_weak = on;
+        }
     }
 
     fn operators_changed(&mut self, operator: &IoImage) {

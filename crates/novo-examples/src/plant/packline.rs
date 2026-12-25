@@ -10,7 +10,7 @@ use novo_scene3d::scene::{ItemKind, Scene};
 
 use super::actuator::{Cylinder, CylinderDrive};
 use super::cells::rows;
-use super::demo::{Demo, DemoKind, Operator, SignalRow};
+use super::demo::{Demo, DemoKind, FaultInfo, Operator, SignalRow};
 use super::io::{IoImage, Plant};
 use super::scene::{Builder, colour, lit, on_off, signal_label};
 
@@ -324,6 +324,29 @@ impl Demo for PackLine {
         let mut i = IoImage::new();
         i.set_bool("%IX1.1", true);
         i
+    }
+
+    fn faults(&self) -> Vec<FaultInfo> {
+        vec![
+            FaultInfo::new(
+                "Press stuck up",
+                "The press valve never opens: the case is never sealed",
+                self.press_stuck,
+            ),
+            FaultInfo::new(
+                "Loader weak",
+                "The loader stops short of its front switch",
+                self.loader_weak,
+            ),
+        ]
+    }
+
+    fn set_fault(&mut self, name: &str, on: bool) {
+        match name {
+            "Press stuck up" => self.press_stuck = on,
+            "Loader weak" => self.loader_weak = on,
+            _ => {}
+        }
     }
 
     fn operators_changed(&mut self, operator: &IoImage) {
