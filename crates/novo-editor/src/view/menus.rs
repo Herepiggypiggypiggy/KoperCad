@@ -4,6 +4,19 @@ use super::*;
 
 impl SchematicView {
     pub(super) fn context_menu(&mut self, ctx: &egui::Context, document: &mut Document) {
+        if self.menu.is_none() {
+            return;
+        }
+        // What the selected symbols can be redrawn as without moving a wire.
+        let symbols: Vec<novo_core::SymbolId> = self
+            .selection()
+            .iter()
+            .filter_map(|id| match id {
+                novo_core::AnyId::Symbol(s) => Some(*s),
+                _ => None,
+            })
+            .collect();
+        let swaps = self.editor.swap_options(document, &symbols);
         let Some(menu) = &mut self.menu else {
             return;
         };
@@ -378,6 +391,16 @@ impl SchematicView {
                         {
                             chosen = Some(MenuChoice::Command("edit.duplicate_series"));
                         }
+                        if !swaps.is_empty() {
+                            ui.menu_button("Change to", |ui| {
+                                ui.set_width(260.0);
+                                for (key, name) in &swaps {
+                                    if ui.button(name).clicked() {
+                                        chosen = Some(MenuChoice::ChangeSymbol(key.clone()));
+                                    }
+                                }
+                            });
+                        }
                         if menu.symbols > 0 {
                             for (label, id) in [
                                 ("Select all of this kind", "edit.select_similar"),
@@ -487,7 +510,7 @@ impl SchematicView {
         let page = menu.page;
         let suggestion = |i: usize| menu.potentials.declare.get(i).cloned();
         let feed_pick: Option<(Vec<novo_core::SymbolId>, PotentialSpec)> =
-            match (chosen, &menu.feed) {
+            match (chosen.clone(), &menu.feed) {
                 (Some(MenuChoice::Chip(i)), Some(f)) => {
                     f.chips.get(i).map(|c| (f.feeds.clone(), c.clone()))
                 }
@@ -576,6 +599,9 @@ impl SchematicView {
             Some(MenuChoice::ConnectFrom(symbol, pin)) => {
                 self.editor.begin_wire_at_pin(document, symbol, pin);
             }
+            Some(MenuChoice::ChangeSymbol(key)) => {
+                self.editor.change_symbol(document, &symbols, &key);
+            }
             Some(MenuChoice::Command(id)) => self.commands.push(id),
             Some(MenuChoice::MakeCable) => self.editor.request_cable(menu_wires),
             Some(MenuChoice::NewPage) => {
@@ -615,7 +641,7 @@ fn kit_row(ui: &mut egui::Ui, label: &str, hover: Option<&str>) -> bool {
     response.clicked()
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone)]
 enum MenuChoice {
     Repeat,
     Potential(usize),
@@ -636,6 +662,8 @@ enum MenuChoice {
     Key(EditorKey),
     /// Start a wire at this pin.
     ConnectFrom(novo_core::SymbolId, u16),
+    /// Redraw the selected symbols with this library symbol.
+    ChangeSymbol(String),
     NewPage,
     MakeCable,
     Command(&'static str),

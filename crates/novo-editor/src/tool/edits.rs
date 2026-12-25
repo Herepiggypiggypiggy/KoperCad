@@ -309,6 +309,82 @@ impl Editor {
         done.then_some(count)
     }
 
+    /// The library symbols the placed symbols `ids` (all drawn with one symbol) can turn into
+    /// without moving a wire: the same kind of part with its pins in the same places (a make
+    /// contact to a break contact). Name order; empty when the ids are of different symbols.
+    pub fn swap_options(&self, doc: &Document, ids: &[SymbolId]) -> Vec<(String, String)> {
+        let project = doc.project();
+        let placed: Vec<_> = ids.iter().filter_map(|&s| project.symbol(s)).collect();
+        let Some(first) = placed.first() else {
+            return Vec::new();
+        };
+        if placed.iter().any(|s| s.symbol != first.symbol) {
+            return Vec::new();
+        }
+        let Some(current) = self.catalog.get(&first.symbol.0) else {
+            return Vec::new();
+        };
+        let kind = classify(current);
+        let mut out: Vec<(String, String)> = self
+            .catalog
+            .library()
+            .iter()
+            .filter(|c| {
+                c.id != current.id
+                    && c.connections.len() == first.pins.len()
+                    && classify(c) == kind
+                    && model_pins(c)
+                        .iter()
+                        .zip(&first.pins)
+                        .all(|(a, b)| a.offset.approx_eq(b.offset, EPS))
+            })
+            .map(|c| (c.id.clone(), c.name.clone()))
+            .collect();
+        out.sort_by(|a, b| a.1.cmp(&b.1));
+        out
+    }
+
+    /// Redraws the placed symbols `ids` with library symbol `key`, one of
+    /// [`Self::swap_options`]. Wires, tags and places stay; pin numbers the person typed stay,
+    /// the library's own are replaced. One undo step. Returns how many changed.
+    pub fn change_symbol(&mut self, doc: &mut Document, ids: &[SymbolId], key: &str) -> usize {
+        if !self.swap_options(doc, ids).iter().any(|o| o.0 == key) {
+            return 0;
+        }
+        let Some(to) = self.catalog.get(key).cloned() else {
+            return 0;
+        };
+        let was: Vec<String> = ids
+            .first()
+            .and_then(|&s| doc.project().symbol(s))
+            .and_then(|s| self.catalog.get(&s.symbol.0))
+            .map(|s| model_pins(s).into_iter().map(|p| p.name).collect())
+            .unwrap_or_default();
+        let (bridges, pass_through) = model_groups(&to);
+        let done = self.run(doc, "Change symbol", |tx| {
+            for &id in ids {
+                let mut pins = model_pins(&to);
+                if let Some(old) = tx.project().symbol(id) {
+                    for (i, pin) in pins.iter_mut().enumerate() {
+                        if let Some(o) = old.pins.get(i)
+                            && was.get(i) != Some(&o.name)
+                        {
+                            pin.name.clone_from(&o.name);
+                        }
+                    }
+                }
+                tx.update::<SymbolInstance>(id, |s| {
+                    s.symbol = SymbolKey(to.id.clone());
+                    s.pins = pins;
+                    s.bridges.clone_from(&bridges);
+                    s.pass_through.clone_from(&pass_through);
+                })?;
+            }
+            Ok(())
+        });
+        if done { ids.len() } else { 0 }
+    }
+
     /// Moves the selection by a distance in one step (arrow keys, scripts).
     pub fn move_selection(
         &mut self,

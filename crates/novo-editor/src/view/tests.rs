@@ -1512,3 +1512,34 @@ fn aligning_and_spreading_symbols_moves_them_in_one_undo_step() {
         .align_selection(doc, page, &ids[..1], Align::Left);
     assert_eq!(one, None);
 }
+
+#[test]
+fn a_contact_changes_to_another_symbol_with_the_same_pins_and_keeps_its_wire() {
+    let mut h = Harness::new();
+    h.view.editor.auto_connect = false;
+    h.view.editor.begin_place("iec/contacts/no", None);
+    h.click(60.0, 60.0, egui::PointerButton::Primary);
+    h.view.editor.leave_tool();
+    let id = h.doc.project().symbols().next().unwrap().id;
+    let options = h.view.editor.swap_options(&h.doc, &[id]);
+    let brk = options
+        .iter()
+        .find(|o| o.0 == "iec/contacts/nc")
+        .unwrap_or_else(|| panic!("a break contact is offered: {options:?}"))
+        .0
+        .clone();
+    let before = h.doc.project().symbol(id).unwrap().clone();
+    assert_eq!(h.view.editor.change_symbol(&mut h.doc, &[id], &brk), 1);
+    let after = h.doc.project().symbol(id).unwrap();
+    assert_eq!(after.symbol.0, brk);
+    assert_eq!(after.placement, before.placement);
+    assert_eq!(after.pins.len(), before.pins.len());
+    let _ = h.doc.undo();
+    assert_eq!(h.doc.project().symbol(id).unwrap().symbol, before.symbol);
+    assert_eq!(
+        h.view
+            .editor
+            .change_symbol(&mut h.doc, &[id], "iec/coils/relay"),
+        0
+    );
+}
