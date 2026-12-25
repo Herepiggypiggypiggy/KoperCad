@@ -370,6 +370,32 @@ fn a_cancelled_import_does_not_tick_the_import_step() {
     }
 }
 
+/// Writing the field results file ticks the step that waits for it (walk of build 8: the file was
+/// written and the card stayed, because the export named no file to the lesson).
+#[test]
+fn writing_the_field_results_ticks_the_export_step() {
+    let mut lv = Lv::start("alu-312-field");
+    lv.d.app.learn.advance_after = std::time::Duration::MAX;
+    for _ in 0..3 {
+        lv.d.app.learn_move(crate::app::learn::Move::Skip);
+        lv.frames(2);
+    }
+    assert_eq!(lv.step(), "export");
+    lv.d.app.learn_event(novo_learn::Event::Clicked(
+        "commissioning.field_export".to_owned(),
+    ));
+    lv.frames(2);
+    lv.not_yet("export");
+    let dir = tempfile::tempdir().unwrap();
+    let project = lv.d.doc().project();
+    let package =
+        novo_commissioning::FieldPackage::new("p", "q", "2026-12-25", &Default::default(), project);
+    lv.d.app
+        .write_field_results(&package, &dir.path().join("p.kcfield"));
+    lv.frames(2);
+    lv.ticked("export");
+}
+
 /// The export step of the variants lesson ticks on a real export: the PDF is written and the
 /// message names it (it did not before, so the step never ticked).
 #[test]
