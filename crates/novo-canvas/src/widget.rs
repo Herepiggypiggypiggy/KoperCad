@@ -495,6 +495,8 @@ enum Fit {
 struct PendingReveal {
     ids: Vec<ItemId>,
     area: Aabb,
+    /// Fill the view with the target (Zoom to selection), not only bring it into view.
+    fill: bool,
     /// Frames left before it is dropped.
     frames: u8,
 }
@@ -616,8 +618,17 @@ impl CanvasView {
         self.reveal_pending = Some(PendingReveal {
             ids: ids.into_iter().collect(),
             area: Aabb::EMPTY,
+            fill: false,
             frames: REVEAL_WAIT_FRAMES,
         });
+    }
+
+    /// Fills the view with `ids`, with room around them.
+    pub fn zoom_to(&mut self, ids: impl IntoIterator<Item = ItemId>) {
+        self.reveal(ids);
+        if let Some(pending) = &mut self.reveal_pending {
+            pending.fill = true;
+        }
     }
 
     /// The part of the drawing the app is pointing at (a lesson's ring), or
@@ -662,6 +673,7 @@ impl CanvasView {
         self.reveal_pending = Some(PendingReveal {
             ids: Vec::new(),
             area,
+            fill: false,
             frames: REVEAL_WAIT_FRAMES,
         });
     }
@@ -972,8 +984,12 @@ impl CanvasView {
                 .fold(pending.area, |b, i| b.union(&i));
             if !bounds.is_empty() {
                 let before = (self.viewport.center, self.viewport.zoom);
-                self.viewport
-                    .reveal(&bounds, self.reveal_margin, self.reveal_zoom);
+                if pending.fill {
+                    self.viewport.fit(&bounds, self.reveal_margin * 2.0);
+                } else {
+                    self.viewport
+                        .reveal(&bounds, self.reveal_margin, self.reveal_zoom);
+                }
                 let after = (self.viewport.center, self.viewport.zoom);
                 // A real move glides: back to where it was, then on by time.
                 let far = (after.0 - before.0).length() * after.1 > 2.0

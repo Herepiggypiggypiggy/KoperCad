@@ -117,6 +117,13 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         Needs::Selection,
     ),
     cmd(
+        "edit.select_similar",
+        "Select all of this kind",
+        "Edit",
+        &["select similar", "same symbol", "all of the same"],
+        Needs::Selection,
+    ),
+    cmd(
         "edit.duplicate",
         "Duplicate",
         "Edit",

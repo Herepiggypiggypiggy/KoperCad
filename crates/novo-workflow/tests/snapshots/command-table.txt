@@ -127,6 +127,7 @@ CommandInfo { id: "edit.distribute_across", label: "Space evenly across", group:
 CommandInfo { id: "edit.distribute_down", label: "Space evenly down", group: "Edit", keywords: ["align", "line up", "distribute"], verbs: [], arguments: [], needs: Selection }
 CommandInfo { id: "edit.find_replace", label: "Find and replace…", group: "Edit", keywords: ["search and replace", "change text", "rename everywhere"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "edit.duplicate_series", label: "Duplicate as a series…", group: "Edit", keywords: ["array", "repeat copies", "paste series", "many copies"], verbs: [], arguments: [], needs: Selection }
+CommandInfo { id: "edit.select_similar", label: "Select all of this kind", group: "Edit", keywords: ["select similar", "same symbol", "all of the same"], verbs: [], arguments: [], needs: Selection }
 CommandInfo { id: "edit.duplicate", label: "Duplicate", group: "Edit", keywords: ["copy", "clone"], verbs: [], arguments: [], needs: Selection }
 CommandInfo { id: "macro.save", label: "Save selection as macro", group: "Edit", keywords: ["macro", "block", "reuse", "template", "library"], verbs: ["save macro"], arguments: [], needs: Selection }
 CommandInfo { id: "macro.place", label: "Place macro", group: "Edit", keywords: ["macro", "block", "insert", "starter", "library"], verbs: ["place macro", "macro"], arguments: [], needs: Page }
@@ -209,6 +210,7 @@ CommandInfo { id: "view.3d_wire_it_previous", label: "Wire-it in 3D: previous wi
 CommandInfo { id: "view.3d_wire_it_done", label: "Wire-it in 3D: this wire is run, go to the next", group: "View", keywords: ["wire-it done", "wire run", "tick wire"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "view.3d_finish", label: "Show or hide the metal surface finish in 3D", group: "View", keywords: ["finish", "materials", "brushed", "grain", "metal"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "view.3d_measure", label: "Measure distances in 3D", group: "View", keywords: ["measure", "distance", "ruler", "gap", "clearance"], verbs: [], arguments: [], needs: Project }
+CommandInfo { id: "view.zoom_selection", label: "Zoom to selection", group: "View", keywords: ["zoom in on selected", "fit selection"], verbs: [], arguments: [], needs: Selection }
 CommandInfo { id: "view.3d_align_left", label: "Align left in 3D", group: "View", keywords: ["align", "left", "edges"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "view.3d_align_hcentre", label: "Centre devices across in 3D", group: "View", keywords: ["align", "centre", "center", "vertical line"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "view.3d_align_right", label: "Align right in 3D", group: "View", keywords: ["align", "right", "edges"], verbs: [], arguments: [], needs: Project }
@@ -646,6 +648,7 @@ Aliases { command: "edit.distribute_across", verbs: [], words: ["gelijk verdelen
 Aliases { command: "edit.distribute_down", verbs: [], words: ["gelijk verdelen verticaal"] }
 Aliases { command: "edit.find_replace", verbs: [], words: ["zoeken en vervangen", "vervangen"] }
 Aliases { command: "edit.duplicate_series", verbs: [], words: ["reeks", "meerdere kopieën"] }
+Aliases { command: "edit.select_similar", verbs: [], words: ["alles van dit soort", "gelijke selecteren"] }
 Aliases { command: "macro.save", verbs: ["macro opslaan"], words: ["opslaan als macro"] }
 Aliases { command: "macro.edit", verbs: ["macro bewerken"], words: ["bewerk macro", "macroparameters", "parameters bewerken"] }
 Aliases { command: "macro.place", verbs: ["macro plaatsen"], words: ["plaats macro", "macro"] }
@@ -676,6 +679,7 @@ Aliases { command: "view.command_palette", verbs: [], words: ["opdrachtveld", "z
 Aliases { command: "view.command_field_here", verbs: [], words: ["opdrachtveld bij de muis"] }
 Aliases { command: "view.fit", verbs: [], words: ["passend zoomen", "inhoud tonen"] }
 Aliases { command: "view.fit_sheet", verbs: [], words: ["hele blad tonen", "heel blad"] }
+Aliases { command: "view.zoom_selection", verbs: [], words: ["selectie tonen", "inzoomen op selectie"] }
 Aliases { command: "view.schematic", verbs: [], words: ["schema"] }
 Aliases { command: "view.cabinet", verbs: [], words: ["kast", "kastindeling"] }
 Aliases { command: "interruption.renumber", verbs: [], words: ["onderbrekingspunten nummeren"] }

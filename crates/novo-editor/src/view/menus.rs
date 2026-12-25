@@ -378,6 +378,16 @@ impl SchematicView {
                         {
                             chosen = Some(MenuChoice::Command("edit.duplicate_series"));
                         }
+                        if menu.symbols > 0 {
+                            for (label, id) in [
+                                ("Select all of this kind", "edit.select_similar"),
+                                ("Zoom to selection", "view.zoom_selection"),
+                            ] {
+                                if menu_row(ui, &self.shortcuts, label, id) {
+                                    chosen = Some(MenuChoice::Command(id));
+                                }
+                            }
+                        }
                         if menu.symbols > 1 {
                             ui.menu_button("Align", |ui| {
                                 ui.set_width(220.0);

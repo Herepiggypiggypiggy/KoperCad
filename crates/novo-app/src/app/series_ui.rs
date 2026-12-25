@@ -161,3 +161,42 @@ mod tests {
         assert_eq!(tags.len(), 4, "{tags:?}");
     }
 }
+
+impl NovoApp {
+    /// Selects every symbol on the shown page that is drawn with a symbol of the selection.
+    pub(super) fn select_similar(&mut self) {
+        let selection = self.selection();
+        let (Some(page), Some(doc)) = (self.current_page, self.backend.document()) else {
+            return;
+        };
+        let project = doc.project();
+        let kinds: std::collections::BTreeSet<_> = selection
+            .iter()
+            .filter_map(|id| match id {
+                novo_core::AnyId::Symbol(s) => project.symbol(*s).map(|s| s.symbol.clone()),
+                _ => None,
+            })
+            .collect();
+        if kinds.is_empty() {
+            self.message(Level::Info, "Select a symbol first");
+            return;
+        }
+        let ids: Vec<novo_core::AnyId> = project
+            .symbols()
+            .filter(|s| s.page == page && kinds.contains(&s.symbol))
+            .map(|s| novo_core::AnyId::Symbol(s.id))
+            .collect();
+        if let Some(view) = self.canvas.schematic() {
+            view.select_ids(&ids);
+        }
+        self.message(Level::Info, format!("Selected {} on this page", ids.len()));
+    }
+
+    pub(super) fn zoom_to_selection(&mut self) {
+        let selection = self.selection();
+        if let Some(view) = self.canvas.schematic() {
+            view.canvas
+                .zoom_to(selection.iter().map(|&id| novo_canvas::model::item_id(id)));
+        }
+    }
+}

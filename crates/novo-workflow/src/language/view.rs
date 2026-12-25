@@ -14,6 +14,11 @@ pub(super) const ENTRIES: &[Aliases] = &[
     ),
     nl("view.fit", &[], &["passend zoomen", "inhoud tonen"]),
     nl("view.fit_sheet", &[], &["hele blad tonen", "heel blad"]),
+    nl(
+        "view.zoom_selection",
+        &[],
+        &["selectie tonen", "inzoomen op selectie"],
+    ),
     nl("view.schematic", &[], &["schema"]),
     nl("view.cabinet", &[], &["kast", "kastindeling"]),
     nl(

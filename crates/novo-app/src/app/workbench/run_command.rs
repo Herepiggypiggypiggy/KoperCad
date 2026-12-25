@@ -253,6 +253,8 @@ impl NovoApp {
             "edit.snap_to_grid" => self.snap_to_grid_command(),
             "edit.find_replace" => self.open_find_replace(),
             "edit.duplicate_series" => self.open_series(),
+            "edit.select_similar" => self.select_similar(),
+            "view.zoom_selection" => self.zoom_to_selection(),
             "edit.align_left" => self.align_command(novo_editor::Align::Left),
             "edit.align_centre" => self.align_command(novo_editor::Align::Centre),
             "edit.align_right" => self.align_command(novo_editor::Align::Right),

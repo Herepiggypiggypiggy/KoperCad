@@ -55,6 +55,8 @@ pub(in crate::app) const APP_COMMANDS: &[&str] = &[
     "edit.snap_to_grid",
     "edit.find_replace",
     "edit.duplicate_series",
+    "edit.select_similar",
+    "view.zoom_selection",
     "edit.align_left",
     "edit.align_centre",
     "edit.align_right",
