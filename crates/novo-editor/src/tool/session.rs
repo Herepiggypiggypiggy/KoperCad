@@ -376,8 +376,17 @@ impl Editor {
         }
     }
 
-    /// The corners of a finished cable route, once ([`Editor::route_lines`]).
-    pub fn take_route_request(&mut self) -> Option<Vec<Point>> {
+    /// Draws a line of the floor plan that is not a cable: a wall, or the
+    /// two clicks that move a corner.
+    pub fn begin_plan_line(&mut self, kind: LineKind) {
+        self.set_tool(Tool::Cable(CableTool {
+            kind,
+            ..CableTool::default()
+        }));
+    }
+
+    /// The corners of a finished floor plan line, once ([`Editor::route_lines`]).
+    pub fn take_route_request(&mut self) -> Option<(LineKind, Vec<Point>)> {
         self.route_request.take()
     }
 
