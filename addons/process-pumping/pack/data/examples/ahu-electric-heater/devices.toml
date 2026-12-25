@@ -392,6 +392,8 @@ article = "CONT-3P-9A-24VDC"
 tag = "=AH+FLD-M11"
 description = "Supply fan"
 article = "MOTOR-1.5KW-4P-IE3"
+[device.text_props]
+"process.air_drive" = "supply_fan"
 
 [[device]]
 tag = "=AH+CAB-Q12"
@@ -407,6 +409,8 @@ article = "CONT-3P-9A-24VDC"
 tag = "=AH+FLD-M12"
 description = "Extract fan"
 article = "MOTOR-1.5KW-4P-IE3"
+[device.text_props]
+"process.air_drive" = "extract_fan"
 
 [[device]]
 tag = "=AH+CAB-Q13"
@@ -424,6 +428,8 @@ description = "Heater stage 1"
 article = "LOAD-4.5KW-3P"
 [device.props]
 power_kw = 4.5
+[device.text_props]
+"process.air_drive" = "stage_1"
 
 [[device]]
 tag = "=AH+CAB-Q14"
@@ -441,16 +447,22 @@ description = "Heater stage 2"
 article = "LOAD-4.5KW-3P"
 [device.props]
 power_kw = 4.5
+[device.text_props]
+"process.air_drive" = "stage_2"
 
 [[device]]
 tag = "=AH+FLD-B1"
 description = "Fire damper open"
 article = "DAMPER-END-SWITCH"
+[device.text_props]
+"process.air_watch" = "fire_damper_open"
 
 [[device]]
 tag = "=AH+FLD-B2"
 description = "Frost thermostat after the heater"
 article = "FROST-THERMOSTAT"
+[device.text_props]
+"process.air_watch" = "no_frost"
 
 [[device]]
 tag = "=AH+FLD-B20"
@@ -509,21 +521,29 @@ catalog = ["Generic", "GEN-LAMP-22-R"]
 tag = "=AH+FLD-Y1"
 description = "Outdoor air damper"
 article = "ACTUATOR-24V"
+[device.text_props]
+"process.air_drive" = "outdoor_damper"
 
 [[device]]
 tag = "=AH+FLD-Y2"
 description = "Exhaust air damper"
 article = "ACTUATOR-24V"
+[device.text_props]
+"process.air_drive" = "exhaust_damper"
 
 [[device]]
 tag = "=AH+FLD-B3"
 description = "Outdoor air damper open"
 article = "DAMPER-END-SWITCH"
+[device.text_props]
+"process.air_watch" = "outdoor_damper_open"
 
 [[device]]
 tag = "=AH+FLD-B4"
 description = "Exhaust air damper open"
 article = "DAMPER-END-SWITCH"
+[device.text_props]
+"process.air_watch" = "exhaust_damper_open"
 
 [[device]]
 tag = "=AH+CAB-K90"
@@ -534,11 +554,15 @@ article = "RELAY-4CO-24VDC"
 tag = "=AH+FLD-B5"
 description = "Supply fan airflow"
 article = "AIR-DP-SWITCH"
+[device.text_props]
+"process.air_watch" = "airflow"
 
 [[device]]
 tag = "=AH+FLD-B6"
 description = "Supply filter dirty"
 article = "AIR-DP-SWITCH"
+[device.text_props]
+"process.air_watch" = "supply_filter_dirty"
 
 [[device]]
 tag = "=AH+CAB-H93"
@@ -551,6 +575,8 @@ catalog = ["Generic", "GEN-LAMP-22-A"]
 tag = "=AH+FLD-B7"
 description = "Extract filter dirty"
 article = "AIR-DP-SWITCH"
+[device.text_props]
+"process.air_watch" = "extract_filter_dirty"
 
 [[device]]
 tag = "=AH+CAB-H94"
@@ -582,11 +608,15 @@ catalog = ["Generic", "GEN-LAMP-22-R"]
 tag = "=AH+FLD-B8"
 description = "Heater overheat limiter"
 article = "OVERHEAT-LIMITER"
+[device.text_props]
+"process.air_watch" = "overheat"
 
 [[device]]
 tag = "=AH+FLD-B9"
 description = "Thermostat of stage 1"
 article = "DUCT-THERMOSTAT"
+[device.text_props]
+"process.air_watch" = "stage_1_warm"
 
 [[device]]
 tag = "=AH+CAB-H13"
@@ -599,6 +629,8 @@ catalog = ["Generic", "GEN-LAMP-22-G"]
 tag = "=AH+FLD-B10"
 description = "Thermostat of stage 2"
 article = "DUCT-THERMOSTAT"
+[device.text_props]
+"process.air_watch" = "stage_2_warm"
 
 [[device]]
 tag = "=AH+CAB-H14"
