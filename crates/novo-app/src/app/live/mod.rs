@@ -2145,7 +2145,9 @@ impl NovoApp {
             }
             let id = egui::Id::new(("live_pole", badge.symbol, badge.group));
             egui::Area::new(id)
-                .order(egui::Order::Middle)
+                // Background, like the lamps and dashes: a window over the sheet
+                // covers the badges (they were drawn across Add-ons).
+                .order(egui::Order::Background)
                 .pivot(egui::Align2::CENTER_CENTER)
                 .fixed_pos(at)
                 .interactable(!explaining)
@@ -2245,7 +2247,7 @@ impl NovoApp {
             }
             let id = egui::Id::new(("live_coil", badge.symbol));
             egui::Area::new(id)
-                .order(egui::Order::Middle)
+                .order(egui::Order::Background)
                 .pivot(egui::Align2::CENTER_CENTER)
                 .fixed_pos(at)
                 .interactable(!explaining)
@@ -2295,7 +2297,7 @@ impl NovoApp {
                 continue;
             }
             egui::Area::new(egui::Id::new(("live_input", n)))
-                .order(egui::Order::Middle)
+                .order(egui::Order::Background)
                 .pivot(egui::Align2::CENTER_CENTER)
                 .fixed_pos(at)
                 .interactable(false)
