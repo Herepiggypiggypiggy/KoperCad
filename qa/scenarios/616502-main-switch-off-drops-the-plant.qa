@@ -1,0 +1,24 @@
+@title Live view: switching off the main switch -Q0 de-energises the plant (roller door)
+@area Live
+@sizes 1366x768 1920x1080
+# Walk row B7-12: with -Q0 open the wires after it stayed live and -K3 stayed pulled in, because the
+# supply names after the switch and the power supply each counted as a supply of their own.
+open_starter_example
+wait 20
+key ctrl+k
+wait 4
+text Open example: roller door
+wait 6
+key Enter
+wait 80
+key shift+l
+wait 20
+expect "-K3 pulled in"
+expect_scene "live coil on =DOR+CAB-K3"
+shot live
+click_text "Switch off"
+wait 20
+expect_scene_not "live coil on =DOR+CAB-K3"
+expect_not "-K3 pulled in"
+shot main-switch-off
+check_layout
