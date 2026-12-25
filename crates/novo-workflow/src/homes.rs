@@ -223,6 +223,8 @@ pub const PANEL_BUTTONS: &[(&str, &[&str])] = &[
         "Macros window",
         &["macro.import", "macro.export_pack", "macro.edit"],
     ),
+    // Every report has its row there.
+    ("Reports list", &["report.symbols"]),
     ("Learn window", &["help.design_review"]),
     (
         "Lesson card",
