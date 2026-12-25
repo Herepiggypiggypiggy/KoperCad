@@ -5,7 +5,7 @@
 # Crane kit F2: with the Controller card docked and its panel popped out, the Live potentials card was squeezed to about 90 px, so Reset and the operate rows scrolled out of reach. A pane that clips (Live) keeps the height its content needs before the others share what is left.
 open_starter_example
 wait 20
-install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
+install_addon qa/fixtures/addons/crane-kit-0.2.0.kcaddon
 key ctrl+k
 wait 4
 text Open example: two cranes

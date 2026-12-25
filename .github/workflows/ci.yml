@@ -94,6 +94,10 @@ jobs:
         run: cargo clippy ${{ steps.scope.outputs.pkgs }} ${{ steps.scope.outputs.cfd == 'true' && '-p novo-cfd' || '' }} --all-targets -- -D warnings
       # THIRD_PARTY_NOTICES.txt ships in the installer, the zip and About: it must
       # list every crate in Cargo.lock (INS-294/295). Fix: python3 tools/third-party-notices.py
+      # A published add-on kit whose pack changed must carry a new version number, or installs from the
+      # catalogue keep the old content and the new package is refused as "different content".
+      - name: Add-on kits that changed carry a new version
+        run: python3 scripts/ci/addon-version-check.py --offline-ok
       - name: Third-party notices are up to date
         run: python3 tools/third-party-notices.py --check
       # The workspace build unifies features, so a headless build of novo-editor
@@ -286,7 +290,7 @@ jobs:
           retention-days: 14
 
   # Nightly report: which published add-on kits are behind main (their pack differs from the released package
-  # under the same version). Versions are raised once, when a kit is published; this never fails a run, and a
+  # under the same version). The lint job fails on this for a pull request; this report never fails, and a
   # catalogue that cannot be fetched is "not checked". scripts/ci/addon-version-check.py.
   addon-versions:
     name: add-on versions (report)

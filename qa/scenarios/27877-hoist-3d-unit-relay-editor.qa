@@ -5,7 +5,7 @@
 # The two-crane example carries the relays of both units as properties. Hoist in 3D > Distance unit relays shows them for crane 1 and crane 2; clearing the slow-down relay of crane 1 takes its reading away (a unit without relays reads "no reading"). Fails before this change: there is no such section.
 open_starter_example
 wait 20
-install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
+install_addon qa/fixtures/addons/crane-kit-0.2.0.kcaddon
 key ctrl+k
 wait 4
 text Open example: two cranes

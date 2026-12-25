@@ -9,7 +9,7 @@ id = "packaging.filler-ibc"
 version = "0.1.0"
 name = "IBC tote filler by weight"
 kit = "conveyor-kit"
-kit_version = "0.1.0"
+kit_version = "0.2.0"
 domain = "packaging"
 generator = "generate.packaging_cell"
 

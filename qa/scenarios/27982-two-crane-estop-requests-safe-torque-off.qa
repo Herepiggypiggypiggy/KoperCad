@@ -6,7 +6,7 @@
 # Crane 1 runs backward at the slow step with its safety relay -K1 reset, so its two safe torque off channels (-K17, -K18, contacts 23/24 and 33/34 of -K1) are energised. Then the two-channel emergency stop -S0 of crane 1 is pressed: both channels open and the run lists "Safe torque off: both channels are low". Fails before this change: the example has no -K17/-K18 and the travel drives no STO input.
 open_starter_example
 wait 20
-install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
+install_addon qa/fixtures/addons/crane-kit-0.2.0.kcaddon
 key ctrl+k
 wait 4
 text Open example: two cranes

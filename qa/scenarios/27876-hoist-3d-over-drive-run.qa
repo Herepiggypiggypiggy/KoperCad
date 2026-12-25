@@ -5,7 +5,7 @@
 # Drive run stays open while Hoist in 3D opens. Before this change Hoist lived on a lower layer, so the Drive run window always covered it and the controls under it (the trolley axis list) could not be clicked. Now the later window is on top and a click on the covered part of its control row opens the axis list.
 open_starter_example
 wait 20
-install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
+install_addon qa/fixtures/addons/crane-kit-0.2.0.kcaddon
 key ctrl+k
 wait 4
 text Open example: two cranes

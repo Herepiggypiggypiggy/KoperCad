@@ -6,7 +6,7 @@
 # runs crane 1 backward (away from crane 2) at the slow step (the fast step runs into the end limit of the runway within 2 m). Forward stays stopped on purpose: the anti-collision unit outputs start open (zone 2).
 open_starter_example
 wait 20
-install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
+install_addon qa/fixtures/addons/crane-kit-0.2.0.kcaddon
 key ctrl+k
 wait 4
 text Open example: two cranes

@@ -6,7 +6,7 @@
 # With the kit installed the picker offers the two-crane example with nine planted defects; the program alone has none of it.
 open_starter_example
 wait 20
-install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
+install_addon qa/fixtures/addons/crane-kit-0.2.0.kcaddon
 wait 4
 key ctrl+k
 wait 6

@@ -16,7 +16,7 @@ expect_not "two cranes on one runway"
 check_layout
 key Escape
 wait 4
-install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
+install_addon qa/fixtures/addons/crane-kit-0.2.0.kcaddon
 key ctrl+k
 wait 6
 text Open example: two cranes

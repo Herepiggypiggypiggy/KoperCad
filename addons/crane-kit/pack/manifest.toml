@@ -9,7 +9,7 @@
 [addon]
 id = "crane-kit"
 name = "Crane kit"
-version = "0.1.0"
+version = "0.2.0"
 publisher = "KoperVonk"
 description = "Overhead, gantry and jib cranes: examples, configurator, crane parts, Cogs, safety functions and lessons."
 requires_app = ">=0.1.0"

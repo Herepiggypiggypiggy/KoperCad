@@ -6,7 +6,7 @@
 # running at 10.0 Hz, so the stop in 27961 is caused by the press and not by the run ending by itself. Passes on main as well.
 open_starter_example
 wait 20
-install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
+install_addon qa/fixtures/addons/crane-kit-0.2.0.kcaddon
 key ctrl+k
 wait 4
 text Open example: overhead crane with drive
