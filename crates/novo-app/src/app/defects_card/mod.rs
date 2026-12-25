@@ -26,6 +26,8 @@ use super::flags::rows::{problem_row, triangle_slot};
 use super::{Level, NovoApp};
 
 /// The project property that holds the saved walk-throughs.
+const CAVEAT: &str = "Not a safety function and not a compliance result: it shows what the \
+                      drawn circuit does when one thing breaks, not how likely that is.";
 pub(super) const PROPERTY: &str = "walkthroughs.project";
 
 /// Everything the live view keeps about defects and walk-throughs.
@@ -62,10 +64,20 @@ pub(crate) struct DefectsLive {
     report: Option<Report>,
     /// The reports of the last "Run all", in list order.
     all_reports: Vec<Report>,
+    /// Run was just pressed: the card scrolls to the report once.
+    show_report: bool,
     rec: Option<Rec>,
     /// Frame time in seconds, for the recorder.
     now: f64,
+    /// The room kept for the plant's defects and differences while the card is open, so the
+    /// parts below them keep their place on Inject and Repair (R2B51-4).
+    plant_height: f32,
+    /// Where the Walk-throughs part was drawn.
+    pub(super) walk_top: f32,
     recordings: u32,
+    /// Names of the walk-throughs run since this card was made: a lesson step ticks when every
+    /// kept one has been run.
+    ran: std::collections::BTreeSet<String>,
 }
 
 /// A recording in progress.
@@ -614,6 +626,7 @@ impl NovoApp {
             ctx.request_repaint();
         }
         if !live.defects.open {
+            live.defects.plant_height = 0.0;
             self.defects_save();
             return;
         }
@@ -656,7 +669,12 @@ impl NovoApp {
                     if let Some(doc) = self.backend.document() {
                         let defects = &mut self.wb.live.defects;
                         if let Some(w) = defects.walk.get(index) {
+                            defects.ran.insert(w.name.clone());
                             defects.report = Some(run_walkthrough(doc.project(), w));
+                            defects.show_report = true;
+                        }
+                        if defects.walk.iter().all(|w| defects.ran.contains(&w.name)) {
+                            self.learn_signal("walkthroughs_all_run");
                         }
                     }
                 }
@@ -684,6 +702,7 @@ impl NovoApp {
                 CardAction::Record => {
                     let poles = self.wb.live.poles.clone();
                     self.wb.live.defects.start_recording(&poles);
+                    self.learn_signal("walkthrough_recording");
                 }
                 CardAction::Import => self.walkthrough_import(),
                 CardAction::SaveReport => self.walkthrough_save_report(),
@@ -869,19 +888,8 @@ fn draw_card(
     }
     ui.separator();
     add_form(ui, d, project, anchors);
-    // Below the injector, so that a short docked card shows its controls first (walk row AL-11).
-    ui.add(
-        egui::Label::new(
-            egui::RichText::new(
-                "Not a safety function and not a compliance result: it shows what the drawn \
-                 circuit does when one thing breaks, not how likely that is.",
-            )
-            .weak()
-            .small(),
-        )
-        .wrap(),
-    );
     ui.separator();
+    let plant_top = ui.cursor().top();
     active_list(ui, d, project, anchors);
     ui.separator();
     ui.label(egui::RichText::new("Different from a healthy plant").strong());
@@ -898,8 +906,18 @@ fn draw_card(
             ui.add(egui::Label::new(line).wrap());
         }
     }
+    let height = ui.cursor().top() - plant_top;
+    if d.plant_height == 0.0 {
+        // Room for what the first defect says, so the parts below do not move when it comes.
+        d.plant_height = height + 3.0 * ui.text_style_height(&egui::TextStyle::Body);
+    }
+    d.plant_height = d.plant_height.max(height);
+    ui.add_space(d.plant_height - height);
     ui.separator();
     walkthroughs(ui, d, poles, actions);
+    // At the foot, so that a short docked card shows its controls first (walk row AL-11).
+    ui.separator();
+    ui.add(egui::Label::new(egui::RichText::new(CAVEAT).weak().small()).wrap());
 }
 
 fn add_form(ui: &mut egui::Ui, d: &mut DefectsLive, project: &Project, anchors: &mut Anchors) {
@@ -978,6 +996,18 @@ fn add_form(ui: &mut egui::Ui, d: &mut DefectsLive, project: &Project, anchors: 
                 ui.add(egui::TextEdit::singleline(&mut d.second).desired_width(80.0));
             });
         }
+        Target::Motor => {
+            let list = devices_for(project, Target::Motor);
+            pick(
+                ui,
+                "defect_motor",
+                "Motor",
+                &list,
+                &mut d.target,
+                anchors,
+                "defects.device",
+            );
+        }
         Target::LoadAndPercent => {
             let list = devices_for(project, Target::LoadAndPercent);
             pick(
@@ -1004,7 +1034,8 @@ fn add_form(ui: &mut egui::Ui, d: &mut DefectsLive, project: &Project, anchors: 
     };
     let inject = ui
         .add_enabled(ready, egui::Button::new("Inject defect"))
-        .on_hover_text(kind.build(&d.target, &d.second).meaning());
+        .on_hover_text(kind.build(&d.target, &d.second).meaning())
+        .on_hover_text(CAVEAT);
     anchors.push(("defects.inject", inject.rect, "Inject defect"));
     if inject.clicked() {
         let defect = kind.build(&d.target, &d.second);
@@ -1205,6 +1236,7 @@ fn walkthroughs(
     _poles: &PoleState,
     actions: &mut Vec<CardAction>,
 ) {
+    d.walk_top = ui.cursor().top();
     ui.label(egui::RichText::new("Walk-throughs").strong());
     if let Some(why) = d.damaged.clone() {
         problem_row(ui, true, format!("{why} The stored text is kept."));
@@ -1276,7 +1308,15 @@ fn walkthroughs(
     }
     if let Some(report) = d.report.clone() {
         ui.separator();
+        let top = ui.cursor().min;
         report_view(ui, &report, actions);
+        // A report just asked for comes into view: it lies below the fold (R2B54-3).
+        if std::mem::take(&mut d.show_report) {
+            ui.scroll_to_rect(
+                egui::Rect::from_min_size(top, egui::vec2(ui.available_width(), 80.0)),
+                Some(egui::Align::Min),
+            );
+        }
     }
 }
 
@@ -1327,7 +1367,7 @@ fn report_view(ui: &mut egui::Ui, report: &Report, actions: &mut Vec<CardAction>
         palette.success
     };
     let verdict = if report.passed + report.failed == 0 {
-        format!("{}: no checks yet", report.name)
+        format!("{}: replayed, nothing to pass or fail", report.name)
     } else {
         verdict
     };

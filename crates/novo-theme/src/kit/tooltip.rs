@@ -1,0 +1,293 @@
+//! The rich tooltip: a name, the key as a keycap, one line of help and, for
+//! the tools whose action is hard to say in words, a small drawn picture
+//! (docs/design/design-system.md section 4).
+//!
+//! The key is always the caller's live key from the keymap: the widget takes
+//! it as text and never writes one of its own. Pictures are painted with
+//! [`egui::Painter`] from the palette, so they follow dark, light and high
+//! contrast and need no image files. Nothing animates.
+//!
+//! ```ignore
+//! Tooltip::new("Connect")
+//!     .key(keymap.shortcut_text("tool.connect").as_deref())
+//!     .line("Click a pin, then another, to draw a wire")
+//!     .picture(pictures::connect)
+//!     .show(response);
+//! ```
+
+use egui::{Painter, Rect, Response, RichText, Sense, Stroke, Ui, Vec2};
+
+use crate::Palette;
+use crate::widgets::kbd;
+
+/// Paints a small picture inside `Rect` in the colours of the theme.
+pub type Picture = fn(&Painter, Rect, &Palette);
+
+/// The size of a tooltip picture.
+pub const PICTURE: Vec2 = Vec2::new(160.0, 64.0);
+/// The widest a tooltip's text may get before it wraps.
+pub const MAX_WIDTH: f32 = 260.0;
+
+/// What a tooltip says. Build it, then [`Tooltip::show`] it on a response.
+#[derive(Clone, Default)]
+pub struct Tooltip {
+    title: String,
+    key: Option<String>,
+    line: Option<String>,
+    notes: Vec<String>,
+    picture: Option<Picture>,
+}
+
+impl Tooltip {
+    /// A tooltip named `title`.
+    pub fn new(title: impl Into<String>) -> Self {
+        Self {
+            title: title.into(),
+            ..Self::default()
+        }
+    }
+
+    /// The key that does the same, when there is one.
+    pub fn key(mut self, key: Option<&str>) -> Self {
+        self.key = key.filter(|k| !k.is_empty()).map(str::to_owned);
+        self
+    }
+
+    /// The one line of help.
+    pub fn line(mut self, line: impl Into<String>) -> Self {
+        let line = line.into();
+        self.line = (!line.is_empty()).then_some(line);
+        self
+    }
+
+    /// An extra, quieter line: why the control is off, or what
+    /// is waiting.
+    pub fn note(mut self, note: impl Into<String>) -> Self {
+        let note = note.into();
+        if !note.is_empty() {
+            self.notes.push(note);
+        }
+        self
+    }
+
+    /// The small picture above the help line.
+    pub fn picture(mut self, picture: Option<Picture>) -> Self {
+        self.picture = picture;
+        self
+    }
+
+    /// Reads the older one-string form `"Name · Key\nsentence\nnote"`: the
+    /// first line is dropped when it only repeats `title` and `key`, the next
+    /// line is the help line and any after it are notes.
+    pub fn from_text(title: &str, key: Option<&str>, text: &str) -> Self {
+        let mut lines = text.lines().filter(|l| !l.trim().is_empty()).peekable();
+        let head = match key {
+            Some(key) => format!("{title} · {key}"),
+            None => title.to_owned(),
+        };
+        if lines.peek().is_some_and(|l| *l == head || *l == title) {
+            lines.next();
+        }
+        let mut tip = Self::new(title).key(key);
+        if let Some(first) = lines.next() {
+            tip = tip.line(first);
+        }
+        for rest in lines {
+            tip = tip.note(rest);
+        }
+        tip
+    }
+
+    /// Draws the contents of the tooltip.
+    pub fn contents(&self, ui: &mut Ui) {
+        let p = Palette::of(ui);
+        ui.set_max_width(MAX_WIDTH);
+        ui.horizontal(|ui| {
+            ui.label(RichText::new(&self.title).strong().color(p.text_strong));
+            if let Some(key) = &self.key {
+                kbd(ui, key);
+            }
+        });
+        if let Some(picture) = self.picture {
+            let (rect, _) = ui.allocate_exact_size(PICTURE, Sense::hover());
+            if ui.is_rect_visible(rect) {
+                let painter = ui.painter().with_clip_rect(rect);
+                painter.rect_filled(rect, 4, p.sunken);
+                painter.rect_stroke(
+                    rect,
+                    4,
+                    Stroke::new(1.0, p.border_subtle),
+                    egui::StrokeKind::Inside,
+                );
+                picture(&painter, rect.shrink(8.0), p);
+            }
+        }
+        if let Some(line) = &self.line {
+            ui.label(RichText::new(line).color(p.text_primary));
+        }
+        for note in &self.notes {
+            ui.label(RichText::new(note).color(p.text_secondary));
+        }
+    }
+
+    /// Shows the tooltip while the pointer rests on `response`, enabled or
+    /// not.
+    pub fn show(self, response: Response) -> Response {
+        response.on_hover_ui(move |ui| self.contents(ui))
+    }
+}
+
+/// The drawn pictures of the tools whose action is a gesture.
+pub mod pictures {
+    use super::*;
+    use egui::{Pos2, pos2, vec2};
+
+    fn at(r: Rect, x: f32, y: f32) -> Pos2 {
+        pos2(r.left() + r.width() * x, r.top() + r.height() * y)
+    }
+
+    fn pin(painter: &Painter, c: Pos2, p: &Palette) {
+        painter.circle_filled(c, 3.0, p.accent);
+    }
+
+    fn device(painter: &Painter, centre: Pos2, size: Vec2, color: egui::Color32) {
+        painter.rect_stroke(
+            Rect::from_center_size(centre, size),
+            2,
+            Stroke::new(1.5, color),
+            egui::StrokeKind::Inside,
+        );
+    }
+
+    fn arrow(painter: &Painter, tip: Pos2, color: egui::Color32) {
+        painter.add(egui::Shape::convex_polygon(
+            vec![
+                tip,
+                tip + vec2(0.0, 13.0),
+                tip + vec2(3.5, 9.5),
+                tip + vec2(9.0, 9.0),
+            ],
+            color,
+            Stroke::NONE,
+        ));
+    }
+
+    /// Two devices and the wire drawn from one pin to the other.
+    pub fn connect(painter: &Painter, r: Rect, p: &Palette) {
+        let size = vec2(24.0, 18.0);
+        device(painter, at(r, 0.15, 0.3), size, p.text_secondary);
+        device(painter, at(r, 0.85, 0.75), size, p.text_secondary);
+        let from = at(r, 0.15, 0.3) + vec2(size.x / 2.0, 0.0);
+        let to = at(r, 0.85, 0.75) - vec2(size.x / 2.0, 0.0);
+        let mid = (from.x + to.x) / 2.0;
+        painter.add(egui::Shape::line(
+            vec![from, pos2(mid, from.y), pos2(mid, to.y), to],
+            Stroke::new(2.0, p.accent),
+        ));
+        pin(painter, from, p);
+        pin(painter, to, p);
+    }
+
+    /// A device that follows the pointer onto the page.
+    pub fn place(painter: &Painter, r: Rect, p: &Palette) {
+        let size = vec2(30.0, 26.0);
+        device(painter, at(r, 0.2, 0.5), size, p.text_tertiary);
+        let ghost = at(r, 0.68, 0.45);
+        device(painter, ghost, size, p.accent);
+        painter.line_segment(
+            [at(r, 0.36, 0.5), at(r, 0.52, 0.47)],
+            Stroke::new(1.5, p.text_secondary),
+        );
+        arrow(painter, ghost + vec2(8.0, 6.0), p.text_strong);
+    }
+
+    /// Two locations and the cable that runs between them.
+    pub fn cable(painter: &Painter, r: Rect, p: &Palette) {
+        for (x, color) in [(0.14, p.text_secondary), (0.86, p.text_secondary)] {
+            device(painter, at(r, x, 0.5), vec2(30.0, 40.0), color);
+        }
+        let left = at(r, 0.14, 0.5).x + 15.0;
+        let right = at(r, 0.86, 0.5).x - 15.0;
+        for dy in [0.3, 0.5, 0.7] {
+            let y = at(r, 0.0, dy).y;
+            painter.line_segment(
+                [pos2(left, y), pos2(right, y)],
+                Stroke::new(1.5, p.text_primary),
+            );
+        }
+        painter.add(egui::Shape::ellipse_stroke(
+            at(r, 0.5, 0.5),
+            vec2(8.0, 20.0),
+            Stroke::new(1.5, p.accent),
+        ));
+    }
+
+    /// A box dragged over devices; the ones inside are marked.
+    pub fn box_select(painter: &Painter, r: Rect, p: &Palette) {
+        let size = vec2(20.0, 16.0);
+        for (x, y, inside) in [(0.22, 0.35, true), (0.45, 0.65, true), (0.85, 0.4, false)] {
+            let color = if inside { p.accent } else { p.text_tertiary };
+            device(painter, at(r, x, y), size, color);
+        }
+        let area = Rect::from_min_max(at(r, 0.08, 0.08), at(r, 0.62, 0.95));
+        painter.rect_filled(area, 0, p.accent.gamma_multiply(0.15));
+        for (a, b) in [
+            (area.left_top(), area.right_top()),
+            (area.right_top(), area.right_bottom()),
+            (area.right_bottom(), area.left_bottom()),
+            (area.left_bottom(), area.left_top()),
+        ] {
+            painter.extend(egui::Shape::dashed_line(
+                &[a, b],
+                Stroke::new(1.0, p.accent),
+                4.0,
+                3.0,
+            ));
+        }
+        arrow(painter, area.right_bottom(), p.text_strong);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_old_text_form_keeps_the_sentence_and_the_reason_apart() {
+        let tip = Tooltip::from_text(
+            "Cable",
+            Some("C"),
+            "Cable · C\nDraw a cable across wires\nOpen a page first",
+        );
+        assert_eq!(tip.line.as_deref(), Some("Draw a cable across wires"));
+        assert_eq!(tip.notes, ["Open a page first"]);
+        assert_eq!(tip.key.as_deref(), Some("C"));
+    }
+
+    #[test]
+    fn a_first_line_that_says_something_else_is_the_help_line() {
+        let tip = Tooltip::from_text("Expand", None, "Expand the rail: names and keys");
+        assert_eq!(tip.line.as_deref(), Some("Expand the rail: names and keys"));
+        assert!(tip.notes.is_empty());
+    }
+
+    #[test]
+    fn every_picture_and_the_contents_lay_out_in_every_theme() {
+        for theme in [crate::ThemeChoice::Dark, crate::ThemeChoice::Light] {
+            for picture in [
+                pictures::connect,
+                pictures::place,
+                pictures::cable,
+                pictures::box_select,
+            ] {
+                let tip = Tooltip::new("Connect")
+                    .key(Some("W"))
+                    .line("Click a pin, then another")
+                    .note("No page is open")
+                    .picture(Some(picture));
+                let out = crate::kit::headless(theme, |ui| tip.contents(ui));
+                assert!(!out.shapes.is_empty());
+            }
+        }
+    }
+}
