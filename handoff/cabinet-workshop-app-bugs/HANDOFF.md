@@ -24,6 +24,8 @@ R2B32-5 (fast typing into a drag value). Both need a real-window re-walk with ti
 | 3670 | build-progress | Build progress report | draft, on 3661 |
 | 3679 | spare-parts | Recommended spare parts report | draft, on 3670 |
 
+Independent, in review: 3692 (commissioning walk fixes, second even), 3708 (EMC walk fixes, Main A). Open LOW: Calculate goes from 88 to 104 objects without saying what it added.
+
 Independent, waiting for review or merge: 3549 (one name for rails and ducts), 3565 (bench packet wording), 3572 (place rules in words; pictures added).
 
 The workshop list mostly exists already: build order and wire-it (3D), wire production and bench cut list, label sheet, kitting, commissioning checks, drill plan for plate, door and named surfaces.
