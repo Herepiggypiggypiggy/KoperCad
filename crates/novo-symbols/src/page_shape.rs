@@ -56,16 +56,19 @@ pub enum ShapeKind {
     Picture,
     /// A table; its cells are the words of the text (see [`crate::page_table`]).
     Table,
+    /// A QR code of the words of the text (see [`crate::qr`]).
+    Qr,
 }
 
 impl ShapeKind {
     /// The kinds that are drawn with two clicks; a picture needs a file, a table its cells.
-    pub const ALL: [ShapeKind; 5] = [
+    pub const ALL: [ShapeKind; 6] = [
         Self::Frame,
         Self::Line,
         Self::Arrow,
         Self::Ellipse,
         Self::Cloud,
+        Self::Qr,
     ];
 
     pub fn label(self) -> &'static str {
@@ -77,6 +80,7 @@ impl ShapeKind {
             Self::Cloud => "Cloud",
             Self::Picture => "Picture",
             Self::Table => "Table",
+            Self::Qr => "QR code",
         }
     }
 
@@ -84,7 +88,7 @@ impl ShapeKind {
     pub fn encloses(self) -> bool {
         matches!(
             self,
-            Self::Frame | Self::Ellipse | Self::Cloud | Self::Picture | Self::Table
+            Self::Frame | Self::Ellipse | Self::Cloud | Self::Picture | Self::Table | Self::Qr
         )
     }
 }
@@ -231,7 +235,7 @@ impl PageShape {
             }
             ShapeKind::Line | ShapeKind::Arrow => Caption::Above([x / 2.0, y / 2.0 - 1.0]),
             ShapeKind::Ellipse => Caption::Middle([x / 2.0, y / 2.0]),
-            ShapeKind::Picture => Caption::Below([x / 2.0, y.max(0.0) + 1.0]),
+            ShapeKind::Picture | ShapeKind::Qr => Caption::Below([x / 2.0, y.max(0.0) + 1.0]),
         }
     }
 
@@ -239,7 +243,7 @@ impl PageShape {
     pub fn outline(&self) -> Vec<[f64; 2]> {
         let [x, y] = self.to;
         match self.kind {
-            ShapeKind::Frame | ShapeKind::Picture | ShapeKind::Table => {
+            ShapeKind::Frame | ShapeKind::Picture | ShapeKind::Table | ShapeKind::Qr => {
                 vec![[0.0, 0.0], [x, 0.0], [x, y], [0.0, y], [0.0, 0.0]]
             }
             ShapeKind::Cloud => cloud([x.min(0.0), y.min(0.0)], [x.max(0.0), y.max(0.0)]),
