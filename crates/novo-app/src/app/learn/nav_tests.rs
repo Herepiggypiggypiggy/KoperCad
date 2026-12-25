@@ -407,3 +407,21 @@ fn my_progress_lists_levels_topics_and_the_way_home() {
     click_lowest(&mut lv, "learn");
     assert!(!lv.d.app.learn.progress_open);
 }
+
+#[test]
+fn a_note_typed_on_the_card_is_on_the_progress_page() {
+    let mut lv = Lv::start("placing-parts");
+    let step = lv.step();
+    lv.d.app.learn_set_note("The palette opens with Ctrl+K");
+    let progress = lv.d.app.learn.progress();
+    assert_eq!(
+        progress.note("placing-parts", &step),
+        Some("The palette opens with Ctrl+K")
+    );
+    let n = names(&mut lv);
+    assert!(n.iter().any(|l| l == "my note"), "{n:?}");
+    open_window(&mut lv, None, None);
+    click(&mut lv, "my progress");
+    lv.frames(2);
+    assert!(lv.d.app.learn.progress_open);
+}

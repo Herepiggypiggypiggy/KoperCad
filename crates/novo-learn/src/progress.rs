@@ -70,6 +70,9 @@ pub struct Progress {
     /// Questions answered wrong, waiting to be asked again.
     #[serde(default)]
     pub missed: Vec<Missed>,
+    /// The learner's own notes: lesson id to step id to text.
+    #[serde(default)]
+    pub notes: BTreeMap<String, BTreeMap<String, String>>,
     /// The lesson recorded last, which Continue goes back to.
     #[serde(default)]
     pub last: Option<String>,
@@ -83,6 +86,7 @@ impl Default for Progress {
             grades: BTreeMap::new(),
             programmes: BTreeMap::new(),
             missed: Vec::new(),
+            notes: BTreeMap::new(),
             last: None,
         }
     }
@@ -201,6 +205,24 @@ impl Progress {
     }
 
     /// Keeps the grading of a capstone or self-check.
+    /// The learner's note on a step.
+    pub fn note(&self, lesson: &str, step: &str) -> Option<&str> {
+        self.notes.get(lesson)?.get(step).map(String::as_str)
+    }
+
+    /// Keeps a note on a step; an empty one is removed.
+    pub fn set_note(&mut self, lesson: &str, step: &str, text: &str) {
+        if !text.trim().is_empty() {
+            let notes = self.notes.entry(lesson.to_owned()).or_default();
+            notes.insert(step.to_owned(), text.to_owned());
+        } else if let Some(notes) = self.notes.get_mut(lesson) {
+            notes.remove(step);
+            if notes.is_empty() {
+                self.notes.remove(lesson);
+            }
+        }
+    }
+
     pub fn record_grade(&mut self, lesson_id: &str, record: crate::grade::GradeRecord) {
         self.grades.insert(lesson_id.to_owned(), record);
     }
@@ -444,5 +466,15 @@ mod review_tests {
         assert_eq!(p.missed[0].due, "2026-02-21");
         p.reviewed("a", "q", true, after);
         assert!(p.missed.is_empty());
+    }
+
+    #[test]
+    fn a_note_is_kept_and_an_empty_one_removed() {
+        let mut p = Progress::default();
+        p.set_note("first", "intro", "F3 sits above S0");
+        assert_eq!(p.note("first", "intro"), Some("F3 sits above S0"));
+        p.set_note("first", "intro", "  ");
+        assert_eq!(p.note("first", "intro"), None);
+        assert!(p.notes.is_empty());
     }
 }
