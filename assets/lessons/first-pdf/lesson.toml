@@ -16,7 +16,7 @@ minutes = 12
 topics = ["pdf", "export", "revisions", "lea-105"]
 needs = []
 next = ["first-handover"]
-project = "@example"
+project = "project.json"
 show_problems = true
 
 [[step]]

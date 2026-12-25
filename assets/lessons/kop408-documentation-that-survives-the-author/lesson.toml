@@ -16,7 +16,7 @@ minutes = 22
 topics = ["documentation", "handover", "maintainability", "koper"]
 needs = ["handover-package"]
 next = ["kop409-cogs-device-model"]
-project = "@example"
+project = "project.json"
 page = "Main circuit"
 
 [[step]]

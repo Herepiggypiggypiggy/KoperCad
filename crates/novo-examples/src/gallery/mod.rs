@@ -183,9 +183,7 @@ pub fn give_parts_their_data(tx: &mut Tx<'_>) -> ModelResult<()> {
 /// rules planner proposes for the devices of the cabinet (what Place all
 /// would do), so Cabinet, 3D and Simulate work on the first click.
 fn add_cabinet(tx: &mut Tx<'_>) -> ModelResult<StructureId> {
-    let (_, mut enclosure) = kit::enclosure((PLATE.width, PLATE.height), (500.0, 600.0, 250.0));
-    // Less room in front than the open door needs: the example shows that problem as a flag.
-    enclosure.front_clearance = Some(250.0);
+    let (_, enclosure) = kit::enclosure((PLATE.width, PLATE.height), (500.0, 600.0, 250.0));
     let cab = prepare_cabinet(tx, "+CAB", PLATE, &enclosure)?;
     // The terminal strip -X1 is four blocks side by side, so it has no
     // single part to read its footprint from: its own size, the 4 blocks of
