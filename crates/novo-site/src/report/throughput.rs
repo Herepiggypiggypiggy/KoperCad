@@ -306,7 +306,7 @@ fn simulate(plant: &Plant, shift_min: f64, faster: Option<usize>) -> Run {
         .iter()
         .map(|s| {
             let a = s.settings.availability_percent / 100.0;
-            (a < 1.0).then(|| (s.settings.repair_min * a / (1.0 - a), s.settings.repair_min))
+            (a < 1.0).then_some((s.settings.repair_min * a / (1.0 - a), s.settings.repair_min))
         })
         .collect();
     let mut up = vec![true; n];
