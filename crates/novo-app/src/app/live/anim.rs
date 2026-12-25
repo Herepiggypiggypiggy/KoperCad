@@ -379,8 +379,8 @@ impl Anim {
         // (off-delay) with the time left.
         if let Some(t) = f.timers.get(&symbol.id) {
             let share = match t.kind {
-                TimerKind::OnDelay => t.elapsed,
-                TimerKind::OffDelay => 1.0 - t.elapsed,
+                TimerKind::OnDelay | TimerKind::Flasher => t.elapsed,
+                TimerKind::OffDelay | TimerKind::Interval => 1.0 - t.elapsed,
             } as f32;
             let ring = r * 1.9;
             pen.painter.circle_stroke(

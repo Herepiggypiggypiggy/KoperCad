@@ -124,9 +124,17 @@ pub(super) fn set(ctx: &egui::Context, name: &str, slot: Option<Slot>) {
         // The person floated it: a window that docks by default stays out.
         None => floated.push(name.to_owned()),
     }
+    let lesson = lesson_card_shown(ctx);
     ctx.data_mut(|d| {
         d.insert_persisted(list_id(), all);
         d.insert_persisted(floated_id(), floated);
+        // The lesson's own list: a float made now counts for the rest of this lesson only.
+        let mut in_lesson: Vec<String> = d.get_temp(floated_lesson_id()).unwrap_or_default();
+        in_lesson.retain(|n| n != name);
+        if lesson && slot.is_none() {
+            in_lesson.push(name.to_owned());
+        }
+        d.insert_temp(floated_lesson_id(), in_lesson);
     });
     ctx.request_repaint();
 }
@@ -162,7 +170,27 @@ fn floated_list(ctx: &egui::Context) -> Vec<String> {
 /// Whether the person floated the window `name` on purpose (the float button
 /// of its pane): a window that docks by default then stays floating.
 pub(super) fn was_floated(ctx: &egui::Context, name: &str) -> bool {
+    if lesson_card_shown(ctx) {
+        // During a lesson only a float made in this lesson counts: a window the person floated
+        // in earlier work (the Inspector, say) would otherwise float over the drawing the step
+        // works in and the lesson card would lose its room.
+        return ctx
+            .data(|d| d.get_temp::<Vec<String>>(floated_lesson_id()))
+            .unwrap_or_default()
+            .iter()
+            .any(|n| n == name);
+    }
     floated_list(ctx).iter().any(|n| n == name)
+}
+
+fn floated_lesson_id() -> egui::Id {
+    egui::Id::new("dock_floated_in_lesson")
+}
+
+/// Whether the Learn card is docked and was drawn last pass: a lesson is running.
+fn lesson_card_shown(ctx: &egui::Context) -> bool {
+    slot_of(ctx, "lesson_card")
+        .is_some_and(|slot| shown_before(ctx, slot).iter().any(|n| n == "lesson_card"))
 }
 
 fn default_id() -> egui::Id {
@@ -384,6 +412,25 @@ pub(super) fn set_lesson_focus(
             d.remove::<String>(focus_id());
         }
     });
+}
+
+/// True for the first passes of a lesson step that works in the pane `pane`: the pane scrolls the
+/// control the step points at into view then (a short Defects pane under a whole Learn card; the
+/// first passes may still lay out at another height), and the person's own scrolling stays after.
+pub(super) fn first_pass_of_step_in(ctx: &egui::Context, pane: &str) -> bool {
+    let Some((step, p)) = ctx.data(|d| d.get_temp::<(String, String)>(entered_id())) else {
+        return false;
+    };
+    if p != pane {
+        return false;
+    }
+    let seen = egui::Id::new(("dock_step_scrolled", pane));
+    let (was, n) = ctx
+        .data(|d| d.get_temp::<(String, u32)>(seen))
+        .unwrap_or_default();
+    let n = if was == step { n } else { 0 };
+    ctx.data_mut(|d| d.insert_temp(seen, (step, n + 1)));
+    n < 12
 }
 
 /// The lesson's pane, only while the lesson card is docked in the stack.
@@ -1064,6 +1111,9 @@ fn pin_rule(
     pin_rule_keep(total, items, pin_want, needs, None, false, false, None)
 }
 
+/// What the pane a lesson step works in wants when it states no need (Defects: Faulty device, Repair).
+const KEEP_PANE_WANT: f32 = 330.0;
+
 /// [`pin_rule`] that spares the pane at index `keep` (the one just opened) when it folds panes.
 #[allow(clippy::too_many_arguments)]
 fn pin_rule_keep(
@@ -1114,6 +1164,8 @@ fn pin_rule_keep(
             0.0 if card_first && form != Some(i) => header,
             // Beside the form the step works in, the other panes give way to their headers.
             _ if card_first && form.is_some() && form != Some(i) => header,
+            // The pane the step works in (Defects) keeps room for its field and button.
+            0.0 if focused && !card_first && keep == Some(i) => KEEP_PANE_WANT,
             _ => PANE_MIN_HEIGHT,
         })
         .sum();
@@ -1147,6 +1199,23 @@ fn pin_rule_keep(
             open.iter()
                 .position(|i| Some(*i) != form && spare(i))
                 .unwrap_or(0)
+        } else if focused
+            && !card_first
+            && keep.is_some_and(|k| k != pin)
+            && (pin_want.min(total * want_share) > floor + 1.0
+                || keep.is_some_and(|k| {
+                    // ... or the pane the step works in (Defects: Faulty device, Repair) would
+                    // get less than it needs while the others keep more than their headers.
+                    open.contains(&k)
+                        && need_of(k).max(KEEP_PANE_WANT)
+                            > budget - (open.len() as f32 - 1.0) * PANE_MIN_HEIGHT
+                }))
+            && open.iter().any(&spare)
+        {
+            // The step works in one other pane (Live) and the card is still cut: the panes the
+            // step does not work in (Defects, the Inspector) give way to their headers, so the
+            // card is whole when the two of them fit (Prove the repair, "Your first fault").
+            open.iter().position(spare).unwrap_or(0)
         } else if wanted_sum <= budget {
             break;
         } else if let Some(at) = open.iter().position(|i| need_of(*i) == 0.0 && spare(i)) {
@@ -1553,7 +1622,9 @@ pub(super) fn show_docked<R>(
             focus.is_some(),
             // A step that works in no other pane (reading, a question, a click in the drawing)
             // gets the whole card before the Live card gets content that can scroll.
-            lesson_focus(ctx).is_none_or(|f| f == "lesson_card"),
+            // The pane the step points at is not open yet (Repair says "open the Defects
+            // card"): the card is the pane to read now, so it gets the room too.
+            focus.is_none() || lesson_focus(ctx).is_none_or(|f| f == "lesson_card"),
             keep.filter(|k| order.get(*k).is_some_and(|n| is_form(n))),
         );
         if auto.get(at).copied().unwrap_or(false) {
@@ -2838,6 +2909,25 @@ mod tests {
     }
 
     #[test]
+    fn a_float_from_earlier_work_does_not_keep_a_window_floating_during_a_lesson() {
+        let ctx = egui::Context::default();
+        // The person floated the Inspector in earlier work.
+        set(&ctx, "inspector", Some(Slot::Right));
+        set(&ctx, "inspector", None);
+        assert!(was_floated(&ctx, "inspector"));
+        // A lesson runs: the card is docked and was drawn last pass.
+        set(&ctx, "lesson_card", Some(Slot::Right));
+        ctx.data_mut(|d| {
+            d.insert_temp(shown_id(Slot::Right, true), vec!["lesson_card".to_owned()]);
+        });
+        assert!(!was_floated(&ctx, "inspector"), "docks again in the lesson");
+        // A float made in the lesson stays until the lesson ends.
+        set(&ctx, "inspector", Some(Slot::Right));
+        set(&ctx, "inspector", None);
+        assert!(was_floated(&ctx, "inspector"));
+    }
+
+    #[test]
     fn a_dialog_floats_when_docking_by_default_is_off() {
         let mut h = Harness::new();
         let mut open = true;
@@ -3057,5 +3147,35 @@ mod long_report_tests {
         assert!(auto[1] && out[1].1, "library folded");
         assert!(!out[2].1 && out[2].0 >= 200.0, "form {}", out[2].0);
         assert!(out[0].0 > PINNED_MIN, "card {}", out[0].0);
+    }
+
+    #[test]
+    fn defects_keeps_room_for_faulty_device_beside_live_and_the_card() {
+        // KOP-402 "Repair it": card, Live potentials (need 260), Defects (no stated need) in a
+        // slot of 950 px. The step works in Defects: Faulty device and Repair stay on screen.
+        let items = [
+            (4000.0, false, true),
+            (400.0, false, false),
+            (700.0, false, false),
+        ];
+        {
+            let (focused, card_first) = (true, false);
+            let (out, _) = pin_rule_keep(
+                950.0,
+                &items,
+                420.0,
+                &[0.0, 260.0, 0.0],
+                Some(2),
+                focused,
+                card_first,
+                None,
+            );
+            let defects = if out[2].1 { HEADER } else { out[2].0 };
+            eprintln!("card_first {card_first}: {out:?}");
+            assert!(
+                defects >= KEEP_PANE_WANT,
+                "card_first {card_first} defects {defects}"
+            );
+        }
     }
 }

@@ -73,6 +73,15 @@ fn the_search_looks_across_all_areas_by_label_id_and_keyword() {
     assert!(found.contains(&"file.new"));
     // All words must be present.
     assert!(ids(&search_entries("save zzzzqq")).is_empty());
+    // Panes and windows whose button moved off the menus are still found.
+    let found = ids(&search_entries("Terminals"));
+    assert!(found.contains(&"view.terminals_drawer"), "{found:?}");
+    for c in novo_workflow::commands::COMMANDS
+        .iter()
+        .filter(|c| novo_workflow::menus::moved_out(c.id))
+    {
+        assert!(ids(&search_entries(c.label)).contains(&c.id), "{}", c.id);
+    }
     assert!(!ids(&search_entries("")).is_empty());
 }
 

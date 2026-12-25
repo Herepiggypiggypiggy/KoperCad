@@ -1,0 +1,30 @@
+@title The rows under More in the symbol right-click menu work
+@area Schematic
+fresh
+wait 30
+click_text "New project"
+wait 30
+key q
+wait 12
+text relay coil
+wait 8
+key Enter
+wait 14
+click_sheet 60 60
+wait 14
+click_sheet 120 60
+wait 14
+key Escape
+wait 14
+key ctrl+a
+wait 10
+click_sheet 60 60 right
+wait 12
+click_text "More"
+wait 12
+shot 01-more
+click_text "Cut"
+wait 20
+shot 02-cut
+expect_scene_not "-K1"
+check_layout

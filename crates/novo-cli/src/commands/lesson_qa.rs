@@ -375,6 +375,7 @@ fn op_lines(
                 "earth_fault" => K::EarthFault,
                 "wire_broken" => K::WireBroken,
                 "phase_lost" => K::PhaseLost,
+                "phases_swapped" => K::PhasesSwapped,
                 "short_to" => K::ShortTo,
                 other => return Err(format!("injecting `{other}` through the Defects card")),
             };
@@ -485,6 +486,13 @@ fn op_lines(
                         quote(&a.row)
                     );
                 }
+            }
+        }
+        SolveOp::LiveProcess(p) => {
+            // A walk's frame is a twentieth of a second, and the lesson has set the window to 10×.
+            let frames = (p.live_process * 2.0).ceil() as usize;
+            for part in (0..frames).step_by(600) {
+                let _ = writeln!(out, "wait {}", (frames - part).min(600));
             }
         }
         SolveOp::TypeText(t) => {
@@ -625,7 +633,9 @@ pub(crate) fn walk(lesson: &Lesson, library: &Library) -> Walk {
             } else {
                 "Do it for me"
             };
-            let _ = writeln!(text, "try click_text \"{button}\"\nwait 25");
+            // The card ignores this button for 0.8 s after it changes step, so that a click aimed at
+            // Next does not skip the new one.
+            let _ = writeln!(text, "wait_s 1\ntry click_text \"{button}\"\nwait 25");
         } else {
             real += 1;
             text.push_str(&body);

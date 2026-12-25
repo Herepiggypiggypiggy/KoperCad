@@ -88,7 +88,7 @@ pub const KEYS: &[(&str, &str)] = &[
         "potential class (supply | control | ...), switch device opens the neutral, neutral use: supply | external | carrier (nets)",
     ),
     (
-        "crane.guide / crane.column_titles / crane.explanation",
+        "crane.guide or page crane.guides / crane.column_titles / crane.explanation",
         "on texts: height index guide name, ruler titles, explanation block",
     ),
 ];
@@ -177,6 +177,18 @@ pub fn from_project_with(project: &Project, extras: &Extras) -> Model {
         }
         if flag(&t.properties, "crane.explanation") == Some(true) {
             explained.insert(t.page);
+        }
+    }
+    // The same facts kept on the page itself, which draws nothing.
+    for p in project.pages() {
+        if let Some(all) = text(&p.properties, "crane.guides") {
+            guides
+                .entry(p.id)
+                .or_default()
+                .extend(all.split_whitespace().map(str::to_owned));
+        }
+        if flag(&p.properties, "crane.column_titles") == Some(true) {
+            titles.insert(p.id);
         }
     }
     for p in project.pages() {
