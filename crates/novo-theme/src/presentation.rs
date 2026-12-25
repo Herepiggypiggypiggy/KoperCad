@@ -542,6 +542,7 @@ pub const TABLE: &[Presentation] = &[
     row("wire.terminals", p(icons::PLUGS), "Terminals in wires"),
     row("wire.supply", p(icons::LIGHTNING), "Supply at each"),
     row("wire.row", p(icons::LINE_SEGMENTS), "Connect in a row"),
+    row("draw.text_circuit", p(icons::KEYBOARD), "Circuit from text"),
     row("wire.list", p(icons::CLIPBOARD_TEXT), "Connect from list"),
     row("place.list", p(icons::CLIPBOARD_TEXT), "Place from list"),
     row("edit.undo", p(icons::ARROW_COUNTER_CLOCKWISE), "Undo"),

@@ -109,6 +109,11 @@ pub(super) const ENTRIES: &[Aliases] = &[
         &["doorlussen", "alles verbinden", "gemeenschappelijke draad"],
     ),
     nl(
+        "draw.text_circuit",
+        &["schakeling uit tekst"],
+        &["schakeling typen", "stroomkring uit tekst"],
+    ),
+    nl(
         "wire.list",
         &["verbindingen uit lijst"],
         &["verbindingslijst", "draden uit excel"],

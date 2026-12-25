@@ -9,7 +9,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | centre | 119 |
 | drawer toolbar | 19 |
 | panel | 49 |
-| palette only | 24 |
+| palette only | 25 |
 
 | Command | Palette name | Home | Shortcut |
 | --- | --- | --- | --- |
@@ -38,6 +38,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `draw.shape` | Draw frame or line | Draw › Arrange |  |
 | `draw.table` | Table on the page... | Draw › Arrange |  |
 | `draw.text` | Add text | Draw | Shift+T |
+| `draw.text_circuit` | Circuit from text... | Keys |  |
 | `draw.text_settings` | Text settings... | Text right-click menu |  |
 | `draw.tidy` | Tidy routes | Draw |  |
 | `draw.tidy_page` | Tidy page... | Draw › Arrange |  |

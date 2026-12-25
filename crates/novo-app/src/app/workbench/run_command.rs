@@ -893,6 +893,7 @@ impl NovoApp {
             "wire.supply" => self.open_supply_each(),
             "wire.terminals" => self.open_wire_terminals(argument),
             "wire.row" => self.open_connect_row(argument),
+            "draw.text_circuit" => self.open_text_circuit(),
             "wire.list" => self.open_connect_list(),
             "place.list" => self.open_place_list(),
             "export.variant_pdf" => {
