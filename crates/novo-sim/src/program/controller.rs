@@ -276,6 +276,11 @@ impl Condition {
         Err(format!("`{text}` has no comparison (=, <>, <, <=, >, >=)"))
     }
 
+    /// Whether a value meets the condition.
+    pub fn holds(&self, value: f64) -> bool {
+        self.cmp.test(value, self.value)
+    }
+
     pub fn label(&self) -> String {
         format!(
             "{} {} {}",
