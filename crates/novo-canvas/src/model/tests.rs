@@ -1101,6 +1101,50 @@ fn a_strip_name_goes_above_when_another_strip_stands_left() {
     assert!(strip.pos.y < 50.0, "{:?}", strip.pos);
 }
 
+#[test]
+fn a_strip_name_above_the_row_goes_right_of_its_terminal_when_a_wire_runs_left_of_it() {
+    let mut doc = Document::default();
+    let ((page, near, head), _) = doc
+        .transact("strips", |tx| {
+            let page = tx.add_page("1")?;
+            let mut ids = Vec::new();
+            for (tag, x) in [("-X1", 104.0), ("+CAB-X2", 112.0)] {
+                let s = tx.add_terminal_strip(DeviceTag::parse(tag)?)?;
+                let t = tx.add_terminal(s, "1")?;
+                ids.push(tx.place_symbol(
+                    page,
+                    "iec/terminal",
+                    MPlacement::at(Point::new(x, 50.0)),
+                    vec![Pin::new("1", 0.0, -2.5), Pin::new("2", 0.0, 2.5)],
+                    SymbolRole::Terminal { terminals: vec![t] },
+                )?);
+            }
+            Ok((page, ids[0], ids[1]))
+        })
+        .unwrap();
+    let place = |ps: &PageScene| {
+        let item = ps.scene().get(item_id(head)).unwrap();
+        let label = item.labels.iter().find(|l| l.text == "+CAB-X2").unwrap();
+        label.bounds()
+    };
+    let mut ps = PageScene::new(doc.project(), page, &PlaceholderArt);
+    assert!(place(&ps).max.x < 112.0);
+    // A wire up from the neighbour, in the open drawing just as in one built afresh.
+    let (wire, changes) = doc
+        .transact("wire", |tx| {
+            let up = tx.add_junction(page, Point::new(104.0, 20.0))?;
+            tx.connect(Endpoint::pin(near, 0), Endpoint::from(up))
+        })
+        .unwrap();
+    ps.apply(doc.project(), &changes, &PlaceholderArt);
+    assert!(place(&ps).min.x > 112.0, "{:?}", place(&ps));
+    let fresh = PageScene::new(doc.project(), page, &PlaceholderArt);
+    assert_eq!(place(&ps), place(&fresh));
+    let (_, changes) = doc.transact("away", |tx| tx.remove(wire)).unwrap();
+    ps.apply(doc.project(), &changes, &PlaceholderArt);
+    assert!(place(&ps).max.x < 112.0);
+}
+
 /// A terminal with its name on top, as far right of its middle as the name says.
 struct NameOnTop;
 impl SymbolArt for NameOnTop {
@@ -3239,4 +3283,44 @@ fn the_name_at_a_named_wire_end_takes_the_tag_colour_not_black() {
     let label = &ps.scene().get(item_id(junction)).unwrap().labels[0];
     assert_eq!(label.text, "L1");
     assert_eq!(label.color, ModelStyle::default().tag_color);
+}
+
+/// A part number between two devices is read as the part of the nearer one, so on a page where
+/// the places next to its own tag are taken it still stands nearer to its own device.
+#[test]
+fn a_part_number_stands_nearer_to_its_own_device() {
+    for spacing in [16.0, 20.0, 24.0, 32.0] {
+        let mut doc = Document::default();
+        let (page, _) = doc
+            .transact("setup", |tx| {
+                let page = tx.add_page("1")?;
+                for i in 0..5 {
+                    let at = |y| MPlacement::at(Point::new(80.0 + spacing * f64::from(i), y));
+                    let device = tx.add_device(DeviceTag::parse(&format!("-B{i}"))?, "Switch")?;
+                    let part = tx.add_part("", format!("THERMO-NC-12{i}C"))?;
+                    tx.assign_part(device, part)?;
+                    let pins = || vec![Pin::new("1", 0.0, -5.0), Pin::new("2", 0.0, 5.0)];
+                    let role = SymbolRole::Device { device, main: true };
+                    let switch = tx.place_symbol(page, "iec/no", at(100.0), pins(), role)?;
+                    let coil = tx.add_device(DeviceTag::parse(&format!("-K{i}"))?, "Relay")?;
+                    let role = SymbolRole::Device {
+                        device: coil,
+                        main: true,
+                    };
+                    let relay = tx.place_symbol(page, "iec/coil", at(120.0), pins(), role)?;
+                    tx.connect(Endpoint::pin(switch, 1), Endpoint::pin(relay, 0))?;
+                }
+                Ok(page)
+            })
+            .unwrap();
+        let mut ps = PageScene::new(doc.project(), page, &PlaceholderArt);
+        ps.style.part_numbers_default = true;
+        ps.rebuild(doc.project(), &PlaceholderArt);
+        let parts = ps.scene().iter().flat_map(|(_, i)| &i.labels);
+        let parts = parts
+            .filter(|l| l.text.replace('\n', "").starts_with("THERMO"))
+            .count();
+        assert!(parts > 0, "at {spacing} mm the page shows no part numbers");
+        assert_eq!(ps.parts_astray(), [], "at {spacing} mm");
+    }
 }
