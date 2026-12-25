@@ -111,6 +111,7 @@ mod rail;
 mod recorder;
 mod reports;
 mod review_notes;
+mod revision_history;
 mod revisions;
 mod safety;
 mod scene_dump;

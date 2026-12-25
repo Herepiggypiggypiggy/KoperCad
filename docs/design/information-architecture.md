@@ -248,6 +248,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `project.untie` | Selection always appears (untie from options) | File › Project settings |  |
 | `project.variant` | Switch variant | Keys |  |
 | `revision.compare` | Compare revisions | File › Revisions |  |
+| `revision.history` | Revision history | File › Revisions |  |
 | `revision.issue` | Issue revision | File › Revisions |  |
 | `revision.lock_page` | Lock page | File › Revisions |  |
 | `revision.restore_page` | Restore page to revision | File › Revisions |  |
