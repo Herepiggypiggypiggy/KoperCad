@@ -243,6 +243,7 @@ pub(in crate::app) const APP_COMMANDS: &[&str] = &[
     "report.terminals",
     "report.cables",
     "report.cutlist",
+    "report.spare",
     "report.labels",
     "report.wirecut",
     "report.io",
