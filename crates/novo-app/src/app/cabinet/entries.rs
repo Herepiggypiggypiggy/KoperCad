@@ -43,6 +43,11 @@ pub(in crate::app) struct EntriesView {
     pub(in crate::app) plate: (f64, f64),
 }
 
+/// Room between the plate edge and a ring outside it, mm.
+const EDGE_GAP_MM: f64 = 6.0;
+/// Room between two rows of rings, mm: a lock nut is wider than its hole.
+const ROW_GAP_MM: f64 = 14.0;
+
 /// The cables that leave the enclosure as assignment sees them (the same facts routing uses).
 pub(in crate::app) fn needs(project: &Project, structure: StructureId) -> Vec<CableNeed> {
     ep::leaving(project, structure)
@@ -79,6 +84,47 @@ impl EntriesView {
             assignment: Assignment::default(),
             plate: (plate.width, plate.height),
         })
+    }
+
+    /// Where the ring of `e`, standing at `at` on the plate's edge, is drawn
+    /// and picked. A gland is in a wall of the enclosure, not on the plate, so
+    /// its ring stands just outside the edge; glands staggered in depth stand
+    /// in rows further out. Roof and floor entries stay at their place.
+    pub(in crate::app) fn ring_at(&self, e: &Entry, at: (f64, f64)) -> (f64, f64) {
+        let side = match e.side {
+            Side::Roof | Side::Floor => return at,
+            // A drag may have taken the entry to another wall.
+            _ if at != (e.x, e.y) => edge_point(self.plate, at.0, at.1).0,
+            side => side,
+        };
+        let wall = || self.entries.iter().filter(|o| o.side == side);
+        let mut rows: Vec<f64> = wall().filter_map(|o| o.depth_mm).collect();
+        rows.sort_by(f64::total_cmp);
+        rows.dedup();
+        let row = e
+            .depth_mm
+            .and_then(|d| rows.iter().position(|r| *r >= d))
+            .unwrap_or(0);
+        let pitch = wall().map(|o| o.size.hole_mm()).fold(0.0, f64::max) + ROW_GAP_MM;
+        let out = e.size.hole_mm() / 2.0 + EDGE_GAP_MM + row as f64 * pitch;
+        match side {
+            Side::Top => (at.0, at.1 - out),
+            Side::Left => (at.0 - out, at.1),
+            Side::Right => (at.0 + out, at.1),
+            _ => (at.0, at.1 + out),
+        }
+    }
+
+    /// The plate coordinates the rings reach, as (min, max) corners.
+    pub(in crate::app) fn ring_bounds(&self) -> Option<((f64, f64), (f64, f64))> {
+        self.entries
+            .iter()
+            .map(|e| {
+                let (x, y) = self.ring_at(e, (e.x, e.y));
+                let r = e.size.hole_mm() / 2.0 + EDGE_GAP_MM;
+                ((x - r, y - r), (x + r, y + r))
+            })
+            .reduce(|(a, b), (c, d)| ((a.0.min(c.0), a.1.min(c.1)), (b.0.max(d.0), b.1.max(d.1))))
     }
 
     fn cables_of(&self, name: &str) -> Vec<&entries::Assigned> {
@@ -171,7 +217,10 @@ pub(in crate::app) fn new_entry(view: &EntriesView, x: f64, y: f64) -> Entry {
 pub(in crate::app) fn pick(view: &EntriesView, x: f64, y: f64, slack: f64) -> Option<String> {
     view.entries
         .iter()
-        .map(|e| (e, ((e.x - x).powi(2) + (e.y - y).powi(2)).sqrt()))
+        .map(|e| {
+            let (ex, ey) = view.ring_at(e, (e.x, e.y));
+            (e, ((ex - x).powi(2) + (ey - y).powi(2)).sqrt())
+        })
         .filter(|(e, d)| *d <= e.size.hole_mm() / 2.0 + slack)
         .min_by(|a, b| a.1.total_cmp(&b.1))
         .map(|(e, _)| e.name.clone())
@@ -205,11 +254,12 @@ pub(in crate::app) fn draw(
     };
     let mut tip = None;
     for e in &data.entries {
-        let (x, y) = state
+        let at = state
             .drag
             .as_ref()
             .filter(|d| d.name == e.name)
             .map_or((e.x, e.y), |d| d.at);
+        let (x, y) = data.ring_at(e, at);
         let c = to_screen(x, y);
         let r = (to_screen(x + e.size.hole_mm() / 2.0, y).x - c.x)
             .abs()
@@ -233,10 +283,15 @@ pub(in crate::app) fn draw(
         } else {
             format!("{} ({})", e.name, who.len())
         };
-        let inside = e.y < data.plate.1 / 2.0 || e.side == Side::Top;
+        // Where the gland sits along the wall.
+        painter.line_segment(
+            [to_screen(at.0, at.1), c],
+            egui::Stroke::new(1.0, colour.gamma_multiply(0.5)),
+        );
+        let below = y > data.plate.1 / 2.0 && e.side != Side::Top;
         painter.text(
-            egui::pos2(c.x, if inside { c.y + r + 2.0 } else { c.y - r - 2.0 }),
-            if inside {
+            egui::pos2(c.x, if below { c.y + r + 2.0 } else { c.y - r - 2.0 }),
+            if below {
                 egui::Align2::CENTER_TOP
             } else {
                 egui::Align2::CENTER_BOTTOM
