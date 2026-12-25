@@ -35,6 +35,7 @@ wait 8
 wait 12
 shot 03-spare-share-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 4 stop-wire
@@ -107,6 +108,7 @@ wait 8
 wait 12
 shot 09-list-again-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 10 polarity

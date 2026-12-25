@@ -35,6 +35,7 @@ wait 8
 wait 12
 shot 03-count-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 4 predict-need
@@ -67,6 +68,7 @@ wait 8
 wait 12
 shot 06-predict-address-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 7 see-list
@@ -87,6 +89,7 @@ shot 08-done-card
 wait 12
 shot 08-done-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 shot 99-finished
