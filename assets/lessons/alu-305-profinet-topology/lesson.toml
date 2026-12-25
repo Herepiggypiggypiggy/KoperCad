@@ -179,8 +179,8 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
-options = ["Yes: any value under 100 % works, the rest is just spare capacity for later", "A planning warning: check the load and let fewer devices share the link", "No: only a link without any cyclic traffic is allowed"]
-options_nl = ["Ja: elke waarde onder 100 % werkt, de rest is reserve voor later", "Een planningswaarschuwing: controleer de belasting en laat minder apparaten de verbinding delen", "Nee: alleen een verbinding zonder cyclisch verkeer is toegestaan"]
+options = ["Yes: any value under 100 % works, the rest is spare capacity for later use", "A planning warning: check it and put fewer devices on the link", "No: only a link without any cyclic traffic is allowed"]
+options_nl = ["Ja: elke waarde onder 100 % werkt, de rest is reserve voor later gebruik", "Een planningswaarschuwing: controleer en zet minder apparaten op de lijn", "Nee: alleen een verbinding zonder cyclisch verkeer is toegestaan"]
 answer = 1
 why = "Cyclic traffic should leave plenty of room on the busiest link; a share this high is a reason to look at the plan and to reduce the load, for example with a topology where fewer devices share a link. Mixing link speeds, such as 10 Mbit/s next to 100 Mbit/s, can congest a switch. The guideline gives its own bands; KoperCAD holds no copy, so none is quoted here."
 why_nl = "Cyclisch verkeer moet veel ruimte laten op de drukste verbinding; een aandeel zo hoog is een reden om het plan te bekijken en de belasting te verlagen, bijvoorbeeld met een topologie waarbij minder apparaten een verbinding delen. Verschillende linksnelheden, zoals 10 Mbit/s naast 100 Mbit/s, kunnen een switch laten vollopen. De richtlijn geeft zijn eigen banden; KoperCAD heeft geen exemplaar, dus er staat hier geen band."
