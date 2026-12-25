@@ -324,6 +324,10 @@ pub struct CanvasView {
     /// The canvas size last frame, so a drawer or panel that opens keeps the
     /// drawing where it is instead of moving it by half the new size.
     last_size: Option<Vec2>,
+    /// Where the canvas started last frame, in window points.
+    last_min: egui::Pos2,
+    /// When the person last clicked the drawing (egui time).
+    last_click: Option<f64>,
     /// What the app points at on the drawing this frame; see [`Self::set_pointed`].
     pointed: Aabb,
     /// What to bring into view; see [`Self::reveal`].
@@ -542,6 +546,8 @@ impl CanvasView {
             card_shift: None,
             fit_settle: None,
             last_size: None,
+            last_min: egui::Pos2::ZERO,
+            last_click: None,
             pointed: Aabb::EMPTY,
             reveal_pending: None,
             reveal_zoom: 4.0,
@@ -922,16 +928,31 @@ impl CanvasView {
         scene: &Scene,
     ) -> CanvasOutput {
         let new_size = Vec2::new(rect.width(), rect.height()).max(Vec2::ONE);
+        // Just after a click, or with Shift or Ctrl down for the next one, the
+        // drawing stays where it is on the screen: a panel the click opened must
+        // not put something else under the pointer.
+        let now = ui.input(|i| i.time);
+        let held = click_modifiers(ui.ctx());
+        let picking = held.shift
+            || held.command
+            || self.last_click.is_some_and(|t| now - t < CLICK_STILL_SECS);
+        let shifted = rect.min - std::mem::replace(&mut self.last_min, rect.min);
         if let Some(old) = self.last_size
             && old.x > 1.0
             && self.fit_pending.is_none()
             && self.fit_settle.is_none()
             && self.glide.is_none()
-            && (new_size - old).abs().max_element() > 0.5
+            && ((new_size - old).abs().max_element() > 0.5
+                || picking && shifted != egui::Vec2::ZERO)
         {
             // Keep the top-left of the drawing fixed, not its centre.
-            self.viewport.center += (new_size - old) * (0.5 / self.viewport.zoom.max(f32::EPSILON));
-            self.keep_visible(scene, old, new_size);
+            let zoom = self.viewport.zoom.max(f32::EPSILON);
+            self.viewport.center += (new_size - old) * (0.5 / zoom);
+            if picking {
+                self.viewport.center += Vec2::new(shifted.x, shifted.y) / zoom;
+            } else {
+                self.keep_visible(scene, old, new_size);
+            }
         }
         self.last_size = Some(new_size);
         self.viewport.size = new_size;
@@ -1012,13 +1033,15 @@ impl CanvasView {
         let mut clicked = None;
         let mut clicked_hit = None;
         let mut double_clicked = None;
-        let (shift, command) = ui.ctx().input(|i| (i.modifiers.shift, i.modifiers.command));
+        let held = click_modifiers(ui.ctx());
+        let (shift, command) = (held.shift, held.command);
         let op = SelectOp::from_modifiers(shift, command);
 
         if response.double_clicked_by(egui::PointerButton::Primary) {
             double_clicked = cursor;
         }
         if response.clicked_by(egui::PointerButton::Primary) {
+            self.last_click = Some(ui.input(|i| i.time));
             clicked = cursor;
             clicked_hit = cursor_raw.and_then(|w| scene.pick(w, tol, self.viewport.zoom));
             if self.interaction.select
@@ -1941,6 +1964,31 @@ impl CanvasView {
     }
 }
 
+/// How long after a click a resize still keeps the drawing still on screen.
+const CLICK_STILL_SECS: f64 = 1.0;
+
+/// The modifiers held when the primary button was last released in this frame,
+/// else the ones held now. A Shift+click sent by an input tool can press and
+/// let go of Shift within one frame, so the state at the end of the frame says
+/// nothing about the click.
+pub fn click_modifiers(ctx: &egui::Context) -> egui::Modifiers {
+    ctx.input(|i| {
+        i.events
+            .iter()
+            .rev()
+            .find_map(|e| match e {
+                egui::Event::PointerButton {
+                    button: egui::PointerButton::Primary,
+                    pressed: false,
+                    modifiers,
+                    ..
+                } => Some(*modifiers),
+                _ => None,
+            })
+            .unwrap_or(i.modifiers)
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::dashes;
@@ -2026,6 +2074,85 @@ mod tests {
             pressed,
             modifiers: Default::default(),
         }
+    }
+
+    /// A Shift+click whose key goes down and up in the same frame as the
+    /// button (input tools send it so) still adds to the selection.
+    #[test]
+    fn a_shift_click_sent_in_one_frame_adds_to_the_selection() {
+        let (ctx, mut view, mut scene) = setup();
+        scene.insert(
+            ItemId(2),
+            Item::new(crate::LayerId(0)).with(Primitive::stroked(
+                Shape::line(Vec2::new(0.0, 30.0), Vec2::new(100.0, 30.0)),
+                Stroke::default(),
+            )),
+        );
+        let at = |v: &CanvasView, w: Vec2| {
+            let p = v.viewport.world_to_screen(w);
+            (p.x, p.y)
+        };
+        let (x, y) = at(&view, Vec2::new(50.0, 0.0));
+        frame(
+            &ctx,
+            &mut view,
+            &scene,
+            vec![moved(x, y), left(x, y, true), left(x, y, false)],
+        );
+        let (x, y) = at(&view, Vec2::new(50.0, 30.0));
+        assert!(x > 0.0 && x < 800.0 && y > 0.0 && y < 600.0, "{x} {y}");
+        let shifted = |pressed| egui::Event::PointerButton {
+            pos: egui::pos2(x, y),
+            button: egui::PointerButton::Primary,
+            pressed,
+            modifiers: egui::Modifiers::SHIFT,
+        };
+        frame(
+            &ctx,
+            &mut view,
+            &scene,
+            vec![moved(x, y), shifted(true), shifted(false)],
+        );
+        assert!(view.selection.contains(ItemId(1)));
+        assert!(view.selection.contains(ItemId(2)));
+    }
+
+    /// Selecting something can open a panel that takes room from the canvas,
+    /// left or right. The drawing stays put on screen (walk row B7-65).
+    #[test]
+    fn a_panel_opened_by_a_click_does_not_move_the_drawing() {
+        let (ctx, mut view, scene) = setup();
+        let on_screen =
+            |v: &CanvasView, min_x: f32| min_x + v.viewport.world_to_screen(Vec2::new(50.0, 0.0)).x;
+        let p = view.viewport.world_to_screen(Vec2::new(50.0, 0.0));
+        frame(
+            &ctx,
+            &mut view,
+            &scene,
+            vec![moved(p.x, p.y), left(p.x, p.y, true), left(p.x, p.y, false)],
+        );
+        let before = on_screen(&view, 0.0);
+        let input = egui::RawInput {
+            screen_rect: Some(egui::Rect::from_min_size(
+                egui::Pos2::ZERO,
+                egui::vec2(800.0, 600.0),
+            )),
+            ..Default::default()
+        };
+        let mut output = ctx.run_ui(input, |ui| {
+            egui::Panel::left("opened")
+                .exact_size(200.0)
+                .show(ui, |_| {});
+            egui::CentralPanel::default()
+                .frame(egui::Frame::NONE)
+                .show(ui, |ui| {
+                    view.show(ui, &scene);
+                });
+        });
+        output.textures_delta.clear();
+        let min_x = view.last_min.x;
+        assert!(min_x >= 200.0, "the panel took room on the left");
+        assert!((on_screen(&view, min_x) - before).abs() < 0.5);
     }
 
     /// However the press and release are spread over frames, with or

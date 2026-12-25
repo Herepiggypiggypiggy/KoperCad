@@ -25,6 +25,7 @@ shot 02-auto-connect-card
 wait 12
 shot 02-auto-connect-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 3 move-carries
@@ -59,6 +60,7 @@ wait 6
 wait 12
 shot 05-keymap-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 6 open-standard
@@ -79,6 +81,7 @@ shot 07-pick-standard-card
 wait 12
 shot 07-pick-standard-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 8 done
