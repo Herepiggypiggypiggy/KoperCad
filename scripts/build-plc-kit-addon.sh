@@ -6,6 +6,7 @@
 #   data/parts/*.parts.toml                kind parts (module rows, docs/parts/plc-modules.md)
 #   data/wizards/*.wizard.toml             kind wizard
 #   data/families/*.family.toml            kind plc-family (family profiles)
+#   data/cogs/*.cog.toml                   kind cogs-library (with their .st programs)
 #   data/modules/*.module.toml             kind machine-module (Factory builder machine descriptors)
 #   data/examples/<id>/example.toml  kind example (generated; crates/novo-tests/tests/plc_kit_examples.rs)
 # Used by CI and by hand; no admin rights, no network. Signing as for the controllers add-on:
@@ -39,6 +40,7 @@ scan wizard '*.wizard.toml'
 scan plc-family '*.family.toml'
 scan machine-module '*.module.toml'
 scan example example.toml
+scan cogs-library '*.cog.toml'
 echo "contributions: $n"
 
 version=$(sed -n 's/^version = "\(.*\)"/\1/p' "$stage/manifest.toml" | head -1)

@@ -1,0 +1,15 @@
+# A watchdog relay: supply A1-A2, heartbeat signal X1-X2 from a PLC output. Contact 11-14 closes
+# while the heartbeat keeps changing and drops when it stays still for `timeout` seconds.
+[behavior]
+kind = "plc_program"
+program = "plc-watchdog-relay.st"
+
+[behavior.inputs]
+"%IX0.0" = { sense = "powered", terminals = ["A1", "A2"] }
+"%IX0.1" = { sense = "powered", terminals = ["X1", "X2"] }
+
+[behavior.outputs]
+"%QX0.0" = { action = "switch_contacts", pairs = [["11", "14"]], rest = "open" }
+
+[behavior.params]
+timeout = 2

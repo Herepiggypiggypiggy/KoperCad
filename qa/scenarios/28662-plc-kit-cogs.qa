@@ -1,0 +1,19 @@
+@title PLC kit: its three cogs are added to the Cogs library
+@area Add-ons
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+# Fails on main: the PLC kit ships no cogs.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/plc-kit-0.4.0.kcaddon
+wait 4
+click_text Simulate
+wait 5
+click_text "Cogs: device behaviour"
+wait 20
+click_text "Add from add-ons"
+wait 10
+expect "3 cogs added from PLC kit"
+expect "plc-valve-feedback"
+shot library
+check_layout
