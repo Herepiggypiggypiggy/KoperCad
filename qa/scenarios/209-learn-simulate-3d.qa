@@ -24,7 +24,9 @@ shot 04-settings-step
 check_layout
 click_text "Settings for the next run"
 wait 10
-# The pane stack shows the Quality choices without scrolling: pick Quick.
+# The panel starts a run by itself and Quality is greyed out while it runs: cancel it first.
+try click_text Cancel
+wait 20
 click_text Quick
 wait 10
 shot 05-quick-chosen

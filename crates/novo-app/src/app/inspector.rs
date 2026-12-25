@@ -760,7 +760,7 @@ impl NovoApp {
         if device.is_none() && self.wire_panel(ctx, canvas) {
             return;
         }
-        if device.is_none() && self.feed_panel(ctx, canvas) {
+        if device.is_none() && !quiet && self.feed_panel(ctx, canvas) {
             self.wb.inspector.leaving = None;
             return;
         }
@@ -1571,13 +1571,12 @@ fn part_row(
             (false, false) => "Change...",
         };
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-            if widgets::ghost_button(ui, label)
-                .on_hover_text(format!(
-                    "Pick this device's part from the catalog (Parts window: {}, Parts)",
-                    super::tips::key_or(ui.ctx(), "view.command_palette", "search")
-                ))
-                .clicked()
-            {
+            let button = widgets::ghost_button(ui, label).on_hover_text(format!(
+                "Pick this device's part from the catalog (Parts window: {}, Parts)",
+                super::tips::key_or(ui.ctx(), "view.command_palette", "search")
+            ));
+            super::field_anchors::note(ui.ctx(), "inspector.part", button.rect);
+            if button.clicked() {
                 state.picker.toggle();
             }
             ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {

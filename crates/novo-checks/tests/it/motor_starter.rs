@@ -305,6 +305,8 @@ fn every_deliberate_error_is_flagged_exactly_once() {
         ProblemKind::CableEntry,
         // Needs a stated current and a part with a range; see tests/part_rating.
         ProblemKind::SettingOutsideRange,
+        // Needs a project made from a sizing; see novo-tests tests/crane_sizing_in_drawing.
+        ProblemKind::SizingMismatch,
     ];
     let kinds: Vec<ProblemKind> = ProblemKind::ALL
         .into_iter()
