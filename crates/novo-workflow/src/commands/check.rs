@@ -124,6 +124,16 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
     ),
     verb(
         cmd(
+            "report.stock_bars",
+            "Stock bars",
+            "View",
+            &["saw plan", "rail cutting", "duct cutting", "offcut"],
+            Needs::Project,
+        ),
+        &["stock bars"],
+    ),
+    verb(
+        cmd(
             "report.door_wiring",
             "Door wiring",
             "View",

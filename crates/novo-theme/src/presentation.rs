@@ -1074,6 +1074,7 @@ pub const TABLE: &[Presentation] = &[
     row("report.cables", d(&drawn::CABLE), "Cable diagram"),
     row("report.cutlist", d(&drawn::DIN_RAIL), "Cut list"),
     row("report.spare", d(&drawn::DIN_RAIL), "Spare space"),
+    row("report.stock_bars", d(&drawn::DIN_RAIL), "Stock bars"),
     row("report.door_wiring", d(&drawn::ENCLOSURE), "Door wiring"),
     row(
         "report.busbar_supports",

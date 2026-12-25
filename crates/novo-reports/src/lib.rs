@@ -104,6 +104,7 @@ pub mod lineup_docs;
 pub mod pump_docs;
 pub mod snapshot;
 mod spare;
+mod stock_bars;
 pub use lengths::RunPath;
 pub mod assembly_doc;
 mod order;
@@ -168,6 +169,7 @@ pub use schedule::CableSchedule;
 pub use sheets::{GeneratedSheet, SheetFingerprint, fingerprint, sheet_name, sheet_names};
 pub use single_line::SingleLineDiagram;
 pub use spare::SpareSpace;
+pub use stock_bars::{StockBars, cut_plan};
 pub use strip_diagram::{
     sheet_count as strip_sheet_count, strip_diagram, strip_sheet, terminals_per_sheet,
 };
@@ -212,6 +214,7 @@ pub fn standard_reports() -> Vec<Box<dyn Report>> {
         Box::new(SpareSpace),
         Box::new(BusbarSupports),
         Box::new(DoorWiring),
+        Box::new(StockBars),
         Box::new(FrontMatter),
         Box::new(query::SavedQueries),
     ]
