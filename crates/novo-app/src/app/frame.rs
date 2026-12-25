@@ -409,6 +409,10 @@ impl NovoApp {
         self.renumber_dialog(&ctx);
         self.plc_card_dialog(&ctx);
         self.plc_overview_window(&ctx);
+        // While a meter is out a click on a pin is a lead, not the start of a wire.
+        if let Some(view) = self.canvas.schematic() {
+            view.probing = self.wb.live.on && self.wb.live.measure.on;
+        }
         self.eplan_parts_dialog(&ctx);
         self.parts_table_dialog(&ctx);
         self.eplan_export_dialog(&ctx);
@@ -439,6 +443,13 @@ impl NovoApp {
         self.plant_options_dialog(&ctx);
         self.project_rules_dialog(&ctx);
         self.device_renumber_dialog(&ctx);
+        self.tidy_page_window(&ctx);
+        self.find_replace_window(&ctx);
+        self.arrange_window(&ctx);
+        self.swap_symbol_window(&ctx);
+        self.insert_pages_window(&ctx);
+        self.shapes_window(&ctx);
+        self.move_to_page_window(&ctx);
         self.selection_sheet_window(&ctx);
         self.macro_browser_window(&ctx);
         self.macro_save_dialog(&ctx);
@@ -480,6 +491,7 @@ impl NovoApp {
         self.risk_window(&ctx);
         self.assembly_doc_window(&ctx);
         self.languages_window(&ctx);
+        self.title_block_window(&ctx);
         self.numbering_window(&ctx);
         self.number_prompt_window(&ctx);
         self.net_trace_window(&ctx);
