@@ -18,6 +18,7 @@ mod pack;
 pub mod page_shape;
 pub mod page_table;
 mod pin_template;
+pub mod qr;
 mod svg;
 mod symbol;
 pub mod terminal_block;

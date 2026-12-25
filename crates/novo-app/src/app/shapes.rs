@@ -30,6 +30,8 @@ pub(crate) struct ShapesWindow {
     pub(super) look: PageShape,
     /// The caption being typed, with the shape it belongs to.
     caption: Option<(TextId, String)>,
+    /// The field for the words gets the keyboard.
+    ask_words: bool,
 }
 
 fn words(project: &Project, id: TextId) -> String {
@@ -84,10 +86,12 @@ impl NovoApp {
         let typed = argument.map(|a| a.trim().to_lowercase());
         let kind = ShapeKind::ALL
             .into_iter()
-            .find(|k| typed.as_deref() == Some(k.label().to_lowercase().as_str()));
+            .find(|k| typed.as_deref() == Some(k.label().to_lowercase().as_str()))
+            .or((typed.as_deref() == Some("qr")).then_some(ShapeKind::Qr));
         let mut win = self.wb.engineering.shapes.take().unwrap_or(ShapesWindow {
             look: PageShape::new(ShapeKind::Frame, [0.0, 0.0]),
             caption: None,
+            ask_words: false,
         });
         if let Some(kind) = kind {
             win.look.kind = kind;
@@ -136,6 +140,12 @@ impl NovoApp {
         let Some(mut win) = self.wb.engineering.shapes.take() else {
             return;
         };
+        if let Some(view) = self.canvas.schematic()
+            && let Some(code) = view.editor.take_wants_words()
+        {
+            view.select_ids(&[code.into()]);
+            win.ask_words = true;
+        }
         let Some(project) = self.backend.document().map(|d| d.project()) else {
             return;
         };
@@ -158,9 +168,10 @@ impl NovoApp {
             .show(ctx, |ui| {
                 crate::app::window_help::add(
                     ui.ctx(),
-                    "Draws a frame, line, arrow, ellipse or cloud on the page: two clicks for each, until \
-Esc. They are drawing only and have no part in the circuit. Select one on the page to change its \
-words, size or look here.",
+                    "Draws a frame, line, arrow, ellipse, cloud or QR code on the page: two clicks for each, \
+until Esc. They are drawing only and have no part in the circuit. Select one on the page to change \
+its words, size or look here. The words of a QR code are what a phone reads from it, such as the \
+address of a manual.",
                 );
                 ui.horizontal_wrapped(|ui| {
                     for kind in ShapeKind::ALL {
@@ -182,7 +193,9 @@ words, size or look here.",
                     Some((id, shape)) => {
                         widgets::section_label(ui, "Selected");
                         let mut shape = shape.clone();
-                        let picture = shape.kind == ShapeKind::Picture;
+                        // Neither has a line of its own, and both keep their proportions.
+                        let qr = shape.kind == ShapeKind::Qr;
+                        let picture = qr || shape.kind == ShapeKind::Picture;
                         let mut changed = !picture && look_ui(ui, &mut shape);
                         ui.horizontal(|ui| {
                             let names = if shape.kind.encloses() {
@@ -222,8 +235,11 @@ words, size or look here.",
                                 let field = ui.add(
                                     egui::TextEdit::singleline(text)
                                         .desired_width(200.0)
-                                        .hint_text("None"),
+                                        .hint_text(if qr { "https://..." } else { "None" }),
                                 );
+                                if std::mem::take(&mut win.ask_words) {
+                                    field.request_focus();
+                                }
                                 if field.lost_focus() && *text != words(project, *id) {
                                     caption = Some(text.trim().to_owned());
                                 }
@@ -312,5 +328,33 @@ mod tests {
         d.app.run(&ctx, Action::Undo);
         d.app.run(&ctx, Action::Undo);
         assert!(shapes(&d).is_empty());
+    }
+
+    #[test]
+    fn a_drawn_code_is_selected_and_asks_for_its_words() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        let ctx = d.ctx.clone();
+        d.app.run(&ctx, Action::NewProject);
+        d.frame();
+        d.app.run_command(&ctx, "draw.shape", Some("qr"));
+        d.frame();
+        let page = d.app.current_page.unwrap();
+        for (x, y) in [(40.0, 40.0), (80.0, 90.0)] {
+            let doc = d.app.backend.document_mut().unwrap();
+            let view = d.app.canvas.schematic().unwrap();
+            view.editor.hover(doc, page, Point::new(x, y), 1.0);
+            view.editor.click(doc, page, Point::new(x, y), 1.0);
+        }
+        d.frame();
+        let (_, shape) = d.app.selected_shape().expect("the code is selected");
+        assert_eq!((shape.kind, shape.to), (ShapeKind::Qr, [52.0, 52.0]));
+        let view = d.app.canvas.schematic_ref().unwrap();
+        assert!(view.editor.drawing_shape().is_none(), "one at a time");
+        d.frame();
+        assert!(
+            ctx.memory(|m| m.focused()).is_some(),
+            "the words can be typed"
+        );
     }
 }

@@ -175,6 +175,12 @@ pub fn drawing_texts(project: &Project) -> Vec<String> {
             let Some(text) = project.text(id) else {
                 continue;
             };
+            // An address in a code is nothing to translate.
+            if super::page_shape(text)
+                .is_some_and(|s| s.kind == novo_symbols::page_shape::ShapeKind::Qr)
+            {
+                continue;
+            }
             if matches!(
                 text.content,
                 novo_core::TextContent::Literal { .. } | novo_core::TextContent::Property { .. }
