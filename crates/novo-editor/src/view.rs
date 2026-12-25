@@ -210,6 +210,9 @@ pub struct SchematicView {
     pub yield_escape: bool,
     /// The press that closed a popup, until its release.
     swallow: bool,
+    /// A meter is out: a click on a pin places a lead and must not start a
+    /// wire or move the selection.
+    pub probing: bool,
     /// The last click that landed on a text label: when (egui time) and where.
     /// A card that opens between the two clicks of a double click (the
     /// Inspector docking on the first) can take the second press from the
@@ -431,6 +434,7 @@ impl SchematicView {
             move_carries: true,
             yield_escape: false,
             swallow: false,
+            probing: false,
             text_click: None,
             picked_part: None,
             guide_pill: None,
@@ -1271,6 +1275,7 @@ impl SchematicView {
             let selection = self.selection();
             self.editor.key(document, EditorKey::StartFree, &selection);
         } else if !self.swallow
+            && !self.probing
             && !self.popup_open()
             && matches!(self.editor.tool(), crate::tool::Tool::Select)
             && response.double_clicked_by(egui::PointerButton::Primary)
@@ -1300,6 +1305,9 @@ impl SchematicView {
             && !on_flag
             && !on_text
             && !selecting_more
+            && !(self.probing
+                && matches!(self.editor.tool(), crate::tool::Tool::Select)
+                && self.editor.pin_hovered())
             && let Some(w) = out.cursor_raw
         {
             let clicked = self.editor.click(document, page, point(w), tolerance);
