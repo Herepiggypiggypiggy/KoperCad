@@ -167,11 +167,31 @@ pub struct PartKey {
     order_number: String,
 }
 
+/// An order number as a key: [`normalize_code`], except that the decimal
+/// point of a rating such as `1.5K` stays, so `FR-D720-1.5K` and
+/// `FR-D720-15K` are two parts.
+fn order_code(text: &str) -> String {
+    let chars: Vec<char> = text.trim().chars().collect();
+    let mut out = String::new();
+    for (i, c) in chars.iter().enumerate() {
+        if c.is_alphanumeric() {
+            out.extend(c.to_lowercase());
+        } else if *c == '.' && i > 0 && chars[i - 1].is_ascii_digit() {
+            let rest = &chars[i + 1..];
+            let digits = rest.iter().take_while(|d| d.is_ascii_digit()).count();
+            if digits > 0 && matches!(rest.get(digits), Some('K' | 'k')) {
+                out.push('.');
+            }
+        }
+    }
+    out
+}
+
 impl PartKey {
     pub fn new(manufacturer: &str, order_number: &str) -> Self {
         PartKey {
             manufacturer: normalize_code(manufacturer),
-            order_number: normalize_code(order_number),
+            order_number: order_code(order_number),
         }
     }
 
@@ -929,5 +949,19 @@ mod check_tests {
             CatalogPart::MAX_DESCRIPTION_CHARS
         );
         assert!(p.check().is_ok());
+    }
+}
+
+#[cfg(test)]
+mod order_code_tests {
+    use super::PartKey;
+
+    #[test]
+    fn a_rating_with_a_decimal_point_is_its_own_part() {
+        let key = |n| PartKey::new("Mitsubishi Electric", n);
+        assert_ne!(key("FR-D720-1.5K"), key("FR-D720-15K"));
+        assert_eq!(key("FR-D720-1.5K"), key("frd720 1.5k"));
+        // Dots elsewhere still do not matter.
+        assert_eq!(key("AE 1060.500"), key("AE1060500"));
     }
 }
