@@ -67,13 +67,19 @@ pub(super) fn for_each_side_by_side<T: Sync>(items: &[T], check: impl Fn(&T) + S
     std::thread::scope(|scope| {
         let running: Vec<_> = (0..workers)
             .map(|_| {
-                scope.spawn(|| {
+                let work = || {
                     while let Some(item) =
                         items.get(next.fetch_add(1, std::sync::atomic::Ordering::Relaxed))
                     {
                         check(item);
                     }
-                })
+                };
+                // A test thread gets 2 MiB; building and drawing an example in a debug build
+                // is given the 8 MiB a main thread has, so it cannot overflow here only.
+                std::thread::Builder::new()
+                    .stack_size(8 * 1024 * 1024)
+                    .spawn_scoped(scope, work)
+                    .expect("start a test thread")
             })
             .collect();
         for worker in running {

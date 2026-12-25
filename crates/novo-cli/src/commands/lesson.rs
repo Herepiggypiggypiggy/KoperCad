@@ -394,6 +394,9 @@ fn kit_example(dir: &Path, id: &str) -> Result<novo_core::Project, String> {
     Ok(doc.project().clone())
 }
 
+/// Stack of each thread that builds a shipped example: the usual size of a main thread.
+const BUILD_STACK: usize = 8 * 1024 * 1024;
+
 /// The quality checks of every lesson in `dir` against the ratchet file.
 fn quality(
     dir: &Path,
@@ -425,12 +428,18 @@ fn quality(
             .iter()
             .map(|&id| {
                 let files = &files;
-                scope.spawn(move || {
+                // Building a shipped example recurses deeper than the 2 MiB a new thread gets
+                // by default, so give it what the main thread has.
+                let build = move || {
                     let project = base_project(&ProjectRef::Gallery(id.clone()), files)
                         .or_else(|_| kit_example(dir, id))
                         .ok()?;
                     Some((format!("@example:{id}"), project.to_json()))
-                })
+                };
+                std::thread::Builder::new()
+                    .stack_size(BUILD_STACK)
+                    .spawn_scoped(scope, build)
+                    .expect("start a thread to build an example")
             })
             .collect();
         running
