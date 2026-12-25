@@ -403,6 +403,11 @@ pub const TABLE: &[Presentation] = &[
     ),
     row("revision.issue", p(icons::FLAG), "Issue revision"),
     row("revision.compare", p(icons::GIT_DIFF), "Compare revisions"),
+    row(
+        "revision.matrix",
+        p(icons::CHECKERBOARD),
+        "Pages by revision",
+    ),
     row("revision.lock_page", p(icons::LOCK_SIMPLE), "Lock page"),
     row(
         "revision.unlock_page",
@@ -550,12 +555,18 @@ pub const TABLE: &[Presentation] = &[
         p(icons::SELECTION_ALL),
         "Location frames",
     ),
+    row("edit.pick_only", p(icons::CURSOR), "Pick only"),
     row(
         "edit.select_like",
         p(icons::SELECTION_ALL),
         "Select the same",
     ),
     row("edit.copies", p(icons::COPY), "Copies in a row"),
+    row(
+        "edit.make_room",
+        p(icons::ARROWS_OUT_LINE_HORIZONTAL),
+        "Make room",
+    ),
     row("edit.arrange", p(icons::ALIGN_LEFT), "Line up"),
     row(
         "edit.find_replace",

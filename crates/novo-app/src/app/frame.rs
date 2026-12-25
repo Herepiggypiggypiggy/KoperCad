@@ -453,6 +453,7 @@ impl NovoApp {
         self.repeat_window(&ctx);
         self.wire_key_window(&ctx);
         self.copies_window(&ctx);
+        self.make_room_window(&ctx);
         self.insert_object_window(&ctx);
         self.dropped_on_drawing(&ctx);
         self.text_settings_window(&ctx);
@@ -472,6 +473,7 @@ impl NovoApp {
         self.restore_ask_dialog(&ctx);
         self.handover_ask_dialog(&ctx);
         self.compare_window(&ctx);
+        self.revision_matrix_window(&ctx);
         self.aml_import_dialog(&ctx);
         self.eplan_import_dialog(&ctx);
         self.eplan_guide_dialog(&ctx);

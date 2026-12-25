@@ -10,6 +10,9 @@ use novo_core::Value;
 
 use super::{Level, NovoApp};
 
+/// The bow of a wire over another, mm: well inside one step of the grid.
+const HOP_MM: f32 = 1.2;
+
 /// Ready-made looks; what they leave out is as usual.
 fn presets() -> [(&'static str, &'static str, DrawingLook); 3] {
     let usual = DrawingLook::default();
@@ -24,6 +27,7 @@ fn presets() -> [(&'static str, &'static str, DrawingLook); 3] {
                 pin_number: 2.5,
                 symbol_lines: 1.3,
                 wire_lines: 1.3,
+                ..usual
             },
         ),
         (
@@ -35,6 +39,7 @@ fn presets() -> [(&'static str, &'static str, DrawingLook); 3] {
                 pin_number: 1.5,
                 symbol_lines: 0.7,
                 wire_lines: 0.7,
+                ..usual
             },
         ),
     ]
@@ -85,11 +90,14 @@ this project, on screen, on paper and in the PDF. Texts look for a new free plac
                 ui.horizontal(|ui| {
                     for (name, hint, look) in presets() {
                         if ui
-                            .selectable_label(typed == look, name)
+                            .selectable_label(DrawingLook { hop: 0.0, ..typed } == look, name)
                             .on_hover_text(hint)
                             .clicked()
                         {
-                            typed = look;
+                            typed = DrawingLook {
+                                hop: typed.hop,
+                                ..look
+                            };
                             settled = true;
                         }
                     }
@@ -122,6 +130,18 @@ this project, on screen, on paper and in the PDF. Texts look for a new free plac
                         row("Symbol lines", &mut typed.symbol_lines, LOOK_LINES, "x");
                         row("Wire lines", &mut typed.wire_lines, LOOK_LINES, "x");
                     });
+                let mut hops = typed.hop > 0.0;
+                if ui
+                    .checkbox(&mut hops, "Crossing wires hop over each other")
+                    .on_hover_text(
+                        "Where two wires cross without being joined, one goes over the other in a \
+                         small bow. A dot still marks where wires are joined",
+                    )
+                    .changed()
+                {
+                    typed.hop = if hops { HOP_MM } else { 0.0 };
+                    settled = true;
+                }
             });
         if settled && typed != now {
             self.set_drawing_look(typed);

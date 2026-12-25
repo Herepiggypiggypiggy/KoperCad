@@ -1,0 +1,33 @@
+@title Pick only wires: a box leaves the symbols and texts alone (1920x1080)
+@area Schematic
+@sizes 1920x1080
+open_starter_example
+wait 20
+click_device -K1
+wait 6
+key ctrl+k
+wait 6
+text "select the same"
+wait 8
+key Enter
+wait 15
+expect "The whole circuit"
+key Escape
+wait 4
+key ctrl+k
+wait 6
+text "pick only wires"
+wait 8
+key Enter
+wait 15
+expect "Picks wires only"
+shot 01-window
+key Escape
+wait 4
+key ctrl+a
+wait 6
+shot 02-selected
+check_layout
+click_text "Picks wires only"
+wait 6
+shot 03-everything

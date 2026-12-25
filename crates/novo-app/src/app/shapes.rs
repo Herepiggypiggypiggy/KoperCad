@@ -45,10 +45,15 @@ fn words(project: &Project, id: TextId) -> String {
 /// The colour picker of what is drawn on a page; whether another one was picked.
 pub(super) fn color_ui(ui: &mut egui::Ui, salt: &str, color: &mut Option<[u8; 3]>) -> bool {
     ui.label("Colour");
+    colors_ui(ui, salt, color, "Ink")
+}
+
+/// The list of colours; `none` is the name of having no colour chosen.
+fn colors_ui(ui: &mut egui::Ui, salt: &str, color: &mut Option<[u8; 3]>, none: &str) -> bool {
     let own = color.filter(|c| !COLORS.iter().any(|o| o.1 == Some(*c)));
     let choices: Vec<_> = COLORS
         .iter()
-        .map(|&(name, c)| (c, name))
+        .map(|&(name, c)| (c, if c.is_none() { none } else { name }))
         .chain(own.map(|c| (Some(c), "Own")))
         .collect();
     novo_theme::kit::dropdown_of_sized(ui, salt, color, &choices, 80.0)
@@ -126,6 +131,13 @@ fn look_ui(ui: &mut egui::Ui, shape: &mut PageShape) -> bool {
         }
     });
     ui.horizontal(|ui| changed |= width_ui(ui, shape));
+    if shape.kind.can_be_filled() {
+        ui.horizontal(|ui| {
+            ui.label("Inside")
+                .on_hover_text("A light tint under the circuit, to show a zone");
+            changed |= colors_ui(ui, "shape_fill", &mut shape.fill, "Empty");
+        });
+    }
     changed
 }
 

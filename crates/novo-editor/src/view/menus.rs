@@ -424,6 +424,10 @@ impl SchematicView {
                                 chosen = Some(MenuChoice::Command("edit.copies"));
                                 ui.close();
                             }
+                            if kit_row(ui, "Make room…", None) {
+                                chosen = Some(MenuChoice::Command("edit.make_room"));
+                                ui.close();
+                            }
                         });
                     }
                     ui.separator();

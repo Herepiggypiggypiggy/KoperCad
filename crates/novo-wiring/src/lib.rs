@@ -27,6 +27,7 @@ pub mod lines;
 pub mod link_wire;
 pub mod location_frame;
 pub mod look_check;
+pub mod make_room;
 pub mod naming;
 pub mod overlap;
 pub mod pages;

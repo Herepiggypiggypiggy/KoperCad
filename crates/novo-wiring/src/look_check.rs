@@ -5,7 +5,9 @@
 //! The words on a page are looked at by the caller, which has the drawn scene
 //! (`novo_canvas::text_audit`).
 
-use novo_core::{AnyId, PageId, PageKind, Point, Project, SymbolId, SymbolRole};
+use std::collections::{BTreeMap, BTreeSet};
+
+use novo_core::{AnyId, PageId, PageKind, Point, Project, SymbolId, SymbolRole, Text, TextContent};
 
 use crate::catalog::Catalog;
 use crate::edit::{off_grid_count, page_items};
@@ -31,6 +33,8 @@ pub enum Look {
     AlmostInLine,
     OffGrid,
     OtherPlace,
+    TwoSpellings,
+    NoSuchPart,
     NoTitle,
 }
 
@@ -47,12 +51,14 @@ pub enum Remedy {
     TitlePage,
     /// `edit.location_frame`
     LocationFrame,
+    /// `edit.find_replace`
+    Replace,
     /// Only a person can tell where it should go.
     ByHand,
 }
 
 impl Look {
-    pub const ALL: [Look; 11] = [
+    pub const ALL: [Look; 13] = [
         Look::PartsOverlap,
         Look::OffSheet,
         Look::WireThroughPart,
@@ -63,6 +69,8 @@ impl Look {
         Look::AlmostInLine,
         Look::OffGrid,
         Look::OtherPlace,
+        Look::TwoSpellings,
+        Look::NoSuchPart,
         Look::NoTitle,
     ];
 
@@ -79,6 +87,8 @@ impl Look {
             Look::AlmostInLine => "Parts almost in line",
             Look::OffGrid => "Off the grid",
             Look::OtherPlace => "In a frame of another location",
+            Look::TwoSpellings => "Written in two ways",
+            Look::NoSuchPart => "Texts that name a part that is not there",
             Look::NoTitle => "Pages without a title",
         }
     }
@@ -89,6 +99,7 @@ impl Look {
             Look::AlmostInLine => Remedy::TidyPage,
             Look::OffGrid => Remedy::SnapToGrid,
             Look::OtherPlace => Remedy::LocationFrame,
+            Look::TwoSpellings | Look::NoSuchPart => Remedy::Replace,
             Look::NoTitle => Remedy::TitlePage,
             Look::PartsOverlap | Look::OffSheet | Look::TextHidden | Look::TextOffSheet => {
                 Remedy::ByHand
@@ -132,6 +143,140 @@ pub fn name_of(project: &Project, catalog: &Catalog, id: SymbolId) -> String {
             .map_or_else(kind, |p| p.name.clone()),
         SymbolRole::Unassigned => kind(),
     }
+}
+
+/// `text` without what two people write differently: capitals, spaces, hyphens and full stops.
+fn plain(text: &str) -> String {
+    text.chars()
+        .filter(|c| c.is_alphanumeric())
+        .flat_map(char::to_lowercase)
+        .collect()
+}
+
+/// The way most of `all` write each text, by [`plain`]; only texts written in more than one way.
+fn usual_way<'t>(all: impl Iterator<Item = &'t str>) -> BTreeMap<String, &'t str> {
+    // Each way of writing, with how often and where it is used first.
+    let mut ways: BTreeMap<String, Vec<(&str, usize)>> = BTreeMap::new();
+    for text in all.map(str::trim) {
+        let key = plain(text);
+        // A number or a letter is not a word; 1.5 and 15 are two things.
+        if key.chars().filter(|c| c.is_alphabetic()).count() < 3 {
+            continue;
+        }
+        let list = ways.entry(key).or_default();
+        match list.iter_mut().find(|w| w.0 == text) {
+            Some(way) => way.1 += 1,
+            None => list.push((text, 1)),
+        }
+    }
+    ways.into_iter()
+        .filter(|(_, list)| list.len() > 1)
+        .filter_map(|(key, list)| {
+            let most = list.iter().map(|w| w.1).max()?;
+            let usual = list.into_iter().find(|w| w.1 == most)?;
+            Some((key, usual.0))
+        })
+        .collect()
+}
+
+/// The free texts and the descriptions of devices on `page` that the project writes in another way
+/// elsewhere: `Pump motor` here and `pump-motor` there. Each kind is compared with its own, since
+/// a heading may well be in capitals.
+fn two_spellings(project: &Project, page: PageId) -> Vec<(AnyId, String)> {
+    let typed = |t: &Text| match &t.content {
+        // Frames, tables and codes are kept as texts too, with their data in them.
+        TextContent::Literal { text }
+            if !text.contains('\n')
+                && !t
+                    .properties
+                    .contains_key(novo_symbols::page_shape::SHAPE_KEY) =>
+        {
+            Some(text.clone())
+        }
+        _ => None,
+    };
+    let texts: Vec<(AnyId, bool, String)> = project
+        .texts()
+        .filter_map(|t| Some((t.id.into(), t.page == page, typed(t)?)))
+        .collect();
+    let descriptions: Vec<(AnyId, bool, String)> = project
+        .devices()
+        .filter(|d| !d.description.is_empty())
+        .filter_map(|d| {
+            let symbols = project.symbols_of_device(d.id);
+            let here = symbols.iter().find(|s| s.page == page);
+            let symbol = here.or(symbols.first())?;
+            Some((symbol.id.into(), here.is_some(), d.description.clone()))
+        })
+        .collect();
+    let mut out = Vec::new();
+    for list in [texts, descriptions] {
+        let usual = usual_way(list.iter().map(|(_, _, t)| t.as_str()));
+        for (id, here, text) in &list {
+            if let Some(way) = usual.get(&plain(text))
+                && *here
+                && text.trim() != *way
+            {
+                out.push((*id, format!("\"{}\" is \"{way}\" elsewhere", text.trim())));
+            }
+        }
+    }
+    out
+}
+
+/// The part names in `text`: `K1` and `X2` of "Bridge -K1 and =P1-X2:4, see -K1.".
+fn parts_named(text: &str) -> Vec<&str> {
+    let mut out: Vec<&str> = Vec::new();
+    for (at, _) in text.match_indices('-') {
+        let rest = &text[at + 1..];
+        let letters = rest.bytes().take_while(|b| b.is_ascii_uppercase()).count();
+        let digits = rest[letters..]
+            .bytes()
+            .take_while(|b| b.is_ascii_digit())
+            .count();
+        let ends = !rest[letters + digits..].starts_with(char::is_alphanumeric);
+        // "RS-F4" and "IP-X4" are words with a hyphen; a tag stands on its own or after = and +.
+        let before = text[..at]
+            .rsplit(|c: char| c.is_whitespace() || "(,;/".contains(c))
+            .next();
+        let own = before.is_none_or(|b| b.is_empty() || b.starts_with(['=', '+']));
+        let name = &rest[..letters + digits];
+        if (1..=3).contains(&letters) && digits > 0 && ends && own && !out.contains(&name) {
+            out.push(name);
+        }
+    }
+    out
+}
+
+/// The free texts of `page` that name a part the project does not have: the part was renamed or
+/// removed after the note was typed.
+fn lost_names(project: &Project, page: PageId) -> Vec<(AnyId, String)> {
+    let known: BTreeSet<&str> = project
+        .devices()
+        .map(|d| &d.tag)
+        .chain(project.cables().map(|c| &c.tag))
+        .flat_map(|tag| &tag.product)
+        .map(String::as_str)
+        .collect();
+    let mut out = Vec::new();
+    // Without any part of its own, the project is a sheet of notes about another one.
+    if known.is_empty() {
+        return out;
+    }
+    for text in project.texts().filter(|t| t.page == page) {
+        let TextContent::Literal { text: words } = &text.content else {
+            continue;
+        };
+        for name in parts_named(words) {
+            if !known.contains(name) {
+                out.push((
+                    text.id.into(),
+                    format!("There is no -{name} in this project"),
+                ));
+            }
+        }
+    }
+    out
 }
 
 /// The box without its rim, so that parts that only touch are apart; `None` when nothing is left.
@@ -265,6 +410,12 @@ pub fn check_page(project: &Project, catalog: &Catalog, page: PageId, grid: f64)
             add(Look::OtherPlace, vec![wrong.symbol.into()], text);
         }
     }
+    for (id, text) in two_spellings(project, page) {
+        add(Look::TwoSpellings, vec![id], text);
+    }
+    for (id, text) in lost_names(project, page) {
+        add(Look::NoSuchPart, vec![id], text);
+    }
     if this.title.trim().is_empty() && !contents.symbols.is_empty() {
         let text = format!("Page {} has no title", this.name);
         add(Look::NoTitle, Vec::new(), text);
@@ -277,7 +428,7 @@ pub fn check_page(project: &Project, catalog: &Catalog, page: PageId, grid: f64)
 mod tests {
     use super::*;
     use crate::edit::{PlaceOptions, place};
-    use novo_core::{Document, Endpoint, Placement, Tx};
+    use novo_core::{DeviceTag, Document, Endpoint, Placement, Tx};
 
     const COIL: &str = "iec/coils/relay";
 
@@ -292,6 +443,73 @@ mod tests {
             .into_iter()
             .map(|f| f.look)
             .collect()
+    }
+
+    #[test]
+    fn a_text_written_in_another_way_elsewhere_is_named() {
+        let mut doc = Document::new(Project::new("T"));
+        let c = Catalog::builtin();
+        let (pages, _) = doc
+            .transact("draw", |tx| {
+                let pages = [tx.add_page("1")?, tx.add_page("2")?];
+                for (page, words) in [
+                    (pages[0], "Pump motor"),
+                    (pages[0], "Pump motor"),
+                    (pages[1], "pump-motor"),
+                    // Too short to be words, and two things.
+                    (pages[1], "1.5"),
+                    (pages[0], "15"),
+                ] {
+                    let text = TextContent::Literal { text: words.into() };
+                    tx.add_text(page, text, Default::default(), None)?;
+                }
+                Ok(pages)
+            })
+            .unwrap();
+        let found = |page| -> Vec<String> {
+            check_page(doc.project(), &c, page, 4.0)
+                .into_iter()
+                .filter(|f| f.look == Look::TwoSpellings)
+                .map(|f| f.text)
+                .collect()
+        };
+        assert!(found(pages[0]).is_empty());
+        assert_eq!(
+            found(pages[1]),
+            ["\"pump-motor\" is \"Pump motor\" elsewhere"]
+        );
+    }
+
+    #[test]
+    fn a_note_about_a_part_that_is_gone_is_named() {
+        assert_eq!(
+            parts_named("Bridge -K1 and =P1-X2:4 (-Q3), see -K1. Not -5 V, RS-F4 or -K1a."),
+            ["K1", "X2", "Q3"]
+        );
+        let mut doc = Document::new(Project::new("T"));
+        let c = Catalog::builtin();
+        let note = |tx: &mut Tx, page| {
+            let text = TextContent::Literal {
+                text: "Set -F2 to 4 A, -K1 has a spare contact".into(),
+            };
+            tx.add_text(page, text, Default::default(), None)
+        };
+        let (page, _) = doc
+            .transact("draw", |tx| {
+                let page = tx.add_page("1")?;
+                note(tx, page)?;
+                Ok(page)
+            })
+            .unwrap();
+        assert!(!looks(&doc, &c, page).contains(&Look::NoSuchPart));
+        doc.transact("a part", |tx| tx.add_device(DeviceTag::product("K1"), ""))
+            .unwrap();
+        let found: Vec<String> = check_page(doc.project(), &c, page, 4.0)
+            .into_iter()
+            .filter(|f| f.look == Look::NoSuchPart)
+            .map(|f| f.text)
+            .collect();
+        assert_eq!(found, ["There is no -F2 in this project"]);
     }
 
     #[test]

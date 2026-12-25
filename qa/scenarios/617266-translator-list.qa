@@ -1,0 +1,19 @@
+@title Languages, Drawings: the list for a translator (1366x768)
+@area Export
+@sizes 1366x768
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text "report languages"
+wait 8
+key Enter
+wait 15
+click_text "Drawings"
+wait 5
+click_text "Nederlands"
+wait 8
+expect "Save list for a translator..."
+expect "Read list back..."
+shot 01-window
+check_layout

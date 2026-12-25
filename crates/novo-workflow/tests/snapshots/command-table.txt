@@ -68,6 +68,7 @@ CommandInfo { id: "project.untie", label: "Selection always appears (untie from 
 CommandInfo { id: "project.generate", label: "Generate pages from a spec sheet", group: "Project", keywords: ["spec sheet", "generate project", "from excel", "from csv", "macros"], verbs: ["generate"], arguments: [], needs: Project }
 CommandInfo { id: "revision.issue", label: "Issue revision", group: "Project", keywords: ["release", "checkpoint", "new revision", "freeze"], verbs: ["issue", "revision"], arguments: [], needs: Project }
 CommandInfo { id: "revision.compare", label: "Compare revisions", group: "Project", keywords: ["diff", "what changed", "between revisions", "revision list"], verbs: ["compare"], arguments: [], needs: Project }
+CommandInfo { id: "revision.matrix", label: "Pages by revision...", group: "Project", keywords: ["revision table", "which page changed", "sheet index", "replace sheets", "revision overview"], verbs: ["pages by revision"], arguments: [], needs: Project }
 CommandInfo { id: "revision.lock_page", label: "Lock page", group: "Project", keywords: ["protect", "released sheet", "read only", "freeze edits"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "revision.unlock_page", label: "Unlock page", group: "Project", keywords: ["unprotect", "edit released sheet"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "revision.restore_page", label: "Restore page to revision", group: "Project", keywords: ["go back", "undo to revision", "revert page", "old version"], verbs: ["restore"], arguments: [], needs: Project }
@@ -138,12 +139,14 @@ CommandInfo { id: "edit.paste_keep_tags", label: "Paste, keep the original tags"
 CommandInfo { id: "edit.paste_in_place", label: "Paste in place", group: "Edit", keywords: ["same position"], verbs: [], arguments: [], needs: Clipboard }
 CommandInfo { id: "edit.snap_to_grid", label: "Snap to grid", group: "Edit", keywords: ["align", "off grid", "repair", "straighten", "dog leg", "misaligned"], verbs: [], arguments: [], needs: Page }
 CommandInfo { id: "edit.location_frame", label: "Location frames...", group: "Edit", keywords: ["location box", "structure box", "change location", "dashed frame", "field devices"], verbs: ["location frame"], arguments: [], needs: Page }
+CommandInfo { id: "edit.pick_only", label: "Pick only...", group: "Edit", keywords: ["selection filter", "select only wires", "select only texts", "ignore wires"], verbs: ["pick only", "selection filter"], arguments: ["everything", "symbols", "wires", "texts"], needs: Page }
 CommandInfo { id: "edit.select_like", label: "Select the same...", group: "Edit", keywords: ["select similar", "all like this", "whole circuit", "same symbol", "same part"], verbs: ["select the same", "select same", "select similar"], arguments: ["symbol", "part", "device", "circuit", "wire", "text"], needs: Selection }
 CommandInfo { id: "edit.arrange", label: "Line up selection", group: "Edit", keywords: ["align", "arrange", "distribute", "spread", "even spacing"], verbs: ["line up", "align"], arguments: ["column", "row", "across", "down"], needs: Selection }
 CommandInfo { id: "edit.swap_symbol", label: "Swap symbol...", group: "Edit", keywords: ["replace symbol", "change symbol", "other symbol", "exchange"], verbs: ["swap"], arguments: [], needs: Selection }
 CommandInfo { id: "edit.find_replace", label: "Find and replace...", group: "Edit", keywords: ["search", "change text", "rename all", "find text"], verbs: ["find", "replace"], arguments: [], needs: Project }
 CommandInfo { id: "edit.duplicate", label: "Duplicate", group: "Edit", keywords: ["copy", "clone"], verbs: [], arguments: [], needs: Selection }
 CommandInfo { id: "edit.copies", label: "Copies in a row...", group: "Edit", keywords: ["repeat circuit", "array", "multiple copies", "duplicate many"], verbs: ["copies"], arguments: [], needs: Selection }
+CommandInfo { id: "edit.make_room", label: "Make room...", group: "Edit", keywords: ["insert space", "push aside", "close a gap", "shift the rest", "spread"], verbs: ["make room"], arguments: [], needs: Selection }
 CommandInfo { id: "macro.save", label: "Save selection as macro", group: "Edit", keywords: ["macro", "block", "reuse", "template", "library"], verbs: ["save macro"], arguments: [], needs: Selection }
 CommandInfo { id: "macro.place", label: "Place macro", group: "Edit", keywords: ["macro", "block", "insert", "starter", "library"], verbs: ["place macro", "macro"], arguments: [], needs: Page }
 CommandInfo { id: "macro.edit", label: "Edit macro parameters", group: "Edit", keywords: ["macro", "block", "parameter", "default", "author", "library"], verbs: ["edit macro"], arguments: [], needs: Nothing }
@@ -630,6 +633,7 @@ Aliases { command: "project.generate", verbs: ["genereer"], words: ["genereren",
 Aliases { command: "terminal.toggle_pe", verbs: ["pe-klem"], words: ["aardklem", "aarde"] }
 Aliases { command: "revision.issue", verbs: ["revisie"], words: ["uitgeven", "versie", "vrijgeven"] }
 Aliases { command: "revision.compare", verbs: ["vergelijk"], words: ["verschil", "revisies vergelijken"] }
+Aliases { command: "revision.matrix", verbs: ["bladen per revisie"], words: ["revisietabel", "welke bladen gewijzigd", "revisieoverzicht"] }
 Aliases { command: "revision.lock_page", verbs: ["vergrendel"], words: ["blad vergrendelen", "beveiligen"] }
 Aliases { command: "revision.unlock_page", verbs: ["ontgrendel"], words: ["blad ontgrendelen"] }
 Aliases { command: "revision.restore_page", verbs: ["herstel"], words: ["terugzetten", "oude versie"] }
@@ -669,6 +673,7 @@ Aliases { command: "edit.paste_keep_tags", verbs: [], words: ["plakken met origi
 Aliases { command: "edit.paste_in_place", verbs: [], words: ["plakken op dezelfde plek"] }
 Aliases { command: "edit.duplicate", verbs: [], words: ["dupliceren", "kopie"] }
 Aliases { command: "edit.copies", verbs: ["reeks kopie", "kopie op een rij"], words: ["herhalen", "meerdere kopieën", "reeks"] }
+Aliases { command: "edit.make_room", verbs: ["ruimte maken"], words: ["ruimte invoegen", "opschuiven", "gat dichten"] }
 Aliases { command: "edit.snap_to_grid", verbs: [], words: ["op raster zetten", "uitlijnen op raster"] }
 Aliases { command: "macro.save", verbs: ["macro opslaan"], words: ["opslaan als macro"] }
 Aliases { command: "macro.edit", verbs: ["macro bewerken"], words: ["bewerk macro", "macroparameters", "parameters bewerken"] }
@@ -679,6 +684,7 @@ Aliases { command: "edit.rename", verbs: [], words: ["hernoemen", "tag wijzigen"
 Aliases { command: "edit.copy_picture", verbs: ["kopieer als afbeelding"], words: ["pagina als plaatje", "schermafdruk"] }
 Aliases { command: "edit.swap_symbol", verbs: ["symbool wisselen"], words: ["ander symbool", "symbool vervangen"] }
 Aliases { command: "edit.location_frame", verbs: ["locatiekader"], words: ["inbouwplaats", "locatie wijzigen", "kader"] }
+Aliases { command: "edit.pick_only", verbs: ["kies alleen"], words: ["selectiefilter", "alleen draden", "alleen teksten"] }
 Aliases { command: "edit.select_like", verbs: ["selecteer hetzelfde"], words: ["zelfde symbool", "hele schakeling", "gelijke selecteren"] }
 Aliases { command: "edit.arrange", verbs: ["uitlijnen"], words: ["verdelen", "op een lijn", "gelijke afstand"] }
 Aliases { command: "edit.find_replace", verbs: ["zoeken en vervangen"], words: ["vervangen", "tekst zoeken"] }

@@ -467,6 +467,8 @@ impl NovoApp {
         // A failed job belongs to the project it failed in: Retry must not run
         // for another one.
         self.forget_jobs();
+        // A lesson that asks for a click on a wire must not start with only texts picked.
+        self.wb.engineering.pick_only = Default::default();
         crate::app::safety::forget_open_rows();
         self.reset_motor_curves();
         self.raise_keymap_flag();

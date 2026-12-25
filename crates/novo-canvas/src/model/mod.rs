@@ -29,9 +29,11 @@ use std::f32::consts::FRAC_PI_2;
 
 mod demo;
 mod drawing_look;
+mod fills;
 mod function_row;
 mod glyphs;
 mod hit;
+mod hops;
 mod labels;
 mod language;
 mod notes;

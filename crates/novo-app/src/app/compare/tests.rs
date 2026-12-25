@@ -134,6 +134,9 @@ fn compare_draws_a_side_read_only_with_the_changes_outlined() {
     assert!(count.old > 0 && count.new > 0, "{count:?}");
     assert_eq!(count.old, count.new, "{count:?}");
     assert!(count.same > 0, "{count:?}");
+    // The same on paper: the page that differs and no other.
+    let print = d.app.compared_print(win).expect("both sides are drawn");
+    assert_eq!(print.pages(), 1);
     // Drawing is read only: the project is untouched by it.
     assert!(d.app.backend.document().unwrap().project().revision() > 0);
 }

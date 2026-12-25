@@ -1,0 +1,34 @@
+@title Changed pages as PDF: both states over each other for the pages that differ (1366x768)
+@area Revisions
+@sizes 1366x768
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text "issue revision"
+wait 8
+key Enter
+wait 15
+click_text "No description"
+wait 4
+click_text "Lock the released pages"
+wait 4
+click_text "Issue A" Button
+wait 15
+click_device -K1
+wait 6
+key Delete
+wait 8
+key ctrl+k
+wait 6
+text "compare revisions"
+wait 8
+key Enter
+wait 15
+click_text "Show drawing"
+wait 12
+click_text "Changed pages as PDF"
+wait 20
+expect "changed page"
+shot 01-written
+check_layout

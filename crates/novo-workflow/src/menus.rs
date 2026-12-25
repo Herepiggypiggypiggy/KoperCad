@@ -241,6 +241,10 @@ const REGROUPED: &[(&str, MenuPlace)] = &[
 /// Commands that are a key or a pointer gesture and have no menu row.
 const PALETTE_ONLY: &[(&str, &str)] = &[
     (
+        "edit.make_room",
+        "the right-click menu of a selection, under Arrange",
+    ),
+    (
         "part.descriptions",
         "the Inspector switch \"Description on the drawing\" and the command field; the menus are at their row ceiling",
     ),

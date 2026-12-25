@@ -161,6 +161,49 @@ pub fn gather(project: &Project, seeds: &[AnyId], whole: bool) -> Circuit {
     }
 }
 
+/// `seeds` and everything on their page from their left edge on: what moves when a full page is
+/// split there. A part counts by its middle, so one that only reaches over the edge stays.
+pub fn onward(project: &Project, catalog: &Catalog, seeds: &[AnyId]) -> Vec<AnyId> {
+    let Some(page) = gather(project, seeds, false).page else {
+        return Vec::new();
+    };
+    let Some((left, _)) = crate::make_room::sides_of(project, catalog, seeds, true) else {
+        return seeds.to_vec();
+    };
+    let on_page = project.page_contents(page);
+    let mut out: BTreeSet<AnyId> = seeds.iter().copied().collect();
+    out.extend(
+        on_page
+            .symbols
+            .iter()
+            .filter(|&&s| {
+                symbol_box(project, catalog, s).is_some_and(|(a, b)| (a.x + b.x) / 2.0 >= left)
+            })
+            .map(|&s| AnyId::from(s)),
+    );
+    out.extend(
+        on_page
+            .junctions
+            .iter()
+            .filter(|&&j| project.junction(j).is_some_and(|j| j.position.x >= left))
+            .map(|&j| AnyId::from(j)),
+    );
+    // A text that belongs to a part goes with it.
+    out.extend(
+        on_page
+            .texts
+            .iter()
+            .filter(|&&t| {
+                project
+                    .text(t)
+                    .is_some_and(|text| text.attached_to.is_none())
+                    && project.text_position(t).is_some_and(|at| at.x >= left)
+            })
+            .map(|&t| AnyId::from(t)),
+    );
+    out.into_iter().collect()
+}
+
 pub(crate) fn overlap(a: &Box2, b: &Box2) -> bool {
     a.0.x < b.1.x && b.0.x < a.1.x && a.0.y < b.1.y && b.0.y < a.1.y
 }

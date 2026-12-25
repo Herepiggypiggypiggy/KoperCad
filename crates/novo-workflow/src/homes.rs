@@ -222,6 +222,7 @@ pub const PANEL_BUTTONS: &[(&str, &[&str])] = &[
             "wire.join",
         ],
     ),
+    ("Select the same window", &["edit.pick_only"]),
     (
         "Terminal right-click menu",
         &[
@@ -238,6 +239,7 @@ pub const PANEL_BUTTONS: &[(&str, &[&str])] = &[
         "Macros window",
         &["macro.import", "macro.export_pack", "macro.edit"],
     ),
+    ("Compare revisions window", &["revision.matrix"]),
     // Every report has its row there.
     ("Reports list", &["report.symbols"]),
     ("Learn window", &["help.design_review"]),

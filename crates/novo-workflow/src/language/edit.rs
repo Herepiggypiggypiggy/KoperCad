@@ -20,6 +20,11 @@ pub(super) const ENTRIES: &[Aliases] = &[
         &["herhalen", "meerdere kopieën", "reeks"],
     ),
     nl(
+        "edit.make_room",
+        &["ruimte maken"],
+        &["ruimte invoegen", "opschuiven", "gat dichten"],
+    ),
+    nl(
         "edit.snap_to_grid",
         &[],
         &["op raster zetten", "uitlijnen op raster"],
@@ -52,6 +57,11 @@ pub(super) const ENTRIES: &[Aliases] = &[
         "edit.location_frame",
         &["locatiekader"],
         &["inbouwplaats", "locatie wijzigen", "kader"],
+    ),
+    nl(
+        "edit.pick_only",
+        &["kies alleen"],
+        &["selectiefilter", "alleen draden", "alleen teksten"],
     ),
     nl(
         "edit.select_like",

@@ -424,6 +424,7 @@ impl PageScene {
             Some(c) => self.wire_cables.insert(id, c.id),
             None => self.wire_cables.remove(&id),
         };
+        let drawn = self.drawn_line(id, &pts);
         let mut item = Item::new(self.layers.wires);
         if cable.is_some() && self.style.cable_sheath.0[3] > 0 {
             let sheath = Stroke::world(
@@ -431,15 +432,12 @@ impl PageScene {
                 self.style.cable_sheath,
             );
             item = item.with(Primitive::stroked(
-                Shape::polyline(pts.clone(), false),
+                Shape::polyline(drawn.clone(), false),
                 sheath,
             ));
         }
         let mut item = item
-            .with(Primitive::stroked(
-                Shape::polyline(pts.clone(), false),
-                stroke,
-            ))
+            .with(Primitive::stroked(Shape::polyline(drawn, false), stroke))
             .with_snap(SnapPoint::connection(pts[0]))
             .with_snap(SnapPoint::connection(pts[pts.len() - 1]));
         // A dot where the wire lands on a pin marks the connection.

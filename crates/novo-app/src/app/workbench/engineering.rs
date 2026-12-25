@@ -43,8 +43,12 @@ pub(crate) struct EngineeringWindows {
     pub(in crate::app) swap_symbol: Option<crate::app::swap_symbol::SwapSymbol>,
     /// The Select the same window, while it is open.
     pub(in crate::app) select_like: Option<crate::app::select_like::SelectLike>,
+    /// What a click or a box on the drawing picks.
+    pub(in crate::app) pick_only: novo_editor::view::pick_only::PickOnly,
     /// The Copies in a row window, while it is open.
     pub(in crate::app) copies: Option<crate::app::copies::CopiesWindow>,
+    /// The Make room window, while it is open.
+    pub(in crate::app) make_room: Option<crate::app::make_room::MakeRoomWindow>,
     /// The Colour wires by window, while it is open.
     pub(in crate::app) wire_key: bool,
     /// The Repeat on other pages window, while it is open.
