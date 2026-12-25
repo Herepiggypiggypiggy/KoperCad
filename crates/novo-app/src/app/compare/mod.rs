@@ -6,6 +6,7 @@
 //! `novo_revisions::compare`, the overlay `novo_canvas::model::overlay`.
 
 mod clouds;
+mod print;
 
 use eframe::egui;
 use novo_canvas::marks::{Mark, MarkKind};
@@ -421,6 +422,7 @@ impl NovoApp {
         let mut restore: Option<(RevisionId, RestoreScope)> = None;
         let has_clouds = !clouds::drawn(project).is_empty();
         let mut by_revision = false;
+        let mut to_pdf = false;
         let (mut clouds, mut no_clouds) = (None, false);
         super::panel::dialog(ctx, "Compare revisions", [520.0, 480.0])
             .open(super::panel::esc(ctx, &mut open))
@@ -454,6 +456,17 @@ impl NovoApp {
                     .changed()
                 {
                     win.drawing = drawing_on.then(|| DrawView::new(Look::Both));
+                }
+                if drawing_on
+                    && ui
+                        .button("Changed pages as PDF")
+                        .on_hover_text(
+                            "Every page that differs, with both states over each other: grey is in \
+                             both, red only in From, blue only in To. Written beside the project",
+                        )
+                        .clicked()
+                {
+                    to_pdf = true;
                 }
                 for (label, side) in [("From", win.from), ("To", win.to)] {
                     if let Side::Revision(id) = side
@@ -583,6 +596,10 @@ impl NovoApp {
         }
         if let Some((revision, scope)) = restore {
             self.ask_restore(revision, scope);
+        }
+        let print = to_pdf.then(|| self.compared_print(&win)).flatten();
+        if let Some(print) = print {
+            self.write_compared(print);
         }
         if by_revision {
             self.open_revision_matrix();

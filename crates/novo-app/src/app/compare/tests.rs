@@ -174,6 +174,10 @@ fn a_copy_in_another_file_is_compared_and_a_project_of_its_own_is_refused() {
     let count = win.overlay_count().unwrap();
     assert!(count.old > 0 && count.new > 0, "{count:?}");
 
+    // The same on paper: the page that differs and no other.
+    let print = d.app.compared_print(win).expect("both sides are drawn");
+    assert_eq!(print.pages(), 1);
+
     // A project of its own shares no page: a list of everything would say nothing.
     d.app.wb.revisions.compare = None;
     let mut other = Drive::new(&dir.path().join("other"));
