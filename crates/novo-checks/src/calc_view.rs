@@ -176,7 +176,19 @@ pub fn calc_sheet(
     starters: StarterChoice,
     tables: &TableSet,
 ) -> CalcSheet {
-    let cx = Context::new(project);
+    let grouping = crate::wire_size::duct_grouping(project, netlist, tables);
+    calc_sheet_with(project, netlist, starters, tables, &grouping)
+}
+
+pub(crate) fn calc_sheet_with(
+    project: &Project,
+    netlist: &Netlist,
+    starters: StarterChoice,
+    tables: &TableSet,
+    grouping: &std::collections::BTreeMap<WireId, u32>,
+) -> CalcSheet {
+    let mut cx = Context::new(project);
+    cx.grouping.clone_from(grouping);
     let props = &project.info().properties;
     let voltage = supply_voltage(project);
     let drop_limit = number(props, VOLTAGE_DROP_PCT)
@@ -536,6 +548,7 @@ fn circuit_entry(
                 method,
                 ambient_c: wire_number(project, wire, AMBIENT_C).unwrap_or(30.0),
                 grouped_circuits: wire_number(project, wire, GROUPED_CIRCUITS)
+                    .or_else(|| cx.grouping.get(&wire.id).map(|n| f64::from(*n)))
                     .filter(|n| *n >= 1.0)
                     .map_or(1, |n| n as u32),
                 length_m: length,

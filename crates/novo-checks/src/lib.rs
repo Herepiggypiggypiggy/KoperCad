@@ -1010,7 +1010,8 @@ fn drop_double_terminal_warnings(problems: &mut Vec<Problem>) {
 /// current for `project` ([`Netlist::is_current`]).
 pub fn check_with(project: &Project, netlist: &Netlist) -> Vec<Problem> {
     debug_assert!(netlist.is_current(project), "netlist is stale");
-    let cx = Context::new(project);
+    let mut cx = Context::new(project);
+    cx.grouping = wire_size::duct_grouping(project, netlist, &calc::tables::TableSet::builtin());
     let mut problems = Vec::new();
     checks::unconnected_pins(&cx, &mut problems);
     checks::duplicate_tags(&cx, &mut problems);
@@ -1141,6 +1142,8 @@ pub(crate) struct Context<'a> {
     pub(crate) by_terminal: HashMap<TerminalId, Vec<&'a SymbolInstance>>,
     /// The drawn pieces of the nets, built on first use.
     pieces: std::cell::OnceCell<HashMap<Endpoint, usize>>,
+    /// Circuits bunched with each wire in a duct ([`wire_size::duct_grouping`]).
+    pub(crate) grouping: std::collections::BTreeMap<novo_core::WireId, u32>,
 }
 
 impl<'a> Context<'a> {
@@ -1189,6 +1192,7 @@ impl<'a> Context<'a> {
             by_device,
             by_terminal,
             pieces: std::cell::OnceCell::new(),
+            grouping: std::collections::BTreeMap::new(),
         }
     }
 

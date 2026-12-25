@@ -112,8 +112,21 @@ pub fn single_line(
     tables: &TableSet,
     proposed: &BTreeMap<WireId, f64>,
 ) -> SingleLine {
+    let grouping = crate::wire_size::duct_grouping(project, netlist, tables);
+    single_line_with(project, netlist, tables, proposed, &grouping)
+}
+
+/// [`single_line`] with the circuits bunched with each wire already counted.
+pub(crate) fn single_line_with(
+    project: &Project,
+    netlist: &Netlist,
+    tables: &TableSet,
+    proposed: &BTreeMap<WireId, f64>,
+    grouping: &BTreeMap<WireId, u32>,
+) -> SingleLine {
     let nets = Nets::new(project, netlist);
-    let sheet = calc_view::calc_sheet(project, netlist, StarterChoice::default(), tables);
+    let sheet =
+        calc_view::calc_sheet_with(project, netlist, StarterChoice::default(), tables, grouping);
     let voltage = supply_voltage(project);
     let props = &project.info().properties;
     let drop_limit_stated = number(props, crate::calc_checks::VOLTAGE_DROP_PCT)
@@ -126,6 +139,7 @@ pub fn single_line(
         tables,
         proposed,
         voltage,
+        grouping,
     };
     let Collected {
         items,

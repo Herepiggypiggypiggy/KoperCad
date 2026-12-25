@@ -240,7 +240,7 @@ fn long_run_cannot_trip_its_breaker_on_an_earth_fault() {
 }
 
 #[test]
-fn cable_rating_follows_the_installation_method_and_stays_quiet_without_it() {
+fn cable_rating_follows_the_installation_method_and_warns_without_it() {
     let (mut doc, ms) = starter();
     let wire = doc
         .project()
@@ -255,8 +255,16 @@ fn cable_rating_follows_the_installation_method_and_stays_quiet_without_it() {
         tx.set_property(ms.f1, "rated_current_a", Some(20.0.into()))
     })
     .unwrap();
-    // No installation method: nothing is said, a default would be a guess.
-    assert!(of_kind(&doc, ProblemKind::CableRating).is_empty());
+    // No installation method: the wire list's verdict, as a warning that says
+    // what was taken.
+    let found = of_kind(&doc, ProblemKind::CableRating);
+    assert_eq!(found.len(), 1, "{found:#?}");
+    assert_eq!(found[0].severity, Severity::Warning);
+    assert!(
+        found[0].message.contains("estimate: installation method C"),
+        "{}",
+        found[0].message
+    );
 
     doc.transact("Method C", |tx| {
         tx.set_property(wire, "install_method", Some("C".into()))

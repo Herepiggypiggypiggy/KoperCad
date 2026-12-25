@@ -719,6 +719,7 @@ fn cable_rating(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
                 loaded,
                 ambient_c: wire_number(project, wire, AMBIENT_C).unwrap_or(30.0),
                 grouped_circuits: wire_number(project, wire, GROUPED_CIRCUITS)
+                    .or_else(|| cx.grouping.get(&wire.id).map(|n| f64::from(*n)))
                     .filter(|n| *n >= 1.0)
                     .map_or(1, |n| n as u32),
             };
@@ -771,10 +772,24 @@ fn cable_rating(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
             };
             for finding in findings {
                 let mut finding = finding;
+                // Counted circuits are not stated in the drawing: say so.
+                let counted = cx
+                    .grouping
+                    .get(&wire.id)
+                    .filter(|_| wire_number(project, wire, GROUPED_CIRCUITS).is_none());
                 finding.message = format!("{tag}: {}{suffix}", finding.message);
+                if let Some(n) = counted {
+                    finding
+                        .message
+                        .push_str(&format!(" (estimate: {n} circuits counted in the duct)"));
+                }
                 let mut at = marks(cx, device);
                 at.push(AnyId::Wire(wire.id));
-                out.push(problem(ProblemKind::CableRating, finding, at));
+                let mut found = problem(ProblemKind::CableRating, finding, at);
+                if counted.is_some() {
+                    found.severity = crate::Severity::Warning;
+                }
+                out.push(found);
             }
         }
     }
