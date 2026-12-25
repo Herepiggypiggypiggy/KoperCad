@@ -524,7 +524,7 @@ fn is_power_pin(pin: &str) -> bool {
         pin,
         "1" | "2" | "3" | "4" | "5" | "6" | "L1" | "L2" | "L3" | "U" | "V" | "W" | "PE"
     ) || (pin.len() == 2 || pin.len() == 3)
-        && pin.chars().filter(|c| matches!(c, 'U' | 'V' | 'W')).count() == 1
+        && pin.chars().filter(|c| matches!(c, 'U'..='W')).count() == 1
         && pin
             .chars()
             .all(|c| matches!(c, 'U' | 'V' | 'W' | '1' | '2'))
