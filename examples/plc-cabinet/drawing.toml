@@ -6,7 +6,7 @@ id = "s27"
 strip = "=PLC+CAB-X0"
 name = "L"
 symbol = "terminal"
-at = [40.0, 40.0]
+at = [40.0, 52.0]
 
 [[element]]
 kind = "terminal"
@@ -15,7 +15,7 @@ id = "s29"
 strip = "=PLC+CAB-X0"
 name = "N"
 symbol = "terminal_n"
-at = [56.0, 40.0]
+at = [56.0, 52.0]
 
 [[element]]
 kind = "terminal"
@@ -24,28 +24,28 @@ id = "s31"
 strip = "=PLC+CAB-X0"
 name = "PE"
 symbol = "terminal_pe"
-at = [72.0, 40.0]
+at = [72.0, 52.0]
 
 [[element]]
 kind = "feed"
 page = "1"
 id = "s32"
 potential = "L"
-at = [40.0, 12.0]
+at = [40.0, 24.0]
 
 [[element]]
 kind = "feed"
 page = "1"
 id = "s34"
 potential = "N"
-at = [56.0, 12.0]
+at = [56.0, 24.0]
 
 [[element]]
 kind = "feed"
 page = "1"
 id = "s36"
 potential = "PE"
-at = [72.0, 12.0]
+at = [72.0, 24.0]
 pe = true
 
 [[element]]
@@ -53,7 +53,7 @@ kind = "feed"
 page = "1"
 id = "s38"
 potential = "PE"
-at = [72.0, 56.0]
+at = [72.0, 68.0]
 down = true
 
 [[element]]
@@ -61,7 +61,7 @@ kind = "symbol"
 page = "1"
 id = "s41"
 symbol = "iec/protection/mcb_2p"
-at = [40.0, 70.0]
+at = [40.0, 82.0]
 tag = "=PLC+CAB-Q1"
 
 [[element]]
@@ -69,7 +69,7 @@ kind = "symbol"
 page = "1"
 id = "s45"
 symbol = "iec/supplies/power_supply_dc"
-at = [40.0, 116.0]
+at = [40.0, 128.0]
 tag = "=PLC+CAB-G1"
 
 [[element]]
@@ -77,7 +77,7 @@ kind = "feed"
 page = "1"
 id = "s50"
 potential = "PE"
-at = [56.0, 92.0]
+at = [56.0, 104.0]
 pe = true
 
 [[element]]
@@ -85,7 +85,7 @@ kind = "feed"
 page = "1"
 id = "s52"
 potential = "+24V"
-at = [40.0, 148.0]
+at = [40.0, 160.0]
 down = true
 
 [[element]]
@@ -93,7 +93,7 @@ kind = "feed"
 page = "1"
 id = "s53"
 potential = "0V"
-at = [48.0, 148.0]
+at = [48.0, 160.0]
 down = true
 
 [[element]]
