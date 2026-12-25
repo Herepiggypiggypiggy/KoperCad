@@ -377,6 +377,10 @@ pub enum Element {
         at: [f64; 2],
         #[serde(default)]
         rotation: u16,
+        /// The signal text of the channel (the I/O list's name for it); empty takes the name of
+        /// what is wired to it.
+        #[serde(default, skip_serializing_if = "String::is_empty")]
+        signal: String,
     },
 }
 
