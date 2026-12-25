@@ -274,6 +274,14 @@ pub fn export(project: &Project, id: &str) -> Exported {
                     if s.placement.mirrored {
                         notes.push(format!("channel {el_id} is mirrored: written unmirrored"));
                     }
+                    let signal = match s.properties.get(novo_plc::card::SIGNAL) {
+                        Some(Value::Text(t))
+                            if s.properties.contains_key(novo_plc::card::ADDRESS_TEXT) =>
+                        {
+                            t.clone()
+                        }
+                        _ => String::new(),
+                    };
                     elements.push(Element::Channel {
                         page: page.clone(),
                         id: el_id,
@@ -287,6 +295,7 @@ pub fn export(project: &Project, id: &str) -> Exported {
                             Rotation::R180 => 180,
                             Rotation::R270 => 270,
                         },
+                        signal,
                     });
                 }
                 role => {

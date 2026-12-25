@@ -207,3 +207,61 @@ fn a_long_run_takes_a_thicker_cable_and_too_long_is_refused() {
     st.remote_cable_m = 101.0;
     assert!(st.plan().is_err());
 }
+
+#[test]
+fn an_opening_contact_is_a_float_switch_only_when_the_signal_says_so() {
+    let st = PlcStation {
+        groups: vec![
+            group("Guard contact", SignalKind::DiNc, 2),
+            group("High level float", SignalKind::DiNc, 1),
+        ],
+        ..PlcStation::default()
+    };
+    let spec = st.build_spec().unwrap();
+    assert_eq!(validate(&spec), vec![]);
+    let mut doc = Document::default();
+    novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+    let orders: Vec<String> = doc
+        .project()
+        .devices()
+        .flat_map(|d| d.parts.iter())
+        .filter_map(|&id| doc.project().part(id))
+        .map(|p| p.order_number.clone())
+        .collect();
+    let count = |o: &str| orders.iter().filter(|n| *n == o).count();
+    assert_eq!((count("SWITCH-NC-1"), count("FLOAT-NC-10M")), (2, 1));
+}
+
+#[test]
+fn every_wired_channel_shows_its_name_and_address_and_analog_outputs_keep_their_name() {
+    let st = PlcStation {
+        groups: vec![
+            group("Start", SignalKind::DiNo, 1),
+            group("Pump", SignalKind::DqValve, 1),
+            group("Speed", SignalKind::AoTerminals, 2),
+        ],
+        ..PlcStation::default()
+    };
+    let spec = st.build_spec().unwrap();
+    let mut doc = Document::default();
+    novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+    let project = doc.project();
+    let library = novo_symbols::Library::shared(novo_symbols::Pack::Iec);
+    let rows = novo_plc::PlcIndex::build(project, library).io_rows(project);
+    let names: Vec<&str> = rows
+        .iter()
+        .filter(|r| !r.spare)
+        .map(|r| r.signal.as_str())
+        .collect();
+    assert_eq!(names, ["Start", "Pump", "Speed 1", "Speed 2"]);
+    let shown = project
+        .symbols()
+        .filter(|s| {
+            matches!(
+                s.properties.get(novo_plc::card::ADDRESS_TEXT),
+                Some(novo_core::Value::Text(t)) if t.starts_with('%')
+            )
+        })
+        .count();
+    assert_eq!(shown, 4);
+}

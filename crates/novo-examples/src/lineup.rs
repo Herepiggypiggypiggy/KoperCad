@@ -451,6 +451,7 @@ struct Elem {
     tag: Option<String>,
     card: Option<String>,
     channel: Option<String>,
+    signal: Option<String>,
     at: (f64, f64),
     down: bool,
     leaves_down: bool,
@@ -612,6 +613,7 @@ impl Draft {
             tag: None,
             card: None,
             channel: None,
+            signal: None,
             at,
             down: false,
             leaves_down: false,
@@ -673,6 +675,13 @@ impl Draft {
         let id = e.id.clone();
         self.elements.push(e);
         id
+    }
+
+    /// Gives the channel drawn as `id` its signal name, shown on the page with its address.
+    fn name_channel(&mut self, id: &str, signal: &str) {
+        if let Some(e) = self.elements.iter_mut().find(|e| e.id == id) {
+            e.signal = Some(signal.to_owned());
+        }
     }
 
     fn junction(&mut self, page: &str, at: (f64, f64)) -> String {
@@ -2001,6 +2010,9 @@ fn drawing_text(s: &Draft) -> String {
         }
         if let Some(v) = &e.channel {
             out.push(format!("channel = {}", q(v)));
+        }
+        if let Some(v) = &e.signal {
+            out.push(format!("signal = {}", q(v)));
         }
         if let Some(v) = &e.symbol {
             out.push(format!("symbol = {}", q(v)));

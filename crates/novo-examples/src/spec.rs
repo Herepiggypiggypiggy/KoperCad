@@ -377,6 +377,10 @@ pub enum Element {
         at: [f64; 2],
         #[serde(default)]
         rotation: u16,
+        /// The signal's name. When given, the channel carries it and the page shows it with
+        /// the channel's address beside the box.
+        #[serde(default, skip_serializing_if = "String::is_empty")]
+        signal: String,
     },
 }
 
