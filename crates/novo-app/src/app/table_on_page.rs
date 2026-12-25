@@ -149,6 +149,16 @@ impl NovoApp {
         }
     }
 
+    /// Opens the window on `cells`, ready to be placed.
+    pub(super) fn open_table_with(&mut self, cells: Cells) {
+        if let Some(view) = self.canvas.schematic() {
+            view.canvas.selection.clear();
+        }
+        let mut win = TableWindow::new();
+        win.table.cells = cells;
+        self.wb.engineering.table = Some(win);
+    }
+
     /// The one selected table.
     fn selected_table(&self) -> Option<(TextId, Table)> {
         let selection = self.selection();

@@ -30,10 +30,26 @@ impl Cells {
         }
     }
 
+    /// A table of these rows, the short ones filled up.
+    pub fn from_rows(mut rows: Vec<Vec<String>>) -> Self {
+        rows.truncate(MOST_ROWS);
+        for row in &mut rows {
+            row.truncate(MOST_COLUMNS);
+        }
+        let widest = rows.iter().map(Vec::len).max().unwrap_or(1).max(1);
+        if rows.is_empty() {
+            rows.push(Vec::new());
+        }
+        for row in &mut rows {
+            row.resize(widest, String::new());
+        }
+        Cells { rows }
+    }
+
     /// Reads a text as a spreadsheet copies it. Never empty: a text without a tab is one column.
     pub fn parse(text: &str) -> Self {
         let text = text.strip_suffix('\n').unwrap_or(text);
-        let mut rows: Vec<Vec<String>> = text
+        let rows = text
             .split('\n')
             .take(MOST_ROWS)
             .map(|line| {
@@ -44,11 +60,7 @@ impl Cells {
                     .collect()
             })
             .collect();
-        let widest = rows.iter().map(Vec::len).max().unwrap_or(1);
-        for row in &mut rows {
-            row.resize(widest, String::new());
-        }
-        Cells { rows }
+        Self::from_rows(rows)
     }
 
     pub fn to_text(&self) -> String {

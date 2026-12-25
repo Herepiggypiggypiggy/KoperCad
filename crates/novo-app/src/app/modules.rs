@@ -39,6 +39,7 @@ mod drawers;
 mod drawing_check;
 mod drill_cue;
 mod drive_run;
+mod drop_file;
 mod duplicate;
 mod dxf;
 mod electrical;
