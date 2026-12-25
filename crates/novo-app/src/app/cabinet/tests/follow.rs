@@ -132,3 +132,17 @@ fn a_door_view_draws_no_busbar_of_the_plate() {
     assert_eq!(d.app.cabinet.surface.as_deref(), Some("door"));
     assert_eq!(items(&d), 1, "the door only");
 }
+
+#[test]
+fn another_project_fits_its_plate_afresh() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.open_example();
+    d.app.run(&ctx, Action::ShowCabinet);
+    d.frame();
+    d.frame();
+    assert!(d.app.cabinet.fitted.as_ref().is_some());
+    d.app.open_example();
+    assert!(d.app.cabinet.fitted.as_ref().is_none());
+}

@@ -14,6 +14,7 @@ use novo_layout::model::{
     apply_plan, candidates, load, place_device, rotate_device, set_enclosure, set_plate,
     unplace_device,
 };
+use novo_layout::model::{panel_enclosure, panel_structure};
 use novo_layout::plan::Plan;
 use novo_layout::state::CabinetLayout;
 use novo_layout::surfaces::MAIN_PLATE;
@@ -200,6 +201,12 @@ struct Drag {
 }
 
 impl CabinetState {
+    /// The next frame fits the plate again.
+    pub(super) fn forget_fit(&mut self) {
+        self.fitted = None;
+        self.fit_state = None;
+    }
+
     /// The theme changed: the plate view and scene take the new colours
     /// (the scene is filled again every frame).
     pub(super) fn restyle(&mut self) {
@@ -742,9 +749,7 @@ impl NovoApp {
         let panel_notes: Vec<String> = locations
             .iter()
             .map(|l| {
-                project
-                    .structures()
-                    .find(|s| s.enclosure && &s.tag == l)
+                panel_enclosure(project, l)
                     .map(|s| s.description.trim())
                     .filter(|d| !d.is_empty() && *d != "Control cabinet")
                     .map(|d| format!("  {d}"))
@@ -752,12 +757,10 @@ impl NovoApp {
             })
             .collect();
         let location = self.cabinet.location.clone();
-        let structure: Option<StructureId> = location.as_ref().and_then(|l| {
-            project
-                .structures()
-                .find(|s| s.enclosure && &s.tag == l)
-                .map(|s| s.id)
-        });
+        let structure: Option<StructureId> = location
+            .as_ref()
+            .and_then(|l| panel_enclosure(project, l))
+            .map(|s| s.id);
         let layout = structure.and_then(|s| load(project, s));
         // The same flags the top bar counts, the ones that lie on this plate.
         let plate_roll = match (&layout, structure) {
@@ -916,6 +919,8 @@ impl NovoApp {
         {
             // Raised at the start of the next frame (the document is borrowed here).
             self.cabinet.went_back = true;
+            // "Placed 8 devices" is no longer true once they are back in the list.
+            self.cabinet.result = None;
         }
         self.cabinet.last_placed = Some(placed);
         let mut open_issues = false;
@@ -3679,10 +3684,7 @@ impl NovoApp {
     )> {
         let project = self.backend.document()?.project();
         let location = self.cabinet.location.as_ref()?;
-        let structure = project
-            .structures()
-            .find(|s| s.enclosure && &s.tag == location)?
-            .id;
+        let structure = panel_enclosure(project, location)?.id;
         Some((
             structure,
             load(project, structure),
@@ -4446,7 +4448,7 @@ impl NovoApp {
                 let existing = self
                     .backend
                     .document()
-                    .and_then(|d| d.project().structure_by_tag(&tag).map(|s| s.id));
+                    .and_then(|d| panel_structure(d.project(), &tag).map(|s| s.id));
                 self.cabinet_edit("Create cabinet", move |tx| match existing {
                     Some(id) => tx.set_enclosure(id, true),
                     None => tx
@@ -4757,6 +4759,7 @@ pub(in crate::app) mod tests {
     mod group;
     mod overflow;
     mod place_fix;
+    mod plant;
     mod rails;
     mod routes;
     mod rules;

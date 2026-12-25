@@ -190,7 +190,7 @@ pub fn found_text(r: &design::Row) -> String {
 
 /// What no rule here looks at. Printed so a reader does not assume it was.
 pub const NOT_COVERED: &[&str] = &[
-    "The separate design check for wires thinner than their protective device uses its own built-in ampacity table (IEC 60204-1 Table 6, method B2, 40 degrees C), a planning value that is not part of this report's basis table. Cable sizing calculations (kopercad-cli calc) use the IEC 60364-5-52 tables, also planning values unless you load your licensed copy.",
+    "The separate design check for wires thinner than their protective device uses its own built-in ampacity table (IEC 60204-1 Table 6, method B2, 40 degrees C), a planning value that is not part of this report's basis table. Cable sizing calculations (Calculations) use the IEC 60364-5-52 tables, also planning values unless you load your licensed copy.",
     "Anything not drawn: the physical build, enclosure ingress protection, clearances, creepage, marking on the machine, the technical file, risk assessment, verification tests and measurements.",
     "Selection and rating of parts beyond the properties stored on devices and parts.",
     "Whether a device property stated by the user is true.",
@@ -200,10 +200,10 @@ pub const NOT_COVERED: &[&str] = &[
 pub fn fix_hint(rule_id: &str) -> &'static str {
     match rule_id {
         "iec60204.supply-disconnect" | "nfpa79.supply-disconnect" => {
-            "Place a disconnecting device (switch-disconnector, or a breaker marked isolating) between the supply feed and the loads. Mark a breaker suitable for isolation with `isolating = true` on the device or its part."
+            "Place a disconnecting device (switch-disconnector, or a breaker marked isolating) between the supply feed and the loads. To mark a breaker as suitable for isolation, add the property “isolating” with the value true under Edit > Properties of the selection, or choose a part that states it."
         }
         "iec60204.disconnect-lockable" | "nfpa79.disconnect-lockable" => {
-            "Select the disconnecting device and set `lockable = true` in the Inspector, or choose a part that can be locked in OFF."
+            "Select the disconnecting device and add the property “lockable” with the value true under Edit > Properties of the selection, or choose a part that can be locked in OFF."
         }
         "iec60204.pe-connection" | "nfpa79.pe-connection" => {
             "Wire the motor's PE connection point to a protective-earth potential on the schematic page named in the finding."
@@ -250,28 +250,28 @@ pub fn fix_hint(rule_id: &str) -> &'static str {
             "Add a fuse or circuit breaker upstream of the load named in the finding."
         }
         "iec60204.motor-overload" | "nfpa79.motor-overload" => {
-            "Add an overload relay or motor protection breaker, or set `thermal_protection = true` on a motor with a built-in thermal sensor."
+            "Add an overload relay or motor protection breaker, or, for a motor with a built-in thermal sensor, add the property “thermal protection” with the value true under Edit > Properties of the selection."
         }
         "iec60204.estop-present" | "nfpa79.estop-present" => {
-            "Add an emergency stop device, or state `machine.estop_required = false` in Check > Electrical inputs when your risk assessment says none is needed."
+            "Add an emergency stop device, or, when your risk assessment says none is needed, choose “no” for “Emergency stop required” in Check > Electrical inputs."
         }
         "iec60204.estop-contact" | "nfpa79.estop-contact" => {
             "Use a normally closed, positively opening contact for the emergency stop; set the device's contact property accordingly."
         }
         "iec60204.estop-colour" | "nfpa79.estop-colour" => {
-            "Set the emergency stop actuator colour to red (`actuator_colour`) on the device or its part."
+            "Select the emergency stop and add the property “actuator colour” with the value red under Edit > Properties of the selection."
         }
         "iec60204.stop-category" | "nfpa79.stop-category" => {
-            "State the stop category (0, 1 or 2) in `stop_category` on the stop device."
+            "Select the stop device and add the property “stop category” (0, 1 or 2) under Edit > Properties of the selection."
         }
         "iec60204.estop-reset" => {
-            "Set `latching = true` on the emergency stop device (or its part) and, if it has a reset, `reset = manual`; fit a latching, manually reset device."
+            "Fit a latching, manually reset device. Then select it and add the property “latching” with the value true under Edit > Properties of the selection, and, if it has a reset, the property “reset” with the value manual."
         }
         "iec60204.estop-station" => {
-            "Fit an emergency stop device at the station, or state the station in `machine.estop_stations_exempt` after the risk assessment; set `station` on every operating device."
+            "Fit an emergency stop device at the station, or, after the risk assessment, name the station under “Stations without emergency stop” in Check > Electrical inputs; fill in “Station” in the Inspector of every operating device."
         }
         "iec60204.estop-label" => {
-            "Label the emergency stop with symbol IEC 60417-5638 and state it in `label_symbol` on the device or its part."
+            "Label the emergency stop with symbol IEC 60417-5638 and fill in “Label symbol” in the Inspector."
         }
         "iec60204.estop-priority" => {
             "Remove the contact, button or second device wired across the emergency stop contact; put start and reset commands after the emergency stop in the circuit, not around it."
@@ -280,22 +280,22 @@ pub fn fix_hint(rule_id: &str) -> &'static str {
             "Connect one side of each coil to the reference conductor (0 V or neutral) and switch the other side; assign the supply and reference potentials to the coil nets."
         }
         "iec60204.pushbutton-colour" | "nfpa79.pushbutton-colour" => {
-            "Set `actuator_colour` on the pushbutton to a colour the standard allows for its function (`function`)."
+            "Give the push-button the properties “function” and “actuator colour” under Edit > Properties of the selection, with a colour the standard allows for that function."
         }
         "iec60204.indicator-colour" | "nfpa79.indicator-colour" => {
             "Set the lamp colour on the indicator to one that fits its function."
         }
         "iec60204.phase-sequence" => {
-            "State in Check > Electrical inputs whether a wrong phase sequence is a risk (`machine.phase_sequence_risk`), or draw a phase sequence relay and set `phase_sequence_monitor = true` on it."
+            "Choose yes or no for “Wrong phase sequence is a risk” in Check > Electrical inputs, or draw a phase sequence relay and add the property “phase sequence monitor” with the value true to it under Edit > Properties of the selection."
         }
         "iec60204.earth-fault-protection" => {
-            "Draw a residual-current device on the supply side, or set `machine.earth_fault_protection = false` when none is wanted. With drives, set the device's `rcd_type` to B."
+            "Draw a residual-current device on the supply side, or, when none is wanted, choose “no” for “Earth-fault protection wanted” in Check > Electrical inputs. With drives, add the property “rcd type” with the value B to the device under Edit > Properties of the selection."
         }
         "iec60204.control-insulation-fault" => {
-            "Choose the control circuit method (a, b, c or d) in Check > Electrical inputs (`machine.control_insulation_method`); for method b draw an insulation monitor and set `insulation_monitor = true` on it."
+            "Choose the control circuit method (a, b, c or d) under “Control circuit insulation fault method” in Check > Electrical inputs; for method b draw an insulation monitor and add the property “insulation monitor” with the value true to it under Edit > Properties of the selection."
         }
         "iec60204.installation-data" => {
-            "State the short-circuit current of the supply and the earthing system in Check > Electrical inputs (`supply.short_circuit_ka`, `plant.earthing`)."
+            "State the short-circuit current of the supply and the earthing system in Check > Electrical inputs (“Short-circuit current Ik (max)” and “Earthing system”)."
         }
         "iec60204.main-document" => "Add a contents page: Reports > Add generated page > Contents.",
         "iec60204.document-list" => {
@@ -305,25 +305,25 @@ pub fn fix_hint(rule_id: &str) -> &'static str {
             "Fill in the machine data in Check > Electrical inputs (rated voltage, phases, frequency, full-load current) and the supplier in Project settings > Project information."
         }
         "iec60204.conductor-ampacity" => {
-            "Select the wire (or its cable) and set the installation method (B1, B2 or C) in the Inspector, or set a default for the whole project in Project settings (`machine.installation_method`). Then increase the wire cross-section or lower the protective device rating (`rated_current_a`), as the finding says."
+            "Select the wire (or its cable) and set the installation method (B1, B2 or C) in the Inspector, or set a default for the whole project under “Wires with no installation method” in the Standards check. Then increase the wire cross-section or lower the rated current of the protective device, as the finding says."
         }
         "nfpa79.conductor-ampacity" | "ul508a.conductor-ampacity" => {
-            "Increase the wire cross-section, or reduce the protective device rating (`rated_current_a`), as the finding says."
+            "Increase the wire cross-section, or reduce the rated current of the protective device, as the finding says."
         }
         "nfpa79.motor-branch-size" | "ul508a.motor-branch-size" => {
-            "Change the branch protective device rating, or enter the motor's `flc_a` on the motor device or its part."
+            "Change the branch protective device rating, or add the motor's full-load current as the property “flc a” under Edit > Properties of the selection."
         }
         "ul508a.overload-setting" => {
             "Enter the overload relay setting and the motor nameplate current on the devices."
         }
         "nfpa79.sccr" | "ul508a.sccr-adequate" => {
-            "Raise the panel rating: use components with a higher `sccr_ka`, or add a current-limiting device (`current_limiting`, `let_through_ka`) upstream."
+            "Raise the panel rating: use components with a higher short-circuit rating, or add a current-limiting device upstream (properties “current limiting” and “let through ka”)."
         }
         "ul508a.sccr-components" => {
-            "Enter `sccr_ka` on each power component's device or part, from its data sheet or marking."
+            "Add the property “sccr ka” to each power component under Edit > Properties of the selection, from its data sheet or marking."
         }
         "ul508a.sccr-marking" => {
-            "State the panel's marked rating in Check > Electrical inputs (`panel.sccr_ka`) and the available fault current (`supply.short_circuit_ka`)."
+            "State the panel's marked rating under “Panel SCCR (marked)” in Check > Electrical inputs, and the available fault current under “Short-circuit current Ik (max)”."
         }
         _ => {
             "Open the page named in the finding, select the item and correct it in the Inspector, then run the check again."
@@ -379,7 +379,7 @@ pub fn build_with(
         .map(|set| Section {
             set: *set,
             requirements: report.of(*set).map(|r| requirement(project, r)).collect(),
-            overrides: provenance::overrides(project, *set),
+            overrides: super::thresholds::sentences(project, *set),
         })
         .collect();
     let mut basis: Vec<&'static BasisItem> = Vec::new();
@@ -551,10 +551,9 @@ pub fn to_html(doc: &ComplianceDocument, date: &str) -> String {
             esc(s.set.edition())
         ));
         if !s.overrides.is_empty() {
-            h.push_str(&format!(
-                "<p>Project values replace built-in ones: {}. These are the engineer's own entries.</p>",
-                esc(&s.overrides.join(", "))
-            ));
+            for sentence in &s.overrides {
+                h.push_str(&format!("<p><strong>{}</strong></p>", esc(sentence)));
+            }
         }
         for r in &s.requirements {
             let planning = r.rests_on_planning_values()
