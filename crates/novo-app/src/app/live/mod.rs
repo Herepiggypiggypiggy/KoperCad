@@ -1880,14 +1880,6 @@ impl NovoApp {
             page,
             &self.wb.live.defects.visible_breaks(),
         );
-        paint_breaks(
-            ctx,
-            canvas,
-            &to_screen,
-            project,
-            page,
-            &self.wb.live.defects.visible_breaks(),
-        );
         super::hoist_run::paint_badges(
             ctx,
             canvas,
