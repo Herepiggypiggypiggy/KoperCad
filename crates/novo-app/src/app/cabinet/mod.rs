@@ -2407,6 +2407,8 @@ impl NovoApp {
                             under.filter(|w| Some(*w) != self.cabinet.picked_wire);
                     }
                 }
+                // The pointer is on a mark of the EMC view (ring, badge, bond).
+                let mut on_emc_mark = false;
                 if self.cabinet.emc.on
                     && let Some(s) = structure
                 {
@@ -2432,6 +2434,7 @@ impl NovoApp {
                             &self.cabinet.view.viewport,
                             &shown,
                             dark,
+                            &mut on_emc_mark,
                         );
                         if let Some(h) = picked {
                             self.cabinet.emc.selected =
@@ -2741,6 +2744,7 @@ impl NovoApp {
                 }
                 if let Some(id) = out.hovered.and_then(novo_canvas::cabinet::box_of)
                     && !drawn.hovered
+                    && !on_emc_mark
                 {
                     let flags = match structure {
                         Some(st) if !on_surface => {
