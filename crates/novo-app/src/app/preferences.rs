@@ -33,6 +33,8 @@ impl NovoApp {
         let mut dock_labels = self.settings.dock_labels();
         let mut menu_names = self.settings.show_menu_names();
         let mut ui_scale = self.settings.ui_scale_factor().to_bits();
+        let mut text_floor = self.settings.text_floor_px() as u32;
+        let mut light_animation = self.settings.light_animation;
         let mut status_bar = !self.settings.hide_status_bar;
         let mut tools_left = self.settings.tools_left;
         let mut large_buttons = self.settings.large_buttons;
@@ -159,6 +161,20 @@ impl NovoApp {
                             (1.5_f32.to_bits(), "150%"),
                             (2.0_f32.to_bits(), "200%"),
                         ],
+                    );
+                    choice(
+                        ui,
+                        "Smallest text on the drawing",
+                        "On screen only, not in the PDF. Smaller tags and numbers are enlarged to this, or left out when there is no room.",
+                        &mut text_floor,
+                        &[(9, "Standard"), (11, "Larger"), (13, "Largest")],
+                    );
+                    choice(
+                        ui,
+                        "Animations",
+                        "Light draws fans, live flow and the 3D spin half as often, which is easier on a slow computer or on battery. Reduce motion stops them.",
+                        &mut light_animation,
+                        &[(false, "Smooth"), (true, "Light")],
                     );
                     section(ui, "Saving", false);
                     choice(
@@ -358,6 +374,8 @@ impl NovoApp {
         self.settings.tools_left = tools_left;
         self.settings.large_buttons = large_buttons;
         self.settings.ui_scale = (f32::from_bits(ui_scale) * 100.0).round() as u32;
+        self.settings.text_floor = if text_floor > 9 { text_floor } else { 0 };
+        self.settings.light_animation = light_animation;
         self.settings.xref_hide_spare = !show_spare;
         self.settings.part_numbers_off = !part_numbers;
         self.settings.hide_pin_numbers = !show_pins;

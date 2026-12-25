@@ -1982,7 +1982,7 @@ impl NovoApp {
                 }
             }
             if time.is_some() {
-                ctx.request_repaint_after(super::motion::FRAME);
+                ctx.request_repaint_after(super::motion::frame_spacing(ctx));
             }
         }
     }

@@ -245,6 +245,14 @@ CommandInfo { id: "view.terminals_drawer", label: "Terminals", group: "View", ke
 CommandInfo { id: "view.cables_drawer", label: "Cables", group: "View", keywords: ["drawer", "cores", "connections"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "view.devices_drawer", label: "Devices", group: "View", keywords: ["drawer", "parts", "locations"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "view.focus", label: "Focus mode", group: "View", keywords: ["distraction free"], verbs: [], arguments: [], needs: Nothing }
+CommandInfo { id: "view.theme_toggle", label: "Light or dark theme", group: "View", keywords: ["light mode", "dark mode", "colours", "sunlight"], verbs: [], arguments: [], needs: Nothing }
+CommandInfo { id: "view.reduce_motion", label: "Reduce motion on or off", group: "View", keywords: ["animation", "calm", "accessibility", "slow laptop"], verbs: [], arguments: [], needs: Nothing }
+CommandInfo { id: "view.density_next", label: "Compact, standard or touch controls", group: "View", keywords: ["density", "tablet", "small screen", "bigger buttons"], verbs: [], arguments: [], needs: Nothing }
+CommandInfo { id: "view.frame_time", label: "Show frame time", group: "View", keywords: ["performance", "slow", "lag", "speed", "frames per second"], verbs: [], arguments: [], needs: Nothing }
+CommandInfo { id: "view.high_contrast", label: "High contrast on or off", group: "View", keywords: ["accessibility", "contrast", "low vision", "readability"], verbs: [], arguments: [], needs: Nothing }
+CommandInfo { id: "view.interface_larger", label: "Larger interface", group: "View", keywords: ["bigger text", "zoom the interface", "text size", "accessibility"], verbs: [], arguments: [], needs: Nothing }
+CommandInfo { id: "view.interface_smaller", label: "Smaller interface", group: "View", keywords: ["smaller text", "interface size", "text size"], verbs: [], arguments: [], needs: Nothing }
+CommandInfo { id: "view.interface_reset", label: "Interface size 100 percent", group: "View", keywords: ["reset text size", "normal size", "interface size"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "view.pin_outline", label: "Pin outline", group: "View", keywords: ["outline", "pages", "sidebar", "unpin"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "view.full_screen", label: "Full screen", group: "View", keywords: [], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "cabinet.place-all", label: "Place all devices (Cabinet)", group: "View", keywords: ["place", "fill plate", "auto place", "layout", "din rail"], verbs: ["place all"], arguments: [], needs: Project }
@@ -694,6 +702,14 @@ Aliases { command: "view.terminals_drawer", verbs: [], words: ["klemmen", "klemm
 Aliases { command: "view.cables_drawer", verbs: [], words: ["kabels", "aders"] }
 Aliases { command: "view.devices_drawer", verbs: [], words: ["apparaten", "onderdelen"] }
 Aliases { command: "view.focus", verbs: [], words: ["focusmodus"] }
+Aliases { command: "view.theme_toggle", verbs: [], words: ["licht thema", "donker thema", "kleuren"] }
+Aliases { command: "view.reduce_motion", verbs: [], words: ["minder beweging", "animaties uit"] }
+Aliases { command: "view.density_next", verbs: [], words: ["dichtheid", "compacte knoppen", "aanraakscherm"] }
+Aliases { command: "view.frame_time", verbs: [], words: ["snelheid", "traag", "beelden per seconde"] }
+Aliases { command: "view.high_contrast", verbs: [], words: ["hoog contrast", "toegankelijkheid", "leesbaarheid"] }
+Aliases { command: "view.interface_larger", verbs: [], words: ["grotere tekst", "interface groter", "tekstgrootte"] }
+Aliases { command: "view.interface_smaller", verbs: [], words: ["kleinere tekst", "interface kleiner"] }
+Aliases { command: "view.interface_reset", verbs: [], words: ["interfacegrootte herstellen", "normale grootte"] }
 Aliases { command: "view.pin_outline", verbs: [], words: ["overzicht vastzetten", "paginaoverzicht"] }
 Aliases { command: "view.full_screen", verbs: [], words: ["volledig scherm"] }
 Aliases { command: "view.cabinet_table", verbs: [], words: ["kast als tabel", "tabel"] }

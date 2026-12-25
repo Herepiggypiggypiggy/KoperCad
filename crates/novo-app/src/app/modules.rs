@@ -52,6 +52,7 @@ mod field_anchors;
 mod filter_plant;
 mod flags;
 mod floor_plan;
+pub(crate) mod frame_budget;
 mod handover;
 mod heat;
 mod hoist_3d;
@@ -183,6 +184,8 @@ mod devices_drawer_tests;
 #[cfg(test)]
 mod first_view_tests;
 mod frame;
+#[cfg(test)]
+mod frame_budget_tests;
 #[cfg(test)]
 mod gate1_tests;
 #[cfg(test)]

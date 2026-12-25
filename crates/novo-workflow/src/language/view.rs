@@ -151,6 +151,46 @@ pub(super) const ENTRIES: &[Aliases] = &[
     nl("view.devices_drawer", &[], &["apparaten", "onderdelen"]),
     nl("view.focus", &[], &["focusmodus"]),
     nl(
+        "view.theme_toggle",
+        &[],
+        &["licht thema", "donker thema", "kleuren"],
+    ),
+    nl(
+        "view.reduce_motion",
+        &[],
+        &["minder beweging", "animaties uit"],
+    ),
+    nl(
+        "view.density_next",
+        &[],
+        &["dichtheid", "compacte knoppen", "aanraakscherm"],
+    ),
+    nl(
+        "view.frame_time",
+        &[],
+        &["snelheid", "traag", "beelden per seconde"],
+    ),
+    nl(
+        "view.high_contrast",
+        &[],
+        &["hoog contrast", "toegankelijkheid", "leesbaarheid"],
+    ),
+    nl(
+        "view.interface_larger",
+        &[],
+        &["grotere tekst", "interface groter", "tekstgrootte"],
+    ),
+    nl(
+        "view.interface_smaller",
+        &[],
+        &["kleinere tekst", "interface kleiner"],
+    ),
+    nl(
+        "view.interface_reset",
+        &[],
+        &["interfacegrootte herstellen", "normale grootte"],
+    ),
+    nl(
         "view.pin_outline",
         &[],
         &["overzicht vastzetten", "paginaoverzicht"],
