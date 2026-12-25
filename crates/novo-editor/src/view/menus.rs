@@ -442,7 +442,9 @@ impl SchematicView {
                                 ("Make or break contact", "edit.flip_contact", 1),
                                 ("Contact in parallel…", "edit.parallel", 1),
 ("Across the coil…", "edit.across_coil", 1),
-                                ("Circuit to the left", "edit.circuit_left", 1),
+                                ("One place up", "edit.step_back", 1),
+("One place down", "edit.step_on", 1),
+("Circuit to the left", "edit.circuit_left", 1),
                                 ("Circuit to the right", "edit.circuit_right", 1),
                             ] {
                                 if menu.symbols >= least && menu_row(ui, &self.shortcuts, label, id)

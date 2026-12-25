@@ -82,6 +82,7 @@ mod kitting;
 mod languages;
 mod layout_presets;
 mod learn;
+mod line_step;
 mod link;
 mod link_wire;
 mod live;

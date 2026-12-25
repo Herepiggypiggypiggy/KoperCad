@@ -289,6 +289,30 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
     ),
     verb(
         cmd(
+            "edit.step_back",
+            "One place up in its line",
+            "Edit",
+            &[
+                "swap with the one above",
+                "contact up",
+                "order in the circuit",
+            ],
+            Needs::Selection,
+        ),
+        &["one place up"],
+    ),
+    verb(
+        cmd(
+            "edit.step_on",
+            "One place down in its line",
+            "Edit",
+            &["swap with the one below", "contact down", "series order"],
+            Needs::Selection,
+        ),
+        &["one place down"],
+    ),
+    verb(
+        cmd(
             "edit.parallel",
             "Contact in parallel...",
             "Edit",
