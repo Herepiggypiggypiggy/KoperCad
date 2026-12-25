@@ -141,6 +141,10 @@ struct Words {
 
 /// Seconds after a step change in which "Do it for me" / Skip ignore a click (it was aimed at Next).
 const SKIP_GRACE_S: f64 = 0.8;
+/// How long a Next is ignored after the card moved on by itself from behind a window or menu:
+/// a person who watched the tick and reached for Next needs about this long to see that the step
+/// changed (B5-12).
+const NEXT_GRACE_S: f64 = 1.5;
 
 impl NovoApp {
     /// Whether a ring or note of the open step is on a control whose id starts with `prefix`.
@@ -264,8 +268,19 @@ impl NovoApp {
         {
             action = None;
         }
+        // The same for Next, after the card moved on by itself: the press was meant for the step
+        // that went away, and Next on the new step would skip it unseen (B5-12).
+        if matches!(action, Some(CardAction::Move(Move::Next)))
+            && self
+                .learn
+                .auto_advanced_at
+                .is_some_and(|at| at.elapsed().as_secs_f64() < NEXT_GRACE_S)
+        {
+            action = None;
+        }
         self.learn.card_pos = Some(card_rect.center());
         self.learn.card_rect = card_rect;
+        crate::card_press::note(ctx, card_rect);
         // The inspector and the other right-hand panels keep above the card
         // while it sits in its corner.
         // Docked, the card is a pane of the right strip and reserves nothing.

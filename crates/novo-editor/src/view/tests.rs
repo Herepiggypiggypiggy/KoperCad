@@ -611,10 +611,13 @@ fn new_page_then_page_up_and_down() {
     h.hover(100.0, 100.0);
     h.key(Key::PageUp);
     assert_eq!(h.view.take_page_request(), Some(first));
+    // The shell reports the key as its command, so a lesson step hears it.
+    assert_eq!(h.view.take_page_key(), Some("nav.previous_page"));
     h.page = first;
     h.frame(Vec::new());
     h.key(Key::PageUp);
     assert_eq!(h.view.take_page_request(), None);
+    assert_eq!(h.view.take_page_key(), None);
 }
 
 #[test]

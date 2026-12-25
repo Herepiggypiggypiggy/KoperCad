@@ -1616,13 +1616,17 @@ fn modal_impl<R: Default>(
     // Outside the window as it was before this frame too: the double click
     // that restores a maximised window ends outside the small window it
     // restores to, and that is not a click on the ground behind it.
+    // Asked before the input is locked: the card's place is in the context too.
+    let on_card = ctx
+        .pointer_interact_pos()
+        .is_some_and(|p| crate::card_press::on_card(ctx, p));
     let clicked_outside = last.zip(rect).is_some_and(|(before, rect)| {
         top_modal
             && !any_popup
             && ctx.input(|i| {
                 i.pointer.primary_clicked()
                     && i.pointer.interact_pos().is_some_and(|p| {
-                        !rect.expand(8.0).contains(p) && !before.expand(8.0).contains(p)
+                        !rect.expand(8.0).contains(p) && !before.expand(8.0).contains(p) && !on_card
                     })
             })
     });

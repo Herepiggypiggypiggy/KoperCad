@@ -17,6 +17,7 @@ mod actions;
 mod app;
 mod backend;
 mod canvas;
+mod card_press;
 mod command_field;
 mod control;
 pub mod diag;

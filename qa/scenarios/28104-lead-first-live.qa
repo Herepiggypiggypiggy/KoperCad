@@ -17,7 +17,7 @@ wait 20
 shot 02-live-on
 check_layout
 key shift+l
-wait 20
+wait 180
 shot 03-at-rest
 check_layout
 click_text "Next"
@@ -32,6 +32,7 @@ click_sheet 40 136
 wait 20
 shot 06-let-go
 check_layout
+wait 180
 click_text "Next"
 wait 20
 shot 07-press-stop

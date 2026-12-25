@@ -59,7 +59,10 @@ wait 12
 note step 6 try-jog
 expect "Try it"
 shot 06-try-jog-card
-wait 12
+hold_text "Hold to press" Button #1
+wait 20
+release
+wait 30
 shot 06-try-jog-after
 check_layout
 try click_text "Next"

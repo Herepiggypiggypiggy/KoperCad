@@ -67,6 +67,7 @@ pub(crate) const SIGNALS: &[&str] = &[
     "commissioning_failed",
     "device_rename_started",
     "dol_starter_placed",
+    "live_button_let_go",
     "live_reset",
     "live_why_asked",
     "macro_parameters_saved",
@@ -268,6 +269,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "heat.whatif.go",
     "help.button",
     "inspector.description",
+    "inspector.part",
     "inspector.rated_current",
     "issue.pill",
     "issues.list",
@@ -593,6 +595,9 @@ pub(crate) struct LearnState {
     pub(in crate::app) card_step_at: std::time::Instant,
     /// The box the cursor was in before the pointer was last pressed.
     pub(in crate::app) typing_in: Option<egui::Id>,
+    /// When the card last moved on by itself (behind a window or menu): a Next pressed just
+    /// then was aimed at the step that went away and is ignored (B5-12).
+    pub(in crate::app) auto_advanced_at: Option<Instant>,
     /// A box to give the cursor back to in the next frame.
     pub(in crate::app) refocus: Option<egui::Id>,
     /// The pointer pulses harder until this moment (Show me how).
@@ -700,6 +705,7 @@ impl LearnState {
             card_step_at: std::time::Instant::now(),
             typing_in: None,
             refocus: None,
+            auto_advanced_at: None,
             flash_until: None,
             demo: None,
             demo_caption: None,
@@ -1603,6 +1609,7 @@ impl NovoApp {
                     });
                 if auto && due && run.advance() {
                     self.learn.ticked_at = None;
+                    self.learn.auto_advanced_at = Some(Instant::now());
                     changed = true;
                 } else if covered && auto {
                     ctx.request_repaint_after(COVERED_ADVANCE / 4);

@@ -42,12 +42,17 @@ impl SchematicView {
         if self.editor.proposals().is_empty() && !self.yield_escape && pressed(Key::Enter) {
             self.editor.key(document, EditorKey::Finish, &selection);
         }
-        for (key, step) in [(Key::PageUp, -1), (Key::PageDown, 1)] {
+        let page_keys = [
+            (Key::PageUp, -1, "nav.previous_page"),
+            (Key::PageDown, 1, "nav.next_page"),
+        ];
+        for (key, step, command) in page_keys {
             if pressed(key)
                 && let Some(p) = crate::pages::neighbour(document.project(), page, step)
             {
                 self.editor.leave_tool();
                 self.goto = Some(p);
+                self.page_key = Some(command);
             }
         }
         if !self.yield_escape && pressed(Key::Escape) {
