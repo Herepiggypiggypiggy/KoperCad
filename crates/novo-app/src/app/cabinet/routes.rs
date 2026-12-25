@@ -1386,7 +1386,8 @@ pub(in crate::app) fn draw(
         let font = egui::FontId::proportional(tokens::FONT_SMALL);
         let galley = painter.layout_no_wrap(label, font, c);
         let plate = label_place(area, galley.size() + egui::vec2(6.0, 0.0), &lines, &taken);
-        painter.rect_filled(plate, 3.0, egui::Color32::from_black_alpha(215));
+        let dark = crate::theme::ui_palette().sunken.gamma_multiply(0.85);
+        painter.rect_filled(plate, 3.0, dark);
         painter.galley(plate.center() - galley.size() / 2.0, galley, c);
         taken.push(plate);
     }

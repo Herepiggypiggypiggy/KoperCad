@@ -39,7 +39,7 @@ fn every_project_a_lesson_ships_reads_clean() {
 const ON_SCREEN: &[(&str, [usize; 2])] = &[
     ("motor-starter", [2, 0]),
     ("motor-starter-live", [0, 0]),
-    ("estop-machine", [1, 0]),
+    ("estop-machine", [0, 0]),
     ("roller-door", [6, 0]),
 ];
 
