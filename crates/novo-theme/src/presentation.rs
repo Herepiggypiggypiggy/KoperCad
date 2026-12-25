@@ -1081,6 +1081,7 @@ pub const TABLE: &[Presentation] = &[
         "Cable schedule",
     ),
     row("report.plugs", p(icons::PLUGS), "Plug connection list"),
+    row("report.plc_hardware", d(&drawn::PLC), "PLC hardware"),
     row(
         "report.singleline",
         d(&drawn::SCHEMATIC),
