@@ -75,6 +75,41 @@ impl View3d {
             .interact_pointer_pos()
             .is_some_and(|p| self.cube_at(cube_rect, p).is_some());
 
+        // A lifting finger takes the pointer away in the same frame as its
+        // release: a drop or a box ends where it let go.
+        let hover_pos = hover_pos.or_else(|| {
+            response
+                .drag_stopped()
+                .then(|| response.interact_pointer_pos())
+                .flatten()
+        });
+
+        // Two fingers on the view pan and pinch about their centre.
+        let fingers = ctx.input(|i| i.multi_touch());
+        let pinch = fingers.filter(|t| {
+            rect.contains(t.start_pos) && ctx.layer_id_at(t.start_pos) == Some(response.layer_id)
+        });
+        let (touch_pan, zoom, hover_pos) = two_fingers(
+            pinch.as_ref(),
+            fingers.is_some(),
+            (touch_pan, zoom, hover_pos),
+        );
+
+        // A second finger on the view ends what the first had begun, until
+        // every finger has lifted.
+        let any = ctx.input(|i| i.any_touches());
+        self.two_fingers |= pinch.is_some();
+        let gesture = self.two_fingers;
+        self.two_fingers &= any;
+        if gesture {
+            self.marquee_from = None;
+            self.item_grab = None;
+            self.cube_drag = false;
+            self.finger_orbit = false;
+            self.orbited = false;
+            self.inertia.stop();
+        }
+
         let c = Input {
             ctx: &ctx,
             response: &response,
@@ -93,15 +128,20 @@ impl View3d {
             pointer_on_cube,
             touch_pan,
             zoom,
+            pinching: pinch.is_some(),
         };
-        self.start_drag(&c);
-        self.orbit_and_pan(&c);
+        if !gesture {
+            self.start_drag(&c);
+            self.orbit_and_pan(&c);
+        }
         self.trackpad_pan(&c);
         let scroll = self.wheel(&c, scroll);
         self.zoom_at_pointer(&c, scroll);
-        self.marquee_and_grab(ui, &c, &mut out);
-        self.hover(&c, &mut out);
-        self.clicks(&c, &mut out);
+        if !gesture {
+            self.marquee_and_grab(ui, &c, &mut out);
+            self.hover(&c, &mut out);
+            self.clicks(&c, &mut out);
+        }
         self.keys(&c);
         self.finish(ui, &c, library, (before, bounds, scroll), &mut out);
         out
@@ -149,12 +189,23 @@ impl View3d {
         let Input {
             ctx,
             response,
+            scene,
+            rect,
+            space,
+            alt,
             cube_rect,
             ..
         } = *c;
         if response.drag_started_by(PointerButton::Primary) {
             let origin = ctx.input(|i| i.pointer.press_origin());
             self.cube_drag = origin.is_some_and(|p| self.cube_at(cube_rect, p).is_some());
+            // A finger has no right button: its drag turns the view. Only an
+            // item it can move (the move tool) is dragged instead.
+            self.finger_orbit = ctx.input(|i| i.any_touches())
+                && !self.cube_drag
+                && !space
+                && !alt
+                && origin.is_some_and(|p| self.movable_at(rect, scene, p).is_none());
         }
         if response.drag_started_by(PointerButton::Secondary) {
             self.orbit_travel = 0.0;
@@ -178,6 +229,7 @@ impl View3d {
             let secondary = response.dragged_by(PointerButton::Secondary);
             let orbit = secondary
                 || self.cube_drag
+                || self.finger_orbit
                 || (response.dragged_by(PointerButton::Primary) && alt && !space);
             let pan = response.dragged_by(PointerButton::Middle)
                 || (response.dragged_by(PointerButton::Primary) && space && !self.cube_drag);
@@ -206,7 +258,21 @@ impl View3d {
             }
             self.orbited = false;
             self.cube_drag = false;
+            self.finger_orbit = false;
         }
+    }
+
+    /// The item under `p` that a left drag would move.
+    fn movable_at(&self, rect: Rect, scene: &Scene, p: Pos2) -> Option<Hit> {
+        self.drag_items
+            .then(|| self.pick_at(rect, scene, p))
+            .flatten()
+            .filter(|h| {
+                matches!(
+                    h.id.kind,
+                    ItemKind::Device | ItemKind::Rail | ItemKind::Duct
+                )
+            })
     }
 
     /// Two fingers on a trackpad pan.
@@ -216,11 +282,12 @@ impl View3d {
             scene,
             rect,
             touch_pan,
+            pinching,
             ..
         } = *c;
         // Two fingers on a trackpad pan (a pinch zooms, below); a mouse wheel
         // zooms.
-        if response.hovered() && touch_pan != Vec2::ZERO {
+        if (response.hovered() || pinching) && touch_pan != Vec2::ZERO {
             self.transition = None;
             self.inertia.stop();
             self.camera.pan(touch_pan.x, touch_pan.y, rect.height());
@@ -259,10 +326,11 @@ impl View3d {
             aspect,
             hover_pos,
             zoom,
+            pinching,
             ..
         } = *c;
         // Zoom towards the pointer.
-        if response.hovered() && (scroll != 0.0 || zoom != 1.0) {
+        if (response.hovered() || pinching) && (scroll != 0.0 || zoom != 1.0) {
             let factor = feel::zoom_factor(scroll / POINTS_PER_NOTCH) / zoom;
             let pointer = hover_pos.unwrap_or(rect.center());
             let anchor = self.pick_at(rect, scene, pointer).map(|h| h.point);
@@ -299,19 +367,19 @@ impl View3d {
             ..
         } = *c;
         // Marquee: a plain left drag.
-        let plain_left =
-            response.dragged_by(PointerButton::Primary) && !alt && !space && !self.cube_drag;
-        if response.drag_started_by(PointerButton::Primary) && !alt && !space && !self.cube_drag {
+        let plain_left = response.dragged_by(PointerButton::Primary)
+            && !alt
+            && !space
+            && !self.cube_drag
+            && !self.finger_orbit;
+        if response.drag_started_by(PointerButton::Primary)
+            && !alt
+            && !space
+            && !self.cube_drag
+            && !self.finger_orbit
+        {
             let press = ctx.input(|i| i.pointer.press_origin());
-            let grabbed = press
-                .filter(|_| self.drag_items)
-                .and_then(|p| self.pick_at(rect, scene, p).map(|h| (p, h)))
-                .filter(|(_, h)| {
-                    matches!(
-                        h.id.kind,
-                        ItemKind::Device | ItemKind::Rail | ItemKind::Duct
-                    )
-                });
+            let grabbed = press.and_then(|p| self.movable_at(rect, scene, p).map(|h| (p, h)));
             match grabbed {
                 Some((p, hit)) => {
                     let ray = self.camera.ray(Self::ndc(rect, p), aspect);
@@ -617,4 +685,5 @@ struct Input<'a> {
     pointer_on_cube: bool,
     touch_pan: Vec2,
     zoom: f32,
+    pinching: bool,
 }
