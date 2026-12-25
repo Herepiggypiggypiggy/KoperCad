@@ -440,6 +440,7 @@ impl NovoApp {
         self.arrange_window(&ctx);
         self.select_like_window(&ctx);
         self.another_contact_window(&ctx);
+        self.parallel_contact_window(&ctx);
         self.swap_symbol_window(&ctx);
         self.drawing_check_window(&ctx);
         self.insert_pages_window(&ctx);

@@ -555,6 +555,7 @@ pub const TABLE: &[Presentation] = &[
     row("draw.picture", p(icons::IMAGE), "Insert picture"),
     row("edit.circuit_left", p(icons::ARROW_LEFT), "Circuit left"),
     row("edit.circuit_right", p(icons::ARROW_RIGHT), "Circuit right"),
+    row("edit.parallel", p(icons::GIT_BRANCH), "Parallel contact"),
     row(
         "edit.contact",
         p(icons::ARROWS_LEFT_RIGHT),

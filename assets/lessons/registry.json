@@ -68,6 +68,7 @@
     "edit.mirror",
     "edit.move_to_page",
     "edit.numbering_centre",
+    "edit.parallel",
     "edit.parts_centre",
     "edit.paste",
     "edit.paste_in_place",
