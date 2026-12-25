@@ -34,7 +34,7 @@ pub use notes::{
     locate as locate_note, notes_table, pdf_markers as notes_pdf_markers,
 };
 pub use report::{REPORT_ID, change_report};
-pub use restore::{RestoreError, RestoreScope, Restored, preview, restore};
+pub use restore::{RestoreError, RestoreScope, Restored, preview, restore, take_back};
 pub use sheets::{SheetChange, SheetChangeKind, changed_sheet_fingerprints, changed_sheets};
 
 /// How revisions are indexed, a project rule ("Revisions are indexed
