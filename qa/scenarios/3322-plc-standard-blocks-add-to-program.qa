@@ -24,6 +24,7 @@ wait 10
 click_text "Standard blocks"
 wait 10
 scroll 1100 500 -900
+scroll 1700 500 -900
 wait 10
 expect "PID with anti-windup"
 click_text "Add PID"
