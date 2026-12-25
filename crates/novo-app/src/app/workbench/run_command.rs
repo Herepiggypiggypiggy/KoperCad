@@ -252,6 +252,7 @@ impl NovoApp {
             "edit.duplicate" => self.duplicate_selection(),
             "edit.snap_to_grid" => self.snap_to_grid_command(),
             "draw.table" => self.open_table(),
+            "draw.repeat" => self.open_repeat(),
             "wire.cut" => self.cut_wires(),
             "wire.join" => self.join_links(),
             "edit.copies" => self.open_copies(),

@@ -127,6 +127,7 @@ mod protection;
 mod pump_pit;
 mod rail;
 mod recorder;
+mod repeat_text;
 mod reports;
 mod review_notes;
 mod revisions;

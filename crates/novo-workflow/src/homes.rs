@@ -206,7 +206,10 @@ pub const PANEL_BUTTONS: &[(&str, &[&str])] = &[
             "page.move_down",
         ],
     ),
-    ("Text right-click menu", &["draw.text_settings"]),
+    (
+        "Text right-click menu",
+        &["draw.text_settings", "draw.repeat"],
+    ),
     (
         "Symbol right-click menu",
         &[

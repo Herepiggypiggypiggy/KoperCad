@@ -277,6 +277,15 @@ impl SchematicView {
                     {
                         chosen = Some(MenuChoice::Command("draw.text_settings"));
                     }
+                    if menu.texts > 0
+                        && kit_row(
+                            ui,
+                            "Repeat on other pages…",
+                            Some("The same words, frame or picture at the same place"),
+                        )
+                    {
+                        chosen = Some(MenuChoice::Command("draw.repeat"));
+                    }
                     // On a device or a pin the few actions that are asked for come
                     // first; the rest sit under More. Anything else (wires, feeds,
                     // terminals alone) lists its rows directly.

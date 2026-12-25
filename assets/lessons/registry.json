@@ -44,6 +44,7 @@
     "device.create",
     "draw.floor_plan",
     "draw.picture",
+    "draw.repeat",
     "draw.shape",
     "draw.table",
     "draw.text",

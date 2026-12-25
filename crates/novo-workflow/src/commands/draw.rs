@@ -210,6 +210,21 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
     ),
     verb(
         cmd(
+            "draw.repeat",
+            "Repeat on other pages...",
+            "Draw",
+            &[
+                "every page",
+                "all pages",
+                "general note",
+                "same text on pages",
+            ],
+            Needs::Page,
+        ),
+        &["repeat on pages"],
+    ),
+    verb(
+        cmd(
             "wire.cut",
             "Cut wire into two links",
             "Draw",
