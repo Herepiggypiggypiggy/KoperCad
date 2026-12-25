@@ -32,7 +32,7 @@ shot schneider-search
 key Enter
 wait 8
 # A size nobody has checked against the drawing says so.
-expect "mm wide (not confirmed)"
+expect "30 mm wide (estimated)"
 shot schneider-picked
 check_layout
 click_text "Add card"
