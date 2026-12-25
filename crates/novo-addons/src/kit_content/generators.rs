@@ -2079,6 +2079,42 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         ],
     },
     GeneratorSpec {
+        id: "generate.packaging_cell",
+        makes: "A packaging cell plan: the row rate and the machine that limits it, efficiency with and without buffer belts, and the buffer each belt needs (no new project)",
+        opens_project: false,
+        into_site: false,
+        params: &[
+            ParamSpec {
+                name: "machines",
+                kind: ParamKind::Rows {
+                    columns: &[
+                        ("name", ColumnKind::Text),
+                        ("rate_per_min", ColumnKind::Number),
+                        ("availability_pct", ColumnKind::Number),
+                        ("mttr_min", ColumnKind::Number),
+                    ],
+                    max_rows: 12,
+                },
+            },
+            ParamSpec {
+                name: "target_per_min",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 2000.0,
+                    default: 100.0,
+                },
+            },
+            ParamSpec {
+                name: "pitch_mm",
+                kind: ParamKind::Number {
+                    min: 20.0,
+                    max: 3000.0,
+                    default: 100.0,
+                },
+            },
+        ],
+    },
+    GeneratorSpec {
         id: "generate.conveyor_line",
         makes: "A new conveyor line project drawn from a belt table: every belt sized (force, power, motor), feeders, end-of-belt sensors, emergency stop, a start sequence from the discharge end, pages and a sized cabinet",
         opens_project: true,

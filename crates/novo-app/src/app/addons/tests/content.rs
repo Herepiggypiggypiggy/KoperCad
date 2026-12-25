@@ -1176,3 +1176,36 @@ fn the_conveyor_safety_lesson_starts_from_the_three_belt_example() {
         "the three-belt line (line relay K10) is open"
     );
 }
+
+#[test]
+fn the_packaging_cell_plan_comes_from_the_machine_table() {
+    let (mut d, _dir) = drive_with_conveyor_kit();
+    let found = rows(&mut d, "packaging cell plan");
+    assert!(
+        found
+            .iter()
+            .any(|r| r.label.contains("Packaging cell plan")),
+        "Ctrl K row: {:?}",
+        found.iter().map(|r| r.label.clone()).collect::<Vec<_>>()
+    );
+    let mut ask = std::collections::BTreeMap::new();
+    ask.insert(
+        "machines".to_owned(),
+        json!([
+            {"name": "Filler", "rate_per_min": 120, "availability_pct": 95, "mttr_min": 3},
+            {"name": "Labeller", "rate_per_min": 130, "availability_pct": 96, "mttr_min": 4},
+        ]),
+    );
+    d.app
+        .run_generator("generate.packaging_cell", &ask, "Packaging cell plan");
+    d.frame();
+    let report = d
+        .app
+        .wb
+        .addons
+        .sizing_report
+        .clone()
+        .expect("the plan is up");
+    assert!(report.contains("limited by Filler"), "{report}");
+    assert_eq!(d.app.wb.addons.sizing_title, Some("Packaging cell plan"));
+}

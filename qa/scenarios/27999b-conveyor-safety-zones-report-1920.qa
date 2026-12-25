@@ -1,0 +1,27 @@
+@title (1920x1080) Conveyor kit safety zones: Ctrl+K opens the belt table and the report names zones and run-on
+@area Add-ons
+@sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# Conveyor kit planning window (handoff/conveyor-kit): the kit's wizard feeds a report generator that opens no project.
+# Fails on main, which has no such wizard.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/conveyor-kit-0.1.0.kcaddon
+key ctrl+k
+wait 6
+text Conveyor safety zones
+wait 8
+expect "Conveyor safety zones"
+shot ctrl-k-row
+key Enter
+wait 10
+expect "Accessible"
+shot form
+check_layout
+click_text "Add row"
+wait 4
+click_text "Write the zone plan"
+wait 15
+expect "Run-on after a stop"
+shot report
+check_layout
