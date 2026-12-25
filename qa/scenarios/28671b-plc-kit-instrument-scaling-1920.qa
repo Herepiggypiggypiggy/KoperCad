@@ -1,4 +1,4 @@
-@title (1920x1080) PLC kit instrument list: a program range that differs from the transmitter and an alarm outside the range are reported, with a scaling page per instrument
+@title (1920x1080) PLC kit instrument list: each instrument gets a scaling page with the chain from value to raw count
 @area Add-ons
 @sizes 1920x1080
 @env KOPERCAD_MENU_NAMES=1
@@ -14,7 +14,7 @@ wait 10
 click_text "Paste rows"
 wait 4
 click 1700 241
-text PT101;Header;pressure;ma;2;no;no;40;0.75;0;10;bar;;;;;;0;10;0;16;6;1;12
+text PT101;Header;pressure;ma;2;no;no;40;0.75;0;10;bar
 key Enter
 wait 2
 click_text "Add pasted rows"

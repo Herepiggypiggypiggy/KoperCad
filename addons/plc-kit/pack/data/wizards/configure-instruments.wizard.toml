@@ -15,7 +15,7 @@ param = "instruments"
 min_rows = 1
 max_rows = 32
 section = "Instruments"
-help = "One row per instrument. Paste from a spreadsheet: tag, service, measured, signal (ma, v, pt100, pt1000, tc_j, tc_k, tc_n or tc_t), wires, isolator, HART, length in m, mm2, low, high, unit, maker, model, data sheet link, accuracy % of span, lowest voltage, sensor low and high, program low and high, normal value, alarm low and high. Leave a figure empty for the planning value."
+help = "One row per instrument. Paste from a spreadsheet: tag, service, measured, signal (ma, v, pt100, pt1000, tc_j, tc_k, tc_n or tc_t), wires, isolator, HART, length in m, mm2, low, high, unit."
 columns = [
   { id = "tag", label = "Tag", kind = "text" },
   { id = "service", label = "Service", kind = "text" },
@@ -29,11 +29,37 @@ columns = [
   { id = "low", label = "Low", kind = "number", min = -100000, max = 100000, default = 0 },
   { id = "high", label = "High", kind = "number", min = -100000, max = 100000, default = 100 },
   { id = "unit", label = "Unit", kind = "text" },
+]
+
+[[field]]
+id = "parts"
+label = "Parts and data sheets"
+kind = "table"
+param = "parts"
+min_rows = 0
+max_rows = 32
+section = "Parts"
+help = "Optional, matched by tag: maker, model, data sheet link (https), accuracy % of span and lowest voltage from the data sheet. Leave a figure at 0 for the planning value."
+columns = [
+  { id = "tag", label = "Tag", kind = "text" },
   { id = "maker", label = "Maker", kind = "text" },
   { id = "model", label = "Model", kind = "text" },
   { id = "source", label = "Data sheet", kind = "text" },
   { id = "accuracy_pct", label = "Acc. %", kind = "number", min = 0, max = 20, default = 0 },
   { id = "tx_min_v", label = "Min V", kind = "number", min = 0, max = 30, default = 0 },
+]
+
+[[field]]
+id = "scaling"
+label = "Scaling and alarms"
+kind = "table"
+param = "scaling"
+min_rows = 0
+max_rows = 32
+section = "Scaling"
+help = "Optional, matched by tag: sensor limits, the range the program scales with, the normal value and alarms. Leave a cell empty when it is not known."
+columns = [
+  { id = "tag", label = "Tag", kind = "text" },
   { id = "sensor_low", label = "Sensor low", kind = "text" },
   { id = "sensor_high", label = "Sensor high", kind = "text" },
   { id = "plc_low", label = "Program low", kind = "text" },
