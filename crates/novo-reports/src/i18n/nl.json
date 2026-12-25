@@ -4,6 +4,8 @@
   "decimal": ",",
   "entries": {
     "Weight and lifting": "Gewicht en hijsen",
+    "Cable entry schedule": "Kabelinvoerlijst",
+    "{tag}  Cable entry schedule": "{tag}  Kabelinvoerlijst",
     "{tag}  Weight and lifting": "{tag}  Gewicht en hijsen",
     "Weight kg": "Gewicht kg",
     "Enclosure shell and door (steel sheet)": "Kast en deur (plaatstaal)",

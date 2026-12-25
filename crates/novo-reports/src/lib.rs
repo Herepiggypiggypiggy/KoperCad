@@ -87,6 +87,7 @@ pub mod designer;
 mod devices;
 mod diagrams;
 mod distribution;
+pub mod entry_schedule;
 mod export;
 mod front;
 pub mod handover;
@@ -205,6 +206,7 @@ pub fn standard_reports() -> Vec<Box<dyn Report>> {
         Box::new(FrontMatter),
         Box::new(query::SavedQueries),
         Box::new(weight::WeightSheet),
+        Box::new(entry_schedule::EntrySchedule),
     ]
 }
 

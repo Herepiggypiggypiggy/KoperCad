@@ -1,0 +1,201 @@
+//! Cable entry schedule: which cable goes through which gland of each cabinet, for whoever
+//! pulls the cables in.
+//!
+//! One section per cabinet that has entries or cables leaving it. The entries and the
+//! assignment are the ones the Cabinet's Entries tab shows: what the designer wrote first, a
+//! proposal (marked so) for the rest. An entry no cable uses is listed as spare, and a cable
+//! that fits no entry is listed with what is wrong.
+
+use novo_core::{Project, Structure};
+use novo_layout::entries::{self, CableNeed, Entry, Size, Source};
+use novo_layout::entry_project as ep;
+
+use crate::order::tag_cmp;
+use crate::report::{Dependencies, Report};
+use crate::table::{Cell, Column, ReportOutput, Section};
+
+/// The cable entry schedule (`entries`).
+pub struct EntrySchedule;
+
+impl EntrySchedule {
+    pub const ID: &'static str = "entries";
+}
+
+impl Report for EntrySchedule {
+    fn id(&self) -> &str {
+        Self::ID
+    }
+
+    fn title(&self) -> String {
+        "Cable entry schedule".into()
+    }
+
+    fn proposed_by_default(&self) -> bool {
+        false
+    }
+
+    fn dependencies(&self) -> Dependencies {
+        use novo_core::EntityKind::*;
+        Dependencies::on(&[Device, Part, Structure, Wire, Terminal, Cable, Potential])
+    }
+
+    fn generate(&self, project: &Project) -> ReportOutput {
+        let mut cabinets: Vec<&Structure> = project.structures().filter(|s| s.enclosure).collect();
+        cabinets.sort_by(|a, b| tag_cmp(&a.tag, &b.tag).then(a.id.cmp(&b.id)));
+        let sections = cabinets
+            .into_iter()
+            .filter_map(|cabinet| section(project, cabinet))
+            .collect();
+        ReportOutput {
+            report: Self::ID.into(),
+            title: self.title(),
+            revision: project.revision(),
+            sections,
+        }
+    }
+}
+
+fn section(project: &Project, cabinet: &Structure) -> Option<Section> {
+    let (list, _) = ep::read(project, cabinet.id);
+    let needs: Vec<CableNeed> = ep::leaving(project, cabinet.id)
+        .into_iter()
+        .filter_map(|(id, (x, y))| {
+            novo_routing::entry::cable_need(project, id, novo_routing::Point::new(x, y))
+        })
+        .collect();
+    if list.is_empty() && needs.is_empty() {
+        return None;
+    }
+    let assignment = entries::assign(&list, &needs);
+    let tag = cabinet.tag.to_string();
+    let mut s = Section::new(
+        &tag,
+        &format!("{tag}  Cable entry schedule"),
+        vec![
+            Column::new("entry", "Entry", 6.0),
+            Column::new("wall", "Wall", 7.0),
+            Column::new("x_mm", "X mm", 6.0).right(),
+            Column::new("y_mm", "Y mm", 6.0).right(),
+            Column::new("size", "Gland or hole", 12.0),
+            Column::new("cable", "Cable", 10.0),
+            Column::new("od_mm", "Cable mm", 8.0).right(),
+            Column::new("note", "Note", 45.0),
+        ],
+    );
+    let need_of = |cable: &str| needs.iter().find(|n| n.tag == cable);
+    let note_of = |cable: &str| {
+        assignment
+            .problems
+            .iter()
+            .filter(|p| p.cable == cable)
+            .map(|p| p.text.clone())
+            .collect::<Vec<_>>()
+    };
+    let diameter = |n: Option<&CableNeed>| {
+        n.and_then(|n| n.od_mm)
+            .map_or(Cell::Empty, |v| Cell::Number((v * 10.0).round() / 10.0))
+    };
+    for e in &list {
+        let size = size_text(e);
+        let mut push = |cable: &str, od: Cell, notes: Vec<String>| {
+            s.push(
+                vec![
+                    Cell::Text(e.name.clone()),
+                    Cell::Text(e.side.key().into()),
+                    Cell::Number(e.x.round()),
+                    Cell::Number(e.y.round()),
+                    Cell::Text(size.clone()),
+                    Cell::text(cable),
+                    od,
+                    Cell::text(notes.join("; ")),
+                ],
+                vec![],
+            );
+        };
+        let mut used = false;
+        for a in assignment.assigned.iter().filter(|a| a.entry == e.name) {
+            used = true;
+            let n = need_of(&a.cable);
+            let mut notes = Vec::new();
+            if a.source == Source::Proposed {
+                notes.push("proposed".to_owned());
+            }
+            if n.is_some_and(|n| n.od_estimated) {
+                notes.push("cable diameter estimated".to_owned());
+            }
+            if n.is_some_and(|n| n.shielded) {
+                notes.push(if e.shield {
+                    "shielded, EMC gland".to_owned()
+                } else {
+                    "shielded".to_owned()
+                });
+            }
+            notes.extend(note_of(&a.cable));
+            push(&a.cable, diameter(n), notes);
+        }
+        if !used {
+            push("", Cell::Empty, vec!["spare".to_owned()]);
+        }
+    }
+    for n in needs
+        .iter()
+        .filter(|n| assignment.entry_of(&n.tag).is_none())
+    {
+        // The assignment's own sentence says why; without one, say that there is none.
+        let mut notes = note_of(&n.tag);
+        if notes.is_empty() {
+            notes.push("no entry".to_owned());
+        }
+        s.push(
+            vec![
+                Cell::Empty,
+                Cell::Empty,
+                Cell::Empty,
+                Cell::Empty,
+                Cell::Empty,
+                Cell::Text(n.tag.clone()),
+                diameter(Some(n)),
+                Cell::Text(notes.join("; ")),
+            ],
+            vec![],
+        );
+    }
+    Some(s)
+}
+
+fn size_text(e: &Entry) -> String {
+    match e.size {
+        Size::Gland(g) => g.name.to_owned(),
+        Size::Hole { dia_mm } => format!("hole {dia_mm:.0} mm"),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use novo_core::Value;
+
+    /// An entry written in the cabinet with no cable through it is listed as spare.
+    #[test]
+    fn an_unused_entry_is_listed_as_spare() {
+        let mut project = Project::new("t");
+        let (id, _) = project
+            .transact("cabinet", |tx| {
+                let id = tx.add_structure("+CAB1".parse()?, "", true)?;
+                tx.set_property(
+                    id,
+                    entries::key("B1"),
+                    Some(Value::Text("bottom 100 600 M20".into())),
+                )?;
+                Ok(id)
+            })
+            .unwrap();
+        assert!(project.get::<Structure>(id).is_some());
+        let out = EntrySchedule.generate(&project);
+        let rows = out.sections[0].text_rows();
+        assert_eq!(rows.len(), 1, "{rows:?}");
+        assert_eq!(rows[0][0], "b1");
+        assert_eq!(rows[0][4], "M20");
+        assert_eq!(rows[0][7], "spare");
+    }
+}

@@ -1,0 +1,12 @@
+@title Cable entry schedule report lists each gland with its cable
+@area Reports
+@sizes 1366x768 1920x1080
+open_starter_example
+wait 40
+click_text Reports
+wait 40
+click_text "Cable entry schedule"
+wait 40
+shot cable-entry-schedule
+expect "=A1-W1"
+check_layout
