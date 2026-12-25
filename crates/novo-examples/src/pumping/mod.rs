@@ -28,6 +28,7 @@ pub mod pump_set;
 pub mod site_test;
 pub mod sizing;
 pub mod treatment;
+pub mod typical;
 pub mod water;
 
 /// How a number was obtained, shown beside it in the program.
