@@ -256,6 +256,7 @@
     "proposal.next",
     "report.add_page",
     "report.bom",
+    "report.busbar_supports",
     "report.cable_schedule",
     "report.cables",
     "report.cutlist",
