@@ -736,7 +736,11 @@ mod tests {
     #[test]
     fn the_ring_under_the_pointer_is_picked() {
         let v = view();
-        assert_eq!(pick(&v, 305.0, 795.0, 4.0).as_deref(), Some("e1"));
+        let (x, y) = v.ring_at(&v.entries[0], (v.entries[0].x, v.entries[0].y));
+        assert!(y > v.plate.1, "a bottom entry is drawn below the plate");
+        assert_eq!(pick(&v, x + 5.0, y, 4.0).as_deref(), Some("e1"));
+        // Not on the edge itself any more: that is where the ducts and terminals are.
+        assert_eq!(pick(&v, x, v.plate.1 - 5.0, 4.0), None);
         assert_eq!(pick(&v, 100.0, 795.0, 4.0), None);
     }
 }
