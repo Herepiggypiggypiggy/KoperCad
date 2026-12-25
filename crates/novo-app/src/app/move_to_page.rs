@@ -293,10 +293,10 @@ interruption points with the same name, one on each page.",
 
 #[cfg(test)]
 mod tests {
+    use novo_core::{Page, PageKind};
     use super::Target;
     use crate::actions::Action;
     use crate::app::gate1_tests::Drive;
-    use novo_core::{Page, PageKind};
 
     #[test]
     fn a_full_page_is_split_at_the_selected_device() {
