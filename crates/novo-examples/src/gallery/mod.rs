@@ -235,23 +235,6 @@ fn add_cabinet(tx: &mut Tx<'_>) -> ModelResult<StructureId> {
             );
         })?;
     }
-    // The stop and start buttons stay on the plate here: a button on the door
-    // needs a wiring opening before its wires can be routed, and the example
-    // routes every wire. In a real cabinet Place all puts them on the door.
-    for tag in ["=A1+CAB-S0", "=A1+CAB-S1"] {
-        let button = tx
-            .project()
-            .devices_by_tag(&DeviceTag::parse(tag)?)
-            .first()
-            .copied();
-        if let Some(button) = button {
-            tx.set_property(
-                button,
-                novo_layout::site::SITE_KEY,
-                Some(Value::Text("plate".into())),
-            )?;
-        }
-    }
     plan_cabinet(tx, cab)?;
     Ok(cab)
 }
@@ -309,36 +292,69 @@ pub fn plan_cabinet_choice(
     only: Option<&str>,
     ducted_only: bool,
 ) -> ModelResult<()> {
-    // Pilot devices (buttons, lamps) would go to the door, which needs a
-    // wiring opening before their wires can be routed; the examples draw
-    // every wire, so they stay on the plate.
-    let location = tx
-        .project()
+    let size = match only {
+        Some(name) => Some(name.to_string()),
+        None => size_with_pilots_on_the_plate(tx.project(), cab, request, ducted_only)?,
+    };
+    size_cabinet(tx, cab, request, size.as_deref(), ducted_only)?;
+    Ok(())
+}
+
+/// The box an example keeps when its operator devices go on the door: the size they would take on
+/// the plate. Sized for the plate alone, several examples shrank into hotter, closer-wired boxes.
+/// `None` when the cabinet has no such devices, so there is nothing to hold the size up.
+fn size_with_pilots_on_the_plate(
+    project: &novo_core::Project,
+    cab: StructureId,
+    request: &novo_layout::sizing::SizingRequest,
+    ducted_only: bool,
+) -> ModelResult<Option<String>> {
+    let Some(location) = project
         .structures()
         .find(|s| s.id == cab)
-        .map(|s| s.tag.location.clone());
-    if let Some(location) = location {
-        let pilots: Vec<_> = tx
-            .project()
-            .devices()
-            .filter(|d| {
-                d.tag.location == location
-                    && matches!(
-                        d.tag.letter_code().to_ascii_uppercase().as_str(),
-                        "S" | "H" | "P"
-                    )
-                    && novo_layout::site::stated_site(tx.project(), d).is_none()
-            })
-            .map(|d| d.id)
-            .collect();
-        for pilot in pilots {
-            tx.set_property(
-                pilot,
+        .map(|s| s.tag.location.clone())
+    else {
+        return Ok(None);
+    };
+    let pilots: Vec<_> = project
+        .devices()
+        .filter(|d| {
+            d.tag.location == location
+                && matches!(
+                    d.tag.letter_code().to_ascii_uppercase().as_str(),
+                    "S" | "H" | "P"
+                )
+                && novo_layout::site::stated_site(project, d).is_none()
+        })
+        .map(|d| d.id)
+        .collect();
+    if pilots.is_empty() {
+        return Ok(None);
+    }
+    let mut doc = novo_core::Document::new(project.clone());
+    let mut size = None;
+    doc.transact("Box size", |t| {
+        for pilot in &pilots {
+            t.set_property(
+                *pilot,
                 novo_layout::site::SITE_KEY,
-                Some(Value::Text("plate".into())),
+                Some(novo_core::Value::Text("plate".into())),
             )?;
         }
-    }
+        size = size_cabinet(t, cab, request, None, ducted_only)?;
+        Ok(())
+    })?;
+    Ok(size)
+}
+
+/// Sizes the cabinet and places its devices; returns the name of the size taken.
+fn size_cabinet(
+    tx: &mut Tx<'_>,
+    cab: StructureId,
+    request: &novo_layout::sizing::SizingRequest,
+    only: Option<&str>,
+    ducted_only: bool,
+) -> ModelResult<Option<String>> {
     // The enclosure is the smallest stock size that holds the devices with their gaps, 20 percent
     // for ducts and 20 percent spare room (a planning rule, see `novo_layout::fit`), with the
     // door and front room the cabinet was prepared with.
@@ -373,13 +389,16 @@ pub fn plan_cabinet_choice(
             Ok(crate::build::unplaced(t, cab))
         });
         // The fit answers with a size even when none passed, so the result is checked again.
+        let built = with_door_passage(doc.project(), cab);
         matches!(tried, Ok((0, _)))
-            && routes_clean_for(doc.project(), cab)
-            && !goes_round_the_ducts(doc.project(), cab)
+            && routes_clean_for(&built, cab)
+            && !goes_round_the_ducts(&built, cab)
     };
-    size_judged(
+    let fitted = size_judged(
         tx, cab, &catalog, request, &rules, &template, strict, &mut pair,
     )?;
+    move_door_devices_clear(tx, cab)?;
+    crate::build::add_door_passage(tx, cab, true)?;
     if let Some(openings) = pair {
         let mut setup = tx
             .project()
@@ -388,6 +407,85 @@ pub fn plan_cabinet_choice(
             .unwrap_or_default();
         setup.openings = openings;
         tx.set_heat_setup(cab, setup)?;
+    }
+    Ok(fitted.enclosure)
+}
+
+/// Moves a door device that touches something behind it with the door closed to the nearest free
+/// place of the door. Place all fills the door left to right and does not look at the depths.
+fn move_door_devices_clear(tx: &mut Tx<'_>, cab: StructureId) -> ModelResult<()> {
+    const STEP_MM: f64 = 10.0;
+    const DOOR_GAP_MM: f64 = 10.0;
+    let Some(mut layout) = load(tx.project(), cab) else {
+        return Ok(());
+    };
+    let Some(report) = layout.swing_report() else {
+        return Ok(());
+    };
+    let stuck: std::collections::BTreeSet<u64> = report
+        .hits
+        .iter()
+        .filter(|h| h.angle_deg <= 0.0)
+        .map(|h| h.door_device)
+        .collect();
+    let Some(enclosure) = layout.enclosure else {
+        return Ok(());
+    };
+    let (surfaces, _) =
+        novo_layout::surfaces::Surfaces::from_enclosure(&enclosure, &layout.plate, &[]);
+    let Some(door) = novo_layout::swing::door_surface(&surfaces) else {
+        return Ok(());
+    };
+    let usable = door.plate().usable();
+    for id in stuck {
+        let Some(i) = layout.door_devices.iter().position(|d| d.id == id) else {
+            continue;
+        };
+        let from = layout.door_devices[i].rect;
+        let mut places = Vec::new();
+        let mut y = usable.y;
+        while y + from.h <= usable.y + usable.h {
+            let mut x = usable.x;
+            while x + from.w <= usable.right() {
+                places.push((x, y));
+                x += STEP_MM;
+            }
+            y += STEP_MM;
+        }
+        let far = |p: &(f64, f64)| (p.0 - from.x).hypot(p.1 - from.y);
+        places.sort_by(|a, b| far(a).total_cmp(&far(b)));
+        for (x, y) in places {
+            let rect = novo_layout::Rect { x, y, ..from };
+            let apart = layout
+                .door_devices
+                .iter()
+                .filter(|d| d.id != id)
+                .all(|d| d.rect.gap(&rect) >= DOOR_GAP_MM);
+            if !apart {
+                continue;
+            }
+            layout.door_devices[i].rect = rect;
+            let clear = layout.swing_report().is_some_and(|r| {
+                r.hits
+                    .iter()
+                    .all(|h| h.door_device != id || h.angle_deg > 0.0)
+            });
+            if clear {
+                let placement = tx
+                    .project()
+                    .all::<novo_core::CabinetPlacement>()
+                    .find(|p| p.structure == cab && p.device.raw() == id)
+                    .map(|p| p.id);
+                if let Some(placement) = placement {
+                    tx.update::<novo_core::CabinetPlacement>(placement, |p| {
+                        p.x = x;
+                        p.y = y;
+                    })?;
+                }
+                break;
+            }
+            layout.door_devices[i].rect = from;
+        }
     }
     Ok(())
 }
@@ -403,8 +501,14 @@ fn size_judged(
     template: &novo_layout::enclosure::Enclosure,
     strict: bool,
     pair: &mut Option<Vec<HeatOpening>>,
-) -> ModelResult<()> {
+) -> ModelResult<novo_layout::fit::FitReport> {
     let mut cooled = |project: &novo_core::Project, plain: Option<&novo_core::Project>| {
+        // Judged as it will be built: with the passage the door devices' wires run through.
+        let (project, plain) = (
+            &with_door_passage(project, cab),
+            plain.map(|p| with_door_passage(p, cab)),
+        );
+        let plain = plain.as_ref();
         if strict && goes_round_the_ducts(project, cab) {
             return false;
         }
@@ -431,16 +535,7 @@ fn size_judged(
             Cooled::Impossible => false,
         }
     };
-    novo_layout::fit::size_and_place_judged(
-        tx,
-        cab,
-        catalog,
-        request,
-        rules,
-        template,
-        &mut cooled,
-    )?;
-    Ok(())
+    novo_layout::fit::size_and_place_judged(tx, cab, catalog, request, rules, template, &mut cooled)
 }
 
 /// Whether a wire of the cabinet runs round the edge of the plate without a corner in any duct: a
@@ -473,6 +568,19 @@ fn goes_round_the_ducts(project: &novo_core::Project, cab: StructureId) -> bool 
             });
             !r.points.iter().any(|p| in_duct(p.x, p.y)) && (r.ducts.is_empty() || hi - lo >= 150.0)
         })
+}
+
+/// `project` with the plate-to-door wiring opening of `cab` in it, when it has devices on a door.
+pub(crate) fn with_door_passage(
+    project: &novo_core::Project,
+    cab: StructureId,
+) -> novo_core::Project {
+    let mut doc = novo_core::Document::new(project.clone());
+    // A refused opening leaves the project as it was; the routing check then judges it.
+    let _ = doc.transact("Door passage", |t| {
+        crate::build::add_door_passage(t, cab, false)
+    });
+    doc.project().clone()
 }
 
 /// The EMC wiring picture of a cabinet: the worst run score, the sum of the run scores and the
@@ -542,7 +650,7 @@ pub(crate) fn smaller_box_problem(
     if applied.is_err() {
         return Some("cannot be laid out");
     }
-    let trial = doc.project().clone();
+    let trial = with_door_passage(doc.project(), cab);
     if !routes_clean_for(&trial, cab) {
         return Some("cannot route every wire");
     }

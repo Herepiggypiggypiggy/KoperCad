@@ -8,12 +8,12 @@ Wire no.,From,To,Potential,Colour,mm²,Cable,Location,Route length mm,Length bas
 8,"=""=MSL+CAB-Q1:6""","=""=MSL+CAB-K1:5""",L3,,1.5,,"=""=MSL+CAB/1.3""",252,routed,1.5 (estimate),ok (estimate),
 9,"=""=MSL+CAB-K1:6""","=""=MSL+CAB-X1:W""",L3,,1.5,,"=""=MSL+CAB/1.3""",317,"routed, no depth",1.5 (estimate),ok (estimate),
 9,"=""=MSL+CAB-X1:W""","=""=MSL+FLD-M1:W1""",L3,,1.5,,"=""=MSL+CAB/1.3""",200,~ estimate,1.5 (estimate),ok (estimate),
-12,"=""=MSL+CAB-F3:2""","=""=MSL+CAB-S0:11""",L1,,1.5,,"=""=MSL+CAB/1.5""",254,routed,,,
-13,"=""=MSL+CAB-S0:12""","=""=MSL+CAB-Q1:13""",L1,,1.5,,"=""=MSL+CAB/1.5""",595,routed,,,
-14,"=""=MSL+CAB-Q1:14""","=""=MSL+CAB-S1:13""",L1,,1.5,,"=""=MSL+CAB/1.5""",362,routed,,,
-14,"=""=MSL+CAB-S1:13""","=""=MSL+CAB-K1:13""",L1,,1.5,,"=""=MSL+CAB/1.5""",263,routed,,,
-15,"=""=MSL+CAB-S1:14""","=""=MSL+CAB-K1:14""",L1,,1.5,,"=""=MSL+CAB/1.5""",263,routed,,,
+12,"=""=MSL+CAB-F3:2""","=""=MSL+CAB-S0:11""",L1,,1.5,,"=""=MSL+CAB/1.5""",443,"door, no gap",,,
+13,"=""=MSL+CAB-S0:12""","=""=MSL+CAB-Q1:13""",L1,,1.5,,"=""=MSL+CAB/1.5""",704,"door, no gap",,,
+14,"=""=MSL+CAB-Q1:14""","=""=MSL+CAB-S1:13""",L1,,1.5,,"=""=MSL+CAB/1.5""",531,"door, no gap",,,
+14,"=""=MSL+CAB-S1:13""","=""=MSL+CAB-K1:13""",L1,,1.5,,"=""=MSL+CAB/1.5""",493,"door, no gap",,,
+15,"=""=MSL+CAB-S1:14""","=""=MSL+CAB-K1:14""",L1,,1.5,,"=""=MSL+CAB/1.5""",385,"door, no gap",,,
 15,"=""=MSL+CAB-K1:14""","=""=MSL+CAB-K1:A1""",L1,,1.5,,"=""=MSL+CAB/1.6""",255,routed,,,
-18,"=""=MSL+CAB-K1:24""","=""=MSL+CAB-H1:X1""",L1,,1.5,,"=""=MSL+CAB/1.9""",326,routed,,,
+18,"=""=MSL+CAB-K1:24""","=""=MSL+CAB-H1:X1""",L1,,1.5,,"=""=MSL+CAB/1.9""",408,"door, no gap",,,
 
 16 connections between device pins (supply and PE leads: see Wire production)
