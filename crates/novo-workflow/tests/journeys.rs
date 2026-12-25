@@ -1076,3 +1076,32 @@ fn a_part_number_finds_the_devices_that_carry_the_part() {
         assert!(row.detail.contains("-K1"), "{}", row.detail);
     }
 }
+
+#[test]
+fn a_setting_is_found_by_its_name() {
+    let library = Library::builtin().unwrap();
+    let keymap = Keymap::workflow();
+    let project = Project::new("empty");
+    let palette = Palette::default();
+    let src = sources(&project, &library, &keymap);
+    for (typed, label, section) in [
+        ("autosave", "Preferences: Autosave every", "Saving"),
+        ("dark", "Preferences: Theme", "Appearance"),
+        ("status bar", "Preferences: Status bar", "Appearance"),
+    ] {
+        let rows = palette.search_in(Mode::All, typed, &src);
+        let row = rows
+            .iter()
+            .find(|r| r.label == label)
+            .unwrap_or_else(|| panic!("`{typed}` finds no `{label}`"));
+        assert_eq!(
+            row.target,
+            Target::Run {
+                command: "app.preferences",
+                argument: section.to_owned()
+            }
+        );
+    }
+    let rows = palette.search_in(Mode::All, "au", &src);
+    assert!(!rows.iter().any(|r| r.label.starts_with("Preferences: ")));
+}

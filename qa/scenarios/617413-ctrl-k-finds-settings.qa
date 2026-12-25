@@ -1,0 +1,15 @@
+@title Ctrl+K finds a setting by its name and opens Preferences at its section
+@area Search
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text autosave
+wait 8
+shot 01-setting-row
+expect "Preferences: Autosave every"
+key Enter
+wait 10
+shot 02-preferences-at-saving
+check_layout
+expect "Autosave every"

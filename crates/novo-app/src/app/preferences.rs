@@ -36,6 +36,12 @@ impl NovoApp {
         let mut status_bar = !self.settings.hide_status_bar;
         let mut tools_left = self.settings.tools_left;
         let mut large_buttons = self.settings.large_buttons;
+        let find = self.wb.shell.preferences_find.take();
+        if let Some((section, frames @ 2..)) = &find {
+            self.wb.shell.preferences_find = Some((section.clone(), frames - 1));
+            ctx.request_repaint();
+        }
+        let find = find.map(|(section, _)| section);
         let mut page_3d = self.wb.shell.preferences_3d;
         let mut prefs_3d = self.settings.view3d.clone();
         let mut trackpad = self.settings.trackpad_pans;
@@ -58,7 +64,7 @@ impl NovoApp {
                         super::preferences_3d::page(ui, &mut prefs_3d, &mut trackpad, &on_now);
                         return;
                     }
-                    section(ui, "Connections", true);
+                    section_at(ui, "Connections", true, find.as_deref());
                     ui.add_enabled_ui(!lesson_running, |ui| {
                         choice(
                             ui,
@@ -82,7 +88,7 @@ impl NovoApp {
                         &mut carries,
                         &[(false, "Leaves its wires"), (true, "Takes its wires along")],
                     );
-                    section(ui, "Appearance", false);
+                    section_at(ui, "Appearance", false, find.as_deref());
                     choice(
                         ui,
                         "Theme",
@@ -160,7 +166,7 @@ impl NovoApp {
                             (2.0_f32.to_bits(), "200%"),
                         ],
                     );
-                    section(ui, "Saving", false);
+                    section_at(ui, "Saving", false, find.as_deref());
                     choice(
                         ui,
                         "Autosave every",
@@ -174,7 +180,7 @@ impl NovoApp {
                             (300, "5 min"),
                         ],
                     );
-                    section(ui, "Cross references", false);
+                    section_at(ui, "Cross references", false, find.as_deref());
                     choice(
                         ui,
                         "Contact table under a coil",
@@ -229,7 +235,7 @@ impl NovoApp {
                             (XrefFade::Strong, "Strong"),
                         ],
                     );
-                    section(ui, "Macros", false);
+                    section_at(ui, "Macros", false, find.as_deref());
                     row_title(
                         ui,
                         "Company macro folder",
@@ -259,7 +265,7 @@ impl NovoApp {
                             .truncate(),
                         );
                     });
-                    section(ui, "Symbols", false);
+                    section_at(ui, "Symbols", false, find.as_deref());
                     row_title(
                         ui,
                         "My symbol folder",
@@ -327,7 +333,7 @@ impl NovoApp {
                     if problems.len() > MAX_PROBLEM_ROWS {
                         ui.weak(format!("and {} more", problems.len() - MAX_PROBLEM_ROWS));
                     }
-                    section(ui, "Simulation", false);
+                    section_at(ui, "Simulation", false, find.as_deref());
                     ui.checkbox(&mut calm, "Reduce motion");
                     hint(
                         ui,
@@ -390,6 +396,16 @@ impl NovoApp {
 const MAX_PROBLEM_ROWS: usize = 40;
 
 /// A section: a caption-caps label, with extra space above (except the first).
+/// A section heading of the Preferences window, scrolled to the top when `find` names it.
+fn section_at(ui: &mut egui::Ui, title: &str, first: bool, find: Option<&str>) {
+    let top = ui.cursor().min;
+    section(ui, title, first);
+    if find == Some(title) {
+        let mark = egui::Rect::from_min_size(top, egui::vec2(1.0, 1.0));
+        ui.scroll_to_rect(mark, Some(egui::Align::TOP));
+    }
+}
+
 pub(super) fn section(ui: &mut egui::Ui, title: &str, first: bool) {
     ui.add_space(if first { 4.0 } else { 14.0 });
     novo_theme::widgets::section_label(ui, title);
