@@ -1,0 +1,121 @@
+format = 1
+id = "hoist-interlock"
+version = 1
+status = "ready"
+title = "Up, down and never both: the hoist live"
+title_nl = "Omhoog, omlaag en nooit beide: de takel live"
+summary = "Drive the hoist example up and down, try to reverse it while it runs, and hit a limit switch."
+summary_nl = "Laat de takel uit het voorbeeld omhoog en omlaag gaan, probeer om te keren terwijl hij draait en raak een eindschakelaar."
+explain = "A reversing hoist has two contactors that swap two phases. An interlock keeps both from being in at once, which would short the supply, and a limit switch stops the hoist before the end of travel."
+explain_nl = "Een omkerende takel heeft twee magneetschakelaars die twee fasen verwisselen. Een vergrendeling houdt ze uit elkaar, want samen zouden ze de voeding kortsluiten, en een eindschakelaar stopt de takel voor het einde van de weg."
+track = "start"
+paths = [{ id = "plants", order = 40 }]
+order = 99
+level = "beginner"
+minutes = 9
+topics = ["hoist", "interlock", "limit switch", "reversing", "live"]
+project = "@example:hoist-basic"
+page = "Control: up, down, emergency stop"
+
+[[step]]
+id = "live-on"
+title = "Switch the live view on"
+title_nl = "Zet de live-weergave aan"
+text = "This page controls a hoist: -S1 for up, -S2 for down and the emergency stop -S0. Switch the live view on."
+text_nl = "Deze pagina bestuurt een takel: -S1 voor omhoog, -S2 voor omlaag en de noodstop -S0. Zet de live-weergave aan."
+how = ["Press {key:sim.live}."]
+how_nl = ["Druk op {key:sim.live}."]
+expect = { live = true }
+solve = [ { command = "sim.live" } ]
+hints = ["At rest nothing runs."]
+hints_nl = ["In rust draait niets."]
+
+[[step]]
+id = "up"
+title = "Go up"
+title_nl = "Ga omhoog"
+text = "Press -S1 and let go. The up contactor -K1 holds itself in and the motor runs."
+text_nl = "Druk op -S1 en laat los. De magneetschakelaar -K1 voor omhoog houdt zichzelf vast en de motor draait."
+how = ["Press and hold the round badge of **-S1**, then let go."]
+how_nl = ["Houd de ronde knop van **-S1** ingedrukt en laat los."]
+expect = { all = [ { coil_on = "-K1" }, { not = { pole_closed = "-S1" } } ] }
+solve = [ { live_pole = { device = "-S1" } } ]
+hints = ["-S1 is the up button."]
+hints_nl = ["-S1 is de knop voor omhoog."]
+
+[[step]]
+id = "guess"
+title = "Guess: press down while going up"
+title_nl = "Raad: omlaag terwijl hij omhoog gaat"
+text = "The hoist is going up. You press -S2, the down button. What happens?"
+text_nl = "De takel gaat omhoog. Je drukt op -S2, de knop voor omlaag. Wat gebeurt er?"
+how = ["Pick the answer you expect."]
+how_nl = ["Kies het antwoord dat je verwacht."]
+expect = { predicted = true }
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["It reverses at once", "Nothing: the down coil stays out", "Both contactors pull in"]
+options_nl = ["Hij keert meteen om", "Niets: de spoel voor omlaag blijft uit", "Beide magneetschakelaars trekken aan"]
+answer = 1
+why = "A break contact of -K1 sits in the down circuit, so -K2 cannot pull in while -K1 is in."
+why_nl = "Een verbreekcontact van -K1 zit in de omlaag-kring, dus -K2 kan niet aantrekken zolang -K1 aan is."
+
+[[step]]
+id = "try-down"
+title = "Try it"
+title_nl = "Probeer het"
+text = "Press -S2 while -K1 is in. -K2 stays out: the interlock works."
+text_nl = "Druk op -S2 terwijl -K1 aan is. -K2 blijft uit: de vergrendeling werkt."
+how = ["Press and hold the round badge of **-S2**, then let go."]
+how_nl = ["Houd de ronde knop van **-S2** ingedrukt en laat los."]
+expect = { all = [ { coil_on = "-K1" }, { not = { coil_on = "-K2" } }, { not = { pole_closed = "-S2" } } ] }
+solve = [ { live_pole = { device = "-S2" } } ]
+hints = ["Keep -K1 running; only press -S2."]
+hints_nl = ["Laat -K1 draaien; druk alleen op -S2."]
+
+[[step]]
+id = "limit"
+title = "Reach the upper end"
+title_nl = "Bereik het bovenste einde"
+text = "Page 3 holds the limit switches. Operate the upper one, -B1, and look at this page again: the up contactor lets go."
+text_nl = "Op pagina 3 staan de eindschakelaars. Bedien de bovenste, -B1, en kijk weer op deze pagina: de schakelaar voor omhoog laat los."
+how = ["Open page 3 with the Pages list at the top.", "Click the round badge of **-B1**."]
+how_nl = ["Open pagina 3 met de lijst Pages bovenaan.", "Klik op de ronde knop van **-B1**."]
+expect = { not = { coil_on = "-K1" } }
+solve = [ { page = "3" }, { live_pole = { device = "-B1" } } ]
+hints = ["-B1 is the upper limit switch."]
+hints_nl = ["-B1 is de bovenste eindschakelaar."]
+
+[[step]]
+id = "down"
+title = "Come back down"
+title_nl = "Ga weer omlaag"
+text = "The upper limit only stops upwards. Go back to page 4 and press -S2: -K2 pulls in, so you can leave the end position."
+text_nl = "De bovenste eindschakelaar stopt alleen omhoog. Ga terug naar pagina 4 en druk op -S2: -K2 trekt aan, zodat je het einde kunt verlaten."
+how = ["Go back to page 4.", "Press and hold the round badge of **-S2**, then let go."]
+how_nl = ["Ga terug naar pagina 4.", "Houd de ronde knop van **-S2** ingedrukt en laat los."]
+expect = { all = [ { coil_on = "-K2" }, { not = { coil_on = "-K1" } }, { not = { pole_closed = "-S2" } } ] }
+solve = [ { page = "4" }, { live_pole = { device = "-S2" } } ]
+hints = ["-S2 is the down button."]
+hints_nl = ["-S2 is de knop voor omlaag."]
+
+[[step]]
+id = "estop"
+title = "Stop everything"
+title_nl = "Stop alles"
+text = "Press the emergency stop -S0. Both directions drop out and the spring brake holds the load."
+text_nl = "Druk op de noodstop -S0. Beide richtingen vallen af en de veerrem houdt de last vast."
+how = ["Click the round badge of **-S0**."]
+how_nl = ["Klik op de ronde knop van **-S0**."]
+expect = { all = [ { not = { coil_on = "-K1" } }, { not = { coil_on = "-K2" } } ] }
+solve = [ { live_pole = { device = "-S0" } } ]
+hints = ["-S0 is at the top left."]
+hints_nl = ["-S0 staat linksboven."]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = "You can explain why a reversing starter needs an interlock and what a limit switch stops. The example states that it is planning material, not a verified hoist design."
+text_nl = "Je kunt uitleggen waarom een omkeerschakeling een vergrendeling nodig heeft en wat een eindschakelaar stopt. Het voorbeeld zegt dat het planningsmateriaal is, geen gecontroleerd takelontwerp."
+pause = true
