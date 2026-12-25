@@ -335,3 +335,28 @@ fn a_drawn_spare_channel_is_not_an_open_end() {
         .collect();
     assert!(open.is_empty(), "{open:?}");
 }
+
+/// A card with a maker's module gets its I/O addresses like a planning card does.
+#[test]
+fn maker_cards_get_start_addresses() {
+    let all = parts();
+    set_addon_parts(all.clone());
+    let st = station("siemens-s7-1500", &all);
+    let spec = st.build_spec().unwrap();
+    let mut doc = Document::new(Project::new("addresses"));
+    novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+    let cards = novo_plc::cards(doc.project());
+    assert!(!cards.is_empty());
+    for c in &cards {
+        for space in novo_plc::Space::ALL {
+            if c.bytes(space) > 0 {
+                assert!(
+                    c.range(space).is_some(),
+                    "{:?} has no {space:?} start",
+                    c.layout
+                );
+            }
+        }
+    }
+    set_addon_parts(Vec::new());
+}
