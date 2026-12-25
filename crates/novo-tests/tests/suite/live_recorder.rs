@@ -289,3 +289,45 @@ fn the_conveyor_line_mixer_changes_over_after_its_eight_seconds_too() {
         delta - line
     );
 }
+
+#[test]
+fn program_variables_are_recorded_on_the_circuit_clock_and_shown_with_it() {
+    use novo_sim::recorder::{PROGRAM_GROUP, ProgramValue};
+    let mut b = Bench::new(star_delta());
+    for i in 0..40 {
+        b.frame();
+        let on = i >= 10;
+        b.recorder.sample_program(&[
+            ("run_cmd".to_owned(), ProgramValue::Bool(on)),
+            ("speed".to_owned(), ProgramValue::Number(f64::from(i) * 2.0)),
+        ]);
+    }
+    let (diagram, keys) = b.recorder.diagram_with(|_| true, |_| true, |_| true);
+    assert!(
+        diagram.channels.len() > keys.len(),
+        "program rows follow the circuit rows"
+    );
+    let row = diagram.channel("run_cmd").expect("the switch row");
+    assert_eq!(row.group, PROGRAM_GROUP);
+    // Off at the start, on from frame 10: 10 frames of 0.05 s after the first sample.
+    assert_eq!(row.edges.first().map(|e| e.1), Some(Level::Low));
+    let rise = row.edges.iter().find(|e| e.1 == Level::High).unwrap().0;
+    assert!((rise - 0.5).abs() < 1e-9, "{rise}");
+    let speed = diagram.analog.iter().find(|t| t.name == "speed").unwrap();
+    assert_eq!(speed.v.last().copied(), Some(78.0));
+    // The filter leaves the program rows out, and the names list switches first.
+    let (plain, _) = b.recorder.diagram_with(|_| true, |_| true, |_| false);
+    assert!(plain.channel("run_cmd").is_none() && plain.analog.iter().all(|t| t.name != "speed"));
+    assert_eq!(
+        b.recorder.program_names(),
+        vec![("run_cmd".to_owned(), true), ("speed".to_owned(), false)]
+    );
+    // A paused recorder takes nothing.
+    b.recorder.set_paused(true);
+    b.recorder
+        .sample_program(&[("late".to_owned(), ProgramValue::Bool(true))]);
+    assert_eq!(b.recorder.program_names().len(), 2);
+    // The CSV export carries the program rows.
+    let csv = to_csv(&diagram);
+    assert!(csv.contains("run_cmd") && csv.contains("speed"), "{csv}");
+}
