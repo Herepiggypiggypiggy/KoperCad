@@ -333,6 +333,9 @@ pub struct PdfChoice {
     /// The language of the texts in the drawing: empty as on screen, `"typed"`, or a language of
     /// the project's table with `"+typed"` behind it to keep the typed text beside it.
     pub language: String,
+    /// The word across every page. Never remembered: a stamp belongs to one export.
+    #[serde(skip)]
+    pub stamp: String,
 }
 
 impl Default for PdfChoice {
@@ -354,6 +357,7 @@ impl Default for PdfChoice {
             look: "black".into(),
             title: String::new(),
             language: String::new(),
+            stamp: String::new(),
         }
     }
 }

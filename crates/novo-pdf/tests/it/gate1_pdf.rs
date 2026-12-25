@@ -397,3 +397,52 @@ fn the_bookmarks_end_with_every_device_by_tag() {
     assert!(tags.iter().any(|t| t.ends_with("-K1")), "{tags:?}");
     assert!(titles(&PdfOptions::default()).is_empty());
 }
+
+#[test]
+fn a_stamp_and_a_web_address_reach_the_pdf_and_only_when_asked() {
+    let (mut doc, _) = gate1();
+    let page = doc.project().pages_in_order()[0].id;
+    doc.transact("Address", |tx| {
+        tx.add_text(
+            page,
+            novo_core::TextContent::Literal {
+                text: "Manual: www.example.com/k1".into(),
+            },
+            novo_core::TextPlacement {
+                offset: novo_core::Point::new(40.0, 200.0),
+                ..Default::default()
+            },
+            None,
+        )
+    })
+    .unwrap();
+    let addresses = |bytes: &[u8]| -> Vec<String> {
+        let pdf = parse(bytes);
+        pages(&pdf)
+            .into_iter()
+            .flat_map(|p| {
+                pdf.get_page_annotations(p)
+                    .unwrap_or_default()
+                    .into_iter()
+                    .filter_map(|a| {
+                        let action = a.get(b"A").ok()?.as_dict().ok()?;
+                        let uri = action.get(b"URI").ok()?.as_str().ok()?;
+                        Some(String::from_utf8_lossy(uri).into_owned())
+                    })
+                    .collect::<Vec<_>>()
+            })
+            .collect()
+    };
+    let text = |bytes: &[u8]| parse(bytes).extract_text(&[1, 2]).unwrap();
+    let plain = export_pdf(doc.project(), &PdfOptions::default()).unwrap();
+    assert_eq!(addresses(&plain), ["https://www.example.com/k1"]);
+    assert!(!text(&plain).contains("FOR APPROVAL"));
+    let options = PdfOptions {
+        links: false,
+        stamp: Some("FOR APPROVAL".into()),
+        ..PdfOptions::default()
+    };
+    let stamped = export_pdf(doc.project(), &options).unwrap();
+    assert!(addresses(&stamped).is_empty());
+    assert_eq!(text(&stamped).matches("FOR APPROVAL").count(), 2);
+}
