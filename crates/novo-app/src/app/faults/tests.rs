@@ -232,3 +232,66 @@ fn a_table_that_cannot_be_read_flags_controller_table_read_and_a_read_one_clears
         "an unreadable xml may still fail"
     );
 }
+
+/// The symbol of the device whose tag ends in `-name` and whose library key contains `key`.
+fn part(d: &Drive, name: &str, key: &str) -> (SymbolId, String) {
+    let project = d.app.backend.document().unwrap().project();
+    let end = format!("-{name}");
+    project
+        .symbols()
+        .find_map(|s| {
+            let tag = s
+                .device()
+                .and_then(|id| project.device(id))?
+                .tag
+                .to_string();
+            (s.symbol.0.contains(key) && tag.ends_with(&end)).then_some((s.id, tag))
+        })
+        .unwrap_or_else(|| panic!("no {key} of {name}"))
+}
+
+/// Walk rows PW-B-030: a stuck contact of a sensor or a contactor was left out of the fault
+/// study ("not a protective device") and nothing was simulated.
+#[test]
+fn a_stuck_contact_of_a_sensor_or_contactor_acts_in_the_live_view() {
+    let (_dir, mut d) = drive();
+    d.app
+        .new_pump_station(&novo_examples::lineup::PumpStationInput::default());
+    d.frame();
+    let ctx = d.ctx.clone();
+    for (name, key, what, welded) in [
+        ("B1", "float_no", FaultWhat::DeviceOpens, false),
+        ("K11", "/coils/", FaultWhat::DeviceCloses, true),
+    ] {
+        let (symbol, tag) = part(&d, name, key);
+        let page = d
+            .app
+            .backend
+            .document()
+            .unwrap()
+            .project()
+            .symbol(symbol)
+            .unwrap()
+            .page;
+        d.app.current_page = Some(page);
+        d.frame();
+        d.frame();
+        select(&mut d, &[AnyId::Symbol(symbol)]);
+        d.app.run_command(&ctx, "sim.add_fault", None);
+        d.frame();
+        let window = d.app.wb.sim_windows.add_fault.take().expect("the form");
+        assert_eq!(window.choice, super::FaultChoice::DeviceOpens, "{name}");
+        d.app.add_fault_stored(&tag, what, 0.0, 0.1);
+        assert!(d.app.wb.live.on);
+        assert!(d.app.wb.live.defects.count() > 0);
+        let project = d.app.backend.document().unwrap().project();
+        let solved = d.app.wb.live.solved(project, 0.0);
+        let main = project
+            .symbols()
+            .find(|s| {
+                s.device() == project.symbol(symbol).unwrap().device() && !s.pass_through.is_empty()
+            })
+            .unwrap();
+        assert_eq!(solved.settled.poles.is_closed(main.id, 0), welded, "{name}");
+    }
+}
