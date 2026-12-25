@@ -431,6 +431,7 @@ impl NovoApp {
         let headings: Vec<String> = grouped.iter().map(|r| r.0.clone()).collect();
         let problems: Vec<(usize, Problem)> = grouped.into_iter().map(|(_, i, p)| (i, p)).collect();
         let mut go = None;
+        let mut fix_now = None;
         // The Cabinet's own flags, in the same list: errors first.
         let mut layout_rows: Vec<novo_flags::Flag> = self
             .wb
@@ -578,38 +579,54 @@ impl NovoApp {
                     }
                     // The triangle has its own column; the text, wrapped or
                     // not, starts after it.
-                    let row = ui
-                        .horizontal_top(|ui| {
-                            if triangle {
-                                let (slot, _) = ui.allocate_exact_size(
-                                    egui::vec2(20.0, 20.0),
-                                    egui::Sense::hover(),
-                                );
-                                novo_theme::widgets::flag_triangle(
-                                    ui.painter(),
-                                    slot.center(),
-                                    15.0,
-                                    p.severity == Severity::Error,
-                                    super::flags::is_unchecked(p.kind),
-                                    novo_theme::Palette::of(ui),
-                                );
-                            }
-                            // A horizontal layout never wraps: give the label a
-                            // top-down cell of the width left after the triangle,
-                            // so a long message wraps there as it did before.
-                            let width = ui.available_width();
-                            ui.allocate_ui_with_layout(
-                                egui::vec2(width, 0.0),
-                                egui::Layout::top_down(egui::Align::Min),
-                                |ui| ui.selectable_label(false, text),
-                            )
-                            .inner
-                        })
-                        .inner;
+                    let fix = self
+                        .backend
+                        .document()
+                        .and_then(|d| novo_checks::quick_fix(d.project(), p));
+                    let outer = ui.horizontal_top(|ui| {
+                        if triangle {
+                            let (slot, _) = ui
+                                .allocate_exact_size(egui::vec2(20.0, 20.0), egui::Sense::hover());
+                            novo_theme::widgets::flag_triangle(
+                                ui.painter(),
+                                slot.center(),
+                                15.0,
+                                p.severity == Severity::Error,
+                                super::flags::is_unchecked(p.kind),
+                                novo_theme::Palette::of(ui),
+                            );
+                        }
+                        // A horizontal layout never wraps: give the label a
+                        // top-down cell of the width left after the triangle,
+                        // so a long message wraps there as it did before.
+                        let width = ui.available_width();
+                        ui.allocate_ui_with_layout(
+                            egui::vec2(width, 0.0),
+                            egui::Layout::top_down(egui::Align::Min),
+                            |ui| {
+                                let row = ui.selectable_label(false, text);
+                                // One click, one undo step, for the problems with one answer.
+                                let fixed = fix.as_ref().is_some_and(|fix| {
+                                    let button = ui.small_button(fix.label.as_str());
+                                    match &fix.note {
+                                        Some(note) => button.on_hover_text(note.as_str()),
+                                        None => button,
+                                    }
+                                    .clicked()
+                                });
+                                (row, fixed)
+                            },
+                        )
+                        .inner
+                    });
+                    let (row, fixed) = outer.inner;
+                    if fixed {
+                        fix_now = Some(*i);
+                    }
                     self.wb
                         .issue_ui
                         .row_heights
-                        .insert(p.message.clone(), row.rect.height());
+                        .insert(p.message.clone(), outer.response.rect.height());
                     let row = match &p.detail {
                         Some(detail) => row.on_hover_text(detail),
                         None => row,
@@ -633,11 +650,10 @@ impl NovoApp {
                             self.wb.queued.push("parts.auto_assign");
                             ui.close();
                         }
-                        if p.kind == novo_checks::ProblemKind::PinNames
-                            && let Some(fix) = self
-                                .backend
-                                .document()
-                                .and_then(|d| novo_checks::pin_fix(d.project(), p))
+                        if let Some(fix) = self
+                            .backend
+                            .document()
+                            .and_then(|d| novo_checks::quick_fix(d.project(), p))
                             && {
                                 let button = ui.button(fix.label.as_str());
                                 match &fix.note {
@@ -647,7 +663,7 @@ impl NovoApp {
                                 .clicked()
                             }
                         {
-                            self.fix_pin_names(*i);
+                            self.fix_problem(*i);
                             ui.close();
                         }
                         let waive = ui.button("Waive with a reason…");
@@ -743,6 +759,9 @@ impl NovoApp {
             });
         if let Some(i) = toggle {
             self.wb.issue_ui.filter[i] ^= true;
+        }
+        if let Some(i) = fix_now {
+            self.fix_problem(i);
         }
         self.waived_list(ui);
         ui.weak("F8 next · Shift+F8 previous");
@@ -983,21 +1002,21 @@ impl NovoApp {
         }
     }
 
-    /// Runs the pin-name fix of problem `index` as one undo step.
-    pub(super) fn fix_pin_names(&mut self, index: usize) {
+    /// Runs the one-click repair of problem `index` as one undo step.
+    pub(super) fn fix_problem(&mut self, index: usize) {
         let Some(problem) = self.shown_problems().get(index).cloned() else {
             return;
         };
         let Some(fix) = self
             .backend
             .document()
-            .and_then(|d| novo_checks::pin_fix(d.project(), &problem))
+            .and_then(|d| novo_checks::quick_fix(d.project(), &problem))
         else {
             return;
         };
         match self.execute(fix.command) {
-            Some(Ok(_)) => self.message(Level::Info, "Renamed to the usual pin names"),
-            Some(Err(e)) => self.message(Level::Error, format!("Could not rename: {e}")),
+            Some(Ok(_)) => self.message(Level::Info, format!("{}. Undo takes it back.", fix.label)),
+            Some(Err(e)) => self.message(Level::Error, format!("Could not {}: {e}", fix.label)),
             None => {}
         }
     }

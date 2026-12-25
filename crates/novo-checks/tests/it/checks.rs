@@ -1,6 +1,6 @@
 //! One test per check on small hand-built projects.
 
-use novo_checks::{Problem, ProblemKind, Severity, Summary, check};
+use novo_checks::{Problem, ProblemKind, Severity, Summary, check, quick_fix};
 use novo_core::*;
 
 fn tag(text: &str) -> DeviceTag {
@@ -818,4 +818,30 @@ fn a_plc_card_needs_no_coil() {
     });
     let problems = check(&project);
     assert!(of_kind(&problems, ProblemKind::NoMainFunction).is_empty());
+}
+
+#[test]
+fn a_duplicate_tag_is_fixed_by_renumbering_the_others_and_a_stray_junction_by_deleting_it() {
+    let (mut project, (lamp, twin, junction)) = build(|tx| {
+        let page = tx.add_page("1")?;
+        let lamp = wired_lamp(tx, page, 40.0)?;
+        let twin = tx.add_device(tag("-H40"), "unplaced twin")?;
+        let junction = tx.add_junction(page, Point::new(10.0, 10.0))?;
+        Ok((lamp, twin, junction))
+    });
+    let problems = check(&project);
+    for kind in [ProblemKind::DuplicateTag, ProblemKind::DanglingJunction] {
+        let problem = of_kind(&problems, kind)[0];
+        let fix = quick_fix(&project, problem).expect("a fix");
+        let label = fix.label.clone();
+        project
+            .transact(&label, |tx| tx.execute(fix.command).map(|_| ()))
+            .unwrap();
+    }
+    assert!(project.junction(junction).is_none());
+    assert_eq!(project.device(twin).unwrap().tag.to_string(), "-H41");
+    let first = project.symbol(lamp).unwrap().device().unwrap();
+    assert_eq!(project.device(first).unwrap().tag.to_string(), "-H40");
+    let after = check(&project);
+    assert!(of_kind(&after, ProblemKind::DuplicateTag).is_empty());
 }

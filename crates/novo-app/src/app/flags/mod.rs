@@ -666,7 +666,7 @@ impl NovoApp {
             Action::Fix(cmd) if cmd == FIX_ASSIGN_PARTS => self.wb.queued.push("parts.auto_assign"),
             Action::Fix(cmd) if cmd == FIX_PIN_NAMES => {
                 if let Some(i) = index {
-                    self.fix_pin_names(i);
+                    self.fix_problem(i);
                 }
             }
             Action::Fix(cmd) if cmd == FIX_POWER_CONTACTS => {
