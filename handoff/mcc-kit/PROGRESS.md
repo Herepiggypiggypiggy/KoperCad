@@ -14,6 +14,7 @@
 6. Automatic transfer: `lineup/transfer.rs`, `generate.mcc_transfer_check`, wizard `check-mcc-transfer` (claude/mcc-night-4, draft, on #3619). Note: #3506 is closed, replaced by #3697 (from main).  PR 3726.
 7. Metering, power quality, power factor: `lineup/pfc.rs`, `generate.mcc_pfc_check`, wizard `check-mcc-pfc` (claude/mcc-night-5, draft, on #3726)
 8. Drag and drop of feeder table rows between sections: `kit_content::wizard::move_row`, `row_handle` in app/addons/content.rs, scenarios 27920/27920b (claude/mcc-night-6, draft, on #3732). Works in every kit wizard table.
+9. 3D lineup tour: `lineup/tour.rs` (camera stops from the 3D scene's section extents), `generate.mcc_tour`, wizard `mcc-tour` (claude/mcc-night-7, draft, on #3764). Playing the stops in the 3D view (eased camera, door per stop) is left to the 3D view owner; the planner gives eye, target, door and fly time.
 
 ## State at 2026-12-24 23:58Z (paused by the coordinator, session limit)
 Stack in merge order: #3476, #3506, #3591 (busbar), #3600 (separation), #3619 (unit data sheets), all drafts from #3591 up. Branch claude/mcc-night-4 is empty (starts feature 4).

@@ -30,6 +30,7 @@ pub mod separation;
 pub mod sizing;
 mod star_delta;
 mod station;
+pub mod tour;
 pub mod transfer;
 mod treatment;
 mod ventilation;

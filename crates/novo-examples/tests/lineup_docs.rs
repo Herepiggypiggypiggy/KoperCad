@@ -230,3 +230,37 @@ fn unit_data_sheets_give_each_unit_its_facts_with_their_basis() {
     assert_eq!(lineup_docs::module_for_kw(7.6), "Half module");
     assert_eq!(lineup_docs::module_for_kw(200.1), "Triple module");
 }
+
+#[test]
+fn a_built_lineup_gets_a_tour_with_a_stop_per_section() {
+    let rows = vec![
+        row("Pump", 3, 2.2, "drive", "Pumps"),
+        row("Fan", 2, 4.0, "dol", "Fans"),
+    ];
+    let supply = novo_examples::lineup::SupplyInput {
+        id: "t".into(),
+        name: "T".into(),
+        plant: "=MCC".into(),
+        short_circuit_ka: 25.0,
+        diversity: 0.7,
+    };
+    let made = novo_examples::lineup::lineup_from_rows(&rows, &supply).unwrap();
+    let doc = built(made.lineup.build_spec().unwrap());
+    let stops = novo_examples::lineup::tour::plan_for_project(
+        doc.project(),
+        35f32.to_radians(),
+        16.0 / 9.0,
+    )
+    .expect("a lineup of several sections");
+    let sections = novo_scene3d::build::model::sections(doc.project()).len();
+    assert!(sections >= 3, "incomer and two feeder sections");
+    assert_eq!(stops.len(), sections + 1);
+    assert!(stops[1..].iter().all(|s| s.open_door.is_some()));
+    // One enclosure has no lineup to tour.
+    let one = built(novo_examples::lineup::hall().build_spec().unwrap());
+    let one_sections = novo_scene3d::build::model::sections(one.project()).len();
+    assert_eq!(
+        novo_examples::lineup::tour::plan_for_project(one.project(), 0.6, 1.5).is_some(),
+        one_sections >= 2
+    );
+}

@@ -2059,6 +2059,13 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         ],
     },
     GeneratorSpec {
+        id: "generate.mcc_tour",
+        makes: "The camera tour of the open lineup in 3D: an overview and one stop in front of each section with its door open, as a list of camera positions (no new project)",
+        opens_project: false,
+        into_site: false,
+        params: &[],
+    },
+    GeneratorSpec {
         id: "generate.conveyor_section",
         makes: "One belt conveyor section for a site: a sized motor feeder, line stop and start, an emergency stop, optional end-of-belt sensor, pages and a cabinet, drawn to be added to the open project by the Factory builder",
         opens_project: true,
