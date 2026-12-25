@@ -26,7 +26,20 @@ The printed list says which numbers come from the drawing (counts of rails, devi
 
 Lengths marked **~** are estimates until the cabinet is laid out and the wires routed. Wires to the door are marked **~ door**: the distance between plate and door and the hinge loop are not included, so add them when you cut the wire.
 
+Ticking a line in the Kitting tab keeps it in the project, and the tab counts the picked lines per phase. A line whose quantity changes has to be picked again.
+
 Reports export to PDF and Excel. Report text can be switched to Dutch.
+
+## Lists for the workshop, the supplier and the maintainer
+
+These are in the Reports workspace. They are not pages of the drawing set unless you add one.
+
+- **Weight and lifting**: what each built cabinet weighs, how to move it and where the weight sits. A weight the project states is used as it is; the rest is an estimate and says so. Weigh a cabinet before it is lifted over people.
+- **Cable entry schedule**: which cable goes through which gland or hole, for whoever pulls the cables in. Proposed entries and estimated cable diameters are marked, and an unused entry is listed as spare.
+- **Spare capacity**: what is still free on each DIN rail, in each duct and on each terminal strip.
+- **Build progress**: how much of the kitting, the wiring and the routine verification is ticked off.
+- **Recommended spare parts**: what to keep on the shelf for the parts that wear or trip. The amounts follow this program's own rule, not a maker's or a standard's.
+- **Enclosure order sheet**: sizes, fitted rails and ducts, holes by wall and size, and openings, to send to the enclosure supplier. Only what the project states is listed.
 
 ## Build mode
 
