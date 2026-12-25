@@ -90,6 +90,7 @@ fn any_runs(windows: &SimWindows) -> bool {
     windows.pump_pit.runs()
         || windows.booster_set.runs()
         || windows.cooling_loop.runs()
+        || windows.dosing_tank.runs()
         || windows.air_unit.runs()
         || windows.filter_plant.runs()
 }
@@ -98,6 +99,7 @@ fn step_all(windows: &mut SimWindows, live: &mut LiveView, project: &Project, dt
     windows.pump_pit.advance(live, project, dt);
     windows.booster_set.advance(live, project, dt);
     windows.cooling_loop.advance(live, project, dt);
+    windows.dosing_tank.advance(live, project, dt);
     windows.air_unit.advance(live, project, dt);
     windows.filter_plant.advance(live, project, dt);
 }

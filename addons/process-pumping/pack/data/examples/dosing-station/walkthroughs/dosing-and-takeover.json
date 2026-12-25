@@ -1,0 +1,168 @@
+{
+  "format": 1,
+  "name": "Dosing, takeover, leak and empty tank",
+  "description": "The pump that leads doses with the flow, the other one takes over on a trip, and a leak or an empty tank stops both.",
+  "tail": 0.5,
+  "steps": [
+    {
+      "t": 0,
+      "do": "operate",
+      "device": "=DS+CAB-S112",
+      "operated": true,
+      "note": "selector 1 on automatic"
+    },
+    {
+      "t": 0,
+      "do": "operate",
+      "device": "=DS+CAB-S122",
+      "operated": true,
+      "note": "selector 2 on automatic"
+    },
+    {
+      "t": 0,
+      "do": "operate",
+      "device": "=DS+FLD-B2",
+      "operated": true,
+      "note": "solution in the tank"
+    },
+    {
+      "t": 0.4,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=DS+CAB-K11",
+        "on": false
+      },
+      "note": "no dosing into standing water"
+    },
+    {
+      "t": 1,
+      "do": "operate",
+      "device": "=DS+FLD-B1",
+      "operated": true,
+      "note": "water flows"
+    },
+    {
+      "t": 1.4,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=DS+CAB-K11",
+        "on": true
+      },
+      "note": "pump 1 doses"
+    },
+    {
+      "t": 1.4,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=DS+CAB-K12",
+        "on": false
+      },
+      "note": "pump 2 stands by"
+    },
+    {
+      "t": 2,
+      "do": "operate",
+      "device": "=DS+CAB-Q11",
+      "operated": true,
+      "note": "the breaker of pump 1 trips"
+    },
+    {
+      "t": 2.4,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=DS+CAB-K12",
+        "on": true
+      },
+      "note": "pump 2 takes over"
+    },
+    {
+      "t": 3,
+      "do": "operate",
+      "device": "=DS+CAB-Q11",
+      "operated": false,
+      "note": "breaker 1 on again"
+    },
+    {
+      "t": 3.4,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=DS+CAB-K11",
+        "on": true
+      },
+      "note": "pump 1 leads again"
+    },
+    {
+      "t": 4,
+      "do": "operate",
+      "device": "=DS+CAB-S90",
+      "operated": true,
+      "note": "pump 2 leads"
+    },
+    {
+      "t": 4.4,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=DS+CAB-K12",
+        "on": true
+      },
+      "note": "pump 2 doses"
+    },
+    {
+      "t": 4.4,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=DS+CAB-K11",
+        "on": false
+      },
+      "note": "pump 1 stands by"
+    },
+    {
+      "t": 5,
+      "do": "operate",
+      "device": "=DS+FLD-B3",
+      "operated": true,
+      "note": "liquid in the bund"
+    },
+    {
+      "t": 5.4,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=DS+CAB-K12",
+        "on": false
+      },
+      "note": "a leak stops the dosing"
+    },
+    {
+      "t": 6,
+      "do": "operate",
+      "device": "=DS+FLD-B3",
+      "operated": false,
+      "note": "bund dry again"
+    },
+    {
+      "t": 6,
+      "do": "operate",
+      "device": "=DS+FLD-B2",
+      "operated": false,
+      "note": "the tank is empty"
+    },
+    {
+      "t": 6.4,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=DS+CAB-K12",
+        "on": false
+      },
+      "note": "nothing to dose"
+    }
+  ]
+}

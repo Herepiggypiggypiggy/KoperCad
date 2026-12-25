@@ -222,6 +222,10 @@ pub(crate) const ANCHORS: &[&str] = &[
     "dock.redo",
     "dock.select",
     "dock.undo",
+    "dosing.fill",
+    "dosing.flow",
+    "dosing.flush",
+    "dosing.time",
     "drawer.cables",
     "drawer.cables.accept",
     "drawer.cables.tab",
@@ -2231,6 +2235,7 @@ impl NovoApp {
         sim.pump_pit = Default::default();
         sim.booster_set = Default::default();
         sim.cooling_loop = Default::default();
+        sim.dosing_tank = Default::default();
         sim.pump_curves = Default::default();
         sim.station_tests = Default::default();
         sim.air_unit = Default::default();

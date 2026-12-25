@@ -314,6 +314,19 @@ pub(super) const ENTRIES: &[Aliases] = &[
         ],
     ),
     nl(
+        "sim.dosing",
+        &["dosering: contacttank"],
+        &[
+            "doseerpomp",
+            "dosering",
+            "chloor",
+            "restgehalte",
+            "contacttank",
+            "chemicaliën",
+            "desinfectie",
+        ],
+    ),
+    nl(
         "sim.pump_curves",
         &["pompkrommen: energie"],
         &[

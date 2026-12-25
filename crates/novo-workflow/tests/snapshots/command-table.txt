@@ -284,6 +284,7 @@ CommandInfo { id: "sim.cogs", label: "Cogs: device behaviour", group: "View", ke
 CommandInfo { id: "sim.pit", label: "Pump pit: water level", group: "View", keywords: ["pump", "pump pit", "pit", "wet well", "water level", "tank level", "float switch", "inflow", "pump station", "starts per hour"], verbs: [], arguments: [], needs: Page }
 CommandInfo { id: "sim.booster", label: "Booster set: pressure", group: "View", keywords: ["booster", "pressure vessel", "membrane vessel", "pressure switch", "cut-in", "cut-out", "drinking water", "hydrophore"], verbs: [], arguments: [], needs: Page }
 CommandInfo { id: "sim.cooling", label: "Cooling water: temperature", group: "View", keywords: ["cooling tower", "cooling water", "wet bulb", "basin", "thermostat", "temperature switch", "process cooling", "evaporation"], verbs: [], arguments: [], needs: Page }
+CommandInfo { id: "sim.dosing", label: "Dosing: contact tank", group: "View", keywords: ["dosing pump", "metering pump", "chlorine", "residual", "contact tank", "chemical", "disinfection"], verbs: [], arguments: [], needs: Page }
 CommandInfo { id: "sim.pump_curves", label: "Pump curves: energy", group: "View", keywords: ["pump curve", "duty point", "working point", "system curve", "head", "efficiency", "energy use", "frequency drive", "parallel pumps", "data sheet"], verbs: [], arguments: [], needs: Page }
 CommandInfo { id: "sim.alarms", label: "Alarms", group: "View", keywords: ["alarm list", "alarm log", "alarm lamp", "horn", "trip contact", "first alarm", "acknowledge", "event list"], verbs: [], arguments: [], needs: Page }
 CommandInfo { id: "sim.station_tests", label: "Station tests", group: "View", keywords: ["commissioning", "function test", "site acceptance test", "SAT", "test sheet", "dry-run test", "pump station test"], verbs: [], arguments: [], needs: Page }
@@ -730,6 +731,7 @@ Aliases { command: "sim.factory", verbs: ["fabrieksbouwer"], words: ["fabriek", 
 Aliases { command: "sim.pit", verbs: ["pompput: waterniveau"], words: ["pompput", "waterniveau", "vlotter", "gemaal", "toeloop"] }
 Aliases { command: "sim.booster", verbs: ["drukverhoging: druk"], words: ["hydrofoor", "drukvat", "membraanvat", "drukschakelaar", "inschakeldruk", "uitschakeldruk", "drinkwater"] }
 Aliases { command: "sim.cooling", verbs: ["koelwater: temperatuur"], words: ["koelwater", "koeltoren", "natte bol", "bassin", "thermostaat", "temperatuurschakelaar", "proceskoeling"] }
+Aliases { command: "sim.dosing", verbs: ["dosering: contacttank"], words: ["doseerpomp", "dosering", "chloor", "restgehalte", "contacttank", "chemicaliën", "desinfectie"] }
 Aliases { command: "sim.pump_curves", verbs: ["pompkrommen: energie"], words: ["pompkromme", "werkpunt", "leidingkromme", "opvoerhoogte", "rendement", "energieverbruik", "frequentieregelaar"] }
 Aliases { command: "sim.alarms", verbs: ["alarmen"], words: ["alarmlijst", "storingslijst", "storingslamp", "hoorn", "eerste storing", "kwiteren"] }
 Aliases { command: "sim.station_tests", verbs: ["stationstests"], words: ["inbedrijfstelling", "functietest", "testformulier", "opleveren"] }

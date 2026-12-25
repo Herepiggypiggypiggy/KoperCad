@@ -216,6 +216,21 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         Needs::Page,
     ),
     cmd(
+        "sim.dosing",
+        "Dosing: contact tank",
+        "View",
+        &[
+            "dosing pump",
+            "metering pump",
+            "chlorine",
+            "residual",
+            "contact tank",
+            "chemical",
+            "disinfection",
+        ],
+        Needs::Page,
+    ),
+    cmd(
         "sim.pump_curves",
         "Pump curves: energy",
         "View",

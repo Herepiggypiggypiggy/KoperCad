@@ -8,8 +8,8 @@
 //! design; pipe drawing, water hammer and pump curve fitting are not covered.
 
 use super::field::{
-    FieldContact, FieldSide, MotorControl, Pins, Rung, lamp_device, motor_column, relay_device,
-    warning_lamp_device,
+    self, FieldContact, FieldSide, MotorControl, Pins, Rung, lamp_device, motor_column,
+    relay_device, warning_lamp_device,
 };
 use super::{
     Draft, Feeder, FeederRow, Lineup, LineupError, Part, SpecTexts, SupplyInput, lineup_from_rows,
@@ -754,7 +754,19 @@ fn draw(s: &mut Draft, lineup: &Lineup, input: &PumpStationInput) -> Result<(), 
     let mut pins = Pins::default();
     level_page(s, lineup.groups[0].cable_length_m, control, &mut pins);
     if input.vfd && matches!(control, Control::Pressure { .. }) {
-        speed_page(s, total, lineup.groups[0].cable_length_m);
+        // Each drive reads the pressure itself, so the set goes on when one of them is off.
+        field::loop_page(
+            s,
+            total,
+            &field::Loop {
+                page: "Speed control: pressure transmitter",
+                article: "PRESSURE-TX-2WIRE",
+                article_text: "Pressure transmitter, 2-wire, 4-20 mA, 0 to 10 bar",
+                device: "Pressure transmitter: the pressure the drives hold",
+                cable: "Pressure transmitter cable",
+                cable_m: lineup.groups[0].cable_length_m,
+            },
+        );
     }
     controller_page(s, total, monitoring, &mut pins);
     if monitoring {
@@ -1067,79 +1079,6 @@ fn level_page(s: &mut Draft, cable_m: f64, control: Control, pins: &mut Pins) {
     w(s, &format!("{f}:1"), &format!("{k}:{p13}"), &[]);
     w(s, &format!("{k}:{p14}"), &format!("{h}:X1"), &[]);
     w(s, &format!("{h}:X2"), &format!("{z}:1"), &[]);
-}
-
-/// The pressure transmitter and its 4-20 mA loop through the analog input of every drive: each drive
-/// reads the pressure itself, so the set goes on when one of them is off.
-fn speed_page(s: &mut Draft, total: usize, cable_m: f64) {
-    s.article(
-        "PRESSURE-TX-2WIRE",
-        "Pressure transmitter, 2-wire, 4-20 mA, 0 to 10 bar",
-        (40.0, 100.0, 40.0),
-        0.0,
-        &[],
-    );
-    let page = s.page("Speed control: pressure transmitter");
-    let page = page.as_str();
-    let strip = s.strip(2);
-    let tag = format!("{}+FLD-B20", s.plant);
-    let cable = format!("{}-W100", s.plant);
-    let f = s.feed(page, "+24V", (64.0, 24.0), false);
-    let a = s.term(page, &strip, "20A", (64.0, 48.0), false);
-    let tx = s.sym(page, "iec/sensors/transmitter", (64.0, 88.0), tag.clone());
-    let b = s.term(page, &strip, "20B", (112.0, 104.0), false);
-    s.wire(page, &format!("{f}:1"), &format!("{a}:1"), 0.75, &[], None);
-    let run = Some(cable.as_str());
-    s.wire(page, &format!("{a}:2"), &format!("{tx}:+"), 0.75, &[], run);
-    s.wire(
-        page,
-        &format!("{tx}:-"),
-        &format!("{b}:1"),
-        0.75,
-        &[(72.0, 76.0), (112.0, 76.0)],
-        run,
-    );
-    let mut from = format!("{b}:2");
-    let mut corners: Vec<(f64, f64)> = Vec::new();
-    const TOP: f64 = 136.0;
-    const STEP: f64 = 64.0;
-    for i in 0..total {
-        let x = 112.0 + STEP * i as f64;
-        let input = s.sym(
-            page,
-            "iec/drives/analog_input",
-            (x, TOP),
-            s.tag(&format!("U{}", i + 11)),
-        );
-        s.wire(page, &from, &format!("{input}:AI+"), 0.75, &corners, None);
-        from = format!("{input}:AI-");
-        let between = x + STEP / 2.0;
-        corners = vec![
-            (x, TOP + 28.0),
-            (between, TOP + 28.0),
-            (between, TOP - 12.0),
-            (x + STEP, TOP - 12.0),
-        ];
-    }
-    let x = 112.0 + STEP * (total - 1) as f64;
-    let z = s.feed_dir(page, "0V", (x, TOP + 48.0), false, true);
-    s.wire(page, &from, &format!("{z}:1"), 0.75, &[], None);
-    s.cables.push(super::CableRow {
-        tag: cable.clone(),
-        cores: vec!["BN", "BU"],
-        mm2: 0.75,
-        length_m: cable_m,
-        description: "Pressure transmitter cable".into(),
-        shields: Vec::new(),
-    });
-    s.cable_parts
-        .push((cable, Part::Article("CABLE-2X0.75".into())));
-    s.device_with(
-        tag,
-        "Pressure transmitter: the pressure the drives hold".into(),
-        Part::Article("PRESSURE-TX-2WIRE".into()),
-        &[],
-    );
 }
 
 /// The relay that is held as long as the winding of pump `i` is cool.

@@ -468,6 +468,7 @@ impl NovoApp {
         self.pump_pit_window(&ctx);
         self.booster_set_window(&ctx);
         self.cooling_loop_window(&ctx);
+        self.dosing_tank_window(&ctx);
         self.pump_curves_window(&ctx);
         self.alarms_window(&ctx);
         self.station_tests_window(&ctx);

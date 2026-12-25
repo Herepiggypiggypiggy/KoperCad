@@ -3,7 +3,8 @@
 //! refused in plain words and nothing is created.
 
 use novo_examples::lineup::{
-    Dosing, Heater, VentilationInput, WaterTreatmentInput, ventilation_unit, water_treatment,
+    Dosing, DosingStationInput, Heater, VentilationInput, WaterTreatmentInput, dosing_station,
+    ventilation_unit, water_treatment,
 };
 use serde_json::Value;
 
@@ -72,7 +73,51 @@ pub(in crate::app) fn water_treatment_input(get: &dyn Fn(&str) -> Value) -> Wate
     }
 }
 
+/// The dosing station configurator's input from the answers `get` gives.
+pub(in crate::app) fn dosing_station_input(get: &dyn Fn(&str) -> Value) -> DosingStationInput {
+    let num = |key: &str, d: f64| get(key).as_f64().unwrap_or(d);
+    let d = DosingStationInput::default();
+    DosingStationInput {
+        flow_m3h: num("flow_m3h", d.flow_m3h),
+        dose_mg_l: num("dose_mg_l", d.dose_mg_l),
+        solution_g_l: num("solution_g_l", d.solution_g_l),
+        standby: get("standby").as_bool().unwrap_or(d.standby),
+        proportional: get("proportional").as_bool().unwrap_or(d.proportional),
+        tank_days: num("tank_days", d.tank_days),
+        contact_min: num("contact_min", d.contact_min),
+        cells: match get("baffles").as_str() {
+            Some("none") => 1,
+            Some("many") => 10,
+            Some("pipe") => 30,
+            _ => d.cells,
+        },
+        demand_mg_l: num("demand_mg_l", d.demand_mg_l),
+        decay_per_h: num("decay_per_h", d.decay_per_h),
+        min_residual_mg_l: num("min_residual_mg_l", d.min_residual_mg_l),
+        cable_m: num("cable_m", d.cable_m),
+        short_circuit_ka: num("short_circuit_ka", d.short_circuit_ka),
+        ..d
+    }
+}
+
 impl NovoApp {
+    pub(in crate::app) fn new_dosing_station(&mut self, input: &DosingStationInput) {
+        match dosing_station(input) {
+            Ok(got) => self.open_configured(
+                "dosing station",
+                "dosing",
+                &input.name,
+                &got.texts,
+                got.report.to_pairs(),
+                got.report.notes,
+            ),
+            Err(e) => self.message(
+                Level::Error,
+                format!("The dosing station could not be made: {e}"),
+            ),
+        }
+    }
+
     pub(in crate::app) fn new_ventilation_unit(&mut self, input: &VentilationInput) {
         match ventilation_unit(input) {
             Ok(got) => self.open_configured(

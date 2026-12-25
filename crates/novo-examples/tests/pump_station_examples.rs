@@ -3,8 +3,8 @@
 //! pump_station_examples` rewrites them.
 
 use novo_examples::lineup::{
-    Control, Heater, PumpStationInput, SpecTexts, VentilationInput, WaterTreatmentInput,
-    pump_station, ventilation_unit, water_treatment,
+    Control, DosingStationInput, Heater, PumpStationInput, SpecTexts, VentilationInput,
+    WaterTreatmentInput, dosing_station, pump_station, ventilation_unit, water_treatment,
 };
 use novo_examples::pumping::duty::Scheme;
 use novo_examples::pumping::hydraulics::{Fluid, System};
@@ -196,6 +196,12 @@ fn all() -> Vec<(&'static str, &'static str, SpecTexts)> {
     })
     .expect("treatment-skid");
     out.push(("treatment-skid", "water-treatment-configured", got.texts));
+    let got = dosing_station(&DosingStationInput {
+        name: "Dosing station with a contact tank, two pumps (example)".into(),
+        ..DosingStationInput::default()
+    })
+    .expect("dosing-station");
+    out.push(("dosing-station", "dosing-station-configured", got.texts));
     out
 }
 

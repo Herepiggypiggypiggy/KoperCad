@@ -931,6 +931,7 @@ pub const TABLE: &[Presentation] = &[
     row("sim.air_unit", p(icons::FAN), "Air unit: temperature"),
     row("sim.pit", p(icons::DROP), "Pump pit: water level"),
     row("sim.booster", p(icons::GAUGE), "Booster set: pressure"),
+    row("sim.dosing", p(icons::FLASK), "Dosing: contact tank"),
     row(
         "sim.cooling",
         p(icons::SNOWFLAKE),

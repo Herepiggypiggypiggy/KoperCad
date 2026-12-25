@@ -1,0 +1,569 @@
+[[article]]
+id = "SD-3P-40A"
+description = "Switch-disconnector 3 pole, 40 A, lockable handle"
+size = [54.0, 90.0, 70.0]
+loss_w = 6.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+poles = 3.0
+rated_current_a = 40.0
+
+[[article]]
+id = "SD-3P-63A"
+description = "Switch-disconnector 3 pole, 63 A, lockable handle"
+size = [54.0, 90.0, 70.0]
+loss_w = 9.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+poles = 3.0
+rated_current_a = 63.0
+
+[[article]]
+id = "MCB-2P-C6"
+description = "Miniature circuit breaker 2 pole, C 6 A, 6 kA"
+size = [36.0, 90.0, 70.0]
+loss_w = 3.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+poles = 2.0
+rated_current_a = 6.0
+
+[[article]]
+id = "SD-3P-125A"
+description = "Switch-disconnector 3 pole, 125 A, lockable handle"
+size = [90.0, 150.0, 100.0]
+loss_w = 25.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+poles = 3.0
+rated_current_a = 125.0
+
+[[article]]
+id = "CABLE-5G35"
+description = "Power cable 5G35 mm²"
+size = [0.0, 0.0, 0.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[[article]]
+id = "CABLE-5G10"
+description = "Power cable 5G10 mm²"
+size = [0.0, 0.0, 0.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[[article]]
+id = "CABLE-5G16"
+description = "Power cable 5G16 mm²"
+size = [0.0, 0.0, 0.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[[article]]
+id = "ESTOP-22MM-2NC"
+description = "Emergency stop mushroom 22 mm, twist release, 2 NC"
+size = [40.0, 60.0, 60.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+
+[[article]]
+id = "MPCB-20-25A"
+description = "Motor protection circuit breaker, 20 to 25 A"
+size = [55.0, 97.0, 97.0]
+loss_w = 12.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+poles = 3.0
+rated_current_a = 25.0
+
+[[article]]
+id = "CONT-3P-25A-24VDC"
+description = "Contactor 3 pole, AC-3 25 A / 11 kW at 400 V, coil 24 V DC"
+size = [45.0, 85.0, 93.0]
+loss_w = 5.5
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+ac3_current_a = 25.0
+poles = 3.0
+rated_power_kw = 11.0
+
+[[article]]
+id = "TIMER-ON-24VDC"
+description = "Time relay, on-delay 0.5 to 30 s, 24 V DC, 1 changeover"
+size = [22.5, 78.0, 100.0]
+loss_w = 1.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+
+[[article]]
+id = "MOTOR-11KW-4P-IE3"
+description = "Three phase induction motor 11 kW, 4 pole, IE3, 400/690 V, 6 terminals"
+size = [260.0, 220.0, 400.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+rated_current_a = 21.5
+rated_power_kw = 11.0
+
+[[article]]
+id = "CABLE-7G6"
+description = "Motor cable 7G6 mm² (6 cores and PE for star-delta)"
+size = [0.0, 0.0, 0.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[[article]]
+id = "CABLE-4G1.5-SCREENED"
+description = "Motor cable 4G1.5 mm², screened, for frequency drives"
+size = [0.0, 0.0, 0.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[[article]]
+id = "CABLE-4G6-SCREENED"
+description = "Motor cable 4G6 mm² plus screen, for frequency drives"
+size = [0.0, 0.0, 0.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[[article]]
+id = "MPCB-1.6A"
+description = "Motor protection circuit breaker, up to 1.6 A (planning value, to be checked)"
+size = [45.0, 97.0, 97.0]
+loss_w = 3.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+poles = 3.0
+rated_current_a = 1.6
+
+[[article]]
+id = "CONT-3P-9A-24VDC"
+description = "Contactor 3 pole, AC-3 9 A at 400 V, coil 24 V DC (planning value, to be checked)"
+size = [45.0, 85.0, 93.0]
+loss_w = 1.98
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+ac3_current_a = 9.0
+poles = 3.0
+
+[[article]]
+id = "MOTOR-0.37KW-4P-IE3"
+description = "Three phase induction motor 0.37 kW, 4 pole, IE3, 400 V (planning value, to be checked)"
+size = [170.0, 160.0, 300.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+rated_current_a = 1.0
+rated_power_kw = 0.37
+
+[[article]]
+id = "VFD-0.37KW-400V"
+description = "Frequency drive 0.37 kW, 400 V, built-in EMC filter (planning value, to be checked)"
+size = [90.0, 200.0, 170.0]
+loss_w = 12.95
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+rated_power_kw = 0.37
+
+[[article]]
+id = "RELAY-4CO-24VDC"
+description = "Control relay 4 changeover, 24 V DC coil"
+size = [27.0, 78.0, 70.0]
+loss_w = 1.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+
+[[article]]
+id = "SEL-22MM-HAND"
+description = "Selector switch 22 mm, 2 position, 1 make contact"
+size = [40.0, 60.0, 60.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+
+[[article]]
+id = "PB-22MM-RESET"
+description = "Push button 22 mm, blue, 1 make contact"
+size = [40.0, 60.0, 60.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+
+[[article]]
+id = "CABLE-2X0.75"
+description = "Sensor cable 2x0.75 mm²"
+size = [0.0, 0.0, 0.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[[article]]
+id = "CABLE-3X0.75"
+description = "Actuator cable 3x0.75 mm²"
+size = [0.0, 0.0, 0.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[[article]]
+id = "ACTUATOR-24V"
+description = "Damper actuator 24 V DC, open/close, spring return"
+size = [100.0, 200.0, 80.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[[article]]
+id = "ESTOP-22MM-4NC"
+description = "Emergency stop mushroom 22 mm, twist release, 4 break contacts"
+size = [40.0, 60.0, 80.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+
+[[article]]
+id = "FLOW-SWITCH-G"
+description = "Flow switch, adjustable set point, 1 make contact"
+size = [80.0, 120.0, 80.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[[article]]
+id = "FLOAT-DOSING-TANK"
+description = "Float switch for a dosing tank, contact closed while there is solution"
+size = [80.0, 120.0, 80.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[[article]]
+id = "FLOAT-BUND-NC"
+description = "Float switch for a bund, contact opens on liquid"
+size = [80.0, 120.0, 80.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[[article]]
+id = "ANALYSER-CONTACT"
+description = "Limit contact of the residual analyser, volt-free, closed above its set point"
+size = [80.0, 120.0, 80.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[[article]]
+id = "FLOW-TX-2WIRE"
+description = "Flow meter, 2-wire, 4-20 mA"
+size = [40.0, 100.0, 40.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[[device]]
+tag = "=DS+CAB-Q0"
+description = "Main switch 40 A"
+article = "SD-3P-40A"
+
+[[device]]
+tag = "=DS+CAB-Q10"
+description = "Control supply breaker"
+article = "MCB-2P-C6"
+
+[[device]]
+tag = "=DS+CAB-G1"
+description = "24 V DC power supply"
+catalog = ["Generic", "GEN-PSU-24V20A"]
+
+[[device]]
+tag = "=DS+CAB-Q11"
+description = "Dosing pump 1 motor protection"
+article = "MPCB-1.6A"
+[device.props]
+setting_a = 1.0
+
+[[device]]
+tag = "=DS+CAB-K11"
+description = "Dosing pump 1 contactor"
+article = "CONT-3P-9A-24VDC"
+
+[[device]]
+tag = "=DS+CAB-U11"
+description = "Dosing pump 1 frequency drive"
+article = "VFD-0.37KW-400V"
+
+[[device]]
+tag = "=DS+FLD-M11"
+description = "Dosing pump 1"
+article = "MOTOR-0.37KW-4P-IE3"
+[device.text_props]
+"process.pump" = "dosing"
+
+[[device]]
+tag = "=DS+CAB-Q12"
+description = "Dosing pump 2 motor protection"
+article = "MPCB-1.6A"
+[device.props]
+setting_a = 1.0
+
+[[device]]
+tag = "=DS+CAB-K12"
+description = "Dosing pump 2 contactor"
+article = "CONT-3P-9A-24VDC"
+
+[[device]]
+tag = "=DS+CAB-U12"
+description = "Dosing pump 2 frequency drive"
+article = "VFD-0.37KW-400V"
+
+[[device]]
+tag = "=DS+FLD-M12"
+description = "Dosing pump 2"
+article = "MOTOR-0.37KW-4P-IE3"
+[device.text_props]
+"process.pump" = "dosing"
+
+[[device]]
+tag = "=DS+FLD-B1"
+description = "Water flows"
+article = "FLOW-SWITCH-G"
+[device.text_props]
+"process.dosing_watch" = "flow"
+
+[[device]]
+tag = "=DS+CAB-K90"
+description = "Water flows in the pipe"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=DS+FLD-B2"
+description = "Dosing tank level"
+article = "FLOAT-DOSING-TANK"
+[device.text_props]
+"process.dosing_watch" = "tank"
+
+[[device]]
+tag = "=DS+CAB-K95"
+description = "Dosing tank not empty"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=DS+FLD-B3"
+description = "Liquid in the bund"
+article = "FLOAT-BUND-NC"
+[device.text_props]
+"process.dosing_watch" = "bund"
+
+[[device]]
+tag = "=DS+CAB-K91"
+description = "Bund dry"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=DS+FLD-B4"
+description = "Residual analyser"
+article = "ANALYSER-CONTACT"
+[device.text_props]
+"process.dosing_watch" = "residual"
+
+[[device]]
+tag = "=DS+CAB-K92"
+description = "Residual above its set point"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=DS+CAB-K94"
+description = "Dosing released: solution there, bund dry"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=DS+CAB-K93"
+description = "Dosing wanted: water flows"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=DS+FLD-B20"
+description = "Flow meter: the flow the dosing pumps follow"
+article = "FLOW-TX-2WIRE"
+
+[[device]]
+tag = "=DS+CAB-S90"
+description = "Pump 2 leads"
+article = "SEL-22MM-HAND"
+[device.text_props]
+"mounting_site" = "door"
+
+[[device]]
+tag = "=DS+CAB-K96"
+description = "Pump 2 leads"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=DS+CAB-K84"
+description = "Call pump 1"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=DS+CAB-K85"
+description = "Call pump 2"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=DS+CAB-H90"
+description = "Dosing tank empty"
+catalog = ["Generic", "GEN-LAMP-22-R"]
+[device.text_props]
+"mounting_site" = "door"
+
+[[device]]
+tag = "=DS+CAB-H91"
+description = "Liquid in the bund"
+catalog = ["Generic", "GEN-LAMP-22-R"]
+[device.text_props]
+"mounting_site" = "door"
+
+[[device]]
+tag = "=DS+CAB-H92"
+description = "Residual low"
+catalog = ["Generic", "GEN-LAMP-22-A"]
+[device.text_props]
+"mounting_site" = "door"
+
+[[device]]
+tag = "=DS+CAB-S01"
+description = "Emergency stop of the dosing pumps"
+article = "ESTOP-22MM-4NC"
+[device.text_props]
+"mounting_site" = "door"
+
+[[device]]
+tag = "=DS+CAB-S111"
+description = "Dosing pump 1 hand"
+article = "SEL-22MM-HAND"
+[device.text_props]
+"mounting_site" = "door"
+
+[[device]]
+tag = "=DS+CAB-S112"
+description = "Dosing pump 1 auto"
+article = "SEL-22MM-HAND"
+[device.text_props]
+"mounting_site" = "door"
+
+[[device]]
+tag = "=DS+CAB-H11"
+description = "Dosing pump 1 running"
+catalog = ["Generic", "GEN-LAMP-22-G"]
+[device.text_props]
+"mounting_site" = "door"
+
+[[device]]
+tag = "=DS+CAB-S121"
+description = "Dosing pump 2 hand"
+article = "SEL-22MM-HAND"
+[device.text_props]
+"mounting_site" = "door"
+
+[[device]]
+tag = "=DS+CAB-S122"
+description = "Dosing pump 2 auto"
+article = "SEL-22MM-HAND"
+[device.text_props]
+"mounting_site" = "door"
+
+[[device]]
+tag = "=DS+CAB-H12"
+description = "Dosing pump 2 running"
+catalog = ["Generic", "GEN-LAMP-22-G"]
+[device.text_props]
+"mounting_site" = "door"
+
+[[cable_part]]
+tag = "=DS-W0"
+article = "CABLE-5G10"
+
+[[cable_part]]
+tag = "=DS-W11"
+article = "CABLE-4G1.5-SCREENED"
+
+[[cable_part]]
+tag = "=DS-W12"
+article = "CABLE-4G1.5-SCREENED"
+
+[[cable_part]]
+tag = "=DS-W81"
+article = "CABLE-2X0.75"
+
+[[cable_part]]
+tag = "=DS-W82"
+article = "CABLE-2X0.75"
+
+[[cable_part]]
+tag = "=DS-W83"
+article = "CABLE-2X0.75"
+
+[[cable_part]]
+tag = "=DS-W84"
+article = "CABLE-2X0.75"
+
+[[cable_part]]
+tag = "=DS-W100"
+article = "CABLE-2X0.75"
