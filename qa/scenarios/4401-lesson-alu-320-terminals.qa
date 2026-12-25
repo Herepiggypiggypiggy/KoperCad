@@ -29,6 +29,7 @@ shot 03-accepts-card
 wait 12
 shot 03-accepts-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 4 source
@@ -59,6 +60,7 @@ shot 06-torque-card
 wait 12
 shot 06-torque-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 7 done

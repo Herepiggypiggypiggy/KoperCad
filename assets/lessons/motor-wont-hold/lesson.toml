@@ -1,7 +1,7 @@
 # Challenge: the pump starter drops out as soon as start is released. The
-# holding contact of -K1 (13-14, parallel to start) lost its top wire.
-# Sample project: cross-references/finished.json without wire 45
-# (-K1:13 to the start button's upper pin). Goal checks use the live view.
+# holding contact of -K1 (13-14) is wired across the stop button instead of the start button.
+# Sample project: cross-references/finished.json with that contact and its two wires (57, 48)
+# on -S1. Goal checks use the live view.
 format = 1
 id = "motor-wont-hold"
 version = 1
@@ -9,8 +9,8 @@ status = "early"
 kind = "challenge"
 title = "The motor will not hold in"
 title_nl = "De motor blijft niet aan"
-explain = "The holding contact of **-K1** (13-14) was not wired to the start button. When you let go of start, nothing fed the coil any more, so the contactor dropped out. A wire from **-K1** pin 13 to the start button gives the coil a path that holds itself in."
-explain_nl = "Het houdcontact van **-K1** (13-14) was niet met de startknop verbonden. Bij het loslaten van start voedde niets de spoel meer, dus viel de contactor af. Een draad van pen 13 van **-K1** naar de startknop geeft de spoel een route die zichzelf vasthoudt."
+explain = "The holding contact of **-K1** (13-14) was wired across the stop button **-S1**, not across the start button **-S2**. When you let go of start, nothing fed the coil any more, so the contactor dropped out. With the contact across start, the coil has a path that holds itself in."
+explain_nl = "Het houdcontact van **-K1** (13-14) was over de stopknop **-S1** aangesloten, niet over de startknop **-S2**. Bij het loslaten van start voedde niets de spoel meer, dus viel de contactor af. Met het contact over start heeft de spoel een route die zichzelf vasthoudt."
 summary = "The pump starter drops out the moment you let go of start. Find the fault and fix it."
 summary_nl = "De pompstarter valt af zodra je start loslaat. Zoek de fout en herstel hem."
 track = "circuits"
@@ -57,17 +57,22 @@ text_nl = """
 hints = [
   "Press start and watch the coil -K1 as you let go. Something should keep feeding it once the start button is open again. What does that in a motor starter?",
   "The holding contact of -K1 sits in parallel with the start button. Look at its two ends: is each one connected to the start circuit?",
-  "The upper end of the holding contact of -K1 is connected to nothing. Draw a wire from it to the upper pin of the start button -S2.",
+  "The holding contact of -K1 is wired across stop (-S1). Switch the live view off, delete its two wires (click a wire, then press Delete) and wire pin 13 to the upper pin of -S2 and pin 14 to the lower pin of -S2. Then switch the live view on again.",
 ]
 hints_nl = [
   "Druk op start en kijk naar de spoel -K1 als je loslaat. Er moet iets zijn dat hem blijft voeden zodra de startknop weer open is. Wat doet dat in een motorstarter?",
   "Het houdcontact van -K1 staat parallel aan de startknop. Kijk naar de twee uiteinden: is elk met het startcircuit verbonden?",
-  "Het bovenste uiteinde van het houdcontact van -K1 is met niets verbonden. Trek een draad ervan naar de bovenste pen van startknop -S2.",
+  "Het houdcontact van -K1 is over stop (-S1) aangesloten. Zet de live-weergave uit, verwijder de twee draden (klik op een draad en druk op Delete) en verbind pen 13 met de bovenste pen van -S2 en pen 14 met de onderste pen van -S2. Zet daarna de live-weergave weer aan.",
 ]
 point = { at = { device = "-K1", pin = "13" } }
 expect = { all = [ { coil_on = "-K1" }, { not = { pole_closed = "-S2" } } ] }
 solve = [
+  { select = "-K1:13~-S1:11" },
+  { command = "edit.delete" },
+  { select = "-K1:14~-S1:12" },
+  { command = "edit.delete" },
   { wire = ["-K1:13", "-S2:13"] },
+  { wire = ["-K1:14", "-S2:14"] },
   { live_pole = { device = "-S2" } },
 ]
 
@@ -88,7 +93,7 @@ hints_nl = [
   "Houd de muisknop ingedrukt op de knop van stop -S1 en kijk naar de spoel.",
 ]
 point = { at = { device = "-S1" } }
-expect = { all = [ { wire = { from = "-K1:13", to = "-S2:13" } }, { not = { coil_on = "-K1" } } ] }
+expect = { all = [ { wire = { from = "-K1:13", to = "-S2:13" } }, { wire = { from = "-K1:14", to = "-S2:14" } }, { not = { coil_on = "-K1" } } ] }
 solve = [ { live_pole = { device = "-S1" } } ]
 
 [[step]]
