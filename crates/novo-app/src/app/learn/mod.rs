@@ -969,12 +969,18 @@ impl LearnState {
     }
 
     /// Whether the offered lesson was begun: on the card, or left part way.
-    fn offer_begun(&self, entry: &Entry) -> bool {
+    pub(in crate::app) fn offer_begun(&self, entry: &Entry) -> bool {
         self.running() == Some(entry.lesson.id.as_str())
             || matches!(
                 self.progress.standing(&entry.lesson),
                 novo_learn::Standing::InProgress { .. }
             )
+    }
+
+    /// The word on a Continue button: it names the lesson it resumes, so that a press next to
+    /// a list of lessons cannot be read as another row's (walk build 8).
+    pub(in crate::app) fn continue_word(&self, lesson: &novo_learn::Lesson) -> String {
+        self.say_with("continue_named", &[("lesson", lesson.title(self.lang))])
     }
 
     /// The word on the Learn button for the offered lesson.
