@@ -12,7 +12,7 @@ use super::{Level, NovoApp};
 
 impl NovoApp {
     pub(super) fn exchange_circuit(&mut self, right: bool) {
-        let seeds: Vec<AnyId> = self.selection().to_vec();
+        let seeds: Vec<AnyId> = self.selection_or_picked_wire();
         let Some(doc) = self.backend.document_mut() else {
             return;
         };
