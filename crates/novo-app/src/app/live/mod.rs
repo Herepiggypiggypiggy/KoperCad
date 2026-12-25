@@ -1420,11 +1420,18 @@ impl NovoApp {
             return;
         };
         self.live_dump_badges(&snap);
+        let leads = self
+            .backend
+            .document()
+            .filter(|_| self.wb.live.measure.on)
+            .map(|doc| self.wb.live.measure.leads(doc.project(), snap.page))
+            .unwrap_or_default();
         self.keep_text_off(
             snap.badges
                 .iter()
                 .map(|b| (b.at, BADGE + BADGE_LEAN))
                 .chain(snap.coils.iter().map(|b| (b.at, COIL_CLEAR)))
+                .chain(leads.iter().map(|l| (l.1, super::measure::LEAD + 1.0)))
                 .collect(),
         );
         let animating = self.live_paint_devices(ctx, canvas, &snap);
