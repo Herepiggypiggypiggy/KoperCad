@@ -138,6 +138,7 @@ mod snap_grid_tests;
 mod split;
 mod standards;
 mod start_screen;
+mod station_tests;
 mod status_bar;
 #[cfg(test)]
 mod strip_grouping_tests;

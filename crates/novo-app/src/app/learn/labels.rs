@@ -336,6 +336,7 @@ pub(crate) const ANCHOR_LABELS: &[(&str, &str)] = &[
     ("standards.save_pdf", "Save report as PDF"),
     ("standards.ul508a", "UL 508A tick"),
     ("start.learn", "Learn"),
+    ("station_tests.run", "Try them on the drawing"),
     ("switcher.cabinet", "Cabinet chip"),
     ("switcher.commissioning", "Commissioning chip"),
     ("switcher.learn", "Learn chip"),

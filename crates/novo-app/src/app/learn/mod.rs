@@ -431,6 +431,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "standards.save_pdf",
     "standards.ul508a",
     "start.learn",
+    "station_tests.run",
     "switcher.cabinet",
     "switcher.commissioning",
     "switcher.learn",
@@ -2231,6 +2232,7 @@ impl NovoApp {
         sim.booster_set = Default::default();
         sim.cooling_loop = Default::default();
         sim.pump_curves = Default::default();
+        sim.station_tests = Default::default();
         sim.air_unit = Default::default();
         sim.filter_plant = Default::default();
         if entry.lesson.page.is_none() && self.workspace() != Workspace::Schematic {
