@@ -585,9 +585,9 @@ description = "Surge protective device OVR T1-T2 N 50-275s C QS, poles 1, Uc 275
 letter_codes = ["F"]
 keywords = ["surge", "arrester", "spd", "ovr", "abb"]
 data = { max_continuous_voltage_v = 275, nominal_discharge_current_ka = 30, max_discharge_current_ka = 80, impulse_current_ka = 50, voltage_protection_level_kv = 1, poles = "1", spd_type = "T1+T2" }
-sources = { max_continuous_voltage_v = "maker_datasheet", nominal_discharge_current_ka = "maker_datasheet", max_discharge_current_ka = "maker_datasheet", impulse_current_ka = "maker_datasheet", voltage_protection_level_kv = "maker_datasheet", poles = "maker_datasheet", spd_type = "maker_datasheet" }
+sources = { max_continuous_voltage_v = "estimated", nominal_discharge_current_ka = "maker_datasheet", max_discharge_current_ka = "maker_datasheet", impulse_current_ka = "maker_datasheet", voltage_protection_level_kv = "maker_datasheet", poles = "maker_datasheet", spd_type = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the ABB catalogue Surge and lightning protection solutions (1TXH000375C0201), PDF page 34: https://library.e.abb.com/public/76853add5aef4b12bfc837ddd12659f2/1TXH000375C0201_Main%20catalog_Surge%20and%20lightning%20protection%20solutions_EN.pdf . This is an older edition; some listed types may be discontinued. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the ABB catalogue Surge and lightning protection solutions (1TXH000375C0201), PDF page 34: https://library.e.abb.com/public/76853add5aef4b12bfc837ddd12659f2/1TXH000375C0201_Main%20catalog_Surge%20and%20lightning%20protection%20solutions_EN.pdf . The catalogue prints this order code for both the 275 V and the 440 V neutral module, so the voltage is estimated. This is an older edition; some listed types may be discontinued. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "ABB"
@@ -2624,10 +2624,10 @@ type_number = "OVR TC 200FR US"
 description = "Surge protective device OVR TC 200FR US, poles 1, Uc 220 V"
 letter_codes = ["F"]
 keywords = ["surge", "arrester", "spd", "ovr", "abb"]
-data = { max_continuous_voltage_v = 220, nominal_discharge_current_ka = 5, max_discharge_current_ka = 10, voltage_protection_level_kv = 300, poles = "1" }
+data = { max_continuous_voltage_v = 220, nominal_discharge_current_ka = 5, max_discharge_current_ka = 10, voltage_protection_level_kv = 0.3, poles = "1" }
 sources = { max_continuous_voltage_v = "maker_datasheet", nominal_discharge_current_ka = "maker_datasheet", max_discharge_current_ka = "maker_datasheet", voltage_protection_level_kv = "maker_datasheet", poles = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the ABB catalogue Surge and lightning protection solutions (1TXH000375C0201), PDF page 112: https://library.e.abb.com/public/76853add5aef4b12bfc837ddd12659f2/1TXH000375C0201_Main%20catalog_Surge%20and%20lightning%20protection%20solutions_EN.pdf . This is an older edition; some listed types may be discontinued. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the ABB catalogue Surge and lightning protection solutions (1TXH000375C0201), PDF page 112: https://library.e.abb.com/public/76853add5aef4b12bfc837ddd12659f2/1TXH000375C0201_Main%20catalog_Surge%20and%20lightning%20protection%20solutions_EN.pdf . The protection level is the UL voltage protection rating, printed in volts in the ordering table. This is an older edition; some listed types may be discontinued. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "ABB"
@@ -2636,10 +2636,10 @@ type_number = "OVR TC 06V US"
 description = "Surge protective device OVR TC 06V US, poles 1, Uc 7 V"
 letter_codes = ["F"]
 keywords = ["surge", "arrester", "spd", "ovr", "abb"]
-data = { max_continuous_voltage_v = 7, nominal_discharge_current_ka = 5, max_discharge_current_ka = 10, voltage_protection_level_kv = 15, poles = "1" }
+data = { max_continuous_voltage_v = 7, nominal_discharge_current_ka = 5, max_discharge_current_ka = 10, voltage_protection_level_kv = 0.015, poles = "1" }
 sources = { max_continuous_voltage_v = "maker_datasheet", nominal_discharge_current_ka = "maker_datasheet", max_discharge_current_ka = "maker_datasheet", voltage_protection_level_kv = "maker_datasheet", poles = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the ABB catalogue Surge and lightning protection solutions (1TXH000375C0201), PDF page 112: https://library.e.abb.com/public/76853add5aef4b12bfc837ddd12659f2/1TXH000375C0201_Main%20catalog_Surge%20and%20lightning%20protection%20solutions_EN.pdf . This is an older edition; some listed types may be discontinued. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the ABB catalogue Surge and lightning protection solutions (1TXH000375C0201), PDF page 112: https://library.e.abb.com/public/76853add5aef4b12bfc837ddd12659f2/1TXH000375C0201_Main%20catalog_Surge%20and%20lightning%20protection%20solutions_EN.pdf . The protection level is the UL voltage protection rating, printed in volts in the ordering table. This is an older edition; some listed types may be discontinued. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "ABB"
@@ -2648,10 +2648,10 @@ type_number = "OVR TC 12V US"
 description = "Surge protective device OVR TC 12V US, poles 1, Uc 14 V"
 letter_codes = ["F"]
 keywords = ["surge", "arrester", "spd", "ovr", "abb"]
-data = { max_continuous_voltage_v = 14, nominal_discharge_current_ka = 5, max_discharge_current_ka = 10, voltage_protection_level_kv = 20, poles = "1" }
+data = { max_continuous_voltage_v = 14, nominal_discharge_current_ka = 5, max_discharge_current_ka = 10, voltage_protection_level_kv = 0.02, poles = "1" }
 sources = { max_continuous_voltage_v = "maker_datasheet", nominal_discharge_current_ka = "maker_datasheet", max_discharge_current_ka = "maker_datasheet", voltage_protection_level_kv = "maker_datasheet", poles = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the ABB catalogue Surge and lightning protection solutions (1TXH000375C0201), PDF page 112: https://library.e.abb.com/public/76853add5aef4b12bfc837ddd12659f2/1TXH000375C0201_Main%20catalog_Surge%20and%20lightning%20protection%20solutions_EN.pdf . This is an older edition; some listed types may be discontinued. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the ABB catalogue Surge and lightning protection solutions (1TXH000375C0201), PDF page 112: https://library.e.abb.com/public/76853add5aef4b12bfc837ddd12659f2/1TXH000375C0201_Main%20catalog_Surge%20and%20lightning%20protection%20solutions_EN.pdf . The protection level is the UL voltage protection rating, printed in volts in the ordering table. This is an older edition; some listed types may be discontinued. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "ABB"
@@ -2660,10 +2660,10 @@ type_number = "OVR TC 24V US"
 description = "Surge protective device OVR TC 24V US, poles 1, Uc 27 V"
 letter_codes = ["F"]
 keywords = ["surge", "arrester", "spd", "ovr", "abb"]
-data = { max_continuous_voltage_v = 27, nominal_discharge_current_ka = 5, max_discharge_current_ka = 10, voltage_protection_level_kv = 35, poles = "1" }
+data = { max_continuous_voltage_v = 27, nominal_discharge_current_ka = 5, max_discharge_current_ka = 10, voltage_protection_level_kv = 0.035, poles = "1" }
 sources = { max_continuous_voltage_v = "maker_datasheet", nominal_discharge_current_ka = "maker_datasheet", max_discharge_current_ka = "maker_datasheet", voltage_protection_level_kv = "maker_datasheet", poles = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the ABB catalogue Surge and lightning protection solutions (1TXH000375C0201), PDF page 112: https://library.e.abb.com/public/76853add5aef4b12bfc837ddd12659f2/1TXH000375C0201_Main%20catalog_Surge%20and%20lightning%20protection%20solutions_EN.pdf . This is an older edition; some listed types may be discontinued. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the ABB catalogue Surge and lightning protection solutions (1TXH000375C0201), PDF page 112: https://library.e.abb.com/public/76853add5aef4b12bfc837ddd12659f2/1TXH000375C0201_Main%20catalog_Surge%20and%20lightning%20protection%20solutions_EN.pdf . The protection level is the UL voltage protection rating, printed in volts in the ordering table. This is an older edition; some listed types may be discontinued. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "ABB"
@@ -2672,7 +2672,7 @@ type_number = "OVR TC 48V US"
 description = "Surge protective device OVR TC 48V US, poles 1, Uc 53 V"
 letter_codes = ["F"]
 keywords = ["surge", "arrester", "spd", "ovr", "abb"]
-data = { max_continuous_voltage_v = 53, nominal_discharge_current_ka = 5, max_discharge_current_ka = 10, voltage_protection_level_kv = 70, poles = "1" }
+data = { max_continuous_voltage_v = 53, nominal_discharge_current_ka = 5, max_discharge_current_ka = 10, voltage_protection_level_kv = 0.07, poles = "1" }
 sources = { max_continuous_voltage_v = "maker_datasheet", nominal_discharge_current_ka = "maker_datasheet", max_discharge_current_ka = "maker_datasheet", voltage_protection_level_kv = "maker_datasheet", poles = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the ABB catalogue Surge and lightning protection solutions (1TXH000375C0201), PDF page 112: https://library.e.abb.com/public/76853add5aef4b12bfc837ddd12659f2/1TXH000375C0201_Main%20catalog_Surge%20and%20lightning%20protection%20solutions_EN.pdf . This is an older edition; some listed types may be discontinued. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the ABB catalogue Surge and lightning protection solutions (1TXH000375C0201), PDF page 112: https://library.e.abb.com/public/76853add5aef4b12bfc837ddd12659f2/1TXH000375C0201_Main%20catalog_Surge%20and%20lightning%20protection%20solutions_EN.pdf . The protection level is the UL voltage protection rating, printed in volts in the ordering table. This is an older edition; some listed types may be discontinued. No second reader has checked these values: not confirmed." }

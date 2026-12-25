@@ -104,7 +104,7 @@ type_number = "iEM3200"
 description = "Acti9 iEM3200 energy meter, CT connected, 1 A / 5 A"
 letter_codes = ["P"]
 keywords = ["energy meter", "schneider", "iem3000", "kwh"]
-data = { accuracy_class = "1", secondary_current_a = 5 }
+data = { accuracy_class = "0.5S", secondary_current_a = 5 }
 sources = { accuracy_class = "maker_datasheet", secondary_current_a = "maker_datasheet" }
 not_confirmed = true
 provenance = { source = "authored", licence_note = "Values read from the Schneider Electric document Acti9 iEM3000 functions and characteristics (PLSED310049EN), pages 3 to 7: https://download.se.com/files?p_Doc_Ref=13657373&p_File_name=iEM3000+Technical+Data+Sheet.pdf . No second reader has checked these values: not confirmed." }
@@ -116,7 +116,7 @@ type_number = "iEM3210"
 description = "Acti9 iEM3210 energy meter, CT connected, 1 A / 5 A"
 letter_codes = ["P"]
 keywords = ["energy meter", "schneider", "iem3000", "kwh"]
-data = { accuracy_class = "1", secondary_current_a = 5 }
+data = { accuracy_class = "0.5S", secondary_current_a = 5 }
 sources = { accuracy_class = "maker_datasheet", secondary_current_a = "maker_datasheet" }
 not_confirmed = true
 provenance = { source = "authored", licence_note = "Values read from the Schneider Electric document Acti9 iEM3000 functions and characteristics (PLSED310049EN), pages 3 to 7: https://download.se.com/files?p_Doc_Ref=13657373&p_File_name=iEM3000+Technical+Data+Sheet.pdf . No second reader has checked these values: not confirmed." }
@@ -128,7 +128,7 @@ type_number = "iEM3215"
 description = "Acti9 iEM3215 energy meter, CT connected, 1 A / 5 A"
 letter_codes = ["P"]
 keywords = ["energy meter", "schneider", "iem3000", "kwh"]
-data = { accuracy_class = "1", secondary_current_a = 5 }
+data = { accuracy_class = "0.5S", secondary_current_a = 5 }
 sources = { accuracy_class = "maker_datasheet", secondary_current_a = "maker_datasheet" }
 not_confirmed = true
 provenance = { source = "authored", licence_note = "Values read from the Schneider Electric document Acti9 iEM3000 functions and characteristics (PLSED310049EN), pages 3 to 7: https://download.se.com/files?p_Doc_Ref=13657373&p_File_name=iEM3000+Technical+Data+Sheet.pdf . No second reader has checked these values: not confirmed." }
@@ -140,7 +140,7 @@ type_number = "iEM3235"
 description = "Acti9 iEM3235 energy meter, CT connected, 1 A / 5 A, M-Bus"
 letter_codes = ["P"]
 keywords = ["energy meter", "schneider", "iem3000", "kwh"]
-data = { communication = "M-Bus", accuracy_class = "1", secondary_current_a = 5 }
+data = { communication = "M-Bus", accuracy_class = "0.5S", secondary_current_a = 5 }
 sources = { communication = "maker_datasheet", accuracy_class = "maker_datasheet", secondary_current_a = "maker_datasheet" }
 not_confirmed = true
 provenance = { source = "authored", licence_note = "Values read from the Schneider Electric document Acti9 iEM3000 functions and characteristics (PLSED310049EN), pages 3 to 7: https://download.se.com/files?p_Doc_Ref=13657373&p_File_name=iEM3000+Technical+Data+Sheet.pdf . No second reader has checked these values: not confirmed." }
@@ -152,7 +152,7 @@ type_number = "iEM3250"
 description = "Acti9 iEM3250 energy meter, CT connected, 1 A / 5 A, Modbus"
 letter_codes = ["P"]
 keywords = ["energy meter", "schneider", "iem3000", "kwh"]
-data = { communication = "Modbus", accuracy_class = "1", secondary_current_a = 5 }
+data = { communication = "Modbus", accuracy_class = "0.5S", secondary_current_a = 5 }
 sources = { communication = "maker_datasheet", accuracy_class = "maker_datasheet", secondary_current_a = "maker_datasheet" }
 not_confirmed = true
 provenance = { source = "authored", licence_note = "Values read from the Schneider Electric document Acti9 iEM3000 functions and characteristics (PLSED310049EN), pages 3 to 7: https://download.se.com/files?p_Doc_Ref=13657373&p_File_name=iEM3000+Technical+Data+Sheet.pdf . No second reader has checked these values: not confirmed." }
@@ -164,7 +164,7 @@ type_number = "iEM3255"
 description = "Acti9 iEM3255 energy meter, CT connected, 1 A / 5 A, Modbus"
 letter_codes = ["P"]
 keywords = ["energy meter", "schneider", "iem3000", "kwh"]
-data = { communication = "Modbus", accuracy_class = "1", secondary_current_a = 5 }
+data = { communication = "Modbus", accuracy_class = "0.5S", secondary_current_a = 5 }
 sources = { communication = "maker_datasheet", accuracy_class = "maker_datasheet", secondary_current_a = "maker_datasheet" }
 not_confirmed = true
 provenance = { source = "authored", licence_note = "Values read from the Schneider Electric document Acti9 iEM3000 functions and characteristics (PLSED310049EN), pages 3 to 7: https://download.se.com/files?p_Doc_Ref=13657373&p_File_name=iEM3000+Technical+Data+Sheet.pdf . No second reader has checked these values: not confirmed." }
@@ -176,7 +176,7 @@ type_number = "iEM3265"
 description = "Acti9 iEM3265 energy meter, CT connected, 1 A / 5 A, BACnet"
 letter_codes = ["P"]
 keywords = ["energy meter", "schneider", "iem3000", "kwh"]
-data = { communication = "BACnet", accuracy_class = "1", secondary_current_a = 5 }
+data = { communication = "BACnet", accuracy_class = "0.5S", secondary_current_a = 5 }
 sources = { communication = "maker_datasheet", accuracy_class = "maker_datasheet", secondary_current_a = "maker_datasheet" }
 not_confirmed = true
 provenance = { source = "authored", licence_note = "Values read from the Schneider Electric document Acti9 iEM3000 functions and characteristics (PLSED310049EN), pages 3 to 7: https://download.se.com/files?p_Doc_Ref=13657373&p_File_name=iEM3000+Technical+Data+Sheet.pdf . No second reader has checked these values: not confirmed." }
@@ -188,7 +188,7 @@ type_number = "iEM3275"
 description = "Acti9 iEM3275 energy meter, CT connected, 1 A / 5 A, LonWorks"
 letter_codes = ["P"]
 keywords = ["energy meter", "schneider", "iem3000", "kwh"]
-data = { communication = "LonWorks", accuracy_class = "1", secondary_current_a = 5 }
+data = { communication = "LonWorks", accuracy_class = "0.5S", secondary_current_a = 5 }
 sources = { communication = "maker_datasheet", accuracy_class = "maker_datasheet", secondary_current_a = "maker_datasheet" }
 not_confirmed = true
 provenance = { source = "authored", licence_note = "Values read from the Schneider Electric document Acti9 iEM3000 functions and characteristics (PLSED310049EN), pages 3 to 7: https://download.se.com/files?p_Doc_Ref=13657373&p_File_name=iEM3000+Technical+Data+Sheet.pdf . No second reader has checked these values: not confirmed." }

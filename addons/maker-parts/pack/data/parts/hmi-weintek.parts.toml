@@ -64,7 +64,7 @@ type_number = "MT8102iP1"
 description = "HMI panel MT8102iP1, 10.1 inch"
 letter_codes = ["P"]
 keywords = ["hmi", "panel", "operator", "weintek"]
-data = { display_inch = 10.1, supply_voltage = "24 V DC", power_consumption_w = 15.6, cutout_width_mm = 260, cutout_height_mm = 202 }
+data = { display_inch = 10.1, supply_voltage = "10.5-28 V DC", power_consumption_w = 15.6, cutout_width_mm = 260, cutout_height_mm = 202 }
 sources = { display_inch = "maker_datasheet", supply_voltage = "maker_datasheet", power_consumption_w = "estimated", cutout_width_mm = "maker_datasheet", cutout_height_mm = "maker_datasheet" }
 dimensions = { width_mm = 271, height_mm = 213, depth_mm = 36.4 }
 dimensions_source = "maker_datasheet"

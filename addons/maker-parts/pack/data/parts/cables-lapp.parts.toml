@@ -8325,9 +8325,9 @@ description = "Data cable UNITRONIC LiYY 2 x 0.14"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { cores = "WH,BN", core_cross_section_mm2 = 0.14, outer_diameter_mm = 3.2, shielded = false }
-sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -8337,9 +8337,9 @@ description = "Data cable UNITRONIC LiYY 3 x 0.14"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { cores = "WH,BN,GN", core_cross_section_mm2 = 0.14, outer_diameter_mm = 3.4, shielded = false }
-sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -8349,9 +8349,9 @@ description = "Data cable UNITRONIC LiYY 4 x 0.14"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { cores = "WH,BN,GN,YE", core_cross_section_mm2 = 0.14, outer_diameter_mm = 3.6, shielded = false }
-sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -8361,9 +8361,9 @@ description = "Data cable UNITRONIC LiYY 5 x 0.14"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { cores = "WH,BN,GN,YE,GY", core_cross_section_mm2 = 0.14, outer_diameter_mm = 3.9, shielded = false }
-sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -8373,9 +8373,9 @@ description = "Data cable UNITRONIC LiYY 7 x 0.14"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { cores = "WH,BN,GN,YE,GY,PK,BU", core_cross_section_mm2 = 0.14, outer_diameter_mm = 4.2, shielded = false }
-sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -8385,9 +8385,9 @@ description = "Data cable UNITRONIC LiYY 8 x 0.14"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { cores = "WH,BN,GN,YE,GY,PK,BU,RD", core_cross_section_mm2 = 0.14, outer_diameter_mm = 4.9, shielded = false }
-sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -8397,9 +8397,9 @@ description = "Data cable UNITRONIC LiYY 10 x 0.14"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { cores = "WH,BN,GN,YE,GY,PK,BU,RD,BK,VT", core_cross_section_mm2 = 0.14, outer_diameter_mm = 5.2, shielded = false }
-sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -8409,9 +8409,9 @@ description = "Data cable UNITRONIC LiYY 12 x 0.14"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { cores = "WH,BN,GN,YE,GY,PK,BU,RD,BK,VT,GYPK,RDBU", core_cross_section_mm2 = 0.14, outer_diameter_mm = 5.6, shielded = false }
-sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -8421,9 +8421,9 @@ description = "Data cable UNITRONIC LiYY 14 x 0.14"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { cores = "WH,BN,GN,YE,GY,PK,BU,RD,BK,VT,GYPK,RDBU,WHGN,BNGN", core_cross_section_mm2 = 0.14, outer_diameter_mm = 5.8, shielded = false }
-sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -8433,9 +8433,9 @@ description = "Data cable UNITRONIC LiYY 16 x 0.14"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { cores = "WH,BN,GN,YE,GY,PK,BU,RD,BK,VT,GYPK,RDBU,WHGN,BNGN,WHYE,YEBN", core_cross_section_mm2 = 0.14, outer_diameter_mm = 6.1, shielded = false }
-sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -8445,9 +8445,9 @@ description = "Data cable UNITRONIC LiYY 20 x 0.14"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { cores = "WH,BN,GN,YE,GY,PK,BU,RD,BK,VT,GYPK,RDBU,WHGN,BNGN,WHYE,YEBN,WHGY,GYBN,WHPK,PKBN", core_cross_section_mm2 = 0.14, outer_diameter_mm = 7.0, shielded = false }
-sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -8457,9 +8457,9 @@ description = "Data cable UNITRONIC LiYY 25 x 0.14"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { cores = "WH,BN,GN,YE,GY,PK,BU,RD,BK,VT,GYPK,RDBU,WHGN,BNGN,WHYE,YEBN,WHGY,GYBN,WHPK,PKBN,WHBU,BNBU,WHRD,BNRD,WHBK", core_cross_section_mm2 = 0.14, outer_diameter_mm = 7.8, shielded = false }
-sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -8469,9 +8469,9 @@ description = "Data cable UNITRONIC LiYY 36 x 0.14"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { core_cross_section_mm2 = 0.14, outer_diameter_mm = 8.6, shielded = false }
-sources = { core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -8481,9 +8481,9 @@ description = "Data cable UNITRONIC LiYY 37 x 0.14"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { core_cross_section_mm2 = 0.14, outer_diameter_mm = 8.9, shielded = false }
-sources = { core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -8493,9 +8493,9 @@ description = "Data cable UNITRONIC LiYY 40 x 0.14"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { core_cross_section_mm2 = 0.14, outer_diameter_mm = 9.3, shielded = false }
-sources = { core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -8505,9 +8505,9 @@ description = "Data cable UNITRONIC LiYY 50 x 0.14"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { core_cross_section_mm2 = 0.14, outer_diameter_mm = 10.4, shielded = false }
-sources = { core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -8517,9 +8517,9 @@ description = "Data cable UNITRONIC LiYY 56 x 0.14"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { core_cross_section_mm2 = 0.14, outer_diameter_mm = 10.7, shielded = false }
-sources = { core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -8529,9 +8529,9 @@ description = "Data cable UNITRONIC LiYY 2 x 0.25"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { cores = "WH,BN", core_cross_section_mm2 = 0.25, outer_diameter_mm = 3.8, shielded = false }
-sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -8541,9 +8541,9 @@ description = "Data cable UNITRONIC LiYY 3 x 0.25"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { cores = "WH,BN,GN", core_cross_section_mm2 = 0.25, outer_diameter_mm = 4.0, shielded = false }
-sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -8553,9 +8553,9 @@ description = "Data cable UNITRONIC LiYY 4 x 0.25"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { cores = "WH,BN,GN,YE", core_cross_section_mm2 = 0.25, outer_diameter_mm = 4.3, shielded = false }
-sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -8565,9 +8565,9 @@ description = "Data cable UNITRONIC LiYY 5 x 0.25"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { cores = "WH,BN,GN,YE,GY", core_cross_section_mm2 = 0.25, outer_diameter_mm = 4.7, shielded = false }
-sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -8577,9 +8577,9 @@ description = "Data cable UNITRONIC LiYY 6 x 0.25"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { cores = "WH,BN,GN,YE,GY,PK", core_cross_section_mm2 = 0.25, outer_diameter_mm = 5.1, shielded = false }
-sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -8589,9 +8589,9 @@ description = "Data cable UNITRONIC LiYY 7 x 0.25"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { cores = "WH,BN,GN,YE,GY,PK,BU", core_cross_section_mm2 = 0.25, outer_diameter_mm = 5.1, shielded = false }
-sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -8601,9 +8601,9 @@ description = "Data cable UNITRONIC LiYY 8 x 0.25"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { cores = "WH,BN,GN,YE,GY,PK,BU,RD", core_cross_section_mm2 = 0.25, outer_diameter_mm = 6.2, shielded = false }
-sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -8613,9 +8613,9 @@ description = "Data cable UNITRONIC LiYY 10 x 0.25"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { cores = "WH,BN,GN,YE,GY,PK,BU,RD,BK,VT", core_cross_section_mm2 = 0.25, outer_diameter_mm = 6.8, shielded = false }
-sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -8625,9 +8625,9 @@ description = "Data cable UNITRONIC LiYY 12 x 0.25"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { cores = "WH,BN,GN,YE,GY,PK,BU,RD,BK,VT,GYPK,RDBU", core_cross_section_mm2 = 0.25, outer_diameter_mm = 7.0, shielded = false }
-sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -8637,9 +8637,9 @@ description = "Data cable UNITRONIC LiYY 14 x 0.25"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { cores = "WH,BN,GN,YE,GY,PK,BU,RD,BK,VT,GYPK,RDBU,WHGN,BNGN", core_cross_section_mm2 = 0.25, outer_diameter_mm = 7.3, shielded = false }
-sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -8649,9 +8649,9 @@ description = "Data cable UNITRONIC LiYY 16 x 0.25"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { cores = "WH,BN,GN,YE,GY,PK,BU,RD,BK,VT,GYPK,RDBU,WHGN,BNGN,WHYE,YEBN", core_cross_section_mm2 = 0.25, outer_diameter_mm = 7.7, shielded = false }
-sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -8661,9 +8661,9 @@ description = "Data cable UNITRONIC LiYY 18 x 0.25"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { cores = "WH,BN,GN,YE,GY,PK,BU,RD,BK,VT,GYPK,RDBU,WHGN,BNGN,WHYE,YEBN,WHGY,GYBN", core_cross_section_mm2 = 0.25, outer_diameter_mm = 8.1, shielded = false }
-sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -8673,9 +8673,9 @@ description = "Data cable UNITRONIC LiYY 20 x 0.25"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { cores = "WH,BN,GN,YE,GY,PK,BU,RD,BK,VT,GYPK,RDBU,WHGN,BNGN,WHYE,YEBN,WHGY,GYBN,WHPK,PKBN", core_cross_section_mm2 = 0.25, outer_diameter_mm = 8.6, shielded = false }
-sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -8685,9 +8685,9 @@ description = "Data cable UNITRONIC LiYY 25 x 0.25"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { cores = "WH,BN,GN,YE,GY,PK,BU,RD,BK,VT,GYPK,RDBU,WHGN,BNGN,WHYE,YEBN,WHGY,GYBN,WHPK,PKBN,WHBU,BNBU,WHRD,BNRD,WHBK", core_cross_section_mm2 = 0.25, outer_diameter_mm = 9.6, shielded = false }
-sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -8697,9 +8697,9 @@ description = "Data cable UNITRONIC LiYY 30 x 0.25"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { core_cross_section_mm2 = 0.25, outer_diameter_mm = 10.3, shielded = false }
-sources = { core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -8709,9 +8709,9 @@ description = "Data cable UNITRONIC LiYY 32 x 0.25"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { core_cross_section_mm2 = 0.25, outer_diameter_mm = 10.7, shielded = false }
-sources = { core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -8721,9 +8721,9 @@ description = "Data cable UNITRONIC LiYY 36 x 0.25"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { core_cross_section_mm2 = 0.25, outer_diameter_mm = 11.1, shielded = false }
-sources = { core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -8733,9 +8733,9 @@ description = "Data cable UNITRONIC LiYY 37 x 0.25"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { core_cross_section_mm2 = 0.25, outer_diameter_mm = 11.4, shielded = false }
-sources = { core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -8745,9 +8745,9 @@ description = "Data cable UNITRONIC LiYY 40 x 0.25"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { core_cross_section_mm2 = 0.25, outer_diameter_mm = 12.0, shielded = false }
-sources = { core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -8757,9 +8757,9 @@ description = "Data cable UNITRONIC LiYY 50 x 0.25"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { core_cross_section_mm2 = 0.25, outer_diameter_mm = 12.9, shielded = false }
-sources = { core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -8769,9 +8769,9 @@ description = "Data cable UNITRONIC LiYY 2 x 0.34"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { cores = "WH,BN", core_cross_section_mm2 = 0.34, outer_diameter_mm = 4.2, shielded = false }
-sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -8781,9 +8781,9 @@ description = "Data cable UNITRONIC LiYY 3 x 0.34"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { cores = "WH,BN,GN", core_cross_section_mm2 = 0.34, outer_diameter_mm = 4.4, shielded = false }
-sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -8793,9 +8793,9 @@ description = "Data cable UNITRONIC LiYY 4 x 0.34"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { cores = "WH,BN,GN,YE", core_cross_section_mm2 = 0.34, outer_diameter_mm = 4.8, shielded = false }
-sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -8805,9 +8805,9 @@ description = "Data cable UNITRONIC LiYY 5 x 0.34"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { cores = "WH,BN,GN,YE,GY", core_cross_section_mm2 = 0.34, outer_diameter_mm = 5.5, shielded = false }
-sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -8817,9 +8817,9 @@ description = "Data cable UNITRONIC LiYY 6 x 0.34"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { cores = "WH,BN,GN,YE,GY,PK", core_cross_section_mm2 = 0.34, outer_diameter_mm = 5.9, shielded = false }
-sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -8829,9 +8829,9 @@ description = "Data cable UNITRONIC LiYY 7 x 0.34"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { cores = "WH,BN,GN,YE,GY,PK,BU", core_cross_section_mm2 = 0.34, outer_diameter_mm = 5.9, shielded = false }
-sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -8841,9 +8841,9 @@ description = "Data cable UNITRONIC LiYY 8 x 0.34"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { cores = "WH,BN,GN,YE,GY,PK,BU,RD", core_cross_section_mm2 = 0.34, outer_diameter_mm = 7.1, shielded = false }
-sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -8853,9 +8853,9 @@ description = "Data cable UNITRONIC LiYY 10 x 0.34"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { cores = "WH,BN,GN,YE,GY,PK,BU,RD,BK,VT", core_cross_section_mm2 = 0.34, outer_diameter_mm = 7.6, shielded = false }
-sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -8865,9 +8865,9 @@ description = "Data cable UNITRONIC LiYY 12 x 0.34"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { cores = "WH,BN,GN,YE,GY,PK,BU,RD,BK,VT,GYPK,RDBU", core_cross_section_mm2 = 0.34, outer_diameter_mm = 7.8, shielded = false }
-sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -8877,9 +8877,9 @@ description = "Data cable UNITRONIC LiYY 14 x 0.34"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { cores = "WH,BN,GN,YE,GY,PK,BU,RD,BK,VT,GYPK,RDBU,WHGN,BNGN", core_cross_section_mm2 = 0.34, outer_diameter_mm = 8.2, shielded = false }
-sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -8889,9 +8889,9 @@ description = "Data cable UNITRONIC LiYY 16 x 0.34"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { cores = "WH,BN,GN,YE,GY,PK,BU,RD,BK,VT,GYPK,RDBU,WHGN,BNGN,WHYE,YEBN", core_cross_section_mm2 = 0.34, outer_diameter_mm = 8.7, shielded = false }
-sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -8901,9 +8901,9 @@ description = "Data cable UNITRONIC LiYY 20 x 0.34"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { cores = "WH,BN,GN,YE,GY,PK,BU,RD,BK,VT,GYPK,RDBU,WHGN,BNGN,WHYE,YEBN,WHGY,GYBN,WHPK,PKBN", core_cross_section_mm2 = 0.34, outer_diameter_mm = 9.6, shielded = false }
-sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -8913,9 +8913,9 @@ description = "Data cable UNITRONIC LiYY 21 x 0.34"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { cores = "WH,BN,GN,YE,GY,PK,BU,RD,BK,VT,GYPK,RDBU,WHGN,BNGN,WHYE,YEBN,WHGY,GYBN,WHPK,PKBN,WHBU", core_cross_section_mm2 = 0.34, outer_diameter_mm = 10.4, shielded = false }
-sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -8925,9 +8925,9 @@ description = "Data cable UNITRONIC LiYY 25 x 0.34"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { cores = "WH,BN,GN,YE,GY,PK,BU,RD,BK,VT,GYPK,RDBU,WHGN,BNGN,WHYE,YEBN,WHGY,GYBN,WHPK,PKBN,WHBU,BNBU,WHRD,BNRD,WHBK", core_cross_section_mm2 = 0.34, outer_diameter_mm = 11.2, shielded = false }
-sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -8937,9 +8937,9 @@ description = "Data cable UNITRONIC LiYY 30 x 0.34"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { core_cross_section_mm2 = 0.34, outer_diameter_mm = 11.6, shielded = false }
-sources = { core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -8949,9 +8949,9 @@ description = "Data cable UNITRONIC LiYY 36 x 0.34"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { core_cross_section_mm2 = 0.34, outer_diameter_mm = 12.5, shielded = false }
-sources = { core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -8961,9 +8961,9 @@ description = "Data cable UNITRONIC LiYY 40 x 0.34"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { core_cross_section_mm2 = 0.34, outer_diameter_mm = 13.5, shielded = false }
-sources = { core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -8973,9 +8973,9 @@ description = "Data cable UNITRONIC LiYY 50 x 0.34"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { core_cross_section_mm2 = 0.34, outer_diameter_mm = 15.0, shielded = false }
-sources = { core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -8985,9 +8985,9 @@ description = "Data cable UNITRONIC LiYY 2 x 0.5"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { cores = "WH,BN", core_cross_section_mm2 = 0.5, outer_diameter_mm = 4.7, shielded = false }
-sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -8997,9 +8997,9 @@ description = "Data cable UNITRONIC LiYY 3 x 0.5"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { cores = "WH,BN,GN", core_cross_section_mm2 = 0.5, outer_diameter_mm = 5.0, shielded = false }
-sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -9009,9 +9009,9 @@ description = "Data cable UNITRONIC LiYY 4 x 0.5"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { cores = "WH,BN,GN,YE", core_cross_section_mm2 = 0.5, outer_diameter_mm = 5.6, shielded = false }
-sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -9021,9 +9021,9 @@ description = "Data cable UNITRONIC LiYY 5 x 0.5"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { cores = "WH,BN,GN,YE,GY", core_cross_section_mm2 = 0.5, outer_diameter_mm = 6.1, shielded = false }
-sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -9033,9 +9033,9 @@ description = "Data cable UNITRONIC LiYY 7 x 0.5"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { cores = "WH,BN,GN,YE,GY,PK,BU", core_cross_section_mm2 = 0.5, outer_diameter_mm = 6.9, shielded = false }
-sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -9045,9 +9045,9 @@ description = "Data cable UNITRONIC LiYY 8 x 0.5"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { cores = "WH,BN,GN,YE,GY,PK,BU,RD", core_cross_section_mm2 = 0.5, outer_diameter_mm = 8.0, shielded = false }
-sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -9057,9 +9057,9 @@ description = "Data cable UNITRONIC LiYY 10 x 0.5"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { cores = "WH,BN,GN,YE,GY,PK,BU,RD,BK,VT", core_cross_section_mm2 = 0.5, outer_diameter_mm = 8.6, shielded = false }
-sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -9069,9 +9069,9 @@ description = "Data cable UNITRONIC LiYY 12 x 0.5"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { cores = "WH,BN,GN,YE,GY,PK,BU,RD,BK,VT,GYPK,RDBU", core_cross_section_mm2 = 0.5, outer_diameter_mm = 8.9, shielded = false }
-sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -9081,9 +9081,9 @@ description = "Data cable UNITRONIC LiYY 16 x 0.5"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { cores = "WH,BN,GN,YE,GY,PK,BU,RD,BK,VT,GYPK,RDBU,WHGN,BNGN,WHYE,YEBN", core_cross_section_mm2 = 0.5, outer_diameter_mm = 10.2, shielded = false }
-sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -9093,9 +9093,9 @@ description = "Data cable UNITRONIC LiYY 20 x 0.5"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { cores = "WH,BN,GN,YE,GY,PK,BU,RD,BK,VT,GYPK,RDBU,WHGN,BNGN,WHYE,YEBN,WHGY,GYBN,WHPK,PKBN", core_cross_section_mm2 = 0.5, outer_diameter_mm = 11.4, shielded = false }
-sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -9105,9 +9105,9 @@ description = "Data cable UNITRONIC LiYY 25 x 0.5"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { cores = "WH,BN,GN,YE,GY,PK,BU,RD,BK,VT,GYPK,RDBU,WHGN,BNGN,WHYE,YEBN,WHGY,GYBN,WHPK,PKBN,WHBU,BNBU,WHRD,BNRD,WHBK", core_cross_section_mm2 = 0.5, outer_diameter_mm = 12.7, shielded = false }
-sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -9117,9 +9117,9 @@ description = "Data cable UNITRONIC LiYY 30 x 0.5"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { core_cross_section_mm2 = 0.5, outer_diameter_mm = 13.2, shielded = false }
-sources = { core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -9129,9 +9129,9 @@ description = "Data cable UNITRONIC LiYY 40 x 0.5"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { core_cross_section_mm2 = 0.5, outer_diameter_mm = 15.8, shielded = false }
-sources = { core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -9141,9 +9141,9 @@ description = "Data cable UNITRONIC LiYY 2 x 0.75"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { cores = "WH,BN", core_cross_section_mm2 = 0.75, outer_diameter_mm = 5.1, shielded = false }
-sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -9153,9 +9153,9 @@ description = "Data cable UNITRONIC LiYY 3 x 0.75"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { cores = "WH,BN,GN", core_cross_section_mm2 = 0.75, outer_diameter_mm = 5.6, shielded = false }
-sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -9165,9 +9165,9 @@ description = "Data cable UNITRONIC LiYY 4 x 0.75"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { cores = "WH,BN,GN,YE", core_cross_section_mm2 = 0.75, outer_diameter_mm = 6.1, shielded = false }
-sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -9177,9 +9177,9 @@ description = "Data cable UNITRONIC LiYY 5 x 0.75"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { cores = "WH,BN,GN,YE,GY", core_cross_section_mm2 = 0.75, outer_diameter_mm = 6.9, shielded = false }
-sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -9189,9 +9189,9 @@ description = "Data cable UNITRONIC LiYY 7 x 0.75"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { cores = "WH,BN,GN,YE,GY,PK,BU", core_cross_section_mm2 = 0.75, outer_diameter_mm = 7.5, shielded = false }
-sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -9201,9 +9201,9 @@ description = "Data cable UNITRONIC LiYY 8 x 0.75"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { cores = "WH,BN,GN,YE,GY,PK,BU,RD", core_cross_section_mm2 = 0.75, outer_diameter_mm = 8.7, shielded = false }
-sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -9213,9 +9213,9 @@ description = "Data cable UNITRONIC LiYY 10 x 0.75"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { cores = "WH,BN,GN,YE,GY,PK,BU,RD,BK,VT", core_cross_section_mm2 = 0.75, outer_diameter_mm = 9.4, shielded = false }
-sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -9225,9 +9225,9 @@ description = "Data cable UNITRONIC LiYY 12 x 0.75"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { cores = "WH,BN,GN,YE,GY,PK,BU,RD,BK,VT,GYPK,RDBU", core_cross_section_mm2 = 0.75, outer_diameter_mm = 10.1, shielded = false }
-sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -9237,9 +9237,9 @@ description = "Data cable UNITRONIC LiYY 16 x 0.75"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { cores = "WH,BN,GN,YE,GY,PK,BU,RD,BK,VT,GYPK,RDBU,WHGN,BNGN,WHYE,YEBN", core_cross_section_mm2 = 0.75, outer_diameter_mm = 11.2, shielded = false }
-sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -9249,9 +9249,9 @@ description = "Data cable UNITRONIC LiYY 20 x 0.75"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { cores = "WH,BN,GN,YE,GY,PK,BU,RD,BK,VT,GYPK,RDBU,WHGN,BNGN,WHYE,YEBN,WHGY,GYBN,WHPK,PKBN", core_cross_section_mm2 = 0.75, outer_diameter_mm = 12.4, shielded = false }
-sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -9261,9 +9261,9 @@ description = "Data cable UNITRONIC LiYY 25 x 0.75"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { cores = "WH,BN,GN,YE,GY,PK,BU,RD,BK,VT,GYPK,RDBU,WHGN,BNGN,WHYE,YEBN,WHGY,GYBN,WHPK,PKBN,WHBU,BNBU,WHRD,BNRD,WHBK", core_cross_section_mm2 = 0.75, outer_diameter_mm = 14.0, shielded = false }
-sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -9273,9 +9273,9 @@ description = "Data cable UNITRONIC LiYY 2 x 1.0"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { cores = "WH,BN", core_cross_section_mm2 = 1.0, outer_diameter_mm = 5.6, shielded = false }
-sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -9285,9 +9285,9 @@ description = "Data cable UNITRONIC LiYY 3 x 1.0"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { cores = "WH,BN,GN", core_cross_section_mm2 = 1.0, outer_diameter_mm = 5.9, shielded = false }
-sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -9297,9 +9297,9 @@ description = "Data cable UNITRONIC LiYY 4 x 1.0"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { cores = "WH,BN,GN,YE", core_cross_section_mm2 = 1.0, outer_diameter_mm = 6.4, shielded = false }
-sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -9309,9 +9309,9 @@ description = "Data cable UNITRONIC LiYY 5 x 1.0"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { cores = "WH,BN,GN,YE,GY", core_cross_section_mm2 = 1.0, outer_diameter_mm = 7.3, shielded = false }
-sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -9321,9 +9321,9 @@ description = "Data cable UNITRONIC LiYY 2 x 1.5"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { cores = "WH,BN", core_cross_section_mm2 = 1.5, outer_diameter_mm = 6.2, shielded = false }
-sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -9333,9 +9333,9 @@ description = "Data cable UNITRONIC LiYY 3 x 1.5"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { cores = "WH,BN,GN", core_cross_section_mm2 = 1.5, outer_diameter_mm = 6.8, shielded = false }
-sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"
@@ -9345,9 +9345,9 @@ description = "Data cable UNITRONIC LiYY 4 x 1.5"
 letter_codes = ["W"]
 keywords = ["cable", "data"]
 data = { cores = "WH,BN,GN,YE", core_cross_section_mm2 = 1.5, outer_diameter_mm = 7.4, shielded = false }
-sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "maker_datasheet" }
+sources = { cores = "estimated", core_cross_section_mm2 = "maker_datasheet", outer_diameter_mm = "maker_datasheet", shielded = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the LAPP online catalogue page: https://products.lappgroup.com/online-catalogue/data-communication-systems/low-frequency-data-transmission-cables/din-colour-code/unitronic-liyy.html Core colours are estimated from the DIN 47100 sequence. Unshielded is estimated: the page shows no screen but does not state it. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "LAPP"

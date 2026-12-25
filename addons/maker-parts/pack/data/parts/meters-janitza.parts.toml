@@ -342,7 +342,7 @@ letter_codes = ["P"]
 keywords = ["meter", "energy", "power analyser", "janitza", "umg"]
 data = {  }
 sources = {  }
-dimensions = { width_mm = 5, height_mm = 98, depth_mm = 46 }
+dimensions = { width_mm = 71.5, height_mm = 98, depth_mm = 46 }
 dimensions_source = "maker_datasheet"
 not_confirmed = true
 provenance = { source = "authored", licence_note = "Values read from the Janitza main catalog 2026 (edition 09/2026), PDF page 104: https://downloads.janitza.com/ce18jq9ih0x6/Mpg1Cf2xK4rUpnv8CyZZz/ee9c37ad5b62589de5c44860f6c6f3f2/25000829m_Janitza_Katalog_09_2026_EN.pdf . Size read on PDF page 104. No second reader has checked these values: not confirmed." }
