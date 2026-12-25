@@ -580,7 +580,6 @@
     "cmd.edit.delete",
     "cmd.edit.duplicate",
     "cmd.edit.find_replace",
-    "cmd.edit.make_room",
     "cmd.edit.mirror",
     "cmd.edit.move_to_page",
     "cmd.edit.numbering_centre",
