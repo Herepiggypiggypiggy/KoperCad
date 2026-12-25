@@ -403,6 +403,11 @@ pub const TABLE: &[Presentation] = &[
     ),
     row("revision.issue", p(icons::FLAG), "Issue revision"),
     row("revision.compare", p(icons::GIT_DIFF), "Compare revisions"),
+    row(
+        "revision.matrix",
+        p(icons::CHECKERBOARD),
+        "Pages by revision",
+    ),
     row("revision.lock_page", p(icons::LOCK_SIMPLE), "Lock page"),
     row(
         "revision.unlock_page",
