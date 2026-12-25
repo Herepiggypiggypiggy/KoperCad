@@ -623,6 +623,9 @@ const FORM_NEED_CAP_UNDER_LESSON: f32 = 360.0;
 /// the part a step sends the person to. The card keeps [`PINNED_MIN`] and scrolls the rest.
 const OPENED_NEED: f32 = 360.0;
 
+/// The pane name of the add-on kit wizard (`modal:` plus the id it is drawn with).
+const WIZARD_PANE: &str = "modal:addon_wizard";
+
 fn room_id(name: &str) -> egui::Id {
     egui::Id::new(("dock_room", name))
 }
@@ -658,8 +661,13 @@ fn stated_need(ctx: &egui::Context, name: &str) -> f32 {
     let newest_under_lesson = slot_of(ctx, "lesson_card").is_some()
         && (last_opened(ctx).as_deref() == Some(name)
             || lesson_focus(ctx).as_deref() == Some(name));
+    // A kit wizard just opened from Ctrl+K has its pages and Create to reach: it is the thing the
+    // person is doing now, so it is not squeezed to a strip beside Heat or the Inspector.
+    let wizard = name == WIZARD_PANE && last_opened(ctx).as_deref() == Some(name);
     let cap = if newest_under_lesson {
         FORM_NEED_CAP_UNDER_LESSON
+    } else if wizard {
+        OPENED_NEED
     } else {
         FORM_NEED_CAP
     };
@@ -671,7 +679,7 @@ fn stated_need(ctx: &egui::Context, name: &str) -> f32 {
     }
     // The form a step works in keeps a usable height even when its content is short at the
     // moment (a program box with two lines, a library with two rows).
-    let usable = if newest_under_lesson {
+    let usable = if newest_under_lesson || wizard {
         FORM_USABLE
     } else {
         0.0
@@ -1631,6 +1639,12 @@ pub(super) fn show_docked<R>(
                     needs[k] = needs[k].max(OPENED_NEED);
                 }
             }
+        } else if let Some(k) = order.iter().position(|n| n == WIZARD_PANE)
+            && keep == Some(k)
+        {
+            // No lesson card: a kit wizard just opened still gets the room it asks for.
+            raw[k].0 = raw[k].0.max(OPENED_NEED);
+            needs[k] = needs[k].max(OPENED_NEED);
         }
         let (items, auto) = pin_rule_keep(
             slot_area.height(),
