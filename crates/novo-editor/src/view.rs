@@ -182,6 +182,10 @@ pub struct SchematicView {
     /// A page the view wants the shell to open (Page Up / Page Down, a new
     /// page).
     goto: Option<PageId>,
+    /// Where each page left was being looked at (centre and zoom).
+    left_views: std::collections::HashMap<PageId, (Vec2, f32)>,
+    /// The next page opened shows the view it was left at, not the whole page.
+    restore_view: bool,
     /// Commands the context menu asked the shell to run, by workflow id.
     commands: Vec<&'static str>,
     /// A double click on a cross-reference note the shell should follow.
@@ -410,6 +414,8 @@ impl SchematicView {
             menu: None,
             status: None,
             goto: None,
+            left_views: Default::default(),
+            restore_view: false,
             commands: Vec::new(),
             note_jump: None,
             menu_world: None,
@@ -579,6 +585,11 @@ impl SchematicView {
 
     /// The page the user asked to open (Page Up / Page Down, "New page").
     /// The shell opens it and passes it to the next [`show`](Self::show).
+    /// Going back or forward: the page opened next shows the view it was left at.
+    pub fn restore_view_on_next_page(&mut self) {
+        self.restore_view = true;
+    }
+
     pub fn take_page_request(&mut self) -> Option<PageId> {
         self.goto.take()
     }
@@ -822,6 +833,11 @@ impl SchematicView {
                 Some(s) => s.page() != page,
                 None => self.redraw_page.take() != Some(page),
             };
+            if let Some(s) = &self.scene
+                && s.page() != page
+            {
+                self.left_views.insert(s.page(), self.canvas.view());
+            }
             match &mut self.scene {
                 Some(s) if s.page() == page => s.rebuild(project, &self.art),
                 _ => {
@@ -838,7 +854,11 @@ impl SchematicView {
                 // selection and the popups all refer to the old page's
                 // objects, so none of them carries over.
                 self.leave_page();
-                self.canvas.zoom_to_fit();
+                let restore = std::mem::take(&mut self.restore_view);
+                match self.left_views.get(&page) {
+                    Some(&(center, zoom)) if restore => self.canvas.set_view(center, zoom),
+                    _ => self.canvas.zoom_to_fit(),
+                }
             }
             self.revision = Some(project.revision());
             self.notes_dirty = true;
