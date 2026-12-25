@@ -258,8 +258,8 @@ fn section(cabinet: &Structure, layout: Option<&CabinetLayout>, items: &[Item]) 
         &tag,
         &format!("{tag}  Weight and lifting"),
         vec![
-            Column::new("item", "Item", 40.0),
-            Column::new("quantity", "Quantity", 26.0),
+            Column::new("item", "Item", 34.0),
+            Column::new("quantity", "Quantity", 36.0),
             Column::new("weight_kg", "Weight kg", 14.0).right(),
             Column::new("basis", "Basis", 20.0),
         ],
