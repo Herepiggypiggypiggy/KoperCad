@@ -96,7 +96,7 @@ pause = true
 solve = [ { choose = 0 } ]
 [step.predict]
 options = ["Expected: one channel may lose to one fault, so inspection finds it", "A simulator bug: the motor should have stopped, whatever the fault was", "The drawing is wrong and has to be redrawn first"]
-options_nl = ["Verwacht: een kanaal mag door een fout verloren gaan, dus inspectie vindt hem", "Een simulatorfout: de motor hoorde te stoppen, wat de fout ook was", "De tekening is fout en moet eerst opnieuw"]
+options_nl = ["Verwacht: een fout mag een kanaal kosten, dus inspecteren", "Een simulatorfout: de motor hoorde te stoppen, wat de fout ook was", "De tekening is fout en moet eerst opnieuw"]
 answer = 0
 why = "KoperCAD lets only category 3 and 4 with two channels tolerate one fault. For category 1 the lost function is the expected outcome: the plan then asks you to record what happens and to make sure the fault is found before the next demand. A two-channel design would turn this line red if it still lost the function."
 why_nl = "KoperCAD laat alleen categorie 3 en 4 met twee kanalen een fout tolereren. Bij categorie 1 is een verloren functie het verwachte resultaat: het plan vraagt dan vast te leggen wat er gebeurt en te zorgen dat de fout voor de volgende vraag wordt gevonden. Een ontwerp met twee kanalen zou deze regel rood maken als de functie toch verloren ging."
@@ -106,10 +106,10 @@ id = "limits"
 title = "What a green rehearsal does not prove"
 title_nl = "Wat een groene oefening niet bewijst"
 text = """
-A green line means the drawing behaves for that fault. This one-channel example shows none; a two-channel design shows green lines for the faults it tolerates. The note beside Pre-test is a rehearsal says it plainly: real device times, wiring on site and failure rates are not in it. The response time test says so: Times of real devices are not in the drawing, measure on the machine.
+A green line means the drawing behaves for that fault. This example has one channel, so you will not see a green line here. The note beside Pre-test is a rehearsal says it plainly: real device times, wiring on site and failure rates are not in it. The response time test says so: Times of real devices are not in the drawing, measure on the machine.
 """
 text_nl = """
-Een groene regel betekent dat de tekening zich voor die fout goed gedraagt. Dit voorbeeld met een kanaal toont er geen; een ontwerp met twee kanalen toont groene regels voor de fouten die het verdraagt. De notitie naast Pre-test is a rehearsal zegt het duidelijk: echte apparaattijden, bedrading op locatie en uitvalkansen zitten er niet in. De responstijdtest zegt het zo: Times of real devices are not in the drawing, measure on the machine.
+Een groene regel betekent dat de tekening zich voor die fout goed gedraagt. Dit voorbeeld heeft een kanaal, dus hier zie je geen groene regel. De notitie naast Pre-test is a rehearsal zegt het duidelijk: echte apparaattijden, bedrading op locatie en uitvalkansen zitten er niet in. De responstijdtest zegt het zo: Times of real devices are not in the drawing, measure on the machine.
 """
 
 [[step]]

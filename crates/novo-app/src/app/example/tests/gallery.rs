@@ -9,10 +9,31 @@ use novo_thermal::{Options, simulate_steady_with};
 use crate::app::example::gallery::{Entry, GALLERY};
 use crate::app::gate1_tests::Drive;
 
+/// The example, built once in this process: every check below reads the same builds.
 fn built(entry: &Entry) -> Document {
-    let mut doc = Document::default();
-    (entry.build)(&mut doc).unwrap_or_else(|e| panic!("{}: {e}", entry.name));
-    doc
+    static BUILT: std::sync::LazyLock<Vec<novo_core::Project>> = std::sync::LazyLock::new(|| {
+        std::thread::scope(|scope| {
+            let workers: Vec<_> = GALLERY
+                .iter()
+                .map(|entry| {
+                    scope.spawn(move || {
+                        let mut doc = Document::default();
+                        (entry.build)(&mut doc).unwrap_or_else(|e| panic!("{}: {e}", entry.name));
+                        doc.project().clone()
+                    })
+                })
+                .collect();
+            workers
+                .into_iter()
+                .map(|w| w.join().expect("the example builds"))
+                .collect()
+        })
+    });
+    let at = GALLERY
+        .iter()
+        .position(|e| e.name == entry.name)
+        .expect("a gallery example");
+    Document::new(BUILT[at].clone())
 }
 
 fn cabinet(doc: &Document, entry: &Entry) -> StructureId {
@@ -24,7 +45,6 @@ fn cabinet(doc: &Document, entry: &Entry) -> StructureId {
         .id
 }
 
-#[test]
 fn every_example_opens_without_a_warning_or_an_error() {
     for entry in GALLERY {
         let doc = built(entry);
@@ -38,7 +58,6 @@ fn every_example_opens_without_a_warning_or_an_error() {
     }
 }
 
-#[test]
 fn every_example_has_pages_cross_references_and_terminals() {
     for entry in GALLERY {
         let doc = built(entry);
@@ -65,7 +84,6 @@ fn every_example_has_pages_cross_references_and_terminals() {
     }
 }
 
-#[test]
 fn every_example_cabinet_is_laid_out_without_overlapping_ducts() {
     for entry in GALLERY {
         let doc = built(entry);
@@ -97,7 +115,6 @@ fn every_example_cabinet_is_laid_out_without_overlapping_ducts() {
     }
 }
 
-#[test]
 fn every_example_has_a_heat_result_inside_the_device_limits() {
     for entry in GALLERY {
         let doc = built(entry);
@@ -124,7 +141,6 @@ fn every_example_has_a_heat_result_inside_the_device_limits() {
     }
 }
 
-#[test]
 fn every_example_has_a_parts_list_without_gaps() {
     use novo_reports::Report;
     for entry in GALLERY {
@@ -154,6 +170,40 @@ fn every_example_has_a_parts_list_without_gaps() {
             entry.name
         );
     }
+}
+
+/// The checks over every built example. One test, so that they share one build of each: as
+/// separate tests every one built all the examples again (nextest runs one process per test).
+#[test]
+fn every_built_example_is_complete_and_quiet() {
+    let checks: [(&str, fn()); 5] = [
+        (
+            "every_example_opens_without_a_warning_or_an_error",
+            every_example_opens_without_a_warning_or_an_error,
+        ),
+        (
+            "every_example_has_pages_cross_references_and_terminals",
+            every_example_has_pages_cross_references_and_terminals,
+        ),
+        (
+            "every_example_cabinet_is_laid_out_without_overlapping_ducts",
+            every_example_cabinet_is_laid_out_without_overlapping_ducts,
+        ),
+        (
+            "every_example_has_a_heat_result_inside_the_device_limits",
+            every_example_has_a_heat_result_inside_the_device_limits,
+        ),
+        (
+            "every_example_has_a_parts_list_without_gaps",
+            every_example_has_a_parts_list_without_gaps,
+        ),
+    ];
+    let failed: Vec<&str> = checks
+        .iter()
+        .filter(|(_, check)| std::panic::catch_unwind(check).is_err())
+        .map(|(name, _)| *name)
+        .collect();
+    assert!(failed.is_empty(), "failed (messages above): {failed:?}");
 }
 
 #[test]
