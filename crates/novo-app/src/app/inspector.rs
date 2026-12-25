@@ -1070,7 +1070,11 @@ to see where it is drawn, its part and its properties.",
             return;
         };
         let label = format!("Set {key} of {}", old.tag);
-        match doc.transact(label, |tx| tx.set_property(device, key, value)) {
+        match doc.transact(label, |tx| {
+            // A value the user sets (or clears) is no longer the planner's estimate.
+            tx.set_property(device, format!("{key}_basis"), None)?;
+            tx.set_property(device, key, value)
+        }) {
             Ok(((), changes)) => self.changed_outside_canvas(&changes),
             Err(e) => self.refuse(Level::Error, format!("Could not change it: {e}")),
         }
@@ -1130,7 +1134,11 @@ to see where it is drawn, its part and its properties.",
             return;
         };
         let label = format!("Set {key} of {}", old.tag);
-        match doc.transact(label, |tx| tx.set_property(device, key, value)) {
+        match doc.transact(label, |tx| {
+            // A value the user sets (or clears) is no longer the planner's estimate.
+            tx.set_property(device, format!("{key}_basis"), None)?;
+            tx.set_property(device, key, value)
+        }) {
             Ok(((), changes)) => self.changed_outside_canvas(&changes),
             Err(e) => self.refuse(Level::Error, format!("Could not change it: {e}")),
         }
@@ -1147,7 +1155,11 @@ to see where it is drawn, its part and its properties.",
             return;
         };
         let label = format!("Set {key} of {}", old.tag);
-        match doc.transact(label, |tx| tx.set_property(device, key, value)) {
+        match doc.transact(label, |tx| {
+            // A value the user sets (or clears) is no longer the planner's estimate.
+            tx.set_property(device, format!("{key}_basis"), None)?;
+            tx.set_property(device, key, value)
+        }) {
             Ok(((), changes)) => self.changed_outside_canvas(&changes),
             Err(e) => self.refuse(Level::Error, format!("Could not change it: {e}")),
         }
@@ -1163,7 +1175,11 @@ to see where it is drawn, its part and its properties.",
             return;
         };
         let label = format!("Reset {key} of {}", old.tag);
-        match doc.transact(label, |tx| tx.set_property(device, key, None)) {
+        match doc.transact(label, |tx| {
+            // A value the user sets (or clears) is no longer the planner's estimate.
+            tx.set_property(device, format!("{key}_basis"), None)?;
+            tx.set_property(device, key, None)
+        }) {
             Ok(((), changes)) => self.changed_outside_canvas(&changes),
             Err(e) => self.refuse(Level::Error, format!("Could not change it: {e}")),
         }
@@ -1555,13 +1571,12 @@ fn part_row(
             (false, false) => "Change...",
         };
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-            if widgets::ghost_button(ui, label)
-                .on_hover_text(format!(
-                    "Pick this device's part from the catalog (Parts window: {}, Parts)",
-                    super::tips::key_or(ui.ctx(), "view.command_palette", "search")
-                ))
-                .clicked()
-            {
+            let button = widgets::ghost_button(ui, label).on_hover_text(format!(
+                "Pick this device's part from the catalog (Parts window: {}, Parts)",
+                super::tips::key_or(ui.ctx(), "view.command_palette", "search")
+            ));
+            super::field_anchors::note(ui.ctx(), "inspector.part", button.rect);
+            if button.clicked() {
                 state.picker.toggle();
             }
             ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
