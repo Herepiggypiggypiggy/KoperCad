@@ -131,3 +131,24 @@ fn channel_symbols_without_a_card_are_listed() {
     let problems = novo_plc::PlcIndex::build(doc.project(), &novo_plc::FromKey);
     assert_eq!(problems.issues().len(), 3);
 }
+
+#[test]
+fn a_safety_card_marks_its_channels_and_only_then_is_there_a_safety_column() {
+    let mut doc = project();
+    let plain = IoList.generate(doc.project());
+    assert!(plain.sections[0].column("safety").is_none());
+    let card = doc
+        .project()
+        .devices()
+        .find(|d| d.kind == DeviceKind::Plc)
+        .unwrap()
+        .id;
+    doc.transact("safe", |tx| {
+        tx.set_property(card, novo_plc::card::SAFE, Some(Value::Bool(true)))
+    })
+    .unwrap();
+    let output = IoList.generate(doc.project());
+    let section = &output.sections[0];
+    let at = section.column("safety").expect("safety column");
+    assert!(section.text_rows().iter().all(|r| r[at] == "safety"));
+}

@@ -143,6 +143,13 @@ impl NovoApp {
             .status_text()
             .filter(|h| !h.is_empty())
             .unwrap_or(elsewhere);
+        // The meter closed because this tool was taken: said here, because the hint of a tool
+        // stands where a message would.
+        let hint = if self.wb.live.tool_closed_meter && !view.editor.notice_is_refusal() {
+            format!("Measure closed, its readings are kept · {hint}")
+        } else {
+            hint
+        };
         // Dragging a selection box says what letting go would take.
         let hint = match view.band_count() {
             Some(n) => format!("{n} selected"),
