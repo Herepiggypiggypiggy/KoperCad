@@ -643,6 +643,9 @@ impl NovoApp {
                         let mut kit_act = None;
                         super::kitting::kit_tab(ui, &mut state.kit, &stored_kitting, &mut kit_act);
                         match kit_act {
+                            Some(super::kitting::KitAct::ExportPurchase) => {
+                                action = Some(Act::ExportPurchase)
+                            }
                             Some(super::kitting::KitAct::Export) => {
                                 action = Some(Act::ExportKitting)
                             }
@@ -711,6 +714,9 @@ impl NovoApp {
             Some(Act::ExportKitting) => {
                 self.export_kitting();
             }
+            Some(Act::ExportPurchase) => {
+                self.export_purchase_lists();
+            }
             Some(Act::SaveKitting(settings)) => {
                 self.cabinet_edit("Kitting settings", move |tx| {
                     novo_reports::KitSettings::store(tx, &settings)
@@ -745,6 +751,7 @@ enum Act {
     ExportLabels,
     ExportLabelsCsv,
     ExportKitting,
+    ExportPurchase,
     SaveKitting(novo_reports::KitSettings),
     FillDefaults(WireDefaults),
     SaveStandard(FerruleStandard),

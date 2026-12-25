@@ -99,6 +99,7 @@ mod labels;
 mod lengths;
 pub mod lineup_docs;
 pub mod pump_docs;
+mod purchase;
 pub mod snapshot;
 pub use lengths::RunPath;
 pub mod assembly_doc;
@@ -156,6 +157,7 @@ pub use page::{
     Line, Margins, PageLayout, PageSetup, ReportPage, RowBox, TextBox, layout_page, paginate,
 };
 pub use plugs::PlugList;
+pub use purchase::{NO_SUPPLIER, PurchaseLine, PurchaseList, purchase_lists};
 pub use report::{Dependencies, LiveReports, Report, Reports, set_output_hook};
 pub use schedule::CableSchedule;
 pub use sheets::{GeneratedSheet, SheetFingerprint, fingerprint, sheet_name, sheet_names};

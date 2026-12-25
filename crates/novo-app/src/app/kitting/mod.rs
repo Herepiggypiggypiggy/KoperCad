@@ -16,6 +16,9 @@ use novo_reports::kitting::{KitPlan, KitSettings, Kitting, Phase, SawBar, ShopLi
 
 use super::{Level, NovoApp};
 
+use novo_parts::{Catalog, PartKey};
+use novo_reports::purchase_lists;
+
 use novo_reports::kitting::num_text;
 
 /// The tab's draft settings and the plan last worked out from them.
@@ -36,6 +39,8 @@ struct Cache {
 /// What the tab asks for.
 pub(super) enum KitAct {
     Export,
+    /// One CSV file per supplier.
+    ExportPurchase,
     Save(KitSettings),
 }
 
@@ -168,6 +173,13 @@ pub(super) fn kit_tab(
         );
         if export.clicked() {
             *act = Some(KitAct::Export);
+        }
+        if ui
+            .button("Export purchase lists (CSV)")
+            .on_hover_text("One file per supplier with what the shopping list says to buy")
+            .clicked()
+        {
+            *act = Some(KitAct::ExportPurchase);
         }
         if ui
             .add_enabled(changed, egui::Button::new("Save to project"))
@@ -374,6 +386,15 @@ pub(super) fn kit_tab(
                 .desired_width(f32::INFINITY)
                 .hint_text("rail 1200 x2\nduct 50x60 1500\nwire 1.5 BK 37.5 m\nhave A1.5-10 x40"),
         );
+        ui.label("Who sells what (Maker = Supplier)").on_hover_text(
+            "Splits the purchase lists. An order number or item name instead of the maker makes an exception; a maker not named is its own supplier",
+        );
+        ui.add(
+            egui::TextEdit::multiline(&mut s.suppliers)
+                .desired_rows(2)
+                .desired_width(f32::INFINITY)
+                .hint_text("Siemens = Rexel"),
+        );
         ui.label("Order numbers of stock items (Item = order number)")
             .on_hover_text(
                 "Merges the stock line into the bill of materials line with that order number",
@@ -402,6 +423,63 @@ impl NovoApp {
     pub(super) fn export_kitting(&mut self) -> Option<PathBuf> {
         let path = self.bench_path("kitting list", "pdf")?;
         self.export_kitting_to(&path)
+    }
+
+    /// Writes one purchase list per supplier next to the project; the files written.
+    pub(super) fn export_purchase_lists(&mut self) -> Vec<PathBuf> {
+        let Some(settings) = self.kitting_settings() else {
+            return Vec::new();
+        };
+        let Some(project) = self.machine() else {
+            return Vec::new();
+        };
+        let catalog = match self.wb.parts_ui.catalog.get() {
+            Some(c) if !c.is_empty() => c.clone(),
+            _ => Catalog::load_default().unwrap_or_else(|_| Catalog::starter()),
+        };
+        let price = |maker: &str, order: &str| {
+            let part = catalog.get(&PartKey::new(maker, order))?;
+            let price = part.price.as_ref()?;
+            Some((price.each(), price.currency.clone()))
+        };
+        let lists = purchase_lists(&kit_plan(&project, &settings), &project, &price);
+        if lists.is_empty() {
+            self.message(Level::Info, "Nothing to buy: the shopping list is empty");
+            return Vec::new();
+        }
+        let unpriced: usize = lists.iter().map(|l| l.unpriced()).sum();
+        let mut written = Vec::new();
+        for list in &lists {
+            let supplier: String = list
+                .supplier
+                .chars()
+                .map(|c| {
+                    if c.is_alphanumeric() || " -_&.".contains(c) {
+                        c
+                    } else {
+                        '_'
+                    }
+                })
+                .collect();
+            let Some(path) = self.bench_path(&format!("purchase list {}", supplier.trim()), "csv")
+            else {
+                break;
+            };
+            let what = format!("purchase list for {}", list.supplier);
+            written.extend(self.bench_write(
+                "export.kitting",
+                &path,
+                list.to_csv().as_bytes(),
+                &what,
+            ));
+        }
+        if unpriced > 0 && !written.is_empty() {
+            self.message(
+                Level::Info,
+                format!("{unpriced} lines have no list price: import your supplier's price list"),
+            );
+        }
+        written
     }
 
     /// The kitting PDF's bytes, or `None` when there is nothing to kit.

@@ -1,0 +1,208 @@
+//! Purchase lists: what the kitting plan says to buy, split into one list per supplier.
+//!
+//! Who sells what is the person's own list (`Maker = Supplier`, or an order number or item name
+//! in place of the maker for an exception). A line nobody is named for goes to its maker; a stock
+//! line without a maker goes to "No supplier yet". Prices come from the imported list prices and
+//! are never guessed: a line without one has no total and is counted as unpriced.
+
+use std::collections::BTreeMap;
+
+use novo_core::Project;
+use novo_util::csv::{field, guard, needs_guard};
+
+use crate::kitting::{KitPlan, Shop};
+
+/// The list for lines no supplier can be named for.
+pub const NO_SUPPLIER: &str = "No supplier yet";
+
+/// One line to order.
+#[derive(Debug, Clone, PartialEq)]
+pub struct PurchaseLine {
+    pub order_number: String,
+    pub item: String,
+    pub maker: String,
+    pub quantity: f64,
+    pub unit: &'static str,
+    /// List price of one, with its currency.
+    pub price_each: Option<(f64, String)>,
+}
+
+impl PurchaseLine {
+    pub fn total(&self) -> Option<f64> {
+        self.price_each.as_ref().map(|(p, _)| p * self.quantity)
+    }
+}
+
+/// Everything to order from one supplier.
+#[derive(Debug, Clone, PartialEq)]
+pub struct PurchaseList {
+    pub supplier: String,
+    pub lines: Vec<PurchaseLine>,
+}
+
+impl PurchaseList {
+    /// Totals of the priced lines, one per currency.
+    pub fn totals(&self) -> BTreeMap<String, f64> {
+        let mut out = BTreeMap::new();
+        for line in &self.lines {
+            if let (Some((_, currency)), Some(total)) = (&line.price_each, line.total()) {
+                *out.entry(currency.clone()).or_insert(0.0) += total;
+            }
+        }
+        out
+    }
+
+    pub fn unpriced(&self) -> usize {
+        self.lines.iter().filter(|l| l.price_each.is_none()).count()
+    }
+
+    /// The list as a CSV file. Text a spreadsheet would read as a formula is neutralised.
+    pub fn to_csv(&self) -> String {
+        let cell = |text: &str| {
+            let text = if needs_guard(text) {
+                guard(text, false)
+            } else {
+                text.to_owned()
+            };
+            field(&text, ',')
+        };
+        let mut out =
+            String::from("Order number,Item,Maker,Quantity,Unit,Price each,Currency,Total\r\n");
+        for l in &self.lines {
+            let (price, currency) = match &l.price_each {
+                Some((p, c)) => (format!("{p:.2}"), c.clone()),
+                None => (String::new(), String::new()),
+            };
+            let total = l.total().map(|t| format!("{t:.2}")).unwrap_or_default();
+            out.push_str(&format!(
+                "{},{},{},{},{},{price},{},{total}\r\n",
+                cell(&l.order_number),
+                cell(&l.item),
+                cell(&l.maker),
+                l.quantity,
+                l.unit,
+                cell(&currency),
+            ));
+        }
+        out
+    }
+}
+
+fn same(a: &str, b: &str) -> bool {
+    a.trim().eq_ignore_ascii_case(b.trim())
+}
+
+/// The supplier named in `suppliers` for one of `keys`, the first key that is named winning.
+fn supplier_of(suppliers: &str, keys: &[&str]) -> Option<String> {
+    keys.iter().filter(|k| !k.is_empty()).find_map(|key| {
+        suppliers.lines().find_map(|line| {
+            let line = line.split('#').next().unwrap_or("");
+            let (what, who) = line.split_once('=')?;
+            (same(what, key) && !who.trim().is_empty()).then(|| who.trim().to_owned())
+        })
+    })
+}
+
+/// Splits the lines of `plan` that have something to buy into lists by supplier. `price` gives
+/// the list price of one by maker and order number.
+pub fn purchase_lists(
+    plan: &KitPlan,
+    project: &Project,
+    price: &dyn Fn(&str, &str) -> Option<(f64, String)>,
+) -> Vec<PurchaseList> {
+    let mut lists: BTreeMap<String, Vec<PurchaseLine>> = BTreeMap::new();
+    for line in plan.shopping.iter().filter(|l| l.buy > 0.0) {
+        let maker = (line.shop == Shop::Bom || !line.order_number.is_empty())
+            .then(|| {
+                project
+                    .parts()
+                    .find(|p| same(&p.order_number, &line.order_number))
+                    .map(|p| p.manufacturer.trim().to_owned())
+            })
+            .flatten()
+            .unwrap_or_default();
+        let supplier = supplier_of(
+            &plan.settings.suppliers,
+            &[&line.order_number, &line.item, &maker],
+        )
+        .or_else(|| (!maker.is_empty()).then(|| maker.clone()))
+        .unwrap_or_else(|| NO_SUPPLIER.to_owned());
+        lists.entry(supplier).or_default().push(PurchaseLine {
+            order_number: line.order_number.clone(),
+            item: line.item.clone(),
+            price_each: price(&maker, &line.order_number),
+            maker,
+            quantity: line.buy,
+            unit: line.unit,
+        });
+    }
+    lists
+        .into_iter()
+        .map(|(supplier, lines)| PurchaseList { supplier, lines })
+        .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::kitting::KitSettings;
+    use crate::kitting::ShopLine;
+    use novo_core::{Command, Document, Part, PartId, Record};
+
+    fn line(shop: Shop, item: &str, order: &str, buy: f64) -> ShopLine {
+        ShopLine {
+            shop,
+            item: item.to_owned(),
+            order_number: order.to_owned(),
+            need: buy,
+            unit: "pcs",
+            have: 0.0,
+            buy,
+            note: String::new(),
+        }
+    }
+
+    #[test]
+    fn lines_go_to_the_named_supplier_else_the_maker_and_only_what_is_to_buy() {
+        let mut doc = Document::new(Project::new("p"));
+        doc.execute(Command::Insert {
+            record: Record::Part(Part {
+                id: PartId::from(900_u64),
+                manufacturer: "Siemens".to_owned(),
+                order_number: "3RT2015".to_owned(),
+                type_number: String::new(),
+                description: String::new(),
+                properties: Default::default(),
+            }),
+        })
+        .unwrap();
+        let mut settings = KitSettings::default();
+        settings.suppliers = "siemens = Rexel\nDIN rail 2000 mm bar = Rail shop".to_owned();
+        let plan = KitPlan {
+            settings,
+            saw: Vec::new(),
+            reels: Vec::new(),
+            picks: Vec::new(),
+            shopping: vec![
+                line(Shop::Bom, "Siemens 3RT2015", "3RT2015", 2.0),
+                line(Shop::Stock, "DIN rail 2000 mm bar", "", 1.0),
+                line(Shop::Stock, "M4 screws", "", 100.0),
+                line(Shop::Bom, "In stock", "X", 0.0),
+            ],
+            problems: Vec::new(),
+        };
+        let price = |_: &str, order: &str| (order == "3RT2015").then(|| (10.5, "EUR".to_owned()));
+        let lists = purchase_lists(&plan, doc.project(), &price);
+        let names: Vec<_> = lists.iter().map(|l| l.supplier.as_str()).collect();
+        assert_eq!(names, [NO_SUPPLIER, "Rail shop", "Rexel"]);
+        let rexel = &lists[2];
+        assert_eq!(rexel.totals()["EUR"], 21.0);
+        assert_eq!(rexel.unpriced(), 0);
+        assert!(
+            rexel
+                .to_csv()
+                .contains("3RT2015,Siemens 3RT2015,Siemens,2,pcs,10.50,EUR,21.00")
+        );
+        assert_eq!(lists[0].unpriced(), 1);
+    }
+}
