@@ -13,6 +13,7 @@ shot 01-intro-card
 wait 12
 shot 01-intro-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 2 select
@@ -45,6 +46,7 @@ shot 04-examples-added
 wait 12
 shot 04-examples-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 5 read-delay
@@ -55,6 +57,7 @@ wait 8
 wait 12
 shot 05-read-delay-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 6 mismatch
@@ -65,6 +68,7 @@ wait 8
 wait 12
 shot 06-mismatch-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 7 edit-toml
@@ -73,6 +77,7 @@ shot 07-edit-toml-card
 wait 12
 shot 07-edit-toml-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 8 edit-st
@@ -81,6 +86,7 @@ shot 08-edit-st-card
 wait 12
 shot 08-edit-st-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 9 use
@@ -105,6 +111,7 @@ shot 11-done-card
 wait 12
 shot 11-done-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 shot 99-finished
