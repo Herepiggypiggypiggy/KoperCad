@@ -88,7 +88,9 @@ pub(crate) const SIGNALS: &[&str] = &[
     "supply_current_set",
     "terminals_bridged",
     "waiver_restored",
+    "walkthrough_recording",
     "walkthrough_saved",
+    "walkthroughs_all_run",
     "wheel_closed",
     "wheel_opened",
     "where_shown",
@@ -223,6 +225,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "drawer.terminals.accept",
     "drawer.terminals.tab",
     "electrical.building_function",
+    "electrical.control_method",
     "electrical.earthing",
     "electrical.zone",
     "emc.check.apply",
@@ -1395,11 +1398,23 @@ impl NovoApp {
             predicted: self.learn_predicted().is_some(),
             ..Facts::default()
         };
+        // In the Reports workspace the page on screen is the one written from the shown report,
+        // not the drawing page that was open before: "open the wire list" is done by either way in.
+        let report = (self.workspace() == crate::app::workspace::Workspace::Reports)
+            .then(|| self.report_selected())
+            .flatten();
         let Some(doc) = self.backend.document() else {
             return facts;
         };
         let project = doc.project();
-        if let Some(page) = self.current_page.and_then(|p| project.page(p)) {
+        let shown = report
+            .and_then(|id| {
+                project.pages().find(|p| {
+                    matches!(&p.kind, novo_core::PageKind::Generated { generator } if *generator == id)
+                })
+            })
+            .or_else(|| self.current_page.and_then(|p| project.page(p)));
+        if let Some(page) = shown {
             facts.page = Some(page.name.clone());
             facts.page_title = Some(page.title.clone());
         }
@@ -1455,6 +1470,7 @@ impl NovoApp {
         if facts.live {
             let (coils, pins, closed) = self.wb.live.learn_facts(project);
             facts.live_coils = coils;
+            facts.live_cogs = self.wb.live.cogs.running_tags(project);
             facts.live_pins = pins;
             facts.live_closed = closed;
         }
@@ -1596,6 +1612,15 @@ impl NovoApp {
         }
     }
 
+    /// Whether the open lesson step is ticked by selecting a device.
+    pub(in crate::app) fn learn_asks_to_select(&self) -> bool {
+        self.learn
+            .run
+            .as_ref()
+            .and_then(|r| r.step())
+            .is_some_and(|s| matches!(s.expect, Some(novo_learn::Check::Selected(_))))
+    }
+
     /// Puts the `plant` faults of the steps that opened into the live circuit, in order,
     /// once each: a fault the learner repaired stays repaired, and a step skipped before a
     /// frame saw it still plants.
@@ -1691,6 +1716,13 @@ impl NovoApp {
             .as_ref()
             .filter(|(lesson, id, _)| *lesson == run.lesson().id && *id == step.id)
             .map(|(_, _, choice)| *choice)
+    }
+
+    /// Whether the open lesson step is `step` of `lesson`.
+    pub(in crate::app) fn learn_step_is(&self, lesson: &str, step: &str) -> bool {
+        self.learn.run.as_ref().is_some_and(|run| {
+            run.lesson().id == lesson && run.step().is_some_and(|s| s.id == step)
+        })
     }
 
     /// The first answer this run gave to the open step's prediction question.
@@ -1809,9 +1841,13 @@ impl NovoApp {
             }
             // The Plant drop-downs sit below the supply fields of the Electrical inputs window.
             if let Some(win) = self.wb.engineering.electrical.as_mut() {
-                win.reveal = ["electrical.earthing", "electrical.zone"]
-                    .into_iter()
-                    .find(|id| ids.contains(id));
+                win.reveal = [
+                    "electrical.control_method",
+                    "electrical.earthing",
+                    "electrical.zone",
+                ]
+                .into_iter()
+                .find(|id| ids.contains(id));
             }
             if ids.contains(&"cabinet.door.apply") {
                 self.cabinet.door.reveal = Some("cabinet.door.apply");
@@ -1996,30 +2032,35 @@ impl NovoApp {
                 let (page, p) = pin_spot(project, *found.first()?)?;
                 return Some(Spot::point(page, p));
             }
-            for symbol in project.symbols() {
-                let have = symbol_tag(project, symbol.id)
-                    .and_then(|t| novo_core::DeviceTag::parse(&t).ok());
-                if have.is_some_and(|tag| novo_learn::check::tag_matches(&tag, device)) {
-                    // The drawn part, so the ring goes round all of it (M2-10). A click on the
-                    // spot lands in its middle: the origin is the first pin, and a click on a
-                    // pin starts a wire instead of selecting the part.
-                    let library = self
-                        .canvas
-                        .schematic_ref()
-                        .map(|v| v.editor.catalog.library());
-                    if let Some(def) = library.and_then(|l| l.get(&symbol.symbol.0)) {
-                        let (lo, hi) = novo_editor::row::bounds_on_page(def, &symbol.placement);
-                        return Some(Spot {
-                            page: symbol.page,
-                            min: (lo.x, lo.y),
-                            max: (hi.x, hi.y),
-                        });
-                    }
-                    let o = symbol.placement.origin;
-                    return Some(Spot::point(symbol.page, (o.x, o.y)));
-                }
+            // A device drawn on several pages (a switch and its second contact) is shown on the page
+            // the learner is on when it is there: the step before may just have sent them to it.
+            let mut drawn: Vec<_> = project
+                .symbols()
+                .filter(|s| {
+                    symbol_tag(project, s.id)
+                        .and_then(|t| novo_core::DeviceTag::parse(&t).ok())
+                        .is_some_and(|tag| novo_learn::check::tag_matches(&tag, device))
+                })
+                .collect();
+            drawn.sort_by_key(|s| Some(s.page) != self.current_page);
+            let symbol = drawn.first()?;
+            // The drawn part, so the ring goes round all of it (M2-10). A click on the
+            // spot lands in its middle: the origin is the first pin, and a click on a
+            // pin starts a wire instead of selecting the part.
+            let library = self
+                .canvas
+                .schematic_ref()
+                .map(|v| v.editor.catalog.library());
+            if let Some(def) = library.and_then(|l| l.get(&symbol.symbol.0)) {
+                let (lo, hi) = novo_editor::row::bounds_on_page(def, &symbol.placement);
+                return Some(Spot {
+                    page: symbol.page,
+                    min: (lo.x, lo.y),
+                    max: (hi.x, hi.y),
+                });
             }
-            return None;
+            let o = symbol.placement.origin;
+            return Some(Spot::point(symbol.page, (o.x, o.y)));
         }
         let page = match &at.page {
             Some(name) => page_named(name)?,
@@ -2184,6 +2225,10 @@ impl NovoApp {
         {
             self.show_page(page);
         }
+        // Keys work on the drawing as soon as the lesson opens, without a click on it.
+        if let Some(view) = self.canvas.schematic() {
+            view.grab_keys();
+        }
         // A lesson starts with the page list, not the Problems list left over from
         // the Review layout or an earlier session (SO-44, SO-46, SO-51): a lesson
         // that needs the Problems list opens it itself.
@@ -2198,6 +2243,7 @@ impl NovoApp {
         // not in the Reports, Cabinet or 3D workspace the learner last visited (R2B34-8,
         // R2B35-5, R2B39-7).
         self.wb.drawer = None;
+        self.reset_motor_curves();
         // Nor do the numbering and renumber windows (B5-29, B5-79).
         self.wb.engineering.numbering = None;
         self.wb.engineering.number_prompt = None;
@@ -2270,6 +2316,12 @@ impl NovoApp {
         self.settings.onboarding.dismissed = true;
         if let Some(left) = left {
             self.message(Level::Info, format!("Opened the lesson. {left}"));
+        }
+        if resuming {
+            // Said after the other notice, so it is the one on top: a drawing that is not the
+            // fresh example must not be a surprise (build 8 walk).
+            let note = self.learn.say("lesson_resumed");
+            self.message(Level::Info, note);
         }
     }
 
@@ -3012,7 +3064,7 @@ mod nav_tests;
 #[cfg(test)]
 mod project_field_tests;
 #[cfg(test)]
-mod replay;
+pub(in crate::app) mod replay;
 #[cfg(test)]
 mod search_steps;
 #[cfg(test)]
