@@ -19,6 +19,7 @@ note step 2 select-t1
 expect "A device that is screwed on"
 shot 02-select-t1-card
 note NOT BY REAL INPUT: see the summary of `lesson qa`
+wait_s 1
 try click_text "Do it for me"
 wait 25
 shot 02-select-t1-after
@@ -27,6 +28,7 @@ note step 3 select-s0
 expect "A device that goes through the door"
 shot 03-select-s0-card
 note NOT BY REAL INPUT: see the summary of `lesson qa`
+wait_s 1
 try click_text "Do it for me"
 wait 25
 shot 03-select-s0-after
@@ -37,6 +39,7 @@ shot 04-rail-holes-card
 wait 12
 shot 04-rail-holes-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 5 export
@@ -73,6 +76,7 @@ note step 8 turn-t1
 expect "Turn the transformer and export again"
 shot 08-turn-t1-card
 note NOT BY REAL INPUT: see the summary of `lesson qa`
+wait_s 1
 try click_text "Do it for me"
 wait 25
 shot 08-turn-t1-after
@@ -91,6 +95,7 @@ shot 10-done-card
 wait 12
 shot 10-done-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 shot 99-finished

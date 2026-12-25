@@ -444,8 +444,9 @@ impl NovoApp {
         }
         // A defect injected into the plant: the strip over the sheet moved here.
         // Not while a fault lesson keeps its fault hidden: the chip would give it away.
-        if self.wb.live.on
-            && !self.wb.live.defects.any_masked()
+        // Also with the live view off: Shift+L leaves your own defects in, and nothing else
+        // on screen then says so.
+        if !self.wb.live.defects.any_masked()
             && let Some((count, first)) = self.wb.live.defects.summary()
         {
             // A lesson's hidden fault is not "injected" by the learner: the chip must not give

@@ -67,6 +67,7 @@ impl eframe::App for NovoApp {
     }
 
     fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
+        let started = std::time::Instant::now();
         crate::dialogs::remember_owner(&*frame);
         if crate::dialogs::take_native_dialog_ran() {
             let ctx = ui.ctx();
@@ -91,6 +92,12 @@ impl eframe::App for NovoApp {
         self.show(ui);
         if crate::control::scene_wanted() {
             crate::control::publish_scene(self.scene_json(&ctx));
+        }
+        // The window does not answer while a frame runs, so a long one is a freeze (B7-29).
+        // A native file dialog counts too: it blocks the frame that opened it.
+        let took = started.elapsed();
+        if took >= std::time::Duration::from_secs(1) {
+            log::warn!("A frame took {:.1} s", took.as_secs_f64());
         }
     }
 
