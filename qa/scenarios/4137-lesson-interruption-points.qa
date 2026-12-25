@@ -18,6 +18,9 @@ wait 12
 note step 2 first-point
 expect "Place the first interruption point"
 shot 02-first-point-card
+# At 1366x768 the spot below -S1:14 lies under the tool bar: scroll to it first, as a learner would.
+scroll 640 400 -120
+wait 10
 key q
 wait 4
 text "ip"
