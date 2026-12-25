@@ -140,6 +140,7 @@ mod block_fit;
 pub use calc_checks::sections_for_rating;
 mod blue_pe;
 pub mod calc_plan;
+pub mod calc_report;
 pub mod calc_view;
 mod checks;
 mod circuit_walk;
