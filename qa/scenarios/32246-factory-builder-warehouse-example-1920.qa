@@ -22,7 +22,7 @@ expect "Including a switchboard"
 expect "Including a PLC cabinet"
 expect "safety relay section"
 shot preview
-click_text "Generate the project"
+click_text "Add to this project"
 wait 60
 expect "Generated:"
 shot generated

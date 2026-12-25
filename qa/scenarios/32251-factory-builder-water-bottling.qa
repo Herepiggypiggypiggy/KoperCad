@@ -31,7 +31,7 @@ shot walkthrough
 click_text "Generate…"
 wait 10
 shot preview
-click_text "Generate the project"
+click_text "Add to this project"
 wait 60
 expect "Generated:"
 shot generated

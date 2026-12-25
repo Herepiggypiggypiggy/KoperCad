@@ -64,6 +64,8 @@ pub(in crate::app) struct Preview {
     pub board_safety: bool,
     /// Signals the PLC cabinet drawings will have (0 when none are made).
     pub plc_signals: usize,
+    /// What the open project already holds, when this is the first Generate into it.
+    pub into: Option<String>,
     /// Drawings Generate will draw again because their answers changed.
     pub redrawn: Vec<String>,
     pub notes: Vec<String>,
@@ -87,6 +89,8 @@ pub(in crate::app) struct SiteBuilder {
     pub findings: Vec<Finding>,
     pub notice: Option<String>,
     pub preview: Option<Preview>,
+    /// Frames left before a requested Generate runs.
+    pub working: u8,
     /// The step of the example walkthrough being read.
     pub tour: Option<usize>,
     pub ratings: novo_site::report::Ratings,
@@ -131,6 +135,7 @@ impl SiteBuilder {
             findings,
             notice: None,
             preview: None,
+            working: 0,
             tour: None,
             ratings: logic::ratings(set),
             walk: None,
@@ -270,8 +275,19 @@ impl NovoApp {
                 Err(why) => win.notice = Some(why),
             }
         }
-        if acts.generate_preview || acts.generate_apply {
-            self.site_generate(&mut win, acts.generate_apply);
+        // Generating blocks the window, so the word "Generating" is painted first.
+        if win.working > 0 {
+            win.working -= 1;
+            ctx.request_repaint();
+            if win.working == 0 {
+                self.site_generate(&mut win, true);
+            }
+        } else if acts.generate_apply {
+            win.working = 2;
+            ctx.request_repaint();
+        }
+        if acts.generate_preview {
+            self.site_generate(&mut win, false);
         }
         if win.report.is_some()
             && let Some((name, text)) = report::window(ctx, &mut win)
@@ -404,7 +420,19 @@ impl NovoApp {
             making(plc_pages::KEY) || again(plc_pages::KEY),
         );
         if !apply {
+            let first = store::load(&project)
+                .ok()
+                .flatten()
+                .is_none_or(|s| s.ownership.is_empty());
+            let into = (first && project.devices().count() > 0).then(|| {
+                format!(
+                    "This adds to the open project, which already has {} devices on {} pages. For a project of its own, use File > New first.",
+                    project.devices().count(),
+                    project.pages().count()
+                )
+            });
             win.preview = Some(Preview {
+                into,
                 board_feeders: if making_board { feeders.rows.len() } else { 0 },
                 board_safety: feeders.safety,
                 plc_signals: if making_plc { signals.groups.len() } else { 0 },
