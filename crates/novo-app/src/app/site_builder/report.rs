@@ -21,15 +21,19 @@ pub(in crate::app) enum Tab {
     Throughput,
     Energy,
     Cost,
+    Io,
+    Network,
 }
 
-const TABS: [(Tab, &str); 6] = [
+const TABS: [(Tab, &str); 8] = [
     (Tab::Loads, "Load balance"),
     (Tab::Cables, "Cable schedule"),
     (Tab::SingleLine, "Single line"),
     (Tab::Throughput, "Throughput"),
     (Tab::Energy, "Energy"),
     (Tab::Cost, "Cost"),
+    (Tab::Io, "I/O list"),
+    (Tab::Network, "Bus layout"),
 ];
 
 /// Draws the window. Returns a file name and CSV text when the user asks to save.
@@ -57,6 +61,19 @@ pub(super) fn window(ctx: &egui::Context, win: &mut SiteBuilder) -> Option<(Stri
                             if let Some(file) = super::cost::show(ui, win, &s) {
                                 save = Some(file);
                             }
+                        });
+                }
+                Tab::Io | Tab::Network => {
+                    let s = cables::schedule(&win.site, &win.plan, &win.ratings, &balance);
+                    egui::ScrollArea::both()
+                        .auto_shrink([false, false])
+                        .show(ui, |ui| {
+                            let file = if tab == Tab::Io {
+                                super::io::list(ui, win, &s)
+                            } else {
+                                super::io::network(ui, win, &s)
+                            };
+                            save = file.or(save.take());
                         });
                 }
                 Tab::Energy => {

@@ -14,6 +14,7 @@
 mod cost;
 mod energy;
 mod example;
+mod io;
 mod logic;
 mod machine;
 mod report;

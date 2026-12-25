@@ -1,0 +1,25 @@
+@title Factory builder: I/O list and network layout of a site
+@area Schematic
+@sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+open crates/novo-tests/tests/golden/v0.1-motor-starter.novo
+wait 30
+click_text Simulate
+wait 5
+click_text Site
+wait 5
+click_text "Factory builder"
+wait 30
+click_text "Start from a template"
+wait 5
+click_text "Recycling plant"
+wait 30
+click_text "Site report"
+wait 30
+click_text "I/O list"
+wait 30
+shot io
+click_text "Bus layout"
+wait 30
+shot network
+check_layout
