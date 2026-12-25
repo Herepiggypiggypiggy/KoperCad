@@ -10,7 +10,8 @@ use novo_canvas::widget::CanvasView;
 use novo_core::{PageId, Project, RevisionId};
 use novo_editor::art::LibraryArt;
 use novo_revisions::{
-    ChangeKind, ChangeRow, Comparison, FieldChange, Group, RestoreScope, Side, group_of,
+    ChangeKind, ChangeRow, Comparison, FieldChange, Group, RestoreScope, SheetChange, Side,
+    group_of,
 };
 use novo_symbols::Library;
 
@@ -144,6 +145,15 @@ fn side_text(project: &Project, side: Side) -> String {
         Side::Now => "Now".to_owned(),
         Side::Revision(id) => revision_text(project, id),
     }
+}
+
+/// The generated sheets to list: those whose name contains `filter`.
+fn sheets_matching<'c>(c: &'c Comparison, filter: &str) -> Vec<&'c SheetChange> {
+    let needle = filter.trim().to_lowercase();
+    c.sheets
+        .iter()
+        .filter(|s| needle.is_empty() || s.name.to_lowercase().contains(&needle))
+        .collect()
 }
 
 /// The rows to list: those whose label contains `filter`, grouped (stable,
@@ -507,12 +517,7 @@ fn rows_ui(
             ui.weak(format!("      {}", field_line(f)));
         }
     }
-    let needle = filter.trim().to_lowercase();
-    let sheets: Vec<_> = c
-        .sheets
-        .iter()
-        .filter(|s| needle.is_empty() || s.name.to_lowercase().contains(&needle))
-        .collect();
+    let sheets = sheets_matching(c, filter);
     if !sheets.is_empty() {
         ui.add_space(4.0);
         novo_theme::widgets::section_label(ui, "Generated sheets");

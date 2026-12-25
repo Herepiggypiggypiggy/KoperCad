@@ -151,3 +151,29 @@ fn another_project_closes_the_compare_window() {
     d.frame();
     assert!(d.app.wb.revisions.compare.is_none());
 }
+
+#[test]
+fn the_filter_shows_only_the_generated_sheets_it_names() {
+    let sheet = |name: &str| novo_revisions::SheetChange {
+        page: novo_core::PageId(1),
+        report: "bom".to_owned(),
+        name: name.to_owned(),
+        kind: novo_revisions::SheetChangeKind::Changed,
+    };
+    let c = novo_revisions::Comparison {
+        from: Side::Now,
+        to: Side::Now,
+        rows: Vec::new(),
+        sheets: vec![sheet("Parts list 1"), sheet("Wire list 1")],
+        info: Vec::new(),
+    };
+    let names = |filter: &str| {
+        super::sheets_matching(&c, filter)
+            .iter()
+            .map(|s| s.name.as_str())
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(names(""), ["Parts list 1", "Wire list 1"]);
+    assert_eq!(names(" WIRE "), ["Wire list 1"]);
+    assert!(names("cable").is_empty());
+}
