@@ -32,7 +32,7 @@ text_nl = """
 Onderdelen die naar elkaar wijzen krijgen gratis een draad, zoals je zag. Het grootste deel van een tekening is niet zo: pennen staan uit elkaar en jij verbindt ze. Je zet een automaat, twee drukknoppen en een spoel neer en verbindt ze dan op drie manieren.
 Een stap waarin je iets doet gaat vanzelf verder als hij klaar is. Een stap waarin je leest of voorspelt wacht op Next.
 """
-point = { area = { page = "1", x = 50, y = 40, w = 140, h = 110 } }
+point = { area = { page = "1", x = 50, y = 40, w = 140, h = 132 } }
 pause = true
 
 [[step]]

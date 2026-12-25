@@ -1517,3 +1517,19 @@ fn a_second_finger_puts_a_dragged_symbol_back() {
     h.frame(Vec::new());
     assert_eq!(at(&h), before);
 }
+
+#[test]
+fn a_drawing_given_the_keys_takes_w_without_a_click_or_the_pointer() {
+    let mut h = Harness::new();
+    h.view.grab_keys();
+    h.frame(vec![egui::Event::PointerGone]);
+    h.frame(vec![egui::Event::PointerGone]);
+    h.frame(vec![egui::Event::Key {
+        key: egui::Key::W,
+        physical_key: None,
+        pressed: true,
+        repeat: false,
+        modifiers: egui::Modifiers::NONE,
+    }]);
+    assert!(h.view.editor.tool_active(), "W started the wire tool");
+}
