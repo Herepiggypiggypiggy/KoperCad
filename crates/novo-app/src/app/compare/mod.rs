@@ -133,6 +133,26 @@ pub(crate) fn field_line(f: &FieldChange) -> String {
     }
 }
 
+/// Whether two projects come from one another. What is drawn keeps its number in a copy; numbers
+/// alone say little, since every project counts from one, so the symbol and its page must match
+/// too, for at least a third of the smaller drawing. A copy with nothing drawn is let through.
+fn same_origin(a: &Project, b: &Project) -> bool {
+    let (small, large) = if a.symbols().count() <= b.symbols().count() {
+        (a, b)
+    } else {
+        (b, a)
+    };
+    let kept = small
+        .symbols()
+        .filter(|s| {
+            large
+                .symbol(s.id)
+                .is_some_and(|o| o.symbol == s.symbol && o.page == s.page)
+        })
+        .count();
+    kept * 3 >= small.symbols().count()
+}
+
 /// The text of a revision in the pickers: `B · 2026-10-16 · Second`.
 fn revision_text(project: &Project, id: RevisionId) -> String {
     project.issued_revision(id).map_or_else(String::new, |r| {
@@ -255,6 +275,18 @@ impl NovoApp {
                 return;
             }
         };
+        if self
+            .backend
+            .document()
+            .is_some_and(|d| !same_origin(d.project(), &other))
+        {
+            self.message(
+                Level::Warning,
+                "That file is another project, not a copy of this one, so there is nothing \
+                 to line up",
+            );
+            return;
+        }
         self.wb.revisions.compare = Some(CompareWindow {
             from: Side::File,
             to: Side::Now,
@@ -372,12 +404,6 @@ impl NovoApp {
                     .clicked()
                 {
                     pick_file = true;
-                }
-                if other_name.is_some() {
-                    ui.weak(
-                        "Meant for two copies of one project: a different project shows as \
-                         all removed and all added",
-                    );
                 }
                 let mut drawing_on = win.drawing.is_some();
                 if ui

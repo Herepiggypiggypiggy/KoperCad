@@ -203,3 +203,27 @@ fn another_copy_on_disk_compares_with_the_open_project() {
     let rows = &result.as_ref().unwrap().rows;
     assert!(rows.iter().any(|r| r.kind == ChangeKind::Added), "{rows:?}");
 }
+
+/// Every project counts its objects from one, so a project of its own would list nonsense.
+#[test]
+fn a_project_of_its_own_is_refused() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::NewProject);
+    d.frame();
+    d.place("mcb3", 80.0, 48.0);
+    d.frame();
+    let file = dir.path().join("own.kopercad");
+    let project = d.app.backend.document().unwrap().project().clone();
+    drop(novo_storage::Session::create(&file, &project).unwrap());
+
+    let mut other = Drive::new(&dir.path().join("second"));
+    let ctx = other.ctx.clone();
+    other.app.run(&ctx, Action::NewProject);
+    other.frame();
+    other.place("lamp", 80.0, 48.0);
+    other.frame();
+    other.app.compare_with_file(&file);
+    assert!(other.app.wb.revisions.compare.is_none());
+}
