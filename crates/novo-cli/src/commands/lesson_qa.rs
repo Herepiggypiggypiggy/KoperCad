@@ -431,8 +431,8 @@ fn op_lines(
                 st.defects_open = true;
             }
             let masked = lesson.steps.iter().any(|s| !s.plant.is_empty());
-            // A repair clears one planted defect, so a learner presses once for each of them
-            // on the device ("*" means on every device).
+            // One repair replaces the device with all its hidden faults, so a learner presses once
+            // for each faulty device ("*" means every one).
             let mut devices: Vec<String> = lesson
                 .steps
                 .iter()
@@ -441,6 +441,8 @@ fn op_lines(
                 .map(|d| d.split(':').next().unwrap_or(d).to_owned())
                 .filter(|d| r.repair == "*" || *d == r.repair)
                 .collect();
+            let mut named = std::collections::BTreeSet::new();
+            devices.retain(|d| named.insert(d.clone()));
             if devices.is_empty() && r.repair != "*" {
                 devices.push(r.repair.clone());
             }
@@ -451,7 +453,7 @@ fn op_lines(
                 for device in &devices {
                     let _ = writeln!(
                         out,
-                        "try scroll_text \"Defects and walk-throughs\" 800\nwait 4\ntry scroll_text \"Defects and walk-throughs\" -220\nwait 6\nclick_anchor defects.guess\nwait 8\nkey ctrl+a\ntext {}\nwait 8\nclick_anchor defects.repair_device\nwait 10",
+                        "try scroll_text \"Defects and walk-throughs\" 800\nwait 4\ntry scroll_text \"Defects and walk-throughs\" -120\nwait 6\nclick_anchor defects.guess\nwait 8\nkey ctrl+a\ntext {}\nwait 8\nclick_anchor defects.repair_device\nwait 10",
                         quote(device)
                     );
                 }
