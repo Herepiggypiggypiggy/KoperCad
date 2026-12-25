@@ -438,15 +438,16 @@ pub(super) fn factor_row(
     ui: &mut egui::Ui,
     what: &str,
     clock: &mut ProcessClock,
-) -> Vec<egui::Response> {
+) -> Vec<(String, egui::Response)> {
     ui.horizontal_wrapped(|ui| {
         ui.label("Time");
         FACTORS
             .iter()
             .enumerate()
             .map(|(i, f)| {
+                let label = format!("{f:.0}×");
                 let choice = ui
-                    .selectable_label(clock.factor == i, format!("{f:.0}×"))
+                    .selectable_label(clock.factor == i, &label)
                     .on_hover_text(format!(
                         "Speeds up the {what} and the relays, timers, programs and motor \
 protection of the drawing."
@@ -454,7 +455,7 @@ protection of the drawing."
                 if choice.clicked() {
                     clock.factor = i;
                 }
-                choice
+                (label, choice)
             })
             .collect()
     })

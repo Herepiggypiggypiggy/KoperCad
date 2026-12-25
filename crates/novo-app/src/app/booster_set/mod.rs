@@ -76,7 +76,7 @@ not a measurement.",
 Process and pumping kit: it brings its vessel and set points along.",
         what: "water",
         runs: "Water runs",
-        ten: Some("booster.time"),
+        fast: Some(("booster.time", "10×")),
         size: [440.0, 580.0],
     };
 

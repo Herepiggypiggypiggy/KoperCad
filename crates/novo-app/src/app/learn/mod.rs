@@ -225,6 +225,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "dosing.fill",
     "dosing.flow",
     "dosing.flush",
+    "dosing.leak",
     "dosing.time",
     "drawer.cables",
     "drawer.cables.accept",

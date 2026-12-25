@@ -31,8 +31,8 @@ pub(super) struct Words {
     pub what: &'static str,
     /// Beside the Stop button: "Water runs".
     pub runs: &'static str,
-    /// The lesson anchor of the 10× button.
-    pub ten: Option<&'static str>,
+    /// The time button lessons point at, 10× or 60×: its anchor and its words.
+    pub fast: Option<(&'static str, &'static str)>,
     /// The window at its first opening, in points.
     pub size: [f32; 2],
 }
@@ -296,9 +296,11 @@ impl<P: Process> ProcessWindow<P> {
                 let out = sim_run_bar(ui, "Run", None, None, run);
                 toggle = out.run || out.cancel;
                 process.controls(ui, marks);
-                let ten = process_sim::factor_row(ui, words.what, clock);
-                if let (Some(id), Some(ten)) = (words.ten, ten.into_iter().nth(1)) {
-                    marks.push((id, ten, "10×"));
+                let times = process_sim::factor_row(ui, words.what, clock);
+                if let Some((id, label)) = words.fast
+                    && let Some((_, button)) = times.into_iter().find(|(l, _)| l == label)
+                {
+                    marks.push((id, button, label));
                 }
             });
             sim_section(ui, words.id, SimSection::Result, true, |ui| {

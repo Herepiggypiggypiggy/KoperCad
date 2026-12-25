@@ -47,7 +47,7 @@ that water is disinfected.",
 its tanks along.",
         what: "water",
         runs: "Water runs",
-        ten: Some("dosing.time"),
+        fast: Some(("dosing.time", "60×")),
         size: [440.0, 600.0],
     };
 
@@ -115,12 +115,13 @@ its tanks along.",
             );
         });
         ui.horizontal_wrapped(|ui| {
-            let fill = ui
-                .button("Fill the tank")
-                .on_hover_text("Fresh solution up to the brim, and the bund pumped dry");
+            let fill = ui.button("Fill the tank").on_hover_text(
+                "Fresh solution up to the brim, the leak closed and the bund pumped dry",
+            );
             if fill.clicked() {
                 s.tank_l = s.spec.tank_l;
                 s.bund_l = 0.0;
+                s.leaks = false;
             }
             marks.push(("dosing.fill", fill, "Fill the tank"));
             let flush = ui
@@ -130,6 +131,10 @@ its tanks along.",
                 s.flush();
             }
             marks.push(("dosing.flush", flush, "Flush the contact tank"));
+            let leak = ui
+                .checkbox(&mut s.leaks, "The tank leaks")
+                .on_hover_text("The solution runs into the bund around the tank");
+            marks.push(("dosing.leak", leak, "The tank leaks"));
         });
     }
 
@@ -148,8 +153,6 @@ its tanks along.",
                     )
                     .on_hover_text("The motor turns and no solution comes. No contact sees that");
                 }
-                ui.checkbox(&mut self.station.leaks, "The tank leaks")
-                    .on_hover_text("The solution runs into the bund around the tank");
                 for (watch, sensor) in &self.contacts {
                     let stuck = &mut self.station.stuck[*watch as usize];
                     ui.horizontal_wrapped(|ui| {
