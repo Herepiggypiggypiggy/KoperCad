@@ -7,7 +7,7 @@ use novo_checks::{Problem, Severity, Summary};
 use novo_core::{AnyId, PageId, Project};
 use novo_xref::Place;
 
-use super::{Level, NovoApp, problem_groups};
+use super::{Level, NovoApp, problem_groups, project_health};
 
 /// The open problems: the design checks plus the house-rule wire breaks.
 pub(super) fn open_problems(project: &Project) -> Vec<Problem> {
@@ -425,6 +425,9 @@ impl NovoApp {
         if all >= problem_groups::TOOLS_FROM || !self.wb.issue_ui.search.is_empty() {
             self.problem_tools(ui);
         }
+        if all >= problem_groups::TOOLS_FROM {
+            self.health_section(ui);
+        }
         let search = self.wb.issue_ui.search.clone();
         problems.retain(|(_, p)| problem_groups::matches(p, &search));
         let grouped = self.group_problems(problems);
@@ -773,6 +776,37 @@ impl NovoApp {
             self.locate_on_plate(&f);
         }
         go.is_some() || located
+    }
+
+    /// How complete the project is, folded under the list. A line that has problems behind it
+    /// puts them in the search when clicked.
+    fn health_section(&mut self, ui: &mut egui::Ui) {
+        let waived = self.waived().len();
+        let problems = self.shown_problems().to_vec();
+        let Some(project) = self.backend.document().map(|d| d.project()) else {
+            return;
+        };
+        let lines = project_health::health(project, &problems, waived);
+        let mut search = None;
+        egui::CollapsingHeader::new("Project health")
+            .id_salt("project_health")
+            .show(ui, |ui| {
+                for line in &lines {
+                    match &line.search {
+                        Some(words) => {
+                            if ui.link(&line.text).on_hover_text("Show these").clicked() {
+                                search = Some(words.clone());
+                            }
+                        }
+                        None => {
+                            ui.label(&line.text);
+                        }
+                    }
+                }
+            });
+        if let Some(words) = search {
+            self.wb.issue_ui.search = words;
+        }
     }
 
     /// The search field and the grouping of the Problems list.

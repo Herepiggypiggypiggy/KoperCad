@@ -1,0 +1,44 @@
+@title Problems list: the project health summary
+@area Schematic
+# Five unconnected contacts: the summary above the list counts parts and pages.
+click_text "New project"
+wait 20
+key q
+text contactor
+key Return
+click 560 200
+wait 6
+key q
+text contactor
+key Return
+click 640 200
+wait 6
+key q
+text contactor
+key Return
+click 720 200
+wait 6
+key q
+text contactor
+key Return
+click 800 200
+wait 6
+key q
+text contactor
+key Return
+click 880 200
+wait 6
+key Escape
+wait 10
+click_anchor issue.pill
+wait 20
+click_text "Project health"
+wait 8
+expect "0 of 5 devices have a part"
+expect "1 page"
+shot project-health
+check_layout
+click_text "0 of 5 devices have a part"
+wait 10
+shot project-health-searched
+check_layout
