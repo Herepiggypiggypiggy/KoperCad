@@ -703,7 +703,7 @@ id = "p5_X_T4_21"
 strip = "=CRN+A1-T4"
 name = "21"
 symbol = "terminal"
-at = [296.0, 176.0]
+at = [96.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -712,7 +712,7 @@ id = "p5_X_T4_22"
 strip = "=CRN+A1-T4"
 name = "22"
 symbol = "terminal"
-at = [312.0, 176.0]
+at = [296.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -721,7 +721,7 @@ id = "p5_X_T4_23"
 strip = "=CRN+A1-T4"
 name = "23"
 symbol = "terminal"
-at = [304.0, 176.0]
+at = [104.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -730,7 +730,7 @@ id = "p5_X_T4_24"
 strip = "=CRN+A1-T4"
 name = "24"
 symbol = "terminal"
-at = [320.0, 176.0]
+at = [304.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -864,7 +864,7 @@ id = "p6_T4_1"
 strip = "=CRN+A1-T4"
 name = "1"
 symbol = "terminal"
-at = [24.0, 176.0]
+at = [60.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -873,7 +873,7 @@ id = "p6_T4_12"
 strip = "=CRN+A1-T4"
 name = "12"
 symbol = "terminal"
-at = [88.0, 176.0]
+at = [168.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -882,7 +882,7 @@ id = "p6_T4_13"
 strip = "=CRN+A1-T4"
 name = "13"
 symbol = "terminal"
-at = [104.0, 176.0]
+at = [204.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -891,7 +891,7 @@ id = "p6_T4_14"
 strip = "=CRN+A1-T4"
 name = "14"
 symbol = "terminal"
-at = [96.0, 176.0]
+at = [176.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -900,7 +900,7 @@ id = "p6_T4_15"
 strip = "=CRN+A1-T4"
 name = "15"
 symbol = "terminal"
-at = [64.0, 176.0]
+at = [104.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -909,7 +909,7 @@ id = "p6_T4_16"
 strip = "=CRN+A1-T4"
 name = "16"
 symbol = "terminal"
-at = [80.0, 176.0]
+at = [132.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -918,7 +918,7 @@ id = "p6_T4_17"
 strip = "=CRN+A1-T4"
 name = "17"
 symbol = "terminal"
-at = [72.0, 176.0]
+at = [112.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -927,7 +927,7 @@ id = "p6_T4_18"
 strip = "=CRN+A1-T4"
 name = "18"
 symbol = "terminal"
-at = [112.0, 176.0]
+at = [240.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -936,7 +936,7 @@ id = "p6_T4_19"
 strip = "=CRN+A1-T4"
 name = "19"
 symbol = "terminal"
-at = [128.0, 176.0]
+at = [276.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -945,7 +945,7 @@ id = "p6_T4_2"
 strip = "=CRN+A1-T4"
 name = "2"
 symbol = "terminal"
-at = [32.0, 176.0]
+at = [68.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -954,7 +954,7 @@ id = "p6_T4_20"
 strip = "=CRN+A1-T4"
 name = "20"
 symbol = "terminal"
-at = [120.0, 176.0]
+at = [248.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -963,7 +963,7 @@ id = "p6_T4_22"
 strip = "=CRN+A1-T4"
 name = "22"
 symbol = "terminal"
-at = [136.0, 176.0]
+at = [312.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -972,7 +972,7 @@ id = "p6_T4_3"
 strip = "=CRN+A1-T4"
 name = "3"
 symbol = "terminal"
-at = [40.0, 176.0]
+at = [76.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -981,7 +981,7 @@ id = "p6_T4_4"
 strip = "=CRN+A1-T4"
 name = "4"
 symbol = "terminal"
-at = [48.0, 176.0]
+at = [84.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -990,7 +990,7 @@ id = "p6_T4_5"
 strip = "=CRN+A1-T4"
 name = "5"
 symbol = "terminal"
-at = [144.0, 176.0]
+at = [348.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -999,7 +999,7 @@ id = "p6_T4_6"
 strip = "=CRN+A1-T4"
 name = "6"
 symbol = "terminal"
-at = [56.0, 176.0]
+at = [96.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -1008,7 +1008,7 @@ id = "p6_T4_7"
 strip = "=CRN+A1-T4"
 name = "7"
 symbol = "terminal"
-at = [152.0, 176.0]
+at = [356.0, 176.0]
 
 [[element]]
 kind = "text"
@@ -1828,7 +1828,7 @@ id = "p11_XL_T7_11"
 strip = "=CRN+A1-T7"
 name = "11"
 symbol = "terminal"
-at = [220.0, 176.0]
+at = [240.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -1846,7 +1846,7 @@ id = "p11_XL_T7_2"
 strip = "=CRN+A1-T7"
 name = "2"
 symbol = "terminal"
-at = [156.0, 176.0]
+at = [60.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -1873,7 +1873,7 @@ id = "p11_XL_T7_5"
 strip = "=CRN+A1-T7"
 name = "5"
 symbol = "terminal"
-at = [172.0, 176.0]
+at = [96.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -3827,7 +3827,7 @@ id = "p22_XL_T7_22"
 strip = "=CRN+A1-T7"
 name = "22"
 symbol = "terminal"
-at = [140.0, 176.0]
+at = [60.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -3908,7 +3908,7 @@ id = "p22_XL_T7_31"
 strip = "=CRN+A1-T7"
 name = "31"
 symbol = "terminal"
-at = [220.0, 176.0]
+at = [240.0, 176.0]
 
 [[element]]
 kind = "terminal"
