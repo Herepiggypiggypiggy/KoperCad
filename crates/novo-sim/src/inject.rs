@@ -184,6 +184,7 @@ impl Defect {
         match self {
             Defect::ConductorOpen { at }
             | Defect::EarthFault { at }
+            | Defect::EarthLeak { at, .. }
             | Defect::ShortTo { at, .. }
             | Defect::PlcOutputDead { at }
             | Defect::PlcOutputStuckOn { at }
@@ -376,6 +377,44 @@ pub fn full_pin_name(project: &Project, designation: &str) -> String {
         Some((tag, pin)) => format!("{}:{}", full_name(project, tag), pin.trim()),
         None => designation.trim().to_owned(),
     }
+}
+
+/// The held coils that stay in only by way of one of `devices`, and those devices' own coils:
+/// what a repair of those devices has to let go of. A coil fed some other way keeps its state.
+/// `None` when a named device has no contacts, so nothing can be told from them.
+pub fn resting_after_repair(
+    project: &Project,
+    manual: &PoleState,
+    forced: &BTreeSet<SymbolId>,
+    held: &BTreeSet<SymbolId>,
+    clock: &Clock,
+    devices: &[&str],
+) -> Option<BTreeSet<SymbolId>> {
+    let mut open = DefectSet::new();
+    let mut own = BTreeSet::new();
+    for name in devices {
+        let device = device_by_text(project, name).ok()?;
+        own.extend(
+            project
+                .symbols_of_device(device)
+                .into_iter()
+                .filter(|s| is_coil(s))
+                .map(|s| s.id),
+        );
+        open.inject(Defect::ContactStuckOpen {
+            device: (*name).to_owned(),
+            pin: None,
+        });
+    }
+    let prepared = open.prepare(project);
+    if !prepared.problems.is_empty() {
+        return None;
+    }
+    let kept: BTreeSet<SymbolId> = held.difference(&own).copied().collect();
+    let without = prepared.settle(project, manual, forced, &kept, &mut clock.clone());
+    let mut gone: BTreeSet<SymbolId> = kept.difference(&without.energized).copied().collect();
+    gone.extend(own);
+    Some(gone)
 }
 
 /// The device with this tag text, accepting the short form of [`full_name`].

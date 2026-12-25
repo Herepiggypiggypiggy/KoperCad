@@ -151,7 +151,7 @@ impl NovoApp {
         }
         self.load_commissioning();
         let tablet = self.window_width > 0.0 && self.window_width < TABLET_MAX_WIDTH;
-        self.wb.modes.build = Some(BuildState::new(self.settings.large_buttons || tablet));
+        self.wb.modes.build = Some(BuildState::new(self.settings.touch_layout() || tablet));
     }
 
     /// Draws Build mode over the central area while it is open.

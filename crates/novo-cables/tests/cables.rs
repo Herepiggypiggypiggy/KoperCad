@@ -4,7 +4,7 @@ use novo_cables::{
     restore_proposal, set_spare, summarize_proposals, swap_cores, unassign_core,
 };
 use novo_core::{
-    CableId, Command, DeviceKind, DeviceTag, Document, Endpoint, Pin, Placement, Point,
+    CableCore, CableId, Command, DeviceKind, DeviceTag, Document, Endpoint, Pin, Placement, Point,
     PotentialKind, SymbolRole, Tx, WireId,
 };
 use novo_parts::Catalog;
@@ -262,6 +262,40 @@ fn signals_get_a_numbered_cable_with_spares() {
     let screen = cable_screen(s.doc.project(), cables[0]).unwrap();
     assert!(screen.rows[6].wire.is_none());
     assert!(screen.to_text().contains("free"), "{}", screen.to_text());
+}
+
+/// A core that comes in from a supply names it; it read `1`, the name of the arrow's only pin.
+#[test]
+fn a_core_from_a_supply_names_the_supply() {
+    let mut s = small(&["1"], "=A1+FLD-M3", &["U1"]);
+    let wire = s.wires[0];
+    let cable = s
+        .doc
+        .transact("Supply cable", |tx| {
+            let w = tx.project().wire(wire).unwrap().clone();
+            let l1 = tx.add_potential("L1", PotentialKind::Line)?;
+            let feed = tx.place_symbol(
+                w.page,
+                "iec/feed",
+                Placement::at(Point::new(200.0, 20.0)),
+                vec![Pin::new("1", 0.0, 0.0)],
+                SymbolRole::PotentialFeed { potential: l1 },
+            )?;
+            let supply = tx.connect(Endpoint::pin(feed, 0), w.from)?;
+            let cable = tx.add_cable(tag("=A1-W0"), vec![CableCore::new("BN")])?;
+            tx.assign_core(cable, 0, Some(supply))?;
+            Ok(cable)
+        })
+        .unwrap()
+        .0;
+    let screen = cable_screen(s.doc.project(), cable).unwrap();
+    let ends: Vec<&str> = screen.rows[0]
+        .ends
+        .iter()
+        .flatten()
+        .map(|e| e.target.as_str())
+        .collect();
+    assert!(ends.contains(&"L1") && !ends.contains(&"1"), "{ends:?}");
 }
 
 #[test]
