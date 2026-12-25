@@ -2,7 +2,7 @@
 format = 1
 id = "alu-321-standby"
 version = 1
-status = "early"
+status = "ready"
 title = "Idle power and what to switch off"
 title_nl = "Stilstandsvermogen en wat uit kan"
 summary = "Find where a machine at rest still turns power into heat, add up a year of it, and see where the Heat panel lists it per device."
@@ -71,10 +71,10 @@ title_nl = "Geef -U1 zijn stilstandvermogen"
 text = "A device states what it draws while the machine is stopped in the Standby power row. Take 60 W for the drive, the lesson's invented figure."
 text_nl = "Een apparaat geeft op wat het opneemt terwijl de machine stilstaat in de rij Standby power. Neem 60 W voor de regelaar, het verzonnen getal van de les."
 how = [
-  "Click the drive -U1 on page 2. In the Inspector, under Calculation inputs, type 60 in the Standby power row and press Enter.",
+  "Click the drive -U1 on page 2. In the Inspector (its card is short on a small screen: open it large with the corners button in its header), open Calculation inputs, scroll to Standby power, type 60 and press Enter.",
 ]
 how_nl = [
-  "Klik op de regelaar -U1 op pagina 2. Typ in de Inspector, onder Calculation inputs, 60 in de rij Standby power en druk op Enter.",
+  "Klik op de aandrijving -U1 op pagina 2. Open in de Inspector (de kaart is laag op een klein scherm: open haar groot met de hoekjesknop in de kop) Calculation inputs, scrol naar Standby power, typ 60 en druk op Enter.",
 ]
 point = { at = { device = "-U1" } }
 expect = { field = { device = "-U1", name = "standby_w", equals = "60" } }
@@ -140,12 +140,10 @@ id = "read-heat"
 title = "Find where each device's heat goes"
 title_nl = "Zoek waar de warmte van elk apparaat heen gaat"
 text = """
-The panel needs one heat run. Under Result, open "Where each device's heat goes": it lists each device with its loss. Look for the drives and the 24 V supply, then press Next.
-The numbers are a model estimate, not a measurement, and the panel says so.
+The panel needs one heat run: wait until a result shows. Open the Heat card large with the corners button in its header, and under Result open "Where each device's heat goes": it lists each device with its loss. Look for the drives and the 24 V supply, then press Next. The numbers are a model estimate, not a measurement.
 """
 text_nl = """
-Het paneel heeft een warmteberekening nodig. Open onder Result "Where each device's heat goes": het toont elk apparaat met zijn verlies. Zoek de regelaars en de 24 V voeding en druk dan op Volgende.
-De getallen zijn een modelschatting, geen meting, en het paneel zegt dat.
+Het paneel heeft een warmteberekening nodig: wacht tot er een resultaat staat. Open de Heat-kaart groot met de hoekjesknop in de kop en open onder Result "Where each device's heat goes": het toont elk apparaat met zijn verlies. Zoek de regelaars en de 24 V voeding en druk dan op Volgende. De getallen zijn een modelschatting, geen meting.
 """
 manual = "A looking step: needs a heat run on the shared panel and reads figures off it, no state to check"
 

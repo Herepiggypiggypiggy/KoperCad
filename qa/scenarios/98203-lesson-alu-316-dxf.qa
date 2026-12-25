@@ -1,0 +1,108 @@
+@title Lesson walk by real input: DXF and DWG with the mechanical side (alu-316-dxf)
+@area Learn
+# Real-input walk (hand-finished; coordinates are for 1366x768).
+@sizes 1366x768
+key ctrl+k
+wait 4
+text "DXF and DWG with the mechanical side"
+wait 6
+key Enter
+wait 40
+note step 1 intro
+expect "Two directions, one rule"
+shot 01-intro-card
+wait 12
+shot 01-intro-after
+check_layout
+wait 90
+try click_text "Next"
+wait 12
+note step 2 export-plate
+expect "Export the mounting plate as DXF"
+shot 02-export-plate-card
+key ctrl+k
+wait 4
+text "Export plate drawing as DXF"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 02-export-plate-after
+check_layout
+wait 90
+try click_text "Next"
+wait 12
+note step 3 predict-underlay
+expect "Predict: put that DXF behind a page"
+shot 03-predict-underlay-card
+click_text "None: it is only drawing lines to look at" Button
+wait 8
+wait 12
+shot 03-predict-underlay-after
+check_layout
+wait 90
+try click_text "Next"
+wait 12
+note step 4 import-background
+expect "Put the DXF behind the page"
+shot 04-import-background-card
+answer_dialog "~/Documents/KoperCAD/Motor control centre (example) +CAB plate.dxf"
+key ctrl+k
+wait 4
+text "Import DXF as background"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 04-import-background-after
+check_layout
+wait 90
+try click_text "Next"
+wait 12
+note step 5 look
+expect "Look at the page with the plate behind it"
+shot 05-look-card
+wait 12
+shot 05-look-after
+check_layout
+wait 90
+try click_text "Next"
+wait 12
+note step 6 remove-background
+expect "Take the background away again"
+shot 06-remove-background-card
+key ctrl+k
+wait 4
+text "Remove the DXF background"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 06-remove-background-after
+check_layout
+note step 7 dwg-converter
+expect "Choose the converter for DWG files"
+shot 07-dwg-converter-card
+key ctrl+k
+wait 4
+text "Choose the DWG converter"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 07-dwg-converter-after
+check_layout
+wait 90
+try click_text "Next"
+wait 12
+note step 8 done
+expect "What you can do now"
+shot 08-done-card
+wait 12
+shot 08-done-after
+check_layout
+wait 90
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

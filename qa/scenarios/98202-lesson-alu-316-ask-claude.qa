@@ -1,0 +1,86 @@
+@title Lesson walk by real input: Ask Claude: what it sends, what it may change (alu-316-ask-claude)
+@area Learn
+# Real-input walk (hand-finished; coordinates are for 1366x768).
+@sizes 1366x768
+key ctrl+k
+wait 4
+text "Ask Claude: what it sends, what it may change"
+wait 6
+key Enter
+wait 40
+note step 1 intro
+expect "An assistant that edits through the same door as you"
+shot 01-intro-card
+wait 12
+shot 01-intro-after
+check_layout
+wait 90
+try click_text "Next"
+wait 12
+note step 2 open-window
+expect "Open the Ask Claude window"
+shot 02-open-window-card
+key ctrl+k
+wait 4
+text "Ask Claude"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 02-open-window-after
+click 1261 465
+wait 30
+shot 02b-docked-card
+check_layout
+wait 90
+try click_text "Next"
+wait 12
+note step 3 read-state
+expect "Read what the window says before you turn it on"
+shot 03-read-state-card
+wait 12
+shot 03-read-state-after
+check_layout
+wait 90
+try click_text "Next"
+wait 12
+note step 4 predict-off
+expect "Predict: what leaves your computer while Claude is off"
+shot 04-predict-off-card
+click_text "Nothing: there is not even a box to type in" Button
+wait 8
+wait 12
+shot 04-predict-off-after
+check_layout
+wait 90
+try click_text "Next"
+wait 12
+note step 5 scope
+expect "Read what you can allow it to see"
+shot 05-scope-card
+wait 12
+shot 05-scope-after
+check_layout
+wait 90
+try click_text "Next"
+wait 12
+note step 6 undo
+expect "Know the way back"
+shot 06-undo-card
+wait 12
+shot 06-undo-after
+check_layout
+wait 90
+try click_text "Next"
+wait 12
+note step 7 done
+expect "What you can do now"
+shot 07-done-card
+wait 12
+shot 07-done-after
+check_layout
+wait 90
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

@@ -1,0 +1,88 @@
+@title Lesson walk by real input: AutomationML: the plant as an open file (alu-316-aml)
+@area Learn
+# Real-input walk (hand-finished; coordinates are for 1366x768).
+@sizes 1366x768
+key ctrl+k
+wait 4
+text "AutomationML: the plant as an open file"
+wait 6
+key Enter
+wait 40
+note step 1 intro
+expect "An open file any engineering tool can read"
+shot 01-intro-card
+wait 12
+shot 01-intro-after
+check_layout
+wait 90
+try click_text "Next"
+wait 12
+note step 2 export-aml
+expect "Export the plant as AutomationML"
+shot 02-export-aml-card
+key ctrl+k
+wait 4
+text "Export the plant as AutomationML"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 02-export-aml-after
+check_layout
+note step 3 delete-cable
+expect "Delete the cable"
+shot 03-delete-cable-card
+key ctrl+k
+wait 4
+text "Delete cable"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 03-delete-cable-after
+check_layout
+note step 4 predict-preview
+expect "Predict: importing the file"
+shot 04-predict-preview-card
+click_text "Only what is missing, such as the deleted cable" Button
+wait 8
+wait 12
+shot 04-predict-preview-after
+check_layout
+wait 90
+try click_text "Next"
+wait 12
+note step 5 open-import
+expect "Open the file in the import preview"
+shot 05-open-import-card
+answer_dialog "~/Documents/KoperCAD/Motor starter (example).aml"
+key ctrl+k
+wait 4
+text "Import AutomationML"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 05-open-import-after
+check_layout
+note step 6 import
+expect "Read the preview, then import"
+shot 06-import-card
+scroll 1200 600 -2000
+wait 20
+click 1080 685
+wait 30
+expect "What you can do now"
+shot 06-import-after
+check_layout
+note step 7 done
+expect "What you can do now"
+shot 07-done-card
+wait 12
+shot 07-done-after
+check_layout
+wait 90
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

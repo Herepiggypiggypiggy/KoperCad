@@ -1,12 +1,12 @@
 # ALU-323 Fault scenarios II, lesson 6. A fault that is only there part of the time cannot be found by looking at one
 # moment, so you record the sequence and replay it: the Defects card's walk-throughs. Base: the motor starter example.
-# GAP (status early): the engine has no random or intermittent fault; the walk-through puts a fault in at a chosen time
-# and takes it out again, which is the closest honest model. No anchor or check exists for Record, Stop and keep, Run or
-# the saved walk-through list, so those steps are manual and the checks read what the live circuit shows.
+# The engine has no random or intermittent fault; the walk-through puts a fault in at a chosen time and takes it out
+# again, which is the closest honest model (the text says so). Record and Run have no anchor or check, so those steps
+# are manual; the whole walk was done by real input (qa/scenarios 28706).
 format = 1
 id = "alu-323-intermittent"
 version = 1
-status = "early"
+status = "ready"
 kind = "lesson"
 
 title = "Catch a fault that comes and goes"
@@ -172,8 +172,8 @@ text = """
 text_nl = """
 **Doel:** herstel het defect in de installatie, zodat de opname eindigt met een gezond schema. Een fout die komt en gaat heeft ook een gaan: de afspeling moet beide bevatten.
 """
-how = ["In the list In the plant now, press Repair next to the defect."]
-how_nl = ["Druk in de lijst In the plant now op Repair naast het defect."]
+how = ["Scroll the Defects card down to the list In the plant now and press Repair next to the defect."]
+how_nl = ["Scrol de Defects-kaart omlaag naar de lijst In the plant now en druk op Repair naast het defect."]
 hints = ["The list In the plant now shows each defect with its own Repair button."]
 hints_nl = ["De lijst In the plant now toont elk defect met een eigen knop Repair."]
 expect = { faults_left = 0 }
@@ -189,8 +189,8 @@ text = """
 text_nl = """
 **Doel:** beëindig de opname en bewaar hem. Hij verschijnt in de lijst met doorlopen als Recording 1, met het aantal stappen dat erin zit.
 """
-how = ["Press **■ Stop and keep** in the Walk-throughs part."]
-how_nl = ["Druk op **■ Stop and keep** in het onderdeel Walk-throughs."]
+how = ["Press **■ Stop and keep** in the Walk-throughs part (scroll the Defects card down if you do not see it)."]
+how_nl = ["Druk op **■ Stop and keep** in het onderdeel Walk-throughs (scrol de Defects-kaart omlaag als je hem niet ziet)."]
 hints = ["The Record button has turned into Stop and keep while the recording runs."]
 hints_nl = ["De knop Record is Stop and keep geworden zolang de opname loopt."]
 expect = { signal = "walkthrough_saved" }

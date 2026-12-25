@@ -1,0 +1,2 @@
+# Tests that back the app strings this lesson quotes (docs/learning/PIPELINE.md).
+tests = ["crates/novo-app/src/app/lesson/claims_alu316_tests.rs::the_ask_claude_window_says_what_the_lesson_quotes"]

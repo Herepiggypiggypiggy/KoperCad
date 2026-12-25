@@ -1,7 +1,7 @@
 format = 1
 id = "alu-316-parts-table"
 version = 1
-status = "early"
+status = "ready"
 title = "Parts from a price list: the table import"
 title_nl = "Onderdelen uit een prijslijst: de tabelimport"
 summary = "Write a small price list, import it with the column mapping and the honest source label, check every row before anything is added, and find the parts in the catalog."
@@ -15,6 +15,7 @@ topics = ["parts", "import", "table", "CSV", "Excel", "source", "ALU-316"]
 needs = ["parts-library"]
 next = ["alu-316-step"]
 project = "@example:motor-starter"
+drawing = false
 
 [[step]]
 id = "intro"
@@ -24,7 +25,7 @@ text = """
 A price list, a colleague's spreadsheet or datasheet values in Excel are not a maker catalog, yet they hold order numbers, ratings and prices. The table import lets you say what each column is and check every row before it adds a single part.
 """
 text_nl = """
-Een prijslijst, de spreadsheet van een collega of waarden van een databladen in Excel zijn geen fabrikantencatalogus, maar bevatten bestelnummers, waarden en prijzen. De tabelimport laat je zeggen wat elke kolom is en elke rij controleren voordat er één onderdeel wordt toegevoegd.
+Een prijslijst, de spreadsheet van een collega of datasheetwaarden in Excel zijn geen fabrikantencatalogus, maar bevatten bestelnummers, waarden en prijzen. De tabelimport laat je zeggen wat elke kolom is en elke rij controleren voordat er één onderdeel wordt toegevoegd.
 """
 
 [[step]]
@@ -49,6 +50,8 @@ how_nl = [
   "Daarna: **Demo Maker;DM-12;Contactor 12 A;12;1,5;14,80 EUR**",
   "Bewaar het als **prices.csv** in je map Documenten, met het type **Alle bestanden**.",
 ]
+hints = ["Keep the semicolons: they separate the columns."]
+hints_nl = ["Houd de puntkomma's: die scheiden de kolommen."]
 manual = "The table is made in a text editor outside the program."
 
 [[step]]
@@ -61,12 +64,14 @@ You import the list and leave the setting This file is untouched. Later a heat c
 text_nl = """
 Je importeert de lijst en laat de instelling This file is ongemoeid. Later gebruikt een warmteberekening de 1,2 W van de eerste contactor. Wat zegt hij over waar het getal vandaan komt?
 """
+how = [ "Choose one of the two answers on this card." ]
+how_nl = [ "Kies een van de twee antwoorden op deze kaart." ]
 expect = { predicted = true }
 pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
-options = ["Maker data: a price list always comes from the maker", "Source not stated: only you can say what the list is, so the default never claims the maker"]
-options_nl = ["Maker data: een prijslijst komt altijd van de fabrikant", "Bron niet vermeld: alleen jij kunt zeggen wat de lijst is, dus de standaard beweert nooit de fabrikant"]
+options = ["Maker data: a price list is taken to be the maker's own datasheet unless you say something else", "Source not stated: it never claims the maker on its own"]
+options_nl = ["Maker data: een prijslijst geldt als het datablad van de fabrikant, tenzij je iets anders zegt", "Source not stated: hij beweert zelf nooit de fabrikant"]
 answer = 1
 why = "This file is defaults to Not stated. A calculation then shows source not stated for that value. Pick Maker data only when the list really is the maker's datasheet; Typed by a person and Estimates are there for the rest."
 why_nl = "This file is staat standaard op Not stated. Een berekening toont dan bron niet vermeld bij die waarde. Kies Maker data alleen als de lijst echt het blad van de fabrikant is; Typed by a person en Estimates zijn er voor de rest."
@@ -82,14 +87,14 @@ text_nl = """
 De import vraagt om het bestand en toont dan twee tabs, Columns en Rows. Er wordt niets toegevoegd vóór de laatste klik.
 """
 how = [
-  "Press {key:view.command_palette} and type **import parts from a table**.",
-  "Pick {ui:cmd.parts.import_table} and press Enter, then choose **prices.csv**.",
-  "The window may cover this card. Press the button with the arrow at the top right of the window to dock it at the side.",
+  "Press {key:view.command_palette}, type **import parts from a table**, press Enter and choose **prices.csv**.",
+  "The window covers this card. In its title bar press the arrow button pointing left: the window moves to the left side.",
+  "Drag its right edge to the right to make it wider.",
 ]
 how_nl = [
-  "Druk op {key:view.command_palette} en typ **import parts from a table**.",
-  "Kies {ui:cmd.parts.import_table} en druk op Enter en kies dan **prices.csv**.",
-  "Het venster kan deze kaart bedekken. Druk op de knop met de pijl rechtsboven in het venster om het opzij te zetten.",
+  "Druk op {key:view.command_palette}, typ **import parts from a table**, druk op Enter en kies **prices.csv**.",
+  "Het venster bedekt deze kaart. Druk in de titelbalk op de knop met de pijl naar links: het venster gaat naar links.",
+  "Sleep de rechterrand naar rechts om het breder te maken.",
 ]
 point = { ui = "palette.button" }
 expect = { command = "parts.import_table" }
@@ -100,20 +105,11 @@ id = "columns"
 title = "Read how each column is understood"
 title_nl = "Lees hoe elke kolom wordt begrepen"
 text = """
-Each column gets a suggestion with its reason: a unit in the header such as [A] or [W] is read, and an unknown header would be kept as Other data. You can change any of them in the list.
+On the tab **Columns** each column has a suggestion under **Becomes**: a unit in the header such as [A] or [W] is read, and an unknown header is kept as Other data. **Why**, further right, gives the reason; scroll sideways or widen the window to see it.
 """
 text_nl = """
-Elke kolom krijgt een suggestie met zijn reden: een eenheid in de kop zoals [A] of [W] wordt gelezen en een onbekende kop zou als Other data bewaard worden. Je kunt elke in de lijst wijzigen.
+Op de tab **Columns** heeft elke kolom een suggestie onder **Becomes**: een eenheid in de kop zoals [A] of [W] wordt gelezen, een onbekende kop blijft Other data. **Why**, rechts ervan, geeft de reden; schuif opzij of maak het venster breder.
 """
-how = [
-  "Look at the column **Becomes** and **Why** on the tab **Columns**.",
-  "Press {ui:build_order.next} when you have read them.",
-]
-how_nl = [
-  "Kijk naar de kolommen **Becomes** en **Why** op de tab **Columns**.",
-  "Druk op {ui:build_order.next} als je ze gelezen hebt.",
-]
-manual = "A looking step in a window that has no anchors yet (GAP: lesson anchors for the parts table import)."
 
 [[step]]
 id = "this-file-is"
@@ -131,6 +127,8 @@ how = [
 how_nl = [
   "Kies naast **This file is** de optie **Typed by a person**.",
 ]
+hints = ["The four choices are in one row near the top of the import window."]
+hints_nl = ["De vier keuzes staan op een rij boven in het importvenster."]
 manual = "A dropdown in a window that has no anchors yet (GAP)."
 
 [[step]]
@@ -138,20 +136,11 @@ id = "rows"
 title = "Check every row on the Rows tab"
 title_nl = "Controleer elke rij op de tab Rows"
 text = """
-Each row shows its result: new, replaces an entry, already there or not imported, with findings next to the column they are about. A value that is not a number, has a wrong unit or is impossible is left out, never guessed.
+Open the tab **Rows**: both rows should read **New**. A row can also replace an entry, be there already or not be imported, with findings by the column. A value that is not a number, has a wrong unit or is impossible is left out, never guessed.
 """
 text_nl = """
-Elke rij toont zijn resultaat: nieuw, vervangt een invoer, al aanwezig of niet geïmporteerd, met bevindingen naast de kolom waar ze over gaan. Een waarde die geen getal is, een verkeerde eenheid heeft of onmogelijk is wordt weggelaten, nooit geraden.
+Open de tab **Rows**: beide rijen horen **New** te zijn. Een rij kan ook een invoer vervangen, al bestaan of niet worden geïmporteerd, met bevindingen bij de kolom. Een waarde die geen getal is, een foute eenheid heeft of onmogelijk is valt weg, nooit geraden.
 """
-how = [
-  "Open the tab **Rows**. Both rows should read **New**.",
-  "Press {ui:build_order.next} when you have read the findings.",
-]
-how_nl = [
-  "Open de tab **Rows**. Beide rijen horen **New** te zijn.",
-  "Druk op {ui:build_order.next} als je de bevindingen gelezen hebt.",
-]
-manual = "A looking step in a window that has no anchors yet (GAP)."
 
 [[step]]
 id = "add"
@@ -164,11 +153,15 @@ text_nl = """
 Dezelfde fabrikant en hetzelfde bestelnummer vervangen een invoer, dus hetzelfde bestand opnieuw importeren verandert niets. De toewijzing wordt onthouden voor bestanden met dezelfde koppen.
 """
 how = [
-  "Scroll the window down and press the button at the bottom that says **Add 2 parts to the catalog**.",
+  "Press the blue button at the bottom left of the import window: it says it adds 2 parts.",
+  "The message at the bottom says 2 added, and the window closes.",
 ]
 how_nl = [
-  "Scroll het venster omlaag en druk op de knop onderaan met **Add 2 parts to the catalog**.",
+  "Druk op de blauwe knop linksonder in het importvenster: daarop staat dat hij 2 onderdelen toevoegt.",
+  "De melding onderaan zegt 2 added en het venster sluit.",
 ]
+hints = ["The button is under the table."]
+hints_nl = ["De knop staat onder de tabel."]
 manual = "The Add button of the import window has no anchor yet (GAP)."
 
 [[step]]
@@ -182,14 +175,14 @@ text_nl = """
 Elk geïmporteerd onderdeel is gemarkeerd als geïmporteerd uit een tabel, met het bestand en de datum, en als niet voor verspreiding.
 """
 how = [
-  "Press {key:view.command_palette} and type **parts**.",
-  "Pick {ui:cmd.parts.browser} and press Enter. On the tab **Parts** search for **DM-9** and click the row.",
-  "Under **Source** the part says where it came from: the file prices.csv. Under **Power loss** it says **typed**.",
+  "Press {key:view.command_palette}, type **parts**, pick {ui:cmd.parts.browser} and press Enter.",
+  "Type **DM-9** in the search box and click the row. It is marked Unreviewed.",
+  "Under **Power loss** it says **typed**; under **Source** it names prices.csv.",
 ]
 how_nl = [
-  "Druk op {key:view.command_palette} en typ **parts**.",
-  "Kies {ui:cmd.parts.browser} en druk op Enter. Zoek op het tabblad **Parts** naar **DM-9** en klik op de rij.",
-  "Onder **Source** staat waar het onderdeel vandaan komt: het bestand prices.csv. Onder **Power loss** staat **typed**.",
+  "Druk op {key:view.command_palette}, typ **parts**, kies {ui:cmd.parts.browser} en druk op Enter.",
+  "Typ **DM-9** in het zoekvak en klik op de rij. Er staat Unreviewed bij.",
+  "Onder **Power loss** staat **typed**; onder **Source** staat prices.csv.",
 ]
 point = { ui = "palette.button" }
 expect = { command = "parts.browser" }

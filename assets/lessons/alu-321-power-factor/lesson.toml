@@ -2,7 +2,7 @@
 format = 1
 id = "alu-321-power-factor"
 version = 1
-status = "early"
+status = "ready"
 title = "The current you pay for twice"
 title_nl = "De stroom die je twee keer betaalt"
 summary = "See what power factor does to the current in a cable, with -M1 at 0.80 and at 0.95, and check the program's own current against the arithmetic."
@@ -83,8 +83,8 @@ solve = [ { command = "report.singleline" } ]
 id = "compare"
 title = "Compare -M1 with your sum"
 title_nl = "Zoek -M1 en vergelijk"
-text = "Scroll to the box -M1. Its current, marked with a tilde, is calculated from the 2.2 kW with typical efficiency and power factor, so it matches your arithmetic. Read it, then press Next."
-text_nl = "Scroll naar het blok -M1. Zijn stroom, met een tilde, is uit de 2,2 kW berekend met typische waarden voor rendement en arbeidsfactor, dus hij komt overeen met je rekensom. Lees hem en druk dan op Volgende."
+text = "Press Schedule above the diagram and read the IB A column in the -M1 row: 4.58 A, so about 4.6 A. It is calculated from the 2.2 kW with typical efficiency and power factor, which is why it matches your arithmetic. Read it, then press Next."
+text_nl = "Druk boven het schema op Schedule en lees in de rij -M1 de kolom IB A: 4,58 A, dus ongeveer 4,6 A. Die is uit de 2,2 kW berekend met typische waarden voor rendement en arbeidsfactor, daarom komt hij overeen met je rekensom. Lees hem en druk dan op Volgende."
 manual = "A looking step: the figure is read off the diagram, no state to check"
 
 [[step]]

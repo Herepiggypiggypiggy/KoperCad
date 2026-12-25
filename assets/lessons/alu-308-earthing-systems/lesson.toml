@@ -1,18 +1,14 @@
 # ALU-308 Power quality and supply: earthing systems TN, TT and IT.
 # Base: the pump station (400 V, two drives). Source: handoff/research/advanced-power-circuits-knowledge.md section 8
 # (own words; no norm text). Estimate, not a certification.
-# GAP (lane D, earthing/RCD/IMD): KoperCAD stores the earthing system (plant.earthing) and checks only that it is one of
-# TN-S, TN-C-S, TN-C, TT, IT. It does not yet check the IT rules (insulation monitor on the network, second-fault loop
-# with the doubled impedance, first-fault current from the leakage capacitance, no grounded EMC filter on IT) or the TT rule
-# (RCD per group). Steps 8 and 9 teach by prediction until the lane lands; flip status to "ready" when it merges and add
-# the checks as real steps. Needed: a rule per system in novo-checks plant.rs, a finding location, a lesson `expect`
-# that can read the project property (FieldCheck reads device properties only; a project-property check is needed).
-# Setting the earthing system is a drop-down in a dialog: no solve op picks a drop-down (manual).
+# The app checks TN, TT and IT loops in the calculations (protection/earth_fault.rs): TT electrode, the IT first and second
+# fault (`plant.it_first_fault_ma`). It does not judge an insulation monitor or parts earthed in groups. The number fields
+# of Electrical inputs have no solve op (set_project_field picks a drop-down only), so the steps here use the drop-down.
 
 format = 1
 id = "alu-308-earthing-systems"
 version = 1
-status = "draft"
+status = "ready"
 title = "Earthing systems: TN, TT and IT"
 title_nl = "Aardingsstelsels: TN, TT en IT"
 summary = "See what the three earthing systems protect people with, state the system for the pump station, and judge why an IT network with big drive filters can carry a harmful first fault."
@@ -26,6 +22,7 @@ topics = ["earthing", "power quality", "insulation monitoring", "calculations"]
 needs = ["alu-308-power-factor"]
 next = ["alu-308-rcd-and-drives"]
 project = "@example:pump-station"
+drawing = false
 page = "Incoming supply and 24 V"
 
 [[step]]
@@ -182,26 +179,19 @@ id = "second-fault"
 title = "The second fault in IT"
 title_nl = "De tweede fout in IT"
 text = """
-When the first fault is still there, a second fault on another phase is a short circuit through both frames. Check it like a TN loop, but assume the loop impedance twice: the faults may sit at opposite ends.
+With the first fault still there, a second fault on another phase is a short circuit through both frames. It is judged like a TN loop with twice the loop impedance, as the faults may sit at opposite ends. With IT chosen, KoperCAD judges this in its calculations.
 """
 text_nl = """
-Staat de eerste fout er nog, dan is een tweede fout op een andere fase kortsluiting via beide frames. Controleer het zoals een TN-lus, maar neem de lusimpedantie dubbel: de fouten kunnen aan de uiteinden zitten.
+Staat de eerste fout er nog, dan is een tweede fout op een andere fase kortsluiting via beide frames. Beoordeel het als een TN-lus met de dubbele lusimpedantie, want de fouten kunnen aan de uiteinden zitten. Met IT gekozen beoordeelt KoperCAD dit in de berekeningen.
 """
-how = [
-  "Read it, then press Next.",
-]
-how_nl = [
-  "Lees het en druk op Next.",
-]
-manual = "GAP lane D: the IT second-fault check (loop impedance counted twice, NEN 1010 411.6) does not exist in KoperCAD yet"
 
 [[step]]
 id = "where-we-stand"
 title = "What KoperCAD does today"
 title_nl = "Wat KoperCAD vandaag doet"
 text = """
-KoperCAD records the earthing system and checks that it is a valid name; its disconnection-time results in the Calculations come from the supply data you give. It does not yet check an IT network, an insulation monitor or an RCD per group: you judge those from this lesson, and the program says so.
+KoperCAD reads the earthing system in its calculations and judges disconnection for TN, TT and IT loops from the data you give, such as electrode resistance or first-fault current. It does not judge an insulation monitor or parts earthed in groups: that stays your job.
 """
 text_nl = """
-KoperCAD legt het aardingsstelsel vast en controleert dat het een geldige naam is; de uitschakeltijden in de berekeningen komen uit de voedingsgegevens die jij opgeeft. Het controleert nog geen IT-net, geen isolatiebewaker en geen aardlekschakelaar per groep: dat beoordeel je zelf met deze les, en het programma zegt dat eerlijk.
+KoperCAD leest het aardingsstelsel in de berekeningen en beoordeelt de uitschakeling van TN-, TT- en IT-lussen uit de gegevens die jij opgeeft, zoals de elektrodeweerstand of de stroom van de eerste fout. Het beoordeelt geen isolatiebewaker en geen groepsgewijs geaarde delen: dat blijft jouw werk.
 """

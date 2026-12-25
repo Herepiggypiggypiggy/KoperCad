@@ -2,7 +2,8 @@
 format = 1
 id = "alu-304-faults"
 version = 1
-status = "early"
+status = "ready"
+drawing = false
 title = "Fault tests you cannot make"
 title_nl = "Foutentests die je niet kunt maken"
 summary = "Tell the two kinds of fault test apart, mark a test that cannot be made safely as not applicable with a reason, and see that a test explained counts as done."

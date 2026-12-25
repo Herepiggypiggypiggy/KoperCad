@@ -1,6 +1,7 @@
 @title Lesson walk by real input: Catch a fault that comes and goes (alu-323-intermittent)
 @area Learn
-# Started from `kopercad-cli lesson qa alu-323-intermittent`. "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it. Hand-finished (real presses, repairs, waits); not regenerated.
+# Started from `kopercad-cli lesson qa alu-323-intermittent`. Every step by real clicks and presses (record, inject, repair, keep, run); positions in the Defects card are for 1366x768. Hand-finished; not regenerated.
+@sizes 1366x768
 key ctrl+k
 wait 4
 text "Catch a fault that comes and goes"
@@ -46,7 +47,11 @@ check_layout
 note step 5 record
 expect "Start recording"
 shot 05-record-card
-wait 12
+try scroll_text "Rehearsal of wiring" -600
+wait 10
+shot 05-record-scrolled
+click 1089 638
+wait 24
 shot 05-record-after
 check_layout
 note NOT BY REAL INPUT: the step waits for a recording this walk does not make
@@ -63,38 +68,70 @@ wait 90
 note step 7 drop
 expect "Let the fault come in"
 shot 07-drop-card
-# AL-11: the injector the step names is on screen (the card was squeezed to its title before).
-expect "Inject defect"
-note NOT BY REAL INPUT: the injector and the Repair rows of the Defects card sit below the fold of the squeezed card at 1366 and the replay defect is masked there
-try click_text "Do it for me"
-wait 25
+try scroll_text "Walk-throughs" 800
+wait 10
+shot 07-up
+click_anchor defects.kind
+wait 8
+shot 07-kind-open
+click_text "Contact stuck open"
+wait 8
+click_anchor defects.device
+wait 8
+shot 07-device-open
+click_text "=A1+CAB-K1"
+wait 8
+shot 07-device-chosen
+click_anchor defects.inject
+wait 16
 shot 07-drop-after
 check_layout
 wait 90
 note step 8 repair
 expect "Take the fault out again"
 shot 08-repair-card
-note NOT BY REAL INPUT: the injector and the Repair rows of the Defects card sit below the fold of the squeezed card at 1366 and the replay defect is masked there
-try click_text "Do it for me"
-wait 25
+try scroll_text "Inject a defect" -130
+wait 10
+shot 08-repair-scrolled
+click_anchor defects.repair
+wait 16
 shot 08-repair-after
 check_layout
 wait 90
 note step 9 keep
 expect "Stop and keep the recording"
 shot 09-keep-card
-wait 12
+try scroll_text "In the plant now" -900
+wait 10
+shot 09-keep-scrolled
+click 1112 636
+wait 30
 shot 09-keep-after
 check_layout
-note NOT BY REAL INPUT: the recording is not made here, so the step is skipped
-try click_text "Skip step"
-wait 24
+wait 90
 note step 10 run
 expect "Replay it"
 shot 10-run-card
-wait 12
+try scroll_text "In the plant now" -900
+wait 10
+shot 10-run-before
+click 1081 655
+wait 24
+shot 10-run-after0
+click 1081 656
+wait 24
 shot 10-run-after
 check_layout
+click 1351 567
+wait 16
+shot 10-run-max
+try scroll_text "Walk-throughs" -600
+wait 10
+shot 10-run-max2
+expect "a healthy plant: on"
+click 1351 100
+wait 12
+shot 10-run-unmax
 try click_text "Next"
 wait 24
 note step 11 why

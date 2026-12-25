@@ -1,7 +1,7 @@
 format = 1
 id = "alu-316-ask-claude"
 version = 1
-status = "early"
+status = "ready"
 title = "Ask Claude: what it sends, what it may change"
 title_nl = "Ask Claude: wat het verstuurt, wat het mag wijzigen"
 summary = "Open the Ask Claude window, read what is sent and when, see that nothing leaves your computer while it is off, and learn how its edits reach your drawing through the same undoable commands as yours."
@@ -15,6 +15,7 @@ topics = ["Ask Claude", "assistant", "API key", "privacy", "undo", "ALU-316"]
 needs = ["alu-316-addons"]
 next = ["alu-318-site-zone"]
 project = "@example:motor-starter"
+drawing = false
 
 [[step]]
 id = "intro"
@@ -39,11 +40,13 @@ Het venster opent met Claude uit. Openen verstuurt niets.
 """
 how = [
   "Press {key:view.command_palette} and type **ask claude**.",
-  "Pick {ui:cmd.ai.assistant} and press Enter. The window **Ask Claude** opens.",
+  "Pick {ui:cmd.ai.assistant} and press Enter. The window **Ask Claude** opens under this card.",
+  "It is small there. Press the arrow button pointing left in its title bar: it moves to the left side, at full height.",
 ]
 how_nl = [
   "Druk op {key:view.command_palette} en typ **ask claude**.",
-  "Kies {ui:cmd.ai.assistant} en druk op Enter. Het venster **Ask Claude** opent.",
+  "Kies {ui:cmd.ai.assistant} en druk op Enter. Het venster **Ask Claude** opent onder deze kaart.",
+  "Daar is het klein. Druk op de knop met de pijl naar links in de titelbalk: het gaat naar links, over de volle hoogte.",
 ]
 point = { ui = "palette.button" }
 expect = { command = "ai.assistant" }
@@ -54,88 +57,63 @@ id = "read-state"
 title = "Read what the window says before you turn it on"
 title_nl = "Lees wat het venster zegt voordat je het aanzet"
 text = """
-The state is shown as Claude is off or Claude is on. The settings explain what is sent. To turn it on you need a key, you must scroll to the section called Agree and read it, and tick I have read this and agree.
+At the top it says **Claude is off · nothing is sent**. Read the settings below. **Turn Claude on** stays greyed until you have scrolled to **4. Agree**, added your own key and ticked **I have read this and agree**. Do not add a key or turn it on for this lesson.
 """
 text_nl = """
-De status staat als Claude is off of Claude is on. De instellingen leggen uit wat wordt verstuurd. Om het aan te zetten heb je een sleutel nodig, moet je naar de sectie Agree scrollen en die lezen, en het vakje I have read this and agree aanvinken.
+Bovenaan staat **Claude is off · nothing is sent**. Lees de instellingen eronder. **Turn Claude on** blijft grijs tot je tot **4. Agree** bent gescrold, een eigen sleutel hebt en **I have read this and agree** hebt aangevinkt. Voeg voor deze les geen sleutel toe.
 """
-how = [
-  "Find the line that says **Claude is off**.",
-  "The window opens on its settings. Read the text about what is sent. If the settings are hidden, press **Settings**. Do not add a key or turn it on unless you want to.",
-  "Press {ui:build_order.next} when you have read it.",
-]
-how_nl = [
-  "Zoek de regel met **Claude is off**.",
-  "Het venster opent op zijn instellingen. Lees de tekst over wat wordt verstuurd. Zijn de instellingen verborgen, druk dan op **Settings**. Voeg geen sleutel toe en zet het niet aan tenzij je dat wilt.",
-  "Druk op {ui:build_order.next} als je het gelezen hebt.",
-]
-manual = "A looking step in a window that has no anchors yet (GAP: lesson anchors for the Ask Claude window)."
 
 [[step]]
 id = "predict-off"
 title = "Predict: what leaves your computer while Claude is off"
 title_nl = "Voorspel: wat je computer verlaat terwijl Claude uit staat"
 text = """
-Claude is off, as the window says. You look at the window and think about asking a question. What leaves your computer?
+You have not turned Claude on. You think about asking it a question about this project. What leaves your computer right now?
 """
 text_nl = """
-Claude staat uit, zoals het venster zegt. Je kijkt naar het venster en denkt aan een vraag stellen. Wat verlaat je computer?
+Je hebt Claude niet aangezet. Je denkt erover een vraag over dit project te stellen. Wat verlaat op dit moment je computer?
 """
+how = [ "Choose one of the two answers on this card." ]
+how_nl = [ "Kies een van de twee antwoorden op deze kaart." ]
 expect = { predicted = true }
 pause = true
-solve = [ { choose = 0 } ]
+solve = [ { choose = 1 } ]
 [step.predict]
-options = ["Nothing: the window says Claude is off and offers no place to type", "The question, without the project"]
-options_nl = ["Niets: het venster zegt Claude is off en biedt geen plek om te typen", "De vraag, zonder het project"]
-answer = 0
-why = "While Claude is off nothing is sent, and the window says so: it offers no message box, only Turn Claude on above to start a conversation. A message only travels after you turned Claude on with your own key and chose what it may read."
-why_nl = "Zolang Claude uit staat wordt niets verstuurd en het venster zegt dat: er is geen berichtvak, alleen Turn Claude on above to start a conversation. Een bericht reist pas nadat je Claude aanzette met je eigen sleutel en koos wat het mag lezen."
+options = ["Your question, together with the names of the pages of your project", "Nothing: there is not even a box to type in"]
+options_nl = ["Je vraag, samen met de namen van de pagina's van je project", "Niets: er is niet eens een vak om in te typen"]
+answer = 1
+why = "While Claude is off nothing is sent, and the window says so: it offers no message box, only the words Turn Claude on above to start a conversation. A message only travels after you turned Claude on with your own key and chose what it may read."
+why_nl = "Zolang Claude uit staat wordt niets verstuurd en het venster zegt dat: er is geen berichtvak, alleen de woorden Turn Claude on above to start a conversation. Een bericht reist pas nadat je Claude aanzette met je eigen sleutel en koos wat het mag lezen."
 
 [[step]]
 id = "scope"
 title = "Read what you can allow it to see"
 title_nl = "Lees wat je het mag laten zien"
 text = """
-The scope decides how much of the project Claude may read. A narrower scope sends less, and a picture you attach shows the whole screen at that moment, whatever the scope. Buttons that say with Claude send the text shown on screen.
+Under **2. What Claude may read**, scroll and compare the choices; **Nothing from the project** is the default. A narrower scope sends less. A picture you attach shows the whole screen whatever you chose, and a **with Claude** button sends the text shown on screen.
 """
 text_nl = """
-Het bereik bepaalt hoeveel van het project Claude mag lezen. Een smaller bereik verstuurt minder en een plaatje dat je bijvoegt toont op dat moment het hele scherm, wat het bereik ook is. Knoppen met with Claude sturen de tekst die op het scherm staat.
+Vergelijk onder **2. What Claude may read** de keuzes; **Nothing from the project** is de standaard. Een smaller bereik verstuurt minder. Een bijgevoegd plaatje toont het hele scherm, wat je ook koos, en een knop **with Claude** stuurt de tekst op het scherm.
 """
-how = [
-  "In the settings find **2. What Claude may read** and read what each choice sends. **Nothing from the project** is the default.",
-  "Press {ui:build_order.next}.",
-]
-how_nl = [
-  "Zoek in de instellingen **2. What Claude may read** en lees wat elke keuze verstuurt. **Nothing from the project** is de standaard.",
-  "Druk op {ui:build_order.next}.",
-]
-manual = "A looking step in a window that has no anchors yet (GAP)."
 
 [[step]]
 id = "undo"
 title = "Know the way back"
 title_nl = "Ken de weg terug"
 text = """
-Claude writes the connections; KoperCAD places and routes. A proposal appears as a draft you can accept, and an accepted edit is one undo step, so Ctrl+Z takes it away like any change of yours.
+Claude can suggest edits to the drawing. You apply or reject each one, and an applied edit goes through the same commands as your own work, so {key:edit.undo} takes it back. Without your own API key you cannot try this here.
 """
 text_nl = """
-Claude schrijft de verbindingen; KoperCAD plaatst en routeert. Een voorstel verschijnt als concept dat je kunt accepteren en een geaccepteerde bewerking is één stap terugdraaien, dus Ctrl+Z neemt hem weg als elke wijziging van jou.
+Claude kan wijzigingen in de tekening voorstellen. Je past elk voorstel toe of wijst het af, en een toegepaste wijziging loopt via dezelfde opdrachten als je eigen werk, dus {key:edit.undo} draait haar terug. Zonder eigen API-sleutel kun je dit hier niet proberen.
 """
-how = [
-  "Press {key:edit.undo} now: it does nothing here, because nothing was changed.",
-]
-how_nl = [
-  "Druk nu op {key:edit.undo}: het doet hier niets, want er is niets gewijzigd.",
-]
-manual = "A reading step: the lesson cannot change the project through Claude without the learner's own API key."
 
 [[step]]
 id = "done"
 title = "What you can do now"
 title_nl = "Wat je nu kunt"
 text = """
-You can open Ask Claude, know that it sends nothing while it is off, read what a scope lets it see, and expect its edits as drafts you can undo. The evaluation scenarios run from the command line with kopercad-cli ask-claude-eval.
+You can open Ask Claude, know it sends nothing while it is off, read what a scope lets it see, and undo what you applied. **kopercad-cli ask-claude-eval** runs the test scenarios with a scripted model; only **--real** uses your own key.
 """
 text_nl = """
-Je kunt Ask Claude openen, weten dat het niets verstuurt zolang het uit staat, lezen wat een bereik het laat zien en zijn bewerkingen verwachten als concepten die je kunt terugdraaien. De beoordelingsscenario's draaien vanaf de opdrachtregel met kopercad-cli ask-claude-eval.
+Je kunt Ask Claude openen, weet dat het niets verstuurt zolang het uit staat, leest wat een bereik het laat zien en draait terug wat je toepaste. **kopercad-cli ask-claude-eval** draait de testscenario's met een nagespeeld model; alleen **--real** gebruikt je eigen sleutel.
 """
