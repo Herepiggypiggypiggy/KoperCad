@@ -78,6 +78,9 @@ pub fn lines(project: &Project, report: &ComplianceReport) -> Vec<(bool, String)
         out.push((true, format!("{}: {}", set.short(), set.title())));
         out.push((false, format!("Edition: {}", set.edition())));
         out.push((false, tally_text(report, *set)));
+        for sentence in super::thresholds::sentences(project, *set) {
+            out.push((false, sentence));
+        }
         let mut rules: Vec<_> = report.of(*set).collect();
         rules.sort_by_cached_key(|r| clause_key(r.rule.clause));
         for r in rules {
@@ -218,6 +221,9 @@ pub fn to_markdown(project: &Project, report: &ComplianceReport) -> String {
             ));
         }
         md.push('\n');
+        for sentence in super::thresholds::sentences(project, *set) {
+            md.push_str(&format!("**{sentence}**\n\n"));
+        }
         for r in report.of(*set) {
             if r.open.is_empty() && r.waived.is_empty() && r.unknown.is_empty() {
                 continue;

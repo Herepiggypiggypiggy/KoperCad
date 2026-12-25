@@ -285,15 +285,36 @@ pub fn device_clash(
 
 /// Width of the page frame margin, in mm (the same as the drawn frame's).
 const FRAME_MARGIN: f64 = 10.0;
-/// The title block in the corner of the inner frame, in mm.
-const TITLE_BLOCK: (f64, f64) = (140.0, 36.0);
 /// Slack for symbol artwork that ends exactly on a frame line.
 const FRAME_SLACK: f64 = 0.01;
 
-/// Why a symbol box may not lie where it does on a sheet of `size` mm: it
-/// leaves the inner frame or covers the title block.
-pub fn off_sheet(size: (f64, f64), (lo, hi): (Point, Point)) -> Option<&'static str> {
-    let (w, h) = size;
+/// What a symbol has to stay inside of and off: the size of a page and of its title block, mm.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct SheetSize {
+    pub page: (f64, f64),
+    pub title_block: (f64, f64),
+}
+
+impl SheetSize {
+    /// The sheet of `page`, with the title block the project uses.
+    pub fn of(project: &Project, page: PageId) -> Option<SheetSize> {
+        use novo_symbols::title_block::{TITLE_BLOCK_KEY, TitleBlock};
+        let (w, h) = project.page(page)?.format.size_mm();
+        let stored = match project.info().properties.get(TITLE_BLOCK_KEY) {
+            Some(novo_core::Value::Text(t)) => Some(t.as_str()),
+            _ => None,
+        };
+        Some(SheetSize {
+            page: (w, h),
+            title_block: TitleBlock::stored_size(stored, w, FRAME_MARGIN),
+        })
+    }
+}
+
+/// Why a symbol box may not lie where it does on a sheet: it leaves the inner frame or covers
+/// the title block.
+pub fn off_sheet(sheet: SheetSize, (lo, hi): (Point, Point)) -> Option<&'static str> {
+    let (w, h) = sheet.page;
     if lo.x < FRAME_MARGIN - FRAME_SLACK
         || lo.y < FRAME_MARGIN - FRAME_SLACK
         || hi.x > w - FRAME_MARGIN + FRAME_SLACK
@@ -303,8 +324,8 @@ pub fn off_sheet(size: (f64, f64), (lo, hi): (Point, Point)) -> Option<&'static 
     }
     let title = (
         Point::new(
-            w - FRAME_MARGIN - TITLE_BLOCK.0,
-            h - FRAME_MARGIN - TITLE_BLOCK.1,
+            w - FRAME_MARGIN - sheet.title_block.0,
+            h - FRAME_MARGIN - sheet.title_block.1,
         ),
         Point::new(w - FRAME_MARGIN, h - FRAME_MARGIN),
     );
@@ -319,7 +340,7 @@ pub fn sheet_clash(
     page: PageId,
     mine: &[novo_core::SymbolId],
 ) -> Option<String> {
-    let size = project.page(page)?.format.size_mm();
+    let sheet = SheetSize::of(project, page)?;
     let boxed = |id: novo_core::SymbolId| {
         let s = project.symbol(id)?;
         let def = catalog.get(&s.symbol.0)?;
@@ -342,7 +363,7 @@ pub fn sheet_clash(
         let Some((here, terminal)) = boxed(m) else {
             continue;
         };
-        if let Some(why) = off_sheet((size.0, size.1), here) {
+        if let Some(why) = off_sheet(sheet, here) {
             return Some(why.to_owned());
         }
         if terminal && others.iter().any(|o| overlaps(here, *o)) {
@@ -377,6 +398,7 @@ pub fn positions(
                 .map(|def| bounds_on_page(def, &s.placement))
         })
         .collect();
+    let sheet = SheetSize::of(project, page);
     let mut out = Vec::new();
     for k in 0..wanted {
         let step = k as f64 * pitch * sign;
@@ -395,9 +417,8 @@ pub fn positions(
             },
         );
         let here = bounds_on_page(symbol, &lifted);
-        let size = project.page(page).map(|p| p.format.size_mm());
         if others.iter().any(|o| overlaps(here, *o))
-            || size.is_some_and(|(w, h)| off_sheet((w, h), here).is_some())
+            || sheet.is_some_and(|s| off_sheet(s, here).is_some())
         {
             return (out, Some(lifted.origin));
         }

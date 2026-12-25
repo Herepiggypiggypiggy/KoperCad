@@ -1,0 +1,22 @@
+@title The Learn card keeps the whole right edge beside an open Terminals or Cables drawer
+@area Learn
+@sizes 1366x768 1920x1080
+# Batch 23: with a bottom drawer open the card was cut to the strip above it (Cables and Shields steps 3, 5, 6).
+key ctrl+k
+wait 4
+text "Cables and Shields"
+wait 6
+key Enter
+wait 40
+key ctrl+4
+wait 15
+shot 1-cables-drawer
+check_layout
+expect "Restart lesson"
+key ctrl+4
+wait 8
+key ctrl+3
+wait 15
+shot 2-terminals-drawer
+check_layout
+expect "Restart lesson"
