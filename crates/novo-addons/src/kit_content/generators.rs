@@ -2066,6 +2066,38 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         params: &[],
     },
     GeneratorSpec {
+        id: "generate.mcc_start_check",
+        makes: "A report on starting the motors of the open lineup: bus voltage dip all at once and one after the other, the order and delays, and a gentler starter where a start dips too far (estimate, no new project)",
+        opens_project: false,
+        into_site: false,
+        params: &[
+            ParamSpec {
+                name: "short_circuit_ka",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 150.0,
+                    default: 0.0,
+                },
+            },
+            ParamSpec {
+                name: "limit_pct",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 30.0,
+                    default: 10.0,
+                },
+            },
+            ParamSpec {
+                name: "pause_s",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 60.0,
+                    default: 2.0,
+                },
+            },
+        ],
+    },
+    GeneratorSpec {
         id: "generate.conveyor_section",
         makes: "One belt conveyor section for a site: a sized motor feeder, line stop and start, an emergency stop, optional end-of-belt sensor, pages and a cabinet, drawn to be added to the open project by the Factory builder",
         opens_project: true,

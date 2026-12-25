@@ -973,6 +973,30 @@ fn the_lineup_documents_write_a_workbook_of_the_open_lineup() {
 }
 
 #[test]
+fn the_start_check_reads_the_motors_of_the_open_lineup() {
+    let (mut d, _dir) = drive_with_mcc_kit();
+    let none = std::collections::BTreeMap::new();
+    // No lineup open: said in words, no report.
+    d.app
+        .run_generator("generate.mcc_start_check", &none, "Motor starting");
+    d.frame();
+    assert!(d.app.wb.addons.sizing_report.is_none());
+    let mut pumps = feeder("Pump", 3, 2.2, "drive");
+    pumps["section"] = json!("Pumps");
+    let mut params = std::collections::BTreeMap::new();
+    params.insert("feeders".to_owned(), json!([pumps]));
+    d.app
+        .run_generator("generate.mcc_lineup", &params, "MCC lineup configurator");
+    d.frame();
+    d.app
+        .run_generator("generate.mcc_start_check", &none, "Motor starting");
+    d.frame();
+    let report = d.app.wb.addons.sizing_report.clone().expect("a report");
+    assert!(report.contains("3 motors"), "{report}");
+    assert!(report.contains("planning values"), "{report}");
+}
+
+#[test]
 fn a_lineup_documents_workbook_comes_back_as_a_new_lineup() {
     let (mut d, dir) = drive_with_mcc_kit();
     let none = std::collections::BTreeMap::new();
