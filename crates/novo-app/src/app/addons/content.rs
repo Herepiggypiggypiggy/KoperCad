@@ -658,6 +658,8 @@ Create the board with the board wizard of the Building kit.",
             v.as_f64()
                 .or_else(|| v.as_str().and_then(|s| s.trim().parse().ok()))
         };
+        let parts = get("parts");
+        let scaling = get("scaling");
         let mut instruments = Vec::new();
         for (i, row) in get("instruments")
             .as_array()
@@ -686,11 +688,30 @@ Create the board with the board wizard of the Building kit.",
                 );
                 return;
             };
-            // Optional figures are typed as text: an empty cell is not known.
-            let figure = |k: &str| {
-                let cell = row.get(k)?;
-                number(cell)
+            let part = parts
+                .as_array()
+                .into_iter()
+                .flatten()
+                .find(|p| p.get("tag").and_then(Value::as_str).map(str::trim) == Some(&tag));
+            let part_text = |k: &str| {
+                part.and_then(|p| p.get(k))
+                    .and_then(Value::as_str)
+                    .unwrap_or("")
+                    .trim()
+                    .to_owned()
             };
+            let part_figure = |k: &str| {
+                part.and_then(|p| p.get(k))
+                    .and_then(number)
+                    .filter(|v| *v > 0.0)
+            };
+            // Optional figures are typed as text: an empty cell is not known.
+            let chain_row = scaling
+                .as_array()
+                .into_iter()
+                .flatten()
+                .find(|p| p.get("tag").and_then(Value::as_str).map(str::trim) == Some(&tag));
+            let figure = |k: &str| number(chain_row?.get(k)?);
             instruments.push(Instrument {
                 scaling: Scaling {
                     sensor_low: figure("sensor_low"),
@@ -717,14 +738,25 @@ Create the board with the board wizard of the Building kit.",
                 },
                 service: text("service").to_owned(),
                 measured,
-                maker: text("maker").to_owned(),
-                model: text("model").to_owned(),
-                source: text("source").to_owned(),
+                maker: part_text("maker"),
+                model: part_text("model"),
+                source: part_text("source"),
                 // A blank or zero cell is no figure.
-                accuracy_pct: given("accuracy_pct").filter(|v| *v > 0.0),
-                tx_min_v: given("tx_min_v").filter(|v| *v > 0.0),
+                accuracy_pct: part_figure("accuracy_pct"),
+                tx_min_v: part_figure("tx_min_v"),
                 tag,
             });
+        }
+        for (table, rows) in [("Parts", &parts), ("Scaling", &scaling)] {
+            for p in rows.as_array().into_iter().flatten() {
+                let tag = p.get("tag").and_then(Value::as_str).unwrap_or("").trim();
+                if !tag.is_empty() && !instruments.iter().any(|i| i.tag == tag) {
+                    self.message(
+                        Level::Warning,
+                        format!("{table}: no instrument is tagged {tag}, so that row is not used"),
+                    );
+                }
+            }
         }
         let list = InstrumentList {
             short_circuit_ka: get("short_circuit_ka").as_f64().unwrap_or(10.0),
