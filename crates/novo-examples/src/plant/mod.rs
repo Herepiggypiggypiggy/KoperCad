@@ -24,6 +24,8 @@ pub mod demo;
 pub mod fault;
 pub mod flow;
 pub mod io;
+pub mod pickplace;
+pub mod pneumatic;
 pub mod process;
 pub mod scene;
 pub mod sensor;
