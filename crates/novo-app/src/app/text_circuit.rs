@@ -6,7 +6,7 @@
 //! Where the user finds it: Ctrl+K "circuit from text".
 
 use eframe::egui;
-use novo_core::AnyId;
+use novo_core::{AnyId, SymbolId};
 use novo_editor::text_circuit::{self, Piece};
 
 use super::{Level, NovoApp};
@@ -41,6 +41,23 @@ impl NovoApp {
             Some(doc) => text_circuit::with_free_tags(doc.project(), text),
             None => text.to_owned(),
         }
+    }
+
+    fn selected_drawn_symbols(&self) -> Vec<SymbolId> {
+        let symbol = |id: &AnyId| match id {
+            AnyId::Symbol(s) => Some(*s),
+            _ => None,
+        };
+        self.selection().iter().filter_map(symbol).collect()
+    }
+
+    /// The selected circuit as text, its devices renamed to free numbers.
+    fn selected_circuit_text(&self) -> Result<String, String> {
+        let doc = self.backend.document().ok_or("No project is open")?;
+        let catalog = super::page_picture::catalog_of(self.canvas.schematic_ref());
+        let symbols = self.selected_drawn_symbols();
+        let text = text_circuit::write(doc.project(), catalog, &symbols)?;
+        Ok(self.free_tags(&text))
     }
 
     /// Every line that is not empty, with its pieces.
@@ -93,6 +110,7 @@ impl NovoApp {
         };
         let read = self.read_text_circuit(&win.text);
         let ready = !read.is_empty() && read.iter().flatten().all(|(_, p)| p.is_ok());
+        let selected = !self.selected_drawn_symbols().is_empty();
         let p = ui_palette();
         let mut open = true;
         let mut draw = false;
@@ -117,6 +135,17 @@ next circuit, beside the first.",
                         draw = true;
                     }
                     ui.menu_button("Start from", |ui| {
+                        let hint = "Writes the selected circuit as text, with device numbers that \
+are free: change a word and draw it again beside the first";
+                        let button =
+                            ui.add_enabled(selected, egui::Button::new("The selected circuit"));
+                        if button.on_hover_text(hint).clicked() {
+                            match self.selected_circuit_text() {
+                                Ok(text) => (win.text, win.refused) = (text, None),
+                                Err(why) => win.refused = Some(why),
+                            }
+                            ui.close();
+                        }
                         for (name, text) in text_circuit::EXAMPLES {
                             let hint = "Fills in the text, with device numbers that are free";
                             if ui.button(name).on_hover_text(hint).clicked() {
@@ -200,6 +229,11 @@ mod tests {
         d.app.draw_text_circuit(super::HINT).unwrap();
         d.frame();
         assert_eq!(d.app.selection().len(), 5);
+        let again = d.app.selected_circuit_text().unwrap();
+        assert!(
+            again.starts_with("L, F2 ") && again.contains("| K2 no"),
+            "{again}"
+        );
         d.app.run(&ctx, Action::Undo);
         let project = d.app.backend.document().unwrap().project();
         assert_eq!(project.symbols().count(), 0);
