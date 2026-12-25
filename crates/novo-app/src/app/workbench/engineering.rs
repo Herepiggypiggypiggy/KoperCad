@@ -31,6 +31,7 @@ pub(crate) struct EngineeringWindows {
     /// The Frames and lines window, while it is open.
     pub(in crate::app) shapes: Option<crate::app::shapes::ShapesWindow>,
     /// The Insert pages window, while it is open.
+    pub(in crate::app) page_templates: Option<crate::app::page_templates::PageTemplates>,
     pub(in crate::app) insert_pages: Option<crate::app::insert_pages::InsertPages>,
     /// The Drawing check window, while it is open.
     pub(in crate::app) drawing_check: Option<crate::app::drawing_check::DrawingCheck>,
