@@ -314,6 +314,18 @@ pub(super) const ENTRIES: &[Aliases] = &[
         ],
     ),
     nl(
+        "sim.alarms",
+        &["alarmen"],
+        &[
+            "alarmlijst",
+            "storingslijst",
+            "storingslamp",
+            "hoorn",
+            "eerste storing",
+            "kwiteren",
+        ],
+    ),
+    nl(
         "sim.filter_plant",
         &["filterinstallatie: spoelen"],
         &[

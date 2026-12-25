@@ -218,6 +218,22 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         Needs::Page,
     ),
     cmd(
+        "sim.alarms",
+        "Alarms",
+        "View",
+        &[
+            "alarm list",
+            "alarm log",
+            "alarm lamp",
+            "horn",
+            "trip contact",
+            "first alarm",
+            "acknowledge",
+            "event list",
+        ],
+        Needs::Page,
+    ),
+    cmd(
         "sim.filter_plant",
         "Filter plant: backwash",
         "View",

@@ -936,6 +936,7 @@ pub const TABLE: &[Presentation] = &[
         p(icons::CHART_LINE),
         "Pump curves: energy",
     ),
+    row("sim.alarms", p(icons::BELL_RINGING), "Alarms"),
     row("sim.faults", d(&drawn::FAULT), "Simulate fault scenarios"),
     row("sim.add_fault", d(&drawn::FAULT), "Add fault to selection"),
     row(

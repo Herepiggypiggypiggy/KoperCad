@@ -277,6 +277,7 @@
     "revision.unlock_page",
     "sim.add_fault",
     "sim.air_unit",
+    "sim.alarms",
     "sim.booster",
     "sim.cogs",
     "sim.controller",
@@ -425,6 +426,7 @@
     "xref.link"
   ],
   "anchors": [
+    "alarms.seen",
     "assembly.design.temperature",
     "assembly.heat.keep",
     "autopilot.accept_all",
@@ -739,6 +741,7 @@
     "cmd.revision.unlock_page",
     "cmd.sim.add_fault",
     "cmd.sim.air_unit",
+    "cmd.sim.alarms",
     "cmd.sim.booster",
     "cmd.sim.cogs",
     "cmd.sim.controller",

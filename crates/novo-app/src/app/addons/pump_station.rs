@@ -86,7 +86,7 @@ Pump, as the pump station configurator names them.",
         let Some(path) = self.write_documents(&outputs, "pump documents") else {
             return;
         };
-        let duty = if sheets.len() > 2 {
+        let duty = if sheets.contains(&"Duty point") {
             " The duty point is a planning value from the configurator, not a verified design."
         } else {
             " There is no duty point sheet: only a station made with the configurator holds one."

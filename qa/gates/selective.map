@@ -244,6 +244,7 @@ crates/novo-app/src/app/drive_run.rs      @sim
 crates/novo-app/src/app/motor_freq.rs     @sim
 crates/novo-app/src/app/pump_pit/*        @sim
 crates/novo-app/src/app/air_unit/*        @sim
+crates/novo-app/src/app/alarm_window/*    @sim
 crates/novo-app/src/app/booster_set/*    @sim
 crates/novo-app/src/app/filter_plant/*    @sim
 crates/novo-app/src/app/pump_curves/*    @sim

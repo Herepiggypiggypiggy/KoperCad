@@ -468,6 +468,7 @@ impl NovoApp {
         self.pump_pit_window(&ctx);
         self.booster_set_window(&ctx);
         self.pump_curves_window(&ctx);
+        self.alarms_window(&ctx);
         self.air_unit_window(&ctx);
         self.filter_plant_window(&ctx);
         self.add_fault_window(&ctx);
