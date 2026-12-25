@@ -1,0 +1,1918 @@
+# PLC module rows, Omron CP1 (CP1E, CP1L, CP1H, CP1W), read from Omron datasheets (schema: docs/parts/plc-modules.md).
+format = 1
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1E-E10DR-A"
+type_number = "CP1E-E10DR-A"
+description = "Omron CP1E-E10DR-A CP1 CPU unit, 6 DI, 4 relay outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI6 RO4", max_ambient_c = 55.0, channel_current_a = 2.0, power_loss_w = 15.0, supply_voltage_v = 230.0, supply_current_a = 0.109 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "estimated", supply_voltage_v = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061 (model list, general specifications): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1E-E10DR-D"
+type_number = "CP1E-E10DR-D"
+description = "Omron CP1E-E10DR-D CP1 CPU unit, 6 DI, 4 relay outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI6 RO4", max_ambient_c = 55.0, supply_voltage_v = 24.0, channel_current_a = 2.0, power_loss_w = 9.0, supply_current_a = 0.375 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061 (model list, general specifications): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1E-E10DT-A"
+type_number = "CP1E-E10DT-A"
+description = "Omron CP1E-E10DT-A CP1 CPU unit, 6 DI, 4 transistor outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI6 DQ4", max_ambient_c = 55.0, power_loss_w = 15.0, supply_voltage_v = 230.0, supply_current_a = 0.109 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", power_loss_w = "estimated", supply_voltage_v = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061 (model list, general specifications): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1E-E10DT-D"
+type_number = "CP1E-E10DT-D"
+description = "Omron CP1E-E10DT-D CP1 CPU unit, 6 DI, 4 transistor outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI6 DQ4", max_ambient_c = 55.0, supply_voltage_v = 24.0, power_loss_w = 9.0, supply_current_a = 0.375 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061 (model list, general specifications): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1E-E10DT1-A"
+type_number = "CP1E-E10DT1-A"
+description = "Omron CP1E-E10DT1-A CP1 CPU unit, 6 DI, 4 transistor outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI6 DQ4", max_ambient_c = 55.0, power_loss_w = 15.0, supply_voltage_v = 230.0, supply_current_a = 0.109 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", power_loss_w = "estimated", supply_voltage_v = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061 (model list, general specifications): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1E-E10DT1-D"
+type_number = "CP1E-E10DT1-D"
+description = "Omron CP1E-E10DT1-D CP1 CPU unit, 6 DI, 4 transistor outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI6 DQ4", max_ambient_c = 55.0, supply_voltage_v = 24.0, power_loss_w = 9.0, supply_current_a = 0.375 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061 (model list, general specifications): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1E-E14DR-A"
+type_number = "CP1E-E14DR-A"
+description = "Omron CP1E-E14DR-A CP1 CPU unit, 8 DI, 6 relay outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 86.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI8 RO6", max_ambient_c = 55.0, channel_current_a = 2.0, power_loss_w = 15.0, supply_voltage_v = 230.0, supply_current_a = 0.109 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "estimated", supply_voltage_v = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061 (model list, general specifications): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1E-E14SDR-A"
+type_number = "CP1E-E14SDR-A"
+description = "Omron CP1E-E14SDR-A CP1 CPU unit, 8 DI, 6 relay outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 86.0, height_mm = 90.0, depth_mm = 79.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI8 RO6", max_ambient_c = 55.0, channel_current_a = 2.0, power_loss_w = 15.0, supply_voltage_v = 230.0, supply_current_a = 0.109 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "estimated", supply_voltage_v = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061 (model list, general specifications): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1E-E20DR-A"
+type_number = "CP1E-E20DR-A"
+description = "Omron CP1E-E20DR-A CP1 CPU unit, 12 DI, 8 relay outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 86.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI12 RO8", max_ambient_c = 55.0, channel_current_a = 2.0, power_loss_w = 15.0, supply_voltage_v = 230.0, supply_current_a = 0.109 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "estimated", supply_voltage_v = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061 (model list, general specifications): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1E-E20SDR-A"
+type_number = "CP1E-E20SDR-A"
+description = "Omron CP1E-E20SDR-A CP1 CPU unit, 12 DI, 8 relay outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 86.0, height_mm = 90.0, depth_mm = 79.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI12 RO8", max_ambient_c = 55.0, channel_current_a = 2.0, power_loss_w = 15.0, supply_voltage_v = 230.0, supply_current_a = 0.109 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "estimated", supply_voltage_v = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061 (model list, general specifications): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1E-E30DR-A"
+type_number = "CP1E-E30DR-A"
+description = "Omron CP1E-E30DR-A CP1 CPU unit, 18 DI, 12 relay outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 130.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI18 RO12", max_ambient_c = 55.0, channel_current_a = 2.0, power_loss_w = 42.0, supply_voltage_v = 230.0, supply_current_a = 0.304 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "estimated", supply_voltage_v = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061 (model list, general specifications): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1E-E30SDR-A"
+type_number = "CP1E-E30SDR-A"
+description = "Omron CP1E-E30SDR-A CP1 CPU unit, 18 DI, 12 relay outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 130.0, height_mm = 90.0, depth_mm = 79.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI18 RO12", max_ambient_c = 55.0, channel_current_a = 2.0, power_loss_w = 42.0, supply_voltage_v = 230.0, supply_current_a = 0.304 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "estimated", supply_voltage_v = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061 (model list, general specifications): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1E-E40DR-A"
+type_number = "CP1E-E40DR-A"
+description = "Omron CP1E-E40DR-A CP1 CPU unit, 24 DI, 16 relay outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 150.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI24 RO16", max_ambient_c = 55.0, channel_current_a = 2.0, power_loss_w = 42.0, supply_voltage_v = 230.0, supply_current_a = 0.304 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "estimated", supply_voltage_v = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061 (model list, general specifications): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1E-E40SDR-A"
+type_number = "CP1E-E40SDR-A"
+description = "Omron CP1E-E40SDR-A CP1 CPU unit, 24 DI, 16 relay outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 150.0, height_mm = 90.0, depth_mm = 79.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI24 RO16", max_ambient_c = 55.0, channel_current_a = 2.0, power_loss_w = 42.0, supply_voltage_v = 230.0, supply_current_a = 0.304 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "estimated", supply_voltage_v = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061 (model list, general specifications): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1E-E60SDR-A"
+type_number = "CP1E-E60SDR-A"
+description = "Omron CP1E-E60SDR-A CP1 CPU unit, 36 DI, 24 relay outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 195.0, height_mm = 90.0, depth_mm = 79.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI36 RO24", max_ambient_c = 55.0, channel_current_a = 2.0, power_loss_w = 42.0, supply_voltage_v = 230.0, supply_current_a = 0.304 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "estimated", supply_voltage_v = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061 (model list, general specifications): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1E-N14DR-A"
+type_number = "CP1E-N14DR-A"
+description = "Omron CP1E-N14DR-A CP1 CPU unit, 8 DI, 6 relay outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 86.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI8 RO6", max_ambient_c = 55.0, channel_current_a = 2.0, power_loss_w = 15.0, supply_voltage_v = 230.0, supply_current_a = 0.109 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "estimated", supply_voltage_v = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061 (model list, general specifications): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1E-N14DR-D"
+type_number = "CP1E-N14DR-D"
+description = "Omron CP1E-N14DR-D CP1 CPU unit, 8 DI, 6 relay outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 86.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI8 RO6", max_ambient_c = 55.0, supply_voltage_v = 24.0, channel_current_a = 2.0, power_loss_w = 13.0, supply_current_a = 0.542 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061 (model list, general specifications): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1E-N14DT-A"
+type_number = "CP1E-N14DT-A"
+description = "Omron CP1E-N14DT-A CP1 CPU unit, 8 DI, 6 transistor outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 86.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI8 DQ6", max_ambient_c = 55.0, power_loss_w = 15.0, supply_voltage_v = 230.0, supply_current_a = 0.109 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", power_loss_w = "estimated", supply_voltage_v = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061 (model list, general specifications): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1E-N14DT-D"
+type_number = "CP1E-N14DT-D"
+description = "Omron CP1E-N14DT-D CP1 CPU unit, 8 DI, 6 transistor outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 86.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI8 DQ6", max_ambient_c = 55.0, supply_voltage_v = 24.0, power_loss_w = 13.0, supply_current_a = 0.542 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061 (model list, general specifications): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1E-N14DT1-A"
+type_number = "CP1E-N14DT1-A"
+description = "Omron CP1E-N14DT1-A CP1 CPU unit, 8 DI, 6 transistor outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 86.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI8 DQ6", max_ambient_c = 55.0, power_loss_w = 15.0, supply_voltage_v = 230.0, supply_current_a = 0.109 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", power_loss_w = "estimated", supply_voltage_v = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061 (model list, general specifications): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1E-N14DT1-D"
+type_number = "CP1E-N14DT1-D"
+description = "Omron CP1E-N14DT1-D CP1 CPU unit, 8 DI, 6 transistor outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 86.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI8 DQ6", max_ambient_c = 55.0, supply_voltage_v = 24.0, power_loss_w = 13.0, supply_current_a = 0.542 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061 (model list, general specifications): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1E-N20DR-A"
+type_number = "CP1E-N20DR-A"
+description = "Omron CP1E-N20DR-A CP1 CPU unit, 12 DI, 8 relay outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 86.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI12 RO8", max_ambient_c = 55.0, channel_current_a = 2.0, power_loss_w = 15.0, supply_voltage_v = 230.0, supply_current_a = 0.109 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "estimated", supply_voltage_v = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061 (model list, general specifications): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1E-N20DR-D"
+type_number = "CP1E-N20DR-D"
+description = "Omron CP1E-N20DR-D CP1 CPU unit, 12 DI, 8 relay outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 86.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI12 RO8", max_ambient_c = 55.0, supply_voltage_v = 24.0, channel_current_a = 2.0, power_loss_w = 13.0, supply_current_a = 0.542 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061 (model list, general specifications): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1E-N20DT-A"
+type_number = "CP1E-N20DT-A"
+description = "Omron CP1E-N20DT-A CP1 CPU unit, 12 DI, 8 transistor outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 86.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI12 DQ8", max_ambient_c = 55.0, power_loss_w = 15.0, supply_voltage_v = 230.0, supply_current_a = 0.109 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", power_loss_w = "estimated", supply_voltage_v = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061 (model list, general specifications): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1E-N20DT-D"
+type_number = "CP1E-N20DT-D"
+description = "Omron CP1E-N20DT-D CP1 CPU unit, 12 DI, 8 transistor outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 86.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI12 DQ8", max_ambient_c = 55.0, supply_voltage_v = 24.0, power_loss_w = 13.0, supply_current_a = 0.542 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061 (model list, general specifications): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1E-N20DT1-A"
+type_number = "CP1E-N20DT1-A"
+description = "Omron CP1E-N20DT1-A CP1 CPU unit, 12 DI, 8 transistor outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 86.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI12 DQ8", max_ambient_c = 55.0, power_loss_w = 15.0, supply_voltage_v = 230.0, supply_current_a = 0.109 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", power_loss_w = "estimated", supply_voltage_v = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061 (model list, general specifications): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1E-N20DT1-D"
+type_number = "CP1E-N20DT1-D"
+description = "Omron CP1E-N20DT1-D CP1 CPU unit, 12 DI, 8 transistor outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 86.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI12 DQ8", max_ambient_c = 55.0, supply_voltage_v = 24.0, power_loss_w = 13.0, supply_current_a = 0.542 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061 (model list, general specifications): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1E-N30DR-A"
+type_number = "CP1E-N30DR-A"
+description = "Omron CP1E-N30DR-A CP1 CPU unit, 18 DI, 12 relay outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 130.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI18 RO12", max_ambient_c = 55.0, channel_current_a = 2.0, power_loss_w = 42.0, supply_voltage_v = 230.0, supply_current_a = 0.304 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "estimated", supply_voltage_v = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061 (model list, general specifications): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1E-N30DR-D"
+type_number = "CP1E-N30DR-D"
+description = "Omron CP1E-N30DR-D CP1 CPU unit, 18 DI, 12 relay outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 130.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI18 RO12", max_ambient_c = 55.0, supply_voltage_v = 24.0, channel_current_a = 2.0, power_loss_w = 20.0, supply_current_a = 0.833 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061 (model list, general specifications): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1E-N30DT-A"
+type_number = "CP1E-N30DT-A"
+description = "Omron CP1E-N30DT-A CP1 CPU unit, 18 DI, 12 transistor outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 130.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI18 DQ12", max_ambient_c = 55.0, power_loss_w = 42.0, supply_voltage_v = 230.0, supply_current_a = 0.304 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", power_loss_w = "estimated", supply_voltage_v = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061 (model list, general specifications): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1E-N30DT-D"
+type_number = "CP1E-N30DT-D"
+description = "Omron CP1E-N30DT-D CP1 CPU unit, 18 DI, 12 transistor outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 130.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI18 DQ12", max_ambient_c = 55.0, supply_voltage_v = 24.0, power_loss_w = 20.0, supply_current_a = 0.833 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061 (model list, general specifications): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1E-N30DT1-A"
+type_number = "CP1E-N30DT1-A"
+description = "Omron CP1E-N30DT1-A CP1 CPU unit, 18 DI, 12 transistor outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 130.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI18 DQ12", max_ambient_c = 55.0, power_loss_w = 42.0, supply_voltage_v = 230.0, supply_current_a = 0.304 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", power_loss_w = "estimated", supply_voltage_v = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061 (model list, general specifications): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1E-N30DT1-D"
+type_number = "CP1E-N30DT1-D"
+description = "Omron CP1E-N30DT1-D CP1 CPU unit, 18 DI, 12 transistor outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 130.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI18 DQ12", max_ambient_c = 55.0, supply_voltage_v = 24.0, power_loss_w = 20.0, supply_current_a = 0.833 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061 (model list, general specifications): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1E-N30S1DR-A"
+type_number = "CP1E-N30S1DR-A"
+description = "Omron CP1E-N30S1DR-A CP1 CPU unit, 18 DI, 12 relay outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 130.0, height_mm = 90.0, depth_mm = 79.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI18 RO12", max_ambient_c = 55.0, channel_current_a = 2.0, power_loss_w = 42.0, supply_voltage_v = 230.0, supply_current_a = 0.304 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "estimated", supply_voltage_v = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061 (model list, general specifications): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1E-N30S1DT-D"
+type_number = "CP1E-N30S1DT-D"
+description = "Omron CP1E-N30S1DT-D CP1 CPU unit, 18 DI, 12 transistor outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 130.0, height_mm = 90.0, depth_mm = 79.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI18 DQ12", max_ambient_c = 55.0, supply_voltage_v = 24.0, power_loss_w = 20.0, supply_current_a = 0.833 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061 (model list, general specifications): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1E-N30S1DT1-D"
+type_number = "CP1E-N30S1DT1-D"
+description = "Omron CP1E-N30S1DT1-D CP1 CPU unit, 18 DI, 12 transistor outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 130.0, height_mm = 90.0, depth_mm = 79.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI18 DQ12", max_ambient_c = 55.0, supply_voltage_v = 24.0, power_loss_w = 20.0, supply_current_a = 0.833 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061 (model list, general specifications): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1E-N30SDR-A"
+type_number = "CP1E-N30SDR-A"
+description = "Omron CP1E-N30SDR-A CP1 CPU unit, 18 DI, 12 relay outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 130.0, height_mm = 90.0, depth_mm = 79.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI18 RO12", max_ambient_c = 55.0, channel_current_a = 2.0, power_loss_w = 42.0, supply_voltage_v = 230.0, supply_current_a = 0.304 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "estimated", supply_voltage_v = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061 (model list, general specifications): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1E-N30SDT-D"
+type_number = "CP1E-N30SDT-D"
+description = "Omron CP1E-N30SDT-D CP1 CPU unit, 18 DI, 12 transistor outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 130.0, height_mm = 90.0, depth_mm = 79.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI18 DQ12", max_ambient_c = 55.0, supply_voltage_v = 24.0, power_loss_w = 20.0, supply_current_a = 0.833 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061 (model list, general specifications): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1E-N30SDT1-D"
+type_number = "CP1E-N30SDT1-D"
+description = "Omron CP1E-N30SDT1-D CP1 CPU unit, 18 DI, 12 transistor outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 130.0, height_mm = 90.0, depth_mm = 79.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI18 DQ12", max_ambient_c = 55.0, supply_voltage_v = 24.0, power_loss_w = 20.0, supply_current_a = 0.833 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061 (model list, general specifications): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1E-N40DR-A"
+type_number = "CP1E-N40DR-A"
+description = "Omron CP1E-N40DR-A CP1 CPU unit, 24 DI, 16 relay outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 150.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI24 RO16", max_ambient_c = 55.0, channel_current_a = 2.0, power_loss_w = 42.0, supply_voltage_v = 230.0, supply_current_a = 0.304 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "estimated", supply_voltage_v = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061 (model list, general specifications): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1E-N40DR-D"
+type_number = "CP1E-N40DR-D"
+description = "Omron CP1E-N40DR-D CP1 CPU unit, 24 DI, 16 relay outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 150.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI24 RO16", max_ambient_c = 55.0, supply_voltage_v = 24.0, channel_current_a = 2.0, power_loss_w = 20.0, supply_current_a = 0.833 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061 (model list, general specifications): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1E-N40DT-A"
+type_number = "CP1E-N40DT-A"
+description = "Omron CP1E-N40DT-A CP1 CPU unit, 24 DI, 16 transistor outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 150.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI24 DQ16", max_ambient_c = 55.0, power_loss_w = 42.0, supply_voltage_v = 230.0, supply_current_a = 0.304 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", power_loss_w = "estimated", supply_voltage_v = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061 (model list, general specifications): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1E-N40DT-D"
+type_number = "CP1E-N40DT-D"
+description = "Omron CP1E-N40DT-D CP1 CPU unit, 24 DI, 16 transistor outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 150.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI24 DQ16", max_ambient_c = 55.0, supply_voltage_v = 24.0, power_loss_w = 20.0, supply_current_a = 0.833 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061 (model list, general specifications): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1E-N40DT1-A"
+type_number = "CP1E-N40DT1-A"
+description = "Omron CP1E-N40DT1-A CP1 CPU unit, 24 DI, 16 transistor outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 150.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI24 DQ16", max_ambient_c = 55.0, power_loss_w = 42.0, supply_voltage_v = 230.0, supply_current_a = 0.304 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", power_loss_w = "estimated", supply_voltage_v = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061 (model list, general specifications): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1E-N40DT1-D"
+type_number = "CP1E-N40DT1-D"
+description = "Omron CP1E-N40DT1-D CP1 CPU unit, 24 DI, 16 transistor outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 150.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI24 DQ16", max_ambient_c = 55.0, supply_voltage_v = 24.0, power_loss_w = 20.0, supply_current_a = 0.833 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061 (model list, general specifications): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1E-N40S1DR-A"
+type_number = "CP1E-N40S1DR-A"
+description = "Omron CP1E-N40S1DR-A CP1 CPU unit, 24 DI, 16 relay outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 150.0, height_mm = 90.0, depth_mm = 79.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI24 RO16", max_ambient_c = 55.0, channel_current_a = 2.0, power_loss_w = 42.0, supply_voltage_v = 230.0, supply_current_a = 0.304 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "estimated", supply_voltage_v = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061 (model list, general specifications): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1E-N40S1DT-D"
+type_number = "CP1E-N40S1DT-D"
+description = "Omron CP1E-N40S1DT-D CP1 CPU unit, 24 DI, 16 transistor outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 150.0, height_mm = 90.0, depth_mm = 79.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI24 DQ16", max_ambient_c = 55.0, supply_voltage_v = 24.0, power_loss_w = 20.0, supply_current_a = 0.833 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061 (model list, general specifications): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1E-N40S1DT1-D"
+type_number = "CP1E-N40S1DT1-D"
+description = "Omron CP1E-N40S1DT1-D CP1 CPU unit, 24 DI, 16 transistor outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 150.0, height_mm = 90.0, depth_mm = 79.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI24 DQ16", max_ambient_c = 55.0, supply_voltage_v = 24.0, power_loss_w = 20.0, supply_current_a = 0.833 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061 (model list, general specifications): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1E-N40SDR-A"
+type_number = "CP1E-N40SDR-A"
+description = "Omron CP1E-N40SDR-A CP1 CPU unit, 24 DI, 16 relay outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 150.0, height_mm = 90.0, depth_mm = 79.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI24 RO16", max_ambient_c = 55.0, channel_current_a = 2.0, power_loss_w = 42.0, supply_voltage_v = 230.0, supply_current_a = 0.304 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "estimated", supply_voltage_v = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061 (model list, general specifications): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1E-N40SDT-D"
+type_number = "CP1E-N40SDT-D"
+description = "Omron CP1E-N40SDT-D CP1 CPU unit, 24 DI, 16 transistor outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 150.0, height_mm = 90.0, depth_mm = 79.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI24 DQ16", max_ambient_c = 55.0, supply_voltage_v = 24.0, power_loss_w = 20.0, supply_current_a = 0.833 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061 (model list, general specifications): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1E-N40SDT1-D"
+type_number = "CP1E-N40SDT1-D"
+description = "Omron CP1E-N40SDT1-D CP1 CPU unit, 24 DI, 16 transistor outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 150.0, height_mm = 90.0, depth_mm = 79.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI24 DQ16", max_ambient_c = 55.0, supply_voltage_v = 24.0, power_loss_w = 20.0, supply_current_a = 0.833 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061 (model list, general specifications): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1E-N60DR-A"
+type_number = "CP1E-N60DR-A"
+description = "Omron CP1E-N60DR-A CP1 CPU unit, 36 DI, 24 relay outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 195.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI36 RO24", max_ambient_c = 55.0, channel_current_a = 2.0, power_loss_w = 42.0, supply_voltage_v = 230.0, supply_current_a = 0.304 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "estimated", supply_voltage_v = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061 (model list, general specifications): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1E-N60DR-D"
+type_number = "CP1E-N60DR-D"
+description = "Omron CP1E-N60DR-D CP1 CPU unit, 36 DI, 24 relay outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 195.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI36 RO24", max_ambient_c = 55.0, supply_voltage_v = 24.0, channel_current_a = 2.0, power_loss_w = 20.0, supply_current_a = 0.833 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061 (model list, general specifications): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1E-N60DT-A"
+type_number = "CP1E-N60DT-A"
+description = "Omron CP1E-N60DT-A CP1 CPU unit, 36 DI, 24 transistor outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 195.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI36 DQ24", max_ambient_c = 55.0, power_loss_w = 42.0, supply_voltage_v = 230.0, supply_current_a = 0.304 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", power_loss_w = "estimated", supply_voltage_v = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061 (model list, general specifications): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1E-N60DT-D"
+type_number = "CP1E-N60DT-D"
+description = "Omron CP1E-N60DT-D CP1 CPU unit, 36 DI, 24 transistor outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 195.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI36 DQ24", max_ambient_c = 55.0, supply_voltage_v = 24.0, power_loss_w = 20.0, supply_current_a = 0.833 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061 (model list, general specifications): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1E-N60DT1-A"
+type_number = "CP1E-N60DT1-A"
+description = "Omron CP1E-N60DT1-A CP1 CPU unit, 36 DI, 24 transistor outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 195.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI36 DQ24", max_ambient_c = 55.0, power_loss_w = 42.0, supply_voltage_v = 230.0, supply_current_a = 0.304 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", power_loss_w = "estimated", supply_voltage_v = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061 (model list, general specifications): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1E-N60DT1-D"
+type_number = "CP1E-N60DT1-D"
+description = "Omron CP1E-N60DT1-D CP1 CPU unit, 36 DI, 24 transistor outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 195.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI36 DQ24", max_ambient_c = 55.0, supply_voltage_v = 24.0, power_loss_w = 20.0, supply_current_a = 0.833 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061 (model list, general specifications): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1E-N60S1DR-A"
+type_number = "CP1E-N60S1DR-A"
+description = "Omron CP1E-N60S1DR-A CP1 CPU unit, 36 DI, 24 relay outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 195.0, height_mm = 90.0, depth_mm = 79.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI36 RO24", max_ambient_c = 55.0, channel_current_a = 2.0, power_loss_w = 42.0, supply_voltage_v = 230.0, supply_current_a = 0.304 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "estimated", supply_voltage_v = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061 (model list, general specifications): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1E-N60S1DT-D"
+type_number = "CP1E-N60S1DT-D"
+description = "Omron CP1E-N60S1DT-D CP1 CPU unit, 36 DI, 24 transistor outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 195.0, height_mm = 90.0, depth_mm = 79.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI36 DQ24", max_ambient_c = 55.0, supply_voltage_v = 24.0, power_loss_w = 20.0, supply_current_a = 0.833 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061 (model list, general specifications): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1E-N60S1DT1-D"
+type_number = "CP1E-N60S1DT1-D"
+description = "Omron CP1E-N60S1DT1-D CP1 CPU unit, 36 DI, 24 transistor outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 195.0, height_mm = 90.0, depth_mm = 79.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI36 DQ24", max_ambient_c = 55.0, supply_voltage_v = 24.0, power_loss_w = 20.0, supply_current_a = 0.833 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061 (model list, general specifications): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1E-N60SDR-A"
+type_number = "CP1E-N60SDR-A"
+description = "Omron CP1E-N60SDR-A CP1 CPU unit, 36 DI, 24 relay outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 195.0, height_mm = 90.0, depth_mm = 79.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI36 RO24", max_ambient_c = 55.0, channel_current_a = 2.0, power_loss_w = 42.0, supply_voltage_v = 230.0, supply_current_a = 0.304 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "estimated", supply_voltage_v = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061 (model list, general specifications): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1E-N60SDT-D"
+type_number = "CP1E-N60SDT-D"
+description = "Omron CP1E-N60SDT-D CP1 CPU unit, 36 DI, 24 transistor outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 195.0, height_mm = 90.0, depth_mm = 79.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI36 DQ24", max_ambient_c = 55.0, supply_voltage_v = 24.0, power_loss_w = 20.0, supply_current_a = 0.833 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061 (model list, general specifications): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1E-N60SDT1-D"
+type_number = "CP1E-N60SDT1-D"
+description = "Omron CP1E-N60SDT1-D CP1 CPU unit, 36 DI, 24 transistor outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 195.0, height_mm = 90.0, depth_mm = 79.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI36 DQ24", max_ambient_c = 55.0, supply_voltage_v = 24.0, power_loss_w = 20.0, supply_current_a = 0.833 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061 (model list, general specifications): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1E-NA20DR-A"
+type_number = "CP1E-NA20DR-A"
+description = "Omron CP1E-NA20DR-A CP1 CPU unit, 12 DI, 8 relay outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 130.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI12 RO8 AI2 AQ1", max_ambient_c = 55.0, channel_current_a = 2.0, power_loss_w = 42.0, supply_voltage_v = 230.0, supply_current_a = 0.304 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "estimated", supply_voltage_v = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061 (model list, general specifications): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1E-NA20DT-D"
+type_number = "CP1E-NA20DT-D"
+description = "Omron CP1E-NA20DT-D CP1 CPU unit, 12 DI, 8 transistor outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 130.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI12 DQ8 AI2 AQ1", max_ambient_c = 55.0, supply_voltage_v = 24.0, power_loss_w = 20.0, supply_current_a = 0.833 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061 (model list, general specifications): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1E-NA20DT1-D"
+type_number = "CP1E-NA20DT1-D"
+description = "Omron CP1E-NA20DT1-D CP1 CPU unit, 12 DI, 8 transistor outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 130.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI12 DQ8 AI2 AQ1", max_ambient_c = 55.0, supply_voltage_v = 24.0, power_loss_w = 20.0, supply_current_a = 0.833 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061 (model list, general specifications): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1H-X40DR-A"
+type_number = "CP1H-X40DR-A"
+description = "Omron CP1H-X40DR-A CP1 CPU unit, 24 DI, 16 relay outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 150.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI24 RO16", max_ambient_c = 55.0, channel_current_a = 2.0, power_loss_w = 60.0, supply_voltage_v = 230.0, supply_current_a = 0.435 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "estimated", supply_voltage_v = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1H CPU Unit datasheet P080 (model list, general specifications, page 28 onwards): https://files.omron.eu/downloads/latest/datasheet/en/p080_cp-series_cp1h_cpu_unit_datasheet_en.pdf Heat is estimated from the stated maximum power consumption and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1H-X40DT-D"
+type_number = "CP1H-X40DT-D"
+description = "Omron CP1H-X40DT-D CP1 CPU unit, 24 DI, 16 transistor outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 150.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI24 DQ16", max_ambient_c = 55.0, supply_voltage_v = 24.0, power_loss_w = 50.0, supply_current_a = 2.083 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1H CPU Unit datasheet P080 (model list, general specifications, page 28 onwards): https://files.omron.eu/downloads/latest/datasheet/en/p080_cp-series_cp1h_cpu_unit_datasheet_en.pdf Heat is estimated from the stated maximum power consumption and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1H-X40DT1-D"
+type_number = "CP1H-X40DT1-D"
+description = "Omron CP1H-X40DT1-D CP1 CPU unit, 24 DI, 16 transistor outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 150.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI24 DQ16", max_ambient_c = 55.0, supply_voltage_v = 24.0, power_loss_w = 50.0, supply_current_a = 2.083 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1H CPU Unit datasheet P080 (model list, general specifications, page 28 onwards): https://files.omron.eu/downloads/latest/datasheet/en/p080_cp-series_cp1h_cpu_unit_datasheet_en.pdf Heat is estimated from the stated maximum power consumption and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1H-XA40DR-A"
+type_number = "CP1H-XA40DR-A"
+description = "Omron CP1H-XA40DR-A CP1 CPU unit, 24 DI, 16 relay outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 150.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI24 RO16 AI4 AQ2", max_ambient_c = 55.0, channel_current_a = 2.0, power_loss_w = 60.0, supply_voltage_v = 230.0, supply_current_a = 0.435 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "estimated", supply_voltage_v = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1H CPU Unit datasheet P080 (model list, general specifications, page 28 onwards): https://files.omron.eu/downloads/latest/datasheet/en/p080_cp-series_cp1h_cpu_unit_datasheet_en.pdf Heat is estimated from the stated maximum power consumption and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1H-XA40DT-D"
+type_number = "CP1H-XA40DT-D"
+description = "Omron CP1H-XA40DT-D CP1 CPU unit, 24 DI, 16 transistor outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 150.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI24 DQ16 AI4 AQ2", max_ambient_c = 55.0, supply_voltage_v = 24.0, power_loss_w = 50.0, supply_current_a = 2.083 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1H CPU Unit datasheet P080 (model list, general specifications, page 28 onwards): https://files.omron.eu/downloads/latest/datasheet/en/p080_cp-series_cp1h_cpu_unit_datasheet_en.pdf Heat is estimated from the stated maximum power consumption and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1H-XA40DT1-D"
+type_number = "CP1H-XA40DT1-D"
+description = "Omron CP1H-XA40DT1-D CP1 CPU unit, 24 DI, 16 transistor outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 150.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI24 DQ16 AI4 AQ2", max_ambient_c = 55.0, supply_voltage_v = 24.0, power_loss_w = 50.0, supply_current_a = 2.083 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1H CPU Unit datasheet P080 (model list, general specifications, page 28 onwards): https://files.omron.eu/downloads/latest/datasheet/en/p080_cp-series_cp1h_cpu_unit_datasheet_en.pdf Heat is estimated from the stated maximum power consumption and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1H-Y20DT-D"
+type_number = "CP1H-Y20DT-D"
+description = "Omron CP1H-Y20DT-D CP1 CPU unit, 12 DI, 8 transistor outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 150.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI12 DQ8", max_ambient_c = 55.0, supply_voltage_v = 24.0, power_loss_w = 50.0, supply_current_a = 2.083 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1H CPU Unit datasheet P080 (model list, general specifications, page 28 onwards): https://files.omron.eu/downloads/latest/datasheet/en/p080_cp-series_cp1h_cpu_unit_datasheet_en.pdf Heat is estimated from the stated maximum power consumption and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1L-EL20DR-D"
+type_number = "CP1L-EL20DR-D"
+description = "Omron CP1L-EL20DR-D CP1 CPU unit, 12 DI, 8 relay outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 130.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI12 RO8 AI2", max_ambient_c = 55.0, supply_voltage_v = 24.0, channel_current_a = 2.0, power_loss_w = 13.0, supply_current_a = 0.542 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1L CPU Unit datasheet P081 (model list, general specifications, dimensions): https://files.omron.eu/downloads/latest/datasheet/en/p081_cp-series_cp1l_cpu_unit_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1L-EL20DT-D"
+type_number = "CP1L-EL20DT-D"
+description = "Omron CP1L-EL20DT-D CP1 CPU unit, 12 DI, 8 transistor outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 130.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI12 DQ8 AI2", max_ambient_c = 55.0, supply_voltage_v = 24.0, power_loss_w = 13.0, supply_current_a = 0.542 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1L CPU Unit datasheet P081 (model list, general specifications, dimensions): https://files.omron.eu/downloads/latest/datasheet/en/p081_cp-series_cp1l_cpu_unit_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1L-EL20DT1-D"
+type_number = "CP1L-EL20DT1-D"
+description = "Omron CP1L-EL20DT1-D CP1 CPU unit, 12 DI, 8 transistor outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 130.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI12 DQ8 AI2", max_ambient_c = 55.0, supply_voltage_v = 24.0, power_loss_w = 13.0, supply_current_a = 0.542 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1L CPU Unit datasheet P081 (model list, general specifications, dimensions): https://files.omron.eu/downloads/latest/datasheet/en/p081_cp-series_cp1l_cpu_unit_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1L-EM30DR-D"
+type_number = "CP1L-EM30DR-D"
+description = "Omron CP1L-EM30DR-D CP1 CPU unit, 18 DI, 12 relay outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 130.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI18 RO12 AI2", max_ambient_c = 55.0, supply_voltage_v = 24.0, channel_current_a = 2.0, power_loss_w = 20.0, supply_current_a = 0.833 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1L CPU Unit datasheet P081 (model list, general specifications, dimensions): https://files.omron.eu/downloads/latest/datasheet/en/p081_cp-series_cp1l_cpu_unit_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1L-EM30DT-D"
+type_number = "CP1L-EM30DT-D"
+description = "Omron CP1L-EM30DT-D CP1 CPU unit, 18 DI, 12 transistor outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 130.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI18 DQ12 AI2", max_ambient_c = 55.0, supply_voltage_v = 24.0, power_loss_w = 20.0, supply_current_a = 0.833 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1L CPU Unit datasheet P081 (model list, general specifications, dimensions): https://files.omron.eu/downloads/latest/datasheet/en/p081_cp-series_cp1l_cpu_unit_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1L-EM30DT1-D"
+type_number = "CP1L-EM30DT1-D"
+description = "Omron CP1L-EM30DT1-D CP1 CPU unit, 18 DI, 12 transistor outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 130.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI18 DQ12 AI2", max_ambient_c = 55.0, supply_voltage_v = 24.0, power_loss_w = 20.0, supply_current_a = 0.833 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1L CPU Unit datasheet P081 (model list, general specifications, dimensions): https://files.omron.eu/downloads/latest/datasheet/en/p081_cp-series_cp1l_cpu_unit_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1L-EM40DR-D"
+type_number = "CP1L-EM40DR-D"
+description = "Omron CP1L-EM40DR-D CP1 CPU unit, 24 DI, 16 relay outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 150.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI24 RO16 AI2", max_ambient_c = 55.0, supply_voltage_v = 24.0, channel_current_a = 2.0, power_loss_w = 20.0, supply_current_a = 0.833 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1L CPU Unit datasheet P081 (model list, general specifications, dimensions): https://files.omron.eu/downloads/latest/datasheet/en/p081_cp-series_cp1l_cpu_unit_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1L-EM40DT-D"
+type_number = "CP1L-EM40DT-D"
+description = "Omron CP1L-EM40DT-D CP1 CPU unit, 24 DI, 16 transistor outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 150.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI24 DQ16 AI2", max_ambient_c = 55.0, supply_voltage_v = 24.0, power_loss_w = 20.0, supply_current_a = 0.833 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1L CPU Unit datasheet P081 (model list, general specifications, dimensions): https://files.omron.eu/downloads/latest/datasheet/en/p081_cp-series_cp1l_cpu_unit_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1L-EM40DT1-D"
+type_number = "CP1L-EM40DT1-D"
+description = "Omron CP1L-EM40DT1-D CP1 CPU unit, 24 DI, 16 transistor outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 150.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI24 DQ16 AI2", max_ambient_c = 55.0, supply_voltage_v = 24.0, power_loss_w = 20.0, supply_current_a = 0.833 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1L CPU Unit datasheet P081 (model list, general specifications, dimensions): https://files.omron.eu/downloads/latest/datasheet/en/p081_cp-series_cp1l_cpu_unit_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1L-L10DR-A"
+type_number = "CP1L-L10DR-A"
+description = "Omron CP1L-L10DR-A CP1 CPU unit, 6 DI, 4 relay outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 66.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI6 RO4", max_ambient_c = 55.0, channel_current_a = 2.0, power_loss_w = 18.0, supply_voltage_v = 230.0, supply_current_a = 0.13 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "estimated", supply_voltage_v = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1L CPU Unit datasheet P081 (model list, general specifications, dimensions): https://files.omron.eu/downloads/latest/datasheet/en/p081_cp-series_cp1l_cpu_unit_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1L-L10DR-D"
+type_number = "CP1L-L10DR-D"
+description = "Omron CP1L-L10DR-D CP1 CPU unit, 6 DI, 4 relay outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 66.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI6 RO4", max_ambient_c = 55.0, supply_voltage_v = 24.0, channel_current_a = 2.0, power_loss_w = 13.0, supply_current_a = 0.542 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1L CPU Unit datasheet P081 (model list, general specifications, dimensions): https://files.omron.eu/downloads/latest/datasheet/en/p081_cp-series_cp1l_cpu_unit_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1L-L10DT-A"
+type_number = "CP1L-L10DT-A"
+description = "Omron CP1L-L10DT-A CP1 CPU unit, 6 DI, 4 transistor outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 66.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI6 DQ4", max_ambient_c = 55.0, power_loss_w = 18.0, supply_voltage_v = 230.0, supply_current_a = 0.13 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", power_loss_w = "estimated", supply_voltage_v = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1L CPU Unit datasheet P081 (model list, general specifications, dimensions): https://files.omron.eu/downloads/latest/datasheet/en/p081_cp-series_cp1l_cpu_unit_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1L-L10DT-D"
+type_number = "CP1L-L10DT-D"
+description = "Omron CP1L-L10DT-D CP1 CPU unit, 6 DI, 4 transistor outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 66.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI6 DQ4", max_ambient_c = 55.0, supply_voltage_v = 24.0, power_loss_w = 13.0, supply_current_a = 0.542 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1L CPU Unit datasheet P081 (model list, general specifications, dimensions): https://files.omron.eu/downloads/latest/datasheet/en/p081_cp-series_cp1l_cpu_unit_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1L-L10DT1-D"
+type_number = "CP1L-L10DT1-D"
+description = "Omron CP1L-L10DT1-D CP1 CPU unit, 6 DI, 4 transistor outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 66.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI6 DQ4", max_ambient_c = 55.0, supply_voltage_v = 24.0, power_loss_w = 13.0, supply_current_a = 0.542 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1L CPU Unit datasheet P081 (model list, general specifications, dimensions): https://files.omron.eu/downloads/latest/datasheet/en/p081_cp-series_cp1l_cpu_unit_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1L-L14DR-A"
+type_number = "CP1L-L14DR-A"
+description = "Omron CP1L-L14DR-A CP1 CPU unit, 8 DI, 6 relay outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 86.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI8 RO6", max_ambient_c = 55.0, channel_current_a = 2.0, power_loss_w = 18.0, supply_voltage_v = 230.0, supply_current_a = 0.13 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "estimated", supply_voltage_v = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1L CPU Unit datasheet P081 (model list, general specifications, dimensions): https://files.omron.eu/downloads/latest/datasheet/en/p081_cp-series_cp1l_cpu_unit_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1L-L14DR-D"
+type_number = "CP1L-L14DR-D"
+description = "Omron CP1L-L14DR-D CP1 CPU unit, 8 DI, 6 relay outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 86.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI8 RO6", max_ambient_c = 55.0, supply_voltage_v = 24.0, channel_current_a = 2.0, power_loss_w = 13.0, supply_current_a = 0.542 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1L CPU Unit datasheet P081 (model list, general specifications, dimensions): https://files.omron.eu/downloads/latest/datasheet/en/p081_cp-series_cp1l_cpu_unit_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1L-L14DT-A"
+type_number = "CP1L-L14DT-A"
+description = "Omron CP1L-L14DT-A CP1 CPU unit, 8 DI, 6 transistor outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 86.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI8 DQ6", max_ambient_c = 55.0, power_loss_w = 18.0, supply_voltage_v = 230.0, supply_current_a = 0.13 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", power_loss_w = "estimated", supply_voltage_v = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1L CPU Unit datasheet P081 (model list, general specifications, dimensions): https://files.omron.eu/downloads/latest/datasheet/en/p081_cp-series_cp1l_cpu_unit_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1L-L14DT-D"
+type_number = "CP1L-L14DT-D"
+description = "Omron CP1L-L14DT-D CP1 CPU unit, 8 DI, 6 transistor outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 86.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI8 DQ6", max_ambient_c = 55.0, supply_voltage_v = 24.0, power_loss_w = 13.0, supply_current_a = 0.542 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1L CPU Unit datasheet P081 (model list, general specifications, dimensions): https://files.omron.eu/downloads/latest/datasheet/en/p081_cp-series_cp1l_cpu_unit_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1L-L14DT1-D"
+type_number = "CP1L-L14DT1-D"
+description = "Omron CP1L-L14DT1-D CP1 CPU unit, 8 DI, 6 transistor outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 86.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI8 DQ6", max_ambient_c = 55.0, supply_voltage_v = 24.0, power_loss_w = 13.0, supply_current_a = 0.542 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1L CPU Unit datasheet P081 (model list, general specifications, dimensions): https://files.omron.eu/downloads/latest/datasheet/en/p081_cp-series_cp1l_cpu_unit_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1L-L20DR-A"
+type_number = "CP1L-L20DR-A"
+description = "Omron CP1L-L20DR-A CP1 CPU unit, 12 DI, 8 relay outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 86.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI12 RO8", max_ambient_c = 55.0, channel_current_a = 2.0, power_loss_w = 18.0, supply_voltage_v = 230.0, supply_current_a = 0.13 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "estimated", supply_voltage_v = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1L CPU Unit datasheet P081 (model list, general specifications, dimensions): https://files.omron.eu/downloads/latest/datasheet/en/p081_cp-series_cp1l_cpu_unit_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1L-L20DR-D"
+type_number = "CP1L-L20DR-D"
+description = "Omron CP1L-L20DR-D CP1 CPU unit, 12 DI, 8 relay outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 86.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI12 RO8", max_ambient_c = 55.0, supply_voltage_v = 24.0, channel_current_a = 2.0, power_loss_w = 13.0, supply_current_a = 0.542 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1L CPU Unit datasheet P081 (model list, general specifications, dimensions): https://files.omron.eu/downloads/latest/datasheet/en/p081_cp-series_cp1l_cpu_unit_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1L-L20DT-A"
+type_number = "CP1L-L20DT-A"
+description = "Omron CP1L-L20DT-A CP1 CPU unit, 12 DI, 8 transistor outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 86.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI12 DQ8", max_ambient_c = 55.0, power_loss_w = 18.0, supply_voltage_v = 230.0, supply_current_a = 0.13 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", power_loss_w = "estimated", supply_voltage_v = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1L CPU Unit datasheet P081 (model list, general specifications, dimensions): https://files.omron.eu/downloads/latest/datasheet/en/p081_cp-series_cp1l_cpu_unit_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1L-L20DT-D"
+type_number = "CP1L-L20DT-D"
+description = "Omron CP1L-L20DT-D CP1 CPU unit, 12 DI, 8 transistor outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 86.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI12 DQ8", max_ambient_c = 55.0, supply_voltage_v = 24.0, power_loss_w = 13.0, supply_current_a = 0.542 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1L CPU Unit datasheet P081 (model list, general specifications, dimensions): https://files.omron.eu/downloads/latest/datasheet/en/p081_cp-series_cp1l_cpu_unit_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1L-L20DT1-D"
+type_number = "CP1L-L20DT1-D"
+description = "Omron CP1L-L20DT1-D CP1 CPU unit, 12 DI, 8 transistor outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 86.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI12 DQ8", max_ambient_c = 55.0, supply_voltage_v = 24.0, power_loss_w = 13.0, supply_current_a = 0.542 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1L CPU Unit datasheet P081 (model list, general specifications, dimensions): https://files.omron.eu/downloads/latest/datasheet/en/p081_cp-series_cp1l_cpu_unit_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1L-M30DR-A"
+type_number = "CP1L-M30DR-A"
+description = "Omron CP1L-M30DR-A CP1 CPU unit, 18 DI, 12 relay outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 130.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI18 RO12", max_ambient_c = 55.0, channel_current_a = 2.0, power_loss_w = 30.0, supply_voltage_v = 230.0, supply_current_a = 0.217 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "estimated", supply_voltage_v = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1L CPU Unit datasheet P081 (model list, general specifications, dimensions): https://files.omron.eu/downloads/latest/datasheet/en/p081_cp-series_cp1l_cpu_unit_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1L-M30DR-D"
+type_number = "CP1L-M30DR-D"
+description = "Omron CP1L-M30DR-D CP1 CPU unit, 18 DI, 12 relay outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 130.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI18 RO12", max_ambient_c = 55.0, supply_voltage_v = 24.0, channel_current_a = 2.0, power_loss_w = 20.0, supply_current_a = 0.833 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1L CPU Unit datasheet P081 (model list, general specifications, dimensions): https://files.omron.eu/downloads/latest/datasheet/en/p081_cp-series_cp1l_cpu_unit_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1L-M30DT-A"
+type_number = "CP1L-M30DT-A"
+description = "Omron CP1L-M30DT-A CP1 CPU unit, 18 DI, 12 transistor outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 130.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI18 DQ12", max_ambient_c = 55.0, power_loss_w = 30.0, supply_voltage_v = 230.0, supply_current_a = 0.217 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", power_loss_w = "estimated", supply_voltage_v = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1L CPU Unit datasheet P081 (model list, general specifications, dimensions): https://files.omron.eu/downloads/latest/datasheet/en/p081_cp-series_cp1l_cpu_unit_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1L-M30DT-D"
+type_number = "CP1L-M30DT-D"
+description = "Omron CP1L-M30DT-D CP1 CPU unit, 18 DI, 12 transistor outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 130.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI18 DQ12", max_ambient_c = 55.0, supply_voltage_v = 24.0, power_loss_w = 20.0, supply_current_a = 0.833 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1L CPU Unit datasheet P081 (model list, general specifications, dimensions): https://files.omron.eu/downloads/latest/datasheet/en/p081_cp-series_cp1l_cpu_unit_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1L-M30DT1-D"
+type_number = "CP1L-M30DT1-D"
+description = "Omron CP1L-M30DT1-D CP1 CPU unit, 18 DI, 12 transistor outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 130.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI18 DQ12", max_ambient_c = 55.0, supply_voltage_v = 24.0, power_loss_w = 20.0, supply_current_a = 0.833 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1L CPU Unit datasheet P081 (model list, general specifications, dimensions): https://files.omron.eu/downloads/latest/datasheet/en/p081_cp-series_cp1l_cpu_unit_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1L-M40DR-A"
+type_number = "CP1L-M40DR-A"
+description = "Omron CP1L-M40DR-A CP1 CPU unit, 24 DI, 16 relay outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 150.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI24 RO16", max_ambient_c = 55.0, channel_current_a = 2.0, power_loss_w = 30.0, supply_voltage_v = 230.0, supply_current_a = 0.217 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "estimated", supply_voltage_v = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1L CPU Unit datasheet P081 (model list, general specifications, dimensions): https://files.omron.eu/downloads/latest/datasheet/en/p081_cp-series_cp1l_cpu_unit_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1L-M40DR-D"
+type_number = "CP1L-M40DR-D"
+description = "Omron CP1L-M40DR-D CP1 CPU unit, 24 DI, 16 relay outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 150.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI24 RO16", max_ambient_c = 55.0, supply_voltage_v = 24.0, channel_current_a = 2.0, power_loss_w = 20.0, supply_current_a = 0.833 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1L CPU Unit datasheet P081 (model list, general specifications, dimensions): https://files.omron.eu/downloads/latest/datasheet/en/p081_cp-series_cp1l_cpu_unit_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1L-M40DT-A"
+type_number = "CP1L-M40DT-A"
+description = "Omron CP1L-M40DT-A CP1 CPU unit, 24 DI, 16 transistor outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 150.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI24 DQ16", max_ambient_c = 55.0, power_loss_w = 30.0, supply_voltage_v = 230.0, supply_current_a = 0.217 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", power_loss_w = "estimated", supply_voltage_v = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1L CPU Unit datasheet P081 (model list, general specifications, dimensions): https://files.omron.eu/downloads/latest/datasheet/en/p081_cp-series_cp1l_cpu_unit_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1L-M40DT-D"
+type_number = "CP1L-M40DT-D"
+description = "Omron CP1L-M40DT-D CP1 CPU unit, 24 DI, 16 transistor outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 150.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI24 DQ16", max_ambient_c = 55.0, supply_voltage_v = 24.0, power_loss_w = 20.0, supply_current_a = 0.833 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1L CPU Unit datasheet P081 (model list, general specifications, dimensions): https://files.omron.eu/downloads/latest/datasheet/en/p081_cp-series_cp1l_cpu_unit_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1L-M40DT1-D"
+type_number = "CP1L-M40DT1-D"
+description = "Omron CP1L-M40DT1-D CP1 CPU unit, 24 DI, 16 transistor outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 150.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI24 DQ16", max_ambient_c = 55.0, supply_voltage_v = 24.0, power_loss_w = 20.0, supply_current_a = 0.833 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1L CPU Unit datasheet P081 (model list, general specifications, dimensions): https://files.omron.eu/downloads/latest/datasheet/en/p081_cp-series_cp1l_cpu_unit_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1L-M60DR-A"
+type_number = "CP1L-M60DR-A"
+description = "Omron CP1L-M60DR-A CP1 CPU unit, 36 DI, 24 relay outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 195.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI36 RO24", max_ambient_c = 55.0, channel_current_a = 2.0, power_loss_w = 30.0, supply_voltage_v = 230.0, supply_current_a = 0.217 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "estimated", supply_voltage_v = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1L CPU Unit datasheet P081 (model list, general specifications, dimensions): https://files.omron.eu/downloads/latest/datasheet/en/p081_cp-series_cp1l_cpu_unit_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1L-M60DR-D"
+type_number = "CP1L-M60DR-D"
+description = "Omron CP1L-M60DR-D CP1 CPU unit, 36 DI, 24 relay outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 195.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI36 RO24", max_ambient_c = 55.0, supply_voltage_v = 24.0, channel_current_a = 2.0, power_loss_w = 20.0, supply_current_a = 0.833 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1L CPU Unit datasheet P081 (model list, general specifications, dimensions): https://files.omron.eu/downloads/latest/datasheet/en/p081_cp-series_cp1l_cpu_unit_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1L-M60DT-A"
+type_number = "CP1L-M60DT-A"
+description = "Omron CP1L-M60DT-A CP1 CPU unit, 36 DI, 24 transistor outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 195.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI36 DQ24", max_ambient_c = 55.0, power_loss_w = 30.0, supply_voltage_v = 230.0, supply_current_a = 0.217 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", power_loss_w = "estimated", supply_voltage_v = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1L CPU Unit datasheet P081 (model list, general specifications, dimensions): https://files.omron.eu/downloads/latest/datasheet/en/p081_cp-series_cp1l_cpu_unit_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1L-M60DT-D"
+type_number = "CP1L-M60DT-D"
+description = "Omron CP1L-M60DT-D CP1 CPU unit, 36 DI, 24 transistor outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 195.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI36 DQ24", max_ambient_c = 55.0, supply_voltage_v = 24.0, power_loss_w = 20.0, supply_current_a = 0.833 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1L CPU Unit datasheet P081 (model list, general specifications, dimensions): https://files.omron.eu/downloads/latest/datasheet/en/p081_cp-series_cp1l_cpu_unit_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1L-M60DT1-D"
+type_number = "CP1L-M60DT1-D"
+description = "Omron CP1L-M60DT1-D CP1 CPU unit, 36 DI, 24 transistor outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1", "cpu"]
+dimensions = { width_mm = 195.0, height_mm = 90.0, depth_mm = 85.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "omron-cp1", "plc.channels" = "DI36 DQ24", max_ambient_c = 55.0, supply_voltage_v = 24.0, power_loss_w = 20.0, supply_current_a = 0.833 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1L CPU Unit datasheet P081 (model list, general specifications, dimensions): https://files.omron.eu/downloads/latest/datasheet/en/p081_cp-series_cp1l_cpu_unit_datasheet_en.pdf Heat is estimated from the stated maximum power consumption (60 % of the VA figure for AC units) and the supply current from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1W-8ED"
+type_number = "CP1W-8ED"
+description = "Omron CP1W-8ED CP1W expansion unit, DI8"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1w", "di"]
+data = { plc_role = "di", plc_family = "omron-cp1", "plc.channels" = "DI8", backplane_current_a = 0.018, backplane_voltage_v = 5.0, max_ambient_c = 55.0, power_loss_w = 0.09 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", max_ambient_c = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061, page 11 (CP1W current consumption): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf and output specifications from the CP1L datasheet P081: https://files.omron.eu/downloads/latest/datasheet/en/p081_cp-series_cp1l_cpu_unit_datasheet_en.pdf Heat is estimated from the current consumption. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1W-8ER"
+type_number = "CP1W-8ER"
+description = "Omron CP1W-8ER CP1W expansion unit, RO8"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1w", "dq"]
+data = { plc_role = "dq", plc_family = "omron-cp1", "plc.channels" = "RO8", backplane_current_a = 0.026, backplane_voltage_v = 5.0, max_ambient_c = 55.0, supply_voltage_v = 24.0, supply_current_a = 0.044, channel_current_a = 2.0, group_current_a = 4.0, power_loss_w = 1.19 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061, page 11 (CP1W current consumption): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf and output specifications from the CP1L datasheet P081: https://files.omron.eu/downloads/latest/datasheet/en/p081_cp-series_cp1l_cpu_unit_datasheet_en.pdf Heat is estimated from the current consumption. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1W-8ET"
+type_number = "CP1W-8ET"
+description = "Omron CP1W-8ET CP1W expansion unit, DQ8"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1w", "dq"]
+data = { plc_role = "dq", plc_family = "omron-cp1", "plc.channels" = "DQ8", backplane_current_a = 0.075, backplane_voltage_v = 5.0, max_ambient_c = 55.0, channel_current_a = 0.3, group_current_a = 0.9, power_loss_w = 0.38 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061, page 11 (CP1W current consumption): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf and output specifications from the CP1L datasheet P081: https://files.omron.eu/downloads/latest/datasheet/en/p081_cp-series_cp1l_cpu_unit_datasheet_en.pdf Heat is estimated from the current consumption. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1W-16ET"
+type_number = "CP1W-16ET"
+description = "Omron CP1W-16ET CP1W expansion unit, DQ16"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1w", "dq"]
+data = { plc_role = "dq", plc_family = "omron-cp1", "plc.channels" = "DQ16", backplane_current_a = 0.076, backplane_voltage_v = 5.0, max_ambient_c = 55.0, channel_current_a = 0.3, group_current_a = 0.9, power_loss_w = 0.38 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061, page 11 (CP1W current consumption): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf and output specifications from the CP1L datasheet P081: https://files.omron.eu/downloads/latest/datasheet/en/p081_cp-series_cp1l_cpu_unit_datasheet_en.pdf Heat is estimated from the current consumption. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1W-32ET"
+type_number = "CP1W-32ET"
+description = "Omron CP1W-32ET CP1W expansion unit, DQ32"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1w", "dq"]
+data = { plc_role = "dq", plc_family = "omron-cp1", "plc.channels" = "DQ32", backplane_current_a = 0.113, backplane_voltage_v = 5.0, max_ambient_c = 55.0, channel_current_a = 0.3, group_current_a = 0.9, power_loss_w = 0.57 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061, page 11 (CP1W current consumption): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf and output specifications from the CP1L datasheet P081: https://files.omron.eu/downloads/latest/datasheet/en/p081_cp-series_cp1l_cpu_unit_datasheet_en.pdf Heat is estimated from the current consumption. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1W-8ET1"
+type_number = "CP1W-8ET1"
+description = "Omron CP1W-8ET1 CP1W expansion unit, DQ8"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1w", "dq"]
+data = { plc_role = "dq", plc_family = "omron-cp1", "plc.channels" = "DQ8", backplane_current_a = 0.075, backplane_voltage_v = 5.0, max_ambient_c = 55.0, channel_current_a = 0.3, group_current_a = 0.9, power_loss_w = 0.38 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061, page 11 (CP1W current consumption): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf and output specifications from the CP1L datasheet P081: https://files.omron.eu/downloads/latest/datasheet/en/p081_cp-series_cp1l_cpu_unit_datasheet_en.pdf Heat is estimated from the current consumption. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1W-16ET1"
+type_number = "CP1W-16ET1"
+description = "Omron CP1W-16ET1 CP1W expansion unit, DQ16"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1w", "dq"]
+data = { plc_role = "dq", plc_family = "omron-cp1", "plc.channels" = "DQ16", backplane_current_a = 0.076, backplane_voltage_v = 5.0, max_ambient_c = 55.0, channel_current_a = 0.3, group_current_a = 0.9, power_loss_w = 0.38 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061, page 11 (CP1W current consumption): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf and output specifications from the CP1L datasheet P081: https://files.omron.eu/downloads/latest/datasheet/en/p081_cp-series_cp1l_cpu_unit_datasheet_en.pdf Heat is estimated from the current consumption. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1W-32ET1"
+type_number = "CP1W-32ET1"
+description = "Omron CP1W-32ET1 CP1W expansion unit, DQ32"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1w", "dq"]
+data = { plc_role = "dq", plc_family = "omron-cp1", "plc.channels" = "DQ32", backplane_current_a = 0.113, backplane_voltage_v = 5.0, max_ambient_c = 55.0, channel_current_a = 0.3, group_current_a = 0.9, power_loss_w = 0.57 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061, page 11 (CP1W current consumption): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf and output specifications from the CP1L datasheet P081: https://files.omron.eu/downloads/latest/datasheet/en/p081_cp-series_cp1l_cpu_unit_datasheet_en.pdf Heat is estimated from the current consumption. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1W-16ER"
+type_number = "CP1W-16ER"
+description = "Omron CP1W-16ER CP1W expansion unit, RO16"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1w", "dq"]
+data = { plc_role = "dq", plc_family = "omron-cp1", "plc.channels" = "RO16", backplane_current_a = 0.042, backplane_voltage_v = 5.0, max_ambient_c = 55.0, supply_voltage_v = 24.0, supply_current_a = 0.09, channel_current_a = 2.0, group_current_a = 4.0, power_loss_w = 2.37 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061, page 11 (CP1W current consumption): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf and output specifications from the CP1L datasheet P081: https://files.omron.eu/downloads/latest/datasheet/en/p081_cp-series_cp1l_cpu_unit_datasheet_en.pdf Heat is estimated from the current consumption. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1W-32ER"
+type_number = "CP1W-32ER"
+description = "Omron CP1W-32ER CP1W expansion unit, RO32"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1w", "dq"]
+data = { plc_role = "dq", plc_family = "omron-cp1", "plc.channels" = "RO32", backplane_current_a = 0.049, backplane_voltage_v = 5.0, max_ambient_c = 55.0, supply_voltage_v = 24.0, supply_current_a = 0.131, channel_current_a = 2.0, group_current_a = 4.0, power_loss_w = 3.39 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061, page 11 (CP1W current consumption): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf and output specifications from the CP1L datasheet P081: https://files.omron.eu/downloads/latest/datasheet/en/p081_cp-series_cp1l_cpu_unit_datasheet_en.pdf Heat is estimated from the current consumption. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1W-20EDR1"
+type_number = "CP1W-20EDR1"
+description = "Omron CP1W-20EDR1 CP1W expansion unit, DI12 RO8"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1w", "mixed_io"]
+data = { plc_role = "mixed_io", plc_family = "omron-cp1", "plc.channels" = "DI12 RO8", backplane_current_a = 0.103, backplane_voltage_v = 5.0, max_ambient_c = 55.0, supply_voltage_v = 24.0, supply_current_a = 0.044, channel_current_a = 2.0, group_current_a = 4.0, power_loss_w = 1.57 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061, page 11 (CP1W current consumption): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf and output specifications from the CP1L datasheet P081: https://files.omron.eu/downloads/latest/datasheet/en/p081_cp-series_cp1l_cpu_unit_datasheet_en.pdf Heat is estimated from the current consumption. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1W-20EDT"
+type_number = "CP1W-20EDT"
+description = "Omron CP1W-20EDT CP1W expansion unit, DI12 DQ8"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1w", "mixed_io"]
+data = { plc_role = "mixed_io", plc_family = "omron-cp1", "plc.channels" = "DI12 DQ8", backplane_current_a = 0.13, backplane_voltage_v = 5.0, max_ambient_c = 55.0, channel_current_a = 0.3, group_current_a = 0.9, power_loss_w = 0.65 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061, page 11 (CP1W current consumption): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf and output specifications from the CP1L datasheet P081: https://files.omron.eu/downloads/latest/datasheet/en/p081_cp-series_cp1l_cpu_unit_datasheet_en.pdf Heat is estimated from the current consumption. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1W-20EDT1"
+type_number = "CP1W-20EDT1"
+description = "Omron CP1W-20EDT1 CP1W expansion unit, DI12 DQ8"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1w", "mixed_io"]
+data = { plc_role = "mixed_io", plc_family = "omron-cp1", "plc.channels" = "DI12 DQ8", backplane_current_a = 0.13, backplane_voltage_v = 5.0, max_ambient_c = 55.0, channel_current_a = 0.3, group_current_a = 0.9, power_loss_w = 0.65 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061, page 11 (CP1W current consumption): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf and output specifications from the CP1L datasheet P081: https://files.omron.eu/downloads/latest/datasheet/en/p081_cp-series_cp1l_cpu_unit_datasheet_en.pdf Heat is estimated from the current consumption. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1W-40EDR"
+type_number = "CP1W-40EDR"
+description = "Omron CP1W-40EDR CP1W expansion unit, DI24 RO16"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1w", "mixed_io"]
+data = { plc_role = "mixed_io", plc_family = "omron-cp1", "plc.channels" = "DI24 RO16", backplane_current_a = 0.08, backplane_voltage_v = 5.0, max_ambient_c = 55.0, supply_voltage_v = 24.0, supply_current_a = 0.09, channel_current_a = 2.0, group_current_a = 4.0, power_loss_w = 2.56 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061, page 11 (CP1W current consumption): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf and output specifications from the CP1L datasheet P081: https://files.omron.eu/downloads/latest/datasheet/en/p081_cp-series_cp1l_cpu_unit_datasheet_en.pdf Heat is estimated from the current consumption. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1W-40EDT"
+type_number = "CP1W-40EDT"
+description = "Omron CP1W-40EDT CP1W expansion unit, DI24 DQ16"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1w", "mixed_io"]
+data = { plc_role = "mixed_io", plc_family = "omron-cp1", "plc.channels" = "DI24 DQ16", backplane_current_a = 0.16, backplane_voltage_v = 5.0, max_ambient_c = 55.0, channel_current_a = 0.3, group_current_a = 0.9, power_loss_w = 0.8 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061, page 11 (CP1W current consumption): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf and output specifications from the CP1L datasheet P081: https://files.omron.eu/downloads/latest/datasheet/en/p081_cp-series_cp1l_cpu_unit_datasheet_en.pdf Heat is estimated from the current consumption. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1W-40EDT1"
+type_number = "CP1W-40EDT1"
+description = "Omron CP1W-40EDT1 CP1W expansion unit, DI24 DQ16"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1w", "mixed_io"]
+data = { plc_role = "mixed_io", plc_family = "omron-cp1", "plc.channels" = "DI24 DQ16", backplane_current_a = 0.16, backplane_voltage_v = 5.0, max_ambient_c = 55.0, channel_current_a = 0.3, group_current_a = 0.9, power_loss_w = 0.8 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061, page 11 (CP1W current consumption): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf and output specifications from the CP1L datasheet P081: https://files.omron.eu/downloads/latest/datasheet/en/p081_cp-series_cp1l_cpu_unit_datasheet_en.pdf Heat is estimated from the current consumption. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1W-AD041"
+type_number = "CP1W-AD041"
+description = "Omron CP1W-AD041 CP1W expansion unit, AI4"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1w", "ai"]
+data = { plc_role = "ai", plc_family = "omron-cp1", "plc.channels" = "AI4", backplane_current_a = 0.1, backplane_voltage_v = 5.0, max_ambient_c = 55.0, supply_voltage_v = 24.0, supply_current_a = 0.09, power_loss_w = 2.66 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061, page 11 (CP1W current consumption): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf and output specifications from the CP1L datasheet P081: https://files.omron.eu/downloads/latest/datasheet/en/p081_cp-series_cp1l_cpu_unit_datasheet_en.pdf Heat is estimated from the current consumption. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1W-AD042"
+type_number = "CP1W-AD042"
+description = "Omron CP1W-AD042 CP1W expansion unit, AI4"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1w", "ai"]
+data = { plc_role = "ai", plc_family = "omron-cp1", "plc.channels" = "AI4", backplane_current_a = 0.1, backplane_voltage_v = 5.0, max_ambient_c = 55.0, supply_voltage_v = 24.0, supply_current_a = 0.05, power_loss_w = 1.7 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061, page 11 (CP1W current consumption): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf and output specifications from the CP1L datasheet P081: https://files.omron.eu/downloads/latest/datasheet/en/p081_cp-series_cp1l_cpu_unit_datasheet_en.pdf Heat is estimated from the current consumption. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1W-DA021"
+type_number = "CP1W-DA021"
+description = "Omron CP1W-DA021 CP1W expansion unit, AQ2"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1w", "ao"]
+data = { plc_role = "ao", plc_family = "omron-cp1", "plc.channels" = "AQ2", backplane_current_a = 0.04, backplane_voltage_v = 5.0, max_ambient_c = 55.0, supply_voltage_v = 24.0, supply_current_a = 0.095, power_loss_w = 2.48 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061, page 11 (CP1W current consumption): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf and output specifications from the CP1L datasheet P081: https://files.omron.eu/downloads/latest/datasheet/en/p081_cp-series_cp1l_cpu_unit_datasheet_en.pdf Heat is estimated from the current consumption. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1W-DA041"
+type_number = "CP1W-DA041"
+description = "Omron CP1W-DA041 CP1W expansion unit, AQ4"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1w", "ao"]
+data = { plc_role = "ao", plc_family = "omron-cp1", "plc.channels" = "AQ4", backplane_current_a = 0.08, backplane_voltage_v = 5.0, max_ambient_c = 55.0, supply_voltage_v = 24.0, supply_current_a = 0.124, power_loss_w = 3.38 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061, page 11 (CP1W current consumption): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf and output specifications from the CP1L datasheet P081: https://files.omron.eu/downloads/latest/datasheet/en/p081_cp-series_cp1l_cpu_unit_datasheet_en.pdf Heat is estimated from the current consumption. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1W-DA042"
+type_number = "CP1W-DA042"
+description = "Omron CP1W-DA042 CP1W expansion unit, AQ4"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1w", "ao"]
+data = { plc_role = "ao", plc_family = "omron-cp1", "plc.channels" = "AQ4", backplane_current_a = 0.07, backplane_voltage_v = 5.0, max_ambient_c = 55.0, supply_voltage_v = 24.0, supply_current_a = 0.16, power_loss_w = 4.19 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061, page 11 (CP1W current consumption): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf and output specifications from the CP1L datasheet P081: https://files.omron.eu/downloads/latest/datasheet/en/p081_cp-series_cp1l_cpu_unit_datasheet_en.pdf Heat is estimated from the current consumption. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1W-MAD44"
+type_number = "CP1W-MAD44"
+description = "Omron CP1W-MAD44 CP1W expansion unit, AI4 AQ4"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1w", "mixed_io"]
+data = { plc_role = "mixed_io", plc_family = "omron-cp1", "plc.channels" = "AI4 AQ4", backplane_current_a = 0.12, backplane_voltage_v = 5.0, max_ambient_c = 55.0, supply_voltage_v = 24.0, supply_current_a = 0.17, power_loss_w = 4.68 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061, page 11 (CP1W current consumption): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf and output specifications from the CP1L datasheet P081: https://files.omron.eu/downloads/latest/datasheet/en/p081_cp-series_cp1l_cpu_unit_datasheet_en.pdf Heat is estimated from the current consumption. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1W-MAD42"
+type_number = "CP1W-MAD42"
+description = "Omron CP1W-MAD42 CP1W expansion unit, AI4 AQ2"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1w", "mixed_io"]
+data = { plc_role = "mixed_io", plc_family = "omron-cp1", "plc.channels" = "AI4 AQ2", backplane_current_a = 0.12, backplane_voltage_v = 5.0, max_ambient_c = 55.0, supply_voltage_v = 24.0, supply_current_a = 0.12, power_loss_w = 3.48 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061, page 11 (CP1W current consumption): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf and output specifications from the CP1L datasheet P081: https://files.omron.eu/downloads/latest/datasheet/en/p081_cp-series_cp1l_cpu_unit_datasheet_en.pdf Heat is estimated from the current consumption. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1W-MAD11"
+type_number = "CP1W-MAD11"
+description = "Omron CP1W-MAD11 CP1W expansion unit, AI2 AQ1"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1w", "mixed_io"]
+data = { plc_role = "mixed_io", plc_family = "omron-cp1", "plc.channels" = "AI2 AQ1", backplane_current_a = 0.083, backplane_voltage_v = 5.0, max_ambient_c = 55.0, supply_voltage_v = 24.0, supply_current_a = 0.11, power_loss_w = 3.06 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061, page 11 (CP1W current consumption): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf and output specifications from the CP1L datasheet P081: https://files.omron.eu/downloads/latest/datasheet/en/p081_cp-series_cp1l_cpu_unit_datasheet_en.pdf Heat is estimated from the current consumption. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1W-TS001"
+type_number = "CP1W-TS001"
+description = "Omron CP1W-TS001 CP1W expansion unit, AI2"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1w", "ai"]
+data = { plc_role = "ai", plc_family = "omron-cp1", "plc.channels" = "AI2", backplane_current_a = 0.04, backplane_voltage_v = 5.0, max_ambient_c = 55.0, supply_voltage_v = 24.0, supply_current_a = 0.059, power_loss_w = 1.62 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061, page 11 (CP1W current consumption): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf and output specifications from the CP1L datasheet P081: https://files.omron.eu/downloads/latest/datasheet/en/p081_cp-series_cp1l_cpu_unit_datasheet_en.pdf Heat is estimated from the current consumption. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1W-TS002"
+type_number = "CP1W-TS002"
+description = "Omron CP1W-TS002 CP1W expansion unit, AI4"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1w", "ai"]
+data = { plc_role = "ai", plc_family = "omron-cp1", "plc.channels" = "AI4", backplane_current_a = 0.04, backplane_voltage_v = 5.0, max_ambient_c = 55.0, supply_voltage_v = 24.0, supply_current_a = 0.059, power_loss_w = 1.62 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061, page 11 (CP1W current consumption): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf and output specifications from the CP1L datasheet P081: https://files.omron.eu/downloads/latest/datasheet/en/p081_cp-series_cp1l_cpu_unit_datasheet_en.pdf Heat is estimated from the current consumption. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1W-TS101"
+type_number = "CP1W-TS101"
+description = "Omron CP1W-TS101 CP1W expansion unit, AI2"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1w", "ai"]
+data = { plc_role = "ai", plc_family = "omron-cp1", "plc.channels" = "AI2", backplane_current_a = 0.054, backplane_voltage_v = 5.0, max_ambient_c = 55.0, supply_voltage_v = 24.0, supply_current_a = 0.073, power_loss_w = 2.02 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061, page 11 (CP1W current consumption): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf and output specifications from the CP1L datasheet P081: https://files.omron.eu/downloads/latest/datasheet/en/p081_cp-series_cp1l_cpu_unit_datasheet_en.pdf Heat is estimated from the current consumption. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1W-TS102"
+type_number = "CP1W-TS102"
+description = "Omron CP1W-TS102 CP1W expansion unit, AI4"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1w", "ai"]
+data = { plc_role = "ai", plc_family = "omron-cp1", "plc.channels" = "AI4", backplane_current_a = 0.054, backplane_voltage_v = 5.0, max_ambient_c = 55.0, supply_voltage_v = 24.0, supply_current_a = 0.073, power_loss_w = 2.02 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061, page 11 (CP1W current consumption): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf and output specifications from the CP1L datasheet P081: https://files.omron.eu/downloads/latest/datasheet/en/p081_cp-series_cp1l_cpu_unit_datasheet_en.pdf Heat is estimated from the current consumption. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1W-TS003"
+type_number = "CP1W-TS003"
+description = "Omron CP1W-TS003 CP1W expansion unit, AI4"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1w", "ai"]
+data = { plc_role = "ai", plc_family = "omron-cp1", "plc.channels" = "AI4", backplane_current_a = 0.07, backplane_voltage_v = 5.0, max_ambient_c = 55.0, supply_voltage_v = 24.0, supply_current_a = 0.03, power_loss_w = 1.07 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061, page 11 (CP1W current consumption): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf and output specifications from the CP1L datasheet P081: https://files.omron.eu/downloads/latest/datasheet/en/p081_cp-series_cp1l_cpu_unit_datasheet_en.pdf Heat is estimated from the current consumption. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Omron"
+order_number = "CP1W-TS004"
+type_number = "CP1W-TS004"
+description = "Omron CP1W-TS004 CP1W expansion unit, AI12"
+letter_codes = ["A"]
+keywords = ["plc", "omron", "cp1w", "ai"]
+data = { plc_role = "ai", plc_family = "omron-cp1", "plc.channels" = "AI12", backplane_current_a = 0.08, backplane_voltage_v = 5.0, max_ambient_c = 55.0, supply_voltage_v = 24.0, supply_current_a = 0.05, power_loss_w = 1.6 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Omron CP1E CPU Units datasheet P061, page 11 (CP1W current consumption): https://files.omron.eu/downloads/latest/datasheet/en/p061_cp-series_cp1e_cpu_units_datasheet_en.pdf and output specifications from the CP1L datasheet P081: https://files.omron.eu/downloads/latest/datasheet/en/p081_cp-series_cp1l_cpu_unit_datasheet_en.pdf Heat is estimated from the current consumption. No second reader has checked these values: not confirmed." }

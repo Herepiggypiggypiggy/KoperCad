@@ -1,0 +1,58 @@
+# Beckhoff bus couplers, read from the Beckhoff documentation pages (schema: docs/parts/plc-modules.md).
+format = 1
+
+[[part]]
+manufacturer = "Beckhoff"
+order_number = "EK1300"
+type_number = "EK1300"
+description = "Beckhoff EK1300, EtherCAT P coupler"
+letter_codes = ["A"]
+keywords = ["plc", "beckhoff", "ethercat", "coupler"]
+dimensions = { width_mm = 44.0, height_mm = 100.0, depth_mm = 68.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "coupler", plc_family = "beckhoff-ethercat", max_ambient_c = 55.0, supply_voltage_v = 24.0, supply_current_a = 0.04, backplane_output_current_a = 2.0, power_loss_w = 2.0, bus_protocol = "ethercat" }
+sources = { plc_role = "typed", plc_family = "typed", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", power_loss_w = "estimated", bus_protocol = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Beckhoff documentation page \"Technical data\" for EK1300: https://infosys.beckhoff.com/content/1033/ek1300/4937859083.html Supply current is 40 mA plus a quarter of the E-bus current drawn. Estimated, not stated there: heat (40 mA at 24 V plus about 10 % of the 10 W E-bus output). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Beckhoff"
+order_number = "EK9000"
+type_number = "EK9000"
+description = "Beckhoff EK9000, Modbus TCP/UDP bus coupler for EtherCAT Terminals"
+letter_codes = ["A"]
+keywords = ["plc", "beckhoff", "ethercat", "coupler"]
+dimensions = { width_mm = 64.0, height_mm = 100.0, depth_mm = 73.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "coupler", plc_family = "beckhoff-ethercat", max_ambient_c = 60.0, supply_voltage_v = 24.0, supply_current_a = 0.125, backplane_output_current_a = 2.0, power_loss_w = 3.0, max_modules = 255, bus_protocol = "modbus-tcp" }
+sources = { plc_role = "typed", plc_family = "typed", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "estimated", backplane_output_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_modules = "maker_datasheet", bus_protocol = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Beckhoff documentation page \"Technical data\" for EK9000: https://infosys.beckhoff.com/content/1033/ek9000/2743127819.html Heat is the stated maximum power loss. 60 C applies to horizontal mounting with at most 1 A E-bus current; 2 A up to 55 C. Estimated, not stated there: supply current, from 3 W at 24 V. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Beckhoff"
+order_number = "EK9300"
+type_number = "EK9300"
+description = "Beckhoff EK9300, PROFINET bus coupler for EtherCAT Terminals"
+letter_codes = ["A"]
+keywords = ["plc", "beckhoff", "ethercat", "coupler"]
+dimensions = { width_mm = 64.0, height_mm = 100.0, depth_mm = 73.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "coupler", plc_family = "beckhoff-ethercat", max_ambient_c = 60.0, supply_voltage_v = 24.0, supply_current_a = 0.12, backplane_output_current_a = 2.0, power_loss_w = 3.0, bus_protocol = "profinet" }
+sources = { plc_role = "typed", plc_family = "typed", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", bus_protocol = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Beckhoff documentation page \"Technical data\" for EK9300: https://infosys.beckhoff.com/content/1033/ek9300/2608974731.html Supply current is 120 mA typical plus a quarter of the E-bus current; heat is the stated maximum power loss. 60 C applies to horizontal mounting with at most 1 A E-bus current; 2 A up to 55 C. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Beckhoff"
+order_number = "EK9500"
+type_number = "EK9500"
+description = "Beckhoff EK9500, EtherNet/IP bus coupler for EtherCAT Terminals"
+letter_codes = ["A"]
+keywords = ["plc", "beckhoff", "ethercat", "coupler"]
+dimensions = { width_mm = 64.0, height_mm = 100.0, depth_mm = 80.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "coupler", plc_family = "beckhoff-ethercat", max_ambient_c = 60.0, supply_voltage_v = 24.0, supply_current_a = 0.125, backplane_output_current_a = 2.0, power_loss_w = 3.0, max_modules = 255, bus_protocol = "ethernet-ip" }
+sources = { plc_role = "typed", plc_family = "typed", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "estimated", backplane_output_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_modules = "maker_datasheet", bus_protocol = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Beckhoff documentation page \"Technical data\" for EK9500: https://infosys.beckhoff.com/content/1033/ek9500/7165145867.html Heat is the stated maximum power loss. 60 C applies to horizontal mounting with at most 1 A E-bus current; 2 A up to 55 C. Estimated, not stated there: supply current, from 3 W at 24 V. No second reader has checked these values: not confirmed." }

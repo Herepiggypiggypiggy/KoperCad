@@ -1,0 +1,182 @@
+# PLC module rows, Schneider Modicon M580, read from Schneider product data sheets (schema: docs/parts/plc-modules.md).
+format = 1
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "BMEP581020"
+type_number = "BMEP581020"
+description = "Schneider BMEP581020, standalone processor, Modicon M580, 4MB, 61 Ethernet devices, 4 local IO racks of 1024 digital, 256 analog"
+letter_codes = ["A"]
+keywords = ["plc", "schneider", "m580", "cpu"]
+data = { plc_role = "cpu", plc_family = "schneider-m580", supply_current_a = 0.27, supply_voltage_v = 24.0, max_ambient_c = 60.0, power_loss_w = 6.48 }
+sources = { plc_role = "typed", plc_family = "typed", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", max_ambient_c = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet BMEP581020: https://download.schneider-electric.com/files?p_Doc_Ref=BMEP581020_DATASHEET&p_File_Name=BMEP581020_DATASHEET_VN_en-GB.pdf&p_enDocType=Product+Data+Sheet Figures marked estimated are derived from the data sheet's power figure or are planning assumptions. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "BMEP582020"
+type_number = "BMEP582020"
+description = "Schneider BMEP582020, standalone processor, Modicon M580, 8MB, 125 Ethernet devices, 4 local IO racks of 2045 digital, 512 analog"
+letter_codes = ["A"]
+keywords = ["plc", "schneider", "m580", "cpu"]
+data = { plc_role = "cpu", plc_family = "schneider-m580", supply_current_a = 0.27, supply_voltage_v = 24.0, max_ambient_c = 60.0, power_loss_w = 6.48 }
+sources = { plc_role = "typed", plc_family = "typed", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", max_ambient_c = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet BMEP582020: https://download.schneider-electric.com/files?p_Doc_Ref=BMEP582020_DATASHEET&p_File_Name=BMEP582020_DATASHEET_VN_en-GB.pdf&p_enDocType=Product+Data+Sheet Figures marked estimated are derived from the data sheet's power figure or are planning assumptions. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "BMEP582040"
+type_number = "BMEP582040"
+description = "Schneider BMEP582040, standalone processor, Modicon M580, 8MB, 61 Ethernet devices, 8 remote IO racks of X80"
+letter_codes = ["A"]
+keywords = ["plc", "schneider", "m580", "cpu"]
+data = { plc_role = "cpu", plc_family = "schneider-m580", supply_current_a = 0.27, supply_voltage_v = 24.0, max_ambient_c = 60.0, power_loss_w = 6.48 }
+sources = { plc_role = "typed", plc_family = "typed", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", max_ambient_c = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet BMEP582040: https://download.schneider-electric.com/files?p_Doc_Ref=BMEP582040_DATASHEET&p_File_Name=BMEP582040_DATASHEET_VN_en-GB.pdf&p_enDocType=Product+Data+Sheet Figures marked estimated are derived from the data sheet's power figure or are planning assumptions. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "BMEP582040S"
+type_number = "BMEP582040S"
+description = "Schneider BMEP582040S, standalone safety processor, Modicon M580, 8MB, 61 Ethernet devices, 8 remote IO racks, 16 CIP safety devices"
+letter_codes = ["A"]
+keywords = ["plc", "schneider", "m580", "cpu"]
+data = { plc_role = "cpu", plc_family = "schneider-m580", supply_current_a = 0.295, supply_voltage_v = 24.0, max_ambient_c = 60.0, power_loss_w = 7.08 }
+sources = { plc_role = "typed", plc_family = "typed", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", max_ambient_c = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet BMEP582040S: https://download.schneider-electric.com/files?p_Doc_Ref=BMEP582040S_DATASHEET&p_File_Name=BMEP582040S_DATASHEET_VN_en-GB.pdf&p_enDocType=Product+Data+Sheet Figures marked estimated are derived from the data sheet's power figure or are planning assumptions. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "BMEP583020"
+type_number = "BMEP583020"
+description = "Schneider BMEP583020, standalone processor, Modicon M580, 12MB, 125 Ethernet devices, 8 local IO racks of 3072 digital, 768 analog"
+letter_codes = ["A"]
+keywords = ["plc", "schneider", "m580", "cpu"]
+data = { plc_role = "cpu", plc_family = "schneider-m580", supply_current_a = 0.295, supply_voltage_v = 24.0, max_ambient_c = 60.0, power_loss_w = 7.08 }
+sources = { plc_role = "typed", plc_family = "typed", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", max_ambient_c = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet BMEP583020: https://download.schneider-electric.com/files?p_Doc_Ref=BMEP583020_DATASHEET&p_File_Name=BMEP583020_DATASHEET_VN_en-GB.pdf&p_enDocType=Product+Data+Sheet Figures marked estimated are derived from the data sheet's power figure or are planning assumptions. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "BMEP583040"
+type_number = "BMEP583040"
+description = "Schneider BMEP583040, standalone processor, Modicon M580, 12MB, 61 Ethernet devices, 16 remote IO racks"
+letter_codes = ["A"]
+keywords = ["plc", "schneider", "m580", "cpu"]
+data = { plc_role = "cpu", plc_family = "schneider-m580", supply_current_a = 0.295, supply_voltage_v = 24.0, max_ambient_c = 60.0, power_loss_w = 7.08 }
+sources = { plc_role = "typed", plc_family = "typed", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", max_ambient_c = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet BMEP583040: https://download.schneider-electric.com/files?p_Doc_Ref=BMEP583040_DATASHEET&p_File_Name=BMEP583040_DATASHEET_VN_en-GB.pdf&p_enDocType=Product+Data+Sheet Figures marked estimated are derived from the data sheet's power figure or are planning assumptions. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "BMEP584020"
+type_number = "BMEP584020"
+description = "Schneider BMEP584020, standalone processor, Modicon M580, 16MB, 125 Ethernet devices, 8 local IO racks of 4096 digital, 1024 analog"
+letter_codes = ["A"]
+keywords = ["plc", "schneider", "m580", "cpu"]
+data = { plc_role = "cpu", plc_family = "schneider-m580", supply_current_a = 0.295, supply_voltage_v = 24.0, max_ambient_c = 60.0, power_loss_w = 7.08 }
+sources = { plc_role = "typed", plc_family = "typed", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", max_ambient_c = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet BMEP584020: https://download.schneider-electric.com/files?p_Doc_Ref=BMEP584020_DATASHEET&p_File_Name=BMEP584020_DATASHEET_VN_en-GB.pdf&p_enDocType=Product+Data+Sheet Figures marked estimated are derived from the data sheet's power figure or are planning assumptions. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "BMEP584040"
+type_number = "BMEP584040"
+description = "Schneider BMEP584040, standalone processor, Modicon M580, 16MB, 61 Ethernet devices, 16 remote IO racks of X80 and Quantum"
+letter_codes = ["A"]
+keywords = ["plc", "schneider", "m580", "cpu"]
+data = { plc_role = "cpu", plc_family = "schneider-m580", supply_current_a = 0.295, supply_voltage_v = 24.0, max_ambient_c = 60.0, power_loss_w = 7.08 }
+sources = { plc_role = "typed", plc_family = "typed", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", max_ambient_c = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet BMEP584040: https://download.schneider-electric.com/files?p_Doc_Ref=BMEP584040_DATASHEET&p_File_Name=BMEP584040_DATASHEET_VN_en-GB.pdf&p_enDocType=Product+Data+Sheet Figures marked estimated are derived from the data sheet's power figure or are planning assumptions. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "BMEP584040S"
+type_number = "BMEP584040S"
+description = "Schneider BMEP584040S, standalone safety processor, Modicon M580, 16MB, 61 Ethernet devices, 16 remote IO racks of X80 and Quantum, 64 CIP safety devices"
+letter_codes = ["A"]
+keywords = ["plc", "schneider", "m580", "cpu"]
+data = { plc_role = "cpu", plc_family = "schneider-m580", supply_current_a = 0.295, supply_voltage_v = 24.0, max_ambient_c = 60.0, power_loss_w = 7.08 }
+sources = { plc_role = "typed", plc_family = "typed", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", max_ambient_c = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet BMEP584040S: https://download.schneider-electric.com/files?p_Doc_Ref=BMEP584040S_DATASHEET&p_File_Name=BMEP584040S_DATASHEET_VN_en-GB.pdf&p_enDocType=Product+Data+Sheet Figures marked estimated are derived from the data sheet's power figure or are planning assumptions. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "BMEP585040"
+type_number = "BMEP585040"
+description = "Schneider BMEP585040, standalone processor, Modicon M580, 24MB, 61 Ethernet devices, 31 remote IO racks of X80 and Quantum"
+letter_codes = ["A"]
+keywords = ["plc", "schneider", "m580", "cpu"]
+data = { plc_role = "cpu", plc_family = "schneider-m580", supply_current_a = 0.3, supply_voltage_v = 24.0, max_ambient_c = 60.0, power_loss_w = 7.2 }
+sources = { plc_role = "typed", plc_family = "typed", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", max_ambient_c = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet BMEP585040: https://download.schneider-electric.com/files?p_Doc_Ref=BMEP585040_DATASHEET&p_File_Name=BMEP585040_DATASHEET_VN_en-GB.pdf&p_enDocType=Product+Data+Sheet Figures marked estimated are derived from the data sheet's power figure or are planning assumptions. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "BMEP586040"
+type_number = "BMEP586040"
+description = "Schneider BMEP586040, standalone processor, Modicon M580, 64MB, 61 Ethernet devices, 31 remote IO racks of X80 and Quantum"
+letter_codes = ["A"]
+keywords = ["plc", "schneider", "m580", "cpu"]
+data = { plc_role = "cpu", plc_family = "schneider-m580", supply_current_a = 0.3, supply_voltage_v = 24.0, max_ambient_c = 60.0, power_loss_w = 7.2 }
+sources = { plc_role = "typed", plc_family = "typed", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", max_ambient_c = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet BMEP586040: https://download.schneider-electric.com/files?p_Doc_Ref=BMEP586040_DATASHEET&p_File_Name=BMEP586040_DATASHEET_VN_en-GB.pdf&p_enDocType=Product+Data+Sheet Figures marked estimated are derived from the data sheet's power figure or are planning assumptions. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "BMEP586040S"
+type_number = "BMEP586040S"
+description = "Schneider BMEP586040S, Standalone Safety processor, Modicon M580, 64MB, 61 Ethernet devices, 31 Remote I/ O racks (X80 & Quantum), 128 CIP Safety devices"
+letter_codes = ["A"]
+keywords = ["plc", "schneider", "m580", "cpu"]
+data = { plc_role = "cpu", plc_family = "schneider-m580", supply_current_a = 0.3, supply_voltage_v = 24.0, max_ambient_c = 60.0, power_loss_w = 7.2 }
+sources = { plc_role = "typed", plc_family = "typed", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", max_ambient_c = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet BMEP586040S: https://download.schneider-electric.com/files?p_Doc_Ref=BMEP586040S_DATASHEET&p_File_Name=BMEP586040S_DATASHEET_VN_en-GB.pdf&p_enDocType=Product+Data+Sheet Figures marked estimated are derived from the data sheet's power figure or are planning assumptions. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "BMEH582040"
+type_number = "BMEH582040"
+description = "Schneider BMEH582040, redundant processor, Modicon M580, 8MB, 61 Ethernet devices, 8 local racks, 8 remote IO racks"
+letter_codes = ["A"]
+keywords = ["plc", "schneider", "m580", "cpu"]
+data = { plc_role = "cpu", plc_family = "schneider-m580", supply_current_a = 0.27, supply_voltage_v = 24.0, max_ambient_c = 60.0, power_loss_w = 6.48 }
+sources = { plc_role = "typed", plc_family = "typed", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", max_ambient_c = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet BMEH582040: https://download.schneider-electric.com/files?p_Doc_Ref=BMEH582040_DATASHEET&p_File_Name=BMEH582040_DATASHEET_VN_en-GB.pdf&p_enDocType=Product+Data+Sheet Figures marked estimated are derived from the data sheet's power figure or are planning assumptions. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "BMEH584040"
+type_number = "BMEH584040"
+description = "Schneider BMEH584040, redundant processor, Modicon M580, 16MB, 61 Ethernet devices, 16 remote IO racks of X80 and Quantum IO"
+letter_codes = ["A"]
+keywords = ["plc", "schneider", "m580", "cpu"]
+data = { plc_role = "cpu", plc_family = "schneider-m580", supply_current_a = 0.36, supply_voltage_v = 24.0, max_ambient_c = 60.0, power_loss_w = 8.64 }
+sources = { plc_role = "typed", plc_family = "typed", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", max_ambient_c = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet BMEH584040: https://download.schneider-electric.com/files?p_Doc_Ref=BMEH584040_DATASHEET&p_File_Name=BMEH584040_DATASHEET_VN_en-GB.pdf&p_enDocType=Product+Data+Sheet Figures marked estimated are derived from the data sheet's power figure or are planning assumptions. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "BMEH586040"
+type_number = "BMEH586040"
+description = "Schneider BMEH586040, redundant processor, Modicon M580, 64MB, 61 Ethernet devices, 31 remote IO racks of X80 and Quantum IO"
+letter_codes = ["A"]
+keywords = ["plc", "schneider", "m580", "cpu"]
+data = { plc_role = "cpu", plc_family = "schneider-m580", supply_current_a = 0.365, supply_voltage_v = 24.0, max_ambient_c = 60.0, power_loss_w = 8.76 }
+sources = { plc_role = "typed", plc_family = "typed", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", max_ambient_c = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product data sheet BMEH586040: https://download.schneider-electric.com/files?p_Doc_Ref=BMEH586040_DATASHEET&p_File_Name=BMEH586040_DATASHEET_VN_en-GB.pdf&p_enDocType=Product+Data+Sheet Figures marked estimated are derived from the data sheet's power figure or are planning assumptions. No second reader has checked these values: not confirmed." }

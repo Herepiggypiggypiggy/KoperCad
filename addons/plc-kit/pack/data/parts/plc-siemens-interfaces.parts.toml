@@ -1,0 +1,58 @@
+# Siemens ET 200SP interface modules, read from the Siemens manuals (schema: docs/parts/plc-modules.md).
+format = 1
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7155-6AU00-0DN0"
+type_number = "IM 155-6 PN HS"
+description = "SIMATIC ET 200SP, PROFINET interface module IM 155-6 PN High Speed with server module"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "interface module or coupler"]
+dimensions = { width_mm = 50.0, height_mm = 117.0, depth_mm = 74.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "coupler", plc_family = "siemens-s7-1500", supply_current_a = 0.7, supply_voltage_v = 24.0, supply_current_max_a = 0.7, power_loss_w = 2.4, max_ambient_c = 60.0, max_modules = 30, bus_protocol = "profinet" }
+sources = { plc_role = "typed", plc_family = "typed", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", max_modules = "maker_datasheet", bus_protocol = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens manual A5E34928647-AA (09/2016), technical specifications: https://cache.industry.siemens.com/dl/files/686/109741686/att_895973/v1/et200sp_im_155_6_pn_hs_manual_en-US_en-US.pdf The manual states only a maximum supply current; it is used as the supply current. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7155-6MU00-0CN0"
+type_number = "IM 155-6 MF HF"
+description = "SIMATIC ET 200SP, MultiFieldbus interface module IM 155-6 MF High Feature"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "interface module or coupler"]
+dimensions = { width_mm = 50.0, height_mm = 117.0, depth_mm = 74.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "coupler", plc_family = "siemens-s7-1500", supply_current_a = 0.7, supply_voltage_v = 24.0, supply_current_max_a = 0.7, power_loss_w = 2.4, max_ambient_c = 60.0, max_modules = 64, bus_protocol = "profinet" }
+sources = { plc_role = "typed", plc_family = "typed", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", max_modules = "maker_datasheet", bus_protocol = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens equipment manual A5E48752830-AD (01/2022), technical specifications: https://cache.industry.siemens.com/dl/files/210/109773210/att_1007820/v1/et200sp_im_155_6_mf_hf_manual_en_US_en-US.pdf The manual states only a maximum supply current; it is used as the supply current. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6DL1155-6AU00-0PM0"
+type_number = "IM 155-6 PN HA"
+description = "SIMATIC ET 200SP HA, PROFINET interface module IM 155-6 PN HA (0PM0)"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "interface module or coupler"]
+dimensions = { width_mm = 50.0, height_mm = 138.0, depth_mm = 89.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "coupler", plc_family = "siemens-s7-1500", supply_current_a = 0.7, supply_voltage_v = 24.0, supply_current_max_a = 0.7, power_loss_w = 2.4, max_ambient_c = 70.0, max_modules = 56, bus_protocol = "profinet" }
+sources = { plc_role = "typed", plc_family = "typed", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", max_modules = "maker_datasheet", bus_protocol = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens equipment manual A5E39262148-AF (03/2025), technical specifications: https://cache.industry.siemens.com/dl/files/494/109987494/att_1324024/v3/et200sp_ha_im_155_6_pn_en-US_en-US.pdf The manual states only a maximum supply current; it is used as the supply current. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6DL1155-6AU00-0EM0"
+type_number = "IM 155-6 PN HA"
+description = "SIMATIC ET 200SP HA, PROFINET interface module IM 155-6 PN HA (0EM0)"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "interface module or coupler"]
+dimensions = { width_mm = 50.0, height_mm = 138.0, depth_mm = 89.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "coupler", plc_family = "siemens-s7-1500", supply_current_a = 0.7, supply_voltage_v = 24.0, supply_current_max_a = 0.7, power_loss_w = 2.4, max_ambient_c = 70.0, max_modules = 56, bus_protocol = "profinet" }
+sources = { plc_role = "typed", plc_family = "typed", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_max_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet", max_modules = "maker_datasheet", bus_protocol = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens equipment manual A5E39262148-AF (03/2025), technical specifications: https://cache.industry.siemens.com/dl/files/494/109987494/att_1324024/v3/et200sp_ha_im_155_6_pn_en-US_en-US.pdf The manual states only a maximum supply current; it is used as the supply current. No second reader has checked these values: not confirmed." }

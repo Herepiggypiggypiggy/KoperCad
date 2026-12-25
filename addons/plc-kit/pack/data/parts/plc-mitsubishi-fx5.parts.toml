@@ -1,0 +1,1648 @@
+# PLC module rows, Mitsubishi MELSEC iQ-F (FX5S, FX5UJ, FX5U, FX5UC), read from the hardware manual (schema: docs/parts/plc-modules.md).
+format = 1
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5S-30MR/ES"
+type_number = "FX5S-30MR/ES"
+description = "Mitsubishi FX5S-30MR/ES iQ-F FX5S CPU, 16 DI, 14 relay outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "cpu"]
+dimensions = { width_mm = 100.0, height_mm = 90.0, depth_mm = 79.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI16 RO14", max_ambient_c = 55.0, channel_current_a = 2.0, group_current_a = 8.0, supply_voltage_v = 230.0, supply_current_a = 0.122, power_loss_w = 28.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", supply_voltage_v = "estimated", supply_current_a = "estimated", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 33 to 36 and 87 to 121: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated as the manual's maximum power consumption with the largest configuration (28 W); the supply current is estimated from that power at an estimated 230 V (rated 100 to 240 V AC). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5S-30MT/ES"
+type_number = "FX5S-30MT/ES"
+description = "Mitsubishi FX5S-30MT/ES iQ-F FX5S CPU, 16 DI, 14 transistor outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "cpu"]
+dimensions = { width_mm = 100.0, height_mm = 90.0, depth_mm = 79.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI16 DQ14", max_ambient_c = 55.0, channel_current_a = 0.5, group_current_a = 0.8, supply_voltage_v = 230.0, supply_current_a = 0.122, power_loss_w = 28.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", supply_voltage_v = "estimated", supply_current_a = "estimated", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 33 to 36 and 87 to 121: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated as the manual's maximum power consumption with the largest configuration (28 W); the supply current is estimated from that power at an estimated 230 V (rated 100 to 240 V AC). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5S-30MT/ESS"
+type_number = "FX5S-30MT/ESS"
+description = "Mitsubishi FX5S-30MT/ESS iQ-F FX5S CPU, 16 DI, 14 transistor outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "cpu"]
+dimensions = { width_mm = 100.0, height_mm = 90.0, depth_mm = 79.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI16 DQ14", max_ambient_c = 55.0, channel_current_a = 0.5, group_current_a = 0.8, supply_voltage_v = 230.0, supply_current_a = 0.122, power_loss_w = 28.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", supply_voltage_v = "estimated", supply_current_a = "estimated", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 33 to 36 and 87 to 121: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated as the manual's maximum power consumption with the largest configuration (28 W); the supply current is estimated from that power at an estimated 230 V (rated 100 to 240 V AC). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5S-30MR/DS"
+type_number = "FX5S-30MR/DS"
+description = "Mitsubishi FX5S-30MR/DS iQ-F FX5S CPU, 16 DI, 14 relay outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "cpu"]
+dimensions = { width_mm = 100.0, height_mm = 90.0, depth_mm = 79.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI16 RO14", max_ambient_c = 55.0, supply_voltage_v = 24.0, channel_current_a = 2.0, group_current_a = 8.0, supply_current_a = 0.625, power_loss_w = 15.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", supply_current_a = "estimated", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 33 to 36 and 87 to 121: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated as the manual's maximum power consumption with the largest configuration (15 W); the supply current is estimated from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5S-30MT/DS"
+type_number = "FX5S-30MT/DS"
+description = "Mitsubishi FX5S-30MT/DS iQ-F FX5S CPU, 16 DI, 14 transistor outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "cpu"]
+dimensions = { width_mm = 100.0, height_mm = 90.0, depth_mm = 79.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI16 DQ14", max_ambient_c = 55.0, supply_voltage_v = 24.0, channel_current_a = 0.5, group_current_a = 0.8, supply_current_a = 0.625, power_loss_w = 15.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", supply_current_a = "estimated", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 33 to 36 and 87 to 121: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated as the manual's maximum power consumption with the largest configuration (15 W); the supply current is estimated from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5S-30MT/DSS"
+type_number = "FX5S-30MT/DSS"
+description = "Mitsubishi FX5S-30MT/DSS iQ-F FX5S CPU, 16 DI, 14 transistor outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "cpu"]
+dimensions = { width_mm = 100.0, height_mm = 90.0, depth_mm = 79.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI16 DQ14", max_ambient_c = 55.0, supply_voltage_v = 24.0, channel_current_a = 0.5, group_current_a = 0.8, supply_current_a = 0.625, power_loss_w = 15.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", supply_current_a = "estimated", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 33 to 36 and 87 to 121: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated as the manual's maximum power consumption with the largest configuration (15 W); the supply current is estimated from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5S-40MR/ES"
+type_number = "FX5S-40MR/ES"
+description = "Mitsubishi FX5S-40MR/ES iQ-F FX5S CPU, 24 DI, 16 relay outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "cpu"]
+dimensions = { width_mm = 130.0, height_mm = 90.0, depth_mm = 79.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI24 RO16", max_ambient_c = 55.0, channel_current_a = 2.0, group_current_a = 8.0, supply_voltage_v = 230.0, supply_current_a = 0.13, power_loss_w = 30.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", supply_voltage_v = "estimated", supply_current_a = "estimated", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 33 to 36 and 87 to 121: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated as the manual's maximum power consumption with the largest configuration (30 W); the supply current is estimated from that power at an estimated 230 V (rated 100 to 240 V AC). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5S-40MT/ES"
+type_number = "FX5S-40MT/ES"
+description = "Mitsubishi FX5S-40MT/ES iQ-F FX5S CPU, 24 DI, 16 transistor outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "cpu"]
+dimensions = { width_mm = 130.0, height_mm = 90.0, depth_mm = 79.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI24 DQ16", max_ambient_c = 55.0, channel_current_a = 0.5, group_current_a = 0.8, supply_voltage_v = 230.0, supply_current_a = 0.13, power_loss_w = 30.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", supply_voltage_v = "estimated", supply_current_a = "estimated", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 33 to 36 and 87 to 121: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated as the manual's maximum power consumption with the largest configuration (30 W); the supply current is estimated from that power at an estimated 230 V (rated 100 to 240 V AC). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5S-40MT/ESS"
+type_number = "FX5S-40MT/ESS"
+description = "Mitsubishi FX5S-40MT/ESS iQ-F FX5S CPU, 24 DI, 16 transistor outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "cpu"]
+dimensions = { width_mm = 130.0, height_mm = 90.0, depth_mm = 79.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI24 DQ16", max_ambient_c = 55.0, channel_current_a = 0.5, group_current_a = 0.8, supply_voltage_v = 230.0, supply_current_a = 0.13, power_loss_w = 30.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", supply_voltage_v = "estimated", supply_current_a = "estimated", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 33 to 36 and 87 to 121: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated as the manual's maximum power consumption with the largest configuration (30 W); the supply current is estimated from that power at an estimated 230 V (rated 100 to 240 V AC). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5S-40MR/DS"
+type_number = "FX5S-40MR/DS"
+description = "Mitsubishi FX5S-40MR/DS iQ-F FX5S CPU, 24 DI, 16 relay outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "cpu"]
+dimensions = { width_mm = 130.0, height_mm = 90.0, depth_mm = 79.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI24 RO16", max_ambient_c = 55.0, supply_voltage_v = 24.0, channel_current_a = 2.0, group_current_a = 8.0, supply_current_a = 0.625, power_loss_w = 15.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", supply_current_a = "estimated", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 33 to 36 and 87 to 121: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated as the manual's maximum power consumption with the largest configuration (15 W); the supply current is estimated from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5S-40MT/DS"
+type_number = "FX5S-40MT/DS"
+description = "Mitsubishi FX5S-40MT/DS iQ-F FX5S CPU, 24 DI, 16 transistor outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "cpu"]
+dimensions = { width_mm = 130.0, height_mm = 90.0, depth_mm = 79.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI24 DQ16", max_ambient_c = 55.0, supply_voltage_v = 24.0, channel_current_a = 0.5, group_current_a = 0.8, supply_current_a = 0.625, power_loss_w = 15.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", supply_current_a = "estimated", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 33 to 36 and 87 to 121: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated as the manual's maximum power consumption with the largest configuration (15 W); the supply current is estimated from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5S-40MT/DSS"
+type_number = "FX5S-40MT/DSS"
+description = "Mitsubishi FX5S-40MT/DSS iQ-F FX5S CPU, 24 DI, 16 transistor outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "cpu"]
+dimensions = { width_mm = 130.0, height_mm = 90.0, depth_mm = 79.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI24 DQ16", max_ambient_c = 55.0, supply_voltage_v = 24.0, channel_current_a = 0.5, group_current_a = 0.8, supply_current_a = 0.625, power_loss_w = 15.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", supply_current_a = "estimated", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 33 to 36 and 87 to 121: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated as the manual's maximum power consumption with the largest configuration (15 W); the supply current is estimated from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5S-60MR/ES"
+type_number = "FX5S-60MR/ES"
+description = "Mitsubishi FX5S-60MR/ES iQ-F FX5S CPU, 36 DI, 24 relay outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "cpu"]
+dimensions = { width_mm = 175.0, height_mm = 90.0, depth_mm = 79.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI36 RO24", max_ambient_c = 55.0, channel_current_a = 2.0, group_current_a = 8.0, supply_voltage_v = 230.0, supply_current_a = 0.143, power_loss_w = 33.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", supply_voltage_v = "estimated", supply_current_a = "estimated", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 33 to 36 and 87 to 121: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated as the manual's maximum power consumption with the largest configuration (33 W); the supply current is estimated from that power at an estimated 230 V (rated 100 to 240 V AC). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5S-60MT/ES"
+type_number = "FX5S-60MT/ES"
+description = "Mitsubishi FX5S-60MT/ES iQ-F FX5S CPU, 36 DI, 24 transistor outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "cpu"]
+dimensions = { width_mm = 175.0, height_mm = 90.0, depth_mm = 79.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI36 DQ24", max_ambient_c = 55.0, channel_current_a = 0.5, group_current_a = 0.8, supply_voltage_v = 230.0, supply_current_a = 0.143, power_loss_w = 33.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", supply_voltage_v = "estimated", supply_current_a = "estimated", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 33 to 36 and 87 to 121: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated as the manual's maximum power consumption with the largest configuration (33 W); the supply current is estimated from that power at an estimated 230 V (rated 100 to 240 V AC). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5S-60MT/ESS"
+type_number = "FX5S-60MT/ESS"
+description = "Mitsubishi FX5S-60MT/ESS iQ-F FX5S CPU, 36 DI, 24 transistor outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "cpu"]
+dimensions = { width_mm = 175.0, height_mm = 90.0, depth_mm = 79.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI36 DQ24", max_ambient_c = 55.0, channel_current_a = 0.5, group_current_a = 0.8, supply_voltage_v = 230.0, supply_current_a = 0.143, power_loss_w = 33.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", supply_voltage_v = "estimated", supply_current_a = "estimated", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 33 to 36 and 87 to 121: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated as the manual's maximum power consumption with the largest configuration (33 W); the supply current is estimated from that power at an estimated 230 V (rated 100 to 240 V AC). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5S-60MR/DS"
+type_number = "FX5S-60MR/DS"
+description = "Mitsubishi FX5S-60MR/DS iQ-F FX5S CPU, 36 DI, 24 relay outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "cpu"]
+dimensions = { width_mm = 175.0, height_mm = 90.0, depth_mm = 79.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI36 RO24", max_ambient_c = 55.0, supply_voltage_v = 24.0, channel_current_a = 2.0, group_current_a = 8.0, supply_current_a = 0.667, power_loss_w = 16.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", supply_current_a = "estimated", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 33 to 36 and 87 to 121: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated as the manual's maximum power consumption with the largest configuration (16 W); the supply current is estimated from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5S-60MT/DS"
+type_number = "FX5S-60MT/DS"
+description = "Mitsubishi FX5S-60MT/DS iQ-F FX5S CPU, 36 DI, 24 transistor outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "cpu"]
+dimensions = { width_mm = 175.0, height_mm = 90.0, depth_mm = 79.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI36 DQ24", max_ambient_c = 55.0, supply_voltage_v = 24.0, channel_current_a = 0.5, group_current_a = 0.8, supply_current_a = 0.667, power_loss_w = 16.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", supply_current_a = "estimated", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 33 to 36 and 87 to 121: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated as the manual's maximum power consumption with the largest configuration (16 W); the supply current is estimated from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5S-60MT/DSS"
+type_number = "FX5S-60MT/DSS"
+description = "Mitsubishi FX5S-60MT/DSS iQ-F FX5S CPU, 36 DI, 24 transistor outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "cpu"]
+dimensions = { width_mm = 175.0, height_mm = 90.0, depth_mm = 79.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI36 DQ24", max_ambient_c = 55.0, supply_voltage_v = 24.0, channel_current_a = 0.5, group_current_a = 0.8, supply_current_a = 0.667, power_loss_w = 16.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", supply_current_a = "estimated", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 33 to 36 and 87 to 121: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated as the manual's maximum power consumption with the largest configuration (16 W); the supply current is estimated from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5S-80MR/ES"
+type_number = "FX5S-80MR/ES"
+description = "Mitsubishi FX5S-80MR/ES iQ-F FX5S CPU, 48 DI, 32 relay outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "cpu"]
+dimensions = { width_mm = 235.0, height_mm = 90.0, depth_mm = 79.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI48 RO32", max_ambient_c = 55.0, channel_current_a = 2.0, group_current_a = 8.0, supply_voltage_v = 230.0, supply_current_a = 0.157, power_loss_w = 36.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", supply_voltage_v = "estimated", supply_current_a = "estimated", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 33 to 36 and 87 to 121: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated as the manual's maximum power consumption with the largest configuration (36 W); the supply current is estimated from that power at an estimated 230 V (rated 100 to 240 V AC). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5S-80MT/ES"
+type_number = "FX5S-80MT/ES"
+description = "Mitsubishi FX5S-80MT/ES iQ-F FX5S CPU, 48 DI, 32 transistor outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "cpu"]
+dimensions = { width_mm = 235.0, height_mm = 90.0, depth_mm = 79.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI48 DQ32", max_ambient_c = 55.0, channel_current_a = 0.5, group_current_a = 0.8, supply_voltage_v = 230.0, supply_current_a = 0.157, power_loss_w = 36.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", supply_voltage_v = "estimated", supply_current_a = "estimated", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 33 to 36 and 87 to 121: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated as the manual's maximum power consumption with the largest configuration (36 W); the supply current is estimated from that power at an estimated 230 V (rated 100 to 240 V AC). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5S-80MT/ESS"
+type_number = "FX5S-80MT/ESS"
+description = "Mitsubishi FX5S-80MT/ESS iQ-F FX5S CPU, 48 DI, 32 transistor outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "cpu"]
+dimensions = { width_mm = 235.0, height_mm = 90.0, depth_mm = 79.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI48 DQ32", max_ambient_c = 55.0, channel_current_a = 0.5, group_current_a = 0.8, supply_voltage_v = 230.0, supply_current_a = 0.157, power_loss_w = 36.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", supply_voltage_v = "estimated", supply_current_a = "estimated", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 33 to 36 and 87 to 121: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated as the manual's maximum power consumption with the largest configuration (36 W); the supply current is estimated from that power at an estimated 230 V (rated 100 to 240 V AC). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5S-80MR/DS"
+type_number = "FX5S-80MR/DS"
+description = "Mitsubishi FX5S-80MR/DS iQ-F FX5S CPU, 48 DI, 32 relay outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "cpu"]
+dimensions = { width_mm = 235.0, height_mm = 90.0, depth_mm = 79.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI48 RO32", max_ambient_c = 55.0, supply_voltage_v = 24.0, channel_current_a = 2.0, group_current_a = 8.0, supply_current_a = 0.708, power_loss_w = 17.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", supply_current_a = "estimated", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 33 to 36 and 87 to 121: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated as the manual's maximum power consumption with the largest configuration (17 W); the supply current is estimated from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5S-80MT/DS"
+type_number = "FX5S-80MT/DS"
+description = "Mitsubishi FX5S-80MT/DS iQ-F FX5S CPU, 48 DI, 32 transistor outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "cpu"]
+dimensions = { width_mm = 235.0, height_mm = 90.0, depth_mm = 79.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI48 DQ32", max_ambient_c = 55.0, supply_voltage_v = 24.0, channel_current_a = 0.5, group_current_a = 0.8, supply_current_a = 0.708, power_loss_w = 17.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", supply_current_a = "estimated", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 33 to 36 and 87 to 121: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated as the manual's maximum power consumption with the largest configuration (17 W); the supply current is estimated from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5S-80MT/DSS"
+type_number = "FX5S-80MT/DSS"
+description = "Mitsubishi FX5S-80MT/DSS iQ-F FX5S CPU, 48 DI, 32 transistor outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "cpu"]
+dimensions = { width_mm = 235.0, height_mm = 90.0, depth_mm = 79.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI48 DQ32", max_ambient_c = 55.0, supply_voltage_v = 24.0, channel_current_a = 0.5, group_current_a = 0.8, supply_current_a = 0.708, power_loss_w = 17.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", supply_current_a = "estimated", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 33 to 36 and 87 to 121: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated as the manual's maximum power consumption with the largest configuration (17 W); the supply current is estimated from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5UJ-24MR/ES"
+type_number = "FX5UJ-24MR/ES"
+description = "Mitsubishi FX5UJ-24MR/ES iQ-F FX5UJ CPU, 14 DI, 10 relay outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "cpu"]
+dimensions = { width_mm = 95.0, height_mm = 90.0, depth_mm = 83.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI14 RO10", max_ambient_c = 55.0, channel_current_a = 2.0, group_current_a = 8.0, supply_voltage_v = 230.0, supply_current_a = 0.13, power_loss_w = 30.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", supply_voltage_v = "estimated", supply_current_a = "estimated", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 33 to 36 and 87 to 121: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated as the manual's maximum power consumption with the largest configuration (30 W); the supply current is estimated from that power at an estimated 230 V (rated 100 to 240 V AC). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5UJ-24MT/ES"
+type_number = "FX5UJ-24MT/ES"
+description = "Mitsubishi FX5UJ-24MT/ES iQ-F FX5UJ CPU, 14 DI, 10 transistor outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "cpu"]
+dimensions = { width_mm = 95.0, height_mm = 90.0, depth_mm = 83.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI14 DQ10", max_ambient_c = 55.0, channel_current_a = 0.5, group_current_a = 1.6, supply_voltage_v = 230.0, supply_current_a = 0.13, power_loss_w = 30.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", supply_voltage_v = "estimated", supply_current_a = "estimated", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 33 to 36 and 87 to 121: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated as the manual's maximum power consumption with the largest configuration (30 W); the supply current is estimated from that power at an estimated 230 V (rated 100 to 240 V AC). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5UJ-24MT/ESS"
+type_number = "FX5UJ-24MT/ESS"
+description = "Mitsubishi FX5UJ-24MT/ESS iQ-F FX5UJ CPU, 14 DI, 10 transistor outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "cpu"]
+dimensions = { width_mm = 95.0, height_mm = 90.0, depth_mm = 83.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI14 DQ10", max_ambient_c = 55.0, channel_current_a = 0.5, group_current_a = 1.6, supply_voltage_v = 230.0, supply_current_a = 0.13, power_loss_w = 30.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", supply_voltage_v = "estimated", supply_current_a = "estimated", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 33 to 36 and 87 to 121: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated as the manual's maximum power consumption with the largest configuration (30 W); the supply current is estimated from that power at an estimated 230 V (rated 100 to 240 V AC). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5UJ-24MR/DS"
+type_number = "FX5UJ-24MR/DS"
+description = "Mitsubishi FX5UJ-24MR/DS iQ-F FX5UJ CPU, 14 DI, 10 relay outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "cpu"]
+dimensions = { width_mm = 95.0, height_mm = 90.0, depth_mm = 83.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI14 RO10", max_ambient_c = 55.0, supply_voltage_v = 24.0, channel_current_a = 2.0, group_current_a = 8.0, supply_current_a = 1.417, power_loss_w = 34.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", supply_current_a = "estimated", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 33 to 36 and 87 to 121: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated as the manual's maximum power consumption with the largest configuration (34 W); the supply current is estimated from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5UJ-24MT/DS"
+type_number = "FX5UJ-24MT/DS"
+description = "Mitsubishi FX5UJ-24MT/DS iQ-F FX5UJ CPU, 14 DI, 10 transistor outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "cpu"]
+dimensions = { width_mm = 95.0, height_mm = 90.0, depth_mm = 83.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI14 DQ10", max_ambient_c = 55.0, supply_voltage_v = 24.0, channel_current_a = 0.5, group_current_a = 1.6, supply_current_a = 1.417, power_loss_w = 34.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", supply_current_a = "estimated", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 33 to 36 and 87 to 121: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated as the manual's maximum power consumption with the largest configuration (34 W); the supply current is estimated from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5UJ-24MT/DSS"
+type_number = "FX5UJ-24MT/DSS"
+description = "Mitsubishi FX5UJ-24MT/DSS iQ-F FX5UJ CPU, 14 DI, 10 transistor outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "cpu"]
+dimensions = { width_mm = 95.0, height_mm = 90.0, depth_mm = 83.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI14 DQ10", max_ambient_c = 55.0, supply_voltage_v = 24.0, channel_current_a = 0.5, group_current_a = 1.6, supply_current_a = 1.417, power_loss_w = 34.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", supply_current_a = "estimated", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 33 to 36 and 87 to 121: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated as the manual's maximum power consumption with the largest configuration (34 W); the supply current is estimated from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5UJ-40MR/ES"
+type_number = "FX5UJ-40MR/ES"
+description = "Mitsubishi FX5UJ-40MR/ES iQ-F FX5UJ CPU, 24 DI, 16 relay outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "cpu"]
+dimensions = { width_mm = 130.0, height_mm = 90.0, depth_mm = 83.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI24 RO16", max_ambient_c = 55.0, channel_current_a = 2.0, group_current_a = 8.0, supply_voltage_v = 230.0, supply_current_a = 0.139, power_loss_w = 32.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", supply_voltage_v = "estimated", supply_current_a = "estimated", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 33 to 36 and 87 to 121: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated as the manual's maximum power consumption with the largest configuration (32 W); the supply current is estimated from that power at an estimated 230 V (rated 100 to 240 V AC). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5UJ-40MT/ES"
+type_number = "FX5UJ-40MT/ES"
+description = "Mitsubishi FX5UJ-40MT/ES iQ-F FX5UJ CPU, 24 DI, 16 transistor outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "cpu"]
+dimensions = { width_mm = 130.0, height_mm = 90.0, depth_mm = 83.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI24 DQ16", max_ambient_c = 55.0, channel_current_a = 0.5, group_current_a = 1.6, supply_voltage_v = 230.0, supply_current_a = 0.139, power_loss_w = 32.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", supply_voltage_v = "estimated", supply_current_a = "estimated", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 33 to 36 and 87 to 121: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated as the manual's maximum power consumption with the largest configuration (32 W); the supply current is estimated from that power at an estimated 230 V (rated 100 to 240 V AC). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5UJ-40MT/ESS"
+type_number = "FX5UJ-40MT/ESS"
+description = "Mitsubishi FX5UJ-40MT/ESS iQ-F FX5UJ CPU, 24 DI, 16 transistor outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "cpu"]
+dimensions = { width_mm = 130.0, height_mm = 90.0, depth_mm = 83.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI24 DQ16", max_ambient_c = 55.0, channel_current_a = 0.5, group_current_a = 1.6, supply_voltage_v = 230.0, supply_current_a = 0.139, power_loss_w = 32.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", supply_voltage_v = "estimated", supply_current_a = "estimated", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 33 to 36 and 87 to 121: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated as the manual's maximum power consumption with the largest configuration (32 W); the supply current is estimated from that power at an estimated 230 V (rated 100 to 240 V AC). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5UJ-40MR/DS"
+type_number = "FX5UJ-40MR/DS"
+description = "Mitsubishi FX5UJ-40MR/DS iQ-F FX5UJ CPU, 24 DI, 16 relay outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "cpu"]
+dimensions = { width_mm = 130.0, height_mm = 90.0, depth_mm = 83.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI24 RO16", max_ambient_c = 55.0, supply_voltage_v = 24.0, channel_current_a = 2.0, group_current_a = 8.0, supply_current_a = 1.458, power_loss_w = 35.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", supply_current_a = "estimated", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 33 to 36 and 87 to 121: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated as the manual's maximum power consumption with the largest configuration (35 W); the supply current is estimated from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5UJ-40MT/DS"
+type_number = "FX5UJ-40MT/DS"
+description = "Mitsubishi FX5UJ-40MT/DS iQ-F FX5UJ CPU, 24 DI, 16 transistor outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "cpu"]
+dimensions = { width_mm = 130.0, height_mm = 90.0, depth_mm = 83.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI24 DQ16", max_ambient_c = 55.0, supply_voltage_v = 24.0, channel_current_a = 0.5, group_current_a = 1.6, supply_current_a = 1.458, power_loss_w = 35.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", supply_current_a = "estimated", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 33 to 36 and 87 to 121: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated as the manual's maximum power consumption with the largest configuration (35 W); the supply current is estimated from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5UJ-40MT/DSS"
+type_number = "FX5UJ-40MT/DSS"
+description = "Mitsubishi FX5UJ-40MT/DSS iQ-F FX5UJ CPU, 24 DI, 16 transistor outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "cpu"]
+dimensions = { width_mm = 130.0, height_mm = 90.0, depth_mm = 83.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI24 DQ16", max_ambient_c = 55.0, supply_voltage_v = 24.0, channel_current_a = 0.5, group_current_a = 1.6, supply_current_a = 1.458, power_loss_w = 35.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", supply_current_a = "estimated", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 33 to 36 and 87 to 121: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated as the manual's maximum power consumption with the largest configuration (35 W); the supply current is estimated from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5UJ-60MR/ES"
+type_number = "FX5UJ-60MR/ES"
+description = "Mitsubishi FX5UJ-60MR/ES iQ-F FX5UJ CPU, 36 DI, 24 relay outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "cpu"]
+dimensions = { width_mm = 175.0, height_mm = 90.0, depth_mm = 83.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI36 RO24", max_ambient_c = 55.0, channel_current_a = 2.0, group_current_a = 8.0, supply_voltage_v = 230.0, supply_current_a = 0.152, power_loss_w = 35.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", supply_voltage_v = "estimated", supply_current_a = "estimated", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 33 to 36 and 87 to 121: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated as the manual's maximum power consumption with the largest configuration (35 W); the supply current is estimated from that power at an estimated 230 V (rated 100 to 240 V AC). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5UJ-60MT/ES"
+type_number = "FX5UJ-60MT/ES"
+description = "Mitsubishi FX5UJ-60MT/ES iQ-F FX5UJ CPU, 36 DI, 24 transistor outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "cpu"]
+dimensions = { width_mm = 175.0, height_mm = 90.0, depth_mm = 83.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI36 DQ24", max_ambient_c = 55.0, channel_current_a = 0.5, group_current_a = 1.6, supply_voltage_v = 230.0, supply_current_a = 0.152, power_loss_w = 35.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", supply_voltage_v = "estimated", supply_current_a = "estimated", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 33 to 36 and 87 to 121: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated as the manual's maximum power consumption with the largest configuration (35 W); the supply current is estimated from that power at an estimated 230 V (rated 100 to 240 V AC). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5UJ-60MT/ESS"
+type_number = "FX5UJ-60MT/ESS"
+description = "Mitsubishi FX5UJ-60MT/ESS iQ-F FX5UJ CPU, 36 DI, 24 transistor outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "cpu"]
+dimensions = { width_mm = 175.0, height_mm = 90.0, depth_mm = 83.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI36 DQ24", max_ambient_c = 55.0, channel_current_a = 0.5, group_current_a = 1.6, supply_voltage_v = 230.0, supply_current_a = 0.152, power_loss_w = 35.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", supply_voltage_v = "estimated", supply_current_a = "estimated", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 33 to 36 and 87 to 121: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated as the manual's maximum power consumption with the largest configuration (35 W); the supply current is estimated from that power at an estimated 230 V (rated 100 to 240 V AC). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5UJ-60MR/DS"
+type_number = "FX5UJ-60MR/DS"
+description = "Mitsubishi FX5UJ-60MR/DS iQ-F FX5UJ CPU, 36 DI, 24 relay outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "cpu"]
+dimensions = { width_mm = 175.0, height_mm = 90.0, depth_mm = 83.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI36 RO24", max_ambient_c = 55.0, supply_voltage_v = 24.0, channel_current_a = 2.0, group_current_a = 8.0, supply_current_a = 1.5, power_loss_w = 36.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", supply_current_a = "estimated", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 33 to 36 and 87 to 121: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated as the manual's maximum power consumption with the largest configuration (36 W); the supply current is estimated from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5UJ-60MT/DS"
+type_number = "FX5UJ-60MT/DS"
+description = "Mitsubishi FX5UJ-60MT/DS iQ-F FX5UJ CPU, 36 DI, 24 transistor outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "cpu"]
+dimensions = { width_mm = 175.0, height_mm = 90.0, depth_mm = 83.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI36 DQ24", max_ambient_c = 55.0, supply_voltage_v = 24.0, channel_current_a = 0.5, group_current_a = 1.6, supply_current_a = 1.5, power_loss_w = 36.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", supply_current_a = "estimated", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 33 to 36 and 87 to 121: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated as the manual's maximum power consumption with the largest configuration (36 W); the supply current is estimated from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5UJ-60MT/DSS"
+type_number = "FX5UJ-60MT/DSS"
+description = "Mitsubishi FX5UJ-60MT/DSS iQ-F FX5UJ CPU, 36 DI, 24 transistor outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "cpu"]
+dimensions = { width_mm = 175.0, height_mm = 90.0, depth_mm = 83.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI36 DQ24", max_ambient_c = 55.0, supply_voltage_v = 24.0, channel_current_a = 0.5, group_current_a = 1.6, supply_current_a = 1.5, power_loss_w = 36.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", supply_current_a = "estimated", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 33 to 36 and 87 to 121: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated as the manual's maximum power consumption with the largest configuration (36 W); the supply current is estimated from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5U-32MR/ES"
+type_number = "FX5U-32MR/ES"
+description = "Mitsubishi FX5U-32MR/ES iQ-F FX5U CPU, 16 DI, 16 relay outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "cpu"]
+dimensions = { width_mm = 150.0, height_mm = 90.0, depth_mm = 83.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI16 RO16 AI2 AQ1", max_ambient_c = 55.0, channel_current_a = 2.0, group_current_a = 8.0, backplane_output_current_a = 0.9, supply_voltage_v = 230.0, supply_current_a = 0.13, power_loss_w = 30.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", supply_voltage_v = "estimated", supply_current_a = "estimated", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 33 to 36 and 87 to 121: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated as the manual's maximum power consumption with the largest configuration (30 W); the supply current is estimated from that power at an estimated 230 V (rated 100 to 240 V AC). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5U-32MT/ES"
+type_number = "FX5U-32MT/ES"
+description = "Mitsubishi FX5U-32MT/ES iQ-F FX5U CPU, 16 DI, 16 transistor outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "cpu"]
+dimensions = { width_mm = 150.0, height_mm = 90.0, depth_mm = 83.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI16 DQ16 AI2 AQ1", max_ambient_c = 55.0, channel_current_a = 0.5, group_current_a = 1.6, backplane_output_current_a = 0.9, supply_voltage_v = 230.0, supply_current_a = 0.13, power_loss_w = 30.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", supply_voltage_v = "estimated", supply_current_a = "estimated", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 33 to 36 and 87 to 121: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated as the manual's maximum power consumption with the largest configuration (30 W); the supply current is estimated from that power at an estimated 230 V (rated 100 to 240 V AC). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5U-32MT/ESS"
+type_number = "FX5U-32MT/ESS"
+description = "Mitsubishi FX5U-32MT/ESS iQ-F FX5U CPU, 16 DI, 16 transistor outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "cpu"]
+dimensions = { width_mm = 150.0, height_mm = 90.0, depth_mm = 83.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI16 DQ16 AI2 AQ1", max_ambient_c = 55.0, channel_current_a = 0.5, group_current_a = 1.6, backplane_output_current_a = 0.9, supply_voltage_v = 230.0, supply_current_a = 0.13, power_loss_w = 30.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", supply_voltage_v = "estimated", supply_current_a = "estimated", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 33 to 36 and 87 to 121: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated as the manual's maximum power consumption with the largest configuration (30 W); the supply current is estimated from that power at an estimated 230 V (rated 100 to 240 V AC). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5U-32MR/DS"
+type_number = "FX5U-32MR/DS"
+description = "Mitsubishi FX5U-32MR/DS iQ-F FX5U CPU, 16 DI, 16 relay outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "cpu"]
+dimensions = { width_mm = 150.0, height_mm = 90.0, depth_mm = 83.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI16 RO16 AI2 AQ1", max_ambient_c = 55.0, supply_voltage_v = 24.0, channel_current_a = 2.0, group_current_a = 8.0, backplane_output_current_a = 0.9, supply_current_a = 1.25, power_loss_w = 30.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", supply_current_a = "estimated", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 33 to 36 and 87 to 121: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated as the manual's maximum power consumption with the largest configuration (30 W); the supply current is estimated from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5U-32MT/DS"
+type_number = "FX5U-32MT/DS"
+description = "Mitsubishi FX5U-32MT/DS iQ-F FX5U CPU, 16 DI, 16 transistor outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "cpu"]
+dimensions = { width_mm = 150.0, height_mm = 90.0, depth_mm = 83.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI16 DQ16 AI2 AQ1", max_ambient_c = 55.0, supply_voltage_v = 24.0, channel_current_a = 0.5, group_current_a = 1.6, backplane_output_current_a = 0.9, supply_current_a = 1.25, power_loss_w = 30.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", supply_current_a = "estimated", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 33 to 36 and 87 to 121: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated as the manual's maximum power consumption with the largest configuration (30 W); the supply current is estimated from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5U-32MT/DSS"
+type_number = "FX5U-32MT/DSS"
+description = "Mitsubishi FX5U-32MT/DSS iQ-F FX5U CPU, 16 DI, 16 transistor outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "cpu"]
+dimensions = { width_mm = 150.0, height_mm = 90.0, depth_mm = 83.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI16 DQ16 AI2 AQ1", max_ambient_c = 55.0, supply_voltage_v = 24.0, channel_current_a = 0.5, group_current_a = 1.6, backplane_output_current_a = 0.9, supply_current_a = 1.25, power_loss_w = 30.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", supply_current_a = "estimated", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 33 to 36 and 87 to 121: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated as the manual's maximum power consumption with the largest configuration (30 W); the supply current is estimated from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5U-64MR/ES"
+type_number = "FX5U-64MR/ES"
+description = "Mitsubishi FX5U-64MR/ES iQ-F FX5U CPU, 32 DI, 32 relay outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "cpu"]
+dimensions = { width_mm = 220.0, height_mm = 90.0, depth_mm = 83.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI32 RO32 AI2 AQ1", max_ambient_c = 55.0, channel_current_a = 2.0, group_current_a = 8.0, backplane_output_current_a = 1.1, supply_voltage_v = 230.0, supply_current_a = 0.174, power_loss_w = 40.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", supply_voltage_v = "estimated", supply_current_a = "estimated", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 33 to 36 and 87 to 121: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated as the manual's maximum power consumption with the largest configuration (40 W); the supply current is estimated from that power at an estimated 230 V (rated 100 to 240 V AC). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5U-64MT/ES"
+type_number = "FX5U-64MT/ES"
+description = "Mitsubishi FX5U-64MT/ES iQ-F FX5U CPU, 32 DI, 32 transistor outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "cpu"]
+dimensions = { width_mm = 220.0, height_mm = 90.0, depth_mm = 83.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI32 DQ32 AI2 AQ1", max_ambient_c = 55.0, channel_current_a = 0.5, group_current_a = 1.6, backplane_output_current_a = 1.1, supply_voltage_v = 230.0, supply_current_a = 0.174, power_loss_w = 40.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", supply_voltage_v = "estimated", supply_current_a = "estimated", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 33 to 36 and 87 to 121: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated as the manual's maximum power consumption with the largest configuration (40 W); the supply current is estimated from that power at an estimated 230 V (rated 100 to 240 V AC). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5U-64MT/ESS"
+type_number = "FX5U-64MT/ESS"
+description = "Mitsubishi FX5U-64MT/ESS iQ-F FX5U CPU, 32 DI, 32 transistor outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "cpu"]
+dimensions = { width_mm = 220.0, height_mm = 90.0, depth_mm = 83.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI32 DQ32 AI2 AQ1", max_ambient_c = 55.0, channel_current_a = 0.5, group_current_a = 1.6, backplane_output_current_a = 1.1, supply_voltage_v = 230.0, supply_current_a = 0.174, power_loss_w = 40.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", supply_voltage_v = "estimated", supply_current_a = "estimated", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 33 to 36 and 87 to 121: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated as the manual's maximum power consumption with the largest configuration (40 W); the supply current is estimated from that power at an estimated 230 V (rated 100 to 240 V AC). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5U-64MR/DS"
+type_number = "FX5U-64MR/DS"
+description = "Mitsubishi FX5U-64MR/DS iQ-F FX5U CPU, 32 DI, 32 relay outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "cpu"]
+dimensions = { width_mm = 220.0, height_mm = 90.0, depth_mm = 83.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI32 RO32 AI2 AQ1", max_ambient_c = 55.0, supply_voltage_v = 24.0, channel_current_a = 2.0, group_current_a = 8.0, backplane_output_current_a = 1.1, supply_current_a = 1.667, power_loss_w = 40.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", supply_current_a = "estimated", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 33 to 36 and 87 to 121: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated as the manual's maximum power consumption with the largest configuration (40 W); the supply current is estimated from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5U-64MT/DS"
+type_number = "FX5U-64MT/DS"
+description = "Mitsubishi FX5U-64MT/DS iQ-F FX5U CPU, 32 DI, 32 transistor outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "cpu"]
+dimensions = { width_mm = 220.0, height_mm = 90.0, depth_mm = 83.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI32 DQ32 AI2 AQ1", max_ambient_c = 55.0, supply_voltage_v = 24.0, channel_current_a = 0.5, group_current_a = 1.6, backplane_output_current_a = 1.1, supply_current_a = 1.667, power_loss_w = 40.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", supply_current_a = "estimated", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 33 to 36 and 87 to 121: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated as the manual's maximum power consumption with the largest configuration (40 W); the supply current is estimated from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5U-64MT/DSS"
+type_number = "FX5U-64MT/DSS"
+description = "Mitsubishi FX5U-64MT/DSS iQ-F FX5U CPU, 32 DI, 32 transistor outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "cpu"]
+dimensions = { width_mm = 220.0, height_mm = 90.0, depth_mm = 83.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI32 DQ32 AI2 AQ1", max_ambient_c = 55.0, supply_voltage_v = 24.0, channel_current_a = 0.5, group_current_a = 1.6, backplane_output_current_a = 1.1, supply_current_a = 1.667, power_loss_w = 40.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", supply_current_a = "estimated", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 33 to 36 and 87 to 121: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated as the manual's maximum power consumption with the largest configuration (40 W); the supply current is estimated from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5U-80MR/ES"
+type_number = "FX5U-80MR/ES"
+description = "Mitsubishi FX5U-80MR/ES iQ-F FX5U CPU, 40 DI, 40 relay outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "cpu"]
+dimensions = { width_mm = 285.0, height_mm = 90.0, depth_mm = 83.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI40 RO40 AI2 AQ1", max_ambient_c = 55.0, channel_current_a = 2.0, group_current_a = 8.0, backplane_output_current_a = 1.1, supply_voltage_v = 230.0, supply_current_a = 0.196, power_loss_w = 45.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", supply_voltage_v = "estimated", supply_current_a = "estimated", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 33 to 36 and 87 to 121: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated as the manual's maximum power consumption with the largest configuration (45 W); the supply current is estimated from that power at an estimated 230 V (rated 100 to 240 V AC). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5U-80MT/ES"
+type_number = "FX5U-80MT/ES"
+description = "Mitsubishi FX5U-80MT/ES iQ-F FX5U CPU, 40 DI, 40 transistor outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "cpu"]
+dimensions = { width_mm = 285.0, height_mm = 90.0, depth_mm = 83.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI40 DQ40 AI2 AQ1", max_ambient_c = 55.0, channel_current_a = 0.5, group_current_a = 1.6, backplane_output_current_a = 1.1, supply_voltage_v = 230.0, supply_current_a = 0.196, power_loss_w = 45.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", supply_voltage_v = "estimated", supply_current_a = "estimated", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 33 to 36 and 87 to 121: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated as the manual's maximum power consumption with the largest configuration (45 W); the supply current is estimated from that power at an estimated 230 V (rated 100 to 240 V AC). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5U-80MT/ESS"
+type_number = "FX5U-80MT/ESS"
+description = "Mitsubishi FX5U-80MT/ESS iQ-F FX5U CPU, 40 DI, 40 transistor outputs, AC supply"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "cpu"]
+dimensions = { width_mm = 285.0, height_mm = 90.0, depth_mm = 83.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI40 DQ40 AI2 AQ1", max_ambient_c = 55.0, channel_current_a = 0.5, group_current_a = 1.6, backplane_output_current_a = 1.1, supply_voltage_v = 230.0, supply_current_a = 0.196, power_loss_w = 45.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", supply_voltage_v = "estimated", supply_current_a = "estimated", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 33 to 36 and 87 to 121: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated as the manual's maximum power consumption with the largest configuration (45 W); the supply current is estimated from that power at an estimated 230 V (rated 100 to 240 V AC). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5U-80MR/DS"
+type_number = "FX5U-80MR/DS"
+description = "Mitsubishi FX5U-80MR/DS iQ-F FX5U CPU, 40 DI, 40 relay outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "cpu"]
+dimensions = { width_mm = 285.0, height_mm = 90.0, depth_mm = 83.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI40 RO40 AI2 AQ1", max_ambient_c = 55.0, supply_voltage_v = 24.0, channel_current_a = 2.0, group_current_a = 8.0, backplane_output_current_a = 1.1, supply_current_a = 1.875, power_loss_w = 45.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", supply_current_a = "estimated", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 33 to 36 and 87 to 121: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated as the manual's maximum power consumption with the largest configuration (45 W); the supply current is estimated from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5U-80MT/DS"
+type_number = "FX5U-80MT/DS"
+description = "Mitsubishi FX5U-80MT/DS iQ-F FX5U CPU, 40 DI, 40 transistor outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "cpu"]
+dimensions = { width_mm = 285.0, height_mm = 90.0, depth_mm = 83.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI40 DQ40 AI2 AQ1", max_ambient_c = 55.0, supply_voltage_v = 24.0, channel_current_a = 0.5, group_current_a = 1.6, backplane_output_current_a = 1.1, supply_current_a = 1.875, power_loss_w = 45.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", supply_current_a = "estimated", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 33 to 36 and 87 to 121: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated as the manual's maximum power consumption with the largest configuration (45 W); the supply current is estimated from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5U-80MT/DSS"
+type_number = "FX5U-80MT/DSS"
+description = "Mitsubishi FX5U-80MT/DSS iQ-F FX5U CPU, 40 DI, 40 transistor outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "cpu"]
+dimensions = { width_mm = 285.0, height_mm = 90.0, depth_mm = 83.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI40 DQ40 AI2 AQ1", max_ambient_c = 55.0, supply_voltage_v = 24.0, channel_current_a = 0.5, group_current_a = 1.6, backplane_output_current_a = 1.1, supply_current_a = 1.875, power_loss_w = 45.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", supply_current_a = "estimated", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 33 to 36 and 87 to 121: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated as the manual's maximum power consumption with the largest configuration (45 W); the supply current is estimated from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5UC-32MT/D"
+type_number = "FX5UC-32MT/D"
+description = "Mitsubishi FX5UC-32MT/D iQ-F FX5UC CPU, 16 DI, 16 transistor outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "cpu"]
+dimensions = { width_mm = 42.1, height_mm = 90.0, depth_mm = 74.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI16 DQ16", max_ambient_c = 55.0, supply_voltage_v = 24.0, channel_current_a = 0.3, group_current_a = 0.8, backplane_output_current_a = 0.72, supply_current_a = 0.208, power_loss_w = 5.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", supply_current_a = "estimated", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 33 to 36 and 87 to 121: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated as the manual's maximum power consumption with the largest configuration (5 W); the supply current is estimated from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5UC-32MT/DSS"
+type_number = "FX5UC-32MT/DSS"
+description = "Mitsubishi FX5UC-32MT/DSS iQ-F FX5UC CPU, 16 DI, 16 transistor outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "cpu"]
+dimensions = { width_mm = 42.1, height_mm = 90.0, depth_mm = 74.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI16 DQ16", max_ambient_c = 55.0, supply_voltage_v = 24.0, channel_current_a = 0.3, group_current_a = 0.8, backplane_output_current_a = 0.72, supply_current_a = 0.208, power_loss_w = 5.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", supply_current_a = "estimated", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 33 to 36 and 87 to 121: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated as the manual's maximum power consumption with the largest configuration (5 W); the supply current is estimated from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5UC-64MT/D"
+type_number = "FX5UC-64MT/D"
+description = "Mitsubishi FX5UC-64MT/D iQ-F FX5UC CPU, 32 DI, 32 transistor outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "cpu"]
+dimensions = { width_mm = 62.2, height_mm = 90.0, depth_mm = 74.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI32 DQ32", max_ambient_c = 55.0, supply_voltage_v = 24.0, channel_current_a = 0.3, group_current_a = 0.8, backplane_output_current_a = 0.72, supply_current_a = 0.333, power_loss_w = 8.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", supply_current_a = "estimated", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 33 to 36 and 87 to 121: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated as the manual's maximum power consumption with the largest configuration (8 W); the supply current is estimated from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5UC-64MT/DSS"
+type_number = "FX5UC-64MT/DSS"
+description = "Mitsubishi FX5UC-64MT/DSS iQ-F FX5UC CPU, 32 DI, 32 transistor outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "cpu"]
+dimensions = { width_mm = 62.2, height_mm = 90.0, depth_mm = 74.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI32 DQ32", max_ambient_c = 55.0, supply_voltage_v = 24.0, channel_current_a = 0.3, group_current_a = 0.8, backplane_output_current_a = 0.72, supply_current_a = 0.333, power_loss_w = 8.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", supply_current_a = "estimated", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 33 to 36 and 87 to 121: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated as the manual's maximum power consumption with the largest configuration (8 W); the supply current is estimated from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5UC-96MT/D"
+type_number = "FX5UC-96MT/D"
+description = "Mitsubishi FX5UC-96MT/D iQ-F FX5UC CPU, 48 DI, 48 transistor outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "cpu"]
+dimensions = { width_mm = 82.3, height_mm = 90.0, depth_mm = 74.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI48 DQ48", max_ambient_c = 55.0, supply_voltage_v = 24.0, channel_current_a = 0.3, group_current_a = 0.8, backplane_output_current_a = 0.72, supply_current_a = 0.458, power_loss_w = 11.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", supply_current_a = "estimated", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 33 to 36 and 87 to 121: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated as the manual's maximum power consumption with the largest configuration (11 W); the supply current is estimated from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5UC-96MT/DSS"
+type_number = "FX5UC-96MT/DSS"
+description = "Mitsubishi FX5UC-96MT/DSS iQ-F FX5UC CPU, 48 DI, 48 transistor outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "cpu"]
+dimensions = { width_mm = 82.3, height_mm = 90.0, depth_mm = 74.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI48 DQ48", max_ambient_c = 55.0, supply_voltage_v = 24.0, channel_current_a = 0.3, group_current_a = 0.8, backplane_output_current_a = 0.72, supply_current_a = 0.458, power_loss_w = 11.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", supply_current_a = "estimated", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 33 to 36 and 87 to 121: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated as the manual's maximum power consumption with the largest configuration (11 W); the supply current is estimated from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5UC-32MT/DS-TS"
+type_number = "FX5UC-32MT/DS-TS"
+description = "Mitsubishi FX5UC-32MT/DS-TS iQ-F FX5UC CPU, 16 DI, 16 transistor outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "cpu"]
+dimensions = { width_mm = 48.1, height_mm = 90.0, depth_mm = 74.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI16 DQ16", max_ambient_c = 55.0, supply_voltage_v = 24.0, channel_current_a = 0.3, group_current_a = 0.8, backplane_output_current_a = 0.72, supply_current_a = 0.208, power_loss_w = 5.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", supply_current_a = "estimated", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 33 to 36 and 87 to 121: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated as the manual's maximum power consumption with the largest configuration (5 W); the supply current is estimated from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5UC-32MT/DSS-TS"
+type_number = "FX5UC-32MT/DSS-TS"
+description = "Mitsubishi FX5UC-32MT/DSS-TS iQ-F FX5UC CPU, 16 DI, 16 transistor outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "cpu"]
+dimensions = { width_mm = 48.1, height_mm = 90.0, depth_mm = 74.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI16 DQ16", max_ambient_c = 55.0, supply_voltage_v = 24.0, channel_current_a = 0.3, group_current_a = 0.8, backplane_output_current_a = 0.72, supply_current_a = 0.208, power_loss_w = 5.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", supply_current_a = "estimated", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 33 to 36 and 87 to 121: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated as the manual's maximum power consumption with the largest configuration (5 W); the supply current is estimated from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5UC-32MR/DS-TS"
+type_number = "FX5UC-32MR/DS-TS"
+description = "Mitsubishi FX5UC-32MR/DS-TS iQ-F FX5UC CPU, 16 DI, 16 relay outputs, 24 V DC supply"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "cpu"]
+dimensions = { width_mm = 68.2, height_mm = 90.0, depth_mm = 74.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI16 RO16", max_ambient_c = 55.0, supply_voltage_v = 24.0, channel_current_a = 2.0, group_current_a = 4.0, backplane_output_current_a = 0.72, supply_current_a = 0.208, power_loss_w = 5.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", supply_current_a = "estimated", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 33 to 36 and 87 to 121: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated as the manual's maximum power consumption with the largest configuration (5 W); the supply current is estimated from that power. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5-8EX/ES"
+type_number = "FX5-8EX/ES"
+description = "Mitsubishi FX5-8EX/ES iQ-F input module, DI8"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "di"]
+dimensions = { width_mm = 40.0, height_mm = 90.0, depth_mm = 83.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "di", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI8", backplane_current_a = 0.075, backplane_voltage_v = 5.0, supply_voltage_v = 24.0, supply_current_a = 0.05, max_ambient_c = 55.0, power_loss_w = 1.57 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", max_ambient_c = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 121 to 143: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated from the 5 V and 24 V current consumption; load and input signal losses are not included. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5-16EX/ES"
+type_number = "FX5-16EX/ES"
+description = "Mitsubishi FX5-16EX/ES iQ-F input module, DI16"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "di"]
+dimensions = { width_mm = 40.0, height_mm = 90.0, depth_mm = 83.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "di", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI16", backplane_current_a = 0.1, backplane_voltage_v = 5.0, supply_voltage_v = 24.0, supply_current_a = 0.085, max_ambient_c = 55.0, power_loss_w = 2.54 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", max_ambient_c = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 121 to 143: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated from the 5 V and 24 V current consumption; load and input signal losses are not included. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5-C16EX/D"
+type_number = "FX5-C16EX/D"
+description = "Mitsubishi FX5-C16EX/D iQ-F input module, DI16"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "di"]
+dimensions = { width_mm = 14.6, height_mm = 90.0, depth_mm = 74.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "di", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI16", backplane_current_a = 0.1, backplane_voltage_v = 5.0, supply_voltage_v = 24.0, supply_current_a = 0.065, max_ambient_c = 55.0, power_loss_w = 2.06 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", max_ambient_c = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 121 to 143: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated from the 5 V and 24 V current consumption; load and input signal losses are not included. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5-C16EX/DS"
+type_number = "FX5-C16EX/DS"
+description = "Mitsubishi FX5-C16EX/DS iQ-F input module, DI16"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "di"]
+dimensions = { width_mm = 14.6, height_mm = 90.0, depth_mm = 74.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "di", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI16", backplane_current_a = 0.1, backplane_voltage_v = 5.0, supply_voltage_v = 24.0, supply_current_a = 0.065, max_ambient_c = 55.0, power_loss_w = 2.06 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", max_ambient_c = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 121 to 143: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated from the 5 V and 24 V current consumption; load and input signal losses are not included. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5-C32EX/D"
+type_number = "FX5-C32EX/D"
+description = "Mitsubishi FX5-C32EX/D iQ-F input module, DI32"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "di"]
+dimensions = { width_mm = 20.1, height_mm = 90.0, depth_mm = 74.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "di", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI32", backplane_current_a = 0.12, backplane_voltage_v = 5.0, supply_voltage_v = 24.0, supply_current_a = 0.13, max_ambient_c = 55.0, power_loss_w = 3.72 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", max_ambient_c = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 121 to 143: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated from the 5 V and 24 V current consumption; load and input signal losses are not included. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5-C32EX/DS"
+type_number = "FX5-C32EX/DS"
+description = "Mitsubishi FX5-C32EX/DS iQ-F input module, DI32"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "di"]
+dimensions = { width_mm = 20.1, height_mm = 90.0, depth_mm = 74.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "di", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI32", backplane_current_a = 0.12, backplane_voltage_v = 5.0, supply_voltage_v = 24.0, supply_current_a = 0.13, max_ambient_c = 55.0, power_loss_w = 3.72 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", max_ambient_c = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 121 to 143: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated from the 5 V and 24 V current consumption; load and input signal losses are not included. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5-C32EX/DS-TS"
+type_number = "FX5-C32EX/DS-TS"
+description = "Mitsubishi FX5-C32EX/DS-TS iQ-F input module, DI32"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "di"]
+dimensions = { width_mm = 20.1, height_mm = 90.0, depth_mm = 74.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "di", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI32", backplane_current_a = 0.12, backplane_voltage_v = 5.0, supply_voltage_v = 24.0, supply_current_a = 0.13, max_ambient_c = 55.0, power_loss_w = 3.72 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", max_ambient_c = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 121 to 143: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated from the 5 V and 24 V current consumption; load and input signal losses are not included. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5-8EYR/ES"
+type_number = "FX5-8EYR/ES"
+description = "Mitsubishi FX5-8EYR/ES iQ-F output module, RO8"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "dq"]
+dimensions = { width_mm = 40.0, height_mm = 90.0, depth_mm = 83.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "dq", plc_family = "mitsubishi-iq-f", "plc.channels" = "RO8", backplane_current_a = 0.075, backplane_voltage_v = 5.0, supply_voltage_v = 24.0, supply_current_a = 0.075, max_ambient_c = 55.0, channel_current_a = 2.0, group_current_a = 8.0, power_loss_w = 2.17 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 121 to 143: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated from the 5 V and 24 V current consumption; load and input signal losses are not included. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5-8EYT/ES"
+type_number = "FX5-8EYT/ES"
+description = "Mitsubishi FX5-8EYT/ES iQ-F output module, DQ8"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "dq"]
+dimensions = { width_mm = 40.0, height_mm = 90.0, depth_mm = 83.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "dq", plc_family = "mitsubishi-iq-f", "plc.channels" = "DQ8", backplane_current_a = 0.075, backplane_voltage_v = 5.0, supply_voltage_v = 24.0, supply_current_a = 0.075, max_ambient_c = 55.0, channel_current_a = 0.5, group_current_a = 1.6, power_loss_w = 2.17 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 121 to 143: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated from the 5 V and 24 V current consumption; load and input signal losses are not included. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5-8EYT/ESS"
+type_number = "FX5-8EYT/ESS"
+description = "Mitsubishi FX5-8EYT/ESS iQ-F output module, DQ8"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "dq"]
+dimensions = { width_mm = 40.0, height_mm = 90.0, depth_mm = 83.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "dq", plc_family = "mitsubishi-iq-f", "plc.channels" = "DQ8", backplane_current_a = 0.075, backplane_voltage_v = 5.0, supply_voltage_v = 24.0, supply_current_a = 0.075, max_ambient_c = 55.0, channel_current_a = 0.5, group_current_a = 1.6, power_loss_w = 2.17 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 121 to 143: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated from the 5 V and 24 V current consumption; load and input signal losses are not included. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5-16EYR/ES"
+type_number = "FX5-16EYR/ES"
+description = "Mitsubishi FX5-16EYR/ES iQ-F output module, RO16"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "dq"]
+dimensions = { width_mm = 40.0, height_mm = 90.0, depth_mm = 83.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "dq", plc_family = "mitsubishi-iq-f", "plc.channels" = "RO16", backplane_current_a = 0.1, backplane_voltage_v = 5.0, supply_voltage_v = 24.0, supply_current_a = 0.125, max_ambient_c = 55.0, channel_current_a = 2.0, group_current_a = 8.0, power_loss_w = 3.5 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 121 to 143: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated from the 5 V and 24 V current consumption; load and input signal losses are not included. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5-16EYT/ES"
+type_number = "FX5-16EYT/ES"
+description = "Mitsubishi FX5-16EYT/ES iQ-F output module, DQ16"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "dq"]
+dimensions = { width_mm = 40.0, height_mm = 90.0, depth_mm = 83.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "dq", plc_family = "mitsubishi-iq-f", "plc.channels" = "DQ16", backplane_current_a = 0.1, backplane_voltage_v = 5.0, supply_voltage_v = 24.0, supply_current_a = 0.125, max_ambient_c = 55.0, channel_current_a = 0.5, group_current_a = 1.6, power_loss_w = 3.5 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 121 to 143: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated from the 5 V and 24 V current consumption; load and input signal losses are not included. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5-16EYT/ESS"
+type_number = "FX5-16EYT/ESS"
+description = "Mitsubishi FX5-16EYT/ESS iQ-F output module, DQ16"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "dq"]
+dimensions = { width_mm = 40.0, height_mm = 90.0, depth_mm = 83.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "dq", plc_family = "mitsubishi-iq-f", "plc.channels" = "DQ16", backplane_current_a = 0.1, backplane_voltage_v = 5.0, supply_voltage_v = 24.0, supply_current_a = 0.125, max_ambient_c = 55.0, channel_current_a = 0.5, group_current_a = 1.6, power_loss_w = 3.5 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 121 to 143: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated from the 5 V and 24 V current consumption; load and input signal losses are not included. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5-C16EYR/D-TS"
+type_number = "FX5-C16EYR/D-TS"
+description = "Mitsubishi FX5-C16EYR/D-TS iQ-F output module, RO16"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "dq"]
+dimensions = { width_mm = 30.7, height_mm = 90.0, depth_mm = 74.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "dq", plc_family = "mitsubishi-iq-f", "plc.channels" = "RO16", backplane_current_a = 0.1, backplane_voltage_v = 5.0, supply_voltage_v = 24.0, supply_current_a = 0.1, max_ambient_c = 55.0, channel_current_a = 2.0, group_current_a = 4.0, power_loss_w = 2.9 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 121 to 143: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated from the 5 V and 24 V current consumption; load and input signal losses are not included. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5-C16EYT/D"
+type_number = "FX5-C16EYT/D"
+description = "Mitsubishi FX5-C16EYT/D iQ-F output module, DQ16"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "dq"]
+dimensions = { width_mm = 14.6, height_mm = 90.0, depth_mm = 74.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "dq", plc_family = "mitsubishi-iq-f", "plc.channels" = "DQ16", backplane_current_a = 0.1, backplane_voltage_v = 5.0, supply_voltage_v = 24.0, supply_current_a = 0.1, max_ambient_c = 55.0, channel_current_a = 0.1, group_current_a = 0.8, power_loss_w = 2.9 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 121 to 143: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated from the 5 V and 24 V current consumption; load and input signal losses are not included. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5-C16EYT/DSS"
+type_number = "FX5-C16EYT/DSS"
+description = "Mitsubishi FX5-C16EYT/DSS iQ-F output module, DQ16"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "dq"]
+dimensions = { width_mm = 14.6, height_mm = 90.0, depth_mm = 74.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "dq", plc_family = "mitsubishi-iq-f", "plc.channels" = "DQ16", backplane_current_a = 0.1, backplane_voltage_v = 5.0, supply_voltage_v = 24.0, supply_current_a = 0.1, max_ambient_c = 55.0, channel_current_a = 0.1, group_current_a = 0.8, power_loss_w = 2.9 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 121 to 143: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated from the 5 V and 24 V current consumption; load and input signal losses are not included. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5-C32EYT/D"
+type_number = "FX5-C32EYT/D"
+description = "Mitsubishi FX5-C32EYT/D iQ-F output module, DQ32"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "dq"]
+dimensions = { width_mm = 20.1, height_mm = 90.0, depth_mm = 74.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "dq", plc_family = "mitsubishi-iq-f", "plc.channels" = "DQ32", backplane_current_a = 0.12, backplane_voltage_v = 5.0, supply_voltage_v = 24.0, supply_current_a = 0.2, max_ambient_c = 55.0, channel_current_a = 0.1, group_current_a = 0.8, power_loss_w = 5.4 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 121 to 143: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated from the 5 V and 24 V current consumption; load and input signal losses are not included. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5-C32EYT/DSS"
+type_number = "FX5-C32EYT/DSS"
+description = "Mitsubishi FX5-C32EYT/DSS iQ-F output module, DQ32"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "dq"]
+dimensions = { width_mm = 20.1, height_mm = 90.0, depth_mm = 74.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "dq", plc_family = "mitsubishi-iq-f", "plc.channels" = "DQ32", backplane_current_a = 0.12, backplane_voltage_v = 5.0, supply_voltage_v = 24.0, supply_current_a = 0.2, max_ambient_c = 55.0, channel_current_a = 0.1, group_current_a = 0.8, power_loss_w = 5.4 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 121 to 143: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated from the 5 V and 24 V current consumption; load and input signal losses are not included. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5-C32EYT/D-TS"
+type_number = "FX5-C32EYT/D-TS"
+description = "Mitsubishi FX5-C32EYT/D-TS iQ-F output module, DQ32"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "dq"]
+dimensions = { width_mm = 20.1, height_mm = 90.0, depth_mm = 74.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "dq", plc_family = "mitsubishi-iq-f", "plc.channels" = "DQ32", backplane_current_a = 0.12, backplane_voltage_v = 5.0, supply_voltage_v = 24.0, supply_current_a = 0.2, max_ambient_c = 55.0, channel_current_a = 0.1, group_current_a = 0.8, power_loss_w = 5.4 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 121 to 143: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated from the 5 V and 24 V current consumption; load and input signal losses are not included. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5-C32EYT/DSS-TS"
+type_number = "FX5-C32EYT/DSS-TS"
+description = "Mitsubishi FX5-C32EYT/DSS-TS iQ-F output module, DQ32"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "dq"]
+dimensions = { width_mm = 20.1, height_mm = 90.0, depth_mm = 74.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "dq", plc_family = "mitsubishi-iq-f", "plc.channels" = "DQ32", backplane_current_a = 0.12, backplane_voltage_v = 5.0, supply_voltage_v = 24.0, supply_current_a = 0.2, max_ambient_c = 55.0, channel_current_a = 0.1, group_current_a = 0.8, power_loss_w = 5.4 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 121 to 143: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated from the 5 V and 24 V current consumption; load and input signal losses are not included. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5-16ER/ES"
+type_number = "FX5-16ER/ES"
+description = "Mitsubishi FX5-16ER/ES iQ-F input/output module, DI8 RO8"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "mixed_io"]
+dimensions = { width_mm = 40.0, height_mm = 90.0, depth_mm = 83.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "mixed_io", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI8 RO8", backplane_current_a = 0.1, backplane_voltage_v = 5.0, supply_voltage_v = 24.0, supply_current_a = 0.125, max_ambient_c = 55.0, channel_current_a = 2.0, group_current_a = 8.0, power_loss_w = 3.5 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 121 to 143: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated from the 5 V and 24 V current consumption; load and input signal losses are not included. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5-16ET/ES"
+type_number = "FX5-16ET/ES"
+description = "Mitsubishi FX5-16ET/ES iQ-F input/output module, DI8 DQ8"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "mixed_io"]
+dimensions = { width_mm = 40.0, height_mm = 90.0, depth_mm = 83.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "mixed_io", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI8 DQ8", backplane_current_a = 0.1, backplane_voltage_v = 5.0, supply_voltage_v = 24.0, supply_current_a = 0.125, max_ambient_c = 55.0, channel_current_a = 0.5, group_current_a = 1.6, power_loss_w = 3.5 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 121 to 143: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated from the 5 V and 24 V current consumption; load and input signal losses are not included. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5-16ET/ESS"
+type_number = "FX5-16ET/ESS"
+description = "Mitsubishi FX5-16ET/ESS iQ-F input/output module, DI8 DQ8"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "mixed_io"]
+dimensions = { width_mm = 40.0, height_mm = 90.0, depth_mm = 83.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "mixed_io", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI8 DQ8", backplane_current_a = 0.1, backplane_voltage_v = 5.0, supply_voltage_v = 24.0, supply_current_a = 0.125, max_ambient_c = 55.0, channel_current_a = 0.5, group_current_a = 1.6, power_loss_w = 3.5 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 121 to 143: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated from the 5 V and 24 V current consumption; load and input signal losses are not included. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5-16ET/ES-H"
+type_number = "FX5-16ET/ES-H"
+description = "Mitsubishi FX5-16ET/ES-H iQ-F input/output module, DI8 DQ8"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "mixed_io"]
+dimensions = { width_mm = 40.0, height_mm = 90.0, depth_mm = 83.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "mixed_io", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI8 DQ8", backplane_current_a = 0.1, backplane_voltage_v = 5.0, supply_voltage_v = 24.0, supply_current_a = 0.125, max_ambient_c = 55.0, channel_current_a = 0.5, group_current_a = 1.6, power_loss_w = 3.5 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 121 to 143: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated from the 5 V and 24 V current consumption; load and input signal losses are not included. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5-16ET/ESS-H"
+type_number = "FX5-16ET/ESS-H"
+description = "Mitsubishi FX5-16ET/ESS-H iQ-F input/output module, DI8 DQ8"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "mixed_io"]
+dimensions = { width_mm = 40.0, height_mm = 90.0, depth_mm = 83.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "mixed_io", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI8 DQ8", backplane_current_a = 0.1, backplane_voltage_v = 5.0, supply_voltage_v = 24.0, supply_current_a = 0.125, max_ambient_c = 55.0, channel_current_a = 0.5, group_current_a = 1.6, power_loss_w = 3.5 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 121 to 143: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated from the 5 V and 24 V current consumption; load and input signal losses are not included. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5-C32ET/D"
+type_number = "FX5-C32ET/D"
+description = "Mitsubishi FX5-C32ET/D iQ-F input/output module, DI16 DQ16"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "mixed_io"]
+dimensions = { width_mm = 20.1, height_mm = 90.0, depth_mm = 74.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "mixed_io", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI16 DQ16", backplane_current_a = 0.12, backplane_voltage_v = 5.0, supply_voltage_v = 24.0, supply_current_a = 0.165, max_ambient_c = 55.0, channel_current_a = 0.1, group_current_a = 0.8, power_loss_w = 4.56 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 121 to 143: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated from the 5 V and 24 V current consumption; load and input signal losses are not included. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5-C32ET/DSS"
+type_number = "FX5-C32ET/DSS"
+description = "Mitsubishi FX5-C32ET/DSS iQ-F input/output module, DI16 DQ16"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "mixed_io"]
+dimensions = { width_mm = 20.1, height_mm = 90.0, depth_mm = 74.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "mixed_io", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI16 DQ16", backplane_current_a = 0.12, backplane_voltage_v = 5.0, supply_voltage_v = 24.0, supply_current_a = 0.165, max_ambient_c = 55.0, channel_current_a = 0.1, group_current_a = 0.8, power_loss_w = 4.56 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 121 to 143: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated from the 5 V and 24 V current consumption; load and input signal losses are not included. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5-C32ET/DS-TS"
+type_number = "FX5-C32ET/DS-TS"
+description = "Mitsubishi FX5-C32ET/DS-TS iQ-F input/output module, DI16 DQ16"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "mixed_io"]
+dimensions = { width_mm = 20.1, height_mm = 90.0, depth_mm = 74.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "mixed_io", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI16 DQ16", backplane_current_a = 0.12, backplane_voltage_v = 5.0, supply_voltage_v = 24.0, supply_current_a = 0.165, max_ambient_c = 55.0, channel_current_a = 0.1, group_current_a = 0.8, power_loss_w = 4.56 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 121 to 143: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated from the 5 V and 24 V current consumption; load and input signal losses are not included. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5-C32ET/DSS-TS"
+type_number = "FX5-C32ET/DSS-TS"
+description = "Mitsubishi FX5-C32ET/DSS-TS iQ-F input/output module, DI16 DQ16"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "mixed_io"]
+dimensions = { width_mm = 20.1, height_mm = 90.0, depth_mm = 74.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "mixed_io", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI16 DQ16", backplane_current_a = 0.12, backplane_voltage_v = 5.0, supply_voltage_v = 24.0, supply_current_a = 0.165, max_ambient_c = 55.0, channel_current_a = 0.1, group_current_a = 0.8, power_loss_w = 4.56 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 121 to 143: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated from the 5 V and 24 V current consumption; load and input signal losses are not included. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5-32ER/ES"
+type_number = "FX5-32ER/ES"
+description = "Mitsubishi FX5-32ER/ES iQ-F powered input/output module, 16 DI and 16 relay outputs, feeds further modules"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "mixed_io"]
+dimensions = { width_mm = 150.0, height_mm = 90.0, depth_mm = 83.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "mixed_io", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI16 RO16", backplane_output_current_a = 0.965, channel_current_a = 2.0, group_current_a = 8.0, max_ambient_c = 55.0, power_loss_w = 25.0, supply_voltage_v = 230.0, supply_current_a = 0.109 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_output_current_a = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", max_ambient_c = "maker_datasheet", power_loss_w = "estimated", supply_voltage_v = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 136 to 143: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated as the manual's power consumption (25 W); the supply current is estimated from it at an estimated 230 V. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5-32ET/ES"
+type_number = "FX5-32ET/ES"
+description = "Mitsubishi FX5-32ET/ES iQ-F powered input/output module, 16 DI and 16 transistor outputs, feeds further modules"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "mixed_io"]
+dimensions = { width_mm = 150.0, height_mm = 90.0, depth_mm = 83.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "mixed_io", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI16 DQ16", backplane_output_current_a = 0.965, channel_current_a = 0.5, group_current_a = 1.6, max_ambient_c = 55.0, power_loss_w = 25.0, supply_voltage_v = 230.0, supply_current_a = 0.109 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_output_current_a = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", max_ambient_c = "maker_datasheet", power_loss_w = "estimated", supply_voltage_v = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 136 to 143: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated as the manual's power consumption (25 W); the supply current is estimated from it at an estimated 230 V. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5-32ET/ESS"
+type_number = "FX5-32ET/ESS"
+description = "Mitsubishi FX5-32ET/ESS iQ-F powered input/output module, 16 DI and 16 transistor outputs, feeds further modules"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "mixed_io"]
+dimensions = { width_mm = 150.0, height_mm = 90.0, depth_mm = 83.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "mixed_io", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI16 DQ16", backplane_output_current_a = 0.965, channel_current_a = 0.5, group_current_a = 1.6, max_ambient_c = 55.0, power_loss_w = 25.0, supply_voltage_v = 230.0, supply_current_a = 0.109 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_output_current_a = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", max_ambient_c = "maker_datasheet", power_loss_w = "estimated", supply_voltage_v = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 136 to 143: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated as the manual's power consumption (25 W); the supply current is estimated from it at an estimated 230 V. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5-32ER/DS"
+type_number = "FX5-32ER/DS"
+description = "Mitsubishi FX5-32ER/DS iQ-F powered input/output module, 16 DI and 16 relay outputs, feeds further modules"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "mixed_io"]
+dimensions = { width_mm = 150.0, height_mm = 90.0, depth_mm = 83.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "mixed_io", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI16 RO16", backplane_output_current_a = 0.965, channel_current_a = 2.0, group_current_a = 8.0, max_ambient_c = 55.0, supply_voltage_v = 24.0, power_loss_w = 25.0, supply_current_a = 1.042 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_output_current_a = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 136 to 143: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated as the manual's power consumption (25 W); the supply current is estimated from it. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5-32ET/DS"
+type_number = "FX5-32ET/DS"
+description = "Mitsubishi FX5-32ET/DS iQ-F powered input/output module, 16 DI and 16 transistor outputs, feeds further modules"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "mixed_io"]
+dimensions = { width_mm = 150.0, height_mm = 90.0, depth_mm = 83.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "mixed_io", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI16 DQ16", backplane_output_current_a = 0.965, channel_current_a = 0.5, group_current_a = 1.6, max_ambient_c = 55.0, supply_voltage_v = 24.0, power_loss_w = 25.0, supply_current_a = 1.042 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_output_current_a = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 136 to 143: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated as the manual's power consumption (25 W); the supply current is estimated from it. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5-32ET/DSS"
+type_number = "FX5-32ET/DSS"
+description = "Mitsubishi FX5-32ET/DSS iQ-F powered input/output module, 16 DI and 16 transistor outputs, feeds further modules"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "mixed_io"]
+dimensions = { width_mm = 150.0, height_mm = 90.0, depth_mm = 83.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "mixed_io", plc_family = "mitsubishi-iq-f", "plc.channels" = "DI16 DQ16", backplane_output_current_a = 0.965, channel_current_a = 0.5, group_current_a = 1.6, max_ambient_c = 55.0, supply_voltage_v = 24.0, power_loss_w = 25.0, supply_current_a = 1.042 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_output_current_a = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", supply_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 136 to 143: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated as the manual's power consumption (25 W); the supply current is estimated from it. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5-1PSU-5V"
+type_number = "FX5-1PSU-5V"
+description = "Mitsubishi FX5-1PSU-5V iQ-F extension power supply module"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "psu"]
+dimensions = { width_mm = 50.0, height_mm = 90.0, depth_mm = 83.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "psu", plc_family = "mitsubishi-iq-f", output_voltage_v = 24.0, output_current_a = 0.3, backplane_output_current_a = 1.2, max_ambient_c = 55.0, power_loss_w = 6.8 }
+sources = { plc_role = "typed", plc_family = "typed", output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", max_ambient_c = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 144 and 145: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated; the manual states 20 W power consumption including the delivered power, so the loss is estimated as the consumption less the 5 V and 24 V outputs. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5-C1PS-5V"
+type_number = "FX5-C1PS-5V"
+description = "Mitsubishi FX5-C1PS-5V iQ-F extension power supply module"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "psu"]
+dimensions = { width_mm = 20.1, height_mm = 90.0, depth_mm = 74.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "psu", plc_family = "mitsubishi-iq-f", output_voltage_v = 24.0, output_current_a = 0.625, backplane_output_current_a = 1.2, max_ambient_c = 55.0, power_loss_w = 9.0 }
+sources = { plc_role = "typed", plc_family = "typed", output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", backplane_output_current_a = "maker_datasheet", max_ambient_c = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 144 and 145: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated; the manual states 30 W power consumption including the delivered power, so the loss is estimated as the consumption less the 5 V and 24 V outputs. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5-CNV-IF"
+type_number = "FX5-CNV-IF"
+description = "Mitsubishi FX5-CNV-IF iQ-F connector conversion module"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "accessory"]
+dimensions = { width_mm = 14.6, height_mm = 90.0, depth_mm = 74.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "accessory", plc_family = "mitsubishi-iq-f" }
+sources = { plc_role = "typed", plc_family = "typed" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 146 and 147: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Size only. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5-CNV-IFC"
+type_number = "FX5-CNV-IFC"
+description = "Mitsubishi FX5-CNV-IFC iQ-F connector conversion module"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "accessory"]
+dimensions = { width_mm = 14.6, height_mm = 90.0, depth_mm = 74.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "accessory", plc_family = "mitsubishi-iq-f" }
+sources = { plc_role = "typed", plc_family = "typed" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 146 and 147: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Size only. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5-4A-ADP"
+type_number = "FX5-4A-ADP"
+description = "Mitsubishi FX5-4A-ADP analog adapter, 2 inputs and 2 outputs"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "mixed_io"]
+dimensions = { width_mm = 17.6, height_mm = 90.0, depth_mm = 74.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "mixed_io", plc_family = "mitsubishi-iq-f", max_ambient_c = 55.0, "plc.channels" = "AI2 AQ2", backplane_current_a = 0.01, backplane_voltage_v = 5.0, supply_voltage_v = 24.0, supply_current_a = 0.1, power_loss_w = 2.45 }
+sources = { plc_role = "typed", plc_family = "typed", max_ambient_c = "maker_datasheet", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 148 to 152: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated from the current consumption. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5-4AD-ADP"
+type_number = "FX5-4AD-ADP"
+description = "Mitsubishi FX5-4AD-ADP analog input adapter, 4 inputs"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "ai"]
+dimensions = { width_mm = 17.6, height_mm = 90.0, depth_mm = 74.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "ai", plc_family = "mitsubishi-iq-f", max_ambient_c = 55.0, "plc.channels" = "AI4", backplane_current_a = 0.01, backplane_voltage_v = 5.0, supply_voltage_v = 24.0, supply_current_a = 0.02, power_loss_w = 0.53 }
+sources = { plc_role = "typed", plc_family = "typed", max_ambient_c = "maker_datasheet", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 148 to 152: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated from the current consumption. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5-4DA-ADP"
+type_number = "FX5-4DA-ADP"
+description = "Mitsubishi FX5-4DA-ADP analog output adapter, 4 outputs"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "ao"]
+dimensions = { width_mm = 17.6, height_mm = 90.0, depth_mm = 74.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "ao", plc_family = "mitsubishi-iq-f", max_ambient_c = 55.0, "plc.channels" = "AQ4", backplane_current_a = 0.01, backplane_voltage_v = 5.0, supply_voltage_v = 24.0, supply_current_a = 0.16, power_loss_w = 3.89 }
+sources = { plc_role = "typed", plc_family = "typed", max_ambient_c = "maker_datasheet", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 148 to 152: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated from the current consumption. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5-4AD-PT-ADP"
+type_number = "FX5-4AD-PT-ADP"
+description = "Mitsubishi FX5-4AD-PT-ADP RTD input adapter, 4 inputs"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "ai"]
+dimensions = { width_mm = 17.6, height_mm = 90.0, depth_mm = 74.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "ai", plc_family = "mitsubishi-iq-f", max_ambient_c = 55.0, "plc.channels" = "AI4", backplane_current_a = 0.01, backplane_voltage_v = 5.0, supply_voltage_v = 24.0, supply_current_a = 0.02, power_loss_w = 0.53 }
+sources = { plc_role = "typed", plc_family = "typed", max_ambient_c = "maker_datasheet", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 148 to 152: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated from the current consumption. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5-4AD-TC-ADP"
+type_number = "FX5-4AD-TC-ADP"
+description = "Mitsubishi FX5-4AD-TC-ADP thermocouple input adapter, 4 inputs"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "ai"]
+dimensions = { width_mm = 17.6, height_mm = 90.0, depth_mm = 74.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "ai", plc_family = "mitsubishi-iq-f", max_ambient_c = 55.0, "plc.channels" = "AI4", backplane_current_a = 0.01, backplane_voltage_v = 5.0, supply_voltage_v = 24.0, supply_current_a = 0.02, power_loss_w = 0.53 }
+sources = { plc_role = "typed", plc_family = "typed", max_ambient_c = "maker_datasheet", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 148 to 152: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated from the current consumption. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5-232ADP"
+type_number = "FX5-232ADP"
+description = "Mitsubishi FX5-232ADP RS-232C communication adapter"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "comm"]
+dimensions = { width_mm = 17.6, height_mm = 90.0, depth_mm = 74.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "comm", plc_family = "mitsubishi-iq-f", max_ambient_c = 55.0, backplane_current_a = 0.03, backplane_voltage_v = 5.0, supply_voltage_v = 24.0, supply_current_a = 0.03, power_loss_w = 0.87 }
+sources = { plc_role = "typed", plc_family = "typed", max_ambient_c = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 148 to 152: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated from the current consumption. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5-485ADP"
+type_number = "FX5-485ADP"
+description = "Mitsubishi FX5-485ADP RS-485/422 communication adapter"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "comm"]
+dimensions = { width_mm = 17.6, height_mm = 90.0, depth_mm = 74.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "comm", plc_family = "mitsubishi-iq-f", max_ambient_c = 55.0, backplane_current_a = 0.02, backplane_voltage_v = 5.0, supply_voltage_v = 24.0, supply_current_a = 0.03, power_loss_w = 0.82 }
+sources = { plc_role = "typed", plc_family = "typed", max_ambient_c = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 148 to 152: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated from the current consumption. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5-232-BD"
+type_number = "FX5-232-BD"
+description = "Mitsubishi FX5-232-BD RS-232C expansion board"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "comm"]
+data = { plc_role = "comm", plc_family = "mitsubishi-iq-f", backplane_current_a = 0.02, backplane_voltage_v = 5.0, max_ambient_c = 55.0, power_loss_w = 0.1 }
+sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", max_ambient_c = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 153 and 154: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated from the 5 V current; the board draws no current from a 24 V supply. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5-485-BD"
+type_number = "FX5-485-BD"
+description = "Mitsubishi FX5-485-BD RS-485 expansion board"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "comm"]
+data = { plc_role = "comm", plc_family = "mitsubishi-iq-f", backplane_current_a = 0.02, backplane_voltage_v = 5.0, max_ambient_c = 55.0, power_loss_w = 0.1 }
+sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", max_ambient_c = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 153 and 154: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated from the 5 V current; the board draws no current from a 24 V supply. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "FX5-422-BD-GOT"
+type_number = "FX5-422-BD-GOT"
+description = "Mitsubishi FX5-422-BD-GOT RS-422 GOT expansion board"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "iq-f", "fx5", "comm"]
+data = { plc_role = "comm", plc_family = "mitsubishi-iq-f", backplane_current_a = 0.02, backplane_voltage_v = 5.0, max_ambient_c = 55.0, power_loss_w = 0.1 }
+sources = { plc_role = "typed", plc_family = "typed", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", max_ambient_c = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the MELSEC iQ-F FX5S/FX5UJ/FX5U/FX5UC User's Manual (Hardware) SH-082452ENG, pages 153 and 154: https://dl.mitsubishielectric.com/dl/fa/document/manual/plcf/sh082452eng/sh082452engk.pdf Heat is estimated from the 5 V current; the board draws no current from a 24 V supply. No second reader has checked these values: not confirmed." }

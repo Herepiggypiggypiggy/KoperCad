@@ -114,11 +114,11 @@ type_number = "EK1100"
 description = "Beckhoff EtherCAT coupler EK1100"
 letter_codes = ["A"]
 keywords = ["plc", "beckhoff", "ethercat", "coupler"]
-dimensions = { width_mm = 71.0, height_mm = 100.0, depth_mm = 73.0 }
+dimensions = { width_mm = 44.0, height_mm = 100.0, depth_mm = 68.0 }
 dimensions_source = "maker_datasheet"
 data = { plc_role = "coupler", plc_family = "beckhoff-ethercat", max_ambient_c = 60.0, supply_voltage_v = 24.0, supply_current_a = 0.07, bus_protocol = "ethercat", backplane_output_current_a = 2.0, power_loss_w = 2.7 }
 sources = { plc_role = "typed", plc_family = "typed", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", bus_protocol = "maker_datasheet", backplane_output_current_a = "maker_datasheet", power_loss_w = "estimated" }
-provenance = { source = "authored", licence_note = "Values read from the Beckhoff documentation page \"Technical data\" for EK1100: https://infosys.beckhoff.com/content/1033/ek1000/10685814411.html Estimated, not stated there: own heat (supply current is 70 mA plus a quarter of the E-bus current drawn). Size (width, height, depth) is read from the same source." }
+provenance = { source = "authored", licence_note = "Values read from the Beckhoff documentation page \"Technical data\" for EK1100: https://infosys.beckhoff.com/content/1033/ek110x_ek15xx/7636174091.html Estimated, not stated there: own heat (supply current is 70 mA plus a quarter of the E-bus current drawn). Size (width, height, depth) is read from the same source. The E-bus output is 2 A up to 55 C and 1 A above. Earlier versions of this row cited the page of the EK1000, which has another size." }
 
 [[part]]
 manufacturer = "Beckhoff"
