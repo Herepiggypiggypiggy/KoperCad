@@ -425,6 +425,33 @@ fn faults_dropped_for_another_project_tick_no_repair_step() {
     assert_eq!(step(&d), "second");
 }
 
+/// A conductor the person breaks is marked on the drawing; a lesson's hidden one is not.
+#[test]
+fn only_your_own_broken_conductor_is_marked_on_the_drawing() {
+    let (_dir, mut d) = drive();
+    open_at(&mut d, "alu-305-analog-loop", "break");
+    let ctx = d.ctx.clone();
+    d.app
+        .solve_op(
+            &ctx,
+            &op(r#"{"fault": {"defect": "conductor_open", "at": "-B6:+"}}"#),
+        )
+        .unwrap()
+        .unwrap();
+    d.frame();
+    assert_eq!(d.app.wb.live.defects.count(), 1);
+    assert!(d.app.wb.live.defects.visible_breaks().is_empty(), "planted");
+    d.app.wb.live.defects.repair_all();
+    d.app
+        .wb
+        .live
+        .defects
+        .inject(novo_sim::inject::Defect::ConductorOpen {
+            at: "-B6:+".to_owned(),
+        });
+    assert_eq!(d.app.wb.live.defects.visible_breaks(), ["-B6:+"]);
+}
+
 /// A hidden earth fault trips the breaker without the message saying why (B7-80).
 #[test]
 fn a_trip_from_a_hidden_fault_does_not_name_its_cause() {

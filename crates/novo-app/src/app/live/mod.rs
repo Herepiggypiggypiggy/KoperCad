@@ -830,6 +830,48 @@ impl LiveView {
     }
 }
 
+/// A red problem triangle on every pin whose conductor was broken on the Defects card. The
+/// wire stays coloured, because it is still live from its other end up to the break.
+fn paint_breaks(
+    ctx: &egui::Context,
+    canvas: egui::Rect,
+    to_screen: &impl Fn(egui::Vec2) -> egui::Pos2,
+    project: &Project,
+    page: PageId,
+    breaks: &[&str],
+) {
+    if breaks.is_empty() {
+        return;
+    }
+    let painter = ctx
+        .layer_painter(egui::LayerId::new(
+            egui::Order::Background,
+            egui::Id::new("live_breaks"),
+        ))
+        .with_clip_rect(canvas);
+    let palette = novo_theme::Palette::of_ctx(ctx);
+    for at in break_points(project, page, breaks) {
+        novo_theme::widgets::flag_triangle(&painter, to_screen(at), 18.0, true, false, palette);
+    }
+}
+
+/// Where on `page` the pins named in `breaks` sit, in drawing coordinates.
+pub(super) fn break_points(project: &Project, page: PageId, breaks: &[&str]) -> Vec<egui::Vec2> {
+    breaks
+        .iter()
+        .filter_map(|at| novo_sim::inject::pin_endpoints(project, at).ok())
+        .flatten()
+        .filter(|end| match end {
+            novo_core::Endpoint::Pin { symbol, .. } => {
+                project.symbol(*symbol).is_some_and(|s| s.page == page)
+            }
+            _ => false,
+        })
+        .filter_map(|end| project.endpoint_position(end))
+        .map(|p| egui::vec2(p.x as f32, p.y as f32))
+        .collect()
+}
+
 /// One row per device to work by hand: a button to hold, or one to click.
 fn operate_rows(
     ui: &mut egui::Ui,
@@ -1972,6 +2014,14 @@ impl NovoApp {
             dt: dt as f32,
         });
 
+        paint_breaks(
+            ctx,
+            canvas,
+            &to_screen,
+            project,
+            page,
+            &self.wb.live.defects.visible_breaks(),
+        );
         self.wb
             .live
             .order
