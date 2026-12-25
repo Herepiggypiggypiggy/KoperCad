@@ -97,7 +97,7 @@ read the clauses in your own licensed copy.",
                 novo_theme::widgets::section_label(ui, "Assumptions");
                 // Wrapped: a row of fixed-width widgets wider than the pane would
                 // stretch the pane's body and every line below it with it.
-                ui.horizontal_wrapped(|ui| {
+                let assumptions = ui.horizontal_wrapped(|ui| {
                     ui.label("Wires with no installation method:");
                     let choices = [
                         (String::new(), "not stated"),
@@ -118,6 +118,12 @@ read the clauses in your own licensed copy.",
                     );
                     ambient_done = novo_theme::kit::number_committed(ui, &r);
                 });
+                marks.push((
+                    "standards.assumptions",
+                    assumptions.response.rect,
+                    "Assumptions",
+                    false,
+                ));
                 ui.horizontal_wrapped(|ui| {
                     let inputs = ui
                         .button("Electrical inputs...")

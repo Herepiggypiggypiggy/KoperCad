@@ -325,6 +325,7 @@ pub(crate) const ANCHOR_LABELS: &[(&str, &str)] = &[
     ("standards.iec60204", "IEC 60204-1"),
     ("standards.inputs", "Electrical inputs button"),
     ("standards.nfpa79", "NFPA 79"),
+    ("standards.assumptions", "Assumptions"),
     ("standards.limits", "Limits of the standard"),
     ("standards.limit_value", "New value"),
     ("standards.limit_reason", "Reason"),

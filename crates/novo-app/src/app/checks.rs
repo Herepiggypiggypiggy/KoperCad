@@ -784,7 +784,23 @@ impl NovoApp {
                             .hint_text("Name or initials")
                             .desired_width(box_width),
                     );
-                    self.anchor("issues.waive_author", by.rect, "Waiver author");
+                    let by_rect = by.rect;
+                    // The last name is still there: a new one typed over it
+                    // replaces it instead of running on after it.
+                    if by.gained_focus()
+                        && let Some(mut state) = egui::TextEdit::load_state(ui.ctx(), by.id)
+                    {
+                        let end = self.wb.issue_ui.waiver_author.chars().count();
+                        state
+                            .cursor
+                            .set_char_range(Some(egui::text::CCursorRange::two(
+                                egui::text::CCursor::new(0),
+                                egui::text::CCursor::new(end),
+                            )));
+                        state.store(ui.ctx(), by.id);
+                    }
+                    by.on_hover_text("Saved in the project file and printed in the report");
+                    self.anchor("issues.waive_author", by_rect, "Waiver author");
                     ui.end_row();
                     ui.label("Date");
                     let date = ui.add(
@@ -794,6 +810,7 @@ impl NovoApp {
                     self.anchor("issues.waive_date", date.rect, "Waiver date");
                     ui.end_row();
                 });
+            ui.weak("The name is saved in the project file.");
             let measure = ui.add(
                 egui::TextEdit::singleline(&mut self.wb.issue_ui.waiver_measure)
                     .hint_text("Compensating measure, if any")

@@ -420,6 +420,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "standards.iec60204",
     "standards.inputs",
     "standards.nfpa79",
+    "standards.assumptions",
     "standards.limits",
     "standards.limit_value",
     "standards.limit_reason",
