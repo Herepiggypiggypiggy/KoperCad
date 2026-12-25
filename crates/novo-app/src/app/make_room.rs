@@ -2,7 +2,7 @@
 //! circuit fits in, or closes a gap. Wires and frames that cross the line get longer. The page is
 //! shown as it will be before anything changes. The work is `novo_editor::make_room`.
 //!
-//! Where the user finds it: Draw > Arrange > Make room..., or Ctrl+K "make room".
+//! Where the user finds it: right-click the selection > Arrange > Make room, or Ctrl+K "make room".
 
 use eframe::egui;
 use novo_core::{AnyId, PageId};

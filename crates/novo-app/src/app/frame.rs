@@ -457,6 +457,7 @@ impl NovoApp {
         self.wire_key_window(&ctx);
         self.copies_window(&ctx);
         self.make_room_window(&ctx);
+        self.insert_object_window(&ctx);
         self.dropped_on_drawing(&ctx);
         self.text_settings_window(&ctx);
         self.move_to_page_window(&ctx);

@@ -108,6 +108,7 @@ CommandInfo { id: "draw.repeat", label: "Repeat on other pages...", group: "Draw
 CommandInfo { id: "wire.swap_ends", label: "Swap connections", group: "Draw", keywords: ["swap wires", "swap phases", "turn motor direction", "exchange wires", "phase order"], verbs: ["swap connections"], arguments: [], needs: Selection }
 CommandInfo { id: "wire.cut", label: "Cut wire into two links", group: "Draw", keywords: ["long wire", "interruption", "off page", "split wire"], verbs: ["cut wire"], arguments: [], needs: Selection }
 CommandInfo { id: "wire.join", label: "Join links into one wire", group: "Draw", keywords: ["interruption", "merge", "undo cut"], verbs: ["join links"], arguments: [], needs: Selection }
+CommandInfo { id: "draw.insert_object", label: "Insert on the page...", group: "Draw", keywords: ["frame", "line", "picture", "table", "logo"], verbs: ["insert"], arguments: [], needs: Page }
 CommandInfo { id: "draw.table", label: "Table on the page...", group: "Draw", keywords: ["grid", "cells", "from excel", "paste cells", "motor list"], verbs: ["draw table"], arguments: [], needs: Page }
 CommandInfo { id: "draw.shape", label: "Draw frame or line", group: "Draw", keywords: ["rectangle", "box", "border", "arrow", "ellipse", "circle", "outline", "qr code", "dimension"], verbs: ["shape", "frame"], arguments: ["frame", "line", "arrow", "ellipse", "qr", "dimension"], needs: Page }
 CommandInfo { id: "cable.rename", label: "Rename cable", group: "Draw", keywords: ["cable tag", "-W1"], verbs: ["rename cable"], arguments: [], needs: Project }
@@ -720,6 +721,7 @@ Aliases { command: "draw.repeat", verbs: ["herhalen op pagina's"], words: ["elke
 Aliases { command: "wire.swap_ends", verbs: ["aansluitingen wisselen"], words: ["draden wisselen", "fasen wisselen", "draairichting"] }
 Aliases { command: "wire.cut", verbs: ["draad knippen", "draad opknippen"], words: ["lange draad", "verwijzing"] }
 Aliases { command: "wire.join", verbs: ["verwijzingen samenvoegen", "draad samenvoegen"], words: ["verbinden"] }
+Aliases { command: "draw.insert_object", verbs: ["invoegen op de pagina"], words: ["kader", "afbeelding", "tabel"] }
 Aliases { command: "draw.table", verbs: ["tabel", "tabel op de pagina"], words: ["cellen", "uit excel", "motorlijst"] }
 Aliases { command: "draw.shape", verbs: ["kader", "kader tekenen"], words: ["lijn tekenen", "pijl", "rechthoek", "ellips"] }
 Aliases { command: "net.select", verbs: [], words: ["net selecteren", "heel net selecteren", "verbonden draden"] }

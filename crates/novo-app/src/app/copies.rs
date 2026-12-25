@@ -2,7 +2,7 @@
 //! circuit, which way and how far apart, and the page drawn with them. Every copy gets the next
 //! free tags, like Ctrl+D. The work is `novo_workflow::copies`.
 //!
-//! Where the user finds it: Draw > Arrange > Copies in a row..., or Ctrl+K "copies".
+//! Where the user finds it: right-click the selection > Arrange > Copies in a row, or Ctrl+K "copies".
 
 use eframe::egui;
 use novo_core::{AnyId, PageId, Point};

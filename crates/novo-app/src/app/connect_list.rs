@@ -2,7 +2,8 @@
 //! draw the wires between points that stand on the drawing, as one undo step. The window says what
 //! every line does before anything is drawn. The work is `novo_editor::connect_list`.
 //!
-//! Where the user finds it: Ctrl+K "connection list", then paste the lines (or cells from Excel).
+//! Where the user finds it: Draw > Arrange > Insert on page > Connections from a list, or Ctrl+K
+//! "connection list", then paste the lines (or cells from Excel).
 
 use eframe::egui;
 use novo_editor::connect_list::{self, Line, Outcome};

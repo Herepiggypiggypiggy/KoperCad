@@ -4,12 +4,12 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 
 | Home | Count |
 | --- | --- |
-| menu | 194 |
+| menu | 190 |
 | rail | 90 |
 | centre | 119 |
 | drawer toolbar | 19 |
 | panel | 42 |
-| palette only | 24 |
+| palette only | 29 |
 
 | Command | Palette name | Home | Shortcut |
 | --- | --- | --- | --- |
@@ -33,10 +33,11 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `cable.retype` | Change cable type | Cables drawer |  |
 | `device.create` | Create custom device | Draw |  |
 | `draw.floor_plan` | Floor plan | Draw |  |
-| `draw.picture` | Insert picture... | Draw › Arrange |  |
+| `draw.insert_object` | Insert on the page... | Draw › Arrange |  |
+| `draw.picture` | Insert picture... | Keys |  |
 | `draw.repeat` | Repeat on other pages... | Text right-click menu |  |
-| `draw.shape` | Draw frame or line | Draw › Arrange |  |
-| `draw.table` | Table on the page... | Draw › Arrange |  |
+| `draw.shape` | Draw frame or line | Keys |  |
+| `draw.table` | Table on the page... | Keys |  |
 | `draw.text` | Add text | Draw | Shift+T |
 | `draw.text_settings` | Text settings... | Text right-click menu |  |
 | `draw.tidy` | Tidy routes | Draw |  |
@@ -69,7 +70,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `edit.circuit_left` | Circuit to the left | Symbol right-click menu |  |
 | `edit.circuit_right` | Circuit to the right | Symbol right-click menu |  |
 | `edit.contact` | Another contact... | Symbol right-click menu |  |
-| `edit.copies` | Copies in a row... | Draw › Arrange |  |
+| `edit.copies` | Copies in a row... | Keys |  |
 | `edit.copy` | Copy | Edit | Ctrl+C |
 | `edit.copy_picture` | Copy page as picture | File › Export |  |
 | `edit.cut` | Cut | Edit | Ctrl+X |
@@ -79,7 +80,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `edit.find_replace` | Find and replace... | Edit | Ctrl+F |
 | `edit.flip_contact` | Make or break contact | Symbol right-click menu |  |
 | `edit.location_frame` | Location frames... | Symbol right-click menu |  |
-| `edit.make_room` | Make room... | Draw › Arrange |  |
+| `edit.make_room` | Make room... | Keys |  |
 | `edit.numbering_centre` | Numbering... | Edit |  |
 | `edit.parallel` | Contact in parallel... | Symbol right-click menu |  |
 | `edit.parts_centre` | Part tools... | Edit |  |

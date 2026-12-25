@@ -189,6 +189,11 @@ pub(super) const ENTRIES: &[Aliases] = &[
         &["verbinden"],
     ),
     nl(
+        "draw.insert_object",
+        &["invoegen op de pagina"],
+        &["kader", "afbeelding", "tabel"],
+    ),
+    nl(
         "draw.table",
         &["tabel", "tabel op de pagina"],
         &["cellen", "uit excel", "motorlijst"],
