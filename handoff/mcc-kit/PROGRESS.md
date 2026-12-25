@@ -11,6 +11,7 @@
 3. Busbar check: `lineup/busbar.rs`, `generate.mcc_busbar_check`, wizard `check-mcc-busbar` (claude/mcc-night-1, draft, on 3506)
 4. Forms of separation and withdrawable positions: `lineup/separation.rs`, `generate.mcc_separation_check`, wizard `check-mcc-separation` (claude/mcc-night-2, draft, on #3591)
 5. Unit data sheets: `lineup_docs::unit_data_sheets` (one row per fact with its basis), sheet in the lineup documents workbook (claude/mcc-night-3, draft, on #3600)
+6. Automatic transfer: `lineup/transfer.rs`, `generate.mcc_transfer_check`, wizard `check-mcc-transfer` (claude/mcc-night-4, draft, on #3619). Note: #3506 is closed, replaced by #3697 (from main).
 
 ## State at 2026-12-24 23:58Z (paused by the coordinator, session limit)
 Stack in merge order: #3476, #3506, #3591 (busbar), #3600 (separation), #3619 (unit data sheets), all drafts from #3591 up. Branch claude/mcc-night-4 is empty (starts feature 4).

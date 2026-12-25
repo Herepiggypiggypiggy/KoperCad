@@ -1909,6 +1909,92 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         ],
     },
     GeneratorSpec {
+        id: "generate.mcc_transfer_check",
+        makes: "A report on automatic transfer between two supplies: incoming device ratings, the switching sequence over a supply failure and the time the bus is without supply (design aid, estimate, no new project)",
+        opens_project: false,
+        into_site: false,
+        params: &[
+            ParamSpec {
+                name: "demand_a",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 3000.0,
+                    default: 400.0,
+                },
+            },
+            ParamSpec {
+                name: "second",
+                kind: ParamKind::Choice {
+                    values: &["feeder", "generator"],
+                    default: "generator",
+                },
+            },
+            ParamSpec {
+                name: "on_return",
+                kind: ParamKind::Choice {
+                    values: &["auto", "manual"],
+                    default: "auto",
+                },
+            },
+            ParamSpec {
+                name: "loss_delay_s",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 60.0,
+                    default: 3.0,
+                },
+            },
+            ParamSpec {
+                name: "return_delay_s",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 600.0,
+                    default: 60.0,
+                },
+            },
+            ParamSpec {
+                name: "dead_time_s",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 30.0,
+                    default: 1.0,
+                },
+            },
+            ParamSpec {
+                name: "gen_start_s",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 120.0,
+                    default: 10.0,
+                },
+            },
+            ParamSpec {
+                name: "gen_cooldown_s",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 900.0,
+                    default: 120.0,
+                },
+            },
+            ParamSpec {
+                name: "loss_at_s",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 3600.0,
+                    default: 10.0,
+                },
+            },
+            ParamSpec {
+                name: "back_at_s",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 3600.0,
+                    default: 200.0,
+                },
+            },
+        ],
+    },
+    GeneratorSpec {
         id: "generate.conveyor_section",
         makes: "One belt conveyor section for a site: a sized motor feeder, line stop and start, an emergency stop, optional end-of-belt sensor, pages and a cabinet, drawn to be added to the open project by the Factory builder",
         opens_project: true,

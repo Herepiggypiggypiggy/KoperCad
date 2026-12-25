@@ -1,0 +1,138 @@
+format = 1
+
+[wizard]
+id = "check-mcc-transfer"
+title = "Automatic transfer"
+generator = "generate.mcc_transfer_check"
+submit = "Run the transfer"
+help = "Sizes the two incoming devices and runs the switching sequence over a failure of supply 1: loss delay, generator start, dead time, return. Shows the time the bus is without supply. Estimate with planning timers."
+
+[[field]]
+id = "demand_a"
+label = "Load"
+kind = "number"
+param = "demand_a"
+unit = "A"
+min = 1
+max = 3000
+step = 10
+default = 400
+section = "Supply"
+help = "Largest load current on the bus."
+
+[[field]]
+id = "second"
+label = "Supply 2"
+kind = "choice"
+param = "second"
+default = "generator"
+section = "Supply"
+options = [
+  { value = "feeder", label = "Second feeder" },
+  { value = "generator", label = "Generator" },
+]
+help = "What the second supply is."
+
+[[field]]
+id = "on_return"
+label = "Return"
+kind = "choice"
+param = "on_return"
+default = "auto"
+section = "Supply"
+options = [
+  { value = "auto", label = "Automatic" },
+  { value = "manual", label = "By hand" },
+]
+help = "Back to supply 1 by itself, or an operator returns."
+
+[[field]]
+id = "loss_delay_s"
+label = "Loss delay"
+kind = "number"
+param = "loss_delay_s"
+unit = "s"
+min = 0
+max = 60
+step = 0.5
+default = 3
+section = "Timers"
+help = "How long the voltage must stay low before supply 1 counts as lost."
+
+[[field]]
+id = "return_delay_s"
+label = "Return delay"
+kind = "number"
+param = "return_delay_s"
+unit = "s"
+min = 0
+max = 600
+step = 5
+default = 60
+section = "Timers"
+help = "How long supply 1 must stay good before the load goes back."
+
+[[field]]
+id = "dead_time_s"
+label = "Dead time"
+kind = "number"
+param = "dead_time_s"
+unit = "s"
+min = 0
+max = 30
+step = 0.1
+default = 1
+section = "Timers"
+help = "Both devices open while changing over."
+
+[[field]]
+id = "gen_start_s"
+label = "Generator start"
+kind = "number"
+param = "gen_start_s"
+unit = "s"
+min = 0
+max = 120
+step = 1
+default = 10
+section = "Generator"
+help = "From the start command to voltage in range."
+
+[[field]]
+id = "gen_cooldown_s"
+label = "Generator cool-down"
+kind = "number"
+param = "gen_cooldown_s"
+unit = "s"
+min = 0
+max = 900
+step = 10
+default = 120
+section = "Generator"
+help = "Run without load after the return."
+
+[[field]]
+id = "loss_at_s"
+label = "Supply 1 fails at"
+kind = "number"
+param = "loss_at_s"
+unit = "s"
+min = 0
+max = 3600
+step = 1
+default = 10
+section = "Event"
+help = "Time of the failure."
+
+[[field]]
+id = "back_at_s"
+label = "Supply 1 returns at"
+kind = "number"
+param = "back_at_s"
+unit = "s"
+min = 0
+max = 3600
+step = 1
+default = 200
+section = "Event"
+help = "Time supply 1 is back; at or before the failure means it stays away."
