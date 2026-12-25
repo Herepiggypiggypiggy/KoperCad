@@ -162,7 +162,10 @@ pub fn feeders(project: &Project) -> Vec<Feeder> {
             // A breaker without a setting range (a planning article) is set to the current of
             // its motor: the schedule says so instead of leaving the cell empty (PW-B-064).
             .or_else(|| {
-                let amps = part_of(motor)?.properties.get("rated_current_a").and_then(num)?;
+                let amps = part_of(motor)?
+                    .properties
+                    .get("rated_current_a")
+                    .and_then(num)?;
                 Some(format!("{} A (motor current)", number_text(amps)))
             })
             .unwrap_or_default();

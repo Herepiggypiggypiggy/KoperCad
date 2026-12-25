@@ -62,28 +62,28 @@ mm2 = 2.5
 page = "2"
 from = "t7:2"
 to = "s11:U1"
-mm2 = 1.5
+mm2 = 2.5
 cable = "=WT-W11"
 
 [[wire]]
 page = "2"
 from = "t8:2"
 to = "s11:V1"
-mm2 = 1.5
+mm2 = 2.5
 cable = "=WT-W11"
 
 [[wire]]
 page = "2"
 from = "t9:2"
 to = "s11:W1"
-mm2 = 1.5
+mm2 = 2.5
 cable = "=WT-W11"
 
 [[wire]]
 page = "2"
 from = "t10:2"
 to = "s11:PE"
-mm2 = 1.5
+mm2 = 2.5
 cable = "=WT-W11"
 
 [[wire]]
@@ -1147,7 +1147,7 @@ mm2 = 0.75
 [[cable]]
 tag = "=WT-W11"
 cores = ["BK", "BN", "GY", "GNYE"]
-mm2 = 1.5
+mm2 = 2.5
 length_m = 10.0
 description = "Backwash pump motor cable"
 

@@ -36,16 +36,16 @@ fn warnings(rows: &[FeederRow]) -> Vec<String> {
     novo_reports::issues::open(project)
         .iter()
         .map(|f| {
-            let place = f
-                .at
-                .iter()
-                .find_map(|a| match a {
-                    novo_core::AnyId::Structure(id) => {
-                        project.structures().find(|s| s.id == *id).map(|s| s.tag.to_string())
-                    }
-                    _ => None,
-                })
-                .unwrap_or_default();
+            let place =
+                f.at.iter()
+                    .find_map(|a| match a {
+                        novo_core::AnyId::Structure(id) => project
+                            .structures()
+                            .find(|s| s.id == *id)
+                            .map(|s| s.tag.to_string()),
+                        _ => None,
+                    })
+                    .unwrap_or_default();
             format!("{:?} {:?} {} {place}", f.severity, f.kind, f.message)
         })
         .collect()
