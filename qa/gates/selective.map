@@ -22,6 +22,38 @@
 @group reports = Reports Export Files Revisions
 @group sim = Simulate Live Add-ons
 
+# ---- the drawing features of 12-25: one rule per new window or command file ----
+crates/novo-app/src/app/arrange.rs                        Schematic
+crates/novo-app/src/app/find_replace.rs                   Schematic
+crates/novo-app/src/app/insert_pages.rs                   Import Navigator
+crates/novo-app/src/app/move_to_page.rs                   Schematic
+crates/novo-app/src/app/page_export.rs                    Export
+crates/novo-app/src/app/page_picture.rs                   Export Schematic
+crates/novo-app/src/app/shapes.rs                         Schematic
+crates/novo-app/src/app/swap_symbol.rs                    Schematic
+crates/novo-app/src/app/tidy_page.rs                      Schematic
+crates/novo-app/src/app/title_block.rs                    Display Export Schematic
+crates/novo-app/src/app/drawing_check.rs                  Check Schematic
+crates/novo-app/src/app/insert_picture.rs                 Schematic
+crates/novo-app/src/app/page_table.rs                     Navigator
+crates/novo-app/src/app/page_templates.rs                 Navigator Import
+crates/novo-app/src/app/text_settings.rs                  Display Schematic
+crates/novo-app/src/app/wire_texts.rs                     Display Schematic
+crates/novo-app/src/app/clean_up.rs                       Project Schematic
+crates/novo-app/src/app/copies.rs                         Schematic
+crates/novo-app/src/app/drop_file.rs                      Schematic Import
+crates/novo-app/src/app/link_wire.rs                      Schematic
+crates/novo-app/src/app/select_like.rs                    Schematic
+crates/novo-app/src/app/table_on_page.rs                  Reports Schematic
+crates/novo-app/src/app/drawing_style.rs                  Display Schematic
+crates/novo-app/src/app/function_row.rs                   Schematic
+crates/novo-app/src/app/location_frame.rs                 Schematic
+crates/novo-app/src/app/repeat_text.rs                    Schematic
+crates/novo-app/src/app/wire_key.rs                       Schematic
+crates/novo-app/src/app/make_room.rs                      Schematic
+crates/novo-app/src/app/revision_matrix.rs                Revisions Reports
+# ---- end of the drawing features ----
+
 # ---- files the app embeds (include_str!): they ARE the program, so they select their window's scenarios ----
 docs/manual/*                  Help Search
 assets/whats-new.md            Start Help
