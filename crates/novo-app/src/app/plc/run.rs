@@ -649,7 +649,7 @@ impl NovoApp {
                     jump = Some(s);
                 }
                 if let Some(looped) = plc.looped.as_mut().filter(|_| plc.running) {
-                    monitor(ui, looped);
+                    monitor(ui, looped, &mut plc.cpu);
                 }
             });
         if !open {
@@ -733,7 +733,7 @@ enum PlcAction {
 }
 
 /// The ladder with power flow, and the variables.
-fn monitor(ui: &mut egui::Ui, looped: &mut ClosedLoop) {
+fn monitor(ui: &mut egui::Ui, looped: &mut ClosedLoop, cpu: &mut CpuUi) {
     let runtime = looped.bench.runtime();
     let rungs = runtime.program().rungs.clone();
     if !rungs.is_empty() {
@@ -758,9 +758,54 @@ fn monitor(ui: &mut egui::Ui, looped: &mut ClosedLoop) {
         .filter(|a| a.space == Space::Input && a.size != Size::Bit)
         .collect();
     let mut trend = None;
+    ui.horizontal_wrapped(|ui| {
+        ui.add(
+            egui::TextEdit::singleline(&mut cpu.watch_filter)
+                .hint_text("Filter variables")
+                .desired_width(110.0),
+        );
+        ui.weak("Click a name to write it:");
+        ui.label(if cpu.watch_pick.is_empty() {
+            "none picked".to_owned()
+        } else {
+            cpu.watch_pick.clone()
+        });
+        let field = ui.add(
+            egui::TextEdit::singleline(&mut cpu.watch_value)
+                .hint_text("New value")
+                .desired_width(90.0),
+        );
+        if std::mem::take(&mut cpu.watch_focus) {
+            field.request_focus();
+        }
+        let can = !cpu.watch_pick.is_empty() && !cpu.watch_value.trim().is_empty();
+        if ui.add_enabled(can, egui::Button::new("Write")).clicked() {
+            let ctrl = looped.bench.controller_mut();
+            cpu.watch_note = ctrl
+                .runtime_mut()
+                .write_text(&cpu.watch_pick, &cpu.watch_value)
+                .err();
+        }
+    });
+    if let Some(note) = &cpu.watch_note {
+        ui.colored_label(crate::theme::ui_palette().error, note);
+    } else {
+        ui.weak("Write TRUE, 12, 2.5 or T#2s by type. A written value stays until the program writes it again. It is not part of a recording, so a replay of this run can differ.");
+    }
+    let needle = cpu.watch_filter.trim().to_lowercase();
     egui::Grid::new("plc_watch").striped(true).show(ui, |ui| {
-        for w in &watch {
-            ui.label(&w.name);
+        for w in watch
+            .iter()
+            .filter(|w| needle.is_empty() || w.name.to_lowercase().contains(&needle))
+        {
+            if ui
+                .selectable_label(cpu.watch_pick == w.name, &w.name)
+                .clicked()
+            {
+                cpu.watch_pick = w.name.clone();
+                cpu.watch_note = None;
+                cpu.watch_focus = true;
+            }
             ui.weak(&w.ty);
             ui.monospace(&w.value);
             ui.weak(w.address.map(|a| a.to_string()).unwrap_or_default());

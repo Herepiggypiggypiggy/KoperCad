@@ -1,0 +1,39 @@
+@title PLC program window: the watch table writes a typed value to a variable
+@area Simulation
+# Click a variable's name, type a number, press Write: the value shows in the table.
+fresh
+wait 10
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text Open example: PLC cabinet
+wait 8
+key Enter
+wait 40
+key shift+l
+wait 40
+click_text "PLC program…"
+wait 30
+click_text "Language"
+wait 10
+click_anchor plc.run
+wait 40
+click_text "Live potentials"
+wait 30
+scroll 1100 600 -900
+wait 10
+scroll 1100 600 -900
+wait 10
+scroll 1100 600 -900
+wait 10
+click_text "tank.limit"
+wait 10
+wait 10
+text 77
+wait 10
+click_text "Write"
+wait 20
+expect "77"
+shot 01-watch
+check_layout
