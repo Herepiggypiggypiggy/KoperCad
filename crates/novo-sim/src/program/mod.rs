@@ -42,7 +42,7 @@ pub use blocks::FbKind;
 pub use controller::{
     Breakpoint, Cmp, Condition, Controller, Divergence, Event, Fault, Force, IoImage, IoValue,
     Mode, Pause, Reaction, Recording, Replay, Restart, Sample, ScanConfig, ScanReport, ScanStats,
-    Signal, Trend,
+    Signal, Snapshot, Trend,
 };
 pub use coverage::{Branch, Coverage, CoverageReport, CoverageTargets};
 pub use lexer::ParseError;
