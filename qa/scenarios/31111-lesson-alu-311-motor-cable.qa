@@ -41,6 +41,7 @@ shot 04-read-card-card
 wait 12
 shot 04-read-card-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 5 on-the-plate
@@ -75,6 +76,7 @@ shot 08-pigtail-card
 wait 12
 shot 08-pigtail-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 9 what-is-left
