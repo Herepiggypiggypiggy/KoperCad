@@ -15,20 +15,26 @@ struct Bench {
     doc: Document,
     page: PageId,
     x: f64,
+    y: f64,
 }
 
 impl Bench {
     fn new() -> Self {
         let mut doc = Document::default();
         let (page, _) = doc.transact("page", |tx| tx.add_page("1")).unwrap();
-        Bench { doc, page, x: 0.0 }
+        Bench {
+            doc,
+            page,
+            x: 0.0,
+            y: 100.0,
+        }
     }
 
     fn put(&mut self, key: &str) -> SymbolId {
         let lib = novo_symbols::Library::builtin().unwrap();
         let sym = lib.get(key).unwrap_or_else(|| panic!("{key}")).clone();
         self.x += 200.0;
-        let (page, at) = (self.page, Point::new(self.x, 100.0));
+        let (page, at) = (self.page, Point::new(self.x, self.y));
         self.doc
             .transact("place", |tx| {
                 edit::place(tx, page, &sym, Placement::at(at), &PlaceOptions::new())
@@ -89,7 +95,7 @@ impl Bench {
             .unwrap()
             .clone();
         self.x += 200.0;
-        let (page, at) = (self.page, Point::new(self.x, 100.0));
+        let (page, at) = (self.page, Point::new(self.x, self.y));
         self.doc
             .transact("feed", |tx| {
                 let potential = edit::find_or_add_potential(tx, name, kind, volts)?;
@@ -251,7 +257,11 @@ fn issues_name_the_sagging_and_the_overloaded_transformer() {
         .collect();
     // 30 VA sealed on 100 VA: the run voltage holds, the pull-in does not.
     assert_eq!(found.len(), 1, "{found:?}");
-    assert!(found[0].message.contains("pull in"), "{}", found[0].message);
+    assert!(
+        found[0].message.contains("pulling in"),
+        "{}",
+        found[0].message
+    );
     // An overloaded and sagging one says both.
     let mut b = Bench::new();
     let t = transformer(&mut b, 10.0, 24.0, Some((12.0, 9.0)));
@@ -418,5 +428,133 @@ fn magnetising_inrush_is_judged_against_the_breaker_ahead() {
     assert!(
         !d6.iter().any(|m| m.contains("magnetising inrush")),
         "{d6:?}"
+    );
+}
+
+#[test]
+fn contactors_on_their_own_wires_pull_in_one_at_a_time() {
+    let sag = |coils: usize| {
+        let mut b = Bench::new();
+        let t = transformer(&mut b, 100.0, 24.0, Some((12.0, 9.0)));
+        // Each behind its own contact, so each has its own wire to pull in on.
+        let mut last: Option<(SymbolId, SymbolId)> = None;
+        for i in 0..coils {
+            // A row each, chained from the row above, so no wires run along each other.
+            b.y = 100.0 + 120.0 * (i + 1) as f64;
+            b.x = 37.0 * i as f64;
+            let k = b.put("iec/contacts/no");
+            let c = b.put("iec/coils/contactor");
+            b.set(c, "coil_power_w", 6.0);
+            b.set(c, "coil_voltage_v", 24.0);
+            match last {
+                None => {
+                    b.wire((t, "L+"), (k, "13"));
+                    b.wire((t, "L-"), (c, "A2"));
+                }
+                Some((k0, c0)) => {
+                    b.wire((k0, "13"), (k, "13"));
+                    b.wire((c0, "A2"), (c, "A2"));
+                }
+            }
+            b.wire((k, "14"), (c, "A1"));
+            last = Some((k, c));
+        }
+        let p = b.doc.project();
+        let mut closed = PoleState::all_open();
+        for symbol in p.symbols() {
+            closed.set_all(p, symbol.id, true);
+        }
+        let a = analyse(p, &p.netlist(), &closed);
+        a.transformers[0].inrush_pct.expect("coils on the net")
+    };
+    // Five more coils only add their sealed draw, not five more inrushes.
+    let (one, six) = (sag(1), sag(6));
+    assert!(one - six < 8.0, "one {one}, six {six}");
+}
+
+/// Buttons on their own rows, each switching `per_button` 6 VA coils.
+fn buttons(va: f64, buttons: usize, per_button: usize) -> (Bench, SymbolId) {
+    let mut b = Bench::new();
+    let t = transformer(&mut b, va, 24.0, Some((12.0, 9.0)));
+    let mut rail: Option<(SymbolId, SymbolId)> = None;
+    for i in 0..buttons {
+        let mut last = None;
+        for j in 0..per_button {
+            b.y = 100.0 + 120.0 * (i * per_button + j + 1) as f64;
+            b.x = 37.0 * (i * per_button + j) as f64;
+            let c = b.put("iec/coils/contactor");
+            b.set(c, "coil_power_w", 6.0);
+            b.set(c, "coil_voltage_v", 24.0);
+            match rail {
+                None => {
+                    b.wire((t, "L-"), (c, "A2"));
+                }
+                Some((_, c0)) => {
+                    b.wire((c0, "A2"), (c, "A2"));
+                }
+            }
+            match last {
+                // The first coil of a button hangs behind it, the next ones behind an
+                // auxiliary contact of the one before.
+                None => {
+                    let k = b.put("iec/operators/pushbutton_no");
+                    match rail {
+                        None => b.wire((t, "L+"), (k, "13")),
+                        Some((k0, _)) => b.wire((k0, "13"), (k, "13")),
+                    };
+                    b.wire((k, "14"), (c, "A1"));
+                    rail = Some((k, c));
+                    last = Some(k);
+                }
+                Some(k) => {
+                    b.wire((k, "14"), (c, "A1"));
+                    rail = rail.map(|(k0, _)| (k0, c));
+                }
+            }
+        }
+    }
+    (b, t)
+}
+
+fn closed_analysis(b: &Bench) -> Analysis {
+    let p = b.doc.project();
+    let mut state = PoleState::all_open();
+    for symbol in p.symbols() {
+        state.set_all(p, symbol.id, true);
+    }
+    analyse(p, &p.netlist(), &state)
+}
+
+#[test]
+fn coils_one_button_switches_pull_in_together() {
+    let flow = |per_button| {
+        let (b, _) = buttons(100.0, 6 / per_button, per_button);
+        closed_analysis(&b).transformers[0].clone()
+    };
+    let (alone, three) = (flow(1), flow(3));
+    assert_eq!(alone.pull_in.unwrap().together, 1);
+    assert_eq!(three.pull_in.unwrap().together, 3);
+    assert_eq!(three.pull_in.unwrap().untraced, 0);
+    assert!(three.inrush_pct.unwrap() < alone.inrush_pct.unwrap() - 5.0);
+}
+
+#[test]
+fn a_transformer_too_small_for_one_command_still_warns() {
+    use novo_checks::{ProblemKind, check};
+    let found = |va: f64| {
+        let (b, _) = buttons(va, 2, 3);
+        check(b.doc.project())
+            .into_iter()
+            .filter(|p| p.kind == ProblemKind::TransformerRegulation)
+            .map(|p| p.message)
+            .collect::<Vec<_>>()
+    };
+    assert!(found(630.0).is_empty(), "{:?}", found(630.0));
+    let small = found(63.0);
+    assert!(
+        small
+            .iter()
+            .any(|m| m.contains("3 coils pulling in together")),
+        "{small:?}"
     );
 }

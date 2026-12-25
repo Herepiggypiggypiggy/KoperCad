@@ -37,6 +37,7 @@ pub mod pins;
 mod plc;
 pub mod program;
 pub mod protection;
+mod pull_in;
 pub mod recorder;
 pub mod scenario;
 pub mod study;
