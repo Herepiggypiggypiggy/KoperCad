@@ -10,3 +10,15 @@ Already fine on main, guard tests added: R2B31-1, R2B34-3 (Reports list click ti
 
 Not reproduced headless: R2B39-2 (Escape closes every Export control of the Reports workspace in a headless lesson run) and
 R2B32-5 (fast typing into a drag value). Both need a real-window re-walk with timing; do not mark closed from tests alone.
+
+## Night of 24 to 25 December: PR stack, in merge order
+
+| PR | Branch (claude/project-thread-saldm9-…) | What | State |
+|----|------------------------------------------|------|-------|
+| 3580 | plant-lesson | Walk build 8 fixes from the two cabinet lessons | in review |
+| 3608 | plate-walk | Mounting plate lesson: All panels button, plate fit | draft, on 3580 |
+| 3630 | weight-sheet | Weight and lifting report | draft, on 3608 |
+
+Independent, waiting for review or merge: 3549 (one name for rails and ducts), 3565 (bench packet wording), 3572 (place rules in words; pictures added).
+
+The workshop list mostly exists already: build order and wire-it (3D), wire production and bench cut list, label sheet, kitting, commissioning checks, drill plan for plate, door and named surfaces.
