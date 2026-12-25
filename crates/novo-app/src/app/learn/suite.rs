@@ -139,7 +139,8 @@ impl NovoApp {
                 })
                 .unwrap_or_default(),
         };
-        pool.into_iter()
+        let mut found: Vec<Entry> = pool
+            .into_iter()
             .filter(|e| self.learn.level.is_none_or(|lv| e.lesson.level == lv))
             .filter(|e| {
                 let l = &e.lesson;
@@ -161,7 +162,23 @@ impl NovoApp {
                 let hay = hay.to_lowercase();
                 words.iter().all(|w| hay.contains(w.as_str()))
             })
-            .collect()
+            .collect();
+        // A lesson whose title says what was typed comes before one that only
+        // mentions it in a step: someone typing a title gets that lesson on top.
+        if !words.is_empty() {
+            let query = words.join(" ");
+            found.sort_by_key(|e| {
+                let title = e.lesson.title(lang).to_lowercase();
+                if title == query {
+                    0
+                } else if words.iter().all(|w| title.contains(w.as_str())) {
+                    1
+                } else {
+                    2
+                }
+            });
+        }
+        found
     }
 }
 

@@ -2137,4 +2137,25 @@ fn the_done_card_offers_only_listed_lessons_and_search_reads_ids_and_steps() {
     };
     assert!(found(&d, "poke").contains(&"first-poke".to_owned()));
     assert!(found(&d, "first motor").contains(&"first-motor-run".to_owned()));
+    // Typing a lesson's own title puts that lesson first.
+    let titles: Vec<(String, String)> = d
+        .app
+        .learn
+        .catalog
+        .visible(false)
+        .map(|e| {
+            (
+                e.lesson.id.clone(),
+                e.lesson.title(d.app.learn.lang).to_lowercase(),
+            )
+        })
+        .collect();
+    for (id, title) in titles {
+        let first = found(&d, &title).into_iter().next();
+        let first_title = first
+            .as_deref()
+            .and_then(|f| d.app.learn.catalog.get(f))
+            .map(|e| e.lesson.title(d.app.learn.lang).to_lowercase());
+        assert_eq!(first_title, Some(title), "searching the title of {id}");
+    }
 }
