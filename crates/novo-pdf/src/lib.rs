@@ -36,6 +36,8 @@ mod inter;
 pub mod lineup;
 mod links;
 pub mod page_image;
+mod stamp;
+mod web;
 pub use inter::set_fallback_fonts;
 mod photo;
 mod picture;
@@ -119,6 +121,8 @@ pub struct PdfOptions {
     pub cabinet_pictures: Vec<CabinetPicture>,
     /// The language of the texts typed in the drawing, in place of the one the project shows.
     pub language: Option<PrintLanguage>,
+    /// Printed large and pale across every page, behind the drawing (`FOR APPROVAL`).
+    pub stamp: Option<String>,
 }
 
 /// The language of the drawing's own texts on paper.
@@ -284,6 +288,7 @@ impl Default for PdfOptions {
             print: None,
             cabinet_pictures: Vec::new(),
             language: None,
+            stamp: None,
         }
     }
 }
@@ -471,6 +476,8 @@ pub struct DrawnSheet {
     /// width, height, mm): set on the picture page only.
     pub image: Option<SheetImage>,
     links: Vec<DrawnLink>,
+    /// The web addresses written on the sheet.
+    web: Vec<(Aabb, String)>,
 }
 
 /// Draws every page `options` selects (and the appendix pages) from the
@@ -558,6 +565,10 @@ pub fn draw_sheets(
         // items, so exports are reproducible.
         items.sort_by_key(|(id, it)| (s.layer(it.layer).map_or(0, |l| l.order), *id));
         let mut ops = Vec::new();
+        if let Some(text) = &options.stamp {
+            let (w, h) = page.format.size_mm();
+            ops.extend(stamp::op(text, (w as f32, h as f32)));
+        }
         for (_, item) in &items {
             ops.extend(item.primitives.iter().cloned().map(DrawOp::Primitive));
             // Open-end rings are screen-size handles on the canvas; on
@@ -622,6 +633,11 @@ pub fn draw_sheets(
             }
         }
         links.extend(row_links);
+        let web = if options.links {
+            web::addresses(&ops)
+        } else {
+            Vec::new()
+        };
         let (w, h) = page.format.size_mm();
         out.push(DrawnSheet {
             page: Some(page.id),
@@ -631,6 +647,7 @@ pub fn draw_sheets(
             ops,
             image: None,
             links,
+            web,
         });
     }
     for (n, picture) in options.cabinet_pictures.iter().enumerate() {
@@ -650,6 +667,7 @@ pub fn draw_sheets(
                 h,
             }),
             links: Vec::new(),
+            web: Vec::new(),
         });
     }
     for appendix in options.appendix.iter().chain(&options.extra_appendices) {
@@ -688,6 +706,7 @@ pub fn draw_sheets(
                 ops,
                 image: None,
                 links: Vec::new(),
+                web: Vec::new(),
             });
         }
     }
@@ -899,6 +918,26 @@ pub fn export_pdf_with_reports(
                     .destination()
                     .page(out[ti].page)
                     .xyz(x, y, None);
+                a.finish();
+                annotations.push(id);
+            }
+            for (bounds, address) in &sheet.web {
+                let min = place.to_paper((bounds.min.x, bounds.min.y));
+                let max = place.to_paper((bounds.max.x, bounds.max.y));
+                let id = alloc();
+                let mut a = pdf.annotation(id);
+                a.subtype(AnnotationType::Link)
+                    .rect(Rect::new(
+                        min.0 * PT_PER_MM,
+                        (h - max.1) * PT_PER_MM,
+                        max.0 * PT_PER_MM,
+                        (h - min.1) * PT_PER_MM,
+                    ))
+                    .border(0.0, 0.0, 0.0, None)
+                    .contents(TextStr(address));
+                a.action()
+                    .action_type(ActionType::Uri)
+                    .uri(pdf_writer::Str(address.as_bytes()));
                 a.finish();
                 annotations.push(id);
             }

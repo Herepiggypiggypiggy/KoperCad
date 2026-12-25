@@ -42,7 +42,10 @@ fn the_choice_maps_to_page_sets_and_looks() {
     let pages: Vec<_> = d.doc().project().pages().map(|p| p.id).collect();
     assert!(pages.len() >= 2);
     let mut choice = PdfChoice::default();
-    assert_eq!(page_set(&choice, &pages, None, &Default::default()), Ok(PageSet::All));
+    assert_eq!(
+        page_set(&choice, &pages, None, &Default::default()),
+        Ok(PageSet::All)
+    );
     choice.scope = "current".into();
     assert!(page_set(&choice, &pages, None, &Default::default()).is_err());
     assert_eq!(

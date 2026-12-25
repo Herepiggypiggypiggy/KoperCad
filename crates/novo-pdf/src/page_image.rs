@@ -629,6 +629,7 @@ mod tests {
             ops,
             image: None,
             links: Vec::new(),
+            web: Vec::new(),
         }
     }
 

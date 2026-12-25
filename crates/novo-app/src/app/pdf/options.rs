@@ -181,7 +181,10 @@ impl NovoApp {
                 return None;
             }
         };
-        self.settings.pdf_choice = choice.clone();
+        self.settings.pdf_choice = PdfChoice {
+            stamp: String::new(),
+            ..choice.clone()
+        };
         let path = match (&set, choice.scope.as_str()) {
             (PageSet::All, _) => self.pdf_path()?,
             (_, scope) => {
@@ -216,7 +219,10 @@ impl NovoApp {
             for l in novo_reports::i18n::languages(&table) {
                 if table.language(&l.code).is_some() {
                     out.push((l.code.clone(), l.name.clone()));
-                    out.push((format!("{}+typed", l.code), format!("{} and as typed", l.name)));
+                    out.push((
+                        format!("{}+typed", l.code),
+                        format!("{} and as typed", l.name),
+                    ));
                 }
             }
         }
@@ -370,6 +376,24 @@ impl NovoApp {
                      in File > Project settings > Report languages, under Drawings",
                 );
                 ui.horizontal(|ui| {
+                    ui.label("Stamp");
+                    ui.add(
+                        egui::TextEdit::singleline(&mut c.stamp)
+                            .hint_text("None")
+                            .desired_width(150.0),
+                    );
+                    for word in ["DRAFT", "FOR APPROVAL", "AS BUILT"] {
+                        if ui.small_button(word).clicked() {
+                            c.stamp = if c.stamp == word { "" } else { word }.into();
+                        }
+                    }
+                })
+                .response
+                .on_hover_text(
+                    "A word printed large and pale behind every page. It is for this export only \
+                     and is empty the next time",
+                );
+                ui.horizontal(|ui| {
                     ui.label("Title");
                     ui.add(
                         egui::TextEdit::singleline(&mut c.title)
@@ -408,8 +432,14 @@ impl NovoApp {
             state.choice = PdfChoice::default();
         }
         if preview {
-            self.settings.pdf_choice = state.choice.clone();
+            self.settings.pdf_choice = PdfChoice {
+                stamp: String::new(),
+                ..state.choice.clone()
+            };
             self.open_print_preview();
+            if let Some(preview) = &mut self.wb.exports.print_preview {
+                preview.stamp_with(state.choice.stamp.clone());
+            }
         }
         if export {
             let choice = state.choice.clone();
