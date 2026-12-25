@@ -2170,6 +2170,13 @@ impl NovoApp {
         self.wb.engineering.number_prompt = None;
         self.wb.engineering.device_renumber = None;
         self.wb.terminal_edit.window = None;
+        // Nor do Preferences, the shortcut sheet and Project settings the learner left docked
+        // (B5-29, B7-27, R2CC-7): they would stay in the pane stack beside the new lesson card
+        // and take the room of its steps.
+        self.wb.shell.preferences = false;
+        self.wb.shell.preferences_3d = false;
+        self.wb.shell.shortcuts.open = false;
+        self.wb.project.settings = false;
         if entry.lesson.page.is_none() && self.workspace() != Workspace::Schematic {
             self.switch_workspace(Workspace::Schematic);
         }
