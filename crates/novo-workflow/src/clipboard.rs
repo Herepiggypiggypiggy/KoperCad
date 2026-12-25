@@ -359,37 +359,73 @@ fn tag_for(
     }
 }
 
-/// A new terminal on `strip`: the next number, the same name when it is
-/// free (or not a number), per `mode`.
+/// The number each pasted group of terminals takes, by strip and by the
+/// number the originals start with: `11U 11V 11W 11PE` move to one new
+/// number together.
+type TerminalGroups = BTreeMap<(DeviceId, u32), u32>;
+
+/// The names the pasted terminals need. A name that starts with a number
+/// (`7`, `11U`, `11PE`) is renumbered, because equal names on a strip are
+/// one point and would wire the copy to the original. A name that does not
+/// (`PE`, `N`, `L1`) names a potential and is kept.
+fn pasted_terminal_name(
+    siblings: &[&Terminal],
+    clip: &Clip,
+    original: &Terminal,
+    strip: DeviceId,
+    mode: TagMode,
+    groups: &mut TerminalGroups,
+) -> String {
+    let ("", Some(number), suffix) = split_code(&original.name) else {
+        return original.name.clone();
+    };
+    let taken = |name: &str| siblings.iter().any(|t| t.name == name);
+    if mode == TagMode::Keep {
+        return original.name.clone();
+    }
+    let number = match groups.get(&(strip, number)) {
+        Some(&n) => n,
+        None => {
+            let group_taken = || {
+                clip.terminals
+                    .iter()
+                    .filter(|t| t.strip == original.strip)
+                    .filter(|t| matches!(split_code(&t.name), ("", Some(n), _) if n == number))
+                    .any(|t| taken(&t.name))
+            };
+            let new = if mode == TagMode::KeepIfFree && !group_taken() {
+                number
+            } else {
+                siblings
+                    .iter()
+                    .filter_map(|t| match split_code(&t.name) {
+                        ("", n, _) => n,
+                        _ => None,
+                    })
+                    .max()
+                    .map_or(1, |n| n + 1)
+            };
+            groups.insert((strip, number), new);
+            new
+        }
+    };
+    format!("{number}{suffix}")
+}
+
+/// A new terminal on `strip`, named by [`pasted_terminal_name`].
+#[allow(clippy::too_many_arguments)]
 fn paste_terminal(
     tx: &mut Tx<'_>,
+    clip: &Clip,
     original: &Terminal,
     strip: DeviceId,
     mode: TagMode,
     part: Option<PartId>,
     feed: Option<PotentialId>,
+    groups: &mut TerminalGroups,
 ) -> Result<TerminalId> {
     let siblings = tx.project().terminals_of_strip(strip);
-    let numeric = |name: &str| matches!(split_code(name), ("", Some(_), ""));
-    let next = || {
-        siblings
-            .iter()
-            .filter(|t| numeric(&t.name))
-            .filter_map(|t| split_code(&t.name).1)
-            .max()
-            .map_or(1, |n| n + 1)
-            .to_string()
-    };
-    let name = match mode {
-        TagMode::Keep => original.name.clone(),
-        TagMode::NextFree if numeric(&original.name) => next(),
-        TagMode::KeepIfFree
-            if numeric(&original.name) && siblings.iter().any(|t| t.name == original.name) =>
-        {
-            next()
-        }
-        _ => original.name.clone(),
-    };
+    let name = pasted_terminal_name(&siblings, clip, original, strip, mode, groups);
     let order = siblings.iter().map(|t| t.order).max().unwrap_or(0) + 1;
     let original = original.clone();
     tx.insert(|id| Terminal {
@@ -522,6 +558,7 @@ pub fn paste(
         strips.insert(strip.id, id);
     }
 
+    let mut terminal_groups = TerminalGroups::new();
     for original in &clip.symbols {
         let role = match &original.role {
             SymbolRole::Device { device, main } => SymbolRole::Device {
@@ -548,7 +585,16 @@ pub fn paste(
                     let feed = terminal
                         .feed
                         .map(|f| potentials.get(&f).copied().unwrap_or(f));
-                    let copy = paste_terminal(tx, terminal, strip, mode, part, feed)?;
+                    let copy = paste_terminal(
+                        tx,
+                        clip,
+                        terminal,
+                        strip,
+                        mode,
+                        part,
+                        feed,
+                        &mut terminal_groups,
+                    )?;
                     out.copied.terminals.insert(t, copy);
                     copies.push(copy);
                 }

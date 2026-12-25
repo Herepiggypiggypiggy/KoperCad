@@ -391,3 +391,64 @@ fn terminals_land_on_the_strip_of_the_same_tag_and_potentials_are_matched() {
     assert_eq!(t.name, "1");
     assert_eq!(other.project().device(t.strip).unwrap().tag, tag("-X1"));
 }
+
+/// A motor feeder's terminals are `11U 11V 11PE`. Equal names on a strip are
+/// one point, so a pasted copy must not keep them: the group moves together
+/// to the next free number, and `PE`, which names a potential, stays.
+#[test]
+fn pasted_terminals_with_a_numbered_name_do_not_join_the_originals() {
+    let mut d = Document::default();
+    let ((page, symbols), _) = d
+        .transact("Draw", |tx| {
+            let page = tx.add_page("1")?;
+            let strip = tx.add_terminal_strip(tag("-X1"))?;
+            let mut symbols: Vec<AnyId> = Vec::new();
+            for (i, name) in ["11U", "11V", "11PE", "PE", "18U"].into_iter().enumerate() {
+                let t = tx.add_terminal(strip, name)?;
+                let s = tx.place_symbol(
+                    page,
+                    "t",
+                    Placement::at(Point::new(5.0 * i as f64, 5.0)),
+                    pins(),
+                    SymbolRole::Terminal { terminals: vec![t] },
+                )?;
+                if name != "18U" {
+                    symbols.push(s.into());
+                }
+            }
+            Ok((page, symbols))
+        })
+        .unwrap();
+    let clip = Clip::capture(d.project(), &symbols, "p", false).unwrap();
+    for offset in [20.0, 40.0] {
+        d.transact("Paste", |tx| {
+            paste(
+                tx,
+                &clip,
+                page,
+                Point::new(0.0, offset),
+                TagMode::NextFree,
+                "p",
+            )
+        })
+        .unwrap();
+    }
+    let mut names: Vec<String> = d.project().terminals().map(|t| t.name.clone()).collect();
+    names.sort();
+    assert_eq!(
+        names,
+        [
+            "11PE", "11U", "11V", "18U", "19PE", "19U", "19V", "20PE", "20U", "20V", "PE", "PE",
+            "PE"
+        ]
+    );
+    // Onto another project the names are free and stay.
+    let mut other = Document::default();
+    let (page2, _) = other.transact("Page", |tx| tx.add_page("1")).unwrap();
+    other
+        .transact("Paste", |tx| {
+            paste(tx, &clip, page2, Point::ZERO, TagMode::KeepIfFree, "q")
+        })
+        .unwrap();
+    assert!(other.project().terminals().any(|t| t.name == "11U"));
+}
