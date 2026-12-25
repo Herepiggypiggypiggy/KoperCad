@@ -5,15 +5,14 @@
 3. #3599 `claude/site-sld` (draft): generated single-line diagram of the site
 4. #3605 `claude/site-throughput` (draft): throughput simulation with bottleneck
 5. #3625 `claude/site-energy` (draft): energy per machine and per product
-6. #3741 `claude/site-cost` (draft): cost estimate with editable rates
+6. `claude/site-cost` (draft): cost estimate with editable rates
 
 Each is stacked on the one before. All live behind Simulate > Factory builder > Site report.
 Before pushing anything that touches the crane or the examples built on it, ask both privacy screeners.
 
 ## Still to do, in order
-1. (done, #3741) Cost estimate.
-2. Site templates for five more industries: written on local branch `claude/site-industry-templates`, NOT compiled;
-   patch in `/mnt/project-files/handoff/factory-builder-night/industry-templates-uncompiled.patch` (apply on `claude/site-cost`).
+1. Cost estimate with its assumptions shown (`novo-site::report::cost`; rates go in `Site::economics.rates`).
+2. Site templates for five more industries (`site_builder/template.rs`).
 3. Site view that joins machines by power, control and network (layer filter on the plan).
 4. Walk through the site in 3D (`novo-scene3d` / `novo-view3d`).
 5. Rest of the plan (`/mnt/project-files/handoff/kits/factory-builder-plan.md`): site sequencer and cause-and-effect

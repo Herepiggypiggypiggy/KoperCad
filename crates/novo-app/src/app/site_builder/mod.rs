@@ -213,8 +213,12 @@ impl NovoApp {
             }
         }
         if let Some(t) = acts.load_template.and_then(|i| template::TEMPLATES.get(i)) {
-            match template::apply(&mut win.site, t) {
+            match template::apply(&mut win.site, t, &win.palette) {
                 Ok(()) => {
+                    if !win.site.instances.is_empty() {
+                        win.plan = example::routes(&win.site);
+                        self.store_plan(&win.plan);
+                    }
                     win.fitted = false;
                     win.changed();
                 }

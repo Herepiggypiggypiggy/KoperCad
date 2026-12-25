@@ -415,6 +415,7 @@ fn plan(ui: &mut egui::Ui, win: &mut SiteBuilder, resp: &egui::Response, painter
     }
     // Machines.
     let mut body_hit: Option<novo_site::model::InstanceId> = None;
+    let mut labels: Vec<egui::Rect> = Vec::new();
     for i in win.site.instances.values() {
         let r = map.rect_of(&i.footprint());
         let on = win.sel == Sel::Instance(i.id);
@@ -434,15 +435,24 @@ fn plan(ui: &mut egui::Ui, win: &mut SiteBuilder, resp: &egui::Response, painter
             egui::StrokeKind::Inside,
         );
         // The name sits just above the box, left-aligned, so it never runs over the ports on the
-        // edges, whatever the size of the machine.
-        let label = format!("{} {}", i.tag_prefix, i.name);
-        painter.text(
-            r.left_top() - Vec2::new(0.0, 3.0),
-            Align2::LEFT_BOTTOM,
-            label,
-            FontId::proportional(12.0),
-            if on { p.accent } else { p.text_primary },
-        );
+        // edges, whatever the size of the machine. Where names would lie on top of each other
+        // only the tag is written, and nothing where even that has no room.
+        let colour = if on { p.accent } else { p.text_primary };
+        let focus = on || pointer.is_some_and(|m| r.contains(m));
+        let choices = [format!("{} {}", i.tag_prefix, i.name), i.tag_prefix.clone()];
+        for (n, text) in choices.into_iter().enumerate() {
+            let galley = painter.layout_no_wrap(text, FontId::proportional(12.0), colour);
+            let at = r.left_top() - Vec2::new(0.0, 3.0 + galley.size().y);
+            let room = egui::Rect::from_min_size(at, galley.size());
+            let free = !labels
+                .iter()
+                .any(|l: &egui::Rect| l.intersects(room.expand(1.0)));
+            if free || (focus && n == 0) {
+                labels.push(room);
+                painter.galley(at, galley, colour);
+                break;
+            }
+        }
         if pointer.is_some_and(|m| r.contains(m)) {
             body_hit = Some(i.id);
         }
