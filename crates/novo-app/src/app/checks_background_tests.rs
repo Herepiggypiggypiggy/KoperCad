@@ -287,3 +287,21 @@ fn an_untitled_big_project_autosaves_while_a_check_runs() {
         project_json
     );
 }
+
+#[test]
+fn f8_walks_only_what_a_narrowed_problems_list_shows() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::OpenStarterExample);
+    d.frame();
+    add_symbols(&mut d, 3);
+    d.app.wb.issue_ui.search = "no such problem anywhere".into();
+    d.app.run_command(&ctx, "check.next_problem", None);
+    d.frame();
+    assert_eq!(d.app.wb.issue_ui.at, None, "nothing shown, nothing to walk");
+    d.app.wb.issue_ui.search.clear();
+    d.app.run_command(&ctx, "check.next_problem", None);
+    d.frame();
+    assert_eq!(d.app.wb.issue_ui.at, Some(0));
+}
