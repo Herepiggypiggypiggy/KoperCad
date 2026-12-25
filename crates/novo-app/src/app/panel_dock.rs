@@ -1443,6 +1443,7 @@ fn resize_handle(
 /// window, resizable by its edge (a double click on the edge resets it).
 /// Call it once per frame, after the other side panels and drawers and
 /// before the canvas, so the canvas is what is left.
+#[cfg(test)]
 pub(super) fn spacers(ui: &mut egui::Ui) {
     spacers_of(ui, None);
 }
