@@ -59,12 +59,12 @@ De woorden vinden de macro, 4kW gaat naar het vermogen en x3 is het aantal exemp
 """
 how = [
   "Press {key:view.command_palette} and type **dol 4kW x3**.",
-  "Pick the row **Motor starter DOL ×3, 4kw** and press Enter.",
+  "Click the row **Motor starter DOL ×3, 4kw**. It is not the first row: the Motor feeder above it is another macro.",
   "Click on the page where the first starter should land.",
 ]
 how_nl = [
   "Druk op {key:view.command_palette} en typ **dol 4kW x3**.",
-  "Kies de rij **Motor starter DOL ×3, 4kw** en druk op Enter.",
+  "Klik op de rij **Motor starter DOL ×3, 4kw**. Het is niet de eerste rij: de Motor feeder erboven is een andere macro.",
   "Klik op de pagina waar de eerste starter moet komen.",
 ]
 point = { ui = "palette.button" }
@@ -122,11 +122,11 @@ Een getypte waarde gaat naar de parameter met die eenheid: kW naar het vermogen,
 """
 how = [
   "Press {key:view.command_palette} and type **dol 15kW 480V**.",
-  "Pick the row **Motor starter DOL, 15kw, 480v**, press Enter and click on the page.",
+  "Click the row **Motor starter DOL, 15kw, 480v** (not the Motor feeder above it), then click on the page.",
 ]
 how_nl = [
   "Druk op {key:view.command_palette} en typ **dol 15kW 480V**.",
-  "Kies de rij **Motor starter DOL, 15kw, 480v**, druk op Enter en klik op de pagina.",
+  "Klik op de rij **Motor starter DOL, 15kw, 480v** (niet de Motor feeder erboven) en klik dan op de pagina.",
 ]
 point = { ui = "palette.button" }
 expect = { field = { device = "-M1", name = "description", equals = "Motor 15 kW, 22.6 A" } }

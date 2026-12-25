@@ -92,6 +92,51 @@ impl Clock {
     }
 }
 
+/// What an on-delay timer does with its delayed contacts: its device's `timer` property.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum TimerMode {
+    /// As drawn: the contacts wait for the delay (on-delay or off-delay).
+    #[default]
+    Delay,
+    /// Interval relay: the contacts operate at once when the coil is energised and fall back
+    /// after the set time, though the coil stays on.
+    Interval,
+    /// Flasher: while the coil is on the contacts rest for the set time, operate for the set
+    /// time, and so on.
+    Flasher,
+}
+
+impl TimerMode {
+    pub const ALL: [TimerMode; 3] = [TimerMode::Delay, TimerMode::Interval, TimerMode::Flasher];
+
+    /// The text of the `timer` property; `None` for the plain delay.
+    pub fn property(self) -> Option<&'static str> {
+        match self {
+            TimerMode::Delay => None,
+            TimerMode::Interval => Some("interval"),
+            TimerMode::Flasher => Some("flasher"),
+        }
+    }
+}
+
+/// How a timer device works, from its `timer` property.
+pub fn timer_mode(project: &Project, device: DeviceId) -> TimerMode {
+    let text = match project
+        .device(device)
+        .and_then(|d| d.properties.get("timer"))
+    {
+        Some(Value::Text(t)) => t.trim().to_lowercase(),
+        _ => return TimerMode::Delay,
+    };
+    TimerMode::ALL
+        .into_iter()
+        .find(|m| m.property() == Some(text.as_str()))
+        .unwrap_or_default()
+}
+
+/// The shortest half period a flasher runs at, so a time of zero cannot spin the simulation.
+pub(crate) const FLASHER_MIN: f64 = 0.05;
+
 /// The set time of a timer device in seconds: its `delay` property (what the
 /// Inspector writes), else `delay_s` (what the starter macros write), a number
 /// or text starting with one (`"3.5 s"`).
@@ -336,6 +381,8 @@ pub struct Settled {
     pub timing: bool,
     /// Seconds until the last running timer is done; 0 when none runs.
     pub remaining: f64,
+    /// Motors whose direction is reversed by crossed cores ([`Faults::phases_swapped`]).
+    pub phases_swapped: BTreeSet<SymbolId>,
 }
 
 /// Solves `manual` poles with the coils coupled to their contacts, with
@@ -441,6 +488,8 @@ pub struct Faults {
     pub earth_paths: Vec<(Endpoint, f64)>,
     /// Loads that draw a multiple of what the circuit analysis says (an overloaded motor).
     pub load_factor: std::collections::BTreeMap<SymbolId, f64>,
+    /// Motors with two supply cores crossed at their terminals: they turn the other way.
+    pub phases_swapped: BTreeSet<SymbolId>,
 }
 
 impl Faults {
@@ -542,6 +591,7 @@ pub fn settle_faulted(
         driven,
         timing: remaining > 0.0,
         remaining,
+        phases_swapped: faults.phases_swapped.clone(),
     }
 }
 
@@ -603,11 +653,32 @@ fn poles_for(
             Delay::On => {
                 let wait = delay_of(project, symbol.device());
                 let elapsed = seen.filter(|&(was, _)| was).map(|(_, at)| clock.now - at);
-                let done = on && elapsed.is_some_and(|e| e >= wait);
-                if on && !done {
-                    remaining = remaining.max(wait - elapsed.unwrap_or(0.0));
+                let mode = symbol
+                    .device()
+                    .map_or(TimerMode::Delay, |d| timer_mode(project, d));
+                match mode {
+                    TimerMode::Delay => {
+                        let done = on && elapsed.is_some_and(|e| e >= wait);
+                        if on && !done {
+                            remaining = remaining.max(wait - elapsed.unwrap_or(0.0));
+                        }
+                        done
+                    }
+                    TimerMode::Interval => {
+                        let running = on && elapsed.unwrap_or(0.0) < wait;
+                        if running {
+                            remaining = remaining.max(wait - elapsed.unwrap_or(0.0));
+                        }
+                        running
+                    }
+                    TimerMode::Flasher => {
+                        let (operated, left) = flash(wait, elapsed.unwrap_or(0.0));
+                        if on {
+                            remaining = remaining.max(left);
+                        }
+                        on && operated
+                    }
                 }
-                done
             }
             Delay::Off => {
                 let wait = delay_of(project, symbol.device());
@@ -630,4 +701,15 @@ fn poles_for(
         }
     }
     (poles, remaining)
+}
+
+/// Where a flasher is `elapsed` seconds after its coil came on: whether its contacts are
+/// operated, and the seconds to the next change.
+pub(crate) fn flash(wait: f64, elapsed: f64) -> (bool, f64) {
+    let wait = wait.max(FLASHER_MIN);
+    // A hair past the boundary counts as past it: the clock is advanced by exactly the time
+    // that was left, which floating point may put a few millionths short.
+    let phase = ((elapsed + 1e-9) / wait).floor();
+    let left = (phase + 1.0) * wait - elapsed;
+    (phase % 2.0 >= 1.0, left.max(1e-6))
 }
