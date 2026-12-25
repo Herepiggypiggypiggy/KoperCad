@@ -310,6 +310,7 @@ impl NovoApp {
                 self.new_crane_configured(options, &inputs);
             }
             "generate.crane_duty_check" => self.run_crane_duty_check(&get),
+            "generate.crane_cable_run" => self.run_crane_cable_run(&get),
             "generate.crane_handover" => self.run_crane_handover(&get),
             "generate.pump_station" => self.run_pump_station(&get),
             "generate.ventilation_unit" => {
@@ -1387,6 +1388,33 @@ Type the answers instead, or create the crane with the Crane kit configurator.",
                 self.wb.addons.sizing_report = Some(report);
             }
             Err(e) => self.message(Level::Error, format!("The duty check could not run: {e}")),
+        }
+    }
+
+    /// The crane kit's cable reel and festoon check: cable length and voltage drop of one run, from
+    /// the typed answers. Shows the report; keeps nothing in a project.
+    fn run_crane_cable_run(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_drive::sizing::cable_run::{CableRunInputs, Carrier, check_cable_run_default};
+        use novo_drive::sizing::drive_design::RuleSet;
+        let num = |key: &str| get(key).as_f64().unwrap_or(0.0);
+        let inputs = CableRunInputs {
+            carrier: if get("carrier").as_str() == Some("reel") {
+                Carrier::Reel
+            } else {
+                Carrier::Festoon
+            },
+            travel_m: num("travel_m"),
+            fixed_m: num("fixed_m"),
+            current_a: num("current_a"),
+            starting_a: num("starting_a"),
+            section_mm2: num("section_mm2"),
+        };
+        match check_cable_run_default(&inputs) {
+            Ok(check) => {
+                self.wb.addons.sizing_title = Some("Cable reel and festoon check");
+                self.wb.addons.sizing_report = Some(check.report(&inputs, &RuleSet::default()));
+            }
+            Err(e) => self.message(Level::Error, format!("The cable check could not run: {e}")),
         }
     }
 

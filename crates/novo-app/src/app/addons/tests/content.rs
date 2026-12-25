@@ -1065,3 +1065,31 @@ fn the_analog_loop_wizard_draws_the_loops_and_reports_their_budget() {
     assert!(report.contains("Tank level"), "{report}");
     assert_eq!(d.app.wb.addons.sizing_title, Some("Analog loop budget"));
 }
+
+#[test]
+fn the_cable_check_shows_its_report_without_a_project() {
+    let (mut d, _dir) = drive_with_crane_kit();
+    let mut params = std::collections::BTreeMap::new();
+    params.insert("carrier".to_owned(), json!("reel"));
+    params.insert("travel_m".to_owned(), json!(100));
+    params.insert("current_a".to_owned(), json!(20));
+    d.app
+        .run_generator("generate.crane_cable_run", &params, "Cable check");
+    d.frame();
+    let report = d
+        .app
+        .wb
+        .addons
+        .sizing_report
+        .clone()
+        .expect("the report is up");
+    assert!(report.contains("Carrier: cable reel"), "{report}");
+    assert!(
+        report.contains("Verdict: the drop stays within the limits"),
+        "{report}"
+    );
+    assert_eq!(
+        d.app.wb.addons.sizing_title,
+        Some("Cable reel and festoon check")
+    );
+}

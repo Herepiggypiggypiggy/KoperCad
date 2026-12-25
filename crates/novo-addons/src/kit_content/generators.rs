@@ -1177,6 +1177,61 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         }],
     },
     GeneratorSpec {
+        id: "generate.crane_cable_run",
+        makes: "A cable length and voltage drop check of a festoon or cable reel run, from typed answers (no new project)",
+        opens_project: false,
+        into_site: false,
+        params: &[
+            ParamSpec {
+                name: "carrier",
+                kind: ParamKind::Choice {
+                    values: &["festoon", "reel"],
+                    default: "festoon",
+                },
+            },
+            ParamSpec {
+                name: "travel_m",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 1000.0,
+                    default: 30.0,
+                },
+            },
+            ParamSpec {
+                name: "fixed_m",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 500.0,
+                    default: 0.0,
+                },
+            },
+            ParamSpec {
+                name: "current_a",
+                kind: ParamKind::Number {
+                    min: 0.5,
+                    max: 1000.0,
+                    default: 16.0,
+                },
+            },
+            ParamSpec {
+                name: "starting_a",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 5000.0,
+                    default: 0.0,
+                },
+            },
+            ParamSpec {
+                name: "section_mm2",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 300.0,
+                    default: 0.0,
+                },
+            },
+        ],
+    },
+    GeneratorSpec {
         id: "generate.crane_duty_check",
         makes: "A duty class and motor check report of a crane hoist, from the open crane project or from typed answers (no new project)",
         opens_project: false,
