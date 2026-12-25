@@ -99,7 +99,10 @@ fn project_overrides_are_listed_as_the_engineers_own() {
     let doc = document::build(g.project(), &g.report());
     assert_eq!(
         doc.sections[0].overrides,
-        vec!["standards.iec60204.max_control_ac_v".to_owned()]
+        vec![
+            "Limit changed by this project (clause 9.1.2): highest ac control voltage is 250 V instead of 230 V. Reason: no reason given."
+                .to_owned()
+        ]
     );
 }
 

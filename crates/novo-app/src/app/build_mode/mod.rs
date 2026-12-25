@@ -474,7 +474,7 @@ impl NovoApp {
     ) {
         self.flush_commissioning();
         if let Ok(location) = novo_core::DeviceTag::parse(tag) {
-            self.cabinet.location = Some(location);
+            self.cabinet.location = Some(novo_layout::model::panel_of(&location));
         }
         self.cabinet.surface = surface.map(str::to_owned);
         self.cabinet.table = false;
