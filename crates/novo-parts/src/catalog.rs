@@ -176,6 +176,11 @@ fn order_code(text: &str) -> String {
     for (i, c) in chars.iter().enumerate() {
         if c.is_alphanumeric() {
             out.extend(c.to_lowercase());
+        } else if *c == ',' && i > 0 && chars[i - 1].is_ascii_digit() {
+            // A decimal comma: `TT1 2,5-4-23` is not `TT1 25-4-23`.
+            if chars.get(i + 1).is_some_and(char::is_ascii_digit) {
+                out.push('.');
+            }
         } else if *c == '.' && i > 0 && chars[i - 1].is_ascii_digit() {
             let rest = &chars[i + 1..];
             let digits = rest.iter().take_while(|d| d.is_ascii_digit()).count();
@@ -961,6 +966,7 @@ mod order_code_tests {
         let key = |n| PartKey::new("Mitsubishi Electric", n);
         assert_ne!(key("FR-D720-1.5K"), key("FR-D720-15K"));
         assert_eq!(key("FR-D720-1.5K"), key("frd720 1.5k"));
+        assert_ne!(key("TT1 2,5-4-23"), key("TT1 25-4-23"));
         // Dots elsewhere still do not matter.
         assert_eq!(key("AE 1060.500"), key("AE1060500"));
     }
