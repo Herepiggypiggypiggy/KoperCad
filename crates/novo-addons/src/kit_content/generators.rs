@@ -2192,6 +2192,49 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         ],
     },
     GeneratorSpec {
+        id: "generate.plc_valve_outputs",
+        makes: "A check of analog outputs to valve positioners: load, raw values and what each valve does without a signal, added as pages to the open project",
+        opens_project: false,
+        into_site: false,
+        params: &[
+            ParamSpec {
+                name: "max_load_ohm",
+                kind: ParamKind::Number {
+                    min: 50.0,
+                    max: 2000.0,
+                    default: 500.0,
+                },
+            },
+            ParamSpec {
+                name: "min_load_ohm",
+                kind: ParamKind::Number {
+                    min: 100.0,
+                    max: 100000.0,
+                    default: 1000.0,
+                },
+            },
+            ParamSpec {
+                name: "valves",
+                kind: ParamKind::Rows {
+                    columns: &[
+                        ("tag", ColumnKind::Text),
+                        ("signal", ColumnKind::Text),
+                        ("pos_v", ColumnKind::Number),
+                        ("pos_ohm", ColumnKind::Number),
+                        ("cable_m", ColumnKind::Number),
+                        ("mm2", ColumnKind::Number),
+                        ("fail", ColumnKind::Text),
+                        ("wanted", ColumnKind::Text),
+                        ("stop", ColumnKind::Text),
+                        ("range_low", ColumnKind::Number),
+                        ("range_high", ColumnKind::Number),
+                    ],
+                    max_rows: 64,
+                },
+            },
+        ],
+    },
+    GeneratorSpec {
         id: "generate.plc_barrier_loop",
         makes: "A check of a 2-wire transmitter behind a zener barrier: voltage left and the entity figures you enter (a calculation aid, no new project)",
         opens_project: false,

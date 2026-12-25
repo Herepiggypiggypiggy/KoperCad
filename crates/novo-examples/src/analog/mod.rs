@@ -13,6 +13,7 @@ mod hart;
 mod inject;
 mod instruments;
 mod iolink;
+mod output;
 mod scaling;
 mod setpoints;
 mod supply;
@@ -28,6 +29,9 @@ pub use hart::{HART_MAX_OHM, HART_MIN_OHM, HART_RESISTOR_OHM, HART_SOURCE};
 pub use inject::{InjectLoop, Injection};
 pub use instruments::{Instrument, InstrumentList, Measured};
 pub use iolink::{IOLINK_MIN_V, IOLINK_SOURCE, IoLinkPort, PortResult, check_ports, ports_report};
+pub use output::{
+    OnStop, OutputCard, Position, Valve, ValveRow, valve_pages, valve_rows, valves_report,
+};
 pub use scaling::{Chain, Point, Scaling, chain, counts, signal_at};
 pub use setpoints::{Limit, Setpoint, SetpointList, SetpointRange, SetpointRow};
 pub use supply::{BRANCH_A, LoopSupply};
