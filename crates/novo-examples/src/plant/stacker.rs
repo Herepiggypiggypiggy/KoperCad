@@ -570,8 +570,8 @@ impl Demo for Stacker {
                 );
             }
         }
-        for c in 0..COLS {
-            for l in 0..LEVELS {
+        for (c, column) in self.slots.iter().enumerate() {
+            for (l, &filled) in column.iter().enumerate() {
                 let x = (Self::slot_x(c) * 1000.0) as f32;
                 let rest = (Self::slot_rest(l) * 1000.0) as f32;
                 b.bx(
@@ -582,7 +582,7 @@ impl Demo for Stacker {
                     colour::STEEL_DARK,
                     None,
                 );
-                if self.slots[c][l] {
+                if filled {
                     b.bx(
                         ItemKind::Other,
                         ST_PALLET + (c * LEVELS + l) as u64,
@@ -837,10 +837,8 @@ mod tests {
     #[test]
     fn scene_ids_are_unique() {
         let mut s = Stacker::new();
-        for c in 0..COLS {
-            for l in 0..LEVELS {
-                s.slots[c][l] = true;
-            }
+        for column in s.slots.iter_mut() {
+            column.fill(true);
         }
         s.on_fork = true;
         s.dock = Dock::Inbound;
