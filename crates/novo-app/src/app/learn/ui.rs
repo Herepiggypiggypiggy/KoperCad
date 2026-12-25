@@ -728,6 +728,7 @@ impl NovoApp {
                 }
                 if let Some(chosen) = predict.chosen {
                     ui.add_space(2.0);
+                    let feedback_top = ui.cursor().min.y;
                     let right = chosen == predict.answer;
                     let ui_palette = crate::theme::ui_palette();
                     ui.label(
@@ -746,6 +747,24 @@ impl NovoApp {
                     self.markup(ui, &predict.why);
                     if !right && ui.small_button(&card.words.predict_again).clicked() {
                         action = Some(CardAction::PredictAgain);
+                    }
+                    // The answer shows its explanation and "Choose again" below the options: a
+                    // squeezed card (Live beside it) cut them mid-sentence. Once per answer the
+                    // card scrolls to the whole feedback, or to its start when all of it and
+                    // the navigation do not fit.
+                    let key = egui::Id::new(("learn_feedback_seen", &card.step_title, chosen));
+                    if ui.data(|d| d.get_temp::<bool>(key)).is_none() {
+                        ui.data_mut(|d| d.insert_temp(key, true));
+                        let feedback = egui::Rect::from_min_max(
+                            egui::pos2(ui.max_rect().min.x, feedback_top),
+                            egui::pos2(ui.max_rect().max.x, ui.cursor().min.y),
+                        );
+                        let room = ui.clip_rect().height();
+                        if feedback.max.y - nav_rect.min.y <= room || feedback.height() <= room {
+                            ui.scroll_to_rect(feedback, Some(egui::Align::BOTTOM));
+                        } else {
+                            ui.scroll_to_rect(feedback, Some(egui::Align::TOP));
+                        }
                     }
                 }
             }
