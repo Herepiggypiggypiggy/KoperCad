@@ -630,7 +630,7 @@ impl NovoApp {
                     });
                 if let Some(looped) = plc.looped.as_mut().filter(|_| plc.running) {
                     super::bench_ui::sequence(ui, looped.bench.runtime());
-                    cpu::sections(ui, &mut looped.bench, &mut plc.cpu);
+                    cpu::sections(ui, &mut looped.bench, &mut plc.cpu, &plc.text);
                 }
                 super::bench_ui::test_bench(ui, &plc.text, &mut plc.bench);
                 let ctrl = plc

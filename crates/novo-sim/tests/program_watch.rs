@@ -72,3 +72,29 @@ fn the_trend_exports_one_line_per_sample() {
         "{csv}"
     );
 }
+
+#[test]
+fn a_profile_counts_the_runs_of_each_line() {
+    let src = "PROGRAM P\nVAR i : INT; n : INT; END_VAR\nFOR i := 1 TO 3 DO\n    n := n + 1;\nEND_FOR;\nIF n > 100 THEN\n    n := 0;\nEND_IF;\nEND_PROGRAM";
+    let mut r = Runtime::new(Program::parse(src).unwrap());
+    r.scan(10_000).unwrap();
+    assert!(
+        r.profile_top(5).is_empty(),
+        "nothing is counted until asked"
+    );
+    r.record_profile();
+    assert!(r.profiling());
+    for _ in 0..2 {
+        r.scan(10_000).unwrap();
+    }
+    let top = r.profile_top(5);
+    assert_eq!(
+        top[0],
+        (4, 6),
+        "the loop body: 3 times a scan, 2 scans: {top:?}"
+    );
+    assert!(top.contains(&(3, 2)) && top.contains(&(6, 2)));
+    assert!(!top.iter().any(|(l, _)| *l == 7), "the branch never ran");
+    r.stop_profile();
+    assert!(r.profile_top(5).is_empty());
+}

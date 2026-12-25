@@ -121,6 +121,8 @@ pub struct Runtime {
     scan_budget: u64,
     /// What the runs executed, when a test bench asked for it.
     cover: Option<Box<Coverage>>,
+    /// How often each source line ran, when a profile was asked for.
+    profile: Option<BTreeMap<u32, u64>>,
 }
 
 fn fresh_cells(program: &Program) -> Vec<Cell> {
@@ -177,6 +179,7 @@ impl Runtime {
             loop_limit: LOOP_LIMIT,
             scan_budget: SCAN_BUDGET,
             cover: None,
+            profile: None,
         }
     }
 
@@ -247,6 +250,32 @@ impl Runtime {
     /// Starts recording [`Coverage`] (from nothing); [`Runtime::coverage`] reads it.
     pub fn record_coverage(&mut self) {
         self.cover = Some(Box::default());
+    }
+
+    /// Starts counting how often each source line runs (from nothing).
+    pub fn record_profile(&mut self) {
+        self.profile = Some(BTreeMap::new());
+    }
+
+    /// Stops counting and forgets the counts.
+    pub fn stop_profile(&mut self) {
+        self.profile = None;
+    }
+
+    pub fn profiling(&self) -> bool {
+        self.profile.is_some()
+    }
+
+    /// The lines that ran most since [`Runtime::record_profile`], as `(line, times)`, most first;
+    /// equal counts in line order.
+    pub fn profile_top(&self, n: usize) -> Vec<(u32, u64)> {
+        let Some(p) = &self.profile else {
+            return Vec::new();
+        };
+        let mut v: Vec<(u32, u64)> = p.iter().map(|(l, c)| (*l, *c)).collect();
+        v.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(&b.0)));
+        v.truncate(n);
+        v
     }
 
     /// What has run since [`Runtime::record_coverage`].
@@ -636,6 +665,9 @@ impl Runtime {
         let line = s.line;
         if let Some(c) = &mut self.cover {
             c.lines.insert(line);
+        }
+        if let Some(p) = &mut self.profile {
+            *p.entry(line).or_insert(0) += 1;
         }
         match &s.kind {
             StmtKind::Assign(target, e) => {
