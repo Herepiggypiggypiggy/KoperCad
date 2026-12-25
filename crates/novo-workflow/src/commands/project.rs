@@ -309,7 +309,21 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
             "dutch",
             "nederlands",
             "pdf language",
+            "translate drawing",
             "translation",
+        ],
+        Needs::Project,
+    ),
+    cmd(
+        "project.title_block",
+        "Title block...",
+        "Project",
+        &[
+            "title block",
+            "sheet template",
+            "drawing frame",
+            "company name",
+            "customer",
         ],
         Needs::Project,
     ),
@@ -713,6 +727,16 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         "Project",
         &["version", "credits", "kopervonk"],
         Needs::Nothing,
+    ),
+    verb(
+        cmd(
+            "file.import_pages",
+            "Insert pages from another project",
+            "Project",
+            &["copy pages", "reuse", "merge projects", "import pages"],
+            Needs::Project,
+        ),
+        &["insert pages", "import pages"],
     ),
     verb(
         cmd(

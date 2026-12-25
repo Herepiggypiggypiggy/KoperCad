@@ -341,6 +341,7 @@ impl NovoApp {
             "generate.plc_analog_loops" => self.run_plc_analog_loops(&get),
             "generate.plc_instruments" => self.run_plc_instruments(&get),
             "generate.plc_power_check" => self.run_plc_power_check(&get),
+            "generate.mcc_lineup_rebalance" => self.run_mcc_lineup_rebalance(),
             "generate.plc_bus_check" => self.run_plc_bus_check(&get),
             "generate.mcc_lineup_documents" => self.run_mcc_lineup_documents(),
             "generate.pump_station_documents" => self.run_pump_station_documents(),

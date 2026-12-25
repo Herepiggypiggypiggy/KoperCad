@@ -157,16 +157,11 @@ impl NovoApp {
 
     /// Writes the front elevation of a multi-section cabinet as one A3 PDF sheet next to the
     /// project, at a standard scale.
-    pub(in crate::app) fn export_lineup_pdf(&mut self) -> Option<PathBuf> {
-        let (dir, stem) = self.export_base()?;
+    /// The front elevation PDF of the open project's lineup, `None` when it has fewer than two
+    /// cabinet sections with a mounting plate.
+    pub(in crate::app) fn lineup_front_pdf(&self, stem: &str) -> Option<Vec<u8>> {
         let project = self.backend.document()?.project();
-        let Some(sections) = novo_interop::elevation::sections(project) else {
-            self.message(
-                Level::Info,
-                "A lineup needs two or more cabinet sections with a mounting plate",
-            );
-            return None;
-        };
+        let sections = novo_interop::elevation::sections(project)?;
         let sections: Vec<_> = sections
             .into_iter()
             .map(|s| novo_pdf::lineup::LineupSection {
@@ -188,7 +183,18 @@ impl NovoApp {
                     .collect(),
             })
             .collect();
-        let bytes = novo_pdf::lineup::export_lineup_pdf(&sections, &stem);
+        Some(novo_pdf::lineup::export_lineup_pdf(&sections, stem))
+    }
+
+    pub(in crate::app) fn export_lineup_pdf(&mut self) -> Option<PathBuf> {
+        let (dir, stem) = self.export_base()?;
+        let Some(bytes) = self.lineup_front_pdf(&stem) else {
+            self.message(
+                Level::Info,
+                "A lineup needs two or more cabinet sections with a mounting plate",
+            );
+            return None;
+        };
         let path = ours_or_free(
             &dir,
             &format!("{stem} lineup front"),
