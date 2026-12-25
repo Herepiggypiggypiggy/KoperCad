@@ -497,6 +497,7 @@ impl NovoApp {
 
     fn draw_card(&self, ui: &mut egui::Ui, card: &Card, confirm: bool) -> Option<CardAction> {
         let mut action = None;
+        let mut stuck = None;
         ui.horizontal(|ui| {
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 // The two ways off the card, always in the same place: the
@@ -608,67 +609,21 @@ impl NovoApp {
             // Next sits at the right end of this row on every step, greyed until the step allows
             // it, and "Do it for me" / Skip live on a row of their own below it: a card that moves
             // on by itself must never put a button that does the work where Next was.
+            // Once the card has scrolled past this row (a quiz brings its feedback into view),
+            // the row is drawn again at the top of the card, so Next never leaves the screen.
             let nav_top = ui.cursor().min.y;
-            ui.horizontal(|ui| {
-                if ui
-                    .add_enabled(
-                        !card.first,
-                        egui::Button::new(format!("{} {}", icons::ARROW_LEFT, card.words.back)),
-                    )
-                    .clicked()
-                {
-                    action = Some(CardAction::Move(Move::Back));
+            let height_id = egui::Id::new("learn_nav_height");
+            let height = ui.data(|d| d.get_temp::<f32>(height_id));
+            match height.filter(|_| nav_top < ui.clip_rect().top() - 0.5) {
+                Some(height) => {
+                    ui.add_space(height);
+                    stuck = Some(height);
                 }
-                if card.show_me {
-                    let label = if card.demo_on {
-                        &card.words.replay
-                    } else {
-                        &card.words.show_me
-                    };
-                    if ui.button(format!("{} {label}", icons::EYE)).clicked() {
-                        action = Some(CardAction::ShowMe);
-                    }
+                None => {
+                    nav_row(ui, card, &mut action);
+                    let height = ui.cursor().min.y - nav_top;
+                    ui.data_mut(|d| d.insert_temp(height_id, height));
                 }
-                if card.demo_on
-                    && ui
-                        .button(format!("{} {}", icons::STOP, card.words.stop))
-                        .clicked()
-                {
-                    action = Some(CardAction::StopDemo);
-                }
-                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    let next = format!("{} {}", card.words.next, icons::ARROW_RIGHT);
-                    ui.add_enabled_ui(card.can_next, |ui| {
-                        let button = novo_theme::widgets::primary_button(ui, &next);
-                        if button.clicked() {
-                            action = Some(CardAction::Move(Move::Next));
-                        }
-                        if let Some(since) = card.tick_since
-                            && card.can_next
-                            && ui.memory(|m| m.top_modal_layer()).is_none()
-                            && !egui::Popup::is_any_open(ui.ctx())
-                            && ui.clip_rect().contains_rect(button.rect)
-                        {
-                            crate::control::CardTick::report(ui.ctx(), since, button.rect.center());
-                        }
-                    });
-                });
-            });
-            // No "Skip step" on an unanswered quiz (B7-15): either answer moves the lesson on.
-            let asking = card.predict.as_ref().is_some_and(|p| p.chosen.is_none());
-            if !card.can_next && !asking {
-                ui.horizontal(|ui| {
-                    if ui
-                        .button(if card.skip_does_it {
-                            format!("{} {}", icons::MAGIC_WAND, card.words.do_it)
-                        } else {
-                            format!("{} {}", icons::SKIP_FORWARD, card.words.skip)
-                        })
-                        .clicked()
-                    {
-                        action = Some(CardAction::Move(Move::Skip));
-                    }
-                });
             }
             let nav_rect = egui::Rect::from_min_max(
                 egui::pos2(ui.max_rect().min.x, nav_top),
@@ -767,24 +722,6 @@ impl NovoApp {
                     if !right && ui.small_button(&card.words.predict_again).clicked() {
                         action = Some(CardAction::PredictAgain);
                     }
-                    // The card waits for Next. Where the answer and its reason do not fit
-                    // under the top row, scrolling to them takes that Next off the card, so
-                    // there is one below them too.
-                    if card.can_next && ui.cursor().min.y - nav_rect.min.y > ui.clip_rect().height()
-                    {
-                        let next = format!("{} {}", card.words.next, icons::ARROW_RIGHT);
-                        let button = novo_theme::widgets::primary_button(ui, &next);
-                        if button.clicked() {
-                            action = Some(CardAction::Move(Move::Next));
-                        }
-                        if let Some(since) = card.tick_since
-                            && ui.memory(|m| m.top_modal_layer()).is_none()
-                            && !egui::Popup::is_any_open(ui.ctx())
-                            && ui.clip_rect().contains_rect(button.rect)
-                        {
-                            crate::control::CardTick::report(ui.ctx(), since, button.rect.center());
-                        }
-                    }
                     // The answer shows its explanation and "Choose again" below the options: a
                     // squeezed card (Live beside it) cut them mid-sentence. Once per answer the
                     // card scrolls to the whole feedback, or to its start when all of it and
@@ -796,11 +733,14 @@ impl NovoApp {
                             egui::pos2(ui.max_rect().min.x, feedback_top),
                             egui::pos2(ui.max_rect().max.x, ui.cursor().min.y),
                         );
-                        let room = ui.clip_rect().height();
-                        if feedback.max.y - nav_rect.min.y <= room || feedback.height() <= room {
+                        // Back and Next stay pinned on top, so they take their part of the room.
+                        let room = ui.clip_rect().height() - nav_rect.height();
+                        if feedback.height() <= room {
                             ui.scroll_to_rect(feedback, Some(egui::Align::BOTTOM));
                         } else {
-                            ui.scroll_to_rect(feedback, Some(egui::Align::TOP));
+                            let mut from_nav = feedback;
+                            from_nav.min.y -= nav_rect.height();
+                            ui.scroll_to_rect(from_nav, Some(egui::Align::TOP));
                         }
                     }
                 }
@@ -863,6 +803,19 @@ impl NovoApp {
             if ui.small_button(&card.words.open_finished).clicked() {
                 action = Some(CardAction::OpenFinished);
             }
+        }
+        // Drawn last, so it lies on top of the text scrolled under it and gets the click.
+        if let Some(height) = stuck {
+            let clip = ui.clip_rect();
+            let rect = egui::Rect::from_min_size(
+                egui::pos2(ui.max_rect().left(), clip.top()),
+                egui::vec2(ui.max_rect().width(), height),
+            );
+            ui.painter().rect_filled(rect, 0.0, ui.visuals().panel_fill);
+            let layout = egui::UiBuilder::new()
+                .id_salt("learn_nav_pinned")
+                .max_rect(rect);
+            ui.scope_builder(layout, |ui| nav_row(ui, card, &mut action));
         }
         action
     }
@@ -1294,6 +1247,71 @@ impl NovoApp {
 
 /// Whether a click the check waits for is on a control that is greyed out now:
 /// it cannot be clicked, so the card says why the step does not move.
+/// Back, Show me how and Next, with Skip below them while the step has not ticked.
+fn nav_row(ui: &mut egui::Ui, card: &Card, action: &mut Option<CardAction>) {
+    ui.horizontal(|ui| {
+        if ui
+            .add_enabled(
+                !card.first,
+                egui::Button::new(format!("{} {}", icons::ARROW_LEFT, card.words.back)),
+            )
+            .clicked()
+        {
+            *action = Some(CardAction::Move(Move::Back));
+        }
+        if card.show_me {
+            let label = if card.demo_on {
+                &card.words.replay
+            } else {
+                &card.words.show_me
+            };
+            if ui.button(format!("{} {label}", icons::EYE)).clicked() {
+                *action = Some(CardAction::ShowMe);
+            }
+        }
+        if card.demo_on
+            && ui
+                .button(format!("{} {}", icons::STOP, card.words.stop))
+                .clicked()
+        {
+            *action = Some(CardAction::StopDemo);
+        }
+        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+            let next = format!("{} {}", card.words.next, icons::ARROW_RIGHT);
+            ui.add_enabled_ui(card.can_next, |ui| {
+                let button = novo_theme::widgets::primary_button(ui, &next);
+                if button.clicked() {
+                    *action = Some(CardAction::Move(Move::Next));
+                }
+                if let Some(since) = card.tick_since
+                    && card.can_next
+                    && ui.memory(|m| m.top_modal_layer()).is_none()
+                    && !egui::Popup::is_any_open(ui.ctx())
+                    && ui.clip_rect().contains_rect(button.rect)
+                {
+                    crate::control::CardTick::report(ui.ctx(), since, button.rect.center());
+                }
+            });
+        });
+    });
+    // No "Skip step" on an unanswered quiz (B7-15): either answer moves the lesson on.
+    let asking = card.predict.as_ref().is_some_and(|p| p.chosen.is_none());
+    if !card.can_next && !asking {
+        ui.horizontal(|ui| {
+            if ui
+                .button(if card.skip_does_it {
+                    format!("{} {}", icons::MAGIC_WAND, card.words.do_it)
+                } else {
+                    format!("{} {}", icons::SKIP_FORWARD, card.words.skip)
+                })
+                .clicked()
+            {
+                *action = Some(CardAction::Move(Move::Skip));
+            }
+        });
+    }
+}
+
 fn click_target_greyed(ctx: &egui::Context, check: &novo_learn::Check) -> bool {
     use novo_learn::Check;
     match check {
