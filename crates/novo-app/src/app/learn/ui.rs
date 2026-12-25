@@ -145,33 +145,36 @@ const SKIP_GRACE_S: f64 = 0.8;
 const NEXT_GRACE_S: f64 = 1.5;
 
 impl NovoApp {
-    /// Whether a ring or note of the open step is on a control whose id starts with `prefix`.
-    fn learn_step_points_at(&self, prefix: &str) -> bool {
-        self.learn
-            .run
-            .as_ref()
-            .and_then(|run| run.step())
-            .is_some_and(|step| {
-                step.point
+    /// The row of the Inspector a ring or note of the open step is on, with the step's id.
+    fn learn_inspector_target(&self) -> Option<(String, String)> {
+        let step = self.learn.run.as_ref().and_then(|run| run.step())?;
+        step.point
+            .iter()
+            .chain(step.note.iter().map(|n| &n.target))
+            .filter_map(|t| t.ui.as_ref())
+            .find_map(|u| {
+                u.ids()
                     .iter()
-                    .chain(step.note.iter().map(|n| &n.target))
-                    .filter_map(|t| t.ui.as_ref())
-                    .any(|u| u.ids().iter().any(|id| id.starts_with(prefix)))
+                    .find_map(|id| id.strip_prefix("inspector.").map(str::to_owned))
             })
+            .map(|row| (step.id.clone(), row))
     }
 
     /// A lesson card is open and its step is not about the Inspector.
     pub(in crate::app) fn learn_wants_quiet_inspector(&self) -> bool {
-        self.learn.card_on() && !self.learn.window && !self.learn_step_points_at("inspector.")
+        self.learn.card_on() && !self.learn.window && self.learn_inspector_target().is_none()
     }
 
     /// The lesson card, the pointer and the notes, late in the frame.
     pub(in crate::app) fn learn_overlay(&mut self, ctx: &egui::Context, canvas: egui::Rect) {
         // While a lesson card is open the Inspector keeps its Calculation inputs folded (RW-57: twenty
         // rows pushed the lower half of the card out of a small window), unless the step points at one.
-        let wants_inputs = self.learn_step_points_at("inspector.");
-        let fold = self.learn.card_on() && !self.learn.window && !wants_inputs;
-        ctx.data_mut(|d| d.insert_temp(egui::Id::new("learn_folds_calc_inputs"), fold));
+        let wanted = self.learn_inspector_target();
+        let fold = self.learn.card_on() && !self.learn.window && wanted.is_none();
+        ctx.data_mut(|d| {
+            d.insert_temp(egui::Id::new("learn_folds_calc_inputs"), fold);
+            d.insert_temp(egui::Id::new("learn_inputs_target"), wanted);
+        });
         if !self.learn.card_on() || self.learn.window {
             crate::app::panel::reserve_bottom_right(ctx, 0.0);
             crate::app::panel::reserve_bottom_left(ctx, None);
