@@ -1012,7 +1012,7 @@ impl CanvasView {
         let mut clicked = None;
         let mut clicked_hit = None;
         let mut double_clicked = None;
-        let (shift, command) = ui.ctx().input(|i| (i.modifiers.shift, i.modifiers.command));
+        let (shift, command) = ui.ctx().input(crate::selection::click_modifiers);
         let op = SelectOp::from_modifiers(shift, command);
 
         if response.double_clicked_by(egui::PointerButton::Primary) {
@@ -2791,5 +2791,44 @@ mod tests {
                 .visible_world()
                 .contains_point(Vec2::new(410.0, 290.0))
         );
+    }
+
+    /// A quick Shift+click can arrive in one frame together with the key
+    /// going up again (a slow frame, a tool that clicks for a person): the
+    /// click itself still says Shift was down, so it adds to the selection.
+    #[test]
+    fn a_shift_click_that_lands_with_the_key_release_still_adds() {
+        let (ctx, mut view, mut scene) = setup();
+        scene.insert(
+            ItemId(2),
+            Item::new(crate::LayerId(0)).with(Primitive::stroked(
+                Shape::line(Vec2::new(0.0, 20.0), Vec2::new(100.0, 20.0)),
+                Stroke::default(),
+            )),
+        );
+        frame(&ctx, &mut view, &scene, vec![]);
+        let at = |v: &CanvasView, x: f32, y: f32| {
+            let p = v.viewport.world_to_screen(Vec2::new(x, y));
+            (p.x, p.y)
+        };
+        let (ax, ay) = at(&view, 50.0, 0.0);
+        let (bx, by) = at(&view, 50.0, 20.0);
+        frame(&ctx, &mut view, &scene, vec![moved(ax, ay)]);
+        frame(
+            &ctx,
+            &mut view,
+            &scene,
+            vec![left(ax, ay, true), left(ax, ay, false)],
+        );
+        assert_eq!(view.selection.len(), 1);
+        let shifted = |pressed| egui::Event::PointerButton {
+            pos: egui::pos2(bx, by),
+            button: egui::PointerButton::Primary,
+            pressed,
+            modifiers: egui::Modifiers::SHIFT,
+        };
+        frame(&ctx, &mut view, &scene, vec![moved(bx, by)]);
+        frame(&ctx, &mut view, &scene, vec![shifted(true), shifted(false)]);
+        assert_eq!(view.selection.len(), 2);
     }
 }

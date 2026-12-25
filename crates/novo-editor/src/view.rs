@@ -1238,7 +1238,10 @@ impl SchematicView {
         // toggle): it never starts a wire on a pin under the pointer, such as
         // the end of a wire running through a symbol.
         let selecting_more = matches!(self.editor.tool(), crate::tool::Tool::Select)
-            && ui.input(|i| i.modifiers.shift || i.modifiers.command);
+            && ui.input(|i| {
+                let (shift, command) = novo_canvas::selection::click_modifiers(i);
+                shift || command
+            });
         if wiring && !self.swallow && response.double_clicked_by(egui::PointerButton::Primary) {
             let selection = self.selection();
             self.editor.key(document, EditorKey::FinishOpen, &selection);

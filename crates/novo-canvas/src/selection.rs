@@ -12,6 +12,24 @@ pub enum SelectOp {
     Toggle,
 }
 
+/// Shift and Ctrl for a click in this frame: what is held now, or what the
+/// primary button said when it went down or up. A quick Shift+click can reach a
+/// slow frame together with Shift going up again, and must still add.
+pub fn click_modifiers(input: &egui::InputState) -> (bool, bool) {
+    let mut held = input.modifiers;
+    for event in &input.events {
+        if let egui::Event::PointerButton {
+            button: egui::PointerButton::Primary,
+            modifiers,
+            ..
+        } = event
+        {
+            held = held.plus(*modifiers);
+        }
+    }
+    (held.shift, held.command)
+}
+
 impl SelectOp {
     /// Usual desktop modifiers: Shift adds, Ctrl (Cmd on macOS) toggles.
     pub fn from_modifiers(shift: bool, command: bool) -> Self {
