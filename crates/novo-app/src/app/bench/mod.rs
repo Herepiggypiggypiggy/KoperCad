@@ -594,6 +594,11 @@ impl NovoApp {
         } else {
             [560.0, 640.0]
         };
+        if in_lesson {
+            // Under the top bar: the ring of a later step points at its Commissioning button
+            // (PC2-15), which the window covered when it opened at the top of the screen.
+            super::panel::keep_below_bar(ctx);
+        }
         let mut dialog = super::panel::dialog(ctx, "Bench output", size);
         if in_lesson {
             dialog = dialog.floating();
