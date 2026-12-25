@@ -9,6 +9,7 @@
 //! `crate::theme::ui_palette()`. The window selects what it shows through
 //! `LearnState::only_path` and `only_track` (neither: Home).
 
+mod progress;
 mod review;
 mod space;
 pub(in crate::app) mod space_pages;
@@ -61,6 +62,7 @@ impl NovoApp {
     fn go(&mut self, section: Section) {
         self.learn.all_lessons = false;
         self.learn.review_open = false;
+        self.learn.progress_open = false;
         self.learn.only_path = None;
         self.learn.only_track = None;
         self.learn.programme = None;

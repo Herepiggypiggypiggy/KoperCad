@@ -392,3 +392,18 @@ fn a_wrong_answer_comes_back_for_review() {
     assert_eq!(after[0].right, 1);
     assert!(after[0].due.as_str() > today.as_str());
 }
+
+#[test]
+fn my_progress_lists_levels_topics_and_the_way_home() {
+    let mut lv = Lv::start("placing-parts");
+    open_window(&mut lv, None, None);
+    click(&mut lv, "my progress");
+    assert!(lv.d.app.learn.progress_open);
+    let n = names(&mut lv);
+    // The level names, the topic links, and no "My progress" button any more.
+    assert!(n.iter().any(|l| l == "koper: mastery"), "{n:?}");
+    assert!(n.iter().any(|l| l == "start here"), "{n:?}");
+    assert!(!n.iter().any(|l| l == "my progress"), "{n:?}");
+    click_lowest(&mut lv, "learn");
+    assert!(!lv.d.app.learn.progress_open);
+}

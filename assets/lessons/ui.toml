@@ -621,3 +621,39 @@ text_nl = "Niets te herhalen. Een vraag die je fout hebt, komt na een paar dagen
 [review_next]
 text = "Next question"
 text_nl = "Volgende vraag"
+
+[space_progress]
+text = "My progress"
+text_nl = "Mijn voortgang"
+
+[progress_title]
+text = "My progress"
+text_nl = "Mijn voortgang"
+
+[progress_totals]
+text = "{done} of {total} lessons completed"
+text_nl = "{done} van {total} lessen afgerond"
+
+[progress_levels]
+text = "Levels"
+text_nl = "Niveaus"
+
+[progress_level_done]
+text = "completed on {date}"
+text_nl = "afgerond op {date}"
+
+[progress_topics]
+text = "Topics"
+text_nl = "Onderwerpen"
+
+[progress_skills]
+text = "Skills you practised"
+text_nl = "Vaardigheden die je oefende"
+
+[progress_no_skills]
+text = "Complete a lesson and its skills show up here."
+text_nl = "Rond een les af en de vaardigheden verschijnen hier."
+
+[progress_waiting]
+text = "Questions waiting to come back: {n}, the next on {date}"
+text_nl = "Vragen die nog terugkomen: {n}, de volgende op {date}"

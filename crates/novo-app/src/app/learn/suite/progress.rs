@@ -1,0 +1,120 @@
+//! The progress page: completed lessons per level and per topic, and the
+//! skills of the completed lessons. Read from the progress file only.
+
+use eframe::egui;
+use novo_theme::metals::Metal;
+
+use super::Section;
+use crate::app::NovoApp;
+
+/// The skills shown: the most practised ones.
+const SKILLS: usize = 40;
+
+impl NovoApp {
+    pub(super) fn space_progress(&mut self, ui: &mut egui::Ui, m: &Metal) {
+        let lang = self.learn.lang;
+        let drafts = self.learn.show_drafts;
+        let width = ui.available_width().min(760.0);
+        let mut open: Option<String> = None;
+        egui::ScrollArea::vertical().show(ui, |ui| {
+            ui.vertical_centered(|ui| {
+                ui.set_max_width(width);
+                let catalog = &self.learn.catalog;
+                let progress = self.learn.progress();
+                let tracks: Vec<_> = catalog
+                    .tracks
+                    .iter()
+                    .map(|t| (t, catalog.track_summary(progress, &t.id, drafts)))
+                    .filter(|(_, s)| s.total > 0)
+                    .collect();
+                let done: usize = tracks.iter().map(|(_, s)| s.done).sum();
+                let total: usize = tracks.iter().map(|(_, s)| s.total).sum();
+                let heading = |ui: &mut egui::Ui, key: &str| {
+                    ui.add_space(14.0);
+                    ui.label(
+                        egui::RichText::new(self.learn.say(key))
+                            .strong()
+                            .color(m.accent_light),
+                    );
+                };
+                let bar = |ui: &mut egui::Ui, done: usize, total: usize| {
+                    ui.add(
+                        egui::ProgressBar::new(done as f32 / total.max(1) as f32)
+                            .desired_width(width * 0.4)
+                            .desired_height(8.0)
+                            .fill(m.accent),
+                    );
+                };
+                ui.heading(
+                    egui::RichText::new(self.learn.say("progress_title")).color(m.accent_light),
+                );
+                ui.label(
+                    egui::RichText::new(self.learn.say_with(
+                        "progress_totals",
+                        &[("done", &done.to_string()), ("total", &total.to_string())],
+                    ))
+                    .color(m.text),
+                );
+
+                heading(ui, "progress_levels");
+                for programme in &catalog.programmes {
+                    let standing = catalog.programme_standing(progress, programme, drafts);
+                    let done: usize = standing.courses.iter().map(|c| c.done).sum();
+                    let total: usize = standing.courses.iter().map(|c| c.total).sum();
+                    ui.horizontal(|ui| {
+                        ui.label(egui::RichText::new(programme.title(lang)).color(m.text));
+                        bar(ui, done, total);
+                        ui.weak(format!("{done}/{total}"));
+                        if let Some(date) = progress.programmes.get(&programme.id) {
+                            ui.weak(
+                                self.learn
+                                    .say_with("progress_level_done", &[("date", date)]),
+                            );
+                        }
+                    });
+                }
+
+                heading(ui, "progress_topics");
+                for (track, s) in &tracks {
+                    ui.horizontal(|ui| {
+                        if ui.link(track.title(lang)).clicked() {
+                            open = Some(track.id.clone());
+                        }
+                        bar(ui, s.done, s.total);
+                        ui.weak(format!("{}/{}", s.done, s.total));
+                    });
+                }
+
+                heading(ui, "progress_skills");
+                let skills = catalog.practised_topics(progress, drafts);
+                if skills.is_empty() {
+                    ui.weak(self.learn.say("progress_no_skills"));
+                }
+                ui.horizontal_wrapped(|ui| {
+                    for (name, n) in skills.iter().take(SKILLS) {
+                        let chip = match n {
+                            1 => name.clone(),
+                            n => format!("{name} \u{d7}{n}"),
+                        };
+                        egui::Frame::new()
+                            .stroke(egui::Stroke::new(1.0, m.edge))
+                            .corner_radius(8)
+                            .inner_margin(egui::Margin::symmetric(8, 2))
+                            .show(ui, |ui| ui.label(egui::RichText::new(chip).color(m.text)));
+                    }
+                });
+
+                if let Some(next) = progress.missed.iter().map(|q| q.due.as_str()).min() {
+                    ui.add_space(14.0);
+                    ui.weak(self.learn.say_with(
+                        "progress_waiting",
+                        &[("n", &progress.missed.len().to_string()), ("date", next)],
+                    ));
+                }
+            });
+        });
+        if let Some(id) = open {
+            self.go(Section::Topic(id));
+        }
+    }
+}
