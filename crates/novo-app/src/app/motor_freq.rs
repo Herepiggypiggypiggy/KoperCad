@@ -191,6 +191,13 @@ impl MotorFreq {
 }
 
 impl super::NovoApp {
+    /// Another project or lesson: every setting is back at its default and the
+    /// window is closed. Settings left by the lesson before made the next one
+    /// state numbers the table did not show (build 8 walk).
+    pub(super) fn reset_motor_curves(&mut self) {
+        self.wb.sim_windows.motor_freq = MotorFreq::default();
+    }
+
     /// `sim.motor_curves`: opens or closes the window.
     pub(super) fn toggle_motor_curves(&mut self) {
         self.wb.sim_windows.motor_freq.open ^= true;
@@ -337,39 +344,48 @@ fn controls(
             state.motor = Some(motors[at - offset]);
         }
     });
-    ui.horizontal_wrapped(|ui| {
+    // One or two fields a row: a narrow dock clipped the unit words.
+    ui.horizontal(|ui| {
         ui.label("Base frequency, Hz (0 = use the motor's)");
         ui.add(
             novo_theme::kit::NumberField::new(&mut state.base_hz)
                 .range(0.0..=400.0)
                 .unit("Hz"),
         );
+    });
+    ui.horizontal(|ui| {
         ui.add(
             novo_theme::kit::NumberField::new(&mut state.boost_v)
                 .range(0.0..=60.0)
-                .unit("V boost"),
+                .unit("V boost")
+                .width(120.0),
         );
         ui.checkbox(&mut state.quadratic, "V/f squared (fan, pump)");
     });
-    ui.horizontal_wrapped(|ui| {
+    ui.horizontal(|ui| {
         ui.add(
             novo_theme::kit::NumberField::new(&mut state.limit_percent)
                 .range(50.0..=400.0)
-                .unit("% current limit"),
+                .unit("% current limit")
+                .width(160.0),
         );
         ui.add(
             novo_theme::kit::NumberField::new(&mut state.max_hz)
                 .range(10.0..=400.0)
                 .unit("Hz top"),
         );
-        if state.show_continuous {
+    });
+    if state.show_continuous {
+        // In a row of its own: a number field takes all the height it is given.
+        ui.horizontal(|ui| {
             ui.add(
                 novo_theme::kit::NumberField::new(&mut state.cooling_percent)
                     .range(0.0..=100.0)
-                    .unit("% cooling at standstill"),
+                    .unit("% cooling at standstill")
+                    .width(220.0),
             );
-        }
-    });
+        });
+    }
 }
 
 fn symbol_tag(project: &Project, id: SymbolId) -> String {
@@ -393,10 +409,12 @@ fn show(ui: &mut egui::Ui, v: &View, continuous: bool, cooling_percent: f64) {
         m.rated_rpm(),
         v.rated_current_a
     ));
-    ui.add_space(4.0);
-    chart(ui, v, continuous, cooling_percent);
+    // The table sits right under Setup, so a change and its numbers are
+    // seen together in a short dock; the curves follow.
     ui.add_space(4.0);
     table(ui, v);
+    ui.add_space(4.0);
+    chart(ui, v, continuous, cooling_percent);
     for n in &v.tag_note {
         ui.weak(n);
     }
@@ -780,5 +798,66 @@ mod tests {
             ..params()
         };
         assert!(low(&boosted) > low(&params()));
+    }
+}
+
+#[cfg(test)]
+mod reset_tests {
+    use super::MotorFreq;
+    use crate::actions::Action;
+    use crate::app::gate1_tests::Drive;
+
+    /// Every field by name: a new field does not compile until it is here.
+    fn fields(m: &MotorFreq) -> String {
+        let MotorFreq {
+            open,
+            motor,
+            base_hz,
+            boost_v,
+            quadratic,
+            limit_percent,
+            max_hz,
+            cooling_percent,
+            show_continuous,
+            auto,
+            cache,
+        } = m;
+        format!(
+            "{open} {motor:?} {base_hz} {boost_v} {quadratic} {limit_percent} {max_hz} \
+             {cooling_percent} {show_continuous} {auto} {}",
+            cache.is_some()
+        )
+    }
+
+    fn changed() -> MotorFreq {
+        MotorFreq {
+            open: true,
+            motor: Some(novo_core::SymbolId(7)),
+            base_hz: 87.0,
+            boost_v: 20.0,
+            quadratic: true,
+            limit_percent: 100.0,
+            max_hz: 200.0,
+            cooling_percent: 10.0,
+            show_continuous: false,
+            auto: false,
+            cache: None,
+        }
+    }
+
+    #[test]
+    fn another_project_puts_every_motor_window_setting_back() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        let ctx = d.ctx.clone();
+        d.app.run(&ctx, Action::NewProject);
+        d.frame();
+        d.app.wb.sim_windows.motor_freq = changed();
+        d.app.backend.new_project("Other").unwrap();
+        d.app.document_replaced();
+        assert_eq!(
+            fields(&d.app.wb.sim_windows.motor_freq),
+            fields(&MotorFreq::default())
+        );
     }
 }
