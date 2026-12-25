@@ -458,6 +458,7 @@ pub const TABLE: &[Presentation] = &[
     row("file.import_crane", p(icons::CRANE), "Import crane project"),
     row("project.clean_up", p(icons::BROOM), "Clean up project"),
     row("page.table", p(icons::TABLE), "Page table"),
+    row("page.function_row", p(icons::TEXT_T), "Function row"),
     row("page.templates", p(icons::STACK), "Page templates"),
     row("file.import_pages", p(icons::FILES), "Insert pages"),
     row(

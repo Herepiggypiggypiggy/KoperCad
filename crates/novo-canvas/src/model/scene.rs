@@ -506,6 +506,7 @@ impl PageScene {
             self.frame(project);
         } else if !dirty.is_empty() {
             self.draw_legend(project);
+            self.draw_function_row(project);
         }
         // Where the drawing changed, so only the notes near it are placed
         // again.
