@@ -1,0 +1,30 @@
+@title PLC program: the Training plants window runs a warehouse stacker crane that stores a pallet in a rack slot
+@area Simulate
+@env KOPERCAD_MENU_NAMES=1
+# Store one pallet at 10x: the crane drives to the dock, takes the pallet, brings it to the first slot.
+fresh
+wait 10
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text Simulate PLC program
+wait 8
+key Enter
+wait 30
+click_text "Training plants…"
+wait 20
+click_text "Stacker lane"
+wait 10
+click_text "▶ Run plant"
+wait 10
+click_text "10×"
+hold_text "Store"
+wait_s 0.5
+release
+wait_s 3.0
+shot at-dock
+wait_s 4.0
+shot to-slot
+expect "Stored"
+check_layout

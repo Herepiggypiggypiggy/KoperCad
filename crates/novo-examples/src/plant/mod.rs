@@ -33,6 +33,7 @@ pub mod pneumatic;
 pub mod process;
 pub mod scene;
 pub mod sensor;
+pub mod stacker;
 
 pub use bench::{Bench, Element};
 pub use fault::{FieldFault, Rng};
