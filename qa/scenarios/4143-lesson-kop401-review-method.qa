@@ -60,6 +60,7 @@ note step 6 grade1
 expect "Grade your first finding"
 shot 06-grade1-card
 note NOT BY REAL INPUT: see the summary of `lesson qa`
+wait_s 1
 try click_text "Skip step"
 wait 25
 shot 06-grade1-after
@@ -101,6 +102,7 @@ note step 10 grade2
 expect "Grade the sweep"
 shot 10-grade2-card
 note NOT BY REAL INPUT: see the summary of `lesson qa`
+wait_s 1
 try click_text "Skip step"
 wait 25
 shot 10-grade2-after

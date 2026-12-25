@@ -32,6 +32,7 @@ note step 3 zone-m1
 expect "Put -M1 in zone 1"
 shot 03-zone-m1-card
 note NOT BY REAL INPUT: see the summary of `lesson qa`
+wait_s 1
 try click_text "Skip step"
 wait 25
 shot 03-zone-m1-after
@@ -40,6 +41,7 @@ note step 4 zone-b2
 expect "Do the same for the float switch -B2"
 shot 04-zone-b2-card
 note NOT BY REAL INPUT: see the summary of `lesson qa`
+wait_s 1
 try click_text "Skip step"
 wait 25
 shot 04-zone-b2-after

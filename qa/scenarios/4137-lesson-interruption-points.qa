@@ -69,6 +69,7 @@ note step 6 same-name
 expect "Give both points the same name"
 shot 06-same-name-card
 note NOT BY REAL INPUT: see the summary of `lesson qa`
+wait_s 1
 try click_text "Do it for me"
 wait 25
 shot 06-same-name-after

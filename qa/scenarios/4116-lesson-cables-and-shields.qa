@@ -44,6 +44,7 @@ note step 5 draw-line
 expect "Draw the line across both wires"
 shot 05-draw-line-card
 note NOT BY REAL INPUT: see the summary of `lesson qa`
+wait_s 1
 try click_text "Do it for me"
 wait 25
 shot 05-draw-line-after
@@ -52,6 +53,7 @@ note step 6 accept
 expect "Accept the motor cable"
 shot 06-accept-card
 note NOT BY REAL INPUT: see the summary of `lesson qa`
+wait_s 1
 try click_text "Do it for me"
 wait 25
 shot 06-accept-after

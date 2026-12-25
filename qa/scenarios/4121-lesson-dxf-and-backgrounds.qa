@@ -59,6 +59,7 @@ note step 5 background
 expect "Put a DXF behind the page"
 shot 05-background-card
 note NOT BY REAL INPUT: see the summary of `lesson qa`
+wait_s 1
 try click_text "Skip step"
 wait 25
 shot 05-background-after
@@ -76,6 +77,7 @@ note step 7 remove
 expect "Take it away again"
 shot 07-remove-card
 note NOT BY REAL INPUT: see the summary of `lesson qa`
+wait_s 1
 try click_text "Skip step"
 wait 25
 shot 07-remove-after
