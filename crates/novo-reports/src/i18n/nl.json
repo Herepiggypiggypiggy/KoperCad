@@ -5,6 +5,8 @@
   "entries": {
     "Weight and lifting": "Gewicht en hijsen",
     "Cable entry schedule": "Kabelinvoerlijst",
+    "Spare capacity": "Reserveruimte",
+    "{tag}  Spare capacity": "{tag}  Reserveruimte",
     "{tag}  Cable entry schedule": "{tag}  Kabelinvoerlijst",
     "{tag}  Weight and lifting": "{tag}  Gewicht en hijsen",
     "Weight kg": "Gewicht kg",

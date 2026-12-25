@@ -1,0 +1,12 @@
+@title Spare capacity report lists what is free on the rails, ducts and strips
+@area Reports
+@sizes 1366x768 1920x1080
+open_starter_example
+wait 40
+click_text Reports
+wait 40
+click_text "Spare capacity"
+wait 40
+shot spare-capacity
+expect "Rail R1"
+check_layout

@@ -188,7 +188,8 @@ fn xlsx_round_trips() {
             "Single-line diagram",
             "Front matter",
             "Weight and lifting",
-            "Cable entry schedule"
+            "Cable entry schedule",
+            "Spare capacity"
         ]
     );
     // Cell by cell for the one-table sheets (a sheet with several sections

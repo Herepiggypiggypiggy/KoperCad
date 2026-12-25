@@ -101,6 +101,7 @@ mod lengths;
 pub mod lineup_docs;
 pub mod pump_docs;
 pub mod snapshot;
+pub mod spare;
 pub mod weight;
 pub use lengths::RunPath;
 pub mod assembly_doc;
@@ -207,6 +208,7 @@ pub fn standard_reports() -> Vec<Box<dyn Report>> {
         Box::new(query::SavedQueries),
         Box::new(weight::WeightSheet),
         Box::new(entry_schedule::EntrySchedule),
+        Box::new(spare::SpareCapacity),
     ]
 }
 
