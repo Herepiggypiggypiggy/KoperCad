@@ -356,7 +356,9 @@ pub(super) fn paint_badges(
     };
     let painter = ctx
         .layer_painter(egui::LayerId::new(
-            egui::Order::Middle,
+            // Under every window: a reading must not cover a window opened over the
+            // drawing (PW-B-086).
+            egui::Order::Background,
             egui::Id::new("hoist_badges"),
         ))
         .with_clip_rect(canvas);

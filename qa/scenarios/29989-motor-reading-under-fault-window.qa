@@ -1,0 +1,33 @@
+@title Crane drive hoist example: the drive run's reading under the motor stays below an open window
+@area Sim
+@sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# Kit walk PW-B-086: the motor's live reading was drawn over the Fault scenarios window.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
+key ctrl+k
+wait 6
+text Open example: overhead crane with drive
+wait 8
+key Enter
+wait 60
+key ctrl+k
+wait 6
+text Hoist: drive, motor and brake
+wait 8
+key Enter
+wait 15
+key shift+l
+wait 40
+click_text "Simulate"
+wait 10
+click_text "Drive run"
+wait 20
+click_text "Start"
+wait 40
+click_text "Simulate"
+wait 10
+click_text "Fault scenarios"
+wait 40
+shot 01-window-over-motor
