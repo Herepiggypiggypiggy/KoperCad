@@ -1,0 +1,82 @@
+format = 1
+
+[wizard]
+id = "check-mcc-mdb"
+title = "Main distribution board"
+generator = "generate.mcc_mdb_check"
+submit = "Size the board"
+help = "Incomer, busbar, bus coupler and outgoing breaker frames from the transformer and the outgoing currents, with the fault level and selectivity notes. Estimate with planning values."
+
+[[field]]
+id = "transformer_kva"
+label = "Transformer"
+kind = "number"
+param = "transformer_kva"
+unit = "kVA"
+min = 50
+max = 5000
+step = 50
+default = 1000
+section = "Supply"
+help = "Rated power of one transformer."
+
+[[field]]
+id = "volts"
+label = "Voltage"
+kind = "number"
+param = "volts"
+unit = "V"
+min = 100
+max = 1000
+step = 10
+default = 400
+section = "Supply"
+help = "Line voltage on the secondary side."
+
+[[field]]
+id = "uk_pct"
+label = "Short-circuit voltage"
+kind = "number"
+param = "uk_pct"
+unit = "%"
+min = 1
+max = 15
+step = 0.5
+default = 6
+section = "Supply"
+help = "uk of the transformer; sets the fault level."
+
+[[field]]
+id = "supplies"
+label = "Supplies"
+kind = "choice"
+param = "supplies"
+default = "1"
+section = "Supply"
+help = "Two supplies add a bus coupler between two incomers."
+options = [
+  { value = "1", label = "One supply" },
+  { value = "2", label = "Two supplies and a bus coupler" },
+]
+
+[[field]]
+id = "outgoing"
+label = "Outgoing feeders"
+kind = "text"
+param = "outgoing"
+default = "400, 250, 250, 160, 160, 63"
+section = "Load"
+help = "Rated current in A of each outgoing feeder, separated by commas."
+
+[[field]]
+id = "diversity"
+label = "Diversity"
+kind = "number"
+param = "diversity"
+unit = ""
+min = 0.1
+max = 1
+step = 0.05
+default = 0.8
+section = "Load"
+help = "Share of the outgoing load that runs at once."
