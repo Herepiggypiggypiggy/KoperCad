@@ -74,6 +74,14 @@ pub const SUPPLY_NETWORK_SK_MVA_MAX: &str = "supply.network_sk_mva_max";
 pub const SUPPLY_NETWORK_SK_MVA_MIN: &str = "supply.network_sk_mva_min";
 pub const SUPPLY_SHORT_CIRCUIT_KA: &str = "supply.short_circuit_ka";
 pub const SUPPLY_VOLTAGE_V: &str = "supply.voltage_v";
+/// Rating of a standby generator, kVA.
+pub const SUPPLY_GENERATOR_KVA: &str = "supply.generator_kva";
+/// The short-circuit current the generator holds, as a multiple of its rated
+/// current (the maker's sustained value).
+pub const SUPPLY_GENERATOR_SUSTAINED_RATIO: &str = "supply.generator_sustained_ratio";
+/// Taken when the maker's figure is not stated: typical with excitation
+/// boost; without it the current can fall below rated.
+pub const DEFAULT_GENERATOR_SUSTAINED_RATIO: f64 = 3.0;
 /// Wire or cable property: `Cu` (default) or `Al`.
 pub const CONDUCTOR_MATERIAL: &str = "conductor_material";
 pub const VOLTAGE_DROP_PCT: &str = "check.voltage_drop_pct";
@@ -90,6 +98,80 @@ pub(crate) fn run(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
     motor_start_dip(cx, netlist, out);
     protective_conductors(cx, out);
     cable_rating(cx, netlist, out);
+    generator_trip(cx, netlist, out);
+}
+
+/// On a standby generator the fault current soon falls to its sustained
+/// value. A breaker whose instantaneous trip is only certain above that
+/// current may clear a fault on its thermal part alone, slowly. Judged at the
+/// generator's terminals, the most there is anywhere.
+fn generator_trip(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
+    let project = cx.project;
+    let props = &project.info().properties;
+    let Some(kva) = number(props, SUPPLY_GENERATOR_KVA).filter(|k| *k > 0.0) else {
+        return;
+    };
+    let stated = number(props, SUPPLY_GENERATOR_SUSTAINED_RATIO).filter(|r| *r > 0.0);
+    let ratio = stated.unwrap_or(DEFAULT_GENERATOR_SUSTAINED_RATIO);
+    let voltage = supply_voltage(project);
+    let rated_a = kva * 1000.0 / (3.0_f64.sqrt() * voltage);
+    let held = ratio * rated_a;
+    // Only devices the generator feeds directly: not behind a transformer or
+    // on a control supply.
+    let on_mains = |symbol: &SymbolInstance| {
+        (0..symbol.pins.len()).any(|pin| {
+            let Ok(pin) = u16::try_from(pin) else {
+                return false;
+            };
+            netlist
+                .net_of(Endpoint::pin(symbol.id, pin))
+                .and_then(|n| netlist.net(n).potential())
+                .and_then(|p| project.potential(p))
+                .is_some_and(|p| {
+                    p.kind == PotentialKind::Line
+                        && p.voltage.is_some_and(|v| {
+                            (v - voltage).abs() < 1.0 || (v - voltage / 3.0_f64.sqrt()).abs() < 2.0
+                        })
+                })
+        })
+    };
+    let mut done: BTreeSet<DeviceId> = BTreeSet::new();
+    for symbol in project.symbols().filter(|s| protects_against_overload(s)) {
+        let SymbolRole::Device { device, .. } = symbol.role else {
+            continue;
+        };
+        if !on_mains(symbol) || !done.insert(device) {
+            continue;
+        }
+        let (Some(rated), (Some(trip), assumed)) = (
+            device_number(project, device, "rated_current_a").filter(|a| *a > 0.0),
+            device_trip(project, device),
+        ) else {
+            continue;
+        };
+        let pickup = trip.factor() * rated;
+        if pickup <= held {
+            continue;
+        }
+        let tag = project
+            .device(device)
+            .map(|d| d.tag.to_string())
+            .unwrap_or_default();
+        let source = if stated.is_some() {
+            format!("{ratio} x its rated {rated_a:.0} A")
+        } else {
+            format!("assumed {ratio} x its rated {rated_a:.0} A, ask the maker")
+        };
+        let message = assumed_trip_note(
+            format!(
+                "{tag}: on the generator the instantaneous trip may not fire: it is certain only above {pickup:.0} A and the generator holds about {held:.0} A ({source})"
+            ),
+            assumed,
+        );
+        let mut problem = Problem::new(ProblemKind::DisconnectionTime, marks(cx, device), message);
+        problem.severity = Severity::Warning;
+        out.push(problem);
+    }
 }
 
 pub(crate) fn number(properties: &Properties, key: &str) -> Option<f64> {

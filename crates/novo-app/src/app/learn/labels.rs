@@ -60,6 +60,7 @@ pub(crate) const ANCHOR_LABELS: &[(&str, &str)] = &[
     ("calc.tab.circuits", "Circuits tab"),
     ("calc.tab.energy", "Energy tab"),
     ("calc.tab.mechanical", "Mechanical tab"),
+    ("calc.tab.power_quality", "Power quality tab"),
     ("calc.tab.sccr", "Panel SCCR tab"),
     ("calc.tab.starters", "Motor starters tab"),
     ("cogs.add_examples", "Add examples"),

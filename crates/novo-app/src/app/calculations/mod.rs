@@ -27,6 +27,17 @@ pub(in crate::app) mod assembly_heat;
 pub(in crate::app) mod busbar;
 pub(in crate::app) mod energy;
 pub(in crate::app) mod mechanical;
+pub(in crate::app) mod power_quality;
+
+/// The line that names the check behind the suggested section.
+fn decided_text(entry: &calc_view::CircuitEntry) -> Option<String> {
+    let (below, failed) = entry.decided_by.as_ref()?;
+    Some(format!(
+        "Decided by {}: {} mm² would still fail it",
+        failed.join(" and ").to_lowercase(),
+        amount(*below)
+    ))
+}
 
 #[cfg(test)]
 mod window_tests;
@@ -48,6 +59,7 @@ pub(super) struct CalcWindow {
     busbar_cache: Option<(busbar::BusbarForm, busbar::BusbarReport)>,
     assembly: assembly_heat::AssemblyForm,
     energy: energy::EnergyForm,
+    power_quality: power_quality::PowerQualityForm,
     /// The licensed cable tables loaded into this window (none: built-in
     /// planning values), and why the last file was refused.
     tables: Option<TableSet>,
@@ -86,7 +98,7 @@ impl CalcWindow {
     }
 }
 
-const TABS: [&str; 8] = [
+const TABS: [&str; 9] = [
     "Circuits",
     "Motor starters",
     "Panel SCCR",
@@ -95,6 +107,7 @@ const TABS: [&str; 8] = [
     "Busbar heat",
     "Assembly heat",
     "Energy",
+    "Power quality",
 ];
 
 /// The warning every calculation view carries.
@@ -230,6 +243,9 @@ pub(super) fn sheet_text(sheet: &CalcSheet) -> String {
                 match c.smallest_section_mm2 {
                     Some(Some(s)) => {
                         let _ = writeln!(out, "  Smallest passing section: {} mm²", amount(s));
+                        if let Some(why) = decided_text(c) {
+                            let _ = writeln!(out, "  {why}");
+                        }
                     }
                     Some(None) => out.push_str(
                         "  No listed section passes: change the device, the length or the method\n",
@@ -355,6 +371,7 @@ impl NovoApp {
                             energy_edits =
                                 energy::tab(ui, project, &mut win.energy, &mut copy);
                         }
+                        8 => power_quality::tab(ui, &mut win.power_quality, &mut copy),
                         _ => busbar::tab(
                             ui,
                             &mut win.busbar,
@@ -375,6 +392,7 @@ impl NovoApp {
                 ("calc.tab.busbar_heat", "Busbar heat tab"),
                 ("calc.tab.assembly_heat", "Assembly heat tab"),
                 ("calc.tab.energy", "Energy tab"),
+                ("calc.tab.power_quality", "Power quality tab"),
             ])
             .enumerate()
         {
@@ -511,6 +529,13 @@ fn header(ui: &mut egui::Ui, sheet: &CalcSheet, to_inputs: &mut bool, copy: &mut
         if ui.button("Copy as text").clicked() {
             *copy = Some(sheet_text(sheet));
         }
+        if ui
+            .button("Copy calculation report")
+            .on_hover_text("Every input, formula and result of every circuit, as Markdown")
+            .clicked()
+        {
+            *copy = Some(novo_checks::calc_report::calculation_report(sheet));
+        }
     });
     if sheet.planning_values {
         ui.colored_label(crate::theme::ui_palette().warning, PLANNING_NOTE);
@@ -626,6 +651,9 @@ fn circuit_body(ui: &mut egui::Ui, entry: &CircuitEntry, go: &mut Option<Vec<Any
                     );
                     badge(ui, Model::Ampacity);
                 });
+                if let Some(why) = decided_text(entry) {
+                    ui.weak(why);
+                }
             }
             (Some(None), _) => {
                 ui.colored_label(
@@ -1042,6 +1070,8 @@ mod tests {
             missing: missing.iter().map(|m| (*m).to_owned()).collect(),
             report: None,
             smallest_section_mm2: None,
+            decided_by: None,
+            design: None,
             section_mm2: None,
         }
     }
