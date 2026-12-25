@@ -1064,6 +1064,7 @@ impl NovoApp {
     }
 
     pub(super) fn drive_run_window(&mut self, ctx: &egui::Context) {
+        let live_help = self.with_key("The run reads the live view", "sim.live");
         if !self.wb.sim_windows.drive_run.open {
             return;
         }
@@ -1227,7 +1228,7 @@ impl NovoApp {
                                 live_toggle = true;
                             }
                             ui.weak("Live is off");
-                            super::window_help::add(ui.ctx(), "The run reads the live view (Shift+L).");
+                            super::window_help::add(ui.ctx(), live_help.clone());
                         });
                     }
                 });
