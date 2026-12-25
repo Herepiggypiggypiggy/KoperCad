@@ -2,10 +2,26 @@
 
 What is measured, where the limits are, and how to run it. Ready-for-use items 4 and 5: a 500-page project opens in under 5 s, one edit takes under 50 ms, pan and zoom stay smooth, heat and 3D never freeze the window, 20 hours of mixed use without a crash, autosave recovery works.
 
-## Budgets (CI, every PR touching the engines)
-`scripts/scale-bench.sh --size large --budget` builds a 600-page project (2,676 devices, 8,500 wires) and fails when a step is over its budget (`BUDGETS` in `crates/novo-tests/examples/scale_bench.rs`). Workflow `.github/workflows/perf.yml`, job "speed budgets". Limits are about four times the figure measured on the reference container, so a slower shared runner passes and a real regression (quadratic work, work per frame) fails.
+## Engine budgets (nightly on main and on demand)
+`scripts/scale-bench.sh --size large --budget` builds a 600-page project (2,676 devices, 8,500 wires) and fails when a step is over its budget (`BUDGETS` in `crates/novo-tests/examples/scale_bench.rs`). Workflow `.github/workflows/perf.yml`, job "speed budgets", nightly on main and by hand (not on pull requests; see `docs/testing/ci-tiers.md`). Limits are about four times the figure measured on the reference container, so a slower shared runner passes and a real regression (quadratic work, work per frame) fails.
 
-Measured at 600 pages (release, one container): open file 101 ms (budget 3 s), one edit 0.7 ms and undo under 1 ms (budget 50 ms), autosave of one edit about 7 ms (250 ms), design checks 0.6 s (3 s), PDF of all pages 0.6 s (1.5 s). The edit figures are the model only; the frame cost of the UI is measured by QA scenario 40 (`handoff/responsiveness/RESULTS.md`: UI pass 8 ms standing, 9 ms panning, no GPU).
+Measured at 600 pages (release, one container): open file 101 ms (budget 3 s), one edit 0.7 ms and undo under 1 ms (budget 50 ms), autosave of one edit about 7 ms (250 ms), design checks 0.6 s (3 s), PDF of all pages 0.6 s (1.5 s). The edit figures are the model only; the frame cost of the UI is below.
+
+## Frame budgets per view (slow laptops)
+One UI pass (the program's layout and paint of a frame, without the graphics card or the wait for the screen) has a budget per view. The table is `BUDGETS` in `crates/novo-app/src/app/frame_budget.rs`:
+
+| View | Budget |
+| --- | --- |
+| Schematic | 33 ms |
+| Cabinet | 33 ms |
+| 3D | 50 ms |
+| Reports | 50 ms |
+| Commissioning | 33 ms |
+| Learn | 50 ms |
+
+In the running program a pass over budget is written to the log (at most one line per view per 30 s) and counted in Help > Copy problem report. The first 10 frames of a run are not counted.
+
+`app/frame_budget_tests.rs` draws every view of the shipped motor starter headlessly and fails when the median of 11 frames is over the budget times 4 (the test build is not optimised) or times 2 in a release test run. On the reference container each view measured under 5 ms, so the test only catches work that runs away; it says nothing about large projects or the graphics card.
 
 ## Soak test
 `crates/novo-tests/tests/soak.rs`. Random mixed work: moves, retags, undo, redo, autosave, save, and a crash with recovery about every 40 steps. Checks:

@@ -181,6 +181,8 @@ mod devices_drawer_tests;
 mod first_view_tests;
 mod frame;
 #[cfg(test)]
+mod frame_budget_tests;
+#[cfg(test)]
 mod gate1_tests;
 #[cfg(test)]
 mod greyed_commands_tests;
