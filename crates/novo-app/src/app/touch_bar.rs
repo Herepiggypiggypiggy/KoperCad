@@ -24,6 +24,7 @@ pub(super) enum Button {
     Mirror,
     Duplicate,
     Delete,
+    Fit,
 }
 
 impl Button {
@@ -37,6 +38,7 @@ impl Button {
             Button::Mirror => "edit.mirror",
             Button::Duplicate => "edit.duplicate",
             Button::Delete => "edit.delete",
+            Button::Fit => "view.fit",
             Button::Finish => return None,
         })
     }
@@ -46,6 +48,7 @@ impl Button {
             Button::Cancel => "Cancel",
             Button::Deselect => "Deselect",
             Button::Finish => "Finish",
+            Button::Fit => "Fit",
             other => other
                 .command()
                 .and_then(presentation::short_label)
@@ -54,10 +57,10 @@ impl Button {
     }
 }
 
-/// The buttons for what is in hand: undo and redo always, then what ends a
-/// tool or acts on the selection.
+/// The buttons for what is in hand: undo, redo and fit always, then what
+/// ends a tool or acts on the selection.
 pub(super) fn buttons(tool: bool, wiring: bool, selected: bool) -> Vec<Button> {
-    let mut out = vec![Button::Undo, Button::Redo];
+    let mut out = vec![Button::Undo, Button::Redo, Button::Fit];
     if wiring {
         out.extend([Button::Finish, Button::Cancel]);
     } else if tool {
@@ -78,37 +81,50 @@ pub(super) fn buttons(tool: bool, wiring: bool, selected: bool) -> Vec<Button> {
 impl NovoApp {
     /// What the touch bar shows now; empty while it is hidden.
     pub(super) fn touch_bar_buttons(&self) -> Vec<Button> {
-        if !self.settings.touch_layout()
-            || !self.is_open()
-            || self.workspace() != Workspace::Schematic
-        {
+        if !self.settings.touch_layout() || !self.is_open() {
             return Vec::new();
         }
-        let selected = !self.selection().is_empty();
-        let Some(view) = self.canvas.schematic_ref() else {
-            return Vec::new();
-        };
-        buttons(
-            view.editor.tool_active(),
-            view.editor.line_in_progress(),
-            selected,
-        )
+        match self.workspace() {
+            Workspace::Schematic => {
+                let selected = !self.selection().is_empty();
+                let Some(view) = self.canvas.schematic_ref() else {
+                    return Vec::new();
+                };
+                buttons(
+                    view.editor.tool_active(),
+                    view.editor.line_in_progress(),
+                    selected,
+                )
+            }
+            Workspace::Cabinet => {
+                let mut out = vec![Button::Undo, Button::Redo, Button::Fit];
+                // A plate has no mirror: a device only turns a quarter.
+                if !self.cabinet_selected().is_empty() {
+                    out.extend([Button::Rotate, Button::Delete, Button::Deselect]);
+                } else if self.cabinet.rails.selected.is_some() {
+                    out.extend([Button::Delete, Button::Deselect]);
+                }
+                out
+            }
+            Workspace::View3d => vec![Button::Undo, Button::Redo, Button::Fit],
+            _ => Vec::new(),
+        }
     }
 
-    /// Draws the bar over the foot of the drawing and runs what is tapped.
-    pub(super) fn touch_bar(&mut self, ctx: &egui::Context) {
+    /// Draws the bar over the foot of `area`, the view, and runs what is tapped.
+    pub(super) fn touch_bar(&mut self, ctx: &egui::Context, area: egui::Rect) {
         let buttons = self.touch_bar_buttons();
         // An unfocused pane of a split view shows no floating controls.
         if buttons.is_empty() || crate::app::panel::is_bare(ctx) {
             return;
         }
-        let Some((_, canvas)) = self.wb.pointer.canvas_area else {
-            return;
+        let reserve = match self.workspace() {
+            Workspace::Schematic => self
+                .canvas
+                .schematic_ref()
+                .map_or(0.0, |v| v.canvas.fit_reserve_bottom),
+            _ => 0.0,
         };
-        let reserve = self
-            .canvas
-            .schematic_ref()
-            .map_or(0.0, |v| v.canvas.fit_reserve_bottom);
         let rows: Vec<(Button, Option<&'static str>)> = buttons
             .into_iter()
             .map(|b| {
@@ -123,10 +139,7 @@ impl NovoApp {
         egui::Area::new(egui::Id::new("touch_bar"))
             .order(egui::Order::Middle)
             .pivot(egui::Align2::CENTER_BOTTOM)
-            .fixed_pos(egui::pos2(
-                canvas.center().x,
-                canvas.bottom() - reserve - 8.0,
-            ))
+            .fixed_pos(egui::pos2(area.center().x, area.bottom() - reserve - 8.0))
             .show(ctx, |ui| {
                 egui::Frame::popup(ui.style()).show(ui, |ui| {
                     ui.horizontal(|ui| {
@@ -146,10 +159,17 @@ impl NovoApp {
                     });
                 });
             });
-        match tapped.map(|b| (b, b.command())) {
-            Some((_, Some(id))) => self.run_command(ctx, id, None),
-            Some((Button::Finish, None)) => self.editor_key(EditorKey::Finish),
-            _ => {}
+        let Some(button) = tapped else {
+            return;
+        };
+        match button.command() {
+            None => self.editor_key(EditorKey::Finish),
+            // Esc's command acts on the drawing; the plate has its own selection.
+            Some(_) if button == Button::Deselect && self.workspace() == Workspace::Cabinet => {
+                self.cabinet.view.selection.clear();
+                self.cabinet.rails.selected = None;
+            }
+            Some(id) => self.run_command(ctx, id, None),
         }
     }
 }
@@ -175,7 +195,10 @@ mod tests {
                 }
             }
         }
-        assert_eq!(buttons(false, false, false), [Button::Undo, Button::Redo]);
+        assert_eq!(
+            buttons(false, false, false),
+            [Button::Undo, Button::Redo, Button::Fit]
+        );
         assert!(buttons(true, true, false).contains(&Button::Finish));
         assert!(buttons(false, false, true).contains(&Button::Delete));
     }
@@ -218,5 +241,46 @@ mod tests {
         frames(&mut d, vec![tap(false)]);
         let tool_active = d.app.canvas.schematic_ref().unwrap().editor.tool_active();
         assert!(!tool_active, "Cancel leaves the wire tool");
+    }
+
+    #[test]
+    fn the_cabinet_has_rotate_delete_and_deselect_for_a_picked_device() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        let ctx = d.ctx.clone();
+        d.app.run(&ctx, Action::OpenStarterExample);
+        let size = egui::vec2(1366.0, 768.0);
+        for _ in 0..6 {
+            d.frame_sized(size, Vec::new());
+        }
+        d.app.run_command(&ctx, "view.touch_layout", None);
+        d.app.run_command(&ctx, "view.cabinet", None);
+        for _ in 0..4 {
+            d.frame_sized(size, Vec::new());
+        }
+        assert_eq!(
+            d.app.touch_bar_buttons(),
+            [Button::Undo, Button::Redo, Button::Fit]
+        );
+        d.app.run_command(&ctx, "edit.select_all", None);
+        for _ in 0..3 {
+            d.frame_sized(size, Vec::new());
+        }
+        assert!(d.app.touch_bar_buttons().contains(&Button::Rotate));
+        let at = ctx
+            .data(|data| data.get_temp::<egui::Rect>(egui::Id::new(("touch_bar", "Deselect"))))
+            .expect("Deselect is drawn")
+            .center();
+        let tap = |pressed| egui::Event::PointerButton {
+            pos: at,
+            button: egui::PointerButton::Primary,
+            pressed,
+            modifiers: egui::Modifiers::NONE,
+        };
+        d.frame_sized(size, vec![egui::Event::PointerMoved(at)]);
+        d.frame_sized(size, vec![tap(true)]);
+        d.frame_sized(size, vec![tap(false)]);
+        d.frame_sized(size, Vec::new());
+        assert!(d.app.cabinet_selected().is_empty());
     }
 }
