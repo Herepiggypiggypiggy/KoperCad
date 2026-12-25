@@ -133,6 +133,8 @@ pub(crate) struct Workbench {
     /// The Review notes panel and the project's notes.
     pub(super) notes: super::review_notes::NotesUi,
     /// The Floor plan panel is open.
+    /// The Duplicate as a series dialog, while open.
+    pub(super) series: Option<super::series_ui::Series>,
     /// The Find and replace dialog, while open.
     pub(super) find_replace: Option<super::find_replace_ui::FindReplace>,
     pub(super) floor_plan: bool,
@@ -218,6 +220,7 @@ impl Default for Workbench {
             sim: super::sim::SimState::new(),
             background_panel: None,
             find_replace: None,
+            series: None,
             floor_plan: false,
             floor_plan_circuit: None,
             assistant: super::assistant::State::new(),

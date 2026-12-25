@@ -373,6 +373,11 @@ impl SchematicView {
                     }
                                     let fault_row = !menu.wires.is_empty() || menu.symbols > 0;
                     let mut rows = |ui: &mut egui::Ui| {
+                        if menu.symbols > 0
+                            && menu_row(ui, &self.shortcuts, "Duplicate as a series…", "edit.duplicate_series")
+                        {
+                            chosen = Some(MenuChoice::Command("edit.duplicate_series"));
+                        }
                         if menu.symbols > 1 {
                             ui.menu_button("Align", |ui| {
                                 ui.set_width(220.0);

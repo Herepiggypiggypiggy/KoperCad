@@ -110,6 +110,13 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         Needs::Project,
     ),
     cmd(
+        "edit.duplicate_series",
+        "Duplicate as a series…",
+        "Edit",
+        &["array", "repeat copies", "paste series", "many copies"],
+        Needs::Selection,
+    ),
+    cmd(
         "edit.duplicate",
         "Duplicate",
         "Edit",

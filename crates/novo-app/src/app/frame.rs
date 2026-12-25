@@ -438,6 +438,7 @@ impl NovoApp {
         self.macro_browser_window(&ctx);
         self.macro_save_dialog(&ctx);
         self.find_replace_dialog(&ctx);
+        self.series_dialog(&ctx);
         self.macro_place_window(&ctx);
         self.macro_editor_window(&ctx);
         self.custom_device_window(&ctx);
@@ -701,6 +702,7 @@ impl NovoApp {
             || self.show_whats_new
             || self.show_numbers
             || self.wb.find_replace.is_some()
+            || self.wb.series.is_some()
             || self.wb.plc.renumber.is_some()
             || self.wb.sheet_windows.page_form.is_some()
             || self.wb.sheet_windows.import.is_some()

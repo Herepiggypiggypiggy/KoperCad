@@ -116,6 +116,7 @@ mod revisions;
 mod safety;
 mod scene_dump;
 mod selection_sheet;
+mod series_ui;
 mod sheet_import;
 mod sheets;
 mod shortcuts_sheet;

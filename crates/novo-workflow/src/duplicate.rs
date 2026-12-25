@@ -235,3 +235,20 @@ fn is_main_contact(symbol: &SymbolInstance) -> bool {
     let mut seen = BTreeSet::new();
     groups.iter().flatten().all(|pin| seen.insert(*pin))
 }
+
+/// `count` copies of `items` on `page`, each one `step` further than the last (Duplicate as a
+/// series), as part of the caller's transaction. Every copy gets the next free tags.
+pub fn series(
+    tx: &mut Tx<'_>,
+    items: &[AnyId],
+    page: PageId,
+    step: Point,
+    count: u32,
+) -> Result<Vec<Duplicated>> {
+    (1..=count)
+        .map(|i| {
+            let by = Point::new(step.x * f64::from(i), step.y * f64::from(i));
+            duplicate(tx, items, page, by, TagMode::NextFree)
+        })
+        .collect()
+}

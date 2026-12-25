@@ -36,6 +36,7 @@ pub(super) const ENTRIES: &[Aliases] = &[
         &[],
         &["zoeken en vervangen", "vervangen"],
     ),
+    nl("edit.duplicate_series", &[], &["reeks", "meerdere kopieën"]),
     nl("macro.save", &["macro opslaan"], &["opslaan als macro"]),
     nl(
         "macro.edit",
