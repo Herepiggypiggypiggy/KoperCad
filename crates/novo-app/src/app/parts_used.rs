@@ -6,7 +6,7 @@
 
 use eframe::egui;
 use novo_core::DeviceId;
-use novo_parts::{PartKey, PartUse, where_used};
+use novo_parts::{Catalog, Lifecycle, PartKey, PartUse, where_used};
 
 use super::{Level, NovoApp};
 
@@ -14,6 +14,26 @@ use super::{Level, NovoApp};
 #[derive(Default)]
 pub(crate) struct PartsUsed {
     filter: String,
+    /// Only the parts the maker is phasing out or no longer makes.
+    ending_only: bool,
+    catalog: Catalog,
+}
+
+/// What the maker says about a part's future, with the replacement it names.
+fn ending(catalog: &Catalog, part: &PartUse) -> Option<String> {
+    let entry = catalog.get(&PartKey::new(&part.manufacturer, &part.order_number))?;
+    let state = match entry.lifecycle {
+        Lifecycle::PhasingOut => "Being phased out",
+        Lifecycle::Discontinued => "No longer made",
+        Lifecycle::Active | Lifecycle::Unknown => return None,
+    };
+    Some(match &entry.replaced_by {
+        Some(next) => format!(
+            "{state}. Replacement: {} {}",
+            next.manufacturer, next.order_number
+        ),
+        None => format!("{state}."),
+    })
 }
 
 /// What the person asked for in the window this frame.
@@ -24,7 +44,14 @@ enum Ask {
 
 impl NovoApp {
     pub(super) fn open_parts_used(&mut self) {
-        self.wb.parts_used = Some(PartsUsed::default());
+        let catalog = match self.wb.parts_ui.catalog.get() {
+            Some(c) if !c.is_empty() => c.clone(),
+            _ => Catalog::load_default().unwrap_or_else(|_| Catalog::starter()),
+        };
+        self.wb.parts_used = Some(PartsUsed {
+            catalog,
+            ..PartsUsed::default()
+        });
     }
 
     pub(super) fn parts_used_window(&mut self, ctx: &egui::Context) {
@@ -95,15 +122,28 @@ fn body(ui: &mut egui::Ui, win: &mut PartsUsed, parts: &[PartUse], ask: &mut Opt
             .hint_text("Filter by maker, order number, description or tag")
             .desired_width(420.0),
     );
+    ui.checkbox(
+        &mut win.ending_only,
+        "Only parts that are being phased out or no longer made",
+    );
     ui.separator();
     egui::ScrollArea::vertical()
         .auto_shrink([false, false])
         .show(ui, |ui| {
+            let mut listed = 0;
             for part in parts.iter().filter(|p| matches(p, &win.filter)) {
+                let ending = ending(&win.catalog, part);
+                if win.ending_only && ending.is_none() {
+                    continue;
+                }
+                listed += 1;
                 ui.strong(format!(
                     "{} {}  {}",
                     part.manufacturer, part.order_number, part.description
                 ));
+                if let Some(words) = ending {
+                    ui.colored_label(ui.visuals().warn_fg_color, words);
+                }
                 ui.horizontal_wrapped(|ui| {
                     ui.weak(match part.count() {
                         0 => "Not used".to_owned(),
@@ -129,12 +169,44 @@ fn body(ui: &mut egui::Ui, win: &mut PartsUsed, parts: &[PartUse], ask: &mut Opt
                 });
                 ui.separator();
             }
+            if listed == 0 {
+                ui.weak(if win.ending_only {
+                    "No part here is marked as ending. The catalog only knows what the maker's data says."
+                } else {
+                    "No part matches."
+                });
+            }
         });
 }
 
 #[cfg(test)]
 mod tests {
     use crate::app::gate1_tests::Drive;
+
+    #[test]
+    fn a_part_that_is_no_longer_made_names_its_replacement() {
+        use novo_parts::{Catalog, Lifecycle, PartRef, PartUse};
+        let mut part = Catalog::starter().parts()[0].clone();
+        part.lifecycle = Lifecycle::Discontinued;
+        part.replaced_by = Some(PartRef {
+            manufacturer: "Maker".into(),
+            order_number: "NEW-1".into(),
+        });
+        let used = PartUse {
+            id: novo_core::PartId::from(1u64),
+            manufacturer: part.manufacturer.clone(),
+            order_number: part.order_number.clone(),
+            description: String::new(),
+            devices: Vec::new(),
+            cables: Vec::new(),
+        };
+        let mut catalog = Catalog::default();
+        catalog.upsert(part);
+        assert_eq!(
+            super::ending(&catalog, &used).as_deref(),
+            Some("No longer made. Replacement: Maker NEW-1")
+        );
+    }
 
     #[test]
     fn the_command_opens_the_window() {
