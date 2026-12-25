@@ -385,6 +385,11 @@ impl NovoApp {
             self.wb.jump.nav.forward(here)
         };
         if let Some(to) = to {
+            if Some(to.page) != self.current_page
+                && let Some(view) = self.canvas.schematic()
+            {
+                view.restore_view_on_next_page();
+            }
             self.show_page(to.page);
             self.wb.jump.pending = Some(to);
         } else {
