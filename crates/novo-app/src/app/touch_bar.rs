@@ -25,6 +25,8 @@ pub(super) enum Button {
     Duplicate,
     Delete,
     Fit,
+    /// A toggle: taps and boxes add to the selection.
+    More,
 }
 
 impl Button {
@@ -39,7 +41,7 @@ impl Button {
             Button::Duplicate => "edit.duplicate",
             Button::Delete => "edit.delete",
             Button::Fit => "view.fit",
-            Button::Finish => return None,
+            Button::Finish | Button::More => return None,
         })
     }
 
@@ -49,6 +51,7 @@ impl Button {
             Button::Deselect => "Deselect",
             Button::Finish => "Finish",
             Button::Fit => "Fit",
+            Button::More => "Select more",
             other => other
                 .command()
                 .and_then(presentation::short_label)
@@ -68,12 +71,15 @@ pub(super) fn buttons(tool: bool, wiring: bool, selected: bool) -> Vec<Button> {
         out.extend([Button::Rotate, Button::Mirror, Button::Cancel]);
     } else if selected {
         out.extend([
+            Button::More,
             Button::Rotate,
             Button::Mirror,
             Button::Duplicate,
             Button::Delete,
             Button::Deselect,
         ]);
+    } else {
+        out.push(Button::More);
     }
     out
 }
@@ -99,6 +105,7 @@ impl NovoApp {
             Workspace::Cabinet => {
                 let mut out = vec![Button::Undo, Button::Redo, Button::Fit];
                 // A plate has no mirror: a device only turns a quarter.
+                out.push(Button::More);
                 if !self.cabinet_selected().is_empty() {
                     out.extend([Button::Rotate, Button::Delete, Button::Deselect]);
                 } else if self.cabinet.rails.selected.is_some() {
@@ -111,9 +118,33 @@ impl NovoApp {
         }
     }
 
+    /// Whether "Select more" is on for the view in front.
+    pub(super) fn select_more(&self) -> bool {
+        match self.workspace() {
+            Workspace::Cabinet => self.cabinet.view.additive,
+            _ => self
+                .canvas
+                .schematic_ref()
+                .is_some_and(|v| v.canvas.additive),
+        }
+    }
+
+    /// Switches it on for the view in front, or off everywhere.
+    fn set_select_more(&mut self, on: bool) {
+        let cabinet = self.workspace() == Workspace::Cabinet;
+        self.cabinet.view.additive = on && cabinet;
+        if let Some(view) = self.canvas.schematic() {
+            view.canvas.additive = on && !cabinet;
+        }
+    }
+
     /// Draws the bar over the foot of `area`, the view, and runs what is tapped.
     pub(super) fn touch_bar(&mut self, ctx: &egui::Context, area: egui::Rect) {
         let buttons = self.touch_bar_buttons();
+        if !self.settings.touch_layout() {
+            // No bar to switch it off again with.
+            self.set_select_more(false);
+        }
         // An unfocused pane of a split view shows no floating controls.
         if buttons.is_empty() || crate::app::panel::is_bare(ctx) {
             return;
@@ -135,6 +166,7 @@ impl NovoApp {
                 (b, why)
             })
             .collect();
+        let more = self.select_more();
         let mut tapped = None;
         egui::Area::new(egui::Id::new("touch_bar"))
             .order(egui::Order::Middle)
@@ -145,8 +177,9 @@ impl NovoApp {
                     ui.horizontal(|ui| {
                         for (button, why) in &rows {
                             let text = button.label();
-                            let widget =
-                                egui::Button::new(text).min_size(egui::vec2(TARGET, TARGET));
+                            let widget = egui::Button::new(text)
+                                .selected(*button == Button::More && more)
+                                .min_size(egui::vec2(TARGET, TARGET));
                             let response = ui.add_enabled(why.is_none(), widget);
                             #[cfg(test)]
                             ctx.data_mut(|d| {
@@ -163,6 +196,7 @@ impl NovoApp {
             return;
         };
         match button.command() {
+            None if button == Button::More => self.set_select_more(!more),
             None => self.editor_key(EditorKey::Finish),
             // Esc's command acts on the drawing; the plate has its own selection.
             Some(_) if button == Button::Deselect && self.workspace() == Workspace::Cabinet => {
@@ -197,7 +231,7 @@ mod tests {
         }
         assert_eq!(
             buttons(false, false, false),
-            [Button::Undo, Button::Redo, Button::Fit]
+            [Button::Undo, Button::Redo, Button::Fit, Button::More]
         );
         assert!(buttons(true, true, false).contains(&Button::Finish));
         assert!(buttons(false, false, true).contains(&Button::Delete));
@@ -260,8 +294,15 @@ mod tests {
         }
         assert_eq!(
             d.app.touch_bar_buttons(),
-            [Button::Undo, Button::Redo, Button::Fit]
+            [Button::Undo, Button::Redo, Button::Fit, Button::More]
         );
+        d.app.set_select_more(true);
+        assert!(d.app.cabinet.view.additive && d.app.select_more());
+        d.app.run_command(&ctx, "view.touch_layout", None);
+        d.frame_sized(size, Vec::new());
+        assert!(!d.app.select_more(), "off with the bar");
+        d.app.run_command(&ctx, "view.touch_layout", None);
+        d.frame_sized(size, Vec::new());
         d.app.run_command(&ctx, "edit.select_all", None);
         for _ in 0..3 {
             d.frame_sized(size, Vec::new());

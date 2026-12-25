@@ -260,6 +260,9 @@ pub struct CanvasView {
     pub selection: Selection,
     pub style: CanvasStyle,
     pub interaction: Interaction,
+    /// Clicks and boxes add to the selection, as with Shift held: the touch
+    /// bar's "Select more", for a screen with no keys.
+    pub additive: bool,
     /// Pick tolerance in screen points, before the touch factor
     /// ([`Self::pick_points`]).
     pub pick_tolerance: f32,
@@ -533,6 +536,7 @@ impl CanvasView {
             selection: Selection::new(),
             style: CanvasStyle::default(),
             interaction: Interaction::default(),
+            additive: false,
             pick_tolerance: 5.0,
             touch_scale: 1.0,
             wheel_zoom_step: 1.2,
@@ -1063,7 +1067,7 @@ impl CanvasView {
         let mut clicked_hit = None;
         let mut double_clicked = None;
         let (shift, command) = ui.ctx().input(|i| (i.modifiers.shift, i.modifiers.command));
-        let op = SelectOp::from_modifiers(shift, command);
+        let op = SelectOp::from_modifiers(shift || self.additive, command);
 
         if response.double_clicked_by(egui::PointerButton::Primary) && !fingers {
             double_clicked = cursor;
@@ -2439,6 +2443,41 @@ mod tests {
         frame_at(&ctx, &mut view, &scene, 2.0, vec![]);
         tap(&mut view, 3.0);
         assert_eq!(view.selection.ids(), &[ItemId(1)]);
+    }
+
+    #[test]
+    fn additive_taps_add_and_take_out_without_shift() {
+        let (ctx, mut view, mut scene) = setup();
+        scene.insert(
+            ItemId(2),
+            Item::new(crate::LayerId(0)).with(Primitive::stroked(
+                Shape::line(Vec2::new(0.0, 40.0), Vec2::new(100.0, 40.0)),
+                Stroke::default(),
+            )),
+        );
+        view.additive = true;
+        let mut t = 1.0;
+        let mut tap = |view: &mut CanvasView, world: Vec2| {
+            let p = view.viewport.world_to_screen(world);
+            t += 1.0;
+            frame_at(
+                &ctx,
+                view,
+                &scene,
+                t,
+                vec![moved(p.x, p.y), left(p.x, p.y, true)],
+            );
+            frame_at(&ctx, view, &scene, t + 0.05, vec![left(p.x, p.y, false)]);
+        };
+        frame(&ctx, &mut view, &scene, vec![]);
+        tap(&mut view, Vec2::new(50.0, 0.0));
+        tap(&mut view, Vec2::new(50.0, 40.0));
+        assert_eq!(view.selection.len(), 2);
+        tap(&mut view, Vec2::new(50.0, 0.0));
+        assert_eq!(view.selection.ids(), &[ItemId(2)]);
+        // A tap on bare paper keeps what is picked.
+        tap(&mut view, Vec2::new(50.0, 20.0));
+        assert_eq!(view.selection.ids(), &[ItemId(2)]);
     }
 
     #[test]

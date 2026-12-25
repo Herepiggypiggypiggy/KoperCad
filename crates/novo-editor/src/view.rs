@@ -1145,11 +1145,15 @@ impl SchematicView {
                 let label_drag = label_drag_at(scene, document, &hit, point(w));
                 // Cancel the band the canvas may have begun, then select.
                 // A press on a selected object keeps the whole selection.
-                let keep: Vec<ItemId> = if self.canvas.selection.contains(hit.id) {
+                let kept = self.canvas.additive || self.canvas.selection.contains(hit.id);
+                let mut keep: Vec<ItemId> = if kept {
                     self.canvas.selection.ids().to_vec()
                 } else {
-                    vec![hit.id]
+                    Vec::new()
                 };
+                if !keep.contains(&hit.id) {
+                    keep.push(hit.id);
+                }
                 self.canvas.escape();
                 self.canvas.selection.apply(keep, SelectOp::Replace);
                 self.editor.hover(document, page, point(w), tolerance);
@@ -1256,7 +1260,7 @@ impl SchematicView {
         // toggle): it never starts a wire on a pin under the pointer, such as
         // the end of a wire running through a symbol.
         let selecting_more = matches!(self.editor.tool(), crate::tool::Tool::Select)
-            && ui.input(|i| i.modifiers.shift || i.modifiers.command);
+            && (self.canvas.additive || ui.input(|i| i.modifiers.shift || i.modifiers.command));
         if wiring && !self.swallow && response.double_clicked_by(egui::PointerButton::Primary) {
             let selection = self.selection();
             self.editor.key(document, EditorKey::FinishOpen, &selection);
