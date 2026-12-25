@@ -76,7 +76,7 @@ type InputValue = (String, bool);
 
 /// The numbers a device states for the calculations: property key, label,
 /// unit and what a typical entry looks like. `trip_curve` is a letter.
-pub(super) const DEVICE_INPUTS: [(&str, &str, &str, &str); 56] = [
+pub(super) const DEVICE_INPUTS: [(&str, &str, &str, &str); 57] = [
     ("rated_current_a", "Rated current", "A", "16"),
     ("loop_supply_v", "Loop supply voltage", "V", "24"),
     ("loop_min_v", "Minimum terminal voltage", "V", "12"),
@@ -119,6 +119,7 @@ pub(super) const DEVICE_INPUTS: [(&str, &str, &str, &str); 56] = [
     ("standby_w", "Standby power (machine stopped)", "W", "12"),
     ("distance_m", "Distance from supply", "m", "400"),
     ("network", "Voltage network", "name", "Drive"),
+    ("zone", "Hazardous area zone", "0 1 2 20 21 22", "1"),
     ("output_voltage_v", "Output voltage", "V", "24"),
     ("secondary_voltage_v", "Secondary voltage", "V", "48"),
     ("rated_power_va", "Rated power", "VA", "160"),
@@ -287,7 +288,8 @@ pub(super) fn input_applies(key: &str, letter: &str, protective: bool) -> bool {
         | "power_factor"
         | "load_profile" => letter.starts_with('M'),
         "rcd_ma" | "rcd_type" | "rcd_selective" | "circuit_length_m" => protective && !contactor,
-        "leakage_ma" => letter.starts_with('X') || letter.starts_with('E'),
+        // Loads that leak to earth: sockets, heating, and drives with their filters.
+        "leakage_ma" => ['X', 'E', 'T', 'U'].iter().any(|c| letter.starts_with(*c)),
         _ => true,
     }
 }
@@ -323,7 +325,7 @@ fn visible_inputs<'a>(
 fn input_hint(key: &str, typical: &str) -> String {
     if matches!(
         key,
-        "trip_curve" | "vector_group" | "start_method" | "rcd_type" | "rcd_selective"
+        "trip_curve" | "vector_group" | "start_method" | "rcd_type" | "rcd_selective" | "zone"
     ) {
         typical.to_owned()
     } else {
@@ -2683,5 +2685,22 @@ mod start_input_tests {
             parse_device_input("load_torque_ratio", "0,5"),
             Ok(Some(Value::Float(0.5)))
         );
+    }
+}
+
+#[cfg(test)]
+mod plant_row_tests {
+    use super::{DEVICE_INPUTS, input_applies};
+
+    #[test]
+    fn a_zone_can_be_typed_on_any_device_and_leakage_on_drives() {
+        assert!(DEVICE_INPUTS.iter().any(|(k, ..)| *k == "zone"));
+        for letter in ["M", "B", "K", "S", "H", "T"] {
+            assert!(input_applies("zone", letter, false), "{letter}");
+        }
+        for letter in ["X", "E", "T", "U"] {
+            assert!(input_applies("leakage_ma", letter, false), "{letter}");
+        }
+        assert!(!input_applies("leakage_ma", "S", false));
     }
 }
