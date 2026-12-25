@@ -774,42 +774,21 @@ impl NovoApp {
             };
             let mut large = mode.large;
             ui.horizontal(|ui| {
-                let row = ui.scope(|ui| {
-                    widgets::tabs(ui, &mut tab, &["Checks", "Punch", "Redlines", "Test"])
-                });
-                if row.inner {
+                let (changed, rects) = widgets::tabs_with_rects(
+                    ui,
+                    &mut tab,
+                    &["Checks", "Punch", "Redlines", "Test"],
+                );
+                if changed {
                     mode.tab = [Tab::Checks, Tab::Punch, Tab::Redlines, Tab::Test][tab];
                 }
-                // The tabs are one widget of equal quarters.
-                let r = row.response.rect;
-                let third = r.width() / 4.0;
-                let part = |i: f32| {
-                    egui::Rect::from_min_max(
-                        egui::pos2(r.left() + third * i, r.top()),
-                        egui::pos2(r.left() + third * (i + 1.0), r.bottom()),
-                    )
-                };
-                note_rect_in(
-                    ui,
-                    "commissioning.punch",
-                    "Punch tab",
-                    part(1.0),
-                    row.inner && tab == 1,
-                );
-                note_rect_in(
-                    ui,
-                    "commissioning.redlines",
-                    "Redlines tab",
-                    part(2.0),
-                    row.inner && tab == 2,
-                );
-                note_rect_in(
-                    ui,
-                    "commissioning.test",
-                    "Test tab",
-                    part(3.0),
-                    row.inner && tab == 3,
-                );
+                for (i, key, label) in [
+                    (1, "commissioning.punch", "Punch tab"),
+                    (2, "commissioning.redlines", "Redlines tab"),
+                    (3, "commissioning.test", "Test tab"),
+                ] {
+                    note_rect_in(ui, key, label, rects[i], changed && tab == i);
+                }
             });
             // The menu sits on its own row: beside the tabs it took their
             // room and cut the third one off in the narrow side panel.
