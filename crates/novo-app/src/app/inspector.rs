@@ -2077,7 +2077,12 @@ fn operator_section(ui: &mut egui::Ui, info: &DeviceInfo, actions: &mut Vec<Insp
                             .hint_text(hint)
                             .desired_width(f32::INFINITY),
                     )
-                    .on_hover_text(key)
+                    // Words, never the property's internal name (R2B52-1).
+                    .on_hover_text(if hint.is_empty() {
+                        label.to_owned()
+                    } else {
+                        format!("{label}, for example {hint}")
+                    })
                 });
                 if r.has_focus() {
                     ui.data_mut(|d| d.insert_temp(id, text.clone()));
