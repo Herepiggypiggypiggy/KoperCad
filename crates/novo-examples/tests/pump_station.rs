@@ -411,7 +411,7 @@ fn a_station_too_large_for_one_cabinet_or_on_a_tiny_pipe_is_refused_in_words() {
     big.system.diameter_mm = 300.0;
     big.scheme.duty = 4;
     big.scheme.standby = 0;
-    let why = pump_station(&big).err().expect("refused").to_string();
+    let why = pump_station(&big).expect_err("refused").to_string();
     assert!(why.contains("125 A"), "{why}");
 
     let mut narrow = PumpStationInput {
@@ -419,6 +419,6 @@ fn a_station_too_large_for_one_cabinet_or_on_a_tiny_pipe_is_refused_in_words() {
         ..PumpStationInput::default()
     };
     narrow.system.diameter_mm = 15.0;
-    let why = pump_station(&narrow).err().expect("refused").to_string();
+    let why = pump_station(&narrow).expect_err("refused").to_string();
     assert!(why.contains("larger pipe"), "{why}");
 }
