@@ -117,6 +117,39 @@ pub struct PdfOptions {
     /// Rendered pictures of the cabinet, each on a page of its own, after the
     /// drawing and before the checks (the app renders them from the 3D view).
     pub cabinet_pictures: Vec<CabinetPicture>,
+    /// The language of the texts typed in the drawing, in place of the one the project shows.
+    pub language: Option<PrintLanguage>,
+}
+
+/// The language of the drawing's own texts on paper.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum PrintLanguage {
+    AsTyped,
+    /// A language of the project's table; with `both` the typed text stays beside it.
+    Translated {
+        code: String,
+        both: bool,
+    },
+}
+
+/// `project` with its drawings in `language`.
+fn in_language(project: &Project, language: &PrintLanguage) -> Project {
+    use novo_canvas::model::{DRAWING_BOTH_KEY, DRAWING_LANGUAGE_KEY};
+    use novo_core::Value;
+    let mut copy = novo_core::Document::new(project.clone());
+    // Properties of the project can always be set.
+    let _ = copy.transact("Language of the PDF", |tx| {
+        tx.set_info(|info| {
+            let own = &mut info.properties;
+            own.remove(DRAWING_LANGUAGE_KEY);
+            own.remove(DRAWING_BOTH_KEY);
+            if let PrintLanguage::Translated { code, both } = language {
+                own.insert(DRAWING_LANGUAGE_KEY.into(), Value::Text(code.clone()));
+                own.insert(DRAWING_BOTH_KEY.into(), Value::Bool(*both));
+            }
+        })
+    });
+    copy.project().clone()
 }
 
 /// A numbered marker over the drawing, like a redline bubble: filled while
@@ -250,6 +283,7 @@ impl Default for PdfOptions {
             markers: BTreeMap::new(),
             print: None,
             cabinet_pictures: Vec::new(),
+            language: None,
         }
     }
 }
@@ -448,6 +482,11 @@ pub fn draw_sheets(
     art: &dyn SymbolArt,
     reports: &mut LiveReports,
 ) -> Result<Vec<DrawnSheet>, PdfError> {
+    let translated = options
+        .language
+        .as_ref()
+        .map(|language| in_language(project, language));
+    let project = translated.as_ref().unwrap_or(project);
     let selected = select_pages(project, &options.pages)?;
     let pages: Vec<Sheet> = selected
         .iter()

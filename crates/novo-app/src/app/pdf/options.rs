@@ -5,7 +5,8 @@
 
 use eframe::egui;
 use novo_core::PageId;
-use novo_pdf::PageSet;
+use novo_pdf::{PageSet, PrintLanguage};
+use std::collections::BTreeSet;
 use std::path::PathBuf;
 
 use crate::app::{Level, NovoApp};
@@ -14,6 +15,23 @@ use crate::settings::PdfChoice;
 /// The dialog while open: the choice being edited and what is wrong with it.
 pub(crate) struct PdfOptionsState {
     pub(crate) choice: PdfChoice,
+    /// The pages changed since the latest revision, for this revision number of the project.
+    pub(crate) changed: Option<(u64, BTreeSet<PageId>)>,
+}
+
+/// The language a choice stands for ([`PdfChoice::language`]).
+pub(crate) fn language_of(choice: &PdfChoice) -> Option<PrintLanguage> {
+    match choice.language.as_str() {
+        "" => None,
+        "typed" => Some(PrintLanguage::AsTyped),
+        text => {
+            let code = text.strip_suffix("+typed");
+            Some(PrintLanguage::Translated {
+                code: code.unwrap_or(text).to_owned(),
+                both: code.is_some(),
+            })
+        }
+    }
 }
 
 /// The look of the drawing: print style (black on white) or the colours of
@@ -79,8 +97,19 @@ pub(crate) fn page_set(
     choice: &PdfChoice,
     pages: &[PageId],
     current: Option<PageId>,
+    changed: &BTreeSet<PageId>,
 ) -> Result<PageSet, String> {
     match choice.scope.as_str() {
+        "changed" if changed.is_empty() => {
+            Err("No page has changed since the last issued revision".to_owned())
+        }
+        "changed" => Ok(PageSet::Pages(
+            pages
+                .iter()
+                .copied()
+                .filter(|p| changed.contains(p))
+                .collect(),
+        )),
         "current" => current
             .map(|p| PageSet::Pages(vec![p]))
             .ok_or_else(|| "No page is open".to_owned()),
@@ -102,6 +131,7 @@ impl NovoApp {
         }
         self.wb.exports.pdf_options = Some(PdfOptionsState {
             choice: self.settings.pdf_choice.clone(),
+            changed: None,
         });
     }
 
@@ -135,7 +165,11 @@ impl NovoApp {
                 .collect();
             (pages, self.current_page)
         };
-        let set = match page_set(choice, &pages, current) {
+        let changed = match choice.scope.as_str() {
+            "changed" => self.pages_changed_since_latest(),
+            _ => BTreeSet::new(),
+        };
+        let set = match page_set(choice, &pages, current, &changed) {
             Ok(set) => set,
             Err(e) => {
                 self.job_fail(
@@ -156,6 +190,9 @@ impl NovoApp {
                         .and_then(|p| self.backend.document()?.project().page(p))
                         .map(|p| p.name.to_string())?;
                     format!("page {name}")
+                } else if scope == "changed" {
+                    let latest = self.backend.document()?.project().latest_revision()?;
+                    format!("changes since {}", latest.index)
                 } else {
                     format!("pages {}", choice.ranges.trim().replace(' ', ""))
                 };
@@ -165,6 +202,31 @@ impl NovoApp {
             }
         };
         Some((path, set))
+    }
+
+    /// What the texts of the drawing can be printed in; `now` stays in the list when the project
+    /// has no such language (the choice is remembered over projects).
+    fn printed_languages(&self, now: &str) -> Vec<(String, String)> {
+        let mut out = vec![
+            (String::new(), "As on screen".to_owned()),
+            ("typed".to_owned(), "As typed".to_owned()),
+        ];
+        if let Some(doc) = self.backend.document() {
+            let table = novo_reports::i18n::ProjectTable::of_project(doc.project());
+            for l in novo_reports::i18n::languages(&table) {
+                if table.language(&l.code).is_some() {
+                    out.push((l.code.clone(), l.name.clone()));
+                    out.push((
+                        format!("{}+typed", l.code),
+                        format!("{} and as typed", l.name),
+                    ));
+                }
+            }
+        }
+        if out.iter().all(|(key, _)| key != now) {
+            out.push((now.to_owned(), format!("{now} (not in this project)")));
+        }
+        out
     }
 
     pub(in crate::app) fn pdf_options_window(&mut self, ctx: &egui::Context) {
@@ -183,7 +245,22 @@ impl NovoApp {
             })
             .unwrap_or_default();
         let ids: Vec<PageId> = pages.iter().map(|(id, _)| *id).collect();
-        let problem = page_set(&state.choice, &ids, self.current_page).err();
+        let now = self
+            .backend
+            .document()
+            .map_or(0, |d| d.project().revision());
+        if state.changed.as_ref().is_none_or(|(at, _)| *at != now) {
+            state.changed = Some((now, self.pages_changed_since_latest()));
+        }
+        let none = BTreeSet::new();
+        let changed = state.changed.as_ref().map_or(&none, |(_, pages)| pages);
+        let latest = self
+            .backend
+            .document()
+            .and_then(|d| d.project().latest_revision())
+            .map(|r| r.index.clone());
+        let languages = self.printed_languages(&state.choice.language);
+        let problem = page_set(&state.choice, &ids, self.current_page, changed).err();
         let has_cabinet = self.view3d_has_cabinet();
         let has_door = self.view3d_door_limit().is_some();
         let has_heat = self.cabinet.heat.solution().is_some();
@@ -197,14 +274,24 @@ impl NovoApp {
             .show(ctx, |ui| {
                 let c = &mut state.choice;
                 ui.strong("Pages");
-                const SCOPES: [&str; 3] = ["all", "current", "ranges"];
+                const SCOPES: [&str; 4] = ["all", "current", "changed", "ranges"];
                 let mut at = SCOPES.iter().position(|s| *s == c.scope).unwrap_or(0);
                 if novo_theme::widgets::segmented(
                     ui,
                     &mut at,
-                    &["All pages", "The page on screen", "Pages"],
+                    &["All pages", "On screen", "Changed", "Pages"],
                 ) {
                     c.scope = SCOPES[at].into();
+                }
+                if c.scope == "changed" {
+                    ui.weak(match &latest {
+                        None => "No revision is issued yet: File > Revisions".to_owned(),
+                        Some(index) => format!(
+                            "{} of {} pages changed since revision {index}",
+                            changed.len(),
+                            pages.len()
+                        ),
+                    });
                 }
                 ui.horizontal(|ui| {
                     let edit = ui.add_enabled(
@@ -276,6 +363,15 @@ impl NovoApp {
                     ui.selectable_value(&mut c.look, "black".into(), "Black on white");
                     ui.selectable_value(&mut c.look, "colour".into(), "In colour");
                 });
+                ui.horizontal(|ui| {
+                    ui.label("Texts");
+                    novo_theme::kit::dropdown_of(ui, "pdf_language", &mut c.language, &languages);
+                })
+                .response
+                .on_hover_text(
+                    "The language of page titles and texts in the drawing. Translations are typed \
+                     in File > Project settings > Report languages, under Drawings",
+                );
                 ui.horizontal(|ui| {
                     ui.label("Title");
                     ui.add(
