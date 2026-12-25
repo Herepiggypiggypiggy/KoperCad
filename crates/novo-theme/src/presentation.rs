@@ -944,6 +944,7 @@ pub const TABLE: &[Presentation] = &[
         p(icons::EYE_SLASH),
         "Hide cross refs of device",
     ),
+    row("view.wire_colours", p(icons::PALETTE), "Colour wires by"),
     row("view.changes", p(icons::GIT_DIFF), "Show changes"),
     row(
         "view.commissioning",

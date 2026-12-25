@@ -1,0 +1,21 @@
+@title Colour wires by: the legend beside the drawing (1920x1080)
+@area View
+@sizes 1920x1080
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text "wire colours"
+wait 8
+key Enter
+wait 15
+expect "Colour wires by"
+shot 01-potential
+check_layout
+click_text "Potential"
+wait 6
+expect "What is missing"
+click_text "Cross-section"
+wait 8
+shot 02-section
+check_layout

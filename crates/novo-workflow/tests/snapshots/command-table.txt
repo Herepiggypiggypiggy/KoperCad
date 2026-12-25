@@ -290,6 +290,7 @@ CommandInfo { id: "view.toggle_marks", label: "Show or hide marks", group: "View
 CommandInfo { id: "view.toggle_references", label: "Show, fade or hide cross references", group: "View", keywords: ["contact", "table", "opacity", "mirror", "xref", "overlap"], verbs: [], arguments: [], needs: Page }
 CommandInfo { id: "view.hide_references_page", label: "Hide or show cross references on this page", group: "View", keywords: ["contact", "table", "xref", "screen"], verbs: [], arguments: [], needs: Page }
 CommandInfo { id: "view.hide_references_device", label: "Hide or show cross references of the selected device", group: "View", keywords: ["contact", "table", "xref", "coil", "screen"], verbs: [], arguments: [], needs: Device }
+CommandInfo { id: "view.wire_colours", label: "Colour wires by...", group: "View", keywords: ["highlight potentials", "wire legend", "missing numbers", "cross-section colours"], verbs: ["wire colours"], arguments: ["potential", "section", "colour", "cable", "missing", "off"], needs: Project }
 CommandInfo { id: "view.changes", label: "Show changes since a revision", group: "View", keywords: ["compare", "what changed", "diff", "revision marks"], verbs: ["changes"], arguments: [], needs: Project }
 CommandInfo { id: "view.commissioning", label: "Commissioning", group: "View", keywords: ["commission", "punch list", "check off", "continuity", "torque"], verbs: ["commissioning"], arguments: [], needs: Project }
 CommandInfo { id: "sim.live", label: "Simulate live potentials", group: "View", keywords: ["live view", "live", "simulate", "contacts", "close", "energized", "try"], verbs: [], arguments: [], needs: Page }
@@ -761,6 +762,7 @@ Aliases { command: "check.emc", verbs: [], words: ["emc", "storing", "afschermin
 Aliases { command: "view.protection", verbs: ["beveiliging"], words: ["selectiviteit", "uitschakelkarakteristiek", "kortsluitvastheid"] }
 Aliases { command: "ai.assistant", verbs: ["vraag claude"], words: ["assistent", "chat"] }
 Aliases { command: "simulate.motor-start", verbs: [], words: ["motor starten", "ster-driehoek", "aanloopstroom", "zachtstarter"] }
+Aliases { command: "view.wire_colours", verbs: ["draden kleuren"], words: ["potentialen kleuren", "ontbrekende nummers", "doorsnede"] }
 Aliases { command: "view.changes", verbs: ["wijzigingen"], words: ["vergelijk", "verschil"] }
 Aliases { command: "view.commissioning", verbs: ["inbedrijfstelling"], words: ["uitvoeren", "afvinken", "restpunten"] }
 Aliases { command: "sim.live", verbs: [], words: ["simuleer live potentialen", "live potentialen tonen", "contacten sluiten", "spanning"] }

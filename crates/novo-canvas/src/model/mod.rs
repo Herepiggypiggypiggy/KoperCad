@@ -39,6 +39,7 @@ mod scene;
 mod sheet;
 mod strips;
 mod style;
+mod wire_key;
 mod wire_text;
 mod wires;
 
@@ -54,6 +55,7 @@ pub use scene::*;
 pub use sheet::*;
 use strips::*;
 pub use style::*;
+pub use wire_key::*;
 pub use wire_text::*;
 use wires::*;
 
