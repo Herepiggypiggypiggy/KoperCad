@@ -1,0 +1,590 @@
+# Schneider Electric Acti 9 RCCBs and RCBOs. Read from the Acti 9 catalogue.
+format = 1
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "A9R71225"
+type_number = "iID AC 2P 25/30"
+description = "RCCB Acti 9 iID type AC, 2P, 25 A, 30 mA"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "schneider", "acti9"]
+data = { rated_current_a = 25, poles = 2, residual_current_ma = 30, rated_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", residual_current_ma = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, type, poles, rating and sensitivity read from the Schneider Electric Acti 9 catalogue CA909006E (2017), PDF page 4: https://download.schneider-electric.com/files?p_Doc_Ref=CA909006E_MY&p_File_Name=CA909006E+%28web%29.pdf&p_enDocType=Catalog Rated voltage from the voltage rating lines of the same page. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "A9R71240"
+type_number = "iID AC 2P 40/30"
+description = "RCCB Acti 9 iID type AC, 2P, 40 A, 30 mA"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "schneider", "acti9"]
+data = { rated_current_a = 40, poles = 2, residual_current_ma = 30, rated_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", residual_current_ma = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, type, poles, rating and sensitivity read from the Schneider Electric Acti 9 catalogue CA909006E (2017), PDF page 4: https://download.schneider-electric.com/files?p_Doc_Ref=CA909006E_MY&p_File_Name=CA909006E+%28web%29.pdf&p_enDocType=Catalog Rated voltage from the voltage rating lines of the same page. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "A9R71263"
+type_number = "iID AC 2P 63/30"
+description = "RCCB Acti 9 iID type AC, 2P, 63 A, 30 mA"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "schneider", "acti9"]
+data = { rated_current_a = 63, poles = 2, residual_current_ma = 30, rated_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", residual_current_ma = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, type, poles, rating and sensitivity read from the Schneider Electric Acti 9 catalogue CA909006E (2017), PDF page 4: https://download.schneider-electric.com/files?p_Doc_Ref=CA909006E_MY&p_File_Name=CA909006E+%28web%29.pdf&p_enDocType=Catalog Rated voltage from the voltage rating lines of the same page. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "A9R74263"
+type_number = "iID AC 2P 63/300"
+description = "RCCB Acti 9 iID type AC, 2P, 63 A, 300 mA"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "schneider", "acti9"]
+data = { rated_current_a = 63, poles = 2, residual_current_ma = 300, rated_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", residual_current_ma = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, type, poles, rating and sensitivity read from the Schneider Electric Acti 9 catalogue CA909006E (2017), PDF page 4: https://download.schneider-electric.com/files?p_Doc_Ref=CA909006E_MY&p_File_Name=CA909006E+%28web%29.pdf&p_enDocType=Catalog Rated voltage from the voltage rating lines of the same page. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "A9R15263"
+type_number = "iID AC selective 2P 63/300"
+description = "RCCB Acti 9 iID type AC selective, 2P, 63 A, 300 mA"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "schneider", "acti9"]
+data = { rated_current_a = 63, poles = 2, residual_current_ma = 300, rated_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", residual_current_ma = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, type, poles, rating and sensitivity read from the Schneider Electric Acti 9 catalogue CA909006E (2017), PDF page 4: https://download.schneider-electric.com/files?p_Doc_Ref=CA909006E_MY&p_File_Name=CA909006E+%28web%29.pdf&p_enDocType=Catalog Rated voltage from the voltage rating lines of the same page. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "A9R91263"
+type_number = "iID SI 2P 63/30"
+description = "RCCB Acti 9 iID type SI, 2P, 63 A, 30 mA"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "schneider", "acti9"]
+data = { rated_current_a = 63, poles = 2, residual_current_ma = 30, rated_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", residual_current_ma = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, type, poles, rating and sensitivity read from the Schneider Electric Acti 9 catalogue CA909006E (2017), PDF page 4: https://download.schneider-electric.com/files?p_Doc_Ref=CA909006E_MY&p_File_Name=CA909006E+%28web%29.pdf&p_enDocType=Catalog Rated voltage from the voltage rating lines of the same page. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "A9R11280"
+type_number = "iID AC 2P 80/30"
+description = "RCCB Acti 9 iID type AC, 2P, 80 A, 30 mA"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "schneider", "acti9"]
+data = { rated_current_a = 80, poles = 2, residual_current_ma = 30, rated_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", residual_current_ma = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, type, poles, rating and sensitivity read from the Schneider Electric Acti 9 catalogue CA909006E (2017), PDF page 4: https://download.schneider-electric.com/files?p_Doc_Ref=CA909006E_MY&p_File_Name=CA909006E+%28web%29.pdf&p_enDocType=Catalog Rated voltage from the voltage rating lines of the same page. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "A9R14280"
+type_number = "iID AC 2P 80/300"
+description = "RCCB Acti 9 iID type AC, 2P, 80 A, 300 mA"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "schneider", "acti9"]
+data = { rated_current_a = 80, poles = 2, residual_current_ma = 300, rated_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", residual_current_ma = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, type, poles, rating and sensitivity read from the Schneider Electric Acti 9 catalogue CA909006E (2017), PDF page 4: https://download.schneider-electric.com/files?p_Doc_Ref=CA909006E_MY&p_File_Name=CA909006E+%28web%29.pdf&p_enDocType=Catalog Rated voltage from the voltage rating lines of the same page. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "A9R15280"
+type_number = "iID AC selective 2P 80/300"
+description = "RCCB Acti 9 iID type AC selective, 2P, 80 A, 300 mA"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "schneider", "acti9"]
+data = { rated_current_a = 80, poles = 2, residual_current_ma = 300, rated_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", residual_current_ma = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, type, poles, rating and sensitivity read from the Schneider Electric Acti 9 catalogue CA909006E (2017), PDF page 4: https://download.schneider-electric.com/files?p_Doc_Ref=CA909006E_MY&p_File_Name=CA909006E+%28web%29.pdf&p_enDocType=Catalog Rated voltage from the voltage rating lines of the same page. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "A9R11291"
+type_number = "iID AC 2P 100/30"
+description = "RCCB Acti 9 iID type AC, 2P, 100 A, 30 mA"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "schneider", "acti9"]
+data = { rated_current_a = 100, poles = 2, residual_current_ma = 30, rated_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", residual_current_ma = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, type, poles, rating and sensitivity read from the Schneider Electric Acti 9 catalogue CA909006E (2017), PDF page 4: https://download.schneider-electric.com/files?p_Doc_Ref=CA909006E_MY&p_File_Name=CA909006E+%28web%29.pdf&p_enDocType=Catalog Rated voltage from the voltage rating lines of the same page. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "A9R14291"
+type_number = "iID AC 2P 100/300"
+description = "RCCB Acti 9 iID type AC, 2P, 100 A, 300 mA"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "schneider", "acti9"]
+data = { rated_current_a = 100, poles = 2, residual_current_ma = 300, rated_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", residual_current_ma = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, type, poles, rating and sensitivity read from the Schneider Electric Acti 9 catalogue CA909006E (2017), PDF page 4: https://download.schneider-electric.com/files?p_Doc_Ref=CA909006E_MY&p_File_Name=CA909006E+%28web%29.pdf&p_enDocType=Catalog Rated voltage from the voltage rating lines of the same page. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "A9R15291"
+type_number = "iID AC selective 2P 100/300"
+description = "RCCB Acti 9 iID type AC selective, 2P, 100 A, 300 mA"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "schneider", "acti9"]
+data = { rated_current_a = 100, poles = 2, residual_current_ma = 300, rated_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", residual_current_ma = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, type, poles, rating and sensitivity read from the Schneider Electric Acti 9 catalogue CA909006E (2017), PDF page 4: https://download.schneider-electric.com/files?p_Doc_Ref=CA909006E_MY&p_File_Name=CA909006E+%28web%29.pdf&p_enDocType=Catalog Rated voltage from the voltage rating lines of the same page. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "A9R71425"
+type_number = "iID AC 4P 25/30"
+description = "RCCB Acti 9 iID type AC, 4P, 25 A, 30 mA"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "schneider", "acti9"]
+data = { rated_current_a = 25, poles = 4, residual_current_ma = 30, rated_voltage_v = 400 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", residual_current_ma = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, type, poles, rating and sensitivity read from the Schneider Electric Acti 9 catalogue CA909006E (2017), PDF page 4: https://download.schneider-electric.com/files?p_Doc_Ref=CA909006E_MY&p_File_Name=CA909006E+%28web%29.pdf&p_enDocType=Catalog Rated voltage from the voltage rating lines of the same page. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "A9R71440"
+type_number = "iID AC 4P 40/30"
+description = "RCCB Acti 9 iID type AC, 4P, 40 A, 30 mA"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "schneider", "acti9"]
+data = { rated_current_a = 40, poles = 4, residual_current_ma = 30, rated_voltage_v = 400 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", residual_current_ma = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, type, poles, rating and sensitivity read from the Schneider Electric Acti 9 catalogue CA909006E (2017), PDF page 4: https://download.schneider-electric.com/files?p_Doc_Ref=CA909006E_MY&p_File_Name=CA909006E+%28web%29.pdf&p_enDocType=Catalog Rated voltage from the voltage rating lines of the same page. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "A9R71463"
+type_number = "iID AC 4P 63/30"
+description = "RCCB Acti 9 iID type AC, 4P, 63 A, 30 mA"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "schneider", "acti9"]
+data = { rated_current_a = 63, poles = 4, residual_current_ma = 30, rated_voltage_v = 400 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", residual_current_ma = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, type, poles, rating and sensitivity read from the Schneider Electric Acti 9 catalogue CA909006E (2017), PDF page 4: https://download.schneider-electric.com/files?p_Doc_Ref=CA909006E_MY&p_File_Name=CA909006E+%28web%29.pdf&p_enDocType=Catalog Rated voltage from the voltage rating lines of the same page. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "A9R74463"
+type_number = "iID AC 4P 63/300"
+description = "RCCB Acti 9 iID type AC, 4P, 63 A, 300 mA"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "schneider", "acti9"]
+data = { rated_current_a = 63, poles = 4, residual_current_ma = 300, rated_voltage_v = 400 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", residual_current_ma = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, type, poles, rating and sensitivity read from the Schneider Electric Acti 9 catalogue CA909006E (2017), PDF page 4: https://download.schneider-electric.com/files?p_Doc_Ref=CA909006E_MY&p_File_Name=CA909006E+%28web%29.pdf&p_enDocType=Catalog Rated voltage from the voltage rating lines of the same page. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "A9R15463"
+type_number = "iID AC selective 4P 63/300"
+description = "RCCB Acti 9 iID type AC selective, 4P, 63 A, 300 mA"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "schneider", "acti9"]
+data = { rated_current_a = 63, poles = 4, residual_current_ma = 300, rated_voltage_v = 400 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", residual_current_ma = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, type, poles, rating and sensitivity read from the Schneider Electric Acti 9 catalogue CA909006E (2017), PDF page 4: https://download.schneider-electric.com/files?p_Doc_Ref=CA909006E_MY&p_File_Name=CA909006E+%28web%29.pdf&p_enDocType=Catalog Rated voltage from the voltage rating lines of the same page. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "A9R91463"
+type_number = "iID SI 4P 63/30"
+description = "RCCB Acti 9 iID type SI, 4P, 63 A, 30 mA"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "schneider", "acti9"]
+data = { rated_current_a = 63, poles = 4, residual_current_ma = 30, rated_voltage_v = 400 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", residual_current_ma = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, type, poles, rating and sensitivity read from the Schneider Electric Acti 9 catalogue CA909006E (2017), PDF page 4: https://download.schneider-electric.com/files?p_Doc_Ref=CA909006E_MY&p_File_Name=CA909006E+%28web%29.pdf&p_enDocType=Catalog Rated voltage from the voltage rating lines of the same page. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "A9R11480"
+type_number = "iID AC 4P 80/30"
+description = "RCCB Acti 9 iID type AC, 4P, 80 A, 30 mA"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "schneider", "acti9"]
+data = { rated_current_a = 80, poles = 4, residual_current_ma = 30, rated_voltage_v = 400 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", residual_current_ma = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, type, poles, rating and sensitivity read from the Schneider Electric Acti 9 catalogue CA909006E (2017), PDF page 4: https://download.schneider-electric.com/files?p_Doc_Ref=CA909006E_MY&p_File_Name=CA909006E+%28web%29.pdf&p_enDocType=Catalog Rated voltage from the voltage rating lines of the same page. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "A9R14480"
+type_number = "iID AC 4P 80/300"
+description = "RCCB Acti 9 iID type AC, 4P, 80 A, 300 mA"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "schneider", "acti9"]
+data = { rated_current_a = 80, poles = 4, residual_current_ma = 300, rated_voltage_v = 400 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", residual_current_ma = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, type, poles, rating and sensitivity read from the Schneider Electric Acti 9 catalogue CA909006E (2017), PDF page 4: https://download.schneider-electric.com/files?p_Doc_Ref=CA909006E_MY&p_File_Name=CA909006E+%28web%29.pdf&p_enDocType=Catalog Rated voltage from the voltage rating lines of the same page. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "A9R15480"
+type_number = "iID AC selective 4P 80/300"
+description = "RCCB Acti 9 iID type AC selective, 4P, 80 A, 300 mA"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "schneider", "acti9"]
+data = { rated_current_a = 80, poles = 4, residual_current_ma = 300, rated_voltage_v = 400 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", residual_current_ma = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, type, poles, rating and sensitivity read from the Schneider Electric Acti 9 catalogue CA909006E (2017), PDF page 4: https://download.schneider-electric.com/files?p_Doc_Ref=CA909006E_MY&p_File_Name=CA909006E+%28web%29.pdf&p_enDocType=Catalog Rated voltage from the voltage rating lines of the same page. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "A9R11491"
+type_number = "iID AC 4P 100/30"
+description = "RCCB Acti 9 iID type AC, 4P, 100 A, 30 mA"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "schneider", "acti9"]
+data = { rated_current_a = 100, poles = 4, residual_current_ma = 30, rated_voltage_v = 400 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", residual_current_ma = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, type, poles, rating and sensitivity read from the Schneider Electric Acti 9 catalogue CA909006E (2017), PDF page 4: https://download.schneider-electric.com/files?p_Doc_Ref=CA909006E_MY&p_File_Name=CA909006E+%28web%29.pdf&p_enDocType=Catalog Rated voltage from the voltage rating lines of the same page. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "A9R14491"
+type_number = "iID AC 4P 100/300"
+description = "RCCB Acti 9 iID type AC, 4P, 100 A, 300 mA"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "schneider", "acti9"]
+data = { rated_current_a = 100, poles = 4, residual_current_ma = 300, rated_voltage_v = 400 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", residual_current_ma = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, type, poles, rating and sensitivity read from the Schneider Electric Acti 9 catalogue CA909006E (2017), PDF page 4: https://download.schneider-electric.com/files?p_Doc_Ref=CA909006E_MY&p_File_Name=CA909006E+%28web%29.pdf&p_enDocType=Catalog Rated voltage from the voltage rating lines of the same page. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "A9R15491"
+type_number = "iID AC selective 4P 100/300"
+description = "RCCB Acti 9 iID type AC selective, 4P, 100 A, 300 mA"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "schneider", "acti9"]
+data = { rated_current_a = 100, poles = 4, residual_current_ma = 300, rated_voltage_v = 400 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", residual_current_ma = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, type, poles, rating and sensitivity read from the Schneider Electric Acti 9 catalogue CA909006E (2017), PDF page 4: https://download.schneider-electric.com/files?p_Doc_Ref=CA909006E_MY&p_File_Name=CA909006E+%28web%29.pdf&p_enDocType=Catalog Rated voltage from the voltage rating lines of the same page. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "A9R50225"
+type_number = "iID K AC 2P 25/30"
+description = "RCCB Acti 9 iID K type AC, 2P, 25 A, 30 mA"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "schneider", "acti9"]
+data = { rated_current_a = 25, poles = 2, residual_current_ma = 30, rated_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", residual_current_ma = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, type, poles, rating and sensitivity read from the Schneider Electric Acti 9 catalogue CA909006E (2017), PDF page 29: https://download.schneider-electric.com/files?p_Doc_Ref=CA909006E_MY&p_File_Name=CA909006E+%28web%29.pdf&p_enDocType=Catalog Rated voltage from the voltage rating lines of the same page. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "A9R50240"
+type_number = "iID K AC 2P 40/30"
+description = "RCCB Acti 9 iID K type AC, 2P, 40 A, 30 mA"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "schneider", "acti9"]
+data = { rated_current_a = 40, poles = 2, residual_current_ma = 30, rated_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", residual_current_ma = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, type, poles, rating and sensitivity read from the Schneider Electric Acti 9 catalogue CA909006E (2017), PDF page 29: https://download.schneider-electric.com/files?p_Doc_Ref=CA909006E_MY&p_File_Name=CA909006E+%28web%29.pdf&p_enDocType=Catalog Rated voltage from the voltage rating lines of the same page. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "A9R50425"
+type_number = "iID K AC 4P 25/30"
+description = "RCCB Acti 9 iID K type AC, 4P, 25 A, 30 mA"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "schneider", "acti9"]
+data = { rated_current_a = 25, poles = 4, residual_current_ma = 30, rated_voltage_v = 400 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", residual_current_ma = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, type, poles, rating and sensitivity read from the Schneider Electric Acti 9 catalogue CA909006E (2017), PDF page 29: https://download.schneider-electric.com/files?p_Doc_Ref=CA909006E_MY&p_File_Name=CA909006E+%28web%29.pdf&p_enDocType=Catalog Rated voltage from the voltage rating lines of the same page. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "A9R50440"
+type_number = "iID K AC 4P 40/30"
+description = "RCCB Acti 9 iID K type AC, 4P, 40 A, 30 mA"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "schneider", "acti9"]
+data = { rated_current_a = 40, poles = 4, residual_current_ma = 30, rated_voltage_v = 400 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", residual_current_ma = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, type, poles, rating and sensitivity read from the Schneider Electric Acti 9 catalogue CA909006E (2017), PDF page 29: https://download.schneider-electric.com/files?p_Doc_Ref=CA909006E_MY&p_File_Name=CA909006E+%28web%29.pdf&p_enDocType=Catalog Rated voltage from the voltage rating lines of the same page. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "A9R70463"
+type_number = "iID K AC 4P 63/30"
+description = "RCCB Acti 9 iID K type AC, 4P, 63 A, 30 mA"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "schneider", "acti9"]
+data = { rated_current_a = 63, poles = 4, residual_current_ma = 30, rated_voltage_v = 400 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", residual_current_ma = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, type, poles, rating and sensitivity read from the Schneider Electric Acti 9 catalogue CA909006E (2017), PDF page 29: https://download.schneider-electric.com/files?p_Doc_Ref=CA909006E_MY&p_File_Name=CA909006E+%28web%29.pdf&p_enDocType=Catalog Rated voltage from the voltage rating lines of the same page. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "A9D31606"
+type_number = "iDPN N Vigi AC C6/30"
+description = "RCBO Acti 9 iDPN N Vigi type AC, 1P+N, C6, 30 mA"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "schneider", "acti9"]
+data = { rated_current_a = 6, poles = 2, curve = "C", residual_current_ma = 30, breaking_capacity_ka = 6 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", curve = "maker_datasheet", residual_current_ma = "maker_datasheet", breaking_capacity_ka = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, type, poles, rating and sensitivity read from the Schneider Electric Acti 9 catalogue CA909006E (2017), PDF page 18: https://download.schneider-electric.com/files?p_Doc_Ref=CA909006E_MY&p_File_Name=CA909006E+%28web%29.pdf&p_enDocType=Catalog Breaking capacity from the iDPN N Vigi 6000 heading. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "A9D31610"
+type_number = "iDPN N Vigi AC C10/30"
+description = "RCBO Acti 9 iDPN N Vigi type AC, 1P+N, C10, 30 mA"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "schneider", "acti9"]
+data = { rated_current_a = 10, poles = 2, curve = "C", residual_current_ma = 30, breaking_capacity_ka = 6 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", curve = "maker_datasheet", residual_current_ma = "maker_datasheet", breaking_capacity_ka = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, type, poles, rating and sensitivity read from the Schneider Electric Acti 9 catalogue CA909006E (2017), PDF page 18: https://download.schneider-electric.com/files?p_Doc_Ref=CA909006E_MY&p_File_Name=CA909006E+%28web%29.pdf&p_enDocType=Catalog Breaking capacity from the iDPN N Vigi 6000 heading. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "A9D33610"
+type_number = "iDPN N Vigi SI C10/30"
+description = "RCBO Acti 9 iDPN N Vigi type SI, 1P+N, C10, 30 mA"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "schneider", "acti9"]
+data = { rated_current_a = 10, poles = 2, curve = "C", residual_current_ma = 30, breaking_capacity_ka = 6 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", curve = "maker_datasheet", residual_current_ma = "maker_datasheet", breaking_capacity_ka = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, type, poles, rating and sensitivity read from the Schneider Electric Acti 9 catalogue CA909006E (2017), PDF page 18: https://download.schneider-electric.com/files?p_Doc_Ref=CA909006E_MY&p_File_Name=CA909006E+%28web%29.pdf&p_enDocType=Catalog Breaking capacity from the iDPN N Vigi 6000 heading. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "A9D31616"
+type_number = "iDPN N Vigi AC C16/30"
+description = "RCBO Acti 9 iDPN N Vigi type AC, 1P+N, C16, 30 mA"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "schneider", "acti9"]
+data = { rated_current_a = 16, poles = 2, curve = "C", residual_current_ma = 30, breaking_capacity_ka = 6 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", curve = "maker_datasheet", residual_current_ma = "maker_datasheet", breaking_capacity_ka = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, type, poles, rating and sensitivity read from the Schneider Electric Acti 9 catalogue CA909006E (2017), PDF page 18: https://download.schneider-electric.com/files?p_Doc_Ref=CA909006E_MY&p_File_Name=CA909006E+%28web%29.pdf&p_enDocType=Catalog Breaking capacity from the iDPN N Vigi 6000 heading. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "A9D33616"
+type_number = "iDPN N Vigi SI C16/30"
+description = "RCBO Acti 9 iDPN N Vigi type SI, 1P+N, C16, 30 mA"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "schneider", "acti9"]
+data = { rated_current_a = 16, poles = 2, curve = "C", residual_current_ma = 30, breaking_capacity_ka = 6 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", curve = "maker_datasheet", residual_current_ma = "maker_datasheet", breaking_capacity_ka = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, type, poles, rating and sensitivity read from the Schneider Electric Acti 9 catalogue CA909006E (2017), PDF page 18: https://download.schneider-electric.com/files?p_Doc_Ref=CA909006E_MY&p_File_Name=CA909006E+%28web%29.pdf&p_enDocType=Catalog Breaking capacity from the iDPN N Vigi 6000 heading. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "A9D31620"
+type_number = "iDPN N Vigi AC C20/30"
+description = "RCBO Acti 9 iDPN N Vigi type AC, 1P+N, C20, 30 mA"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "schneider", "acti9"]
+data = { rated_current_a = 20, poles = 2, curve = "C", residual_current_ma = 30, breaking_capacity_ka = 6 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", curve = "maker_datasheet", residual_current_ma = "maker_datasheet", breaking_capacity_ka = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, type, poles, rating and sensitivity read from the Schneider Electric Acti 9 catalogue CA909006E (2017), PDF page 18: https://download.schneider-electric.com/files?p_Doc_Ref=CA909006E_MY&p_File_Name=CA909006E+%28web%29.pdf&p_enDocType=Catalog Breaking capacity from the iDPN N Vigi 6000 heading. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "A9D33620"
+type_number = "iDPN N Vigi SI C20/30"
+description = "RCBO Acti 9 iDPN N Vigi type SI, 1P+N, C20, 30 mA"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "schneider", "acti9"]
+data = { rated_current_a = 20, poles = 2, curve = "C", residual_current_ma = 30, breaking_capacity_ka = 6 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", curve = "maker_datasheet", residual_current_ma = "maker_datasheet", breaking_capacity_ka = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, type, poles, rating and sensitivity read from the Schneider Electric Acti 9 catalogue CA909006E (2017), PDF page 18: https://download.schneider-electric.com/files?p_Doc_Ref=CA909006E_MY&p_File_Name=CA909006E+%28web%29.pdf&p_enDocType=Catalog Breaking capacity from the iDPN N Vigi 6000 heading. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "A9D31625"
+type_number = "iDPN N Vigi AC C25/30"
+description = "RCBO Acti 9 iDPN N Vigi type AC, 1P+N, C25, 30 mA"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "schneider", "acti9"]
+data = { rated_current_a = 25, poles = 2, curve = "C", residual_current_ma = 30, breaking_capacity_ka = 6 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", curve = "maker_datasheet", residual_current_ma = "maker_datasheet", breaking_capacity_ka = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, type, poles, rating and sensitivity read from the Schneider Electric Acti 9 catalogue CA909006E (2017), PDF page 18: https://download.schneider-electric.com/files?p_Doc_Ref=CA909006E_MY&p_File_Name=CA909006E+%28web%29.pdf&p_enDocType=Catalog Breaking capacity from the iDPN N Vigi 6000 heading. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "A9D31632"
+type_number = "iDPN N Vigi AC C32/30"
+description = "RCBO Acti 9 iDPN N Vigi type AC, 1P+N, C32, 30 mA"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "schneider", "acti9"]
+data = { rated_current_a = 32, poles = 2, curve = "C", residual_current_ma = 30, breaking_capacity_ka = 6 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", curve = "maker_datasheet", residual_current_ma = "maker_datasheet", breaking_capacity_ka = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, type, poles, rating and sensitivity read from the Schneider Electric Acti 9 catalogue CA909006E (2017), PDF page 18: https://download.schneider-electric.com/files?p_Doc_Ref=CA909006E_MY&p_File_Name=CA909006E+%28web%29.pdf&p_enDocType=Catalog Breaking capacity from the iDPN N Vigi 6000 heading. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "A9D31640"
+type_number = "iDPN N Vigi AC C40/30"
+description = "RCBO Acti 9 iDPN N Vigi type AC, 1P+N, C40, 30 mA"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "schneider", "acti9"]
+data = { rated_current_a = 40, poles = 2, curve = "C", residual_current_ma = 30, breaking_capacity_ka = 6 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", curve = "maker_datasheet", residual_current_ma = "maker_datasheet", breaking_capacity_ka = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, type, poles, rating and sensitivity read from the Schneider Electric Acti 9 catalogue CA909006E (2017), PDF page 18: https://download.schneider-electric.com/files?p_Doc_Ref=CA909006E_MY&p_File_Name=CA909006E+%28web%29.pdf&p_enDocType=Catalog Breaking capacity from the iDPN N Vigi 6000 heading. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "A9D31716"
+type_number = "iDPN N Vigi AC C16/30"
+description = "RCBO Acti 9 iDPN N Vigi type AC, 1P+N, C16, 30 mA"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "schneider", "acti9"]
+data = { rated_current_a = 16, poles = 2, curve = "C", residual_current_ma = 30, breaking_capacity_ka = 6 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", curve = "maker_datasheet", residual_current_ma = "maker_datasheet", breaking_capacity_ka = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, type, poles, rating and sensitivity read from the Schneider Electric Acti 9 catalogue CA909006E (2017), PDF page 18: https://download.schneider-electric.com/files?p_Doc_Ref=CA909006E_MY&p_File_Name=CA909006E+%28web%29.pdf&p_enDocType=Catalog Breaking capacity from the iDPN N Vigi 6000 heading. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "A9D33716"
+type_number = "iDPN N Vigi SI C16/30"
+description = "RCBO Acti 9 iDPN N Vigi type SI, 1P+N, C16, 30 mA"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "schneider", "acti9"]
+data = { rated_current_a = 16, poles = 2, curve = "C", residual_current_ma = 30, breaking_capacity_ka = 6 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", curve = "maker_datasheet", residual_current_ma = "maker_datasheet", breaking_capacity_ka = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, type, poles, rating and sensitivity read from the Schneider Electric Acti 9 catalogue CA909006E (2017), PDF page 18: https://download.schneider-electric.com/files?p_Doc_Ref=CA909006E_MY&p_File_Name=CA909006E+%28web%29.pdf&p_enDocType=Catalog Breaking capacity from the iDPN N Vigi 6000 heading. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "A9D31720"
+type_number = "iDPN N Vigi AC C20/30"
+description = "RCBO Acti 9 iDPN N Vigi type AC, 1P+N, C20, 30 mA"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "schneider", "acti9"]
+data = { rated_current_a = 20, poles = 2, curve = "C", residual_current_ma = 30, breaking_capacity_ka = 6 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", curve = "maker_datasheet", residual_current_ma = "maker_datasheet", breaking_capacity_ka = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, type, poles, rating and sensitivity read from the Schneider Electric Acti 9 catalogue CA909006E (2017), PDF page 18: https://download.schneider-electric.com/files?p_Doc_Ref=CA909006E_MY&p_File_Name=CA909006E+%28web%29.pdf&p_enDocType=Catalog Breaking capacity from the iDPN N Vigi 6000 heading. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "A9D33720"
+type_number = "iDPN N Vigi SI C20/30"
+description = "RCBO Acti 9 iDPN N Vigi type SI, 1P+N, C20, 30 mA"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "schneider", "acti9"]
+data = { rated_current_a = 20, poles = 2, curve = "C", residual_current_ma = 30, breaking_capacity_ka = 6 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", curve = "maker_datasheet", residual_current_ma = "maker_datasheet", breaking_capacity_ka = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, type, poles, rating and sensitivity read from the Schneider Electric Acti 9 catalogue CA909006E (2017), PDF page 18: https://download.schneider-electric.com/files?p_Doc_Ref=CA909006E_MY&p_File_Name=CA909006E+%28web%29.pdf&p_enDocType=Catalog Breaking capacity from the iDPN N Vigi 6000 heading. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "A9D31725"
+type_number = "iDPN N Vigi AC C25/30"
+description = "RCBO Acti 9 iDPN N Vigi type AC, 1P+N, C25, 30 mA"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "schneider", "acti9"]
+data = { rated_current_a = 25, poles = 2, curve = "C", residual_current_ma = 30, breaking_capacity_ka = 6 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", curve = "maker_datasheet", residual_current_ma = "maker_datasheet", breaking_capacity_ka = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, type, poles, rating and sensitivity read from the Schneider Electric Acti 9 catalogue CA909006E (2017), PDF page 18: https://download.schneider-electric.com/files?p_Doc_Ref=CA909006E_MY&p_File_Name=CA909006E+%28web%29.pdf&p_enDocType=Catalog Breaking capacity from the iDPN N Vigi 6000 heading. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "A9D33725"
+type_number = "iDPN N Vigi SI C25/30"
+description = "RCBO Acti 9 iDPN N Vigi type SI, 1P+N, C25, 30 mA"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "schneider", "acti9"]
+data = { rated_current_a = 25, poles = 2, curve = "C", residual_current_ma = 30, breaking_capacity_ka = 6 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", curve = "maker_datasheet", residual_current_ma = "maker_datasheet", breaking_capacity_ka = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, type, poles, rating and sensitivity read from the Schneider Electric Acti 9 catalogue CA909006E (2017), PDF page 18: https://download.schneider-electric.com/files?p_Doc_Ref=CA909006E_MY&p_File_Name=CA909006E+%28web%29.pdf&p_enDocType=Catalog Breaking capacity from the iDPN N Vigi 6000 heading. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "A9D31732"
+type_number = "iDPN N Vigi AC C32/30"
+description = "RCBO Acti 9 iDPN N Vigi type AC, 1P+N, C32, 30 mA"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "schneider", "acti9"]
+data = { rated_current_a = 32, poles = 2, curve = "C", residual_current_ma = 30, breaking_capacity_ka = 6 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", curve = "maker_datasheet", residual_current_ma = "maker_datasheet", breaking_capacity_ka = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, type, poles, rating and sensitivity read from the Schneider Electric Acti 9 catalogue CA909006E (2017), PDF page 18: https://download.schneider-electric.com/files?p_Doc_Ref=CA909006E_MY&p_File_Name=CA909006E+%28web%29.pdf&p_enDocType=Catalog Breaking capacity from the iDPN N Vigi 6000 heading. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "A9D33732"
+type_number = "iDPN N Vigi SI C32/30"
+description = "RCBO Acti 9 iDPN N Vigi type SI, 1P+N, C32, 30 mA"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "schneider", "acti9"]
+data = { rated_current_a = 32, poles = 2, curve = "C", residual_current_ma = 30, breaking_capacity_ka = 6 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", curve = "maker_datasheet", residual_current_ma = "maker_datasheet", breaking_capacity_ka = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, type, poles, rating and sensitivity read from the Schneider Electric Acti 9 catalogue CA909006E (2017), PDF page 18: https://download.schneider-electric.com/files?p_Doc_Ref=CA909006E_MY&p_File_Name=CA909006E+%28web%29.pdf&p_enDocType=Catalog Breaking capacity from the iDPN N Vigi 6000 heading. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "A9D31740"
+type_number = "iDPN N Vigi AC C40/30"
+description = "RCBO Acti 9 iDPN N Vigi type AC, 1P+N, C40, 30 mA"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "schneider", "acti9"]
+data = { rated_current_a = 40, poles = 2, curve = "C", residual_current_ma = 30, breaking_capacity_ka = 6 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", curve = "maker_datasheet", residual_current_ma = "maker_datasheet", breaking_capacity_ka = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, type, poles, rating and sensitivity read from the Schneider Electric Acti 9 catalogue CA909006E (2017), PDF page 18: https://download.schneider-electric.com/files?p_Doc_Ref=CA909006E_MY&p_File_Name=CA909006E+%28web%29.pdf&p_enDocType=Catalog Breaking capacity from the iDPN N Vigi 6000 heading. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "A9D33740"
+type_number = "iDPN N Vigi SI C40/30"
+description = "RCBO Acti 9 iDPN N Vigi type SI, 1P+N, C40, 30 mA"
+letter_codes = ["F", "Q"]
+keywords = ["rcd", "schneider", "acti9"]
+data = { rated_current_a = 40, poles = 2, curve = "C", residual_current_ma = 30, breaking_capacity_ka = 6 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", curve = "maker_datasheet", residual_current_ma = "maker_datasheet", breaking_capacity_ka = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number, type, poles, rating and sensitivity read from the Schneider Electric Acti 9 catalogue CA909006E (2017), PDF page 18: https://download.schneider-electric.com/files?p_Doc_Ref=CA909006E_MY&p_File_Name=CA909006E+%28web%29.pdf&p_enDocType=Catalog Breaking capacity from the iDPN N Vigi 6000 heading. No second reader has checked these values: not confirmed." }

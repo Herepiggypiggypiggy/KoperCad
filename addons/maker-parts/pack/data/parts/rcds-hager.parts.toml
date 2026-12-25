@@ -1,0 +1,494 @@
+# Hager RCCBs and RCBOs. Read from the Hager UK residential catalogue.
+format = 1
+
+[[part]]
+manufacturer = "Hager"
+order_number = "CDA225U"
+type_number = "RCCB type A 2P 25/30"
+description = "RCCB type A, 2P, 25 A, 30 mA"
+letter_codes = ["F", "Q"]
+keywords = ["rccb", "rcd", "type a", "hager"]
+data = { rated_current_a = 25, poles = 2, residual_current_ma = 30, rated_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", residual_current_ma = "maker_datasheet", rated_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number and ratings read from the Hager residential distribution catalogue (UK, 2021), PDF page 34: https://assets.sc.hager.com/uk/-/media/project/hagerdeep/united-kingdom/hager/b2b-uk/products/catalogues-and-brochures/pdf_brochures-and-docs/product-catalogues/2021/hager-residential-distribution-catalogue.pdf?la=en-gb Rated voltage is the 2P operating voltage on the page. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Hager"
+order_number = "CDF525U"
+type_number = "RCCB type F 2P 25/30"
+description = "RCCB type F, 2P, 25 A, 30 mA"
+letter_codes = ["F", "Q"]
+keywords = ["rccb", "rcd", "type f", "hager"]
+data = { rated_current_a = 25, poles = 2, residual_current_ma = 30, rated_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", residual_current_ma = "maker_datasheet", rated_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number and ratings read from the Hager residential distribution catalogue (UK, 2021), PDF page 34: https://assets.sc.hager.com/uk/-/media/project/hagerdeep/united-kingdom/hager/b2b-uk/products/catalogues-and-brochures/pdf_brochures-and-docs/product-catalogues/2021/hager-residential-distribution-catalogue.pdf?la=en-gb Rated voltage is the 2P operating voltage on the page. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Hager"
+order_number = "CDA240U"
+type_number = "RCCB type A 2P 40/30"
+description = "RCCB type A, 2P, 40 A, 30 mA"
+letter_codes = ["F", "Q"]
+keywords = ["rccb", "rcd", "type a", "hager"]
+data = { rated_current_a = 40, poles = 2, residual_current_ma = 30, rated_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", residual_current_ma = "maker_datasheet", rated_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number and ratings read from the Hager residential distribution catalogue (UK, 2021), PDF page 34: https://assets.sc.hager.com/uk/-/media/project/hagerdeep/united-kingdom/hager/b2b-uk/products/catalogues-and-brochures/pdf_brochures-and-docs/product-catalogues/2021/hager-residential-distribution-catalogue.pdf?la=en-gb Rated voltage is the 2P operating voltage on the page. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Hager"
+order_number = "CDF540U"
+type_number = "RCCB type F 2P 40/30"
+description = "RCCB type F, 2P, 40 A, 30 mA"
+letter_codes = ["F", "Q"]
+keywords = ["rccb", "rcd", "type f", "hager"]
+data = { rated_current_a = 40, poles = 2, residual_current_ma = 30, rated_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", residual_current_ma = "maker_datasheet", rated_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number and ratings read from the Hager residential distribution catalogue (UK, 2021), PDF page 34: https://assets.sc.hager.com/uk/-/media/project/hagerdeep/united-kingdom/hager/b2b-uk/products/catalogues-and-brochures/pdf_brochures-and-docs/product-catalogues/2021/hager-residential-distribution-catalogue.pdf?la=en-gb Rated voltage is the 2P operating voltage on the page. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Hager"
+order_number = "CDA263U"
+type_number = "RCCB type A 2P 63/30"
+description = "RCCB type A, 2P, 63 A, 30 mA"
+letter_codes = ["F", "Q"]
+keywords = ["rccb", "rcd", "type a", "hager"]
+data = { rated_current_a = 63, poles = 2, residual_current_ma = 30, rated_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", residual_current_ma = "maker_datasheet", rated_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number and ratings read from the Hager residential distribution catalogue (UK, 2021), PDF page 34: https://assets.sc.hager.com/uk/-/media/project/hagerdeep/united-kingdom/hager/b2b-uk/products/catalogues-and-brochures/pdf_brochures-and-docs/product-catalogues/2021/hager-residential-distribution-catalogue.pdf?la=en-gb Rated voltage is the 2P operating voltage on the page. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Hager"
+order_number = "CDF563U"
+type_number = "RCCB type F 2P 63/30"
+description = "RCCB type F, 2P, 63 A, 30 mA"
+letter_codes = ["F", "Q"]
+keywords = ["rccb", "rcd", "type f", "hager"]
+data = { rated_current_a = 63, poles = 2, residual_current_ma = 30, rated_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", residual_current_ma = "maker_datasheet", rated_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number and ratings read from the Hager residential distribution catalogue (UK, 2021), PDF page 34: https://assets.sc.hager.com/uk/-/media/project/hagerdeep/united-kingdom/hager/b2b-uk/products/catalogues-and-brochures/pdf_brochures-and-docs/product-catalogues/2021/hager-residential-distribution-catalogue.pdf?la=en-gb Rated voltage is the 2P operating voltage on the page. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Hager"
+order_number = "CD283U"
+type_number = "RCCB type A 2P 80/30"
+description = "RCCB type A, 2P, 80 A, 30 mA"
+letter_codes = ["F", "Q"]
+keywords = ["rccb", "rcd", "type a", "hager"]
+data = { rated_current_a = 80, poles = 2, residual_current_ma = 30, rated_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", residual_current_ma = "maker_datasheet", rated_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number and ratings read from the Hager residential distribution catalogue (UK, 2021), PDF page 34: https://assets.sc.hager.com/uk/-/media/project/hagerdeep/united-kingdom/hager/b2b-uk/products/catalogues-and-brochures/pdf_brochures-and-docs/product-catalogues/2021/hager-residential-distribution-catalogue.pdf?la=en-gb Rated voltage is the 2P operating voltage on the page. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Hager"
+order_number = "CD285U"
+type_number = "RCCB type A 2P 100/30"
+description = "RCCB type A, 2P, 100 A, 30 mA"
+letter_codes = ["F", "Q"]
+keywords = ["rccb", "rcd", "type a", "hager"]
+data = { rated_current_a = 100, poles = 2, residual_current_ma = 30, rated_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", residual_current_ma = "maker_datasheet", rated_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number and ratings read from the Hager residential distribution catalogue (UK, 2021), PDF page 34: https://assets.sc.hager.com/uk/-/media/project/hagerdeep/united-kingdom/hager/b2b-uk/products/catalogues-and-brochures/pdf_brochures-and-docs/product-catalogues/2021/hager-residential-distribution-catalogue.pdf?la=en-gb Rated voltage is the 2P operating voltage on the page. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Hager"
+order_number = "CEA225U"
+type_number = "RCCB type A 2P 25/100"
+description = "RCCB type A, 2P, 25 A, 100 mA"
+letter_codes = ["F", "Q"]
+keywords = ["rccb", "rcd", "type a", "hager"]
+data = { rated_current_a = 25, poles = 2, residual_current_ma = 100, rated_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", residual_current_ma = "maker_datasheet", rated_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number and ratings read from the Hager residential distribution catalogue (UK, 2021), PDF page 34: https://assets.sc.hager.com/uk/-/media/project/hagerdeep/united-kingdom/hager/b2b-uk/products/catalogues-and-brochures/pdf_brochures-and-docs/product-catalogues/2021/hager-residential-distribution-catalogue.pdf?la=en-gb Rated voltage is the 2P operating voltage on the page. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Hager"
+order_number = "CEA240U"
+type_number = "RCCB type A 2P 40/100"
+description = "RCCB type A, 2P, 40 A, 100 mA"
+letter_codes = ["F", "Q"]
+keywords = ["rccb", "rcd", "type a", "hager"]
+data = { rated_current_a = 40, poles = 2, residual_current_ma = 100, rated_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", residual_current_ma = "maker_datasheet", rated_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number and ratings read from the Hager residential distribution catalogue (UK, 2021), PDF page 34: https://assets.sc.hager.com/uk/-/media/project/hagerdeep/united-kingdom/hager/b2b-uk/products/catalogues-and-brochures/pdf_brochures-and-docs/product-catalogues/2021/hager-residential-distribution-catalogue.pdf?la=en-gb Rated voltage is the 2P operating voltage on the page. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Hager"
+order_number = "CEA263U"
+type_number = "RCCB type A 2P 63/100"
+description = "RCCB type A, 2P, 63 A, 100 mA"
+letter_codes = ["F", "Q"]
+keywords = ["rccb", "rcd", "type a", "hager"]
+data = { rated_current_a = 63, poles = 2, residual_current_ma = 100, rated_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", residual_current_ma = "maker_datasheet", rated_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number and ratings read from the Hager residential distribution catalogue (UK, 2021), PDF page 34: https://assets.sc.hager.com/uk/-/media/project/hagerdeep/united-kingdom/hager/b2b-uk/products/catalogues-and-brochures/pdf_brochures-and-docs/product-catalogues/2021/hager-residential-distribution-catalogue.pdf?la=en-gb Rated voltage is the 2P operating voltage on the page. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Hager"
+order_number = "CEA580U"
+type_number = "RCCB type A 2P 80/100"
+description = "RCCB type A, 2P, 80 A, 100 mA"
+letter_codes = ["F", "Q"]
+keywords = ["rccb", "rcd", "type a", "hager"]
+data = { rated_current_a = 80, poles = 2, residual_current_ma = 100, rated_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", residual_current_ma = "maker_datasheet", rated_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number and ratings read from the Hager residential distribution catalogue (UK, 2021), PDF page 34: https://assets.sc.hager.com/uk/-/media/project/hagerdeep/united-kingdom/hager/b2b-uk/products/catalogues-and-brochures/pdf_brochures-and-docs/product-catalogues/2021/hager-residential-distribution-catalogue.pdf?la=en-gb Rated voltage is the 2P operating voltage on the page. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Hager"
+order_number = "CEA584U"
+type_number = "RCCB type A 2P 100/100"
+description = "RCCB type A, 2P, 100 A, 100 mA"
+letter_codes = ["F", "Q"]
+keywords = ["rccb", "rcd", "type a", "hager"]
+data = { rated_current_a = 100, poles = 2, residual_current_ma = 100, rated_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", residual_current_ma = "maker_datasheet", rated_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number and ratings read from the Hager residential distribution catalogue (UK, 2021), PDF page 34: https://assets.sc.hager.com/uk/-/media/project/hagerdeep/united-kingdom/hager/b2b-uk/products/catalogues-and-brochures/pdf_brochures-and-docs/product-catalogues/2021/hager-residential-distribution-catalogue.pdf?la=en-gb Rated voltage is the 2P operating voltage on the page. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Hager"
+order_number = "CFA225U"
+type_number = "RCCB type A 2P 25/300"
+description = "RCCB type A, 2P, 25 A, 300 mA"
+letter_codes = ["F", "Q"]
+keywords = ["rccb", "rcd", "type a", "hager"]
+data = { rated_current_a = 25, poles = 2, residual_current_ma = 300, rated_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", residual_current_ma = "maker_datasheet", rated_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number and ratings read from the Hager residential distribution catalogue (UK, 2021), PDF page 34: https://assets.sc.hager.com/uk/-/media/project/hagerdeep/united-kingdom/hager/b2b-uk/products/catalogues-and-brochures/pdf_brochures-and-docs/product-catalogues/2021/hager-residential-distribution-catalogue.pdf?la=en-gb Rated voltage is the 2P operating voltage on the page. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Hager"
+order_number = "CFA240U"
+type_number = "RCCB type A 2P 40/300"
+description = "RCCB type A, 2P, 40 A, 300 mA"
+letter_codes = ["F", "Q"]
+keywords = ["rccb", "rcd", "type a", "hager"]
+data = { rated_current_a = 40, poles = 2, residual_current_ma = 300, rated_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", residual_current_ma = "maker_datasheet", rated_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number and ratings read from the Hager residential distribution catalogue (UK, 2021), PDF page 34: https://assets.sc.hager.com/uk/-/media/project/hagerdeep/united-kingdom/hager/b2b-uk/products/catalogues-and-brochures/pdf_brochures-and-docs/product-catalogues/2021/hager-residential-distribution-catalogue.pdf?la=en-gb Rated voltage is the 2P operating voltage on the page. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Hager"
+order_number = "CFA263U"
+type_number = "RCCB type A 2P 63/300"
+description = "RCCB type A, 2P, 63 A, 300 mA"
+letter_codes = ["F", "Q"]
+keywords = ["rccb", "rcd", "type a", "hager"]
+data = { rated_current_a = 63, poles = 2, residual_current_ma = 300, rated_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", residual_current_ma = "maker_datasheet", rated_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number and ratings read from the Hager residential distribution catalogue (UK, 2021), PDF page 34: https://assets.sc.hager.com/uk/-/media/project/hagerdeep/united-kingdom/hager/b2b-uk/products/catalogues-and-brochures/pdf_brochures-and-docs/product-catalogues/2021/hager-residential-distribution-catalogue.pdf?la=en-gb Rated voltage is the 2P operating voltage on the page. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Hager"
+order_number = "CF285U"
+type_number = "RCCB type A 2P 100/300"
+description = "RCCB type A, 2P, 100 A, 300 mA"
+letter_codes = ["F", "Q"]
+keywords = ["rccb", "rcd", "type a", "hager"]
+data = { rated_current_a = 100, poles = 2, residual_current_ma = 300, rated_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", residual_current_ma = "maker_datasheet", rated_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number and ratings read from the Hager residential distribution catalogue (UK, 2021), PDF page 34: https://assets.sc.hager.com/uk/-/media/project/hagerdeep/united-kingdom/hager/b2b-uk/products/catalogues-and-brochures/pdf_brochures-and-docs/product-catalogues/2021/hager-residential-distribution-catalogue.pdf?la=en-gb Rated voltage is the 2P operating voltage on the page. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Hager"
+order_number = "CNA584U"
+type_number = "RCCB type A 2P 100/100"
+description = "RCCB type A, 2P, 100 A, 100 mA"
+letter_codes = ["F", "Q"]
+keywords = ["rccb", "rcd", "type a", "hager"]
+data = { rated_current_a = 100, poles = 2, residual_current_ma = 100, rated_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", residual_current_ma = "maker_datasheet", rated_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number and ratings read from the Hager residential distribution catalogue (UK, 2021), PDF page 34: https://assets.sc.hager.com/uk/-/media/project/hagerdeep/united-kingdom/hager/b2b-uk/products/catalogues-and-brochures/pdf_brochures-and-docs/product-catalogues/2021/hager-residential-distribution-catalogue.pdf?la=en-gb Rated voltage is the 2P operating voltage on the page. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Hager"
+order_number = "CPA584U"
+type_number = "RCCB type A 2P 100/300"
+description = "RCCB type A, 2P, 100 A, 300 mA"
+letter_codes = ["F", "Q"]
+keywords = ["rccb", "rcd", "type a", "hager"]
+data = { rated_current_a = 100, poles = 2, residual_current_ma = 300, rated_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", residual_current_ma = "maker_datasheet", rated_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number and ratings read from the Hager residential distribution catalogue (UK, 2021), PDF page 34: https://assets.sc.hager.com/uk/-/media/project/hagerdeep/united-kingdom/hager/b2b-uk/products/catalogues-and-brochures/pdf_brochures-and-docs/product-catalogues/2021/hager-residential-distribution-catalogue.pdf?la=en-gb Rated voltage is the 2P operating voltage on the page. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Hager"
+order_number = "ADA306G"
+type_number = "RCBO ADA306G B6/30"
+description = "RCBO single pole and solid neutral, B6, 30 mA type A, 6 kA"
+letter_codes = ["F", "Q"]
+keywords = ["rcbo", "rcd", "hager"]
+data = { rated_current_a = 6, poles = 2, curve = "B", residual_current_ma = 30, breaking_capacity_ka = 6, rated_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", curve = "maker_datasheet", residual_current_ma = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number and ratings read from the Hager residential distribution catalogue (UK, 2021), PDF page 35: https://assets.sc.hager.com/uk/-/media/project/hagerdeep/united-kingdom/hager/b2b-uk/products/catalogues-and-brochures/pdf_brochures-and-docs/product-catalogues/2021/hager-residential-distribution-catalogue.pdf?la=en-gb Curve, sensitivity, type and breaking capacity are the section heading. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Hager"
+order_number = "ADA310G"
+type_number = "RCBO ADA310G B10/30"
+description = "RCBO single pole and solid neutral, B10, 30 mA type A, 6 kA"
+letter_codes = ["F", "Q"]
+keywords = ["rcbo", "rcd", "hager"]
+data = { rated_current_a = 10, poles = 2, curve = "B", residual_current_ma = 30, breaking_capacity_ka = 6, rated_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", curve = "maker_datasheet", residual_current_ma = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number and ratings read from the Hager residential distribution catalogue (UK, 2021), PDF page 35: https://assets.sc.hager.com/uk/-/media/project/hagerdeep/united-kingdom/hager/b2b-uk/products/catalogues-and-brochures/pdf_brochures-and-docs/product-catalogues/2021/hager-residential-distribution-catalogue.pdf?la=en-gb Curve, sensitivity, type and breaking capacity are the section heading. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Hager"
+order_number = "ADA316G"
+type_number = "RCBO ADA316G B16/30"
+description = "RCBO single pole and solid neutral, B16, 30 mA type A, 6 kA"
+letter_codes = ["F", "Q"]
+keywords = ["rcbo", "rcd", "hager"]
+data = { rated_current_a = 16, poles = 2, curve = "B", residual_current_ma = 30, breaking_capacity_ka = 6, rated_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", curve = "maker_datasheet", residual_current_ma = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number and ratings read from the Hager residential distribution catalogue (UK, 2021), PDF page 35: https://assets.sc.hager.com/uk/-/media/project/hagerdeep/united-kingdom/hager/b2b-uk/products/catalogues-and-brochures/pdf_brochures-and-docs/product-catalogues/2021/hager-residential-distribution-catalogue.pdf?la=en-gb Curve, sensitivity, type and breaking capacity are the section heading. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Hager"
+order_number = "ADA320G"
+type_number = "RCBO ADA320G B20/30"
+description = "RCBO single pole and solid neutral, B20, 30 mA type A, 6 kA"
+letter_codes = ["F", "Q"]
+keywords = ["rcbo", "rcd", "hager"]
+data = { rated_current_a = 20, poles = 2, curve = "B", residual_current_ma = 30, breaking_capacity_ka = 6, rated_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", curve = "maker_datasheet", residual_current_ma = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number and ratings read from the Hager residential distribution catalogue (UK, 2021), PDF page 35: https://assets.sc.hager.com/uk/-/media/project/hagerdeep/united-kingdom/hager/b2b-uk/products/catalogues-and-brochures/pdf_brochures-and-docs/product-catalogues/2021/hager-residential-distribution-catalogue.pdf?la=en-gb Curve, sensitivity, type and breaking capacity are the section heading. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Hager"
+order_number = "ADA325G"
+type_number = "RCBO ADA325G B25/30"
+description = "RCBO single pole and solid neutral, B25, 30 mA type A, 6 kA"
+letter_codes = ["F", "Q"]
+keywords = ["rcbo", "rcd", "hager"]
+data = { rated_current_a = 25, poles = 2, curve = "B", residual_current_ma = 30, breaking_capacity_ka = 6, rated_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", curve = "maker_datasheet", residual_current_ma = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number and ratings read from the Hager residential distribution catalogue (UK, 2021), PDF page 35: https://assets.sc.hager.com/uk/-/media/project/hagerdeep/united-kingdom/hager/b2b-uk/products/catalogues-and-brochures/pdf_brochures-and-docs/product-catalogues/2021/hager-residential-distribution-catalogue.pdf?la=en-gb Curve, sensitivity, type and breaking capacity are the section heading. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Hager"
+order_number = "ADA332G"
+type_number = "RCBO ADA332G B32/30"
+description = "RCBO single pole and solid neutral, B32, 30 mA type A, 6 kA"
+letter_codes = ["F", "Q"]
+keywords = ["rcbo", "rcd", "hager"]
+data = { rated_current_a = 32, poles = 2, curve = "B", residual_current_ma = 30, breaking_capacity_ka = 6, rated_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", curve = "maker_datasheet", residual_current_ma = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number and ratings read from the Hager residential distribution catalogue (UK, 2021), PDF page 35: https://assets.sc.hager.com/uk/-/media/project/hagerdeep/united-kingdom/hager/b2b-uk/products/catalogues-and-brochures/pdf_brochures-and-docs/product-catalogues/2021/hager-residential-distribution-catalogue.pdf?la=en-gb Curve, sensitivity, type and breaking capacity are the section heading. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Hager"
+order_number = "ADA140G"
+type_number = "RCBO ADA140G B40/30"
+description = "RCBO single pole and solid neutral, B40, 30 mA type A, 6 kA"
+letter_codes = ["F", "Q"]
+keywords = ["rcbo", "rcd", "hager"]
+data = { rated_current_a = 40, poles = 2, curve = "B", residual_current_ma = 30, breaking_capacity_ka = 6, rated_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", curve = "maker_datasheet", residual_current_ma = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number and ratings read from the Hager residential distribution catalogue (UK, 2021), PDF page 35: https://assets.sc.hager.com/uk/-/media/project/hagerdeep/united-kingdom/hager/b2b-uk/products/catalogues-and-brochures/pdf_brochures-and-docs/product-catalogues/2021/hager-residential-distribution-catalogue.pdf?la=en-gb Curve, sensitivity, type and breaking capacity are the section heading. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Hager"
+order_number = "ADA145G"
+type_number = "RCBO ADA145G B45/30"
+description = "RCBO single pole and solid neutral, B45, 30 mA type A, 6 kA"
+letter_codes = ["F", "Q"]
+keywords = ["rcbo", "rcd", "hager"]
+data = { rated_current_a = 45, poles = 2, curve = "B", residual_current_ma = 30, breaking_capacity_ka = 6, rated_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", curve = "maker_datasheet", residual_current_ma = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number and ratings read from the Hager residential distribution catalogue (UK, 2021), PDF page 35: https://assets.sc.hager.com/uk/-/media/project/hagerdeep/united-kingdom/hager/b2b-uk/products/catalogues-and-brochures/pdf_brochures-and-docs/product-catalogues/2021/hager-residential-distribution-catalogue.pdf?la=en-gb Curve, sensitivity, type and breaking capacity are the section heading. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Hager"
+order_number = "ADA906U"
+type_number = "RCBO ADA906U B6/30"
+description = "RCBO 1P+N, B6, 30 mA type A, 6 kA"
+letter_codes = ["F", "Q"]
+keywords = ["rcbo", "rcd", "hager"]
+data = { rated_current_a = 6, poles = 2, curve = "B", residual_current_ma = 30, breaking_capacity_ka = 6, rated_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", curve = "maker_datasheet", residual_current_ma = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number and ratings read from the Hager residential distribution catalogue (UK, 2021), PDF page 35: https://assets.sc.hager.com/uk/-/media/project/hagerdeep/united-kingdom/hager/b2b-uk/products/catalogues-and-brochures/pdf_brochures-and-docs/product-catalogues/2021/hager-residential-distribution-catalogue.pdf?la=en-gb No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Hager"
+order_number = "ADA956U"
+type_number = "RCBO ADA956U C6/30"
+description = "RCBO 1P+N, C6, 30 mA type A, 6 kA"
+letter_codes = ["F", "Q"]
+keywords = ["rcbo", "rcd", "hager"]
+data = { rated_current_a = 6, poles = 2, curve = "C", residual_current_ma = 30, breaking_capacity_ka = 6, rated_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", curve = "maker_datasheet", residual_current_ma = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number and ratings read from the Hager residential distribution catalogue (UK, 2021), PDF page 35: https://assets.sc.hager.com/uk/-/media/project/hagerdeep/united-kingdom/hager/b2b-uk/products/catalogues-and-brochures/pdf_brochures-and-docs/product-catalogues/2021/hager-residential-distribution-catalogue.pdf?la=en-gb No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Hager"
+order_number = "ADA910U"
+type_number = "RCBO ADA910U B10/30"
+description = "RCBO 1P+N, B10, 30 mA type A, 6 kA"
+letter_codes = ["F", "Q"]
+keywords = ["rcbo", "rcd", "hager"]
+data = { rated_current_a = 10, poles = 2, curve = "B", residual_current_ma = 30, breaking_capacity_ka = 6, rated_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", curve = "maker_datasheet", residual_current_ma = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number and ratings read from the Hager residential distribution catalogue (UK, 2021), PDF page 35: https://assets.sc.hager.com/uk/-/media/project/hagerdeep/united-kingdom/hager/b2b-uk/products/catalogues-and-brochures/pdf_brochures-and-docs/product-catalogues/2021/hager-residential-distribution-catalogue.pdf?la=en-gb No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Hager"
+order_number = "ADA960U"
+type_number = "RCBO ADA960U C10/30"
+description = "RCBO 1P+N, C10, 30 mA type A, 6 kA"
+letter_codes = ["F", "Q"]
+keywords = ["rcbo", "rcd", "hager"]
+data = { rated_current_a = 10, poles = 2, curve = "C", residual_current_ma = 30, breaking_capacity_ka = 6, rated_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", curve = "maker_datasheet", residual_current_ma = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number and ratings read from the Hager residential distribution catalogue (UK, 2021), PDF page 35: https://assets.sc.hager.com/uk/-/media/project/hagerdeep/united-kingdom/hager/b2b-uk/products/catalogues-and-brochures/pdf_brochures-and-docs/product-catalogues/2021/hager-residential-distribution-catalogue.pdf?la=en-gb No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Hager"
+order_number = "ADA916U"
+type_number = "RCBO ADA916U B16/30"
+description = "RCBO 1P+N, B16, 30 mA type A, 6 kA"
+letter_codes = ["F", "Q"]
+keywords = ["rcbo", "rcd", "hager"]
+data = { rated_current_a = 16, poles = 2, curve = "B", residual_current_ma = 30, breaking_capacity_ka = 6, rated_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", curve = "maker_datasheet", residual_current_ma = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number and ratings read from the Hager residential distribution catalogue (UK, 2021), PDF page 35: https://assets.sc.hager.com/uk/-/media/project/hagerdeep/united-kingdom/hager/b2b-uk/products/catalogues-and-brochures/pdf_brochures-and-docs/product-catalogues/2021/hager-residential-distribution-catalogue.pdf?la=en-gb No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Hager"
+order_number = "ADA966U"
+type_number = "RCBO ADA966U C16/30"
+description = "RCBO 1P+N, C16, 30 mA type A, 6 kA"
+letter_codes = ["F", "Q"]
+keywords = ["rcbo", "rcd", "hager"]
+data = { rated_current_a = 16, poles = 2, curve = "C", residual_current_ma = 30, breaking_capacity_ka = 6, rated_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", curve = "maker_datasheet", residual_current_ma = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number and ratings read from the Hager residential distribution catalogue (UK, 2021), PDF page 35: https://assets.sc.hager.com/uk/-/media/project/hagerdeep/united-kingdom/hager/b2b-uk/products/catalogues-and-brochures/pdf_brochures-and-docs/product-catalogues/2021/hager-residential-distribution-catalogue.pdf?la=en-gb No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Hager"
+order_number = "ADA920U"
+type_number = "RCBO ADA920U B20/30"
+description = "RCBO 1P+N, B20, 30 mA type A, 6 kA"
+letter_codes = ["F", "Q"]
+keywords = ["rcbo", "rcd", "hager"]
+data = { rated_current_a = 20, poles = 2, curve = "B", residual_current_ma = 30, breaking_capacity_ka = 6, rated_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", curve = "maker_datasheet", residual_current_ma = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number and ratings read from the Hager residential distribution catalogue (UK, 2021), PDF page 35: https://assets.sc.hager.com/uk/-/media/project/hagerdeep/united-kingdom/hager/b2b-uk/products/catalogues-and-brochures/pdf_brochures-and-docs/product-catalogues/2021/hager-residential-distribution-catalogue.pdf?la=en-gb No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Hager"
+order_number = "ADA970U"
+type_number = "RCBO ADA970U C20/30"
+description = "RCBO 1P+N, C20, 30 mA type A, 6 kA"
+letter_codes = ["F", "Q"]
+keywords = ["rcbo", "rcd", "hager"]
+data = { rated_current_a = 20, poles = 2, curve = "C", residual_current_ma = 30, breaking_capacity_ka = 6, rated_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", curve = "maker_datasheet", residual_current_ma = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number and ratings read from the Hager residential distribution catalogue (UK, 2021), PDF page 35: https://assets.sc.hager.com/uk/-/media/project/hagerdeep/united-kingdom/hager/b2b-uk/products/catalogues-and-brochures/pdf_brochures-and-docs/product-catalogues/2021/hager-residential-distribution-catalogue.pdf?la=en-gb No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Hager"
+order_number = "ADA925U"
+type_number = "RCBO ADA925U B25/30"
+description = "RCBO 1P+N, B25, 30 mA type A, 6 kA"
+letter_codes = ["F", "Q"]
+keywords = ["rcbo", "rcd", "hager"]
+data = { rated_current_a = 25, poles = 2, curve = "B", residual_current_ma = 30, breaking_capacity_ka = 6, rated_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", curve = "maker_datasheet", residual_current_ma = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number and ratings read from the Hager residential distribution catalogue (UK, 2021), PDF page 35: https://assets.sc.hager.com/uk/-/media/project/hagerdeep/united-kingdom/hager/b2b-uk/products/catalogues-and-brochures/pdf_brochures-and-docs/product-catalogues/2021/hager-residential-distribution-catalogue.pdf?la=en-gb No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Hager"
+order_number = "ADA975U"
+type_number = "RCBO ADA975U C25/30"
+description = "RCBO 1P+N, C25, 30 mA type A, 6 kA"
+letter_codes = ["F", "Q"]
+keywords = ["rcbo", "rcd", "hager"]
+data = { rated_current_a = 25, poles = 2, curve = "C", residual_current_ma = 30, breaking_capacity_ka = 6, rated_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", curve = "maker_datasheet", residual_current_ma = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number and ratings read from the Hager residential distribution catalogue (UK, 2021), PDF page 35: https://assets.sc.hager.com/uk/-/media/project/hagerdeep/united-kingdom/hager/b2b-uk/products/catalogues-and-brochures/pdf_brochures-and-docs/product-catalogues/2021/hager-residential-distribution-catalogue.pdf?la=en-gb No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Hager"
+order_number = "ADA932U"
+type_number = "RCBO ADA932U B32/30"
+description = "RCBO 1P+N, B32, 30 mA type A, 6 kA"
+letter_codes = ["F", "Q"]
+keywords = ["rcbo", "rcd", "hager"]
+data = { rated_current_a = 32, poles = 2, curve = "B", residual_current_ma = 30, breaking_capacity_ka = 6, rated_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", curve = "maker_datasheet", residual_current_ma = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number and ratings read from the Hager residential distribution catalogue (UK, 2021), PDF page 35: https://assets.sc.hager.com/uk/-/media/project/hagerdeep/united-kingdom/hager/b2b-uk/products/catalogues-and-brochures/pdf_brochures-and-docs/product-catalogues/2021/hager-residential-distribution-catalogue.pdf?la=en-gb No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Hager"
+order_number = "ADA982U"
+type_number = "RCBO ADA982U C32/30"
+description = "RCBO 1P+N, C32, 30 mA type A, 6 kA"
+letter_codes = ["F", "Q"]
+keywords = ["rcbo", "rcd", "hager"]
+data = { rated_current_a = 32, poles = 2, curve = "C", residual_current_ma = 30, breaking_capacity_ka = 6, rated_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", curve = "maker_datasheet", residual_current_ma = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number and ratings read from the Hager residential distribution catalogue (UK, 2021), PDF page 35: https://assets.sc.hager.com/uk/-/media/project/hagerdeep/united-kingdom/hager/b2b-uk/products/catalogues-and-brochures/pdf_brochures-and-docs/product-catalogues/2021/hager-residential-distribution-catalogue.pdf?la=en-gb No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Hager"
+order_number = "ADA940U"
+type_number = "RCBO ADA940U B40/30"
+description = "RCBO 1P+N, B40, 30 mA type A, 6 kA"
+letter_codes = ["F", "Q"]
+keywords = ["rcbo", "rcd", "hager"]
+data = { rated_current_a = 40, poles = 2, curve = "B", residual_current_ma = 30, breaking_capacity_ka = 6, rated_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", curve = "maker_datasheet", residual_current_ma = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number and ratings read from the Hager residential distribution catalogue (UK, 2021), PDF page 35: https://assets.sc.hager.com/uk/-/media/project/hagerdeep/united-kingdom/hager/b2b-uk/products/catalogues-and-brochures/pdf_brochures-and-docs/product-catalogues/2021/hager-residential-distribution-catalogue.pdf?la=en-gb No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Hager"
+order_number = "ADA990U"
+type_number = "RCBO ADA990U C40/30"
+description = "RCBO 1P+N, C40, 30 mA type A, 6 kA"
+letter_codes = ["F", "Q"]
+keywords = ["rcbo", "rcd", "hager"]
+data = { rated_current_a = 40, poles = 2, curve = "C", residual_current_ma = 30, breaking_capacity_ka = 6, rated_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", curve = "maker_datasheet", residual_current_ma = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order number and ratings read from the Hager residential distribution catalogue (UK, 2021), PDF page 35: https://assets.sc.hager.com/uk/-/media/project/hagerdeep/united-kingdom/hager/b2b-uk/products/catalogues-and-brochures/pdf_brochures-and-docs/product-catalogues/2021/hager-residential-distribution-catalogue.pdf?la=en-gb No second reader has checked these values: not confirmed." }
