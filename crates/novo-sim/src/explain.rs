@@ -842,5 +842,18 @@ pub fn story_hiding(
     if lit > 0 {
         parts.push(format!("{lit} lamp{} lit", if lit == 1 { "" } else { "s" }));
     }
+    if states.waiting.len() > STORY_NAMES {
+        parts.push(format!(
+            "{} motors stand, brakes shut",
+            states.waiting.len()
+        ));
+    } else {
+        parts.extend(
+            states
+                .waiting
+                .iter()
+                .map(|&m| format!("{} stands, its brake is shut", name(m))),
+        );
+    }
     (!parts.is_empty()).then(|| parts.join(" · "))
 }

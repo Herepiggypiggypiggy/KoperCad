@@ -1835,13 +1835,21 @@ impl NovoApp {
             .potentials()
             .map(|p| (p.id, (p.name.clone(), potential_color(p))))
             .collect();
-        let states = novo_sim::device_states(project, &solved.netlist, &solved.settled);
+        let mut states = novo_sim::device_states(project, &solved.netlist, &solved.settled);
+        // The story keeps the circuit's own account, so it gains no line while a button is held;
+        // it only drops "brake is shut" for a motor the drive run turns.
+        let mut told = states.clone();
+        self.wb
+            .sim_windows
+            .drive_run
+            .turn_motors(project, &mut states);
+        told.waiting.retain(|m| states.waiting.contains(m));
         let poles = solved.settled.poles.clone();
         // A lesson that keeps a fault hidden also keeps its cause out of this line (R-04).
         let story = novo_sim::explain::story_hiding(
             project,
             &solved.settled,
-            &states,
+            &told,
             // Named as the drawing in view prints it (SO-31).
             &|s| name_on_page(project, page, s),
             live.defects.any_masked(),

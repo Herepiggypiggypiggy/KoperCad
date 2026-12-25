@@ -220,6 +220,8 @@ struct Gate {
     inputs: Vec<usize>,
     /// The nets of its output pins, to which a drawing may give a supply's name.
     outputs: Vec<usize>,
+    /// A frequency drive (see [`motors_waiting`]).
+    drive: bool,
 }
 
 /// The converters and transformers with a wired input. A device whose input pins are not wired
@@ -267,6 +269,7 @@ fn converter_gates(project: &Project, netlist: &Netlist) -> Vec<Gate> {
             .collect();
         if !inputs.is_empty() {
             out.push(Gate {
+                drive: def.function.as_str() == "converter.vfd",
                 symbol: symbol.id,
                 inputs,
                 outputs,
@@ -274,6 +277,73 @@ fn converter_gates(project: &Project, netlist: &Netlist) -> Vec<Gate> {
         }
     }
     out
+}
+
+/// The motors on a powered frequency drive whose holding brake is shut: a braked drive releases
+/// its brake when it has its enable and run command, so until then the motor stands. A brake
+/// belongs to the motors drawn on its page. A drive without a brake runs on its supply, which
+/// the pump and fan drawings switch with a contactor as the run command.
+pub(crate) fn motors_waiting(
+    project: &Project,
+    netlist: &Netlist,
+    settled: &Settled,
+) -> std::collections::BTreeSet<novo_core::SymbolId> {
+    let mut reached: std::collections::BTreeSet<usize> = converter_gates(project, netlist)
+        .into_iter()
+        .filter(|g| {
+            g.drive
+                && g.inputs
+                    .iter()
+                    .all(|&n| !matches!(settled.solution.nets[n], Live::Dead))
+        })
+        .flat_map(|g| g.outputs)
+        .collect();
+    if reached.is_empty() {
+        return Default::default();
+    }
+    // Through terminals, contactors and isolators to the motor.
+    let net = |symbol, pin| {
+        netlist
+            .net_of(Endpoint::pin(symbol, pin))
+            .map(|n| n.0 as usize)
+    };
+    loop {
+        let before = reached.len();
+        for symbol in project.symbols() {
+            for (g, group) in symbol.pass_through.iter().enumerate() {
+                let nets: Vec<usize> = group.iter().filter_map(|&p| net(symbol.id, p)).collect();
+                if settled.poles.is_closed(symbol.id, g) && nets.iter().any(|n| reached.contains(n))
+                {
+                    reached.extend(nets);
+                }
+            }
+        }
+        if reached.len() == before {
+            break;
+        }
+    }
+    let shut: std::collections::BTreeSet<novo_core::PageId> = project
+        .symbols()
+        .filter(|s| {
+            novo_symbols::Pack::path_of(&s.symbol.0) == "coils/brake"
+                && !settled.energized.contains(&s.id)
+        })
+        .map(|s| s.page)
+        .collect();
+    project
+        .symbols()
+        .filter(|s| is_motor(s) && shut.contains(&s.page))
+        .filter(|s| {
+            s.pins.iter().enumerate().any(|(i, p)| {
+                !p.name.to_ascii_uppercase().starts_with("PE")
+                    && u16::try_from(i)
+                        .ok()
+                        .and_then(|i| net(s.id, i))
+                        .is_some_and(|n| reached.contains(&n))
+            })
+        })
+        .map(|s| s.id)
+        .collect()
 }
 
 #[allow(clippy::too_many_arguments)]
