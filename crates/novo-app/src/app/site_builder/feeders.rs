@@ -4,7 +4,9 @@
 
 use novo_core::Document;
 use novo_examples::lineup::sizing::STANDARD_KW;
-use novo_examples::lineup::{FeederRow, SupplyInput, lineup_from_rows};
+use novo_examples::lineup::{
+    FeederRow, SafetyArea, SectionContent, SectionDef, SupplyInput, lineup_from_rows,
+};
 use novo_site::model::{Instance, Site};
 use novo_site::report::Ratings;
 
@@ -24,6 +26,9 @@ const MOTOR_VOLTS: f64 = 100.0;
 #[derive(Debug, Clone, Default, PartialEq)]
 pub(super) struct Feeders {
     pub rows: Vec<FeederRow>,
+    /// The site has an emergency stop: the switchboard gets a safety relay section whose
+    /// contactors drop the control supply of the feeders.
+    pub safety: bool,
     pub notes: Vec<String>,
 }
 
@@ -78,9 +83,18 @@ fn run_length(from: Option<&Instance>, to: &Instance) -> f64 {
     ((dx + dy) / 1000.0 + RUN_ALLOWANCE_M).ceil()
 }
 
+/// Feeders in one enclosure of a switchboard that has sections.
+const PER_SECTION: usize = 8;
+
 /// One row per machine that needs a motor feeder and is not drawn by its own generator.
 pub(super) fn plan(site: &Site, ratings: &Ratings) -> Feeders {
-    let mut out = Feeders::default();
+    let mut out = Feeders {
+        safety: site
+            .instances
+            .values()
+            .any(|i| i.snapshot.module_id == "core.e-stop"),
+        ..Feeders::default()
+    };
     for inst in site.instances.values() {
         if inst
             .wizard
@@ -119,11 +133,13 @@ pub(super) fn plan(site: &Site, ratings: &Ratings) -> Feeders {
 
 /// What makes the drawings different, for the ownership mark.
 pub(super) fn hash_text(f: &Feeders) -> String {
-    f.rows
+    let rows = f
+        .rows
         .iter()
         .map(|r| format!("{};{};{};{}", r.name, r.power_kw, r.starter, r.length_m))
         .collect::<Vec<_>>()
-        .join("\n")
+        .join("\n");
+    format!("{rows}\nsafety={}", f.safety)
 }
 
 /// The switchboard project.
@@ -135,8 +151,30 @@ pub(super) fn build(site: &Site, f: &Feeders) -> Result<Document, String> {
         short_circuit_ka: site.supply.short_circuit_ka.value,
         diversity: 0.8,
     };
-    let got = lineup_from_rows(&f.rows, &supply).map_err(|e| e.to_string())?;
-    let spec = got.lineup.build_spec().map_err(|e| e.to_string())?;
+    let mut rows = f.rows.clone();
+    if f.safety {
+        for (i, r) in rows.iter_mut().enumerate() {
+            r.section = format!("Motor feeders {}", i / PER_SECTION + 1);
+        }
+    }
+    let mut lineup = lineup_from_rows(&rows, &supply)
+        .map_err(|e| e.to_string())?
+        .lineup;
+    if f.safety {
+        for section in &mut lineup.sections {
+            section.area = Some(1);
+        }
+        lineup.sections.push(SectionDef {
+            location: format!("+CAB{}", lineup.sections.len() + 2),
+            title: "Safety relays".to_owned(),
+            content: SectionContent::Safety(vec![SafetyArea {
+                area: 1,
+                title: "site emergency stop".to_owned(),
+            }]),
+            area: None,
+        });
+    }
+    let spec = lineup.build_spec().map_err(|e| e.to_string())?;
     let mut doc = Document::default();
     novo_examples::build::build_spec(&mut doc, &spec).map_err(|e| e.to_string())?;
     Ok(doc)

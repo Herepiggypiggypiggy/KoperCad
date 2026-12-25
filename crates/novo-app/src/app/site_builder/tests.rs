@@ -924,3 +924,35 @@ fn untouched_drawings_are_replaced_and_worked_on_ones_are_kept() {
     assert!(super::replace::untouched(doc.project(), Owner::Site, "k").is_none());
     assert!(super::replace::untouched(doc.project(), Owner::Site, "other").is_none());
 }
+
+#[test]
+fn an_emergency_stop_on_the_site_gives_the_switchboard_a_safety_section() {
+    let mut site = Site::new("Test");
+    let (palette, _) = palette(None);
+    let pick = |id: &str| palette.iter().find(|e| e.snapshot.module_id == id).unwrap();
+    place(&mut site, pick("core.board"), 0.0, 0.0, 100.0).unwrap();
+    for i in 0..3 {
+        place(
+            &mut site,
+            pick("core.pump"),
+            5000.0,
+            f64::from(i) * 3000.0,
+            100.0,
+        )
+        .unwrap();
+    }
+    let ratings = ratings(None);
+    let plain = super::feeders::plan(&site, &ratings);
+    place(&mut site, pick("core.e-stop"), 0.0, 6000.0, 100.0).unwrap();
+    let safe = super::feeders::plan(&site, &ratings);
+    assert!(!plain.safety && safe.safety);
+    assert_ne!(
+        super::feeders::hash_text(&plain),
+        super::feeders::hash_text(&safe)
+    );
+    let count = |f: &super::feeders::Feeders| {
+        let doc = super::feeders::build(&site, f).unwrap();
+        doc.project().devices().count()
+    };
+    assert!(count(&safe) > count(&plain));
+}

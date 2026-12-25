@@ -200,6 +200,9 @@ pub(super) fn body(ui: &mut egui::Ui, win: &mut SiteBuilder, acts: &mut Acts) {
                         "Including a switchboard with {} drawn: main and control circuits, cables and cabinet.",
                         count(pre.board_feeders, "motor feeder")
                     ));
+                    if pre.board_safety {
+                        ui.label("With a safety relay section for the emergency stop (the risk assessment decides the level).");
+                    }
                 }
                 if pre.plc_signals > 0 {
                     ui.label(format!(

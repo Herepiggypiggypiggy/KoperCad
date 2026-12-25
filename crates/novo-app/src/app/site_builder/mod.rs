@@ -60,6 +60,8 @@ pub(in crate::app) struct Preview {
     pub conflicts: Vec<String>,
     /// Motor feeders the switchboard drawings will have (0 when none are made).
     pub board_feeders: usize,
+    /// The switchboard has a safety relay section.
+    pub board_safety: bool,
     /// Signals the PLC cabinet drawings will have (0 when none are made).
     pub plc_signals: usize,
     /// Drawings Generate will draw again because their answers changed.
@@ -404,6 +406,7 @@ impl NovoApp {
         if !apply {
             win.preview = Some(Preview {
                 board_feeders: if making_board { feeders.rows.len() } else { 0 },
+                board_safety: feeders.safety,
                 plc_signals: if making_plc { signals.groups.len() } else { 0 },
                 notes: [feeders.notes.clone(), signals.notes.clone(), kept].concat(),
                 redrawn: redrawn.into_iter().map(|(what, _)| what).collect(),
