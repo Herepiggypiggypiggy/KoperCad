@@ -15,6 +15,7 @@ level = "advanced"
 minutes = 12
 topics = ["plc", "analog", "instrumentation", "alu-305"]
 needs = ["instr-calibration"]
+next = ["instr-setpoints"]
 project = "@example:plc-cabinet"
 page = "Analog inputs"
 drawing = false
