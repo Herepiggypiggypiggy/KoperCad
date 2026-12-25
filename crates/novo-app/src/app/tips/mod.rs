@@ -121,6 +121,9 @@ pub(super) fn hint_due(settings: &Settings, id: &str) -> bool {
     settings.hints_seen.get(id).copied().unwrap_or(0) < HINT_LIMIT
 }
 
+/// From this many texts a page without symbols counts as written, not empty.
+const TEXT_PAGE: usize = 5;
+
 /// What a page still needs said (see [`NovoApp::empty_page_hint`]).
 pub(super) fn page_hint(
     settings: &Settings,
@@ -143,6 +146,10 @@ pub(super) fn page_hint(
         return None;
     }
     let symbols = project.symbols().filter(|s| s.page == page).count();
+    // A page of text (a list, a data sheet) is not waiting for its first symbol.
+    if symbols == 0 && project.texts().filter(|t| t.page == page).count() >= TEXT_PAGE {
+        return None;
+    }
     // Nothing on a floor plan is wired pin to pin, and its first move is
     // not the general one.
     if project
