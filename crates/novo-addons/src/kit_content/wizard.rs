@@ -1190,6 +1190,24 @@ pub fn new_row(columns: &[ColumnDecl]) -> Value {
     Value::Object(row)
 }
 
+/// Moves row `from` to the place of row `to` (drag and drop in a table). When the table has a
+/// text column `section`, the moved row takes over the section of the row it is dropped on, so a
+/// unit dragged into another section belongs to it. Returns whether anything changed.
+pub fn move_row(rows: &mut Vec<Value>, from: usize, to: usize) -> bool {
+    if from >= rows.len() || to >= rows.len() || from == to {
+        return false;
+    }
+    let section = rows[to].get("section").cloned();
+    let mut row = rows.remove(from);
+    if let (Some(s), Some(obj)) = (section, row.as_object_mut())
+        && obj.contains_key("section")
+    {
+        obj.insert("section".into(), s);
+    }
+    rows.insert(to, row);
+    true
+}
+
 /// Rows from pasted text: one row per line, cells separated by tabs (a spreadsheet copy), or by
 /// semicolons or commas when the line has no tab. A first line that spells the column labels is
 /// skipped. A choice cell is matched by option value or label (case does not matter); a toggle
@@ -1286,6 +1304,27 @@ fn unit_after(unit: &str) -> String {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_dragged_row_takes_the_place_and_the_section_of_its_target() {
+        let mut rows = vec![
+            json!({"name": "A", "section": "S1"}),
+            json!({"name": "B", "section": "S1"}),
+            json!({"name": "C", "section": "S2"}),
+        ];
+        assert!(move_row(&mut rows, 0, 2));
+        let names: Vec<&str> = rows.iter().map(|r| r["name"].as_str().unwrap()).collect();
+        assert_eq!(names, ["B", "C", "A"]);
+        assert_eq!(rows[2]["section"], "S2");
+        // Dropping on itself or out of range changes nothing.
+        assert!(!move_row(&mut rows, 1, 1));
+        assert!(!move_row(&mut rows, 1, 9));
+        // A table without a section column only reorders.
+        let mut plain = vec![json!({"n": 1}), json!({"n": 2})];
+        assert!(move_row(&mut plain, 1, 0));
+        assert_eq!(plain[0]["n"], 2);
+        assert!(plain[0].get("section").is_none());
+    }
+
     use super::super::generators::{GENERATORS, GeneratorSpec, ParamKind, ParamSpec};
     use super::*;
     use serde_json::json;

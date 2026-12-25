@@ -1166,10 +1166,32 @@ fn table_cell(
     }
 }
 
+/// The handle of a table row: drag it onto another row to move the row there (and into that
+/// row's section). Records the move in `dropped`.
+fn row_handle(
+    ui: &mut egui::Ui,
+    field: &str,
+    n: usize,
+    label: &str,
+    dropped: &mut Option<(usize, usize)>,
+) {
+    let out = ui.dnd_drag_source(egui::Id::new(("wizard_row", field, n)), n, |ui| {
+        ui.label(egui::RichText::new(label).strong());
+    });
+    let response = out.response.on_hover_text(
+        "Drag onto another row to move this row there; the row joins that row's section",
+    );
+    if let Some(from) = response.dnd_release_payload::<usize>() {
+        *dropped = Some((*from, n));
+    }
+}
+
 fn table_field(ui: &mut egui::Ui, f: &FieldDecl, value: &mut Value) {
     let mut rows = value.as_array().cloned().unwrap_or_default();
     let max = f.max_rows.unwrap_or(32);
     let mut remove = None;
+    // A row dragged onto another one: (from, to).
+    let mut dropped: Option<(usize, usize)> = None;
     // A table that is wider than the panel stacks each row as a small card instead of scrolling sideways.
     ui.set_min_width(440.0);
     let stacked = ui.available_width() < f.columns.len() as f32 * 105.0 + 90.0;
@@ -1177,7 +1199,7 @@ fn table_field(ui: &mut egui::Ui, f: &FieldDecl, value: &mut Value) {
         for (n, row) in rows.iter_mut().enumerate() {
             egui::Frame::group(ui.style()).show(ui, |ui| {
                 ui.horizontal(|ui| {
-                    ui.label(egui::RichText::new(format!("Row {}", n + 1)).strong());
+                    row_handle(ui, &f.id, n, &format!("Row {}", n + 1), &mut dropped);
                     if widgets::ghost_button(ui, "Remove").clicked() {
                         remove = Some(n);
                     }
@@ -1217,11 +1239,13 @@ fn table_field(ui: &mut egui::Ui, f: &FieldDecl, value: &mut Value) {
         }
     } else {
         egui::Grid::new(("wizard_table", &f.id)).show(ui, |ui| {
+            ui.label("");
             for c in &f.columns {
                 ui.label(egui::RichText::new(column_label(c)).small());
             }
             ui.end_row();
             for (n, row) in rows.iter_mut().enumerate() {
+                row_handle(ui, &f.id, n, &format!("{}", n + 1), &mut dropped);
                 for c in &f.columns {
                     table_cell(ui, f, c, n, row, 120.0);
                 }
@@ -1234,6 +1258,8 @@ fn table_field(ui: &mut egui::Ui, f: &FieldDecl, value: &mut Value) {
     }
     if let Some(n) = remove {
         rows.remove(n);
+    } else if let Some((from, to)) = dropped {
+        novo_addons::kit_content::wizard::move_row(&mut rows, from, to);
     }
     ui.horizontal(|ui| {
         if rows.len() < max && widgets::ghost_button(ui, "Add row").clicked() {
