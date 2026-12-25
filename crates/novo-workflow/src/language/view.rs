@@ -156,6 +156,7 @@ pub(super) const ENTRIES: &[Aliases] = &[
         &["overzicht vastzetten", "paginaoverzicht"],
     ),
     nl("view.full_screen", &[], &["volledig scherm"]),
+    nl("view.touch_layout", &[], &["aanraakscherm", "tablet"]),
     nl("view.cabinet_table", &[], &["kast als tabel", "tabel"]),
     nl(
         "heat.toggle",
