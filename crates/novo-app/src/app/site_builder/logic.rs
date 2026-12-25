@@ -340,6 +340,26 @@ fn machine_name(site: &Site, id: InstanceId) -> String {
         .map_or("?".into(), |i| format!("{} {}", i.tag_prefix, i.name))
 }
 
+/// The name a person reads for a port of a machine on the site.
+fn port_name<'a>(site: &'a Site, id: InstanceId, port: &'a str) -> &'a str {
+    site.instances
+        .get(&id)
+        .and_then(|i| i.snapshot.port(port))
+        .map_or(port, |p| p.shown())
+}
+
+/// Where a machine comes from, in words.
+pub(in crate::app) fn source_of(inst: &Instance) -> String {
+    if inst.snapshot.stub {
+        "Simple stand-in machine".to_string()
+    } else {
+        format!(
+            "From the {} add-on, version {}",
+            inst.snapshot.kit_id, inst.snapshot.kit_version
+        )
+    }
+}
+
 fn overview_page(site: &Site) -> PageText {
     let mut lines = vec![
         format!(
@@ -353,10 +373,9 @@ fn overview_page(site: &Site) -> PageText {
     ];
     for i in site.instances.values() {
         lines.push(format!(
-            "{} {}: {}, {}",
+            "{} {}: {}",
             i.tag_prefix,
             i.name,
-            i.snapshot.module_id,
             area_name(site, i)
         ));
     }
@@ -365,11 +384,11 @@ fn overview_page(site: &Site) -> PageText {
         .values()
         .map(|l| {
             format!(
-                "{}.{} to {}.{} ({:?})",
+                "{}, {} to {}, {} ({:?})",
                 machine_name(site, l.from.instance),
-                l.from.port,
+                port_name(site, l.from.instance, &l.from.port),
                 machine_name(site, l.to.instance),
-                l.to.port,
+                port_name(site, l.to.instance, &l.to.port),
                 l.kind
             )
         })
@@ -388,14 +407,9 @@ fn overview_page(site: &Site) -> PageText {
 }
 
 fn machine_page(site: &Site, inst: &Instance) -> PageText {
-    let kit = if inst.snapshot.stub {
-        "core stand-in (placeholder)".to_string()
-    } else {
-        format!("{} {}", inst.snapshot.kit_id, inst.snapshot.kit_version)
-    };
     let mut lines = vec![
         format!("{} {}", inst.tag_prefix, inst.name),
-        format!("Module {} from {kit}", inst.snapshot.module_id),
+        source_of(inst),
         format!(
             "Footprint {} x {} mm, {}",
             inst.snapshot.width_mm,
@@ -414,10 +428,10 @@ fn machine_page(site: &Site, inst: &Instance) -> PageText {
                 (&l.to, &l.from)
             };
             format!(
-                "{} to {}.{} ({:?})",
-                own.port,
+                "{} to {}, {} ({:?})",
+                port_name(site, inst.id, &own.port),
                 machine_name(site, other.instance),
-                other.port,
+                port_name(site, other.instance, &other.port),
                 l.kind
             )
         })

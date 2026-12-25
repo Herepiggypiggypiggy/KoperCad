@@ -387,8 +387,16 @@ fn generate_draws_the_machines_and_links_on_the_pages() {
             .pages()
             .any(|p| p.title == "Machines and links of the site")
     );
-    assert!(first.iter().any(|t| t.contains("Infeed belt.discharge to")));
-    assert!(first.iter().any(|t| t.starts_with("run_cmd to ")));
+    assert!(
+        first
+            .iter()
+            .any(|t| t.contains("Infeed belt, Discharge to ")),
+        "{first:?}"
+    );
+    assert!(
+        first.iter().any(|t| t.starts_with("Run command to ")),
+        "{first:?}"
+    );
     // A renamed machine is rewritten, not doubled.
     let id = *site.instances.keys().next().unwrap();
     site.instance_mut(id).unwrap().name = "Renamed".into();
@@ -749,4 +757,13 @@ fn a_generator_appended_to_a_project_checks_as_it_does_on_its_own() {
         want.sort();
         assert_eq!(findings_of(doc.project()), want, "{id}");
     }
+}
+
+#[test]
+fn only_the_untouched_first_page_of_a_new_project_counts_as_blank() {
+    let mut doc = novo_core::Document::default();
+    let page = doc.transact("page", |tx| tx.add_page("1")).unwrap().0;
+    assert_eq!(super::lone_blank_page(doc.project()), Some(page));
+    doc.transact("page", |tx| tx.add_page("2")).unwrap();
+    assert_eq!(super::lone_blank_page(doc.project()), None);
 }
