@@ -14,9 +14,11 @@
 //! when it meets one.
 
 mod address;
+pub mod alarms;
 mod ast;
 mod bench;
 mod blocks;
+pub mod bus;
 mod controller;
 mod coverage;
 mod lexer;
