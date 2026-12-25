@@ -48,6 +48,7 @@ mod radio_machine_fixture;
 mod robustness;
 mod route_through_ducts;
 mod scale_budget;
+mod shipped_examples;
 mod short_checks;
 mod source_interlock;
 mod starter_macros_clean;
