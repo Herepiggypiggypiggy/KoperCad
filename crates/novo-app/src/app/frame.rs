@@ -258,7 +258,7 @@ impl NovoApp {
         // tests of single windows look at floating ones and leave this off).
         #[cfg(not(test))]
         panel_dock::set_dialogs_dock_by_default(ui.ctx(), true);
-        panel_dock::spacers(ui);
+        panel_dock::spacers_bottom(ui);
         if pages_docked && let Some(slot) = panel_dock::pages_docked(&ctx) {
             let shown = panel_dock::show_docked(
                 &ctx,
