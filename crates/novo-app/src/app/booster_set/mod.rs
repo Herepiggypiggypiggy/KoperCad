@@ -76,7 +76,7 @@ not a measurement.",
 Process and pumping kit: it brings its vessel and set points along.",
         what: "water",
         runs: "Water runs",
-        ten: None,
+        ten: Some("booster.time"),
         size: [440.0, 580.0],
     };
 
@@ -127,7 +127,7 @@ Process and pumping kit: it brings its vessel and set points along.",
         picture(ui, self);
     }
 
-    fn controls(&mut self, ui: &mut egui::Ui, _marks: &mut Marks) {
+    fn controls(&mut self, ui: &mut egui::Ui, marks: &mut Marks) {
         let most = most_demand(self);
         ui.horizontal_wrapped(|ui| {
             ui.label("Water used");
@@ -140,12 +140,14 @@ Process and pumping kit: it brings its vessel and set points along.",
             );
         });
         ui.horizontal_wrapped(|ui| {
-            ui.checkbox(&mut self.set.inlet_water, "Water at the inlet");
+            let inlet = ui.checkbox(&mut self.set.inlet_water, "Water at the inlet");
+            marks.push(("booster.inlet", inlet, "Water at the inlet"));
             let mut air = !self.set.air_lost;
-            ui.checkbox(&mut air, "Air in the vessel").on_hover_text(
+            let vessel = ui.checkbox(&mut air, "Air in the vessel").on_hover_text(
                 "Without its air the vessel gives no water: the pumps start and stop all the time",
             );
             self.set.air_lost = !air;
+            marks.push(("booster.air", vessel, "Air in the vessel"));
         });
     }
 

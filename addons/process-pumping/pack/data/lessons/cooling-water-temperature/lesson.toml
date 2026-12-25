@@ -1,0 +1,173 @@
+format = 1
+id = "cooling-water-temperature"
+version = 1
+status = "ready"
+title = "Pumps that follow the temperature"
+title_nl = "Pompen die de temperatuur volgen"
+summary = "Cool warm water over a tower, see temperature switches run the pumps and find out what happens without the fan."
+summary_nl = "Koel warm water over een koeltoren, zie temperatuurschakelaars de pompen bedienen en ontdek wat er zonder ventilator gebeurt."
+explain = "Machines warm the water in a basin. Pumps lift it over a tower, where a little of it evaporates and takes the heat along."
+explain_nl = "Machines warmen het water in een bassin op. Pompen voeren het over een toren, waar een klein deel verdampt en de warmte meeneemt."
+track = "process-pumping"
+order = 19
+next = ["air-handling-start-order"]
+level = "intermediate"
+minutes = 12
+topics = ["simulation", "live", "pumps"]
+project = "@example:cooling-water-tower"
+page = "Control: pumps 1 to 2"
+
+[[step]]
+id = "live-on"
+title = "Switch the live view on"
+title_nl = "Zet de live-weergave aan"
+text = """
+Welding machines and compressors give their heat to cooling water. This station gets rid of it. Start with the live view.
+"""
+text_nl = """
+Lasmachines en compressoren geven hun warmte af aan koelwater. Dit station raakt die warmte kwijt. Begin met de live-weergave.
+"""
+how = [
+  "Press {key:sim.live} if the live view is not on yet.",
+]
+how_nl = [
+  "Druk op {key:sim.live} als de live-weergave nog niet aan staat.",
+]
+expect = { live = true }
+solve = [ { command = "sim.live" } ]
+
+[[step]]
+id = "allow"
+title = "Let the controller run its program"
+title_nl = "Laat de regelaar zijn programma draaien"
+text = """
+The controller **-A1** has a small program that lets the pumps take turns. It came with this project, so KoperCAD asks before it runs. The **Cogs** window shows the question.
+"""
+text_nl = """
+De regelaar **-A1** heeft een klein programma dat de pompen om de beurt laat draaien. Het kwam met dit project mee, dus KoperCAD vraagt het eerst. Het venster **Cogs** toont de vraag.
+"""
+how = [
+  "Press {ui:cogs.allow} in the **Cogs** window. If you allowed it before, this step is done already.",
+]
+how_nl = [
+  "Druk op {ui:cogs.allow} in het venster **Cogs**. Heb je het al eerder toegestaan, dan is deze stap al klaar.",
+]
+point = { ui = "cogs.allow" }
+expect = { cog_runs = "-A1" }
+solve = [ { ui_click = "cogs.allow" } ]
+
+[[step]]
+id = "auto"
+title = "Both pumps on automatic"
+title_nl = "Beide pompen op automatisch"
+text = """
+One pump carries the heat of a normal day and the other is a spare. On automatic the controller gives each its turn.
+"""
+text_nl = """
+Eén pomp voert de warmte van een gewone dag af en de andere is reserve. Op automatisch geeft de regelaar elke pomp zijn beurt.
+"""
+how = [
+  "Press {key:view.fit} so the whole page is in view.",
+  "Click the round badge on the switch **-S112**. It stays closed; you do not have to hold it.",
+  "Click the round badge on **-S122** for the other pump.",
+]
+how_nl = [
+  "Druk op {key:view.fit} zodat de hele pagina in beeld is.",
+  "Klik op de ronde knop van de schakelaar **-S112**. Hij blijft gesloten; je hoeft hem niet vast te houden.",
+  "Klik op de ronde knop van **-S122** voor de andere pomp.",
+]
+point = { at = { device = "-S112" } }
+expect = { all = [ { pole_closed = "-S112:14" }, { pole_closed = "-S122:14" } ] }
+solve = [ { live_pole = { device = "-S112" } }, { live_pole = { device = "-S122" } } ]
+
+[[step]]
+id = "warm"
+title = "The water warms up"
+title_nl = "Het water warmt op"
+text = """
+The **Cooling water** window holds the basin and the tower of this drawing. The water is cool, so no pump runs yet. At the start temperature the switch **-B2** calls a pump.
+"""
+text_nl = """
+Het venster **Cooling water** bevat het bassin en de toren van deze tekening. Het water is koel, dus er draait nog geen pomp. Bij de starttemperatuur roept schakelaar **-B2** een pomp.
+"""
+how = [
+  "Open {ui:menu.Simulate}, **Site**, {ui:cmd.sim.cooling}. The window opens with the water running.",
+  "Press {ui:cooling.time} in the window, so time runs ten times faster. Wait until the contactor **-K11** pulls in.",
+]
+how_nl = [
+  "Open {ui:menu.Simulate}, **Site**, {ui:cmd.sim.cooling}. Het venster opent en het water loopt.",
+  "Druk op {ui:cooling.time} in het venster, dan loopt de tijd tien keer sneller. Wacht tot de contactor **-K11** aantrekt.",
+]
+expect = { coil_on = "-K11" }
+solve = [ { command = "sim.cooling" }, { live_process = 3600, until = "-K11" } ]
+
+[[step]]
+id = "cool"
+title = "The tower cools it down"
+title_nl = "De toren koelt het af"
+text = """
+The water rains through the tower and air blows against it. A little evaporates, and that takes most of the heat. The pump goes on until the stop temperature.
+"""
+text_nl = """
+Het water regent door de toren en er waait lucht tegenin. Een beetje verdampt, en dat neemt de meeste warmte mee. De pomp draait door tot de stoptemperatuur.
+"""
+how = [
+  "Watch the line fall until the switch **-B3** opens and **-K11** lets go.",
+]
+how_nl = [
+  "Zie de lijn dalen tot schakelaar **-B3** opent en **-K11** afvalt.",
+]
+expect = { not = { coil_on = "-K11" } }
+solve = [ { live_process = 3600, until = "-K11" } ]
+
+[[step]]
+id = "predict"
+title = "How cold can it get?"
+title_nl = "Hoe koud kan het worden?"
+text = """
+You want colder water and lower the stop temperature. What is the coldest a tower can reach, however big it is?
+"""
+text_nl = """
+Je wilt kouder water en verlaagt de stoptemperatuur. Wat is het koudste dat een toren kan halen, hoe groot hij ook is?
+"""
+expect = { predicted = true }
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["As cold as you like, with a bigger fan", "The wet bulb temperature of the air", "The freezing point of the water"]
+options_nl = ["Zo koud als je wilt, met een grotere ventilator", "De natteboltemperatuur van de lucht", "Het vriespunt van het water"]
+answer = 1
+why = "The wet bulb temperature is what a wet cloth around a thermometer shows in the wind. Water that evaporates cannot get colder than that. On a hot, damp day it is high, and then the tower helps least when you need it most."
+why_nl = "De natteboltemperatuur is wat een thermometer met een nat doekje eromheen aanwijst in de wind. Water dat verdampt kan niet kouder worden dan dat. Op een warme, vochtige dag is hij hoog, en dan helpt de toren het minst als je hem het meest nodig hebt."
+
+[[step]]
+id = "fan"
+title = "The fan stands still"
+title_nl = "De ventilator staat stil"
+text = """
+The belt of the tower fan breaks. The pumps still run, but there is hardly any air to take the heat along. The water gets warmer until the high temperature switch **-B4** reports it.
+"""
+text_nl = """
+De riem van de ventilator breekt. De pompen draaien nog, maar er is nauwelijks lucht die de warmte meeneemt. Het water wordt warmer tot de schakelaar voor hoge temperatuur **-B4** het meldt.
+"""
+how = [
+  "Clear the check mark at {ui:cooling.fan}.",
+  "Wait until the relay **-K92** pulls in. It lights the alarm lamp **-H90**.",
+]
+how_nl = [
+  "Haal het vinkje weg bij {ui:cooling.fan}.",
+  "Wacht tot het relais **-K92** aantrekt. Dat laat de alarmlamp **-H90** branden.",
+]
+point = { ui = "cooling.fan" }
+expect = { coil_on = "-K92" }
+solve = [ { ui_click = "cooling.fan" }, { live_process = 7200, until = "-K92" } ]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can follow cooling water from the machines to the tower and back, and you know why more pumps do not replace a broken fan. The pump station configurator of this kit draws the same station for your own heat and temperatures.
+"""
+text_nl = """
+Je kunt koelwater volgen van de machines naar de toren en terug, en je weet waarom meer pompen een kapotte ventilator niet vervangen. De configurator voor pompstations uit deze kit tekent hetzelfde station voor je eigen warmte en temperaturen.
+"""
