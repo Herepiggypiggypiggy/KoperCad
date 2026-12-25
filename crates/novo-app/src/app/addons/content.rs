@@ -326,6 +326,7 @@ impl NovoApp {
             "generate.mcc_profile_check" => self.run_mcc_profile_check(&get),
             "generate.mcc_start_check" => self.run_mcc_start_check(&get),
             "generate.mcc_pfc_check" => self.run_mcc_pfc_check(&get),
+            "generate.mcc_mdb_check" => self.run_mcc_mdb_check(&get),
             "generate.mcc_transfer_check" => self.run_mcc_transfer_check(&get),
             "generate.mcc_separation_check" => self.run_mcc_separation_check(&get),
             "generate.mcc_lineup_import" => self.run_mcc_lineup_import(&get),
@@ -1441,6 +1442,38 @@ Create the lineup with the MCC lineup configurator of the MCC kit.",
         match size(&input) {
             Ok(r) => {
                 self.wb.addons.sizing_title = Some("Power factor correction");
+                self.wb.addons.sizing_report = Some(report_text(&input, &r));
+            }
+            Err(e) => self.message(Level::Info, &e.0),
+        }
+    }
+
+    /// Main distribution board report.
+    fn run_mcc_mdb_check(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_examples::lineup::mdb::{MdbInput, parse_outgoing, report_text, size};
+        let num = |key: &str, d: f64| get(key).as_f64().unwrap_or(d);
+        let outgoing = match parse_outgoing(get("outgoing").as_str().unwrap_or("")) {
+            Ok(v) => v,
+            Err(e) => {
+                self.message(Level::Info, &e.0);
+                return;
+            }
+        };
+        let input = MdbInput {
+            transformer_kva: num("transformer_kva", 1000.0),
+            volts: num("volts", 400.0),
+            uk_pct: num("uk_pct", 6.0),
+            supplies: if get("supplies").as_str() == Some("2") {
+                2
+            } else {
+                1
+            },
+            outgoing_a: outgoing,
+            diversity: num("diversity", 0.8),
+        };
+        match size(&input) {
+            Ok(r) => {
+                self.wb.addons.sizing_title = Some("Main distribution board");
                 self.wb.addons.sizing_report = Some(report_text(&input, &r));
             }
             Err(e) => self.message(Level::Info, &e.0),

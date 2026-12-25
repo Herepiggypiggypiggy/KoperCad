@@ -1185,3 +1185,24 @@ fn rebalancing_proposes_a_balance_and_leaves_the_project_alone() {
         "{files:?}"
     );
 }
+
+#[test]
+fn the_main_board_check_sizes_incomer_and_coupler() {
+    let (mut d, _dir) = drive_with_mcc_kit();
+    let mut params = std::collections::BTreeMap::new();
+    params.insert("supplies".to_owned(), json!("2"));
+    params.insert("outgoing".to_owned(), json!("630, 400, 160"));
+    d.app
+        .run_generator("generate.mcc_mdb_check", &params, "Main distribution board");
+    d.frame();
+    let report = d.app.wb.addons.sizing_report.clone().expect("a report");
+    assert!(report.contains("bus coupler"), "{report}");
+    assert!(report.contains("Incomer"), "{report}");
+    // A text that is no current is said in words, no new report.
+    d.app.wb.addons.sizing_report = None;
+    params.insert("outgoing".to_owned(), json!("abc"));
+    d.app
+        .run_generator("generate.mcc_mdb_check", &params, "Main distribution board");
+    d.frame();
+    assert!(d.app.wb.addons.sizing_report.is_none());
+}

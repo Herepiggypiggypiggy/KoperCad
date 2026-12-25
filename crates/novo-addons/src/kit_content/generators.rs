@@ -2191,6 +2191,60 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         ],
     },
     GeneratorSpec {
+        id: "generate.mcc_mdb_check",
+        makes: "A report on a main distribution board: incomer, busbar, bus coupler, outgoing breaker frames, fault level and selectivity notes from the transformer and the outgoing currents (design aid, estimate, no new project)",
+        opens_project: false,
+        into_site: false,
+        params: &[
+            ParamSpec {
+                name: "transformer_kva",
+                kind: ParamKind::Number {
+                    min: 50.0,
+                    max: 5000.0,
+                    default: 1000.0,
+                },
+            },
+            ParamSpec {
+                name: "volts",
+                kind: ParamKind::Number {
+                    min: 100.0,
+                    max: 1000.0,
+                    default: 400.0,
+                },
+            },
+            ParamSpec {
+                name: "uk_pct",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 15.0,
+                    default: 6.0,
+                },
+            },
+            ParamSpec {
+                name: "supplies",
+                kind: ParamKind::Choice {
+                    values: &["1", "2"],
+                    default: "1",
+                },
+            },
+            ParamSpec {
+                name: "outgoing",
+                kind: ParamKind::Text {
+                    max_len: 200,
+                    default: "400, 250, 250, 160, 160, 63",
+                },
+            },
+            ParamSpec {
+                name: "diversity",
+                kind: ParamKind::Number {
+                    min: 0.1,
+                    max: 1.0,
+                    default: 0.8,
+                },
+            },
+        ],
+    },
+    GeneratorSpec {
         id: "generate.conveyor_section",
         makes: "One belt conveyor section for a site: a sized motor feeder, line stop and start, an emergency stop, optional end-of-belt sensor, pages and a cabinet, drawn to be added to the open project by the Factory builder",
         opens_project: true,
