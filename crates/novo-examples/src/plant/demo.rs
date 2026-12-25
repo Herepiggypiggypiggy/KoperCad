@@ -38,11 +38,12 @@ pub enum DemoKind {
     Stacker,
     Heating,
     Palletiser,
+    Neutral,
     Custom,
 }
 
 impl DemoKind {
-    pub const ALL: [DemoKind; 16] = [
+    pub const ALL: [DemoKind; 17] = [
         DemoKind::SortingConveyor,
         DemoKind::TankAndPump,
         DemoKind::SlidingDoor,
@@ -58,6 +59,7 @@ impl DemoKind {
         DemoKind::Stacker,
         DemoKind::Heating,
         DemoKind::Palletiser,
+        DemoKind::Neutral,
         DemoKind::Custom,
     ];
 
@@ -78,6 +80,7 @@ impl DemoKind {
             DemoKind::Stacker => "Stacker lane",
             DemoKind::Heating => "Heating plant",
             DemoKind::Palletiser => "Palletiser",
+            DemoKind::Neutral => "Neutralisation tank",
             DemoKind::Custom => "Your own plant",
         }
     }
@@ -99,6 +102,7 @@ impl DemoKind {
             DemoKind::Stacker => Box::new(super::stacker::Stacker::new()),
             DemoKind::Heating => Box::new(super::heating::Heating::new()),
             DemoKind::Palletiser => Box::new(super::palletiser::Palletiser::new()),
+            DemoKind::Neutral => Box::new(super::neutral::Neutral::new()),
             DemoKind::Custom => Box::new(
                 super::custom::Custom::parse(super::custom::SAMPLE).expect("the sample parses"),
             ),

@@ -31,6 +31,7 @@ pub mod heating;
 pub mod io;
 pub mod lift;
 pub mod mixer;
+pub mod neutral;
 pub mod packline;
 pub mod palletiser;
 pub mod pickplace;

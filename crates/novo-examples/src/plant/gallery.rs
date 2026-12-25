@@ -110,6 +110,10 @@ pub fn describe(kind: DemoKind) -> (&'static str, Difficulty) {
             "A servo gantry stacks boxes in a brick pattern, layer by layer, without crushing the lowest ones.",
             Process,
         ),
+        DemoKind::Neutral => (
+            "A batch of acid or alkaline waste water is dosed in pulses to pH 6..9 before it may be discharged; the pH curve is steep near 7.",
+            Process,
+        ),
         DemoKind::Custom => (
             "A plant you describe with text blocks (cylinders, valves, tanks, buttons, lamps) bound to your addresses.",
             First,
