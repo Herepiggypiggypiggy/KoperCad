@@ -15,6 +15,8 @@ wait 6
 wait 12
 shot 01-live-after
 check_layout
+try click_text "Next"
+wait 12
 note step 2 report
 expect "The report"
 shot 02-report-card
@@ -31,6 +33,8 @@ wait 12
 wait 12
 shot 03-try-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 suspect
 expect "What should hold it?"
 shot 04-suspect-card
@@ -72,6 +76,8 @@ wait 10
 wait 12
 shot 06-repair-after
 check_layout
+try click_text "Next"
+wait 12
 note step 7 prove
 expect "Prove the repair"
 shot 07-prove-card
