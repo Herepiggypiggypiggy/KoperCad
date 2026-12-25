@@ -172,7 +172,7 @@ pub(super) fn strip(ui: &mut egui::Ui, bench: &mut Bench, st: &mut CpuUi) {
 }
 
 /// The sections under the strip.
-pub(super) fn sections(ui: &mut egui::Ui, bench: &mut Bench, st: &mut CpuUi) {
+pub(super) fn sections(ui: &mut egui::Ui, bench: &mut Bench, st: &mut CpuUi, text: &str) {
     let scans = bench.controller().stats().scans;
     widgets::collapsing_section(
         ui,
@@ -181,7 +181,7 @@ pub(super) fn sections(ui: &mut egui::Ui, bench: &mut Bench, st: &mut CpuUi) {
         &format!("{scans} scans"),
         false,
         |ui| {
-            scan_cycle(ui, bench);
+            scan_cycle(ui, bench, text);
         },
     );
     let forced = bench.controller().forces().len();
@@ -228,7 +228,7 @@ fn ms(us: i64) -> String {
     }
 }
 
-fn scan_cycle(ui: &mut egui::Ui, bench: &mut Bench) {
+fn scan_cycle(ui: &mut egui::Ui, bench: &mut Bench, text: &str) {
     let p = crate::theme::ui_palette();
     ui.weak("Times are a model, not a measurement: statements run times a cost per statement, plus a fixed cost for the I/O image (estimate).");
     if let Some(r) = bench.last_report().cloned() {
@@ -305,6 +305,7 @@ fn scan_cycle(ui: &mut egui::Ui, bench: &mut Bench) {
     if config != before {
         bench.controller_mut().set_config(config);
     }
+    hot_lines(ui, bench, text);
     let reactions: Vec<_> = bench.controller().reactions().cloned().collect();
     if !reactions.is_empty() {
         ui.add_space(4.0);
@@ -598,6 +599,49 @@ fn snapshots(ui: &mut egui::Ui, bench: &mut Bench, st: &mut CpuUi) {
     if let Some(n) = &st.snapshot_note {
         ui.label(n);
     }
+}
+
+/// Which lines of the program run most often: where the statements of a scan go.
+fn hot_lines(ui: &mut egui::Ui, bench: &mut Bench, text: &str) {
+    ui.add_space(4.0);
+    let mut on = bench.runtime().profiling();
+    if ui
+        .checkbox(&mut on, "Profile lines (count how often each line runs)")
+        .changed()
+    {
+        if on {
+            bench.controller_mut().runtime_mut().record_profile();
+        } else {
+            bench.controller_mut().runtime_mut().stop_profile();
+        }
+    }
+    if !on {
+        return;
+    }
+    let top = bench.runtime().profile_top(6);
+    if top.is_empty() {
+        ui.weak("Counting; nothing has run yet.");
+        return;
+    }
+    let total: u64 = top.iter().map(|t| t.1).sum();
+    let lines: Vec<&str> = text.lines().collect();
+    for (line, hits) in top {
+        let src = lines
+            .get(line as usize - 1)
+            .map_or("", |l| l.trim())
+            .chars()
+            .take(48)
+            .collect::<String>();
+        ui.horizontal_wrapped(|ui| {
+            ui.monospace(format!("line {line:>3}"));
+            ui.label(format!(
+                "{hits} runs ({:.0} % of the listed)",
+                hits as f64 * 100.0 / total.max(1) as f64
+            ));
+            ui.weak(src);
+        });
+    }
+    ui.weak("Counts since the box was ticked. Each statement costs the same in the model, so a line that runs often is where the scan time goes (estimate).");
 }
 
 /// A whole-number field with its unit outside the text (the UI kit's number field).
