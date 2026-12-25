@@ -1668,15 +1668,20 @@ impl NovoApp {
                 Err(why) => self.message(Level::Warning, format!("Lesson fault: {why}")),
             }
         }
-        // The last defect repaired: the plant is as drawn again and at rest, so a verify step
-        // sees only a new start, and a stop where its text asks for one (B5-38, B5-44, F16-1).
+        // The last defect repaired: the circuit it sat in comes to rest, so a verify step sees
+        // only a new start, and a stop where its text asks for one (B5-38, B5-44, F16-1). What
+        // does not depend on the repaired device keeps running.
         let active = self.wb.live.defects.active();
         if self.learn.faults_were_active
             && !active
             && let Some(doc) = self.backend.document()
         {
-            self.wb.live.reset_poles(doc.project());
-            self.wb.live.invalidate();
+            let repaired = self.wb.live.defects.take_repaired();
+            let project = doc.project();
+            if !self.wb.live.rest_circuit_of(project, &repaired) {
+                self.wb.live.reset_poles(project);
+                self.wb.live.invalidate();
+            }
         }
         self.learn.faults_were_active = active;
     }
