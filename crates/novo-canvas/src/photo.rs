@@ -47,6 +47,8 @@ impl Photo {
 #[cfg(feature = "model")]
 mod read {
     use super::{MOST_SIDE, Photo, Pixels};
+    use crate::Vec2;
+    use crate::geom::Aabb;
     use base64::Engine as _;
     use base64::engine::general_purpose::STANDARD;
 
@@ -59,6 +61,21 @@ mod read {
         /// The file; `None` when the text is damaged.
         pub fn file(&self) -> Option<Vec<u8>> {
             STANDARD.decode(self.base64()).ok()
+        }
+
+        /// The picture as large as it can be in `room` in its own shape, in the middle; `None`
+        /// when it cannot be read.
+        pub fn fitted(room: Aabb, data: &str) -> Option<Photo> {
+            let photo = Photo::new(room, data);
+            let reader = image::ImageReader::new(std::io::Cursor::new(photo.file()?));
+            let (w, h) = reader.with_guessed_format().ok()?.into_dimensions().ok()?;
+            let shape = Vec2::new(w.max(1) as f32, h.max(1) as f32);
+            let size = shape * (room.size() / shape).min_element();
+            let min = room.center() - size * 0.5;
+            Some(Photo {
+                area: Aabb::new(min, min + size),
+                ..photo
+            })
         }
 
         /// The pixels; `None` when the file is damaged, of another kind or far too large.
@@ -124,6 +141,15 @@ mod tests {
         assert_eq!(&paper[..3], &[200, 0, 0]);
         assert_eq!(&paper[9..12], &[255, 255, 255]);
         assert_eq!(photo.key, Photo::new(Aabb::EMPTY, photo.base64()).key);
+    }
+
+    #[test]
+    fn a_logo_keeps_its_shape_in_the_middle_of_its_room() {
+        let room = Aabb::new(Vec2::new(10.0, 10.0), Vec2::new(30.0, 30.0));
+        let logo = Photo::fitted(room, &to_base64(&png())).unwrap();
+        assert_eq!(logo.area.min, Vec2::new(10.0, 15.0));
+        assert_eq!(logo.area.max, Vec2::new(30.0, 25.0));
+        assert!(Photo::fitted(room, "bm8=").is_none());
     }
 
     #[test]

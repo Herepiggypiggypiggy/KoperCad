@@ -7,7 +7,7 @@
 use eframe::egui;
 use novo_canvas::{Aabb, Vec2};
 use novo_core::{Document, PageId, Project, Value};
-use novo_symbols::title_block::{TITLE_BLOCK_KEY, TitleBlock, TitleCell, TitleRow};
+use novo_symbols::title_block::{LOGO_KEY, TITLE_BLOCK_KEY, TitleBlock, TitleCell, TitleRow};
 use novo_theme::widgets;
 
 use super::page_picture::{PagePicture, scene_of};
@@ -26,6 +26,7 @@ const FIELDS: &[(&str, &str)] = &[
     ("page", "which sheet this is, counted from 1"),
     ("pages", "how many sheets there are"),
     ("revision", "the revision of the page with its date"),
+    ("logo", "the logo, alone in its cell"),
 ];
 
 /// The Title block window while it is open.
@@ -201,6 +202,16 @@ impl NovoApp {
         }
     }
 
+    /// Keeps the picture at `path` in the project as its logo.
+    pub(super) fn set_logo_from(&mut self, path: &std::path::Path) -> Result<(), String> {
+        let file = std::fs::read(path).map_err(|e| e.to_string())?;
+        let logo = super::insert_picture::prepare(&file)?;
+        self.edit_project("Logo", |tx| {
+            novo_checks::standards::set_info_property(tx, LOGO_KEY, Some(Value::Text(logo.data)))
+        });
+        Ok(())
+    }
+
     pub(super) fn title_block_window(&mut self, ctx: &egui::Context) {
         let Some(mut win) = self.wb.project.title_block.take() else {
             return;
@@ -247,6 +258,8 @@ impl NovoApp {
                 (key, value)
             })
             .collect();
+        let has_logo = project.info().properties.contains_key(LOGO_KEY);
+        let (mut pick_logo, mut drop_logo) = (false, false);
         let mut set_value: Option<(String, String)> = None;
         let mut open = true;
         let mut apply = false;
@@ -321,6 +334,30 @@ page. Symbols keep off the block, whatever its size.",
                                         ui.end_row();
                                     }
                                 });
+                            if let Some(block) = win.draft.as_mut() {
+                                ui.add_space(6.0);
+                                widgets::section_label(ui, "Logo");
+                                ui.horizontal(|ui| {
+                                    let words = if has_logo {
+                                        "Other logo..."
+                                    } else {
+                                        "Choose logo..."
+                                    };
+                                    pick_logo = widgets::ghost_button(ui, words)
+                                        .on_hover_text("A PNG or JPEG file, kept in the project")
+                                        .clicked();
+                                    if has_logo {
+                                        drop_logo =
+                                            widgets::ghost_button(ui, "Remove logo").clicked();
+                                        if !block.has_logo()
+                                            && widgets::ghost_button(ui, "Add a cell for it")
+                                                .clicked()
+                                        {
+                                            block.add_logo();
+                                        }
+                                    }
+                                });
+                            }
                             if let (Some(block), Some(ui)) =
                                 (win.draft.as_mut(), columns.last_mut())
                             {
@@ -359,6 +396,27 @@ page. Symbols keep off the block, whatever its size.",
             let value = (!value.is_empty()).then_some(Value::Text(value));
             self.edit_project("Title block field", |tx| {
                 novo_checks::standards::set_info_property(tx, &key, value)
+            });
+        }
+        if pick_logo
+            && let Some(path) = crate::dialogs::FileDialog::new()
+                .set_title("Logo")
+                .add_filter("Pictures", &["png", "jpg", "jpeg"])
+                .pick_file()
+        {
+            match self.set_logo_from(&path) {
+                Ok(()) => {
+                    win.error = None;
+                    if let Some(block) = win.draft.as_mut() {
+                        block.add_logo();
+                    }
+                }
+                Err(why) => win.error = Some(format!("{}: {why}", path.display())),
+            }
+        }
+        if drop_logo {
+            self.edit_project("Remove logo", |tx| {
+                novo_checks::standards::set_info_property(tx, LOGO_KEY, None)
             });
         }
         if apply {
@@ -428,6 +486,26 @@ mod tests {
         d.app.run(&ctx, Action::Undo);
         d.frame();
         assert_eq!(kept(&d), None);
+    }
+
+    #[test]
+    fn a_logo_is_kept_in_the_project_and_a_wrong_file_is_refused() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        let ctx = d.ctx.clone();
+        d.app.run(&ctx, Action::NewProject);
+        d.frame();
+        let path = dir.path().join("logo.png");
+        image::RgbaImage::new(40, 20).save(&path).unwrap();
+        d.app.set_logo_from(&path).unwrap();
+        let kept = |d: &Drive| {
+            let project = d.app.backend.document().unwrap().project();
+            project.info().properties.contains_key(LOGO_KEY)
+        };
+        assert!(kept(&d));
+        std::fs::write(&path, "no picture").unwrap();
+        assert!(d.app.set_logo_from(&path).is_err());
+        assert!(kept(&d), "the logo that was there stays");
     }
 
     #[test]
