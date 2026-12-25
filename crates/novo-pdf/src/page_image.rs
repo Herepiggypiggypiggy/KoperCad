@@ -488,9 +488,9 @@ impl Raster {
         }
         let share = 1.0 / SAMPLES as f32;
         let (first, last) = (a as usize, (b.ceil() as usize).min(self.width));
-        for x in first..last {
+        for (x, cover) in self.cover.iter_mut().enumerate().take(last).skip(first) {
             let over = b.min((x + 1) as f32) - a.max(x as f32);
-            self.cover[x] += over * share;
+            *cover += over * share;
         }
         *left = (*left).min(first);
         *right = (*right).max(last);
