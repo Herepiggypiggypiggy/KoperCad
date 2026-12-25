@@ -1,0 +1,346 @@
+# Mitsubishi CC-Link IE TSN remote I/O modules, read from the maker's user manual (schema: docs/parts/plc-modules.md).
+format = 1
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "NZ2GN2S1-16D"
+type_number = "NZ2GN2S1-16D"
+description = "Mitsubishi NZ2GN2S1-16D, CC-Link IE TSN remote input module, DI16"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "cc-link ie tsn", "remote io"]
+dimensions = { width_mm = 147.0, height_mm = 54.5, depth_mm = 45.5 }
+data = { plc_role = "remote_io", plc_family = "mitsubishi-iq-r", "plc.channels" = "DI16", supply_current_a = 0.11, supply_voltage_v = 24.0, power_loss_w = 2.64, max_ambient_c = 55.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Mitsubishi Electric user's manual SH(NA)-082240ENG-K (CC-Link IE TSN remote I/O module), product list pages 17 to 19, module specifications and Appendix 11 external dimensions: https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh082240eng/sh082240engk.pdf Estimated, not stated there: heat, taken as module supply current times 24 V, without the load circuits. Size: depth is the sum of the body and terminal or connector depth drawn in the appendix (estimate). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "NZ2GN2S1-32D"
+type_number = "NZ2GN2S1-32D"
+description = "Mitsubishi NZ2GN2S1-32D, CC-Link IE TSN remote input module, DI32"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "cc-link ie tsn", "remote io"]
+dimensions = { width_mm = 179.0, height_mm = 54.5, depth_mm = 45.5 }
+data = { plc_role = "remote_io", plc_family = "mitsubishi-iq-r", "plc.channels" = "DI32", supply_current_a = 0.11, supply_voltage_v = 24.0, power_loss_w = 2.64, max_ambient_c = 55.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Mitsubishi Electric user's manual SH(NA)-082240ENG-K (CC-Link IE TSN remote I/O module), product list pages 17 to 19, module specifications and Appendix 11 external dimensions: https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh082240eng/sh082240engk.pdf Estimated, not stated there: heat, taken as module supply current times 24 V, without the load circuits. Size: depth is the sum of the body and terminal or connector depth drawn in the appendix (estimate). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "NZ2GN2B1-16D"
+type_number = "NZ2GN2B1-16D"
+description = "Mitsubishi NZ2GN2B1-16D, CC-Link IE TSN remote input module, DI16"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "cc-link ie tsn", "remote io"]
+dimensions = { width_mm = 147.0, height_mm = 54.5, depth_mm = 57.0 }
+data = { plc_role = "remote_io", plc_family = "mitsubishi-iq-r", "plc.channels" = "DI16", supply_current_a = 0.11, supply_voltage_v = 24.0, power_loss_w = 2.64, max_ambient_c = 55.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Mitsubishi Electric user's manual SH(NA)-082240ENG-K (CC-Link IE TSN remote I/O module), product list pages 17 to 19, module specifications and Appendix 11 external dimensions: https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh082240eng/sh082240engk.pdf Estimated, not stated there: heat, taken as module supply current times 24 V, without the load circuits. Size: depth is the sum of the body and terminal or connector depth drawn in the appendix (estimate). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "NZ2GN2B1-32D"
+type_number = "NZ2GN2B1-32D"
+description = "Mitsubishi NZ2GN2B1-32D, CC-Link IE TSN remote input module, DI32"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "cc-link ie tsn", "remote io"]
+dimensions = { width_mm = 200.0, height_mm = 54.5, depth_mm = 57.0 }
+data = { plc_role = "remote_io", plc_family = "mitsubishi-iq-r", "plc.channels" = "DI32", supply_current_a = 0.11, supply_voltage_v = 24.0, power_loss_w = 2.64, max_ambient_c = 55.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Mitsubishi Electric user's manual SH(NA)-082240ENG-K (CC-Link IE TSN remote I/O module), product list pages 17 to 19, module specifications and Appendix 11 external dimensions: https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh082240eng/sh082240engk.pdf Estimated, not stated there: heat, taken as module supply current times 24 V, without the load circuits. Size: depth is the sum of the body and terminal or connector depth drawn in the appendix (estimate). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "NZ2GNCF1-32D"
+type_number = "NZ2GNCF1-32D"
+description = "Mitsubishi NZ2GNCF1-32D, CC-Link IE TSN remote input module, DI32"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "cc-link ie tsn", "remote io"]
+dimensions = { width_mm = 179.0, height_mm = 54.5, depth_mm = 38.9 }
+data = { plc_role = "remote_io", plc_family = "mitsubishi-iq-r", "plc.channels" = "DI32", supply_current_a = 0.11, supply_voltage_v = 24.0, power_loss_w = 2.64, max_ambient_c = 55.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Mitsubishi Electric user's manual SH(NA)-082240ENG-K (CC-Link IE TSN remote I/O module), product list pages 17 to 19, module specifications and Appendix 11 external dimensions: https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh082240eng/sh082240engk.pdf Estimated, not stated there: heat, taken as module supply current times 24 V, without the load circuits. Size: depth is the sum of the body and terminal or connector depth drawn in the appendix (estimate). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "NZ2GNCE3-32D"
+type_number = "NZ2GNCE3-32D"
+description = "Mitsubishi NZ2GNCE3-32D, CC-Link IE TSN remote input module, DI32"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "cc-link ie tsn", "remote io"]
+dimensions = { width_mm = 200.0, height_mm = 54.5, depth_mm = 50.1 }
+data = { plc_role = "remote_io", plc_family = "mitsubishi-iq-r", "plc.channels" = "DI32", supply_current_a = 0.11, supply_voltage_v = 24.0, power_loss_w = 2.64, max_ambient_c = 55.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Mitsubishi Electric user's manual SH(NA)-082240ENG-K (CC-Link IE TSN remote I/O module), product list pages 17 to 19, module specifications and Appendix 11 external dimensions: https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh082240eng/sh082240engk.pdf Estimated, not stated there: heat, taken as module supply current times 24 V, without the load circuits. Size: depth is the sum of the body and terminal or connector depth drawn in the appendix (estimate). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "NZ2GN12A4-16D"
+type_number = "NZ2GN12A4-16D"
+description = "Mitsubishi NZ2GN12A4-16D, CC-Link IE TSN remote input module, DI16"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "cc-link ie tsn", "remote io"]
+dimensions = { width_mm = 63.0, height_mm = 238.0, depth_mm = 37.5 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "remote_io", plc_family = "mitsubishi-iq-r", "plc.channels" = "DI16", supply_current_a = 0.25, supply_voltage_v = 24.0, power_loss_w = 6.0, max_ambient_c = 55.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Mitsubishi Electric user's manual SH(NA)-082240ENG-K (CC-Link IE TSN remote I/O module), product list pages 17 to 19, module specifications and Appendix 11 external dimensions: https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh082240eng/sh082240engk.pdf Estimated, not stated there: heat, taken as module supply current times 24 V, without the load circuits. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "NZ2GN12A4-16DE"
+type_number = "NZ2GN12A4-16DE"
+description = "Mitsubishi NZ2GN12A4-16DE, CC-Link IE TSN remote input module, DI16"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "cc-link ie tsn", "remote io"]
+dimensions = { width_mm = 63.0, height_mm = 238.0, depth_mm = 37.5 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "remote_io", plc_family = "mitsubishi-iq-r", "plc.channels" = "DI16", supply_current_a = 0.25, supply_voltage_v = 24.0, power_loss_w = 6.0, max_ambient_c = 55.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Mitsubishi Electric user's manual SH(NA)-082240ENG-K (CC-Link IE TSN remote I/O module), product list pages 17 to 19, module specifications and Appendix 11 external dimensions: https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh082240eng/sh082240engk.pdf Estimated, not stated there: heat, taken as module supply current times 24 V, without the load circuits. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "NZ2GN2S1-16T"
+type_number = "NZ2GN2S1-16T"
+description = "Mitsubishi NZ2GN2S1-16T, CC-Link IE TSN remote output module, DQ16"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "cc-link ie tsn", "remote io"]
+dimensions = { width_mm = 147.0, height_mm = 54.5, depth_mm = 45.5 }
+data = { plc_role = "remote_io", plc_family = "mitsubishi-iq-r", "plc.channels" = "DQ16", supply_current_a = 0.11, supply_voltage_v = 24.0, power_loss_w = 2.64, max_ambient_c = 55.0, channel_current_a = 0.5, group_current_a = 4.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Mitsubishi Electric user's manual SH(NA)-082240ENG-K (CC-Link IE TSN remote I/O module), product list pages 17 to 19, module specifications and Appendix 11 external dimensions: https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh082240eng/sh082240engk.pdf Estimated, not stated there: heat, taken as module supply current times 24 V, without the load circuits. Size: depth is the sum of the body and terminal or connector depth drawn in the appendix (estimate). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "NZ2GN2S1-32T"
+type_number = "NZ2GN2S1-32T"
+description = "Mitsubishi NZ2GN2S1-32T, CC-Link IE TSN remote output module, DQ32"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "cc-link ie tsn", "remote io"]
+dimensions = { width_mm = 179.0, height_mm = 54.5, depth_mm = 45.5 }
+data = { plc_role = "remote_io", plc_family = "mitsubishi-iq-r", "plc.channels" = "DQ32", supply_current_a = 0.12, supply_voltage_v = 24.0, power_loss_w = 2.88, max_ambient_c = 55.0, channel_current_a = 0.5, group_current_a = 5.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Mitsubishi Electric user's manual SH(NA)-082240ENG-K (CC-Link IE TSN remote I/O module), product list pages 17 to 19, module specifications and Appendix 11 external dimensions: https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh082240eng/sh082240engk.pdf Estimated, not stated there: heat, taken as module supply current times 24 V, without the load circuits. Size: depth is the sum of the body and terminal or connector depth drawn in the appendix (estimate). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "NZ2GN2B1-16T"
+type_number = "NZ2GN2B1-16T"
+description = "Mitsubishi NZ2GN2B1-16T, CC-Link IE TSN remote output module, DQ16"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "cc-link ie tsn", "remote io"]
+dimensions = { width_mm = 147.0, height_mm = 54.5, depth_mm = 57.0 }
+data = { plc_role = "remote_io", plc_family = "mitsubishi-iq-r", "plc.channels" = "DQ16", supply_current_a = 0.11, supply_voltage_v = 24.0, power_loss_w = 2.64, max_ambient_c = 55.0, channel_current_a = 0.5, group_current_a = 4.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Mitsubishi Electric user's manual SH(NA)-082240ENG-K (CC-Link IE TSN remote I/O module), product list pages 17 to 19, module specifications and Appendix 11 external dimensions: https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh082240eng/sh082240engk.pdf Estimated, not stated there: heat, taken as module supply current times 24 V, without the load circuits. Size: depth is the sum of the body and terminal or connector depth drawn in the appendix (estimate). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "NZ2GN2B1-32T"
+type_number = "NZ2GN2B1-32T"
+description = "Mitsubishi NZ2GN2B1-32T, CC-Link IE TSN remote output module, DQ32"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "cc-link ie tsn", "remote io"]
+dimensions = { width_mm = 200.0, height_mm = 54.5, depth_mm = 57.0 }
+data = { plc_role = "remote_io", plc_family = "mitsubishi-iq-r", "plc.channels" = "DQ32", supply_current_a = 0.12, supply_voltage_v = 24.0, power_loss_w = 2.88, max_ambient_c = 55.0, channel_current_a = 0.5, group_current_a = 5.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Mitsubishi Electric user's manual SH(NA)-082240ENG-K (CC-Link IE TSN remote I/O module), product list pages 17 to 19, module specifications and Appendix 11 external dimensions: https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh082240eng/sh082240engk.pdf Estimated, not stated there: heat, taken as module supply current times 24 V, without the load circuits. Size: depth is the sum of the body and terminal or connector depth drawn in the appendix (estimate). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "NZ2GNCF1-32T"
+type_number = "NZ2GNCF1-32T"
+description = "Mitsubishi NZ2GNCF1-32T, CC-Link IE TSN remote output module, DQ32"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "cc-link ie tsn", "remote io"]
+dimensions = { width_mm = 179.0, height_mm = 54.5, depth_mm = 38.9 }
+data = { plc_role = "remote_io", plc_family = "mitsubishi-iq-r", "plc.channels" = "DQ32", supply_current_a = 0.12, supply_voltage_v = 24.0, power_loss_w = 2.88, max_ambient_c = 55.0, channel_current_a = 0.1, group_current_a = 3.2 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Mitsubishi Electric user's manual SH(NA)-082240ENG-K (CC-Link IE TSN remote I/O module), product list pages 17 to 19, module specifications and Appendix 11 external dimensions: https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh082240eng/sh082240engk.pdf Estimated, not stated there: heat, taken as module supply current times 24 V, without the load circuits. Size: depth is the sum of the body and terminal or connector depth drawn in the appendix (estimate). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "NZ2GN12A2-16T"
+type_number = "NZ2GN12A2-16T"
+description = "Mitsubishi NZ2GN12A2-16T, CC-Link IE TSN remote output module, DQ16"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "cc-link ie tsn", "remote io"]
+dimensions = { width_mm = 63.0, height_mm = 238.0, depth_mm = 37.5 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "remote_io", plc_family = "mitsubishi-iq-r", "plc.channels" = "DQ16", supply_current_a = 0.11, supply_voltage_v = 24.0, power_loss_w = 2.64, max_ambient_c = 55.0, channel_current_a = 2.0, group_current_a = 12.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Mitsubishi Electric user's manual SH(NA)-082240ENG-K (CC-Link IE TSN remote I/O module), product list pages 17 to 19, module specifications and Appendix 11 external dimensions: https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh082240eng/sh082240engk.pdf Estimated, not stated there: heat, taken as module supply current times 24 V, without the load circuits. Outputs differ by channel: 4 A on the first four outputs, 2 A on the others; the row states 2 A. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "NZ2GN2S1-16TE"
+type_number = "NZ2GN2S1-16TE"
+description = "Mitsubishi NZ2GN2S1-16TE, CC-Link IE TSN remote output module, DQ16"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "cc-link ie tsn", "remote io"]
+dimensions = { width_mm = 147.0, height_mm = 54.5, depth_mm = 45.5 }
+data = { plc_role = "remote_io", plc_family = "mitsubishi-iq-r", "plc.channels" = "DQ16", supply_current_a = 0.11, supply_voltage_v = 24.0, power_loss_w = 2.64, max_ambient_c = 55.0, channel_current_a = 0.5, group_current_a = 4.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Mitsubishi Electric user's manual SH(NA)-082240ENG-K (CC-Link IE TSN remote I/O module), product list pages 17 to 19, module specifications and Appendix 11 external dimensions: https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh082240eng/sh082240engk.pdf Estimated, not stated there: heat, taken as module supply current times 24 V, without the load circuits. Size: depth is the sum of the body and terminal or connector depth drawn in the appendix (estimate). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "NZ2GN2S1-32TE"
+type_number = "NZ2GN2S1-32TE"
+description = "Mitsubishi NZ2GN2S1-32TE, CC-Link IE TSN remote output module, DQ32"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "cc-link ie tsn", "remote io"]
+dimensions = { width_mm = 179.0, height_mm = 54.5, depth_mm = 45.5 }
+data = { plc_role = "remote_io", plc_family = "mitsubishi-iq-r", "plc.channels" = "DQ32", supply_current_a = 0.12, supply_voltage_v = 24.0, power_loss_w = 2.88, max_ambient_c = 55.0, channel_current_a = 0.5, group_current_a = 5.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Mitsubishi Electric user's manual SH(NA)-082240ENG-K (CC-Link IE TSN remote I/O module), product list pages 17 to 19, module specifications and Appendix 11 external dimensions: https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh082240eng/sh082240engk.pdf Estimated, not stated there: heat, taken as module supply current times 24 V, without the load circuits. Size: depth is the sum of the body and terminal or connector depth drawn in the appendix (estimate). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "NZ2GN2B1-16TE"
+type_number = "NZ2GN2B1-16TE"
+description = "Mitsubishi NZ2GN2B1-16TE, CC-Link IE TSN remote output module, DQ16"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "cc-link ie tsn", "remote io"]
+dimensions = { width_mm = 147.0, height_mm = 54.5, depth_mm = 57.0 }
+data = { plc_role = "remote_io", plc_family = "mitsubishi-iq-r", "plc.channels" = "DQ16", supply_current_a = 0.11, supply_voltage_v = 24.0, power_loss_w = 2.64, max_ambient_c = 55.0, channel_current_a = 0.5, group_current_a = 4.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Mitsubishi Electric user's manual SH(NA)-082240ENG-K (CC-Link IE TSN remote I/O module), product list pages 17 to 19, module specifications and Appendix 11 external dimensions: https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh082240eng/sh082240engk.pdf Estimated, not stated there: heat, taken as module supply current times 24 V, without the load circuits. Size: depth is the sum of the body and terminal or connector depth drawn in the appendix (estimate). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "NZ2GN2B1-32TE"
+type_number = "NZ2GN2B1-32TE"
+description = "Mitsubishi NZ2GN2B1-32TE, CC-Link IE TSN remote output module, DQ32"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "cc-link ie tsn", "remote io"]
+dimensions = { width_mm = 200.0, height_mm = 54.5, depth_mm = 57.0 }
+data = { plc_role = "remote_io", plc_family = "mitsubishi-iq-r", "plc.channels" = "DQ32", supply_current_a = 0.12, supply_voltage_v = 24.0, power_loss_w = 2.88, max_ambient_c = 55.0, channel_current_a = 0.5, group_current_a = 5.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Mitsubishi Electric user's manual SH(NA)-082240ENG-K (CC-Link IE TSN remote I/O module), product list pages 17 to 19, module specifications and Appendix 11 external dimensions: https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh082240eng/sh082240engk.pdf Estimated, not stated there: heat, taken as module supply current times 24 V, without the load circuits. Size: depth is the sum of the body and terminal or connector depth drawn in the appendix (estimate). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "NZ2GN12A2-16TE"
+type_number = "NZ2GN12A2-16TE"
+description = "Mitsubishi NZ2GN12A2-16TE, CC-Link IE TSN remote output module, DQ16"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "cc-link ie tsn", "remote io"]
+dimensions = { width_mm = 63.0, height_mm = 238.0, depth_mm = 37.5 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "remote_io", plc_family = "mitsubishi-iq-r", "plc.channels" = "DQ16", supply_current_a = 0.11, supply_voltage_v = 24.0, power_loss_w = 2.64, max_ambient_c = 55.0, channel_current_a = 2.0, group_current_a = 12.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Mitsubishi Electric user's manual SH(NA)-082240ENG-K (CC-Link IE TSN remote I/O module), product list pages 17 to 19, module specifications and Appendix 11 external dimensions: https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh082240eng/sh082240engk.pdf Estimated, not stated there: heat, taken as module supply current times 24 V, without the load circuits. Outputs differ by channel: 4 A on the first four outputs, 2 A on the others; the row states 2 A. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "NZ2GN2S1-32DT"
+type_number = "NZ2GN2S1-32DT"
+description = "Mitsubishi NZ2GN2S1-32DT, CC-Link IE TSN remote I/O combined module, DI16 DQ16"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "cc-link ie tsn", "remote io"]
+dimensions = { width_mm = 179.0, height_mm = 54.5, depth_mm = 45.5 }
+data = { plc_role = "remote_io", plc_family = "mitsubishi-iq-r", "plc.channels" = "DI16 DQ16", supply_current_a = 0.11, supply_voltage_v = 24.0, power_loss_w = 2.64, max_ambient_c = 55.0, channel_current_a = 0.5 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Mitsubishi Electric user's manual SH(NA)-082240ENG-K (CC-Link IE TSN remote I/O module), product list pages 17 to 19, module specifications and Appendix 11 external dimensions: https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh082240eng/sh082240engk.pdf Estimated, not stated there: heat, taken as module supply current times 24 V, without the load circuits. Size: depth is the sum of the body and terminal or connector depth drawn in the appendix (estimate). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "NZ2GN2B1-32DT"
+type_number = "NZ2GN2B1-32DT"
+description = "Mitsubishi NZ2GN2B1-32DT, CC-Link IE TSN remote I/O combined module, DI16 DQ16"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "cc-link ie tsn", "remote io"]
+dimensions = { width_mm = 200.0, height_mm = 54.5, depth_mm = 57.0 }
+data = { plc_role = "remote_io", plc_family = "mitsubishi-iq-r", "plc.channels" = "DI16 DQ16", supply_current_a = 0.11, supply_voltage_v = 24.0, power_loss_w = 2.64, max_ambient_c = 55.0, channel_current_a = 0.5 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Mitsubishi Electric user's manual SH(NA)-082240ENG-K (CC-Link IE TSN remote I/O module), product list pages 17 to 19, module specifications and Appendix 11 external dimensions: https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh082240eng/sh082240engk.pdf Estimated, not stated there: heat, taken as module supply current times 24 V, without the load circuits. Size: depth is the sum of the body and terminal or connector depth drawn in the appendix (estimate). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "NZ2GNCE3-32DT"
+type_number = "NZ2GNCE3-32DT"
+description = "Mitsubishi NZ2GNCE3-32DT, CC-Link IE TSN remote I/O combined module, DI16 DQ16"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "cc-link ie tsn", "remote io"]
+dimensions = { width_mm = 200.0, height_mm = 54.5, depth_mm = 50.1 }
+data = { plc_role = "remote_io", plc_family = "mitsubishi-iq-r", "plc.channels" = "DI16 DQ16", supply_current_a = 0.11, supply_voltage_v = 24.0, power_loss_w = 2.64, max_ambient_c = 55.0, channel_current_a = 0.5 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Mitsubishi Electric user's manual SH(NA)-082240ENG-K (CC-Link IE TSN remote I/O module), product list pages 17 to 19, module specifications and Appendix 11 external dimensions: https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh082240eng/sh082240engk.pdf Estimated, not stated there: heat, taken as module supply current times 24 V, without the load circuits. Size: depth is the sum of the body and terminal or connector depth drawn in the appendix (estimate). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "NZ2GN12A42-16DT"
+type_number = "NZ2GN12A42-16DT"
+description = "Mitsubishi NZ2GN12A42-16DT, CC-Link IE TSN remote I/O combined module, DI8 DQ8"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "cc-link ie tsn", "remote io"]
+dimensions = { width_mm = 63.0, height_mm = 238.0, depth_mm = 37.5 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "remote_io", plc_family = "mitsubishi-iq-r", "plc.channels" = "DI8 DQ8", supply_current_a = 0.16, supply_voltage_v = 24.0, power_loss_w = 3.84, max_ambient_c = 55.0, channel_current_a = 2.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Mitsubishi Electric user's manual SH(NA)-082240ENG-K (CC-Link IE TSN remote I/O module), product list pages 17 to 19, module specifications and Appendix 11 external dimensions: https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh082240eng/sh082240engk.pdf Estimated, not stated there: heat, taken as module supply current times 24 V, without the load circuits. Outputs differ by channel: 4 A on the first four outputs, 2 A on the others; the row states 2 A. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "NZ2GN2S1-32DTE"
+type_number = "NZ2GN2S1-32DTE"
+description = "Mitsubishi NZ2GN2S1-32DTE, CC-Link IE TSN remote I/O combined module, DI16 DQ16"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "cc-link ie tsn", "remote io"]
+dimensions = { width_mm = 179.0, height_mm = 54.5, depth_mm = 45.5 }
+data = { plc_role = "remote_io", plc_family = "mitsubishi-iq-r", "plc.channels" = "DI16 DQ16", supply_current_a = 0.11, supply_voltage_v = 24.0, power_loss_w = 2.64, max_ambient_c = 55.0, channel_current_a = 0.5 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Mitsubishi Electric user's manual SH(NA)-082240ENG-K (CC-Link IE TSN remote I/O module), product list pages 17 to 19, module specifications and Appendix 11 external dimensions: https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh082240eng/sh082240engk.pdf Estimated, not stated there: heat, taken as module supply current times 24 V, without the load circuits. Size: depth is the sum of the body and terminal or connector depth drawn in the appendix (estimate). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "NZ2GN2B1-32DTE"
+type_number = "NZ2GN2B1-32DTE"
+description = "Mitsubishi NZ2GN2B1-32DTE, CC-Link IE TSN remote I/O combined module, DI16 DQ16"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "cc-link ie tsn", "remote io"]
+dimensions = { width_mm = 200.0, height_mm = 54.5, depth_mm = 57.0 }
+data = { plc_role = "remote_io", plc_family = "mitsubishi-iq-r", "plc.channels" = "DI16 DQ16", supply_current_a = 0.11, supply_voltage_v = 24.0, power_loss_w = 2.64, max_ambient_c = 55.0, channel_current_a = 0.5 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Mitsubishi Electric user's manual SH(NA)-082240ENG-K (CC-Link IE TSN remote I/O module), product list pages 17 to 19, module specifications and Appendix 11 external dimensions: https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh082240eng/sh082240engk.pdf Estimated, not stated there: heat, taken as module supply current times 24 V, without the load circuits. Size: depth is the sum of the body and terminal or connector depth drawn in the appendix (estimate). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "NZ2GN12A42-16DTE"
+type_number = "NZ2GN12A42-16DTE"
+description = "Mitsubishi NZ2GN12A42-16DTE, CC-Link IE TSN remote I/O combined module, DI8 DQ8"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "cc-link ie tsn", "remote io"]
+dimensions = { width_mm = 63.0, height_mm = 238.0, depth_mm = 37.5 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "remote_io", plc_family = "mitsubishi-iq-r", "plc.channels" = "DI8 DQ8", supply_current_a = 0.16, supply_voltage_v = 24.0, power_loss_w = 3.84, max_ambient_c = 55.0, channel_current_a = 2.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated", max_ambient_c = "maker_datasheet", channel_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from Mitsubishi Electric user's manual SH(NA)-082240ENG-K (CC-Link IE TSN remote I/O module), product list pages 17 to 19, module specifications and Appendix 11 external dimensions: https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh082240eng/sh082240engk.pdf Estimated, not stated there: heat, taken as module supply current times 24 V, without the load circuits. Outputs differ by channel: 4 A on the first four outputs, 2 A on the others; the row states 2 A. No second reader has checked these values: not confirmed." }
