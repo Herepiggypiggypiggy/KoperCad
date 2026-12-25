@@ -23,6 +23,7 @@ mod cogs;
 mod commissioning;
 mod compare;
 mod controller;
+mod copies;
 mod count_words;
 mod crane;
 mod custom_device;

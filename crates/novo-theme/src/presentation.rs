@@ -547,6 +547,7 @@ pub const TABLE: &[Presentation] = &[
         p(icons::SELECTION_ALL),
         "Select the same",
     ),
+    row("edit.copies", p(icons::COPY), "Copies in a row"),
     row("edit.arrange", p(icons::ALIGN_LEFT), "Line up"),
     row(
         "edit.find_replace",

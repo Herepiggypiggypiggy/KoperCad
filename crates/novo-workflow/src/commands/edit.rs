@@ -119,6 +119,21 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
     ),
     verb(
         cmd(
+            "edit.copies",
+            "Copies in a row...",
+            "Edit",
+            &[
+                "repeat circuit",
+                "array",
+                "multiple copies",
+                "duplicate many",
+            ],
+            Needs::Selection,
+        ),
+        &["copies"],
+    ),
+    verb(
+        cmd(
             "macro.save",
             "Save selection as macro",
             "Edit",

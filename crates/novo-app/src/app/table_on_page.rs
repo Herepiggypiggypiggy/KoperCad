@@ -85,7 +85,8 @@ fn look_ui(ui: &mut egui::Ui, table: &mut Table) -> bool {
         ui.label("Text");
         changed |= super::shapes::size_ui(ui, "table_text", &mut table.height_mm, &SIZES);
         ui.label("Lines");
-        changed |= super::shapes::size_ui(ui, "table_lines", &mut table.look.width_mm, &WIDTHS_MM);
+        changed |=
+            super::shapes::size_ui(ui, "table_lines", &mut table.look.width_mm, &WIDTHS_MM);
         changed |= super::shapes::color_ui(ui, "table_colour", &mut table.look.color);
         changed |= ui
             .checkbox(&mut table.look.header, "First row is a header")
