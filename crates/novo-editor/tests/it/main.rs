@@ -10,6 +10,7 @@ mod drag_keeps_wires;
 mod editing;
 mod feed_names;
 mod guards;
+mod guides;
 mod letter_rules;
 mod nfpa_keys;
 mod open_end;
