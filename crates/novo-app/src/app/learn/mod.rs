@@ -2198,6 +2198,12 @@ impl NovoApp {
         // drawer that was open closes, and a lesson that names no page starts on the schematic,
         // not in the Reports, Cabinet or 3D workspace the learner last visited (R2B34-8,
         // R2B35-5, R2B39-7).
+        // A red line about the drawing that just closed does not belong to this one (B7-18).
+        for message in &mut self.messages {
+            if message.level == Level::Error {
+                message.dismissed = true;
+            }
+        }
         self.wb.drawer = None;
         self.reset_motor_curves();
         // Nor do the numbering and renumber windows (B5-29, B5-79).

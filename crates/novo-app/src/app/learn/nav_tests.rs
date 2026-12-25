@@ -312,3 +312,19 @@ fn a_wrong_prediction_can_be_chosen_again() {
     let line = predict.first_line.expect("the first answer is shown");
     assert!(line.contains(&predict.options[0]), "{line}");
 }
+
+/// B7-18: an error about the drawing before does not stay on screen in a lesson.
+#[test]
+fn a_lesson_starts_without_the_old_error_lines() {
+    let mut lv = Lv::start("placing-parts");
+    lv.d.app
+        .message(crate::app::Level::Error, "Could not rename: -K1 is in use");
+    lv.d.app.start_lesson_now("cross-references");
+    lv.frames(2);
+    assert!(
+        lv.d.app
+            .messages
+            .iter()
+            .all(|m| m.level != crate::app::Level::Error || m.dismissed)
+    );
+}
