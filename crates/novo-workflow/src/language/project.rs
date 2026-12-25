@@ -364,6 +364,11 @@ pub(super) const ENTRIES: &[Aliases] = &[
         &["verschil", "revisies vergelijken"],
     ),
     nl(
+        "revision.history",
+        &["historie"],
+        &["revisiegeschiedenis", "wie wat wanneer"],
+    ),
+    nl(
         "revision.lock_page",
         &["vergrendel"],
         &["blad vergrendelen", "beveiligen"],

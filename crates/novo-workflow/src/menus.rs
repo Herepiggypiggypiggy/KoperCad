@@ -60,6 +60,7 @@ const PLACEMENTS: &[(&str, MenuPlace)] = &[
     ("macro.browser", at("File")),
     ("revision.issue", under("File", "Revisions")),
     ("revision.compare", under("File", "Revisions")),
+    ("revision.history", under("File", "Revisions")),
     ("revision.lock_page", under("File", "Revisions")),
     ("revision.unlock_page", under("File", "Revisions")),
     ("revision.restore_page", under("File", "Revisions")),
@@ -965,7 +966,9 @@ mod tests {
         let ceilings: &[(&str, usize)] = &[
             // The export formats are in the Export centre, the imports in the Import
             // centre, the templates and examples in the Start centre.
-            ("File", 22),
+            // 23: "Revision history" sits in File > Revisions with the other revision rows;
+            // no rail or panel holds it.
+            ("File", 23),
             ("Edit", 19),
             // 14: "Snap to grid" repairs symbols that sit off the grid (#2440); it sits next
             // to Tidy, and no rail or panel holds it.
@@ -1007,7 +1010,7 @@ mod tests {
                 "{menu} has no ceiling"
             );
         }
-        assert!(total <= 179, "the menus hold {total} rows");
+        assert!(total <= 180, "the menus hold {total} rows");
     }
 
     /// The formats are listed in the Export centre, not in the menus: File

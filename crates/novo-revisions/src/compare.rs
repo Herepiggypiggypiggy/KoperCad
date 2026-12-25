@@ -84,6 +84,9 @@ pub fn compare<E: Display>(
     let (old, new) = (load(from)?, load(to)?);
     let set = diff(&old, &new);
     let mut rows = list_of(&set, &old, &new);
+    // Issuing is not a change to the project: the revision records
+    // themselves are not listed.
+    rows.retain(|row| !matches!(row.id, AnyId::Revision(_)));
     for row in &mut rows {
         row.fields = field_changes(row, &old, &new);
     }

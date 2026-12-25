@@ -399,6 +399,11 @@ pub const TABLE: &[Presentation] = &[
     ),
     row("revision.issue", p(icons::FLAG), "Issue revision"),
     row("revision.compare", p(icons::GIT_DIFF), "Compare revisions"),
+    row(
+        "revision.history",
+        p(icons::CLOCK_COUNTER_CLOCKWISE),
+        "Revision history",
+    ),
     row("revision.lock_page", p(icons::LOCK_SIMPLE), "Lock page"),
     row(
         "revision.unlock_page",

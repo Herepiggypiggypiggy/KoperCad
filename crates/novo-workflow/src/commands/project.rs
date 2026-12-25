@@ -683,6 +683,13 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         &["compare"],
     ),
     cmd(
+        "revision.history",
+        "Revision history",
+        "Project",
+        &["who changed", "when", "why", "versions", "log"],
+        Needs::Project,
+    ),
+    cmd(
         "revision.lock_page",
         "Lock page",
         "Project",

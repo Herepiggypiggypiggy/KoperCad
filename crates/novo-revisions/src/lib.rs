@@ -7,6 +7,7 @@
 
 mod compare;
 mod fields;
+mod history;
 mod issue;
 mod list;
 mod notes;
@@ -20,6 +21,7 @@ use novo_core::{AnyId, PageId, Project, Record, Revision, RevisionId};
 
 pub use compare::{CompareError, Comparison, Group, Side, compare, group_of};
 pub use fields::{FieldChange, field_changes};
+pub use history::{Counts, History, HistoryEntry, history};
 pub use issue::{
     IssueError, Issued, issue_revision, issue_revision_as, issue_revision_locked,
     issue_revision_noted,
