@@ -28,6 +28,10 @@ pub const CHANNEL: &str = "plc.channel";
 /// On a channel symbol drawn for a channel that carries no signal: the page
 /// shows the whole card, the index still counts the channel as a spare.
 pub const SPARE: &str = "plc.spare";
+
+/// Set on a card that is a safety module (fail-safe inputs or outputs); its channels are safety
+/// channels wherever they are listed.
+pub const SAFE: &str = "plc.safe";
 /// On a channel symbol the import drew: the channel's address as a text for
 /// the page. It is a stored copy: [`sync_address_texts`](crate::index::sync_address_texts)
 /// brings it back to the address the cards give, and the app runs that after
@@ -72,12 +76,26 @@ pub struct Card {
     /// Station name; empty for the project's unnamed station.
     pub station: String,
     pub slot: Option<u16>,
+    /// Marked as a safety card ([`SAFE`]).
+    pub safe: bool,
     /// The card's channels. `Err` when the layout text is wrong, which the
     /// design checks report; an empty layout when it has none.
     pub layout: Result<CardLayout, LayoutError>,
     pub layout_source: LayoutSource,
     /// Stored start byte per space (`[input, output]`), if allocated.
     pub start: [Option<u32>; 2],
+}
+
+/// Whether a card is a safety card: its own [`SAFE`] mark, or else its part's.
+pub fn is_safe(project: &Project, device: &Device) -> bool {
+    match device.properties.get(SAFE) {
+        Some(value) => matches!(value, Value::Bool(true)),
+        None => device.parts.iter().any(|&id| {
+            project
+                .part(id)
+                .is_some_and(|p| matches!(p.properties.get(SAFE), Some(Value::Bool(true))))
+        }),
+    }
 }
 
 impl Card {
@@ -106,6 +124,7 @@ impl Card {
             device: device.id,
             station: text(props, STATION).unwrap_or_default(),
             slot: int(props, SLOT).and_then(|n| u16::try_from(n).ok()),
+            safe: is_safe(project, device),
             layout,
             layout_source,
             start: Space::ALL

@@ -176,12 +176,18 @@ pub struct SchematicView {
     revision: Option<u64>,
     previews: Vec<ItemId>,
     insert: Option<InsertSearch>,
+    /// Give the drawing the keyboard on the next frame where nothing else has it.
+    grab_keys: bool,
     rename: Option<RenameBox>,
     menu: Option<ContextMenu>,
     status: Option<String>,
     /// A page the view wants the shell to open (Page Up / Page Down, a new
     /// page).
     goto: Option<PageId>,
+    /// Where each page left was being looked at (centre and zoom).
+    left_views: std::collections::HashMap<PageId, (Vec2, f32)>,
+    /// The next page opened shows the view it was left at, not the whole page.
+    restore_view: bool,
     /// Commands the context menu asked the shell to run, by workflow id.
     commands: Vec<&'static str>,
     /// A double click on a cross-reference note the shell should follow.
@@ -206,6 +212,9 @@ pub struct SchematicView {
     pub yield_escape: bool,
     /// The press that closed a popup, until its release.
     swallow: bool,
+    /// A meter is out: a click on a pin places a lead and must not start a
+    /// wire or move the selection.
+    pub probing: bool,
     /// The last click that landed on a text label: when (egui time) and where.
     /// A card that opens between the two clicks of a double click (the
     /// Inspector docking on the first) can take the second press from the
@@ -406,10 +415,13 @@ impl SchematicView {
             revision: None,
             previews: Vec::new(),
             insert: None,
+            grab_keys: false,
             rename: None,
             menu: None,
             status: None,
             goto: None,
+            left_views: Default::default(),
+            restore_view: false,
             commands: Vec::new(),
             note_jump: None,
             menu_world: None,
@@ -419,6 +431,7 @@ impl SchematicView {
             move_carries: true,
             yield_escape: false,
             swallow: false,
+            probing: false,
             text_click: None,
             picked_part: None,
             guide_pill: None,
@@ -579,6 +592,11 @@ impl SchematicView {
 
     /// The page the user asked to open (Page Up / Page Down, "New page").
     /// The shell opens it and passes it to the next [`show`](Self::show).
+    /// Going back or forward: the page opened next shows the view it was left at.
+    pub fn restore_view_on_next_page(&mut self) {
+        self.restore_view = true;
+    }
+
     pub fn take_page_request(&mut self) -> Option<PageId> {
         self.goto.take()
     }
@@ -649,6 +667,11 @@ impl SchematicView {
 
     /// Opens the part search at `anchor` (the I key does this at the
     /// pointer).
+    /// Keys such as W and M work without a first click on the drawing.
+    pub fn grab_keys(&mut self) {
+        self.grab_keys = true;
+    }
+
     pub fn open_insert_at(&mut self, anchor: egui::Pos2) {
         self.insert = Some(InsertSearch {
             query: String::new(),
@@ -822,6 +845,11 @@ impl SchematicView {
                 Some(s) => s.page() != page,
                 None => self.redraw_page.take() != Some(page),
             };
+            if let Some(s) = &self.scene
+                && s.page() != page
+            {
+                self.left_views.insert(s.page(), self.canvas.view());
+            }
             match &mut self.scene {
                 Some(s) if s.page() == page => s.rebuild(project, &self.art),
                 _ => {
@@ -838,7 +866,11 @@ impl SchematicView {
                 // selection and the popups all refer to the old page's
                 // objects, so none of them carries over.
                 self.leave_page();
-                self.canvas.zoom_to_fit();
+                let restore = std::mem::take(&mut self.restore_view);
+                match self.left_views.get(&page) {
+                    Some(&(center, zoom)) if restore => self.canvas.set_view(center, zoom),
+                    _ => self.canvas.zoom_to_fit(),
+                }
             }
             self.revision = Some(project.revision());
             self.notes_dirty = true;
@@ -994,6 +1026,10 @@ impl SchematicView {
         self.rect = rect;
         if response.clicked() || response.secondary_clicked() {
             response.request_focus();
+        }
+        if self.grab_keys && ui.ctx().memory(|m| m.focused()).is_none() {
+            response.request_focus();
+            self.grab_keys = false;
         }
         // The arrow keys are the drawing's (terminal strip keys, nudge): egui
         // must not use them to move focus off it, which made Up work once
@@ -1250,6 +1286,7 @@ impl SchematicView {
             let selection = self.selection();
             self.editor.key(document, EditorKey::StartFree, &selection);
         } else if !self.swallow
+            && !self.probing
             && !self.popup_open()
             && matches!(self.editor.tool(), crate::tool::Tool::Select)
             && response.double_clicked_by(egui::PointerButton::Primary)
@@ -1279,6 +1316,9 @@ impl SchematicView {
             && !on_flag
             && !on_text
             && !selecting_more
+            && !(self.probing
+                && matches!(self.editor.tool(), crate::tool::Tool::Select)
+                && self.editor.pin_hovered())
             && let Some(w) = out.cursor_raw
         {
             let clicked = self.editor.click(document, page, point(w), tolerance);

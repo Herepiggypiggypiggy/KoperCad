@@ -55,16 +55,16 @@ title = "Accept the highlighted terminal"
 title_nl = "Neem de gemarkeerde klem over"
 text = """
 The dashed marks on the page are proposed {tip:terminal}s, one for each wire that leaves the cabinet.
-The highlighted one, on the leftmost wire under the converter, has a note beside it that reads "+CAB-X1 terminal".
+The highlighted one, on the leftmost wire under the converter, shows a note reading "+CAB-X1 terminal" when you point at it.
 Accepting it places terminal **1** in its wire and creates the strip **-X1**.
 """
 text_nl = """
 De gestippelde markeringen op de pagina zijn voorgestelde {tip:terminal}en, één voor elke draad die de kast verlaat.
-De gemarkeerde, op de meest linkse draad onder de omvormer, heeft een toelichting ernaast met "+CAB-X1 terminal".
+De gemarkeerde, op de meest linkse draad onder de omvormer, toont de toelichting "+CAB-X1 terminal" als je erop wijst.
 Als je hem overneemt, komt klem **1** in zijn draad te staan en ontstaat de strook **-X1**.
 """
-how = ["Look at the drawing: the highlighted dashed terminal has a note \"+CAB-X1 terminal\" beside it", "Press {key:proposal.accept}"]
-how_nl = ["Kijk op de tekening: bij de gemarkeerde gestippelde klem staat de toelichting \"+CAB-X1 terminal\"", "Druk op {key:proposal.accept}"]
+how = ["Point at the highlighted dashed terminal: a note reads \"+CAB-X1 terminal\"", "Press {key:proposal.accept}"]
+how_nl = ["Wijs de gemarkeerde gestippelde klem aan: de toelichting luidt \"+CAB-X1 terminal\"", "Druk op {key:proposal.accept}"]
 demo = [
   { press = "proposal.accept" },
 ]

@@ -42,6 +42,7 @@ fn hall_mcc(extra: usize) -> Spec {
     for n in 0..extra {
         let page = format!("f{n}");
         spec.example.pages.push(PageSpec {
+            properties: Default::default(),
             name: page.clone(),
             title: format!("Feeder {n}"),
             structure: "=MCC+CAB".into(),

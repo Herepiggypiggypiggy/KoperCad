@@ -106,8 +106,14 @@ pub fn build_spec(doc: &mut Document, spec: &Spec) -> Result<Built, BuildError> 
                         _ => {}
                     }
                 }
-                // A crane without plugs still shows the plug overview (it lists none).
-                if !specs.iter().any(|g| g.generator == "plugs") {
+                // A documentation set in a page group of its own (a crane's) shows the plug overview
+                // even without plugs, listing none; a distribution board has no such page to show.
+                let documentation = spec
+                    .example
+                    .pages
+                    .iter()
+                    .any(|p| !p.structure.starts_with(&spec.example.plant));
+                if documentation && !specs.iter().any(|g| g.generator == "plugs") {
                     let next = specs
                         .iter()
                         .filter_map(|g| g.name.parse::<u32>().ok())
@@ -117,6 +123,36 @@ pub fn build_spec(doc: &mut Document, spec: &Spec) -> Result<Built, BuildError> 
                         generator: "plugs".into(),
                         name: next.to_string(),
                         title: "Plug overview".into(),
+                    });
+                }
+                // A generated crane opens with its cover sheets: title, revisions, structure and
+                // project data.
+                if spec.example.split_fanouts {
+                    specs.insert(
+                        0,
+                        novo_reports::GeneratedPageSpec {
+                            generator: novo_core::FRONT_GENERATOR.into(),
+                            name: "00".into(),
+                            title: "Front matter".into(),
+                        },
+                    );
+                }
+                // The spec's own properties are written later, so it is the spec that is asked.
+                if spec.example.split_fanouts
+                    && spec
+                        .example
+                        .properties
+                        .contains_key(novo_reports::DESIGN_REPORT_PROPERTY)
+                {
+                    let next = specs
+                        .iter()
+                        .filter_map(|g| g.name.parse::<u32>().ok())
+                        .max()
+                        .map_or(10, |n| (n / 10 + 1) * 10);
+                    specs.push(novo_reports::GeneratedPageSpec {
+                        generator: novo_reports::DesignReport::ID.into(),
+                        name: next.to_string(),
+                        title: "Design report".into(),
                     });
                 }
                 novo_reports::add_generated_pages(tx, &specs)?;
@@ -148,10 +184,14 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
     }
     let mut pages = BTreeMap::new();
     for p in &ex.pages {
-        pages.insert(
-            p.name.as_str(),
-            add_page(tx, &p.name, &p.title, &p.structure)?,
-        );
+        let id = add_page(tx, &p.name, &p.title, &p.structure)?;
+        if !p.properties.is_empty() {
+            tx.update::<novo_core::Page>(id, |x| {
+                x.properties
+                    .extend(p.properties.iter().map(|(k, v)| (k.clone(), v.clone())));
+            })?;
+        }
+        pages.insert(p.name.as_str(), id);
     }
     let mut strips = BTreeMap::new();
     for s in &ex.strips {
