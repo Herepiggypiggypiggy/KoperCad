@@ -1,0 +1,22 @@
+@title Preferences left open does not stay docked beside the next lesson (1366x768 and 1920x1080)
+@area Learn
+# B5-29, B7-27: a lesson starts without the windows the learner left open.
+open_starter_example
+wait 30
+key ctrl+k
+wait 4
+text Preferences
+wait 6
+key Enter
+wait 30
+expect "Preferences"
+key ctrl+k
+wait 4
+text "Fault: the pump will not start"
+wait 6
+key Enter
+wait 40
+expect "Switch the live view on"
+expect_not "Preferences"
+shot 01-lesson-clean
+check_layout

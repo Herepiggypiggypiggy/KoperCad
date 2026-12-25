@@ -59,6 +59,7 @@ shot 06-read-standby-card
 wait 12
 shot 06-read-standby-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 7 open-heat
@@ -75,6 +76,7 @@ shot 08-read-heat-card
 wait 12
 shot 08-read-heat-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 9 what-to-do
