@@ -25,6 +25,7 @@ shot 02-before-card
 wait 12
 shot 02-before-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 3 cut
@@ -49,6 +50,7 @@ shot 05-ferrule-colours-card
 wait 12
 shot 05-ferrule-colours-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 6 labels
@@ -65,6 +67,7 @@ shot 07-label-stock-card
 wait 12
 shot 07-label-stock-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 8 packet
@@ -85,6 +88,7 @@ shot 09-done-card
 wait 12
 shot 09-done-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 shot 99-finished
