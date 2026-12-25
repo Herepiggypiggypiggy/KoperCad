@@ -1,5 +1,5 @@
 //! Draw frame or line: the `draw.shape` command. A small window with what to draw (frame, line,
-//! arrow, ellipse) and how it looks; two clicks on the page draw it. With a drawn shape selected
+//! arrow, ellipse, dimension) and how it looks; two clicks on the page draw it. With a drawn shape selected
 //! the same window changes that one: its caption, size and look. A shape is a free text with an
 //! outline (`novo_symbols::page_shape`), so it moves, copies and prints like any text.
 //!
@@ -9,6 +9,7 @@
 use eframe::egui;
 use novo_canvas::model::page_shape;
 use novo_core::{AnyId, Project, Text, TextContent, TextId, Value};
+use novo_symbols::dimension::Along;
 use novo_symbols::page_shape::{LineStyle, PageShape, SHAPE_KEY, ShapeKind, WIDTHS_MM};
 use novo_theme::widgets;
 
@@ -61,9 +62,60 @@ pub(super) fn size_ui(ui: &mut egui::Ui, salt: &str, mm: &mut f64, sizes: &[f64]
     novo_theme::kit::dropdown_of_sized(ui, salt, mm, &choices, 80.0)
 }
 
+/// What a dimension measures, where its line stands and the scale of the drawing.
+fn measure_ui(ui: &mut egui::Ui, shape: &mut PageShape) -> bool {
+    let mut changed = false;
+    let mut measure = shape.measure.unwrap_or_default();
+    ui.horizontal(|ui| {
+        ui.label("Measure");
+        let mut at = Along::ALL
+            .iter()
+            .position(|a| *a == measure.along)
+            .unwrap_or(0);
+        if widgets::segmented(ui, &mut at, &Along::ALL.map(Along::label)) {
+            measure.along = Along::ALL[at];
+            changed = true;
+        }
+    });
+    ui.horizontal(|ui| {
+        ui.label("Line at");
+        let field = ui
+            .add(
+                novo_theme::kit::NumberField::new(&mut measure.away_mm)
+                    .range(-500.0..=500.0)
+                    .decimals(1)
+                    .width(56.0),
+            )
+            .on_hover_text("From what it measures. Below zero it stands on the other side");
+        changed |= novo_theme::kit::number_committed(ui, &field);
+        ui.weak("mm");
+        ui.add_space(8.0);
+        ui.label("Scale 1 :");
+        let field = ui
+            .add(
+                novo_theme::kit::NumberField::new(&mut measure.scale)
+                    .range(0.01..=10_000.0)
+                    .decimals(2)
+                    .width(64.0),
+            )
+            .on_hover_text("The scale of the drawing it is on: the number is the real size");
+        changed |= novo_theme::kit::number_committed(ui, &field);
+    });
+    if changed {
+        shape.measure = Some(measure);
+    }
+    changed
+}
+
 /// The controls for how a shape looks; whether one was changed.
 fn look_ui(ui: &mut egui::Ui, shape: &mut PageShape) -> bool {
     let mut changed = false;
+    if shape.kind == ShapeKind::Dimension {
+        // A dimension is always drawn with whole lines.
+        changed |= measure_ui(ui, shape);
+        ui.horizontal(|ui| changed |= width_ui(ui, shape));
+        return changed;
+    }
     ui.horizontal(|ui| {
         ui.label("Line");
         let mut at = LineStyle::ALL.iter().position(|s| *s == shape.style);
@@ -73,12 +125,15 @@ fn look_ui(ui: &mut egui::Ui, shape: &mut PageShape) -> bool {
             changed = true;
         }
     });
-    ui.horizontal(|ui| {
-        ui.label("Width");
-        changed |= size_ui(ui, "shape_width", &mut shape.width_mm, &WIDTHS_MM);
-        changed |= color_ui(ui, "shape_colour", &mut shape.color);
-    });
+    ui.horizontal(|ui| changed |= width_ui(ui, shape));
     changed
+}
+
+/// The width and colour of the line.
+fn width_ui(ui: &mut egui::Ui, shape: &mut PageShape) -> bool {
+    ui.label("Width");
+    let width = size_ui(ui, "shape_width", &mut shape.width_mm, &WIDTHS_MM);
+    color_ui(ui, "shape_colour", &mut shape.color) || width
 }
 
 impl NovoApp {
@@ -168,10 +223,11 @@ impl NovoApp {
             .show(ctx, |ui| {
                 crate::app::window_help::add(
                     ui.ctx(),
-                    "Draws a frame, line, arrow, ellipse, cloud or QR code on the page: two clicks for each, \
+                    "Draws a frame, line, arrow, ellipse, cloud, QR code or dimension on the page: two clicks for each, \
 until Esc. They are drawing only and have no part in the circuit. Select one on the page to change \
 its words, size or look here. The words of a QR code are what a phone reads from it, such as the \
-address of a manual.",
+address of a manual. A dimension shows the distance between its two points at the scale you give; \
+words typed on it come after the number.",
                 );
                 ui.horizontal_wrapped(|ui| {
                     for kind in ShapeKind::ALL {

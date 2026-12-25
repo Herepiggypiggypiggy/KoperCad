@@ -435,3 +435,40 @@ fn a_qr_code_is_drawn_square_and_an_empty_one_is_not_on_paper() {
     let empty = scene.scene().get(key(1)).map_or(0, |i| i.primitives.len());
     assert_eq!(empty, 0);
 }
+
+#[test]
+fn a_dimension_shows_its_distance_and_stays_upright_when_turned() {
+    use novo_core::{Rotation, TextContent, TextPlacement, Value};
+    use novo_symbols::page_shape::{PageShape, SHAPE_KEY, ShapeKind};
+    let mut doc = Document::default();
+    let ((page, ids), _) = doc
+        .transact("draw", |tx| {
+            let page = tx.add_page("1")?;
+            let mut ids = Vec::new();
+            for (words, rotation) in [("", Rotation::R0), ("rail", Rotation::R90)] {
+                let at = TextPlacement {
+                    offset: Point::new(100.0, 100.0),
+                    rotation,
+                    ..TextPlacement::default()
+                };
+                let id =
+                    tx.add_text(page, TextContent::Literal { text: words.into() }, at, None)?;
+                tx.update::<novo_core::Text>(id, |t| {
+                    let shape = PageShape::new(ShapeKind::Dimension, [60.0, 0.0]);
+                    t.properties
+                        .insert(SHAPE_KEY.into(), Value::Text(shape.to_text()));
+                })?;
+                ids.push(id);
+            }
+            Ok((page, ids))
+        })
+        .unwrap();
+    let scene = PageScene::new(doc.project(), page, &PlaceholderArt);
+    let label = |n: usize| &scene.scene().get(super::item_id(ids[n])).unwrap().labels[0];
+    assert_eq!((label(0).text.as_str(), label(0).rotation), ("60", 0.0));
+    assert_eq!((label(0).pos.x, label(0).pos.y), (130.0, 91.0));
+    // Turned it goes up from the point, and the number reads from bottom to top beside it.
+    assert_eq!(label(1).text, "60 rail");
+    assert!((label(1).rotation + std::f32::consts::FRAC_PI_2).abs() < 1e-5);
+    assert_eq!((label(1).pos.x, label(1).pos.y), (91.0, 70.0));
+}
