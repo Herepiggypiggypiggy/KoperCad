@@ -325,3 +325,17 @@ fn the_language_of_the_texts_is_read_from_the_choice() {
         assert_eq!(of(text), Some(Translated { code, both }));
     }
 }
+
+#[test]
+fn the_project_can_name_its_pdf() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = saved_example(dir.path());
+    assert!(d.app.pdf_path().unwrap().ends_with("Plant.pdf"));
+    d.app.set_pdf_file_name("{file} issue {date}");
+    let today = crate::app::revisions::today();
+    let name = format!("Plant issue {today}.pdf");
+    assert!(d.app.pdf_path().unwrap().ends_with(&name));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::Undo);
+    assert!(d.app.pdf_path().unwrap().ends_with("Plant.pdf"));
+}
