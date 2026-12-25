@@ -11,6 +11,7 @@
 //! changed and never overwrites a hand edit. A machine's own schematics come from its kit's
 //! generator; until then its page is a placeholder that says so.
 
+mod energy;
 mod example;
 mod logic;
 mod machine;
@@ -71,6 +72,8 @@ pub(in crate::app) struct SiteBuilder {
     pub shift_h: f64,
     /// The last throughput run and the site it was run on.
     pub throughput: Option<(Site, f64, novo_site::report::throughput::Throughput)>,
+    /// The run of one working day that the energy tab counts with.
+    pub day_run: Option<(Site, novo_site::report::throughput::Throughput)>,
 }
 
 impl SiteBuilder {
@@ -101,6 +104,7 @@ impl SiteBuilder {
             report: None,
             shift_h: 8.0,
             throughput: None,
+            day_run: None,
         }
     }
 

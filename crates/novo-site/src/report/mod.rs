@@ -4,6 +4,7 @@
 //! nothing. Every figure is a planning value and says what it assumes.
 
 pub mod cables;
+pub mod energy;
 pub mod load;
 pub mod sld;
 pub mod throughput;

@@ -27,4 +27,8 @@ click_text "Throughput"
 wait 20
 expect "Delivered in"
 shot throughput
+click_text "Energy"
+wait 20
+expect "kWh a year"
+shot energy
 check_layout
