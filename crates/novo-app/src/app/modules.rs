@@ -51,6 +51,8 @@ mod enclosure_pick;
 mod eplan;
 mod error_words;
 pub(crate) mod example;
+#[cfg(test)]
+mod export_message_tests;
 mod faults;
 mod field_anchors;
 mod filter_plant;

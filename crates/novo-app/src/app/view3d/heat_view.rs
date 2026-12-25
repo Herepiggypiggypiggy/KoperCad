@@ -350,9 +350,9 @@ pub(in crate::app) fn wire_heat_notes(notes: &[String]) -> Vec<String> {
 }
 
 /// The verdict sentence of the shown result, its device name a button that
-/// selects the device in the view. While a run is under way the sentence is
-/// marked "Preliminary" in the warning colour (the shown numbers are not final
-/// yet); a finished result made for another layout is greyed as out of date.
+/// selects the device in the view. While a run is under way there is no verdict,
+/// only "Preliminary": a coarse first answer can read Fine and the next one Tight
+/// (B7 walk, build 8). A finished result made for another layout is greyed as out of date.
 /// Returns the device picked.
 fn verdict_line(
     ui: &mut egui::Ui,
@@ -365,7 +365,7 @@ fn verdict_line(
     let dim = stale || running;
     let v = verdict(snap, tag_of)?;
     let pal = crate::theme::ui_palette();
-    let colour = if running {
+    let colour = if running || !v.firm {
         pal.warning
     } else if dim {
         pal.text_secondary
@@ -382,6 +382,10 @@ fn verdict_line(
         ui.spacing_mut().item_spacing.x = 0.0;
         if running {
             ui.label(egui::RichText::new("Preliminary: ").strong().color(colour));
+            ui.label(
+                egui::RichText::new("no verdict until the result has settled.").color(colour),
+            );
+            return;
         }
         ui.label(egui::RichText::new(&v.lead).strong().color(colour));
         if let Some((id, tag)) = &v.device {
@@ -656,5 +660,64 @@ mod tests {
     #[test]
     fn a_running_simulation_wins_over_an_old_result() {
         assert!(phase_line(true, true, true).0.starts_with("Simulating"));
+    }
+
+    /// The verdict line of a finished result, then of the same result while it still runs.
+    #[test]
+    fn a_running_simulation_shows_preliminary_and_no_verdict() {
+        let mut snap = crate::app::heat::three_d_tests::snapshot();
+        snap.devices = vec![novo_thermal::DeviceResult {
+            id: 7,
+            footprint: novo_layout::Rect {
+                x: 0.0,
+                y: 0.0,
+                w: 10.0,
+                h: 10.0,
+            },
+            loss_w: 5.0,
+            surface_c: 50.0,
+            air_c: 40.0,
+            h_w_m2k: 8.0,
+            plate_share: 0.0,
+            surface_band_c: (50.0, 50.0),
+            air_band_c: (40.0, 40.0),
+            rated_max_ambient_c: Some(60.0),
+            rated_max_surface_c: None,
+            margin_k: Some(20.0),
+            margin_pessimistic_k: Some(20.0),
+            status: novo_thermal::Status::Ok,
+        }];
+        let lead = crate::app::heat::verdict::verdict(&snap, &|_| "-U1".to_owned())
+            .expect("a verdict")
+            .lead;
+        let painted = |running: bool| {
+            let ctx = egui::Context::default();
+            let mut out = ctx.run_ui(
+                egui::RawInput {
+                    screen_rect: Some(egui::Rect::from_min_size(
+                        egui::Pos2::ZERO,
+                        egui::vec2(900.0, 400.0),
+                    )),
+                    ..Default::default()
+                },
+                |ui| {
+                    verdict_line(ui, &snap, &|_| "-U1".to_owned(), false, running);
+                },
+            );
+            out.textures_delta.clear();
+            out.shapes
+                .iter()
+                .filter_map(|c| match &c.shape {
+                    egui::Shape::Text(t) => Some(t.galley.text().to_owned()),
+                    _ => None,
+                })
+                .collect::<Vec<_>>()
+                .join("|")
+        };
+        let done = painted(false);
+        assert!(done.contains(lead.trim()), "{done}");
+        let running = painted(true);
+        assert!(running.contains("Preliminary:"), "{running}");
+        assert!(!running.contains(lead.trim()), "{running}");
     }
 }

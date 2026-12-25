@@ -335,11 +335,11 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `sizing.free_space`: {ui:sizing.free_space} shows **Free space input**
 - `sizing.inside_max`: {ui:sizing.inside_max} shows **Inside max input**
 - `standards.calculations`: {ui:standards.calculations} shows **Calculations button**
-- `standards.iec60204`: {ui:standards.iec60204} shows **IEC 60204-1 tick**
+- `standards.iec60204`: {ui:standards.iec60204} shows **IEC 60204-1**
 - `standards.inputs`: {ui:standards.inputs} shows **Electrical inputs button**
-- `standards.nfpa79`: {ui:standards.nfpa79} shows **NFPA 79 tick**
+- `standards.nfpa79`: {ui:standards.nfpa79} shows **NFPA 79**
 - `standards.save_pdf`: {ui:standards.save_pdf} shows **Save report as PDF**
-- `standards.ul508a`: {ui:standards.ul508a} shows **UL 508A tick**
+- `standards.ul508a`: {ui:standards.ul508a} shows **UL 508A**
 - `start.learn`: {ui:start.learn} shows **Learn**
 - `station_tests.run`: {ui:station_tests.run} shows **Try them on the drawing**
 - `switcher.cabinet`: {ui:switcher.cabinet} shows **Cabinet chip**
