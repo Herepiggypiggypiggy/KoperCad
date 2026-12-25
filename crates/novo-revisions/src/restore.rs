@@ -16,6 +16,37 @@ pub enum RestoreScope {
     /// parts the restored drawing needs and that were deleted since come
     /// back; ones that still exist stay as they are now.
     Pages(Vec<PageId>),
+    /// These records only, each as it was: see [`take_back`].
+    Objects(Vec<AnyId>),
+}
+
+/// Takes back one change of a comparison: `id` returns to its state in
+/// `snapshot`, everything else stays as it is now. An added object goes
+/// (with what cannot exist without it), a removed one comes back (with what
+/// it refers to). A device brings or takes its symbols. Unlike a restore it
+/// does not touch a locked page. One undo step.
+pub fn take_back(
+    doc: &mut Document,
+    snapshot: &Project,
+    id: AnyId,
+) -> Result<Restored, RestoreError> {
+    let mut ids = vec![id];
+    if let AnyId::Device(device) = id {
+        let now = doc.project();
+        // Only when the whole device came or went; a changed device keeps
+        // its symbols as they are.
+        if now.device(device).is_some() != snapshot.device(device).is_some() {
+            for project in [now, snapshot] {
+                ids.extend(
+                    project
+                        .symbols_of_device(device)
+                        .iter()
+                        .map(|s| AnyId::from(s.id)),
+                );
+            }
+        }
+    }
+    restore(doc, snapshot, &RestoreScope::Objects(ids))
 }
 
 /// What a restore did.
@@ -72,6 +103,7 @@ pub fn restore(
         }
         match scope {
             RestoreScope::Project => true,
+            RestoreScope::Objects(ids) => ids.contains(&record.id()),
             RestoreScope::Pages(pages) => {
                 let page = match record {
                     Record::BlockInstance(b) => Some(b.page),
@@ -123,8 +155,16 @@ pub fn restore(
     let snapshot_info = snapshot.info().clone();
 
     let mut counts = (0, 0, 0);
-    let ((), changes) = doc.transact("Restore revision", |tx| {
-        tx.allow_locked_pages();
+    let one = matches!(scope, RestoreScope::Objects(_));
+    let label = if one {
+        "Take back a change"
+    } else {
+        "Restore revision"
+    };
+    let ((), changes) = doc.transact(label, |tx| {
+        if !one {
+            tx.allow_locked_pages();
+        }
         counts = apply(tx, steps, removes)?;
         if info {
             tx.set_info(|i| *i = snapshot_info)?;

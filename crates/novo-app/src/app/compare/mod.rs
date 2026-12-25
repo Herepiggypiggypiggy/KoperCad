@@ -7,7 +7,7 @@ use eframe::egui;
 use novo_canvas::marks::{Mark, MarkKind};
 use novo_canvas::model::{PageScene, item_id};
 use novo_canvas::widget::CanvasView;
-use novo_core::{PageId, Project, RevisionId};
+use novo_core::{AnyId, PageId, Project, RevisionId};
 use novo_editor::art::LibraryArt;
 use novo_revisions::{
     ChangeKind, ChangeRow, Comparison, FieldChange, Group, RestoreScope, SheetChange, Side,
@@ -27,6 +27,8 @@ pub(crate) struct CompareWindow {
     /// there is none.
     pub(super) shown: Option<(u64, Side, Side, Result<Comparison, String>)>,
     filter: String,
+    /// Only this kind of object, or every kind.
+    only: Option<Group>,
     /// The read-only drawing of one side, while "Show drawing" is on.
     drawing: Option<DrawView>,
 }
@@ -213,6 +215,7 @@ impl NovoApp {
                     to,
                     shown: None,
                     filter: String::new(),
+                    only: None,
                     drawing: None,
                 });
             }
@@ -273,6 +276,7 @@ impl NovoApp {
         let mut open = true;
         let mut jump: Option<PageId> = None;
         let mut restore: Option<(RevisionId, RestoreScope)> = None;
+        let mut take_back: Option<(RevisionId, AnyId)> = None;
         super::panel::dialog(ctx, "Compare revisions", [520.0, 480.0])
             .open(super::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
@@ -378,9 +382,24 @@ impl NovoApp {
                             );
                             ui.weak(counts(c));
                         });
+                        kinds_ui(ui, c, &mut win.only);
                         ui.separator();
+                        // A change can be taken back from a revision to now.
+                        let from = match (win.from, win.to) {
+                            (Side::Revision(id), Side::Now) => Some(id),
+                            _ => None,
+                        };
                         egui::ScrollArea::vertical().show(ui, |ui| {
-                            rows_ui(ui, project, c, &win.filter, &mut jump);
+                            let mut back = None;
+                            rows_ui(
+                                ui,
+                                project,
+                                c,
+                                (&win.filter, win.only),
+                                &mut jump,
+                                from.map(|_| &mut back),
+                            );
+                            take_back = from.zip(back);
                         });
                     }
                 }
@@ -392,6 +411,9 @@ impl NovoApp {
                 .is_some_and(|d| d.project().page(page).is_some())
         {
             self.show_page(page);
+        }
+        if let Some((revision, id)) = take_back {
+            self.take_back_change(revision, id);
         }
         if let Some((revision, scope)) = restore {
             self.ask_restore(revision, scope);
@@ -486,14 +508,38 @@ fn side_picker(ui: &mut egui::Ui, id: &str, project: &Project, options: &[Side],
     novo_theme::kit::dropdown_of_sized(ui, id, value, &choices, 170.0);
 }
 
+/// The kinds that have a change, as a row of choices; choosing one hides the
+/// others.
+fn kinds_ui(ui: &mut egui::Ui, c: &Comparison, only: &mut Option<Group>) {
+    let mut kinds: Vec<Group> = c.rows.iter().map(|r| group_of(r.id)).collect();
+    kinds.sort();
+    kinds.dedup();
+    if only.is_some_and(|g| !kinds.contains(&g)) {
+        *only = None;
+    }
+    if kinds.len() < 2 {
+        return;
+    }
+    ui.horizontal_wrapped(|ui| {
+        ui.selectable_value(only, None, "Everything");
+        for kind in kinds {
+            ui.selectable_value(only, Some(kind), group_title(kind));
+        }
+    });
+}
+
 fn rows_ui(
     ui: &mut egui::Ui,
     project: &Project,
     c: &Comparison,
-    filter: &str,
+    (filter, only): (&str, Option<Group>),
     jump: &mut Option<PageId>,
+    mut take_back: Option<&mut Option<AnyId>>,
 ) {
-    for (group, rows) in grouped(c, filter) {
+    for (group, rows) in grouped(c, filter)
+        .into_iter()
+        .filter(|(g, _)| only.is_none_or(|only| *g == only))
+    {
         ui.add_space(4.0);
         ui.strong(group_title(group));
         for row in rows {
@@ -502,9 +548,21 @@ fn rows_ui(
                 .and_then(|p| project.page(p))
                 .map_or_else(String::new, |p| format!("  (page {})", p.name));
             let text = format!("{}  {}{page}", kind_word(&row.kind), row.label);
-            if ui.selectable_label(false, text).clicked() {
-                *jump = row.page;
-            }
+            ui.horizontal(|ui| {
+                if ui.selectable_label(false, text).clicked() {
+                    *jump = row.page;
+                }
+                if let Some(back) = take_back.as_deref_mut()
+                    && ui
+                        .small_button("Take back")
+                        .on_hover_text(
+                            "Puts this one object back as it was in that revision. Ctrl+Z undoes it",
+                        )
+                        .clicked()
+                {
+                    *back = Some(row.id);
+                }
+            });
             for f in &row.fields {
                 ui.weak(format!("      {}", field_line(f)));
             }
