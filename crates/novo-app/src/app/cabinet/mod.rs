@@ -176,6 +176,8 @@ pub(super) struct CabinetState {
     pub(super) entries_open: bool,
     /// Compare layouts, while its window is open.
     pub(super) layouts: Option<layouts::Comparison>,
+    /// Compare layouts was asked for; answered once the Cabinet has drawn its plate.
+    pub(super) layouts_asked: bool,
     pub(super) entries: self::entries::EntriesState,
     /// The right-click menu of the plate, while open.
     pub(super) menu: Option<self::menu::PlateMenu>,
@@ -251,6 +253,7 @@ impl CabinetState {
             rails: Default::default(),
             entries_open: false,
             layouts: None,
+            layouts_asked: false,
             entries: Default::default(),
             menu: None,
             plate_rect: None,
