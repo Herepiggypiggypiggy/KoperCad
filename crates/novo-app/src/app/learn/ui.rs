@@ -767,6 +767,24 @@ impl NovoApp {
                     if !right && ui.small_button(&card.words.predict_again).clicked() {
                         action = Some(CardAction::PredictAgain);
                     }
+                    // The card waits for Next. Where the answer and its reason do not fit
+                    // under the top row, scrolling to them takes that Next off the card, so
+                    // there is one below them too.
+                    if card.can_next && ui.cursor().min.y - nav_rect.min.y > ui.clip_rect().height()
+                    {
+                        let next = format!("{} {}", card.words.next, icons::ARROW_RIGHT);
+                        let button = novo_theme::widgets::primary_button(ui, &next);
+                        if button.clicked() {
+                            action = Some(CardAction::Move(Move::Next));
+                        }
+                        if let Some(since) = card.tick_since
+                            && ui.memory(|m| m.top_modal_layer()).is_none()
+                            && !egui::Popup::is_any_open(ui.ctx())
+                            && ui.clip_rect().contains_rect(button.rect)
+                        {
+                            crate::control::CardTick::report(ui.ctx(), since, button.rect.center());
+                        }
+                    }
                     // The answer shows its explanation and "Choose again" below the options: a
                     // squeezed card (Live beside it) cut them mid-sentence. Once per answer the
                     // card scrolls to the whole feedback, or to its start when all of it and

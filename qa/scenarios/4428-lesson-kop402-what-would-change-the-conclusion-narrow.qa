@@ -57,8 +57,9 @@ shot 06-coil
 click_text "Measure resistance across the coil terminals, then tighten the terminal and measure again"
 wait 12
 check_layout
+# The answer scrolls the top row off the narrow card: press the Next below the answer (the second one).
 wait_s 2
-try click_text "Next"
+try click_text "Next" #2
 wait 12
 note step 7 conclusion
 expect "Write only what you can support"
@@ -84,9 +85,7 @@ click 1351 130
 wait 10
 click 1061 72
 wait 8
-try scroll_text "Defects and walk-throughs" 800
-wait 4
-try scroll_text "Defects and walk-throughs" -220
+ensure_visible "Repair this device" "Defects and walk-throughs"
 wait 6
 click_anchor defects.guess
 wait 6
