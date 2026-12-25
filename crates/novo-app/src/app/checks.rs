@@ -845,11 +845,13 @@ impl NovoApp {
     /// The search field and the grouping of the Problems list.
     fn problem_tools(&mut self, ui: &mut egui::Ui) {
         ui.horizontal_wrapped(|ui| {
-            ui.add(
+            let search = ui.add(
                 egui::TextEdit::singleline(&mut self.wb.issue_ui.search)
+                    .id(egui::Id::new("problem_search"))
                     .hint_text("Search")
                     .desired_width((ui.available_width() - 130.0).max(90.0)),
             );
+            self.problem_search_keys(ui, &search);
             egui::ComboBox::from_id_salt("issues_group")
                 .selected_text(format!(
                     "By {}",
@@ -878,6 +880,21 @@ impl NovoApp {
                 self.wb.issue_ui.copy_asked = true;
             }
         });
+    }
+
+    /// Enter in the search box goes to the first problem found, again for the
+    /// next one.
+    fn problem_search_keys(&mut self, ui: &egui::Ui, search: &egui::Response) {
+        if search.changed() {
+            self.wb.issue_ui.at = None;
+        }
+        if search.lost_focus()
+            && ui.input(|i| i.key_pressed(egui::Key::Enter))
+            && !self.wb.issue_ui.search.trim().is_empty()
+        {
+            search.request_focus();
+            self.step_problem(true);
+        }
     }
 
     /// The rows under their headings, per the chosen grouping.
