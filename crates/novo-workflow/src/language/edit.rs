@@ -89,6 +89,11 @@ pub(super) const ENTRIES: &[Aliases] = &[
         &["wissel met onder", "contact omlaag"],
     ),
     nl(
+        "edit.interlock",
+        &["vergrendel spoelen"],
+        &["omkeerschakeling", "elkaar vergrendelen"],
+    ),
+    nl(
         "edit.parallel",
         &["contact parallel"],
         &["overneemcontact", "houdcontact", "zelfhoudcontact"],

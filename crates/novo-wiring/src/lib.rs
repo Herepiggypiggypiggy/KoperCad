@@ -27,6 +27,7 @@ pub mod edit;
 pub mod feed_name;
 pub mod flip_contact;
 pub mod geometry;
+pub mod interlock;
 pub mod lines;
 pub mod link_wire;
 pub mod location_frame;

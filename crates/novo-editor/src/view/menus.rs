@@ -433,6 +433,7 @@ impl SchematicView {
                                 ("Make or break contact", "edit.flip_contact", 1),
                                 ("Contact in parallel…", "edit.parallel", 1),
 ("Across the coil…", "edit.across_coil", 1),
+("Interlock two coils", "edit.interlock", 2),
                                 ("One place up", "edit.step_back", 1),
 ("One place down", "edit.step_on", 1),
 ("Circuit to the left", "edit.circuit_left", 1),
