@@ -1,14 +1,14 @@
 //! Report and PDF languages (DOC-2): switching changes every report string,
 //! missing keys are listed, the project keeps the table.
 
-use novo_core::{Document, Value};
+use novo_core::{DeviceTag, Document, MountingPlate, Point, RailKind, Value};
 use novo_reports::designer::{Fields, builtin, preview_data, render};
 use novo_reports::i18n::{
     self, Catalog, FIXED_SECTION_TITLES, LANGUAGE_KEY, ProjectTable, TABLE_KEY, Translator,
     missing, render_in, strings_of_output, strings_of_template, translate_layout, translate_output,
     translate_template,
 };
-use novo_reports::{Cell, Column, ReportOutput, Section, generate_all, standard_reports};
+use novo_reports::{Cell, Column, Report, ReportOutput, Section, generate_all, standard_reports};
 use novo_tests::motor_starter;
 
 fn nl() -> Translator {
@@ -762,5 +762,55 @@ fn the_assembly_sheet_has_a_dutch_entry_for_every_fixed_text() {
             |r| r[1].starts_with("de verwachte kortsluitstroom op de ingaande klemmen is 6 kA")
         ),
         "{sc:?}"
+    );
+}
+
+/// The workshop lists need a cabinet, so the motor starter alone never exercises them.
+#[test]
+fn nothing_is_missing_for_the_workshop_lists_of_a_cabinet() {
+    let mut doc = Document::default();
+    let h = novo_tests::motor_starter(&mut doc).expect("fixture builds");
+    doc.transact("Cabinet", |tx| {
+        let cab = tx.add_structure(DeviceTag::parse("+CAB")?, "Cabinet", true)?;
+        tx.set_plate(
+            cab,
+            Some(MountingPlate {
+                width: 800.0,
+                height: 600.0,
+                margin: 10.0,
+            }),
+        )?;
+        tx.place_device(h.f1, cab, Point::new(100.0, 100.0), false, None)?;
+        tx.place_device(h.k1, cab, Point::new(400.0, 100.0), false, None)?;
+        tx.add_rail(cab, 50.0, 100.0, 700.0, RailKind::DinRail)?;
+        Ok(())
+    })
+    .expect("layout");
+    let tr = nl();
+    let project = doc.project();
+    let reports: [&dyn Report; 6] = [
+        &novo_reports::weight::WeightSheet,
+        &novo_reports::entry_schedule::EntrySchedule,
+        &novo_reports::spare::SpareCapacity,
+        &novo_reports::build_progress::BuildProgress,
+        &novo_reports::spare_parts::SpareParts,
+        &novo_reports::enclosure_sheet::EnclosureSheet,
+    ];
+    for report in reports {
+        let output = report.generate(project);
+        assert_eq!(
+            missing(&tr, &strings_of_output(&output)),
+            Vec::<String>::new(),
+            "{}",
+            output.report
+        );
+    }
+    let dutch = translate_output(&reports[0].generate(project), &tr);
+    assert!(
+        dutch.sections.iter().any(|s| s
+            .rows
+            .iter()
+            .any(|r| r.cells.first().is_some_and(|c| c.to_string() == "Totaal"))),
+        "the weight sheet's own words are translated"
     );
 }
