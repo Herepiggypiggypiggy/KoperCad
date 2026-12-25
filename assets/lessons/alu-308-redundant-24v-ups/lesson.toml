@@ -157,7 +157,7 @@ how_nl = [
   "Sleep een draad van +OUT naar de +24V-pijl en een van -OUT naar de 0V-pijl.",
   "Sleep een draad van L+ van -G1 naar +IN1 en een van L- van -G1 naar -IN1.",
 ]
-point = { at = { page = "1", x = 136, y = 204 } }
+point = { at = { page = "1", x = 136, y = 196 } }
 expect = { all = [ { wire = { from = "-G1:L+", to = "-T2:+IN1" } }, { wire = { from = "-G1:L-", to = "-T2:-IN1" } }, { potential = { wire = "-T2:+OUT", is = "+24V" } }, { potential = { wire = "-T2:-OUT", is = "0V" } }, { not = { wire = { from = "-G1:L+", to = "-T2:+OUT" } } }, { not = { wire = { from = "-G1:L-", to = "-T2:-OUT" } } } ] }
 solve = [ { feed_row = { names = ["+24V", "0V"], page = "1", x = 136, y = 196 } }, { set_potential = { feed_at = [136.0, 196.0], page = "1", chip = "+24V" } }, { set_potential = { feed_at = [144.0, 196.0], page = "1", chip = "0V" } }, { tee = { from = "-T2:+OUT", at = [136.0, 204.0] } }, { tee = { from = "-T2:-OUT", at = [144.0, 204.0] } }, { wire = ["-G1:L+", "-T2:+IN1"] }, { wire = ["-G1:L-", "-T2:-IN1"] } ]
 

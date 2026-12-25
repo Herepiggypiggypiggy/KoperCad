@@ -67,6 +67,7 @@ note step 5 unhook
 expect "Take -G1 off the rail"
 shot 05-unhook-card
 note NOT BY REAL INPUT: see the summary of `lesson qa`
+wait_s 1
 try click_text "Do it for me"
 wait 25
 shot 05-unhook-after
@@ -75,13 +76,11 @@ note step 6 wire-module
 expect "Put the module between the supplies and the rail"
 shot 06-wire-module-card
 note NOT BY REAL INPUT: see the summary of `lesson qa`
+wait_s 1
 try click_text "Do it for me"
 wait 25
 shot 06-wire-module-after
 check_layout
-wait_s 2
-try click_text "Next"
-wait 12
 note step 7 sizing
 expect "How many supplies?"
 shot 07-sizing-card
@@ -90,6 +89,7 @@ wait 8
 wait 12
 shot 07-sizing-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 8 output-fuse
