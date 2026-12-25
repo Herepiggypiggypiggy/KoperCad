@@ -36,7 +36,7 @@ try click_text "Inspector"
 wait 8
 try scroll_text "Defects and walk-throughs" 800
 wait 4
-try scroll_text "Defects and walk-throughs" -220
+try scroll_text "Defects and walk-throughs" -120
 wait 6
 shot defects-list
 click_anchor defects.guess

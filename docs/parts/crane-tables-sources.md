@@ -1,19 +1,20 @@
-# Crane kit maker tables: sources
+# Crane kit planning tables: sources
 
-`addons/crane-kit/pack/data/parts/crane-tables.parts.toml` holds the rows the drive design picks from (lane L2 of the
-crane configurator port). Each row's `provenance.file` is the document its deciding numbers were read from. Reading
-rule: only numbers read from a maker document (`maker_datasheet`) or typed by a person are used for a pick; an
-`estimated` deciding value is skipped and listed as an open point in the design report.
+`addons/crane-kit/pack/data/parts/crane-tables.parts.toml` holds the rows the drive design may pick from (lane L2 of the
+crane configurator port). The rows are our own planning values: no maker, no type number and no maker figure (the rows
+that quoted a maker's catalogue were removed on 2026-12-25 because that maker's terms do not allow reusing its data).
+Every deciding value is `estimated`, so the sizing does not use it: it falls back to the generic ladders of the rule
+file and the report says so. Reading rule: only a `typed` value (a person entered it) or a value from a data sheet the
+person holds is used for a pick.
 
-| Rows | Deciding values | Document |
+| Rows | Deciding values | Source |
 | --- | --- | --- |
-| Schneider Electric TeSys D contactors LC1D09 to LC1D95 (11) | AC-3 current at 440 V | LC1-D contactor data sheet (Telemecanique), copy hosted by CERN: https://sy-dep-epc-lpc.web.cern.ch/components/datasheets/epc-lpc%20(converters)/LC1-D_Breaker%20Contactor_Telemecanique.pdf |
-| Schneider Electric TeSys GV2ME motor breakers GV2ME01 to GV2ME32 (15) | thermal setting range | TeSys motor starters and protectors catalogue: https://productinfo.se.com/nadigest/5c51d645347bdf0001f1f280/Master/17718_MAIN%20(bookmap)_0000058904.xml/$/_17718033_82397 |
-| Schneider Electric Altivar Machine ATV320 380 to 500 V, 0.37 to 15 kW (12) | nominal output current at 4 kHz, maximum line current at 380 V | ATV320 catalogue: https://www.newark.com/site/binaries/content/assets/common/sc/schneider/schneider-mro/altivar-machine-atv320-drives-catalog.pdf |
+| Contactors, AC-3 9 to 95 A (11) | AC-3 current | our own planning ladder |
+| Motor protection breakers, setting ranges 0.1 to 32 A (15) | thermal setting range | our own planning ladder |
+| Frequency drives, 0.37 to 15 kW (12) | output and line current | our estimate from motor power, efficiency and power factor |
 
-Read on 2026-12-18. Not read: the line current at other voltages, the breaking capacity of the GV2ME, frame sizes,
-dimensions, power loss, coil data (the contactor order number needs a coil code that the person adds), ATV320 sizes
-above 15 kW. Those stay out of the rows rather than being guessed. Rows hold no price and no customer or order data.
+Rows hold no price and no customer or order data. To size from a real maker's table, enter its rows with `typed`
+values (or the add-on's parts import) after reading that maker's terms.
 
 How the numbers are used (`crates/novo-examples/src/crane_profile/tables.rs`): the generator reads every parts file of
 the kit, builds the sizing's catalogue from the rows by their data keys (`ac3_current_a`; `setting_min_a` and

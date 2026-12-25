@@ -264,7 +264,7 @@ pub static IEC_CLAUSES: &[ClauseRef] = &[
         "9.2.3.4.2",
         &["10.7"],
         Checked,
-        "Source is ISO 13850 4.4.6 (2006 edition, a newer edition exists): the label carries symbol IEC 60417-5638. The rule reads the property `label_symbol`; the printed label itself is not checked.",
+        "Source is ISO 13850 4.4.6 (2006 edition, a newer edition exists): the label carries symbol IEC 60417-5638. The rule reads the “Label symbol” of the device; the printed label itself is not checked.",
     ),
     r(
         "iec60204.estop-priority",

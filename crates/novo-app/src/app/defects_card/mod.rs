@@ -47,9 +47,13 @@ pub(crate) struct DefectsLive {
     masked: Vec<Defect>,
     /// What the last repaired masked defect was, shown once it is gone.
     revealed: Vec<String>,
+    /// The devices whose hidden faults were repaired, so that "n of m left" counts devices.
+    repaired_devices: BTreeSet<String>,
     /// The device a learner names as the fault of a hidden defect, and the last wrong guess.
     guess: String,
     missed: Option<String>,
+    /// Repaired since the lesson last looked, so it can let go of just their circuits.
+    repaired: Vec<Defect>,
     /// The fault exercise opened from a file, while it is being solved.
     exercise: Option<exercise::Running>,
     /// Add form.
@@ -111,8 +115,8 @@ impl DefectsLive {
         self.masked.contains(d)
     }
 
-    /// The hidden defect that sits on the device named by `text`, if any.
-    fn hidden_on(&self, project: &Project, text: &str) -> Option<&Defect> {
+    /// The hidden defects that sit on the device named by `text`: replacing it clears them all.
+    fn hidden_all(&self, project: &Project, text: &str) -> Vec<Defect> {
         let id = novo_sim::inject::device_by_text(project, text).ok();
         let named = |x: &Defect| {
             as_spec(x).is_some_and(|f| {
@@ -121,14 +125,41 @@ impl DefectsLive {
                     .any(|n| n.eq_ignore_ascii_case(text.trim()))
             })
         };
-        self.set.defects().iter().find(|x| {
-            self.is_masked(x)
-                && (named(x)
-                    || (id.is_some()
-                        && x.sits_on_device()
-                            .and_then(|t| novo_sim::inject::device_by_text(project, t).ok())
-                            == id))
-        })
+        self.set
+            .defects()
+            .iter()
+            .filter(|x| {
+                self.is_masked(x)
+                    && (named(x)
+                        || (id.is_some()
+                            && x.sits_on_device()
+                                .and_then(|t| novo_sim::inject::device_by_text(project, t).ok())
+                                == id))
+            })
+            .cloned()
+            .collect()
+    }
+
+    /// Faulty devices still hidden, and how many there were: three welded poles of one
+    /// contactor are one thing to find and replace.
+    fn hidden_counts(&self) -> (usize, usize) {
+        let left: BTreeSet<String> = self.masked.iter().map(device_key).collect();
+        let all = left.union(&self.repaired_devices).count();
+        (left.len(), all)
+    }
+
+    /// The pins the person broke a conductor at, for the mark on the drawing. A lesson's
+    /// hidden fault is left out: the mark would give it away.
+    pub(in crate::app) fn visible_breaks(&self) -> Vec<&str> {
+        self.set
+            .defects()
+            .iter()
+            .filter(|d| !self.is_masked(d))
+            .filter_map(|d| match d {
+                Defect::ConductorOpen { at } => Some(at.as_str()),
+                _ => None,
+            })
+            .collect()
     }
 
     /// Whether a lesson keeps any present defect hidden. Nothing outside the Defects card may
@@ -274,8 +305,10 @@ impl DefectsLive {
     pub(super) fn repair(&mut self, defect: &Defect) {
         let t = self.since_start();
         if self.set.clear(defect) {
+            self.repaired.push(defect.clone());
             if self.masked.contains(defect) {
                 self.revealed.push(defect.label());
+                self.repaired_devices.insert(device_key(defect));
             }
             self.masked.retain(|d| d != defect);
             if let Some(rec) = self.rec.as_mut() {
@@ -288,6 +321,11 @@ impl DefectsLive {
             }
             self.bump();
         }
+    }
+
+    /// The defects repaired one by one since this was last asked.
+    pub(super) fn take_repaired(&mut self) -> Vec<Defect> {
+        std::mem::take(&mut self.repaired)
     }
 
     /// What leaving the live view does: the user's own defects never linger. A lesson's hidden
@@ -318,8 +356,10 @@ impl DefectsLive {
                 rec.recorder.note(t, Action::RepairAll);
             }
             self.set.clear_all();
+            self.repaired.clear();
             self.masked.clear();
             self.revealed.clear();
+            self.repaired_devices.clear();
             self.bump();
         }
     }
@@ -1107,6 +1147,12 @@ fn pin_pick(ui: &mut egui::Ui, project: &Project, d: &mut DefectsLive, anchors: 
     };
 }
 
+/// The device a defect sits on, or the defect itself when it sits on none.
+fn device_key(d: &Defect) -> String {
+    d.sits_on_device()
+        .map_or_else(|| d.label(), |t| t.to_ascii_lowercase())
+}
+
 /// What the card says after "Repair this device" found nothing on what was typed.
 fn missed_line(typed: &str) -> String {
     match typed.trim() {
@@ -1146,6 +1192,7 @@ fn active_list(ui: &mut egui::Ui, d: &mut DefectsLive, project: &Project, anchor
         return;
     }
     let mut repair = None;
+    let mut repair_hidden = Vec::new();
     if d.any_masked() {
         // A fault a lesson planted is repaired by naming the device it sits on: a self-check must
         // not be cleared by pressing Repair on rows nobody read.
@@ -1176,7 +1223,7 @@ fn active_list(ui: &mut egui::Ui, d: &mut DefectsLive, project: &Project, anchor
         anchors.push(("defects.guess", typed.rect, "Faulty device"));
         let repair_device = ui
             .small_button("Repair this device")
-            .on_hover_text("Repairs the hidden fault that sits on the device you chose");
+            .on_hover_text("Replaces the device you chose: every hidden fault on it goes");
         if crate::app::panel_dock::first_pass_of_step_in(ui.ctx(), "defects_card") {
             ui.scroll_to_rect(
                 typed.rect.union(repair_device.rect),
@@ -1189,19 +1236,15 @@ fn active_list(ui: &mut egui::Ui, d: &mut DefectsLive, project: &Project, anchor
             "Repair this device",
         ));
         if repair_device.clicked() {
-            let hit = d.hidden_on(project, &d.guess).cloned();
-            match hit {
-                Some(x) => {
-                    repair = Some(x);
-                    d.missed = None;
-                    d.guess.clear();
+            repair_hidden = d.hidden_all(project, &d.guess);
+            if repair_hidden.is_empty() {
+                d.missed = Some(d.guess.clone());
+                if let Some(x) = d.exercise.as_mut() {
+                    x.wrong += 1;
                 }
-                None => {
-                    d.missed = Some(d.guess.clone());
-                    if let Some(x) = d.exercise.as_mut() {
-                        x.wrong += 1;
-                    }
-                }
+            } else {
+                d.missed = None;
+                d.guess.clear();
             }
         }
         if let Some(m) = &d.missed {
@@ -1209,9 +1252,8 @@ fn active_list(ui: &mut egui::Ui, d: &mut DefectsLive, project: &Project, anchor
         }
     }
     // One line for the hidden ones, with the count: identical rows said nothing (RW-40).
-    let left = d.masked.len();
+    let (left, all) = d.hidden_counts();
     if left > 0 {
-        let all = left + d.revealed.len();
         ui.add(
             egui::Label::new(format!(
                 "Hidden fault: {left} of {all} left, named once repaired"
@@ -1250,7 +1292,7 @@ fn active_list(ui: &mut egui::Ui, d: &mut DefectsLive, project: &Project, anchor
     {
         all = true;
     }
-    if let Some(defect) = repair {
+    for defect in repair.into_iter().chain(repair_hidden) {
         d.repair(&defect);
     }
     if all {

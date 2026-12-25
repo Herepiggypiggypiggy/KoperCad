@@ -155,7 +155,10 @@ impl NovoApp {
             return;
         }
         self.wb.terminal_edit.seen_terminals = now.clone();
-        if now.is_empty() || !self.is_open() {
+        // With the meter out a click on a terminal is a lead: a drawer rising over the drawing
+        // would hide the next pin to measure.
+        let metering = self.wb.live.on && self.wb.live.measure.on;
+        if now.is_empty() || !self.is_open() || metering {
             return;
         }
         self.wb.drawer = Some(super::workbench::Drawer::Terminals);
