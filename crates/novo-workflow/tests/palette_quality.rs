@@ -1009,3 +1009,35 @@ fn a_label_that_starts_with_the_typed_word_leads_with_a_selection() {
         }
     }
 }
+
+/// Walk on build 8: "plc" listed Page 2 above "Send signal to PLC".
+#[test]
+fn a_command_named_by_the_word_comes_before_a_page_that_only_mentions_it() {
+    let mut doc = novo_core::Document::default();
+    doc.transact("Add pages", |tx| {
+        tx.add_page("1")?;
+        let id = tx.add_page("2")?;
+        tx.update::<novo_core::Page>(id, |p| p.title = "PLC outputs".into())
+    })
+    .unwrap();
+    let library = Library::builtin().unwrap();
+    let (palette, keymap) = (Palette::default(), Keymap::workflow());
+    let sources = Sources {
+        project: Some(doc.project()),
+        library: Some(&library),
+        keymap: &keymap,
+        context: context(),
+        lessons: &[],
+        macros: &[],
+        addons: &[],
+    };
+    let rows = palette.search("plc", &sources);
+    let page = rows
+        .iter()
+        .position(|r| matches!(r.target, Target::Page(_)));
+    let command = rows
+        .iter()
+        .position(|r| r.label.contains("signal to PLC"))
+        .expect("the command is listed");
+    assert!(page.is_none_or(|p| command < p), "{:?}", &rows[..5]);
+}

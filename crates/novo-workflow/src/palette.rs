@@ -548,6 +548,28 @@ impl Palette {
                 }
             }
         }
+        // A command with the typed word in its name leads the pages that only mention it
+        // ("plc" put Page 2 above "Send signal to PLC"). A page named by the words stays.
+        let word = query.trim().to_lowercase();
+        if word.len() >= 3 {
+            let has_word = |label: &str| {
+                label
+                    .split(|c: char| !c.is_alphanumeric())
+                    .any(|w| w.to_lowercase() == word)
+            };
+            let command = rows
+                .iter()
+                .filter(|r| r.kind == Kind::Command && has_word(&r.label))
+                .map(|r| r.score)
+                .min();
+            if let Some(least) = command {
+                for row in rows.iter_mut().filter(|r| r.kind == Kind::Page) {
+                    if !row.label.to_lowercase().contains(&word) {
+                        row.score = row.score.min(least - 1);
+                    }
+                }
+            }
+        }
         // One row per target, keeping the best.
         rows.sort_by_key(|r| std::cmp::Reverse(r.score));
         let mut seen = Vec::new();
