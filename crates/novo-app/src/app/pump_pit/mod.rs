@@ -255,7 +255,7 @@ pit's shape is a planning value, and motors reach full speed at once: an estimat
             self.wb.sim_windows.pump_pit.running = false;
         }
         if self.wb.sim_windows.pump_pit.running && live_on {
-            ctx.request_repaint_after(super::motion::frame_spacing(&ctx));
+            ctx.request_repaint_after(super::motion::frame_spacing(ctx));
         }
     }
 }
