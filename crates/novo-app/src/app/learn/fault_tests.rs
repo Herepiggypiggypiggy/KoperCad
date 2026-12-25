@@ -425,6 +425,22 @@ fn faults_dropped_for_another_project_tick_no_repair_step() {
     assert_eq!(step(&d), "second");
 }
 
+/// A hidden earth fault trips the breaker without the message saying why (B7-80).
+#[test]
+fn a_trip_from_a_hidden_fault_does_not_name_its_cause() {
+    let (_dir, mut d) = drive();
+    open_at(&mut d, "alu-323-earth-fault", "try");
+    for _ in 0..30 {
+        d.frame();
+    }
+    let said: Vec<&str> = d.app.messages.iter().map(|m| m.text.as_str()).collect();
+    assert!(said.iter().any(|t| t.ends_with("tripped")), "{said:?}");
+    assert!(
+        !said.iter().any(|t| t.contains("short circuit")),
+        "{said:?}"
+    );
+}
+
 /// No way of putting the live view away repairs a lesson's fault, in any fault lesson
 /// (build 8 walk: Close on the Live card ticked "Repair it").
 #[test]
