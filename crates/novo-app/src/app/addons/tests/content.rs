@@ -1272,3 +1272,23 @@ fn the_loop_check_sheets_list_the_setpoint_test() {
     let report = d.app.wb.addons.sizing_report.clone().unwrap_or_default();
     assert!(report.contains("HH trips at 9 bar"), "{report}");
 }
+
+#[test]
+fn an_empty_instrument_table_takes_the_projects_instrument_list() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.frame();
+    let mut params = std::collections::BTreeMap::new();
+    params.insert("instruments".to_owned(), json!([{"tag": "PT101"}]));
+    d.app
+        .run_generator("generate.plc_instruments", &params, "Instruments");
+    d.frame();
+    d.app.run_generator(
+        "generate.plc_loop_checks",
+        &std::collections::BTreeMap::new(),
+        "Checks",
+    );
+    d.frame();
+    let report = d.app.wb.addons.sizing_report.clone().unwrap_or_default();
+    assert!(report.contains("PT101 ("), "{report}");
+}

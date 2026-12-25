@@ -877,6 +877,9 @@ Create the board with the board wizard of the Building kit.",
                     .filter(|v| *v > 0.0),
             });
         }
+        if list.ranges.is_empty() {
+            list.ranges = self.kept_ranges();
+        }
         match setpoints_of(&get("setpoints")) {
             Ok(found) => list.setpoints = found,
             Err(why) => {
@@ -1073,6 +1076,28 @@ Create the board with the board wizard of the Building kit.",
     }
 
     /// The PLC kit's loop check sheets. With a project open they are added to it as pages.
+    /// The measuring ranges of the instrument list kept in the open project, for the wizards whose
+    /// instruments table was left empty.
+    fn kept_ranges(&mut self) -> Vec<novo_examples::analog::SetpointRange> {
+        let Some(csv) = self.backend.document().and_then(|d| {
+            match d.project().info().properties.get("plc.instruments.csv") {
+                Some(novo_core::Value::Text(t)) => Some(t.clone()),
+                _ => None,
+            }
+        }) else {
+            return Vec::new();
+        };
+        let (ranges, left_out) = novo_examples::analog::ranges_from_csv(&csv);
+        if !left_out.is_empty() {
+            let why = format!(
+                "From the project's instrument list, left out (not 4-20 mA or 0-10 V): {}",
+                left_out.join(", ")
+            );
+            self.message(Level::Info, why);
+        }
+        ranges
+    }
+
     fn run_plc_loop_checks(&mut self, get: &dyn Fn(&str) -> Value) {
         use novo_examples::analog::{
             AnalogCard, SetpointRange, Signal, check_sheets, sheet_pages, sheets_report,
@@ -1110,6 +1135,9 @@ Create the board with the board wizard of the Building kit.",
                 signal,
                 accuracy_pct: None,
             });
+        }
+        if ranges.is_empty() {
+            ranges = self.kept_ranges();
         }
         let card = get("card")
             .as_str()
