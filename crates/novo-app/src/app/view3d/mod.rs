@@ -369,7 +369,7 @@ pub(in crate::app) fn enclosure(
     project
         .structures()
         .filter(has_plate)
-        .find(|s| Some(&s.tag) == preferred)
+        .find(|s| preferred.is_some_and(|p| s.tag.location == p.location))
         .or_else(|| project.structures().find(has_plate))
         .map(|s| s.id)
 }
@@ -500,7 +500,7 @@ impl NovoApp {
                 d.project()
                     .structures()
                     .find(|s| s.enclosure && *s.tag.to_string() == *tag)
-                    .map(|s| s.tag.clone())
+                    .map(|s| novo_layout::model::panel_of(&s.tag))
             })
         {
             self.cabinet.location = Some(found);

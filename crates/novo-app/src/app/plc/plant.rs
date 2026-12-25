@@ -139,6 +139,32 @@ fn camera_for(bounds: &novo_view3d::Aabb, aspect: f32) -> Camera {
     cam
 }
 
+/// The wired signals with a lit dot for each one that is on, in a row or in a column.
+fn legend(ui: &mut egui::Ui, rows: &[novo_examples::plant::demo::SignalRow], column: bool) {
+    let one = |ui: &mut egui::Ui, row: &novo_examples::plant::demo::SignalRow| {
+        let (dot, colour) = if row.on {
+            ("\u{25CF}", crate::theme::ui_palette().success)
+        } else {
+            ("\u{25CB}", ui.visuals().weak_text_color())
+        };
+        ui.label(egui::RichText::new(dot).color(colour));
+        let kind = if row.output { "out" } else { "in" };
+        ui.label(format!("{} {} ({kind})", row.name, row.address));
+    };
+    if column {
+        for row in rows {
+            ui.horizontal(|ui| one(ui, row));
+        }
+    } else {
+        ui.horizontal_wrapped(|ui| {
+            for row in rows {
+                one(ui, row);
+                ui.add_space(6.0);
+            }
+        });
+    }
+}
+
 impl NovoApp {
     pub(in crate::app) fn plant_window(&mut self, ctx: &egui::Context) {
         if !self.wb.live.plc.plant.open {
@@ -251,28 +277,24 @@ impl NovoApp {
                             .collect::<Vec<_>>();
                         ui.weak(format!("outputs on: {}", if outs.is_empty() { "none".into() } else { outs.join(" ") }));
                     });
-                    ui.horizontal_wrapped(|ui| {
-                        for row in sim.signals() {
-                            let (dot, colour) = if row.on {
-                                ("\u{25CF}", crate::theme::ui_palette().success)
-                            } else {
-                                ("\u{25CB}", ui.visuals().weak_text_color())
-                            };
-                            ui.label(egui::RichText::new(dot).color(colour));
-                            let kind = if row.output { "out" } else { "in" };
-                            ui.label(format!("{} {} ({kind})", row.name, row.address));
-                            ui.add_space(6.0);
-                        }
-                    });
                     let scene = {
                         let mut s = sim.scene();
                         s.revision = sim.revision();
                         s.pose_revision = s.revision;
                         Arc::new(s)
                     };
+                    let rows = sim.signals();
+                    // A compact plant (a tank) in a wide window leaves the sides empty: its
+                    // signals stand in a column beside the picture instead of above it.
+                    let extent = scene.bounds().size();
+                    let compact = extent.x < extent.y * 1.4;
+                    if !compact {
+                        legend(ui, &rows, false);
+                    }
                     let now = ui.input(|i| i.time);
                     let height = (ui.available_height() - 150.0).max(300.0);
-                    let size = egui::vec2(ui.available_width(), height);
+                    let column = if compact { 300.0 } else { 0.0 };
+                    let size = egui::vec2((ui.available_width() - column).max(300.0), height);
                     // Fitted to the plant at an angle; fitted again when the window is resized.
                     if p.fit || (size - p.fitted_for).abs().max_elem() > 2.0 {
                         p.fit = false;
@@ -282,16 +304,21 @@ impl NovoApp {
                             .go_to_camera(camera_for(&scene.bounds(), aspect), now, reduced);
                     }
                     let theme = if dark { View3dTheme::Dark } else { View3dTheme::Light };
-                    ui.allocate_ui(size, |ui| {
-                        p.view.show(
-                            ui,
-                            &scene,
-                            &p.library,
-                            &Look::for_theme(theme),
-                            ViewOptions {
-                                reduced_motion: reduced,
-                            },
-                        );
+                    ui.horizontal_top(|ui| {
+                        ui.allocate_ui(size, |ui| {
+                            p.view.show(
+                                ui,
+                                &scene,
+                                &p.library,
+                                &Look::for_theme(theme),
+                                ViewOptions {
+                                    reduced_motion: reduced,
+                                },
+                            );
+                        });
+                        if compact {
+                            ui.vertical(|ui| legend(ui, &rows, true));
+                        }
                     });
                     ui.label(egui::RichText::new("Picture, not measurement").strong());
                     ui.weak("A training plant: speeds, times and sizes are round numbers, products are boxes, there is no friction or slip. A sensor shows the signal the PLC reads, so a broken wire shows as clear.");
