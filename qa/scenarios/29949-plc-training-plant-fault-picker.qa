@@ -1,0 +1,37 @@
+@title PLC program: a fault is planted in the Training plants window, a leaking cup stops the pick and place unit from delivering
+@area Simulate
+@env KOPERCAD_MENU_NAMES=1
+# Plant a fault opens a list of checkboxes; with the leaking cup the vacuum never closes, so the part is not delivered.
+fresh
+wait 10
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text Simulate PLC program
+wait 8
+key Enter
+wait 30
+click_text "Training plants…"
+wait 20
+click_text "Pick and place"
+wait 10
+click_text "▶ Run plant"
+wait 10
+click_text "5×"
+click_text "Plant a fault"
+wait 6
+click_text "Leaking cup"
+wait 6
+shot fault-listed
+hold_text "Feed part"
+wait_s 0.5
+release
+wait_s 1.0
+hold_text "Start"
+wait_s 0.5
+release
+wait_s 8.0
+shot not-delivered
+expect "Delivered: 0"
+check_layout
