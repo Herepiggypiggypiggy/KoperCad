@@ -12,7 +12,7 @@
 
 use super::{Level, NovoApp};
 use eframe::egui;
-use novo_core::{AnyId, DeviceId, Project};
+use novo_core::{AnyId, Command, DeviceId, Project, Record};
 use novo_parts::{
     AssignMode, Catalog, CatalogPart, Fill, Fit, Grade, PartKey, assess, assign_part,
     suggestions_for_device,
@@ -382,7 +382,8 @@ pub(super) fn assign_device_command(
     key: &PartKey,
 ) -> Option<novo_core::Command> {
     let part = catalog.get(key)?;
-    assign_part(project, &[device], part, AssignMode::Replace)
+    let command = assign_part(project, &[device], part, AssignMode::Replace)?;
+    Some(on_their_rails(project, command, &[device]))
 }
 
 /// The command that gives every device of `devices` the catalog part `key`,
@@ -394,7 +395,79 @@ pub(super) fn assign_devices_command(
     key: &PartKey,
 ) -> Option<novo_core::Command> {
     let part = catalog.get(key)?;
-    assign_part(project, devices, part, AssignMode::Replace)
+    let command = assign_part(project, devices, part, AssignMode::Replace)?;
+    Some(on_their_rails(project, command, devices))
+}
+
+/// `command`, with every device whose size it changes centred on its rail
+/// again, in the same undo step. A placement keeps its top left, so a taller
+/// or wider part would otherwise hang off the rail (PW-A-019). A device that
+/// now runs past the rail's end is moved back onto it when it fits.
+fn on_their_rails(project: &Project, command: Command, devices: &[DeviceId]) -> Command {
+    let mut after = novo_core::Document::new(project.clone());
+    if after.execute(command.clone()).is_err() {
+        return command;
+    }
+    let mut moves = Vec::new();
+    for placement in project.all::<novo_core::CabinetPlacement>() {
+        if !devices.contains(&placement.device) {
+            continue;
+        }
+        let Some(rail) = placement
+            .rail
+            .and_then(|r| project.get::<novo_core::Rail>(r))
+        else {
+            continue;
+        };
+        let (Some(old), Some(new)) = (
+            project.device(placement.device),
+            after.project().device(placement.device),
+        ) else {
+            continue;
+        };
+        let old = novo_layout::model::device_size(project, old);
+        let new = novo_layout::model::device_size(after.project(), new);
+        if old == new {
+            continue;
+        }
+        let (w, h) = if placement.rotated {
+            (new.height, new.width)
+        } else {
+            (new.width, new.height)
+        };
+        let mut next = placement.clone();
+        let end_at = |start: f64, size: f64, at: f64| {
+            if size <= rail.length {
+                at.min(start + rail.length - size).max(start)
+            } else {
+                at
+            }
+        };
+        if rail.vertical {
+            next.x = rail.x - w / 2.0;
+            next.y = end_at(rail.y, h, placement.y);
+            next.rail_offset = Some(next.y - rail.y);
+        } else {
+            next.x = end_at(rail.x, w, placement.x);
+            next.y = rail.y - h / 2.0;
+            next.rail_offset = Some(next.x - rail.x);
+        }
+        if next != *placement {
+            moves.push(Command::Replace {
+                record: Record::CabinetPlacement(next),
+            });
+        }
+    }
+    match command {
+        Command::Batch {
+            label,
+            mut commands,
+        } => {
+            commands.extend(moves);
+            Command::Batch { label, commands }
+        }
+        other => other,
+    }
 }
 
 /// The devices a selection draws: devices themselves and the devices of
@@ -435,6 +508,7 @@ impl NovoApp {
             self.message(Level::Info, format!("{title} is already the part"));
             return;
         };
+        let command = on_their_rails(project, command, &devices);
         match self.execute(command) {
             Some(Ok(_)) => {
                 self.parts_job_ok("set");
@@ -468,6 +542,71 @@ mod tests {
             })
             .unwrap();
         (project, device)
+    }
+
+    #[test]
+    fn a_wider_part_stays_centred_on_its_rail() {
+        let part = |order: &str, w: f64, h: f64| {
+            let mut p = CatalogPart::new("Acme", order);
+            p.letter_codes = vec!["K".into()];
+            p.data.insert("width_mm".into(), novo_core::Value::Float(w));
+            p.data
+                .insert("height_mm".into(), novo_core::Value::Float(h));
+            p
+        };
+        let mut catalog = Catalog::new();
+        catalog.upsert(part("small", 45.0, 58.0));
+        catalog.upsert(part("big", 54.0, 80.0));
+        let (mut project, device) = project_with_contactor();
+        let small = part("small", 45.0, 58.0).key();
+        let command = assign_device_command(&project, &catalog, device, &small).unwrap();
+        let mut doc = Document::new(project);
+        doc.execute(command).unwrap();
+        doc.transact("Rail", |tx| {
+            let cab = tx.add_structure(novo_core::DeviceTag::parse("+CAB1")?, "Cabinet", true)?;
+            tx.set_plate(
+                cab,
+                Some(novo_core::MountingPlate {
+                    width: 400.0,
+                    height: 500.0,
+                    margin: 10.0,
+                }),
+            )?;
+            let rail = tx.add_rail(cab, 20.0, 200.0, 100.0, novo_core::RailKind::DinRail)?;
+            novo_layout::model::place_device(tx, cab, device.raw(), 70.0, 171.0, false)?;
+            let placed = tx
+                .project()
+                .all::<novo_core::CabinetPlacement>()
+                .next()
+                .map(|p| p.id)
+                .unwrap();
+            tx.update::<novo_core::CabinetPlacement>(placed, |p| {
+                p.x = 70.0;
+                p.y = 171.0;
+                p.rail = Some(rail);
+                p.rail_offset = Some(50.0);
+            })?;
+            Ok(())
+        })
+        .unwrap();
+        project = doc.project().clone();
+        let big = part("big", 54.0, 80.0).key();
+        let command = assign_device_command(&project, &catalog, device, &big).unwrap();
+        doc.execute(command).unwrap();
+        let p = doc
+            .project()
+            .all::<novo_core::CabinetPlacement>()
+            .next()
+            .unwrap();
+        // The middle on the rail's line, and pulled back inside its end.
+        assert_eq!((p.x, p.y, p.rail_offset), (66.0, 160.0, Some(46.0)));
+        doc.undo().unwrap();
+        let p = doc
+            .project()
+            .all::<novo_core::CabinetPlacement>()
+            .next()
+            .unwrap();
+        assert_eq!((p.x, p.y), (70.0, 171.0), "one undo step");
     }
 
     #[test]
