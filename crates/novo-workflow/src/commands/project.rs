@@ -779,6 +779,22 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
     ),
     verb(
         cmd(
+            "project.clean_up",
+            "Clean up project",
+            "Project",
+            &[
+                "unused",
+                "empty pages",
+                "leftovers",
+                "purge",
+                "remove unused potentials",
+            ],
+            Needs::Project,
+        ),
+        &["clean up"],
+    ),
+    verb(
+        cmd(
             "page.templates",
             "Page templates",
             "Project",
