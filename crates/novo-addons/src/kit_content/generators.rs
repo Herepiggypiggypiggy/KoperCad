@@ -2306,6 +2306,72 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         ],
     },
     GeneratorSpec {
+        id: "generate.plc_injector",
+        makes: "Opens a window that injects a current or voltage into a loop and shows the raw value, the program value and the state (no new project)",
+        opens_project: false,
+        into_site: false,
+        params: &[
+            ParamSpec {
+                name: "tag",
+                kind: ParamKind::Text {
+                    max_len: 40,
+                    default: "",
+                },
+            },
+            ParamSpec {
+                name: "signal",
+                kind: ParamKind::Choice {
+                    values: &["ma", "v"],
+                    default: "ma",
+                },
+            },
+            ParamSpec {
+                name: "card",
+                kind: ParamKind::Choice {
+                    values: &["generic", "siemens_ai8_hf", "siemens_ai8_rtd_tc"],
+                    default: "generic",
+                },
+            },
+            ParamSpec {
+                name: "low",
+                kind: ParamKind::Number {
+                    min: -100000.0,
+                    max: 100000.0,
+                    default: 0.0,
+                },
+            },
+            ParamSpec {
+                name: "high",
+                kind: ParamKind::Number {
+                    min: -100000.0,
+                    max: 100000.0,
+                    default: 100.0,
+                },
+            },
+            ParamSpec {
+                name: "unit",
+                kind: ParamKind::Text {
+                    max_len: 12,
+                    default: "%",
+                },
+            },
+            ParamSpec {
+                name: "alarm_low",
+                kind: ParamKind::Text {
+                    max_len: 16,
+                    default: "",
+                },
+            },
+            ParamSpec {
+                name: "alarm_high",
+                kind: ParamKind::Text {
+                    max_len: 16,
+                    default: "",
+                },
+            },
+        ],
+    },
+    GeneratorSpec {
         id: "generate.plc_bus_check",
         makes: "A report of a fieldbus line from a list of devices: segments, repeaters, addresses and the cable limits it breaks (estimate, no new project)",
         opens_project: false,

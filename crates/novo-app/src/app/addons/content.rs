@@ -334,6 +334,7 @@ impl NovoApp {
             "generate.plc_calibration" => self.run_plc_calibration(&get),
             "generate.plc_iolink_ports" => self.run_plc_iolink_ports(&get),
             "generate.plc_barrier_loop" => self.run_plc_barrier_loop(&get),
+            "generate.plc_injector" => self.run_plc_injector(&get),
             "generate.plc_power_check" => self.run_plc_power_check(&get),
             "generate.plc_bus_check" => self.run_plc_bus_check(&get),
             "generate.mcc_lineup_documents" => self.run_mcc_lineup_documents(),
@@ -934,6 +935,47 @@ Create the board with the board wizard of the Building kit.",
         self.wb.addons.sizing_report = Some(report);
     }
 
+    /// Opens the loop signal injector on the loop the wizard describes.
+    fn run_plc_injector(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_examples::analog::{AnalogCard, InjectLoop, LoopSpec};
+        let text = |k: &str, d: &str| match get(k).as_str().map(str::trim) {
+            Some(s) if !s.is_empty() => s.to_owned(),
+            _ => d.to_owned(),
+        };
+        let Some((signal, _)) = LoopSpec::words(&text("signal", "ma"), "2") else {
+            self.message(Level::Error, "That signal is not known".to_owned());
+            return;
+        };
+        let low = get("low").as_f64().unwrap_or(0.0);
+        let high = get("high").as_f64().unwrap_or(100.0);
+        if high <= low {
+            self.message(
+                Level::Error,
+                "The range needs a high value above the low value".to_owned(),
+            );
+            return;
+        }
+        let alarm = |k: &str| get(k).as_str().and_then(|s| s.trim().parse().ok());
+        let loop_ = InjectLoop {
+            signal,
+            card: get("card")
+                .as_str()
+                .and_then(AnalogCard::from_word)
+                .unwrap_or(AnalogCard::Generic),
+            low,
+            high,
+            unit: text("unit", "%"),
+            alarm_low: alarm("alarm_low"),
+            alarm_high: alarm("alarm_high"),
+        };
+        let signal = loop_.signal_at(50.0);
+        self.wb.addons.injector = Some(super::injector::Injector {
+            tag: text("tag", "Loop"),
+            loop_,
+            signal,
+        });
+    }
+
     /// The PLC kit's fieldbus line check of a device list: segments, addresses and limits. It
     /// needs no project; with one open the report is also kept as `plc.bus.report`.
     fn run_plc_bus_check(&mut self, get: &dyn Fn(&str) -> Value) {
@@ -998,6 +1040,7 @@ Create the board with the board wizard of the Building kit.",
             self.wb.shell.centre = None;
             self.leave_then(ctx, Leaving::AddonExample(addon, id));
         }
+        self.draw_injector(ctx);
         if let Some(report) = self.wb.addons.sizing_report.take() {
             let modal = super::super::panel::modal_fill(
                 ctx,
