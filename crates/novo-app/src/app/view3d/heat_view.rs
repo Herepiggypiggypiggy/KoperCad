@@ -171,7 +171,9 @@ pub(in crate::app) fn show(
         // Run stays pinned above the scrolling column, so Simulate and Quality are in
         // reach however far Setup is scrolled.
         ui.horizontal_wrapped(|ui| heat::run_bar(ui, state));
-        ui.add_enabled_ui(!running, |ui| quality_row(ui, state));
+        // Quality is read when the next run starts, so it stays usable while one goes (the
+        // heat lesson starts a run by itself on the very step that explains these buttons).
+        quality_row(ui, state);
         // Closed while a run goes: the form below the fold only hid the
         // Cancel row and could not be used anyway.
         let mut next = egui::CollapsingHeader::new("Settings for the next run")
