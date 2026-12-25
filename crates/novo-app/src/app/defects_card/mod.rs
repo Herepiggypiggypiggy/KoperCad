@@ -1201,6 +1201,12 @@ fn active_list(ui: &mut egui::Ui, d: &mut DefectsLive, project: &Project, anchor
         let repair_device = ui
             .small_button("Repair this device")
             .on_hover_text("Replaces the device you chose: every hidden fault on it goes");
+        if crate::app::panel_dock::first_pass_of_step_in(ui.ctx(), "defects_card") {
+            ui.scroll_to_rect(
+                typed.rect.union(repair_device.rect),
+                Some(egui::Align::BOTTOM),
+            );
+        }
         anchors.push((
             "defects.repair_device",
             repair_device.rect,
