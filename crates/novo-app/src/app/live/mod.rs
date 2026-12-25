@@ -2569,6 +2569,14 @@ impl NovoApp {
         let mut open_controller = false;
         let mut open_protection = false;
         let plc_running = self.wb.live.plc.is_running();
+        // Only what the drawing can use: no PLC or radio buttons on a plain starter.
+        let has_plc = plc_running
+            || project
+                .symbols()
+                .any(|s| s.symbol.0.starts_with("iec/plc/"));
+        let has_receiver = self.wb.live.ctl.open
+            || !super::controller::live::stored(project).is_empty()
+            || !super::controller::live::receivers(project).is_empty();
         let mut open_motor: Option<SymbolId> = None;
         let mut order = std::mem::take(&mut self.wb.live.order);
         let mut toggle_why = false;
@@ -2781,14 +2789,16 @@ impl NovoApp {
                     });
             }
             ui.horizontal(|ui| {
-                if ui
+                if has_plc
+                    && ui
                     .small_button("PLC program…")
                     .on_hover_text("Run a ladder or Structured Text program on the drawn I/O")
                     .clicked()
                 {
                     open_plc = true;
                 }
-                if ui
+                if has_receiver
+                    && ui
                     .small_button("Controller…")
                     .on_hover_text(
                         "A virtual radio or pendant that presses the contacts of a receiver in the drawing (Simulate > Controller panel)",
