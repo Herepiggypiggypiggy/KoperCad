@@ -564,6 +564,7 @@ pub const TABLE: &[Presentation] = &[
     ),
     row("parts.table", p(icons::TABLE), "Device table"),
     row("parts.compare", p(icons::TABLE), "Compare parts"),
+    row("parts.where_used", p(icons::TABLE), "Where parts are used"),
     row(
         "parts.alternatives",
         p(icons::TABLE),

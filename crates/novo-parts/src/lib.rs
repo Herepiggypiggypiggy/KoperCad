@@ -70,6 +70,7 @@ mod tablemap;
 mod tablepreview;
 pub mod tp_handoff;
 pub mod traceparts;
+mod used;
 pub mod wiresize;
 pub mod xlsx_guard;
 
@@ -195,6 +196,7 @@ pub use tablepreview::{
     Counts, Coverage, ImportPreview, Issue, PreviewRow, RepeatedPart, RowStatus, Severity,
     build_preview, build_preview_with, rows_text,
 };
+pub use used::{PartUse, where_used};
 
 /// Wall-clock budget helper shared with the integration tests (`tests/common`).
 #[cfg(test)]

@@ -825,6 +825,7 @@ impl NovoApp {
             "parts.table" => self.open_device_table(),
             "parts.compare" => self.open_parts_compare(),
             "parts.alternatives" => self.open_parts_alternatives(),
+            "parts.where_used" => self.open_parts_used(),
             "project.standard" => self.wb.project.settings = true,
             "project.rules" => self.wb.project.rules = true,
             "edit.renumber" => self.open_device_renumber(argument),

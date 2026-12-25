@@ -333,6 +333,11 @@ pub(super) const ENTRIES: &[Aliases] = &[
         ],
     ),
     nl(
+        "parts.where_used",
+        &["waar onderdelen gebruikt zijn"],
+        &["gebruikt door", "onderdeelgebruik"],
+    ),
+    nl(
         "parts.table",
         &["apparatentabel"],
         &["tabel", "excel", "spreadsheet", "apparaten"],

@@ -177,6 +177,13 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         ],
         Needs::Project,
     ),
+    cmd(
+        "parts.where_used",
+        "Where parts are used",
+        "Edit",
+        &["used by", "which devices", "part usage", "where used part"],
+        Needs::Project,
+    ),
     verb(
         cmd(
             "parts.table",

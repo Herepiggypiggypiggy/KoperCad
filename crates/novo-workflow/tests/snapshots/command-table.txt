@@ -131,6 +131,7 @@ CommandInfo { id: "parts.describe", label: "Describe devices from parts", group:
 CommandInfo { id: "parts.remove_unused", label: "Remove unused parts", group: "Edit", keywords: ["unused", "clean up", "purge", "article"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "parts.compare", label: "Compare parts", group: "Edit", keywords: ["side by side", "differences", "which part"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "parts.alternatives", label: "Alternatives for a part", group: "Edit", keywords: ["alternative", "replacement", "successor", "out of stock", "discontinued"], verbs: [], arguments: [], needs: Project }
+CommandInfo { id: "parts.where_used", label: "Where parts are used", group: "Edit", keywords: ["used by", "which devices", "part usage", "where used part"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "parts.table", label: "Device table", group: "Edit", keywords: ["spreadsheet", "excel", "bulk edit", "paste", "copy table", "devices"], verbs: ["device table", "edit devices as table"], arguments: [], needs: Project }
 CommandInfo { id: "edit.parts_centre", label: "Part tools...", group: "Edit", keywords: ["parts", "catalog", "assign parts", "articles"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "edit.numbering_centre", label: "Numbering...", group: "Edit", keywords: ["numbering centre", "wire numbers", "tags", "potentials"], verbs: [], arguments: [], needs: Project }
@@ -583,6 +584,7 @@ Aliases { command: "parts.describe", verbs: ["omschrijving uit onderdelen"], wor
 Aliases { command: "parts.remove_unused", verbs: ["ongebruikte onderdelen"], words: ["opruimen", "ongebruikt", "artikelen opruimen"] }
 Aliases { command: "parts.compare", verbs: ["onderdelen vergelijken"], words: ["naast elkaar", "verschillen"] }
 Aliases { command: "parts.alternatives", verbs: ["alternatief artikel zoeken", "alternatieven"], words: ["vervanger", "opvolger", "niet leverbaar", "uit voorraad", "vervallen"] }
+Aliases { command: "parts.where_used", verbs: ["waar onderdelen gebruikt zijn"], words: ["gebruikt door", "onderdeelgebruik"] }
 Aliases { command: "parts.table", verbs: ["apparatentabel"], words: ["tabel", "excel", "spreadsheet", "apparaten"] }
 Aliases { command: "project.standard", verbs: ["tekennorm"], words: ["norm", "standaard"] }
 Aliases { command: "project.options", verbs: ["projectopties", "varianten"], words: ["opties van het project", "uitvoeringen", "machineopties"] }

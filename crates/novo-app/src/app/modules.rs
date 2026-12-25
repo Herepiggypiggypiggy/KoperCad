@@ -95,6 +95,7 @@ mod part_picker;
 mod parts;
 mod parts_alternatives;
 mod parts_compare;
+mod parts_used;
 mod pdf;
 #[cfg(test)]
 mod pdf_background_tests;

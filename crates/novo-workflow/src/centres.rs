@@ -253,6 +253,7 @@ pub const PARTS_SECTIONS: &[Section] = &[
             "parts.table",
             "parts.compare",
             "parts.alternatives",
+            "parts.where_used",
         ],
     },
 ];
@@ -512,6 +513,7 @@ pub fn describe(id: &str) -> &'static str {
         "parts.table" => "Every device as a row to edit or paste from Excel.",
         "parts.compare" => "Puts up to four parts side by side and marks what differs.",
         "parts.alternatives" => "Finds what can stand in for a part you cannot get.",
+        "parts.where_used" => "Lists every part and the devices that carry it.",
         "wires.number" => "Gives every wire without a number the next free one.",
         "wires.renumber" => "Numbers all wires again, from the scheme and the locks.",
         "wires.check_numbers" => "Lists wires that share a number or break the scheme.",
@@ -640,7 +642,7 @@ mod tests {
             assert_eq!(Centre::of(id), Some(Centre::Parts), "{id}");
             assert!(replaces_menu_row(id), "{id}");
         }
-        assert_eq!(seen.len(), 9);
+        assert_eq!(seen.len(), 10);
         assert_eq!(Centre::Parts.button("parts.auto_assign"), "Assign");
         assert_eq!(Centre::Parts.button("parts.remove_unused"), "Remove");
     }
