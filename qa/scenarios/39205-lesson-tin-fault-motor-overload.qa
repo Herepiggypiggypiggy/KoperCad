@@ -123,6 +123,8 @@ note step 10 reset
 expect "Reset the relay"
 shot 10-reset-card
 wait_s 14
+click 1700 629
+wait 10
 click_anchor live.protection.reset
 wait 25
 shot 10-reset-after

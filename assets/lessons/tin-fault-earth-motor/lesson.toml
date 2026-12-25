@@ -209,12 +209,12 @@ text_nl = """
 Het relais **-F2** staat nog uit en zijn bimetaal is nog warm: het reset pas na afkoelen. Versnel de klok van de beveiliging, reset het en start: **-K1** moet aangetrokken blijven.
 """
 how = [
-  "Press {key:view.command_palette}, type **protective devices**, press Enter, float the card if it is folded (the square button at the right end of its title), and press **x60** to run the protection clock faster.",
+  "Press {key:view.command_palette}, type **protective devices**, press Enter, click the title of the card if it is folded, and press **x60** to run the protection clock faster.",
   "Wait some seconds, then click the Defects card title if it is folded and press Repair next to Tripped -F2. If it stays, wait and press again.",
   "On the Control circuit page hold the badge of **-S1**, then let go.",
 ]
 how_nl = [
-  "Druk op {key:view.command_palette}, typ **protective devices**, druk op Enter, laat de kaart zweven als die dichtgevouwen is (de vierkante knop rechts van de titel), en kies **x60** om de klok van de beveiliging sneller te laten lopen.",
+  "Druk op {key:view.command_palette}, typ **protective devices**, druk op Enter, klik op de titel van de kaart als die dichtgevouwen is, en kies **x60** om de klok van de beveiliging sneller te laten lopen.",
   "Wacht enkele seconden klik op de titel van de kaart Defects als die dichtgevouwen is en druk op Repair naast Tripped -F2. Blijft het staan, wacht en druk nog eens.",
   "Houd op de pagina Control circuit de badge van **-S1** ingedrukt en laat los.",
 ]

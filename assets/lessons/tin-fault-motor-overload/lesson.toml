@@ -181,12 +181,12 @@ Een overstroomrelais reageert niet meteen. Het wordt warm van de stroom en valt 
 """
 how = [
   "Press {key:view.command_palette}, type protective devices and press Enter.",
-  "If the card is folded up or cut off, press the float button (the square at the right end of its header) so the whole card comes free.",
+  "If the card is folded, click its title. If it is cut off, press the float button (the square at the right end of its header) so the whole card comes free.",
   "Press **x60** and wait until the card says Tripped, with the time it took.",
 ]
 how_nl = [
   "Druk op {key:view.command_palette}, typ protective devices en druk op Enter.",
-  "Is de kaart ingeklapt of afgesneden, druk dan op de zweefknop (het vierkantje rechts in zijn kop) zodat de hele kaart los komt.",
+  "Is de kaart ingeklapt, klik dan op de titel. Is hij afgesneden, druk dan op de zweefknop (het vierkantje rechts in zijn kop) zodat de hele kaart los komt.",
   "Druk op **x60** en wacht tot de kaart Tripped meldt, met de tijd die het duurde.",
 ]
 hints = [
@@ -273,12 +273,12 @@ Pas nu is het tijd om te resetten. Het relais blijft afgevallen zolang het eleme
 """
 how = [
   "In the Protective devices card wait until the heat of -F2 is under 75 %, then press Reset.",
-  "If the card is folded up or cut off, press the float button (the square at the right end of its header) so the whole card comes free.",
+  "If the card is folded, click its title. If it is cut off, press the float button (the square at the right end of its header) so the whole card comes free.",
   "If that card is closed, open it again with {key:view.command_palette} and protective devices.",
 ]
 how_nl = [
   "Wacht in de kaart Protective devices tot de warmte van -F2 onder de 75 % is en druk dan op Reset.",
-  "Is de kaart ingeklapt of afgesneden, druk dan op de zweefknop (het vierkantje rechts in zijn kop) zodat de hele kaart los komt.",
+  "Is de kaart ingeklapt, klik dan op de titel. Is hij afgesneden, druk dan op de zweefknop (het vierkantje rechts in zijn kop) zodat de hele kaart los komt.",
   "Is die kaart dicht, open hem weer met {key:view.command_palette} en protective devices.",
 ]
 hints = [
