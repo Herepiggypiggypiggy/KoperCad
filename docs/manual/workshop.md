@@ -36,7 +36,7 @@ These are in the Reports workspace. They are not pages of the drawing set unless
 
 - **Weight and lifting**: what each built cabinet weighs, how to move it and where the weight sits. A weight the project states is used as it is; the rest is an estimate and says so. Weigh a cabinet before it is lifted over people.
 - **Cable entry schedule**: which cable goes through which gland or hole, for whoever pulls the cables in. Proposed entries and estimated cable diameters are marked, and an unused entry is listed as spare.
-- **Spare capacity**: what is still free on each DIN rail, in each duct and on each terminal strip.
+- **Spare capacity**: what is still free on each DIN rail, in each duct, on each terminal strip and on each PLC card in the cabinet.
 - **Build progress**: how much of the kitting, the wiring and the routine verification is ticked off.
 - **Recommended spare parts**: what to keep on the shelf for the parts that wear or trip. The amounts follow this program's own rule, not a maker's or a standard's.
 - **Enclosure order sheet**: sizes, fitted rails and ducts, holes by wall and size, and openings, to send to the enclosure supplier. Only what the project states is listed.

@@ -2,11 +2,13 @@
 //!
 //! One section per cabinet with a mounting plate: every DIN rail (length used by its devices,
 //! with the planning gap between neighbours), every duct (cross-section taken by the routed
-//! wires against the fill limit) and every terminal strip (terminals no wire ends on). All of it
+//! wires against the fill limit), every terminal strip (terminals no wire ends on) and every PLC
+//! card in the cabinet (channels no symbol draws). All of it
 //! is read from the layout and the routing as they are now; nothing is assumed for the future.
 
 use novo_core::{Project, Rail, RailKind, Structure, natural_cmp};
 use novo_layout::model::{belonging, load};
+use novo_plc::{ChannelType, FromKey, PlcIndex};
 use novo_routing::model::route_project;
 
 use crate::order::tag_cmp;
@@ -36,7 +38,7 @@ impl Report for SpareCapacity {
     fn dependencies(&self) -> Dependencies {
         use novo_core::EntityKind::*;
         Dependencies::on(&[
-            Device, Part, Structure, Rail, Wire, Terminal, Cable, Potential,
+            Device, Part, Structure, Rail, Wire, Terminal, Cable, Potential, Symbol,
         ])
     }
 
@@ -48,6 +50,7 @@ impl Report for SpareCapacity {
         cabinets.sort_by(|a, b| tag_cmp(&a.tag, &b.tag).then(a.id.cmp(&b.id)));
         let routed = (!cabinets.is_empty()).then(|| route_project(project));
         let names = crate::wirecut::duct_names(project);
+        let plc = PlcIndex::build(project, &FromKey);
         let mut sections = Vec::new();
         for cabinet in cabinets {
             let Some(layout) = load(project, cabinet.id) else {
@@ -139,6 +142,35 @@ impl Report for SpareCapacity {
                     vec![strip.id.into()],
                 );
             }
+            // PLC cards mounted in this cabinet: channels no symbol draws yet.
+            let mut cards = belonging(project, cabinet.id);
+            cards.sort_by(|a, b| tag_cmp(&a.tag, &b.tag));
+            for device in cards {
+                let Some(card) = plc.card(device.id) else {
+                    continue;
+                };
+                let Ok(channels) = &card.layout else {
+                    continue;
+                };
+                for kind in ChannelType::ALL {
+                    let total = channels.count(kind);
+                    if total == 0 {
+                        continue;
+                    }
+                    let free = plc.free_channels(device.id, kind).len();
+                    s.push(
+                        vec![
+                            Cell::Text(format!("{} {}", device.tag, kind.code())),
+                            Cell::Text(format!("{total} channels")),
+                            Cell::Int((usize::from(total) - free) as i64),
+                            Cell::Int(free as i64),
+                            Cell::Number(percent(free as f64, f64::from(total))),
+                            Cell::text("free = not drawn"),
+                        ],
+                        vec![device.id.into()],
+                    );
+                }
+            }
             if !s.rows.is_empty() {
                 sections.push(s);
             }
@@ -202,5 +234,52 @@ mod tests {
         assert_eq!(rows[0][0], "Rail R1");
         assert_eq!(rows[0][1], "400 mm");
         assert_eq!(rows[0][4], "100");
+    }
+
+    /// A card in a cabinet with nothing drawn has every channel free.
+    #[test]
+    fn a_plc_card_lists_its_free_channels() {
+        let mut project = Project::new("t");
+        project
+            .transact("cabinet", |tx| {
+                let cab = tx.add_structure("+CAB1".parse()?, "", true)?;
+                tx.update::<Structure>(cab, |s| {
+                    s.plate = Some(MountingPlate {
+                        width: 500.0,
+                        height: 600.0,
+                        margin: 0.0,
+                    });
+                })?;
+                let card =
+                    tx.add_device_of_kind("+CAB1-K1".parse()?, "", novo_core::DeviceKind::Plc)?;
+                tx.set_property(
+                    card,
+                    novo_plc::card::CHANNELS,
+                    Some(novo_core::Value::from("DI8 DQ8")),
+                )?;
+                Ok(())
+            })
+            .unwrap();
+        let out = SpareCapacity.generate(&project);
+        let rows: Vec<String> = out.sections[0]
+            .rows
+            .iter()
+            .map(|r| {
+                r.cells
+                    .iter()
+                    .map(|c| c.to_string())
+                    .collect::<Vec<_>>()
+                    .join("|")
+            })
+            .collect();
+        assert!(
+            rows.iter()
+                .any(|r| r.starts_with("+CAB1-K1 DI|8 channels|0|8|100")),
+            "{rows:?}"
+        );
+        assert!(
+            rows.iter().any(|r| r.starts_with("+CAB1-K1 DQ|")),
+            "{rows:?}"
+        );
     }
 }
