@@ -92,6 +92,10 @@ pub(crate) struct LiveView {
     pub(super) popup_at_start: bool,
     /// A drawing tool was active as the frame began.
     pub(super) tool_at_start: bool,
+    /// A drawing tool was in hand at the last frame ([`NovoApp::live_one_tool`]).
+    had_tool: bool,
+    /// Taking the tool in hand closed the meter: its step hint says so.
+    pub(super) tool_closed_meter: bool,
     /// What the explanation is about.
     why: Option<Target>,
     /// The PLC program window and the program running in it.
@@ -1376,6 +1380,7 @@ impl NovoApp {
             self.toggle_live();
         }
         self.wb.live.why_mode = true;
+        self.put_tool_away();
         self.message(
             Level::Info,
             "Click a wire or a device to see why it is lit or dead",
@@ -1410,6 +1415,7 @@ impl NovoApp {
             }
             return;
         }
+        self.live_one_tool();
         let Some(snap) = self.live_snapshot(ctx) else {
             return;
         };
@@ -1462,6 +1468,37 @@ impl NovoApp {
                 .map(|(b, radius)| (novo_canvas::vec2(b.x, b.y), radius))
                 .collect();
         }
+    }
+
+    /// One thing at a time has the pointer: taking a drawing tool closes the meter and drops the
+    /// Why? question. Before, the tool was lit and said "Click a pin to start", but every click
+    /// went to the meter (walk B7-56).
+    fn live_one_tool(&mut self) {
+        let in_hand = self
+            .canvas
+            .schematic_ref()
+            .is_some_and(|v| match v.editor.tool() {
+                novo_editor::Tool::Select | novo_editor::Tool::Move(_) => false,
+                // A press on a pin starts a wire with nothing in hand.
+                novo_editor::Tool::Wire(w) => !(w.drag || w.picked || w.pull),
+                _ => true,
+            });
+        let taken = in_hand && !self.wb.live.had_tool;
+        self.wb.live.had_tool = in_hand;
+        self.wb.live.tool_closed_meter &= in_hand;
+        if !taken {
+            return;
+        }
+        self.wb.live.why_mode = false;
+        self.wb.live.tool_closed_meter = std::mem::take(&mut self.wb.live.measure.on);
+    }
+
+    /// The other way round: the meter or the Why? question takes the pointer from a drawing tool.
+    fn put_tool_away(&mut self) {
+        if let Some(view) = self.canvas.schematic() {
+            view.editor.leave_tool();
+        }
+        self.wb.live.had_tool = false;
     }
 
     /// A push button is pressed by its symbol too, not only by its round badge: the mouse button
@@ -2822,10 +2859,16 @@ impl NovoApp {
         if toggle_measure {
             self.wb.live.measure.on ^= true;
             self.wb.live.measure.open_pending = self.wb.live.measure.on;
+            if self.wb.live.measure.on {
+                self.put_tool_away();
+            }
             self.learn_event(novo_learn::Event::Clicked("live.measure".to_owned()));
         }
         if toggle_why {
             self.wb.live.why_mode ^= true;
+            if self.wb.live.why_mode {
+                self.put_tool_away();
+            }
             self.learn_event(novo_learn::Event::Clicked("live.why".to_owned()));
         }
         if clear_why {
@@ -3105,6 +3148,7 @@ mod tests {
     mod changeover;
     mod dock_resize;
     mod hold;
+    mod one_tool;
     mod operator_list;
     mod planted;
     mod select;
