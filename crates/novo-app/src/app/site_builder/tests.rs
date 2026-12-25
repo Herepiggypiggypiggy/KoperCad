@@ -13,7 +13,7 @@ fn entry(id: &str) -> Entry {
 fn palette_offers_the_core_stand_ins() {
     let (p, problems) = palette(None);
     assert!(problems.is_empty());
-    assert_eq!(p.len(), 6);
+    assert_eq!(p.len(), 7);
     assert!(p.iter().all(|e| e.kit == "core" && e.snapshot.stub));
 }
 
@@ -557,7 +557,7 @@ fn summary(site: &Site) -> String {
         }
     }
     lines.extend(
-        findings(site, &Default::default())
+        findings(site, &super::example::routes(site))
             .into_iter()
             .map(|f| format!("finding {} {:?} {}", f.code, f.severity, f.message)),
     );
@@ -614,6 +614,86 @@ fn every_walkthrough_step_finds_its_machine() {
         }
     }
     assert!(super::walkthrough::steps_for(&Site::new("Empty")).is_none());
+}
+
+#[test]
+fn each_template_makes_rooms_that_do_not_overlap_and_only_on_an_empty_site() {
+    for t in super::template::TEMPLATES {
+        let mut site = Site::new("T");
+        super::template::apply(&mut site, t).unwrap();
+        assert_eq!(site.areas.len(), t.rooms.len(), "{}", t.name);
+        for (i, (_, _, _, a)) in t.rooms.iter().enumerate() {
+            for (_, _, _, b) in &t.rooms[i + 1..] {
+                let apart =
+                    a.0 + a.2 <= b.0 || b.0 + b.2 <= a.0 || a.1 + a.3 <= b.1 || b.1 + b.3 <= a.1;
+                assert!(apart, "{}", t.name);
+            }
+        }
+        for f in findings(&site, &Default::default()) {
+            println!("TPL {} {:?} {}", f.code, f.severity, f.message);
+            assert!(f.severity != novo_site::model::Severity::Error);
+        }
+        assert!(super::template::apply(&mut site, t).is_err());
+    }
+}
+
+#[test]
+fn the_examples_open_with_no_warning_but_the_machines_generate_cannot_draw() {
+    use novo_site::model::Severity;
+    let mut entries = example_palette();
+    for e in &mut entries {
+        // As with the kits installed.
+        e.snapshot.stub = false;
+    }
+    for (file, load) in EXAMPLES {
+        let mut site = Site::new("Example");
+        load(&mut site, &entries).unwrap();
+        let plan = super::example::routes(&site);
+        for f in findings(&site, &plan) {
+            assert!(
+                f.severity == Severity::Info || f.code == "SB-01",
+                "{file}: {} {}",
+                f.code,
+                f.message
+            );
+        }
+    }
+}
+
+#[test]
+fn only_the_board_where_the_mains_comes_in_may_go_without_a_feeder() {
+    use novo_site::model::Severity;
+    let board = entry("core.board");
+    let mut site = Site::new("Boards");
+    let first = place(&mut site, &board, 2000.0, 2000.0, 100.0).unwrap();
+    let second = place(&mut site, &board, 8000.0, 2000.0, 100.0).unwrap();
+    let feeders = |site: &Site| -> Vec<(String, Severity)> {
+        findings(site, &Default::default())
+            .into_iter()
+            .filter(|f| f.code == "SITE-08")
+            .map(|f| (f.message, f.severity))
+            .collect()
+    };
+    // Nothing ticked: both warn.
+    let none = feeders(&site);
+    assert_eq!(none.len(), 2);
+    assert!(none.iter().all(|(_, s)| *s == Severity::Warning));
+    // The mains board is excused, the second board that nobody feeds still warns.
+    site.instance_mut(first).unwrap().fed_by_mains = true;
+    let got = feeders(&site);
+    let warned: Vec<_> = got
+        .iter()
+        .filter(|(_, s)| *s == Severity::Warning)
+        .collect();
+    assert_eq!(warned.len(), 1);
+    assert!(warned[0].0.starts_with(&site.instances[&second].name));
+    // Ticking a second one by hand does not excuse two.
+    site.instance_mut(second).unwrap().fed_by_mains = true;
+    let got = feeders(&site);
+    assert_eq!(
+        got.iter().filter(|(_, s)| *s == Severity::Warning).count(),
+        1
+    );
 }
 
 /// The findings above Info, with the appended structure taken out of the tags again.
