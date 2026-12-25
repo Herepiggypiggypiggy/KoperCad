@@ -73,7 +73,7 @@ expect "The dose arrives"
 shot 06-arrive-card
 click_anchor dosing.time
 wait 10
-wait_text "The tank leaks" 300
+wait_text "a tray that catches" 300
 shot 06-arrive-after
 check_layout
 note step 7 leak
