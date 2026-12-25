@@ -49,4 +49,4 @@ pub use lexer::ParseError;
 pub use model::{Element, ElementKind, Program, Rung, SfcChart, SfcStep, SfcTransition};
 pub use testbench::{CaseResult, Failure, Suite, SuiteReport, TestCase};
 pub use value::{DataType, Value, format_time};
-pub use vm::{Runtime, RuntimeError, Watch};
+pub use vm::{Reading, Runtime, RuntimeError, Watch};
