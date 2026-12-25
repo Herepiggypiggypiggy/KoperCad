@@ -107,6 +107,19 @@ impl DefectsLive {
         }
     }
 
+    /// The devices with a hidden contact that does not close.
+    pub(in crate::app) fn hidden_open_contacts(&self) -> Vec<&str> {
+        self.set
+            .defects()
+            .iter()
+            .filter(|d| self.is_masked(d))
+            .filter_map(|d| match d {
+                Defect::ContactStuckOpen { device, .. } => Some(device.as_str()),
+                _ => None,
+            })
+            .collect()
+    }
+
     fn is_masked(&self, d: &Defect) -> bool {
         self.masked.contains(d)
     }
