@@ -322,6 +322,7 @@ impl NovoApp {
             "generate.mcc_lineup_check" => self.run_mcc_lineup_check(&get),
             "generate.mcc_busbar_check" => self.run_mcc_busbar_check(&get),
             "generate.mcc_tour" => self.run_mcc_tour(),
+            "generate.mcc_start_check" => self.run_mcc_start_check(&get),
             "generate.mcc_pfc_check" => self.run_mcc_pfc_check(&get),
             "generate.mcc_transfer_check" => self.run_mcc_transfer_check(&get),
             "generate.mcc_separation_check" => self.run_mcc_separation_check(&get),
@@ -1430,6 +1431,64 @@ Create the lineup with the MCC lineup configurator of the MCC kit.",
             Ok(r) => {
                 self.wb.addons.sizing_title = Some("Power factor correction");
                 self.wb.addons.sizing_report = Some(report_text(&input, &r));
+            }
+            Err(e) => self.message(Level::Info, &e.0),
+        }
+    }
+
+    /// Starting the motors of the open lineup: dip all at once and staggered.
+    fn run_mcc_start_check(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_examples::lineup::starting::{Motor, StartInput, StartKind, plan, report_text};
+        use novo_reports::lineup_docs::{self, Starter};
+        let Some(doc) = self.backend.document() else {
+            self.message(Level::Info, "The start check needs an open lineup project.");
+            return;
+        };
+        let feeders = lineup_docs::feeders(doc.project());
+        let motors: Vec<Motor> = feeders
+            .iter()
+            .filter_map(|f| {
+                Some(Motor {
+                    name: format!("{} ({})", f.name, f.breaker_tag),
+                    kw: f.motor_kw?,
+                    start: match f.starter {
+                        Starter::DirectOnLine | Starter::Reversing => StartKind::DirectOnLine,
+                        Starter::StarDelta => StartKind::StarDelta,
+                        Starter::SoftStarter => StartKind::SoftStarter,
+                        Starter::Drive => StartKind::Drive,
+                    },
+                })
+            })
+            .collect();
+        let typed = get("short_circuit_ka").as_f64().unwrap_or(0.0);
+        let kept = match doc
+            .project()
+            .info()
+            .properties
+            .get("mcc.config.short_circuit_ka")
+        {
+            Some(novo_core::Value::Text(t)) => t.parse::<f64>().ok(),
+            Some(novo_core::Value::Float(v)) => Some(*v),
+            _ => None,
+        };
+        let Some(ik_ka) = (if typed > 0.0 { Some(typed) } else { kept }) else {
+            self.message(
+                Level::Info,
+                "The project keeps no short-circuit current; type one in the form.",
+            );
+            return;
+        };
+        let input = StartInput {
+            motors,
+            volts: 400.0,
+            ik_ka,
+            limit_pct: get("limit_pct").as_f64().unwrap_or(10.0),
+            pause_s: get("pause_s").as_f64().unwrap_or(2.0),
+        };
+        match plan(&input) {
+            Ok(p) => {
+                self.wb.addons.sizing_title = Some("Motor starting");
+                self.wb.addons.sizing_report = Some(report_text(&input, &p));
             }
             Err(e) => self.message(Level::Info, &e.0),
         }

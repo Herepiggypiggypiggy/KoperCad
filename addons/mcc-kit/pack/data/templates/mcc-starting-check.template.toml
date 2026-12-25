@@ -1,0 +1,9 @@
+format = 1
+
+[template]
+id = "mcc-starting-check"
+name = "MCC motor starting"
+description = "Bus voltage dip of the motor starts of the open lineup, all at once and staggered, with order and delays (estimate)."
+verb = "Motor starting"
+wizard = "check-mcc-starting"
+keywords = ["mcc", "starting", "inrush", "voltage dip", "staggered", "sequence", "motors", "soft starter", "star-delta"]
