@@ -1,0 +1,44 @@
+@title A walk-through report is saved to a file
+@sizes 1366x768 1920x1080
+@area Simulate
+fresh
+wait 30
+click_text "Open example"
+wait 30
+click_text "Open motor starter example"
+wait 10
+try click_text "Open"
+wait 90
+key PageDown
+wait 20
+key shift+l
+wait 30
+key ctrl+k
+wait 4
+text Defects and walk
+wait 6
+key Enter
+wait 40
+scroll 1200 600 -600
+wait 10
+click_text "● Record"
+wait 20
+hold_text "Hold to press" #2
+wait 30
+release
+wait 30
+scroll 1200 600 -600
+wait 5
+click_text "Stop and keep"
+wait 30
+scroll 1200 600 -600
+wait 5
+click_text "▶ Run"
+wait 40
+scroll 1200 600 -600
+wait 5
+answer_dialog "~/Documents/KoperCAD/qa walk report.md"
+click_text "Save report…"
+wait 30
+expect "Saved the report"
+shot 01-saved

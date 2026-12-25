@@ -292,9 +292,17 @@ fn body(
         trigger: state.rec.fired(),
     };
     let label_w = (ui.available_width() * 0.2).clamp(110.0, 190.0);
+    // The row names on screen carry the count; the file and the trigger list keep the plain tag.
+    let mut drawn = diagram.clone();
+    for channel in &mut drawn.channels {
+        let n = channel.operations();
+        if n > 0 {
+            channel.name = format!("{}  ×{n}", channel.name);
+        }
+    }
     let chart = timing_chart::draw(
         ui,
-        &diagram,
+        &drawn,
         Some(state.window()),
         label_w,
         &marks,
@@ -336,8 +344,9 @@ fn body(
         let t = chart.time_at(p.x);
         let text = if p.x < chart.plot_left {
             format!(
-                "{}: click to select it on the drawing",
-                diagram.channels[i].name
+                "{}: came on {} time(s) since the recording began. Click to select it on the drawing",
+                diagram.channels[i].name,
+                diagram.channels[i].operations()
             )
         } else {
             state_at(&diagram, i, t)

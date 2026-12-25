@@ -221,7 +221,7 @@ impl NovoApp {
             return;
         };
         let project = doc.project();
-        let dt = f64::from(ctx.input(|i| i.stable_dt));
+        let dt = self.wb.live.pace.frame_dt();
         let notices = match self.wb.live.solved_parts() {
             Some((netlist, poles)) => {
                 let analysis = self.wb.sim.analysis(project, &netlist, &poles).clone();
@@ -294,7 +294,7 @@ fn draw_card(
     rects: &mut Vec<(&'static str, egui::Rect, &'static str, bool)>,
 ) {
     ui.horizontal(|ui| {
-        if ui.small_button("✕ Close").clicked() {
+        if ui.small_button("× Close").clicked() {
             actions.push(Action::Close);
         }
     });

@@ -1,0 +1,25 @@
+@title Order of switching: save the timeline to a file
+@sizes 1366x768 1920x1080
+@area Simulate
+fresh
+wait 30
+click_text "Open example"
+wait 30
+click_text "Open motor starter example"
+wait 10
+try click_text "Open"
+wait 90
+key PageDown
+wait 30
+key shift+l
+wait 30
+hold_text "Hold to press" #2
+wait 30
+release
+wait 30
+click_text "Order of switching"
+wait 30
+answer_dialog "~/Documents/KoperCAD/qa timeline.txt"
+click_text "Save timeline…"
+wait 30
+shot 01-saved

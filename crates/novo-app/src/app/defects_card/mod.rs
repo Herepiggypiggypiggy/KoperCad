@@ -25,6 +25,8 @@ use novo_sim::{Clock, PoleState, Settled, rest_state, settle_timed};
 use super::flags::rows::{problem_row, triangle_slot};
 use super::{Level, NovoApp};
 
+mod intermittent;
+
 /// The project property that holds the saved walk-throughs.
 const CAVEAT: &str = "Not a safety function and not a compliance result: it shows what the \
                       drawn circuit does when one thing breaks, not how likely that is.";
@@ -35,6 +37,8 @@ pub(super) const PROPERTY: &str = "walkthroughs.project";
 pub(crate) struct DefectsLive {
     pub(super) open: bool,
     set: DefectSet,
+    /// The defects that come and go.
+    loose: intermittent::Intermittent,
     /// Counts every change of the defect set, so the live solution knows to solve again.
     generation: u64,
     prepared: Option<(u64, u64, Prepared)>,
@@ -50,6 +54,8 @@ pub(crate) struct DefectsLive {
     /// The device a learner names as the fault of a hidden defect, and the last wrong guess.
     guess: String,
     missed: Option<String>,
+    /// Repaired since the lesson last looked, so it can let go of just their circuits.
+    repaired: Vec<Defect>,
     /// The fault exercise opened from a file, while it is being solved.
     exercise: Option<exercise::Running>,
     /// Add form.
@@ -64,6 +70,8 @@ pub(crate) struct DefectsLive {
     /// Why the walk-throughs could not be kept in the project; the card shows a triangle.
     save_failed: Option<String>,
     report: Option<Report>,
+    /// The reports of the last "Run all", in list order.
+    all_reports: Vec<Report>,
     /// Run was just pressed: the card scrolls to the report once.
     show_report: bool,
     rec: Option<Rec>,
@@ -129,6 +137,20 @@ impl DefectsLive {
                             .and_then(|t| novo_sim::inject::device_by_text(project, t).ok())
                             == id))
         })
+    }
+
+    /// The pins the person broke a conductor at, for the mark on the drawing. A lesson's
+    /// hidden fault is left out: the mark would give it away.
+    pub(in crate::app) fn visible_breaks(&self) -> Vec<&str> {
+        self.set
+            .defects()
+            .iter()
+            .filter(|d| !self.is_masked(d))
+            .filter_map(|d| match d {
+                Defect::ConductorOpen { at } => Some(at.as_str()),
+                _ => None,
+            })
+            .collect()
     }
 
     /// Whether a lesson keeps any present defect hidden. Nothing outside the Defects card may
@@ -271,9 +293,25 @@ impl DefectsLive {
         self.set.defects().contains(defect)
     }
 
+    /// Time passes for the defects that come and go; a change means a new solution.
+    pub(super) fn tick_loose(&mut self, dt: f64) {
+        if self.loose.tick(dt) {
+            // Not `bump`: the healthy comparison plant and what the contactors hold go on.
+            self.generation += 1;
+            self.prepared = None;
+        }
+    }
+
+    /// Something in the plant comes and goes, so the bench has to keep running.
+    pub(super) fn flickering(&self) -> bool {
+        self.loose.any()
+    }
+
     pub(super) fn repair(&mut self, defect: &Defect) {
         let t = self.since_start();
         if self.set.clear(defect) {
+            self.repaired.push(defect.clone());
+            self.loose.remove(defect);
             if self.masked.contains(defect) {
                 self.revealed.push(defect.label());
             }
@@ -288,6 +326,11 @@ impl DefectsLive {
             }
             self.bump();
         }
+    }
+
+    /// The defects repaired one by one since this was last asked.
+    pub(super) fn take_repaired(&mut self) -> Vec<Defect> {
+        std::mem::take(&mut self.repaired)
     }
 
     /// What leaving the live view does: the user's own defects never linger. A lesson's hidden
@@ -318,6 +361,8 @@ impl DefectsLive {
                 rec.recorder.note(t, Action::RepairAll);
             }
             self.set.clear_all();
+            self.repaired.clear();
+            self.loose.clear();
             self.masked.clear();
             self.revealed.clear();
             self.bump();
@@ -344,7 +389,7 @@ impl DefectsLive {
             self.prepared = Some((
                 project.revision(),
                 self.generation,
-                self.set.prepare(project),
+                self.loose.now(&self.set).prepare(project),
             ));
         }
         let prepared = &self.prepared.as_ref()?.2;
@@ -688,12 +733,25 @@ impl NovoApp {
                         }
                     }
                 }
+                CardAction::RunAll => {
+                    if let Some(doc) = self.backend.document() {
+                        let defects = &mut self.wb.live.defects;
+                        defects.all_reports = defects
+                            .walk
+                            .iter()
+                            .map(|w| run_walkthrough(doc.project(), w))
+                            .collect();
+                        defects.report = None;
+                    }
+                }
+                CardAction::SaveAllReports => self.walkthrough_save_all(),
                 CardAction::Delete(index) => {
                     let defects = &mut self.wb.live.defects;
                     if index < defects.walk.len() {
                         defects.walk.remove(index);
                         defects.dirty = true;
                         defects.report = None;
+                        defects.all_reports.clear();
                     }
                 }
                 CardAction::Record => {
@@ -704,6 +762,8 @@ impl NovoApp {
                 CardAction::Import => self.walkthrough_import(),
                 CardAction::SaveExercise => self.exercise_save(),
                 CardAction::OpenExercise => self.exercise_open(),
+                CardAction::SaveReport => self.walkthrough_save_report(),
+                CardAction::PracticeFault => self.practice_fault(),
                 CardAction::StopRecord => self.keep_walkthrough(),
             }
         }
@@ -770,6 +830,95 @@ impl NovoApp {
                 "walkthrough.exercise",
                 false,
                 "Could not open the exercise",
+                e,
+                None,
+            ),
+        }
+    }
+
+    /// Writes the last walk-through's report to a Markdown file.
+    fn walkthrough_save_report(&mut self) {
+        let Some(report) = self.wb.live.defects.report.clone() else {
+            return;
+        };
+        let name: String = report
+            .name
+            .chars()
+            .map(|c| {
+                if c.is_alphanumeric() || c == ' ' || c == '-' {
+                    c
+                } else {
+                    '_'
+                }
+            })
+            .collect();
+        let Some(path) = crate::dialogs::FileDialog::new()
+            .add_filter("Markdown", &["md"])
+            .set_file_name(format!("{name} report.md"))
+            .save_file()
+        else {
+            return;
+        };
+        match std::fs::write(&path, report.to_markdown()) {
+            Ok(()) => {
+                self.job_ok("walkthrough.report");
+                self.message(Level::Info, format!("Saved the report of {}", report.name));
+            }
+            Err(e) => self.job_flag(
+                "walkthrough.report",
+                false,
+                "Could not save the report",
+                e.to_string(),
+                None,
+            ),
+        }
+    }
+
+    /// Writes every report of the last "Run all" to one Markdown file, a summary first.
+    fn walkthrough_save_all(&mut self) {
+        let text = combined_report(&self.wb.live.defects.all_reports);
+        let Some(path) = crate::dialogs::FileDialog::new()
+            .add_filter("Markdown", &["md"])
+            .set_file_name("walk-through reports.md")
+            .save_file()
+        else {
+            return;
+        };
+        match std::fs::write(&path, text) {
+            Ok(()) => {
+                self.job_ok("walkthrough.reports");
+                self.message(Level::Info, "Saved the walk-through reports".to_owned());
+            }
+            Err(e) => self.job_flag(
+                "walkthrough.reports",
+                false,
+                "Could not save the reports",
+                e.to_string(),
+                None,
+            ),
+        }
+    }
+
+    /// Plants one random fault, hidden.
+    fn practice_fault(&mut self) {
+        let Some(project) = self.document().map(|d| d.project().clone()) else {
+            return;
+        };
+        let seed = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_or(0, |t| t.as_nanos() as u64);
+        let planted = novo_sim::practice::pick(&project, seed)
+            .ok_or_else(|| "no fault changes what this drawing does".to_owned())
+            .and_then(|defect| {
+                let practice = exercise::Exercise::of("Practice", vec![defect]);
+                self.wb.live.defects.open_exercise(&project, practice)
+            });
+        match planted {
+            Ok(()) => self.job_ok("walkthrough.practice"),
+            Err(e) => self.job_flag(
+                "walkthrough.practice",
+                false,
+                "Could not set a practice fault",
                 e,
                 None,
             ),
@@ -859,6 +1008,10 @@ enum CardAction {
     Import,
     SaveExercise,
     OpenExercise,
+    SaveReport,
+    RunAll,
+    SaveAllReports,
+    PracticeFault,
 }
 
 /// Controls of the card a lesson or a QA walk can point at: anchor id, where, and its name.
@@ -874,7 +1027,7 @@ fn draw_card(
     anchors: &mut Anchors,
 ) {
     ui.horizontal(|ui| {
-        if ui.small_button("✕ Close").clicked() {
+        if ui.small_button("× Close").clicked() {
             actions.push(CardAction::Close);
         }
         ui.weak("Rehearsal of wiring and logic");
@@ -897,7 +1050,11 @@ fn draw_card(
     if !d.active() {
         ui.weak("Inject a defect, then operate the circuit.");
     } else if d.any_masked() {
-        ui.weak("Hidden while the fault lesson runs: it would give the fault away.");
+        ui.weak(if d.exercise.is_some() {
+            "Hidden while you look for the fault: it would give it away."
+        } else {
+            "Hidden while the fault lesson runs: it would give the fault away."
+        });
     } else if d.differences.is_empty() {
         ui.weak(
             "Nothing differs yet. Operate the circuit: a defect often shows only when it is used.",
@@ -1033,6 +1190,8 @@ fn add_form(ui: &mut egui::Ui, d: &mut DefectsLive, project: &Project, anchors: 
         Target::Pin => d.target.contains(':'),
         _ => !d.target.is_empty(),
     };
+    ui.checkbox(&mut d.loose.next, intermittent::CHOICE)
+        .on_hover_text(intermittent::CHOICE_HELP);
     let inject = ui
         .add_enabled(ready, egui::Button::new("Inject defect"))
         .on_hover_text(kind.build(&d.target, &d.second).meaning())
@@ -1040,6 +1199,9 @@ fn add_form(ui: &mut egui::Ui, d: &mut DefectsLive, project: &Project, anchors: 
     anchors.push(("defects.inject", inject.rect, "Inject defect"));
     if inject.clicked() {
         let defect = kind.build(&d.target, &d.second);
+        if d.loose.next {
+            d.loose.add(defect.clone());
+        }
         d.inject(defect);
     }
 }
@@ -1124,20 +1286,23 @@ fn repaired_rows(ui: &mut egui::Ui, d: &DefectsLive) {
 
 fn active_list(ui: &mut egui::Ui, d: &mut DefectsLive, project: &Project, anchors: &mut Anchors) {
     ui.label(egui::RichText::new("In the plant now").strong());
-    if let Some(x) = &d.exercise {
+    if let Some(x) = d.exercise.as_mut() {
         ui.add(egui::Label::new(egui::RichText::new(format!("Exercise: {}", x.name))).wrap());
         if !x.brief.is_empty() {
             ui.add(egui::Label::new(&x.brief).wrap());
         }
         if d.set.is_empty() {
-            let wrong = match x.wrong {
-                0 => "no wrong guess".to_owned(),
-                1 => "1 wrong guess".to_owned(),
-                n => format!("{n} wrong guesses"),
-            };
-            ui.label(format!("Solved, with {wrong}."));
+            ui.label(x.solved_line());
         } else {
             ui.weak("Name what is wrong: a device, a pin, a wire number or a supply.");
+            if let Some(defect) = d.set.defects().first() {
+                for which in 1..=x.hints {
+                    ui.add(egui::Label::new(exercise::hint(project, defect, which)).wrap());
+                }
+                if x.hints < 2 && ui.small_button("Hint").clicked() {
+                    x.hints += 1;
+                }
+            }
         }
     }
     if d.set.is_empty() {
@@ -1233,7 +1398,12 @@ fn active_list(ui: &mut egui::Ui, d: &mut DefectsLive, project: &Project, anchor
             if button.clicked() {
                 repair = Some(defect.clone());
             }
-            ui.add(egui::Label::new(defect.label()).wrap())
+            let label = if d.loose.has(defect) {
+                format!("{} (comes and goes)", defect.label())
+            } else {
+                defect.label()
+            };
+            ui.add(egui::Label::new(label).wrap())
                 .on_hover_text(defect.meaning());
         });
     }
@@ -1279,6 +1449,15 @@ fn exercise_rows(ui: &mut egui::Ui, d: &DefectsLive, actions: &mut Vec<CardActio
         {
             actions.push(CardAction::OpenExercise);
         }
+        if ui
+            .add_enabled(!d.any_masked(), egui::Button::new("Practise").small())
+            .on_hover_text(
+                "Hide one random fault that changes what this drawing does, for you to find",
+            )
+            .clicked()
+        {
+            actions.push(CardAction::PracticeFault);
+        }
     });
 }
 
@@ -1320,6 +1499,14 @@ fn walkthroughs(
     if d.walk.is_empty() {
         ui.weak("None saved");
     }
+    if d.walk.len() > 1
+        && ui
+            .button("▶ Run all")
+            .on_hover_text("Runs every walk-through in the list, for one commissioning report")
+            .clicked()
+    {
+        actions.push(CardAction::RunAll);
+    }
     for (index, walk) in d.walk.iter().enumerate() {
         ui.horizontal(|ui| {
             if ui.small_button("▶ Run").clicked() {
@@ -1332,10 +1519,28 @@ fn walkthroughs(
                 .on_hover_text(&walk.description);
         });
     }
+    if !d.all_reports.is_empty() {
+        ui.separator();
+        let failed = d.all_reports.iter().filter(|r| !r.ok()).count();
+        ui.strong(summary_line(&d.all_reports));
+        for report in d.all_reports.iter().filter(|r| !r.ok()) {
+            problem_row(
+                ui,
+                true,
+                format!("{}: {} failed", report.name, report.failed),
+            );
+        }
+        if failed == 0 {
+            ui.weak("Every walk-through ran without a failed check.");
+        }
+        if ui.small_button("Save all reports…").clicked() {
+            actions.push(CardAction::SaveAllReports);
+        }
+    }
     if let Some(report) = d.report.clone() {
         ui.separator();
         let top = ui.cursor().min;
-        report_view(ui, &report);
+        report_view(ui, &report, actions);
         // A report just asked for comes into view: it lies below the fold (R2B54-3).
         if std::mem::take(&mut d.show_report) {
             ui.scroll_to_rect(
@@ -1346,7 +1551,39 @@ fn walkthroughs(
     }
 }
 
-fn report_view(ui: &mut egui::Ui, report: &Report) {
+/// "3 walk-throughs: 2 passed, 1 with failures".
+fn summary_line(reports: &[Report]) -> String {
+    let failed = reports.iter().filter(|r| !r.ok()).count();
+    format!(
+        "{} walk-throughs: {} passed, {failed} with failures",
+        reports.len(),
+        reports.len() - failed
+    )
+}
+
+fn combined_report(reports: &[Report]) -> String {
+    let mut out = format!(
+        "# Commissioning walk-throughs\n\n{}\n\n",
+        summary_line(reports)
+    );
+    out.push_str("| Walk-through | Checks passed | Failed | Result |\n| --- | --- | --- | --- |\n");
+    for r in reports {
+        out.push_str(&format!(
+            "| {} | {} | {} | {} |\n",
+            r.name.replace('|', "/"),
+            r.passed,
+            r.failed,
+            if r.ok() { "pass" } else { "FAIL" }
+        ));
+    }
+    for r in reports {
+        out.push('\n');
+        out.push_str(&r.to_markdown());
+    }
+    out
+}
+
+fn report_view(ui: &mut egui::Ui, report: &Report, actions: &mut Vec<CardAction>) {
     let palette = crate::theme::ui_palette();
     let verdict = format!(
         "{}: {} passed, {} failed",
@@ -1397,9 +1634,18 @@ fn report_view(ui: &mut egui::Ui, report: &Report) {
             );
         }
     }
-    if ui.small_button("Copy report").clicked() {
-        ui.ctx().copy_text(report.to_markdown());
-    }
+    ui.horizontal(|ui| {
+        if ui.small_button("Copy report").clicked() {
+            ui.ctx().copy_text(report.to_markdown());
+        }
+        if ui
+            .small_button("Save report…")
+            .on_hover_text("Save the report as a text file for the job's records")
+            .clicked()
+        {
+            actions.push(CardAction::SaveReport);
+        }
+    });
 }
 
 /// Plays a walk-through with everything the project can run besides its circuit: hoists,
@@ -1469,5 +1715,30 @@ mod missed_line_tests {
             "Type the tag of the device first, as the drawing writes it."
         );
         assert!(missed_line(" -K1 ").starts_with("No hidden fault sits on -K1."));
+    }
+}
+
+#[cfg(test)]
+mod run_all_tests {
+    use super::*;
+
+    fn report(name: &str, failed: usize) -> Report {
+        Report {
+            name: name.to_owned(),
+            steps: Vec::new(),
+            passed: 1,
+            failed,
+            problems: Vec::new(),
+            duration: 1.0,
+            end_differences: Vec::new(),
+        }
+    }
+
+    #[test]
+    fn the_combined_report_opens_with_a_summary_and_holds_every_report() {
+        let text = combined_report(&[report("Start and stop", 0), report("E-stop", 2)]);
+        assert!(text.contains("2 walk-throughs: 1 passed, 1 with failures"));
+        assert!(text.contains("| E-stop | 1 | 2 | FAIL |"));
+        assert!(text.contains("# Walk-through: Start and stop"));
     }
 }

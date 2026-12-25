@@ -26,6 +26,17 @@ pub(in crate::app) struct Exercise {
     pub defects: Vec<Defect>,
 }
 
+impl Exercise {
+    pub(super) fn of(name: &str, defects: Vec<Defect>) -> Exercise {
+        Exercise {
+            format: VERSION,
+            name: name.to_owned(),
+            brief: "One fault is hidden. Find it.".to_owned(),
+            defects,
+        }
+    }
+}
+
 /// The exercise being solved.
 #[derive(Debug, Clone, Default)]
 pub(super) struct Running {
@@ -33,6 +44,74 @@ pub(super) struct Running {
     pub brief: String,
     /// Names typed that were not faulty.
     pub wrong: u32,
+    /// Hints asked for, up to two.
+    pub hints: u8,
+    started: Option<std::time::Instant>,
+    /// Seconds it took, set once the fault is gone.
+    took: Option<u64>,
+}
+
+impl Running {
+    /// The seconds from opening to the first frame that found the plant repaired.
+    pub(super) fn solved_after(&mut self) -> u64 {
+        *self
+            .took
+            .get_or_insert_with(|| self.started.map_or(0, |t| t.elapsed().as_secs()))
+    }
+
+    /// "Solved in 42 s, with no wrong guess and 1 hint."
+    pub(super) fn solved_line(&mut self) -> String {
+        let took = self.solved_after();
+        let time = if took < 60 {
+            format!("{took} s")
+        } else {
+            format!("{} min {:02} s", took / 60, took % 60)
+        };
+        let wrong = match self.wrong {
+            0 => "no wrong guess".to_owned(),
+            1 => "1 wrong guess".to_owned(),
+            n => format!("{n} wrong guesses"),
+        };
+        let hints = match self.hints {
+            0 => String::new(),
+            1 => " and 1 hint".to_owned(),
+            n => format!(" and {n} hints"),
+        };
+        format!("Solved in {time}, with {wrong}{hints}.")
+    }
+}
+
+/// What the first hint (`which` 1) or the second (2) says about a hidden defect: what kind of
+/// thing is broken, then the page it is drawn on.
+pub(super) fn hint(project: &Project, defect: &Defect, which: u8) -> String {
+    if which < 2 {
+        let what = match defect {
+            Defect::CoilOpen { .. } | Defect::CoilStuckOn { .. } => "a coil",
+            Defect::ContactWelded { .. } => "a contact that will not open",
+            Defect::ContactStuckOpen { .. } => "a contact that will not close",
+            Defect::WireBroken { .. } => "a broken wire",
+            Defect::ConductorOpen { .. } => "a broken connection at a pin",
+            Defect::PhaseLost { .. } => "a supply",
+            Defect::Tripped { .. } => "a protective device",
+            _ => "something that leaks or shorts",
+        };
+        return format!("Hint: it is {what}.");
+    }
+    let page = match defect {
+        Defect::WireBroken { number } => project
+            .wires()
+            .find(|w| w.number.as_deref().map(str::trim) == Some(number.trim()))
+            .map(|w| w.page),
+        _ => defect
+            .sits_on_device()
+            .and_then(|text| novo_sim::inject::device_by_text(project, text).ok())
+            .and_then(|id| project.symbols().find(|s| s.device() == Some(id)))
+            .map(|s| s.page),
+    };
+    match page.and_then(|p| project.page(p)) {
+        Some(p) => format!("Hint: look on page {} {}.", p.name, p.title),
+        None => "Hint: it is not on one page of the drawing.".to_owned(),
+    }
 }
 
 impl DefectsLive {
@@ -81,6 +160,9 @@ impl DefectsLive {
             name: exercise.name,
             brief: exercise.brief,
             wrong: 0,
+            hints: 0,
+            started: Some(std::time::Instant::now()),
+            took: None,
         });
         self.bump();
         Ok(())
@@ -144,5 +226,44 @@ mod tests {
             defects.as_exercise("copy", "").is_none(),
             "no reading the answer by saving"
         );
+    }
+
+    #[test]
+    fn a_practice_fault_fits_and_is_hidden() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = crate::app::gate1_tests::Drive::new(&dir.path().join("untitled"));
+        d.app.learn.reload();
+        d.app.learn.use_progress_file(dir.path().join("learn.json"));
+        d.app.start_lesson("fault-start-dead");
+        for _ in 0..3 {
+            d.frame();
+        }
+        let project = d.app.document().expect("open").project().clone();
+        for seed in 0..5 {
+            let defect = novo_sim::practice::pick(&project, seed).expect("something to plant");
+            let defects = &mut d.app.wb.live.defects;
+            defects
+                .open_exercise(&project, Exercise::of("Practice", vec![defect]))
+                .unwrap();
+            assert!(defects.any_masked());
+        }
+    }
+
+    #[test]
+    fn the_hints_say_the_kind_then_the_page() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = crate::app::gate1_tests::Drive::new(&dir.path().join("untitled"));
+        d.app.learn.reload();
+        d.app.learn.use_progress_file(dir.path().join("learn.json"));
+        d.app.start_lesson("fault-start-dead");
+        for _ in 0..3 {
+            d.frame();
+        }
+        let project = d.app.document().expect("open").project().clone();
+        let coil = Defect::CoilOpen {
+            device: "-K1".to_owned(),
+        };
+        assert_eq!(hint(&project, &coil, 1), "Hint: it is a coil.");
+        assert!(hint(&project, &coil, 2).starts_with("Hint: look on page "));
     }
 }
