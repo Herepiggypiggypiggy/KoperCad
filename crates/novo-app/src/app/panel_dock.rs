@@ -1236,6 +1236,17 @@ fn pin_rule_keep(
             // step does not work in (Defects, the Inspector) give way to their headers, so the
             // card is whole when the two of them fit (Prove the repair, "Your first fault").
             open.iter().position(spare).unwrap_or(0)
+        } else if !focused
+            && keep.is_some_and(|k| {
+                k != pin
+                    && open.contains(&k)
+                    && need_of(k) > budget - (open.len() as f32 - 1.0) * PANE_MIN_HEIGHT
+            })
+            && open.iter().any(&spare)
+        {
+            // A card the learner just opened by command gets what it needs: the other panes
+            // (Defects, the Inspector) fold to their headers, a click opens them again.
+            open.iter().position(spare).unwrap_or(0)
         } else if wanted_sum <= budget {
             break;
         } else if let Some(at) = open.iter().position(|i| need_of(*i) == 0.0 && spare(i)) {
@@ -1313,7 +1324,8 @@ fn pin_rule_keep(
                 break;
             }
             let more = (items[i].0 - out[i].0).min(spare);
-            if need_of(i) > 0.0 && more > 0.0 {
+            // The pane the learner just opened (a card asked for by command) takes it too.
+            if (need_of(i) > 0.0 || keep == Some(i)) && more > 0.0 {
                 out[i].0 += more;
                 spare -= more;
             }
@@ -1656,6 +1668,14 @@ pub(super) fn show_docked<R>(
                 if (is_form(n) && keep == Some(k)) || by_hand == Some(k) || asked_room(ctx, n) {
                     raw[k].0 = raw[k].0.max(OPENED_NEED);
                     needs[k] = needs[k].max(OPENED_NEED);
+                } else if keep == Some(k) && !is_pinned(n) && !is_form(n) {
+                    // A card the learner just opened by command (Protective devices) is asked
+                    // for its content height, so it is not left a strip with its buttons cut.
+                    if let Some(w) = wanted(ctx, n) {
+                        let own = (w.y + HEADER + FORM_CHROME).min(OPENED_NEED);
+                        raw[k].0 = raw[k].0.max(own);
+                        needs[k] = needs[k].max(own);
+                    }
                 }
             }
         } else if let Some(k) = order.iter().position(|n| n == WIZARD_PANE)
