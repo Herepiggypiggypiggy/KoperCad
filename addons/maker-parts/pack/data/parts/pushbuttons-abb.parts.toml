@@ -1481,11 +1481,11 @@ provenance = { source = "authored", licence_note = "Values read from the ABB con
 manufacturer = "ABB"
 order_number = "1SFA616920R8029"
 type_number = "KA1-8029"
-description = "ABB modular plastic range: LED blocks for front mounting"
-letter_codes = ["P"]
-keywords = ["pilot device", "abb", "22 mm"]
-data = { supply_voltage = "230 V AC" }
-sources = { supply_voltage = "maker_datasheet" }
+description = "ABB pilot device accessory: 30 mm adaptor for 22 mm operator, black plastic"
+letter_codes = ["U"]
+keywords = ["pilot device", "accessory"]
+data = {}
+sources = {}
 not_confirmed = true
 provenance = { source = "authored", licence_note = "Values read from the ABB control products catalogue section 7, Pilot devices (order code tables): https://library.e.abb.com/public/364459817cdd4336b36891735aa3e1ac/07_Control_PilotDevices.pdf No second reader has checked these values: not confirmed." }
 
@@ -1493,11 +1493,11 @@ provenance = { source = "authored", licence_note = "Values read from the ABB con
 manufacturer = "ABB"
 order_number = "1SFA616920R8030"
 type_number = "KA1-8030"
-description = "ABB modular plastic range: LED blocks for front mounting"
-letter_codes = ["P"]
-keywords = ["pilot device", "abb", "22 mm"]
-data = { supply_voltage = "230 V AC" }
-sources = { supply_voltage = "maker_datasheet" }
+description = "ABB pilot device accessory: 30 mm adaptor for 22 mm operator, chrome metal"
+letter_codes = ["U"]
+keywords = ["pilot device", "accessory"]
+data = {}
+sources = {}
 not_confirmed = true
 provenance = { source = "authored", licence_note = "Values read from the ABB control products catalogue section 7, Pilot devices (order code tables): https://library.e.abb.com/public/364459817cdd4336b36891735aa3e1ac/07_Control_PilotDevices.pdf No second reader has checked these values: not confirmed." }
 
@@ -1505,11 +1505,11 @@ provenance = { source = "authored", licence_note = "Values read from the ABB con
 manufacturer = "ABB"
 order_number = "1SFA611920R8015"
 type_number = "MA1-8015"
-description = "ABB modular plastic range: LED blocks for front mounting"
-letter_codes = ["P"]
-keywords = ["pilot device", "abb", "22 mm"]
-data = { supply_voltage = "230 V AC" }
-sources = { supply_voltage = "maker_datasheet" }
+description = "ABB pilot device accessory: Mounting tool for tightening the locking nut"
+letter_codes = ["U"]
+keywords = ["pilot device", "accessory"]
+data = {}
+sources = {}
 not_confirmed = true
 provenance = { source = "authored", licence_note = "Values read from the ABB control products catalogue section 7, Pilot devices (order code tables): https://library.e.abb.com/public/364459817cdd4336b36891735aa3e1ac/07_Control_PilotDevices.pdf No second reader has checked these values: not confirmed." }
 
@@ -1517,11 +1517,11 @@ provenance = { source = "authored", licence_note = "Values read from the ABB con
 manufacturer = "ABB"
 order_number = "1SFA616920R8010"
 type_number = "KA1-8010"
-description = "ABB modular plastic range: LED blocks for front mounting"
-letter_codes = ["P"]
-keywords = ["pilot device", "abb", "22 mm"]
-data = { supply_voltage = "230 V AC" }
-sources = { supply_voltage = "maker_datasheet" }
+description = "ABB pilot device accessory: Protective ring for flush pushbuttons"
+letter_codes = ["U"]
+keywords = ["pilot device", "accessory"]
+data = {}
+sources = {}
 not_confirmed = true
 provenance = { source = "authored", licence_note = "Values read from the ABB control products catalogue section 7, Pilot devices (order code tables): https://library.e.abb.com/public/364459817cdd4336b36891735aa3e1ac/07_Control_PilotDevices.pdf No second reader has checked these values: not confirmed." }
 
@@ -1529,11 +1529,11 @@ provenance = { source = "authored", licence_note = "Values read from the ABB con
 manufacturer = "ABB"
 order_number = "1SFA611920R8053"
 type_number = "MA1-8053"
-description = "ABB modular plastic range: LED blocks for front mounting, yellow"
-letter_codes = ["P"]
-keywords = ["pilot device", "abb", "22 mm"]
-data = { supply_voltage = "230 V AC" }
-sources = { supply_voltage = "maker_datasheet" }
+description = "ABB pilot device accessory: Emergency stop shroud, yellow"
+letter_codes = ["U"]
+keywords = ["pilot device", "accessory"]
+data = {}
+sources = {}
 not_confirmed = true
 provenance = { source = "authored", licence_note = "Values read from the ABB control products catalogue section 7, Pilot devices (order code tables): https://library.e.abb.com/public/364459817cdd4336b36891735aa3e1ac/07_Control_PilotDevices.pdf No second reader has checked these values: not confirmed." }
 
@@ -1541,11 +1541,11 @@ provenance = { source = "authored", licence_note = "Values read from the ABB con
 manufacturer = "ABB"
 order_number = "1SFA611811R1000"
 type_number = "MEP1-0"
-description = "ABB modular plastic range: LED blocks for front mounting"
-letter_codes = ["P"]
-keywords = ["pilot device", "abb", "22 mm"]
-data = { supply_voltage = "230 V AC" }
-sources = { supply_voltage = "maker_datasheet" }
+description = "ABB pilot device accessory: Empty 1-seat enclosure, dark grey and light grey"
+letter_codes = ["U"]
+keywords = ["pilot device", "accessory"]
+data = {}
+sources = {}
 not_confirmed = true
 provenance = { source = "authored", licence_note = "Values read from the ABB control products catalogue section 7, Pilot devices (order code tables): https://library.e.abb.com/public/364459817cdd4336b36891735aa3e1ac/07_Control_PilotDevices.pdf No second reader has checked these values: not confirmed." }
 
@@ -1553,11 +1553,11 @@ provenance = { source = "authored", licence_note = "Values read from the ABB con
 manufacturer = "ABB"
 order_number = "1SFA611821R1000"
 type_number = "MEPY1-0"
-description = "ABB modular plastic range: LED blocks for front mounting"
-letter_codes = ["P"]
-keywords = ["pilot device", "abb", "22 mm"]
-data = { supply_voltage = "230 V AC" }
-sources = { supply_voltage = "maker_datasheet" }
+description = "ABB pilot device accessory: Empty 1-seat enclosure, yellow and light grey"
+letter_codes = ["U"]
+keywords = ["pilot device", "accessory"]
+data = {}
+sources = {}
 not_confirmed = true
 provenance = { source = "authored", licence_note = "Values read from the ABB control products catalogue section 7, Pilot devices (order code tables): https://library.e.abb.com/public/364459817cdd4336b36891735aa3e1ac/07_Control_PilotDevices.pdf No second reader has checked these values: not confirmed." }
 
@@ -1565,11 +1565,11 @@ provenance = { source = "authored", licence_note = "Values read from the ABB con
 manufacturer = "ABB"
 order_number = "1SFA611812R1000"
 type_number = "MEP2-0"
-description = "ABB modular plastic range: LED blocks for front mounting"
-letter_codes = ["P"]
-keywords = ["pilot device", "abb", "22 mm"]
-data = { supply_voltage = "230 V AC" }
-sources = { supply_voltage = "maker_datasheet" }
+description = "ABB pilot device accessory: Empty 2-seat enclosure, dark grey and light grey"
+letter_codes = ["U"]
+keywords = ["pilot device", "accessory"]
+data = {}
+sources = {}
 not_confirmed = true
 provenance = { source = "authored", licence_note = "Values read from the ABB control products catalogue section 7, Pilot devices (order code tables): https://library.e.abb.com/public/364459817cdd4336b36891735aa3e1ac/07_Control_PilotDevices.pdf No second reader has checked these values: not confirmed." }
 
@@ -1577,11 +1577,11 @@ provenance = { source = "authored", licence_note = "Values read from the ABB con
 manufacturer = "ABB"
 order_number = "1SFA611813R1000"
 type_number = "MEP3-0"
-description = "ABB modular plastic range: LED blocks for front mounting"
-letter_codes = ["P"]
-keywords = ["pilot device", "abb", "22 mm"]
-data = { supply_voltage = "230 V AC" }
-sources = { supply_voltage = "maker_datasheet" }
+description = "ABB pilot device accessory: Empty 3-seat enclosure, dark grey and light grey"
+letter_codes = ["U"]
+keywords = ["pilot device", "accessory"]
+data = {}
+sources = {}
 not_confirmed = true
 provenance = { source = "authored", licence_note = "Values read from the ABB control products catalogue section 7, Pilot devices (order code tables): https://library.e.abb.com/public/364459817cdd4336b36891735aa3e1ac/07_Control_PilotDevices.pdf No second reader has checked these values: not confirmed." }
 
@@ -1589,11 +1589,11 @@ provenance = { source = "authored", licence_note = "Values read from the ABB con
 manufacturer = "ABB"
 order_number = "1SFA611814R1000"
 type_number = "MEP4-0"
-description = "ABB modular plastic range: LED blocks for front mounting"
-letter_codes = ["P"]
-keywords = ["pilot device", "abb", "22 mm"]
-data = { supply_voltage = "230 V AC" }
-sources = { supply_voltage = "maker_datasheet" }
+description = "ABB pilot device accessory: Empty 4-seat enclosure, dark grey and light grey"
+letter_codes = ["U"]
+keywords = ["pilot device", "accessory"]
+data = {}
+sources = {}
 not_confirmed = true
 provenance = { source = "authored", licence_note = "Values read from the ABB control products catalogue section 7, Pilot devices (order code tables): https://library.e.abb.com/public/364459817cdd4336b36891735aa3e1ac/07_Control_PilotDevices.pdf No second reader has checked these values: not confirmed." }
 
@@ -1601,11 +1601,11 @@ provenance = { source = "authored", licence_note = "Values read from the ABB con
 manufacturer = "ABB"
 order_number = "1SFA611816R1000"
 type_number = "MEP6-0"
-description = "ABB modular plastic range: LED blocks for front mounting"
-letter_codes = ["P"]
-keywords = ["pilot device", "abb", "22 mm"]
-data = { supply_voltage = "230 V AC" }
-sources = { supply_voltage = "maker_datasheet" }
+description = "ABB pilot device accessory: Empty 6-seat enclosure, dark grey and light grey"
+letter_codes = ["U"]
+keywords = ["pilot device", "accessory"]
+data = {}
+sources = {}
 not_confirmed = true
 provenance = { source = "authored", licence_note = "Values read from the ABB control products catalogue section 7, Pilot devices (order code tables): https://library.e.abb.com/public/364459817cdd4336b36891735aa3e1ac/07_Control_PilotDevices.pdf No second reader has checked these values: not confirmed." }
 
@@ -2573,97 +2573,97 @@ provenance = { source = "authored", licence_note = "Values read from the ABB con
 manufacturer = "ABB"
 order_number = "1SFA616920R8021"
 type_number = "KA1-8021"
-description = "ABB compact range: Non-illuminated selector switches"
-letter_codes = ["S"]
-keywords = ["pilot device", "abb", "22 mm"]
-data = { mounting_hole_mm = 22.0 }
-sources = { mounting_hole_mm = "estimated" }
+description = "ABB pilot device accessory: Chrome metal bezel for pushbuttons"
+letter_codes = ["U"]
+keywords = ["pilot device", "accessory"]
+data = {}
+sources = {}
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the ABB control products catalogue section 7, Pilot devices (order code tables): https://library.e.abb.com/public/364459817cdd4336b36891735aa3e1ac/07_Control_PilotDevices.pdf The 22 mm mounting hole is estimated where so marked. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the ABB control products catalogue section 7, Pilot devices (order code tables): https://library.e.abb.com/public/364459817cdd4336b36891735aa3e1ac/07_Control_PilotDevices.pdf No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "ABB"
 order_number = "1SFA611920R8130"
 type_number = "MA1-8130"
-description = "ABB compact range: Non-illuminated selector switches"
-letter_codes = ["S"]
-keywords = ["pilot device", "abb", "22 mm"]
-data = { mounting_hole_mm = 22.0 }
-sources = { mounting_hole_mm = "estimated" }
+description = "ABB pilot device accessory: Blanking plug, black"
+letter_codes = ["U"]
+keywords = ["pilot device", "accessory"]
+data = {}
+sources = {}
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the ABB control products catalogue section 7, Pilot devices (order code tables): https://library.e.abb.com/public/364459817cdd4336b36891735aa3e1ac/07_Control_PilotDevices.pdf The 22 mm mounting hole is estimated where so marked. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the ABB control products catalogue section 7, Pilot devices (order code tables): https://library.e.abb.com/public/364459817cdd4336b36891735aa3e1ac/07_Control_PilotDevices.pdf No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "ABB"
 order_number = "1SFA611930R1060"
 type_number = "MA6-1060"
-description = "ABB compact range: Non-illuminated selector switches"
-letter_codes = ["S"]
-keywords = ["pilot device", "abb", "22 mm"]
-data = { mounting_hole_mm = 22.0 }
-sources = { mounting_hole_mm = "estimated" }
+description = "ABB pilot device accessory: Legend plate holder, grey plastic"
+letter_codes = ["U"]
+keywords = ["pilot device", "accessory"]
+data = {}
+sources = {}
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the ABB control products catalogue section 7, Pilot devices (order code tables): https://library.e.abb.com/public/364459817cdd4336b36891735aa3e1ac/07_Control_PilotDevices.pdf The 22 mm mounting hole is estimated where so marked. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the ABB control products catalogue section 7, Pilot devices (order code tables): https://library.e.abb.com/public/364459817cdd4336b36891735aa3e1ac/07_Control_PilotDevices.pdf No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "ABB"
 order_number = "1SFA616920R8120"
 type_number = "KA1-8120"
-description = "ABB compact range: Non-illuminated selector switches"
-letter_codes = ["S"]
-keywords = ["pilot device", "abb", "22 mm"]
-data = { mounting_hole_mm = 22.0 }
-sources = { mounting_hole_mm = "estimated" }
+description = "ABB pilot device accessory: Legend plate holder, black plastic"
+letter_codes = ["U"]
+keywords = ["pilot device", "accessory"]
+data = {}
+sources = {}
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the ABB control products catalogue section 7, Pilot devices (order code tables): https://library.e.abb.com/public/364459817cdd4336b36891735aa3e1ac/07_Control_PilotDevices.pdf The 22 mm mounting hole is estimated where so marked. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the ABB control products catalogue section 7, Pilot devices (order code tables): https://library.e.abb.com/public/364459817cdd4336b36891735aa3e1ac/07_Control_PilotDevices.pdf No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "ABB"
 order_number = "1SFA616920R8121"
 type_number = "KA1-8121"
-description = "ABB compact range: Non-illuminated selector switches"
-letter_codes = ["S"]
-keywords = ["pilot device", "abb", "22 mm"]
-data = { mounting_hole_mm = 22.0 }
-sources = { mounting_hole_mm = "estimated" }
+description = "ABB pilot device accessory: Legend plate without text or symbol"
+letter_codes = ["U"]
+keywords = ["pilot device", "accessory"]
+data = {}
+sources = {}
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the ABB control products catalogue section 7, Pilot devices (order code tables): https://library.e.abb.com/public/364459817cdd4336b36891735aa3e1ac/07_Control_PilotDevices.pdf The 22 mm mounting hole is estimated where so marked. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the ABB control products catalogue section 7, Pilot devices (order code tables): https://library.e.abb.com/public/364459817cdd4336b36891735aa3e1ac/07_Control_PilotDevices.pdf No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "ABB"
 order_number = "1SFA619930R1026"
 type_number = "CA6-1026"
-description = "ABB compact range: Non-illuminated selector switches"
-letter_codes = ["S"]
-keywords = ["pilot device", "abb", "22 mm"]
-data = { mounting_hole_mm = 22.0 }
-sources = { mounting_hole_mm = "estimated" }
+description = "ABB pilot device accessory: Emergency stop legend plate"
+letter_codes = ["U"]
+keywords = ["pilot device", "accessory"]
+data = {}
+sources = {}
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the ABB control products catalogue section 7, Pilot devices (order code tables): https://library.e.abb.com/public/364459817cdd4336b36891735aa3e1ac/07_Control_PilotDevices.pdf The 22 mm mounting hole is estimated where so marked. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the ABB control products catalogue section 7, Pilot devices (order code tables): https://library.e.abb.com/public/364459817cdd4336b36891735aa3e1ac/07_Control_PilotDevices.pdf No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "ABB"
 order_number = "1SFA619821R1000"
 type_number = "CEPY1-0"
-description = "ABB compact range: Non-illuminated selector switches"
-letter_codes = ["S"]
-keywords = ["pilot device", "abb", "22 mm"]
-data = { mounting_hole_mm = 22.0 }
-sources = { mounting_hole_mm = "estimated" }
+description = "ABB pilot device accessory: Empty 1-seat enclosure, yellow and light grey"
+letter_codes = ["U"]
+keywords = ["pilot device", "accessory"]
+data = {}
+sources = {}
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the ABB control products catalogue section 7, Pilot devices (order code tables): https://library.e.abb.com/public/364459817cdd4336b36891735aa3e1ac/07_Control_PilotDevices.pdf The 22 mm mounting hole is estimated where so marked. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the ABB control products catalogue section 7, Pilot devices (order code tables): https://library.e.abb.com/public/364459817cdd4336b36891735aa3e1ac/07_Control_PilotDevices.pdf No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "ABB"
 order_number = "1SFA619920R8053"
 type_number = "CA1-8053"
-description = "ABB compact range: Non-illuminated selector switches"
-letter_codes = ["S"]
-keywords = ["pilot device", "abb", "22 mm"]
-data = { mounting_hole_mm = 22.0 }
-sources = { mounting_hole_mm = "estimated" }
+description = "ABB pilot device accessory: Shroud, yellow"
+letter_codes = ["U"]
+keywords = ["pilot device", "accessory"]
+data = {}
+sources = {}
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the ABB control products catalogue section 7, Pilot devices (order code tables): https://library.e.abb.com/public/364459817cdd4336b36891735aa3e1ac/07_Control_PilotDevices.pdf The 22 mm mounting hole is estimated where so marked. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the ABB control products catalogue section 7, Pilot devices (order code tables): https://library.e.abb.com/public/364459817cdd4336b36891735aa3e1ac/07_Control_PilotDevices.pdf No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "ABB"
@@ -3390,7 +3390,7 @@ manufacturer = "ABB"
 order_number = "P9P-DNV0"
 type_number = "P9P-DNV0"
 description = "ABB modular metal 22 mm: Power Supply block for LED bulbs (BA9S)"
-letter_codes = ["S"]
+letter_codes = ["T"]
 keywords = ["pilot device", "abb", "22 mm", "metal"]
 data = {  }
 sources = {  }
@@ -3402,7 +3402,7 @@ manufacturer = "ABB"
 order_number = "P9P-DNF0"
 type_number = "P9P-DNF0"
 description = "ABB modular metal 22 mm: Power Supply block for LED bulbs (BA9S) - Faston Terminals"
-letter_codes = ["S"]
+letter_codes = ["T"]
 keywords = ["pilot device", "abb", "22 mm", "metal"]
 data = {  }
 sources = {  }
@@ -3414,7 +3414,7 @@ manufacturer = "ABB"
 order_number = "P9P-DNF0-AA"
 type_number = "P9P-DNF0-AA"
 description = "ABB modular metal 22 mm: Power Supply block for LED bulbs (BA9S) - Faston Terminals"
-letter_codes = ["S"]
+letter_codes = ["T"]
 keywords = ["pilot device", "abb", "22 mm", "metal"]
 data = {  }
 sources = {  }

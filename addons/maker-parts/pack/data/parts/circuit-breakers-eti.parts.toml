@@ -14824,10 +14824,10 @@ type_number = "EB2 125/3V"
 description = "Moulded case circuit breaker ETIBREAK EB2 125/3V, 3P, 20 A"
 letter_codes = ["Q", "F"]
 keywords = ["mccb", "circuit breaker", "eti", "etibreak"]
-data = { rated_current_a = 20, poles = 3, rated_voltage_v = 400 }
+data = { rated_current_a = 20, poles = 3, rated_voltage_v = 1000 }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order number, type, rated current and poles read from the ETI building installation equipment catalogue (BIE_ENG), PDF page 383: https://www.etigroup.eu/images/userfiles/en-GB/documents/products/building_industry/BIE_ENG.pdf Rated voltage is the 400/415 V column of the table. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order number, type, rated current and poles read from the ETI building installation equipment catalogue (BIE_ENG), PDF page 383: https://www.etigroup.eu/images/userfiles/en-GB/documents/products/building_industry/BIE_ENG.pdf Rated voltage 1000 V read from the type line of this number. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "ETI"
@@ -14836,10 +14836,10 @@ type_number = "EB2 125/3V"
 description = "Moulded case circuit breaker ETIBREAK EB2 125/3V, 3P, 32 A"
 letter_codes = ["Q", "F"]
 keywords = ["mccb", "circuit breaker", "eti", "etibreak"]
-data = { rated_current_a = 32, poles = 3, rated_voltage_v = 400 }
+data = { rated_current_a = 32, poles = 3, rated_voltage_v = 1000 }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order number, type, rated current and poles read from the ETI building installation equipment catalogue (BIE_ENG), PDF page 383: https://www.etigroup.eu/images/userfiles/en-GB/documents/products/building_industry/BIE_ENG.pdf Rated voltage is the 400/415 V column of the table. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order number, type, rated current and poles read from the ETI building installation equipment catalogue (BIE_ENG), PDF page 383: https://www.etigroup.eu/images/userfiles/en-GB/documents/products/building_industry/BIE_ENG.pdf Rated voltage 1000 V read from the type line of this number. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "ETI"
@@ -14848,10 +14848,10 @@ type_number = "EB2 125/3V"
 description = "Moulded case circuit breaker ETIBREAK EB2 125/3V, 3P, 50 A"
 letter_codes = ["Q", "F"]
 keywords = ["mccb", "circuit breaker", "eti", "etibreak"]
-data = { rated_current_a = 50, poles = 3, rated_voltage_v = 400 }
+data = { rated_current_a = 50, poles = 3, rated_voltage_v = 1000 }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order number, type, rated current and poles read from the ETI building installation equipment catalogue (BIE_ENG), PDF page 383: https://www.etigroup.eu/images/userfiles/en-GB/documents/products/building_industry/BIE_ENG.pdf Rated voltage is the 400/415 V column of the table. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order number, type, rated current and poles read from the ETI building installation equipment catalogue (BIE_ENG), PDF page 383: https://www.etigroup.eu/images/userfiles/en-GB/documents/products/building_industry/BIE_ENG.pdf Rated voltage 1000 V read from the type line of this number. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "ETI"
@@ -14860,10 +14860,10 @@ type_number = "EB2 125/3V"
 description = "Moulded case circuit breaker ETIBREAK EB2 125/3V, 3P, 63 A"
 letter_codes = ["Q", "F"]
 keywords = ["mccb", "circuit breaker", "eti", "etibreak"]
-data = { rated_current_a = 63, poles = 3, rated_voltage_v = 400 }
+data = { rated_current_a = 63, poles = 3, rated_voltage_v = 1000 }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order number, type, rated current and poles read from the ETI building installation equipment catalogue (BIE_ENG), PDF page 383: https://www.etigroup.eu/images/userfiles/en-GB/documents/products/building_industry/BIE_ENG.pdf Rated voltage is the 400/415 V column of the table. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order number, type, rated current and poles read from the ETI building installation equipment catalogue (BIE_ENG), PDF page 383: https://www.etigroup.eu/images/userfiles/en-GB/documents/products/building_industry/BIE_ENG.pdf Rated voltage 1000 V read from the type line of this number. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "ETI"
@@ -14872,10 +14872,10 @@ type_number = "EB2 125/3V"
 description = "Moulded case circuit breaker ETIBREAK EB2 125/3V, 3P, 100 A"
 letter_codes = ["Q", "F"]
 keywords = ["mccb", "circuit breaker", "eti", "etibreak"]
-data = { rated_current_a = 100, poles = 3, rated_voltage_v = 400 }
+data = { rated_current_a = 100, poles = 3, rated_voltage_v = 1000 }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order number, type, rated current and poles read from the ETI building installation equipment catalogue (BIE_ENG), PDF page 383: https://www.etigroup.eu/images/userfiles/en-GB/documents/products/building_industry/BIE_ENG.pdf Rated voltage is the 400/415 V column of the table. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order number, type, rated current and poles read from the ETI building installation equipment catalogue (BIE_ENG), PDF page 383: https://www.etigroup.eu/images/userfiles/en-GB/documents/products/building_industry/BIE_ENG.pdf Rated voltage 1000 V read from the type line of this number. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "ETI"
@@ -14884,10 +14884,10 @@ type_number = "EB2 125/3V"
 description = "Moulded case circuit breaker ETIBREAK EB2 125/3V, 3P, 125 A"
 letter_codes = ["Q", "F"]
 keywords = ["mccb", "circuit breaker", "eti", "etibreak"]
-data = { rated_current_a = 125, poles = 3, rated_voltage_v = 400 }
+data = { rated_current_a = 125, poles = 3, rated_voltage_v = 1000 }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order number, type, rated current and poles read from the ETI building installation equipment catalogue (BIE_ENG), PDF page 383: https://www.etigroup.eu/images/userfiles/en-GB/documents/products/building_industry/BIE_ENG.pdf Rated voltage is the 400/415 V column of the table. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order number, type, rated current and poles read from the ETI building installation equipment catalogue (BIE_ENG), PDF page 383: https://www.etigroup.eu/images/userfiles/en-GB/documents/products/building_industry/BIE_ENG.pdf Rated voltage 1000 V read from the type line of this number. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "ETI"
@@ -15112,10 +15112,10 @@ type_number = "EB2 250/3V"
 description = "Moulded case circuit breaker ETIBREAK EB2 250/3V, 3P, 160 A"
 letter_codes = ["Q", "F"]
 keywords = ["mccb", "circuit breaker", "eti", "etibreak"]
-data = { rated_current_a = 160, poles = 3, rated_voltage_v = 400 }
+data = { rated_current_a = 160, poles = 3, rated_voltage_v = 1000 }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order number, type, rated current and poles read from the ETI building installation equipment catalogue (BIE_ENG), PDF page 384: https://www.etigroup.eu/images/userfiles/en-GB/documents/products/building_industry/BIE_ENG.pdf Rated voltage is the 400/415 V column of the table. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order number, type, rated current and poles read from the ETI building installation equipment catalogue (BIE_ENG), PDF page 384: https://www.etigroup.eu/images/userfiles/en-GB/documents/products/building_industry/BIE_ENG.pdf Rated voltage 1000 V read from the type line of this number. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "ETI"
@@ -15124,10 +15124,10 @@ type_number = "EB2 250/3V"
 description = "Moulded case circuit breaker ETIBREAK EB2 250/3V, 3P, 250 A"
 letter_codes = ["Q", "F"]
 keywords = ["mccb", "circuit breaker", "eti", "etibreak"]
-data = { rated_current_a = 250, poles = 3, rated_voltage_v = 400 }
+data = { rated_current_a = 250, poles = 3, rated_voltage_v = 1000 }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", rated_voltage_v = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order number, type, rated current and poles read from the ETI building installation equipment catalogue (BIE_ENG), PDF page 384: https://www.etigroup.eu/images/userfiles/en-GB/documents/products/building_industry/BIE_ENG.pdf Rated voltage is the 400/415 V column of the table. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order number, type, rated current and poles read from the ETI building installation equipment catalogue (BIE_ENG), PDF page 384: https://www.etigroup.eu/images/userfiles/en-GB/documents/products/building_industry/BIE_ENG.pdf Rated voltage 1000 V read from the type line of this number. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "ETI"

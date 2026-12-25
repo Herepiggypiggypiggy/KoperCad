@@ -179,9 +179,9 @@ keywords = ["drive", "inverter", "vfd", "freqrol", "d700", "mitsubishi"]
 data = { rated_power_kw = 0.4, rated_current_a = 1.2, supply_voltage = "380 to 480 V 3 phase", max_ambient_c = 50 }
 sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
 dimensions = { width_mm = 108, height_mm = 128, depth_mm = 129.5 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric FR-D700 catalogue (L(NA)06055ENG), PDF pages 8 (ratings), 10 (ambient) and 11-13 (outline drawings): https://dl.mitsubishielectric.com/dl/fa/document/catalog/inv/l06055eng/l06055engh.pdf Power loss was not found and is left out. The -SC-EC name is formed from the catalogue's model table for the EC specification (safety stop). No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric FR-D700 catalogue (L(NA)06055ENG), PDF pages 8 (ratings), 10 (ambient) and 11-13 (outline drawings): https://dl.mitsubishielectric.com/dl/fa/document/catalog/inv/l06055eng/l06055engh.pdf Power loss was not found and is left out. The -SC-EC name is formed from the catalogue's model table for the EC specification (safety stop). Dimensions are those of the K model of the same rating (the drawings do not name SC-EC): estimated. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Mitsubishi Electric"
@@ -207,9 +207,9 @@ keywords = ["drive", "inverter", "vfd", "freqrol", "d700", "mitsubishi"]
 data = { rated_power_kw = 0.75, rated_current_a = 2.2, supply_voltage = "380 to 480 V 3 phase", max_ambient_c = 50 }
 sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
 dimensions = { width_mm = 108, height_mm = 128, depth_mm = 129.5 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric FR-D700 catalogue (L(NA)06055ENG), PDF pages 8 (ratings), 10 (ambient) and 11-13 (outline drawings): https://dl.mitsubishielectric.com/dl/fa/document/catalog/inv/l06055eng/l06055engh.pdf Power loss was not found and is left out. The -SC-EC name is formed from the catalogue's model table for the EC specification (safety stop). No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric FR-D700 catalogue (L(NA)06055ENG), PDF pages 8 (ratings), 10 (ambient) and 11-13 (outline drawings): https://dl.mitsubishielectric.com/dl/fa/document/catalog/inv/l06055eng/l06055engh.pdf Power loss was not found and is left out. The -SC-EC name is formed from the catalogue's model table for the EC specification (safety stop). Dimensions are those of the K model of the same rating (the drawings do not name SC-EC): estimated. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Mitsubishi Electric"
@@ -235,9 +235,9 @@ keywords = ["drive", "inverter", "vfd", "freqrol", "d700", "mitsubishi"]
 data = { rated_power_kw = 1.5, rated_current_a = 3.6, supply_voltage = "380 to 480 V 3 phase", max_ambient_c = 50 }
 sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
 dimensions = { width_mm = 108, height_mm = 128, depth_mm = 135.5 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric FR-D700 catalogue (L(NA)06055ENG), PDF pages 8 (ratings), 10 (ambient) and 11-13 (outline drawings): https://dl.mitsubishielectric.com/dl/fa/document/catalog/inv/l06055eng/l06055engh.pdf Power loss was not found and is left out. The -SC-EC name is formed from the catalogue's model table for the EC specification (safety stop). No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric FR-D700 catalogue (L(NA)06055ENG), PDF pages 8 (ratings), 10 (ambient) and 11-13 (outline drawings): https://dl.mitsubishielectric.com/dl/fa/document/catalog/inv/l06055eng/l06055engh.pdf Power loss was not found and is left out. The -SC-EC name is formed from the catalogue's model table for the EC specification (safety stop). Dimensions are those of the K model of the same rating (the drawings do not name SC-EC): estimated. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Mitsubishi Electric"
@@ -263,9 +263,9 @@ keywords = ["drive", "inverter", "vfd", "freqrol", "d700", "mitsubishi"]
 data = { rated_power_kw = 2.2, rated_current_a = 5, supply_voltage = "380 to 480 V 3 phase", max_ambient_c = 50 }
 sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
 dimensions = { width_mm = 108, height_mm = 128, depth_mm = 155.5 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric FR-D700 catalogue (L(NA)06055ENG), PDF pages 8 (ratings), 10 (ambient) and 11-13 (outline drawings): https://dl.mitsubishielectric.com/dl/fa/document/catalog/inv/l06055eng/l06055engh.pdf Power loss was not found and is left out. The -SC-EC name is formed from the catalogue's model table for the EC specification (safety stop). No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric FR-D700 catalogue (L(NA)06055ENG), PDF pages 8 (ratings), 10 (ambient) and 11-13 (outline drawings): https://dl.mitsubishielectric.com/dl/fa/document/catalog/inv/l06055eng/l06055engh.pdf Power loss was not found and is left out. The -SC-EC name is formed from the catalogue's model table for the EC specification (safety stop). Dimensions are those of the K model of the same rating (the drawings do not name SC-EC): estimated. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Mitsubishi Electric"
@@ -291,9 +291,9 @@ keywords = ["drive", "inverter", "vfd", "freqrol", "d700", "mitsubishi"]
 data = { rated_power_kw = 3.7, rated_current_a = 8, supply_voltage = "380 to 480 V 3 phase", max_ambient_c = 50 }
 sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
 dimensions = { width_mm = 108, height_mm = 128, depth_mm = 165.5 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric FR-D700 catalogue (L(NA)06055ENG), PDF pages 8 (ratings), 10 (ambient) and 11-13 (outline drawings): https://dl.mitsubishielectric.com/dl/fa/document/catalog/inv/l06055eng/l06055engh.pdf Power loss was not found and is left out. The -SC-EC name is formed from the catalogue's model table for the EC specification (safety stop). No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric FR-D700 catalogue (L(NA)06055ENG), PDF pages 8 (ratings), 10 (ambient) and 11-13 (outline drawings): https://dl.mitsubishielectric.com/dl/fa/document/catalog/inv/l06055eng/l06055engh.pdf Power loss was not found and is left out. The -SC-EC name is formed from the catalogue's model table for the EC specification (safety stop). Dimensions are those of the K model of the same rating (the drawings do not name SC-EC): estimated. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Mitsubishi Electric"
@@ -319,9 +319,9 @@ keywords = ["drive", "inverter", "vfd", "freqrol", "d700", "mitsubishi"]
 data = { rated_power_kw = 5.5, rated_current_a = 12, supply_voltage = "380 to 480 V 3 phase", max_ambient_c = 50 }
 sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
 dimensions = { width_mm = 220, height_mm = 150, depth_mm = 155 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric FR-D700 catalogue (L(NA)06055ENG), PDF pages 8 (ratings), 10 (ambient) and 11-13 (outline drawings): https://dl.mitsubishielectric.com/dl/fa/document/catalog/inv/l06055eng/l06055engh.pdf Power loss was not found and is left out. The -SC-EC name is formed from the catalogue's model table for the EC specification (safety stop). No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric FR-D700 catalogue (L(NA)06055ENG), PDF pages 8 (ratings), 10 (ambient) and 11-13 (outline drawings): https://dl.mitsubishielectric.com/dl/fa/document/catalog/inv/l06055eng/l06055engh.pdf Power loss was not found and is left out. The -SC-EC name is formed from the catalogue's model table for the EC specification (safety stop). Dimensions are those of the K model of the same rating (the drawings do not name SC-EC): estimated. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Mitsubishi Electric"
@@ -347,9 +347,9 @@ keywords = ["drive", "inverter", "vfd", "freqrol", "d700", "mitsubishi"]
 data = { rated_power_kw = 7.5, rated_current_a = 16, supply_voltage = "380 to 480 V 3 phase", max_ambient_c = 50 }
 sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
 dimensions = { width_mm = 220, height_mm = 150, depth_mm = 155 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric FR-D700 catalogue (L(NA)06055ENG), PDF pages 8 (ratings), 10 (ambient) and 11-13 (outline drawings): https://dl.mitsubishielectric.com/dl/fa/document/catalog/inv/l06055eng/l06055engh.pdf Power loss was not found and is left out. The -SC-EC name is formed from the catalogue's model table for the EC specification (safety stop). No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric FR-D700 catalogue (L(NA)06055ENG), PDF pages 8 (ratings), 10 (ambient) and 11-13 (outline drawings): https://dl.mitsubishielectric.com/dl/fa/document/catalog/inv/l06055eng/l06055engh.pdf Power loss was not found and is left out. The -SC-EC name is formed from the catalogue's model table for the EC specification (safety stop). Dimensions are those of the K model of the same rating (the drawings do not name SC-EC): estimated. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Mitsubishi Electric"
@@ -403,9 +403,9 @@ keywords = ["drive", "inverter", "vfd", "freqrol", "d700", "mitsubishi"]
 data = { rated_power_kw = 0.1, rated_current_a = 0.8, supply_voltage = "200 to 240 V 1 phase", max_ambient_c = 50 }
 sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
 dimensions = { width_mm = 68, height_mm = 128, depth_mm = 80.5 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric FR-D700 catalogue (L(NA)06055ENG), PDF pages 9 (ratings), 10 (ambient) and 11-13 (outline drawings): https://dl.mitsubishielectric.com/dl/fa/document/catalog/inv/l06055eng/l06055engh.pdf Power loss was not found and is left out. The -SC-EC name is formed from the catalogue's model table for the EC specification (safety stop). No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric FR-D700 catalogue (L(NA)06055ENG), PDF pages 9 (ratings), 10 (ambient) and 11-13 (outline drawings): https://dl.mitsubishielectric.com/dl/fa/document/catalog/inv/l06055eng/l06055engh.pdf Power loss was not found and is left out. The -SC-EC name is formed from the catalogue's model table for the EC specification (safety stop). Dimensions are those of the K model of the same rating (the drawings do not name SC-EC): estimated. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Mitsubishi Electric"
@@ -431,9 +431,9 @@ keywords = ["drive", "inverter", "vfd", "freqrol", "d700", "mitsubishi"]
 data = { rated_power_kw = 0.2, rated_current_a = 1.4, supply_voltage = "200 to 240 V 1 phase", max_ambient_c = 50 }
 sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
 dimensions = { width_mm = 68, height_mm = 128, depth_mm = 80.5 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric FR-D700 catalogue (L(NA)06055ENG), PDF pages 9 (ratings), 10 (ambient) and 11-13 (outline drawings): https://dl.mitsubishielectric.com/dl/fa/document/catalog/inv/l06055eng/l06055engh.pdf Power loss was not found and is left out. The -SC-EC name is formed from the catalogue's model table for the EC specification (safety stop). No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric FR-D700 catalogue (L(NA)06055ENG), PDF pages 9 (ratings), 10 (ambient) and 11-13 (outline drawings): https://dl.mitsubishielectric.com/dl/fa/document/catalog/inv/l06055eng/l06055engh.pdf Power loss was not found and is left out. The -SC-EC name is formed from the catalogue's model table for the EC specification (safety stop). Dimensions are those of the K model of the same rating (the drawings do not name SC-EC): estimated. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Mitsubishi Electric"
@@ -459,9 +459,9 @@ keywords = ["drive", "inverter", "vfd", "freqrol", "d700", "mitsubishi"]
 data = { rated_power_kw = 0.4, rated_current_a = 2.5, supply_voltage = "200 to 240 V 1 phase", max_ambient_c = 50 }
 sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
 dimensions = { width_mm = 68, height_mm = 128, depth_mm = 142.5 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric FR-D700 catalogue (L(NA)06055ENG), PDF pages 9 (ratings), 10 (ambient) and 11-13 (outline drawings): https://dl.mitsubishielectric.com/dl/fa/document/catalog/inv/l06055eng/l06055engh.pdf Power loss was not found and is left out. The -SC-EC name is formed from the catalogue's model table for the EC specification (safety stop). No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric FR-D700 catalogue (L(NA)06055ENG), PDF pages 9 (ratings), 10 (ambient) and 11-13 (outline drawings): https://dl.mitsubishielectric.com/dl/fa/document/catalog/inv/l06055eng/l06055engh.pdf Power loss was not found and is left out. The -SC-EC name is formed from the catalogue's model table for the EC specification (safety stop). Dimensions are those of the K model of the same rating (the drawings do not name SC-EC): estimated. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Mitsubishi Electric"
@@ -487,9 +487,9 @@ keywords = ["drive", "inverter", "vfd", "freqrol", "d700", "mitsubishi"]
 data = { rated_power_kw = 0.75, rated_current_a = 4.2, supply_voltage = "200 to 240 V 1 phase", max_ambient_c = 50 }
 sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
 dimensions = { width_mm = 68, height_mm = 128, depth_mm = 162.5 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric FR-D700 catalogue (L(NA)06055ENG), PDF pages 9 (ratings), 10 (ambient) and 11-13 (outline drawings): https://dl.mitsubishielectric.com/dl/fa/document/catalog/inv/l06055eng/l06055engh.pdf Power loss was not found and is left out. The -SC-EC name is formed from the catalogue's model table for the EC specification (safety stop). No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric FR-D700 catalogue (L(NA)06055ENG), PDF pages 9 (ratings), 10 (ambient) and 11-13 (outline drawings): https://dl.mitsubishielectric.com/dl/fa/document/catalog/inv/l06055eng/l06055engh.pdf Power loss was not found and is left out. The -SC-EC name is formed from the catalogue's model table for the EC specification (safety stop). Dimensions are those of the K model of the same rating (the drawings do not name SC-EC): estimated. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Mitsubishi Electric"
@@ -515,9 +515,9 @@ keywords = ["drive", "inverter", "vfd", "freqrol", "d700", "mitsubishi"]
 data = { rated_power_kw = 1.5, rated_current_a = 7, supply_voltage = "200 to 240 V 1 phase", max_ambient_c = 50 }
 sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
 dimensions = { width_mm = 108, height_mm = 128, depth_mm = 155.5 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric FR-D700 catalogue (L(NA)06055ENG), PDF pages 9 (ratings), 10 (ambient) and 11-13 (outline drawings): https://dl.mitsubishielectric.com/dl/fa/document/catalog/inv/l06055eng/l06055engh.pdf Power loss was not found and is left out. The -SC-EC name is formed from the catalogue's model table for the EC specification (safety stop). No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric FR-D700 catalogue (L(NA)06055ENG), PDF pages 9 (ratings), 10 (ambient) and 11-13 (outline drawings): https://dl.mitsubishielectric.com/dl/fa/document/catalog/inv/l06055eng/l06055engh.pdf Power loss was not found and is left out. The -SC-EC name is formed from the catalogue's model table for the EC specification (safety stop). Dimensions are those of the K model of the same rating (the drawings do not name SC-EC): estimated. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Mitsubishi Electric"
@@ -543,9 +543,9 @@ keywords = ["drive", "inverter", "vfd", "freqrol", "d700", "mitsubishi"]
 data = { rated_power_kw = 2.2, rated_current_a = 10, supply_voltage = "200 to 240 V 1 phase", max_ambient_c = 50 }
 sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
 dimensions = { width_mm = 140, height_mm = 150, depth_mm = 145 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric FR-D700 catalogue (L(NA)06055ENG), PDF pages 9 (ratings), 10 (ambient) and 11-13 (outline drawings): https://dl.mitsubishielectric.com/dl/fa/document/catalog/inv/l06055eng/l06055engh.pdf Power loss was not found and is left out. The -SC-EC name is formed from the catalogue's model table for the EC specification (safety stop). No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Mitsubishi Electric FR-D700 catalogue (L(NA)06055ENG), PDF pages 9 (ratings), 10 (ambient) and 11-13 (outline drawings): https://dl.mitsubishielectric.com/dl/fa/document/catalog/inv/l06055eng/l06055engh.pdf Power loss was not found and is left out. The -SC-EC name is formed from the catalogue's model table for the EC specification (safety stop). Dimensions are those of the K model of the same rating (the drawings do not name SC-EC): estimated. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Mitsubishi Electric"

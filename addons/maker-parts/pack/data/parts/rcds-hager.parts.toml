@@ -208,26 +208,26 @@ provenance = { source = "authored", licence_note = "Order number and ratings rea
 [[part]]
 manufacturer = "Hager"
 order_number = "CNA584U"
-type_number = "RCCB type A 2P 100/100"
-description = "RCCB type A, 2P, 100 A, 100 mA"
+type_number = "RCCB type A time delayed 2P 100/100"
+description = "RCCB type A, time delayed, 2P, 100 A, 100 mA"
 letter_codes = ["F", "Q"]
 keywords = ["rccb", "rcd", "type a", "hager"]
 data = { rated_current_a = 100, poles = 2, residual_current_ma = 100, rated_voltage_v = 230 }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", residual_current_ma = "maker_datasheet", rated_voltage_v = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order number and ratings read from the Hager residential distribution catalogue (UK, 2021), PDF page 34: https://assets.sc.hager.com/uk/-/media/project/hagerdeep/united-kingdom/hager/b2b-uk/products/catalogues-and-brochures/pdf_brochures-and-docs/product-catalogues/2021/hager-residential-distribution-catalogue.pdf?la=en-gb Rated voltage is the 2P operating voltage on the page. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order number and ratings read from the Hager residential distribution catalogue (UK, 2021), PDF page 34: https://assets.sc.hager.com/uk/-/media/project/hagerdeep/united-kingdom/hager/b2b-uk/products/catalogues-and-brochures/pdf_brochures-and-docs/product-catalogues/2021/hager-residential-distribution-catalogue.pdf?la=en-gb Rated voltage is the 2P operating voltage on the page. The page lists this number under Time Delayed. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Hager"
 order_number = "CPA584U"
-type_number = "RCCB type A 2P 100/300"
-description = "RCCB type A, 2P, 100 A, 300 mA"
+type_number = "RCCB type A time delayed 2P 100/300"
+description = "RCCB type A, time delayed, 2P, 100 A, 300 mA"
 letter_codes = ["F", "Q"]
 keywords = ["rccb", "rcd", "type a", "hager"]
 data = { rated_current_a = 100, poles = 2, residual_current_ma = 300, rated_voltage_v = 230 }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", residual_current_ma = "maker_datasheet", rated_voltage_v = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order number and ratings read from the Hager residential distribution catalogue (UK, 2021), PDF page 34: https://assets.sc.hager.com/uk/-/media/project/hagerdeep/united-kingdom/hager/b2b-uk/products/catalogues-and-brochures/pdf_brochures-and-docs/product-catalogues/2021/hager-residential-distribution-catalogue.pdf?la=en-gb Rated voltage is the 2P operating voltage on the page. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order number and ratings read from the Hager residential distribution catalogue (UK, 2021), PDF page 34: https://assets.sc.hager.com/uk/-/media/project/hagerdeep/united-kingdom/hager/b2b-uk/products/catalogues-and-brochures/pdf_brochures-and-docs/product-catalogues/2021/hager-residential-distribution-catalogue.pdf?la=en-gb Rated voltage is the 2P operating voltage on the page. The page lists this number under Time Delayed. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Hager"

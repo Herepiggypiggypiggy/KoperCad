@@ -11,7 +11,7 @@ keywords = ["motor protection", "circuit breaker", "sirius", "3rv2", "siemens"]
 data = { setting_min_a = 0.11, setting_max_a = 0.16, rated_current_a = 0.16, poles = 3 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -23,7 +23,7 @@ keywords = ["motor protection", "circuit breaker", "sirius", "3rv2", "siemens"]
 data = { setting_min_a = 0.14, setting_max_a = 0.2, rated_current_a = 0.2, poles = 3 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -35,7 +35,7 @@ keywords = ["motor protection", "circuit breaker", "sirius", "3rv2", "siemens"]
 data = { setting_min_a = 0.18, setting_max_a = 0.25, rated_current_a = 0.25, poles = 3 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -47,7 +47,7 @@ keywords = ["motor protection", "circuit breaker", "sirius", "3rv2", "siemens"]
 data = { setting_min_a = 0.22, setting_max_a = 0.32, rated_current_a = 0.32, poles = 3 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -59,7 +59,7 @@ keywords = ["motor protection", "circuit breaker", "sirius", "3rv2", "siemens"]
 data = { setting_min_a = 0.28, setting_max_a = 0.4, rated_current_a = 0.4, poles = 3 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -71,7 +71,7 @@ keywords = ["motor protection", "circuit breaker", "sirius", "3rv2", "siemens"]
 data = { setting_min_a = 0.35, setting_max_a = 0.5, rated_current_a = 0.5, poles = 3 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -83,7 +83,7 @@ keywords = ["motor protection", "circuit breaker", "sirius", "3rv2", "siemens"]
 data = { setting_min_a = 0.45, setting_max_a = 0.63, rated_current_a = 0.63, poles = 3 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -95,7 +95,7 @@ keywords = ["motor protection", "circuit breaker", "sirius", "3rv2", "siemens"]
 data = { setting_min_a = 0.55, setting_max_a = 0.8, rated_current_a = 0.8, poles = 3 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -107,7 +107,7 @@ keywords = ["motor protection", "circuit breaker", "sirius", "3rv2", "siemens"]
 data = { setting_min_a = 0.7, setting_max_a = 1, rated_current_a = 1, poles = 3 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -119,7 +119,7 @@ keywords = ["motor protection", "circuit breaker", "sirius", "3rv2", "siemens"]
 data = { setting_min_a = 0.9, setting_max_a = 1.25, rated_current_a = 1.25, poles = 3 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -131,7 +131,7 @@ keywords = ["motor protection", "circuit breaker", "sirius", "3rv2", "siemens"]
 data = { setting_min_a = 1.1, setting_max_a = 1.6, rated_current_a = 1.6, poles = 3 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -143,7 +143,7 @@ keywords = ["motor protection", "circuit breaker", "sirius", "3rv2", "siemens"]
 data = { setting_min_a = 1.4, setting_max_a = 2, rated_current_a = 2, poles = 3 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -155,7 +155,7 @@ keywords = ["motor protection", "circuit breaker", "sirius", "3rv2", "siemens"]
 data = { setting_min_a = 1.8, setting_max_a = 2.5, rated_current_a = 2.5, poles = 3 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -167,7 +167,7 @@ keywords = ["motor protection", "circuit breaker", "sirius", "3rv2", "siemens"]
 data = { setting_min_a = 2.2, setting_max_a = 3.2, rated_current_a = 3.2, poles = 3 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -179,7 +179,7 @@ keywords = ["motor protection", "circuit breaker", "sirius", "3rv2", "siemens"]
 data = { setting_min_a = 2.8, setting_max_a = 4, rated_current_a = 4, poles = 3 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -191,7 +191,7 @@ keywords = ["motor protection", "circuit breaker", "sirius", "3rv2", "siemens"]
 data = { setting_min_a = 3.5, setting_max_a = 5, rated_current_a = 5, poles = 3 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -203,7 +203,7 @@ keywords = ["motor protection", "circuit breaker", "sirius", "3rv2", "siemens"]
 data = { setting_min_a = 4.5, setting_max_a = 6.3, rated_current_a = 6.3, poles = 3 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -215,7 +215,7 @@ keywords = ["motor protection", "circuit breaker", "sirius", "3rv2", "siemens"]
 data = { setting_min_a = 5.5, setting_max_a = 8, rated_current_a = 8, poles = 3 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -227,7 +227,7 @@ keywords = ["motor protection", "circuit breaker", "sirius", "3rv2", "siemens"]
 data = { setting_min_a = 7, setting_max_a = 10, rated_current_a = 10, poles = 3 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -239,7 +239,7 @@ keywords = ["motor protection", "circuit breaker", "sirius", "3rv2", "siemens"]
 data = { setting_min_a = 9, setting_max_a = 12.5, rated_current_a = 12.5, poles = 3 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -251,7 +251,7 @@ keywords = ["motor protection", "circuit breaker", "sirius", "3rv2", "siemens"]
 data = { setting_min_a = 10, setting_max_a = 16, rated_current_a = 16, poles = 3 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -263,7 +263,7 @@ keywords = ["motor protection", "circuit breaker", "sirius", "3rv2", "siemens"]
 data = { setting_min_a = 0.45, setting_max_a = 0.63, rated_current_a = 0.63, poles = 3 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -275,7 +275,7 @@ keywords = ["motor protection", "circuit breaker", "sirius", "3rv2", "siemens"]
 data = { setting_min_a = 0.55, setting_max_a = 0.8, rated_current_a = 0.8, poles = 3 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -287,7 +287,7 @@ keywords = ["motor protection", "circuit breaker", "sirius", "3rv2", "siemens"]
 data = { setting_min_a = 0.7, setting_max_a = 1, rated_current_a = 1, poles = 3 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -299,7 +299,7 @@ keywords = ["motor protection", "circuit breaker", "sirius", "3rv2", "siemens"]
 data = { setting_min_a = 0.9, setting_max_a = 1.25, rated_current_a = 1.25, poles = 3 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -311,7 +311,7 @@ keywords = ["motor protection", "circuit breaker", "sirius", "3rv2", "siemens"]
 data = { setting_min_a = 1.1, setting_max_a = 1.6, rated_current_a = 1.6, poles = 3 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -323,7 +323,7 @@ keywords = ["motor protection", "circuit breaker", "sirius", "3rv2", "siemens"]
 data = { setting_min_a = 1.4, setting_max_a = 2, rated_current_a = 2, poles = 3 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -335,7 +335,7 @@ keywords = ["motor protection", "circuit breaker", "sirius", "3rv2", "siemens"]
 data = { setting_min_a = 1.8, setting_max_a = 2.5, rated_current_a = 2.5, poles = 3 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -347,7 +347,7 @@ keywords = ["motor protection", "circuit breaker", "sirius", "3rv2", "siemens"]
 data = { setting_min_a = 2.2, setting_max_a = 3.2, rated_current_a = 3.2, poles = 3 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -359,7 +359,7 @@ keywords = ["motor protection", "circuit breaker", "sirius", "3rv2", "siemens"]
 data = { setting_min_a = 2.8, setting_max_a = 4, rated_current_a = 4, poles = 3 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -371,7 +371,7 @@ keywords = ["motor protection", "circuit breaker", "sirius", "3rv2", "siemens"]
 data = { setting_min_a = 3.5, setting_max_a = 5, rated_current_a = 5, poles = 3 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -383,7 +383,7 @@ keywords = ["motor protection", "circuit breaker", "sirius", "3rv2", "siemens"]
 data = { setting_min_a = 4.5, setting_max_a = 6.3, rated_current_a = 6.3, poles = 3 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -395,7 +395,7 @@ keywords = ["motor protection", "circuit breaker", "sirius", "3rv2", "siemens"]
 data = { setting_min_a = 5.5, setting_max_a = 8, rated_current_a = 8, poles = 3 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -407,7 +407,7 @@ keywords = ["motor protection", "circuit breaker", "sirius", "3rv2", "siemens"]
 data = { setting_min_a = 7, setting_max_a = 10, rated_current_a = 10, poles = 3 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -419,7 +419,7 @@ keywords = ["motor protection", "circuit breaker", "sirius", "3rv2", "siemens"]
 data = { setting_min_a = 9, setting_max_a = 12.5, rated_current_a = 12.5, poles = 3 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -431,7 +431,7 @@ keywords = ["motor protection", "circuit breaker", "sirius", "3rv2", "siemens"]
 data = { setting_min_a = 10, setting_max_a = 16, rated_current_a = 16, poles = 3 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -443,7 +443,7 @@ keywords = ["motor protection", "circuit breaker", "sirius", "3rv2", "siemens"]
 data = { setting_min_a = 13, setting_max_a = 20, rated_current_a = 20, poles = 3 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -455,7 +455,7 @@ keywords = ["motor protection", "circuit breaker", "sirius", "3rv2", "siemens"]
 data = { setting_min_a = 16, setting_max_a = 22, rated_current_a = 22, poles = 3 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -467,7 +467,7 @@ keywords = ["motor protection", "circuit breaker", "sirius", "3rv2", "siemens"]
 data = { setting_min_a = 18, setting_max_a = 25, rated_current_a = 25, poles = 3 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -479,7 +479,7 @@ keywords = ["motor protection", "circuit breaker", "sirius", "3rv2", "siemens"]
 data = { setting_min_a = 23, setting_max_a = 28, rated_current_a = 28, poles = 3 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -491,7 +491,7 @@ keywords = ["motor protection", "circuit breaker", "sirius", "3rv2", "siemens"]
 data = { setting_min_a = 27, setting_max_a = 32, rated_current_a = 32, poles = 3 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -503,7 +503,7 @@ keywords = ["motor protection", "circuit breaker", "sirius", "3rv2", "siemens"]
 data = { setting_min_a = 30, setting_max_a = 36, rated_current_a = 36, poles = 3 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -515,7 +515,7 @@ keywords = ["motor protection", "circuit breaker", "sirius", "3rv2", "siemens"]
 data = { setting_min_a = 34, setting_max_a = 40, rated_current_a = 40, poles = 3 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (suffix 10: screw terminals, no auxiliary switch) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 1, page 1/4: https://assets.new.siemens.com/siemens/assets/api/uuid:91a9bd0d-6622-4da9-b9e8-37b6df310ffe/chapter-1-msps.pdf Breaking capacity and connection data not read. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Siemens"
@@ -527,7 +527,7 @@ keywords = ["overload relay", "thermal overload", "sirius", "3ru2", "siemens"]
 data = { setting_min_a = 0.11, setting_max_a = 0.16, rated_current_a = 0.16, poles = 3, power_loss_w = 5.2 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "estimated", connection_data = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S00: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (4.1-6.3 W). Strip length not stated. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S00: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (4.1-6.3 W). Strip length not stated. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "2"
@@ -554,7 +554,7 @@ keywords = ["overload relay", "thermal overload", "sirius", "3ru2", "siemens"]
 data = { setting_min_a = 0.14, setting_max_a = 0.2, rated_current_a = 0.2, poles = 3, power_loss_w = 5.2 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "estimated", connection_data = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S00: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (4.1-6.3 W). Strip length not stated. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S00: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (4.1-6.3 W). Strip length not stated. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "2"
@@ -581,7 +581,7 @@ keywords = ["overload relay", "thermal overload", "sirius", "3ru2", "siemens"]
 data = { setting_min_a = 0.18, setting_max_a = 0.25, rated_current_a = 0.25, poles = 3, power_loss_w = 5.2 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "estimated", connection_data = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S00: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (4.1-6.3 W). Strip length not stated. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S00: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (4.1-6.3 W). Strip length not stated. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "2"
@@ -608,7 +608,7 @@ keywords = ["overload relay", "thermal overload", "sirius", "3ru2", "siemens"]
 data = { setting_min_a = 0.22, setting_max_a = 0.32, rated_current_a = 0.32, poles = 3, power_loss_w = 5.2 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "estimated", connection_data = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S00: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (4.1-6.3 W). Strip length not stated. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S00: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (4.1-6.3 W). Strip length not stated. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "2"
@@ -635,7 +635,7 @@ keywords = ["overload relay", "thermal overload", "sirius", "3ru2", "siemens"]
 data = { setting_min_a = 0.28, setting_max_a = 0.4, rated_current_a = 0.4, poles = 3, power_loss_w = 5.2 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "estimated", connection_data = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S00: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (4.1-6.3 W). Strip length not stated. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S00: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (4.1-6.3 W). Strip length not stated. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "2"
@@ -662,7 +662,7 @@ keywords = ["overload relay", "thermal overload", "sirius", "3ru2", "siemens"]
 data = { setting_min_a = 0.35, setting_max_a = 0.5, rated_current_a = 0.5, poles = 3, power_loss_w = 5.2 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "estimated", connection_data = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S00: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (4.1-6.3 W). Strip length not stated. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S00: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (4.1-6.3 W). Strip length not stated. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "2"
@@ -689,7 +689,7 @@ keywords = ["overload relay", "thermal overload", "sirius", "3ru2", "siemens"]
 data = { setting_min_a = 0.45, setting_max_a = 0.63, rated_current_a = 0.63, poles = 3, power_loss_w = 5.2 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "estimated", connection_data = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S00: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (4.1-6.3 W). Strip length not stated. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S00: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (4.1-6.3 W). Strip length not stated. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "2"
@@ -716,7 +716,7 @@ keywords = ["overload relay", "thermal overload", "sirius", "3ru2", "siemens"]
 data = { setting_min_a = 0.55, setting_max_a = 0.8, rated_current_a = 0.8, poles = 3, power_loss_w = 5.2 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "estimated", connection_data = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S00: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (4.1-6.3 W). Strip length not stated. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S00: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (4.1-6.3 W). Strip length not stated. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "2"
@@ -743,7 +743,7 @@ keywords = ["overload relay", "thermal overload", "sirius", "3ru2", "siemens"]
 data = { setting_min_a = 0.7, setting_max_a = 1, rated_current_a = 1, poles = 3, power_loss_w = 5.2 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "estimated", connection_data = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S00: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (4.1-6.3 W). Strip length not stated. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S00: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (4.1-6.3 W). Strip length not stated. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "2"
@@ -770,7 +770,7 @@ keywords = ["overload relay", "thermal overload", "sirius", "3ru2", "siemens"]
 data = { setting_min_a = 0.9, setting_max_a = 1.25, rated_current_a = 1.25, poles = 3, power_loss_w = 5.2 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "estimated", connection_data = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S00: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (4.1-6.3 W). Strip length not stated. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S00: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (4.1-6.3 W). Strip length not stated. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "2"
@@ -797,7 +797,7 @@ keywords = ["overload relay", "thermal overload", "sirius", "3ru2", "siemens"]
 data = { setting_min_a = 1.1, setting_max_a = 1.6, rated_current_a = 1.6, poles = 3, power_loss_w = 5.2 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "estimated", connection_data = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S00: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (4.1-6.3 W). Strip length not stated. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S00: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (4.1-6.3 W). Strip length not stated. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "2"
@@ -824,7 +824,7 @@ keywords = ["overload relay", "thermal overload", "sirius", "3ru2", "siemens"]
 data = { setting_min_a = 1.4, setting_max_a = 2, rated_current_a = 2, poles = 3, power_loss_w = 5.2 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "estimated", connection_data = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S00: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (4.1-6.3 W). Strip length not stated. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S00: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (4.1-6.3 W). Strip length not stated. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "2"
@@ -851,7 +851,7 @@ keywords = ["overload relay", "thermal overload", "sirius", "3ru2", "siemens"]
 data = { setting_min_a = 1.8, setting_max_a = 2.5, rated_current_a = 2.5, poles = 3, power_loss_w = 5.2 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "estimated", connection_data = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S00: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (4.1-6.3 W). Strip length not stated. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S00: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (4.1-6.3 W). Strip length not stated. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "2"
@@ -878,7 +878,7 @@ keywords = ["overload relay", "thermal overload", "sirius", "3ru2", "siemens"]
 data = { setting_min_a = 2.2, setting_max_a = 3.2, rated_current_a = 3.2, poles = 3, power_loss_w = 5.2 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "estimated", connection_data = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S00: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (4.1-6.3 W). Strip length not stated. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S00: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (4.1-6.3 W). Strip length not stated. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "2"
@@ -905,7 +905,7 @@ keywords = ["overload relay", "thermal overload", "sirius", "3ru2", "siemens"]
 data = { setting_min_a = 2.8, setting_max_a = 4, rated_current_a = 4, poles = 3, power_loss_w = 5.2 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "estimated", connection_data = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S00: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (4.1-6.3 W). Strip length not stated. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S00: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (4.1-6.3 W). Strip length not stated. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "2"
@@ -932,7 +932,7 @@ keywords = ["overload relay", "thermal overload", "sirius", "3ru2", "siemens"]
 data = { setting_min_a = 3.5, setting_max_a = 5, rated_current_a = 5, poles = 3, power_loss_w = 5.2 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "estimated", connection_data = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S00: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (4.1-6.3 W). Strip length not stated. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S00: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (4.1-6.3 W). Strip length not stated. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "2"
@@ -959,7 +959,7 @@ keywords = ["overload relay", "thermal overload", "sirius", "3ru2", "siemens"]
 data = { setting_min_a = 4.5, setting_max_a = 6.3, rated_current_a = 6.3, poles = 3, power_loss_w = 5.2 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "estimated", connection_data = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S00: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (4.1-6.3 W). Strip length not stated. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S00: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (4.1-6.3 W). Strip length not stated. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "2"
@@ -986,7 +986,7 @@ keywords = ["overload relay", "thermal overload", "sirius", "3ru2", "siemens"]
 data = { setting_min_a = 5.5, setting_max_a = 8, rated_current_a = 8, poles = 3, power_loss_w = 5.2 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "estimated", connection_data = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S00: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (4.1-6.3 W). Strip length not stated. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S00: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (4.1-6.3 W). Strip length not stated. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "2"
@@ -1013,7 +1013,7 @@ keywords = ["overload relay", "thermal overload", "sirius", "3ru2", "siemens"]
 data = { setting_min_a = 7, setting_max_a = 10, rated_current_a = 10, poles = 3, power_loss_w = 5.2 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "estimated", connection_data = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S00: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (4.1-6.3 W). Strip length not stated. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S00: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (4.1-6.3 W). Strip length not stated. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "2"
@@ -1040,7 +1040,7 @@ keywords = ["overload relay", "thermal overload", "sirius", "3ru2", "siemens"]
 data = { setting_min_a = 9, setting_max_a = 12.5, rated_current_a = 12.5, poles = 3, power_loss_w = 5.2 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "estimated", connection_data = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S00: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (4.1-6.3 W). Strip length not stated. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S00: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (4.1-6.3 W). Strip length not stated. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "2"
@@ -1067,7 +1067,7 @@ keywords = ["overload relay", "thermal overload", "sirius", "3ru2", "siemens"]
 data = { setting_min_a = 11, setting_max_a = 16, rated_current_a = 16, poles = 3, power_loss_w = 5.2 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "estimated", connection_data = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S00: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (4.1-6.3 W). Strip length not stated. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S00: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (4.1-6.3 W). Strip length not stated. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "2"
@@ -1094,7 +1094,7 @@ keywords = ["overload relay", "thermal overload", "sirius", "3ru2", "siemens"]
 data = { setting_min_a = 1.8, setting_max_a = 2.5, rated_current_a = 2.5, poles = 3, power_loss_w = 6.85 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "estimated", connection_data = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S0: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (6.2-7.5 W). Strip length not stated. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S0: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (6.2-7.5 W). Strip length not stated. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "2"
@@ -1121,7 +1121,7 @@ keywords = ["overload relay", "thermal overload", "sirius", "3ru2", "siemens"]
 data = { setting_min_a = 2.2, setting_max_a = 3.2, rated_current_a = 3.2, poles = 3, power_loss_w = 6.85 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "estimated", connection_data = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S0: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (6.2-7.5 W). Strip length not stated. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S0: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (6.2-7.5 W). Strip length not stated. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "2"
@@ -1148,7 +1148,7 @@ keywords = ["overload relay", "thermal overload", "sirius", "3ru2", "siemens"]
 data = { setting_min_a = 2.8, setting_max_a = 4, rated_current_a = 4, poles = 3, power_loss_w = 6.85 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "estimated", connection_data = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S0: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (6.2-7.5 W). Strip length not stated. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S0: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (6.2-7.5 W). Strip length not stated. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "2"
@@ -1175,7 +1175,7 @@ keywords = ["overload relay", "thermal overload", "sirius", "3ru2", "siemens"]
 data = { setting_min_a = 3.5, setting_max_a = 5, rated_current_a = 5, poles = 3, power_loss_w = 6.85 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "estimated", connection_data = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S0: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (6.2-7.5 W). Strip length not stated. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S0: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (6.2-7.5 W). Strip length not stated. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "2"
@@ -1202,7 +1202,7 @@ keywords = ["overload relay", "thermal overload", "sirius", "3ru2", "siemens"]
 data = { setting_min_a = 4.5, setting_max_a = 6.3, rated_current_a = 6.3, poles = 3, power_loss_w = 6.85 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "estimated", connection_data = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S0: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (6.2-7.5 W). Strip length not stated. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S0: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (6.2-7.5 W). Strip length not stated. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "2"
@@ -1229,7 +1229,7 @@ keywords = ["overload relay", "thermal overload", "sirius", "3ru2", "siemens"]
 data = { setting_min_a = 5.5, setting_max_a = 8, rated_current_a = 8, poles = 3, power_loss_w = 6.85 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "estimated", connection_data = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S0: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (6.2-7.5 W). Strip length not stated. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S0: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (6.2-7.5 W). Strip length not stated. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "2"
@@ -1256,7 +1256,7 @@ keywords = ["overload relay", "thermal overload", "sirius", "3ru2", "siemens"]
 data = { setting_min_a = 7, setting_max_a = 10, rated_current_a = 10, poles = 3, power_loss_w = 6.85 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "estimated", connection_data = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S0: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (6.2-7.5 W). Strip length not stated. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S0: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (6.2-7.5 W). Strip length not stated. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "2"
@@ -1283,7 +1283,7 @@ keywords = ["overload relay", "thermal overload", "sirius", "3ru2", "siemens"]
 data = { setting_min_a = 9, setting_max_a = 12.5, rated_current_a = 12.5, poles = 3, power_loss_w = 6.85 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "estimated", connection_data = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S0: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (6.2-7.5 W). Strip length not stated. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S0: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (6.2-7.5 W). Strip length not stated. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "2"
@@ -1310,7 +1310,7 @@ keywords = ["overload relay", "thermal overload", "sirius", "3ru2", "siemens"]
 data = { setting_min_a = 11, setting_max_a = 16, rated_current_a = 16, poles = 3, power_loss_w = 6.85 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "estimated", connection_data = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S0: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (6.2-7.5 W). Strip length not stated. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S0: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (6.2-7.5 W). Strip length not stated. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "2"
@@ -1337,7 +1337,7 @@ keywords = ["overload relay", "thermal overload", "sirius", "3ru2", "siemens"]
 data = { setting_min_a = 14, setting_max_a = 20, rated_current_a = 20, poles = 3, power_loss_w = 6.85 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "estimated", connection_data = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S0: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (6.2-7.5 W). Strip length not stated. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S0: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (6.2-7.5 W). Strip length not stated. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "2"
@@ -1364,7 +1364,7 @@ keywords = ["overload relay", "thermal overload", "sirius", "3ru2", "siemens"]
 data = { setting_min_a = 17, setting_max_a = 22, rated_current_a = 22, poles = 3, power_loss_w = 6.85 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "estimated", connection_data = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S0: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (6.2-7.5 W). Strip length not stated. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S0: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (6.2-7.5 W). Strip length not stated. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "2"
@@ -1391,7 +1391,7 @@ keywords = ["overload relay", "thermal overload", "sirius", "3ru2", "siemens"]
 data = { setting_min_a = 20, setting_max_a = 25, rated_current_a = 25, poles = 3, power_loss_w = 6.85 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "estimated", connection_data = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S0: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (6.2-7.5 W). Strip length not stated. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S0: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (6.2-7.5 W). Strip length not stated. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "2"
@@ -1418,7 +1418,7 @@ keywords = ["overload relay", "thermal overload", "sirius", "3ru2", "siemens"]
 data = { setting_min_a = 23, setting_max_a = 28, rated_current_a = 28, poles = 3, power_loss_w = 6.85 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "estimated", connection_data = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S0: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (6.2-7.5 W). Strip length not stated. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S0: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (6.2-7.5 W). Strip length not stated. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "2"
@@ -1445,7 +1445,7 @@ keywords = ["overload relay", "thermal overload", "sirius", "3ru2", "siemens"]
 data = { setting_min_a = 27, setting_max_a = 32, rated_current_a = 32, poles = 3, power_loss_w = 6.85 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "estimated", connection_data = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S0: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (6.2-7.5 W). Strip length not stated. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S0: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (6.2-7.5 W). Strip length not stated. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "2"
@@ -1472,7 +1472,7 @@ keywords = ["overload relay", "thermal overload", "sirius", "3ru2", "siemens"]
 data = { setting_min_a = 30, setting_max_a = 36, rated_current_a = 36, poles = 3, power_loss_w = 6.85 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "estimated", connection_data = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S0: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (6.2-7.5 W). Strip length not stated. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S0: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (6.2-7.5 W). Strip length not stated. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "2"
@@ -1499,7 +1499,7 @@ keywords = ["overload relay", "thermal overload", "sirius", "3ru2", "siemens"]
 data = { setting_min_a = 34, setting_max_a = 40, rated_current_a = 40, poles = 3, power_loss_w = 6.85 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "estimated", connection_data = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S0: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (6.2-7.5 W). Strip length not stated. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S0: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (6.2-7.5 W). Strip length not stated. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "2"
@@ -1526,7 +1526,7 @@ keywords = ["overload relay", "thermal overload", "sirius", "3ru2", "siemens"]
 data = { setting_min_a = 22, setting_max_a = 32, rated_current_a = 32, poles = 3, power_loss_w = 11 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "estimated", connection_data = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S2: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (8-14 W). Strip length not stated. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S2: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (8-14 W). Strip length not stated. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "2"
@@ -1553,7 +1553,7 @@ keywords = ["overload relay", "thermal overload", "sirius", "3ru2", "siemens"]
 data = { setting_min_a = 28, setting_max_a = 40, rated_current_a = 40, poles = 3, power_loss_w = 11 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "estimated", connection_data = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S2: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (8-14 W). Strip length not stated. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S2: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (8-14 W). Strip length not stated. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "2"
@@ -1580,7 +1580,7 @@ keywords = ["overload relay", "thermal overload", "sirius", "3ru2", "siemens"]
 data = { setting_min_a = 36, setting_max_a = 45, rated_current_a = 45, poles = 3, power_loss_w = 11 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "estimated", connection_data = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S2: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (8-14 W). Strip length not stated. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S2: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (8-14 W). Strip length not stated. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "2"
@@ -1607,7 +1607,7 @@ keywords = ["overload relay", "thermal overload", "sirius", "3ru2", "siemens"]
 data = { setting_min_a = 40, setting_max_a = 50, rated_current_a = 50, poles = 3, power_loss_w = 11 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "estimated", connection_data = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S2: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (8-14 W). Strip length not stated. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S2: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (8-14 W). Strip length not stated. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "2"
@@ -1634,7 +1634,7 @@ keywords = ["overload relay", "thermal overload", "sirius", "3ru2", "siemens"]
 data = { setting_min_a = 47, setting_max_a = 57, rated_current_a = 57, poles = 3, power_loss_w = 11 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "estimated", connection_data = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S2: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (8-14 W). Strip length not stated. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S2: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (8-14 W). Strip length not stated. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "2"
@@ -1661,7 +1661,7 @@ keywords = ["overload relay", "thermal overload", "sirius", "3ru2", "siemens"]
 data = { setting_min_a = 54, setting_max_a = 65, rated_current_a = 65, poles = 3, power_loss_w = 11 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "estimated", connection_data = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S2: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (8-14 W). Strip length not stated. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S2: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (8-14 W). Strip length not stated. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "2"
@@ -1688,7 +1688,7 @@ keywords = ["overload relay", "thermal overload", "sirius", "3ru2", "siemens"]
 data = { setting_min_a = 62, setting_max_a = 73, rated_current_a = 73, poles = 3, power_loss_w = 11 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "estimated", connection_data = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S2: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (8-14 W). Strip length not stated. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S2: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (8-14 W). Strip length not stated. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "2"
@@ -1715,7 +1715,7 @@ keywords = ["overload relay", "thermal overload", "sirius", "3ru2", "siemens"]
 data = { setting_min_a = 70, setting_max_a = 80, rated_current_a = 80, poles = 3, power_loss_w = 11 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "estimated", connection_data = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S2: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (8-14 W). Strip length not stated. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S2: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (8-14 W). Strip length not stated. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "2"
@@ -1742,7 +1742,7 @@ keywords = ["overload relay", "thermal overload", "sirius", "3ru2", "siemens"]
 data = { setting_min_a = 28, setting_max_a = 40, rated_current_a = 40, poles = 3, power_loss_w = 13.25 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "estimated", connection_data = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S3: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (10-16.5 W). Strip length not stated. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S3: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (10-16.5 W). Strip length not stated. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "2"
@@ -1769,7 +1769,7 @@ keywords = ["overload relay", "thermal overload", "sirius", "3ru2", "siemens"]
 data = { setting_min_a = 36, setting_max_a = 50, rated_current_a = 50, poles = 3, power_loss_w = 13.25 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "estimated", connection_data = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S3: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (10-16.5 W). Strip length not stated. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S3: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (10-16.5 W). Strip length not stated. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "2"
@@ -1796,7 +1796,7 @@ keywords = ["overload relay", "thermal overload", "sirius", "3ru2", "siemens"]
 data = { setting_min_a = 45, setting_max_a = 63, rated_current_a = 63, poles = 3, power_loss_w = 13.25 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "estimated", connection_data = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S3: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (10-16.5 W). Strip length not stated. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S3: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (10-16.5 W). Strip length not stated. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "2"
@@ -1823,7 +1823,7 @@ keywords = ["overload relay", "thermal overload", "sirius", "3ru2", "siemens"]
 data = { setting_min_a = 57, setting_max_a = 75, rated_current_a = 75, poles = 3, power_loss_w = 13.25 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "estimated", connection_data = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S3: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (10-16.5 W). Strip length not stated. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S3: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (10-16.5 W). Strip length not stated. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "2"
@@ -1850,7 +1850,7 @@ keywords = ["overload relay", "thermal overload", "sirius", "3ru2", "siemens"]
 data = { setting_min_a = 70, setting_max_a = 90, rated_current_a = 90, poles = 3, power_loss_w = 13.25 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "estimated", connection_data = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S3: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (10-16.5 W). Strip length not stated. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S3: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (10-16.5 W). Strip length not stated. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "2"
@@ -1877,7 +1877,7 @@ keywords = ["overload relay", "thermal overload", "sirius", "3ru2", "siemens"]
 data = { setting_min_a = 80, setting_max_a = 100, rated_current_a = 100, poles = 3, power_loss_w = 13.25 }
 sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "estimated", connection_data = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S3: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (10-16.5 W). Strip length not stated. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Setting range and order number (B0: screw terminals) read from the Siemens Canada Industrial Control Product Catalog 2019, chapter 3, page 3/10; connection data from page 3/13 of the same chapter for size S3: https://assets.new.siemens.com/siemens/assets/api/uuid:fce6ac26-78e2-4f57-a9bf-c387e84a7f1c/chapter-3-overload-relays.pdf power_loss_w is estimated as the middle of the stated range per device (10-16.5 W). Strip length not stated. The full order number is printed in the Siemens catalogue IC 10, chapter 7 (2024): https://cache.industry.siemens.com/dl/files/999/109771999/att_1155770/v1/SIRIUS_IC10_chap07_German_2024_202309261516422979.pdf No second reader has checked these values: not confirmed." }
 
 [[part.terminals]]
 name = "2"

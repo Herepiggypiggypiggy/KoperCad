@@ -18308,7 +18308,7 @@ type_number = "E2E-X3T1 2M"
 description = "Inductive proximity sensor E2E AC/DC 2-wire, 3 mm, shielded, NO, pre-wired cable"
 letter_codes = ["B"]
 keywords = ["sensor", "inductive", "proximity", "e2e"]
-data = { sensing_distance_mm = 3.0, supply_voltage = "AC/DC 2-wire, 24 to 240 VDC", output = "AC/DC 2-wire, NO" }
+data = { sensing_distance_mm = 3.0, supply_voltage = "24 to 240 VDC or 48 to 240 VAC", output = "AC/DC 2-wire, NO" }
 sources = { sensing_distance_mm = "maker_datasheet", supply_voltage = "maker_datasheet", output = "maker_datasheet" }
 not_confirmed = true
 provenance = { source = "authored", licence_note = "Values read from the Omron E2E data sheet (ordering information and ratings tables): https://assets.omron.com/m/24413d8c320a900c/original/E2E-Standard-Proximity-Sensor-Datasheet.pdf No second reader has checked these values: not confirmed." }
@@ -18320,7 +18320,7 @@ type_number = "E2E-X7T1 2M"
 description = "Inductive proximity sensor E2E AC/DC 2-wire, 7 mm, shielded, NO, pre-wired cable"
 letter_codes = ["B"]
 keywords = ["sensor", "inductive", "proximity", "e2e"]
-data = { sensing_distance_mm = 7.0, supply_voltage = "AC/DC 2-wire, 24 to 240 VDC", output = "AC/DC 2-wire, NO" }
+data = { sensing_distance_mm = 7.0, supply_voltage = "24 to 240 VDC or 48 to 240 VAC", output = "AC/DC 2-wire, NO" }
 sources = { sensing_distance_mm = "maker_datasheet", supply_voltage = "maker_datasheet", output = "maker_datasheet" }
 not_confirmed = true
 provenance = { source = "authored", licence_note = "Values read from the Omron E2E data sheet (ordering information and ratings tables): https://assets.omron.com/m/24413d8c320a900c/original/E2E-Standard-Proximity-Sensor-Datasheet.pdf No second reader has checked these values: not confirmed." }
@@ -18332,7 +18332,7 @@ type_number = "E2E-X10T1 2M"
 description = "Inductive proximity sensor E2E AC/DC 2-wire, 10 mm, shielded, NO, pre-wired cable"
 letter_codes = ["B"]
 keywords = ["sensor", "inductive", "proximity", "e2e"]
-data = { sensing_distance_mm = 10.0, supply_voltage = "AC/DC 2-wire, 24 to 240 VDC", output = "AC/DC 2-wire, NO" }
+data = { sensing_distance_mm = 10.0, supply_voltage = "24 to 240 VDC or 48 to 240 VAC", output = "AC/DC 2-wire, NO" }
 sources = { sensing_distance_mm = "maker_datasheet", supply_voltage = "maker_datasheet", output = "maker_datasheet" }
 not_confirmed = true
 provenance = { source = "authored", licence_note = "Values read from the Omron E2E data sheet (ordering information and ratings tables): https://assets.omron.com/m/24413d8c320a900c/original/E2E-Standard-Proximity-Sensor-Datasheet.pdf No second reader has checked these values: not confirmed." }

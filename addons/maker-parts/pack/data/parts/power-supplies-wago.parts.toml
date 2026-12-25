@@ -1388,7 +1388,7 @@ letter_codes = ["T"]
 keywords = ["power supply", "wago", "din rail"]
 dimensions = { width_mm = 103, height_mm = 138, depth_mm = 114 }
 dimensions_source = "maker_datasheet"
-data = { output_voltage_v = 24.0, output_current_a = 5.1, output_power_w = 125.0, supply_voltage = "85-264 V AC, 90-250 V DC", max_ambient_c = 60.0 }
+data = { output_voltage_v = 24.0, output_current_a = 5.1, output_power_w = 125.0, supply_voltage = "85-264 V AC, 90-350 V DC", max_ambient_c = 60.0 }
 sources = { output_voltage_v = "maker_datasheet", output_current_a = "maker_datasheet", output_power_w = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
 not_confirmed = true
 provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet of 787-913, pages 1-2 (older data sheet; the unit may be discontinued): https://www.wago.com/wagoweb/documentation/787/eng_dat/d07870913_00000000_0en.pdf No second reader has checked these values: not confirmed." }

@@ -257,10 +257,10 @@ provenance = { source = "authored", licence_note = "Values read from the Finder 
 manufacturer = "Finder"
 order_number = "39.21.0.006.0060"
 type_number = "39.21"
-description = "Finder 39 series MasterOUTPUT relay interface module 39.21, box clamp, 1 CO 6 A, 6 V AC/DC"
+description = "Finder 39 series MasterOUTPUT relay interface module 39.21, box clamp, 1 NO 6 A, 6 V AC/DC"
 letter_codes = ["K"]
 keywords = ["relay", "interface relay", "finder", "39 series", "masteroutput"]
-data = { coil_voltage_v = 6.0, supply_voltage = "6 V AC/DC", rated_current_a = 6.0, contacts = "1 CO", max_ambient_c = 70.0 }
+data = { coil_voltage_v = 6.0, supply_voltage = "6 V AC/DC", rated_current_a = 6.0, contacts = "1 NO", max_ambient_c = 70.0 }
 sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
 not_confirmed = true
 provenance = { source = "authored", licence_note = "Values read from the Finder 39 series data sheet, pages 6-13 (contact, ambient), 18 (power lost, given at 24 V and 230 V), order code and supply voltage from page 29: https://cdn.findernet.com/app/uploads/S39EN.pdf No second reader has checked these values: not confirmed." }
@@ -269,10 +269,10 @@ provenance = { source = "authored", licence_note = "Values read from the Finder 
 manufacturer = "Finder"
 order_number = "39.21.0.012.0060"
 type_number = "39.21"
-description = "Finder 39 series MasterOUTPUT relay interface module 39.21, box clamp, 1 CO 6 A, 12 V AC/DC"
+description = "Finder 39 series MasterOUTPUT relay interface module 39.21, box clamp, 1 NO 6 A, 12 V AC/DC"
 letter_codes = ["K"]
 keywords = ["relay", "interface relay", "finder", "39 series", "masteroutput"]
-data = { coil_voltage_v = 12.0, supply_voltage = "12 V AC/DC", rated_current_a = 6.0, contacts = "1 CO", max_ambient_c = 70.0 }
+data = { coil_voltage_v = 12.0, supply_voltage = "12 V AC/DC", rated_current_a = 6.0, contacts = "1 NO", max_ambient_c = 70.0 }
 sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
 not_confirmed = true
 provenance = { source = "authored", licence_note = "Values read from the Finder 39 series data sheet, pages 6-13 (contact, ambient), 18 (power lost, given at 24 V and 230 V), order code and supply voltage from page 29: https://cdn.findernet.com/app/uploads/S39EN.pdf No second reader has checked these values: not confirmed." }
@@ -281,10 +281,10 @@ provenance = { source = "authored", licence_note = "Values read from the Finder 
 manufacturer = "Finder"
 order_number = "39.21.0.024.0060"
 type_number = "39.21"
-description = "Finder 39 series MasterOUTPUT relay interface module 39.21, box clamp, 1 CO 6 A, 24 V AC/DC"
+description = "Finder 39 series MasterOUTPUT relay interface module 39.21, box clamp, 1 NO 6 A, 24 V AC/DC"
 letter_codes = ["K"]
 keywords = ["relay", "interface relay", "finder", "39 series", "masteroutput"]
-data = { coil_voltage_v = 24.0, supply_voltage = "24 V AC/DC", rated_current_a = 6.0, contacts = "1 CO", max_ambient_c = 70.0, power_loss_w = 0.6 }
+data = { coil_voltage_v = 24.0, supply_voltage = "24 V AC/DC", rated_current_a = 6.0, contacts = "1 NO", max_ambient_c = 70.0, power_loss_w = 0.6 }
 sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet", power_loss_w = "maker_datasheet" }
 not_confirmed = true
 provenance = { source = "authored", licence_note = "Values read from the Finder 39 series data sheet, pages 6-13 (contact, ambient), 18 (power lost, given at 24 V and 230 V), order code and supply voltage from page 29: https://cdn.findernet.com/app/uploads/S39EN.pdf No second reader has checked these values: not confirmed." }
@@ -293,10 +293,10 @@ provenance = { source = "authored", licence_note = "Values read from the Finder 
 manufacturer = "Finder"
 order_number = "39.21.0.125.0060"
 type_number = "39.21"
-description = "Finder 39 series MasterOUTPUT relay interface module 39.21, box clamp, 1 CO 6 A, 110-125 V AC/DC"
+description = "Finder 39 series MasterOUTPUT relay interface module 39.21, box clamp, 1 NO 6 A, 110-125 V AC/DC"
 letter_codes = ["K"]
 keywords = ["relay", "interface relay", "finder", "39 series", "masteroutput"]
-data = { coil_voltage_v = 110.0, supply_voltage = "110-125 V AC/DC", rated_current_a = 6.0, contacts = "1 CO", max_ambient_c = 70.0 }
+data = { coil_voltage_v = 110.0, supply_voltage = "110-125 V AC/DC", rated_current_a = 6.0, contacts = "1 NO", max_ambient_c = 70.0 }
 sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
 not_confirmed = true
 provenance = { source = "authored", licence_note = "Values read from the Finder 39 series data sheet, pages 6-13 (contact, ambient), 18 (power lost, given at 24 V and 230 V), order code and supply voltage from page 29: https://cdn.findernet.com/app/uploads/S39EN.pdf No second reader has checked these values: not confirmed." }
@@ -305,10 +305,10 @@ provenance = { source = "authored", licence_note = "Values read from the Finder 
 manufacturer = "Finder"
 order_number = "39.21.8.230.0060"
 type_number = "39.21"
-description = "Finder 39 series MasterOUTPUT relay interface module 39.21, box clamp, 1 CO 6 A, 230-240 V AC"
+description = "Finder 39 series MasterOUTPUT relay interface module 39.21, box clamp, 1 NO 6 A, 230-240 V AC"
 letter_codes = ["K"]
 keywords = ["relay", "interface relay", "finder", "39 series", "masteroutput"]
-data = { coil_voltage_v = 230.0, supply_voltage = "230-240 V AC", rated_current_a = 6.0, contacts = "1 CO", max_ambient_c = 70.0, power_loss_w = 0.9 }
+data = { coil_voltage_v = 230.0, supply_voltage = "230-240 V AC", rated_current_a = 6.0, contacts = "1 NO", max_ambient_c = 70.0, power_loss_w = 0.9 }
 sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet", power_loss_w = "maker_datasheet" }
 not_confirmed = true
 provenance = { source = "authored", licence_note = "Values read from the Finder 39 series data sheet, pages 6-13 (contact, ambient), 18 (power lost, given at 24 V and 230 V), order code and supply voltage from page 29: https://cdn.findernet.com/app/uploads/S39EN.pdf No second reader has checked these values: not confirmed." }
@@ -320,7 +320,7 @@ type_number = "39.81"
 description = "Finder 39 series MasterTIMER relay interface module 39.81, box clamp, 1 CO 6 A, 12 V AC/DC"
 letter_codes = ["K"]
 keywords = ["relay", "interface relay", "finder", "39 series", "mastertimer"]
-data = { coil_voltage_v = 12.0, supply_voltage = "12 V AC/DC", rated_current_a = 6.0, contacts = "1 CO", max_ambient_c = 70.0, power_loss_w = 0.8 }
+data = { coil_voltage_v = 12.0, supply_voltage = "12 V AC/DC", rated_current_a = 6.0, contacts = "1 CO", max_ambient_c = 50.0, power_loss_w = 0.8 }
 sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet", power_loss_w = "maker_datasheet" }
 not_confirmed = true
 provenance = { source = "authored", licence_note = "Values read from the Finder 39 series data sheet, pages 6-16 (contact, ambient), 25 (timer power lost), order code and supply voltage from page 29: https://cdn.findernet.com/app/uploads/S39EN.pdf No second reader has checked these values: not confirmed." }
@@ -332,7 +332,7 @@ type_number = "39.81"
 description = "Finder 39 series MasterTIMER relay interface module 39.81, box clamp, 1 CO 6 A, 24 V AC/DC"
 letter_codes = ["K"]
 keywords = ["relay", "interface relay", "finder", "39 series", "mastertimer"]
-data = { coil_voltage_v = 24.0, supply_voltage = "24 V AC/DC", rated_current_a = 6.0, contacts = "1 CO", max_ambient_c = 70.0, power_loss_w = 0.8 }
+data = { coil_voltage_v = 24.0, supply_voltage = "24 V AC/DC", rated_current_a = 6.0, contacts = "1 CO", max_ambient_c = 50.0, power_loss_w = 0.8 }
 sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet", power_loss_w = "maker_datasheet" }
 not_confirmed = true
 provenance = { source = "authored", licence_note = "Values read from the Finder 39 series data sheet, pages 6-16 (contact, ambient), 25 (timer power lost), order code and supply voltage from page 29: https://cdn.findernet.com/app/uploads/S39EN.pdf No second reader has checked these values: not confirmed." }
@@ -593,10 +593,10 @@ provenance = { source = "authored", licence_note = "Values read from the Finder 
 manufacturer = "Finder"
 order_number = "39.51.0.006.0060"
 type_number = "39.51"
-description = "Finder 39 series MasterOUTPUT relay interface module 39.51, push-in, 1 CO 6 A, 6 V AC/DC"
+description = "Finder 39 series MasterOUTPUT relay interface module 39.51, push-in, 1 NO 6 A, 6 V AC/DC"
 letter_codes = ["K"]
 keywords = ["relay", "interface relay", "finder", "39 series", "masteroutput"]
-data = { coil_voltage_v = 6.0, supply_voltage = "6 V AC/DC", rated_current_a = 6.0, contacts = "1 CO", max_ambient_c = 70.0 }
+data = { coil_voltage_v = 6.0, supply_voltage = "6 V AC/DC", rated_current_a = 6.0, contacts = "1 NO", max_ambient_c = 70.0 }
 sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
 not_confirmed = true
 provenance = { source = "authored", licence_note = "Values read from the Finder 39 series data sheet, pages 6-13 (contact, ambient), 18 (power lost, given at 24 V and 230 V), order code and supply voltage from page 30: https://cdn.findernet.com/app/uploads/S39EN.pdf No second reader has checked these values: not confirmed." }
@@ -605,10 +605,10 @@ provenance = { source = "authored", licence_note = "Values read from the Finder 
 manufacturer = "Finder"
 order_number = "39.51.0.012.0060"
 type_number = "39.51"
-description = "Finder 39 series MasterOUTPUT relay interface module 39.51, push-in, 1 CO 6 A, 12 V AC/DC"
+description = "Finder 39 series MasterOUTPUT relay interface module 39.51, push-in, 1 NO 6 A, 12 V AC/DC"
 letter_codes = ["K"]
 keywords = ["relay", "interface relay", "finder", "39 series", "masteroutput"]
-data = { coil_voltage_v = 12.0, supply_voltage = "12 V AC/DC", rated_current_a = 6.0, contacts = "1 CO", max_ambient_c = 70.0 }
+data = { coil_voltage_v = 12.0, supply_voltage = "12 V AC/DC", rated_current_a = 6.0, contacts = "1 NO", max_ambient_c = 70.0 }
 sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
 not_confirmed = true
 provenance = { source = "authored", licence_note = "Values read from the Finder 39 series data sheet, pages 6-13 (contact, ambient), 18 (power lost, given at 24 V and 230 V), order code and supply voltage from page 30: https://cdn.findernet.com/app/uploads/S39EN.pdf No second reader has checked these values: not confirmed." }
@@ -617,10 +617,10 @@ provenance = { source = "authored", licence_note = "Values read from the Finder 
 manufacturer = "Finder"
 order_number = "39.51.0.024.0060"
 type_number = "39.51"
-description = "Finder 39 series MasterOUTPUT relay interface module 39.51, push-in, 1 CO 6 A, 24 V AC/DC"
+description = "Finder 39 series MasterOUTPUT relay interface module 39.51, push-in, 1 NO 6 A, 24 V AC/DC"
 letter_codes = ["K"]
 keywords = ["relay", "interface relay", "finder", "39 series", "masteroutput"]
-data = { coil_voltage_v = 24.0, supply_voltage = "24 V AC/DC", rated_current_a = 6.0, contacts = "1 CO", max_ambient_c = 70.0, power_loss_w = 0.6 }
+data = { coil_voltage_v = 24.0, supply_voltage = "24 V AC/DC", rated_current_a = 6.0, contacts = "1 NO", max_ambient_c = 70.0, power_loss_w = 0.6 }
 sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet", power_loss_w = "maker_datasheet" }
 not_confirmed = true
 provenance = { source = "authored", licence_note = "Values read from the Finder 39 series data sheet, pages 6-13 (contact, ambient), 18 (power lost, given at 24 V and 230 V), order code and supply voltage from page 30: https://cdn.findernet.com/app/uploads/S39EN.pdf No second reader has checked these values: not confirmed." }
@@ -629,10 +629,10 @@ provenance = { source = "authored", licence_note = "Values read from the Finder 
 manufacturer = "Finder"
 order_number = "39.51.0.125.0060"
 type_number = "39.51"
-description = "Finder 39 series MasterOUTPUT relay interface module 39.51, push-in, 1 CO 6 A, 110-125 V AC/DC"
+description = "Finder 39 series MasterOUTPUT relay interface module 39.51, push-in, 1 NO 6 A, 110-125 V AC/DC"
 letter_codes = ["K"]
 keywords = ["relay", "interface relay", "finder", "39 series", "masteroutput"]
-data = { coil_voltage_v = 110.0, supply_voltage = "110-125 V AC/DC", rated_current_a = 6.0, contacts = "1 CO", max_ambient_c = 70.0 }
+data = { coil_voltage_v = 110.0, supply_voltage = "110-125 V AC/DC", rated_current_a = 6.0, contacts = "1 NO", max_ambient_c = 70.0 }
 sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet" }
 not_confirmed = true
 provenance = { source = "authored", licence_note = "Values read from the Finder 39 series data sheet, pages 6-13 (contact, ambient), 18 (power lost, given at 24 V and 230 V), order code and supply voltage from page 30: https://cdn.findernet.com/app/uploads/S39EN.pdf No second reader has checked these values: not confirmed." }
@@ -641,10 +641,10 @@ provenance = { source = "authored", licence_note = "Values read from the Finder 
 manufacturer = "Finder"
 order_number = "39.51.8.230.0060"
 type_number = "39.51"
-description = "Finder 39 series MasterOUTPUT relay interface module 39.51, push-in, 1 CO 6 A, 230-240 V AC"
+description = "Finder 39 series MasterOUTPUT relay interface module 39.51, push-in, 1 NO 6 A, 230-240 V AC"
 letter_codes = ["K"]
 keywords = ["relay", "interface relay", "finder", "39 series", "masteroutput"]
-data = { coil_voltage_v = 230.0, supply_voltage = "230-240 V AC", rated_current_a = 6.0, contacts = "1 CO", max_ambient_c = 70.0, power_loss_w = 0.9 }
+data = { coil_voltage_v = 230.0, supply_voltage = "230-240 V AC", rated_current_a = 6.0, contacts = "1 NO", max_ambient_c = 70.0, power_loss_w = 0.9 }
 sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet", power_loss_w = "maker_datasheet" }
 not_confirmed = true
 provenance = { source = "authored", licence_note = "Values read from the Finder 39 series data sheet, pages 6-13 (contact, ambient), 18 (power lost, given at 24 V and 230 V), order code and supply voltage from page 30: https://cdn.findernet.com/app/uploads/S39EN.pdf No second reader has checked these values: not confirmed." }
@@ -656,7 +656,7 @@ type_number = "39.91"
 description = "Finder 39 series MasterTIMER relay interface module 39.91, push-in, 1 CO 6 A, 12 V AC/DC"
 letter_codes = ["K"]
 keywords = ["relay", "interface relay", "finder", "39 series", "mastertimer"]
-data = { coil_voltage_v = 12.0, supply_voltage = "12 V AC/DC", rated_current_a = 6.0, contacts = "1 CO", max_ambient_c = 70.0, power_loss_w = 0.8 }
+data = { coil_voltage_v = 12.0, supply_voltage = "12 V AC/DC", rated_current_a = 6.0, contacts = "1 CO", max_ambient_c = 50.0, power_loss_w = 0.8 }
 sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet", power_loss_w = "maker_datasheet" }
 not_confirmed = true
 provenance = { source = "authored", licence_note = "Values read from the Finder 39 series data sheet, pages 6-16 (contact, ambient), 25 (timer power lost), order code and supply voltage from page 30: https://cdn.findernet.com/app/uploads/S39EN.pdf No second reader has checked these values: not confirmed." }
@@ -668,7 +668,7 @@ type_number = "39.91"
 description = "Finder 39 series MasterTIMER relay interface module 39.91, push-in, 1 CO 6 A, 24 V AC/DC"
 letter_codes = ["K"]
 keywords = ["relay", "interface relay", "finder", "39 series", "mastertimer"]
-data = { coil_voltage_v = 24.0, supply_voltage = "24 V AC/DC", rated_current_a = 6.0, contacts = "1 CO", max_ambient_c = 70.0, power_loss_w = 0.8 }
+data = { coil_voltage_v = 24.0, supply_voltage = "24 V AC/DC", rated_current_a = 6.0, contacts = "1 CO", max_ambient_c = 50.0, power_loss_w = 0.8 }
 sources = { coil_voltage_v = "maker_datasheet", supply_voltage = "maker_datasheet", rated_current_a = "maker_datasheet", contacts = "maker_datasheet", max_ambient_c = "maker_datasheet", power_loss_w = "maker_datasheet" }
 not_confirmed = true
 provenance = { source = "authored", licence_note = "Values read from the Finder 39 series data sheet, pages 6-16 (contact, ambient), 25 (timer power lost), order code and supply voltage from page 30: https://cdn.findernet.com/app/uploads/S39EN.pdf No second reader has checked these values: not confirmed." }

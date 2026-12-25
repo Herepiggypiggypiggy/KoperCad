@@ -246,7 +246,7 @@ manufacturer = "Siemens"
 order_number = "3SK1230-1AW20"
 type_number = "3SK1230-1AW20"
 description = "SIRIUS 3SK power supply for 3SK1 Advanced and 3SK2"
-letter_codes = ["K"]
+letter_codes = ["T"]
 keywords = ["safety relay", "3sk", "power supply"]
 data = { supply_voltage = "110 to 240 V AC/DC" }
 sources = { supply_voltage = "maker_datasheet" }
@@ -258,7 +258,7 @@ manufacturer = "Siemens"
 order_number = "3SK1230-2AW20"
 type_number = "3SK1230-2AW20"
 description = "SIRIUS 3SK power supply for 3SK1 Advanced and 3SK2"
-letter_codes = ["K"]
+letter_codes = ["T"]
 keywords = ["safety relay", "3sk", "power supply"]
 data = { supply_voltage = "110 to 240 V AC/DC" }
 sources = { supply_voltage = "maker_datasheet" }
@@ -318,7 +318,7 @@ manufacturer = "Siemens"
 order_number = "3SK2611-3AA00"
 type_number = "3SK2611-3AA00"
 description = "Diagnostic display for SIRIUS 3SK2 and 3RK3 MSS"
-letter_codes = ["K"]
+letter_codes = ["P"]
 keywords = ["safety relay", "display"]
 data = {  }
 sources = {  }

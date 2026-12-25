@@ -24,10 +24,10 @@ letter_codes = ["T", "Q"]
 keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
 data = { rated_power_kw = 0.37, rated_current_a = 2.3, supply_voltage = "110 to 115 V 1 phase", max_ambient_c = 40 }
 sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
-dimensions = { width_mm = 161, height_mm = 232, depth_mm = 162 }
+dimensions = { width_mm = 161, height_mm = 232, depth_mm = 152 }
 dimensions_source = "maker_datasheet"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 19 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 19 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf Depth of the version without switch is 10 mm less than the table value (table footnote). The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "SEW-EURODRIVE"
@@ -66,10 +66,10 @@ letter_codes = ["T", "Q"]
 keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
 data = { rated_power_kw = 0.75, rated_current_a = 4.3, supply_voltage = "110 to 115 V 1 phase", max_ambient_c = 40 }
 sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
-dimensions = { width_mm = 161, height_mm = 232, depth_mm = 162 }
+dimensions = { width_mm = 161, height_mm = 232, depth_mm = 152 }
 dimensions_source = "maker_datasheet"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 19 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 19 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf Depth of the version without switch is 10 mm less than the table value (table footnote). The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "SEW-EURODRIVE"
@@ -108,10 +108,10 @@ letter_codes = ["T", "Q"]
 keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
 data = { rated_power_kw = 1.1, rated_current_a = 5.8, supply_voltage = "110 to 115 V 1 phase", max_ambient_c = 40 }
 sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
-dimensions = { width_mm = 188, height_mm = 257, depth_mm = 182 }
+dimensions = { width_mm = 188, height_mm = 257, depth_mm = 172 }
 dimensions_source = "maker_datasheet"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 19 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 19 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf Depth of the version without switch is 10 mm less than the table value (table footnote). The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "SEW-EURODRIVE"
@@ -150,10 +150,10 @@ letter_codes = ["T", "Q"]
 keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
 data = { rated_power_kw = 0.37, rated_current_a = 2.3, supply_voltage = "200 to 240 V 1 phase", max_ambient_c = 40 }
 sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
-dimensions = { width_mm = 161, height_mm = 232, depth_mm = 162 }
+dimensions = { width_mm = 161, height_mm = 232, depth_mm = 152 }
 dimensions_source = "maker_datasheet"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 20 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 20 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf Depth of the version without switch is 10 mm less than the table value (table footnote). The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "SEW-EURODRIVE"
@@ -192,10 +192,10 @@ letter_codes = ["T", "Q"]
 keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
 data = { rated_power_kw = 0.75, rated_current_a = 4.3, supply_voltage = "200 to 240 V 1 phase", max_ambient_c = 40 }
 sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
-dimensions = { width_mm = 161, height_mm = 232, depth_mm = 162 }
+dimensions = { width_mm = 161, height_mm = 232, depth_mm = 152 }
 dimensions_source = "maker_datasheet"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 20 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 20 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf Depth of the version without switch is 10 mm less than the table value (table footnote). The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "SEW-EURODRIVE"
@@ -234,10 +234,10 @@ letter_codes = ["T", "Q"]
 keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
 data = { rated_power_kw = 1.5, rated_current_a = 7.0, supply_voltage = "200 to 240 V 1 phase", max_ambient_c = 40 }
 sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
-dimensions = { width_mm = 161, height_mm = 232, depth_mm = 162 }
+dimensions = { width_mm = 161, height_mm = 232, depth_mm = 152 }
 dimensions_source = "maker_datasheet"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 20 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 20 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf Depth of the version without switch is 10 mm less than the table value (table footnote). The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "SEW-EURODRIVE"
@@ -276,10 +276,10 @@ letter_codes = ["T", "Q"]
 keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
 data = { rated_power_kw = 1.5, rated_current_a = 7.0, supply_voltage = "200 to 240 V 1 phase", max_ambient_c = 40 }
 sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
-dimensions = { width_mm = 188, height_mm = 257, depth_mm = 182 }
+dimensions = { width_mm = 188, height_mm = 257, depth_mm = 172 }
 dimensions_source = "maker_datasheet"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 20 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 20 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf Depth of the version without switch is 10 mm less than the table value (table footnote). The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "SEW-EURODRIVE"
@@ -318,10 +318,10 @@ letter_codes = ["T", "Q"]
 keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
 data = { rated_power_kw = 2.2, rated_current_a = 10.5, supply_voltage = "200 to 240 V 1 phase", max_ambient_c = 40 }
 sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
-dimensions = { width_mm = 188, height_mm = 257, depth_mm = 182 }
+dimensions = { width_mm = 188, height_mm = 257, depth_mm = 172 }
 dimensions_source = "maker_datasheet"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 20 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 20 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf Depth of the version without switch is 10 mm less than the table value (table footnote). The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "SEW-EURODRIVE"
@@ -360,10 +360,10 @@ letter_codes = ["T", "Q"]
 keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
 data = { rated_power_kw = 4, rated_current_a = 16.0, supply_voltage = "200 to 240 V 1 phase", max_ambient_c = 40 }
 sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
-dimensions = { width_mm = 211, height_mm = 310, depth_mm = 235 }
+dimensions = { width_mm = 211, height_mm = 310, depth_mm = 225 }
 dimensions_source = "maker_datasheet"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 20 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 20 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf Depth of the version without switch is 10 mm less than the table value (table footnote). The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "SEW-EURODRIVE"
@@ -402,10 +402,10 @@ letter_codes = ["T", "Q"]
 keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
 data = { rated_power_kw = 1.5, rated_current_a = 7.0, supply_voltage = "200 to 240 V 3 phase", max_ambient_c = 40 }
 sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
-dimensions = { width_mm = 188, height_mm = 257, depth_mm = 182 }
+dimensions = { width_mm = 188, height_mm = 257, depth_mm = 172 }
 dimensions_source = "maker_datasheet"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 20 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 20 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf Depth of the version without switch is 10 mm less than the table value (table footnote). The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "SEW-EURODRIVE"
@@ -444,10 +444,10 @@ letter_codes = ["T", "Q"]
 keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
 data = { rated_power_kw = 2.2, rated_current_a = 10.5, supply_voltage = "200 to 240 V 3 phase", max_ambient_c = 40 }
 sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
-dimensions = { width_mm = 188, height_mm = 257, depth_mm = 182 }
+dimensions = { width_mm = 188, height_mm = 257, depth_mm = 172 }
 dimensions_source = "maker_datasheet"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 20 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 20 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf Depth of the version without switch is 10 mm less than the table value (table footnote). The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "SEW-EURODRIVE"
@@ -486,10 +486,10 @@ letter_codes = ["T", "Q"]
 keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
 data = { rated_power_kw = 4, rated_current_a = 18.0, supply_voltage = "200 to 240 V 3 phase", max_ambient_c = 40 }
 sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
-dimensions = { width_mm = 211, height_mm = 310, depth_mm = 235 }
+dimensions = { width_mm = 211, height_mm = 310, depth_mm = 225 }
 dimensions_source = "maker_datasheet"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 20 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 20 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf Depth of the version without switch is 10 mm less than the table value (table footnote). The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "SEW-EURODRIVE"
@@ -528,10 +528,10 @@ letter_codes = ["T", "Q"]
 keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
 data = { rated_power_kw = 5.5, rated_current_a = 24.0, supply_voltage = "200 to 240 V 3 phase", max_ambient_c = 40 }
 sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
-dimensions = { width_mm = 211, height_mm = 310, depth_mm = 235 }
+dimensions = { width_mm = 211, height_mm = 310, depth_mm = 225 }
 dimensions_source = "maker_datasheet"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 20 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 20 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf Depth of the version without switch is 10 mm less than the table value (table footnote). The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "SEW-EURODRIVE"
@@ -570,10 +570,10 @@ letter_codes = ["T", "Q"]
 keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
 data = { rated_power_kw = 7.5, rated_current_a = 30.0, supply_voltage = "200 to 240 V 3 phase", max_ambient_c = 40 }
 sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
-dimensions = { width_mm = 240, height_mm = 360, depth_mm = 271 }
+dimensions = { width_mm = 240, height_mm = 360, depth_mm = 261 }
 dimensions_source = "maker_datasheet"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 20 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 20 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf Depth of the version without switch is 10 mm less than the table value (table footnote). The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "SEW-EURODRIVE"
@@ -612,10 +612,10 @@ letter_codes = ["T", "Q"]
 keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
 data = { rated_power_kw = 11, rated_current_a = 46.0, supply_voltage = "200 to 240 V 3 phase", max_ambient_c = 40 }
 sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
-dimensions = { width_mm = 240, height_mm = 360, depth_mm = 271 }
+dimensions = { width_mm = 240, height_mm = 360, depth_mm = 261 }
 dimensions_source = "maker_datasheet"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 20 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 20 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf Depth of the version without switch is 10 mm less than the table value (table footnote). The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "SEW-EURODRIVE"
@@ -682,10 +682,10 @@ letter_codes = ["T", "Q"]
 keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
 data = { rated_power_kw = 0.75, rated_current_a = 2.2, supply_voltage = "380 to 480 V 3 phase", max_ambient_c = 40 }
 sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
-dimensions = { width_mm = 161, height_mm = 232, depth_mm = 162 }
+dimensions = { width_mm = 161, height_mm = 232, depth_mm = 152 }
 dimensions_source = "maker_datasheet"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 21 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 21 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf Depth of the version without switch is 10 mm less than the table value (table footnote). The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "SEW-EURODRIVE"
@@ -724,10 +724,10 @@ letter_codes = ["T", "Q"]
 keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
 data = { rated_power_kw = 1.5, rated_current_a = 4.1, supply_voltage = "380 to 480 V 3 phase", max_ambient_c = 40 }
 sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
-dimensions = { width_mm = 161, height_mm = 232, depth_mm = 162 }
+dimensions = { width_mm = 161, height_mm = 232, depth_mm = 152 }
 dimensions_source = "maker_datasheet"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 21 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 21 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf Depth of the version without switch is 10 mm less than the table value (table footnote). The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "SEW-EURODRIVE"
@@ -766,10 +766,10 @@ letter_codes = ["T", "Q"]
 keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
 data = { rated_power_kw = 1.5, rated_current_a = 4.1, supply_voltage = "380 to 480 V 3 phase", max_ambient_c = 40 }
 sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
-dimensions = { width_mm = 188, height_mm = 257, depth_mm = 182 }
+dimensions = { width_mm = 188, height_mm = 257, depth_mm = 172 }
 dimensions_source = "maker_datasheet"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 21 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 21 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf Depth of the version without switch is 10 mm less than the table value (table footnote). The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "SEW-EURODRIVE"
@@ -808,10 +808,10 @@ letter_codes = ["T", "Q"]
 keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
 data = { rated_power_kw = 2.2, rated_current_a = 5.8, supply_voltage = "380 to 480 V 3 phase", max_ambient_c = 40 }
 sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
-dimensions = { width_mm = 188, height_mm = 257, depth_mm = 182 }
+dimensions = { width_mm = 188, height_mm = 257, depth_mm = 172 }
 dimensions_source = "maker_datasheet"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 21 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 21 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf Depth of the version without switch is 10 mm less than the table value (table footnote). The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "SEW-EURODRIVE"
@@ -850,10 +850,10 @@ letter_codes = ["T", "Q"]
 keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
 data = { rated_power_kw = 4, rated_current_a = 9.5, supply_voltage = "380 to 480 V 3 phase", max_ambient_c = 40 }
 sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
-dimensions = { width_mm = 188, height_mm = 257, depth_mm = 182 }
+dimensions = { width_mm = 188, height_mm = 257, depth_mm = 172 }
 dimensions_source = "maker_datasheet"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 21 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 21 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf Depth of the version without switch is 10 mm less than the table value (table footnote). The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "SEW-EURODRIVE"
@@ -892,10 +892,10 @@ letter_codes = ["T", "Q"]
 keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
 data = { rated_power_kw = 5.5, rated_current_a = 14.0, supply_voltage = "380 to 480 V 3 phase", max_ambient_c = 40 }
 sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
-dimensions = { width_mm = 211, height_mm = 310, depth_mm = 235 }
+dimensions = { width_mm = 211, height_mm = 310, depth_mm = 225 }
 dimensions_source = "maker_datasheet"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 21 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 21 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf Depth of the version without switch is 10 mm less than the table value (table footnote). The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "SEW-EURODRIVE"
@@ -934,10 +934,10 @@ letter_codes = ["T", "Q"]
 keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
 data = { rated_power_kw = 7.5, rated_current_a = 18.0, supply_voltage = "380 to 480 V 3 phase", max_ambient_c = 40 }
 sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
-dimensions = { width_mm = 211, height_mm = 310, depth_mm = 235 }
+dimensions = { width_mm = 211, height_mm = 310, depth_mm = 225 }
 dimensions_source = "maker_datasheet"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 21 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 21 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf Depth of the version without switch is 10 mm less than the table value (table footnote). The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "SEW-EURODRIVE"
@@ -976,10 +976,10 @@ letter_codes = ["T", "Q"]
 keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
 data = { rated_power_kw = 11, rated_current_a = 24.0, supply_voltage = "380 to 480 V 3 phase", max_ambient_c = 40 }
 sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
-dimensions = { width_mm = 211, height_mm = 310, depth_mm = 235 }
+dimensions = { width_mm = 211, height_mm = 310, depth_mm = 225 }
 dimensions_source = "maker_datasheet"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 21 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 21 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf Depth of the version without switch is 10 mm less than the table value (table footnote). The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "SEW-EURODRIVE"
@@ -1018,10 +1018,10 @@ letter_codes = ["T", "Q"]
 keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
 data = { rated_power_kw = 15, rated_current_a = 30.0, supply_voltage = "380 to 480 V 3 phase", max_ambient_c = 40 }
 sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
-dimensions = { width_mm = 240, height_mm = 360, depth_mm = 271 }
+dimensions = { width_mm = 240, height_mm = 360, depth_mm = 261 }
 dimensions_source = "maker_datasheet"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 21 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 21 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf Depth of the version without switch is 10 mm less than the table value (table footnote). The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "SEW-EURODRIVE"
@@ -1060,10 +1060,10 @@ letter_codes = ["T", "Q"]
 keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
 data = { rated_power_kw = 18.5, rated_current_a = 39.0, supply_voltage = "380 to 480 V 3 phase", max_ambient_c = 40 }
 sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
-dimensions = { width_mm = 240, height_mm = 360, depth_mm = 271 }
+dimensions = { width_mm = 240, height_mm = 360, depth_mm = 261 }
 dimensions_source = "maker_datasheet"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 21 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 21 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf Depth of the version without switch is 10 mm less than the table value (table footnote). The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "SEW-EURODRIVE"
@@ -1102,10 +1102,10 @@ letter_codes = ["T", "Q"]
 keywords = ["drive", "inverter", "vfd", "movitrac", "lte", "sew"]
 data = { rated_power_kw = 22, rated_current_a = 46.0, supply_voltage = "380 to 480 V 3 phase", max_ambient_c = 40 }
 sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", supply_voltage = "maker_datasheet", max_ambient_c = "maker_datasheet" }
-dimensions = { width_mm = 240, height_mm = 360, depth_mm = 271 }
+dimensions = { width_mm = 240, height_mm = 360, depth_mm = 261 }
 dimensions_source = "maker_datasheet"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 21 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the SEW-EURODRIVE MOVITRAC LTE-B+ Product Manual (31965822/EN, 03/2024), PDF pages 21 (type designations, ratings), dimension and ambient chapters (printed pages 37-40): https://download.sew-eurodrive.com/download/pdf/31965822.pdf Depth of the version without switch is 10 mm less than the table value (table footnote). The order key is SEW's type designation. Power loss is not given and is left out. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "SEW-EURODRIVE"

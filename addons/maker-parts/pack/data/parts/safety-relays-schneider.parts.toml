@@ -970,10 +970,10 @@ letter_codes = ["K"]
 keywords = ["safety relay", "preventa", "harmony xps"]
 data = { supply_voltage = "24 V - 20...20 % DC", power_loss_w = 3.0, output = "4 test for line control" }
 sources = { supply_voltage = "maker_datasheet", power_loss_w = "estimated", output = "maker_datasheet" }
-dimensions = { width_mm = 114.5, height_mm = 99.0, depth_mm = 22.5 }
-dimensions_source = "maker_datasheet"
+dimensions = { width_mm = 22.5, height_mm = 99.0, depth_mm = 114.5 }
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product page of XPSMCMDI0800 (characteristics): https://www.se.com/uk/en/product/XPSMCMDI0800/8-inputs-expansion-modules-with-screw-term/ The power loss is the stated power consumption, taken as an estimate. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product page of XPSMCMDI0800 (characteristics): https://www.se.com/uk/en/product/XPSMCMDI0800/8-inputs-expansion-modules-with-screw-term/ The power loss is the stated power consumption, taken as an estimate. The page lists width 114.5 mm and depth 22.5 mm; the two are swapped here (estimated), in line with the other 22.5 mm wide modules of the range. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -984,10 +984,10 @@ letter_codes = ["K"]
 keywords = ["safety relay", "preventa", "harmony xps"]
 data = { supply_voltage = "24 V - 20...20 % DC", power_loss_w = 3.0, output = "4 test for line control" }
 sources = { supply_voltage = "maker_datasheet", power_loss_w = "estimated", output = "maker_datasheet" }
-dimensions = { width_mm = 114.5, height_mm = 99.0, depth_mm = 22.5 }
-dimensions_source = "maker_datasheet"
+dimensions = { width_mm = 22.5, height_mm = 99.0, depth_mm = 114.5 }
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product page of XPSMCMDI0800G (characteristics): https://www.se.com/uk/en/product/XPSMCMDI0800G/8-inputs-expansion-modules-with-spring-term/ The power loss is the stated power consumption, taken as an estimate. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product page of XPSMCMDI0800G (characteristics): https://www.se.com/uk/en/product/XPSMCMDI0800G/8-inputs-expansion-modules-with-spring-term/ The power loss is the stated power consumption, taken as an estimate. The page lists width 114.5 mm and depth 22.5 mm; the two are swapped here (estimated), in line with the other 22.5 mm wide modules of the range. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -998,10 +998,10 @@ letter_codes = ["K"]
 keywords = ["safety relay", "preventa", "harmony xps"]
 data = { supply_voltage = "24 V - 20...20 % DC", power_loss_w = 3.0, output = "8 test for line control" }
 sources = { supply_voltage = "maker_datasheet", power_loss_w = "estimated", output = "maker_datasheet" }
-dimensions = { width_mm = 114.5, height_mm = 99.0, depth_mm = 22.5 }
-dimensions_source = "maker_datasheet"
+dimensions = { width_mm = 22.5, height_mm = 99.0, depth_mm = 114.5 }
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product page of XPSMCMDI1200MT (characteristics): https://www.se.com/uk/en/product/XPSMCMDI1200MT/12-inputs-expansion-module-for-safety-mats-with-screw-term/ The power loss is the stated power consumption, taken as an estimate. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product page of XPSMCMDI1200MT (characteristics): https://www.se.com/uk/en/product/XPSMCMDI1200MT/12-inputs-expansion-module-for-safety-mats-with-screw-term/ The power loss is the stated power consumption, taken as an estimate. The page lists width 114.5 mm and depth 22.5 mm; the two are swapped here (estimated), in line with the other 22.5 mm wide modules of the range. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -1012,10 +1012,10 @@ letter_codes = ["K"]
 keywords = ["safety relay", "preventa", "harmony xps"]
 data = { supply_voltage = "24 V - 20...20 % DC", power_loss_w = 3.0, output = "8 test for line control" }
 sources = { supply_voltage = "maker_datasheet", power_loss_w = "estimated", output = "maker_datasheet" }
-dimensions = { width_mm = 114.5, height_mm = 99.0, depth_mm = 22.5 }
-dimensions_source = "maker_datasheet"
+dimensions = { width_mm = 22.5, height_mm = 99.0, depth_mm = 114.5 }
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product page of XPSMCMDI1200MTG (characteristics): https://www.se.com/uk/en/product/XPSMCMDI1200MTG/12-inputs-expansion-module-for-safety-mats-with-spring-term/ The power loss is the stated power consumption, taken as an estimate. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product page of XPSMCMDI1200MTG (characteristics): https://www.se.com/uk/en/product/XPSMCMDI1200MTG/12-inputs-expansion-module-for-safety-mats-with-spring-term/ The power loss is the stated power consumption, taken as an estimate. The page lists width 114.5 mm and depth 22.5 mm; the two are swapped here (estimated), in line with the other 22.5 mm wide modules of the range. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -1026,10 +1026,10 @@ letter_codes = ["K"]
 keywords = ["safety relay", "preventa", "harmony xps"]
 data = { supply_voltage = "24 V - 20...20 % DC", power_loss_w = 3.0, output = "4 test for line control" }
 sources = { supply_voltage = "maker_datasheet", power_loss_w = "estimated", output = "maker_datasheet" }
-dimensions = { width_mm = 114.5, height_mm = 99.0, depth_mm = 22.5 }
-dimensions_source = "maker_datasheet"
+dimensions = { width_mm = 22.5, height_mm = 99.0, depth_mm = 114.5 }
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product page of XPSMCMDI1600 (characteristics): https://www.se.com/uk/en/product/XPSMCMDI1600/16-input-expansion-module-with-screw-term/ The power loss is the stated power consumption, taken as an estimate. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product page of XPSMCMDI1600 (characteristics): https://www.se.com/uk/en/product/XPSMCMDI1600/16-input-expansion-module-with-screw-term/ The power loss is the stated power consumption, taken as an estimate. The page lists width 114.5 mm and depth 22.5 mm; the two are swapped here (estimated), in line with the other 22.5 mm wide modules of the range. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -1040,10 +1040,10 @@ letter_codes = ["K"]
 keywords = ["safety relay", "preventa", "harmony xps"]
 data = { supply_voltage = "24 V - 20...20 % DC", power_loss_w = 3.0, output = "4 test for line control" }
 sources = { supply_voltage = "maker_datasheet", power_loss_w = "estimated", output = "maker_datasheet" }
-dimensions = { width_mm = 114.5, height_mm = 99.0, depth_mm = 22.5 }
-dimensions_source = "maker_datasheet"
+dimensions = { width_mm = 22.5, height_mm = 99.0, depth_mm = 114.5 }
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product page of XPSMCMDI1600G (characteristics): https://www.se.com/uk/en/product/XPSMCMDI1600G/16-input-expansion-module-with-spring-term/ The power loss is the stated power consumption, taken as an estimate. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product page of XPSMCMDI1600G (characteristics): https://www.se.com/uk/en/product/XPSMCMDI1600G/16-input-expansion-module-with-spring-term/ The power loss is the stated power consumption, taken as an estimate. The page lists width 114.5 mm and depth 22.5 mm; the two are swapped here (estimated), in line with the other 22.5 mm wide modules of the range. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -1054,10 +1054,10 @@ letter_codes = ["K"]
 keywords = ["safety relay", "preventa", "harmony xps"]
 data = { supply_voltage = "24 V - 20...20 % DC", power_loss_w = 3.0 }
 sources = { supply_voltage = "maker_datasheet", power_loss_w = "estimated" }
-dimensions = { width_mm = 114.5, height_mm = 99.0, depth_mm = 22.5 }
-dimensions_source = "maker_datasheet"
+dimensions = { width_mm = 22.5, height_mm = 99.0, depth_mm = 114.5 }
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product page of XPSMCMDO0002 (characteristics): https://www.se.com/uk/en/product/XPSMCMDO0002/2-digital-output-pairs-expansion-modules-with-screw-term/ The power loss is the stated power consumption, taken as an estimate. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product page of XPSMCMDO0002 (characteristics): https://www.se.com/uk/en/product/XPSMCMDO0002/2-digital-output-pairs-expansion-modules-with-screw-term/ The power loss is the stated power consumption, taken as an estimate. The page lists width 114.5 mm and depth 22.5 mm; the two are swapped here (estimated), in line with the other 22.5 mm wide modules of the range. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -1068,10 +1068,10 @@ letter_codes = ["K"]
 keywords = ["safety relay", "preventa", "harmony xps"]
 data = { supply_voltage = "24 V - 20...20 % DC", power_loss_w = 3.0 }
 sources = { supply_voltage = "maker_datasheet", power_loss_w = "estimated" }
-dimensions = { width_mm = 114.5, height_mm = 99.0, depth_mm = 22.5 }
-dimensions_source = "maker_datasheet"
+dimensions = { width_mm = 22.5, height_mm = 99.0, depth_mm = 114.5 }
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product page of XPSMCMDO0002G (characteristics): https://www.se.com/uk/en/product/XPSMCMDO0002G/2-digital-output-pairs-expansion-modules-with-spring-term/ The power loss is the stated power consumption, taken as an estimate. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product page of XPSMCMDO0002G (characteristics): https://www.se.com/uk/en/product/XPSMCMDO0002G/2-digital-output-pairs-expansion-modules-with-spring-term/ The power loss is the stated power consumption, taken as an estimate. The page lists width 114.5 mm and depth 22.5 mm; the two are swapped here (estimated), in line with the other 22.5 mm wide modules of the range. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -1082,10 +1082,10 @@ letter_codes = ["K"]
 keywords = ["safety relay", "preventa", "harmony xps"]
 data = { supply_voltage = "24 V - 20...20 % DC", power_loss_w = 3.0 }
 sources = { supply_voltage = "maker_datasheet", power_loss_w = "estimated" }
-dimensions = { width_mm = 114.5, height_mm = 99.0, depth_mm = 22.5 }
-dimensions_source = "maker_datasheet"
+dimensions = { width_mm = 22.5, height_mm = 99.0, depth_mm = 114.5 }
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product page of XPSMCMDO0004 (characteristics): https://www.se.com/uk/en/product/XPSMCMDO0004/4-digital-output-pairs-expansion-modules-with-screw-term/ The power loss is the stated power consumption, taken as an estimate. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product page of XPSMCMDO0004 (characteristics): https://www.se.com/uk/en/product/XPSMCMDO0004/4-digital-output-pairs-expansion-modules-with-screw-term/ The power loss is the stated power consumption, taken as an estimate. The page lists width 114.5 mm and depth 22.5 mm; the two are swapped here (estimated), in line with the other 22.5 mm wide modules of the range. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -1096,10 +1096,10 @@ letter_codes = ["K"]
 keywords = ["safety relay", "preventa", "harmony xps"]
 data = { supply_voltage = "24 V - 20...20 % DC", power_loss_w = 3.0, output = "4 safety outputs OSSD for safety outputs OSSD; 8 configurable for diagnostic connection" }
 sources = { supply_voltage = "maker_datasheet", power_loss_w = "estimated", output = "maker_datasheet" }
-dimensions = { width_mm = 114.5, height_mm = 99.0, depth_mm = 22.5 }
-dimensions_source = "maker_datasheet"
+dimensions = { width_mm = 22.5, height_mm = 99.0, depth_mm = 114.5 }
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product page of XPSMCMDO00042A (characteristics): https://www.se.com/uk/en/product/XPSMCMDO00042A/4-digital-output-2a-expansion-modules-with-screw-term/ The power loss is the stated power consumption, taken as an estimate. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product page of XPSMCMDO00042A (characteristics): https://www.se.com/uk/en/product/XPSMCMDO00042A/4-digital-output-2a-expansion-modules-with-screw-term/ The power loss is the stated power consumption, taken as an estimate. The page lists width 114.5 mm and depth 22.5 mm; the two are swapped here (estimated), in line with the other 22.5 mm wide modules of the range. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -1110,10 +1110,10 @@ letter_codes = ["K"]
 keywords = ["safety relay", "preventa", "harmony xps"]
 data = { supply_voltage = "24 V - 20...20 % DC", power_loss_w = 3.0, output = "4 safety outputs OSSD for safety outputs OSSD; 8 configurable for diagnostic connection" }
 sources = { supply_voltage = "maker_datasheet", power_loss_w = "estimated", output = "maker_datasheet" }
-dimensions = { width_mm = 114.5, height_mm = 99.0, depth_mm = 22.5 }
-dimensions_source = "maker_datasheet"
+dimensions = { width_mm = 22.5, height_mm = 99.0, depth_mm = 114.5 }
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product page of XPSMCMDO00042AG (characteristics): https://www.se.com/uk/en/product/XPSMCMDO00042AG/4-digital-output-2a-expansion-modules-with-spring-term/ The power loss is the stated power consumption, taken as an estimate. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product page of XPSMCMDO00042AG (characteristics): https://www.se.com/uk/en/product/XPSMCMDO00042AG/4-digital-output-2a-expansion-modules-with-spring-term/ The power loss is the stated power consumption, taken as an estimate. The page lists width 114.5 mm and depth 22.5 mm; the two are swapped here (estimated), in line with the other 22.5 mm wide modules of the range. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -1124,10 +1124,10 @@ letter_codes = ["K"]
 keywords = ["safety relay", "preventa", "harmony xps"]
 data = { supply_voltage = "24 V - 20...20 % DC", power_loss_w = 3.0 }
 sources = { supply_voltage = "maker_datasheet", power_loss_w = "estimated" }
-dimensions = { width_mm = 114.5, height_mm = 99.0, depth_mm = 22.5 }
-dimensions_source = "maker_datasheet"
+dimensions = { width_mm = 22.5, height_mm = 99.0, depth_mm = 114.5 }
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product page of XPSMCMDO0004G (characteristics): https://www.se.com/uk/en/product/XPSMCMDO0004G/4-digital-output-pairs-expansion-modules-with-spring-term/ The power loss is the stated power consumption, taken as an estimate. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product page of XPSMCMDO0004G (characteristics): https://www.se.com/uk/en/product/XPSMCMDO0004G/4-digital-output-pairs-expansion-modules-with-spring-term/ The power loss is the stated power consumption, taken as an estimate. The page lists width 114.5 mm and depth 22.5 mm; the two are swapped here (estimated), in line with the other 22.5 mm wide modules of the range. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -1138,10 +1138,10 @@ letter_codes = ["K"]
 keywords = ["safety relay", "preventa", "harmony xps"]
 data = { supply_voltage = "24 V - 20...20 % DC", power_loss_w = 3.0, output = "4 safety outputs OSSD for safety outputs OSSD" }
 sources = { supply_voltage = "maker_datasheet", power_loss_w = "estimated", output = "maker_datasheet" }
-dimensions = { width_mm = 114.5, height_mm = 99.0, depth_mm = 22.5 }
-dimensions_source = "maker_datasheet"
+dimensions = { width_mm = 22.5, height_mm = 99.0, depth_mm = 114.5 }
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product page of XPSMCMDO0004S (characteristics): https://www.se.com/uk/en/product/XPSMCMDO0004S/4-digital-output-expansion-modules-with-screw-term/ The power loss is the stated power consumption, taken as an estimate. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product page of XPSMCMDO0004S (characteristics): https://www.se.com/uk/en/product/XPSMCMDO0004S/4-digital-output-expansion-modules-with-screw-term/ The power loss is the stated power consumption, taken as an estimate. The page lists width 114.5 mm and depth 22.5 mm; the two are swapped here (estimated), in line with the other 22.5 mm wide modules of the range. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -1152,10 +1152,10 @@ letter_codes = ["K"]
 keywords = ["safety relay", "preventa", "harmony xps"]
 data = { supply_voltage = "24 V - 20...20 % DC", power_loss_w = 3.0, output = "4 safety outputs OSSD for safety outputs OSSD" }
 sources = { supply_voltage = "maker_datasheet", power_loss_w = "estimated", output = "maker_datasheet" }
-dimensions = { width_mm = 114.5, height_mm = 99.0, depth_mm = 22.5 }
-dimensions_source = "maker_datasheet"
+dimensions = { width_mm = 22.5, height_mm = 99.0, depth_mm = 114.5 }
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product page of XPSMCMDO0004SG (characteristics): https://www.se.com/uk/en/product/XPSMCMDO0004SG/4-digital-output-expansion-modules-with-spring-term/ The power loss is the stated power consumption, taken as an estimate. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product page of XPSMCMDO0004SG (characteristics): https://www.se.com/uk/en/product/XPSMCMDO0004SG/4-digital-output-expansion-modules-with-spring-term/ The power loss is the stated power consumption, taken as an estimate. The page lists width 114.5 mm and depth 22.5 mm; the two are swapped here (estimated), in line with the other 22.5 mm wide modules of the range. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -1166,10 +1166,10 @@ letter_codes = ["K"]
 keywords = ["safety relay", "preventa", "harmony xps"]
 data = { supply_voltage = "24 V - 20...20 % DC", power_loss_w = 3.0, output = "8 configurable for diagnostic connection" }
 sources = { supply_voltage = "maker_datasheet", power_loss_w = "estimated", output = "maker_datasheet" }
-dimensions = { width_mm = 114.5, height_mm = 99.0, depth_mm = 22.5 }
-dimensions_source = "maker_datasheet"
+dimensions = { width_mm = 22.5, height_mm = 99.0, depth_mm = 114.5 }
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product page of XPSMCMDO0008C1G (characteristics): https://www.se.com/uk/en/product/XPSMCMDO0008C1G/8-digital-output-pl-c-sil1-expansion-modules-with-spring-term/ The power loss is the stated power consumption, taken as an estimate. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product page of XPSMCMDO0008C1G (characteristics): https://www.se.com/uk/en/product/XPSMCMDO0008C1G/8-digital-output-pl-c-sil1-expansion-modules-with-spring-term/ The power loss is the stated power consumption, taken as an estimate. The page lists width 114.5 mm and depth 22.5 mm; the two are swapped here (estimated), in line with the other 22.5 mm wide modules of the range. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -1180,10 +1180,10 @@ letter_codes = ["K"]
 keywords = ["safety relay", "preventa", "harmony xps"]
 data = { supply_voltage = "24 V - 20...20 % DC", power_loss_w = 3.0, output = "16 configurable for diagnostic connection" }
 sources = { supply_voltage = "maker_datasheet", power_loss_w = "estimated", output = "maker_datasheet" }
-dimensions = { width_mm = 114.5, height_mm = 99.0, depth_mm = 22.5 }
-dimensions_source = "maker_datasheet"
+dimensions = { width_mm = 22.5, height_mm = 99.0, depth_mm = 114.5 }
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product page of XPSMCMDO0016C1 (characteristics): https://www.se.com/uk/en/product/XPSMCMDO0016C1/16-digital-output-pl-c-sil1-expansion-modules-with-screw-term/ The power loss is the stated power consumption, taken as an estimate. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product page of XPSMCMDO0016C1 (characteristics): https://www.se.com/uk/en/product/XPSMCMDO0016C1/16-digital-output-pl-c-sil1-expansion-modules-with-screw-term/ The power loss is the stated power consumption, taken as an estimate. The page lists width 114.5 mm and depth 22.5 mm; the two are swapped here (estimated), in line with the other 22.5 mm wide modules of the range. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -1194,10 +1194,10 @@ letter_codes = ["K"]
 keywords = ["safety relay", "preventa", "harmony xps"]
 data = { supply_voltage = "24 V - 20...20 % DC", power_loss_w = 3.0, output = "16 configurable for diagnostic connection" }
 sources = { supply_voltage = "maker_datasheet", power_loss_w = "estimated", output = "maker_datasheet" }
-dimensions = { width_mm = 114.5, height_mm = 99.0, depth_mm = 22.5 }
-dimensions_source = "maker_datasheet"
+dimensions = { width_mm = 22.5, height_mm = 99.0, depth_mm = 114.5 }
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product page of XPSMCMDO0016C1G (characteristics): https://www.se.com/uk/en/product/XPSMCMDO0016C1G/16-digital-output-plc-sil1-expansion-modules-with-spring-term/ The power loss is the stated power consumption, taken as an estimate. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product page of XPSMCMDO0016C1G (characteristics): https://www.se.com/uk/en/product/XPSMCMDO0016C1G/16-digital-output-plc-sil1-expansion-modules-with-spring-term/ The power loss is the stated power consumption, taken as an estimate. The page lists width 114.5 mm and depth 22.5 mm; the two are swapped here (estimated), in line with the other 22.5 mm wide modules of the range. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -1208,10 +1208,10 @@ letter_codes = ["K"]
 keywords = ["safety relay", "preventa", "harmony xps"]
 data = { supply_voltage = "24 V - 20...20 % DC", power_loss_w = 3.0 }
 sources = { supply_voltage = "maker_datasheet", power_loss_w = "estimated" }
-dimensions = { width_mm = 114.5, height_mm = 99.0, depth_mm = 22.5 }
-dimensions_source = "maker_datasheet"
+dimensions = { width_mm = 22.5, height_mm = 99.0, depth_mm = 114.5 }
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product page of XPSMCMEN0100HT (characteristics): https://www.se.com/uk/en/product/XPSMCMEN0100HT/speed-monitoring-1-htl-encoder-expansion-module-with-screw-term/ The power loss is the stated power consumption, taken as an estimate. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product page of XPSMCMEN0100HT (characteristics): https://www.se.com/uk/en/product/XPSMCMEN0100HT/speed-monitoring-1-htl-encoder-expansion-module-with-screw-term/ The power loss is the stated power consumption, taken as an estimate. The page lists width 114.5 mm and depth 22.5 mm; the two are swapped here (estimated), in line with the other 22.5 mm wide modules of the range. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -1222,10 +1222,10 @@ letter_codes = ["K"]
 keywords = ["safety relay", "preventa", "harmony xps"]
 data = { supply_voltage = "24 V - 20...20 % DC", power_loss_w = 3.0 }
 sources = { supply_voltage = "maker_datasheet", power_loss_w = "estimated" }
-dimensions = { width_mm = 114.5, height_mm = 99.0, depth_mm = 22.5 }
-dimensions_source = "maker_datasheet"
+dimensions = { width_mm = 22.5, height_mm = 99.0, depth_mm = 114.5 }
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product page of XPSMCMEN0100HTG (characteristics): https://www.se.com/uk/en/product/XPSMCMEN0100HTG/speed-monitoring-1-htl-encoder-expansion-module-with-spring-term/ The power loss is the stated power consumption, taken as an estimate. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product page of XPSMCMEN0100HTG (characteristics): https://www.se.com/uk/en/product/XPSMCMEN0100HTG/speed-monitoring-1-htl-encoder-expansion-module-with-spring-term/ The power loss is the stated power consumption, taken as an estimate. The page lists width 114.5 mm and depth 22.5 mm; the two are swapped here (estimated), in line with the other 22.5 mm wide modules of the range. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -1236,10 +1236,10 @@ letter_codes = ["K"]
 keywords = ["safety relay", "preventa", "harmony xps"]
 data = { supply_voltage = "24 V - 20...20 % DC", power_loss_w = 3.0 }
 sources = { supply_voltage = "maker_datasheet", power_loss_w = "estimated" }
-dimensions = { width_mm = 114.5, height_mm = 99.0, depth_mm = 22.5 }
-dimensions_source = "maker_datasheet"
+dimensions = { width_mm = 22.5, height_mm = 99.0, depth_mm = 114.5 }
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product page of XPSMCMEN0100SC (characteristics): https://www.se.com/uk/en/product/XPSMCMEN0100SC/speed-monitoring-1-sin-cos-encoder-expansion-module-with-screw-term/ The power loss is the stated power consumption, taken as an estimate. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product page of XPSMCMEN0100SC (characteristics): https://www.se.com/uk/en/product/XPSMCMEN0100SC/speed-monitoring-1-sin-cos-encoder-expansion-module-with-screw-term/ The power loss is the stated power consumption, taken as an estimate. The page lists width 114.5 mm and depth 22.5 mm; the two are swapped here (estimated), in line with the other 22.5 mm wide modules of the range. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -1250,10 +1250,10 @@ letter_codes = ["K"]
 keywords = ["safety relay", "preventa", "harmony xps"]
 data = { supply_voltage = "24 V - 20...20 % DC", power_loss_w = 3.0 }
 sources = { supply_voltage = "maker_datasheet", power_loss_w = "estimated" }
-dimensions = { width_mm = 114.5, height_mm = 99.0, depth_mm = 22.5 }
-dimensions_source = "maker_datasheet"
+dimensions = { width_mm = 22.5, height_mm = 99.0, depth_mm = 114.5 }
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product page of XPSMCMEN0100SCG (characteristics): https://www.se.com/uk/en/product/XPSMCMEN0100SCG/speed-monitoring-1-sin-cos-encoder-expansion-module-with-spring-term/ The power loss is the stated power consumption, taken as an estimate. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product page of XPSMCMEN0100SCG (characteristics): https://www.se.com/uk/en/product/XPSMCMEN0100SCG/speed-monitoring-1-sin-cos-encoder-expansion-module-with-spring-term/ The power loss is the stated power consumption, taken as an estimate. The page lists width 114.5 mm and depth 22.5 mm; the two are swapped here (estimated), in line with the other 22.5 mm wide modules of the range. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -1264,10 +1264,10 @@ letter_codes = ["K"]
 keywords = ["safety relay", "preventa", "harmony xps"]
 data = { supply_voltage = "24 V - 20...20 % DC", power_loss_w = 3.0 }
 sources = { supply_voltage = "maker_datasheet", power_loss_w = "estimated" }
-dimensions = { width_mm = 114.5, height_mm = 99.0, depth_mm = 22.5 }
-dimensions_source = "maker_datasheet"
+dimensions = { width_mm = 22.5, height_mm = 99.0, depth_mm = 114.5 }
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product page of XPSMCMEN0100TT (characteristics): https://www.se.com/uk/en/product/XPSMCMEN0100TT/speed-monitoring-1-ttl-encoder-expansion-module-with-screw-term/ The power loss is the stated power consumption, taken as an estimate. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product page of XPSMCMEN0100TT (characteristics): https://www.se.com/uk/en/product/XPSMCMEN0100TT/speed-monitoring-1-ttl-encoder-expansion-module-with-screw-term/ The power loss is the stated power consumption, taken as an estimate. The page lists width 114.5 mm and depth 22.5 mm; the two are swapped here (estimated), in line with the other 22.5 mm wide modules of the range. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -1278,10 +1278,10 @@ letter_codes = ["K"]
 keywords = ["safety relay", "preventa", "harmony xps"]
 data = { supply_voltage = "24 V - 20...20 % DC", power_loss_w = 3.0 }
 sources = { supply_voltage = "maker_datasheet", power_loss_w = "estimated" }
-dimensions = { width_mm = 114.5, height_mm = 99.0, depth_mm = 22.5 }
-dimensions_source = "maker_datasheet"
+dimensions = { width_mm = 22.5, height_mm = 99.0, depth_mm = 114.5 }
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product page of XPSMCMEN0100TTG (characteristics): https://www.se.com/uk/en/product/XPSMCMEN0100TTG/speed-monitoring-1-ttl-encoder-expansion-module-with-spring-term/ The power loss is the stated power consumption, taken as an estimate. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product page of XPSMCMEN0100TTG (characteristics): https://www.se.com/uk/en/product/XPSMCMEN0100TTG/speed-monitoring-1-ttl-encoder-expansion-module-with-spring-term/ The power loss is the stated power consumption, taken as an estimate. The page lists width 114.5 mm and depth 22.5 mm; the two are swapped here (estimated), in line with the other 22.5 mm wide modules of the range. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -1292,10 +1292,10 @@ letter_codes = ["K"]
 keywords = ["safety relay", "preventa", "harmony xps"]
 data = { supply_voltage = "24 V - 20...20 % DC", power_loss_w = 3.0 }
 sources = { supply_voltage = "maker_datasheet", power_loss_w = "estimated" }
-dimensions = { width_mm = 114.5, height_mm = 99.0, depth_mm = 22.5 }
-dimensions_source = "maker_datasheet"
+dimensions = { width_mm = 22.5, height_mm = 99.0, depth_mm = 114.5 }
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product page of XPSMCMEN0200 (characteristics): https://www.se.com/uk/en/product/XPSMCMEN0200/speed-monitoring-2-proximity-sensor-expansion-module-with-screw-term/ The power loss is the stated power consumption, taken as an estimate. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product page of XPSMCMEN0200 (characteristics): https://www.se.com/uk/en/product/XPSMCMEN0200/speed-monitoring-2-proximity-sensor-expansion-module-with-screw-term/ The power loss is the stated power consumption, taken as an estimate. The page lists width 114.5 mm and depth 22.5 mm; the two are swapped here (estimated), in line with the other 22.5 mm wide modules of the range. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -1306,10 +1306,10 @@ letter_codes = ["K"]
 keywords = ["safety relay", "preventa", "harmony xps"]
 data = { supply_voltage = "24 V - 20...20 % DC", power_loss_w = 3.0 }
 sources = { supply_voltage = "maker_datasheet", power_loss_w = "estimated" }
-dimensions = { width_mm = 114.5, height_mm = 99.0, depth_mm = 22.5 }
-dimensions_source = "maker_datasheet"
+dimensions = { width_mm = 22.5, height_mm = 99.0, depth_mm = 114.5 }
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product page of XPSMCMEN0200G (characteristics): https://www.se.com/uk/en/product/XPSMCMEN0200G/speed-monitoring-2-proximity-sensor-expansion-module-with-spring-term/ The power loss is the stated power consumption, taken as an estimate. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product page of XPSMCMEN0200G (characteristics): https://www.se.com/uk/en/product/XPSMCMEN0200G/speed-monitoring-2-proximity-sensor-expansion-module-with-spring-term/ The power loss is the stated power consumption, taken as an estimate. The page lists width 114.5 mm and depth 22.5 mm; the two are swapped here (estimated), in line with the other 22.5 mm wide modules of the range. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -1320,10 +1320,10 @@ letter_codes = ["K"]
 keywords = ["safety relay", "preventa", "harmony xps"]
 data = { supply_voltage = "24 V - 20...20 % DC", power_loss_w = 3.0 }
 sources = { supply_voltage = "maker_datasheet", power_loss_w = "estimated" }
-dimensions = { width_mm = 114.5, height_mm = 99.0, depth_mm = 22.5 }
-dimensions_source = "maker_datasheet"
+dimensions = { width_mm = 22.5, height_mm = 99.0, depth_mm = 114.5 }
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product page of XPSMCMEN0200HT (characteristics): https://www.se.com/uk/en/product/XPSMCMEN0200HT/speed-monitoring-2-htl-encoder-expansion-module-with-screw-term/ The power loss is the stated power consumption, taken as an estimate. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product page of XPSMCMEN0200HT (characteristics): https://www.se.com/uk/en/product/XPSMCMEN0200HT/speed-monitoring-2-htl-encoder-expansion-module-with-screw-term/ The power loss is the stated power consumption, taken as an estimate. The page lists width 114.5 mm and depth 22.5 mm; the two are swapped here (estimated), in line with the other 22.5 mm wide modules of the range. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -1334,10 +1334,10 @@ letter_codes = ["K"]
 keywords = ["safety relay", "preventa", "harmony xps"]
 data = { supply_voltage = "24 V - 20...20 % DC", power_loss_w = 3.0 }
 sources = { supply_voltage = "maker_datasheet", power_loss_w = "estimated" }
-dimensions = { width_mm = 114.5, height_mm = 99.0, depth_mm = 22.5 }
-dimensions_source = "maker_datasheet"
+dimensions = { width_mm = 22.5, height_mm = 99.0, depth_mm = 114.5 }
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product page of XPSMCMEN0200HTG (characteristics): https://www.se.com/uk/en/product/XPSMCMEN0200HTG/speed-monitoring-2-htl-encoder-expansion-module-with-spring-term/ The power loss is the stated power consumption, taken as an estimate. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product page of XPSMCMEN0200HTG (characteristics): https://www.se.com/uk/en/product/XPSMCMEN0200HTG/speed-monitoring-2-htl-encoder-expansion-module-with-spring-term/ The power loss is the stated power consumption, taken as an estimate. The page lists width 114.5 mm and depth 22.5 mm; the two are swapped here (estimated), in line with the other 22.5 mm wide modules of the range. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -1348,10 +1348,10 @@ letter_codes = ["K"]
 keywords = ["safety relay", "preventa", "harmony xps"]
 data = { supply_voltage = "24 V - 20...20 % DC", power_loss_w = 3.0 }
 sources = { supply_voltage = "maker_datasheet", power_loss_w = "estimated" }
-dimensions = { width_mm = 114.5, height_mm = 99.0, depth_mm = 22.5 }
-dimensions_source = "maker_datasheet"
+dimensions = { width_mm = 22.5, height_mm = 99.0, depth_mm = 114.5 }
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product page of XPSMCMEN0200SC (characteristics): https://www.se.com/uk/en/product/XPSMCMEN0200SC/speed-monitoring-2-sin-cos-encoder-expansion-module-with-screw-term/ The power loss is the stated power consumption, taken as an estimate. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product page of XPSMCMEN0200SC (characteristics): https://www.se.com/uk/en/product/XPSMCMEN0200SC/speed-monitoring-2-sin-cos-encoder-expansion-module-with-screw-term/ The power loss is the stated power consumption, taken as an estimate. The page lists width 114.5 mm and depth 22.5 mm; the two are swapped here (estimated), in line with the other 22.5 mm wide modules of the range. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -1362,10 +1362,10 @@ letter_codes = ["K"]
 keywords = ["safety relay", "preventa", "harmony xps"]
 data = { supply_voltage = "24 V - 20...20 % DC", power_loss_w = 3.0 }
 sources = { supply_voltage = "maker_datasheet", power_loss_w = "estimated" }
-dimensions = { width_mm = 114.5, height_mm = 99.0, depth_mm = 22.5 }
-dimensions_source = "maker_datasheet"
+dimensions = { width_mm = 22.5, height_mm = 99.0, depth_mm = 114.5 }
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product page of XPSMCMEN0200SCG (characteristics): https://www.se.com/uk/en/product/XPSMCMEN0200SCG/speed-monitoring-2-sin-cos-encoder-expansion-module-with-spring-term/ The power loss is the stated power consumption, taken as an estimate. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product page of XPSMCMEN0200SCG (characteristics): https://www.se.com/uk/en/product/XPSMCMEN0200SCG/speed-monitoring-2-sin-cos-encoder-expansion-module-with-spring-term/ The power loss is the stated power consumption, taken as an estimate. The page lists width 114.5 mm and depth 22.5 mm; the two are swapped here (estimated), in line with the other 22.5 mm wide modules of the range. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -1376,10 +1376,10 @@ letter_codes = ["K"]
 keywords = ["safety relay", "preventa", "harmony xps"]
 data = { supply_voltage = "24 V - 20...20 % DC", power_loss_w = 3.0 }
 sources = { supply_voltage = "maker_datasheet", power_loss_w = "estimated" }
-dimensions = { width_mm = 114.5, height_mm = 99.0, depth_mm = 22.5 }
-dimensions_source = "maker_datasheet"
+dimensions = { width_mm = 22.5, height_mm = 99.0, depth_mm = 114.5 }
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product page of XPSMCMEN0200TT (characteristics): https://www.se.com/uk/en/product/XPSMCMEN0200TT/speed-monitoring-2-ttl-encoder-expansion-module-with-screw-term/ The power loss is the stated power consumption, taken as an estimate. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product page of XPSMCMEN0200TT (characteristics): https://www.se.com/uk/en/product/XPSMCMEN0200TT/speed-monitoring-2-ttl-encoder-expansion-module-with-screw-term/ The power loss is the stated power consumption, taken as an estimate. The page lists width 114.5 mm and depth 22.5 mm; the two are swapped here (estimated), in line with the other 22.5 mm wide modules of the range. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -1390,10 +1390,10 @@ letter_codes = ["K"]
 keywords = ["safety relay", "preventa", "harmony xps"]
 data = { supply_voltage = "24 V - 20...20 % DC", power_loss_w = 3.0 }
 sources = { supply_voltage = "maker_datasheet", power_loss_w = "estimated" }
-dimensions = { width_mm = 114.5, height_mm = 99.0, depth_mm = 22.5 }
-dimensions_source = "maker_datasheet"
+dimensions = { width_mm = 22.5, height_mm = 99.0, depth_mm = 114.5 }
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product page of XPSMCMEN0200TTG (characteristics): https://www.se.com/uk/en/product/XPSMCMEN0200TTG/speed-monitoring-2-ttl-encoder-expansion-module-with-spring-term/ The power loss is the stated power consumption, taken as an estimate. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product page of XPSMCMEN0200TTG (characteristics): https://www.se.com/uk/en/product/XPSMCMEN0200TTG/speed-monitoring-2-ttl-encoder-expansion-module-with-spring-term/ The power loss is the stated power consumption, taken as an estimate. The page lists width 114.5 mm and depth 22.5 mm; the two are swapped here (estimated), in line with the other 22.5 mm wide modules of the range. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -1488,10 +1488,10 @@ letter_codes = ["K"]
 keywords = ["safety relay", "preventa", "harmony xps"]
 data = { supply_voltage = "24 V - 20...20 % DC", power_loss_w = 3.0 }
 sources = { supply_voltage = "maker_datasheet", power_loss_w = "estimated" }
-dimensions = { width_mm = 114.5, height_mm = 99.0, depth_mm = 22.5 }
-dimensions_source = "maker_datasheet"
+dimensions = { width_mm = 22.5, height_mm = 99.0, depth_mm = 114.5 }
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product page of XPSMCMMX0802 (characteristics): https://www.se.com/uk/en/product/XPSMCMMX0802/8-inputs-2-output-pairs-expansion-module-with-screw-term/ The power loss is the stated power consumption, taken as an estimate. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product page of XPSMCMMX0802 (characteristics): https://www.se.com/uk/en/product/XPSMCMMX0802/8-inputs-2-output-pairs-expansion-module-with-screw-term/ The power loss is the stated power consumption, taken as an estimate. The page lists width 114.5 mm and depth 22.5 mm; the two are swapped here (estimated), in line with the other 22.5 mm wide modules of the range. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -1502,10 +1502,10 @@ letter_codes = ["K"]
 keywords = ["safety relay", "preventa", "harmony xps"]
 data = { supply_voltage = "24 V - 20...20 % DC", power_loss_w = 3.0 }
 sources = { supply_voltage = "maker_datasheet", power_loss_w = "estimated" }
-dimensions = { width_mm = 114.5, height_mm = 99.0, depth_mm = 22.5 }
-dimensions_source = "maker_datasheet"
+dimensions = { width_mm = 22.5, height_mm = 99.0, depth_mm = 114.5 }
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product page of XPSMCMMX0802G (characteristics): https://www.se.com/uk/en/product/XPSMCMMX0802G/8-inputs-2-output-pairs-expansion-module-with-spring-term/ The power loss is the stated power consumption, taken as an estimate. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product page of XPSMCMMX0802G (characteristics): https://www.se.com/uk/en/product/XPSMCMMX0802G/8-inputs-2-output-pairs-expansion-module-with-spring-term/ The power loss is the stated power consumption, taken as an estimate. The page lists width 114.5 mm and depth 22.5 mm; the two are swapped here (estimated), in line with the other 22.5 mm wide modules of the range. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -1516,10 +1516,10 @@ letter_codes = ["K"]
 keywords = ["safety relay", "preventa", "harmony xps"]
 data = { supply_voltage = "24 V - 20...20 % DC", power_loss_w = 3.0 }
 sources = { supply_voltage = "maker_datasheet", power_loss_w = "estimated" }
-dimensions = { width_mm = 114.5, height_mm = 99.0, depth_mm = 22.5 }
-dimensions_source = "maker_datasheet"
+dimensions = { width_mm = 22.5, height_mm = 99.0, depth_mm = 114.5 }
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product page of XPSMCMMX0804 (characteristics): https://www.se.com/uk/en/product/XPSMCMMX0804/8-inputs-4-outputs-expansion-module-with-screw-term/ The power loss is the stated power consumption, taken as an estimate. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product page of XPSMCMMX0804 (characteristics): https://www.se.com/uk/en/product/XPSMCMMX0804/8-inputs-4-outputs-expansion-module-with-screw-term/ The power loss is the stated power consumption, taken as an estimate. The page lists width 114.5 mm and depth 22.5 mm; the two are swapped here (estimated), in line with the other 22.5 mm wide modules of the range. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -1530,10 +1530,10 @@ letter_codes = ["K"]
 keywords = ["safety relay", "preventa", "harmony xps"]
 data = { supply_voltage = "24 V - 20...20 % DC", power_loss_w = 3.0 }
 sources = { supply_voltage = "maker_datasheet", power_loss_w = "estimated" }
-dimensions = { width_mm = 114.5, height_mm = 99.0, depth_mm = 22.5 }
-dimensions_source = "maker_datasheet"
+dimensions = { width_mm = 22.5, height_mm = 99.0, depth_mm = 114.5 }
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product page of XPSMCMMX0804G (characteristics): https://www.se.com/uk/en/product/XPSMCMMX0804G/8-inputs-4-outputs-expansion-module-with-spring-term/ The power loss is the stated power consumption, taken as an estimate. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Schneider Electric product page of XPSMCMMX0804G (characteristics): https://www.se.com/uk/en/product/XPSMCMMX0804G/8-inputs-4-outputs-expansion-module-with-spring-term/ The power loss is the stated power consumption, taken as an estimate. The page lists width 114.5 mm and depth 22.5 mm; the two are swapped here (estimated), in line with the other 22.5 mm wide modules of the range. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Schneider Electric"
@@ -1596,7 +1596,7 @@ manufacturer = "Schneider Electric"
 order_number = "XPSMFGEH01"
 type_number = "XPSMFGEH01"
 description = "Prevent a safety PLC housing - 257 x 310 x 239 mm - metal alloy - IP20"
-letter_codes = ["K"]
+letter_codes = ["U"]
 keywords = ["safety relay", "preventa", "harmony xps"]
 data = {  }
 sources = {  }
@@ -1610,7 +1610,7 @@ manufacturer = "Schneider Electric"
 order_number = "XPSMFPS01"
 type_number = "XPSMFPS01"
 description = "Prevent a safety PLC power supply - 30 A 24 V DC"
-letter_codes = ["K"]
+letter_codes = ["T"]
 keywords = ["safety relay", "preventa", "harmony xps"]
 data = { supply_voltage = "24 V DC - 15...20 %" }
 sources = { supply_voltage = "maker_datasheet" }
