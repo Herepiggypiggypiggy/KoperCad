@@ -267,7 +267,19 @@ impl NovoApp {
         rows: &[novo_examples::lineup::FeederRow],
         supply: &novo_examples::lineup::SupplyInput,
     ) {
-        let got = match novo_examples::lineup::lineup_from_rows(rows, supply) {
+        use novo_examples::lineup::separation::{Form, Mounting};
+        self.new_mcc_lineup_with(rows, supply, Form::F1, Mounting::Fixed);
+    }
+
+    /// The same with the form of separation and the way the units sit, kept with the answers.
+    pub(in crate::app) fn new_mcc_lineup_with(
+        &mut self,
+        rows: &[novo_examples::lineup::FeederRow],
+        supply: &novo_examples::lineup::SupplyInput,
+        form: novo_examples::lineup::separation::Form,
+        mounting: novo_examples::lineup::separation::Mounting,
+    ) {
+        let mut got = match novo_examples::lineup::lineup_from_rows(rows, supply) {
             Ok(got) => got,
             Err(e) => {
                 self.message(Level::Error, format!("The lineup could not be made: {e}"));
@@ -281,6 +293,8 @@ impl NovoApp {
                 return;
             }
         };
+        got.config.form = form;
+        got.config.mounting = mounting;
         let name = supply.name.clone();
         let kept = got.config.to_pairs();
         self.open_built(

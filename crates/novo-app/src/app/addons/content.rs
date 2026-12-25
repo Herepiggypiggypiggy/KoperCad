@@ -399,7 +399,16 @@ impl NovoApp {
             short_circuit_ka: get("short_circuit_ka").as_f64().unwrap_or(25.0),
             diversity: get("diversity").as_f64().unwrap_or(0.7),
         };
-        self.new_mcc_lineup(&rows, &supply);
+        use novo_examples::lineup::separation::{Form, Mounting};
+        let form = get("form")
+            .as_str()
+            .and_then(Form::parse)
+            .unwrap_or(Form::F1);
+        let mounting = get("mounting")
+            .as_str()
+            .and_then(Mounting::parse)
+            .unwrap_or(Mounting::Fixed);
+        self.new_mcc_lineup_with(&rows, &supply, form, mounting);
     }
 
     /// The Building kit's board wizard: the supply answers and the room list become a project

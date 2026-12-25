@@ -1016,6 +1016,26 @@ fn the_fault_check_reads_the_cables_of_the_open_lineup() {
 }
 
 #[test]
+fn the_form_of_separation_chosen_in_the_configurator_reaches_the_lineup_check() {
+    let (mut d, _dir) = drive_with_mcc_kit();
+    let none = std::collections::BTreeMap::new();
+    let mut pumps = feeder("Pump", 3, 2.2, "drive");
+    pumps["section"] = json!("Pumps");
+    let mut params = std::collections::BTreeMap::new();
+    params.insert("feeders".to_owned(), json!([pumps]));
+    params.insert("form".to_owned(), json!("3b"));
+    params.insert("mounting".to_owned(), json!("withdrawable"));
+    d.app
+        .run_generator("generate.mcc_lineup", &params, "MCC lineup configurator");
+    d.frame();
+    d.app
+        .run_generator("generate.mcc_lineup_check", &none, "Lineup check");
+    d.frame();
+    let report = d.app.wb.addons.sizing_report.clone().expect("a report");
+    assert!(report.contains("Form of separation 3b"), "{report}");
+}
+
+#[test]
 fn a_lineup_documents_workbook_comes_back_as_a_new_lineup() {
     let (mut d, dir) = drive_with_mcc_kit();
     let none = std::collections::BTreeMap::new();
