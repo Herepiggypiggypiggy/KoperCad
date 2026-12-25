@@ -476,6 +476,10 @@ impl NovoApp {
         // Flags built from the old project's problems and Cabinet rules.
         self.wb.flags.forget_project();
         self.learn_project_changed();
+        // Compare marks and the Changes view describe the old project: a new one starts without
+        // the red dashed "removed" boxes and a Changes pane that counts them (build 8).
+        self.wb.changes_ui = Default::default();
+        self.wb.revisions.compare = None;
         // The cross-reference index is keyed by revision, which two projects can share: the
         // Inspector's Relations of a motor starter showed the roller door's.
         self.wb.xref.invalidate();
