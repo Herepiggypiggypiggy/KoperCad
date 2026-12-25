@@ -7,6 +7,7 @@
 
 use super::assemble::CraneProject;
 use super::condition::Val;
+use super::module_set::PageKind;
 use super::pages::{Device, Page};
 use super::profile::StandardProfile;
 use crate::lineup::SpecTexts;
@@ -839,6 +840,42 @@ fn ends(
         .collect()
 }
 
+/// A control sheet reads from the supply down: the conditions of a rung above its coil. Module
+/// templates name the coil row `switching` and the condition row `relay-or-plc-in`, which lies at
+/// the foot of the sheet (under the title block), so on a sheet that holds only loads on the coil
+/// rows and only contacts on the condition row, the rows are swapped for the control sheet's own.
+/// Enable coils (`plc-or-relay-out`) take the row the loads leave free.
+fn coils_below_conditions(project: &CraneProject) -> CraneProject {
+    let load = |s: &str| s.ends_with("_coil") || s.starts_with("lamp") || s.starts_with("horn");
+    let contact = |s: &str| s.contains("contact") || s.contains("aux");
+    let mut out = project.clone();
+    for page in &mut out.pages {
+        let on = |g: &'static str| page.devices.iter().filter(move |d| d.guide == g);
+        let control = page.kind == PageKind::Circuit
+            && on("switching").next().is_some()
+            && on("relay-or-plc-in").next().is_some()
+            && on("switching").all(|d| load(&d.symbol))
+            && on("plc-or-relay-out").all(|d| load(&d.symbol))
+            && on("relay-or-plc-in").all(|d| contact(&d.symbol))
+            && ["terminals", "cable-external", "plug-external"]
+                .iter()
+                .all(|g| page.devices.iter().all(|d| d.guide != *g));
+        if !control {
+            continue;
+        }
+        for d in &mut page.devices {
+            let row = match d.guide.as_str() {
+                "switching" => "control-load",
+                "relay-or-plc-in" => "control-condition",
+                "plc-or-relay-out" => "control-enable",
+                _ => continue,
+            };
+            d.guide = row.to_owned();
+        }
+    }
+    out
+}
+
 /// Makes the five spec texts of the project.
 pub fn emit(
     project: &CraneProject,
@@ -846,6 +883,7 @@ pub fn emit(
     map: &SymbolMap,
     info: &EmitInfo,
 ) -> Emitted {
+    let project = &coils_below_conditions(project);
     let mut out = Emitted::default();
     let mut example = String::new();
     let mut devices = String::new();
