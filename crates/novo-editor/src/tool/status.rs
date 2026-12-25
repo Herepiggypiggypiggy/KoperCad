@@ -2,6 +2,9 @@
 
 use super::*;
 
+/// What the status bar says over a pin with nothing in hand.
+pub const PIN_HINT: &str = "Drag from the pin to connect";
+
 impl Editor {
     /// Lines: the points the pointer would add to the wire in progress, up
     /// to the first line that would lie over another wire, which is returned
@@ -54,7 +57,7 @@ impl Editor {
     pub fn status(&self, doc: &Document, page: PageId) -> String {
         let text = match &self.tool {
             // Quiet until something is in hand (DESIGN.md §3).
-            Tool::Select if self.pin_hovered() => "Drag from the pin to connect".into(),
+            Tool::Select if self.pin_hovered() => PIN_HINT.into(),
             Tool::Select => String::new(),
             Tool::Place(_) if self.pole_plan().is_some() => {
                 let poles = self.pole_plan().map_or(0, |p| p.poles);

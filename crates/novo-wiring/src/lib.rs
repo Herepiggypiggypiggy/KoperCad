@@ -19,6 +19,7 @@
 
 pub mod arrange;
 pub mod catalog;
+pub mod chain;
 pub mod circuit_order;
 pub mod clash;
 pub mod connect_list;

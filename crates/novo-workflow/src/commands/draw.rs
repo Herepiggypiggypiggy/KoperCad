@@ -418,6 +418,22 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
     cmd("proposal.next", "Next proposal", "Draw", &[], Needs::Page),
     verb(
         cmd(
+            "wire.row",
+            "Connect in a row...",
+            "Draw",
+            &[
+                "daisy chain",
+                "loop through",
+                "common wire",
+                "connect all",
+                "bridge devices",
+            ],
+            Needs::Selection,
+        ),
+        &["connect in a row"],
+    ),
+    verb(
+        cmd(
             "wire.list",
             "Connections from a pasted list...",
             "Draw",

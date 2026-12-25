@@ -94,6 +94,11 @@ pub(super) const ENTRIES: &[Aliases] = &[
         &["verplaats naar pagina", "schakeling verplaatsen"],
     ),
     nl(
+        "wire.row",
+        &["verbind op rij"],
+        &["doorlussen", "alles verbinden", "gemeenschappelijke draad"],
+    ),
+    nl(
         "wire.list",
         &["verbindingen uit lijst"],
         &["verbindingslijst", "draden uit excel"],
