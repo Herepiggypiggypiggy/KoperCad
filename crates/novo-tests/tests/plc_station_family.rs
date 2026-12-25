@@ -52,16 +52,13 @@ fn station(id: &str, parts: &[CatalogPart]) -> PlcStation {
     }
 }
 
-/// The two families whose rows ship with the kit: the station builds with that maker's order
+/// The family whose rows ship with the kit: the station builds with that maker's order
 /// numbers, the fieldbus is named for the family and every card carries its channels.
 #[test]
-fn each_shipped_family_builds_a_project_with_its_own_order_numbers() {
+fn the_shipped_family_builds_a_project_with_its_own_order_numbers() {
     let all = parts();
     set_addon_parts(all.clone());
-    for (id, maker, bus, cpu, coupler) in [
-        ("omron-nx", "Omron", "EtherCAT", "NX1P2-1140DT", "NX-ECC203"),
-        ("wago-750", "WAGO", "Ethernet", "750-881", "750-342"),
-    ] {
+    for (id, maker, bus, cpu, coupler) in [("wago-750", "WAGO", "Ethernet", "750-881", "750-342")] {
         let st = station(id, &all);
         let plan = st.plan().unwrap_or_else(|e| panic!("{id}: {e}"));
         assert_eq!(plan.bus, bus, "{id}");
@@ -131,13 +128,20 @@ fn a_family_without_its_rows_is_refused_and_a_user_library_brings_it_back() {
     }
 }
 
+/// WAGO states no module count: the internal bus current of the controller is what stops a rack.
 #[test]
-fn a_full_rack_is_refused_in_words() {
-    let all = parts();
-    let mut st = station("omron-nx", &all);
+fn a_rack_past_the_bus_current_is_refused_in_words() {
+    // the shipped modules draw too little to get there within one station's 256 signals:
+    // a user's row with a hungry input card does
+    let mut all = parts();
+    for p in all.iter_mut().filter(|p| p.order_number == "750-430") {
+        p.data
+            .insert("backplane_current_a".into(), Value::Float(0.1));
+    }
+    let mut st = station("wago-750", &all);
     st.groups = vec![group("Switch", SignalKind::DiNo, 200, "")];
     let e = st.plan().unwrap_err().to_string();
-    assert!(e.contains("takes 8 "), "{e}");
+    assert!(e.contains("internal bus") && e.contains("1.70 A"), "{e}");
 }
 
 /// A station with remote nodes has a topology page listing every hop; without nodes it has none.
@@ -145,7 +149,7 @@ fn a_full_rack_is_refused_in_words() {
 fn remote_nodes_get_a_topology_page() {
     let all = parts();
     set_addon_parts(all.clone());
-    let mut st = station("omron-nx", &all);
+    let mut st = station("wago-750", &all);
     st.remote_cable_m = 35.0;
     let spec = st.build_spec().unwrap();
     let mut doc = Document::new(Project::new("topology"));
@@ -159,7 +163,7 @@ fn remote_nodes_get_a_topology_page() {
         })
         .collect();
     assert!(
-        texts.iter().any(|t| t == "EtherCAT line, 2 stations"),
+        texts.iter().any(|t| t == "Ethernet line, 2 stations"),
         "{texts:?}"
     );
     assert!(
@@ -183,7 +187,7 @@ fn remote_nodes_get_a_topology_page() {
 fn maker_cards_get_start_addresses() {
     let all = parts();
     set_addon_parts(all.clone());
-    let st = station("omron-nx", &all);
+    let st = station("wago-750", &all);
     let spec = st.build_spec().unwrap();
     let mut doc = Document::new(Project::new("addresses"));
     novo_examples::build::build_spec(&mut doc, &spec).unwrap();

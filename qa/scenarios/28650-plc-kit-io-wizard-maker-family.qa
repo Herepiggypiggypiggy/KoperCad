@@ -1,4 +1,4 @@
-@title PLC kit I/O wizard with a maker family: Omron NX draws its CPU and I/O modules with their order numbers
+@title PLC kit I/O wizard with a maker family: WAGO 750 draws its CPU and I/O modules with their order numbers
 @area Add-ons
 @sizes 1366x768
 @env KOPERCAD_MENU_NAMES=1
@@ -15,7 +15,7 @@ wait 10
 expect "PLC family"
 click_text "Planning values"
 wait 4
-click_text "Omron NX-series (partial library)"
+click_text "WAGO 750/753 (partial library)"
 wait 4
 shot family-picked
 click_text "Paste rows"
@@ -32,7 +32,7 @@ wait 4
 shot rows-added
 click_text "Create PLC cabinet"
 wait 40
-expect_scene "NX1P2-1140DT"
+expect_scene "750-881"
 expect_scene "=PLC"
 shot cabinet
 check_layout
