@@ -62,6 +62,20 @@ pub struct Page {
     pub interface_points: Vec<String>,
 }
 
+impl Page {
+    /// A report or layout page the module set lists but the generator draws nothing on: the
+    /// program's generated pages show that content.
+    #[must_use]
+    pub fn is_slot(&self) -> bool {
+        self.kind != PageKind::Circuit
+            && self.devices.is_empty()
+            && self.wires.is_empty()
+            && self.terminals.is_empty()
+            && self.cables.is_empty()
+            && self.points.is_empty()
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct Report {
     /// Points without a partner (full name, page).
@@ -438,7 +452,19 @@ struct RawPage {
     devices: Vec<DeviceRow>,
 }
 
-/// Builds the pages of all instances, sorted by function code (then crane, then template order),
+/// The page groups that open a crane's drawing set, the incoming supply first and then the control
+/// supply. Every other group follows by its code.
+pub(super) const GROUPS_FIRST: [&str; 2] = ["WSUP", "WCTL"];
+
+fn group_rank(function: &str) -> usize {
+    let code = function.trim_start_matches('=');
+    GROUPS_FIRST
+        .iter()
+        .position(|g| *g == code)
+        .unwrap_or(GROUPS_FIRST.len())
+}
+
+/// Builds the pages of all instances, sorted by [`GROUPS_FIRST`], then function code, crane and template order,
 /// numbered from 1, devices tagged by page and column, interruption points paired.
 pub fn build_pages(
     set: &ModuleSet,
@@ -673,12 +699,27 @@ pub fn build_pages(
         }
     }
     // Stable sort keeps template order inside one function code and crane.
-    raw.sort_by(|a, b| (&a.page.function, a.page.crane).cmp(&(&b.page.function, b.page.crane)));
+    let key = |p: &Page| (group_rank(&p.function), p.function.clone(), p.crane);
+    raw.sort_by_key(|r| key(&r.page));
     let mut out = Vec::with_capacity(raw.len());
     let mut all_points: Vec<Point> = Vec::new();
     let mut point_scope: Vec<(u32, u32)> = Vec::new();
-    for (i, RawPage { mut page, devices }) in raw.into_iter().enumerate() {
-        page.number = i as u32 + 1;
+    // Pages with nothing on them (report and layout slots, which a generated page covers) are not
+    // drawn, so they take their numbers after the drawn pages and leave no gap in them.
+    let (mut drawn, mut slot) = (
+        0,
+        raw.iter()
+            .filter(|r| !(r.page.is_slot() && r.devices.is_empty()))
+            .count() as u32,
+    );
+    for RawPage { mut page, devices } in raw {
+        let n = if page.is_slot() && devices.is_empty() {
+            &mut slot
+        } else {
+            &mut drawn
+        };
+        *n += 1;
+        page.number = *n;
         // Devices with a parent take the parent's tag later and do not use up a number here.
         let slots: Vec<TagSlot> = devices
             .iter()
