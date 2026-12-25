@@ -237,6 +237,14 @@ impl NovoApp {
     /// Opens Compare with the file at `path` on the From side and this
     /// project on the To side. The file is only read.
     pub(super) fn compare_with_file(&mut self, path: &std::path::Path) {
+        let name = path
+            .file_name()
+            .map_or_else(String::new, |n| n.to_string_lossy().into_owned());
+        self.compare_with_copy(path, name);
+    }
+
+    /// [`Self::compare_with_file`] with the name the From side shows.
+    pub(super) fn compare_with_copy(&mut self, path: &std::path::Path, name: String) {
         if self.backend.document().is_none() {
             return;
         }
@@ -247,9 +255,6 @@ impl NovoApp {
                 return;
             }
         };
-        let name = path
-            .file_name()
-            .map_or_else(String::new, |n| n.to_string_lossy().into_owned());
         self.wb.revisions.compare = Some(CompareWindow {
             from: Side::File,
             to: Side::Now,

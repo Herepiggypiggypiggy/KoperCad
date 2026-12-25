@@ -77,6 +77,7 @@ impl NovoApp {
         let backups = self.backend.backups();
         let mut open = true;
         let mut pick = None;
+        let mut compare = None;
         super::panel::dialog(ctx, "Backups", [420.0, 380.0])
             .open(super::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
@@ -98,12 +99,23 @@ impl NovoApp {
                             if ui.button("Open a copy").clicked() {
                                 pick = Some(backup.clone());
                             }
+                            if ui
+                                .button("Compare")
+                                .on_hover_text("List what changed since this copy was kept")
+                                .clicked()
+                            {
+                                compare = Some(backup.clone());
+                            }
                         });
                     }
                 });
             });
         if !open {
             self.wb.revisions.backups = None;
+        }
+        if let Some(backup) = compare {
+            let name = format!("Backup {} UTC", when(backup.made));
+            self.compare_with_copy(&backup.path, name);
         }
         if let Some(backup) = pick {
             self.open_backup_copy(&backup);

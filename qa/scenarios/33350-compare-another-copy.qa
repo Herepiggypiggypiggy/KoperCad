@@ -32,3 +32,15 @@ wait 30
 expect "2 added"
 shot 01-compare
 check_layout
+key ctrl+s
+wait 20
+key ctrl+k
+wait 4
+text Backups
+wait 6
+key Enter
+wait 10
+click_text "Compare" #1
+wait 30
+expect "Backup "
+shot 02-compare-backup
