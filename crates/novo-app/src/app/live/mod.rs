@@ -583,7 +583,10 @@ impl LiveView {
     pub(super) fn measure_update(&mut self, project: &Project) {
         if !self.measure.ready() {
             self.measure.idle();
-            return;
+            // One lead on a turning motor already shows the phase rotation.
+            if self.measure.probes.iter().all(Option::is_none) {
+                return;
+            }
         }
         self.solved(project, 0.0);
         let Some(solved) = self.solved.as_ref() else {
