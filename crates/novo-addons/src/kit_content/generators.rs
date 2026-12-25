@@ -1756,6 +1756,10 @@ pub const GENERATORS: &[GeneratorSpec] = &[
                     default: 0.0,
                 },
             },
+            ParamSpec {
+                name: "monitoring",
+                kind: ParamKind::Bool { default: false },
+            },
         ],
     },
     GeneratorSpec {

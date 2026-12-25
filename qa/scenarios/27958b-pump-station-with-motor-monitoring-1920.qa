@@ -1,0 +1,61 @@
+@title Pump station configurator: thermostat and leak sensor in every pump, on a page of their own (1920)
+@area Schematic
+@sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# File > Templates and examples > Pump station configurator > Motor thermostat and leak sensor, then the pump
+# pit with one hidden fault to find.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/process-pumping-0.2.0.kcaddon
+# Where the other kits' configurators are: File > Templates and examples.
+click_text File #1
+wait 6
+click_text "Templates and examples..."
+wait 12
+expect "Pump station configurator"
+shot templates
+check_layout
+click_text "Pump station configurator"
+wait 12
+shot options-window
+scroll 1700 500 -900
+wait 6
+click_text "Motor thermostat and leak sensor" CheckBox
+wait 6
+shot a-chosen
+click_text "Create pump station"
+wait 30
+key PageDown
+wait 10
+key PageDown
+wait 10
+key PageDown
+wait 15
+key f
+wait 10
+shot b-monitoring-page
+check_layout
+key PageDown
+wait 15
+key f
+wait 10
+shot c-controller-page
+check_layout
+click_text Simulate #1
+wait 6
+click_text "Site"
+wait 6
+click_text "Pump pit: water level"
+wait 30
+click_text "Faults"
+wait 10
+click_text "Break something for me"
+wait 10
+expect "One thing is broken"
+shot d-hidden-fault
+click_text "Show me"
+wait 10
+expect "It is"
+expect "Repair it"
+shot e-found
+check_layout

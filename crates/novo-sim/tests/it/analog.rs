@@ -337,3 +337,20 @@ fn floating_star_load_solves_to_zero() {
     assert!(solve_dc(&c).is_ok(), "dc");
     assert!(solve_ac(&c, 50.0).is_ok(), "ac");
 }
+
+/// Contacts closed on a potential without a voltage: that part has no reference, and the rest of
+/// the circuit keeps its solution.
+#[test]
+fn a_part_without_a_source_does_not_spoil_the_rest() {
+    let mut c = Circuit::new();
+    let (live, a, b, d) = (c.node(), c.node(), c.node(), c.node());
+    c.voltage(live, GROUND, Wave::Dc(24.0));
+    let lamp = c.resistor(live, GROUND, 240.0);
+    c.switch(a, b, true);
+    c.switch(b, d, true);
+    c.switch(d, a, true);
+    c.ground_islands();
+    let s = solve_dc(&c).expect("solved");
+    assert!((s.current(lamp).re - 0.1).abs() < 1e-9);
+    assert!(s.voltage(a).abs() < 1e-9 && s.voltage(d).abs() < 1e-9);
+}

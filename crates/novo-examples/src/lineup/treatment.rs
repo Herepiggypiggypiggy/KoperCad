@@ -427,6 +427,7 @@ fn draw(
     uv: Option<&LoadFeeder>,
 ) -> Result<(), LineupError> {
     field::articles(s);
+    s.mains_v = Some(400.0);
     let dosing = !input.dosing.is_empty();
     let warm: &[(&'static str, f64)] = &[("max_ambient_c", 60.0)];
     s.article(
@@ -538,6 +539,7 @@ fn draw(
                 zone: &zone,
                 release: INLET_OK,
                 call: Some(if j == 0 { "K84" } else { "K85" }),
+                guard: None,
             },
             &mut pins,
         );

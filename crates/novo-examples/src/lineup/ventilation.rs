@@ -513,6 +513,7 @@ fn draw(
     stages: &[LoadFeeder],
 ) -> Result<(), LineupError> {
     field::articles(s);
+    s.mains_v = Some(400.0);
     let electric = !stages.is_empty();
     let fans: Vec<Feeder> = lineup
         .groups
@@ -613,6 +614,7 @@ fn draw(
                 zone: &zone,
                 release: RELEASE,
                 call: None,
+                guard: None,
             },
             &mut pins,
         );

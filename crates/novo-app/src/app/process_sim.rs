@@ -5,9 +5,11 @@ use std::collections::{BTreeMap, VecDeque};
 
 use eframe::egui;
 use novo_core::{Device, Project, SymbolId, Value};
+use novo_examples::pumping::pit::{PUMP_KEY, PumpRun, Trouble};
 use novo_sim::{Direction, MotorRun, PoleState};
 
 use super::live::LiveView;
+use super::process_window::Scope;
 use super::workbench::SimWindows;
 
 /// How much faster than the clock a process and the circuit can run.
@@ -23,6 +25,16 @@ const SCAN_STEP_S: f64 = 0.1;
 pub(super) struct ProcessClock {
     /// Index into [`FACTORS`].
     factor: usize,
+    /// Time the circuit went on in this frame, s, while a process runs: the protective devices
+    /// keep up with it.
+    frame_s: Option<f64>,
+}
+
+impl ProcessClock {
+    /// The time of this frame for what else follows the circuit; `None` when no process runs.
+    pub fn take_frame(&mut self) -> Option<f64> {
+        self.frame_s.take()
+    }
 }
 
 #[cfg(test)]
@@ -58,6 +70,7 @@ pub(super) fn advance(
     };
     // A frame that took long (a dialog, a slow disk) does not make the process jump.
     let time = dt.clamp(0.0, 0.1) * factor;
+    windows.process.frame_s = Some(time);
     let steps = (time / longest).ceil().max(1.0) as usize;
     let step = time / steps as f64;
     for i in 0..steps {
@@ -70,13 +83,17 @@ pub(super) fn advance(
 }
 
 fn any_runs(windows: &SimWindows) -> bool {
-    windows.pump_pit.runs() || windows.air_unit.runs() || windows.filter_plant.runs()
+    windows.pump_pit.runs()
+        || windows.booster_set.runs()
+        || windows.air_unit.runs()
+        || windows.filter_plant.runs()
 }
 
 fn step_all(windows: &mut SimWindows, live: &mut LiveView, project: &Project, dt: f64) {
-    super::pump_pit::advance(&mut windows.pump_pit, live, project, dt);
-    super::air_unit::advance(&mut windows.air_unit, live, project, dt);
-    super::filter_plant::advance(&mut windows.filter_plant, live, project, dt);
+    windows.pump_pit.advance(live, project, dt);
+    windows.booster_set.advance(live, project, dt);
+    windows.air_unit.advance(live, project, dt);
+    windows.filter_plant.advance(live, project, dt);
 }
 
 /// Lets the open processes and the circuit run `seconds` of process time at once, as waiting beside
@@ -142,14 +159,15 @@ impl Sensor {
     }
 }
 
-/// The switches of the project that a process works, in the order of what they watch.
+/// The switches of a plant that its process works, in the order of what they watch.
 pub(super) fn sensors<W: Ord>(
-    project: &Project,
+    scope: &Scope,
     key: &str,
     parse: fn(&str) -> Option<W>,
 ) -> Vec<(W, Sensor)> {
+    let project = scope.project;
     let rest = novo_sim::rest_state(project);
-    let mut out: Vec<(W, Sensor)> = project
+    let mut out: Vec<(W, Sensor)> = scope
         .devices()
         .filter_map(|d| {
             let watch = text(&d.properties, key).and_then(parse)?;
@@ -168,14 +186,15 @@ pub(super) struct Part<D> {
     pub run: Option<MotorRun>,
 }
 
-/// The loads of the project that move a process, in the order of what they drive.
+/// The loads of a plant that move a process, in the order of what they drive.
 pub(super) fn parts<D: Ord>(
-    project: &Project,
+    scope: &Scope,
     key: &str,
     parse: fn(&str) -> Option<D>,
     is_motor: fn(&D) -> bool,
 ) -> Vec<Part<D>> {
-    let mut out: Vec<Part<D>> = project
+    let project = scope.project;
+    let mut out: Vec<Part<D>> = scope
         .devices()
         .filter_map(|d| {
             let drive = text(&d.properties, key).and_then(parse)?;
@@ -211,6 +230,106 @@ impl<D> Part<D> {
         self.run = motors.get(&self.symbol).copied();
         speed(self.run)
     }
+}
+
+/// A pump of the drawing: its motor and how that runs.
+pub(super) struct Pump {
+    motor: SymbolId,
+    pub tag: String,
+    /// Rated power of the drawn motor, when the drawing or its part says it.
+    pub rated_kw: Option<f64>,
+    pub run: Option<MotorRun>,
+}
+
+impl Pump {
+    /// Whether its motor has voltage, also when it does not turn.
+    pub fn is_fed(&self) -> bool {
+        matches!(self.run, Some(MotorRun::Running { .. }))
+    }
+
+    /// Takes over how the motor runs, and gives its share of full speed.
+    pub fn speed(&mut self, motors: &BTreeMap<SymbolId, MotorRun>) -> f64 {
+        self.run = motors.get(&self.motor).copied();
+        speed(self.run)
+    }
+}
+
+/// The pumps of a plant whose motors carry `process.pump` with this place, by tag.
+pub(super) fn pumps(scope: &Scope, place: &str) -> Vec<Pump> {
+    let mut out: Vec<Pump> = scope
+        .devices()
+        .filter(|d| text(&d.properties, PUMP_KEY) == Some(place))
+        .filter_map(|d| {
+            let symbols = scope.project.symbols_of_device(d.id);
+            let motor = symbols.iter().find(|s| novo_sim::is_motor(s))?;
+            Some(Pump {
+                motor: motor.id,
+                tag: d.tag.to_string(),
+                rated_kw: novo_sim::network::motor_power_kw(scope.project, motor),
+                run: None,
+            })
+        })
+        .collect();
+    out.sort_by(|a, b| a.tag.cmp(&b.tag));
+    out
+}
+
+/// Starts of a pump in the hour before `now_s`.
+pub(super) fn starts_within(run: &PumpRun, now_s: f64) -> usize {
+    run.starts.iter().filter(|t| **t > now_s - 3600.0).count()
+}
+
+/// The pumps of a plant with what each one does. `dry`: they have no water.
+pub(super) fn pump_table(
+    ui: &mut egui::Ui,
+    id: &str,
+    pumps: &[Pump],
+    runs: &[PumpRun],
+    head_m: f64,
+    now_s: f64,
+    dry: bool,
+) {
+    let pal = crate::theme::ui_palette();
+    egui::Grid::new(id)
+        .striped(true)
+        .num_columns(6)
+        .spacing([10.0, 4.0])
+        .show(ui, |ui| {
+            for head in ["Pump", "", "m³/h", "Head m", "Starts/h", "kWh"] {
+                ui.weak(head);
+            }
+            ui.end_row();
+            for (pump, run) in pumps.iter().zip(runs) {
+                ui.label(short(&pump.tag)).on_hover_text(&pump.tag);
+                match motor_word(pump.run) {
+                    ("runs", _) if run.trouble == Trouble::Jammed => {
+                        ui.colored_label(pal.error, "does not turn")
+                    }
+                    (_, false) if run.flow_m3h < 0.0 => ui
+                        .colored_label(pal.error, "water runs back")
+                        .on_hover_text("Its check valve does not hold the water"),
+                    ("runs", _) if dry => ui.colored_label(pal.error, "runs dry"),
+                    ("runs", _) => ui.colored_label(pal.success, "runs"),
+                    (word, true) => ui.colored_label(pal.error, word),
+                    (word, false) => ui.weak(word),
+                };
+                ui.label(format!("{:.1}", run.flow_m3h));
+                ui.label(if run.flow_m3h != 0.0 {
+                    format!("{head_m:.1}")
+                } else {
+                    "0.0".into()
+                });
+                ui.label(starts_within(run, now_s).to_string())
+                    .on_hover_text(format!(
+                        "{} starts and {:.2} running hours since the water started",
+                        run.starts.len(),
+                        run.hours
+                    ));
+                ui.label(format!("{:.2}", run.shaft_kwh))
+                    .on_hover_text("Energy at the pump shaft, without the losses of the motor");
+                ui.end_row();
+            }
+        });
 }
 
 /// Share of full speed of a motor's machine. A fan or centrifugal pump that turns backwards moves
@@ -307,8 +426,8 @@ pub(super) fn factor_row(
                 let choice = ui
                     .selectable_label(clock.factor == i, format!("{f:.0}×"))
                     .on_hover_text(format!(
-                        "Speeds up the {what} and the relays, timers and programs of the drawing. \
-Motor protection keeps the clock."
+                        "Speeds up the {what} and the relays, timers, programs and motor \
+protection of the drawing."
                     ));
                 if choice.clicked() {
                     clock.factor = i;

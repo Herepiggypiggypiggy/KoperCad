@@ -10,6 +10,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 
 ## Anchors
 
+- `alarms.seen`: {ui:alarms.seen} shows **Seen**
 - `assembly.design.temperature`: {ui:assembly.design.temperature} shows **Temperature rise item**
 - `assembly.heat.keep`: {ui:assembly.heat.keep} shows **Calculate heat rise and keep**
 - `autopilot.accept_all`: {ui:autopilot.accept_all} shows **Accept all button**
@@ -233,6 +234,8 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `protection.tab.map`: {ui:protection.tab.map} shows **Map tab**
 - `protection.tab.rating`: {ui:protection.tab.rating} shows **Panel rating tab**
 - `protection.tab.selectivity`: {ui:protection.tab.selectivity} shows **Selectivity tab**
+- `pump_curves.add`: {ui:pump_curves.add} shows **Add point**
+- `pump_curves.use`: {ui:pump_curves.use} shows **Use these points**
 - `renumber.devices_apply`: {ui:renumber.devices_apply} shows **Renumber button**
 - `renumber.devices_window`: {ui:renumber.devices_window} shows **Renumber devices window**
 - `review.add`: {ui:review.add} shows **Add finding**

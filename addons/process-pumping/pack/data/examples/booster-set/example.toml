@@ -1,7 +1,7 @@
 schema = 1
 id = "booster-set"
 name = "Booster set, two duty pumps and a standby (example)"
-description = "Booster set, 3 pumps (2+1), 12.0 m3/h per pump at 47.5 m: shaft 2.39 kW (estimate), motor 3 kW direct-on-line. Pressure switches start the pumps below 3.0 bar and stop them at 4.5 bar, and an alternation controller shares the running hours. Membrane vessel at least 1.16 m3 in total (estimate). Planning values only, not a verified design."
+description = "Booster set, 3 pumps (2+1), 12.0 m3/h per pump at 47.5 m: shaft 2.39 kW (estimate), motor 4 kW direct-on-line. Pressure switches start the pumps below 3.0 bar and stop them at 4.5 bar, and an alternation controller shares the running hours. Membrane vessel at least 1.16 m3 in total (estimate). Planning values only, not a verified design."
 plant = "=PS"
 cabinet = "+CAB"
 supply_v = 400.0
@@ -11,14 +11,17 @@ default_mm2 = 0.75
 [[potential]]
 name = "L1"
 kind = "line"
+voltage = 400.0
 
 [[potential]]
 name = "L2"
 kind = "line"
+voltage = 400.0
 
 [[potential]]
 name = "L3"
 kind = "line"
+voltage = 400.0
 
 [[potential]]
 name = "N"
@@ -174,4 +177,20 @@ IF turn = 3 THEN
     END_IF;
 END_IF;
 END_PROGRAM
+'''
+"process.booster" = '''cut_in_bar = 3.0
+cut_out_bar = 4.5
+lag_bar = 2.8
+vessel_m3 = 1.1604
+precharge_bar = 2.8
+starts_per_hour = 10.0
+inlet_level_m = 0.5
+pump_flow_m3h = 12.0
+pump_head_m = 47.5496
+efficiency = 0.65
+pipe_length_m = 60.0
+pipe_diameter_mm = 80.0
+pipe_roughness_mm = 0.046
+pipe_minor_k = 8.0
+temp_c = 10.0
 '''

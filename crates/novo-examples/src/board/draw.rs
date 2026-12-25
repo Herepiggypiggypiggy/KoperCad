@@ -486,6 +486,7 @@ Illustration only, not a verified design.",
             .map(|(name, kind)| PotentialSpec {
                 name: name.clone(),
                 kind: *kind,
+                voltage: None,
             })
             .collect(),
         pages: s.pages.clone(),

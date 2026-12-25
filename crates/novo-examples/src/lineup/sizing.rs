@@ -368,6 +368,14 @@ pub(super) fn register(s: &mut Draft, kinds: &[&FeederKind]) {
     }
 }
 
+/// Full-load current of the motor with this planning article, A.
+pub(super) fn current_of_motor(article: &str) -> Option<f64> {
+    table()
+        .iter()
+        .find(|s| s.motor.id == article)
+        .map(|s| s.flc_a)
+}
+
 /// Full-load current of a standard size, A (planning value).
 pub fn full_load_a(kw: f64) -> Option<f64> {
     find(kw).map(|s| s.flc_a)

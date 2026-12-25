@@ -232,3 +232,51 @@ fn dc_lamp_draws_power_over_voltage() {
     close(l.power_w, 2.4, 1e-6);
     let _ = PotentialKind::DcPositive;
 }
+
+/// The currents that motor makers and the lineup configurators state for IE3 motors: a drawing that
+/// says only the power and the current still has a motor that draws that current.
+#[test]
+fn a_motor_with_its_own_rated_current_runs_at_that_current() {
+    let motors = [
+        (0.37, 1.0),
+        (0.55, 1.4),
+        (0.75, 1.9),
+        (1.1, 2.6),
+        (1.5, 3.4),
+        (2.2, 4.8),
+        (3.0, 6.4),
+        (4.0, 8.4),
+        (5.5, 11.4),
+        (7.5, 15.2),
+        (11.0, 21.5),
+        (15.0, 28.5),
+        (18.5, 35.0),
+        (22.0, 41.0),
+        (30.0, 55.0),
+        (37.0, 67.0),
+    ];
+    let mut wrong = Vec::new();
+    for (kw, amps) in motors {
+        let mut f = feeder(Some(kw), None);
+        f.doc
+            .transact("Nameplate", |tx| {
+                let device = tx
+                    .project()
+                    .symbol(f.motor)
+                    .and_then(|s| s.device())
+                    .unwrap();
+                tx.set_property(device, "rated_current_a", Some(Value::Float(amps)))
+            })
+            .unwrap();
+        let netlist = novo_core::Netlist::build(f.doc.project());
+        let mut poles = PoleState::all_open();
+        poles.set_all(f.doc.project(), f.contactor, true);
+        let a = analyse(f.doc.project(), &netlist, &poles);
+        match a.load(f.motor) {
+            Some(load) if (load.current / amps - 1.0).abs() < 0.03 => {}
+            Some(load) => wrong.push(format!("{kw} kW draws {} A, not {amps}", load.current)),
+            None => wrong.push(format!("{kw} kW: {:?}", a.notes)),
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}

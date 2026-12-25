@@ -5,6 +5,7 @@
 /// `(anchor id, the name on screen)`. The name is what the control says (a
 /// button's text) or what the person calls it (a panel, a badge).
 pub(crate) const ANCHOR_LABELS: &[(&str, &str)] = &[
+    ("alarms.seen", "Seen"),
     ("assembly.design.temperature", "Temperature rise item"),
     ("assembly.heat.keep", "Calculate heat rise and keep"),
     ("autopilot.accept_all", "Accept all button"),
@@ -234,6 +235,8 @@ pub(crate) const ANCHOR_LABELS: &[(&str, &str)] = &[
     ("protection.tab.map", "Map tab"),
     ("protection.tab.rating", "Panel rating tab"),
     ("protection.tab.selectivity", "Selectivity tab"),
+    ("pump_curves.add", "Add point"),
+    ("pump_curves.use", "Use these points"),
     ("renumber.devices_apply", "Renumber button"),
     ("renumber.devices_window", "Renumber devices window"),
     ("review.add", "Add finding"),

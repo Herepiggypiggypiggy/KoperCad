@@ -18,6 +18,10 @@ pub(crate) struct SimWindows {
     pub(in crate::app) filter_plant: crate::app::filter_plant::FilterPlant,
     /// The Air unit window (`sim.air_unit`) and its air.
     pub(in crate::app) air_unit: crate::app::air_unit::AirUnitWindow,
+    /// The Booster set window (`sim.booster`) and its water.
+    pub(in crate::app) booster_set: crate::app::booster_set::BoosterSet,
+    /// The Pump curves window (`sim.pump_curves`).
+    pub(in crate::app) pump_curves: crate::app::pump_curves::PumpCurves,
     /// The Pump pit window (`sim.pit`) and its water.
     pub(in crate::app) pump_pit: crate::app::pump_pit::PumpPit,
     pub(in crate::app) motor_freq: crate::app::motor_freq::MotorFreq,

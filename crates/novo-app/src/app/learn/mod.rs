@@ -110,6 +110,7 @@ pub(crate) const SIGNALS: &[&str] = &[
 /// generated from it. A lesson naming an id that is not here shows as
 /// "Coming soon" instead of breaking.
 pub(crate) const ANCHORS: &[&str] = &[
+    "alarms.seen",
     "assembly.design.temperature",
     "assembly.heat.keep",
     "autopilot.accept_all",
@@ -333,6 +334,8 @@ pub(crate) const ANCHORS: &[&str] = &[
     "protection.tab.map",
     "protection.tab.rating",
     "protection.tab.selectivity",
+    "pump_curves.add",
+    "pump_curves.use",
     "renumber.devices_apply",
     "renumber.devices_window",
     "review.add",

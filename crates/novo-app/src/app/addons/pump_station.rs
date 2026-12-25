@@ -42,6 +42,7 @@ pub(in crate::app) fn pump_station_input(get: &dyn Fn(&str) -> Value) -> PumpSta
             standby,
         },
         vfd: text("drive") == "vfd",
+        monitoring: get("monitoring").as_bool().unwrap_or(defaults.monitoring),
         control: if text("control") == "pressure" {
             Control::Pressure {
                 cut_in_bar: num("cut_in_bar", 3.0),
@@ -85,7 +86,7 @@ Pump, as the pump station configurator names them.",
         let Some(path) = self.write_documents(&outputs, "pump documents") else {
             return;
         };
-        let duty = if sheets.len() > 2 {
+        let duty = if sheets.contains(&"Duty point") {
             " The duty point is a planning value from the configurator, not a verified design."
         } else {
             " There is no duty point sheet: only a station made with the configurator holds one."

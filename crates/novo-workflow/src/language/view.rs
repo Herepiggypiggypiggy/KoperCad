@@ -294,6 +294,44 @@ pub(super) const ENTRIES: &[Aliases] = &[
         &["pompput", "waterniveau", "vlotter", "gemaal", "toeloop"],
     ),
     nl(
+        "sim.booster",
+        &["drukverhoging: druk"],
+        &[
+            "hydrofoor",
+            "drukvat",
+            "membraanvat",
+            "drukschakelaar",
+            "inschakeldruk",
+            "uitschakeldruk",
+            "drinkwater",
+        ],
+    ),
+    nl(
+        "sim.pump_curves",
+        &["pompkrommen: energie"],
+        &[
+            "pompkromme",
+            "werkpunt",
+            "leidingkromme",
+            "opvoerhoogte",
+            "rendement",
+            "energieverbruik",
+            "frequentieregelaar",
+        ],
+    ),
+    nl(
+        "sim.alarms",
+        &["alarmen"],
+        &[
+            "alarmlijst",
+            "storingslijst",
+            "storingslamp",
+            "hoorn",
+            "eerste storing",
+            "kwiteren",
+        ],
+    ),
+    nl(
         "sim.filter_plant",
         &["filterinstallatie: spoelen"],
         &[
