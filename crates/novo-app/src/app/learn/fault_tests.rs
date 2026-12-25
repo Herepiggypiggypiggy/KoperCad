@@ -396,5 +396,8 @@ fn a_trip_from_a_hidden_fault_does_not_name_its_cause() {
     }
     let said: Vec<&str> = d.app.messages.iter().map(|m| m.text.as_str()).collect();
     assert!(said.iter().any(|t| t.ends_with("tripped")), "{said:?}");
-    assert!(!said.iter().any(|t| t.contains("short circuit")), "{said:?}");
+    assert!(
+        !said.iter().any(|t| t.contains("short circuit")),
+        "{said:?}"
+    );
 }
