@@ -37,7 +37,7 @@ key Enter
 wait 14
 shot 04-curve-typed
 note step 5 pick wire 10 (manual, Next)
-click 975 647
+click_sheet 120 116
 wait 80
 shot 05-wire-picked
 click_text "Next"
@@ -69,32 +69,35 @@ click_text "Next"
 wait 40
 shot 08-after-next
 shot 08-read-fail
-note step 9 fold the window, pick Q10, type 10
-click 50 49
-wait 4
+note step 9 fold the Calculations pane (it takes the Inspector's room), pick -Q10, type 10
+shot 09-fix-card
+click_text "Calculations"
+wait 8
+shot 09-window-moved
 click_device -Q10
 wait 8
 shot 09-q10-picked
-click 1785 834
+click_text "6" TextInput #2
 key ctrl+a
 text "10"
 key Enter
 wait 14
 shot 09-breaking-10-typed
-note step 10 long run 250 m (window still folded)
-click 975 647
+note step 10 long run 250 m (pane still folded)
+click_sheet 120 116
 wait 6
+scroll 1740 850 1000 line
+wait 4
 scroll 1740 850 -300 line
 wait 6
-click 1710 917
+shot 10-wire-picked
+click_text "40" TextInput
 key ctrl+a
 text "250"
 key Enter
-wait 5
+wait 8
 shot 10-length-typed
-click 50 49
-wait 5
-scroll 500 500 -300 line
+click_text "Calculations"
 wait 80
 expect "at the cable end the smallest fault is 55 A"
 shot 10-window-unfolded-min-row
