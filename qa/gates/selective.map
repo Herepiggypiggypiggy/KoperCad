@@ -228,7 +228,6 @@ crates/novo-app/src/app/calculations/*    @check
 crates/novo-app/src/app/calc_busbar.rs    @check
 crates/novo-app/src/app/problem_groups.rs     @check
 crates/novo-app/src/app/project_health.rs     @check
-crates/novo-app/src/app/find_replace.rs       Schematic Search
 crates/novo-app/src/app/checks.rs         @check
 crates/novo-app/src/app/defects_card/*    @check Schematic
 crates/novo-app/src/app/flags/*           @check Schematic

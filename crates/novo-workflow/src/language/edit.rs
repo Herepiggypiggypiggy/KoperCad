@@ -34,11 +34,6 @@ pub(super) const ENTRIES: &[Aliases] = &[
     nl("edit.delete", &[], &["verwijderen", "wissen"]),
     nl("edit.rename", &[], &["hernoemen", "tag wijzigen"]),
     nl(
-        "edit.find_replace",
-        &["vervangen", "vervang"],
-        &["zoeken en vervangen"],
-    ),
-    nl(
         "edit.renumber",
         &["hernummeren", "hernummer"],
         &["nummering", "apparaten hernummeren"],
