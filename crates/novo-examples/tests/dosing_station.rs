@@ -139,3 +139,25 @@ fn an_empty_tank_a_wet_bund_and_no_flow_stop_the_dosing() {
         walk(&doc, steps);
     }
 }
+
+/// The generated station states what the checks on process plants read, and passes them.
+#[test]
+fn a_station_without_its_flow_switch_is_a_finding() {
+    let (_, mut doc) = station(true, true);
+    let switch = doc
+        .project()
+        .devices()
+        .find(|d| d.tag.to_string() == FLOW)
+        .unwrap()
+        .id;
+    doc.transact("take the flow switch out of use", |tx| {
+        tx.set_property(switch, "process.dosing_watch", None)
+    })
+    .unwrap();
+    let got = findings(&doc);
+    assert!(
+        got.iter()
+            .any(|f| f.contains("nothing stops the dosing when no water flows")),
+        "{got:?}"
+    );
+}

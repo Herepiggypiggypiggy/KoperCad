@@ -76,6 +76,7 @@
 //! | [`StructureCode`](ProblemKind::StructureCode) | warning | A function or location code not in a structure list declared complete |
 //! | [`WireRange`](ProblemKind::WireRange) | error when too large, warning when too small | A wire outside the conductor range its part states for the connection point |
 //! | [`PointOccupied`](ProblemKind::PointOccupied) | warning | More conductors on a connection point than its part says it takes |
+//! | [`ProcessPlant`](ProblemKind::ProcessPlant) | warning | A pump station, booster set, cooling water or dosing station without the switch that protects its pumps, with two pumps behind one protective device, set points in the wrong order, or more starts an hour than it states (`process`) |
 //! | [`FerruleUse`](ProblemKind::FerruleUse) | warning | A ferrule missing where the part asks for one, or fitted where the part forbids it |
 //! | [`PinNames`](ProblemKind::PinNames) | info | Pins of a device, or terminals of its part, named differently from the usual names of its class (coil `A1 A2`, motor `U1 V1 W1`, brake `BD1 BD2`) |
 //! | [`PowerConverterVoltage`](ProblemKind::PowerConverterVoltage) | info | A power supply or transformer with no output voltage typed on the device or stated by its part |
@@ -156,6 +157,7 @@ mod transformer_taps;
 pub use pin_names::{PIN_TEMPLATES_PROPERTY, PinFix, part_terminal_fix, pin_fix};
 pub mod assembly;
 pub mod loop_budget;
+mod process;
 pub mod protection;
 pub mod risk;
 pub mod safety;
@@ -373,6 +375,8 @@ pub enum ProblemKind {
     /// A ferrule missing where the part asks for one, or used where the part
     /// does not allow one.
     FerruleUse,
+    /// A process plant that lacks a protection, or breaks what it states itself.
+    ProcessPlant,
     /// A device whose pins, or whose assigned part's terminals, are named
     /// differently from the pin template of its class (coil `A1 A2`, motor
     /// `U1 V1 W1`, brake `BD1 BD2`; novo-symbols `pin_template`).
@@ -489,7 +493,7 @@ pub enum ProblemKind {
 
 impl ProblemKind {
     /// Every kind, in the order the table in the crate docs lists them.
-    pub const ALL: [ProblemKind; 92] = [
+    pub const ALL: [ProblemKind; 93] = [
         ProblemKind::DuplicateTag,
         ProblemKind::TooManyContacts,
         ProblemKind::PotentialConflict,
@@ -574,6 +578,7 @@ impl ProblemKind {
         ProblemKind::WireRange,
         ProblemKind::PointOccupied,
         ProblemKind::FerruleUse,
+        ProblemKind::ProcessPlant,
         ProblemKind::PinNames,
         ProblemKind::PlantData,
         ProblemKind::PowerConverterVoltage,
@@ -658,6 +663,7 @@ impl ProblemKind {
             | ProblemKind::WireRange
             | ProblemKind::PointOccupied
             | ProblemKind::FerruleUse
+            | ProblemKind::ProcessPlant
             | ProblemKind::SafetyBinding
             | ProblemKind::Emc
             | ProblemKind::PlantData
@@ -775,6 +781,7 @@ impl ProblemKind {
             ProblemKind::WireRange => "Wire size at terminal",
             ProblemKind::PointOccupied => "Terminal point full",
             ProblemKind::FerruleUse => "Ferrule at terminal",
+            ProblemKind::ProcessPlant => "Process plant",
             ProblemKind::PinNames => "Pin names",
         }
     }
@@ -873,6 +880,7 @@ impl ProblemKind {
             ProblemKind::WireRange => "check.wire_range",
             ProblemKind::PointOccupied => "check.point_occupied",
             ProblemKind::FerruleUse => "check.ferrule_use",
+            ProblemKind::ProcessPlant => "check.process_plant",
             ProblemKind::PinNames => "check.pin_names",
         }
     }
@@ -1069,6 +1077,7 @@ pub fn check_with(project: &Project, netlist: &Netlist) -> Vec<Problem> {
     terminal_range::problems(&cx, &calc::tables::TableSet::builtin(), &mut problems);
     wire_conductors::problems(&cx, &calc::tables::TableSet::builtin(), &mut problems);
     plant::run(&cx, netlist, &mut problems);
+    process::run(&cx, netlist, &mut problems);
     loop_budget::run(&cx, netlist, &mut problems);
     physical::unplaced_devices(&cx, &mut problems);
     physical::routing(&cx, &mut problems);
