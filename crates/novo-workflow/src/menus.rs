@@ -101,16 +101,13 @@ const PLACEMENTS: &[(&str, MenuPlace)] = &[
     // Draw
     ("xref.link", at("Draw")),
     ("draw.text", at("Draw")),
+    ("draw.insert_object", under("Draw", "Arrange")),
     ("draw.floor_plan", at("Draw")),
     ("edit.snap_to_grid", at("Draw")),
     // What moves drawn parts about as a whole: the Draw menu itself is full.
     ("edit.move_to_page", under("Draw", "Arrange")),
     ("draw.tidy_page", under("Draw", "Arrange")),
     ("edit.arrange", under("Draw", "Arrange")),
-    ("edit.copies", under("Draw", "Arrange")),
-    ("draw.shape", under("Draw", "Arrange")),
-    ("draw.picture", under("Draw", "Arrange")),
-    ("draw.table", under("Draw", "Arrange")),
     ("wires.autopilot", under("Draw", "Arrange")),
     ("edit.swap_symbol", under("Draw", "Arrange")),
     ("net.select", under("Edit", "Net")),
@@ -242,6 +239,13 @@ const REGROUPED: &[(&str, MenuPlace)] = &[
 
 /// Commands that are a key or a pointer gesture and have no menu row.
 const PALETTE_ONLY: &[(&str, &str)] = &[
+    (
+        "edit.copies",
+        "the right-click menu of a selection, under Arrange",
+    ),
+    ("draw.shape", "offered by Draw > Arrange > Insert on the page..."),
+    ("draw.picture", "offered by Draw > Arrange > Insert on the page..."),
+    ("draw.table", "offered by Draw > Arrange > Insert on the page..."),
     (
         "part.numbers_show",
         "the Inspector Part row switch, Preferences > Part numbers on the drawing and the command field; the menus are at their row ceiling",
@@ -999,12 +1003,9 @@ mod tests {
             // rail or panel holds it. The rows below stand beside it for the same reason.
             // 17: "Tidy page".
             // 19: "Line up selection", and "Autopilot", which came from the Edit menu.
-            // 20: "Draw frame or line".
+            // 20: "Insert on the page", one row for frames and lines, pictures and tables.
             // 21: "Swap symbol".
-            // 22: "Insert picture".
-            // 23: "Table on the page".
-            // 24: "Copies in a row".
-            ("Draw", 24),
+            ("Draw", 21),
             ("View", 53),
             // 12: "Risk assessment" (hazard register) sits beside Safety functions; no rail or
             // panel holds it.
@@ -1043,7 +1044,7 @@ mod tests {
                 "{menu} has no ceiling"
             );
         }
-        assert!(total <= 192, "the menus hold {total} rows");
+        assert!(total <= 189, "the menus hold {total} rows");
     }
 
     /// The formats are listed in the Export centre, not in the menus: File

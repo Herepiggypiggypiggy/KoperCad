@@ -399,6 +399,15 @@ impl SchematicView {
                     ) {
                         chosen = Some(MenuChoice::Command("edit.select_like"));
                     }
+                    if menu.symbols > 0 {
+                        submenu(ui, &submenus, "Arrange", |ui| {
+                            ui.set_width(220.0);
+                            if kit_row(ui, "Copies in a row…", None) {
+                                chosen = Some(MenuChoice::Command("edit.copies"));
+                                ui.close();
+                            }
+                        });
+                    }
                     ui.separator();
                     for (label, id) in [
                         ("Cut", "edit.cut"),

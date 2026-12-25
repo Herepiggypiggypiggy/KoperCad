@@ -1,0 +1,14 @@
+@title Copies in a row: in the right-click menu of a selection, under Arrange (1920x1080)
+@area Schematic
+@sizes 1920x1080
+open_starter_example
+wait 20
+click_device -K1 right
+wait 10
+click_text "Arrange"
+wait 8
+click_text "Copies in a row…"
+wait 12
+expect "To the right"
+shot 01-window
+check_layout

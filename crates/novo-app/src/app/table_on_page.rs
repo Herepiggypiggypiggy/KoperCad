@@ -3,7 +3,7 @@
 //! window changes that one. A table is a free text with its cells as words
 //! (`novo_symbols::page_table`), so it moves, copies and prints like any text.
 //!
-//! Where the user finds it: Draw > Arrange > Table on the page..., a double click on a drawn table,
+//! Where the user finds it: Draw > Arrange > Insert on the page..., a double click on a drawn table,
 //! or Ctrl+K "table".
 
 use eframe::egui;

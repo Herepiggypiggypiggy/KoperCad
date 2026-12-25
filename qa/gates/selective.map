@@ -43,6 +43,7 @@ crates/novo-app/src/app/clean_up.rs                       Project Schematic
 crates/novo-app/src/app/copies.rs                         Schematic
 crates/novo-app/src/app/drop_file.rs                      Schematic Import
 crates/novo-app/src/app/link_wire.rs                      Schematic
+crates/novo-app/src/app/insert_object.rs          Schematic
 crates/novo-app/src/app/select_like.rs                    Schematic
 crates/novo-app/src/app/table_on_page.rs                  Reports Schematic
 # ---- end of the drawing features ----

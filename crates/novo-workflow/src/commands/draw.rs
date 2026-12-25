@@ -230,6 +230,16 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
     ),
     verb(
         cmd(
+            "draw.insert_object",
+            "Insert on the page...",
+            "Draw",
+            &["frame", "line", "picture", "table", "logo"],
+            Needs::Page,
+        ),
+        &["insert"],
+    ),
+    verb(
+        cmd(
             "draw.table",
             "Table on the page...",
             "Draw",

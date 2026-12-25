@@ -43,6 +43,8 @@ pub(crate) struct EngineeringWindows {
     pub(in crate::app) select_like: Option<crate::app::select_like::SelectLike>,
     /// The Copies in a row window, while it is open.
     pub(in crate::app) copies: Option<crate::app::copies::CopiesWindow>,
+    /// The "Insert on the page" window is open.
+    pub(in crate::app) insert_object: bool,
     /// The Table on the page window, while it is open.
     pub(in crate::app) table: Option<crate::app::table_on_page::TableWindow>,
     /// The Line up window, while it is open.
