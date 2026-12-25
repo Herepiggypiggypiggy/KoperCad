@@ -4,6 +4,18 @@ use super::*;
 
 impl SchematicView {
     pub(super) fn context_menu(&mut self, ctx: &egui::Context, document: &mut Document) {
+        if self.menu.is_none() {
+            return;
+        }
+        let symbols: Vec<novo_core::SymbolId> = self
+            .selection()
+            .iter()
+            .filter_map(|id| match id {
+                novo_core::AnyId::Symbol(s) => Some(*s),
+                _ => None,
+            })
+            .collect();
+        let tag_pair = self.editor.swappable_devices(document, &symbols);
         let Some(menu) = &mut self.menu else {
             return;
         };
@@ -373,6 +385,11 @@ impl SchematicView {
                     }
                                     let fault_row = !menu.wires.is_empty() || menu.symbols > 0;
                     let mut rows = |ui: &mut egui::Ui| {
+                        if let Some(pair) = tag_pair
+                            && kit_row(ui, "Swap tags", None)
+                        {
+                            chosen = Some(MenuChoice::SwapTags(pair));
+                        }
                         if menu.symbols > 0 && kit_row(ui, "Save as macro", None) {
                             chosen = Some(MenuChoice::Command("macro.save"));
                         }
@@ -542,6 +559,9 @@ impl SchematicView {
             Some(MenuChoice::ConnectFrom(symbol, pin)) => {
                 self.editor.begin_wire_at_pin(document, symbol, pin);
             }
+            Some(MenuChoice::SwapTags(pair)) => {
+                self.editor.swap_tags(document, pair);
+            }
             Some(MenuChoice::Command(id)) => self.commands.push(id),
             Some(MenuChoice::MakeCable) => self.editor.request_cable(menu_wires),
             Some(MenuChoice::NewPage) => {
@@ -602,6 +622,8 @@ enum MenuChoice {
     Key(EditorKey),
     /// Start a wire at this pin.
     ConnectFrom(novo_core::SymbolId, u16),
+    /// Give each of the two selected devices the other's tag.
+    SwapTags([novo_core::DeviceId; 2]),
     NewPage,
     MakeCable,
     Command(&'static str),
