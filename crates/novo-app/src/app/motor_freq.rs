@@ -198,9 +198,14 @@ impl super::NovoApp {
         self.wb.sim_windows.motor_freq = MotorFreq::default();
     }
 
-    /// `sim.motor_curves`: opens or closes the window.
+    /// `sim.motor_curves`: opens or closes the window. A closed window opens
+    /// again with the default settings (B7-159).
     pub(super) fn toggle_motor_curves(&mut self) {
-        self.wb.sim_windows.motor_freq.open ^= true;
+        if self.wb.sim_windows.motor_freq.open {
+            self.reset_motor_curves();
+        } else {
+            self.wb.sim_windows.motor_freq.open = true;
+        }
     }
 
     pub(super) fn motor_freq_window(&mut self, ctx: &egui::Context) {
@@ -307,7 +312,7 @@ circuit is fitted to the nameplate, so it is an estimate, not a measurement.",
             self.wb.flags.open = flag_click;
         }
         if !open {
-            self.wb.sim_windows.motor_freq.open = false;
+            self.reset_motor_curves();
         }
     }
 }
@@ -859,5 +864,21 @@ mod reset_tests {
             fields(&d.app.wb.sim_windows.motor_freq),
             fields(&MotorFreq::default())
         );
+    }
+
+    /// B7-159: what was typed does not come back when the window is closed
+    /// and opened again.
+    #[test]
+    fn closing_the_window_puts_its_settings_back() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        d.app.wb.sim_windows.motor_freq = changed();
+        d.app.toggle_motor_curves();
+        d.app.toggle_motor_curves();
+        let expected = MotorFreq {
+            open: true,
+            ..MotorFreq::default()
+        };
+        assert_eq!(fields(&d.app.wb.sim_windows.motor_freq), fields(&expected));
     }
 }
