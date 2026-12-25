@@ -1175,6 +1175,16 @@ fn pin_rule_keep(
             open.iter()
                 .position(|i| Some(*i) != form && spare(i))
                 .unwrap_or(0)
+        } else if focused
+            && !card_first
+            && keep.is_some_and(|k| k != pin)
+            && pin_want.min(total * want_share) > floor + 1.0
+            && open.iter().any(|i| spare(i))
+        {
+            // The step works in one other pane (Live) and the card is still cut: the panes the
+            // step does not work in (Defects, the Inspector) give way to their headers, so the
+            // card is whole when the two of them fit (Prove the repair, "Your first fault").
+            open.iter().position(spare).unwrap_or(0)
         } else if wanted_sum <= budget {
             break;
         } else if let Some(at) = open.iter().position(|i| need_of(*i) == 0.0 && spare(i)) {
