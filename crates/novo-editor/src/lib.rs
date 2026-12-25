@@ -46,7 +46,7 @@ pub use novo_wiring::{
     arrange, catalog, chain, circuit_order, clash, connect_list, edit, feed_name, flip_contact,
     geometry, lines, link_wire, location_frame, look_check, make_room, naming, overlap, pages,
     parallel, pinkind, potential, potential_menu, relocate, repeat, row, select_like, series,
-    sources, supply, suppress, swap_ends, take_out, taps, tidy_page, wire_terminals,
+    sources, step, supply, suppress, swap_ends, take_out, taps, tidy_page, wire_terminals,
 };
 
 #[cfg(feature = "art")]

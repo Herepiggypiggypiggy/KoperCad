@@ -79,6 +79,16 @@ pub(super) const ENTRIES: &[Aliases] = &[
         &["varistor per spoel", "vrijloopdiode", "ontstoring"],
     ),
     nl(
+        "edit.step_back",
+        &["plaats omhoog"],
+        &["wissel met boven", "contact omhoog"],
+    ),
+    nl(
+        "edit.step_on",
+        &["plaats omlaag"],
+        &["wissel met onder", "contact omlaag"],
+    ),
+    nl(
         "edit.parallel",
         &["contact parallel"],
         &["overneemcontact", "houdcontact", "zelfhoudcontact"],
