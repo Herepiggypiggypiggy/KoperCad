@@ -65,6 +65,7 @@ shot 06-paper-card
 wait 12
 shot 06-paper-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 7 done
