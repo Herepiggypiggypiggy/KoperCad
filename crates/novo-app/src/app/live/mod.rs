@@ -2330,6 +2330,20 @@ impl NovoApp {
         }
     }
 
+    /// Writes the order of switching to a text file the user picks.
+    fn save_timeline(&mut self) {
+        let Some(path) = crate::dialogs::FileDialog::new()
+            .add_filter("Text", &["txt"])
+            .set_file_name("switching timeline.txt")
+            .save_file()
+        else {
+            return;
+        };
+        if let Err(e) = std::fs::write(&path, self.wb.live.order.timeline()) {
+            self.refuse(Level::Error, format!("Could not save the timeline: {e}"));
+        }
+    }
+
     /// The "Live potentials" card: story, operate buttons, legend, Why? and the values block.
     fn live_card(
         &mut self,
@@ -2364,6 +2378,7 @@ impl NovoApp {
         let plc_running = self.wb.live.plc.is_running();
         let mut open_motor: Option<SymbolId> = None;
         let mut order = std::mem::take(&mut self.wb.live.order);
+        let mut save_order = false;
         let mut toggle_why = false;
         let mut toggle_measure = false;
         let mut toggle_recorder = false;
@@ -2648,7 +2663,7 @@ impl NovoApp {
                     toggle_flow = true;
                 }
             }
-            order.ui(ui);
+            save_order |= order.ui(ui);
             egui::CollapsingHeader::new("Details")
                 .id_salt("live_details")
                 .default_open(false)
@@ -2676,6 +2691,9 @@ impl NovoApp {
                 });
         });
         self.wb.live.order = order;
+        if save_order {
+            self.save_timeline();
+        }
         CardOut {
             leave,
             open_all,

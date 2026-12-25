@@ -12,13 +12,17 @@ use novo_sim::order::{Change, SwitchStep};
 
 use super::symbol_name;
 
-/// How many actions are kept.
-const KEEP: usize = 5;
+/// How many actions are kept for the saved timeline.
+const KEEP: usize = 500;
+/// How many of them the card lists.
+const SHOWN: usize = 5;
 /// Seconds each round is shown when played on the drawing.
 const ROUND_SECONDS: f64 = 1.0;
 
 /// One action and what it switched.
 struct Event {
+    /// Seconds after the first action listed.
+    at: f64,
     /// `(round, symbol, what to say)`.
     steps: Vec<(usize, SymbolId, String)>,
 }
@@ -30,11 +34,14 @@ pub(in crate::app) struct SwitchHistory {
     playing: Option<f64>,
     /// The round of the newest action shown while stepping through it.
     stepping: Option<usize>,
+    /// When the first action was listed.
+    since: Option<std::time::Instant>,
 }
 
 impl SwitchHistory {
     pub(super) fn clear(&mut self) {
         self.events.clear();
+        self.since = None;
         self.playing = None;
         self.stepping = None;
     }
@@ -58,7 +65,12 @@ impl SwitchHistory {
                 (s.round, s.symbol, text)
             })
             .collect();
-        self.events.push_front(Event { steps });
+        let at = self
+            .since
+            .get_or_insert_with(std::time::Instant::now)
+            .elapsed()
+            .as_secs_f64();
+        self.events.push_front(Event { at, steps });
         self.events.truncate(KEEP);
         self.playing = None;
         self.stepping = None;
@@ -70,12 +82,29 @@ impl SwitchHistory {
         self.events.iter().map(lines).collect()
     }
 
-    /// The section on the Live card.
-    pub(super) fn ui(&mut self, ui: &mut egui::Ui) {
+    /// Every action kept, oldest first, with its time: what "Save timeline…" writes.
+    pub(super) fn timeline(&self) -> String {
+        let mut out = String::from(
+            "Order of switching. Times are from the first action; steps within one action are in ideal order, every device taking the same time.\n",
+        );
+        for event in self.events.iter().rev() {
+            out.push_str(&format!("\n+{:.1} s\n", event.at));
+            for line in lines(event) {
+                out.push_str(&line);
+                out.push('\n');
+            }
+        }
+        out
+    }
+
+    /// The section on the Live card. `true` when "Save timeline…" was pressed.
+    pub(super) fn ui(&mut self, ui: &mut egui::Ui) -> bool {
+        let mut save = false;
         let Self {
             events,
             playing,
             stepping,
+            ..
         } = self;
         egui::CollapsingHeader::new("Order of switching")
             .id_salt("live_order")
@@ -136,7 +165,7 @@ impl SwitchHistory {
                 for line in lines(first) {
                     ui.add(egui::Label::new(line).wrap());
                 }
-                for older in events.iter().skip(1) {
+                for older in events.iter().take(SHOWN).skip(1) {
                     ui.add_space(4.0);
                     ui.weak("Before that:");
                     for line in lines(older) {
@@ -145,7 +174,15 @@ impl SwitchHistory {
                 }
                 ui.add_space(4.0);
                 ui.weak("Ideal order: every device takes the same time.");
+                if ui
+                    .small_button("Save timeline…")
+                    .on_hover_text("Every action so far, with its time, as a text file")
+                    .clicked()
+                {
+                    save = true;
+                }
             });
+        save
     }
 
     /// Rings the symbols of the round being played on `page`.
@@ -357,6 +394,11 @@ mod tests {
             }
         }
         let actions = d.app.wb.live.order.all();
+        let text = d.app.wb.live.order.timeline();
+        assert!(
+            text.contains("-K1 pulls in") && text.contains("\n+0.0 s\n"),
+            "{text}"
+        );
         let press = actions
             .iter()
             .find(|lines| {
