@@ -29,6 +29,7 @@ shot 03-summary-line-card
 wait 12
 shot 03-summary-line-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 4 table
@@ -61,6 +62,7 @@ shot 07-wire-rules-card
 wait 12
 shot 07-wire-rules-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 8 free-air
