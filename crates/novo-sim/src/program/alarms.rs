@@ -9,6 +9,9 @@
 //!     BUTTON  "Start"  -> %IX0.0
 //!     LAMP    "Run"    <- motor
 //!     NUMERIC "Level"  <- level  UNIT "%"
+//!     SWITCH   "Auto"   -> %IX0.2                       (stays on until switched off)
+//!     SETPOINT "Level target" -> target  RANGE 0..100  UNIT "%"   (type a number; written to a variable)
+//!     BAR      "Level"  <- level  RANGE 0..100  UNIT "%"
 //! ```
 //!
 //! An alarm has a class (`info`, `warning`, `alarm`, `trip`; the class sets the order and colour),
@@ -69,6 +72,24 @@ pub enum PanelItem {
     Numeric {
         label: String,
         signal: String,
+        unit: String,
+    },
+    /// A toggle: holds the input address on until it is switched off.
+    Switch { label: String, address: String },
+    /// A number the operator types; it is written to the variable `target` when it changes.
+    Setpoint {
+        label: String,
+        target: String,
+        lo: f64,
+        hi: f64,
+        unit: String,
+    },
+    /// A number drawn as a bar between `lo` and `hi`.
+    Bar {
+        label: String,
+        signal: String,
+        lo: f64,
+        hi: f64,
         unit: String,
     },
 }
@@ -175,7 +196,7 @@ impl HmiConfig {
                         items: Vec::new(),
                     });
                 }
-                "BUTTON" | "LAMP" | "NUMERIC" => {
+                "BUTTON" | "LAMP" | "NUMERIC" | "SWITCH" | "SETPOINT" | "BAR" => {
                     let panel = cfg
                         .panels
                         .last_mut()
@@ -189,7 +210,7 @@ impl HmiConfig {
                 }
                 other => {
                     return Err(at(format!(
-                        "`{other}` is not ALARM, PANEL, BUTTON, LAMP or NUMERIC"
+                        "`{other}` is not ALARM, PANEL, BUTTON, LAMP, NUMERIC, SWITCH, SETPOINT or BAR"
                     )));
                 }
             }
@@ -249,10 +270,53 @@ fn parse_alarm(rest: &str) -> Result<AlarmDef, String> {
     Ok(def)
 }
 
+/// `RANGE lo..hi` and `UNIT "x"` after the signal of an item.
+fn parse_tail(kind: &str, tail: &str) -> Result<(Option<(f64, f64)>, String), String> {
+    let mut range = None;
+    let mut unit = String::new();
+    let mut rest = tail.trim();
+    while !rest.is_empty() {
+        let (word, after) = rest.split_once(char::is_whitespace).unwrap_or((rest, ""));
+        match word.to_ascii_uppercase().as_str() {
+            "UNIT" => {
+                let (u, r) = quoted(after).ok_or(format!("{kind}: UNIT needs a \"text\""))?;
+                unit = u;
+                rest = r.trim();
+            }
+            "RANGE" => {
+                let (r, next) = after
+                    .trim_start()
+                    .split_once(char::is_whitespace)
+                    .unwrap_or((after.trim(), ""));
+                let (lo, hi) = r
+                    .split_once("..")
+                    .ok_or(format!("{kind}: RANGE is written lo..hi, such as 0..100"))?;
+                let lo: f64 = lo
+                    .parse()
+                    .map_err(|_| format!("{kind}: `{lo}` is not a number"))?;
+                let hi: f64 = hi
+                    .parse()
+                    .map_err(|_| format!("{kind}: `{hi}` is not a number"))?;
+                if lo.is_nan() || hi.is_nan() || lo >= hi {
+                    return Err(format!("{kind}: RANGE needs lo below hi"));
+                }
+                range = Some((lo, hi));
+                rest = next.trim();
+            }
+            other => return Err(format!("{kind}: `{other}` is not RANGE or UNIT")),
+        }
+    }
+    Ok((range, unit))
+}
+
 fn parse_item(kind: &str, rest: &str) -> Result<PanelItem, String> {
     let (label, rest) = quoted(rest).ok_or(format!("{kind} needs a \"label\""))?;
     let rest = rest.trim();
-    let arrow = if kind == "BUTTON" { "->" } else { "<-" };
+    let arrow = if matches!(kind, "BUTTON" | "SWITCH" | "SETPOINT") {
+        "->"
+    } else {
+        "<-"
+    };
     let rest = rest
         .strip_prefix(arrow)
         .ok_or(format!(
@@ -263,8 +327,13 @@ fn parse_item(kind: &str, rest: &str) -> Result<PanelItem, String> {
     if target.is_empty() {
         return Err(format!("{kind} \"{label}\" has no signal"));
     }
+    let (range, unit) = parse_tail(kind, tail)?;
     Ok(match kind {
         "BUTTON" => PanelItem::Button {
+            label,
+            address: target.to_owned(),
+        },
+        "SWITCH" => PanelItem::Switch {
             label,
             address: target.to_owned(),
         },
@@ -272,19 +341,31 @@ fn parse_item(kind: &str, rest: &str) -> Result<PanelItem, String> {
             label,
             signal: target.to_owned(),
         },
-        _ => {
-            let unit = tail
-                .trim()
-                .strip_prefix("UNIT")
-                .and_then(quoted)
-                .map(|(u, _)| u)
-                .unwrap_or_default();
-            PanelItem::Numeric {
+        "SETPOINT" => {
+            let (lo, hi) = range.unwrap_or((0.0, 100.0));
+            PanelItem::Setpoint {
                 label,
-                signal: target.to_owned(),
+                target: target.to_owned(),
+                lo,
+                hi,
                 unit,
             }
         }
+        "BAR" => {
+            let (lo, hi) = range.unwrap_or((0.0, 100.0));
+            PanelItem::Bar {
+                label,
+                signal: target.to_owned(),
+                lo,
+                hi,
+                unit,
+            }
+        }
+        _ => PanelItem::Numeric {
+            label,
+            signal: target.to_owned(),
+            unit,
+        },
     })
 }
 
@@ -530,6 +611,45 @@ mod tests {
         assert!(cfg.alarms[1].latch && cfg.alarms[1].class == AlarmClass::Trip);
         assert_eq!(cfg.panels[0].items.len(), 3);
         assert!(matches!(&cfg.panels[0].items[2], PanelItem::Numeric { unit, .. } if unit == "%"));
+    }
+
+    #[test]
+    fn the_new_panel_widgets_parse_with_ranges_and_units() {
+        let cfg = HmiConfig::parse(
+            "PANEL \"P\"\n SWITCH \"Auto\" -> %IX0.2\n SETPOINT \"Target\" -> target RANGE 10..90 UNIT \"%\"\n BAR \"Level\" <- level RANGE 0..200 UNIT \"l\"\n BAR \"Plain\" <- x\n",
+        )
+        .unwrap();
+        let items = &cfg.panels[0].items;
+        assert_eq!(
+            items[0],
+            PanelItem::Switch {
+                label: "Auto".into(),
+                address: "%IX0.2".into()
+            }
+        );
+        assert_eq!(
+            items[1],
+            PanelItem::Setpoint {
+                label: "Target".into(),
+                target: "target".into(),
+                lo: 10.0,
+                hi: 90.0,
+                unit: "%".into()
+            }
+        );
+        assert!(matches!(&items[2], PanelItem::Bar { lo, hi, .. } if *lo == 0.0 && *hi == 200.0));
+        assert!(
+            matches!(&items[3], PanelItem::Bar { hi, .. } if *hi == 100.0),
+            "default range"
+        );
+        for bad in [
+            "PANEL \"P\"\n SETPOINT \"t\" <- x",
+            "PANEL \"P\"\n BAR \"b\" <- x RANGE 5",
+            "PANEL \"P\"\n BAR \"b\" <- x RANGE 9..1",
+            "PANEL \"P\"\n BAR \"b\" <- x COLOUR red",
+        ] {
+            assert!(HmiConfig::parse(bad).is_err(), "{bad}");
+        }
     }
 
     #[test]
