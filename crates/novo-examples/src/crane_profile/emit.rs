@@ -861,6 +861,18 @@ fn coils_below_conditions(project: &CraneProject) -> CraneProject {
                 .iter()
                 .all(|g| page.devices.iter().all(|d| d.guide != *g));
         if !control {
+            // Elsewhere the foot row still keeps its wiring clear of the explanation text,
+            // unless cables or plugs stand in the space above it.
+            if ["cable-external", "plug-external"]
+                .iter()
+                .all(|g| page.devices.iter().all(|d| d.guide != *g))
+            {
+                for d in &mut page.devices {
+                    if d.guide == "relay-or-plc-in" {
+                        d.guide = "foot-row".to_owned();
+                    }
+                }
+            }
             continue;
         }
         for d in &mut page.devices {
