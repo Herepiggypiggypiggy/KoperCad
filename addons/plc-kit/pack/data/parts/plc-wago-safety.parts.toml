@@ -1,0 +1,122 @@
+# WAGO 750/753 fail-safe modules, read from WAGO data sheets (schema: docs/parts/plc-modules.md).
+format = 1
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "750-661/000-003"
+type_number = "750-661/000-003"
+description = "WAGO 750-661/000-003, PROFIsafe fail-safe 4-channel digital input"
+letter_codes = ["A"]
+keywords = ["plc", "wago", "safety", "fail-safe", "profisafe"]
+dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "safety", plc_family = "wago-750", "plc.channels" = "DI4", backplane_current_a = 0.145, backplane_voltage_v = 5.0, supply_current_a = 0.02, supply_voltage_v = 24.0, power_loss_w = 1.4 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-661/000-003: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500661_00000003_0en.pdf Estimated, not stated there: heat (5 V and field draw plus four inputs). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "750-662/000-003"
+type_number = "750-662/000-003"
+description = "WAGO 750-662/000-003, PROFIsafe fail-safe 8-channel digital input"
+letter_codes = ["A"]
+keywords = ["plc", "wago", "safety", "fail-safe", "profisafe"]
+dimensions = { width_mm = 24.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "safety", plc_family = "wago-750", "plc.channels" = "DI8", backplane_current_a = 0.148, backplane_voltage_v = 5.0, supply_current_a = 0.02, supply_voltage_v = 24.0, power_loss_w = 1.6 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-662/000-003: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500662_00000003_0en.pdf Estimated, not stated there: heat (5 V and field draw plus eight inputs). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "750-666/000-003"
+type_number = "750-666/000-003"
+description = "WAGO 750-666/000-003, PROFIsafe fail-safe 4 inputs and 2 power outputs 10 A"
+letter_codes = ["A"]
+keywords = ["plc", "wago", "safety", "fail-safe", "profisafe"]
+data = { plc_role = "safety", plc_family = "wago-750", "plc.channels" = "DI4 DQ2", backplane_current_a = 0.19, backplane_voltage_v = 5.0, supply_current_a = 0.03, supply_voltage_v = 24.0, channel_current_a = 10.0, power_loss_w = 3.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-666/000-003: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500666_00000003_0en.pdf Estimated, not stated there: heat (5 V and field draw plus an allowance for the output switches). The sheet states a width of 24 mm; height and depth were not read, so no size is given. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "750-667/000-003"
+type_number = "750-667/000-003"
+description = "WAGO 750-667/000-003, PROFIsafe fail-safe 4 inputs and 4 outputs 2 A"
+letter_codes = ["A"]
+keywords = ["plc", "wago", "safety", "fail-safe", "profisafe"]
+dimensions = { width_mm = 24.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "safety", plc_family = "wago-750", "plc.channels" = "DI4 DQ4", backplane_current_a = 0.18, backplane_voltage_v = 5.0, supply_current_a = 0.02, supply_voltage_v = 24.0, channel_current_a = 2.0, power_loss_w = 2.4 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-667/000-003: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500667_00000003_0en.pdf Estimated, not stated there: heat (5 V and field draw plus an allowance for the output switches). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "753-661/000-003"
+type_number = "753-661/000-003"
+description = "WAGO 753-661/000-003, PROFIsafe fail-safe 4-channel digital input"
+letter_codes = ["A"]
+keywords = ["plc", "wago", "safety", "fail-safe", "profisafe"]
+dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "safety", plc_family = "wago-750", "plc.channels" = "DI4", backplane_current_a = 0.145, backplane_voltage_v = 5.0, supply_current_a = 0.02, supply_voltage_v = 24.0, power_loss_w = 1.4 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 753-661/000-003: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500661_00000003_0en.pdf Estimated, not stated there: heat (5 V and field draw plus four inputs). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "753-662/000-003"
+type_number = "753-662/000-003"
+description = "WAGO 753-662/000-003, PROFIsafe fail-safe 8-channel digital input"
+letter_codes = ["A"]
+keywords = ["plc", "wago", "safety", "fail-safe", "profisafe"]
+dimensions = { width_mm = 24.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "safety", plc_family = "wago-750", "plc.channels" = "DI8", backplane_current_a = 0.148, backplane_voltage_v = 5.0, supply_current_a = 0.02, supply_voltage_v = 24.0, power_loss_w = 1.6 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 753-662/000-003: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500662_00000003_0en.pdf Estimated, not stated there: heat (5 V and field draw plus eight inputs). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "753-666/000-003"
+type_number = "753-666/000-003"
+description = "WAGO 753-666/000-003, PROFIsafe fail-safe 4 inputs and 2 power outputs 10 A"
+letter_codes = ["A"]
+keywords = ["plc", "wago", "safety", "fail-safe", "profisafe"]
+data = { plc_role = "safety", plc_family = "wago-750", "plc.channels" = "DI4 DQ2", backplane_current_a = 0.19, backplane_voltage_v = 5.0, supply_current_a = 0.03, supply_voltage_v = 24.0, channel_current_a = 10.0, power_loss_w = 3.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 753-666/000-003: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500666_00000003_0en.pdf Estimated, not stated there: heat (5 V and field draw plus an allowance for the output switches). The sheet states a width of 24 mm; height and depth were not read, so no size is given. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "753-667/000-003"
+type_number = "753-667/000-003"
+description = "WAGO 753-667/000-003, PROFIsafe fail-safe 4 inputs and 4 outputs 2 A"
+letter_codes = ["A"]
+keywords = ["plc", "wago", "safety", "fail-safe", "profisafe"]
+dimensions = { width_mm = 24.0, height_mm = 100.0, depth_mm = 67.8 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "safety", plc_family = "wago-750", "plc.channels" = "DI4 DQ4", backplane_current_a = 0.18, backplane_voltage_v = 5.0, supply_current_a = 0.02, supply_voltage_v = 24.0, channel_current_a = 2.0, power_loss_w = 2.4 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", channel_current_a = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 753-667/000-003: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500667_00000003_0en.pdf Estimated, not stated there: heat (5 V and field draw plus an allowance for the output switches). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "WAGO"
+order_number = "750-663/000-003"
+type_number = "750-663/000-003"
+description = "WAGO 750-663/000-003, intrinsically safe PROFIsafe 4-channel digital input"
+letter_codes = ["A"]
+keywords = ["plc", "wago", "safety", "fail-safe", "profisafe", "intrinsically safe"]
+data = { plc_role = "safety", plc_family = "wago-750", "plc.channels" = "DI4", backplane_current_a = 0.145, backplane_voltage_v = 5.0, power_loss_w = 1.5 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the WAGO data sheet for 750-663/000-003: https://www.wago.com/wagoweb/documentation/750/eng_dat/d07500663_00000003_0en.pdf Estimated, not stated there: heat (5 V draw plus an allowance for the barrier supply). The sheet states a width of 24 mm; height and depth were not read. No second reader has checked these values: not confirmed." }

@@ -1,0 +1,112 @@
+# Siemens fail-safe modules (S7-1200, ET 200SP, ET 200MP), read from Siemens manuals (schema: docs/parts/plc-modules.md).
+format = 1
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7226-6BA32-0XB0"
+type_number = "SM 1226 F-DI 16x24VDC"
+description = "SIMATIC S7-1200 fail-safe digital input module, F-DI 16 x 24 V DC"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "fail-safe", "safety"]
+dimensions = { width_mm = 70.0, height_mm = 100.0, depth_mm = 75.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "safety", plc_family = "siemens-s7-1200", "plc.channels" = "DI16", backplane_current_a = 0.155, backplane_voltage_v = 5.0, supply_current_a = 0.13, supply_voltage_v = 24.0, power_loss_w = 7.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens S7-1200 Functional Safety Manual A5E03470344-AA (02/2015), appendix A: https://cache.industry.siemens.com/dl/files/552/104547552/att_863083/v1/s71200_f_user_manual_en-US_en-US.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7226-6DA32-0XB0"
+type_number = "SM 1226 F-DQ 4x24VDC"
+description = "SIMATIC S7-1200 fail-safe digital output module, F-DQ 4 x 24 V DC 2 A"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "fail-safe", "safety"]
+dimensions = { width_mm = 70.0, height_mm = 100.0, depth_mm = 75.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "safety", plc_family = "siemens-s7-1200", "plc.channels" = "DQ4", backplane_current_a = 0.125, backplane_voltage_v = 5.0, supply_current_a = 0.17, supply_voltage_v = 24.0, power_loss_w = 8.0, channel_current_a = 2.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet", channel_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens S7-1200 Functional Safety Manual A5E03470344-AA (02/2015), appendix A: https://cache.industry.siemens.com/dl/files/552/104547552/att_863083/v1/s71200_f_user_manual_en-US_en-US.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7226-6RA32-0XB0"
+type_number = "SM 1226 F-DQ 2xRelay"
+description = "SIMATIC S7-1200 fail-safe relay output module, F-DQ 2 x relay 5 A"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "fail-safe", "safety"]
+dimensions = { width_mm = 70.0, height_mm = 100.0, depth_mm = 75.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "safety", plc_family = "siemens-s7-1200", "plc.channels" = "RO2", backplane_current_a = 0.12, backplane_voltage_v = 5.0, supply_current_a = 0.3, supply_voltage_v = 24.0, power_loss_w = 10.0, channel_current_a = 5.0, group_current_a = 5.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens S7-1200 Functional Safety Manual A5E03470344-AA (02/2015), appendix A: https://cache.industry.siemens.com/dl/files/552/104547552/att_863083/v1/s71200_f_user_manual_en-US_en-US.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7215-1HF40-0XB0"
+type_number = "CPU 1215FC DC/DC/relay"
+description = "SIMATIC S7-1200 CPU 1215FC, fail-safe compact CPU, DC/DC/relay, onboard 14 DI, 10 relay outputs, 2 AI, 2 AQ"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "fail-safe", "safety"]
+dimensions = { width_mm = 130.0, height_mm = 100.0, depth_mm = 75.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "cpu", plc_family = "siemens-s7-1200", "plc.channels" = "DI14 RO10 AI2 AQ2", supply_current_a = 0.5, supply_current_max_a = 1.5, supply_voltage_v = 24.0, backplane_output_current_a = 1.6, power_loss_w = 12.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_current_max_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", backplane_output_current_a = "maker_datasheet", power_loss_w = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens S7-1200 Functional Safety Manual A5E03470344-AA (02/2015), appendix A: https://cache.industry.siemens.com/dl/files/552/104547552/att_863083/v1/s71200_f_user_manual_en-US_en-US.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7136-6PA00-0BC0"
+type_number = "F-PM-E 24VDC/8A PPM ST"
+description = "SIMATIC ET 200SP fail-safe power module F-PM-E 24 V DC 8 A, 2 inputs and 1 output"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "safety"]
+dimensions = { width_mm = 20.0, height_mm = 72.0, depth_mm = 55.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "safety", plc_family = "siemens-s7-1500", "plc.channels" = "DI2 DQ1", supply_current_a = 0.075, supply_voltage_v = 24.0, backplane_power_w = 0.07, power_loss_w = 5.0, channel_current_a = 8.0, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", backplane_power_w = "maker_datasheet", power_loss_w = "maker_datasheet", channel_current_a = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens equipment manual of the F-PM-E power module: https://cache.industry.siemens.com/dl/files/796/78645796/att_878862/v1/et200sp_f-pm-e_24vdc8a_ppm_st_manual_en-US_en-US.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7136-6BA00-0CA0"
+type_number = "F-DI 8x24VDC HF"
+description = "SIMATIC ET 200SP fail-safe digital input module F-DI 8 x 24 V DC HF (earlier article number)"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "safety"]
+data = { plc_role = "safety", plc_family = "siemens-s7-1500", "plc.channels" = "DI8", supply_current_a = 0.075, supply_voltage_v = 24.0, backplane_power_w = 0.07, power_loss_w = 4.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", backplane_power_w = "maker_datasheet", power_loss_w = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens equipment manual of the F-DI 8x24VDC HF: https://cache.industry.siemens.com/dl/files/499/78589499/att_878784/v1/et200sp_f-di_8x24vdc_hf_manual_en-US_en-US.pdf The stated width is 15 mm; height and depth were not read. No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7136-6AB00-0CA1"
+type_number = "F-AI 4xU 0..10V HF"
+description = "SIMATIC ET 200SP fail-safe analog input module F-AI 4 x 0 to 10 V HF"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "safety"]
+dimensions = { width_mm = 15.0, height_mm = 73.0, depth_mm = 58.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "safety", plc_family = "siemens-s7-1500", "plc.channels" = "AI4", supply_current_a = 0.38, supply_voltage_v = 24.0, backplane_power_w = 0.07, power_loss_w = 2.0, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", backplane_power_w = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens equipment manual of the F-AI 4xU 0..10V HF: https://cache.industry.siemens.com/dl/files/827/109778827/att_1017096/v1/et200sp_f_ai_4xu_0_10v_hf_manual_en-US_en-US.pdf No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7536-1MF00-0AB0"
+type_number = "F-AI 8xI 0(4)..20mA"
+description = "SIMATIC ET 200MP fail-safe analog input module F-AI 8 x 0(4) to 20 mA"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "safety"]
+dimensions = { width_mm = 35.0, height_mm = 147.0, depth_mm = 129.0 }
+dimensions_source = "maker_datasheet"
+data = { plc_role = "safety", plc_family = "siemens-s7-1500", "plc.channels" = "AI8", supply_current_a = 0.075, supply_voltage_v = 24.0, power_loss_w = 2.5, max_ambient_c = 60.0 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Siemens equipment manual of the F-AI 8xI (06/2024 technical data): https://cache.industry.siemens.com/dl/files/702/109823702/att_1297590/v3/et200mp_f_ai_8xi_04_20ma_manual_en-EN_en-US.pdf No second reader has checked these values: not confirmed." }
