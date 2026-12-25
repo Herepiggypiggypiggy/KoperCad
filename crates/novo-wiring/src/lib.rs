@@ -34,6 +34,7 @@ pub mod potential;
 pub mod potential_menu;
 pub mod relocate;
 pub mod row;
+pub mod select_like;
 pub mod sources;
 pub mod taps;
 pub mod tidy_page;

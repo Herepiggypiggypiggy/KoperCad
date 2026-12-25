@@ -70,6 +70,7 @@
     "edit.reset_note",
     "edit.rotate",
     "edit.select_all",
+    "edit.select_like",
     "edit.shared_properties",
     "edit.snap_to_grid",
     "edit.swap_symbol",

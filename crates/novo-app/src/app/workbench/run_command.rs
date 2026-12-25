@@ -255,6 +255,7 @@ impl NovoApp {
             "draw.text_settings" => self.open_text_settings(),
             "edit.swap_symbol" => self.open_swap_symbol(),
             "draw.picture" => self.insert_picture(),
+            "edit.select_like" => self.open_select_like(argument),
             "edit.arrange" => self.open_arrange(argument),
             "edit.find_replace" => self.open_find_replace(),
             "edit.copy" => self.copy_selection(ctx, false),

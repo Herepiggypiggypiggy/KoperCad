@@ -394,6 +394,13 @@ impl SchematicView {
                             chosen = Some(MenuChoice::Command("net.trace"));
                         }
                     }
+                    if kit_row(
+                        ui,
+                        "Select the same…",
+                        Some("The same symbol, part or device, the whole circuit, or equal wires"),
+                    ) {
+                        chosen = Some(MenuChoice::Command("edit.select_like"));
+                    }
                     ui.separator();
                     for (label, id) in [
                         ("Cut", "edit.cut"),
