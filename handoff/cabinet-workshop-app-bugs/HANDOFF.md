@@ -18,7 +18,11 @@ R2B32-5 (fast typing into a drag value). Both need a real-window re-walk with ti
 | 3580 | plant-lesson | Walk build 8 fixes from the two cabinet lessons | in review |
 | 3608 | plate-walk | Mounting plate lesson: All panels button, plate fit | draft, on 3580 |
 | 3630 | weight-sheet | Weight and lifting report | draft, on 3608 |
+| 3640 | kit-progress | Kitting: tick off pick-list lines | draft, on 3630 |
+| 3652 | entry-schedule | Cable entry schedule report | draft, on 3640 |
 
 Independent, waiting for review or merge: 3549 (one name for rails and ducts), 3565 (bench packet wording), 3572 (place rules in words; pictures added).
 
 The workshop list mostly exists already: build order and wire-it (3D), wire production and bench cut list, label sheet, kitting, commissioning checks, drill plan for plate, door and named surfaces.
+
+Golden outputs of 3630 and 3652 (the reports workbook gains a sheet each) are not regenerated.
