@@ -1,0 +1,155 @@
+# Reading a data sheet: one terminal, figures from the maker sheet read 2026-12-24:
+# phoenixcontact.com/gb/products/3044076/pdf (UT 2,5): M3, 0.5 to 0.6 Nm, 0.14 to 4 mm2,
+# 0.14 to 2.5 mm2 flexible with a ferrule, strip 9 mm. No figure from a norm we do not hold.
+format = 1
+id = "read-a-data-sheet"
+version = 1
+status = "early"
+show_problems = true
+title = "Read a data sheet before you wire"
+title_nl = "Lees een gegevensblad voor je bedraadt"
+summary = "Find the figure that applies to your case on a terminal's data sheet: conductor range with and without a ferrule, torque and strip length. Then fix the wire that breaks it."
+summary_nl = "Vind op het gegevensblad van een klem het cijfer dat bij jouw geval hoort: aansluitbereik met en zonder adereindhuls, aanhaalmoment en striplengte. Herstel daarna de draad die het overtreedt."
+track = "cabinet"
+paths = [{ id = "workshop-practice", order = 10 }]
+next = ["measure-dead"]
+order = 327
+level = "intermediate"
+minutes = 10
+topics = ["data sheet", "terminals", "torque", "wire size", "workshop"]
+project = "@example:roller-door-terminals"
+
+[[step]]
+id = "why"
+title = "One terminal, several numbers"
+title_nl = "Eén klem, meerdere cijfers"
+text = """
+A data sheet states more than one figure for what looks like one thing. Which one applies depends on how you use the part: the wire type, a ferrule, the torque, the length you strip. This lesson uses the Phoenix Contact UT 2,5 (3044076) and the maker's sheet: phoenixcontact.com/gb/products/3044076/pdf.
+"""
+text_nl = """
+Een gegevensblad geeft meer dan één cijfer voor wat op één ding lijkt. Welk cijfer geldt, hangt af van hoe je het onderdeel gebruikt: het soort draad, een adereindhuls, het aanhaalmoment, de striplengte. Deze les gebruikt de Phoenix Contact UT 2,5 (3044076) en het blad van de fabrikant: phoenixcontact.com/gb/products/3044076/pdf.
+"""
+
+[[step]]
+id = "drawer"
+title = "Open the Terminals drawer"
+title_nl = "Open de lade Terminals"
+text = """
+The drawer lists the strip of the selected terminal. Its Accepts column shows what the part in the drawing states.
+"""
+text_nl = """
+De lade toont de rij van de geselecteerde klem. De kolom Accepts laat zien wat het onderdeel in de tekening opgeeft.
+"""
+how = ["Open {ui:menu.View} and choose {ui:cmd.view.terminals_drawer}."]
+how_nl = ["Open {ui:menu.View} en kies {ui:cmd.view.terminals_drawer}."]
+point = { ui = "cmd.view.terminals_drawer" }
+expect = { command = "view.terminals_drawer" }
+solve = [ { command = "view.terminals_drawer" } ]
+
+[[step]]
+id = "ferrule"
+title = "Predict: a ferrule changes the range"
+title_nl = "Voorspel: een adereindhuls verandert het bereik"
+text = """
+The sheet says 0.14 to 4 mm² for rigid and flexible wire, and 0.14 to 2.5 mm² for a flexible wire with a ferrule. You want to fit a flexible 4 mm² wire with a ferrule. Does it fit?
+"""
+text_nl = """
+Het blad zegt 0,14 tot 4 mm² voor massieve en soepele draad, en 0,14 tot 2,5 mm² voor een soepele draad met adereindhuls. Je wilt een soepele draad van 4 mm² met huls monteren. Past dat?
+"""
+how = ["Pick the answer you would defend."]
+how_nl = ["Kies het antwoord dat je kunt verdedigen."]
+pause = true
+expect = { predicted = true }
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["Yes: 4 mm² lies inside 0.14 to 4 mm²", "No: with ferrule only up to 2.5", "Yes, if you tighten it to 0.6 Nm"]
+options_nl = ["Ja: 4 mm² ligt binnen 0,14 tot 4 mm²", "Nee: met huls maximaal 2,5", "Ja, als je hem op 0,6 Nm aandraait"]
+answer = 1
+why = "The wider range is for a bare conductor. A ferrule makes the end thicker, and the maker's figure for that case is 2.5 mm². Torque does not make a clamp take a bigger wire."
+why_nl = "Het ruimere bereik geldt voor een kale geleider. Een huls maakt het uiteinde dikker, en voor dat geval geeft de fabrikant 2,5 mm². Een moment maakt een klem niet groter."
+
+[[step]]
+id = "torque"
+title = "Predict: the torque you set"
+title_nl = "Voorspel: het moment dat je instelt"
+text = """
+The sheet gives 0.5 to 0.6 Nm for the M3 screw. Your torque screwdriver is set to 1.2 Nm from the last job. What do you do?
+"""
+text_nl = """
+Het blad geeft 0,5 tot 0,6 Nm voor de M3-schroef. Je momentschroevendraaier staat nog op 1,2 Nm van de vorige klus. Wat doe je?
+"""
+how = ["Pick the answer you would defend."]
+how_nl = ["Kies het antwoord dat je kunt verdedigen."]
+pause = true
+expect = { predicted = true }
+solve = [ { choose = 2 } ]
+[step.predict]
+options = ["Use it: more torque holds more firmly", "Tighten by hand until it feels firm", "Set it to 0.55 Nm before you start"]
+options_nl = ["Gebruiken: meer moment houdt steviger", "Met de hand aandraaien tot het stevig voelt", "Eerst instellen op 0,55 Nm"]
+answer = 2
+why = "Too much torque crushes the conductor or strips the thread; too little lets the wire come loose. Set the tool inside the maker's range."
+why_nl = "Te veel moment plet de geleider of draait de draad kapot; te weinig laat de draad loskomen. Stel het gereedschap in binnen het bereik van de fabrikant."
+
+[[step]]
+id = "strip"
+title = "Predict: how much to strip"
+title_nl = "Voorspel: hoeveel je stript"
+text = """
+The sheet gives a stripping length of 9 mm. You stripped 14 mm and pushed the wire all the way in. What is wrong?
+"""
+text_nl = """
+Het blad geeft een striplengte van 9 mm. Je stripte 14 mm en schoof de draad helemaal in. Wat is er mis?
+"""
+how = ["Pick the answer you would defend."]
+how_nl = ["Kies het antwoord dat je kunt verdedigen."]
+pause = true
+expect = { predicted = true }
+solve = [ { choose = 0 } ]
+[step.predict]
+options = ["Bare copper stays outside", "Nothing, extra copper grips better", "The clamp cannot close on copper"]
+options_nl = ["Blank koper blijft buiten", "Niets, extra koper klemt beter", "De klem sluit niet op koper"]
+answer = 0
+why = "About 5 mm of bare copper is left outside the clamping point, where a finger or a loose strand can touch it. Strip the length the sheet gives."
+why_nl = "Ongeveer 5 mm blank koper blijft buiten het klempunt, waar een vinger of losse ader erbij kan. Strip de lengte die het blad geeft."
+
+[[step]]
+id = "check"
+title = "Let the drawing be checked"
+title_nl = "Laat de tekening controleren"
+text = """
+KoperCAD compares each wire on a terminal with the range its part states. Open the problems list: one wire is too thick for its terminal.
+"""
+text_nl = """
+KoperCAD vergelijkt elke draad op een klem met het bereik van het onderdeel. Open de lijst met problemen: één draad is te dik voor zijn klem.
+"""
+how = ["Press {key:view.command_palette}, type problems and choose {ui:cmd.check.problems}."]
+how_nl = ["Druk op {key:view.command_palette}, typ problems en kies {ui:cmd.check.problems}."]
+point = { ui = "cmd.check.problems" }
+expect = { command = "check.problems" }
+solve = [ { command = "check.problems" } ]
+
+[[step]]
+id = "fix"
+title = "Fix the wire"
+title_nl = "Herstel de draad"
+text = """
+Click the problem to jump to the wire on **-X0:N**. It is 6 mm², and the terminal takes 4 mm² at most. In the wire panel set Cross-section to 4 and press Enter. If you fit a ferrule, 2.5 mm² is the most.
+"""
+text_nl = """
+Klik op het probleem om naar de draad op **-X0:N** te springen. Die is 6 mm² en de klem neemt hoogstens 4 mm². Zet in het draadpaneel Cross-section op 4 en druk op Enter. Monteer je een huls, dan is 2,5 mm² het meeste.
+"""
+how = ["Click the problem, then type 4 in Cross-section and press Enter."]
+how_nl = ["Klik op het probleem, typ 4 bij Cross-section en druk op Enter."]
+expect = { wire_field = { at = "-X0:N", name = "section", equals = 4 } }
+solve = [ { set_wire = { at = "-X0:N", section = 4 } } ]
+
+[[step]]
+id = "done"
+title = "The figure for your case"
+title_nl = "Het cijfer voor jouw geval"
+text = """
+You picked the range for the wire you fit, set the torque and strip length from the maker's sheet, and corrected a wire that broke the limit. Read the sheet of the part in your own hand, not the one that looks like it.
+"""
+text_nl = """
+Je koos het bereik voor de draad die je monteert, stelde moment en striplengte in volgens het blad van de fabrikant en verbeterde een draad die de grens overschreed. Lees het blad van het onderdeel dat je zelf vasthoudt, niet van een onderdeel dat erop lijkt.
+"""

@@ -1,0 +1,134 @@
+# Proving a circuit dead with the live view's Measure tool. The five steps of de-energised work are
+# in our own words from NEN 3140:2011 (handoff/norms/nen-3140.md), the 2011 text without amendments;
+# the lesson says so. No figure or table of the standard is quoted.
+format = 1
+id = "measure-dead"
+version = 1
+status = "early"
+title = "Prove it dead before you touch it"
+title_nl = "Toon aan dat het spanningsloos is"
+summary = "Switch the motor starter off in the live view, measure on both sides of the switch and see that one side is still live."
+summary_nl = "Schakel de motorstarter uit in het live-beeld, meet aan beide kanten van de schakelaar en zie dat één kant nog onder spanning staat."
+track = "fault-finding"
+paths = [{ id = "workshop-practice", order = 20 }]
+order = 328
+level = "beginner"
+minutes = 9
+topics = ["measuring", "safety", "live view", "dead working"]
+project = "@example"
+
+[[step]]
+id = "why"
+title = "Off is not the same as dead"
+title_nl = "Uit is niet hetzelfde als spanningsloos"
+text = """
+Dead working has five steps, in this order: isolate, secure against switching on again, prove dead at the place of work, earth and short-circuit where needed, and shield live parts nearby. In our own words from NEN 3140:2011; check the current edition with its amendments before you work.
+Here you practise the third step on a model. The live view is a calculation on the drawing, not a measurement.
+"""
+text_nl = """
+Werken zonder spanning heeft vijf stappen, in deze volgorde: scheiden, beveiligen tegen weer inschakelen, spanningsloosheid aantonen op de werkplek, aarden en kortsluiten waar nodig, en delen onder spanning in de buurt afschermen. In onze eigen woorden uit NEN 3140:2011; controleer de huidige editie met aanvullingen voordat je werkt.
+Hier oefen je de derde stap op een model. Het live-beeld is een berekening op de tekening, geen meting.
+"""
+
+[[step]]
+id = "live"
+title = "Switch the live view on"
+title_nl = "Zet het live-beeld aan"
+text = "The supply reaches the parts that are connected, and the meter can read them."
+text_nl = "De voeding bereikt de aangesloten delen, en de meter kan ze aflezen."
+how = ["Press {key:sim.live}."]
+how_nl = ["Druk op {key:sim.live}."]
+expect = { live = true }
+solve = [ { command = "sim.live" } ]
+
+[[step]]
+id = "predict"
+title = "Predict: what a switch leaves live"
+title_nl = "Voorspel: wat blijft onder spanning"
+text = "You open the fuse switch **-F1**. Which side of **-F1** can still be live?"
+text_nl = "Je opent de zekeringschakelaar **-F1**. Welke kant van **-F1** kan nog onder spanning staan?"
+how = ["Pick the answer you expect."]
+how_nl = ["Kies het antwoord dat je verwacht."]
+pause = true
+expect = { predicted = true }
+solve = [ { choose = 2 } ]
+[step.predict]
+options = ["Neither side: off is off everywhere", "The motor side, which holds the energy", "The supply side, ahead of the switch"]
+options_nl = ["Geen van beide: uit is overal uit", "De motorkant, die de energie bewaart", "De voedingskant, vóór de schakelaar"]
+answer = 2
+why = "An open fuse switch opens only the path after itself. The wires coming into it still carry the supply."
+why_nl = "Een geopende zekeringschakelaar opent alleen het pad na zichzelf. De draden die erin komen dragen nog de voeding."
+
+[[step]]
+id = "off"
+title = "Switch off"
+title_nl = "Schakel uit"
+text = "Open **-F1**, the fuse switch ahead of the contactor. In a real panel you then lock it open with your own lock and a tag."
+text_nl = "Open **-F1**, de zekeringschakelaar voor de contactor. In een echte kast vergrendel je hem dan open met je eigen slot en label."
+how = ["Click one of the green badges of **-F1**, then press Switch off in the Live potentials panel."]
+how_nl = ["Klik op een groen merkje van **-F1** en druk op Switch off in het paneel Live potentials."]
+expect = { not = { pole_closed = "-F1" } }
+solve = [ { live_pole = { device = "-F1" } } ]
+
+[[step]]
+id = "test-tester"
+title = "Test the tester first"
+title_nl = "Test eerst de tester"
+text = "Before you trust a zero, test the tester: measure between pins 1 and 3 of **-F1**, on the supply side, where there is voltage. A tester that shows nothing on a live pair is broken."
+text_nl = "Test de tester voordat je een nul vertrouwt: meet tussen pen 1 en 3 van **-F1**, aan de voedingskant, waar spanning staat. Een tester die niets toont op een paar onder spanning is stuk."
+how = ["In the live panel press Measure, choose Voltage, then click pin 1 and pin 3 of **-F1**."]
+how_nl = ["Druk in het live-paneel op Measure, kies Voltage en klik dan pen 1 en pen 3 van **-F1** aan."]
+point = { ui = "live.measure" }
+expect = { measured = { kind = "voltage", between = ["-F1:1", "-F1:3"], at_least = 300 } }
+solve = [ { measure = { kind = "voltage", between = ["-F1:1", "-F1:3"] } } ]
+
+[[step]]
+id = "dead"
+title = "Prove the far side dead"
+title_nl = "Toon de verre kant spanningsloos aan"
+text = "Now measure between pins 2 and 4 of **-F1**, on the side that goes to the motor. It must read no voltage."
+text_nl = "Meet nu tussen pen 2 en 4 van **-F1**, aan de kant naar de motor. Daar mag geen spanning staan."
+how = ["With Voltage chosen, click pin 2 and pin 4 of **-F1**."]
+how_nl = ["Met Voltage gekozen, klik pen 2 en pen 4 van **-F1** aan."]
+expect = { measured = { kind = "voltage", between = ["-F1:2", "-F1:4"], at_most = 10 } }
+solve = [ { measure = { kind = "voltage", between = ["-F1:2", "-F1:4"] } } ]
+
+[[step]]
+id = "upstream"
+title = "Measure the other side again"
+title_nl = "Meet de andere kant opnieuw"
+text = "Measure between pins 3 and 5 of **-F1**, on the supply side. This side is still live: a finger here is not protected by the switch you opened."
+text_nl = "Meet tussen pen 3 en 5 van **-F1**, aan de voedingskant. Deze kant staat nog onder spanning: de geopende schakelaar beschermt je hier niet."
+how = ["Click pin 3 and pin 5 of **-F1**."]
+how_nl = ["Klik pen 3 en pen 5 van **-F1** aan."]
+expect = { measured = { kind = "voltage", between = ["-F1:3", "-F1:5"], at_least = 300 } }
+solve = [ { measure = { kind = "voltage", between = ["-F1:3", "-F1:5"] } } ]
+
+[[step]]
+id = "after"
+title = "Predict: one zero reading"
+title_nl = "Voorspel: één nulmeting"
+text = "Your tester reads nothing at the work place. When is that a proof?"
+text_nl = "Je tester toont niets op de werkplek. Wanneer is dat een bewijs?"
+how = ["Pick the answer you would defend."]
+how_nl = ["Kies het antwoord dat je kunt verdedigen."]
+pause = true
+expect = { predicted = true }
+solve = [ { choose = 0 } ]
+[step.predict]
+options = ["After a live check of the tester, twice", "When the fuse switch is seen to be fully open", "When a second person says it is switched off"]
+options_nl = ["Als de tester voor en na spanning gaf", "Als de schakelaar zichtbaar uit staat", "Als een tweede persoon zegt dat het uit is"]
+answer = 0
+why = "A broken tester also reads zero. Test it on a known live point before and after the measurement."
+why_nl = "Een kapotte tester leest ook nul. Test hem op een bekend punt onder spanning, vóór en na de meting."
+
+[[step]]
+id = "done"
+title = "Dead at the place of work"
+title_nl = "Spanningsloos op de werkplek"
+text = """
+You switched off, tested the tester, proved the load side dead and found the supply side still live. On a real installation also secure the switch, earth where needed and cover what stays live.
+"""
+text_nl = """
+Je schakelde uit, testte de tester, toonde de belastingkant spanningsloos aan en vond de voedingskant nog onder spanning. In het echt beveilig je ook de schakelaar, aard je waar nodig en scherm je af wat onder spanning blijft.
+"""

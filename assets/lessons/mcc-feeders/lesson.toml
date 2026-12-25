@@ -1,0 +1,150 @@
+format = 1
+id = "mcc-feeders"
+version = 1
+status = "ready"
+title = "Four motors in one cabinet: the motor control centre live"
+title_nl = "Vier motoren in één kast: de motorbesturingskast live"
+summary = "Start and stop the feeders of the motor control centre example one by one and watch a star-delta start change over."
+summary_nl = "Start en stop de afgaande velden van het voorbeeld motorbesturingskast een voor een en zie een ster-driehoekstart omschakelen."
+explain = "In a motor control centre every motor has its own feeder with its own protection, contactor and buttons, so one can stop while the others keep running. The emergency stop is shared and drops them all."
+explain_nl = "In een motorbesturingskast heeft elke motor een eigen afgaand veld met beveiliging, magneetschakelaar en knoppen, zodat er een kan stoppen terwijl de andere doordraaien. De noodstop is gedeeld en schakelt alles af."
+track = "start"
+paths = [{ id = "plants", order = 20 }]
+order = 97
+level = "beginner"
+minutes = 10
+topics = ["motor control centre", "seal-in", "star-delta", "live", "emergency stop"]
+project = "@example:motor-control-centre"
+page = "Control: direct-on-line feeders"
+
+[[step]]
+id = "live-on"
+title = "Switch the live view on"
+title_nl = "Zet de live-weergave aan"
+text = "This cabinet drives four motors: three direct-on-line and one star-delta. This page holds the control circuits of the direct-on-line feeders. Switch the live view on."
+text_nl = "Deze kast stuurt vier motoren: drie direct aan het net en een in ster-driehoek. Deze pagina bevat de stuurstroomkringen van de directe velden. Zet de live-weergave aan."
+how = ["Press {key:sim.live}."]
+how_nl = ["Druk op {key:sim.live}."]
+expect = { live = true }
+solve = [ { command = "sim.live" } ]
+hints = ["Everything is off at rest: no coil is green."]
+hints_nl = ["In rust is alles uit: geen spoel is groen."]
+
+[[step]]
+id = "guess-hold"
+title = "Guess: let go of start"
+title_nl = "Raad: laat start los"
+text = "The button -S12 starts the feed pump and springs back when released. What does the contactor -K1 do when you let go?"
+text_nl = "De knop -S12 start de voedingspomp en veert terug als je loslaat. Wat doet de magneetschakelaar -K1 als je loslaat?"
+how = ["Pick the answer you expect."]
+how_nl = ["Kies het antwoord dat je verwacht."]
+expect = { predicted = true }
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["It drops out with the button", "It stays in through its own contact", "It waits for the stop button to be pressed once"]
+options_nl = ["Hij valt met de knop af", "Hij blijft aan via zijn eigen contact", "Hij wacht tot de stopknop een keer is ingedrukt"]
+answer = 1
+why = "An auxiliary contact of -K1 bridges the start button, so the coil keeps its own supply."
+why_nl = "Een hulpcontact van -K1 overbrugt de startknop, zodat de spoel zijn eigen voeding houdt."
+
+[[step]]
+id = "start-pump"
+title = "Start the feed pump"
+title_nl = "Start de voedingspomp"
+text = "Press the start button -S12 and let go. -K1 stays in and its lamp -H1 lights. The other feeders stay off."
+text_nl = "Druk op de startknop -S12 en laat los. -K1 blijft aan en lamp -H1 brandt. De andere velden blijven uit."
+how = ["Press and hold the round badge of **-S12**, then let go."]
+how_nl = ["Houd de ronde knop van **-S12** ingedrukt en laat los."]
+expect = { all = [ { coil_on = "-K1" }, { not = { pole_closed = "-S12" } }, { not = { coil_on = "-K2" } } ] }
+solve = [ { live_pole = { device = "-S12" } } ]
+hints = ["-S12 is the start button of the first column."]
+hints_nl = ["-S12 is de startknop in de eerste kolom."]
+
+[[step]]
+id = "start-fan"
+title = "Start the cooling fan"
+title_nl = "Start de koelventilator"
+text = "Each feeder is its own circuit. Start the fan with -S22: -K2 joins -K1."
+text_nl = "Elk veld is een eigen kring. Start de ventilator met -S22: -K2 komt bij -K1."
+how = ["Press and hold the round badge of **-S22**, then let go."]
+how_nl = ["Houd de ronde knop van **-S22** ingedrukt en laat los."]
+expect = { all = [ { coil_on = "-K2" }, { coil_on = "-K1" }, { not = { pole_closed = "-S22" } } ] }
+solve = [ { live_pole = { device = "-S22" } } ]
+hints = ["-S22 is the start button of the second column."]
+hints_nl = ["-S22 is de startknop in de tweede kolom."]
+
+[[step]]
+id = "stop-pump"
+title = "Stop one, keep the other"
+title_nl = "Stop er een, houd de ander"
+text = "Stop only the feed pump with -S11. The fan keeps running."
+text_nl = "Stop alleen de voedingspomp met -S11. De ventilator blijft draaien."
+how = ["Press the round badge of the stop button **-S11** and let go."]
+how_nl = ["Druk op de ronde knop van de stopknop **-S11** en laat los."]
+expect = { all = [ { not = { coil_on = "-K1" } }, { coil_on = "-K2" }, { not = { pole_closed = "-S11" } } ] }
+solve = [ { live_pole = { device = "-S11" } } ]
+hints = ["The stop button is a break contact above the start button."]
+hints_nl = ["De stopknop is een verbreekcontact boven de startknop."]
+
+[[step]]
+id = "guess-star"
+title = "Guess: the star-delta start"
+title_nl = "Raad: de ster-driehoekstart"
+text = "The screw compressor starts on page 5. At the start, which contactors pull in?"
+text_nl = "De schroefcompressor start op pagina 5. Welke magneetschakelaars trekken bij de start aan?"
+how = ["Pick the answer you expect."]
+how_nl = ["Kies het antwoord dat je verwacht."]
+expect = { predicted = true }
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["Mains and delta, at once", "Mains and star, delta later", "Star only, mains later"]
+options_nl = ["Net en driehoek, direct", "Net en ster, driehoek later", "Alleen ster, net later"]
+answer = 1
+why = "Star first keeps the starting current low; a timer changes over to delta once the motor is up to speed."
+why_nl = "Eerst ster houdt de aanloopstroom laag; een timer schakelt over naar driehoek als de motor op toeren is."
+
+[[step]]
+id = "start-comp"
+title = "Start the screw compressor"
+title_nl = "Start de schroefcompressor"
+text = "Open page 5 and press -S42. The mains contactor -K4 and the star contactor -K5 pull in; delta -K6 waits for the timer."
+text_nl = "Open pagina 5 en druk op -S42. De netschakelaar -K4 en de sterschakelaar -K5 trekken aan; driehoek -K6 wacht op de timer."
+how = ["Open page 5 with the Pages list at the top.", "Press and hold the round badge of **-S42**, then let go."]
+how_nl = ["Open pagina 5 met de lijst Pages bovenaan.", "Houd de ronde knop van **-S42** ingedrukt en laat los."]
+expect = { all = [ { coil_on = "-K4" }, { not = { pole_closed = "-S42" } } ] }
+solve = [ { page = "5" }, { live_pole = { device = "-S42" } } ]
+hints = ["-S42 is the start button on page 5."]
+hints_nl = ["-S42 is de startknop op pagina 5."]
+
+[[step]]
+id = "changeover"
+title = "Wait for the change to delta"
+title_nl = "Wacht op de omschakeling naar driehoek"
+text = "After the timer -K7 has run, the star contactor -K5 drops and the delta contactor -K6 pulls in. They never stay in together."
+text_nl = "Nadat de timer -K7 is afgelopen, valt de sterschakelaar -K5 af en trekt de driehoekschakelaar -K6 aan. Ze blijven nooit samen aan."
+how = ["Wait a few seconds and watch **-K5** and **-K6**."]
+how_nl = ["Wacht een paar tellen en kijk naar **-K5** en **-K6**."]
+expect = { all = [ { coil_on = "-K6" }, { not = { coil_on = "-K5" } } ] }
+hints = ["The timer runs while the live view runs; give it some seconds."]
+hints_nl = ["De timer loopt zolang de live-weergave loopt; geef hem even."]
+
+[[step]]
+id = "estop"
+title = "The emergency stop drops all"
+title_nl = "De noodstop schakelt alles af"
+text = "Go back to page 4 and press the emergency stop -S0. The fan drops too, and the compressor on page 5."
+text_nl = "Ga terug naar pagina 4 en druk op de noodstop -S0. De ventilator valt ook af, en de compressor op pagina 5."
+how = ["Go back to page 4.", "Click the round badge of the emergency stop **-S0**."]
+how_nl = ["Ga terug naar pagina 4.", "Klik op de ronde knop van de noodstop **-S0**."]
+expect = { all = [ { not = { coil_on = "-K2" } }, { not = { coil_on = "-K4" } }, { not = { coil_on = "-K6" } } ] }
+solve = [ { page = "4" }, { live_pole = { device = "-S0" } } ]
+hints = ["-S0 is at the top left of page 4."]
+hints_nl = ["-S0 staat linksboven op pagina 4."]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = "You can start and stop feeders one by one, explain the seal-in contact and follow a star-delta start. The example states that its ratings and timing are planning values, not a verified design."
+text_nl = "Je kunt velden een voor een starten en stoppen, het houdcontact uitleggen en een ster-driehoekstart volgen. Het voorbeeld zegt dat waarden en timing planningswaarden zijn, geen gecontroleerd ontwerp."
+pause = true
