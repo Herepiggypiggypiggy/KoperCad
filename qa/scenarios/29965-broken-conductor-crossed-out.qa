@@ -1,5 +1,5 @@
 @title A conductor you break is marked at its pin in the live view
-@sizes 1366x768
+@sizes 1366x768 1920x1080
 @area Learn
 @env KOPERCAD_MENU_NAMES=1
 fresh
