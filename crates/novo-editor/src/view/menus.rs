@@ -369,6 +369,11 @@ impl SchematicView {
                         {
                             chosen = Some(MenuChoice::Command("draw.tidy"));
                         }
+                        if menu.wires.len() == 2
+                            && kit_row(ui, "Swap connections", Some("The two wires change places at the device they both end on"))
+                        {
+                            chosen = Some(MenuChoice::Command("wire.swap_ends"));
+                        }
                         if kit_row(ui, "Cut into two links", Some("A short piece at each end, with one name"))
                         {
                             chosen = Some(MenuChoice::Command("wire.cut"));

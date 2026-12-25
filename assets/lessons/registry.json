@@ -453,6 +453,7 @@
     "wire.join",
     "wire.mode",
     "wire.next_pin",
+    "wire.swap_ends",
     "wires.autopilot",
     "wires.check_numbers",
     "wires.number",

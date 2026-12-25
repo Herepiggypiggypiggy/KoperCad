@@ -225,6 +225,22 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
     ),
     verb(
         cmd(
+            "wire.swap_ends",
+            "Swap connections",
+            "Draw",
+            &[
+                "swap wires",
+                "swap phases",
+                "turn motor direction",
+                "exchange wires",
+                "phase order",
+            ],
+            Needs::Selection,
+        ),
+        &["swap connections"],
+    ),
+    verb(
+        cmd(
             "wire.cut",
             "Cut wire into two links",
             "Draw",
