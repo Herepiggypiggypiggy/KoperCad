@@ -1,0 +1,17 @@
+# For the "Damper actuator (24 V)" used open/close with a spring return: opens in `open_time` while
+# 1-2 is live, the spring closes it in `spring_time`. End contacts, drawn as contacts of the same
+# device: S1-S2 closed when the damper is shut, S4-S6 closed when it is open.
+[behavior]
+kind = "plc_program"
+program = "damper-actuator.st"
+
+[behavior.inputs]
+"%IX0.0" = { sense = "powered", terminals = ["2", "1"] }
+
+[behavior.outputs]
+"%QX0.0" = { action = "switch_contacts", pairs = [["S1", "S2"]], rest = "closed" }
+"%QX0.1" = { action = "switch_contacts", pairs = [["S4", "S6"]], rest = "open" }
+
+[behavior.params]
+open_time = 90
+spring_time = 20
