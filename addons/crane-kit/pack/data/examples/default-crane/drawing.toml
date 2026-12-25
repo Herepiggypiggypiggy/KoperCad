@@ -1,1145 +1,3421 @@
 [[element]]
 kind = "text"
 page = "1"
-text = "supply_rails"
-at = [2.0, 32.0]
-properties = { "crane.guide" = "supply_rails" }
+text = "The supply cable ends on the incoming terminals. The main switch isolates the whole crane. The main protection protects the feed. The rails MA1 to MA3\ncarry the power to the control and the motions. PE goes to the PE bar."
+at = [24.0, 272.0]
+properties = { "crane.explanation" = true }
 
 [[element]]
-kind = "text"
+kind = "symbol"
 page = "1"
-text = "first_component_row"
-at = [2.0, 68.0]
-properties = { "crane.guide" = "first_component_row" }
+id = "p1_Qs"
+symbol = "iec/switches/main_switch_3p"
+at = [60.0, 68.0]
+tag = "=WSUP+A1P1-Q01b"
 
 [[element]]
-kind = "text"
+kind = "symbol"
 page = "1"
-text = "terminal_height"
-at = [2.0, 176.0]
-properties = { "crane.guide" = "terminal_height" }
+id = "p1_Qm"
+symbol = "iec/protection/mcb_3p"
+at = [60.0, 104.0]
+tag = "=WSUP+A1P1-Q01b2"
 
 [[element]]
-kind = "text"
+kind = "symbol"
 page = "1"
-text = "cable"
-at = [2.0, 200.0]
-properties = { "crane.guide" = "cable" }
+id = "p1_PEb"
+symbol = "iec/modules/pe_bar"
+at = [240.0, 176.0]
+tag = "=WSUP+A1P1-X01g"
 
 [[element]]
-kind = "text"
+kind = "symbol"
 page = "1"
-text = "plug"
-at = [2.0, 218.0]
-properties = { "crane.guide" = "plug" }
+id = "p1_Ef"
+symbol = "iec/modules/module_box_4"
+at = [24.0, 200.0]
+tag = "=WSUP+A1P1-X01a"
 
 [[element]]
-kind = "text"
+kind = "feed"
 page = "1"
-text = "relay_plc_input_row"
-at = [2.0, 244.0]
-properties = { "crane.guide" = "relay_plc_input_row" }
+id = "p1_rail_MA1_dn"
+potential = "MA1"
+at = [62.0, 128.0]
+pe = false
+down = true
 
 [[element]]
-kind = "text"
+kind = "feed"
 page = "1"
-text = "function_text"
-at = [2.0, 270.0]
-properties = { "crane.guide" = "function_text" }
+id = "p1_rail_MA2_dn"
+potential = "MA2"
+at = [70.0, 128.0]
+pe = false
+down = true
 
 [[element]]
-kind = "text"
+kind = "feed"
 page = "1"
-text = "A B C D E F G H I J K"
-at = [24.0, 6.0]
-properties = { "crane.column_titles" = true }
+id = "p1_rail_MA3_dn"
+potential = "MA3"
+at = [78.0, 128.0]
+pe = false
+down = true
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "p1_rail_PE"
+potential = "PE"
+at = [134.0, 24.0]
+pe = true
+
+[[element]]
+kind = "terminal"
+page = "1"
+id = "p1_Xin_T1_1"
+strip = "=CRN+A1-T1"
+name = "1"
+symbol = "terminal"
+at = [60.0, 40.0]
+
+[[element]]
+kind = "terminal"
+page = "1"
+id = "p1_Xin_T1_2"
+strip = "=CRN+A1-T1"
+name = "2"
+symbol = "terminal"
+at = [68.0, 40.0]
+
+[[element]]
+kind = "terminal"
+page = "1"
+id = "p1_Xin_T1_3"
+strip = "=CRN+A1-T1"
+name = "3"
+symbol = "terminal"
+at = [76.0, 40.0]
+
+[[element]]
+kind = "terminal"
+page = "1"
+id = "p1_Xin_T1_4"
+strip = "=CRN+A1-T1"
+name = "4"
+symbol = "terminal"
+at = [84.0, 40.0]
 
 [[element]]
 kind = "text"
 page = "2"
-text = "supply_rails"
-at = [2.0, 32.0]
-properties = { "crane.guide" = "supply_rails" }
+text = "The control transformer makes the control voltage from two phases. Three breakers split it into the E-stop chain, the coil control and the controller\nfeed before the E-stop. The 0 V is the common return."
+at = [24.0, 272.0]
+properties = { "crane.explanation" = true }
 
 [[element]]
-kind = "text"
+kind = "symbol"
 page = "2"
-text = "first_component_row"
-at = [2.0, 68.0]
-properties = { "crane.guide" = "first_component_row" }
+id = "p2_Fp"
+symbol = "iec/protection/mcb_2p"
+at = [60.0, 68.0]
+tag = "=WCTL+A1P1-Q02b"
 
 [[element]]
-kind = "text"
+kind = "symbol"
 page = "2"
-text = "terminal_height"
-at = [2.0, 176.0]
-properties = { "crane.guide" = "terminal_height" }
+id = "p2_Xc"
+symbol = "iec/modules/module_box_6"
+at = [96.0, 176.0]
+tag = "=WCTL+A1P1-X02c"
 
+optional_pins = ["L_r", "L_d", "N_d", "N_z"]
+
+pass = [["1", "3", "2"], ["4", "5", "6"]]
 [[element]]
-kind = "text"
+kind = "symbol"
 page = "2"
-text = "cable"
-at = [2.0, 200.0]
-properties = { "crane.guide" = "cable" }
+id = "p2_Tc"
+symbol = "iec/transformers/transformer_1ph"
+at = [60.0, 104.0]
+tag = "=WCTL+A1P1-T02b"
 
 [[element]]
-kind = "text"
+kind = "symbol"
 page = "2"
-text = "plug"
-at = [2.0, 218.0]
-properties = { "crane.guide" = "plug" }
+id = "p2_Fe"
+symbol = "iec/protection/mcb_1p"
+at = [132.0, 136.0]
+tag = "=WCTL+A1P1-F02d"
 
 [[element]]
-kind = "text"
+kind = "symbol"
 page = "2"
-text = "relay_plc_input_row"
-at = [2.0, 244.0]
-properties = { "crane.guide" = "relay_plc_input_row" }
+id = "p2_Fc"
+symbol = "iec/protection/mcb_1p"
+at = [204.0, 136.0]
+tag = "=WCTL+A1P1-F02f"
 
 [[element]]
-kind = "text"
+kind = "symbol"
 page = "2"
-text = "function_text"
-at = [2.0, 270.0]
-properties = { "crane.guide" = "function_text" }
+id = "p2_Zp"
+symbol = "iec/modules/pe_link"
+at = [60.0, 176.0]
+tag = "=WCTL+A1P1-X02b"
 
 [[element]]
-kind = "text"
+kind = "feed"
 page = "2"
-text = "A B C D E F G H I J K"
-at = [24.0, 6.0]
-properties = { "crane.column_titles" = true }
+id = "p2_rail_MA1"
+potential = "MA1"
+at = [26.0, 24.0]
+pe = false
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "p2_rail_MA2"
+potential = "MA2"
+at = [62.0, 24.0]
+pe = false
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "p2_rail_PE_dn"
+potential = "PE"
+at = [62.0, 208.0]
+pe = true
+down = true
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "p2_rail_C0_dn"
+potential = "C0"
+at = [102.0, 208.0]
+pe = false
+down = true
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "p2_rail_CE_dn"
+potential = "CE"
+at = [134.0, 160.0]
+pe = false
+down = true
+
+[[element]]
+kind = "feed"
+page = "2"
+id = "p2_rail_CC_dn"
+potential = "CC"
+at = [206.0, 160.0]
+pe = false
+down = true
 
 [[element]]
 kind = "text"
 page = "3"
-text = "supply_rails"
-at = [2.0, 32.0]
-properties = { "crane.guide" = "supply_rails" }
+text = "The main contactor passes the power to bridge travel and to each hoist unit. It only closes through the safety relay. Each hoist unit leaves the\ncabinet on its own feeder terminals."
+at = [24.0, 272.0]
+properties = { "crane.explanation" = true }
 
 [[element]]
-kind = "text"
+kind = "symbol"
 page = "3"
-text = "first_component_row"
-at = [2.0, 68.0]
-properties = { "crane.guide" = "first_component_row" }
+id = "p3_Xd"
+symbol = "iec/modules/module_box_9"
+at = [168.0, 176.0]
+tag = "=WCTL+A1P1-X03e"
 
+optional_pins = ["D1", "D2", "D3"]
+
+pass = [["1", "4", "7"], ["2", "5", "8"], ["3", "6", "9"]]
 [[element]]
-kind = "text"
+kind = "symbol"
 page = "3"
-text = "terminal_height"
-at = [2.0, 176.0]
-properties = { "crane.guide" = "terminal_height" }
+id = "p3_Qc"
+symbol = "iec/contactors/main_3p"
+at = [96.0, 104.0]
+tag = "=WCTL+A1P1-Q03c"
 
 [[element]]
-kind = "text"
+kind = "feed"
 page = "3"
-text = "cable"
-at = [2.0, 200.0]
-properties = { "crane.guide" = "cable" }
+id = "p3_rail_MA1"
+potential = "MA1"
+at = [26.0, 24.0]
+pe = false
 
 [[element]]
-kind = "text"
+kind = "feed"
 page = "3"
-text = "plug"
-at = [2.0, 218.0]
-properties = { "crane.guide" = "plug" }
+id = "p3_rail_MA2"
+potential = "MA2"
+at = [62.0, 24.0]
+pe = false
 
 [[element]]
-kind = "text"
+kind = "feed"
 page = "3"
-text = "relay_plc_input_row"
-at = [2.0, 244.0]
-properties = { "crane.guide" = "relay_plc_input_row" }
+id = "p3_rail_MA3"
+potential = "MA3"
+at = [98.0, 24.0]
+pe = false
 
 [[element]]
-kind = "text"
+kind = "feed"
 page = "3"
-text = "function_text"
-at = [2.0, 270.0]
-properties = { "crane.guide" = "function_text" }
+id = "p3_rail_MB1"
+potential = "MB1"
+at = [134.0, 24.0]
+pe = false
 
 [[element]]
-kind = "text"
+kind = "feed"
 page = "3"
-text = "A B C D E F G H I J K"
-at = [24.0, 6.0]
-properties = { "crane.column_titles" = true }
+id = "p3_rail_MB2"
+potential = "MB2"
+at = [170.0, 24.0]
+pe = false
+
+[[element]]
+kind = "feed"
+page = "3"
+id = "p3_rail_MB3_dn"
+potential = "MB3"
+at = [170.0, 208.0]
+pe = false
+down = true
+
+[[element]]
+kind = "feed"
+page = "3"
+id = "p3_rail_MC1_dn"
+potential = "MC1"
+at = [174.0, 208.0]
+pe = false
+down = true
+
+[[element]]
+kind = "feed"
+page = "3"
+id = "p3_rail_MC2_dn"
+potential = "MC2"
+at = [178.0, 208.0]
+pe = false
+down = true
+
+[[element]]
+kind = "feed"
+page = "3"
+id = "p3_rail_MC3_dn"
+potential = "MC3"
+at = [182.0, 208.0]
+pe = false
+down = true
 
 [[element]]
 kind = "text"
 page = "4"
-text = "supply_rails"
-at = [2.0, 32.0]
-properties = { "crane.guide" = "supply_rails" }
+text = "Two channels leave the safety relay, pass the E-stop contacts of the controller and come back. When both are closed and the reset button is pressed\nthe safety relay closes the main contactor and releases the control voltage after the E-stop. Any E-stop contact opening drops both at once."
+at = [24.0, 272.0]
+properties = { "crane.explanation" = true }
 
 [[element]]
-kind = "text"
+kind = "symbol"
 page = "4"
-text = "first_component_row"
-at = [2.0, 68.0]
-properties = { "crane.guide" = "first_component_row" }
+id = "p4_Ks"
+symbol = "iec/modules/safety_relay_2ch"
+at = [168.0, 136.0]
+tag = "=WCTL+A1P1-K04e"
 
+pass = [["13", "14"], ["23", "24"], ["33", "34"]]
 [[element]]
-kind = "text"
+kind = "symbol"
 page = "4"
-text = "terminal_height"
-at = [2.0, 176.0]
-properties = { "crane.guide" = "terminal_height" }
+id = "p4_Qc"
+symbol = "iec/coils/contactor"
+at = [276.0, 104.0]
+tag = "=WCTL+A1P1-Q03c"
 
 [[element]]
-kind = "text"
+kind = "symbol"
 page = "4"
-text = "cable"
-at = [2.0, 200.0]
-properties = { "crane.guide" = "cable" }
+id = "p4_Qn"
+symbol = "iec/contacts/nc"
+at = [240.0, 244.0]
+tag = "=WCTL+A1P1-Q03c"
 
 [[element]]
-kind = "text"
+kind = "symbol"
 page = "4"
-text = "plug"
-at = [2.0, 218.0]
-properties = { "crane.guide" = "plug" }
+id = "p4_Sr"
+symbol = "iec/operators/pushbutton_no"
+at = [96.0, 244.0]
+tag = "=WCTL+A1P1-S04c"
 
 [[element]]
-kind = "text"
+kind = "feed"
 page = "4"
-text = "relay_plc_input_row"
-at = [2.0, 244.0]
-properties = { "crane.guide" = "relay_plc_input_row" }
+id = "p4_rail_CC_dn"
+potential = "CC"
+at = [170.0, 168.0]
+pe = false
+down = true
 
 [[element]]
-kind = "text"
+kind = "feed"
 page = "4"
-text = "function_text"
-at = [2.0, 270.0]
-properties = { "crane.guide" = "function_text" }
+id = "p4_rail_CE"
+potential = "CE"
+at = [62.0, 24.0]
+pe = false
 
 [[element]]
-kind = "text"
+kind = "feed"
 page = "4"
-text = "A B C D E F G H I J K"
-at = [24.0, 6.0]
-properties = { "crane.column_titles" = true }
+id = "p4_rail_CO_dn"
+potential = "CO"
+at = [210.0, 168.0]
+pe = false
+down = true
+
+[[element]]
+kind = "interruption"
+page = "4"
+id = "p4_ip_ES_A_FROM_SAFETY"
+name = "=WCTL+A1P1-ES_A_FROM_SAFETY"
+at = [136.0, 40.0]
+
+[[element]]
+kind = "interruption"
+page = "4"
+id = "p4_ip_ES_A_TO_SAFETY"
+name = "=WCTL+A1P1-ES_A_TO_SAFETY"
+at = [172.0, 50.0]
+
+[[element]]
+kind = "interruption"
+page = "4"
+id = "p4_ip_ES_B_FROM_SAFETY"
+name = "=WCTL+A1P1-ES_B_FROM_SAFETY"
+at = [208.0, 60.0]
+
+[[element]]
+kind = "interruption"
+page = "4"
+id = "p4_ip_ES_B_TO_SAFETY"
+name = "=WCTL+A1P1-ES_B_TO_SAFETY"
+at = [244.0, 40.0]
+
+[[element]]
+kind = "terminal"
+page = "4"
+id = "p4_Xe_T4_1"
+strip = "=CRN+A1-T4"
+name = "1"
+symbol = "terminal"
+at = [204.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "4"
+id = "p4_Xe_T4_2"
+strip = "=CRN+A1-T4"
+name = "2"
+symbol = "terminal"
+at = [212.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "4"
+id = "p4_Xe_T4_3"
+strip = "=CRN+A1-T4"
+name = "3"
+symbol = "terminal"
+at = [220.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "4"
+id = "p4_Xe_T4_4"
+strip = "=CRN+A1-T4"
+name = "4"
+symbol = "terminal"
+at = [228.0, 176.0]
 
 [[element]]
 kind = "text"
 page = "5"
-text = "supply_rails"
-at = [2.0, 32.0]
-properties = { "crane.guide" = "supply_rails" }
-
-[[element]]
-kind = "text"
-page = "5"
-text = "first_component_row"
-at = [2.0, 68.0]
-properties = { "crane.guide" = "first_component_row" }
-
-[[element]]
-kind = "text"
-page = "5"
-text = "terminal_height"
-at = [2.0, 176.0]
-properties = { "crane.guide" = "terminal_height" }
-
-[[element]]
-kind = "text"
-page = "5"
-text = "cable"
-at = [2.0, 200.0]
-properties = { "crane.guide" = "cable" }
-
-[[element]]
-kind = "text"
-page = "5"
-text = "plug"
-at = [2.0, 218.0]
-properties = { "crane.guide" = "plug" }
-
-[[element]]
-kind = "text"
-page = "5"
-text = "relay_plc_input_row"
-at = [2.0, 244.0]
-properties = { "crane.guide" = "relay_plc_input_row" }
-
-[[element]]
-kind = "text"
-page = "5"
-text = "function_text"
-at = [2.0, 270.0]
-properties = { "crane.guide" = "function_text" }
-
-[[element]]
-kind = "text"
-page = "5"
-text = "A B C D E F G H I J K"
-at = [24.0, 6.0]
-properties = { "crane.column_titles" = true }
-
-[[element]]
-kind = "text"
-page = "6"
-text = "supply_rails"
-at = [2.0, 32.0]
-properties = { "crane.guide" = "supply_rails" }
-
-[[element]]
-kind = "text"
-page = "6"
-text = "first_component_row"
-at = [2.0, 68.0]
-properties = { "crane.guide" = "first_component_row" }
-
-[[element]]
-kind = "text"
-page = "6"
-text = "terminal_height"
-at = [2.0, 176.0]
-properties = { "crane.guide" = "terminal_height" }
-
-[[element]]
-kind = "text"
-page = "6"
-text = "cable"
-at = [2.0, 200.0]
-properties = { "crane.guide" = "cable" }
-
-[[element]]
-kind = "text"
-page = "6"
-text = "plug"
-at = [2.0, 218.0]
-properties = { "crane.guide" = "plug" }
-
-[[element]]
-kind = "text"
-page = "6"
-text = "relay_plc_input_row"
-at = [2.0, 244.0]
-properties = { "crane.guide" = "relay_plc_input_row" }
-
-[[element]]
-kind = "text"
-page = "6"
-text = "function_text"
-at = [2.0, 270.0]
-properties = { "crane.guide" = "function_text" }
-
-[[element]]
-kind = "text"
-page = "6"
-text = "A B C D E F G H I J K"
-at = [24.0, 6.0]
-properties = { "crane.column_titles" = true }
-
-[[element]]
-kind = "text"
-page = "7"
-text = "supply_rails"
-at = [2.0, 32.0]
-properties = { "crane.guide" = "supply_rails" }
-
-[[element]]
-kind = "text"
-page = "7"
-text = "first_component_row"
-at = [2.0, 68.0]
-properties = { "crane.guide" = "first_component_row" }
-
-[[element]]
-kind = "text"
-page = "7"
-text = "terminal_height"
-at = [2.0, 176.0]
-properties = { "crane.guide" = "terminal_height" }
-
-[[element]]
-kind = "text"
-page = "7"
-text = "cable"
-at = [2.0, 200.0]
-properties = { "crane.guide" = "cable" }
-
-[[element]]
-kind = "text"
-page = "7"
-text = "plug"
-at = [2.0, 218.0]
-properties = { "crane.guide" = "plug" }
-
-[[element]]
-kind = "text"
-page = "7"
-text = "relay_plc_input_row"
-at = [2.0, 244.0]
-properties = { "crane.guide" = "relay_plc_input_row" }
-
-[[element]]
-kind = "text"
-page = "7"
-text = "function_text"
-at = [2.0, 270.0]
-properties = { "crane.guide" = "function_text" }
-
-[[element]]
-kind = "text"
-page = "7"
-text = "A B C D E F G H I J K"
-at = [24.0, 6.0]
-properties = { "crane.column_titles" = true }
-
-[[element]]
-kind = "text"
-page = "8"
-text = "supply_rails"
-at = [2.0, 32.0]
-properties = { "crane.guide" = "supply_rails" }
-
-[[element]]
-kind = "text"
-page = "8"
-text = "first_component_row"
-at = [2.0, 68.0]
-properties = { "crane.guide" = "first_component_row" }
-
-[[element]]
-kind = "text"
-page = "8"
-text = "terminal_height"
-at = [2.0, 176.0]
-properties = { "crane.guide" = "terminal_height" }
-
-[[element]]
-kind = "text"
-page = "8"
-text = "cable"
-at = [2.0, 200.0]
-properties = { "crane.guide" = "cable" }
-
-[[element]]
-kind = "text"
-page = "8"
-text = "plug"
-at = [2.0, 218.0]
-properties = { "crane.guide" = "plug" }
-
-[[element]]
-kind = "text"
-page = "8"
-text = "relay_plc_input_row"
-at = [2.0, 244.0]
-properties = { "crane.guide" = "relay_plc_input_row" }
-
-[[element]]
-kind = "text"
-page = "8"
-text = "function_text"
-at = [2.0, 270.0]
-properties = { "crane.guide" = "function_text" }
-
-[[element]]
-kind = "text"
-page = "8"
-text = "A B C D E F G H I J K"
-at = [24.0, 6.0]
-properties = { "crane.column_titles" = true }
-
-[[element]]
-kind = "text"
-page = "9"
-text = "supply_rails"
-at = [2.0, 32.0]
-properties = { "crane.guide" = "supply_rails" }
-
-[[element]]
-kind = "text"
-page = "9"
-text = "first_component_row"
-at = [2.0, 68.0]
-properties = { "crane.guide" = "first_component_row" }
-
-[[element]]
-kind = "text"
-page = "9"
-text = "terminal_height"
-at = [2.0, 176.0]
-properties = { "crane.guide" = "terminal_height" }
-
-[[element]]
-kind = "text"
-page = "9"
-text = "cable"
-at = [2.0, 200.0]
-properties = { "crane.guide" = "cable" }
-
-[[element]]
-kind = "text"
-page = "9"
-text = "plug"
-at = [2.0, 218.0]
-properties = { "crane.guide" = "plug" }
-
-[[element]]
-kind = "text"
-page = "9"
-text = "relay_plc_input_row"
-at = [2.0, 244.0]
-properties = { "crane.guide" = "relay_plc_input_row" }
-
-[[element]]
-kind = "text"
-page = "9"
-text = "function_text"
-at = [2.0, 270.0]
-properties = { "crane.guide" = "function_text" }
-
-[[element]]
-kind = "text"
-page = "9"
-text = "A B C D E F G H I J K"
-at = [24.0, 6.0]
-properties = { "crane.column_titles" = true }
-
-[[element]]
-kind = "text"
-page = "10"
-text = "supply_rails"
-at = [2.0, 32.0]
-properties = { "crane.guide" = "supply_rails" }
-
-[[element]]
-kind = "text"
-page = "10"
-text = "first_component_row"
-at = [2.0, 68.0]
-properties = { "crane.guide" = "first_component_row" }
-
-[[element]]
-kind = "text"
-page = "10"
-text = "terminal_height"
-at = [2.0, 176.0]
-properties = { "crane.guide" = "terminal_height" }
-
-[[element]]
-kind = "text"
-page = "10"
-text = "cable"
-at = [2.0, 200.0]
-properties = { "crane.guide" = "cable" }
-
-[[element]]
-kind = "text"
-page = "10"
-text = "plug"
-at = [2.0, 218.0]
-properties = { "crane.guide" = "plug" }
-
-[[element]]
-kind = "text"
-page = "10"
-text = "relay_plc_input_row"
-at = [2.0, 244.0]
-properties = { "crane.guide" = "relay_plc_input_row" }
-
-[[element]]
-kind = "text"
-page = "10"
-text = "function_text"
-at = [2.0, 270.0]
-properties = { "crane.guide" = "function_text" }
-
-[[element]]
-kind = "text"
-page = "10"
-text = "A B C D E F G H I J K"
-at = [24.0, 6.0]
-properties = { "crane.column_titles" = true }
-
-[[element]]
-kind = "text"
-page = "11"
-text = "supply_rails"
-at = [2.0, 32.0]
-properties = { "crane.guide" = "supply_rails" }
-
-[[element]]
-kind = "text"
-page = "11"
-text = "first_component_row"
-at = [2.0, 68.0]
-properties = { "crane.guide" = "first_component_row" }
-
-[[element]]
-kind = "text"
-page = "11"
-text = "terminal_height"
-at = [2.0, 176.0]
-properties = { "crane.guide" = "terminal_height" }
-
-[[element]]
-kind = "text"
-page = "11"
-text = "cable"
-at = [2.0, 200.0]
-properties = { "crane.guide" = "cable" }
-
-[[element]]
-kind = "text"
-page = "11"
-text = "plug"
-at = [2.0, 218.0]
-properties = { "crane.guide" = "plug" }
-
-[[element]]
-kind = "text"
-page = "11"
-text = "relay_plc_input_row"
-at = [2.0, 244.0]
-properties = { "crane.guide" = "relay_plc_input_row" }
-
-[[element]]
-kind = "text"
-page = "11"
-text = "function_text"
-at = [2.0, 270.0]
-properties = { "crane.guide" = "function_text" }
-
-[[element]]
-kind = "text"
-page = "11"
-text = "A B C D E F G H I J K"
-at = [24.0, 6.0]
-properties = { "crane.column_titles" = true }
-
-[[element]]
-kind = "text"
-page = "12"
-text = "supply_rails"
-at = [2.0, 32.0]
-properties = { "crane.guide" = "supply_rails" }
-
-[[element]]
-kind = "text"
-page = "12"
-text = "first_component_row"
-at = [2.0, 68.0]
-properties = { "crane.guide" = "first_component_row" }
-
-[[element]]
-kind = "text"
-page = "12"
-text = "terminal_height"
-at = [2.0, 176.0]
-properties = { "crane.guide" = "terminal_height" }
-
-[[element]]
-kind = "text"
-page = "12"
-text = "cable"
-at = [2.0, 200.0]
-properties = { "crane.guide" = "cable" }
-
-[[element]]
-kind = "text"
-page = "12"
-text = "plug"
-at = [2.0, 218.0]
-properties = { "crane.guide" = "plug" }
-
-[[element]]
-kind = "text"
-page = "12"
-text = "relay_plc_input_row"
-at = [2.0, 244.0]
-properties = { "crane.guide" = "relay_plc_input_row" }
-
-[[element]]
-kind = "text"
-page = "12"
-text = "function_text"
-at = [2.0, 270.0]
-properties = { "crane.guide" = "function_text" }
-
-[[element]]
-kind = "text"
-page = "12"
-text = "A B C D E F G H I J K"
-at = [24.0, 6.0]
-properties = { "crane.column_titles" = true }
-
-[[element]]
-kind = "text"
-page = "13"
-text = "supply_rails"
-at = [2.0, 32.0]
-properties = { "crane.guide" = "supply_rails" }
-
-[[element]]
-kind = "text"
-page = "13"
-text = "first_component_row"
-at = [2.0, 68.0]
-properties = { "crane.guide" = "first_component_row" }
-
-[[element]]
-kind = "text"
-page = "13"
-text = "terminal_height"
-at = [2.0, 176.0]
-properties = { "crane.guide" = "terminal_height" }
-
-[[element]]
-kind = "text"
-page = "13"
-text = "cable"
-at = [2.0, 200.0]
-properties = { "crane.guide" = "cable" }
-
-[[element]]
-kind = "text"
-page = "13"
-text = "plug"
-at = [2.0, 218.0]
-properties = { "crane.guide" = "plug" }
-
-[[element]]
-kind = "text"
-page = "13"
-text = "relay_plc_input_row"
-at = [2.0, 244.0]
-properties = { "crane.guide" = "relay_plc_input_row" }
-
-[[element]]
-kind = "text"
-page = "13"
-text = "function_text"
-at = [2.0, 270.0]
-properties = { "crane.guide" = "function_text" }
-
-[[element]]
-kind = "text"
-page = "13"
-text = "A B C D E F G H I J K"
-at = [24.0, 6.0]
-properties = { "crane.column_titles" = true }
-
-[[element]]
-kind = "text"
-page = "14"
-text = "supply_rails"
-at = [2.0, 32.0]
-properties = { "crane.guide" = "supply_rails" }
-
-[[element]]
-kind = "text"
-page = "14"
-text = "first_component_row"
-at = [2.0, 68.0]
-properties = { "crane.guide" = "first_component_row" }
-
-[[element]]
-kind = "text"
-page = "14"
-text = "terminal_height"
-at = [2.0, 176.0]
-properties = { "crane.guide" = "terminal_height" }
-
-[[element]]
-kind = "text"
-page = "14"
-text = "cable"
-at = [2.0, 200.0]
-properties = { "crane.guide" = "cable" }
-
-[[element]]
-kind = "text"
-page = "14"
-text = "plug"
-at = [2.0, 218.0]
-properties = { "crane.guide" = "plug" }
-
-[[element]]
-kind = "text"
-page = "14"
-text = "relay_plc_input_row"
-at = [2.0, 244.0]
-properties = { "crane.guide" = "relay_plc_input_row" }
-
-[[element]]
-kind = "text"
-page = "14"
-text = "function_text"
-at = [2.0, 270.0]
-properties = { "crane.guide" = "function_text" }
-
-[[element]]
-kind = "text"
-page = "14"
-text = "A B C D E F G H I J K"
-at = [24.0, 6.0]
-properties = { "crane.column_titles" = true }
-
-[[element]]
-kind = "text"
-page = "15"
-text = "supply_rails"
-at = [2.0, 32.0]
-properties = { "crane.guide" = "supply_rails" }
-
-[[element]]
-kind = "text"
-page = "15"
-text = "first_component_row"
-at = [2.0, 68.0]
-properties = { "crane.guide" = "first_component_row" }
-
-[[element]]
-kind = "text"
-page = "15"
-text = "terminal_height"
-at = [2.0, 176.0]
-properties = { "crane.guide" = "terminal_height" }
-
-[[element]]
-kind = "text"
-page = "15"
-text = "cable"
-at = [2.0, 200.0]
-properties = { "crane.guide" = "cable" }
-
-[[element]]
-kind = "text"
-page = "15"
-text = "plug"
-at = [2.0, 218.0]
-properties = { "crane.guide" = "plug" }
-
-[[element]]
-kind = "text"
-page = "15"
-text = "relay_plc_input_row"
-at = [2.0, 244.0]
-properties = { "crane.guide" = "relay_plc_input_row" }
-
-[[element]]
-kind = "text"
-page = "15"
-text = "function_text"
-at = [2.0, 270.0]
-properties = { "crane.guide" = "function_text" }
-
-[[element]]
-kind = "text"
-page = "15"
-text = "A B C D E F G H I J K"
-at = [24.0, 6.0]
-properties = { "crane.column_titles" = true }
-
-[[element]]
-kind = "text"
-page = "16"
-text = "supply_rails"
-at = [2.0, 32.0]
-properties = { "crane.guide" = "supply_rails" }
-
-[[element]]
-kind = "text"
-page = "16"
-text = "first_component_row"
-at = [2.0, 68.0]
-properties = { "crane.guide" = "first_component_row" }
-
-[[element]]
-kind = "text"
-page = "16"
-text = "terminal_height"
-at = [2.0, 176.0]
-properties = { "crane.guide" = "terminal_height" }
-
-[[element]]
-kind = "text"
-page = "16"
-text = "cable"
-at = [2.0, 200.0]
-properties = { "crane.guide" = "cable" }
-
-[[element]]
-kind = "text"
-page = "16"
-text = "plug"
-at = [2.0, 218.0]
-properties = { "crane.guide" = "plug" }
-
-[[element]]
-kind = "text"
-page = "16"
-text = "relay_plc_input_row"
-at = [2.0, 244.0]
-properties = { "crane.guide" = "relay_plc_input_row" }
-
-[[element]]
-kind = "text"
-page = "16"
-text = "function_text"
-at = [2.0, 270.0]
-properties = { "crane.guide" = "function_text" }
-
-[[element]]
-kind = "text"
-page = "16"
-text = "A B C D E F G H I J K"
-at = [24.0, 6.0]
-properties = { "crane.column_titles" = true }
-
-[[element]]
-kind = "text"
-page = "17"
-text = "supply_rails"
-at = [2.0, 32.0]
-properties = { "crane.guide" = "supply_rails" }
-
-[[element]]
-kind = "text"
-page = "17"
-text = "first_component_row"
-at = [2.0, 68.0]
-properties = { "crane.guide" = "first_component_row" }
-
-[[element]]
-kind = "text"
-page = "17"
-text = "terminal_height"
-at = [2.0, 176.0]
-properties = { "crane.guide" = "terminal_height" }
-
-[[element]]
-kind = "text"
-page = "17"
-text = "cable"
-at = [2.0, 200.0]
-properties = { "crane.guide" = "cable" }
-
-[[element]]
-kind = "text"
-page = "17"
-text = "plug"
-at = [2.0, 218.0]
-properties = { "crane.guide" = "plug" }
-
-[[element]]
-kind = "text"
-page = "17"
-text = "relay_plc_input_row"
-at = [2.0, 244.0]
-properties = { "crane.guide" = "relay_plc_input_row" }
-
-[[element]]
-kind = "text"
-page = "17"
-text = "function_text"
-at = [2.0, 270.0]
-properties = { "crane.guide" = "function_text" }
-
-[[element]]
-kind = "text"
-page = "17"
-text = "A B C D E F G H I J K"
-at = [24.0, 6.0]
-properties = { "crane.column_titles" = true }
-
-[[element]]
-kind = "text"
-page = "18"
-text = "supply_rails"
-at = [2.0, 32.0]
-properties = { "crane.guide" = "supply_rails" }
-
-[[element]]
-kind = "text"
-page = "18"
-text = "first_component_row"
-at = [2.0, 68.0]
-properties = { "crane.guide" = "first_component_row" }
-
-[[element]]
-kind = "text"
-page = "18"
-text = "terminal_height"
-at = [2.0, 176.0]
-properties = { "crane.guide" = "terminal_height" }
-
-[[element]]
-kind = "text"
-page = "18"
-text = "cable"
-at = [2.0, 200.0]
-properties = { "crane.guide" = "cable" }
-
-[[element]]
-kind = "text"
-page = "18"
-text = "plug"
-at = [2.0, 218.0]
-properties = { "crane.guide" = "plug" }
-
-[[element]]
-kind = "text"
-page = "18"
-text = "relay_plc_input_row"
-at = [2.0, 244.0]
-properties = { "crane.guide" = "relay_plc_input_row" }
-
-[[element]]
-kind = "text"
-page = "18"
-text = "function_text"
-at = [2.0, 270.0]
-properties = { "crane.guide" = "function_text" }
-
-[[element]]
-kind = "text"
-page = "18"
-text = "A B C D E F G H I J K"
-at = [24.0, 6.0]
-properties = { "crane.column_titles" = true }
-
-[[element]]
-kind = "text"
-page = "19"
-text = "supply_rails"
-at = [2.0, 32.0]
-properties = { "crane.guide" = "supply_rails" }
-
-[[element]]
-kind = "text"
-page = "19"
-text = "first_component_row"
-at = [2.0, 68.0]
-properties = { "crane.guide" = "first_component_row" }
-
-[[element]]
-kind = "text"
-page = "19"
-text = "terminal_height"
-at = [2.0, 176.0]
-properties = { "crane.guide" = "terminal_height" }
-
-[[element]]
-kind = "text"
-page = "19"
-text = "cable"
-at = [2.0, 200.0]
-properties = { "crane.guide" = "cable" }
-
-[[element]]
-kind = "text"
-page = "19"
-text = "plug"
-at = [2.0, 218.0]
-properties = { "crane.guide" = "plug" }
-
-[[element]]
-kind = "text"
-page = "19"
-text = "relay_plc_input_row"
-at = [2.0, 244.0]
-properties = { "crane.guide" = "relay_plc_input_row" }
-
-[[element]]
-kind = "text"
-page = "19"
-text = "function_text"
-at = [2.0, 270.0]
-properties = { "crane.guide" = "function_text" }
-
-[[element]]
-kind = "text"
-page = "19"
-text = "A B C D E F G H I J K"
-at = [24.0, 6.0]
-properties = { "crane.column_titles" = true }
-
-[[element]]
-kind = "text"
-page = "20"
-text = "supply_rails"
-at = [2.0, 32.0]
-properties = { "crane.guide" = "supply_rails" }
-
-[[element]]
-kind = "text"
-page = "20"
-text = "first_component_row"
-at = [2.0, 68.0]
-properties = { "crane.guide" = "first_component_row" }
-
-[[element]]
-kind = "text"
-page = "20"
-text = "terminal_height"
-at = [2.0, 176.0]
-properties = { "crane.guide" = "terminal_height" }
-
-[[element]]
-kind = "text"
-page = "20"
-text = "cable"
-at = [2.0, 200.0]
-properties = { "crane.guide" = "cable" }
-
-[[element]]
-kind = "text"
-page = "20"
-text = "plug"
-at = [2.0, 218.0]
-properties = { "crane.guide" = "plug" }
-
-[[element]]
-kind = "text"
-page = "20"
-text = "relay_plc_input_row"
-at = [2.0, 244.0]
-properties = { "crane.guide" = "relay_plc_input_row" }
-
-[[element]]
-kind = "text"
-page = "20"
-text = "function_text"
-at = [2.0, 270.0]
-properties = { "crane.guide" = "function_text" }
-
-[[element]]
-kind = "text"
-page = "20"
-text = "A B C D E F G H I J K"
-at = [24.0, 6.0]
-properties = { "crane.column_titles" = true }
-
-[[element]]
-kind = "text"
-page = "20"
 text = "The operator cable enters the cabinet here. Every signal ends on strip -T4, which the control pages read. The same strip is used for a radio receiver."
 at = [24.0, 276.0]
 properties = { "crane.explanation" = true }
 
 [[element]]
 kind = "symbol"
-page = "20"
-id = "p20_XP"
-symbol = "iec/modules/module_box_20"
+page = "5"
+id = "p5_XP"
+symbol = "iec/modules/socket_box_20"
 at = [96.0, 218.0]
-tag = "=QPND+A1P1-X20c"
+tag = "=QPND+A1P1-X05c"
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "p5_HH"
+symbol = "iec/signalling/horn"
+at = [312.0, 136.0]
+tag = "=QPND+A1P1-H05i"
+
+[[element]]
+kind = "feed"
+page = "5"
+id = "p5_rail_CO"
+potential = "CO"
+at = [26.0, 24.0]
+pe = false
+
+[[element]]
+kind = "feed"
+page = "5"
+id = "p5_rail_C0"
+potential = "C0"
+at = [49.5, 24.0]
+pe = false
+
+[[element]]
+kind = "feed"
+page = "5"
+id = "p5_rail_PE"
+potential = "PE"
+at = [73.0, 24.0]
+pe = true
+
+[[element]]
+kind = "feed"
+page = "5"
+id = "p5_rail_SIG_CRB_LFT"
+potential = "SIG_CRB_LFT"
+at = [96.5, 24.0]
+pe = false
+
+[[element]]
+kind = "feed"
+page = "5"
+id = "p5_rail_SIG_CRB_RGT"
+potential = "SIG_CRB_RGT"
+at = [120.0, 24.0]
+pe = false
+
+[[element]]
+kind = "feed"
+page = "5"
+id = "p5_rail_SIG_CRB_FST"
+potential = "SIG_CRB_FST"
+at = [143.5, 24.0]
+pe = false
+
+[[element]]
+kind = "feed"
+page = "5"
+id = "p5_rail_SIG_HST_UP"
+potential = "SIG_HST_UP"
+at = [167.0, 24.0]
+pe = false
+
+[[element]]
+kind = "feed"
+page = "5"
+id = "p5_rail_SIG_HST_DWN"
+potential = "SIG_HST_DWN"
+at = [190.5, 24.0]
+pe = false
+
+[[element]]
+kind = "feed"
+page = "5"
+id = "p5_rail_SIG_HST_FST"
+potential = "SIG_HST_FST"
+at = [214.0, 24.0]
+pe = false
+
+[[element]]
+kind = "feed"
+page = "5"
+id = "p5_rail_SIG_TRV_FWD"
+potential = "SIG_TRV_FWD"
+at = [237.5, 24.0]
+pe = false
+
+[[element]]
+kind = "feed"
+page = "5"
+id = "p5_rail_SIG_TRV_BWD"
+potential = "SIG_TRV_BWD"
+at = [261.0, 24.0]
+pe = false
+
+[[element]]
+kind = "feed"
+page = "5"
+id = "p5_rail_SIG_TRV_FST"
+potential = "SIG_TRV_FST"
+at = [284.5, 24.0]
+pe = false
+
+[[element]]
+kind = "interruption"
+page = "5"
+id = "p5_ip_ES_A_FROM_SAFETY"
+name = "=WCTL+A1P1-ES_A_FROM_SAFETY"
+at = [310.0, 40.0]
+
+[[element]]
+kind = "interruption"
+page = "5"
+id = "p5_ip_ES_A_TO_SAFETY"
+name = "=WCTL+A1P1-ES_A_TO_SAFETY"
+at = [333.5, 50.0]
+
+[[element]]
+kind = "interruption"
+page = "5"
+id = "p5_ip_ES_B_FROM_SAFETY"
+name = "=WCTL+A1P1-ES_B_FROM_SAFETY"
+at = [357.0, 60.0]
+
+[[element]]
+kind = "interruption"
+page = "5"
+id = "p5_ip_ES_B_TO_SAFETY"
+name = "=WCTL+A1P1-ES_B_TO_SAFETY"
+at = [380.5, 40.0]
+
+[[element]]
+kind = "terminal"
+page = "5"
+id = "p5_X_T4_10"
+strip = "=CRN+A1-T4"
+name = "10"
+symbol = "terminal"
+at = [208.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "5"
+id = "p5_X_T4_11"
+strip = "=CRN+A1-T4"
+name = "11"
+symbol = "terminal"
+at = [216.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "5"
+id = "p5_X_T4_12"
+strip = "=CRN+A1-T4"
+name = "12"
+symbol = "terminal"
+at = [224.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "5"
+id = "p5_X_T4_13"
+strip = "=CRN+A1-T4"
+name = "13"
+symbol = "terminal"
+at = [232.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "5"
+id = "p5_X_T4_14"
+strip = "=CRN+A1-T4"
+name = "14"
+symbol = "terminal"
+at = [240.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "5"
+id = "p5_X_T4_15"
+strip = "=CRN+A1-T4"
+name = "15"
+symbol = "terminal"
+at = [248.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "5"
+id = "p5_X_T4_16"
+strip = "=CRN+A1-T4"
+name = "16"
+symbol = "terminal"
+at = [256.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "5"
+id = "p5_X_T4_17"
+strip = "=CRN+A1-T4"
+name = "17"
+symbol = "terminal"
+at = [264.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "5"
+id = "p5_X_T4_18"
+strip = "=CRN+A1-T4"
+name = "18"
+symbol = "terminal"
+at = [272.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "5"
+id = "p5_X_T4_19"
+strip = "=CRN+A1-T4"
+name = "19"
+symbol = "terminal"
+at = [280.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "5"
+id = "p5_X_T4_20"
+strip = "=CRN+A1-T4"
+name = "20"
+symbol = "terminal"
+at = [288.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "5"
+id = "p5_X_T4_21"
+strip = "=CRN+A1-T4"
+name = "21"
+symbol = "terminal"
+at = [296.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "5"
+id = "p5_X_T4_22"
+strip = "=CRN+A1-T4"
+name = "22"
+symbol = "terminal"
+at = [312.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "5"
+id = "p5_X_T4_23"
+strip = "=CRN+A1-T4"
+name = "23"
+symbol = "terminal"
+at = [304.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "5"
+id = "p5_X_T4_24"
+strip = "=CRN+A1-T4"
+name = "24"
+symbol = "terminal"
+at = [320.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "5"
+id = "p5_X_T4_5"
+strip = "=CRN+A1-T4"
+name = "5"
+symbol = "terminal"
+at = [184.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "5"
+id = "p5_X_T4_6"
+strip = "=CRN+A1-T4"
+name = "6"
+symbol = "terminal"
+at = [168.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "5"
+id = "p5_X_T4_7"
+strip = "=CRN+A1-T4"
+name = "7"
+symbol = "terminal"
+at = [176.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "5"
+id = "p5_X_T4_8"
+strip = "=CRN+A1-T4"
+name = "8"
+symbol = "terminal"
+at = [192.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "5"
+id = "p5_X_T4_9"
+strip = "=CRN+A1-T4"
+name = "9"
+symbol = "terminal"
+at = [200.0, 176.0]
+
+[[element]]
+kind = "text"
+page = "6"
+text = "Each motion has two buttons, the first step gives the direction, the second step the fast signal. Every signal leaves the pendant on its own core to\nstrip -T4. The E-stop button breaks channels A and B."
+at = [24.0, 272.0]
+properties = { "crane.explanation" = true }
+
+[[element]]
+kind = "symbol"
+page = "6"
+id = "p6_PB"
+symbol = "iec/modules/module_box_2"
+at = [348.0, 136.0]
+tag = "=QPND+A1OP1-A06j"
+
+[[element]]
+kind = "symbol"
+page = "6"
+id = "p6_SE"
+symbol = "iec/safety/emergency_stop_2ch"
+at = [60.0, 68.0]
+tag = "=QPND+A1OP1-S06b"
+
+pass = [["11", "12"], ["21", "22"]]
+[[element]]
+kind = "symbol"
+page = "6"
+id = "p6_SU"
+symbol = "iec/operators/pushbutton_2step"
+at = [96.0, 104.0]
+tag = "=QPND+A1OP1-S06c"
+
+[[element]]
+kind = "symbol"
+page = "6"
+id = "p6_SD"
+symbol = "iec/operators/pushbutton_2step"
+at = [132.0, 104.0]
+tag = "=QPND+A1OP1-S06d"
+
+[[element]]
+kind = "symbol"
+page = "6"
+id = "p6_SLE"
+symbol = "iec/operators/pushbutton_2step"
+at = [168.0, 104.0]
+tag = "=QPND+A1OP1-S06e"
+
+[[element]]
+kind = "symbol"
+page = "6"
+id = "p6_SR"
+symbol = "iec/operators/pushbutton_2step"
+at = [204.0, 104.0]
+tag = "=QPND+A1OP1-S06f"
+
+[[element]]
+kind = "symbol"
+page = "6"
+id = "p6_SF"
+symbol = "iec/operators/pushbutton_2step"
+at = [240.0, 104.0]
+tag = "=QPND+A1OP1-S06g"
+
+[[element]]
+kind = "symbol"
+page = "6"
+id = "p6_SBW"
+symbol = "iec/operators/pushbutton_2step"
+at = [276.0, 104.0]
+tag = "=QPND+A1OP1-S06h"
+
+[[element]]
+kind = "symbol"
+page = "6"
+id = "p6_SH"
+symbol = "iec/operators/pushbutton_no"
+at = [312.0, 104.0]
+tag = "=QPND+A1OP1-S06i"
+
+[[element]]
+kind = "terminal"
+page = "6"
+id = "p6_T4_1"
+strip = "=CRN+A1-T4"
+name = "1"
+symbol = "terminal"
+at = [24.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "6"
+id = "p6_T4_12"
+strip = "=CRN+A1-T4"
+name = "12"
+symbol = "terminal"
+at = [88.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "6"
+id = "p6_T4_13"
+strip = "=CRN+A1-T4"
+name = "13"
+symbol = "terminal"
+at = [104.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "6"
+id = "p6_T4_14"
+strip = "=CRN+A1-T4"
+name = "14"
+symbol = "terminal"
+at = [96.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "6"
+id = "p6_T4_15"
+strip = "=CRN+A1-T4"
+name = "15"
+symbol = "terminal"
+at = [64.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "6"
+id = "p6_T4_16"
+strip = "=CRN+A1-T4"
+name = "16"
+symbol = "terminal"
+at = [80.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "6"
+id = "p6_T4_17"
+strip = "=CRN+A1-T4"
+name = "17"
+symbol = "terminal"
+at = [72.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "6"
+id = "p6_T4_18"
+strip = "=CRN+A1-T4"
+name = "18"
+symbol = "terminal"
+at = [112.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "6"
+id = "p6_T4_19"
+strip = "=CRN+A1-T4"
+name = "19"
+symbol = "terminal"
+at = [128.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "6"
+id = "p6_T4_2"
+strip = "=CRN+A1-T4"
+name = "2"
+symbol = "terminal"
+at = [32.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "6"
+id = "p6_T4_20"
+strip = "=CRN+A1-T4"
+name = "20"
+symbol = "terminal"
+at = [120.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "6"
+id = "p6_T4_22"
+strip = "=CRN+A1-T4"
+name = "22"
+symbol = "terminal"
+at = [136.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "6"
+id = "p6_T4_3"
+strip = "=CRN+A1-T4"
+name = "3"
+symbol = "terminal"
+at = [40.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "6"
+id = "p6_T4_4"
+strip = "=CRN+A1-T4"
+name = "4"
+symbol = "terminal"
+at = [48.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "6"
+id = "p6_T4_5"
+strip = "=CRN+A1-T4"
+name = "5"
+symbol = "terminal"
+at = [144.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "6"
+id = "p6_T4_6"
+strip = "=CRN+A1-T4"
+name = "6"
+symbol = "terminal"
+at = [56.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "6"
+id = "p6_T4_7"
+strip = "=CRN+A1-T4"
+name = "7"
+symbol = "terminal"
+at = [152.0, 176.0]
+
+[[element]]
+kind = "text"
+page = "7"
+text = "One breaker protects all motors together. The direction contactors reverse. A slow and a fast contactor choose the winding. With one pole-changing\nwinding the line goes to winding end 1 for slow (delta) or to winding end 2 for fast, and a star-point contactor shorts end 1 at fast speed, it never\ncloses together with the slow contactor. The brake feed is taken from the direction contactors so the brake releases at both speeds."
+at = [24.0, 268.0]
+properties = { "crane.explanation" = true }
+
+[[element]]
+kind = "symbol"
+page = "7"
+id = "p7_Q1"
+symbol = "iec/protection/motor_protection_breaker"
+at = [60.0, 68.0]
+tag = "=V1CRB+A1P1-Q07b"
+
+[[element]]
+kind = "symbol"
+page = "7"
+id = "p7_Qf"
+symbol = "iec/contactors/main_3p"
+at = [60.0, 104.0]
+tag = "=V1CRB+A1P1-Q07b2"
+
+[[element]]
+kind = "symbol"
+page = "7"
+id = "p7_Qb"
+symbol = "iec/contactors/main_3p"
+at = [132.0, 104.0]
+tag = "=V1CRB+A1P1-Q07d"
+
+[[element]]
+kind = "symbol"
+page = "7"
+id = "p7_Xs"
+symbol = "iec/modules/module_box_9"
+at = [240.0, 176.0]
+tag = "=V1CRB+A1P1-X07g"
+
+pass = [["1", "7", "4"], ["2", "8", "5"], ["3", "9", "6"]]
+[[element]]
+kind = "symbol"
+page = "7"
+id = "p7_Qs"
+symbol = "iec/contactors/main_3p"
+at = [204.0, 104.0]
+tag = "=V1CRB+A1P1-Q07f"
+
+[[element]]
+kind = "symbol"
+page = "7"
+id = "p7_Qh"
+symbol = "iec/contactors/main_3p"
+at = [276.0, 104.0]
+tag = "=V1CRB+A1P1-Q07h"
+
+[[element]]
+kind = "feed"
+page = "7"
+id = "p7_rail_M_CRB01_U2_dn"
+potential = "M_CRB01_U2"
+at = [26.0, 248.0]
+pe = false
+down = true
+
+[[element]]
+kind = "feed"
+page = "7"
+id = "p7_rail_MC1"
+potential = "MC1"
+at = [57.33333333333333, 24.0]
+pe = false
+
+[[element]]
+kind = "feed"
+page = "7"
+id = "p7_rail_MC2"
+potential = "MC2"
+at = [88.66666666666666, 24.0]
+pe = false
+
+[[element]]
+kind = "feed"
+page = "7"
+id = "p7_rail_MC3"
+potential = "MC3"
+at = [120.0, 24.0]
+pe = false
+
+[[element]]
+kind = "feed"
+page = "7"
+id = "p7_rail_PE_dn"
+potential = "PE"
+at = [386.0, 192.0]
+pe = true
+down = true
+
+[[element]]
+kind = "feed"
+page = "7"
+id = "p7_rail_PE"
+potential = "PE"
+at = [151.33333333333331, 24.0]
+pe = true
+
+[[element]]
+kind = "feed"
+page = "7"
+id = "p7_rail_M_CRB01_V1_dn"
+potential = "M_CRB01_V1"
+at = [390.0, 192.0]
+pe = false
+down = true
+
+[[element]]
+kind = "feed"
+page = "7"
+id = "p7_rail_BRK_CRB01_1_dn"
+potential = "BRK_CRB01_1"
+at = [394.0, 192.0]
+pe = false
+down = true
+
+[[element]]
+kind = "feed"
+page = "7"
+id = "p7_rail_M_CRB01_W1_dn"
+potential = "M_CRB01_W1"
+at = [398.0, 192.0]
+pe = false
+down = true
+
+[[element]]
+kind = "feed"
+page = "7"
+id = "p7_rail_BRK_CRB01_2_dn"
+potential = "BRK_CRB01_2"
+at = [402.0, 192.0]
+pe = false
+down = true
+
+[[element]]
+kind = "feed"
+page = "7"
+id = "p7_rail_M_CRB01_W2_dn"
+potential = "M_CRB01_W2"
+at = [406.0, 192.0]
+pe = false
+down = true
+
+[[element]]
+kind = "feed"
+page = "7"
+id = "p7_rail_M_CRB01_U1_dn"
+potential = "M_CRB01_U1"
+at = [410.0, 192.0]
+pe = false
+down = true
+
+[[element]]
+kind = "feed"
+page = "7"
+id = "p7_rail_M_CRB01_V2_dn"
+potential = "M_CRB01_V2"
+at = [414.0, 192.0]
+pe = false
+down = true
+
+[[element]]
+kind = "terminal"
+page = "7"
+id = "p7_Xm_T3_1"
+strip = "=CRN+A1-T3"
+name = "1"
+symbol = "terminal"
+at = [408.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "7"
+id = "p7_Xm_T3_2"
+strip = "=CRN+A1-T3"
+name = "2"
+symbol = "terminal"
+at = [388.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "7"
+id = "p7_Xm_T3_3"
+strip = "=CRN+A1-T3"
+name = "3"
+symbol = "terminal"
+at = [396.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "7"
+id = "p7_Xm_T3_4"
+strip = "=CRN+A1-T3"
+name = "4"
+symbol = "terminal"
+at = [404.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "7"
+id = "p7_Xm_T3_5"
+strip = "=CRN+A1-T3"
+name = "5"
+symbol = "terminal"
+at = [412.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "7"
+id = "p7_Xm_T3_6"
+strip = "=CRN+A1-T3"
+name = "6"
+symbol = "terminal"
+at = [24.0, 232.0]
+
+[[element]]
+kind = "terminal"
+page = "7"
+id = "p7_Xm_T3_7"
+strip = "=CRN+A1-T3"
+name = "7"
+symbol = "terminal"
+at = [384.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "7"
+id = "p7_Xm_T3_8"
+strip = "=CRN+A1-T3"
+name = "8"
+symbol = "terminal"
+at = [392.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "7"
+id = "p7_Xm_T3_9"
+strip = "=CRN+A1-T3"
+name = "9"
+symbol = "terminal"
+at = [400.0, 176.0]
+
+[[element]]
+kind = "text"
+page = "8"
+text = "The motor with its nameplate data (type, power, current, power factor, speed, duty, starts per hour, per winding). Unknown values stay empty and are\nmarked to confirm. The brake coil and its rectifier and the temperature sensor are drawn under the motor, with their own cores and terminals."
+at = [24.0, 272.0]
+properties = { "crane.explanation" = true }
+
+[[element]]
+kind = "symbol"
+page = "8"
+id = "p8_M"
+symbol = "iec/motors/motor_3ph_6t_spare"
+at = [132.0, 104.0]
+tag = "=V1CRB+A1H1-M08d"
+
+[[element]]
+kind = "symbol"
+page = "8"
+id = "p8_Rc"
+symbol = "iec/modules/brake_rectifier_combined"
+at = [240.0, 104.0]
+tag = "=V1CRB+A1H1-U08g"
+
+[[element]]
+kind = "symbol"
+page = "8"
+id = "p8_Bc"
+symbol = "iec/coils/brake"
+at = [312.0, 104.0]
+tag = "=V1CRB+A1H1-Y08i"
+
+[[element]]
+kind = "symbol"
+page = "8"
+id = "p8_Pt"
+symbol = "iec/passive/thermistor_ptc"
+at = [384.0, 104.0]
+tag = "=V1CRB+A1H1-R08k"
+
+[[element]]
+kind = "feed"
+page = "8"
+id = "p8_rail_M_CRB01_U1"
+potential = "M_CRB01_U1"
+at = [26.0, 24.0]
+pe = false
+
+[[element]]
+kind = "feed"
+page = "8"
+id = "p8_rail_M_CRB01_U2_dn"
+potential = "M_CRB01_U2"
+at = [134.0, 144.0]
+pe = false
+down = true
+
+[[element]]
+kind = "feed"
+page = "8"
+id = "p8_rail_M_CRB01_V1"
+potential = "M_CRB01_V1"
+at = [94.36363636363636, 24.0]
+pe = false
+
+[[element]]
+kind = "feed"
+page = "8"
+id = "p8_rail_M_CRB01_V2_dn"
+potential = "M_CRB01_V2"
+at = [142.0, 144.0]
+pe = false
+down = true
+
+[[element]]
+kind = "feed"
+page = "8"
+id = "p8_rail_M_CRB01_W1"
+potential = "M_CRB01_W1"
+at = [162.72727272727272, 24.0]
+pe = false
+
+[[element]]
+kind = "feed"
+page = "8"
+id = "p8_rail_M_CRB01_W2_dn"
+potential = "M_CRB01_W2"
+at = [150.0, 144.0]
+pe = false
+down = true
+
+[[element]]
+kind = "feed"
+page = "8"
+id = "p8_rail_PE"
+potential = "PE"
+at = [231.09090909090907, 24.0]
+pe = true
+
+[[element]]
+kind = "feed"
+page = "8"
+id = "p8_rail_BRK_CRB01_1"
+potential = "BRK_CRB01_1"
+at = [265.27272727272725, 24.0]
+pe = false
+
+[[element]]
+kind = "feed"
+page = "8"
+id = "p8_rail_BRK_CRB01_2"
+potential = "BRK_CRB01_2"
+at = [299.45454545454544, 24.0]
+pe = false
+
+[[element]]
+kind = "feed"
+page = "8"
+id = "p8_rail_PTC_CRB01"
+potential = "PTC_CRB01"
+at = [333.6363636363636, 24.0]
+pe = false
+
+[[element]]
+kind = "feed"
+page = "8"
+id = "p8_rail_PTC_CRB02"
+potential = "PTC_CRB02"
+at = [367.8181818181818, 24.0]
+pe = false
+
+[[element]]
+kind = "terminal"
+page = "8"
+id = "p8_Xt_T8_1"
+strip = "=CRN+A1-T8"
+name = "1"
+symbol = "terminal"
+at = [384.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "8"
+id = "p8_Xt_T8_2"
+strip = "=CRN+A1-T8"
+name = "2"
+symbol = "terminal"
+at = [392.0, 176.0]
+
+[[element]]
+kind = "text"
+page = "9"
+text = "One temperature relay per drive watches the PTC sensors of all motors of the drive, connected in series. The relay is fed from the supply side of the\ndrive contactors so it stays alive while the motor is stopped. Its contact opens the direction lines."
+at = [24.0, 272.0]
+properties = { "crane.explanation" = true }
+
+[[element]]
+kind = "symbol"
+page = "9"
+id = "p9_Kp"
+symbol = "iec/modules/ptc_relay"
+at = [168.0, 136.0]
+tag = "=V1CRB+A1P1-K09e"
+
+[[element]]
+kind = "feed"
+page = "9"
+id = "p9_rail_C0"
+potential = "C0"
+at = [26.0, 24.0]
+pe = false
+
+[[element]]
+kind = "feed"
+page = "9"
+id = "p9_rail_CC"
+potential = "CC"
+at = [62.0, 24.0]
+pe = false
+
+[[element]]
+kind = "feed"
+page = "9"
+id = "p9_rail_MC1"
+potential = "MC1"
+at = [98.0, 24.0]
+pe = false
+
+[[element]]
+kind = "feed"
+page = "9"
+id = "p9_rail_MC2"
+potential = "MC2"
+at = [134.0, 24.0]
+pe = false
+
+[[element]]
+kind = "feed"
+page = "9"
+id = "p9_rail_MC3"
+potential = "MC3"
+at = [170.0, 24.0]
+pe = false
+
+[[element]]
+kind = "feed"
+page = "9"
+id = "p9_rail_PTC_CRB01_dn"
+potential = "PTC_CRB01"
+at = [170.0, 168.0]
+pe = false
+down = true
+
+[[element]]
+kind = "feed"
+page = "9"
+id = "p9_rail_PTC_CRB02_dn"
+potential = "PTC_CRB02"
+at = [178.0, 168.0]
+pe = false
+down = true
+
+[[element]]
+kind = "text"
+page = "10"
+text = "Direction contactors as in one speed. The fast request relay decides the speed: without it the slow contactor closes, with it the fast contactor\ncloses. The slow and the fast contactor lock each other out."
+at = [24.0, 272.0]
+properties = { "crane.explanation" = true }
+
+[[element]]
+kind = "symbol"
+page = "10"
+id = "p10_Kpcf"
+symbol = "iec/contacts/no"
+at = [60.0, 68.0]
+tag = "=V1CRB+A1P1-K09e"
+
+[[element]]
+kind = "symbol"
+page = "10"
+id = "p10_Qaf"
+symbol = "iec/contacts/no"
+at = [60.0, 104.0]
+tag = "=V1CRB+A1P1-Q07b"
+
+[[element]]
+kind = "symbol"
+page = "10"
+id = "p10_Qbn"
+symbol = "iec/contacts/nc"
+at = [60.0, 136.0]
+tag = "=V1CRB+A1P1-Q07d"
+
+[[element]]
+kind = "symbol"
+page = "10"
+id = "p10_Qf"
+symbol = "iec/coils/contactor"
+at = [60.0, 176.0]
+tag = "=V1CRB+A1P1-Q07b2"
+
+[[element]]
+kind = "symbol"
+page = "10"
+id = "p10_Kpcb"
+symbol = "iec/contacts/no"
+at = [96.0, 68.0]
+tag = "=V1CRB+A1P1-K09e"
+
+[[element]]
+kind = "symbol"
+page = "10"
+id = "p10_Qab"
+symbol = "iec/contacts/no"
+at = [96.0, 104.0]
+tag = "=V1CRB+A1P1-Q07b"
+
+[[element]]
+kind = "symbol"
+page = "10"
+id = "p10_Qfn"
+symbol = "iec/contacts/nc"
+at = [96.0, 136.0]
+tag = "=V1CRB+A1P1-Q07b2"
+
+[[element]]
+kind = "symbol"
+page = "10"
+id = "p10_Qb"
+symbol = "iec/coils/contactor"
+at = [96.0, 176.0]
+tag = "=V1CRB+A1P1-Q07d"
+
+[[element]]
+kind = "symbol"
+page = "10"
+id = "p10_KfF"
+symbol = "iec/coils/relay"
+at = [132.0, 68.0]
+tag = "=V1CRB+A1P1-K10d"
+
+[[element]]
+kind = "symbol"
+page = "10"
+id = "p10_KfB"
+symbol = "iec/coils/relay"
+at = [168.0, 68.0]
+tag = "=V1CRB+A1P1-K10e"
+
+[[element]]
+kind = "symbol"
+page = "10"
+id = "p10_Qfa"
+symbol = "iec/contacts/no"
+at = [204.0, 68.0]
+tag = "=V1CRB+A1P1-Q07b2"
+
+[[element]]
+kind = "symbol"
+page = "10"
+id = "p10_KfFa"
+symbol = "iec/contacts/no"
+at = [204.0, 104.0]
+tag = "=V1CRB+A1P1-K10d"
+
+[[element]]
+kind = "symbol"
+page = "10"
+id = "p10_Qba"
+symbol = "iec/contacts/no"
+at = [240.0, 68.0]
+tag = "=V1CRB+A1P1-Q07d"
+
+[[element]]
+kind = "symbol"
+page = "10"
+id = "p10_KfBa"
+symbol = "iec/contacts/no"
+at = [240.0, 104.0]
+tag = "=V1CRB+A1P1-K10e"
+
+[[element]]
+kind = "symbol"
+page = "10"
+id = "p10_Qsn"
+symbol = "iec/contacts/nc"
+at = [240.0, 136.0]
+tag = "=V1CRB+A1P1-Q07f"
+
+[[element]]
+kind = "symbol"
+page = "10"
+id = "p10_Qh"
+symbol = "iec/coils/contactor"
+at = [240.0, 176.0]
+tag = "=V1CRB+A1P1-Q07h"
+
+[[element]]
+kind = "symbol"
+page = "10"
+id = "p10_Qfs"
+symbol = "iec/contacts/no"
+at = [276.0, 68.0]
+tag = "=V1CRB+A1P1-Q07b2"
+
+[[element]]
+kind = "symbol"
+page = "10"
+id = "p10_KfFn"
+symbol = "iec/contacts/nc"
+at = [276.0, 104.0]
+tag = "=V1CRB+A1P1-K10d"
+
+[[element]]
+kind = "symbol"
+page = "10"
+id = "p10_Qbs"
+symbol = "iec/contacts/no"
+at = [312.0, 68.0]
+tag = "=V1CRB+A1P1-Q07d"
+
+[[element]]
+kind = "symbol"
+page = "10"
+id = "p10_KfBn"
+symbol = "iec/contacts/nc"
+at = [312.0, 104.0]
+tag = "=V1CRB+A1P1-K10e"
+
+[[element]]
+kind = "symbol"
+page = "10"
+id = "p10_Qhn"
+symbol = "iec/contacts/nc"
+at = [348.0, 136.0]
+tag = "=V1CRB+A1P1-Q07h"
+
+[[element]]
+kind = "symbol"
+page = "10"
+id = "p10_Qs"
+symbol = "iec/coils/contactor"
+at = [348.0, 176.0]
+tag = "=V1CRB+A1P1-Q07f"
+
+[[element]]
+kind = "feed"
+page = "10"
+id = "p10_rail_CC"
+potential = "CC"
+at = [26.0, 24.0]
+pe = false
+
+[[element]]
+kind = "interruption"
+page = "10"
+id = "p10_ip_CRB_LFT_CMD"
+name = "=V1CRB+A1P1-CRB_LFT_CMD"
+at = [64.0, 40.0]
+
+[[element]]
+kind = "interruption"
+page = "10"
+id = "p10_ip_CRB_RGT_CMD"
+name = "=V1CRB+A1P1-CRB_RGT_CMD"
+at = [100.0, 50.0]
+
+[[element]]
+kind = "interruption"
+page = "10"
+id = "p10_ip_CRB_LFT_FST"
+name = "=V1CRB+A1P1-CRB_LFT_FST"
+at = [136.0, 60.0]
+
+[[element]]
+kind = "interruption"
+page = "10"
+id = "p10_ip_CRB_RGT_FST"
+name = "=V1CRB+A1P1-CRB_RGT_FST"
+at = [172.0, 40.0]
+
+[[element]]
+kind = "text"
+page = "11"
+text = "Each direction has a slow-down limit that cuts only the fast signal, so slow travel stays possible. An end limit can additionally stop fast only or\nthe whole motion. Anti-collision cuts fast only. A direction without a choice passes its command straight through. The text on the page states what\neach limit cuts."
+at = [24.0, 268.0]
+properties = { "crane.explanation" = true }
+
+[[element]]
+kind = "symbol"
+page = "11"
+id = "p11_SLf"
+symbol = "iec/modules/limit_switch_2c"
+at = [60.0, 218.0]
+tag = "=V1CRB+A1P1-SL11b"
+
+optional_pins = ["21", "22", "23", "24"]
+
+pass = [["11", "12"]]
+[[element]]
+kind = "symbol"
+page = "11"
+id = "p11_ELf"
+symbol = "iec/modules/limit_switch_2c"
+at = [96.0, 218.0]
+tag = "=V1CRB+A1P1-SL11c"
+
+optional_pins = ["21", "22", "23", "24"]
+
+pass = [["11", "12"], ["21", "22"]]
+[[element]]
+kind = "symbol"
+page = "11"
+id = "p11_SLb"
+symbol = "iec/modules/limit_switch_2c"
+at = [204.0, 218.0]
+tag = "=V1CRB+A1P1-SL11f"
+
+optional_pins = ["21", "22", "23", "24"]
+
+pass = [["11", "12"]]
+[[element]]
+kind = "symbol"
+page = "11"
+id = "p11_ELb"
+symbol = "iec/modules/limit_switch_2c"
+at = [240.0, 218.0]
+tag = "=V1CRB+A1P1-SL11g"
+
+optional_pins = ["21", "22", "23", "24"]
+
+pass = [["11", "12"], ["21", "22"]]
+[[element]]
+kind = "feed"
+page = "11"
+id = "p11_rail_SIG_CRB_LFT"
+potential = "SIG_CRB_LFT"
+at = [26.0, 24.0]
+pe = false
+
+[[element]]
+kind = "feed"
+page = "11"
+id = "p11_rail_SIG_CRB_FST"
+potential = "SIG_CRB_FST"
+at = [62.0, 24.0]
+pe = false
+
+[[element]]
+kind = "feed"
+page = "11"
+id = "p11_rail_SIG_CRB_RGT"
+potential = "SIG_CRB_RGT"
+at = [98.0, 24.0]
+pe = false
+
+[[element]]
+kind = "interruption"
+page = "11"
+id = "p11_ip_CRB_LFT_CMD"
+name = "=V1CRB+A1P1-CRB_LFT_CMD"
+at = [136.0, 40.0]
+
+[[element]]
+kind = "interruption"
+page = "11"
+id = "p11_ip_CRB_LFT_FST"
+name = "=V1CRB+A1P1-CRB_LFT_FST"
+at = [172.0, 50.0]
+
+[[element]]
+kind = "interruption"
+page = "11"
+id = "p11_ip_CRB_RGT_CMD"
+name = "=V1CRB+A1P1-CRB_RGT_CMD"
+at = [208.0, 60.0]
+
+[[element]]
+kind = "interruption"
+page = "11"
+id = "p11_ip_CRB_RGT_FST"
+name = "=V1CRB+A1P1-CRB_RGT_FST"
+at = [244.0, 40.0]
+
+[[element]]
+kind = "terminal"
+page = "11"
+id = "p11_XL_T7_1"
+strip = "=CRN+A1-T7"
+name = "1"
+symbol = "terminal"
+at = [148.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "11"
+id = "p11_XL_T7_10"
+strip = "=CRN+A1-T7"
+name = "10"
+symbol = "terminal"
+at = [188.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "11"
+id = "p11_XL_T7_11"
+strip = "=CRN+A1-T7"
+name = "11"
+symbol = "terminal"
+at = [220.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "11"
+id = "p11_XL_T7_12"
+strip = "=CRN+A1-T7"
+name = "12"
+symbol = "terminal"
+at = [212.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "11"
+id = "p11_XL_T7_2"
+strip = "=CRN+A1-T7"
+name = "2"
+symbol = "terminal"
+at = [156.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "11"
+id = "p11_XL_T7_3"
+strip = "=CRN+A1-T7"
+name = "3"
+symbol = "terminal"
+at = [132.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "11"
+id = "p11_XL_T7_4"
+strip = "=CRN+A1-T7"
+name = "4"
+symbol = "terminal"
+at = [140.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "11"
+id = "p11_XL_T7_5"
+strip = "=CRN+A1-T7"
+name = "5"
+symbol = "terminal"
+at = [172.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "11"
+id = "p11_XL_T7_6"
+strip = "=CRN+A1-T7"
+name = "6"
+symbol = "terminal"
+at = [164.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "11"
+id = "p11_XL_T7_7"
+strip = "=CRN+A1-T7"
+name = "7"
+symbol = "terminal"
+at = [196.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "11"
+id = "p11_XL_T7_8"
+strip = "=CRN+A1-T7"
+name = "8"
+symbol = "terminal"
+at = [204.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "11"
+id = "p11_XL_T7_9"
+strip = "=CRN+A1-T7"
+name = "9"
+symbol = "terminal"
+at = [180.0, 176.0]
+
+[[element]]
+kind = "text"
+page = "12"
+text = "One breaker for the hoist motors. Up and down contactors and a fast contactor are large. The small contactor carries the slow winding. The brake of a\nconical-rotor motor needs no rectifier."
+at = [24.0, 272.0]
+properties = { "crane.explanation" = true }
+
+[[element]]
+kind = "symbol"
+page = "12"
+id = "p12_Q1"
+symbol = "iec/protection/motor_protection_breaker"
+at = [60.0, 68.0]
+tag = "=V1HST+A1P1-Q12b"
+
+[[element]]
+kind = "symbol"
+page = "12"
+id = "p12_Ku"
+symbol = "iec/contactors/main_3p"
+at = [60.0, 104.0]
+tag = "=V1HST+A1P1-Q12b2"
+
+[[element]]
+kind = "symbol"
+page = "12"
+id = "p12_Kd"
+symbol = "iec/contactors/main_3p"
+at = [132.0, 104.0]
+tag = "=V1HST+A1P1-Q12d"
+
+[[element]]
+kind = "symbol"
+page = "12"
+id = "p12_Kf"
+symbol = "iec/contactors/main_3p"
+at = [204.0, 104.0]
+tag = "=V1HST+A1P1-Q12f"
+
+[[element]]
+kind = "symbol"
+page = "12"
+id = "p12_Xs"
+symbol = "iec/modules/module_box_9"
+at = [240.0, 176.0]
+tag = "=V1HST+A1P1-X12g"
+
+pass = [["1", "7", "4"], ["2", "8", "5"], ["3", "9", "6"]]
+[[element]]
+kind = "symbol"
+page = "12"
+id = "p12_Ks"
+symbol = "iec/contactors/main_3p"
+at = [276.0, 104.0]
+tag = "=V1HST+A1P1-Q12h"
+
+[[element]]
+kind = "feed"
+page = "12"
+id = "p12_rail_MC1"
+potential = "MC1"
+at = [26.0, 24.0]
+pe = false
+
+[[element]]
+kind = "feed"
+page = "12"
+id = "p12_rail_MC2"
+potential = "MC2"
+at = [62.0, 24.0]
+pe = false
+
+[[element]]
+kind = "feed"
+page = "12"
+id = "p12_rail_MC3"
+potential = "MC3"
+at = [98.0, 24.0]
+pe = false
+
+[[element]]
+kind = "feed"
+page = "12"
+id = "p12_rail_PE_dn"
+potential = "PE"
+at = [386.0, 192.0]
+pe = true
+down = true
+
+[[element]]
+kind = "feed"
+page = "12"
+id = "p12_rail_PE"
+potential = "PE"
+at = [134.0, 24.0]
+pe = true
+
+[[element]]
+kind = "feed"
+page = "12"
+id = "p12_rail_M_HST01_W2_dn"
+potential = "M_HST01_W2"
+at = [390.0, 192.0]
+pe = false
+down = true
+
+[[element]]
+kind = "feed"
+page = "12"
+id = "p12_rail_M_HST01_U1_dn"
+potential = "M_HST01_U1"
+at = [394.0, 192.0]
+pe = false
+down = true
+
+[[element]]
+kind = "feed"
+page = "12"
+id = "p12_rail_M_HST01_V2_dn"
+potential = "M_HST01_V2"
+at = [398.0, 192.0]
+pe = false
+down = true
+
+[[element]]
+kind = "feed"
+page = "12"
+id = "p12_rail_M_HST01_V1_dn"
+potential = "M_HST01_V1"
+at = [402.0, 192.0]
+pe = false
+down = true
+
+[[element]]
+kind = "feed"
+page = "12"
+id = "p12_rail_M_HST01_U2_dn"
+potential = "M_HST01_U2"
+at = [406.0, 192.0]
+pe = false
+down = true
+
+[[element]]
+kind = "feed"
+page = "12"
+id = "p12_rail_M_HST01_W1_dn"
+potential = "M_HST01_W1"
+at = [410.0, 192.0]
+pe = false
+down = true
+
+[[element]]
+kind = "terminal"
+page = "12"
+id = "p12_Xm_T3_10"
+strip = "=CRN+A1-T3"
+name = "10"
+symbol = "terminal"
+at = [392.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "12"
+id = "p12_Xm_T3_11"
+strip = "=CRN+A1-T3"
+name = "11"
+symbol = "terminal"
+at = [400.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "12"
+id = "p12_Xm_T3_12"
+strip = "=CRN+A1-T3"
+name = "12"
+symbol = "terminal"
+at = [408.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "12"
+id = "p12_Xm_T3_13"
+strip = "=CRN+A1-T3"
+name = "13"
+symbol = "terminal"
+at = [388.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "12"
+id = "p12_Xm_T3_14"
+strip = "=CRN+A1-T3"
+name = "14"
+symbol = "terminal"
+at = [396.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "12"
+id = "p12_Xm_T3_15"
+strip = "=CRN+A1-T3"
+name = "15"
+symbol = "terminal"
+at = [404.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "12"
+id = "p12_Xm_T3_16"
+strip = "=CRN+A1-T3"
+name = "16"
+symbol = "terminal"
+at = [384.0, 176.0]
+
+[[element]]
+kind = "text"
+page = "13"
+text = "The hoist motor with nameplate data per winding. A conical-rotor motor releases its brake with its own field and has no rectifier. The temperature\nsensor is drawn under the motor."
+at = [24.0, 272.0]
+properties = { "crane.explanation" = true }
+
+[[element]]
+kind = "symbol"
+page = "13"
+id = "p13_M"
+symbol = "iec/motors/motor_3ph_6t_spare"
+at = [132.0, 104.0]
+tag = "=V1HST+A1H1-M13d"
+
+[[element]]
+kind = "symbol"
+page = "13"
+id = "p13_Pt"
+symbol = "iec/passive/thermistor_ptc"
+at = [384.0, 104.0]
+tag = "=V1HST+A1H1-R13k"
+
+[[element]]
+kind = "feed"
+page = "13"
+id = "p13_rail_M_HST01_U1"
+potential = "M_HST01_U1"
+at = [26.0, 24.0]
+pe = false
+
+[[element]]
+kind = "feed"
+page = "13"
+id = "p13_rail_M_HST01_U2_dn"
+potential = "M_HST01_U2"
+at = [134.0, 144.0]
+pe = false
+down = true
+
+[[element]]
+kind = "feed"
+page = "13"
+id = "p13_rail_M_HST01_V1"
+potential = "M_HST01_V1"
+at = [98.0, 24.0]
+pe = false
+
+[[element]]
+kind = "feed"
+page = "13"
+id = "p13_rail_M_HST01_V2_dn"
+potential = "M_HST01_V2"
+at = [142.0, 144.0]
+pe = false
+down = true
+
+[[element]]
+kind = "feed"
+page = "13"
+id = "p13_rail_M_HST01_W1"
+potential = "M_HST01_W1"
+at = [170.0, 24.0]
+pe = false
+
+[[element]]
+kind = "feed"
+page = "13"
+id = "p13_rail_M_HST01_W2_dn"
+potential = "M_HST01_W2"
+at = [150.0, 144.0]
+pe = false
+down = true
+
+[[element]]
+kind = "feed"
+page = "13"
+id = "p13_rail_PE"
+potential = "PE"
+at = [242.0, 24.0]
+pe = true
+
+[[element]]
+kind = "feed"
+page = "13"
+id = "p13_rail_PTC_HST01"
+potential = "PTC_HST01"
+at = [278.0, 24.0]
+pe = false
+
+[[element]]
+kind = "feed"
+page = "13"
+id = "p13_rail_PTC_HST02"
+potential = "PTC_HST02"
+at = [314.0, 24.0]
+pe = false
+
+[[element]]
+kind = "terminal"
+page = "13"
+id = "p13_Xt_T8_3"
+strip = "=CRN+A1-T8"
+name = "3"
+symbol = "terminal"
+at = [384.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "13"
+id = "p13_Xt_T8_4"
+strip = "=CRN+A1-T8"
+name = "4"
+symbol = "terminal"
+at = [392.0, 176.0]
+
+[[element]]
+kind = "text"
+page = "14"
+text = "One temperature relay watches the PTC sensors of all hoist motors in series. A hoist with its own controller has this monitoring inside and no relay\nis drawn."
+at = [24.0, 272.0]
+properties = { "crane.explanation" = true }
+
+[[element]]
+kind = "symbol"
+page = "14"
+id = "p14_Kp"
+symbol = "iec/modules/ptc_relay"
+at = [168.0, 136.0]
+tag = "=V1HST+A1P1-K14e"
+
+[[element]]
+kind = "feed"
+page = "14"
+id = "p14_rail_C0"
+potential = "C0"
+at = [26.0, 24.0]
+pe = false
+
+[[element]]
+kind = "feed"
+page = "14"
+id = "p14_rail_CC"
+potential = "CC"
+at = [62.0, 24.0]
+pe = false
+
+[[element]]
+kind = "feed"
+page = "14"
+id = "p14_rail_MC1"
+potential = "MC1"
+at = [98.0, 24.0]
+pe = false
+
+[[element]]
+kind = "feed"
+page = "14"
+id = "p14_rail_MC2"
+potential = "MC2"
+at = [134.0, 24.0]
+pe = false
+
+[[element]]
+kind = "feed"
+page = "14"
+id = "p14_rail_MC3"
+potential = "MC3"
+at = [170.0, 24.0]
+pe = false
+
+[[element]]
+kind = "feed"
+page = "14"
+id = "p14_rail_PTC_HST01_dn"
+potential = "PTC_HST01"
+at = [170.0, 168.0]
+pe = false
+down = true
+
+[[element]]
+kind = "feed"
+page = "14"
+id = "p14_rail_PTC_HST02_dn"
+potential = "PTC_HST02"
+at = [178.0, 168.0]
+pe = false
+down = true
+
+[[element]]
+kind = "text"
+page = "15"
+text = "Up needs the temperature relay, the breaker auxiliary, the overload relay and a free upper limit. Down needs only a free lower limit, so lowering\nstays possible after a fault. The fast request relay picks the fast winding, otherwise the slow winding closes. Slow and fast lock each other out."
+at = [24.0, 272.0]
+properties = { "crane.explanation" = true }
+
+[[element]]
+kind = "symbol"
+page = "15"
+id = "p15_Ku"
+symbol = "iec/coils/contactor"
+at = [60.0, 104.0]
+tag = "=V1HST+A1P1-Q12b2"
+
+[[element]]
+kind = "symbol"
+page = "15"
+id = "p15_Kd"
+symbol = "iec/coils/contactor"
+at = [132.0, 104.0]
+tag = "=V1HST+A1P1-Q12d"
+
+[[element]]
+kind = "symbol"
+page = "15"
+id = "p15_Kf"
+symbol = "iec/coils/contactor"
+at = [276.0, 104.0]
+tag = "=V1HST+A1P1-Q12f"
+
+[[element]]
+kind = "symbol"
+page = "15"
+id = "p15_Ks"
+symbol = "iec/coils/contactor"
+at = [204.0, 104.0]
+tag = "=V1HST+A1P1-Q12h"
+
+[[element]]
+kind = "symbol"
+page = "15"
+id = "p15_Kr"
+symbol = "iec/coils/relay"
+at = [348.0, 104.0]
+tag = "=V1HST+A1P1-K15j"
+
+[[element]]
+kind = "symbol"
+page = "15"
+id = "p15_Kpc"
+symbol = "iec/contacts/no"
+at = [60.0, 244.0]
+tag = "=V1HST+A1P1-K14e"
+
+[[element]]
+kind = "symbol"
+page = "15"
+id = "p15_Qa"
+symbol = "iec/contacts/no"
+at = [96.0, 244.0]
+tag = "=V1HST+A1P1-Q12b"
+
+[[element]]
+kind = "symbol"
+page = "15"
+id = "p15_Kol"
+symbol = "iec/contacts/no"
+at = [132.0, 244.0]
+tag = "=V1HST+A1P1-K16k"
+
+[[element]]
+kind = "symbol"
+page = "15"
+id = "p15_Kdn"
+symbol = "iec/contacts/nc"
+at = [168.0, 244.0]
+tag = "=V1HST+A1P1-Q12d"
+
+[[element]]
+kind = "symbol"
+page = "15"
+id = "p15_Kun"
+symbol = "iec/contacts/nc"
+at = [204.0, 244.0]
+tag = "=V1HST+A1P1-Q12b2"
+
+[[element]]
+kind = "symbol"
+page = "15"
+id = "p15_Kua"
+symbol = "iec/contacts/no"
+at = [240.0, 244.0]
+tag = "=V1HST+A1P1-Q12b2"
+
+[[element]]
+kind = "symbol"
+page = "15"
+id = "p15_Kda"
+symbol = "iec/contacts/no"
+at = [276.0, 244.0]
+tag = "=V1HST+A1P1-Q12d"
+
+[[element]]
+kind = "symbol"
+page = "15"
+id = "p15_Kra"
+symbol = "iec/contacts/no"
+at = [312.0, 244.0]
+tag = "=V1HST+A1P1-K15j"
+
+[[element]]
+kind = "symbol"
+page = "15"
+id = "p15_Krn"
+symbol = "iec/contacts/nc"
+at = [348.0, 244.0]
+tag = "=V1HST+A1P1-K15j"
+
+[[element]]
+kind = "symbol"
+page = "15"
+id = "p15_Kfn"
+symbol = "iec/contacts/nc"
+at = [384.0, 244.0]
+tag = "=V1HST+A1P1-Q12f"
+
+[[element]]
+kind = "symbol"
+page = "15"
+id = "p15_Ksn"
+symbol = "iec/contacts/nc"
+at = [24.0, 244.0]
+tag = "=V1HST+A1P1-Q12h"
+
+[[element]]
+kind = "feed"
+page = "15"
+id = "p15_rail_CC"
+potential = "CC"
+at = [26.0, 24.0]
+pe = false
+
+[[element]]
+kind = "interruption"
+page = "15"
+id = "p15_ip_HST_UP_CMD"
+name = "=V1HST+A1P1-HST_UP_CMD"
+at = [64.0, 40.0]
+
+[[element]]
+kind = "interruption"
+page = "15"
+id = "p15_ip_HST_DWN_CMD"
+name = "=V1HST+A1P1-HST_DWN_CMD"
+at = [100.0, 50.0]
+
+[[element]]
+kind = "interruption"
+page = "15"
+id = "p15_ip_HST_DWN_FST"
+name = "=V1HST+A1P1-HST_DWN_FST"
+at = [136.0, 60.0]
+
+[[element]]
+kind = "interruption"
+page = "15"
+id = "p15_ip_HST_UP_FST"
+name = "=V1HST+A1P1-HST_UP_FST"
+at = [172.0, 40.0]
+
+[[element]]
+kind = "text"
+page = "16"
+text = "The upper end limit stops hoisting. The slow-down limits cut only the fast signal in their direction. An optional ultimate limit is in series with the\nup command. The load cell relay opens its contact on overload, which blocks hoisting only."
+at = [24.0, 272.0]
+properties = { "crane.explanation" = true }
+
+[[element]]
+kind = "symbol"
+page = "16"
+id = "p16_SLu"
+symbol = "iec/modules/limit_switch_2c"
+at = [60.0, 218.0]
+tag = "=V1HST+A1P1-SL16b"
+
+optional_pins = ["21", "22", "23", "24"]
+
+pass = [["11", "12"]]
+[[element]]
+kind = "symbol"
+page = "16"
+id = "p16_ELu"
+symbol = "iec/modules/limit_switch_2c"
+at = [132.0, 218.0]
+tag = "=V1HST+A1P1-SL16d"
+
+optional_pins = ["21", "22", "23", "24"]
+
+pass = [["11", "12"]]
+[[element]]
+kind = "symbol"
+page = "16"
+id = "p16_SLd"
+symbol = "iec/modules/limit_switch_2c"
+at = [240.0, 218.0]
+tag = "=V1HST+A1P1-SL16g"
+
+optional_pins = ["21", "22", "23", "24"]
+
+pass = [["11", "12"]]
+[[element]]
+kind = "symbol"
+page = "16"
+id = "p16_ELd"
+symbol = "iec/modules/limit_switch_2c"
+at = [312.0, 218.0]
+tag = "=V1HST+A1P1-SL16i"
+
+optional_pins = ["21", "22", "23", "24"]
+
+pass = [["11", "12"]]
+[[element]]
+kind = "symbol"
+page = "16"
+id = "p16_Lc"
+symbol = "iec/modules/load_cell"
+at = [348.0, 218.0]
+tag = "=V1HST+A1P1-B16j"
+
+[[element]]
+kind = "symbol"
+page = "16"
+id = "p16_Ko"
+symbol = "iec/modules/load_cell_relay"
+at = [384.0, 136.0]
+tag = "=V1HST+A1P1-K16k"
+
+[[element]]
+kind = "feed"
+page = "16"
+id = "p16_rail_SIG_HST_UP"
+potential = "SIG_HST_UP"
+at = [26.0, 24.0]
+pe = false
+
+[[element]]
+kind = "feed"
+page = "16"
+id = "p16_rail_SIG_HST_DWN"
+potential = "SIG_HST_DWN"
+at = [62.0, 24.0]
+pe = false
+
+[[element]]
+kind = "feed"
+page = "16"
+id = "p16_rail_SIG_HST_FST"
+potential = "SIG_HST_FST"
+at = [98.0, 24.0]
+pe = false
+
+[[element]]
+kind = "feed"
+page = "16"
+id = "p16_rail_C0"
+potential = "C0"
+at = [134.0, 24.0]
+pe = false
+
+[[element]]
+kind = "feed"
+page = "16"
+id = "p16_rail_CC"
+potential = "CC"
+at = [170.0, 24.0]
+pe = false
+
+[[element]]
+kind = "interruption"
+page = "16"
+id = "p16_ip_HST_UP_CMD"
+name = "=V1HST+A1P1-HST_UP_CMD"
+at = [208.0, 40.0]
+
+[[element]]
+kind = "interruption"
+page = "16"
+id = "p16_ip_HST_DWN_CMD"
+name = "=V1HST+A1P1-HST_DWN_CMD"
+at = [244.0, 50.0]
+
+[[element]]
+kind = "interruption"
+page = "16"
+id = "p16_ip_HST_UP_FST"
+name = "=V1HST+A1P1-HST_UP_FST"
+at = [280.0, 60.0]
+
+[[element]]
+kind = "interruption"
+page = "16"
+id = "p16_ip_HST_DWN_FST"
+name = "=V1HST+A1P1-HST_DWN_FST"
+at = [316.0, 40.0]
+
+[[element]]
+kind = "terminal"
+page = "16"
+id = "p16_XL_T7_13"
+strip = "=CRN+A1-T7"
+name = "13"
+symbol = "terminal"
+at = [96.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "16"
+id = "p16_XL_T7_14"
+strip = "=CRN+A1-T7"
+name = "14"
+symbol = "terminal"
+at = [104.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "16"
+id = "p16_XL_T7_15"
+strip = "=CRN+A1-T7"
+name = "15"
+symbol = "terminal"
+at = [112.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "16"
+id = "p16_XL_T7_16"
+strip = "=CRN+A1-T7"
+name = "16"
+symbol = "terminal"
+at = [120.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "16"
+id = "p16_XL_T7_17"
+strip = "=CRN+A1-T7"
+name = "17"
+symbol = "terminal"
+at = [128.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "16"
+id = "p16_XL_T7_18"
+strip = "=CRN+A1-T7"
+name = "18"
+symbol = "terminal"
+at = [136.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "16"
+id = "p16_XL_T7_19"
+strip = "=CRN+A1-T7"
+name = "19"
+symbol = "terminal"
+at = [144.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "16"
+id = "p16_XL_T7_20"
+strip = "=CRN+A1-T7"
+name = "20"
+symbol = "terminal"
+at = [152.0, 176.0]
+
+[[element]]
+kind = "text"
+page = "17"
+text = "One breaker protects all motors together. The direction contactors reverse. A slow and a fast contactor choose the winding. With one pole-changing\nwinding the line goes to winding end 1 for slow (delta) or to winding end 2 for fast, and a star-point contactor shorts end 1 at fast speed, it never\ncloses together with the slow contactor. The brake feed is taken from the direction contactors so the brake releases at both speeds."
+at = [24.0, 268.0]
+properties = { "crane.explanation" = true }
+
+[[element]]
+kind = "symbol"
+page = "17"
+id = "p17_Q1"
+symbol = "iec/protection/motor_protection_breaker"
+at = [60.0, 68.0]
+tag = "=WTRV+A1P1-Q17b"
+
+[[element]]
+kind = "symbol"
+page = "17"
+id = "p17_Qf"
+symbol = "iec/contactors/main_3p"
+at = [60.0, 104.0]
+tag = "=WTRV+A1P1-Q17b2"
+
+[[element]]
+kind = "symbol"
+page = "17"
+id = "p17_Qb"
+symbol = "iec/contactors/main_3p"
+at = [132.0, 104.0]
+tag = "=WTRV+A1P1-Q17d"
+
+[[element]]
+kind = "symbol"
+page = "17"
+id = "p17_Xs"
+symbol = "iec/modules/module_box_9"
+at = [240.0, 176.0]
+tag = "=WTRV+A1P1-X17g"
+
+pass = [["1", "7", "4"], ["2", "8", "5"], ["3", "9", "6"]]
+[[element]]
+kind = "symbol"
+page = "17"
+id = "p17_Qs"
+symbol = "iec/contactors/main_3p"
+at = [204.0, 104.0]
+tag = "=WTRV+A1P1-Q17f"
+
+[[element]]
+kind = "symbol"
+page = "17"
+id = "p17_Qh"
+symbol = "iec/contactors/main_3p"
+at = [276.0, 104.0]
+tag = "=WTRV+A1P1-Q17h"
+
+[[element]]
+kind = "symbol"
+page = "17"
+id = "p17_Xj"
+symbol = "iec/modules/junction_col_16"
+at = [348.0, 108.0]
+tag = "=WTRV+A1P1-X17j"
+
+optional_pins = ["1", "2", "3", "4", "5", "6", "7", "8"]
+
+pass = [["16", "20", "19"], ["15", "18", "17"], ["14", "32", "31"], ["11", "26", "25"], ["13", "30", "29"], ["10", "24", "23"], ["12", "28", "27"], ["9", "22", "21"]]
+[[element]]
+kind = "feed"
+page = "17"
+id = "p17_rail_M_TRV01_V1_dn"
+potential = "M_TRV01_V1"
+at = [26.0, 248.0]
+pe = false
+down = true
+
+[[element]]
+kind = "feed"
+page = "17"
+id = "p17_rail_M_TRV02_V1_dn"
+potential = "M_TRV02_V1"
+at = [34.0, 248.0]
+pe = false
+down = true
+
+[[element]]
+kind = "feed"
+page = "17"
+id = "p17_rail_M_TRV01_W1_dn"
+potential = "M_TRV01_W1"
+at = [42.0, 248.0]
+pe = false
+down = true
+
+[[element]]
+kind = "feed"
+page = "17"
+id = "p17_rail_M_TRV02_W1_dn"
+potential = "M_TRV02_W1"
+at = [50.0, 248.0]
+pe = false
+down = true
+
+[[element]]
+kind = "feed"
+page = "17"
+id = "p17_rail_M_TRV01_W2_dn"
+potential = "M_TRV01_W2"
+at = [58.0, 248.0]
+pe = false
+down = true
+
+[[element]]
+kind = "feed"
+page = "17"
+id = "p17_rail_MB1"
+potential = "MB1"
+at = [120.0, 24.0]
+pe = false
+
+[[element]]
+kind = "feed"
+page = "17"
+id = "p17_rail_MB2"
+potential = "MB2"
+at = [138.8, 24.0]
+pe = false
+
+[[element]]
+kind = "feed"
+page = "17"
+id = "p17_rail_MB3"
+potential = "MB3"
+at = [157.6, 24.0]
+pe = false
+
+[[element]]
+kind = "feed"
+page = "17"
+id = "p17_rail_M_TRV02_W2_dn"
+potential = "M_TRV02_W2"
+at = [66.0, 248.0]
+pe = false
+down = true
+
+[[element]]
+kind = "feed"
+page = "17"
+id = "p17_rail_M_TRV01_V2_dn"
+potential = "M_TRV01_V2"
+at = [74.0, 248.0]
+pe = false
+down = true
+
+[[element]]
+kind = "feed"
+page = "17"
+id = "p17_rail_M_TRV02_V2_dn"
+potential = "M_TRV02_V2"
+at = [82.0, 248.0]
+pe = false
+down = true
+
+[[element]]
+kind = "feed"
+page = "17"
+id = "p17_rail_M_TRV01_U2_dn"
+potential = "M_TRV01_U2"
+at = [90.0, 248.0]
+pe = false
+down = true
+
+[[element]]
+kind = "feed"
+page = "17"
+id = "p17_rail_M_TRV02_U2_dn"
+potential = "M_TRV02_U2"
+at = [98.0, 248.0]
+pe = false
+down = true
+
+[[element]]
+kind = "feed"
+page = "17"
+id = "p17_rail_BRK_TRV01_2_dn"
+potential = "BRK_TRV01_2"
+at = [390.0, 192.0]
+pe = false
+down = true
+
+[[element]]
+kind = "feed"
+page = "17"
+id = "p17_rail_PE_dn"
+potential = "PE"
+at = [386.0, 192.0]
+pe = true
+down = true
+
+[[element]]
+kind = "feed"
+page = "17"
+id = "p17_rail_PE"
+potential = "PE"
+at = [289.2, 24.0]
+pe = true
+
+[[element]]
+kind = "feed"
+page = "17"
+id = "p17_rail_BRK_TRV02_2_dn"
+potential = "BRK_TRV02_2"
+at = [398.0, 192.0]
+pe = false
+down = true
+
+[[element]]
+kind = "feed"
+page = "17"
+id = "p17_rail_BRK_TRV01_1_dn"
+potential = "BRK_TRV01_1"
+at = [402.0, 192.0]
+pe = false
+down = true
+
+[[element]]
+kind = "feed"
+page = "17"
+id = "p17_rail_M_TRV01_U1_dn"
+potential = "M_TRV01_U1"
+at = [406.0, 192.0]
+pe = false
+down = true
+
+[[element]]
+kind = "feed"
+page = "17"
+id = "p17_rail_BRK_TRV02_1_dn"
+potential = "BRK_TRV02_1"
+at = [410.0, 192.0]
+pe = false
+down = true
+
+[[element]]
+kind = "feed"
+page = "17"
+id = "p17_rail_M_TRV02_U1_dn"
+potential = "M_TRV02_U1"
+at = [414.0, 192.0]
+pe = false
+down = true
+
+[[element]]
+kind = "terminal"
+page = "17"
+id = "p17_Xm_T2_1"
+strip = "=CRN+A1-T2"
+name = "1"
+symbol = "terminal"
+at = [404.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "17"
+id = "p17_Xm_T2_10"
+strip = "=CRN+A1-T2"
+name = "10"
+symbol = "terminal"
+at = [80.0, 232.0]
+
+[[element]]
+kind = "terminal"
+page = "17"
+id = "p17_Xm_T2_11"
+strip = "=CRN+A1-T2"
+name = "11"
+symbol = "terminal"
+at = [88.0, 232.0]
+
+[[element]]
+kind = "terminal"
+page = "17"
+id = "p17_Xm_T2_12"
+strip = "=CRN+A1-T2"
+name = "12"
+symbol = "terminal"
+at = [96.0, 232.0]
+
+[[element]]
+kind = "terminal"
+page = "17"
+id = "p17_Xm_T2_13"
+strip = "=CRN+A1-T2"
+name = "13"
+symbol = "terminal"
+at = [384.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "17"
+id = "p17_Xm_T2_14"
+strip = "=CRN+A1-T2"
+name = "14"
+symbol = "terminal"
+at = [392.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "17"
+id = "p17_Xm_T2_15"
+strip = "=CRN+A1-T2"
+name = "15"
+symbol = "terminal"
+at = [400.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "17"
+id = "p17_Xm_T2_16"
+strip = "=CRN+A1-T2"
+name = "16"
+symbol = "terminal"
+at = [408.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "17"
+id = "p17_Xm_T2_17"
+strip = "=CRN+A1-T2"
+name = "17"
+symbol = "terminal"
+at = [388.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "17"
+id = "p17_Xm_T2_18"
+strip = "=CRN+A1-T2"
+name = "18"
+symbol = "terminal"
+at = [396.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "17"
+id = "p17_Xm_T2_2"
+strip = "=CRN+A1-T2"
+name = "2"
+symbol = "terminal"
+at = [412.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "17"
+id = "p17_Xm_T2_3"
+strip = "=CRN+A1-T2"
+name = "3"
+symbol = "terminal"
+at = [24.0, 232.0]
+
+[[element]]
+kind = "terminal"
+page = "17"
+id = "p17_Xm_T2_4"
+strip = "=CRN+A1-T2"
+name = "4"
+symbol = "terminal"
+at = [32.0, 232.0]
+
+[[element]]
+kind = "terminal"
+page = "17"
+id = "p17_Xm_T2_5"
+strip = "=CRN+A1-T2"
+name = "5"
+symbol = "terminal"
+at = [40.0, 232.0]
+
+[[element]]
+kind = "terminal"
+page = "17"
+id = "p17_Xm_T2_6"
+strip = "=CRN+A1-T2"
+name = "6"
+symbol = "terminal"
+at = [48.0, 232.0]
+
+[[element]]
+kind = "terminal"
+page = "17"
+id = "p17_Xm_T2_7"
+strip = "=CRN+A1-T2"
+name = "7"
+symbol = "terminal"
+at = [56.0, 232.0]
+
+[[element]]
+kind = "terminal"
+page = "17"
+id = "p17_Xm_T2_8"
+strip = "=CRN+A1-T2"
+name = "8"
+symbol = "terminal"
+at = [64.0, 232.0]
+
+[[element]]
+kind = "terminal"
+page = "17"
+id = "p17_Xm_T2_9"
+strip = "=CRN+A1-T2"
+name = "9"
+symbol = "terminal"
+at = [72.0, 232.0]
+
+[[element]]
+kind = "text"
+page = "18"
+text = "The motor with its nameplate data (type, power, current, power factor, speed, duty, starts per hour, per winding). Unknown values stay empty and are\nmarked to confirm. The brake coil and its rectifier and the temperature sensor are drawn under the motor, with their own cores and terminals."
+at = [24.0, 272.0]
+properties = { "crane.explanation" = true }
+
+[[element]]
+kind = "symbol"
+page = "18"
+id = "p18_M"
+symbol = "iec/motors/motor_3ph_6t_spare"
+at = [132.0, 104.0]
+tag = "=WTRV+A1-M18d"
+
+[[element]]
+kind = "symbol"
+page = "18"
+id = "p18_Rc"
+symbol = "iec/modules/brake_rectifier_combined"
+at = [240.0, 104.0]
+tag = "=WTRV+A1-U18g"
+
+[[element]]
+kind = "symbol"
+page = "18"
+id = "p18_Bc"
+symbol = "iec/coils/brake"
+at = [312.0, 104.0]
+tag = "=WTRV+A1-Y18i"
+
+[[element]]
+kind = "symbol"
+page = "18"
+id = "p18_Pt"
+symbol = "iec/passive/thermistor_ptc"
+at = [384.0, 104.0]
+tag = "=WTRV+A1-R18k"
+
+[[element]]
+kind = "feed"
+page = "18"
+id = "p18_rail_M_TRV01_U1"
+potential = "M_TRV01_U1"
+at = [26.0, 24.0]
+pe = false
+
+[[element]]
+kind = "feed"
+page = "18"
+id = "p18_rail_M_TRV01_U2_dn"
+potential = "M_TRV01_U2"
+at = [134.0, 144.0]
+pe = false
+down = true
+
+[[element]]
+kind = "feed"
+page = "18"
+id = "p18_rail_M_TRV01_V1"
+potential = "M_TRV01_V1"
+at = [94.36363636363636, 24.0]
+pe = false
+
+[[element]]
+kind = "feed"
+page = "18"
+id = "p18_rail_M_TRV01_V2_dn"
+potential = "M_TRV01_V2"
+at = [142.0, 144.0]
+pe = false
+down = true
+
+[[element]]
+kind = "feed"
+page = "18"
+id = "p18_rail_M_TRV01_W1"
+potential = "M_TRV01_W1"
+at = [162.72727272727272, 24.0]
+pe = false
+
+[[element]]
+kind = "feed"
+page = "18"
+id = "p18_rail_M_TRV01_W2_dn"
+potential = "M_TRV01_W2"
+at = [150.0, 144.0]
+pe = false
+down = true
+
+[[element]]
+kind = "feed"
+page = "18"
+id = "p18_rail_PE"
+potential = "PE"
+at = [231.09090909090907, 24.0]
+pe = true
+
+[[element]]
+kind = "feed"
+page = "18"
+id = "p18_rail_BRK_TRV01_1"
+potential = "BRK_TRV01_1"
+at = [265.27272727272725, 24.0]
+pe = false
+
+[[element]]
+kind = "feed"
+page = "18"
+id = "p18_rail_BRK_TRV01_2"
+potential = "BRK_TRV01_2"
+at = [299.45454545454544, 24.0]
+pe = false
+
+[[element]]
+kind = "feed"
+page = "18"
+id = "p18_rail_PTC_TRV01"
+potential = "PTC_TRV01"
+at = [333.6363636363636, 24.0]
+pe = false
+
+[[element]]
+kind = "feed"
+page = "18"
+id = "p18_rail_PTC_TRV02"
+potential = "PTC_TRV02"
+at = [367.8181818181818, 24.0]
+pe = false
+
+[[element]]
+kind = "terminal"
+page = "18"
+id = "p18_Xt_T8_5"
+strip = "=CRN+A1-T8"
+name = "5"
+symbol = "terminal"
+at = [384.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "18"
+id = "p18_Xt_T8_6"
+strip = "=CRN+A1-T8"
+name = "6"
+symbol = "terminal"
+at = [392.0, 176.0]
+
+[[element]]
+kind = "text"
+page = "19"
+text = "The motor with its nameplate data (type, power, current, power factor, speed, duty, starts per hour, per winding). Unknown values stay empty and are\nmarked to confirm. The brake coil and its rectifier and the temperature sensor are drawn under the motor, with their own cores and terminals."
+at = [24.0, 272.0]
+properties = { "crane.explanation" = true }
+
+[[element]]
+kind = "symbol"
+page = "19"
+id = "p19_M"
+symbol = "iec/motors/motor_3ph_6t_spare"
+at = [132.0, 104.0]
+tag = "=WTRV+A1-M19d"
+
+[[element]]
+kind = "symbol"
+page = "19"
+id = "p19_Rc"
+symbol = "iec/modules/brake_rectifier_combined"
+at = [240.0, 104.0]
+tag = "=WTRV+A1-U19g"
+
+[[element]]
+kind = "symbol"
+page = "19"
+id = "p19_Bc"
+symbol = "iec/coils/brake"
+at = [312.0, 104.0]
+tag = "=WTRV+A1-Y19i"
+
+[[element]]
+kind = "symbol"
+page = "19"
+id = "p19_Pt"
+symbol = "iec/passive/thermistor_ptc"
+at = [384.0, 104.0]
+tag = "=WTRV+A1-R19k"
+
+[[element]]
+kind = "feed"
+page = "19"
+id = "p19_rail_M_TRV02_U1"
+potential = "M_TRV02_U1"
+at = [26.0, 24.0]
+pe = false
+
+[[element]]
+kind = "feed"
+page = "19"
+id = "p19_rail_M_TRV02_U2_dn"
+potential = "M_TRV02_U2"
+at = [134.0, 144.0]
+pe = false
+down = true
+
+[[element]]
+kind = "feed"
+page = "19"
+id = "p19_rail_M_TRV02_V1"
+potential = "M_TRV02_V1"
+at = [94.36363636363636, 24.0]
+pe = false
+
+[[element]]
+kind = "feed"
+page = "19"
+id = "p19_rail_M_TRV02_V2_dn"
+potential = "M_TRV02_V2"
+at = [142.0, 144.0]
+pe = false
+down = true
+
+[[element]]
+kind = "feed"
+page = "19"
+id = "p19_rail_M_TRV02_W1"
+potential = "M_TRV02_W1"
+at = [162.72727272727272, 24.0]
+pe = false
+
+[[element]]
+kind = "feed"
+page = "19"
+id = "p19_rail_M_TRV02_W2_dn"
+potential = "M_TRV02_W2"
+at = [150.0, 144.0]
+pe = false
+down = true
+
+[[element]]
+kind = "feed"
+page = "19"
+id = "p19_rail_PE"
+potential = "PE"
+at = [231.09090909090907, 24.0]
+pe = true
+
+[[element]]
+kind = "feed"
+page = "19"
+id = "p19_rail_BRK_TRV02_1"
+potential = "BRK_TRV02_1"
+at = [265.27272727272725, 24.0]
+pe = false
+
+[[element]]
+kind = "feed"
+page = "19"
+id = "p19_rail_BRK_TRV02_2"
+potential = "BRK_TRV02_2"
+at = [299.45454545454544, 24.0]
+pe = false
+
+[[element]]
+kind = "feed"
+page = "19"
+id = "p19_rail_PTC_TRV02"
+potential = "PTC_TRV02"
+at = [333.6363636363636, 24.0]
+pe = false
+
+[[element]]
+kind = "feed"
+page = "19"
+id = "p19_rail_PTC_TRV03"
+potential = "PTC_TRV03"
+at = [367.8181818181818, 24.0]
+pe = false
+
+[[element]]
+kind = "terminal"
+page = "19"
+id = "p19_Xt_T8_7"
+strip = "=CRN+A1-T8"
+name = "7"
+symbol = "terminal"
+at = [384.0, 176.0]
+
+[[element]]
+kind = "terminal"
+page = "19"
+id = "p19_Xt_T8_8"
+strip = "=CRN+A1-T8"
+name = "8"
+symbol = "terminal"
+at = [392.0, 176.0]
+
+[[element]]
+kind = "text"
+page = "20"
+text = "One temperature relay per drive watches the PTC sensors of all motors of the drive, connected in series. The relay is fed from the supply side of the\ndrive contactors so it stays alive while the motor is stopped. Its contact opens the direction lines."
+at = [24.0, 272.0]
+properties = { "crane.explanation" = true }
 
 [[element]]
 kind = "symbol"
 page = "20"
-id = "p20_HH"
-symbol = "iec/signalling/horn"
-at = [312.0, 136.0]
-tag = "=QPND+A1P1-H20i"
+id = "p20_Kp"
+symbol = "iec/modules/ptc_relay"
+at = [168.0, 136.0]
+tag = "=WTRV+A1P1-K20e"
 
 [[element]]
 kind = "feed"
@@ -1152,4508 +3428,39 @@ pe = false
 [[element]]
 kind = "feed"
 page = "20"
-id = "p20_rail_CO"
-potential = "CO"
-at = [49.5, 24.0]
-pe = false
-
-[[element]]
-kind = "feed"
-page = "20"
-id = "p20_rail_PE"
-potential = "PE"
-at = [73.0, 24.0]
-pe = true
-
-[[element]]
-kind = "feed"
-page = "20"
-id = "p20_rail_SIG_CRB_FST"
-potential = "SIG_CRB_FST"
-at = [96.5, 24.0]
-pe = false
-
-[[element]]
-kind = "feed"
-page = "20"
-id = "p20_rail_SIG_CRB_LFT"
-potential = "SIG_CRB_LFT"
-at = [120.0, 24.0]
-pe = false
-
-[[element]]
-kind = "feed"
-page = "20"
-id = "p20_rail_SIG_CRB_RGT"
-potential = "SIG_CRB_RGT"
-at = [143.5, 24.0]
-pe = false
-
-[[element]]
-kind = "feed"
-page = "20"
-id = "p20_rail_SIG_HST_DWN"
-potential = "SIG_HST_DWN"
-at = [167.0, 24.0]
-pe = false
-
-[[element]]
-kind = "feed"
-page = "20"
-id = "p20_rail_SIG_HST_FST"
-potential = "SIG_HST_FST"
-at = [190.5, 24.0]
-pe = false
-
-[[element]]
-kind = "feed"
-page = "20"
-id = "p20_rail_SIG_HST_UP"
-potential = "SIG_HST_UP"
-at = [214.0, 24.0]
-pe = false
-
-[[element]]
-kind = "feed"
-page = "20"
-id = "p20_rail_SIG_TRV_BWD"
-potential = "SIG_TRV_BWD"
-at = [237.5, 24.0]
-pe = false
-
-[[element]]
-kind = "feed"
-page = "20"
-id = "p20_rail_SIG_TRV_FST"
-potential = "SIG_TRV_FST"
-at = [261.0, 24.0]
-pe = false
-
-[[element]]
-kind = "feed"
-page = "20"
-id = "p20_rail_SIG_TRV_FWD"
-potential = "SIG_TRV_FWD"
-at = [284.5, 24.0]
-pe = false
-
-[[element]]
-kind = "interruption"
-page = "20"
-id = "p20_ip_ES_A_FROM_SAFETY"
-name = "=QPND+A1P1-ES_A_FROM_SAFETY"
-at = [310.0, 40.0]
-
-[[element]]
-kind = "interruption"
-page = "20"
-id = "p20_ip_ES_A_TO_SAFETY"
-name = "=QPND+A1P1-ES_A_TO_SAFETY"
-at = [333.5, 40.0]
-
-[[element]]
-kind = "interruption"
-page = "20"
-id = "p20_ip_ES_B_FROM_SAFETY"
-name = "=QPND+A1P1-ES_B_FROM_SAFETY"
-at = [357.0, 40.0]
-
-[[element]]
-kind = "interruption"
-page = "20"
-id = "p20_ip_ES_B_TO_SAFETY"
-name = "=QPND+A1P1-ES_B_TO_SAFETY"
-at = [380.5, 40.0]
-
-[[element]]
-kind = "terminal"
-page = "20"
-id = "p20_X_T4_1"
-strip = "=CRN+A1-T4"
-name = "1"
-symbol = "terminal"
-at = [184.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "20"
-id = "p20_X_T4_10"
-strip = "=CRN+A1-T4"
-name = "10"
-symbol = "terminal"
-at = [240.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "20"
-id = "p20_X_T4_11"
-strip = "=CRN+A1-T4"
-name = "11"
-symbol = "terminal"
-at = [248.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "20"
-id = "p20_X_T4_12"
-strip = "=CRN+A1-T4"
-name = "12"
-symbol = "terminal"
-at = [256.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "20"
-id = "p20_X_T4_13"
-strip = "=CRN+A1-T4"
-name = "13"
-symbol = "terminal"
-at = [264.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "20"
-id = "p20_X_T4_14"
-strip = "=CRN+A1-T4"
-name = "14"
-symbol = "terminal"
-at = [272.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "20"
-id = "p20_X_T4_15"
-strip = "=CRN+A1-T4"
-name = "15"
-symbol = "terminal"
-at = [280.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "20"
-id = "p20_X_T4_16"
-strip = "=CRN+A1-T4"
-name = "16"
-symbol = "terminal"
-at = [288.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "20"
-id = "p20_X_T4_17"
-strip = "=CRN+A1-T4"
-name = "17"
-symbol = "terminal"
-at = [312.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "20"
-id = "p20_X_T4_18"
-strip = "=CRN+A1-T4"
-name = "18"
-symbol = "terminal"
-at = [296.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "20"
-id = "p20_X_T4_19"
-strip = "=CRN+A1-T4"
-name = "19"
-symbol = "terminal"
-at = [320.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "20"
-id = "p20_X_T4_2"
-strip = "=CRN+A1-T4"
-name = "2"
-symbol = "terminal"
-at = [168.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "20"
-id = "p20_X_T4_20"
-strip = "=CRN+A1-T4"
-name = "20"
-symbol = "terminal"
-at = [304.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "20"
-id = "p20_X_T4_3"
-strip = "=CRN+A1-T4"
-name = "3"
-symbol = "terminal"
-at = [176.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "20"
-id = "p20_X_T4_4"
-strip = "=CRN+A1-T4"
-name = "4"
-symbol = "terminal"
-at = [192.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "20"
-id = "p20_X_T4_5"
-strip = "=CRN+A1-T4"
-name = "5"
-symbol = "terminal"
-at = [200.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "20"
-id = "p20_X_T4_6"
-strip = "=CRN+A1-T4"
-name = "6"
-symbol = "terminal"
-at = [208.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "20"
-id = "p20_X_T4_7"
-strip = "=CRN+A1-T4"
-name = "7"
-symbol = "terminal"
-at = [216.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "20"
-id = "p20_X_T4_8"
-strip = "=CRN+A1-T4"
-name = "8"
-symbol = "terminal"
-at = [224.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "20"
-id = "p20_X_T4_9"
-strip = "=CRN+A1-T4"
-name = "9"
-symbol = "terminal"
-at = [232.0, 176.0]
-
-[[element]]
-kind = "text"
-page = "21"
-text = "supply_rails"
-at = [2.0, 32.0]
-properties = { "crane.guide" = "supply_rails" }
-
-[[element]]
-kind = "text"
-page = "21"
-text = "first_component_row"
-at = [2.0, 68.0]
-properties = { "crane.guide" = "first_component_row" }
-
-[[element]]
-kind = "text"
-page = "21"
-text = "terminal_height"
-at = [2.0, 176.0]
-properties = { "crane.guide" = "terminal_height" }
-
-[[element]]
-kind = "text"
-page = "21"
-text = "cable"
-at = [2.0, 200.0]
-properties = { "crane.guide" = "cable" }
-
-[[element]]
-kind = "text"
-page = "21"
-text = "plug"
-at = [2.0, 218.0]
-properties = { "crane.guide" = "plug" }
-
-[[element]]
-kind = "text"
-page = "21"
-text = "relay_plc_input_row"
-at = [2.0, 244.0]
-properties = { "crane.guide" = "relay_plc_input_row" }
-
-[[element]]
-kind = "text"
-page = "21"
-text = "function_text"
-at = [2.0, 270.0]
-properties = { "crane.guide" = "function_text" }
-
-[[element]]
-kind = "text"
-page = "21"
-text = "A B C D E F G H I J K"
-at = [24.0, 6.0]
-properties = { "crane.column_titles" = true }
-
-[[element]]
-kind = "text"
-page = "21"
-text = "The pendant is one device with its contacts as functions. Each motion has two buttons, the first step gives the direction, the second step the fast signal. The E-stop button breaks channels A and B."
-at = [24.0, 276.0]
-properties = { "crane.explanation" = true }
-
-[[element]]
-kind = "symbol"
-page = "21"
-id = "p21_PB"
-symbol = "iec/modules/module_box_18"
-at = [132.0, 136.0]
-tag = "=QPND+A1OP1-A21d"
-
-[[element]]
-kind = "symbol"
-page = "21"
-id = "p21_SE"
-symbol = "iec/safety/emergency_stop_2ch"
-at = [60.0, 68.0]
-tag = "=QPND+A1OP1-S21b"
-
-pass = [["11", "12"], ["21", "22"]]
-[[element]]
-kind = "symbol"
-page = "21"
-id = "p21_SB"
-symbol = "iec/modules/module_box_1"
-at = [168.0, 104.0]
-tag = "=QPND+A1OP1-S21e"
-
-[[element]]
-kind = "symbol"
-page = "21"
-id = "p21_SB_2"
-symbol = "iec/modules/module_box_1"
-at = [188.0, 104.0]
-tag = "=QPND+A1OP1-S21e2"
-
-[[element]]
-kind = "symbol"
-page = "21"
-id = "p21_SB_3"
-symbol = "iec/modules/module_box_1"
-at = [208.0, 104.0]
-tag = "=QPND+A1OP1-S21e3"
-
-[[element]]
-kind = "symbol"
-page = "21"
-id = "p21_SB_4"
-symbol = "iec/modules/module_box_1"
-at = [228.0, 104.0]
-tag = "=QPND+A1OP1-S21e4"
-
-[[element]]
-kind = "symbol"
-page = "21"
-id = "p21_SB_5"
-symbol = "iec/modules/module_box_1"
-at = [248.0, 104.0]
-tag = "=QPND+A1OP1-S21e5"
-
-[[element]]
-kind = "symbol"
-page = "21"
-id = "p21_SB_6"
-symbol = "iec/modules/module_box_1"
-at = [268.0, 104.0]
-tag = "=QPND+A1OP1-S21e6"
-
-[[element]]
-kind = "symbol"
-page = "21"
-id = "p21_SH"
-symbol = "iec/modules/module_box_2"
-at = [312.0, 104.0]
-tag = "=QPND+A1OP1-S21i"
-
-[[element]]
-kind = "terminal"
-page = "21"
-id = "p21_T4_1"
-strip = "=CRN+A1-T4"
-name = "1"
-symbol = "terminal"
-at = [24.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "21"
-id = "p21_T4_10"
-strip = "=CRN+A1-T4"
-name = "10"
-symbol = "terminal"
-at = [120.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "21"
-id = "p21_T4_11"
-strip = "=CRN+A1-T4"
-name = "11"
-symbol = "terminal"
-at = [80.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "21"
-id = "p21_T4_12"
-strip = "=CRN+A1-T4"
-name = "12"
-symbol = "terminal"
-at = [88.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "21"
-id = "p21_T4_13"
-strip = "=CRN+A1-T4"
-name = "13"
-symbol = "terminal"
-at = [96.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "21"
-id = "p21_T4_14"
-strip = "=CRN+A1-T4"
-name = "14"
-symbol = "terminal"
-at = [128.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "21"
-id = "p21_T4_15"
-strip = "=CRN+A1-T4"
-name = "15"
-symbol = "terminal"
-at = [136.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "21"
-id = "p21_T4_16"
-strip = "=CRN+A1-T4"
-name = "16"
-symbol = "terminal"
-at = [144.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "21"
-id = "p21_T4_18"
-strip = "=CRN+A1-T4"
-name = "18"
-symbol = "terminal"
-at = [152.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "21"
-id = "p21_T4_19"
-strip = "=CRN+A1-T4"
-name = "19"
-symbol = "terminal"
-at = [160.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "21"
-id = "p21_T4_2"
-strip = "=CRN+A1-T4"
-name = "2"
-symbol = "terminal"
-at = [32.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "21"
-id = "p21_T4_3"
-strip = "=CRN+A1-T4"
-name = "3"
-symbol = "terminal"
-at = [40.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "21"
-id = "p21_T4_4"
-strip = "=CRN+A1-T4"
-name = "4"
-symbol = "terminal"
-at = [48.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "21"
-id = "p21_T4_5"
-strip = "=CRN+A1-T4"
-name = "5"
-symbol = "terminal"
-at = [56.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "21"
-id = "p21_T4_6"
-strip = "=CRN+A1-T4"
-name = "6"
-symbol = "terminal"
-at = [64.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "21"
-id = "p21_T4_7"
-strip = "=CRN+A1-T4"
-name = "7"
-symbol = "terminal"
-at = [72.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "21"
-id = "p21_T4_8"
-strip = "=CRN+A1-T4"
-name = "8"
-symbol = "terminal"
-at = [104.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "21"
-id = "p21_T4_9"
-strip = "=CRN+A1-T4"
-name = "9"
-symbol = "terminal"
-at = [112.0, 176.0]
-
-[[element]]
-kind = "text"
-page = "22"
-text = "supply_rails"
-at = [2.0, 32.0]
-properties = { "crane.guide" = "supply_rails" }
-
-[[element]]
-kind = "text"
-page = "22"
-text = "first_component_row"
-at = [2.0, 68.0]
-properties = { "crane.guide" = "first_component_row" }
-
-[[element]]
-kind = "text"
-page = "22"
-text = "terminal_height"
-at = [2.0, 176.0]
-properties = { "crane.guide" = "terminal_height" }
-
-[[element]]
-kind = "text"
-page = "22"
-text = "cable"
-at = [2.0, 200.0]
-properties = { "crane.guide" = "cable" }
-
-[[element]]
-kind = "text"
-page = "22"
-text = "plug"
-at = [2.0, 218.0]
-properties = { "crane.guide" = "plug" }
-
-[[element]]
-kind = "text"
-page = "22"
-text = "relay_plc_input_row"
-at = [2.0, 244.0]
-properties = { "crane.guide" = "relay_plc_input_row" }
-
-[[element]]
-kind = "text"
-page = "22"
-text = "function_text"
-at = [2.0, 270.0]
-properties = { "crane.guide" = "function_text" }
-
-[[element]]
-kind = "text"
-page = "22"
-text = "A B C D E F G H I J K"
-at = [24.0, 6.0]
-properties = { "crane.column_titles" = true }
-
-[[element]]
-kind = "text"
-page = "22"
-text = "One breaker protects all motors together. The direction contactors reverse. A slow and a fast contactor choose the winding. With one pole-changing winding the line goes to winding end 1 for slow (delta) or to winding end 2 for fast, and a star-point contactor shorts end 1 at fast speed, it never closes together with the slow contactor. The brake feed is taken from the direction contactors so the brake releases at both speeds."
-at = [24.0, 276.0]
-properties = { "crane.explanation" = true }
-
-[[element]]
-kind = "symbol"
-page = "22"
-id = "p22_Q1"
-symbol = "iec/protection/motor_protection_breaker"
-at = [60.0, 68.0]
-tag = "=V1CRB+A1P1-Q22b"
-
-[[element]]
-kind = "symbol"
-page = "22"
-id = "p22_Qf"
-symbol = "iec/contactors/main_3p"
-at = [60.0, 104.0]
-tag = "=V1CRB+A1P1-Q22b2"
-
-[[element]]
-kind = "symbol"
-page = "22"
-id = "p22_Qb"
-symbol = "iec/contactors/main_3p"
-at = [132.0, 104.0]
-tag = "=V1CRB+A1P1-Q22d"
-
-[[element]]
-kind = "symbol"
-page = "22"
-id = "p22_Xs"
-symbol = "iec/modules/module_box_9"
-at = [240.0, 176.0]
-tag = "=V1CRB+A1P1-X22g"
-
-pass = [["1", "7", "4"], ["2", "8", "5"], ["3", "9", "6"]]
-[[element]]
-kind = "symbol"
-page = "22"
-id = "p22_Qs"
-symbol = "iec/contactors/main_3p"
-at = [204.0, 104.0]
-tag = "=V1CRB+A1P1-Q22f"
-
-[[element]]
-kind = "symbol"
-page = "22"
-id = "p22_Qh"
-symbol = "iec/contactors/main_3p"
-at = [276.0, 104.0]
-tag = "=V1CRB+A1P1-Q22h"
-
-[[element]]
-kind = "feed"
-page = "22"
-id = "p22_rail_BRK_CRB01_1_dn"
-potential = "BRK_CRB01_1"
-at = [362.0, 192.0]
-pe = false
-down = true
-
-[[element]]
-kind = "feed"
-page = "22"
-id = "p22_rail_BRK_CRB01_2_dn"
-potential = "BRK_CRB01_2"
-at = [367.0, 192.0]
-pe = false
-down = true
-
-[[element]]
-kind = "feed"
-page = "22"
-id = "p22_rail_MC1"
-potential = "MC1"
-at = [88.6667, 24.0]
-pe = false
-
-[[element]]
-kind = "feed"
-page = "22"
-id = "p22_rail_MC2"
-potential = "MC2"
-at = [120.0, 24.0]
-pe = false
-
-[[element]]
-kind = "feed"
-page = "22"
-id = "p22_rail_MC3"
-potential = "MC3"
-at = [151.3333, 24.0]
-pe = false
-
-[[element]]
-kind = "feed"
-page = "22"
-id = "p22_rail_M_CRB01_U1_dn"
-potential = "M_CRB01_U1"
-at = [372.0, 192.0]
-pe = false
-down = true
-
-[[element]]
-kind = "feed"
-page = "22"
-id = "p22_rail_M_CRB01_U2_dn"
-potential = "M_CRB01_U2"
-at = [397.0, 192.0]
-pe = false
-down = true
-
-[[element]]
-kind = "feed"
-page = "22"
-id = "p22_rail_M_CRB01_V1_dn"
-potential = "M_CRB01_V1"
-at = [377.0, 192.0]
-pe = false
-down = true
-
-[[element]]
-kind = "feed"
-page = "22"
-id = "p22_rail_M_CRB01_V2_dn"
-potential = "M_CRB01_V2"
-at = [392.0, 192.0]
-pe = false
-down = true
-
-[[element]]
-kind = "feed"
-page = "22"
-id = "p22_rail_M_CRB01_W1_dn"
-potential = "M_CRB01_W1"
-at = [382.0, 192.0]
-pe = false
-down = true
-
-[[element]]
-kind = "feed"
-page = "22"
-id = "p22_rail_M_CRB01_W2_dn"
-potential = "M_CRB01_W2"
-at = [387.0, 192.0]
-pe = false
-down = true
-
-[[element]]
-kind = "feed"
-page = "22"
-id = "p22_rail_PE_dn"
-potential = "PE"
-at = [357.0, 192.0]
-pe = true
-down = true
-
-[[element]]
-kind = "feed"
-page = "22"
-id = "p22_rail_PE"
-potential = "PE"
-at = [370.6667, 24.0]
-pe = true
-
-[[element]]
-kind = "terminal"
-page = "22"
-id = "p22_Xm_T3_1"
-strip = "=CRN+A1-T3"
-name = "1"
-symbol = "terminal"
-at = [370.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "22"
-id = "p22_Xm_T3_2"
-strip = "=CRN+A1-T3"
-name = "2"
-symbol = "terminal"
-at = [375.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "22"
-id = "p22_Xm_T3_3"
-strip = "=CRN+A1-T3"
-name = "3"
-symbol = "terminal"
-at = [380.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "22"
-id = "p22_Xm_T3_4"
-strip = "=CRN+A1-T3"
-name = "4"
-symbol = "terminal"
-at = [385.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "22"
-id = "p22_Xm_T3_5"
-strip = "=CRN+A1-T3"
-name = "5"
-symbol = "terminal"
-at = [390.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "22"
-id = "p22_Xm_T3_6"
-strip = "=CRN+A1-T3"
-name = "6"
-symbol = "terminal"
-at = [395.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "22"
-id = "p22_Xm_T3_7"
-strip = "=CRN+A1-T3"
-name = "7"
-symbol = "terminal"
-at = [355.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "22"
-id = "p22_Xm_T3_8"
-strip = "=CRN+A1-T3"
-name = "8"
-symbol = "terminal"
-at = [360.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "22"
-id = "p22_Xm_T3_9"
-strip = "=CRN+A1-T3"
-name = "9"
-symbol = "terminal"
-at = [365.0, 176.0]
-
-[[element]]
-kind = "text"
-page = "23"
-text = "supply_rails"
-at = [2.0, 32.0]
-properties = { "crane.guide" = "supply_rails" }
-
-[[element]]
-kind = "text"
-page = "23"
-text = "first_component_row"
-at = [2.0, 68.0]
-properties = { "crane.guide" = "first_component_row" }
-
-[[element]]
-kind = "text"
-page = "23"
-text = "terminal_height"
-at = [2.0, 176.0]
-properties = { "crane.guide" = "terminal_height" }
-
-[[element]]
-kind = "text"
-page = "23"
-text = "cable"
-at = [2.0, 200.0]
-properties = { "crane.guide" = "cable" }
-
-[[element]]
-kind = "text"
-page = "23"
-text = "plug"
-at = [2.0, 218.0]
-properties = { "crane.guide" = "plug" }
-
-[[element]]
-kind = "text"
-page = "23"
-text = "relay_plc_input_row"
-at = [2.0, 244.0]
-properties = { "crane.guide" = "relay_plc_input_row" }
-
-[[element]]
-kind = "text"
-page = "23"
-text = "function_text"
-at = [2.0, 270.0]
-properties = { "crane.guide" = "function_text" }
-
-[[element]]
-kind = "text"
-page = "23"
-text = "A B C D E F G H I J K"
-at = [24.0, 6.0]
-properties = { "crane.column_titles" = true }
-
-[[element]]
-kind = "text"
-page = "23"
-text = "The motor with its nameplate data (type, power, current, power factor, speed, duty, starts per hour, per winding). Unknown values stay empty and are marked to confirm. The brake coil and its rectifier and the temperature sensor are drawn under the motor, with their own cores and terminals."
-at = [24.0, 276.0]
-properties = { "crane.explanation" = true }
-
-[[element]]
-kind = "symbol"
-page = "23"
-id = "p23_M"
-symbol = "iec/motors/motor_3ph_6t_spare"
-at = [132.0, 104.0]
-tag = "=V1CRB+A1H1-M23d"
-
-[[element]]
-kind = "symbol"
-page = "23"
-id = "p23_Rc"
-symbol = "iec/modules/brake_rectifier_combined"
-at = [240.0, 104.0]
-tag = "=V1CRB+A1H1-U23g"
-
-[[element]]
-kind = "symbol"
-page = "23"
-id = "p23_Bc"
-symbol = "iec/coils/brake"
-at = [312.0, 104.0]
-tag = "=V1CRB+A1H1-Y23i"
-
-[[element]]
-kind = "symbol"
-page = "23"
-id = "p23_Pt"
-symbol = "iec/passive/thermistor_ptc"
-at = [384.0, 104.0]
-tag = "=V1CRB+A1H1-R23k"
-
-[[element]]
-kind = "feed"
-page = "23"
-id = "p23_rail_BRK_CRB01_1"
-potential = "BRK_CRB01_1"
-at = [26.0, 24.0]
-pe = false
-
-[[element]]
-kind = "feed"
-page = "23"
-id = "p23_rail_BRK_CRB01_2"
-potential = "BRK_CRB01_2"
-at = [62.0, 24.0]
-pe = false
-
-[[element]]
-kind = "feed"
-page = "23"
-id = "p23_rail_M_CRB01_U1"
-potential = "M_CRB01_U1"
-at = [98.0, 24.0]
-pe = false
-
-[[element]]
-kind = "feed"
-page = "23"
-id = "p23_rail_M_CRB01_U2_dn"
-potential = "M_CRB01_U2"
-at = [134.0, 144.0]
-pe = false
-down = true
-
-[[element]]
-kind = "feed"
-page = "23"
-id = "p23_rail_M_CRB01_V1"
-potential = "M_CRB01_V1"
-at = [170.0, 24.0]
-pe = false
-
-[[element]]
-kind = "feed"
-page = "23"
-id = "p23_rail_M_CRB01_V2_dn"
-potential = "M_CRB01_V2"
-at = [142.0, 144.0]
-pe = false
-down = true
-
-[[element]]
-kind = "feed"
-page = "23"
-id = "p23_rail_M_CRB01_W1"
-potential = "M_CRB01_W1"
-at = [242.0, 24.0]
-pe = false
-
-[[element]]
-kind = "feed"
-page = "23"
-id = "p23_rail_M_CRB01_W2_dn"
-potential = "M_CRB01_W2"
-at = [150.0, 144.0]
-pe = false
-down = true
-
-[[element]]
-kind = "feed"
-page = "23"
-id = "p23_rail_PE"
-potential = "PE"
-at = [314.0, 24.0]
-pe = true
-
-[[element]]
-kind = "feed"
-page = "23"
-id = "p23_rail_PTC_CRB01"
-potential = "PTC_CRB01"
-at = [350.0, 24.0]
-pe = false
-
-[[element]]
-kind = "feed"
-page = "23"
-id = "p23_rail_PTC_CRB02"
-potential = "PTC_CRB02"
-at = [386.0, 24.0]
-pe = false
-
-[[element]]
-kind = "terminal"
-page = "23"
-id = "p23_Xt_T8_1"
-strip = "=CRN+A1-T8"
-name = "1"
-symbol = "terminal"
-at = [384.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "23"
-id = "p23_Xt_T8_2"
-strip = "=CRN+A1-T8"
-name = "2"
-symbol = "terminal"
-at = [392.0, 176.0]
-
-[[element]]
-kind = "text"
-page = "24"
-text = "supply_rails"
-at = [2.0, 32.0]
-properties = { "crane.guide" = "supply_rails" }
-
-[[element]]
-kind = "text"
-page = "24"
-text = "first_component_row"
-at = [2.0, 68.0]
-properties = { "crane.guide" = "first_component_row" }
-
-[[element]]
-kind = "text"
-page = "24"
-text = "terminal_height"
-at = [2.0, 176.0]
-properties = { "crane.guide" = "terminal_height" }
-
-[[element]]
-kind = "text"
-page = "24"
-text = "cable"
-at = [2.0, 200.0]
-properties = { "crane.guide" = "cable" }
-
-[[element]]
-kind = "text"
-page = "24"
-text = "plug"
-at = [2.0, 218.0]
-properties = { "crane.guide" = "plug" }
-
-[[element]]
-kind = "text"
-page = "24"
-text = "relay_plc_input_row"
-at = [2.0, 244.0]
-properties = { "crane.guide" = "relay_plc_input_row" }
-
-[[element]]
-kind = "text"
-page = "24"
-text = "function_text"
-at = [2.0, 270.0]
-properties = { "crane.guide" = "function_text" }
-
-[[element]]
-kind = "text"
-page = "24"
-text = "A B C D E F G H I J K"
-at = [24.0, 6.0]
-properties = { "crane.column_titles" = true }
-
-[[element]]
-kind = "text"
-page = "24"
-text = "One temperature relay per drive watches the PTC sensors of all motors of the drive, connected in series. The relay is fed from the supply side of the drive contactors so it stays alive while the motor is stopped. Its contact opens the direction lines."
-at = [24.0, 276.0]
-properties = { "crane.explanation" = true }
-
-[[element]]
-kind = "symbol"
-page = "24"
-id = "p24_Kp"
-symbol = "iec/modules/ptc_relay"
-at = [168.0, 136.0]
-tag = "=V1CRB+A1P1-K24e"
-
-[[element]]
-kind = "feed"
-page = "24"
-id = "p24_rail_C0"
-potential = "C0"
-at = [26.0, 24.0]
-pe = false
-
-[[element]]
-kind = "feed"
-page = "24"
-id = "p24_rail_CC"
+id = "p20_rail_CC"
 potential = "CC"
 at = [62.0, 24.0]
 pe = false
 
 [[element]]
 kind = "feed"
-page = "24"
-id = "p24_rail_MC1"
-potential = "MC1"
-at = [98.0, 24.0]
-pe = false
-
-[[element]]
-kind = "feed"
-page = "24"
-id = "p24_rail_MC2"
-potential = "MC2"
-at = [134.0, 24.0]
-pe = false
-
-[[element]]
-kind = "feed"
-page = "24"
-id = "p24_rail_MC3"
-potential = "MC3"
-at = [170.0, 24.0]
-pe = false
-
-[[element]]
-kind = "feed"
-page = "24"
-id = "p24_rail_PTC_CRB01_dn"
-potential = "PTC_CRB01"
-at = [170.0, 168.0]
-pe = false
-down = true
-
-[[element]]
-kind = "feed"
-page = "24"
-id = "p24_rail_PTC_CRB02_dn"
-potential = "PTC_CRB02"
-at = [178.0, 168.0]
-pe = false
-down = true
-
-[[element]]
-kind = "text"
-page = "25"
-text = "supply_rails"
-at = [2.0, 32.0]
-properties = { "crane.guide" = "supply_rails" }
-
-[[element]]
-kind = "text"
-page = "25"
-text = "first_component_row"
-at = [2.0, 68.0]
-properties = { "crane.guide" = "first_component_row" }
-
-[[element]]
-kind = "text"
-page = "25"
-text = "terminal_height"
-at = [2.0, 176.0]
-properties = { "crane.guide" = "terminal_height" }
-
-[[element]]
-kind = "text"
-page = "25"
-text = "cable"
-at = [2.0, 200.0]
-properties = { "crane.guide" = "cable" }
-
-[[element]]
-kind = "text"
-page = "25"
-text = "plug"
-at = [2.0, 218.0]
-properties = { "crane.guide" = "plug" }
-
-[[element]]
-kind = "text"
-page = "25"
-text = "relay_plc_input_row"
-at = [2.0, 244.0]
-properties = { "crane.guide" = "relay_plc_input_row" }
-
-[[element]]
-kind = "text"
-page = "25"
-text = "function_text"
-at = [2.0, 270.0]
-properties = { "crane.guide" = "function_text" }
-
-[[element]]
-kind = "text"
-page = "25"
-text = "A B C D E F G H I J K"
-at = [24.0, 6.0]
-properties = { "crane.column_titles" = true }
-
-[[element]]
-kind = "text"
-page = "25"
-text = "Direction contactors as in one speed. The fast request relay decides the speed: without it the slow contactor closes, with it the fast contactor closes. The slow and the fast contactor lock each other out."
-at = [24.0, 276.0]
-properties = { "crane.explanation" = true }
-
-[[element]]
-kind = "symbol"
-page = "25"
-id = "p25_Kpcf"
-symbol = "iec/contacts/no"
-at = [60.0, 68.0]
-tag = "=V1CRB+A1P1-K24e"
-
-[[element]]
-kind = "symbol"
-page = "25"
-id = "p25_Qaf"
-symbol = "iec/contacts/no"
-at = [60.0, 104.0]
-tag = "=V1CRB+A1P1-Q22b"
-
-[[element]]
-kind = "symbol"
-page = "25"
-id = "p25_Qbn"
-symbol = "iec/contacts/nc"
-at = [60.0, 136.0]
-tag = "=V1CRB+A1P1-Q22d"
-
-[[element]]
-kind = "symbol"
-page = "25"
-id = "p25_Qf"
-symbol = "iec/coils/contactor"
-at = [60.0, 176.0]
-tag = "=V1CRB+A1P1-Q22b2"
-
-[[element]]
-kind = "symbol"
-page = "25"
-id = "p25_Kpcb"
-symbol = "iec/contacts/no"
-at = [96.0, 68.0]
-tag = "=V1CRB+A1P1-K24e"
-
-[[element]]
-kind = "symbol"
-page = "25"
-id = "p25_Qab"
-symbol = "iec/contacts/no"
-at = [96.0, 104.0]
-tag = "=V1CRB+A1P1-Q22b"
-
-[[element]]
-kind = "symbol"
-page = "25"
-id = "p25_Qfn"
-symbol = "iec/contacts/nc"
-at = [96.0, 136.0]
-tag = "=V1CRB+A1P1-Q22b2"
-
-[[element]]
-kind = "symbol"
-page = "25"
-id = "p25_Qb"
-symbol = "iec/coils/contactor"
-at = [96.0, 176.0]
-tag = "=V1CRB+A1P1-Q22d"
-
-[[element]]
-kind = "symbol"
-page = "25"
-id = "p25_KfF"
-symbol = "iec/coils/relay"
-at = [132.0, 68.0]
-tag = "=V1CRB+A1P1-K25d"
-
-[[element]]
-kind = "symbol"
-page = "25"
-id = "p25_KfB"
-symbol = "iec/coils/relay"
-at = [168.0, 68.0]
-tag = "=V1CRB+A1P1-K25e"
-
-[[element]]
-kind = "symbol"
-page = "25"
-id = "p25_Qfa"
-symbol = "iec/contacts/no"
-at = [204.0, 68.0]
-tag = "=V1CRB+A1P1-Q22b2"
-
-[[element]]
-kind = "symbol"
-page = "25"
-id = "p25_KfFa"
-symbol = "iec/contacts/no"
-at = [204.0, 104.0]
-tag = "=V1CRB+A1P1-K25d"
-
-[[element]]
-kind = "symbol"
-page = "25"
-id = "p25_Qba"
-symbol = "iec/contacts/no"
-at = [240.0, 68.0]
-tag = "=V1CRB+A1P1-Q22d"
-
-[[element]]
-kind = "symbol"
-page = "25"
-id = "p25_KfBa"
-symbol = "iec/contacts/no"
-at = [240.0, 104.0]
-tag = "=V1CRB+A1P1-K25e"
-
-[[element]]
-kind = "symbol"
-page = "25"
-id = "p25_Qsn"
-symbol = "iec/contacts/nc"
-at = [240.0, 136.0]
-tag = "=V1CRB+A1P1-Q22f"
-
-[[element]]
-kind = "symbol"
-page = "25"
-id = "p25_Qh"
-symbol = "iec/coils/contactor"
-at = [240.0, 176.0]
-tag = "=V1CRB+A1P1-Q22h"
-
-[[element]]
-kind = "symbol"
-page = "25"
-id = "p25_Qfs"
-symbol = "iec/contacts/no"
-at = [276.0, 68.0]
-tag = "=V1CRB+A1P1-Q22b2"
-
-[[element]]
-kind = "symbol"
-page = "25"
-id = "p25_KfFn"
-symbol = "iec/contacts/nc"
-at = [276.0, 104.0]
-tag = "=V1CRB+A1P1-K25d"
-
-[[element]]
-kind = "symbol"
-page = "25"
-id = "p25_Qbs"
-symbol = "iec/contacts/no"
-at = [312.0, 68.0]
-tag = "=V1CRB+A1P1-Q22d"
-
-[[element]]
-kind = "symbol"
-page = "25"
-id = "p25_KfBn"
-symbol = "iec/contacts/nc"
-at = [312.0, 104.0]
-tag = "=V1CRB+A1P1-K25e"
-
-[[element]]
-kind = "symbol"
-page = "25"
-id = "p25_Qhn"
-symbol = "iec/contacts/nc"
-at = [348.0, 136.0]
-tag = "=V1CRB+A1P1-Q22h"
-
-[[element]]
-kind = "symbol"
-page = "25"
-id = "p25_Qs"
-symbol = "iec/coils/contactor"
-at = [348.0, 176.0]
-tag = "=V1CRB+A1P1-Q22f"
-
-[[element]]
-kind = "feed"
-page = "25"
-id = "p25_rail_CC"
-potential = "CC"
-at = [26.0, 24.0]
-pe = false
-
-[[element]]
-kind = "interruption"
-page = "25"
-id = "p25_ip_CRB_LFT_CMD"
-name = "=V1CRB+A1P1-CRB_LFT_CMD"
-at = [64.0, 40.0]
-
-[[element]]
-kind = "interruption"
-page = "25"
-id = "p25_ip_CRB_LFT_FST"
-name = "=V1CRB+A1P1-CRB_LFT_FST"
-at = [100.0, 40.0]
-
-[[element]]
-kind = "interruption"
-page = "25"
-id = "p25_ip_CRB_RGT_CMD"
-name = "=V1CRB+A1P1-CRB_RGT_CMD"
-at = [136.0, 40.0]
-
-[[element]]
-kind = "interruption"
-page = "25"
-id = "p25_ip_CRB_RGT_FST"
-name = "=V1CRB+A1P1-CRB_RGT_FST"
-at = [172.0, 40.0]
-
-[[element]]
-kind = "text"
-page = "26"
-text = "supply_rails"
-at = [2.0, 32.0]
-properties = { "crane.guide" = "supply_rails" }
-
-[[element]]
-kind = "text"
-page = "26"
-text = "first_component_row"
-at = [2.0, 68.0]
-properties = { "crane.guide" = "first_component_row" }
-
-[[element]]
-kind = "text"
-page = "26"
-text = "terminal_height"
-at = [2.0, 176.0]
-properties = { "crane.guide" = "terminal_height" }
-
-[[element]]
-kind = "text"
-page = "26"
-text = "cable"
-at = [2.0, 200.0]
-properties = { "crane.guide" = "cable" }
-
-[[element]]
-kind = "text"
-page = "26"
-text = "plug"
-at = [2.0, 218.0]
-properties = { "crane.guide" = "plug" }
-
-[[element]]
-kind = "text"
-page = "26"
-text = "relay_plc_input_row"
-at = [2.0, 244.0]
-properties = { "crane.guide" = "relay_plc_input_row" }
-
-[[element]]
-kind = "text"
-page = "26"
-text = "function_text"
-at = [2.0, 270.0]
-properties = { "crane.guide" = "function_text" }
-
-[[element]]
-kind = "text"
-page = "26"
-text = "A B C D E F G H I J K"
-at = [24.0, 6.0]
-properties = { "crane.column_titles" = true }
-
-[[element]]
-kind = "text"
-page = "26"
-text = "Each direction has a slow-down limit that cuts only the fast signal, so slow travel stays possible. An end limit can additionally stop fast only or the whole motion. Anti-collision cuts fast only. A direction without a choice passes its command straight through. The text on the page states what each limit cuts."
-at = [24.0, 276.0]
-properties = { "crane.explanation" = true }
-
-[[element]]
-kind = "symbol"
-page = "26"
-id = "p26_SLf"
-symbol = "iec/modules/limit_switch_2c"
-at = [60.0, 218.0]
-tag = "=V1CRB+A1P1-SL26b"
-
-optional_pins = ["21", "22", "23", "24"]
-
-pass = [["11", "12"]]
-[[element]]
-kind = "symbol"
-page = "26"
-id = "p26_ELf"
-symbol = "iec/modules/limit_switch_2c"
-at = [96.0, 218.0]
-tag = "=V1CRB+A1P1-SL26c"
-
-optional_pins = ["21", "22", "23", "24"]
-
-pass = [["11", "12"], ["21", "22"]]
-[[element]]
-kind = "symbol"
-page = "26"
-id = "p26_SLb"
-symbol = "iec/modules/limit_switch_2c"
-at = [204.0, 218.0]
-tag = "=V1CRB+A1P1-SL26f"
-
-optional_pins = ["21", "22", "23", "24"]
-
-pass = [["11", "12"]]
-[[element]]
-kind = "symbol"
-page = "26"
-id = "p26_ELb"
-symbol = "iec/modules/limit_switch_2c"
-at = [240.0, 218.0]
-tag = "=V1CRB+A1P1-SL26g"
-
-optional_pins = ["21", "22", "23", "24"]
-
-pass = [["11", "12"], ["21", "22"]]
-[[element]]
-kind = "feed"
-page = "26"
-id = "p26_rail_SIG_CRB_FST"
-potential = "SIG_CRB_FST"
-at = [26.0, 24.0]
-pe = false
-
-[[element]]
-kind = "feed"
-page = "26"
-id = "p26_rail_SIG_CRB_LFT"
-potential = "SIG_CRB_LFT"
-at = [62.0, 24.0]
-pe = false
-
-[[element]]
-kind = "feed"
-page = "26"
-id = "p26_rail_SIG_CRB_RGT"
-potential = "SIG_CRB_RGT"
-at = [98.0, 24.0]
-pe = false
-
-[[element]]
-kind = "interruption"
-page = "26"
-id = "p26_ip_CRB_LFT_CMD"
-name = "=V1CRB+A1P1-CRB_LFT_CMD"
-at = [136.0, 40.0]
-
-[[element]]
-kind = "interruption"
-page = "26"
-id = "p26_ip_CRB_LFT_FST"
-name = "=V1CRB+A1P1-CRB_LFT_FST"
-at = [172.0, 40.0]
-
-[[element]]
-kind = "interruption"
-page = "26"
-id = "p26_ip_CRB_RGT_CMD"
-name = "=V1CRB+A1P1-CRB_RGT_CMD"
-at = [208.0, 40.0]
-
-[[element]]
-kind = "interruption"
-page = "26"
-id = "p26_ip_CRB_RGT_FST"
-name = "=V1CRB+A1P1-CRB_RGT_FST"
-at = [244.0, 40.0]
-
-[[element]]
-kind = "terminal"
-page = "26"
-id = "p26_XL_T7_1"
-strip = "=CRN+A1-T7"
-name = "1"
-symbol = "terminal"
-at = [148.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "26"
-id = "p26_XL_T7_10"
-strip = "=CRN+A1-T7"
-name = "10"
-symbol = "terminal"
-at = [188.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "26"
-id = "p26_XL_T7_11"
-strip = "=CRN+A1-T7"
-name = "11"
-symbol = "terminal"
-at = [220.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "26"
-id = "p26_XL_T7_12"
-strip = "=CRN+A1-T7"
-name = "12"
-symbol = "terminal"
-at = [212.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "26"
-id = "p26_XL_T7_2"
-strip = "=CRN+A1-T7"
-name = "2"
-symbol = "terminal"
-at = [156.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "26"
-id = "p26_XL_T7_3"
-strip = "=CRN+A1-T7"
-name = "3"
-symbol = "terminal"
-at = [132.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "26"
-id = "p26_XL_T7_4"
-strip = "=CRN+A1-T7"
-name = "4"
-symbol = "terminal"
-at = [140.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "26"
-id = "p26_XL_T7_5"
-strip = "=CRN+A1-T7"
-name = "5"
-symbol = "terminal"
-at = [172.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "26"
-id = "p26_XL_T7_6"
-strip = "=CRN+A1-T7"
-name = "6"
-symbol = "terminal"
-at = [164.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "26"
-id = "p26_XL_T7_7"
-strip = "=CRN+A1-T7"
-name = "7"
-symbol = "terminal"
-at = [196.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "26"
-id = "p26_XL_T7_8"
-strip = "=CRN+A1-T7"
-name = "8"
-symbol = "terminal"
-at = [204.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "26"
-id = "p26_XL_T7_9"
-strip = "=CRN+A1-T7"
-name = "9"
-symbol = "terminal"
-at = [180.0, 176.0]
-
-[[element]]
-kind = "text"
-page = "27"
-text = "supply_rails"
-at = [2.0, 32.0]
-properties = { "crane.guide" = "supply_rails" }
-
-[[element]]
-kind = "text"
-page = "27"
-text = "first_component_row"
-at = [2.0, 68.0]
-properties = { "crane.guide" = "first_component_row" }
-
-[[element]]
-kind = "text"
-page = "27"
-text = "terminal_height"
-at = [2.0, 176.0]
-properties = { "crane.guide" = "terminal_height" }
-
-[[element]]
-kind = "text"
-page = "27"
-text = "cable"
-at = [2.0, 200.0]
-properties = { "crane.guide" = "cable" }
-
-[[element]]
-kind = "text"
-page = "27"
-text = "plug"
-at = [2.0, 218.0]
-properties = { "crane.guide" = "plug" }
-
-[[element]]
-kind = "text"
-page = "27"
-text = "relay_plc_input_row"
-at = [2.0, 244.0]
-properties = { "crane.guide" = "relay_plc_input_row" }
-
-[[element]]
-kind = "text"
-page = "27"
-text = "function_text"
-at = [2.0, 270.0]
-properties = { "crane.guide" = "function_text" }
-
-[[element]]
-kind = "text"
-page = "27"
-text = "A B C D E F G H I J K"
-at = [24.0, 6.0]
-properties = { "crane.column_titles" = true }
-
-[[element]]
-kind = "text"
-page = "27"
-text = "One breaker for the hoist motors. Up and down contactors and a fast contactor are large. The small contactor carries the slow winding. The brake of a conical-rotor motor needs no rectifier."
-at = [24.0, 276.0]
-properties = { "crane.explanation" = true }
-
-[[element]]
-kind = "symbol"
-page = "27"
-id = "p27_Q1"
-symbol = "iec/protection/motor_protection_breaker"
-at = [60.0, 68.0]
-tag = "=V1HST+A1P1-Q27b"
-
-[[element]]
-kind = "symbol"
-page = "27"
-id = "p27_Ku"
-symbol = "iec/contactors/main_3p"
-at = [60.0, 104.0]
-tag = "=V1HST+A1P1-Q27b2"
-
-[[element]]
-kind = "symbol"
-page = "27"
-id = "p27_Kd"
-symbol = "iec/contactors/main_3p"
-at = [132.0, 104.0]
-tag = "=V1HST+A1P1-Q27d"
-
-[[element]]
-kind = "symbol"
-page = "27"
-id = "p27_Kf"
-symbol = "iec/contactors/main_3p"
-at = [204.0, 104.0]
-tag = "=V1HST+A1P1-Q27f"
-
-[[element]]
-kind = "symbol"
-page = "27"
-id = "p27_Xs"
-symbol = "iec/modules/module_box_9"
-at = [240.0, 176.0]
-tag = "=V1HST+A1P1-X27g"
-
-pass = [["1", "7", "4"], ["2", "8", "5"], ["3", "9", "6"]]
-[[element]]
-kind = "symbol"
-page = "27"
-id = "p27_Ks"
-symbol = "iec/contactors/main_3p"
-at = [276.0, 104.0]
-tag = "=V1HST+A1P1-Q27h"
-
-[[element]]
-kind = "feed"
-page = "27"
-id = "p27_rail_MC1"
-potential = "MC1"
-at = [26.0, 24.0]
-pe = false
-
-[[element]]
-kind = "feed"
-page = "27"
-id = "p27_rail_MC2"
-potential = "MC2"
-at = [62.0, 24.0]
-pe = false
-
-[[element]]
-kind = "feed"
-page = "27"
-id = "p27_rail_MC3"
-potential = "MC3"
-at = [98.0, 24.0]
-pe = false
-
-[[element]]
-kind = "feed"
-page = "27"
-id = "p27_rail_M_HST01_U1_dn"
-potential = "M_HST01_U1"
-at = [372.0, 192.0]
-pe = false
-down = true
-
-[[element]]
-kind = "feed"
-page = "27"
-id = "p27_rail_M_HST01_U2_dn"
-potential = "M_HST01_U2"
-at = [397.0, 192.0]
-pe = false
-down = true
-
-[[element]]
-kind = "feed"
-page = "27"
-id = "p27_rail_M_HST01_V1_dn"
-potential = "M_HST01_V1"
-at = [377.0, 192.0]
-pe = false
-down = true
-
-[[element]]
-kind = "feed"
-page = "27"
-id = "p27_rail_M_HST01_V2_dn"
-potential = "M_HST01_V2"
-at = [392.0, 192.0]
-pe = false
-down = true
-
-[[element]]
-kind = "feed"
-page = "27"
-id = "p27_rail_M_HST01_W1_dn"
-potential = "M_HST01_W1"
-at = [382.0, 192.0]
-pe = false
-down = true
-
-[[element]]
-kind = "feed"
-page = "27"
-id = "p27_rail_M_HST01_W2_dn"
-potential = "M_HST01_W2"
-at = [387.0, 192.0]
-pe = false
-down = true
-
-[[element]]
-kind = "feed"
-page = "27"
-id = "p27_rail_PE_dn"
-potential = "PE"
-at = [367.0, 192.0]
-pe = true
-down = true
-
-[[element]]
-kind = "feed"
-page = "27"
-id = "p27_rail_PE"
-potential = "PE"
-at = [350.0, 24.0]
-pe = true
-
-[[element]]
-kind = "terminal"
-page = "27"
-id = "p27_Xm_T3_10"
-strip = "=CRN+A1-T3"
-name = "10"
-symbol = "terminal"
-at = [370.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "27"
-id = "p27_Xm_T3_11"
-strip = "=CRN+A1-T3"
-name = "11"
-symbol = "terminal"
-at = [375.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "27"
-id = "p27_Xm_T3_12"
-strip = "=CRN+A1-T3"
-name = "12"
-symbol = "terminal"
-at = [380.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "27"
-id = "p27_Xm_T3_13"
-strip = "=CRN+A1-T3"
-name = "13"
-symbol = "terminal"
-at = [385.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "27"
-id = "p27_Xm_T3_14"
-strip = "=CRN+A1-T3"
-name = "14"
-symbol = "terminal"
-at = [390.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "27"
-id = "p27_Xm_T3_15"
-strip = "=CRN+A1-T3"
-name = "15"
-symbol = "terminal"
-at = [395.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "27"
-id = "p27_Xm_T3_16"
-strip = "=CRN+A1-T3"
-name = "16"
-symbol = "terminal"
-at = [365.0, 176.0]
-
-[[element]]
-kind = "text"
-page = "28"
-text = "supply_rails"
-at = [2.0, 32.0]
-properties = { "crane.guide" = "supply_rails" }
-
-[[element]]
-kind = "text"
-page = "28"
-text = "first_component_row"
-at = [2.0, 68.0]
-properties = { "crane.guide" = "first_component_row" }
-
-[[element]]
-kind = "text"
-page = "28"
-text = "terminal_height"
-at = [2.0, 176.0]
-properties = { "crane.guide" = "terminal_height" }
-
-[[element]]
-kind = "text"
-page = "28"
-text = "cable"
-at = [2.0, 200.0]
-properties = { "crane.guide" = "cable" }
-
-[[element]]
-kind = "text"
-page = "28"
-text = "plug"
-at = [2.0, 218.0]
-properties = { "crane.guide" = "plug" }
-
-[[element]]
-kind = "text"
-page = "28"
-text = "relay_plc_input_row"
-at = [2.0, 244.0]
-properties = { "crane.guide" = "relay_plc_input_row" }
-
-[[element]]
-kind = "text"
-page = "28"
-text = "function_text"
-at = [2.0, 270.0]
-properties = { "crane.guide" = "function_text" }
-
-[[element]]
-kind = "text"
-page = "28"
-text = "A B C D E F G H I J K"
-at = [24.0, 6.0]
-properties = { "crane.column_titles" = true }
-
-[[element]]
-kind = "text"
-page = "28"
-text = "The hoist motor with nameplate data per winding. A conical-rotor motor releases its brake with its own field and has no rectifier. The temperature sensor is drawn under the motor."
-at = [24.0, 276.0]
-properties = { "crane.explanation" = true }
-
-[[element]]
-kind = "symbol"
-page = "28"
-id = "p28_M"
-symbol = "iec/motors/motor_3ph_6t_spare"
-at = [132.0, 104.0]
-tag = "=V1HST+A1H1-M28d"
-
-[[element]]
-kind = "symbol"
-page = "28"
-id = "p28_Pt"
-symbol = "iec/passive/thermistor_ptc"
-at = [384.0, 104.0]
-tag = "=V1HST+A1H1-R28k"
-
-[[element]]
-kind = "feed"
-page = "28"
-id = "p28_rail_M_HST01_U1"
-potential = "M_HST01_U1"
-at = [26.0, 24.0]
-pe = false
-
-[[element]]
-kind = "feed"
-page = "28"
-id = "p28_rail_M_HST01_U2_dn"
-potential = "M_HST01_U2"
-at = [134.0, 144.0]
-pe = false
-down = true
-
-[[element]]
-kind = "feed"
-page = "28"
-id = "p28_rail_M_HST01_V1"
-potential = "M_HST01_V1"
-at = [98.0, 24.0]
-pe = false
-
-[[element]]
-kind = "feed"
-page = "28"
-id = "p28_rail_M_HST01_V2_dn"
-potential = "M_HST01_V2"
-at = [142.0, 144.0]
-pe = false
-down = true
-
-[[element]]
-kind = "feed"
-page = "28"
-id = "p28_rail_M_HST01_W1"
-potential = "M_HST01_W1"
-at = [170.0, 24.0]
-pe = false
-
-[[element]]
-kind = "feed"
-page = "28"
-id = "p28_rail_M_HST01_W2_dn"
-potential = "M_HST01_W2"
-at = [150.0, 144.0]
-pe = false
-down = true
-
-[[element]]
-kind = "feed"
-page = "28"
-id = "p28_rail_PE"
-potential = "PE"
-at = [242.0, 24.0]
-pe = true
-
-[[element]]
-kind = "feed"
-page = "28"
-id = "p28_rail_PTC_HST01"
-potential = "PTC_HST01"
-at = [278.0, 24.0]
-pe = false
-
-[[element]]
-kind = "feed"
-page = "28"
-id = "p28_rail_PTC_HST02"
-potential = "PTC_HST02"
-at = [314.0, 24.0]
-pe = false
-
-[[element]]
-kind = "terminal"
-page = "28"
-id = "p28_Xt_T8_3"
-strip = "=CRN+A1-T8"
-name = "3"
-symbol = "terminal"
-at = [384.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "28"
-id = "p28_Xt_T8_4"
-strip = "=CRN+A1-T8"
-name = "4"
-symbol = "terminal"
-at = [392.0, 176.0]
-
-[[element]]
-kind = "text"
-page = "29"
-text = "supply_rails"
-at = [2.0, 32.0]
-properties = { "crane.guide" = "supply_rails" }
-
-[[element]]
-kind = "text"
-page = "29"
-text = "first_component_row"
-at = [2.0, 68.0]
-properties = { "crane.guide" = "first_component_row" }
-
-[[element]]
-kind = "text"
-page = "29"
-text = "terminal_height"
-at = [2.0, 176.0]
-properties = { "crane.guide" = "terminal_height" }
-
-[[element]]
-kind = "text"
-page = "29"
-text = "cable"
-at = [2.0, 200.0]
-properties = { "crane.guide" = "cable" }
-
-[[element]]
-kind = "text"
-page = "29"
-text = "plug"
-at = [2.0, 218.0]
-properties = { "crane.guide" = "plug" }
-
-[[element]]
-kind = "text"
-page = "29"
-text = "relay_plc_input_row"
-at = [2.0, 244.0]
-properties = { "crane.guide" = "relay_plc_input_row" }
-
-[[element]]
-kind = "text"
-page = "29"
-text = "function_text"
-at = [2.0, 270.0]
-properties = { "crane.guide" = "function_text" }
-
-[[element]]
-kind = "text"
-page = "29"
-text = "A B C D E F G H I J K"
-at = [24.0, 6.0]
-properties = { "crane.column_titles" = true }
-
-[[element]]
-kind = "text"
-page = "29"
-text = "One temperature relay watches the PTC sensors of all hoist motors in series. A hoist with its own controller has this monitoring inside and no relay is drawn."
-at = [24.0, 276.0]
-properties = { "crane.explanation" = true }
-
-[[element]]
-kind = "symbol"
-page = "29"
-id = "p29_Kp"
-symbol = "iec/modules/ptc_relay"
-at = [168.0, 136.0]
-tag = "=V1HST+A1P1-K29e"
-
-[[element]]
-kind = "feed"
-page = "29"
-id = "p29_rail_C0"
-potential = "C0"
-at = [26.0, 24.0]
-pe = false
-
-[[element]]
-kind = "feed"
-page = "29"
-id = "p29_rail_CC"
-potential = "CC"
-at = [62.0, 24.0]
-pe = false
-
-[[element]]
-kind = "feed"
-page = "29"
-id = "p29_rail_MC1"
-potential = "MC1"
-at = [98.0, 24.0]
-pe = false
-
-[[element]]
-kind = "feed"
-page = "29"
-id = "p29_rail_MC2"
-potential = "MC2"
-at = [134.0, 24.0]
-pe = false
-
-[[element]]
-kind = "feed"
-page = "29"
-id = "p29_rail_MC3"
-potential = "MC3"
-at = [170.0, 24.0]
-pe = false
-
-[[element]]
-kind = "feed"
-page = "29"
-id = "p29_rail_PTC_HST01_dn"
-potential = "PTC_HST01"
-at = [170.0, 168.0]
-pe = false
-down = true
-
-[[element]]
-kind = "feed"
-page = "29"
-id = "p29_rail_PTC_HST02_dn"
-potential = "PTC_HST02"
-at = [178.0, 168.0]
-pe = false
-down = true
-
-[[element]]
-kind = "text"
-page = "30"
-text = "supply_rails"
-at = [2.0, 32.0]
-properties = { "crane.guide" = "supply_rails" }
-
-[[element]]
-kind = "text"
-page = "30"
-text = "first_component_row"
-at = [2.0, 68.0]
-properties = { "crane.guide" = "first_component_row" }
-
-[[element]]
-kind = "text"
-page = "30"
-text = "terminal_height"
-at = [2.0, 176.0]
-properties = { "crane.guide" = "terminal_height" }
-
-[[element]]
-kind = "text"
-page = "30"
-text = "cable"
-at = [2.0, 200.0]
-properties = { "crane.guide" = "cable" }
-
-[[element]]
-kind = "text"
-page = "30"
-text = "plug"
-at = [2.0, 218.0]
-properties = { "crane.guide" = "plug" }
-
-[[element]]
-kind = "text"
-page = "30"
-text = "relay_plc_input_row"
-at = [2.0, 244.0]
-properties = { "crane.guide" = "relay_plc_input_row" }
-
-[[element]]
-kind = "text"
-page = "30"
-text = "function_text"
-at = [2.0, 270.0]
-properties = { "crane.guide" = "function_text" }
-
-[[element]]
-kind = "text"
-page = "30"
-text = "A B C D E F G H I J K"
-at = [24.0, 6.0]
-properties = { "crane.column_titles" = true }
-
-[[element]]
-kind = "text"
-page = "30"
-text = "Up needs the temperature relay, the breaker auxiliary, the overload relay and a free upper limit. Down needs only a free lower limit, so lowering stays possible after a fault. The fast request relay picks the fast winding, otherwise the slow winding closes. Slow and fast lock each other out."
-at = [24.0, 276.0]
-properties = { "crane.explanation" = true }
-
-[[element]]
-kind = "symbol"
-page = "30"
-id = "p30_Ku"
-symbol = "iec/coils/contactor"
-at = [60.0, 104.0]
-tag = "=V1HST+A1P1-Q27b2"
-
-[[element]]
-kind = "symbol"
-page = "30"
-id = "p30_Kd"
-symbol = "iec/coils/contactor"
-at = [132.0, 104.0]
-tag = "=V1HST+A1P1-Q27d"
-
-[[element]]
-kind = "symbol"
-page = "30"
-id = "p30_Kf"
-symbol = "iec/coils/contactor"
-at = [276.0, 104.0]
-tag = "=V1HST+A1P1-Q27f"
-
-[[element]]
-kind = "symbol"
-page = "30"
-id = "p30_Ks"
-symbol = "iec/coils/contactor"
-at = [204.0, 104.0]
-tag = "=V1HST+A1P1-Q27h"
-
-[[element]]
-kind = "symbol"
-page = "30"
-id = "p30_Kr"
-symbol = "iec/coils/relay"
-at = [348.0, 104.0]
-tag = "=V1HST+A1P1-K30j"
-
-[[element]]
-kind = "symbol"
-page = "30"
-id = "p30_Kpc"
-symbol = "iec/contacts/no"
-at = [60.0, 244.0]
-tag = "=V1HST+A1P1-K29e"
-
-[[element]]
-kind = "symbol"
-page = "30"
-id = "p30_Qa"
-symbol = "iec/contacts/no"
-at = [96.0, 244.0]
-tag = "=V1HST+A1P1-Q27b"
-
-[[element]]
-kind = "symbol"
-page = "30"
-id = "p30_Kol"
-symbol = "iec/contacts/no"
-at = [132.0, 244.0]
-tag = "=V1HST+A1P1-K31k"
-
-[[element]]
-kind = "symbol"
-page = "30"
-id = "p30_Kdn"
-symbol = "iec/contacts/nc"
-at = [168.0, 244.0]
-tag = "=V1HST+A1P1-Q27d"
-
-[[element]]
-kind = "symbol"
-page = "30"
-id = "p30_Kun"
-symbol = "iec/contacts/nc"
-at = [204.0, 244.0]
-tag = "=V1HST+A1P1-Q27b2"
-
-[[element]]
-kind = "symbol"
-page = "30"
-id = "p30_Kua"
-symbol = "iec/contacts/no"
-at = [240.0, 244.0]
-tag = "=V1HST+A1P1-Q27b2"
-
-[[element]]
-kind = "symbol"
-page = "30"
-id = "p30_Kda"
-symbol = "iec/contacts/no"
-at = [276.0, 244.0]
-tag = "=V1HST+A1P1-Q27d"
-
-[[element]]
-kind = "symbol"
-page = "30"
-id = "p30_Kra"
-symbol = "iec/contacts/no"
-at = [312.0, 244.0]
-tag = "=V1HST+A1P1-K30j"
-
-[[element]]
-kind = "symbol"
-page = "30"
-id = "p30_Krn"
-symbol = "iec/contacts/nc"
-at = [348.0, 244.0]
-tag = "=V1HST+A1P1-K30j"
-
-[[element]]
-kind = "symbol"
-page = "30"
-id = "p30_Kfn"
-symbol = "iec/contacts/nc"
-at = [384.0, 244.0]
-tag = "=V1HST+A1P1-Q27f"
-
-[[element]]
-kind = "symbol"
-page = "30"
-id = "p30_Ksn"
-symbol = "iec/contacts/nc"
-at = [24.0, 244.0]
-tag = "=V1HST+A1P1-Q27h"
-
-[[element]]
-kind = "feed"
-page = "30"
-id = "p30_rail_CC"
-potential = "CC"
-at = [26.0, 24.0]
-pe = false
-
-[[element]]
-kind = "interruption"
-page = "30"
-id = "p30_ip_HST_DWN_CMD"
-name = "=V1HST+A1P1-HST_DWN_CMD"
-at = [64.0, 40.0]
-
-[[element]]
-kind = "interruption"
-page = "30"
-id = "p30_ip_HST_DWN_FST"
-name = "=V1HST+A1P1-HST_DWN_FST"
-at = [100.0, 40.0]
-
-[[element]]
-kind = "interruption"
-page = "30"
-id = "p30_ip_HST_UP_CMD"
-name = "=V1HST+A1P1-HST_UP_CMD"
-at = [136.0, 40.0]
-
-[[element]]
-kind = "interruption"
-page = "30"
-id = "p30_ip_HST_UP_FST"
-name = "=V1HST+A1P1-HST_UP_FST"
-at = [172.0, 40.0]
-
-[[element]]
-kind = "text"
-page = "31"
-text = "supply_rails"
-at = [2.0, 32.0]
-properties = { "crane.guide" = "supply_rails" }
-
-[[element]]
-kind = "text"
-page = "31"
-text = "first_component_row"
-at = [2.0, 68.0]
-properties = { "crane.guide" = "first_component_row" }
-
-[[element]]
-kind = "text"
-page = "31"
-text = "terminal_height"
-at = [2.0, 176.0]
-properties = { "crane.guide" = "terminal_height" }
-
-[[element]]
-kind = "text"
-page = "31"
-text = "cable"
-at = [2.0, 200.0]
-properties = { "crane.guide" = "cable" }
-
-[[element]]
-kind = "text"
-page = "31"
-text = "plug"
-at = [2.0, 218.0]
-properties = { "crane.guide" = "plug" }
-
-[[element]]
-kind = "text"
-page = "31"
-text = "relay_plc_input_row"
-at = [2.0, 244.0]
-properties = { "crane.guide" = "relay_plc_input_row" }
-
-[[element]]
-kind = "text"
-page = "31"
-text = "function_text"
-at = [2.0, 270.0]
-properties = { "crane.guide" = "function_text" }
-
-[[element]]
-kind = "text"
-page = "31"
-text = "A B C D E F G H I J K"
-at = [24.0, 6.0]
-properties = { "crane.column_titles" = true }
-
-[[element]]
-kind = "text"
-page = "31"
-text = "The upper end limit stops hoisting. The slow-down limits cut only the fast signal in their direction. An optional ultimate limit is in series with the up command. The load cell relay opens its contact on overload, which blocks hoisting only."
-at = [24.0, 276.0]
-properties = { "crane.explanation" = true }
-
-[[element]]
-kind = "symbol"
-page = "31"
-id = "p31_SLu"
-symbol = "iec/modules/limit_switch_2c"
-at = [60.0, 218.0]
-tag = "=V1HST+A1P1-SL31b"
-
-optional_pins = ["21", "22", "23", "24"]
-
-pass = [["11", "12"]]
-[[element]]
-kind = "symbol"
-page = "31"
-id = "p31_ELu"
-symbol = "iec/modules/limit_switch_2c"
-at = [132.0, 218.0]
-tag = "=V1HST+A1P1-SL31d"
-
-optional_pins = ["21", "22", "23", "24"]
-
-pass = [["11", "12"]]
-[[element]]
-kind = "symbol"
-page = "31"
-id = "p31_SLd"
-symbol = "iec/modules/limit_switch_2c"
-at = [240.0, 218.0]
-tag = "=V1HST+A1P1-SL31g"
-
-optional_pins = ["21", "22", "23", "24"]
-
-pass = [["11", "12"]]
-[[element]]
-kind = "symbol"
-page = "31"
-id = "p31_ELd"
-symbol = "iec/modules/limit_switch_2c"
-at = [312.0, 218.0]
-tag = "=V1HST+A1P1-SL31i"
-
-optional_pins = ["21", "22", "23", "24"]
-
-pass = [["11", "12"]]
-[[element]]
-kind = "symbol"
-page = "31"
-id = "p31_Lc"
-symbol = "iec/modules/load_cell"
-at = [348.0, 218.0]
-tag = "=V1HST+A1P1-B31j"
-
-[[element]]
-kind = "symbol"
-page = "31"
-id = "p31_Ko"
-symbol = "iec/modules/load_cell_relay"
-at = [384.0, 136.0]
-tag = "=V1HST+A1P1-K31k"
-
-[[element]]
-kind = "feed"
-page = "31"
-id = "p31_rail_C0"
-potential = "C0"
-at = [26.0, 24.0]
-pe = false
-
-[[element]]
-kind = "feed"
-page = "31"
-id = "p31_rail_CC"
-potential = "CC"
-at = [62.0, 24.0]
-pe = false
-
-[[element]]
-kind = "feed"
-page = "31"
-id = "p31_rail_SIG_HST_DWN"
-potential = "SIG_HST_DWN"
-at = [98.0, 24.0]
-pe = false
-
-[[element]]
-kind = "feed"
-page = "31"
-id = "p31_rail_SIG_HST_FST"
-potential = "SIG_HST_FST"
-at = [134.0, 24.0]
-pe = false
-
-[[element]]
-kind = "feed"
-page = "31"
-id = "p31_rail_SIG_HST_UP"
-potential = "SIG_HST_UP"
-at = [170.0, 24.0]
-pe = false
-
-[[element]]
-kind = "interruption"
-page = "31"
-id = "p31_ip_HST_DWN_CMD"
-name = "=V1HST+A1P1-HST_DWN_CMD"
-at = [208.0, 40.0]
-
-[[element]]
-kind = "interruption"
-page = "31"
-id = "p31_ip_HST_DWN_FST"
-name = "=V1HST+A1P1-HST_DWN_FST"
-at = [244.0, 40.0]
-
-[[element]]
-kind = "interruption"
-page = "31"
-id = "p31_ip_HST_UP_CMD"
-name = "=V1HST+A1P1-HST_UP_CMD"
-at = [280.0, 40.0]
-
-[[element]]
-kind = "interruption"
-page = "31"
-id = "p31_ip_HST_UP_FST"
-name = "=V1HST+A1P1-HST_UP_FST"
-at = [316.0, 40.0]
-
-[[element]]
-kind = "terminal"
-page = "31"
-id = "p31_XL_T7_13"
-strip = "=CRN+A1-T7"
-name = "13"
-symbol = "terminal"
-at = [96.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "31"
-id = "p31_XL_T7_14"
-strip = "=CRN+A1-T7"
-name = "14"
-symbol = "terminal"
-at = [104.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "31"
-id = "p31_XL_T7_15"
-strip = "=CRN+A1-T7"
-name = "15"
-symbol = "terminal"
-at = [112.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "31"
-id = "p31_XL_T7_16"
-strip = "=CRN+A1-T7"
-name = "16"
-symbol = "terminal"
-at = [120.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "31"
-id = "p31_XL_T7_17"
-strip = "=CRN+A1-T7"
-name = "17"
-symbol = "terminal"
-at = [128.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "31"
-id = "p31_XL_T7_18"
-strip = "=CRN+A1-T7"
-name = "18"
-symbol = "terminal"
-at = [136.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "31"
-id = "p31_XL_T7_19"
-strip = "=CRN+A1-T7"
-name = "19"
-symbol = "terminal"
-at = [144.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "31"
-id = "p31_XL_T7_20"
-strip = "=CRN+A1-T7"
-name = "20"
-symbol = "terminal"
-at = [152.0, 176.0]
-
-[[element]]
-kind = "text"
-page = "32"
-text = "supply_rails"
-at = [2.0, 32.0]
-properties = { "crane.guide" = "supply_rails" }
-
-[[element]]
-kind = "text"
-page = "32"
-text = "first_component_row"
-at = [2.0, 68.0]
-properties = { "crane.guide" = "first_component_row" }
-
-[[element]]
-kind = "text"
-page = "32"
-text = "terminal_height"
-at = [2.0, 176.0]
-properties = { "crane.guide" = "terminal_height" }
-
-[[element]]
-kind = "text"
-page = "32"
-text = "cable"
-at = [2.0, 200.0]
-properties = { "crane.guide" = "cable" }
-
-[[element]]
-kind = "text"
-page = "32"
-text = "plug"
-at = [2.0, 218.0]
-properties = { "crane.guide" = "plug" }
-
-[[element]]
-kind = "text"
-page = "32"
-text = "relay_plc_input_row"
-at = [2.0, 244.0]
-properties = { "crane.guide" = "relay_plc_input_row" }
-
-[[element]]
-kind = "text"
-page = "32"
-text = "function_text"
-at = [2.0, 270.0]
-properties = { "crane.guide" = "function_text" }
-
-[[element]]
-kind = "text"
-page = "32"
-text = "A B C D E F G H I J K"
-at = [24.0, 6.0]
-properties = { "crane.column_titles" = true }
-
-[[element]]
-kind = "text"
-page = "32"
-text = "The control transformer makes the control voltage from two phases. Three breakers split it into the E-stop chain, the coil control and the controller feed before the E-stop. The 0 V is the common return."
-at = [24.0, 276.0]
-properties = { "crane.explanation" = true }
-
-[[element]]
-kind = "symbol"
-page = "32"
-id = "p32_Fp"
-symbol = "iec/protection/mcb_2p"
-at = [60.0, 68.0]
-tag = "=WCTL+A1P1-Q32b"
-
-[[element]]
-kind = "symbol"
-page = "32"
-id = "p32_Xc"
-symbol = "iec/modules/module_box_6"
-at = [96.0, 176.0]
-tag = "=WCTL+A1P1-X32c"
-
-optional_pins = ["L_r", "L_d", "N_d", "N_z"]
-
-pass = [["1", "3", "2"], ["4", "5", "6"]]
-[[element]]
-kind = "symbol"
-page = "32"
-id = "p32_Tc"
-symbol = "iec/transformers/transformer_1ph"
-at = [60.0, 104.0]
-tag = "=WCTL+A1P1-T32b"
-
-[[element]]
-kind = "symbol"
-page = "32"
-id = "p32_Fe"
-symbol = "iec/protection/mcb_1p"
-at = [132.0, 136.0]
-tag = "=WCTL+A1P1-F32d"
-
-[[element]]
-kind = "symbol"
-page = "32"
-id = "p32_Fc"
-symbol = "iec/protection/mcb_1p"
-at = [204.0, 136.0]
-tag = "=WCTL+A1P1-F32f"
-
-[[element]]
-kind = "symbol"
-page = "32"
-id = "p32_Zp"
-symbol = "iec/modules/pe_link"
-at = [60.0, 176.0]
-tag = "=WCTL+A1P1-X32b"
-
-[[element]]
-kind = "feed"
-page = "32"
-id = "p32_rail_C0_dn"
-potential = "C0"
-at = [102.0, 208.0]
-pe = false
-down = true
-
-[[element]]
-kind = "feed"
-page = "32"
-id = "p32_rail_CC_dn"
-potential = "CC"
-at = [206.0, 160.0]
-pe = false
-down = true
-
-[[element]]
-kind = "feed"
-page = "32"
-id = "p32_rail_CE_dn"
-potential = "CE"
-at = [134.0, 160.0]
-pe = false
-down = true
-
-[[element]]
-kind = "feed"
-page = "32"
-id = "p32_rail_MA1"
-potential = "MA1"
-at = [134.0, 24.0]
-pe = false
-
-[[element]]
-kind = "feed"
-page = "32"
-id = "p32_rail_MA2"
-potential = "MA2"
-at = [170.0, 24.0]
-pe = false
-
-[[element]]
-kind = "feed"
-page = "32"
-id = "p32_rail_PE_dn"
-potential = "PE"
-at = [62.0, 208.0]
-pe = true
-down = true
-
-[[element]]
-kind = "text"
-page = "33"
-text = "supply_rails"
-at = [2.0, 32.0]
-properties = { "crane.guide" = "supply_rails" }
-
-[[element]]
-kind = "text"
-page = "33"
-text = "first_component_row"
-at = [2.0, 68.0]
-properties = { "crane.guide" = "first_component_row" }
-
-[[element]]
-kind = "text"
-page = "33"
-text = "terminal_height"
-at = [2.0, 176.0]
-properties = { "crane.guide" = "terminal_height" }
-
-[[element]]
-kind = "text"
-page = "33"
-text = "cable"
-at = [2.0, 200.0]
-properties = { "crane.guide" = "cable" }
-
-[[element]]
-kind = "text"
-page = "33"
-text = "plug"
-at = [2.0, 218.0]
-properties = { "crane.guide" = "plug" }
-
-[[element]]
-kind = "text"
-page = "33"
-text = "relay_plc_input_row"
-at = [2.0, 244.0]
-properties = { "crane.guide" = "relay_plc_input_row" }
-
-[[element]]
-kind = "text"
-page = "33"
-text = "function_text"
-at = [2.0, 270.0]
-properties = { "crane.guide" = "function_text" }
-
-[[element]]
-kind = "text"
-page = "33"
-text = "A B C D E F G H I J K"
-at = [24.0, 6.0]
-properties = { "crane.column_titles" = true }
-
-[[element]]
-kind = "text"
-page = "33"
-text = "The main contactor passes the power to bridge travel and to each hoist unit. It only closes through the safety relay. Each hoist unit leaves the cabinet on its own feeder terminals."
-at = [24.0, 276.0]
-properties = { "crane.explanation" = true }
-
-[[element]]
-kind = "symbol"
-page = "33"
-id = "p33_Xd"
-symbol = "iec/modules/module_box_9"
-at = [168.0, 176.0]
-tag = "=WCTL+A1P1-X33e"
-
-optional_pins = ["D1", "D2", "D3"]
-
-pass = [["1", "4", "7"], ["2", "5", "8"], ["3", "6", "9"]]
-[[element]]
-kind = "symbol"
-page = "33"
-id = "p33_Qc"
-symbol = "iec/contactors/main_3p"
-at = [96.0, 104.0]
-tag = "=WCTL+A1P1-Q33c"
-
-[[element]]
-kind = "feed"
-page = "33"
-id = "p33_rail_MA1"
-potential = "MA1"
-at = [26.0, 24.0]
-pe = false
-
-[[element]]
-kind = "feed"
-page = "33"
-id = "p33_rail_MA2"
-potential = "MA2"
-at = [62.0, 24.0]
-pe = false
-
-[[element]]
-kind = "feed"
-page = "33"
-id = "p33_rail_MA3"
-potential = "MA3"
-at = [98.0, 24.0]
-pe = false
-
-[[element]]
-kind = "feed"
-page = "33"
-id = "p33_rail_MB1"
-potential = "MB1"
-at = [134.0, 24.0]
-pe = false
-
-[[element]]
-kind = "feed"
-page = "33"
-id = "p33_rail_MB2"
-potential = "MB2"
-at = [170.0, 24.0]
-pe = false
-
-[[element]]
-kind = "feed"
-page = "33"
-id = "p33_rail_MB3_dn"
-potential = "MB3"
-at = [170.0, 208.0]
-pe = false
-down = true
-
-[[element]]
-kind = "feed"
-page = "33"
-id = "p33_rail_MC1_dn"
-potential = "MC1"
-at = [174.0, 208.0]
-pe = false
-down = true
-
-[[element]]
-kind = "feed"
-page = "33"
-id = "p33_rail_MC2_dn"
-potential = "MC2"
-at = [178.0, 208.0]
-pe = false
-down = true
-
-[[element]]
-kind = "feed"
-page = "33"
-id = "p33_rail_MC3_dn"
-potential = "MC3"
-at = [182.0, 208.0]
-pe = false
-down = true
-
-[[element]]
-kind = "text"
-page = "34"
-text = "supply_rails"
-at = [2.0, 32.0]
-properties = { "crane.guide" = "supply_rails" }
-
-[[element]]
-kind = "text"
-page = "34"
-text = "first_component_row"
-at = [2.0, 68.0]
-properties = { "crane.guide" = "first_component_row" }
-
-[[element]]
-kind = "text"
-page = "34"
-text = "terminal_height"
-at = [2.0, 176.0]
-properties = { "crane.guide" = "terminal_height" }
-
-[[element]]
-kind = "text"
-page = "34"
-text = "cable"
-at = [2.0, 200.0]
-properties = { "crane.guide" = "cable" }
-
-[[element]]
-kind = "text"
-page = "34"
-text = "plug"
-at = [2.0, 218.0]
-properties = { "crane.guide" = "plug" }
-
-[[element]]
-kind = "text"
-page = "34"
-text = "relay_plc_input_row"
-at = [2.0, 244.0]
-properties = { "crane.guide" = "relay_plc_input_row" }
-
-[[element]]
-kind = "text"
-page = "34"
-text = "function_text"
-at = [2.0, 270.0]
-properties = { "crane.guide" = "function_text" }
-
-[[element]]
-kind = "text"
-page = "34"
-text = "A B C D E F G H I J K"
-at = [24.0, 6.0]
-properties = { "crane.column_titles" = true }
-
-[[element]]
-kind = "text"
-page = "34"
-text = "Two channels leave the safety relay, pass the E-stop contacts of the controller and come back. When both are closed and the reset button is pressed the safety relay closes the main contactor and releases the control voltage after the E-stop. Any E-stop contact opening drops both at once."
-at = [24.0, 276.0]
-properties = { "crane.explanation" = true }
-
-[[element]]
-kind = "symbol"
-page = "34"
-id = "p34_Ks"
-symbol = "iec/modules/safety_relay_2ch"
-at = [168.0, 136.0]
-tag = "=WCTL+A1P1-K34e"
-
-pass = [["13", "14"], ["23", "24"], ["33", "34"]]
-[[element]]
-kind = "symbol"
-page = "34"
-id = "p34_Qc"
-symbol = "iec/coils/contactor"
-at = [276.0, 104.0]
-tag = "=WCTL+A1P1-Q33c"
-
-[[element]]
-kind = "symbol"
-page = "34"
-id = "p34_Qn"
-symbol = "iec/contacts/nc"
-at = [240.0, 244.0]
-tag = "=WCTL+A1P1-Q33c"
-
-[[element]]
-kind = "symbol"
-page = "34"
-id = "p34_Sr"
-symbol = "iec/operators/pushbutton_no"
-at = [96.0, 244.0]
-tag = "=WCTL+A1P1-S34c"
-
-[[element]]
-kind = "feed"
-page = "34"
-id = "p34_rail_CC_dn"
-potential = "CC"
-at = [170.0, 168.0]
-pe = false
-down = true
-
-[[element]]
-kind = "feed"
-page = "34"
-id = "p34_rail_CE"
-potential = "CE"
-at = [62.0, 24.0]
-pe = false
-
-[[element]]
-kind = "feed"
-page = "34"
-id = "p34_rail_CO_dn"
-potential = "CO"
-at = [210.0, 168.0]
-pe = false
-down = true
-
-[[element]]
-kind = "interruption"
-page = "34"
-id = "p34_ip_ES_A_FROM_SAFETY"
-name = "=QPND+A1P1-ES_A_FROM_SAFETY"
-at = [136.0, 40.0]
-
-[[element]]
-kind = "interruption"
-page = "34"
-id = "p34_ip_ES_A_TO_SAFETY"
-name = "=QPND+A1P1-ES_A_TO_SAFETY"
-at = [172.0, 40.0]
-
-[[element]]
-kind = "interruption"
-page = "34"
-id = "p34_ip_ES_B_FROM_SAFETY"
-name = "=QPND+A1P1-ES_B_FROM_SAFETY"
-at = [208.0, 40.0]
-
-[[element]]
-kind = "interruption"
-page = "34"
-id = "p34_ip_ES_B_TO_SAFETY"
-name = "=QPND+A1P1-ES_B_TO_SAFETY"
-at = [244.0, 40.0]
-
-[[element]]
-kind = "terminal"
-page = "34"
-id = "p34_Xe_T4_23"
-strip = "=CRN+A1-T4"
-name = "23"
-symbol = "terminal"
-at = [204.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "34"
-id = "p34_Xe_T4_24"
-strip = "=CRN+A1-T4"
-name = "24"
-symbol = "terminal"
-at = [212.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "34"
-id = "p34_Xe_T4_25"
-strip = "=CRN+A1-T4"
-name = "25"
-symbol = "terminal"
-at = [220.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "34"
-id = "p34_Xe_T4_26"
-strip = "=CRN+A1-T4"
-name = "26"
-symbol = "terminal"
-at = [228.0, 176.0]
-
-[[element]]
-kind = "text"
-page = "35"
-text = "supply_rails"
-at = [2.0, 32.0]
-properties = { "crane.guide" = "supply_rails" }
-
-[[element]]
-kind = "text"
-page = "35"
-text = "first_component_row"
-at = [2.0, 68.0]
-properties = { "crane.guide" = "first_component_row" }
-
-[[element]]
-kind = "text"
-page = "35"
-text = "terminal_height"
-at = [2.0, 176.0]
-properties = { "crane.guide" = "terminal_height" }
-
-[[element]]
-kind = "text"
-page = "35"
-text = "cable"
-at = [2.0, 200.0]
-properties = { "crane.guide" = "cable" }
-
-[[element]]
-kind = "text"
-page = "35"
-text = "plug"
-at = [2.0, 218.0]
-properties = { "crane.guide" = "plug" }
-
-[[element]]
-kind = "text"
-page = "35"
-text = "relay_plc_input_row"
-at = [2.0, 244.0]
-properties = { "crane.guide" = "relay_plc_input_row" }
-
-[[element]]
-kind = "text"
-page = "35"
-text = "function_text"
-at = [2.0, 270.0]
-properties = { "crane.guide" = "function_text" }
-
-[[element]]
-kind = "text"
-page = "35"
-text = "A B C D E F G H I J K"
-at = [24.0, 6.0]
-properties = { "crane.column_titles" = true }
-
-[[element]]
-kind = "text"
-page = "35"
-text = "The supply cable ends on the incoming terminals. The main switch isolates the whole crane. The main protection protects the feed. The rails MA1 to MA3 carry the power to the control and the motions. PE goes to the PE bar."
-at = [24.0, 276.0]
-properties = { "crane.explanation" = true }
-
-[[element]]
-kind = "symbol"
-page = "35"
-id = "p35_Qs"
-symbol = "iec/switches/main_switch_3p"
-at = [60.0, 68.0]
-tag = "=WSUP+A1P1-Q35b"
-
-[[element]]
-kind = "symbol"
-page = "35"
-id = "p35_Qm"
-symbol = "iec/protection/mcb_3p"
-at = [60.0, 104.0]
-tag = "=WSUP+A1P1-Q35b2"
-
-[[element]]
-kind = "symbol"
-page = "35"
-id = "p35_PEb"
-symbol = "iec/modules/pe_bar"
-at = [240.0, 176.0]
-tag = "=WSUP+A1P1-X35g"
-
-[[element]]
-kind = "symbol"
-page = "35"
-id = "p35_Ef"
-symbol = "iec/modules/module_box_4"
-at = [24.0, 200.0]
-tag = "=WSUP+A1P1-X35a"
-
-[[element]]
-kind = "feed"
-page = "35"
-id = "p35_rail_MA1_dn"
-potential = "MA1"
-at = [62.0, 128.0]
-pe = false
-down = true
-
-[[element]]
-kind = "feed"
-page = "35"
-id = "p35_rail_MA2_dn"
-potential = "MA2"
-at = [70.0, 128.0]
-pe = false
-down = true
-
-[[element]]
-kind = "feed"
-page = "35"
-id = "p35_rail_MA3_dn"
-potential = "MA3"
-at = [78.0, 128.0]
-pe = false
-down = true
-
-[[element]]
-kind = "feed"
-page = "35"
-id = "p35_rail_PE"
-potential = "PE"
-at = [134.0, 24.0]
-pe = true
-
-[[element]]
-kind = "terminal"
-page = "35"
-id = "p35_Xin_T1_1"
-strip = "=CRN+A1-T1"
-name = "1"
-symbol = "terminal"
-at = [60.0, 40.0]
-
-[[element]]
-kind = "terminal"
-page = "35"
-id = "p35_Xin_T1_2"
-strip = "=CRN+A1-T1"
-name = "2"
-symbol = "terminal"
-at = [68.0, 40.0]
-
-[[element]]
-kind = "terminal"
-page = "35"
-id = "p35_Xin_T1_3"
-strip = "=CRN+A1-T1"
-name = "3"
-symbol = "terminal"
-at = [76.0, 40.0]
-
-[[element]]
-kind = "terminal"
-page = "35"
-id = "p35_Xin_T1_4"
-strip = "=CRN+A1-T1"
-name = "4"
-symbol = "terminal"
-at = [84.0, 40.0]
-
-[[element]]
-kind = "text"
-page = "36"
-text = "supply_rails"
-at = [2.0, 32.0]
-properties = { "crane.guide" = "supply_rails" }
-
-[[element]]
-kind = "text"
-page = "36"
-text = "first_component_row"
-at = [2.0, 68.0]
-properties = { "crane.guide" = "first_component_row" }
-
-[[element]]
-kind = "text"
-page = "36"
-text = "terminal_height"
-at = [2.0, 176.0]
-properties = { "crane.guide" = "terminal_height" }
-
-[[element]]
-kind = "text"
-page = "36"
-text = "cable"
-at = [2.0, 200.0]
-properties = { "crane.guide" = "cable" }
-
-[[element]]
-kind = "text"
-page = "36"
-text = "plug"
-at = [2.0, 218.0]
-properties = { "crane.guide" = "plug" }
-
-[[element]]
-kind = "text"
-page = "36"
-text = "relay_plc_input_row"
-at = [2.0, 244.0]
-properties = { "crane.guide" = "relay_plc_input_row" }
-
-[[element]]
-kind = "text"
-page = "36"
-text = "function_text"
-at = [2.0, 270.0]
-properties = { "crane.guide" = "function_text" }
-
-[[element]]
-kind = "text"
-page = "36"
-text = "A B C D E F G H I J K"
-at = [24.0, 6.0]
-properties = { "crane.column_titles" = true }
-
-[[element]]
-kind = "text"
-page = "36"
-text = "One breaker protects all motors together. The direction contactors reverse. A slow and a fast contactor choose the winding. With one pole-changing winding the line goes to winding end 1 for slow (delta) or to winding end 2 for fast, and a star-point contactor shorts end 1 at fast speed, it never closes together with the slow contactor. The brake feed is taken from the direction contactors so the brake releases at both speeds."
-at = [24.0, 276.0]
-properties = { "crane.explanation" = true }
-
-[[element]]
-kind = "symbol"
-page = "36"
-id = "p36_Q1"
-symbol = "iec/protection/motor_protection_breaker"
-at = [60.0, 68.0]
-tag = "=WTRV+A1P1-Q36b"
-
-[[element]]
-kind = "symbol"
-page = "36"
-id = "p36_Qf"
-symbol = "iec/contactors/main_3p"
-at = [60.0, 104.0]
-tag = "=WTRV+A1P1-Q36b2"
-
-[[element]]
-kind = "symbol"
-page = "36"
-id = "p36_Qb"
-symbol = "iec/contactors/main_3p"
-at = [132.0, 104.0]
-tag = "=WTRV+A1P1-Q36d"
-
-[[element]]
-kind = "symbol"
-page = "36"
-id = "p36_Xs"
-symbol = "iec/modules/module_box_9"
-at = [240.0, 176.0]
-tag = "=WTRV+A1P1-X36g"
-
-pass = [["1", "7", "4"], ["2", "8", "5"], ["3", "9", "6"]]
-[[element]]
-kind = "symbol"
-page = "36"
-id = "p36_Qs"
-symbol = "iec/contactors/main_3p"
-at = [204.0, 104.0]
-tag = "=WTRV+A1P1-Q36f"
-
-[[element]]
-kind = "symbol"
-page = "36"
-id = "p36_Qh"
-symbol = "iec/contactors/main_3p"
-at = [276.0, 104.0]
-tag = "=WTRV+A1P1-Q36h"
-
-[[element]]
-kind = "symbol"
-page = "36"
-id = "p36_Xj"
-symbol = "iec/modules/junction_col_16"
-at = [348.0, 108.0]
-tag = "=WTRV+A1P1-X36j"
-
-optional_pins = ["1", "2", "3", "4", "5", "6", "7", "8"]
-
-pass = [["16", "20", "19"], ["15", "18", "17"], ["14", "32", "31"], ["11", "26", "25"], ["13", "30", "29"], ["10", "24", "23"], ["12", "28", "27"], ["9", "22", "21"]]
-[[element]]
-kind = "feed"
-page = "36"
-id = "p36_rail_BRK_TRV01_1_dn"
-potential = "BRK_TRV01_1"
-at = [322.0, 192.0]
-pe = false
-down = true
-
-[[element]]
-kind = "feed"
-page = "36"
-id = "p36_rail_BRK_TRV01_2_dn"
-potential = "BRK_TRV01_2"
-at = [332.0, 192.0]
-pe = false
-down = true
-
-[[element]]
-kind = "feed"
-page = "36"
-id = "p36_rail_BRK_TRV02_1_dn"
-potential = "BRK_TRV02_1"
-at = [327.0, 192.0]
-pe = false
-down = true
-
-[[element]]
-kind = "feed"
-page = "36"
-id = "p36_rail_BRK_TRV02_2_dn"
-potential = "BRK_TRV02_2"
-at = [337.0, 192.0]
-pe = false
-down = true
-
-[[element]]
-kind = "feed"
-page = "36"
-id = "p36_rail_MB1"
-potential = "MB1"
-at = [101.2, 24.0]
-pe = false
-
-[[element]]
-kind = "feed"
-page = "36"
-id = "p36_rail_MB2"
-potential = "MB2"
-at = [120.0, 24.0]
-pe = false
-
-[[element]]
-kind = "feed"
-page = "36"
-id = "p36_rail_MB3"
-potential = "MB3"
-at = [138.8, 24.0]
-pe = false
-
-[[element]]
-kind = "feed"
-page = "36"
-id = "p36_rail_M_TRV01_U1_dn"
-potential = "M_TRV01_U1"
-at = [342.0, 192.0]
-pe = false
-down = true
-
-[[element]]
-kind = "feed"
-page = "36"
-id = "p36_rail_M_TRV01_U2_dn"
-potential = "M_TRV01_U2"
-at = [392.0, 192.0]
-pe = false
-down = true
-
-[[element]]
-kind = "feed"
-page = "36"
-id = "p36_rail_M_TRV01_V1_dn"
-potential = "M_TRV01_V1"
-at = [352.0, 192.0]
-pe = false
-down = true
-
-[[element]]
-kind = "feed"
-page = "36"
-id = "p36_rail_M_TRV01_V2_dn"
-potential = "M_TRV01_V2"
-at = [382.0, 192.0]
-pe = false
-down = true
-
-[[element]]
-kind = "feed"
-page = "36"
-id = "p36_rail_M_TRV01_W1_dn"
-potential = "M_TRV01_W1"
-at = [362.0, 192.0]
-pe = false
-down = true
-
-[[element]]
-kind = "feed"
-page = "36"
-id = "p36_rail_M_TRV01_W2_dn"
-potential = "M_TRV01_W2"
-at = [372.0, 192.0]
-pe = false
-down = true
-
-[[element]]
-kind = "feed"
-page = "36"
-id = "p36_rail_M_TRV02_U1_dn"
-potential = "M_TRV02_U1"
-at = [347.0, 192.0]
-pe = false
-down = true
-
-[[element]]
-kind = "feed"
-page = "36"
-id = "p36_rail_M_TRV02_U2_dn"
-potential = "M_TRV02_U2"
-at = [397.0, 192.0]
-pe = false
-down = true
-
-[[element]]
-kind = "feed"
-page = "36"
-id = "p36_rail_M_TRV02_V1_dn"
-potential = "M_TRV02_V1"
-at = [357.0, 192.0]
-pe = false
-down = true
-
-[[element]]
-kind = "feed"
-page = "36"
-id = "p36_rail_M_TRV02_V2_dn"
-potential = "M_TRV02_V2"
-at = [387.0, 192.0]
-pe = false
-down = true
-
-[[element]]
-kind = "feed"
-page = "36"
-id = "p36_rail_M_TRV02_W1_dn"
-potential = "M_TRV02_W1"
-at = [367.0, 192.0]
-pe = false
-down = true
-
-[[element]]
-kind = "feed"
-page = "36"
-id = "p36_rail_M_TRV02_W2_dn"
-potential = "M_TRV02_W2"
-at = [377.0, 192.0]
-pe = false
-down = true
-
-[[element]]
-kind = "feed"
-page = "36"
-id = "p36_rail_PE_dn"
-potential = "PE"
-at = [312.0, 192.0]
-pe = true
-down = true
-
-[[element]]
-kind = "feed"
-page = "36"
-id = "p36_rail_PE"
-potential = "PE"
-at = [383.2, 24.0]
-pe = true
-
-[[element]]
-kind = "terminal"
-page = "36"
-id = "p36_Xm_T2_1"
-strip = "=CRN+A1-T2"
-name = "1"
-symbol = "terminal"
-at = [340.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "36"
-id = "p36_Xm_T2_10"
-strip = "=CRN+A1-T2"
-name = "10"
-symbol = "terminal"
-at = [385.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "36"
-id = "p36_Xm_T2_11"
-strip = "=CRN+A1-T2"
-name = "11"
-symbol = "terminal"
-at = [390.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "36"
-id = "p36_Xm_T2_12"
-strip = "=CRN+A1-T2"
-name = "12"
-symbol = "terminal"
-at = [395.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "36"
-id = "p36_Xm_T2_13"
-strip = "=CRN+A1-T2"
-name = "13"
-symbol = "terminal"
-at = [310.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "36"
-id = "p36_Xm_T2_14"
-strip = "=CRN+A1-T2"
-name = "14"
-symbol = "terminal"
-at = [315.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "36"
-id = "p36_Xm_T2_15"
-strip = "=CRN+A1-T2"
-name = "15"
-symbol = "terminal"
-at = [320.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "36"
-id = "p36_Xm_T2_16"
-strip = "=CRN+A1-T2"
-name = "16"
-symbol = "terminal"
-at = [325.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "36"
-id = "p36_Xm_T2_17"
-strip = "=CRN+A1-T2"
-name = "17"
-symbol = "terminal"
-at = [330.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "36"
-id = "p36_Xm_T2_18"
-strip = "=CRN+A1-T2"
-name = "18"
-symbol = "terminal"
-at = [335.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "36"
-id = "p36_Xm_T2_2"
-strip = "=CRN+A1-T2"
-name = "2"
-symbol = "terminal"
-at = [345.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "36"
-id = "p36_Xm_T2_3"
-strip = "=CRN+A1-T2"
-name = "3"
-symbol = "terminal"
-at = [350.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "36"
-id = "p36_Xm_T2_4"
-strip = "=CRN+A1-T2"
-name = "4"
-symbol = "terminal"
-at = [355.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "36"
-id = "p36_Xm_T2_5"
-strip = "=CRN+A1-T2"
-name = "5"
-symbol = "terminal"
-at = [360.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "36"
-id = "p36_Xm_T2_6"
-strip = "=CRN+A1-T2"
-name = "6"
-symbol = "terminal"
-at = [365.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "36"
-id = "p36_Xm_T2_7"
-strip = "=CRN+A1-T2"
-name = "7"
-symbol = "terminal"
-at = [370.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "36"
-id = "p36_Xm_T2_8"
-strip = "=CRN+A1-T2"
-name = "8"
-symbol = "terminal"
-at = [375.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "36"
-id = "p36_Xm_T2_9"
-strip = "=CRN+A1-T2"
-name = "9"
-symbol = "terminal"
-at = [380.0, 176.0]
-
-[[element]]
-kind = "text"
-page = "37"
-text = "supply_rails"
-at = [2.0, 32.0]
-properties = { "crane.guide" = "supply_rails" }
-
-[[element]]
-kind = "text"
-page = "37"
-text = "first_component_row"
-at = [2.0, 68.0]
-properties = { "crane.guide" = "first_component_row" }
-
-[[element]]
-kind = "text"
-page = "37"
-text = "terminal_height"
-at = [2.0, 176.0]
-properties = { "crane.guide" = "terminal_height" }
-
-[[element]]
-kind = "text"
-page = "37"
-text = "cable"
-at = [2.0, 200.0]
-properties = { "crane.guide" = "cable" }
-
-[[element]]
-kind = "text"
-page = "37"
-text = "plug"
-at = [2.0, 218.0]
-properties = { "crane.guide" = "plug" }
-
-[[element]]
-kind = "text"
-page = "37"
-text = "relay_plc_input_row"
-at = [2.0, 244.0]
-properties = { "crane.guide" = "relay_plc_input_row" }
-
-[[element]]
-kind = "text"
-page = "37"
-text = "function_text"
-at = [2.0, 270.0]
-properties = { "crane.guide" = "function_text" }
-
-[[element]]
-kind = "text"
-page = "37"
-text = "A B C D E F G H I J K"
-at = [24.0, 6.0]
-properties = { "crane.column_titles" = true }
-
-[[element]]
-kind = "text"
-page = "37"
-text = "The motor with its nameplate data (type, power, current, power factor, speed, duty, starts per hour, per winding). Unknown values stay empty and are marked to confirm. The brake coil and its rectifier and the temperature sensor are drawn under the motor, with their own cores and terminals."
-at = [24.0, 276.0]
-properties = { "crane.explanation" = true }
-
-[[element]]
-kind = "symbol"
-page = "37"
-id = "p37_M"
-symbol = "iec/motors/motor_3ph_6t_spare"
-at = [132.0, 104.0]
-tag = "=WTRV+A1-M37d"
-
-[[element]]
-kind = "symbol"
-page = "37"
-id = "p37_Rc"
-symbol = "iec/modules/brake_rectifier_combined"
-at = [240.0, 104.0]
-tag = "=WTRV+A1-U37g"
-
-[[element]]
-kind = "symbol"
-page = "37"
-id = "p37_Bc"
-symbol = "iec/coils/brake"
-at = [312.0, 104.0]
-tag = "=WTRV+A1-Y37i"
-
-[[element]]
-kind = "symbol"
-page = "37"
-id = "p37_Pt"
-symbol = "iec/passive/thermistor_ptc"
-at = [384.0, 104.0]
-tag = "=WTRV+A1-R37k"
-
-[[element]]
-kind = "feed"
-page = "37"
-id = "p37_rail_BRK_TRV01_1"
-potential = "BRK_TRV01_1"
-at = [26.0, 24.0]
-pe = false
-
-[[element]]
-kind = "feed"
-page = "37"
-id = "p37_rail_BRK_TRV01_2"
-potential = "BRK_TRV01_2"
-at = [62.0, 24.0]
-pe = false
-
-[[element]]
-kind = "feed"
-page = "37"
-id = "p37_rail_M_TRV01_U1"
-potential = "M_TRV01_U1"
-at = [98.0, 24.0]
-pe = false
-
-[[element]]
-kind = "feed"
-page = "37"
-id = "p37_rail_M_TRV01_U2_dn"
-potential = "M_TRV01_U2"
-at = [134.0, 144.0]
-pe = false
-down = true
-
-[[element]]
-kind = "feed"
-page = "37"
-id = "p37_rail_M_TRV01_V1"
-potential = "M_TRV01_V1"
-at = [170.0, 24.0]
-pe = false
-
-[[element]]
-kind = "feed"
-page = "37"
-id = "p37_rail_M_TRV01_V2_dn"
-potential = "M_TRV01_V2"
-at = [142.0, 144.0]
-pe = false
-down = true
-
-[[element]]
-kind = "feed"
-page = "37"
-id = "p37_rail_M_TRV01_W1"
-potential = "M_TRV01_W1"
-at = [242.0, 24.0]
-pe = false
-
-[[element]]
-kind = "feed"
-page = "37"
-id = "p37_rail_M_TRV01_W2_dn"
-potential = "M_TRV01_W2"
-at = [150.0, 144.0]
-pe = false
-down = true
-
-[[element]]
-kind = "feed"
-page = "37"
-id = "p37_rail_PE"
-potential = "PE"
-at = [314.0, 24.0]
-pe = true
-
-[[element]]
-kind = "feed"
-page = "37"
-id = "p37_rail_PTC_TRV01"
-potential = "PTC_TRV01"
-at = [350.0, 24.0]
-pe = false
-
-[[element]]
-kind = "feed"
-page = "37"
-id = "p37_rail_PTC_TRV02"
-potential = "PTC_TRV02"
-at = [386.0, 24.0]
-pe = false
-
-[[element]]
-kind = "terminal"
-page = "37"
-id = "p37_Xt_T8_5"
-strip = "=CRN+A1-T8"
-name = "5"
-symbol = "terminal"
-at = [384.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "37"
-id = "p37_Xt_T8_6"
-strip = "=CRN+A1-T8"
-name = "6"
-symbol = "terminal"
-at = [392.0, 176.0]
-
-[[element]]
-kind = "text"
-page = "38"
-text = "supply_rails"
-at = [2.0, 32.0]
-properties = { "crane.guide" = "supply_rails" }
-
-[[element]]
-kind = "text"
-page = "38"
-text = "first_component_row"
-at = [2.0, 68.0]
-properties = { "crane.guide" = "first_component_row" }
-
-[[element]]
-kind = "text"
-page = "38"
-text = "terminal_height"
-at = [2.0, 176.0]
-properties = { "crane.guide" = "terminal_height" }
-
-[[element]]
-kind = "text"
-page = "38"
-text = "cable"
-at = [2.0, 200.0]
-properties = { "crane.guide" = "cable" }
-
-[[element]]
-kind = "text"
-page = "38"
-text = "plug"
-at = [2.0, 218.0]
-properties = { "crane.guide" = "plug" }
-
-[[element]]
-kind = "text"
-page = "38"
-text = "relay_plc_input_row"
-at = [2.0, 244.0]
-properties = { "crane.guide" = "relay_plc_input_row" }
-
-[[element]]
-kind = "text"
-page = "38"
-text = "function_text"
-at = [2.0, 270.0]
-properties = { "crane.guide" = "function_text" }
-
-[[element]]
-kind = "text"
-page = "38"
-text = "A B C D E F G H I J K"
-at = [24.0, 6.0]
-properties = { "crane.column_titles" = true }
-
-[[element]]
-kind = "text"
-page = "38"
-text = "The motor with its nameplate data (type, power, current, power factor, speed, duty, starts per hour, per winding). Unknown values stay empty and are marked to confirm. The brake coil and its rectifier and the temperature sensor are drawn under the motor, with their own cores and terminals."
-at = [24.0, 276.0]
-properties = { "crane.explanation" = true }
-
-[[element]]
-kind = "symbol"
-page = "38"
-id = "p38_M"
-symbol = "iec/motors/motor_3ph_6t_spare"
-at = [132.0, 104.0]
-tag = "=WTRV+A1-M38d"
-
-[[element]]
-kind = "symbol"
-page = "38"
-id = "p38_Rc"
-symbol = "iec/modules/brake_rectifier_combined"
-at = [240.0, 104.0]
-tag = "=WTRV+A1-U38g"
-
-[[element]]
-kind = "symbol"
-page = "38"
-id = "p38_Bc"
-symbol = "iec/coils/brake"
-at = [312.0, 104.0]
-tag = "=WTRV+A1-Y38i"
-
-[[element]]
-kind = "symbol"
-page = "38"
-id = "p38_Pt"
-symbol = "iec/passive/thermistor_ptc"
-at = [384.0, 104.0]
-tag = "=WTRV+A1-R38k"
-
-[[element]]
-kind = "feed"
-page = "38"
-id = "p38_rail_BRK_TRV02_1"
-potential = "BRK_TRV02_1"
-at = [26.0, 24.0]
-pe = false
-
-[[element]]
-kind = "feed"
-page = "38"
-id = "p38_rail_BRK_TRV02_2"
-potential = "BRK_TRV02_2"
-at = [62.0, 24.0]
-pe = false
-
-[[element]]
-kind = "feed"
-page = "38"
-id = "p38_rail_M_TRV02_U1"
-potential = "M_TRV02_U1"
-at = [98.0, 24.0]
-pe = false
-
-[[element]]
-kind = "feed"
-page = "38"
-id = "p38_rail_M_TRV02_U2_dn"
-potential = "M_TRV02_U2"
-at = [134.0, 144.0]
-pe = false
-down = true
-
-[[element]]
-kind = "feed"
-page = "38"
-id = "p38_rail_M_TRV02_V1"
-potential = "M_TRV02_V1"
-at = [170.0, 24.0]
-pe = false
-
-[[element]]
-kind = "feed"
-page = "38"
-id = "p38_rail_M_TRV02_V2_dn"
-potential = "M_TRV02_V2"
-at = [142.0, 144.0]
-pe = false
-down = true
-
-[[element]]
-kind = "feed"
-page = "38"
-id = "p38_rail_M_TRV02_W1"
-potential = "M_TRV02_W1"
-at = [242.0, 24.0]
-pe = false
-
-[[element]]
-kind = "feed"
-page = "38"
-id = "p38_rail_M_TRV02_W2_dn"
-potential = "M_TRV02_W2"
-at = [150.0, 144.0]
-pe = false
-down = true
-
-[[element]]
-kind = "feed"
-page = "38"
-id = "p38_rail_PE"
-potential = "PE"
-at = [314.0, 24.0]
-pe = true
-
-[[element]]
-kind = "feed"
-page = "38"
-id = "p38_rail_PTC_TRV02"
-potential = "PTC_TRV02"
-at = [350.0, 24.0]
-pe = false
-
-[[element]]
-kind = "feed"
-page = "38"
-id = "p38_rail_PTC_TRV03"
-potential = "PTC_TRV03"
-at = [386.0, 24.0]
-pe = false
-
-[[element]]
-kind = "terminal"
-page = "38"
-id = "p38_Xt_T8_7"
-strip = "=CRN+A1-T8"
-name = "7"
-symbol = "terminal"
-at = [384.0, 176.0]
-
-[[element]]
-kind = "terminal"
-page = "38"
-id = "p38_Xt_T8_8"
-strip = "=CRN+A1-T8"
-name = "8"
-symbol = "terminal"
-at = [392.0, 176.0]
-
-[[element]]
-kind = "text"
-page = "39"
-text = "supply_rails"
-at = [2.0, 32.0]
-properties = { "crane.guide" = "supply_rails" }
-
-[[element]]
-kind = "text"
-page = "39"
-text = "first_component_row"
-at = [2.0, 68.0]
-properties = { "crane.guide" = "first_component_row" }
-
-[[element]]
-kind = "text"
-page = "39"
-text = "terminal_height"
-at = [2.0, 176.0]
-properties = { "crane.guide" = "terminal_height" }
-
-[[element]]
-kind = "text"
-page = "39"
-text = "cable"
-at = [2.0, 200.0]
-properties = { "crane.guide" = "cable" }
-
-[[element]]
-kind = "text"
-page = "39"
-text = "plug"
-at = [2.0, 218.0]
-properties = { "crane.guide" = "plug" }
-
-[[element]]
-kind = "text"
-page = "39"
-text = "relay_plc_input_row"
-at = [2.0, 244.0]
-properties = { "crane.guide" = "relay_plc_input_row" }
-
-[[element]]
-kind = "text"
-page = "39"
-text = "function_text"
-at = [2.0, 270.0]
-properties = { "crane.guide" = "function_text" }
-
-[[element]]
-kind = "text"
-page = "39"
-text = "A B C D E F G H I J K"
-at = [24.0, 6.0]
-properties = { "crane.column_titles" = true }
-
-[[element]]
-kind = "text"
-page = "39"
-text = "One temperature relay per drive watches the PTC sensors of all motors of the drive, connected in series. The relay is fed from the supply side of the drive contactors so it stays alive while the motor is stopped. Its contact opens the direction lines."
-at = [24.0, 276.0]
-properties = { "crane.explanation" = true }
-
-[[element]]
-kind = "symbol"
-page = "39"
-id = "p39_Kp"
-symbol = "iec/modules/ptc_relay"
-at = [168.0, 136.0]
-tag = "=WTRV+A1P1-K39e"
-
-[[element]]
-kind = "feed"
-page = "39"
-id = "p39_rail_C0"
-potential = "C0"
-at = [26.0, 24.0]
-pe = false
-
-[[element]]
-kind = "feed"
-page = "39"
-id = "p39_rail_CC"
-potential = "CC"
-at = [62.0, 24.0]
-pe = false
-
-[[element]]
-kind = "feed"
-page = "39"
-id = "p39_rail_MB1"
+page = "20"
+id = "p20_rail_MB1"
 potential = "MB1"
 at = [98.0, 24.0]
 pe = false
 
 [[element]]
 kind = "feed"
-page = "39"
-id = "p39_rail_MB2"
+page = "20"
+id = "p20_rail_MB2"
 potential = "MB2"
 at = [134.0, 24.0]
 pe = false
 
 [[element]]
 kind = "feed"
-page = "39"
-id = "p39_rail_MB3"
+page = "20"
+id = "p20_rail_MB3"
 potential = "MB3"
 at = [170.0, 24.0]
 pe = false
 
 [[element]]
 kind = "feed"
-page = "39"
-id = "p39_rail_PTC_TRV01_dn"
+page = "20"
+id = "p20_rail_PTC_TRV01_dn"
 potential = "PTC_TRV01"
 at = [170.0, 168.0]
 pe = false
@@ -5661,8 +3468,8 @@ down = true
 
 [[element]]
 kind = "feed"
-page = "39"
-id = "p39_rail_PTC_TRV03_dn"
+page = "20"
+id = "p20_rail_PTC_TRV03_dn"
 potential = "PTC_TRV03"
 at = [178.0, 168.0]
 pe = false
@@ -5670,456 +3477,344 @@ down = true
 
 [[element]]
 kind = "text"
-page = "40"
-text = "supply_rails"
-at = [2.0, 32.0]
-properties = { "crane.guide" = "supply_rails" }
-
-[[element]]
-kind = "text"
-page = "40"
-text = "first_component_row"
-at = [2.0, 68.0]
-properties = { "crane.guide" = "first_component_row" }
-
-[[element]]
-kind = "text"
-page = "40"
-text = "terminal_height"
-at = [2.0, 176.0]
-properties = { "crane.guide" = "terminal_height" }
-
-[[element]]
-kind = "text"
-page = "40"
-text = "cable"
-at = [2.0, 200.0]
-properties = { "crane.guide" = "cable" }
-
-[[element]]
-kind = "text"
-page = "40"
-text = "plug"
-at = [2.0, 218.0]
-properties = { "crane.guide" = "plug" }
-
-[[element]]
-kind = "text"
-page = "40"
-text = "relay_plc_input_row"
-at = [2.0, 244.0]
-properties = { "crane.guide" = "relay_plc_input_row" }
-
-[[element]]
-kind = "text"
-page = "40"
-text = "function_text"
-at = [2.0, 270.0]
-properties = { "crane.guide" = "function_text" }
-
-[[element]]
-kind = "text"
-page = "40"
-text = "A B C D E F G H I J K"
-at = [24.0, 6.0]
-properties = { "crane.column_titles" = true }
-
-[[element]]
-kind = "text"
-page = "40"
-text = "Direction contactors as in one speed. The fast request relay decides the speed: without it the slow contactor closes, with it the fast contactor closes. The slow and the fast contactor lock each other out."
-at = [24.0, 276.0]
+page = "21"
+text = "Direction contactors as in one speed. The fast request relay decides the speed: without it the slow contactor closes, with it the fast contactor\ncloses. The slow and the fast contactor lock each other out."
+at = [24.0, 272.0]
 properties = { "crane.explanation" = true }
 
 [[element]]
 kind = "symbol"
-page = "40"
-id = "p40_Kpcf"
+page = "21"
+id = "p21_Kpcf"
 symbol = "iec/contacts/no"
 at = [60.0, 68.0]
-tag = "=WTRV+A1P1-K39e"
+tag = "=WTRV+A1P1-K20e"
 
 [[element]]
 kind = "symbol"
-page = "40"
-id = "p40_Qaf"
+page = "21"
+id = "p21_Qaf"
 symbol = "iec/contacts/no"
 at = [60.0, 104.0]
-tag = "=WTRV+A1P1-Q36b"
+tag = "=WTRV+A1P1-Q17b"
 
 [[element]]
 kind = "symbol"
-page = "40"
-id = "p40_Qbn"
+page = "21"
+id = "p21_Qbn"
 symbol = "iec/contacts/nc"
 at = [60.0, 136.0]
-tag = "=WTRV+A1P1-Q36d"
+tag = "=WTRV+A1P1-Q17d"
 
 [[element]]
 kind = "symbol"
-page = "40"
-id = "p40_Qf"
+page = "21"
+id = "p21_Qf"
 symbol = "iec/coils/contactor"
 at = [60.0, 176.0]
-tag = "=WTRV+A1P1-Q36b2"
+tag = "=WTRV+A1P1-Q17b2"
 
 [[element]]
 kind = "symbol"
-page = "40"
-id = "p40_Kpcb"
+page = "21"
+id = "p21_Kpcb"
 symbol = "iec/contacts/no"
 at = [96.0, 68.0]
-tag = "=WTRV+A1P1-K39e"
+tag = "=WTRV+A1P1-K20e"
 
 [[element]]
 kind = "symbol"
-page = "40"
-id = "p40_Qab"
+page = "21"
+id = "p21_Qab"
 symbol = "iec/contacts/no"
 at = [96.0, 104.0]
-tag = "=WTRV+A1P1-Q36b"
+tag = "=WTRV+A1P1-Q17b"
 
 [[element]]
 kind = "symbol"
-page = "40"
-id = "p40_Qfn"
+page = "21"
+id = "p21_Qfn"
 symbol = "iec/contacts/nc"
 at = [96.0, 136.0]
-tag = "=WTRV+A1P1-Q36b2"
+tag = "=WTRV+A1P1-Q17b2"
 
 [[element]]
 kind = "symbol"
-page = "40"
-id = "p40_Qb"
+page = "21"
+id = "p21_Qb"
 symbol = "iec/coils/contactor"
 at = [96.0, 176.0]
-tag = "=WTRV+A1P1-Q36d"
+tag = "=WTRV+A1P1-Q17d"
 
 [[element]]
 kind = "symbol"
-page = "40"
-id = "p40_KfF"
+page = "21"
+id = "p21_KfF"
 symbol = "iec/coils/relay"
 at = [132.0, 68.0]
-tag = "=WTRV+A1P1-K40d"
+tag = "=WTRV+A1P1-K21d"
 
 [[element]]
 kind = "symbol"
-page = "40"
-id = "p40_KfB"
+page = "21"
+id = "p21_KfB"
 symbol = "iec/coils/relay"
 at = [168.0, 68.0]
-tag = "=WTRV+A1P1-K40e"
+tag = "=WTRV+A1P1-K21e"
 
 [[element]]
 kind = "symbol"
-page = "40"
-id = "p40_Qfa"
+page = "21"
+id = "p21_Qfa"
 symbol = "iec/contacts/no"
 at = [204.0, 68.0]
-tag = "=WTRV+A1P1-Q36b2"
+tag = "=WTRV+A1P1-Q17b2"
 
 [[element]]
 kind = "symbol"
-page = "40"
-id = "p40_KfFa"
+page = "21"
+id = "p21_KfFa"
 symbol = "iec/contacts/no"
 at = [204.0, 104.0]
-tag = "=WTRV+A1P1-K40d"
+tag = "=WTRV+A1P1-K21d"
 
 [[element]]
 kind = "symbol"
-page = "40"
-id = "p40_Qba"
+page = "21"
+id = "p21_Qba"
 symbol = "iec/contacts/no"
 at = [240.0, 68.0]
-tag = "=WTRV+A1P1-Q36d"
+tag = "=WTRV+A1P1-Q17d"
 
 [[element]]
 kind = "symbol"
-page = "40"
-id = "p40_KfBa"
+page = "21"
+id = "p21_KfBa"
 symbol = "iec/contacts/no"
 at = [240.0, 104.0]
-tag = "=WTRV+A1P1-K40e"
+tag = "=WTRV+A1P1-K21e"
 
 [[element]]
 kind = "symbol"
-page = "40"
-id = "p40_Qsn"
+page = "21"
+id = "p21_Qsn"
 symbol = "iec/contacts/nc"
 at = [240.0, 136.0]
-tag = "=WTRV+A1P1-Q36f"
+tag = "=WTRV+A1P1-Q17f"
 
 [[element]]
 kind = "symbol"
-page = "40"
-id = "p40_Qh"
+page = "21"
+id = "p21_Qh"
 symbol = "iec/coils/contactor"
 at = [240.0, 176.0]
-tag = "=WTRV+A1P1-Q36h"
+tag = "=WTRV+A1P1-Q17h"
 
 [[element]]
 kind = "symbol"
-page = "40"
-id = "p40_Qfs"
+page = "21"
+id = "p21_Qfs"
 symbol = "iec/contacts/no"
 at = [276.0, 68.0]
-tag = "=WTRV+A1P1-Q36b2"
+tag = "=WTRV+A1P1-Q17b2"
 
 [[element]]
 kind = "symbol"
-page = "40"
-id = "p40_KfFn"
+page = "21"
+id = "p21_KfFn"
 symbol = "iec/contacts/nc"
 at = [276.0, 104.0]
-tag = "=WTRV+A1P1-K40d"
+tag = "=WTRV+A1P1-K21d"
 
 [[element]]
 kind = "symbol"
-page = "40"
-id = "p40_Qbs"
+page = "21"
+id = "p21_Qbs"
 symbol = "iec/contacts/no"
 at = [312.0, 68.0]
-tag = "=WTRV+A1P1-Q36d"
+tag = "=WTRV+A1P1-Q17d"
 
 [[element]]
 kind = "symbol"
-page = "40"
-id = "p40_KfBn"
+page = "21"
+id = "p21_KfBn"
 symbol = "iec/contacts/nc"
 at = [312.0, 104.0]
-tag = "=WTRV+A1P1-K40e"
+tag = "=WTRV+A1P1-K21e"
 
 [[element]]
 kind = "symbol"
-page = "40"
-id = "p40_Qhn"
+page = "21"
+id = "p21_Qhn"
 symbol = "iec/contacts/nc"
 at = [348.0, 136.0]
-tag = "=WTRV+A1P1-Q36h"
+tag = "=WTRV+A1P1-Q17h"
 
 [[element]]
 kind = "symbol"
-page = "40"
-id = "p40_Qs"
+page = "21"
+id = "p21_Qs"
 symbol = "iec/coils/contactor"
 at = [348.0, 176.0]
-tag = "=WTRV+A1P1-Q36f"
+tag = "=WTRV+A1P1-Q17f"
 
 [[element]]
 kind = "feed"
-page = "40"
-id = "p40_rail_CC"
+page = "21"
+id = "p21_rail_CC"
 potential = "CC"
 at = [26.0, 24.0]
 pe = false
 
 [[element]]
 kind = "interruption"
-page = "40"
-id = "p40_ip_TRV_BWD_CMD"
-name = "=WTRV+A1P1-TRV_BWD_CMD"
-at = [64.0, 40.0]
-
-[[element]]
-kind = "interruption"
-page = "40"
-id = "p40_ip_TRV_BWD_FST"
-name = "=WTRV+A1P1-TRV_BWD_FST"
-at = [100.0, 40.0]
-
-[[element]]
-kind = "interruption"
-page = "40"
-id = "p40_ip_TRV_FWD_CMD"
+page = "21"
+id = "p21_ip_TRV_FWD_CMD"
 name = "=WTRV+A1P1-TRV_FWD_CMD"
-at = [136.0, 40.0]
+at = [64.0, 40.0]
 
 [[element]]
 kind = "interruption"
-page = "40"
-id = "p40_ip_TRV_FWD_FST"
+page = "21"
+id = "p21_ip_TRV_BWD_CMD"
+name = "=WTRV+A1P1-TRV_BWD_CMD"
+at = [100.0, 50.0]
+
+[[element]]
+kind = "interruption"
+page = "21"
+id = "p21_ip_TRV_FWD_FST"
 name = "=WTRV+A1P1-TRV_FWD_FST"
+at = [136.0, 60.0]
+
+[[element]]
+kind = "interruption"
+page = "21"
+id = "p21_ip_TRV_BWD_FST"
+name = "=WTRV+A1P1-TRV_BWD_FST"
 at = [172.0, 40.0]
 
 [[element]]
 kind = "text"
-page = "41"
-text = "supply_rails"
-at = [2.0, 32.0]
-properties = { "crane.guide" = "supply_rails" }
-
-[[element]]
-kind = "text"
-page = "41"
-text = "first_component_row"
-at = [2.0, 68.0]
-properties = { "crane.guide" = "first_component_row" }
-
-[[element]]
-kind = "text"
-page = "41"
-text = "terminal_height"
-at = [2.0, 176.0]
-properties = { "crane.guide" = "terminal_height" }
-
-[[element]]
-kind = "text"
-page = "41"
-text = "cable"
-at = [2.0, 200.0]
-properties = { "crane.guide" = "cable" }
-
-[[element]]
-kind = "text"
-page = "41"
-text = "plug"
-at = [2.0, 218.0]
-properties = { "crane.guide" = "plug" }
-
-[[element]]
-kind = "text"
-page = "41"
-text = "relay_plc_input_row"
-at = [2.0, 244.0]
-properties = { "crane.guide" = "relay_plc_input_row" }
-
-[[element]]
-kind = "text"
-page = "41"
-text = "function_text"
-at = [2.0, 270.0]
-properties = { "crane.guide" = "function_text" }
-
-[[element]]
-kind = "text"
-page = "41"
-text = "A B C D E F G H I J K"
-at = [24.0, 6.0]
-properties = { "crane.column_titles" = true }
-
-[[element]]
-kind = "text"
-page = "41"
-text = "Each direction has a slow-down limit that cuts only the fast signal, so slow travel stays possible. An end limit can additionally stop fast only or the whole motion. Anti-collision cuts fast only. A direction without a choice passes its command straight through. The text on the page states what each limit cuts."
-at = [24.0, 276.0]
+page = "22"
+text = "Each direction has a slow-down limit that cuts only the fast signal, so slow travel stays possible. An end limit can additionally stop fast only or\nthe whole motion. Anti-collision cuts fast only. A direction without a choice passes its command straight through. The text on the page states what\neach limit cuts."
+at = [24.0, 268.0]
 properties = { "crane.explanation" = true }
 
 [[element]]
 kind = "symbol"
-page = "41"
-id = "p41_SLf"
+page = "22"
+id = "p22_SLf"
 symbol = "iec/modules/limit_switch_2c"
 at = [60.0, 218.0]
-tag = "=WTRV+A1P1-SL41b"
+tag = "=WTRV+A1P1-SL22b"
 
 optional_pins = ["21", "22", "23", "24"]
 
 pass = [["11", "12"]]
 [[element]]
 kind = "symbol"
-page = "41"
-id = "p41_ACf"
+page = "22"
+id = "p22_ACf"
 symbol = "iec/modules/sensor_relay_out"
 at = [168.0, 218.0]
-tag = "=WTRV+A1P1-B41e"
+tag = "=WTRV+A1P1-B22e"
 
 pass = [["COM", "NC"]]
 [[element]]
 kind = "symbol"
-page = "41"
-id = "p41_SLb"
+page = "22"
+id = "p22_SLb"
 symbol = "iec/modules/limit_switch_2c"
 at = [204.0, 218.0]
-tag = "=WTRV+A1P1-SL41f"
+tag = "=WTRV+A1P1-SL22f"
 
 optional_pins = ["21", "22", "23", "24"]
 
 pass = [["11", "12"]]
 [[element]]
 kind = "symbol"
-page = "41"
-id = "p41_ELb"
+page = "22"
+id = "p22_ELb"
 symbol = "iec/modules/limit_switch_2c"
 at = [240.0, 218.0]
-tag = "=WTRV+A1P1-SL41g"
+tag = "=WTRV+A1P1-SL22g"
 
 optional_pins = ["21", "22", "23", "24"]
 
 pass = [["11", "12"], ["21", "22"]]
 [[element]]
 kind = "feed"
-page = "41"
-id = "p41_rail_C0"
-potential = "C0"
+page = "22"
+id = "p22_rail_CC"
+potential = "CC"
 at = [26.0, 24.0]
 pe = false
 
 [[element]]
 kind = "feed"
-page = "41"
-id = "p41_rail_CC"
-potential = "CC"
+page = "22"
+id = "p22_rail_C0"
+potential = "C0"
 at = [62.0, 24.0]
 pe = false
 
 [[element]]
 kind = "feed"
-page = "41"
-id = "p41_rail_SIG_TRV_BWD"
+page = "22"
+id = "p22_rail_SIG_TRV_BWD"
 potential = "SIG_TRV_BWD"
 at = [98.0, 24.0]
 pe = false
 
 [[element]]
 kind = "feed"
-page = "41"
-id = "p41_rail_SIG_TRV_FST"
+page = "22"
+id = "p22_rail_SIG_TRV_FST"
 potential = "SIG_TRV_FST"
 at = [134.0, 24.0]
 pe = false
 
 [[element]]
 kind = "feed"
-page = "41"
-id = "p41_rail_SIG_TRV_FWD"
+page = "22"
+id = "p22_rail_SIG_TRV_FWD"
 potential = "SIG_TRV_FWD"
 at = [170.0, 24.0]
 pe = false
 
 [[element]]
 kind = "interruption"
-page = "41"
-id = "p41_ip_TRV_BWD_CMD"
-name = "=WTRV+A1P1-TRV_BWD_CMD"
+page = "22"
+id = "p22_ip_TRV_FWD_FST"
+name = "=WTRV+A1P1-TRV_FWD_FST"
 at = [208.0, 40.0]
 
 [[element]]
 kind = "interruption"
-page = "41"
-id = "p41_ip_TRV_BWD_FST"
-name = "=WTRV+A1P1-TRV_BWD_FST"
-at = [244.0, 40.0]
+page = "22"
+id = "p22_ip_TRV_BWD_CMD"
+name = "=WTRV+A1P1-TRV_BWD_CMD"
+at = [244.0, 50.0]
 
 [[element]]
 kind = "interruption"
-page = "41"
-id = "p41_ip_TRV_FWD_CMD"
+page = "22"
+id = "p22_ip_TRV_BWD_FST"
+name = "=WTRV+A1P1-TRV_BWD_FST"
+at = [280.0, 60.0]
+
+[[element]]
+kind = "interruption"
+page = "22"
+id = "p22_ip_TRV_FWD_CMD"
 name = "=WTRV+A1P1-TRV_FWD_CMD"
 at = [170.0, 40.0]
 
 [[element]]
-kind = "interruption"
-page = "41"
-id = "p41_ip_TRV_FWD_FST"
-name = "=WTRV+A1P1-TRV_FWD_FST"
-at = [316.0, 40.0]
-
-[[element]]
 kind = "terminal"
-page = "41"
-id = "p41_XL_T7_21"
+page = "22"
+id = "p22_XL_T7_21"
 strip = "=CRN+A1-T7"
 name = "21"
 symbol = "terminal"
@@ -6127,17 +3822,17 @@ at = [164.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "41"
-id = "p41_XL_T7_22"
+page = "22"
+id = "p22_XL_T7_22"
 strip = "=CRN+A1-T7"
 name = "22"
 symbol = "terminal"
-at = [172.0, 176.0]
+at = [140.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "41"
-id = "p41_XL_T7_23"
+page = "22"
+id = "p22_XL_T7_23"
 strip = "=CRN+A1-T7"
 name = "23"
 symbol = "terminal"
@@ -6145,8 +3840,8 @@ at = [148.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "41"
-id = "p41_XL_T7_24"
+page = "22"
+id = "p22_XL_T7_24"
 strip = "=CRN+A1-T7"
 name = "24"
 symbol = "terminal"
@@ -6154,17 +3849,17 @@ at = [156.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "41"
-id = "p41_XL_T7_25"
+page = "22"
+id = "p22_XL_T7_25"
 strip = "=CRN+A1-T7"
 name = "25"
 symbol = "terminal"
-at = [140.0, 176.0]
+at = [172.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "41"
-id = "p41_XL_T7_26"
+page = "22"
+id = "p22_XL_T7_26"
 strip = "=CRN+A1-T7"
 name = "26"
 symbol = "terminal"
@@ -6172,8 +3867,8 @@ at = [132.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "41"
-id = "p41_XL_T7_27"
+page = "22"
+id = "p22_XL_T7_27"
 strip = "=CRN+A1-T7"
 name = "27"
 symbol = "terminal"
@@ -6181,8 +3876,8 @@ at = [196.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "41"
-id = "p41_XL_T7_28"
+page = "22"
+id = "p22_XL_T7_28"
 strip = "=CRN+A1-T7"
 name = "28"
 symbol = "terminal"
@@ -6190,8 +3885,8 @@ at = [204.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "41"
-id = "p41_XL_T7_29"
+page = "22"
+id = "p22_XL_T7_29"
 strip = "=CRN+A1-T7"
 name = "29"
 symbol = "terminal"
@@ -6199,8 +3894,8 @@ at = [180.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "41"
-id = "p41_XL_T7_30"
+page = "22"
+id = "p22_XL_T7_30"
 strip = "=CRN+A1-T7"
 name = "30"
 symbol = "terminal"
@@ -6208,8 +3903,8 @@ at = [188.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "41"
-id = "p41_XL_T7_31"
+page = "22"
+id = "p22_XL_T7_31"
 strip = "=CRN+A1-T7"
 name = "31"
 symbol = "terminal"
@@ -6217,80 +3912,10 @@ at = [220.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "41"
-id = "p41_XL_T7_32"
+page = "22"
+id = "p22_XL_T7_32"
 strip = "=CRN+A1-T7"
 name = "32"
 symbol = "terminal"
 at = [212.0, 176.0]
-
-[[element]]
-kind = "text"
-page = "OP"
-id = "op_text"
-text = "None."
-at = [24.0, 24.0]
-
-[[element]]
-kind = "text"
-page = "OP"
-text = "supply_rails"
-at = [2.0, 32.0]
-properties = { "crane.guide" = "supply_rails" }
-
-[[element]]
-kind = "text"
-page = "OP"
-text = "first_component_row"
-at = [2.0, 68.0]
-properties = { "crane.guide" = "first_component_row" }
-
-[[element]]
-kind = "text"
-page = "OP"
-text = "terminal_height"
-at = [2.0, 176.0]
-properties = { "crane.guide" = "terminal_height" }
-
-[[element]]
-kind = "text"
-page = "OP"
-text = "cable"
-at = [2.0, 200.0]
-properties = { "crane.guide" = "cable" }
-
-[[element]]
-kind = "text"
-page = "OP"
-text = "plug"
-at = [2.0, 218.0]
-properties = { "crane.guide" = "plug" }
-
-[[element]]
-kind = "text"
-page = "OP"
-text = "relay_plc_input_row"
-at = [2.0, 244.0]
-properties = { "crane.guide" = "relay_plc_input_row" }
-
-[[element]]
-kind = "text"
-page = "OP"
-text = "function_text"
-at = [2.0, 270.0]
-properties = { "crane.guide" = "function_text" }
-
-[[element]]
-kind = "text"
-page = "OP"
-text = "A B C D E F G H I J K"
-at = [24.0, 6.0]
-properties = { "crane.column_titles" = true }
-
-[[element]]
-kind = "text"
-page = "OP"
-text = "Points the generator could not settle; each needs a decision or a template change."
-at = [24.0, 276.0]
-properties = { "crane.explanation" = true }
 
