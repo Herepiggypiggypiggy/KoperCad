@@ -162,6 +162,7 @@ mod tidy_page;
 mod timing_chart;
 mod tips;
 mod title_block;
+mod wire_texts;
 mod title_revisions;
 mod top_bar;
 mod ui_kit_gallery;

@@ -315,6 +315,19 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         Needs::Project,
     ),
     cmd(
+        "project.wire_texts",
+        "Texts on wires...",
+        "Project",
+        &[
+            "wire text",
+            "wire label",
+            "cross-section on wires",
+            "wire colour on drawing",
+            "coloured wires",
+        ],
+        Needs::Project,
+    ),
+    cmd(
         "project.title_block",
         "Title block...",
         "Project",
