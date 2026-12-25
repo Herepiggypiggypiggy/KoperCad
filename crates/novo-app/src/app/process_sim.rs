@@ -426,8 +426,8 @@ pub(super) fn factor_row(
                 let choice = ui
                     .selectable_label(clock.factor == i, format!("{f:.0}×"))
                     .on_hover_text(format!(
-                        "Speeds up the {what} and the relays, timers and programs of the drawing. \
-Motor protection keeps the clock."
+                        "Speeds up the {what} and the relays, timers, programs and motor \
+protection of the drawing."
                     ));
                 if choice.clicked() {
                     clock.factor = i;
