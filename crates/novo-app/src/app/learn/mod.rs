@@ -422,9 +422,13 @@ pub(crate) const ANCHORS: &[&str] = &[
     "sizing.enclosures",
     "sizing.free_space",
     "sizing.inside_max",
+    "standards.assumptions",
     "standards.calculations",
     "standards.iec60204",
     "standards.inputs",
+    "standards.limit_reason",
+    "standards.limit_value",
+    "standards.limits",
     "standards.nfpa79",
     "standards.save_pdf",
     "standards.ul508a",
@@ -3104,7 +3108,7 @@ fn pin_spot(project: &Project, pin: PinRef) -> Option<(PageId, (f64, f64))> {
 #[cfg(test)]
 mod capstone_tests;
 pub(in crate::app) mod files;
-mod focus;
+pub(super) mod focus;
 
 #[cfg(test)]
 mod clean_start_tests;

@@ -70,6 +70,25 @@ const AREA_KINDS: [AreaKind; 7] = [
     AreaKind::Other,
 ];
 
+/// The plan of a Generate in words a person uses.
+fn plain_counts(counts: &[(String, usize)]) -> String {
+    let parts: Vec<String> = counts
+        .iter()
+        .map(|(kind, n)| {
+            let word = match kind.as_str() {
+                "create" => "new",
+                "update" => "changed",
+                "keep" => "unchanged",
+                "remove" => "removed",
+                "conflict" => "edited by hand",
+                other => other,
+            };
+            format!("{n} {word}")
+        })
+        .collect();
+    format!("Pages and drawing sets: {}.", parts.join(", "))
+}
+
 fn count(n: usize, word: &str) -> String {
     format!("{n} {word}{}", if n == 1 { "" } else { "s" })
 }
@@ -227,16 +246,27 @@ fn preview_banner(ui: &mut egui::Ui, win: &mut SiteBuilder, acts: &mut Acts) {
             .fill(p.info_wash)
             .inner_margin(6.0)
             .show(ui, |ui| {
-                let counts: Vec<String> =
-                    pre.counts.iter().map(|(k, v)| format!("{v} {k}")).collect();
-                ui.label(format!("Generate would make: {}.", counts.join(", ")));
+                ui.label(plain_counts(&pre.counts));
+                if let Some(into) = &pre.into {
+                    ui.colored_label(p.warning, into);
+                }
                 for c in &pre.conflicts {
                     ui.colored_label(p.warning, c);
                 }
                 ui.horizontal(|ui| {
                     let blocked = win.errors() > 0;
+                    if win.working > 0 {
+                        ui.spinner();
+                        ui.label("Generating…");
+                        return;
+                    }
+                    let go = if pre.into.is_some() {
+                        "Add to this project"
+                    } else {
+                        "Generate the project"
+                    };
                     if ui
-                        .add_enabled(!blocked, egui::Button::new("Generate the project"))
+                        .add_enabled(!blocked, egui::Button::new(go))
                         .on_disabled_hover_text("The site has errors: see Findings")
                         .clicked()
                     {
