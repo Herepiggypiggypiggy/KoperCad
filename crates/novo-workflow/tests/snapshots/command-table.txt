@@ -133,7 +133,6 @@ CommandInfo { id: "parts.table", label: "Device table", group: "Edit", keywords:
 CommandInfo { id: "edit.parts_centre", label: "Part tools...", group: "Edit", keywords: ["parts", "catalog", "assign parts", "articles"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "edit.numbering_centre", label: "Numbering...", group: "Edit", keywords: ["numbering centre", "wire numbers", "tags", "potentials"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "edit.renumber", label: "Renumber devices", group: "Edit", keywords: ["numbering", "number"], verbs: ["renumber"], arguments: ["page", "selection", "project"], needs: Project }
-CommandInfo { id: "edit.find_replace", label: "Find and replace", group: "Edit", keywords: ["search and replace", "rename text", "bulk rename", "description", "page name"], verbs: ["replace"], arguments: [], needs: Project }
 CommandInfo { id: "plc.renumber_io", label: "Renumber I/O", group: "Edit", keywords: ["plc", "addresses", "i/o"], verbs: ["renumber io", "renumber plc", "renumber plc io"], arguments: [], needs: Project }
 CommandInfo { id: "xref.link", label: "Link cross reference", group: "Edit", keywords: ["contact", "coil", "join contact"], verbs: ["link"], arguments: [], needs: Page }
 CommandInfo { id: "net.select", label: "Select net", group: "Edit", keywords: ["whole net", "connected wires"], verbs: [], arguments: [], needs: Selection }
@@ -633,7 +632,6 @@ Aliases { command: "macro.place", verbs: ["macro plaatsen"], words: ["plaats mac
 Aliases { command: "edit.select_all", verbs: [], words: ["alles selecteren"] }
 Aliases { command: "edit.delete", verbs: [], words: ["verwijderen", "wissen"] }
 Aliases { command: "edit.rename", verbs: [], words: ["hernoemen", "tag wijzigen"] }
-Aliases { command: "edit.find_replace", verbs: ["vervangen", "vervang"], words: ["zoeken en vervangen"] }
 Aliases { command: "edit.renumber", verbs: ["hernummeren", "hernummer"], words: ["nummering", "apparaten hernummeren"] }
 Aliases { command: "plc.add_card", verbs: ["kaart toevoegen"], words: ["plc kaart", "plc module"] }
 Aliases { command: "plc.overview", verbs: ["plc overzicht"], words: ["plc kaarten", "adressen", "kanalen", "adresoverzicht"] }
