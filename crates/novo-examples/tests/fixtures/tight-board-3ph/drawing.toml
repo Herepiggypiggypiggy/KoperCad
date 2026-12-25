@@ -236,7 +236,7 @@ kind = "text"
 page = "2"
 id = "x31"
 text = "Lighting ground floor"
-at = [44.0, 12.0]
+at = [44.0, 17.0]
 
 [[element]]
 kind = "feed"
@@ -313,7 +313,7 @@ kind = "text"
 page = "2"
 id = "x40"
 text = "Lighting first floor"
-at = [84.0, 12.0]
+at = [84.0, 23.0]
 
 [[element]]
 kind = "feed"
@@ -390,7 +390,7 @@ kind = "text"
 page = "2"
 id = "x49"
 text = "Sockets living room"
-at = [124.0, 12.0]
+at = [124.0, 17.0]
 
 [[element]]
 kind = "feed"
@@ -467,7 +467,7 @@ kind = "text"
 page = "2"
 id = "x58"
 text = "Sockets first floor 1"
-at = [164.0, 12.0]
+at = [164.0, 23.0]
 
 [[element]]
 kind = "feed"
@@ -544,7 +544,7 @@ kind = "text"
 page = "2"
 id = "x67"
 text = "Sockets first floor 2"
-at = [204.0, 12.0]
+at = [204.0, 17.0]
 
 [[element]]
 kind = "feed"
@@ -621,7 +621,7 @@ kind = "text"
 page = "2"
 id = "x76"
 text = "Sockets kitchen"
-at = [244.0, 12.0]
+at = [244.0, 23.0]
 
 [[element]]
 kind = "feed"
@@ -698,7 +698,7 @@ kind = "text"
 page = "2"
 id = "x85"
 text = "Oven"
-at = [284.0, 12.0]
+at = [284.0, 17.0]
 
 [[element]]
 kind = "feed"
@@ -775,7 +775,7 @@ kind = "text"
 page = "2"
 id = "x94"
 text = "Induction hob"
-at = [324.0, 12.0]
+at = [324.0, 23.0]
 
 [[element]]
 kind = "feed"
@@ -852,7 +852,7 @@ kind = "text"
 page = "3"
 id = "x103"
 text = "Washing machine and dryer 1"
-at = [44.0, 12.0]
+at = [44.0, 17.0]
 
 [[element]]
 kind = "feed"
@@ -929,7 +929,7 @@ kind = "text"
 page = "3"
 id = "x112"
 text = "Washing machine and dryer 2"
-at = [84.0, 12.0]
+at = [84.0, 23.0]
 
 [[element]]
 kind = "feed"
@@ -1006,7 +1006,7 @@ kind = "text"
 page = "3"
 id = "x121"
 text = "Garden sockets"
-at = [124.0, 12.0]
+at = [124.0, 17.0]
 
 [[element]]
 kind = "feed"
@@ -1083,7 +1083,7 @@ kind = "text"
 page = "3"
 id = "x130"
 text = "Heat pump"
-at = [164.0, 12.0]
+at = [164.0, 23.0]
 
 [[element]]
 kind = "feed"
@@ -1178,7 +1178,7 @@ kind = "text"
 page = "3"
 id = "x141"
 text = "Vehicle charger"
-at = [204.0, 12.0]
+at = [204.0, 17.0]
 
 [[element]]
 kind = "feed"

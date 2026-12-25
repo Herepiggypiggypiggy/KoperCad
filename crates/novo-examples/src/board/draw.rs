@@ -622,7 +622,10 @@ fn draw_circuit(
         );
     }
     // The room or load the way feeds, so the page can be read without the device list.
-    s.text(page, c.name.clone(), (x, 12.0));
+    // Two rows, so the names of neighbouring columns (40 mm apart) do not touch, and clear of the
+    // frame line at 10.
+    let row = if c.n % 2 == 1 { 17.0 } else { 23.0 };
+    s.text(page, c.name.clone(), (x, row));
     let ncond = tops.len();
     let pe_x = x + 8.0 * ncond as f64;
     let fpe = s.feed(page, "PE", (pe_x, FEED_Y), true);
