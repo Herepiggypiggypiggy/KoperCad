@@ -58,6 +58,8 @@ pub struct Message {
     pub more_files: u32,
     /// A button the toast offers, if any.
     pub action: Option<MessageAction>,
+    /// Its toast stays until it is clicked away, for a result the person has to go and read.
+    pub stays: bool,
 }
 
 /// What a toast's button does.
@@ -70,6 +72,9 @@ pub enum MessageAction {
 impl Message {
     /// How long its toast stays up.
     pub(super) fn expiry(&self) -> Option<Duration> {
+        if self.stays {
+            return Some(TOAST_STAYS);
+        }
         Some(match (self.level, &self.file) {
             (Level::Info, None) if self.action.is_none() => TOAST_INFO,
             (Level::Info, None) => TOAST_FILE,
@@ -86,6 +91,8 @@ pub(super) const TOAST_INFO: Duration = Duration::from_secs(5);
 /// first, and a step may ask what the message said.
 pub(super) const LESSON_INFO: Duration = Duration::from_secs(30);
 /// How long the toast for a written file stays up.
+/// A toast that waits for a click: longer than any session looks at it.
+pub(super) const TOAST_STAYS: Duration = Duration::from_secs(24 * 60 * 60);
 pub(super) const TOAST_FILE: Duration = Duration::from_secs(12);
 /// How long a warning stays up; it is still in the log afterwards.
 pub(super) const TOAST_WARNING: Duration = Duration::from_secs(15);

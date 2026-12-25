@@ -255,6 +255,13 @@ fn a_safety_function_adds_the_safety_documentation_to_the_package() {
     d.frame();
     let folder = dir.path().join("Plant handover");
     assert!(d.app.export_handover_to(&folder).is_some());
+    // PC2-97: the message that names the folder waits for a click.
+    assert!(
+        d.app
+            .messages
+            .iter()
+            .any(|m| m.stays && m.file.as_deref() == Some(folder.as_path()))
+    );
     let sheet = folder.join("12 Safety documentation.pdf");
     assert!(sheet.exists());
     assert!(std::fs::read(&sheet).unwrap().starts_with(b"%PDF"), "a PDF");

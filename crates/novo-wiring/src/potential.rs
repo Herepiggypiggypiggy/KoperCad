@@ -71,6 +71,21 @@ pub struct PotentialMenu {
     pub declare: Vec<Suggestion>,
 }
 
+/// The menu header for these wire potentials: each name once, the first few
+/// only, so a whole selected feeder does not run across the drawing (PC2-99).
+fn carries(mut names: Vec<String>) -> String {
+    const SHOWN: usize = 4;
+    let mut seen = std::collections::HashSet::new();
+    names.retain(|n| seen.insert(n.clone()));
+    let more = names.len().saturating_sub(SHOWN);
+    names.truncate(SHOWN);
+    let mut text = format!("Carries {}", names.join(" · "));
+    if more > 0 {
+        text.push_str(&format!(" and {more} more"));
+    }
+    text
+}
+
 /// Builds the potential menu for wires. `supply_names` is the rule that
 /// recognises PE, N and PEN from connection names.
 pub fn menu(project: &Project, wires: &[WireId], supply_names: bool) -> PotentialMenu {
@@ -101,7 +116,7 @@ pub fn menu(project: &Project, wires: &[WireId], supply_names: bool) -> Potentia
             names.push("none".into());
         }
     }
-    let carried = any.then(|| format!("Carries {}", names.join(" · ")));
+    let carried = any.then(|| carries(names));
     let declare = if upstream {
         Vec::new()
     } else {
@@ -670,4 +685,18 @@ pub fn wire_potential(project: &Project, netlist: &Netlist, wire: WireId) -> Opt
 /// Wires on a page, for scripts that select by page.
 pub fn page_wires(project: &Project, page: PageId) -> Vec<WireId> {
     project.page_contents(page).wires
+}
+
+#[cfg(test)]
+mod carries_tests {
+    use super::carries;
+
+    #[test]
+    fn a_whole_feeder_names_each_potential_once_and_only_the_first_few() {
+        let names = ["L1", "L1", "L2", "L3", "none", "L+", "M", "L1"];
+        assert_eq!(
+            carries(names.map(str::to_owned).to_vec()),
+            "Carries L1 · L2 · L3 · none and 2 more"
+        );
+    }
 }
