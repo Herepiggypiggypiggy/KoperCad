@@ -29,6 +29,7 @@ shot 03-issue-a-fill-card
 wait 12
 shot 03-issue-a-fill-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 4 unlock
@@ -77,6 +78,7 @@ shot 07-read-card
 wait 12
 shot 07-read-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 8 done

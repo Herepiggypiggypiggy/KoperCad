@@ -26,13 +26,29 @@ check_layout
 note step 3 stop
 expect "Goal: stop must stop"
 shot 03-stop-card
-# The jumper across -S1 is at x 64 mm. Delete it and do not press stop: the step must not tick.
-click_sheet 64 80
+# The wrong wire leaves -K1:13 upwards at x 96 mm. Delete it and do not press stop: the step must not tick.
+click_sheet 96 88
 wait 12
 key Delete
 wait 40
 expect "Goal: stop must stop"
-shot 03-jumper-deleted-not-ticked
+shot 03-wire-deleted-not-ticked
+# The wire tool is off in live view: switch live off, wire -K1:13 to start, live on again.
+key shift+l
+wait 6
+key w
+wait 6
+click_pin -K1:13
+wait 6
+click_pin -S2:13
+wait 6
+key Escape
+wait 6
+shot 03-rewired
+key shift+l
+wait 6
+hold_device -S2
+wait 24
 hold_text "Hold to press" #1
 wait 30
 shot 03-stop-held
