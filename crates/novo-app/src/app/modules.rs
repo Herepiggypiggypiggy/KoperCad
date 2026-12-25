@@ -134,6 +134,7 @@ mod recorder;
 mod repeat_text;
 mod reports;
 mod review_notes;
+mod revision_matrix;
 mod revisions;
 mod safety;
 mod scene_dump;

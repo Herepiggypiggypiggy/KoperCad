@@ -8,7 +8,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | rail | 90 |
 | centre | 119 |
 | drawer toolbar | 19 |
-| panel | 31 |
+| panel | 32 |
 | palette only | 23 |
 
 | Command | Palette name | Home | Shortcut |
@@ -282,6 +282,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `revision.compare` | Compare revisions | File › Revisions |  |
 | `revision.issue` | Issue revision | File › Revisions |  |
 | `revision.lock_page` | Lock page | File › Revisions |  |
+| `revision.matrix` | Pages by revision... | Compare revisions window |  |
 | `revision.restore_page` | Restore page to revision | File › Revisions |  |
 | `revision.unlock_page` | Unlock page | File › Revisions |  |
 | `ai.assistant` | Ask Claude | Help |  |
