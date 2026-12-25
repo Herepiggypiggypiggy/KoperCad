@@ -10,10 +10,10 @@ click_text Site
 wait 5
 click_text "Factory builder"
 wait 30
-click_text "Start from a template"
-wait 5
-shot menu
+shot start
 click_text "Process site"
+wait 30
+click_text "Use this"
 wait 10
 expect "4 areas"
 click_text Fit

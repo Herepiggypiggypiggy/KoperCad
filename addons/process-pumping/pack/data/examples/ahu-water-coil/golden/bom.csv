@@ -16,7 +16,7 @@ Pos.,Qty,Manufacturer,Order number,Type,Description,Length (m),Used by
 14,2,Generic,GEN-LAMP-22-G,Pilot lamp 22 green,"Pilot lamp 22 mm, green, LED, 24 V AC/DC (generic)",,"=""=AH+CAB-H11, =AH+CAB-H12"""
 15,3,Generic,GEN-LAMP-22-R,Pilot lamp 22 red,"Pilot lamp 22 mm, red, LED, 24 V AC/DC (generic)",,"=""=AH+CAB-H90, =AH+CAB-H91, =AH+CAB-H92"""
 16,1,Generic,GEN-PSU-24V20A,PSU 24 V 20 A,"Power supply 1 phase 230 V AC, 24 V DC, 20 A (generic)",,"=""=AH+CAB-G1"""
-17,1,Generic,MCB-2P-C6,MCB-2P-C6,"Miniature circuit breaker 2 pole, C 6 A, 6 kA",,"=""=AH+CAB-Q10"""
+17,1,Generic,MCB-2P-C6,MCB-2P-C6,"Miniature circuit breaker 2 pole, C 6 A, 10 kA",,"=""=AH+CAB-Q10"""
 18,2,Generic,MOTOR-1.5KW-4P-IE3,MOTOR-1.5KW-4P-IE3,"Three phase induction motor 1.5 kW, 4 pole, IE3, 400 V (planning value, to be checked)",,"=""=AH+FLD-M11, =AH+FLD-M12"""
 19,2,Generic,MPCB-4A,MPCB-4A,"Motor protection circuit breaker, up to 4 A (planning value, to be checked)",,"=""=AH+CAB-Q11, =AH+CAB-Q12"""
 20,1,Generic,PB-22MM-RESET,PB-22MM-RESET,"Push button 22 mm, blue, 1 make contact",,"=""=AH+CAB-S91"""
