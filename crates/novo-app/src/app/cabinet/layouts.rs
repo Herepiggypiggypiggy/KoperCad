@@ -69,7 +69,9 @@ impl NovoApp {
         self.cabinet.view.selection.clear();
         let structure = found.structure;
         self.cabinet_edit("Use compared layout", |tx| {
-            apply_layout_option(tx, structure, key)
+            apply_layout_option(tx, structure, key)?;
+            super::hinge_loops::add_loop_if_needed(tx, structure);
+            Ok(())
         });
     }
 
