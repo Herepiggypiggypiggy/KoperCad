@@ -88,7 +88,9 @@ pub(crate) const SIGNALS: &[&str] = &[
     "supply_current_set",
     "terminals_bridged",
     "waiver_restored",
+    "walkthrough_recording",
     "walkthrough_saved",
+    "walkthroughs_all_run",
     "wheel_closed",
     "wheel_opened",
     "where_shown",
@@ -223,6 +225,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "drawer.terminals.accept",
     "drawer.terminals.tab",
     "electrical.building_function",
+    "electrical.control_method",
     "electrical.earthing",
     "electrical.zone",
     "emc.check.apply",
@@ -1558,7 +1561,8 @@ impl NovoApp {
         self.learn_keep_drawing();
         // Not while the mouse is held: a step that ticks during a push of a button must not
         // move the drawing under the person's hand (walk finding RW-93). It moves on release.
-        if !ctx.input(|i| i.pointer.any_down()) {
+        // Nor while Shift or Ctrl is held for the next click (B7-65).
+        if !ctx.input(|i| i.pointer.any_down() || i.modifiers.shift || i.modifiers.command) {
             self.learn_reveal();
         }
     }
@@ -1593,6 +1597,15 @@ impl NovoApp {
         if close_drawer {
             self.wb.drawer = None;
         }
+    }
+
+    /// Whether the open lesson step is ticked by selecting a device.
+    pub(in crate::app) fn learn_asks_to_select(&self) -> bool {
+        self.learn
+            .run
+            .as_ref()
+            .and_then(|r| r.step())
+            .is_some_and(|s| matches!(s.expect, Some(novo_learn::Check::Selected(_))))
     }
 
     /// Puts the `plant` faults of the steps that opened into the live circuit, in order,
@@ -1690,6 +1703,13 @@ impl NovoApp {
             .as_ref()
             .filter(|(lesson, id, _)| *lesson == run.lesson().id && *id == step.id)
             .map(|(_, _, choice)| *choice)
+    }
+
+    /// Whether the open lesson step is `step` of `lesson`.
+    pub(in crate::app) fn learn_step_is(&self, lesson: &str, step: &str) -> bool {
+        self.learn.run.as_ref().is_some_and(|run| {
+            run.lesson().id == lesson && run.step().is_some_and(|s| s.id == step)
+        })
     }
 
     /// The first answer this run gave to the open step's prediction question.
@@ -1808,9 +1828,13 @@ impl NovoApp {
             }
             // The Plant drop-downs sit below the supply fields of the Electrical inputs window.
             if let Some(win) = self.wb.engineering.electrical.as_mut() {
-                win.reveal = ["electrical.earthing", "electrical.zone"]
-                    .into_iter()
-                    .find(|id| ids.contains(id));
+                win.reveal = [
+                    "electrical.control_method",
+                    "electrical.earthing",
+                    "electrical.zone",
+                ]
+                .into_iter()
+                .find(|id| ids.contains(id));
             }
             if ids.contains(&"cabinet.door.apply") {
                 self.cabinet.door.reveal = Some("cabinet.door.apply");
@@ -2170,6 +2194,13 @@ impl NovoApp {
         self.wb.engineering.number_prompt = None;
         self.wb.engineering.device_renumber = None;
         self.wb.terminal_edit.window = None;
+        // Nor do Preferences, the shortcut sheet and Project settings the learner left docked
+        // (B5-29, B7-27, R2CC-7): they would stay in the pane stack beside the new lesson card
+        // and take the room of its steps.
+        self.wb.shell.preferences = false;
+        self.wb.shell.preferences_3d = false;
+        self.wb.shell.shortcuts.open = false;
+        self.wb.project.settings = false;
         if entry.lesson.page.is_none() && self.workspace() != Workspace::Schematic {
             self.switch_workspace(Workspace::Schematic);
         }

@@ -87,6 +87,7 @@ wait 8
 wait 12
 shot 08-predict-dc-99-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 9 dc-99
@@ -109,6 +110,7 @@ shot 10-done-card
 wait 12
 shot 10-done-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 shot 99-finished

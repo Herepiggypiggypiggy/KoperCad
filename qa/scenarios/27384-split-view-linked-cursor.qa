@@ -1,0 +1,25 @@
+@title Split view: a device picked in one drawing is marked in the other drawing and the cabinet
+@area Workspaces
+open_starter_example
+wait 20
+# A second drawing above the first, and the cabinet beside it.
+hold_text "Schematic" #1
+move 700 300
+move 700 100
+mouse_up 700 100
+wait 30
+click_text "Schematic ⏷" #1
+wait 5
+click_text "Split right"
+wait 20
+click_text "Schematic ⏷" #2
+wait 5
+click_text "Cabinet" RadioButton
+wait 40
+# Back to the lower drawing, then pick the contactor there.
+click 400 600
+wait 10
+click_device -K1
+wait 20
+shot picked-and-linked
+check_layout

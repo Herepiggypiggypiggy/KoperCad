@@ -53,6 +53,7 @@ shot 05-what-it-brought-card
 wait 12
 shot 05-what-it-brought-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 6 analog-cable
@@ -71,6 +72,7 @@ shot 07-left-for-you-card
 wait 12
 shot 07-left-for-you-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 8 record
