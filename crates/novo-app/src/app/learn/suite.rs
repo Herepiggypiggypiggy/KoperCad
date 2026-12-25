@@ -143,13 +143,22 @@ impl NovoApp {
             .filter(|e| self.learn.level.is_none_or(|lv| e.lesson.level == lv))
             .filter(|e| {
                 let l = &e.lesson;
-                let hay = format!(
-                    "{} {} {}",
+                // The name, the topics and what the steps say: "poke", "first motor" and
+                // "remote" are words a learner remembers, not always words of the title.
+                let mut hay = format!(
+                    "{} {} {} {}",
                     l.title(lang),
                     l.summary(lang),
-                    l.topics.join(" ")
-                )
-                .to_lowercase();
+                    l.topics.join(" "),
+                    l.id.replace('-', " ")
+                );
+                for step in &l.steps {
+                    hay.push(' ');
+                    hay.push_str(step.title(lang));
+                    hay.push(' ');
+                    hay.push_str(step.text(lang));
+                }
+                let hay = hay.to_lowercase();
                 words.iter().all(|w| hay.contains(w.as_str()))
             })
             .collect()

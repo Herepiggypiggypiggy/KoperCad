@@ -331,6 +331,30 @@ impl NovoApp {
         }
     }
 
+    /// The lessons a finished card offers as next: never one the lesson list does not show (the
+    /// Done card was the only way into draft lessons), and a withdrawn one hands over to the one
+    /// that replaced it.
+    pub(in crate::app) fn learn_next_offers(&self, next: &[String]) -> Vec<(String, String)> {
+        let (drafts, lang) = (self.learn.show_drafts, self.learn.lang);
+        next.iter()
+            .filter_map(|id| {
+                let e = self.learn.catalog.get(id)?;
+                match e.lesson.replaced_by.as_deref() {
+                    Some(new) if e.lesson.status == novo_learn::Status::Retired => {
+                        self.learn.catalog.get(new)
+                    }
+                    _ => Some(e),
+                }
+            })
+            .filter(|e| {
+                let status = e.lesson.status;
+                status != novo_learn::Status::Retired
+                    && (drafts || status != novo_learn::Status::Draft)
+            })
+            .map(|e| (e.lesson.id.clone(), e.lesson.title(lang).to_owned()))
+            .collect()
+    }
+
     pub(in crate::app) fn card(&self) -> Option<Card> {
         let run = self.learn.run.as_ref()?;
         let lang = self.learn.lang;
@@ -383,12 +407,7 @@ impl NovoApp {
         let header = title;
         let finished = run.phase() == Phase::Finished;
         let next_lessons = if finished {
-            lesson
-                .next
-                .iter()
-                .filter_map(|id| self.learn.catalog.get(id))
-                .map(|e| (e.lesson.id.clone(), e.lesson.title(lang).to_owned()))
-                .collect()
+            self.learn_next_offers(&lesson.next)
         } else {
             Vec::new()
         };

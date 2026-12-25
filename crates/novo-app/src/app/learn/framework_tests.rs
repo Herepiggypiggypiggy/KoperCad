@@ -2107,3 +2107,34 @@ fn anchor_signal_and_label_lists_are_sorted() {
         }
     }
 }
+
+/// Walk on build 8: the draft PROFINET and IO-Link lessons could only be reached through a Done
+/// card, and "poke" or "first motor" found nothing in the lesson list.
+#[test]
+fn the_done_card_offers_only_listed_lessons_and_search_reads_ids_and_steps() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.app.learn.reload();
+    d.frame();
+    let drafts: Vec<String> = d
+        .app
+        .learn
+        .catalog
+        .entries
+        .iter()
+        .filter(|e| e.lesson.status == novo_learn::Status::Draft)
+        .map(|e| e.lesson.id.clone())
+        .collect();
+    assert!(!drafts.is_empty());
+    assert_eq!(d.app.learn_next_offers(&drafts), Vec::new());
+    let found = |d: &Drive, words: &str| {
+        let words: Vec<String> = words.split(' ').map(str::to_owned).collect();
+        d.app
+            .suite_matches(&crate::app::learn::suite::Section::Home, &words)
+            .into_iter()
+            .map(|e| e.lesson.id.clone())
+            .collect::<Vec<_>>()
+    };
+    assert!(found(&d, "poke").contains(&"first-poke".to_owned()));
+    assert!(found(&d, "first motor").contains(&"first-motor-run".to_owned()));
+}
