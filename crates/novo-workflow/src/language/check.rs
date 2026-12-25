@@ -80,6 +80,11 @@ pub(super) const ENTRIES: &[Aliases] = &[
         &["pagina's uit ander project", "projecten samenvoegen"],
     ),
     nl(
+        "page.templates",
+        &["paginasjablonen"],
+        &["standaardpagina", "pagina hergebruiken", "sjabloon"],
+    ),
+    nl(
         "file.import_dxf_background",
         &["importeer dxf"],
         &["achtergrond", "onderlegger", "tekening"],

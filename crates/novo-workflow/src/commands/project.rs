@@ -753,6 +753,16 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
     ),
     verb(
         cmd(
+            "page.templates",
+            "Page templates",
+            "Project",
+            &["template page", "reuse page", "standard page", "keep page"],
+            Needs::Project,
+        ),
+        &["page templates", "page from template"],
+    ),
+    verb(
+        cmd(
             "file.import_dxf_background",
             "Import DXF as background",
             "Project",

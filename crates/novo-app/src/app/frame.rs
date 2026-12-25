@@ -441,6 +441,7 @@ impl NovoApp {
         self.swap_symbol_window(&ctx);
         self.drawing_check_window(&ctx);
         self.insert_pages_window(&ctx);
+        self.page_templates_window(&ctx);
         self.shapes_window(&ctx);
         self.move_to_page_window(&ctx);
         self.selection_sheet_window(&ctx);

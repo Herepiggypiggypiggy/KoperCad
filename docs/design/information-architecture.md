@@ -6,7 +6,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | --- | --- |
 | menu | 190 |
 | rail | 90 |
-| centre | 115 |
+| centre | 116 |
 | drawer toolbar | 19 |
 | panel | 24 |
 | palette only | 22 |
@@ -244,6 +244,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `page.move_up` | Move page up | Pages list |  |
 | `page.new` | New page | Pages list |  |
 | `page.rename` | Rename page | Pages list |  |
+| `page.templates` | Page templates | File › Import |  |
 | `part.numbers_hide` | Hide part numbers on all devices | Keys |  |
 | `part.numbers_hide_page` | Hide part numbers on this page | Keys |  |
 | `part.numbers_show` | Write part numbers on all devices | Keys |  |

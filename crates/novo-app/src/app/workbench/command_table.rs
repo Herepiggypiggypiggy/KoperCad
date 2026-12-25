@@ -265,6 +265,7 @@ pub(in crate::app) const APP_COMMANDS: &[&str] = &[
     "report.queries",
     "file.import_dxf_background",
     "file.import_pages",
+    "page.templates",
     "view.background",
     "view.background_place",
     "ai.assistant",
