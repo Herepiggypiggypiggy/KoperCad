@@ -96,6 +96,9 @@ pub struct CoolingSpec {
     /// Points of the maker's curve, flow in m3/h and head in m. Empty: the planning curve.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub curve: Vec<(f64, f64)>,
+    /// Maker and type of the pump whose points these are, when it came from the parts library.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub pump: String,
 }
 
 /// How far a flow cools down when it carries this heat away, K.
@@ -435,6 +438,7 @@ mod tests {
             pipe_roughness_mm: 0.046,
             pipe_minor_k: 10.0,
             curve: Vec::new(),
+            pump: String::new(),
         }
     }
 

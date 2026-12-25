@@ -128,6 +128,9 @@ pub struct PitSpec {
     /// Points of the maker's curve, flow in m3/h and head in m. Empty: the planning curve.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub curve: Vec<(f64, f64)>,
+    /// Maker and type of the pump whose points these are, when it came from the parts library.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub pump: String,
 }
 
 impl PitSpec {
@@ -406,6 +409,7 @@ mod tests {
             temp_c: 15.0,
             seed_oil: false,
             curve: Vec::new(),
+            pump: String::new(),
         }
     }
 

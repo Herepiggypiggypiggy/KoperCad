@@ -327,6 +327,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "protection.tab.rating",
     "protection.tab.selectivity",
     "pump_curves.add",
+    "pump_curves.library",
     "pump_curves.use",
     "renumber.devices_apply",
     "renumber.devices_window",

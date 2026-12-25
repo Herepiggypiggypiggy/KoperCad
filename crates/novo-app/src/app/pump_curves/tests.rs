@@ -1,5 +1,7 @@
 use novo_examples::lineup::{Control, PumpStationInput};
 
+use novo_examples::pumping::library::{self, LibraryPump};
+
 use super::{Sizes, overload, stations, verdict};
 use crate::app::gate1_tests::Drive;
 
@@ -97,4 +99,33 @@ fn a_project_without_pumps_says_so() {
     d.frame();
     let why = stations(project(&d)).err().unwrap();
     assert!(why.contains("no pump station"), "{why}");
+}
+
+/// The curve of a real pump goes in with its name, and points typed by hand take the name away.
+#[test]
+fn a_pump_of_the_library_drives_the_station() {
+    let (_dir, mut d) = open(&PumpStationInput::default());
+    let mut found = stations(project(&d)).unwrap();
+    let station = &mut found[0];
+    let pumps = [LibraryPump {
+        name: "Acme P-40".into(),
+        description: String::new(),
+        rated_kw: 3.0,
+        points: vec![(0.0, 24.0), (20.0, 22.0), (40.0, 17.0), (60.0, 9.0)],
+        source: String::new(),
+    }];
+    let (flow, head) = (station.set.design_flow_m3h, station.sizes.design_head_m());
+    assert_eq!(
+        library::suitable(&pumps, flow, head).len(),
+        1,
+        "{flow} {head}"
+    );
+    station.sizes.curve().clone_from(&pumps[0].points);
+    station.sizes.pump().clone_from(&pumps[0].name);
+    let (key, toml) = (station.key.clone(), station.sizes.to_toml());
+    d.app.keep_pump_curve(key, toml);
+    d.frame();
+    let mut after = stations(project(&d)).unwrap();
+    assert_eq!(after[0].sizes.pump(), "Acme P-40");
+    assert!((after[0].set.h0 - 24.0).abs() < 1.0, "{}", after[0].set.h0);
 }

@@ -217,6 +217,7 @@ fn pit_spec(input: &PumpStationInput, report: &PumpStationReport) -> PitSpec {
         temp_c: s.temp_c,
         seed_oil: s.fluid == Fluid::SeedOil,
         curve: Vec::new(),
+        pump: String::new(),
     }
 }
 
@@ -244,6 +245,7 @@ fn booster_spec(
         pipe_minor_k: s.minor_k,
         temp_c: s.temp_c,
         curve: Vec::new(),
+        pump: String::new(),
     }
 }
 
@@ -284,6 +286,7 @@ fn cooling_spec(
         pipe_roughness_mm: s.roughness_mm,
         pipe_minor_k: s.minor_k,
         curve: Vec::new(),
+        pump: String::new(),
     })
 }
 

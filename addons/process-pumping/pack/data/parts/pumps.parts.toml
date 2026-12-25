@@ -1,0 +1,1754 @@
+# Pumps with the points of their makers' curves (flow in m3/h, head in m), for the Pump curves window.
+# Every head, rated power and rated current below was read from the performance table of the data sheet named in
+# `licence_note`: Pedrollo's on the maker's site, Calpeda's and Lowara's in the copy of a distributor. The order numbers are the type names in those tables: ask the maker for the
+# number of the voltage and seal you need. The makers have nothing to do with this kit.
+format = 1
+
+[[part]]
+manufacturer = "Pedrollo"
+order_number = "VXC 15/50"
+type_number = "VXC 15/50"
+description = "Submersible pump with vortex impeller, 50 mm passage, 1.1 kW"
+letter_codes = ["M", "G"]
+keywords = ["pump", "sewage", "drainage", "submersible pump"]
+data = { rated_power_kw = 1.1, rated_current_a = 3.4, pump_kind = "submersible", pump_curve = "0 12; 6 11; 12 9.9; 18 8.6; 24 7; 30 5; 36 2.5" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Pedrollo data sheet VXC 50/65, 50 Hz: https://www.pedrollo.com/public/allegati/VXC%2050-65_EN_50Hz.pdf" }
+
+[[part]]
+manufacturer = "Pedrollo"
+order_number = "VXC 20/50"
+type_number = "VXC 20/50"
+description = "Submersible pump with vortex impeller, 50 mm passage, 1.5 kW"
+letter_codes = ["M", "G"]
+keywords = ["pump", "sewage", "drainage", "submersible pump"]
+data = { rated_power_kw = 1.5, rated_current_a = 3.7, pump_kind = "submersible", pump_curve = "0 13.5; 6 12.5; 12 11.4; 18 10.2; 24 8.7; 30 7; 36 5; 42 2.5" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Pedrollo data sheet VXC 50/65, 50 Hz: https://www.pedrollo.com/public/allegati/VXC%2050-65_EN_50Hz.pdf" }
+
+[[part]]
+manufacturer = "Pedrollo"
+order_number = "VXC 30/50"
+type_number = "VXC 30/50"
+description = "Submersible pump with vortex impeller, 50 mm passage, 2.2 kW"
+letter_codes = ["M", "G"]
+keywords = ["pump", "sewage", "drainage", "submersible pump"]
+data = { rated_power_kw = 2.2, rated_current_a = 5.0, pump_kind = "submersible", pump_curve = "0 16.5; 6 15.5; 12 14.4; 18 13.2; 24 11.9; 30 10.3; 36 8.5; 42 6.4; 51 2.5" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Pedrollo data sheet VXC 50/65, 50 Hz: https://www.pedrollo.com/public/allegati/VXC%2050-65_EN_50Hz.pdf" }
+
+[[part]]
+manufacturer = "Pedrollo"
+order_number = "VXC 40/50"
+type_number = "VXC 40/50"
+description = "Submersible pump with vortex impeller, 50 mm passage, 3 kW"
+letter_codes = ["M", "G"]
+keywords = ["pump", "sewage", "drainage", "submersible pump"]
+data = { rated_power_kw = 3.0, rated_current_a = 6.2, pump_kind = "submersible", pump_curve = "0 20; 6 19; 12 18.1; 18 17.1; 24 16; 30 14.7; 36 13.2; 42 11.4; 51 8; 60 3.6; 63 2" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Pedrollo data sheet VXC 50/65, 50 Hz: https://www.pedrollo.com/public/allegati/VXC%2050-65_EN_50Hz.pdf" }
+
+[[part]]
+manufacturer = "Pedrollo"
+order_number = "VXC 15/65"
+type_number = "VXC 15/65"
+description = "Submersible pump with vortex impeller, 65 mm passage, 1.1 kW"
+letter_codes = ["M", "G"]
+keywords = ["pump", "sewage", "drainage", "submersible pump"]
+data = { rated_power_kw = 1.1, rated_current_a = 3.4, pump_kind = "submersible", pump_curve = "0 8; 12 7; 18 6; 24 5; 30 4; 36 2.8; 42 2; 51 1" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Pedrollo data sheet VXC 50/65, 50 Hz: https://www.pedrollo.com/public/allegati/VXC%2050-65_EN_50Hz.pdf" }
+
+[[part]]
+manufacturer = "Pedrollo"
+order_number = "VXC 20/65"
+type_number = "VXC 20/65"
+description = "Submersible pump with vortex impeller, 65 mm passage, 1.5 kW"
+letter_codes = ["M", "G"]
+keywords = ["pump", "sewage", "drainage", "submersible pump"]
+data = { rated_power_kw = 1.5, rated_current_a = 3.7, pump_kind = "submersible", pump_curve = "0 9.5; 12 8.5; 18 7.6; 24 6.6; 30 5.4; 36 4.3; 42 3.3; 51 2; 60 1" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Pedrollo data sheet VXC 50/65, 50 Hz: https://www.pedrollo.com/public/allegati/VXC%2050-65_EN_50Hz.pdf" }
+
+[[part]]
+manufacturer = "Pedrollo"
+order_number = "VXC 30/65"
+type_number = "VXC 30/65"
+description = "Submersible pump with vortex impeller, 65 mm passage, 2.2 kW"
+letter_codes = ["M", "G"]
+keywords = ["pump", "sewage", "drainage", "submersible pump"]
+data = { rated_power_kw = 2.2, rated_current_a = 5.0, pump_kind = "submersible", pump_curve = "0 12; 12 11; 18 10.3; 24 9.3; 30 8.2; 36 7; 42 5.8; 51 4; 60 2.6; 63 2.3; 72 1.5" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Pedrollo data sheet VXC 50/65, 50 Hz: https://www.pedrollo.com/public/allegati/VXC%2050-65_EN_50Hz.pdf" }
+
+[[part]]
+manufacturer = "Pedrollo"
+order_number = "VXC 40/65"
+type_number = "VXC 40/65"
+description = "Submersible pump with vortex impeller, 65 mm passage, 3 kW"
+letter_codes = ["M", "G"]
+keywords = ["pump", "sewage", "drainage", "submersible pump"]
+data = { rated_power_kw = 3.0, rated_current_a = 6.2, pump_kind = "submersible", pump_curve = "0 15.5; 12 15; 18 14; 24 13; 30 11.6; 36 10; 42 8.6; 51 6.3; 60 4.3; 63 3.7; 72 2.3; 75 2" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Pedrollo data sheet VXC 50/65, 50 Hz: https://www.pedrollo.com/public/allegati/VXC%2050-65_EN_50Hz.pdf" }
+
+[[part]]
+manufacturer = "Calpeda"
+order_number = "NM 32/12FE"
+type_number = "NM 32/12FE"
+description = "Close coupled centrifugal pump, cast iron, flanges, 0.55 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "centrifugal pump", "cooling water", "circulation"]
+data = { rated_power_kw = 0.55, rated_current_a = 2.3, pump_kind = "close-coupled", pump_curve = "6.6 12.5; 7.5 12.5; 8.4 12; 9.6 11.5; 10.8 11; 12 10; 13.2 9; 15 7.5" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Calpeda data sheet NM, NMS, edition 02/2013, in the copy of a distributor (calpeda.com refused access, 403; not compared with the maker's own file): https://afripumps.co.za/pdfs/Calpeda_NM.pdf" }
+
+[[part]]
+manufacturer = "Calpeda"
+order_number = "NM 32/12DE"
+type_number = "NM 32/12DE"
+description = "Close coupled centrifugal pump, cast iron, flanges, 0.75 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "centrifugal pump", "cooling water", "circulation"]
+data = { rated_power_kw = 0.75, rated_current_a = 2.3, pump_kind = "close-coupled", pump_curve = "6.6 18; 7.5 18; 8.4 17.5; 9.6 17; 10.8 16.5; 12 16; 13.2 15.5; 15 14" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Calpeda data sheet NM, NMS, edition 02/2013, in the copy of a distributor (calpeda.com refused access, 403; not compared with the maker's own file): https://afripumps.co.za/pdfs/Calpeda_NM.pdf" }
+
+[[part]]
+manufacturer = "Calpeda"
+order_number = "NM 32/12AE"
+type_number = "NM 32/12AE"
+description = "Close coupled centrifugal pump, cast iron, flanges, 1.1 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "centrifugal pump", "cooling water", "circulation"]
+data = { rated_power_kw = 1.1, rated_current_a = 2.7, pump_kind = "close-coupled", pump_curve = "6.6 23; 7.5 23; 8.4 22.5; 9.6 22; 10.8 21.5; 12 21; 13.2 20.5; 15 19" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Calpeda data sheet NM, NMS, edition 02/2013, in the copy of a distributor (calpeda.com refused access, 403; not compared with the maker's own file): https://afripumps.co.za/pdfs/Calpeda_NM.pdf" }
+
+[[part]]
+manufacturer = "Calpeda"
+order_number = "NM 32/12SE"
+type_number = "NM 32/12SE"
+description = "Close coupled centrifugal pump, cast iron, flanges, 1.5 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "centrifugal pump", "cooling water", "circulation"]
+data = { rated_power_kw = 1.5, rated_current_a = 4.3, pump_kind = "close-coupled", pump_curve = "6.6 23.5; 7.5 23.5; 8.4 23; 9.6 22.5; 10.8 22; 12 21.5; 13.2 21; 15 20.5; 16.8 19; 18.9 18.5; 21 16.5; 24 13" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Calpeda data sheet NM, NMS, edition 02/2013, in the copy of a distributor (calpeda.com refused access, 403; not compared with the maker's own file): https://afripumps.co.za/pdfs/Calpeda_NM.pdf" }
+
+[[part]]
+manufacturer = "Calpeda"
+order_number = "NM 32/16BE"
+type_number = "NM 32/16BE"
+description = "Close coupled centrifugal pump, cast iron, flanges, 1.5 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "centrifugal pump", "cooling water", "circulation"]
+data = { rated_power_kw = 1.5, rated_current_a = 4.3, pump_kind = "close-coupled", pump_curve = "6.6 29.5; 7.5 29.5; 8.4 29; 9.6 28.5; 10.8 27.5; 12 27; 13.2 26; 15 25; 16.8 22.5" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Calpeda data sheet NM, NMS, edition 02/2013, in the copy of a distributor (calpeda.com refused access, 403; not compared with the maker's own file): https://afripumps.co.za/pdfs/Calpeda_NM.pdf" }
+
+[[part]]
+manufacturer = "Calpeda"
+order_number = "NM 32/16A/A"
+type_number = "NM 32/16A/A"
+description = "Close coupled centrifugal pump, cast iron, flanges, 2.2 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "centrifugal pump", "cooling water", "circulation"]
+data = { rated_power_kw = 2.2, rated_current_a = 5.3, pump_kind = "close-coupled", pump_curve = "6.6 35.5; 7.5 35.5; 8.4 35; 9.6 34.5; 10.8 34; 12 33.5; 13.2 33; 15 32; 16.8 30" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Calpeda data sheet NM, NMS, edition 02/2013, in the copy of a distributor (calpeda.com refused access, 403; not compared with the maker's own file): https://afripumps.co.za/pdfs/Calpeda_NM.pdf" }
+
+[[part]]
+manufacturer = "Calpeda"
+order_number = "NM 32/20D/A"
+type_number = "NM 32/20D/A"
+description = "Close coupled centrifugal pump, cast iron, flanges, 2.2 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "centrifugal pump", "cooling water", "circulation"]
+data = { rated_power_kw = 2.2, rated_current_a = 5.3, pump_kind = "close-coupled", pump_curve = "6.6 38; 7.5 37.5; 8.4 37; 9.6 36; 10.8 35; 12 33.5; 13.2 32" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Calpeda data sheet NM, NMS, edition 02/2013, in the copy of a distributor (calpeda.com refused access, 403; not compared with the maker's own file): https://afripumps.co.za/pdfs/Calpeda_NM.pdf" }
+
+[[part]]
+manufacturer = "Calpeda"
+order_number = "NM 32/20C/A"
+type_number = "NM 32/20C/A"
+description = "Close coupled centrifugal pump, cast iron, flanges, 3 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "centrifugal pump", "cooling water", "circulation"]
+data = { rated_power_kw = 3.0, rated_current_a = 6.6, pump_kind = "close-coupled", pump_curve = "6.6 45; 7.5 44.5; 8.4 44; 9.6 43.5; 10.8 42.5; 12 41; 13.2 40; 15 38; 16.8 36" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Calpeda data sheet NM, NMS, edition 02/2013, in the copy of a distributor (calpeda.com refused access, 403; not compared with the maker's own file): https://afripumps.co.za/pdfs/Calpeda_NM.pdf" }
+
+[[part]]
+manufacturer = "Calpeda"
+order_number = "NM 32/20A/A"
+type_number = "NM 32/20A/A"
+description = "Close coupled centrifugal pump, cast iron, flanges, 4 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "centrifugal pump", "cooling water", "circulation"]
+data = { rated_power_kw = 4.0, rated_current_a = 9.6, pump_kind = "close-coupled", pump_curve = "6.6 57.5; 7.5 57; 8.4 56; 9.6 55.5; 10.8 55; 12 54.5; 13.2 53.5; 15 51.5; 16.8 49" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Calpeda data sheet NM, NMS, edition 02/2013, in the copy of a distributor (calpeda.com refused access, 403; not compared with the maker's own file): https://afripumps.co.za/pdfs/Calpeda_NM.pdf" }
+
+[[part]]
+manufacturer = "Calpeda"
+order_number = "NM 40/12F/A"
+type_number = "NM 40/12F/A"
+description = "Close coupled centrifugal pump, cast iron, flanges, 1.1 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "centrifugal pump", "cooling water", "circulation"]
+data = { rated_power_kw = 1.1, rated_current_a = 2.7, pump_kind = "close-coupled", pump_curve = "15 14; 16.8 13.5; 18.9 13; 21 12; 24 11; 27 9.5; 30 8; 33 6" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Calpeda data sheet NM, NMS, edition 02/2013, in the copy of a distributor (calpeda.com refused access, 403; not compared with the maker's own file): https://afripumps.co.za/pdfs/Calpeda_NM.pdf" }
+
+[[part]]
+manufacturer = "Calpeda"
+order_number = "NM 40/12C/A"
+type_number = "NM 40/12C/A"
+description = "Close coupled centrifugal pump, cast iron, flanges, 1.5 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "centrifugal pump", "cooling water", "circulation"]
+data = { rated_power_kw = 1.5, rated_current_a = 4.3, pump_kind = "close-coupled", pump_curve = "15 17.5; 16.8 17; 18.9 16.5; 21 16; 24 15; 27 13.5; 30 12; 33 10.5; 37.8 7.5; 39 6.5" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Calpeda data sheet NM, NMS, edition 02/2013, in the copy of a distributor (calpeda.com refused access, 403; not compared with the maker's own file): https://afripumps.co.za/pdfs/Calpeda_NM.pdf" }
+
+[[part]]
+manufacturer = "Calpeda"
+order_number = "NM 40/12A/B"
+type_number = "NM 40/12A/B"
+description = "Close coupled centrifugal pump, cast iron, flanges, 2.2 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "centrifugal pump", "cooling water", "circulation"]
+data = { rated_power_kw = 2.2, rated_current_a = 5.3, pump_kind = "close-coupled", pump_curve = "15 22; 16.8 22; 18.9 21.5; 21 21; 24 20; 27 19; 30 18; 33 16.5; 37.8 14; 39 13; 42 11.5" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Calpeda data sheet NM, NMS, edition 02/2013, in the copy of a distributor (calpeda.com refused access, 403; not compared with the maker's own file): https://afripumps.co.za/pdfs/Calpeda_NM.pdf" }
+
+[[part]]
+manufacturer = "Calpeda"
+order_number = "NM 40/16C/B"
+type_number = "NM 40/16C/B"
+description = "Close coupled centrifugal pump, cast iron, flanges, 2.2 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "centrifugal pump", "cooling water", "circulation"]
+data = { rated_power_kw = 2.2, rated_current_a = 5.3, pump_kind = "close-coupled", pump_curve = "15 23; 16.8 22.5; 18.9 22; 21 21.5; 24 20; 27 18.5; 30 16.5; 33 14.5; 37.8 11; 39 10" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Calpeda data sheet NM, NMS, edition 02/2013, in the copy of a distributor (calpeda.com refused access, 403; not compared with the maker's own file): https://afripumps.co.za/pdfs/Calpeda_NM.pdf" }
+
+[[part]]
+manufacturer = "Calpeda"
+order_number = "NM 40/16B/B"
+type_number = "NM 40/16B/B"
+description = "Close coupled centrifugal pump, cast iron, flanges, 3 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "centrifugal pump", "cooling water", "circulation"]
+data = { rated_power_kw = 3.0, rated_current_a = 6.6, pump_kind = "close-coupled", pump_curve = "15 29; 16.8 28.8; 18.9 28; 21 27.5; 24 26.5; 27 25; 30 23.5; 33 21.5; 37.8 18; 39 17; 42 14" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Calpeda data sheet NM, NMS, edition 02/2013, in the copy of a distributor (calpeda.com refused access, 403; not compared with the maker's own file): https://afripumps.co.za/pdfs/Calpeda_NM.pdf" }
+
+[[part]]
+manufacturer = "Calpeda"
+order_number = "NM 40/16A/B"
+type_number = "NM 40/16A/B"
+description = "Close coupled centrifugal pump, cast iron, flanges, 4 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "centrifugal pump", "cooling water", "circulation"]
+data = { rated_power_kw = 4.0, rated_current_a = 9.6, pump_kind = "close-coupled", pump_curve = "15 37; 16.8 36.5; 18.9 36.5; 21 36; 24 35; 27 33.5; 30 32; 33 30.5; 37.8 27; 39 26; 42 23.5; 45 20; 48 17" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Calpeda data sheet NM, NMS, edition 02/2013, in the copy of a distributor (calpeda.com refused access, 403; not compared with the maker's own file): https://afripumps.co.za/pdfs/Calpeda_NM.pdf" }
+
+[[part]]
+manufacturer = "Calpeda"
+order_number = "NM 40/20D/A"
+type_number = "NM 40/20D/A"
+description = "Close coupled centrifugal pump, cast iron, flanges, 4 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "centrifugal pump", "cooling water", "circulation"]
+data = { rated_power_kw = 4.0, rated_current_a = 9.6, pump_kind = "close-coupled", pump_curve = "15 39; 16.8 38; 18.9 37; 21 35.5; 24 33.5; 27 30.5; 30 27; 33 22.5; 37.8 14" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Calpeda data sheet NM, NMS, edition 02/2013, in the copy of a distributor (calpeda.com refused access, 403; not compared with the maker's own file): https://afripumps.co.za/pdfs/Calpeda_NM.pdf" }
+
+[[part]]
+manufacturer = "Calpeda"
+order_number = "NM 40/20C/A"
+type_number = "NM 40/20C/A"
+description = "Close coupled centrifugal pump, cast iron, flanges, 4 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "centrifugal pump", "cooling water", "circulation"]
+data = { rated_power_kw = 4.0, rated_current_a = 9.6, pump_kind = "close-coupled", pump_curve = "15 41.5; 16.8 40.5; 18.9 39.5; 21 38; 24 36; 27 33.5" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Calpeda data sheet NM, NMS, edition 02/2013, in the copy of a distributor (calpeda.com refused access, 403; not compared with the maker's own file): https://afripumps.co.za/pdfs/Calpeda_NM.pdf" }
+
+[[part]]
+manufacturer = "Calpeda"
+order_number = "NM 40/20B/A"
+type_number = "NM 40/20B/A"
+description = "Close coupled centrifugal pump, cast iron, flanges, 5.5 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "centrifugal pump", "cooling water", "circulation"]
+data = { rated_power_kw = 5.5, rated_current_a = 10.9, pump_kind = "close-coupled", pump_curve = "15 50; 16.8 49.5; 18.9 48.5; 21 47.5; 24 45.5; 27 43.5; 30 41.5; 33 37.5; 37.8 30.5" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Calpeda data sheet NM, NMS, edition 02/2013, in the copy of a distributor (calpeda.com refused access, 403; not compared with the maker's own file): https://afripumps.co.za/pdfs/Calpeda_NM.pdf" }
+
+[[part]]
+manufacturer = "Calpeda"
+order_number = "NM 40/20AR/A"
+type_number = "NM 40/20AR/A"
+description = "Close coupled centrifugal pump, cast iron, flanges, 5.5 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "centrifugal pump", "cooling water", "circulation"]
+data = { rated_power_kw = 5.5, rated_current_a = 10.9, pump_kind = "close-coupled", pump_curve = "15 55; 16.8 54.5; 18.9 54; 21 53; 24 51; 27 49" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Calpeda data sheet NM, NMS, edition 02/2013, in the copy of a distributor (calpeda.com refused access, 403; not compared with the maker's own file): https://afripumps.co.za/pdfs/Calpeda_NM.pdf" }
+
+[[part]]
+manufacturer = "Calpeda"
+order_number = "NM 40/20A/A"
+type_number = "NM 40/20A/A"
+description = "Close coupled centrifugal pump, cast iron, flanges, 7.5 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "centrifugal pump", "cooling water", "circulation"]
+data = { rated_power_kw = 7.5, rated_current_a = 14.3, pump_kind = "close-coupled", pump_curve = "15 57.5; 16.8 57; 18.9 56.5; 21 55.5; 24 54.5; 27 52.5; 30 50.5; 33 48; 37.8 42.5; 39 40.5; 42 35" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Calpeda data sheet NM, NMS, edition 02/2013, in the copy of a distributor (calpeda.com refused access, 403; not compared with the maker's own file): https://afripumps.co.za/pdfs/Calpeda_NM.pdf" }
+
+[[part]]
+manufacturer = "Calpeda"
+order_number = "NM 40/25C/B"
+type_number = "NM 40/25C/B"
+description = "Close coupled centrifugal pump, cast iron, flanges, 9.2 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "centrifugal pump", "cooling water", "circulation"]
+data = { rated_power_kw = 9.2, rated_current_a = 18.5, pump_kind = "close-coupled", pump_curve = "15 61; 16.8 61; 18.9 60.5; 21 59.5; 24 58.5; 27 56.5; 30 53.5; 33 49.5; 37.8 41.5; 39 40; 42 33.5" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Calpeda data sheet NM, NMS, edition 02/2013, in the copy of a distributor (calpeda.com refused access, 403; not compared with the maker's own file): https://afripumps.co.za/pdfs/Calpeda_NM.pdf" }
+
+[[part]]
+manufacturer = "Calpeda"
+order_number = "NM 40/25B/B"
+type_number = "NM 40/25B/B"
+description = "Close coupled centrifugal pump, cast iron, flanges, 11 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "centrifugal pump", "cooling water", "circulation"]
+data = { rated_power_kw = 11.0, rated_current_a = 21.5, pump_kind = "close-coupled", pump_curve = "15 69.5; 16.8 69.5; 18.9 69; 21 68.5; 24 67; 27 65.5; 30 63.5; 33 60.5; 37.8 53.5; 39 51; 42 45" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Calpeda data sheet NM, NMS, edition 02/2013, in the copy of a distributor (calpeda.com refused access, 403; not compared with the maker's own file): https://afripumps.co.za/pdfs/Calpeda_NM.pdf" }
+
+[[part]]
+manufacturer = "Calpeda"
+order_number = "NM 40/25A/B"
+type_number = "NM 40/25A/B"
+description = "Close coupled centrifugal pump, cast iron, flanges, 15 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "centrifugal pump", "cooling water", "circulation"]
+data = { rated_power_kw = 15.0, rated_current_a = 27.3, pump_kind = "close-coupled", pump_curve = "15 90; 16.8 90; 18.9 89.5; 21 89; 24 88.5; 27 87; 30 85; 33 83; 37.8 77.5; 39 76; 42 70.5" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Calpeda data sheet NM, NMS, edition 02/2013, in the copy of a distributor (calpeda.com refused access, 403; not compared with the maker's own file): https://afripumps.co.za/pdfs/Calpeda_NM.pdf" }
+
+[[part]]
+manufacturer = "Calpeda"
+order_number = "NM 50/12F/B"
+type_number = "NM 50/12F/B"
+description = "Close coupled centrifugal pump, cast iron, flanges, 2.2 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "centrifugal pump", "cooling water", "circulation"]
+data = { rated_power_kw = 2.2, rated_current_a = 5.3, pump_kind = "close-coupled", pump_curve = "30 15.5; 33 15; 37.8 14; 42 13.5; 48 12; 54 10; 60 8; 66 6" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Calpeda data sheet NM, NMS, edition 02/2013, in the copy of a distributor (calpeda.com refused access, 403; not compared with the maker's own file): https://afripumps.co.za/pdfs/Calpeda_NM.pdf" }
+
+[[part]]
+manufacturer = "Calpeda"
+order_number = "NM 50/12D/B"
+type_number = "NM 50/12D/B"
+description = "Close coupled centrifugal pump, cast iron, flanges, 3 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "centrifugal pump", "cooling water", "circulation"]
+data = { rated_power_kw = 3.0, rated_current_a = 6.6, pump_kind = "close-coupled", pump_curve = "30 20; 33 19.5; 37.8 18.5; 42 18; 48 16.5; 54 14.5; 60 13; 66 10.5; 69 9; 72 8" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Calpeda data sheet NM, NMS, edition 02/2013, in the copy of a distributor (calpeda.com refused access, 403; not compared with the maker's own file): https://afripumps.co.za/pdfs/Calpeda_NM.pdf" }
+
+[[part]]
+manufacturer = "Calpeda"
+order_number = "NM 50/12A/B"
+type_number = "NM 50/12A/B"
+description = "Close coupled centrifugal pump, cast iron, flanges, 4 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "centrifugal pump", "cooling water", "circulation"]
+data = { rated_power_kw = 4.0, rated_current_a = 9.6, pump_kind = "close-coupled", pump_curve = "30 24; 33 24; 37.8 23; 42 22.5; 48 21; 54 19.5; 60 17.5; 66 15; 69 14; 72 12.5; 75 11.5; 78 10" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Calpeda data sheet NM, NMS, edition 02/2013, in the copy of a distributor (calpeda.com refused access, 403; not compared with the maker's own file): https://afripumps.co.za/pdfs/Calpeda_NM.pdf" }
+
+[[part]]
+manufacturer = "Calpeda"
+order_number = "NM 50/12S/B"
+type_number = "NM 50/12S/B"
+description = "Close coupled centrifugal pump, cast iron, flanges, 4 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "centrifugal pump", "cooling water", "circulation"]
+data = { rated_power_kw = 4.0, rated_current_a = 9.6, pump_kind = "close-coupled", pump_curve = "30 26.5; 33 26; 37.8 25.5; 42 24.5; 48 23.5; 54 22; 60 20; 66 18; 69 16.5; 72 15.5; 75 14; 78 13; 81 11" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Calpeda data sheet NM, NMS, edition 02/2013, in the copy of a distributor (calpeda.com refused access, 403; not compared with the maker's own file): https://afripumps.co.za/pdfs/Calpeda_NM.pdf" }
+
+[[part]]
+manufacturer = "Calpeda"
+order_number = "NM 50/16B/B"
+type_number = "NM 50/16B/B"
+description = "Close coupled centrifugal pump, cast iron, flanges, 5.5 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "centrifugal pump", "cooling water", "circulation"]
+data = { rated_power_kw = 5.5, rated_current_a = 10.9, pump_kind = "close-coupled", pump_curve = "30 31; 33 30.5; 37.8 29.5; 42 28; 48 26; 54 24; 60 21.5; 66 19; 69 17.5; 72 15.5; 75 13.5; 78 11.5; 81 9.5" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Calpeda data sheet NM, NMS, edition 02/2013, in the copy of a distributor (calpeda.com refused access, 403; not compared with the maker's own file): https://afripumps.co.za/pdfs/Calpeda_NM.pdf" }
+
+[[part]]
+manufacturer = "Calpeda"
+order_number = "NM 50/16A/B"
+type_number = "NM 50/16A/B"
+description = "Close coupled centrifugal pump, cast iron, flanges, 7.5 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "centrifugal pump", "cooling water", "circulation"]
+data = { rated_power_kw = 7.5, rated_current_a = 14.3, pump_kind = "close-coupled", pump_curve = "30 38.5; 33 38; 37.8 37.5; 42 36.5; 48 34.5; 54 32.5; 60 30; 66 27; 69 25.5; 72 24; 75 22.5; 78 20.5; 81 19" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Calpeda data sheet NM, NMS, edition 02/2013, in the copy of a distributor (calpeda.com refused access, 403; not compared with the maker's own file): https://afripumps.co.za/pdfs/Calpeda_NM.pdf" }
+
+[[part]]
+manufacturer = "Calpeda"
+order_number = "NM 50/20B/B"
+type_number = "NM 50/20B/B"
+description = "Close coupled centrifugal pump, cast iron, flanges, 9.2 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "centrifugal pump", "cooling water", "circulation"]
+data = { rated_power_kw = 9.2, rated_current_a = 18.5, pump_kind = "close-coupled", pump_curve = "24 48; 27 47.5; 30 47.5; 33 47; 37.8 45.5; 42 44.5; 48 42.5; 54 40; 60 37; 66 33; 69 30.5; 72 28; 75 25.5; 78 23" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Calpeda data sheet NM, NMS, edition 02/2013, in the copy of a distributor (calpeda.com refused access, 403; not compared with the maker's own file): https://afripumps.co.za/pdfs/Calpeda_NM.pdf" }
+
+[[part]]
+manufacturer = "Calpeda"
+order_number = "NM 50/20A/B"
+type_number = "NM 50/20A/B"
+description = "Close coupled centrifugal pump, cast iron, flanges, 11 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "centrifugal pump", "cooling water", "circulation"]
+data = { rated_power_kw = 11.0, rated_current_a = 21.5, pump_kind = "close-coupled", pump_curve = "24 55; 27 55; 30 54.5; 33 54.5; 37.8 53.5; 42 52; 48 50; 54 48; 60 45; 66 41.5; 69 39.5; 72 37; 75 35; 78 32.5" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Calpeda data sheet NM, NMS, edition 02/2013, in the copy of a distributor (calpeda.com refused access, 403; not compared with the maker's own file): https://afripumps.co.za/pdfs/Calpeda_NM.pdf" }
+
+[[part]]
+manufacturer = "Calpeda"
+order_number = "NM 50/20S/B"
+type_number = "NM 50/20S/B"
+description = "Close coupled centrifugal pump, cast iron, flanges, 15 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "centrifugal pump", "cooling water", "circulation"]
+data = { rated_power_kw = 15.0, rated_current_a = 27.3, pump_kind = "close-coupled", pump_curve = "24 60; 27 60; 30 59.5; 33 59.5; 37.8 58.5; 42 57.5; 48 55.5; 54 53.5; 60 50.5; 66 47; 69 45; 72 43; 75 40.5; 78 37" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Calpeda data sheet NM, NMS, edition 02/2013, in the copy of a distributor (calpeda.com refused access, 403; not compared with the maker's own file): https://afripumps.co.za/pdfs/Calpeda_NM.pdf" }
+
+[[part]]
+manufacturer = "Calpeda"
+order_number = "NM 50/25C/B"
+type_number = "NM 50/25C/B"
+description = "Close coupled centrifugal pump, cast iron, flanges, 11 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "centrifugal pump", "cooling water", "circulation"]
+data = { rated_power_kw = 11.0, rated_current_a = 21.5, pump_kind = "close-coupled", pump_curve = "24 55; 27 54.5; 30 54; 33 53; 37.8 51.5; 42 49.5; 48 46; 54 41.5; 60 35.5; 66 28.5; 69 24.5" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Calpeda data sheet NM, NMS, edition 02/2013, in the copy of a distributor (calpeda.com refused access, 403; not compared with the maker's own file): https://afripumps.co.za/pdfs/Calpeda_NM.pdf" }
+
+[[part]]
+manufacturer = "Calpeda"
+order_number = "NM 50/25B/B"
+type_number = "NM 50/25B/B"
+description = "Close coupled centrifugal pump, cast iron, flanges, 15 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "centrifugal pump", "cooling water", "circulation"]
+data = { rated_power_kw = 15.0, rated_current_a = 27.3, pump_kind = "close-coupled", pump_curve = "24 69; 27 68.5; 30 68; 33 67.5; 37.8 66; 42 64; 48 61; 54 57; 60 52.5; 66 46.5; 69 43" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Calpeda data sheet NM, NMS, edition 02/2013, in the copy of a distributor (calpeda.com refused access, 403; not compared with the maker's own file): https://afripumps.co.za/pdfs/Calpeda_NM.pdf" }
+
+[[part]]
+manufacturer = "Calpeda"
+order_number = "NM 50/25A/B"
+type_number = "NM 50/25A/B"
+description = "Close coupled centrifugal pump, cast iron, flanges, 18.5 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "centrifugal pump", "cooling water", "circulation"]
+data = { rated_power_kw = 18.5, rated_current_a = 34.0, pump_kind = "close-coupled", pump_curve = "24 80.5; 27 80.5; 30 80; 33 79.5; 37.8 78.5; 42 77; 48 74.5; 54 71.5; 60 67; 66 61.5; 69 58.5" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Calpeda data sheet NM, NMS, edition 02/2013, in the copy of a distributor (calpeda.com refused access, 403; not compared with the maker's own file): https://afripumps.co.za/pdfs/Calpeda_NM.pdf" }
+
+[[part]]
+manufacturer = "Calpeda"
+order_number = "NM 50M/E/A"
+type_number = "NM 50M/E/A"
+description = "Close coupled centrifugal pump, cast iron, flanges, 11 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "centrifugal pump", "cooling water", "circulation"]
+data = { rated_power_kw = 11.0, rated_current_a = 21.5, pump_kind = "close-coupled", pump_curve = "27 48; 30 47.5; 33 47; 37.8 46; 42 45; 48 43; 54 40; 60 37; 66 32; 69 29.5; 72 27; 75 24" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Calpeda data sheet NM, NMS, edition 02/2013, in the copy of a distributor (calpeda.com refused access, 403; not compared with the maker's own file): https://afripumps.co.za/pdfs/Calpeda_NM.pdf" }
+
+[[part]]
+manufacturer = "Calpeda"
+order_number = "NM 50M/D/A"
+type_number = "NM 50M/D/A"
+description = "Close coupled centrifugal pump, cast iron, flanges, 15 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "centrifugal pump", "cooling water", "circulation"]
+data = { rated_power_kw = 15.0, rated_current_a = 27.3, pump_kind = "close-coupled", pump_curve = "30 57; 33 56.5; 37.8 56; 42 55; 48 53; 54 51; 60 48; 66 44.5; 69 42; 72 39.5; 75 37; 78 32; 81 29; 84 25" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Calpeda data sheet NM, NMS, edition 02/2013, in the copy of a distributor (calpeda.com refused access, 403; not compared with the maker's own file): https://afripumps.co.za/pdfs/Calpeda_NM.pdf" }
+
+[[part]]
+manufacturer = "Calpeda"
+order_number = "NM 50M/C/A"
+type_number = "NM 50M/C/A"
+description = "Close coupled centrifugal pump, cast iron, flanges, 18.5 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "centrifugal pump", "cooling water", "circulation"]
+data = { rated_power_kw = 18.5, rated_current_a = 34.0, pump_kind = "close-coupled", pump_curve = "30 68; 33 67.5; 37.8 67; 42 66.5; 48 65; 54 63; 60 61; 66 58; 69 56; 72 53.5; 75 51.5; 78 48; 81 45.5; 84 42" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Calpeda data sheet NM, NMS, edition 02/2013, in the copy of a distributor (calpeda.com refused access, 403; not compared with the maker's own file): https://afripumps.co.za/pdfs/Calpeda_NM.pdf" }
+
+[[part]]
+manufacturer = "Calpeda"
+order_number = "NM 65/12E/A"
+type_number = "NM 65/12E/A"
+description = "Close coupled centrifugal pump, cast iron, flanges, 4 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "centrifugal pump", "cooling water", "circulation"]
+data = { rated_power_kw = 4.0, rated_current_a = 9.6, pump_kind = "close-coupled", pump_curve = "37.8 18; 42 17.5; 48 17; 54 16.5; 60 16; 66 15; 75 13.5" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Calpeda data sheet NM, NMS, edition 02/2013, in the copy of a distributor (calpeda.com refused access, 403; not compared with the maker's own file): https://afripumps.co.za/pdfs/Calpeda_NM.pdf" }
+
+[[part]]
+manufacturer = "Calpeda"
+order_number = "NM 65/12C/A"
+type_number = "NM 65/12C/A"
+description = "Close coupled centrifugal pump, cast iron, flanges, 5.5 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "centrifugal pump", "cooling water", "circulation"]
+data = { rated_power_kw = 5.5, rated_current_a = 10.9, pump_kind = "close-coupled", pump_curve = "37.8 22; 42 21.5; 48 21; 54 20.5; 60 20; 66 19.5; 75 18; 84 15.5" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Calpeda data sheet NM, NMS, edition 02/2013, in the copy of a distributor (calpeda.com refused access, 403; not compared with the maker's own file): https://afripumps.co.za/pdfs/Calpeda_NM.pdf" }
+
+[[part]]
+manufacturer = "Calpeda"
+order_number = "NM 65/12A/A"
+type_number = "NM 65/12A/A"
+description = "Close coupled centrifugal pump, cast iron, flanges, 7.5 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "centrifugal pump", "cooling water", "circulation"]
+data = { rated_power_kw = 7.5, rated_current_a = 14.3, pump_kind = "close-coupled", pump_curve = "37.8 26; 42 25.5; 48 25; 54 24.5; 60 24; 66 23.5; 75 22; 84 20" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Calpeda data sheet NM, NMS, edition 02/2013, in the copy of a distributor (calpeda.com refused access, 403; not compared with the maker's own file): https://afripumps.co.za/pdfs/Calpeda_NM.pdf" }
+
+[[part]]
+manufacturer = "Calpeda"
+order_number = "NM 65/16E/A"
+type_number = "NM 65/16E/A"
+description = "Close coupled centrifugal pump, cast iron, flanges, 5.5 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "centrifugal pump", "cooling water", "circulation"]
+data = { rated_power_kw = 5.5, rated_current_a = 10.9, pump_kind = "close-coupled", pump_curve = "48 20; 54 19.5; 60 19; 66 18.5; 75 17; 84 15.5; 96 13; 108 10" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Calpeda data sheet NM, NMS, edition 02/2013, in the copy of a distributor (calpeda.com refused access, 403; not compared with the maker's own file): https://afripumps.co.za/pdfs/Calpeda_NM.pdf" }
+
+[[part]]
+manufacturer = "Calpeda"
+order_number = "NM 65/16D/A"
+type_number = "NM 65/16D/A"
+description = "Close coupled centrifugal pump, cast iron, flanges, 7.5 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "centrifugal pump", "cooling water", "circulation"]
+data = { rated_power_kw = 7.5, rated_current_a = 14.3, pump_kind = "close-coupled", pump_curve = "48 26; 54 25.5; 60 25; 66 24.5; 75 23.5; 84 22; 96 20; 108 16.5; 120 13" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Calpeda data sheet NM, NMS, edition 02/2013, in the copy of a distributor (calpeda.com refused access, 403; not compared with the maker's own file): https://afripumps.co.za/pdfs/Calpeda_NM.pdf" }
+
+[[part]]
+manufacturer = "Calpeda"
+order_number = "NM 65/16C/A"
+type_number = "NM 65/16C/A"
+description = "Close coupled centrifugal pump, cast iron, flanges, 9.2 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "centrifugal pump", "cooling water", "circulation"]
+data = { rated_power_kw = 9.2, rated_current_a = 18.5, pump_kind = "close-coupled", pump_curve = "48 30; 54 29.5; 60 29; 66 28.5; 75 28; 84 26.5; 96 24.5; 108 21.5; 120 18" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Calpeda data sheet NM, NMS, edition 02/2013, in the copy of a distributor (calpeda.com refused access, 403; not compared with the maker's own file): https://afripumps.co.za/pdfs/Calpeda_NM.pdf" }
+
+[[part]]
+manufacturer = "Calpeda"
+order_number = "NM 65/16B/A"
+type_number = "NM 65/16B/A"
+description = "Close coupled centrifugal pump, cast iron, flanges, 11 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "centrifugal pump", "cooling water", "circulation"]
+data = { rated_power_kw = 11.0, rated_current_a = 21.5, pump_kind = "close-coupled", pump_curve = "48 33.5; 54 33; 60 32.5; 66 32; 75 31; 84 30; 96 28; 108 25.5; 120 22" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Calpeda data sheet NM, NMS, edition 02/2013, in the copy of a distributor (calpeda.com refused access, 403; not compared with the maker's own file): https://afripumps.co.za/pdfs/Calpeda_NM.pdf" }
+
+[[part]]
+manufacturer = "Calpeda"
+order_number = "NM 65/20C/A"
+type_number = "NM 65/20C/A"
+description = "Close coupled centrifugal pump, cast iron, flanges, 15 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "centrifugal pump", "cooling water", "circulation"]
+data = { rated_power_kw = 15.0, rated_current_a = 27.3, pump_kind = "close-coupled", pump_curve = "48 44; 54 43.5; 60 43; 66 42.5; 75 41; 84 39.5; 96 37.5; 108 35; 120 31; 132 27" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Calpeda data sheet NM, NMS, edition 02/2013, in the copy of a distributor (calpeda.com refused access, 403; not compared with the maker's own file): https://afripumps.co.za/pdfs/Calpeda_NM.pdf" }
+
+[[part]]
+manufacturer = "Calpeda"
+order_number = "NM 65/20B/A"
+type_number = "NM 65/20B/A"
+description = "Close coupled centrifugal pump, cast iron, flanges, 18.5 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "centrifugal pump", "cooling water", "circulation"]
+data = { rated_power_kw = 18.5, rated_current_a = 34.0, pump_kind = "close-coupled", pump_curve = "48 50; 54 49.5; 60 49; 66 48.5; 75 47.5; 84 46.5; 96 44.5; 108 42; 120 39; 132 35" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Calpeda data sheet NM, NMS, edition 02/2013, in the copy of a distributor (calpeda.com refused access, 403; not compared with the maker's own file): https://afripumps.co.za/pdfs/Calpeda_NM.pdf" }
+
+[[part]]
+manufacturer = "Calpeda"
+order_number = "NM 65/200A/A"
+type_number = "NM 65/200A/A"
+description = "Close coupled centrifugal pump, cast iron, flanges, 22 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "centrifugal pump", "cooling water", "circulation"]
+data = { rated_power_kw = 22.0, rated_current_a = 41.0, pump_kind = "close-coupled", pump_curve = "48 56.5; 54 56; 60 55.5; 66 55; 75 54.5; 84 53.5; 96 51; 108 48.5; 120 45.5; 132 41.5" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Calpeda data sheet NM, NMS, edition 02/2013, in the copy of a distributor (calpeda.com refused access, 403; not compared with the maker's own file): https://afripumps.co.za/pdfs/Calpeda_NM.pdf" }
+
+[[part]]
+manufacturer = "Calpeda"
+order_number = "NM 65/250C/A"
+type_number = "NM 65/250C/A"
+description = "Close coupled centrifugal pump, cast iron, flanges, 22 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "centrifugal pump", "cooling water", "circulation"]
+data = { rated_power_kw = 22.0, rated_current_a = 41.0, pump_kind = "close-coupled", pump_curve = "48 64; 54 63.5; 60 63; 66 61.5; 75 60; 84 57.5; 96 54.5; 108 50" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Calpeda data sheet NM, NMS, edition 02/2013, in the copy of a distributor (calpeda.com refused access, 403; not compared with the maker's own file): https://afripumps.co.za/pdfs/Calpeda_NM.pdf" }
+
+[[part]]
+manufacturer = "Calpeda"
+order_number = "NM 65/250B/A"
+type_number = "NM 65/250B/A"
+description = "Close coupled centrifugal pump, cast iron, flanges, 30 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "centrifugal pump", "cooling water", "circulation"]
+data = { rated_power_kw = 30.0, rated_current_a = 54.0, pump_kind = "close-coupled", pump_curve = "48 79.5; 54 79; 60 78.5; 66 78; 75 77; 84 75; 96 72; 108 67" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Calpeda data sheet NM, NMS, edition 02/2013, in the copy of a distributor (calpeda.com refused access, 403; not compared with the maker's own file): https://afripumps.co.za/pdfs/Calpeda_NM.pdf" }
+
+[[part]]
+manufacturer = "Calpeda"
+order_number = "NMS 65/250A"
+type_number = "NMS 65/250A"
+description = "Close coupled centrifugal pump, cast iron, flanges, 37 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "centrifugal pump", "cooling water", "circulation"]
+data = { rated_power_kw = 37.0, rated_current_a = 64.0, pump_kind = "close-coupled", pump_curve = "48 90; 54 89.5; 60 89; 66 88.5; 75 87.5; 84 86; 96 83.5; 108 78.5" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Calpeda data sheet NM, NMS, edition 02/2013, in the copy of a distributor (calpeda.com refused access, 403; not compared with the maker's own file): https://afripumps.co.za/pdfs/Calpeda_NM.pdf" }
+
+[[part]]
+manufacturer = "Calpeda"
+order_number = "NM 80/16E/A"
+type_number = "NM 80/16E/A"
+description = "Close coupled centrifugal pump, cast iron, flanges, 7.5 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "centrifugal pump", "cooling water", "circulation"]
+data = { rated_power_kw = 7.5, rated_current_a = 14.3, pump_kind = "close-coupled", pump_curve = "75 20; 84 19.3; 96 18.5; 108 17.5; 120 16.5; 132 15.5; 150 13" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Calpeda data sheet NM, NMS, edition 02/2013, in the copy of a distributor (calpeda.com refused access, 403; not compared with the maker's own file): https://afripumps.co.za/pdfs/Calpeda_NM.pdf" }
+
+[[part]]
+manufacturer = "Calpeda"
+order_number = "NM 80/16D/A"
+type_number = "NM 80/16D/A"
+description = "Close coupled centrifugal pump, cast iron, flanges, 9.2 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "centrifugal pump", "cooling water", "circulation"]
+data = { rated_power_kw = 9.2, rated_current_a = 18.5, pump_kind = "close-coupled", pump_curve = "75 23; 84 22.5; 96 22; 108 21; 120 19.5; 132 18; 150 15" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Calpeda data sheet NM, NMS, edition 02/2013, in the copy of a distributor (calpeda.com refused access, 403; not compared with the maker's own file): https://afripumps.co.za/pdfs/Calpeda_NM.pdf" }
+
+[[part]]
+manufacturer = "Calpeda"
+order_number = "NM 80/16C/A"
+type_number = "NM 80/16C/A"
+description = "Close coupled centrifugal pump, cast iron, flanges, 11 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "centrifugal pump", "cooling water", "circulation"]
+data = { rated_power_kw = 11.0, rated_current_a = 21.5, pump_kind = "close-coupled", pump_curve = "75 27.5; 84 27; 96 26.5; 108 25.5; 120 24.5; 132 23; 150 20; 168 16" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Calpeda data sheet NM, NMS, edition 02/2013, in the copy of a distributor (calpeda.com refused access, 403; not compared with the maker's own file): https://afripumps.co.za/pdfs/Calpeda_NM.pdf" }
+
+[[part]]
+manufacturer = "Calpeda"
+order_number = "NM 80/16B/A"
+type_number = "NM 80/16B/A"
+description = "Close coupled centrifugal pump, cast iron, flanges, 15 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "centrifugal pump", "cooling water", "circulation"]
+data = { rated_power_kw = 15.0, rated_current_a = 27.3, pump_kind = "close-coupled", pump_curve = "75 34; 84 33.5; 96 33; 108 32.5; 120 32; 132 31; 150 28; 168 23; 180 18" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Calpeda data sheet NM, NMS, edition 02/2013, in the copy of a distributor (calpeda.com refused access, 403; not compared with the maker's own file): https://afripumps.co.za/pdfs/Calpeda_NM.pdf" }
+
+[[part]]
+manufacturer = "Calpeda"
+order_number = "NM 80/16A/A"
+type_number = "NM 80/16A/A"
+description = "Close coupled centrifugal pump, cast iron, flanges, 18.5 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "centrifugal pump", "cooling water", "circulation"]
+data = { rated_power_kw = 18.5, rated_current_a = 34.0, pump_kind = "close-coupled", pump_curve = "75 38.5; 84 38; 96 37.5; 108 37; 120 36.5; 132 36; 150 33; 168 29; 180 24" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Calpeda data sheet NM, NMS, edition 02/2013, in the copy of a distributor (calpeda.com refused access, 403; not compared with the maker's own file): https://afripumps.co.za/pdfs/Calpeda_NM.pdf" }
+
+[[part]]
+manufacturer = "Calpeda"
+order_number = "NM 80/200B/A"
+type_number = "NM 80/200B/A"
+description = "Close coupled centrifugal pump, cast iron, flanges, 22 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "centrifugal pump", "cooling water", "circulation"]
+data = { rated_power_kw = 22.0, rated_current_a = 41.0, pump_kind = "close-coupled", pump_curve = "75 46.5; 84 46; 96 45.5; 108 44.5; 120 43.5; 132 42; 150 39; 168 35.5; 180 32" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Calpeda data sheet NM, NMS, edition 02/2013, in the copy of a distributor (calpeda.com refused access, 403; not compared with the maker's own file): https://afripumps.co.za/pdfs/Calpeda_NM.pdf" }
+
+[[part]]
+manufacturer = "Calpeda"
+order_number = "NM 80/200A/A"
+type_number = "NM 80/200A/A"
+description = "Close coupled centrifugal pump, cast iron, flanges, 30 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "centrifugal pump", "cooling water", "circulation"]
+data = { rated_power_kw = 30.0, rated_current_a = 54.0, pump_kind = "close-coupled", pump_curve = "75 56; 84 55.5; 96 55; 108 54; 120 53; 132 52; 150 49.5; 168 46; 180 43" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Calpeda data sheet NM, NMS, edition 02/2013, in the copy of a distributor (calpeda.com refused access, 403; not compared with the maker's own file): https://afripumps.co.za/pdfs/Calpeda_NM.pdf" }
+
+[[part]]
+manufacturer = "Calpeda"
+order_number = "NM 80/250E/A"
+type_number = "NM 80/250E/A"
+description = "Close coupled centrifugal pump, cast iron, flanges, 22 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "centrifugal pump", "cooling water", "circulation"]
+data = { rated_power_kw = 22.0, rated_current_a = 41.0, pump_kind = "close-coupled", pump_curve = "75 51; 84 50; 96 48.5; 108 46.5; 120 44.5; 132 42; 150 38; 168 33; 180 29" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Calpeda data sheet NM, NMS, edition 02/2013, in the copy of a distributor (calpeda.com refused access, 403; not compared with the maker's own file): https://afripumps.co.za/pdfs/Calpeda_NM.pdf" }
+
+[[part]]
+manufacturer = "Calpeda"
+order_number = "NM 80/250D/A"
+type_number = "NM 80/250D/A"
+description = "Close coupled centrifugal pump, cast iron, flanges, 30 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "centrifugal pump", "cooling water", "circulation"]
+data = { rated_power_kw = 30.0, rated_current_a = 54.0, pump_kind = "close-coupled", pump_curve = "75 65; 84 64; 96 62.5; 108 61; 120 59; 132 56.5; 150 53; 168 49; 180 45.5; 192 41" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Calpeda data sheet NM, NMS, edition 02/2013, in the copy of a distributor (calpeda.com refused access, 403; not compared with the maker's own file): https://afripumps.co.za/pdfs/Calpeda_NM.pdf" }
+
+[[part]]
+manufacturer = "Calpeda"
+order_number = "NMS 80/250C"
+type_number = "NMS 80/250C"
+description = "Close coupled centrifugal pump, cast iron, flanges, 37 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "centrifugal pump", "cooling water", "circulation"]
+data = { rated_power_kw = 37.0, rated_current_a = 64.0, pump_kind = "close-coupled", pump_curve = "75 73.5; 84 73; 96 72; 108 70.5; 120 69; 132 67; 150 63; 168 59; 180 55.5; 192 51.5" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Calpeda data sheet NM, NMS, edition 02/2013, in the copy of a distributor (calpeda.com refused access, 403; not compared with the maker's own file): https://afripumps.co.za/pdfs/Calpeda_NM.pdf" }
+
+[[part]]
+manufacturer = "Calpeda"
+order_number = "NMS 80/250B"
+type_number = "NMS 80/250B"
+description = "Close coupled centrifugal pump, cast iron, flanges, 45 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "centrifugal pump", "cooling water", "circulation"]
+data = { rated_power_kw = 45.0, rated_current_a = 77.0, pump_kind = "close-coupled", pump_curve = "75 84; 84 83.5; 96 82.5; 108 81.5; 120 80; 132 78; 150 74.5; 168 70.5; 180 67; 192 63" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Calpeda data sheet NM, NMS, edition 02/2013, in the copy of a distributor (calpeda.com refused access, 403; not compared with the maker's own file): https://afripumps.co.za/pdfs/Calpeda_NM.pdf" }
+
+[[part]]
+manufacturer = "Calpeda"
+order_number = "NMS 80/250A"
+type_number = "NMS 80/250A"
+description = "Close coupled centrifugal pump, cast iron, flanges, 55 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "centrifugal pump", "cooling water", "circulation"]
+data = { rated_power_kw = 55.0, rated_current_a = 93.0, pump_kind = "close-coupled", pump_curve = "75 95; 84 94.5; 96 93.5; 108 92.5; 120 91.5; 132 90; 150 87.5; 168 84; 180 80.5; 192 76.5" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Calpeda data sheet NM, NMS, edition 02/2013, in the copy of a distributor (calpeda.com refused access, 403; not compared with the maker's own file): https://afripumps.co.za/pdfs/Calpeda_NM.pdf" }
+
+[[part]]
+manufacturer = "Calpeda"
+order_number = "NM 100/200E/A"
+type_number = "NM 100/200E/A"
+description = "Close coupled centrifugal pump, cast iron, flanges, 18.5 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "centrifugal pump", "cooling water", "circulation"]
+data = { rated_power_kw = 18.5, rated_current_a = 34.0, pump_kind = "close-coupled", pump_curve = "108 30; 120 29.5; 132 29; 150 28; 168 27; 180 26; 192 25; 210 23; 240 19" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Calpeda data sheet NM, NMS, edition 02/2013, in the copy of a distributor (calpeda.com refused access, 403; not compared with the maker's own file): https://afripumps.co.za/pdfs/Calpeda_NM.pdf" }
+
+[[part]]
+manufacturer = "Calpeda"
+order_number = "NM 100/200D/A"
+type_number = "NM 100/200D/A"
+description = "Close coupled centrifugal pump, cast iron, flanges, 22 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "centrifugal pump", "cooling water", "circulation"]
+data = { rated_power_kw = 22.0, rated_current_a = 41.0, pump_kind = "close-coupled", pump_curve = "108 36; 120 35.5; 132 35; 150 34; 168 33; 180 32; 192 31; 210 29; 240 24.5; 270 19" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Calpeda data sheet NM, NMS, edition 02/2013, in the copy of a distributor (calpeda.com refused access, 403; not compared with the maker's own file): https://afripumps.co.za/pdfs/Calpeda_NM.pdf" }
+
+[[part]]
+manufacturer = "Calpeda"
+order_number = "NM 100/200C/A"
+type_number = "NM 100/200C/A"
+description = "Close coupled centrifugal pump, cast iron, flanges, 30 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "centrifugal pump", "cooling water", "circulation"]
+data = { rated_power_kw = 30.0, rated_current_a = 54.0, pump_kind = "close-coupled", pump_curve = "108 45; 120 44.5; 132 44; 150 43.5; 168 42.5; 180 41.5; 192 40.5; 210 39; 240 34.5; 270 29; 300 22" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Calpeda data sheet NM, NMS, edition 02/2013, in the copy of a distributor (calpeda.com refused access, 403; not compared with the maker's own file): https://afripumps.co.za/pdfs/Calpeda_NM.pdf" }
+
+[[part]]
+manufacturer = "Calpeda"
+order_number = "NMS 100/200B"
+type_number = "NMS 100/200B"
+description = "Close coupled centrifugal pump, cast iron, flanges, 37 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "centrifugal pump", "cooling water", "circulation"]
+data = { rated_power_kw = 37.0, rated_current_a = 64.0, pump_kind = "close-coupled", pump_curve = "108 54; 120 53.5; 132 53; 150 52.5; 168 51.5; 180 50.5; 192 49.5; 210 48; 240 44; 270 38.5; 300 32" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Calpeda data sheet NM, NMS, edition 02/2013, in the copy of a distributor (calpeda.com refused access, 403; not compared with the maker's own file): https://afripumps.co.za/pdfs/Calpeda_NM.pdf" }
+
+[[part]]
+manufacturer = "Calpeda"
+order_number = "NMS 100/200A"
+type_number = "NMS 100/200A"
+description = "Close coupled centrifugal pump, cast iron, flanges, 45 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "centrifugal pump", "cooling water", "circulation"]
+data = { rated_power_kw = 45.0, rated_current_a = 77.0, pump_kind = "close-coupled", pump_curve = "108 61.5; 120 61; 132 60.5; 150 60; 168 59.5; 180 58.5; 192 58; 210 56.5; 240 53; 270 48; 300 42" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Calpeda data sheet NM, NMS, edition 02/2013, in the copy of a distributor (calpeda.com refused access, 403; not compared with the maker's own file): https://afripumps.co.za/pdfs/Calpeda_NM.pdf" }
+
+[[part]]
+manufacturer = "Calpeda"
+order_number = "NMS 100/250B"
+type_number = "NMS 100/250B"
+description = "Close coupled centrifugal pump, cast iron, flanges, 55 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "centrifugal pump", "cooling water", "circulation"]
+data = { rated_power_kw = 55.0, rated_current_a = 93.0, pump_kind = "close-coupled", pump_curve = "108 73.5; 120 73; 132 72.5; 150 71.5; 168 70; 180 68.5; 192 67; 210 65; 240 61; 270 55.5; 300 48.5" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Calpeda data sheet NM, NMS, edition 02/2013, in the copy of a distributor (calpeda.com refused access, 403; not compared with the maker's own file): https://afripumps.co.za/pdfs/Calpeda_NM.pdf" }
+
+[[part]]
+manufacturer = "Calpeda"
+order_number = "NMS 100/250A"
+type_number = "NMS 100/250A"
+description = "Close coupled centrifugal pump, cast iron, flanges, 75 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "centrifugal pump", "cooling water", "circulation"]
+data = { rated_power_kw = 75.0, rated_current_a = 128.0, pump_kind = "close-coupled", pump_curve = "108 91; 120 90.5; 132 90; 150 89.5; 168 88.5; 180 88; 192 87; 210 85; 240 81; 270 75; 300 67" }
+sources = { rated_power_kw = "maker_datasheet", rated_current_a = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Calpeda data sheet NM, NMS, edition 02/2013, in the copy of a distributor (calpeda.com refused access, 403; not compared with the maker's own file): https://afripumps.co.za/pdfs/Calpeda_NM.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "10SV01"
+type_number = "10SV01"
+description = "Vertical multistage pump, stainless steel, 0.75 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 0.75, pump_kind = "multistage", pump_curve = "0 11.8; 5 11.2; 6 10.9; 8 9.9; 10.2 8.3; 11 7.6; 14 4.3" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "10SV02"
+type_number = "10SV02"
+description = "Vertical multistage pump, stainless steel, 0.75 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 0.75, pump_kind = "multistage", pump_curve = "0 23.6; 5 21.9; 6 21.3; 8 19.6; 10.2 17; 11 15.8; 14 10" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "10SV03"
+type_number = "10SV03"
+description = "Vertical multistage pump, stainless steel, 1.1 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 1.1, pump_kind = "multistage", pump_curve = "0 35.7; 5 33; 6 32.1; 8 29.6; 10.2 25.8; 11 24.1; 14 16" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "10SV04"
+type_number = "10SV04"
+description = "Vertical multistage pump, stainless steel, 1.5 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 1.5, pump_kind = "multistage", pump_curve = "0 47.7; 5 44.2; 6 43; 8 39.9; 10.2 34.8; 11 32.6; 14 21.7" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "10SV05"
+type_number = "10SV05"
+description = "Vertical multistage pump, stainless steel, 2.2 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 2.2, pump_kind = "multistage", pump_curve = "0 60; 5 56.1; 6 54.7; 8 50.9; 10.2 44.9; 11 42.2; 14 29" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "10SV06"
+type_number = "10SV06"
+description = "Vertical multistage pump, stainless steel, 2.2 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 2.2, pump_kind = "multistage", pump_curve = "0 71.8; 5 66.8; 6 65; 8 60.4; 10.2 53.1; 11 49.8; 14 33.9" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "10SV07"
+type_number = "10SV07"
+description = "Vertical multistage pump, stainless steel, 3 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 3.0, pump_kind = "multistage", pump_curve = "0 83.6; 5 78.3; 6 76.2; 8 70.8; 10.2 62.1; 11 58.3; 14 39.8" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "10SV08"
+type_number = "10SV08"
+description = "Vertical multistage pump, stainless steel, 3 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 3.0, pump_kind = "multistage", pump_curve = "0 95.3; 5 88.9; 6 86.5; 8 80.1; 10.2 70.2; 11 65.7; 14 44.5" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "10SV09"
+type_number = "10SV09"
+description = "Vertical multistage pump, stainless steel, 4 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 4.0, pump_kind = "multistage", pump_curve = "0 106.3; 5 100.1; 6 97.5; 8 90.8; 10.2 80; 11 75.1; 14 52.1" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "10SV10"
+type_number = "10SV10"
+description = "Vertical multistage pump, stainless steel, 4 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 4.0, pump_kind = "multistage", pump_curve = "0 118; 5 110.8; 6 107.9; 8 100.3; 10.2 88.2; 11 82.8; 14 57.2" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "10SV11"
+type_number = "10SV11"
+description = "Vertical multistage pump, stainless steel, 4 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 4.0, pump_kind = "multistage", pump_curve = "0 129.6; 5 121.3; 6 118.1; 8 109.6; 10.2 96.3; 11 90.3; 14 62.1" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "10SV13"
+type_number = "10SV13"
+description = "Vertical multistage pump, stainless steel, 5.5 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 5.5, pump_kind = "multistage", pump_curve = "0 156; 5 146.5; 6 142.7; 8 132.6; 10.2 116.4; 11 109.2; 14 74.3" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "10SV15"
+type_number = "10SV15"
+description = "Vertical multistage pump, stainless steel, 5.5 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 5.5, pump_kind = "multistage", pump_curve = "0 179.5; 5 167.9; 6 163.4; 8 151.6; 10.2 132.8; 11 124.3; 14 83.9" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "10SV17"
+type_number = "10SV17"
+description = "Vertical multistage pump, stainless steel, 7.5 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 7.5, pump_kind = "multistage", pump_curve = "0 205; 5 193.2; 6 188.5; 8 175.7; 10.2 154.7; 11 145.2; 14 98.8" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "10SV18"
+type_number = "10SV18"
+description = "Vertical multistage pump, stainless steel, 7.5 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 7.5, pump_kind = "multistage", pump_curve = "0 216.9; 5 204.2; 6 199.1; 8 185.5; 10.2 163.2; 11 153.1; 14 104" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "10SV20"
+type_number = "10SV20"
+description = "Vertical multistage pump, stainless steel, 7.5 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 7.5, pump_kind = "multistage", pump_curve = "0 240.6; 5 226; 6 220.3; 8 205; 10.2 180.2; 11 168.9; 14 114.3" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "10SV21"
+type_number = "10SV21"
+description = "Vertical multistage pump, stainless steel, 11 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 11.0, pump_kind = "multistage", pump_curve = "0 253.6; 5 241; 6 235.5; 8 220.2; 10.2 195; 11 183.5; 14 127.5" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "15SV01"
+type_number = "15SV01"
+description = "Vertical multistage pump, stainless steel, 1.1 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 1.1, pump_kind = "multistage", pump_curve = "0 14; 8 12.9; 10.2 12.4; 11 12.2; 14 11.3; 16.2 10.4; 19.8 8.4; 21 7.6; 24 5.1" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "15SV02"
+type_number = "15SV02"
+description = "Vertical multistage pump, stainless steel, 2.2 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 2.2, pump_kind = "multistage", pump_curve = "0 28.7; 8 26.7; 10.2 25.9; 11 25.5; 14 23.9; 16.2 22.4; 19.8 18.9; 21 17.4; 24 13.1" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "15SV03"
+type_number = "15SV03"
+description = "Vertical multistage pump, stainless steel, 3 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 3.0, pump_kind = "multistage", pump_curve = "0 43.3; 8 40.4; 10.2 39.1; 11 38.6; 14 36.2; 16.2 33.8; 19.8 28.7; 21 26.5; 24 20.1" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "15SV04"
+type_number = "15SV04"
+description = "Vertical multistage pump, stainless steel, 4 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 4.0, pump_kind = "multistage", pump_curve = "0 58.4; 8 54.7; 10.2 53.1; 11 52.5; 14 49.4; 16.2 46.3; 19.8 39.7; 21 36.9; 24 28.7" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "15SV05"
+type_number = "15SV05"
+description = "Vertical multistage pump, stainless steel, 4 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 4.0, pump_kind = "multistage", pump_curve = "0 72.7; 8 67.8; 10.2 65.8; 11 65; 14 61; 16.2 57.1; 19.8 48.7; 21 45.2; 24 34.9" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "15SV06"
+type_number = "15SV06"
+description = "Vertical multistage pump, stainless steel, 5.5 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 5.5, pump_kind = "multistage", pump_curve = "0 87.6; 8 81.5; 10.2 79.4; 11 78.4; 14 74.1; 16.2 69.9; 19.8 60.3; 21 56.3; 24 44.2" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "15SV07"
+type_number = "15SV07"
+description = "Vertical multistage pump, stainless steel, 5.5 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 5.5, pump_kind = "multistage", pump_curve = "0 101.9; 8 94.5; 10.2 91.9; 11 90.8; 14 85.7; 16.2 80.6; 19.8 69.4; 21 64.7; 24 50.5" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "15SV08"
+type_number = "15SV08"
+description = "Vertical multistage pump, stainless steel, 7.5 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 7.5, pump_kind = "multistage", pump_curve = "0 117.4; 8 110.9; 10.2 108; 11 106.8; 14 100.8; 16.2 94.9; 19.8 82; 21 76.7; 24 60.6" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "15SV09"
+type_number = "15SV09"
+description = "Vertical multistage pump, stainless steel, 7.5 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 7.5, pump_kind = "multistage", pump_curve = "0 131.9; 8 124.4; 10.2 121; 11 119.6; 14 112.8; 16.2 106.1; 19.8 91.5; 21 85.5; 24 67.4" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "15SV10"
+type_number = "15SV10"
+description = "Vertical multistage pump, stainless steel, 11 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 11.0, pump_kind = "multistage", pump_curve = "0 147.7; 8 138.8; 10.2 135.3; 11 133.8; 14 126.7; 16.2 119.6; 19.8 103.9; 21 97.4; 24 77.5" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "15SV11"
+type_number = "15SV11"
+description = "Vertical multistage pump, stainless steel, 11 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 11.0, pump_kind = "multistage", pump_curve = "0 162.3; 8 152.4; 10.2 148.5; 11 146.8; 14 138.9; 16.2 131.1; 19.8 113.8; 21 106.5; 24 84.7" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "15SV13"
+type_number = "15SV13"
+description = "Vertical multistage pump, stainless steel, 11 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 11.0, pump_kind = "multistage", pump_curve = "0 191.3; 8 179.2; 10.2 174.5; 11 172.5; 14 163.1; 16.2 153.7; 19.8 133.1; 21 124.5; 24 98.6" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "15SV15"
+type_number = "15SV15"
+description = "Vertical multistage pump, stainless steel, 15 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 15.0, pump_kind = "multistage", pump_curve = "0 222.1; 8 209.9; 10.2 204.8; 11 202.6; 14 192.2; 16.2 181.7; 19.8 158.3; 21 148.5; 24 118.8" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "15SV17"
+type_number = "15SV17"
+description = "Vertical multistage pump, stainless steel, 15 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 15.0, pump_kind = "multistage", pump_curve = "0 251.6; 8 237.3; 10.2 231.4; 11 228.9; 14 216.9; 16.2 205; 19.8 178.4; 21 167.3; 24 133.6" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "22SV01"
+type_number = "22SV01"
+description = "Vertical multistage pump, stainless steel, 1.1 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 1.1, pump_kind = "multistage", pump_curve = "0 14.7; 11 13.5; 14 12.7; 16.2 12; 19.8 10.4; 21 9.7; 24 7.7; 25.8 6.3; 27.6 4.7; 29 3.4" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "22SV02"
+type_number = "22SV02"
+description = "Vertical multistage pump, stainless steel, 2.2 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 2.2, pump_kind = "multistage", pump_curve = "0 30.4; 11 28.4; 14 27.2; 16.2 26; 19.8 23.3; 21 22.2; 24 18.9; 25.8 16.6; 27.6 13.8; 29 11.5" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "22SV03"
+type_number = "22SV03"
+description = "Vertical multistage pump, stainless steel, 3 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 3.0, pump_kind = "multistage", pump_curve = "0 45.4; 11 42.2; 14 40.4; 16.2 38.5; 19.8 34.5; 21 32.8; 24 27.8; 25.8 24.2; 27.6 20.2; 29 16.6" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "22SV04"
+type_number = "22SV04"
+description = "Vertical multistage pump, stainless steel, 4 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 4.0, pump_kind = "multistage", pump_curve = "0 60.9; 11 56.8; 14 54.4; 16.2 51.9; 19.8 46.6; 21 44.4; 24 37.9; 25.8 33.1; 27.6 27.7; 29 23" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "22SV05"
+type_number = "22SV05"
+description = "Vertical multistage pump, stainless steel, 5.5 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 5.5, pump_kind = "multistage", pump_curve = "0 76; 11 70.9; 14 67.9; 16.2 64.9; 19.8 58.3; 21 55.6; 24 47.4; 25.8 41.4; 27.6 34.7; 29 28.8" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "22SV06"
+type_number = "22SV06"
+description = "Vertical multistage pump, stainless steel, 7.5 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 7.5, pump_kind = "multistage", pump_curve = "0 93.2; 11 88.8; 14 85.7; 16.2 82.5; 19.8 75.4; 21 72.4; 24 63.3; 25.8 56.7; 27.6 49.1; 29 42.6" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "22SV07"
+type_number = "22SV07"
+description = "Vertical multistage pump, stainless steel, 7.5 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 7.5, pump_kind = "multistage", pump_curve = "0 108.5; 11 103.1; 14 99.4; 16.2 95.7; 19.8 87.2; 21 83.7; 24 73.1; 25.8 65.3; 27.6 56.5; 29 48.8" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "22SV08"
+type_number = "22SV08"
+description = "Vertical multistage pump, stainless steel, 11 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 11.0, pump_kind = "multistage", pump_curve = "0 124.6; 11 119.2; 14 115.2; 16.2 111; 19.8 101.6; 21 97.7; 24 85.7; 25.8 77; 27.6 66.9; 29 58.2" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "22SV09"
+type_number = "22SV09"
+description = "Vertical multistage pump, stainless steel, 11 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 11.0, pump_kind = "multistage", pump_curve = "0 140.1; 11 133.7; 14 129.2; 16.2 124.4; 19.8 113.8; 21 109.3; 24 95.8; 25.8 86; 27.6 74.6; 29 64.8" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "22SV10"
+type_number = "22SV10"
+description = "Vertical multistage pump, stainless steel, 11 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 11.0, pump_kind = "multistage", pump_curve = "0 155.4; 11 148.2; 14 143.1; 16.2 137.8; 19.8 125.9; 21 120.9; 24 105.8; 25.8 94.8; 27.6 82.3; 29 71.3" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "22SV12"
+type_number = "22SV12"
+description = "Vertical multistage pump, stainless steel, 15 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 15.0, pump_kind = "multistage", pump_curve = "0 186.1; 11 178.6; 14 172.9; 16.2 166.8; 19.8 152.9; 21 147; 24 129.1; 25.8 115.9; 27.6 100.7; 29 87.4" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "22SV14"
+type_number = "22SV14"
+description = "Vertical multistage pump, stainless steel, 15 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 15.0, pump_kind = "multistage", pump_curve = "0 216.6; 11 207.7; 14 200.9; 16.2 193.7; 19.8 177.4; 21 170.4; 24 149.4; 25.8 133.9; 27.6 116.1; 29 100.6" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "22SV17"
+type_number = "22SV17"
+description = "Vertical multistage pump, stainless steel, 18.5 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 18.5, pump_kind = "multistage", pump_curve = "0 263.5; 11 252.8; 14 244.7; 16.2 236; 19.8 216.2; 21 207.8; 24 182.3; 25.8 163.6; 27.6 142; 29 123.2" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "33SV1/1A"
+type_number = "33SV1/1A"
+description = "Vertical multistage pump, stainless steel, 2.2 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 2.2, pump_kind = "multistage", pump_curve = "0 17.4; 15 16.2; 18 15.7; 22 15; 25 14; 30 12.2; 35 9.8; 40 6.7" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "33SV1"
+type_number = "33SV1"
+description = "Vertical multistage pump, stainless steel, 3 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 3.0, pump_kind = "multistage", pump_curve = "0 23.8; 15 21.7; 18 21.2; 22 20; 25 20; 30 17.8; 35 15.5; 40 12.7" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "33SV2/2A"
+type_number = "33SV2/2A"
+description = "Vertical multistage pump, stainless steel, 4 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 4.0, pump_kind = "multistage", pump_curve = "0 35.1; 15 34.1; 18 33.3; 22 32; 25 30; 30 27; 35 22.4; 40 16.6" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "33SV2/1A"
+type_number = "33SV2/1A"
+description = "Vertical multistage pump, stainless steel, 4 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 4.0, pump_kind = "multistage", pump_curve = "0 40.8; 15 38.8; 18 37.9; 22 36; 25 35; 30 32; 35 27.5; 40 22.3" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "33SV2"
+type_number = "33SV2"
+description = "Vertical multistage pump, stainless steel, 5.5 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 5.5, pump_kind = "multistage", pump_curve = "0 47.8; 15 45; 18 44.1; 22 43; 25 41; 30 39; 35 35; 40 29.9" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "33SV3/2A"
+type_number = "33SV3/2A"
+description = "Vertical multistage pump, stainless steel, 5.5 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 5.5, pump_kind = "multistage", pump_curve = "0 57.7; 15 55.2; 18 53.8; 22 51; 25 49; 30 44; 35 38; 40 29.6" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "33SV3/1A"
+type_number = "33SV3/1A"
+description = "Vertical multistage pump, stainless steel, 7.5 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 7.5, pump_kind = "multistage", pump_curve = "0 64.5; 15 61.3; 18 60; 22 58; 25 56; 30 51; 35 45; 40 37" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "33SV3"
+type_number = "33SV3"
+description = "Vertical multistage pump, stainless steel, 7.5 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 7.5, pump_kind = "multistage", pump_curve = "0 71.5; 15 67.4; 18 66; 22 64; 25 62; 30 58; 35 52; 40 44.6" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "33SV4/2A"
+type_number = "33SV4/2A"
+description = "Vertical multistage pump, stainless steel, 7.5 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 7.5, pump_kind = "multistage", pump_curve = "0 82; 15 78.8; 18 77; 22 74; 25 72; 30 66; 35 58; 40 47.2" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "33SV4/1A"
+type_number = "33SV4/1A"
+description = "Vertical multistage pump, stainless steel, 11 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 11.0, pump_kind = "multistage", pump_curve = "0 88.9; 15 85; 18 83; 22 81; 25 78; 30 73; 35 65; 40 55.1" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "33SV4"
+type_number = "33SV4"
+description = "Vertical multistage pump, stainless steel, 11 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 11.0, pump_kind = "multistage", pump_curve = "0 95.9; 15 91.1; 18 90; 22 87; 25 85; 30 80; 35 73; 40 63.1" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "33SV5/2A"
+type_number = "33SV5/2A"
+description = "Vertical multistage pump, stainless steel, 11 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 11.0, pump_kind = "multistage", pump_curve = "0 106; 15 101.6; 18 100; 22 96; 25 93; 30 85; 35 76; 40 63" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "33SV5/1A"
+type_number = "33SV5/1A"
+description = "Vertical multistage pump, stainless steel, 11 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 11.0, pump_kind = "multistage", pump_curve = "0 112.7; 15 107.2; 18 105; 22 102; 25 99; 30 92; 35 82; 40 70" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "33SV5"
+type_number = "33SV5"
+description = "Vertical multistage pump, stainless steel, 15 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 15.0, pump_kind = "multistage", pump_curve = "0 120.4; 15 114.9; 18 113; 22 110; 25 107; 30 101; 35 92; 40 80.5" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "33SV6/2A"
+type_number = "33SV6/2A"
+description = "Vertical multistage pump, stainless steel, 15 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 15.0, pump_kind = "multistage", pump_curve = "0 131.2; 15 126.9; 18 125; 22 120; 25 116; 30 108; 35 96; 40 81.2" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "33SV6/1A"
+type_number = "33SV6/1A"
+description = "Vertical multistage pump, stainless steel, 15 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 15.0, pump_kind = "multistage", pump_curve = "0 139.1; 15 133.5; 18 131; 22 128; 25 124; 30 116; 35 105; 40 90.4" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "33SV6"
+type_number = "33SV6"
+description = "Vertical multistage pump, stainless steel, 15 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 15.0, pump_kind = "multistage", pump_curve = "0 145.6; 15 139; 18 137; 22 133; 25 129; 30 121; 35 110; 40 96.1" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "33SV7/2A"
+type_number = "33SV7/2A"
+description = "Vertical multistage pump, stainless steel, 15 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 15.0, pump_kind = "multistage", pump_curve = "0 156; 15 149.9; 18 147; 22 143; 25 138; 30 128; 35 115; 40 98.2" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "33SV7/1A"
+type_number = "33SV7/1A"
+description = "Vertical multistage pump, stainless steel, 18.5 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 18.5, pump_kind = "multistage", pump_curve = "0 163.3; 15 156.6; 18 154; 22 150; 25 145; 30 136; 35 123; 40 106.2" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "33SV7"
+type_number = "33SV7"
+description = "Vertical multistage pump, stainless steel, 18.5 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 18.5, pump_kind = "multistage", pump_curve = "0 170.3; 15 162.8; 18 160; 22 156; 25 152; 30 142; 35 130; 40 113.3" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "33SV8/2A"
+type_number = "33SV8/2A"
+description = "Vertical multistage pump, stainless steel, 18.5 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 18.5, pump_kind = "multistage", pump_curve = "0 180.6; 15 173.7; 18 171; 22 166; 25 161; 30 150; 35 135; 40 115.3" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "33SV8/1A"
+type_number = "33SV8/1A"
+description = "Vertical multistage pump, stainless steel, 18.5 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 18.5, pump_kind = "multistage", pump_curve = "0 187.4; 15 179.5; 18 177; 22 171; 25 166; 30 156; 35 141; 40 121.7" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "33SV8"
+type_number = "33SV8"
+description = "Vertical multistage pump, stainless steel, 22 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 22.0, pump_kind = "multistage", pump_curve = "0 194.1; 15 185.1; 18 182; 22 177; 25 172; 30 161; 35 147; 40 128" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "33SV9/2A"
+type_number = "33SV9/2A"
+description = "Vertical multistage pump, stainless steel, 22 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 22.0, pump_kind = "multistage", pump_curve = "0 202.1; 15 194.1; 18 191; 22 185; 25 179; 30 166; 35 150; 40 127.9" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "33SV9/1A"
+type_number = "33SV9/1A"
+description = "Vertical multistage pump, stainless steel, 22 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 22.0, pump_kind = "multistage", pump_curve = "0 210.2; 15 201.2; 18 198; 22 192; 25 186; 30 174; 35 157; 40 135.9" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "33SV9"
+type_number = "33SV9"
+description = "Vertical multistage pump, stainless steel, 22 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 22.0, pump_kind = "multistage", pump_curve = "0 216.8; 15 206.8; 18 204; 22 198; 25 193; 30 181; 35 165; 40 143.7" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "33SV10/2A"
+type_number = "33SV10/2A"
+description = "Vertical multistage pump, stainless steel, 22 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 22.0, pump_kind = "multistage", pump_curve = "0 226.4; 15 217.2; 18 213; 22 207; 25 200; 30 186; 35 168; 40 143.9" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "46SV1/1A"
+type_number = "46SV1/1A"
+description = "Vertical multistage pump, stainless steel, 3 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 3.0, pump_kind = "multistage", pump_curve = "0 19.5; 22 19.2; 25 18.8; 30 17.9; 35 16.7; 40 15.1; 45 13.1; 54 8.5; 60 4.6" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "46SV1"
+type_number = "46SV1"
+description = "Vertical multistage pump, stainless steel, 4 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 4.0, pump_kind = "multistage", pump_curve = "0 27.2; 22 24; 25 23.5; 30 22.5; 35 21.4; 40 19.9; 45 18.2; 54 14.3; 60 10.8" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "46SV2"
+type_number = "46SV2"
+description = "Vertical multistage pump, stainless steel, 7.5 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 7.5, pump_kind = "multistage", pump_curve = "0 52.6; 22 48.5; 25 47.7; 30 46.1; 35 44.2; 40 41.7; 45 38.7; 54 31.4; 60 25.1" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "46SV3"
+type_number = "46SV3"
+description = "Vertical multistage pump, stainless steel, 11 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 11.0, pump_kind = "multistage", pump_curve = "0 80.8; 22 74.3; 25 73; 30 71; 35 68; 40 65; 45 60; 54 50; 60 40.7" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "46SV4/2A"
+type_number = "46SV4/2A"
+description = "Vertical multistage pump, stainless steel, 15 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 15.0, pump_kind = "multistage", pump_curve = "0 92.4; 22 90.7; 25 90; 30 87; 35 83; 40 79; 45 73; 54 58; 60 45.6" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "46SV4"
+type_number = "46SV4"
+description = "Vertical multistage pump, stainless steel, 15 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 15.0, pump_kind = "multistage", pump_curve = "0 107.3; 22 99.8; 25 98; 30 96; 35 92; 40 87; 45 82; 54 68; 60 55.9" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "46SV5/2A"
+type_number = "46SV5/2A"
+description = "Vertical multistage pump, stainless steel, 18.5 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 18.5, pump_kind = "multistage", pump_curve = "0 117.2; 22 114.8; 25 113; 30 110; 35 106; 40 100; 45 93; 54 75; 60 60.2" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "46SV5"
+type_number = "46SV5"
+description = "Vertical multistage pump, stainless steel, 18.5 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 18.5, pump_kind = "multistage", pump_curve = "0 134.5; 22 125.1; 25 123; 30 120; 35 116; 40 110; 45 103; 54 86; 60 71.5" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "46SV6/2A"
+type_number = "46SV6/2A"
+description = "Vertical multistage pump, stainless steel, 22 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 22.0, pump_kind = "multistage", pump_curve = "0 143.7; 22 139.3; 25 138; 30 134; 35 129; 40 122; 45 113; 54 92; 60 73.4" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
+
+[[part]]
+manufacturer = "Lowara"
+order_number = "46SV6"
+type_number = "46SV6"
+description = "Vertical multistage pump, stainless steel, 22 kW, 2-pole motor"
+letter_codes = ["M", "G"]
+keywords = ["pump", "multistage pump", "booster", "pressure"]
+data = { rated_power_kw = 22.0, pump_kind = "multistage", pump_curve = "0 161; 22 149.9; 25 148; 30 144; 35 139; 40 132; 45 124; 54 104; 60 86" }
+sources = { rated_power_kw = "maker_datasheet", pump_kind = "typed", pump_curve = "maker_datasheet" }
+provenance = { source = "authored", licence_note = "Values read from the Lowara catalogue e-SV 50 Hz, edition 09/2017, in the copy of a distributor (not compared with the maker's own file): https://www.anglianpumping.com/app/uploads/2023/03/lowara-e-sv-data.pdf" }
