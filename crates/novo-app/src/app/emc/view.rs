@@ -14,6 +14,7 @@ use std::sync::Arc;
 use eframe::egui;
 use glam::Vec3;
 use novo_core::{Device, DeviceId, Project, StructureId, WireId};
+use novo_theme::space;
 use novo_view3d::Overlay;
 use novo_view3d::emc::{self, Class, EmcLayers, Hotspot, Level, Picture, Provenance, Style};
 use novo_view3d::scene::{ItemKind, Scene};
@@ -42,9 +43,15 @@ pub(crate) struct WhatIfView {
 /// What the person asked for on the what-if banner.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum WhatIfAction {
-    Show { after: bool },
+    Show {
+        after: bool,
+    },
     Apply,
     Cancel,
+    /// Bring the cancelled preview back.
+    Restore,
+    /// Forget the cancelled preview.
+    Dismiss,
 }
 
 /// What the 3D view keeps of the EMC view between frames.
@@ -66,6 +73,8 @@ pub(crate) struct EmcState {
     ranked: Option<(Key, Arc<[usize]>)>,
     /// The fix being previewed (set by the app each frame).
     pub(in crate::app) whatif: Option<WhatIfView>,
+    /// The hint of a preview that was cancelled and can still be brought back.
+    pub(in crate::app) cancelled: Option<String>,
     /// What the banner asked for; the app takes it.
     pub(in crate::app) whatif_action: Option<WhatIfAction>,
     /// Controls the lessons point at, set by the panel and read by the
@@ -837,6 +846,7 @@ pub(in crate::app) fn panel(
 /// The before/after switch of a previewed fix, with Apply and Cancel.
 fn whatif_banner(ui: &mut egui::Ui, state: &mut EmcState) {
     let Some(w) = state.whatif.as_ref() else {
+        cancelled_banner(ui, state);
         return;
     };
     let pal = crate::theme::ui_palette();
@@ -892,6 +902,8 @@ fn whatif_banner(ui: &mut egui::Ui, state: &mut EmcState) {
             if apply.clicked() {
                 action = Some(WhatIfAction::Apply);
             }
+            // Room between the two: a slip must not throw the preview away.
+            ui.add_space(space::XL);
             if ui.button("Cancel").clicked() {
                 action = Some(WhatIfAction::Cancel);
             }
@@ -908,6 +920,26 @@ fn whatif_banner(ui: &mut egui::Ui, state: &mut EmcState) {
     }
     ui.ctx().data_mut(|d| d.insert_temp(seen, want));
     state.marks.extend(marks);
+    if action.is_some() {
+        state.whatif_action = action;
+    }
+}
+
+/// After Cancel: the preview is one click from coming back.
+fn cancelled_banner(ui: &mut egui::Ui, state: &mut EmcState) {
+    let Some(hint) = state.cancelled.clone() else {
+        return;
+    };
+    let mut action = None;
+    ui.horizontal_wrapped(|ui| {
+        ui.label(egui::RichText::new("Preview cancelled").small());
+        if ui.button("Show it again").on_hover_text(hint).clicked() {
+            action = Some(WhatIfAction::Restore);
+        }
+        if ui.button("Close").clicked() {
+            action = Some(WhatIfAction::Dismiss);
+        }
+    });
     if action.is_some() {
         state.whatif_action = action;
     }
