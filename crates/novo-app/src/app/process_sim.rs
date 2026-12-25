@@ -35,6 +35,10 @@ impl ProcessClock {
     pub fn take_frame(&mut self) -> Option<f64> {
         self.frame_s.take()
     }
+
+    fn count(&mut self, seconds: f64) {
+        *self.frame_s.get_or_insert(0.0) += seconds;
+    }
 }
 
 #[cfg(test)]
@@ -70,7 +74,7 @@ pub(super) fn advance(
     };
     // A frame that took long (a dialog, a slow disk) does not make the process jump.
     let time = dt.clamp(0.0, 0.1) * factor;
-    windows.process.frame_s = Some(time);
+    windows.process.count(time);
     let steps = (time / longest).ceil().max(1.0) as usize;
     let step = time / steps as f64;
     for i in 0..steps {
@@ -85,6 +89,7 @@ pub(super) fn advance(
 fn any_runs(windows: &SimWindows) -> bool {
     windows.pump_pit.runs()
         || windows.booster_set.runs()
+        || windows.cooling_loop.runs()
         || windows.air_unit.runs()
         || windows.filter_plant.runs()
 }
@@ -92,24 +97,39 @@ fn any_runs(windows: &SimWindows) -> bool {
 fn step_all(windows: &mut SimWindows, live: &mut LiveView, project: &Project, dt: f64) {
     windows.pump_pit.advance(live, project, dt);
     windows.booster_set.advance(live, project, dt);
+    windows.cooling_loop.advance(live, project, dt);
     windows.air_unit.advance(live, project, dt);
     windows.filter_plant.advance(live, project, dt);
 }
 
 /// Lets the open processes and the circuit run `seconds` of process time at once, as waiting beside
-/// the window does (a lesson's `live_process`). False when none runs.
+/// the window does (a lesson's `live_process`), or until the coil of the device `until` pulls in or
+/// drops out. False when none runs.
 pub(super) fn run_for(
     windows: &mut SimWindows,
     live: &mut LiveView,
     project: &Project,
     seconds: f64,
+    until: Option<&str>,
 ) -> bool {
     if !(live.on && any_runs(windows)) {
         return false;
     }
+    let pulled = |live: &LiveView| {
+        until.map(|coil| {
+            live.energized_tags(project)
+                .iter()
+                .any(|tag| tag.ends_with(coil))
+        })
+    };
+    let before = pulled(live);
     for _ in 0..(seconds / SOLVE_STEP_S).ceil() as usize {
         step_all(windows, live, project, SOLVE_STEP_S);
         live.solved(project, SOLVE_STEP_S);
+        windows.process.count(SOLVE_STEP_S);
+        if until.is_some() && pulled(live) != before {
+            break;
+        }
     }
     true
 }

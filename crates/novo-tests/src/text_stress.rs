@@ -55,7 +55,7 @@ pub fn is_crane_kit_symbol(id: &str) -> bool {
 
 /// The analog loop symbols of the PLC kit and the two step push button, in the order they came. Like the junction columns they
 /// come after every other symbol, and each batch after the one before, so no symbol changes cell.
-const LATE_SYMBOLS: [&[&str]; 3] = [
+const LATE_SYMBOLS: [&[&str]; 4] = [
     &[
         "/transmitter_3wire",
         "/transmitter_4wire",
@@ -69,6 +69,7 @@ const LATE_SYMBOLS: [&[&str]; 3] = [
         "/thermocouple",
     ],
     &["/pushbutton_2step"],
+    &["/drives/analog_input"],
 ];
 
 /// 0 for an ordinary symbol, else the batch of [`LATE_SYMBOLS`] it belongs to.

@@ -25,6 +25,7 @@ mod cogs;
 mod commissioning;
 mod compare;
 mod controller;
+mod cooling_loop;
 mod count_words;
 mod crane;
 mod custom_device;
@@ -146,6 +147,7 @@ mod snap_grid_tests;
 mod split;
 mod standards;
 mod start_screen;
+mod station_tests;
 mod status_bar;
 #[cfg(test)]
 mod strip_grouping_tests;

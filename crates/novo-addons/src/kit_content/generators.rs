@@ -1625,7 +1625,7 @@ pub const GENERATORS: &[GeneratorSpec] = &[
             ParamSpec {
                 name: "control",
                 kind: ParamKind::Choice {
-                    values: &["level", "pressure"],
+                    values: &["level", "pressure", "cooling"],
                     default: "level",
                 },
             },
@@ -1643,6 +1643,38 @@ pub const GENERATORS: &[GeneratorSpec] = &[
                     min: 1.0,
                     max: 16.0,
                     default: 4.5,
+                },
+            },
+            ParamSpec {
+                name: "load_kw",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 20000.0,
+                    default: 200.0,
+                },
+            },
+            ParamSpec {
+                name: "start_c",
+                kind: ParamKind::Number {
+                    min: 5.0,
+                    max: 85.0,
+                    default: 30.0,
+                },
+            },
+            ParamSpec {
+                name: "stop_c",
+                kind: ParamKind::Number {
+                    min: 4.0,
+                    max: 84.0,
+                    default: 26.0,
+                },
+            },
+            ParamSpec {
+                name: "wet_bulb_c",
+                kind: ParamKind::Number {
+                    min: -10.0,
+                    max: 35.0,
+                    default: 21.0,
                 },
             },
             ParamSpec {

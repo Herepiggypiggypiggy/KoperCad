@@ -17,12 +17,14 @@
 pub mod air;
 pub mod air_unit;
 pub mod booster;
+pub mod cooling;
 pub mod duty;
 pub mod filter;
 pub mod hydraulics;
 pub mod pit;
 pub mod pump_run;
 pub mod pump_set;
+pub mod site_test;
 pub mod sizing;
 pub mod treatment;
 pub mod water;

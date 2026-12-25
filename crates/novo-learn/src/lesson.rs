@@ -719,11 +719,14 @@ pub struct ShowWhereOp {
 }
 
 /// Lets the process of an open window (Pump pit, Air unit, Filter plant) run on for this many
-/// seconds of its own time, as waiting beside it does.
+/// seconds of its own time, as waiting beside it does. With `until`, no longer than until the coil
+/// of that device pulls in or drops out.
 #[derive(Debug, Clone, PartialEq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct LiveProcessOp {
     pub live_process: f64,
+    #[serde(default)]
+    pub until: Option<String>,
 }
 
 /// Marks a row of a lesson log, as a click on the row does.

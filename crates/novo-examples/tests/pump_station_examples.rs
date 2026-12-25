@@ -30,7 +30,7 @@ fn inputs() -> Vec<(&'static str, PumpStationInput)> {
                     diameter_mm: 125.0,
                     temp_c: 25.0,
                     fluid: Fluid::SeedOil,
-                    ..defaults.system
+                    ..defaults.system.clone()
                 },
                 scheme: Scheme {
                     duty: 2,
@@ -53,12 +53,105 @@ fn inputs() -> Vec<(&'static str, PumpStationInput)> {
                     length_m: 60.0,
                     diameter_mm: 80.0,
                     temp_c: 10.0,
-                    ..defaults.system
+                    ..defaults.system.clone()
                 },
                 scheme: Scheme {
                     duty: 2,
                     standby: 1,
                 },
+                ..PumpStationInput::default()
+            },
+        ),
+        (
+            "booster-constant-pressure",
+            PumpStationInput {
+                name: "Booster set on drives, constant pressure (example)".into(),
+                flow_m3h: 24.0,
+                control: Control::Pressure {
+                    cut_in_bar: 3.0,
+                    cut_out_bar: 4.5,
+                },
+                system: System {
+                    length_m: 60.0,
+                    diameter_mm: 80.0,
+                    temp_c: 10.0,
+                    ..defaults.system.clone()
+                },
+                scheme: Scheme {
+                    duty: 2,
+                    standby: 1,
+                },
+                vfd: true,
+                ..PumpStationInput::default()
+            },
+        ),
+        (
+            "sewage-lift",
+            PumpStationInput {
+                name: "Sewage lift, two submersible pumps with monitoring (example)".into(),
+                flow_m3h: 54.0,
+                system: System {
+                    static_head_m: 6.5,
+                    length_m: 210.0,
+                    diameter_mm: 125.0,
+                    roughness_mm: 0.0015,
+                    minor_k: 12.0,
+                    temp_c: 15.0,
+                    fluid: Fluid::Water,
+                },
+                // A wide impeller lets solids through and costs efficiency.
+                efficiency: 0.5,
+                monitoring: true,
+                starts_per_hour: 12.0,
+                cable_m: 20.0,
+                ..PumpStationInput::default()
+            },
+        ),
+        (
+            "storm-water-four",
+            PumpStationInput {
+                name: "Storm water, three duty pumps and a standby (example)".into(),
+                flow_m3h: 540.0,
+                system: System {
+                    static_head_m: 5.0,
+                    length_m: 60.0,
+                    diameter_mm: 350.0,
+                    roughness_mm: 0.26,
+                    minor_k: 6.0,
+                    temp_c: 10.0,
+                    fluid: Fluid::Water,
+                },
+                efficiency: 0.7,
+                scheme: Scheme {
+                    duty: 3,
+                    standby: 1,
+                },
+                monitoring: true,
+                starts_per_hour: 10.0,
+                cable_m: 25.0,
+                ..PumpStationInput::default()
+            },
+        ),
+        (
+            "cooling-water-tower",
+            PumpStationInput {
+                name: "Cooling water, basin and tower with two pumps (example)".into(),
+                flow_m3h: 60.0,
+                control: Control::Cooling {
+                    load_kw: 300.0,
+                    start_c: 30.0,
+                    stop_c: 26.0,
+                    wet_bulb_c: 21.0,
+                },
+                system: System {
+                    static_head_m: 7.0,
+                    length_m: 40.0,
+                    diameter_mm: 125.0,
+                    minor_k: 10.0,
+                    ..defaults.system.clone()
+                },
+                efficiency: 0.7,
+                starts_per_hour: 6.0,
                 ..PumpStationInput::default()
             },
         ),
