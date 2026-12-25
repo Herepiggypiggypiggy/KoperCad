@@ -13,11 +13,11 @@ key enter
 wait 20
 shot text-step
 check_layout
-click_anchor dock.terminals
+click_text "Terminals" Button
 wait 30
 shot terminals-drawer
 check_layout
-click_anchor dock.terminals
+click_text "Terminals" Button
 wait 10
 click_text "Reports"
 wait 40
