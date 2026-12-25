@@ -1,7 +1,7 @@
 //! The Floor plan commands through the whole window.
 
 use novo_checks::plan;
-use novo_core::Value;
+use novo_core::{Point, Value};
 use novo_interop::underlay as bg;
 
 use crate::actions::Action;
@@ -318,4 +318,68 @@ fn the_plan_says_what_to_look_at() {
         "{texts:?}"
     );
     assert_eq!(texts[1], "F2: has lights but no switch");
+}
+
+#[test]
+fn walls_are_drawn_and_a_corner_moves_with_what_meets_it() {
+    use novo_checks::plan::{lines, route};
+    let (_dir, mut d) = drive();
+    d.app.new_floor_plan_page();
+    d.frame();
+    let at = Point::new;
+    d.app
+        .add_wall(&[at(40.0, 40.0), at(120.0, 40.0), at(120.0, 100.0)]);
+    d.app.add_wall(&[at(120.0, 40.0), at(160.0, 40.0)]);
+    d.frame();
+    d.app.move_plan_corner(&[at(121.0, 41.0), at(120.0, 48.0)]);
+    d.frame();
+    let page = d.doc().project().page(d.app.current_page.unwrap()).unwrap();
+    let walls = lines::walls(page);
+    assert_eq!(walls[0][1], (120.0, 48.0));
+    assert_eq!(walls[1][0], (120.0, 48.0), "walls that meet stay joined");
+    assert!(route::routes(page).is_empty());
+    // Nowhere near a corner: nothing changes.
+    assert!(lines::move_corner(page, (80.0, 80.0), (90.0, 90.0)).is_empty());
+}
+
+#[test]
+fn switches_and_lights_share_a_letter_and_the_plan_checks_it() {
+    use novo_checks::plan::{review, switching};
+    let (_dir, mut d) = drive();
+    d.app.add_example_floor_plan();
+    d.frame();
+    let project = d.doc().project();
+    let points = plan::circuits(project)[1].points.clone();
+    let of = |kind: switching::Kind| -> Vec<_> {
+        points
+            .iter()
+            .copied()
+            .filter(|&s| switching::kind(project.symbol(s).unwrap()) == Some(kind))
+            .collect()
+    };
+    let lights = of(switching::Kind::Light);
+    let switches = of(switching::Kind::Switch);
+    assert!(
+        lights.len() >= 2 && !switches.is_empty(),
+        "{lights:?} {switches:?}"
+    );
+    let selected = [switches[0], lights[0]];
+    assert!(switching::can_link(project, &selected));
+    for command in switching::link(project, &selected) {
+        assert!(matches!(d.app.execute(command), Some(Ok(_))));
+    }
+    d.frame();
+    let project = d.doc().project();
+    let letter = switching::group_of(project.symbol(lights[0]).unwrap());
+    assert_eq!(letter, Some("a"));
+    assert_eq!(
+        switching::group_of(project.symbol(switches[0]).unwrap()),
+        letter
+    );
+    // The other lights of the circuit have no letter yet.
+    let texts: Vec<String> = review::notes(project).into_iter().map(|n| n.text).collect();
+    assert!(
+        texts.iter().any(|t| t.ends_with("no switch letter yet")),
+        "{texts:?}"
+    );
 }

@@ -49,6 +49,7 @@ shot 05-estop-card
 wait 12
 shot 05-estop-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 6 predict
@@ -97,6 +98,7 @@ shot 10-done-card
 wait 12
 shot 10-done-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 shot 99-finished
