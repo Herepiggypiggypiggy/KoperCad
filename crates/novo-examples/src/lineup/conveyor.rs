@@ -19,6 +19,7 @@ pub mod merge;
 pub mod plan;
 pub mod sorting;
 pub mod transfer;
+pub mod zones;
 
 use super::{
     Block, CabinetIntent, CableRow, Catalog, Draft, Lineup, LineupError, Part, SpecTexts, Starter,

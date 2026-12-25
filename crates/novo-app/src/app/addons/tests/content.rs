@@ -1114,3 +1114,29 @@ fn the_conveyor_line_plan_is_found_in_ctrl_k_and_shows_its_report() {
     assert!(report.contains("estimate"));
     assert_eq!(d.app.wb.addons.sizing_title, Some("Conveyor line plan"));
 }
+
+#[test]
+fn the_conveyor_safety_zones_come_from_the_belt_table() {
+    let (mut d, _dir) = drive_with_conveyor_kit();
+    let found = rows(&mut d, "conveyor safety zones");
+    assert!(
+        found.iter().any(|r| r.label.contains("Conveyor safety zones")),
+        "Ctrl K row: {:?}",
+        found.iter().map(|r| r.label.clone()).collect::<Vec<_>>()
+    );
+    let mut ask = std::collections::BTreeMap::new();
+    ask.insert(
+        "belts".to_owned(),
+        json!([
+            {"name": "Infeed", "length_m": 6, "speed_m_s": 0.5, "accessible": true},
+            {"name": "Fast", "length_m": 8, "speed_m_s": 1.5, "accessible": true},
+        ]),
+    );
+    d.app
+        .run_generator("generate.conveyor_zones", &ask, "Conveyor safety zones");
+    d.frame();
+    let report = d.app.wb.addons.sizing_report.clone().expect("the plan is up");
+    assert!(report.contains("Zone 1: Infeed, Fast"), "{report}");
+    assert!(report.contains("Fast runs on"), "{report}");
+    assert_eq!(d.app.wb.addons.sizing_title, Some("Conveyor safety zones"));
+}
