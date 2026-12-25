@@ -39,6 +39,7 @@ wait 8
 wait 12
 shot 04-predict-cut-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 5 predict-weld
@@ -89,6 +90,7 @@ shot 10-never-bridge-card
 wait 12
 shot 10-never-bridge-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 11 done

@@ -9,11 +9,11 @@ description = "Phoenix Contact AXL F PSDI8/4 1F, PROFIsafe input module, 8 singl
 letter_codes = ["A"]
 keywords = ["plc", "phoenix contact", "axioline", "safety"]
 dimensions = { width_mm = 53.6, height_mm = 126.1, depth_mm = 54.0 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 data = { plc_role = "safety", plc_family = "phoenix-axioline-f", "plc.channels" = "DI8", backplane_current_a = 0.28, backplane_voltage_v = 5.0, supply_current_a = 0.009, supply_voltage_v = 24.0, power_loss_w = 2.0, max_ambient_c = 60.0 }
-sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", backplane_current_a = "estimated", backplane_voltage_v = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", power_loss_w = "estimated", max_ambient_c = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Phoenix Contact product data sheet of item 2701559 (AXL F PSDI8/4 1F): https://www.phoenixcontact.com/en-us/products/io-components-safety-related-axl-f-psdi84-1f-2701559?type=pdf Heat is the stated maximum at nominal conditions. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Phoenix Contact product data sheet of item 2701559 (AXL F PSDI8/4 1F): https://www.phoenixcontact.com/en-us/products/io-components-safety-related-axl-f-psdi84-1f-2701559?type=pdf Heat is the stated maximum at nominal conditions. No second reader has checked these values: not confirmed. The cited site refuses automated access and these values should not have been read from it that way: they are marked estimated until a person checks them." }
 
 [[part]]
 manufacturer = "Phoenix Contact"
@@ -23,11 +23,11 @@ description = "Phoenix Contact AXL F SSDI8/4 1F, SafetyBridge input module, 8 si
 letter_codes = ["A"]
 keywords = ["plc", "phoenix contact", "axioline", "safety"]
 dimensions = { width_mm = 53.6, height_mm = 126.1, depth_mm = 54.0 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 data = { plc_role = "safety", plc_family = "phoenix-axioline-f", "plc.channels" = "DI8", backplane_current_a = 0.28, backplane_voltage_v = 5.0, supply_current_a = 0.009, supply_voltage_v = 24.0, max_ambient_c = 60.0, power_loss_w = 2.0 }
-sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", max_ambient_c = "maker_datasheet", power_loss_w = "estimated" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", backplane_current_a = "estimated", backplane_voltage_v = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", max_ambient_c = "estimated", power_loss_w = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Phoenix Contact product data sheet of item 2702263 (AXL F SSDI8/4 1F): https://www.phoenixcontact.com/en-ca/products/io-components-safety-related-axl-f-ssdi84-1f-2702263?type=pdf Estimated, not stated there: heat (bus and supply draw). No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Phoenix Contact product data sheet of item 2702263 (AXL F SSDI8/4 1F): https://www.phoenixcontact.com/en-ca/products/io-components-safety-related-axl-f-ssdi84-1f-2702263?type=pdf Estimated, not stated there: heat (bus and supply draw). No second reader has checked these values: not confirmed. The cited site refuses automated access and these values should not have been read from it that way: they are marked estimated until a person checks them." }
 
 [[part]]
 manufacturer = "Phoenix Contact"
@@ -37,11 +37,11 @@ description = "Phoenix Contact AXL F PSDO8/3 1F, PROFIsafe output module, 8 sing
 letter_codes = ["A"]
 keywords = ["plc", "phoenix contact", "axioline", "safety"]
 dimensions = { width_mm = 53.6, height_mm = 126.1, depth_mm = 54.0 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 data = { plc_role = "safety", plc_family = "phoenix-axioline-f", "plc.channels" = "DQ8", backplane_current_a = 0.26, backplane_voltage_v = 5.0, supply_current_a = 0.025, supply_voltage_v = 24.0, channel_current_a = 2.0, group_current_a = 4.0, power_loss_w = 4.0, max_ambient_c = 60.0 }
-sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", backplane_current_a = "estimated", backplane_voltage_v = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", channel_current_a = "estimated", group_current_a = "estimated", power_loss_w = "estimated", max_ambient_c = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Phoenix Contact product data sheet of item 2701560 (AXL F PSDO8/3 1F): https://www.phoenixcontact.com/en-us/products/io-components-safety-related-axl-f-psdo83-1f-2701560?type=pdf Heat is the stated maximum at nominal conditions. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Phoenix Contact product data sheet of item 2701560 (AXL F PSDO8/3 1F): https://www.phoenixcontact.com/en-us/products/io-components-safety-related-axl-f-psdo83-1f-2701560?type=pdf Heat is the stated maximum at nominal conditions. No second reader has checked these values: not confirmed. The cited site refuses automated access and these values should not have been read from it that way: they are marked estimated until a person checks them." }
 
 [[part]]
 manufacturer = "Phoenix Contact"
@@ -51,11 +51,11 @@ description = "Phoenix Contact AXL F PSDO8/3 XC 1F, PROFIsafe output module, ext
 letter_codes = ["A"]
 keywords = ["plc", "phoenix contact", "axioline", "safety"]
 dimensions = { width_mm = 53.6, height_mm = 126.1, depth_mm = 54.0 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 data = { plc_role = "safety", plc_family = "phoenix-axioline-f", "plc.channels" = "DQ8", backplane_current_a = 0.26, backplane_voltage_v = 5.0, supply_current_a = 0.025, supply_voltage_v = 24.0, channel_current_a = 2.0, group_current_a = 4.0, power_loss_w = 4.0, max_ambient_c = 60.0 }
-sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", max_ambient_c = "maker_datasheet" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", backplane_current_a = "estimated", backplane_voltage_v = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", channel_current_a = "estimated", group_current_a = "estimated", power_loss_w = "estimated", max_ambient_c = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Phoenix Contact product data sheet of item 1369867 (AXL F PSDO8/3 XC 1F): https://www.phoenixcontact.com/en-ca/products/safety-module-axl-f-psdo8-3-xc-1f-1369867?type=pdf Heat is the stated maximum at nominal conditions. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Phoenix Contact product data sheet of item 1369867 (AXL F PSDO8/3 XC 1F): https://www.phoenixcontact.com/en-ca/products/safety-module-axl-f-psdo8-3-xc-1f-1369867?type=pdf Heat is the stated maximum at nominal conditions. No second reader has checked these values: not confirmed. The cited site refuses automated access and these values should not have been read from it that way: they are marked estimated until a person checks them." }
 
 [[part]]
 manufacturer = "Phoenix Contact"
@@ -65,11 +65,11 @@ description = "Phoenix Contact AXL F SSDO8/3 1F, SafetyBridge output module, 8 o
 letter_codes = ["A"]
 keywords = ["plc", "phoenix contact", "axioline", "safety"]
 dimensions = { width_mm = 53.6, height_mm = 126.1, depth_mm = 54.0 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 data = { plc_role = "safety", plc_family = "phoenix-axioline-f", "plc.channels" = "DQ8", backplane_current_a = 0.26, backplane_voltage_v = 5.0, supply_current_a = 0.025, supply_voltage_v = 24.0, channel_current_a = 2.0, group_current_a = 4.0, max_ambient_c = 60.0, power_loss_w = 4.0 }
-sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", max_ambient_c = "maker_datasheet", power_loss_w = "estimated" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", backplane_current_a = "estimated", backplane_voltage_v = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", channel_current_a = "estimated", group_current_a = "estimated", max_ambient_c = "estimated", power_loss_w = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Phoenix Contact product data sheet of item 2702264 (AXL F SSDO8/3 1F): https://www.phoenixcontact.com/en-us/products/io-components-safety-related-axl-f-ssdo83-1f-2702264?type=pdf Estimated, not stated there: heat (bus and supply draw). No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Phoenix Contact product data sheet of item 2702264 (AXL F SSDO8/3 1F): https://www.phoenixcontact.com/en-us/products/io-components-safety-related-axl-f-ssdo83-1f-2702264?type=pdf Estimated, not stated there: heat (bus and supply draw). No second reader has checked these values: not confirmed. The cited site refuses automated access and these values should not have been read from it that way: they are marked estimated until a person checks them." }
 
 [[part]]
 manufacturer = "Phoenix Contact"
@@ -79,11 +79,11 @@ description = "Phoenix Contact AXL F LPSDO8/3 1F, safety output module, 8 output
 letter_codes = ["A"]
 keywords = ["plc", "phoenix contact", "axioline", "safety"]
 dimensions = { width_mm = 53.6, height_mm = 126.1, depth_mm = 54.0 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 data = { plc_role = "safety", plc_family = "phoenix-axioline-f", "plc.channels" = "DQ8", backplane_current_a = 0.26, backplane_voltage_v = 5.0, supply_current_a = 0.025, supply_voltage_v = 24.0, channel_current_a = 2.0, group_current_a = 4.0, max_ambient_c = 60.0, power_loss_w = 4.0 }
-sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", channel_current_a = "maker_datasheet", group_current_a = "maker_datasheet", max_ambient_c = "maker_datasheet", power_loss_w = "estimated" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", backplane_current_a = "estimated", backplane_voltage_v = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", channel_current_a = "estimated", group_current_a = "estimated", max_ambient_c = "estimated", power_loss_w = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Phoenix Contact product data sheet of item 2702171 (AXL F LPSDO8/3 1F): https://www.phoenixcontact.com/en-us/products/io-components-safety-related-axl-f-lpsdo83-1f-2702171?type=pdf Estimated, not stated there: heat (bus and supply draw). No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Phoenix Contact product data sheet of item 2702171 (AXL F LPSDO8/3 1F): https://www.phoenixcontact.com/en-us/products/io-components-safety-related-axl-f-lpsdo83-1f-2702171?type=pdf Estimated, not stated there: heat (bus and supply draw). No second reader has checked these values: not confirmed. The cited site refuses automated access and these values should not have been read from it that way: they are marked estimated until a person checks them." }
 
 [[part]]
 manufacturer = "Phoenix Contact"
@@ -93,8 +93,8 @@ description = "Phoenix Contact AXL F PSAI8 I 1F, PROFIsafe analog input module, 
 letter_codes = ["A"]
 keywords = ["plc", "phoenix contact", "axioline", "safety"]
 dimensions = { width_mm = 53.6, height_mm = 126.1, depth_mm = 54.0 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 data = { plc_role = "safety", plc_family = "phoenix-axioline-f", "plc.channels" = "AI8", backplane_current_a = 0.115, backplane_voltage_v = 5.0, supply_current_a = 0.0255, supply_voltage_v = 24.0, max_ambient_c = 60.0, power_loss_w = 1.5 }
-sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", supply_voltage_v = "maker_datasheet", max_ambient_c = "maker_datasheet", power_loss_w = "estimated" }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", backplane_current_a = "estimated", backplane_voltage_v = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", max_ambient_c = "estimated", power_loss_w = "estimated" }
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Values read from the Phoenix Contact product data sheet of item 1061424 (AXL F PSAI8 I 1F): https://www.phoenixcontact.com/en-us/products/safety-module-axl-f-psai8-i-1f-1061424?type=pdf Estimated, not stated there: heat (bus and supply draw). No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Values read from the Phoenix Contact product data sheet of item 1061424 (AXL F PSAI8 I 1F): https://www.phoenixcontact.com/en-us/products/safety-module-axl-f-psai8-i-1f-1061424?type=pdf Estimated, not stated there: heat (bus and supply draw). No second reader has checked these values: not confirmed. The cited site refuses automated access and these values should not have been read from it that way: they are marked estimated until a person checks them." }
