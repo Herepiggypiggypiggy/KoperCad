@@ -427,13 +427,13 @@ impl NovoApp {
             .wb
             .flags
             .store
-            .list(false)
-            .into_iter()
-            .filter(|f| match &plate_only {
-                Some(ids) => ids.contains(&f.id),
-                None => f.source == novo_flags::Source::Layout,
+            .list_where(false, |f| {
+                (match &plate_only {
+                    Some(ids) => ids.contains(&f.id),
+                    None => f.source == novo_flags::Source::Layout,
+                }) && filter[usize::from(f.severity != novo_flags::Severity::Red)]
             })
-            .filter(|f| filter[usize::from(f.severity != novo_flags::Severity::Red)])
+            .into_iter()
             .cloned()
             .collect();
         layout_rows.sort_by_key(|f| f.severity.rank());
