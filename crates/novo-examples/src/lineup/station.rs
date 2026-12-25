@@ -774,7 +774,7 @@ fn articles(s: &mut Draft, signals: &[Signal], plan: &StationPlan) {
     );
     s.article(
         "MCB-2P-C6",
-        "Miniature circuit breaker 2 pole, C 6 A, 6 kA",
+        "Miniature circuit breaker 2 pole, C 6 A, 10 kA",
         (36.0, 90.0, 70.0),
         3.0,
         &[

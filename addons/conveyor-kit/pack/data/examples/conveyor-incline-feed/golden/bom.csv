@@ -7,7 +7,7 @@ Pos.,Qty,Manufacturer,Order number,Type,Description,Length (m),Used by
 5,1,Generic,ESTOP-22MM-2NC,ESTOP-22MM-2NC,"Emergency stop mushroom 22 mm, twist release, 2 NC",,"=""=CNV+CAB-S0"""
 6,1,Generic,GEN-PHOTO-RET-NO,,,,"=""=CNV+FLD-B2"""
 7,1,Generic,LAMP-22MM-GN-24V,LAMP-22MM-GN-24V,"Pilot light 22 mm, green, LED, 24 V",,"=""=CNV+CAB-H1"""
-8,1,Generic,MCB-2P-C6,MCB-2P-C6,"Miniature circuit breaker 2 pole, C 6 A, 6 kA",,"=""=CNV+CAB-Q10"""
+8,1,Generic,MCB-2P-C6,MCB-2P-C6,"Miniature circuit breaker 2 pole, C 6 A, 10 kA",,"=""=CNV+CAB-Q10"""
 9,2,Generic,MOTOR-0.37KW-4P-IE3,MOTOR-0.37KW-4P-IE3,"Three phase induction motor 0.37 kW, 4 pole, IE3, geared",,"=""=CNV+FLD-M11, =CNV+FLD-M12"""
 10,2,Generic,MPCB-0.63-1A,MPCB-0.63-1A,"Motor protection circuit breaker, 0.63 to 1 A, with trip contact",,"=""=CNV+CAB-Q11, =CNV+CAB-Q12"""
 11,1,Generic,RELAY-1CO-24VDC,RELAY-1CO-24VDC,"Interface relay 1 changeover, 24 V DC coil",,"=""=CNV+CAB-K52"""

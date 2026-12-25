@@ -566,7 +566,7 @@ impl AnalogProject {
         );
         o.article(
             "MCB-2P-C6",
-            "Miniature circuit breaker 2 pole, C 6 A, 6 kA",
+            "Miniature circuit breaker 2 pole, C 6 A, 10 kA",
             (36.0, 90.0, 70.0),
             3.0,
             &breaker(6.0, 2.0),
