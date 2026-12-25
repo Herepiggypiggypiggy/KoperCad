@@ -405,6 +405,20 @@ impl CommissioningMode {
     }
 }
 
+/// A stored time (`2026-10-16T09:00:00Z`) as the panel shows it. Anything
+/// else is shown as it is.
+fn shown_time(at: &str) -> String {
+    match (
+        at.get(..10),
+        at.get(10..11),
+        at.get(11..16),
+        at.ends_with('Z'),
+    ) {
+        (Some(day), Some("T"), Some(clock), true) => format!("{day} {clock} UTC"),
+        _ => at.to_owned(),
+    }
+}
+
 /// Now as ISO 8601 text, UTC.
 pub(super) fn now() -> String {
     let secs = SystemTime::now()
@@ -640,7 +654,8 @@ impl NovoApp {
                 }
             },
         };
-        self.wb.modes.commissioning = Some(CommissioningMode::new(store));
+        let who = self.settings.commissioning_name.clone();
+        self.wb.modes.commissioning = Some(CommissioningMode::new(store, who));
     }
 
     /// The project's progress as the mode counts it now: only what the
@@ -799,6 +814,9 @@ impl NovoApp {
                     field = action;
                 });
             });
+            if mode.who != self.settings.commissioning_name {
+                self.settings.commissioning_name.clone_from(&mode.who);
+            }
             if large != mode.large {
                 mode.large = large;
                 self.settings.set_touch_layout(large);
@@ -1647,7 +1665,7 @@ fn checks_tab(
                         } else {
                             r.by.as_str()
                         };
-                        ui.weak(format!("{by}, {} {detail}", r.at));
+                        ui.weak(format!("{by}, {} {detail}", shown_time(&r.at)));
                     }
                 }
                 pass_all_open(ui, mode, info.target);
@@ -2320,7 +2338,7 @@ fn punch_tab(
                     signing_area(ui, mode, item.id);
                 }
                 if let Some(sig) = &item.signature {
-                    ui.weak(format!("Signed by {} · {}", sig.name, sig.at));
+                    ui.weak(format!("Signed by {} · {}", sig.name, shown_time(&sig.at)));
                     signature::preview(ui, sig);
                 }
                 if !item.photos.is_empty() {
