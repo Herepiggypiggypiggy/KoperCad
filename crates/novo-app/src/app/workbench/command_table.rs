@@ -369,6 +369,7 @@ pub(in crate::app) const APP_COMMANDS: &[&str] = &[
     "heat.export_vtk",
     "heat.open_paraview",
     "heat.cooler_layout",
+    "cabinet.layouts",
     "heat.vents",
     "heat.add_filter_fan",
     "heat.add_grille",

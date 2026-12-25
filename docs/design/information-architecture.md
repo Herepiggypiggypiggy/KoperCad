@@ -9,7 +9,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | centre | 107 |
 | drawer toolbar | 19 |
 | panel | 23 |
-| palette only | 23 |
+| palette only | 24 |
 
 | Command | Palette name | Home | Shortcut |
 | --- | --- | --- | --- |
@@ -270,6 +270,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `cabinet.emc` | EMC view on the plate (Cabinet) | Cabinet tools |  |
 | `cabinet.enclosures` | Enclosures | View › Cabinet |  |
 | `cabinet.entries` | Cable entries and glands (Cabinet) | Cabinet tools |  |
+| `cabinet.layouts` | Compare layouts (Cabinet) | Keys |  |
 | `cabinet.place-all` | Place all devices (Cabinet) | Cabinet tools | Ctrl+Shift+P |
 | `cabinet.plate` | Plate setup (Cabinet) | Cabinet tools |  |
 | `cabinet.rails` | Rails and ducts (Cabinet) | Cabinet tools | Ctrl+Shift+R |

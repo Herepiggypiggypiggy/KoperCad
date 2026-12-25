@@ -158,6 +158,13 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         Needs::Project,
     ),
     cmd(
+        "cabinet.layouts",
+        "Compare layouts (Cabinet)",
+        "View",
+        &["layout", "alternatives", "compare", "plate", "arrange"],
+        Needs::Project,
+    ),
+    cmd(
         "heat.airflow",
         "Show or hide airflow",
         "View",

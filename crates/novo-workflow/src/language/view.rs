@@ -216,6 +216,11 @@ pub(super) const ENTRIES: &[Aliases] = &[
     ),
     nl("heat.contours", &[], &["isothermen", "warmtelijnen"]),
     nl(
+        "cabinet.layouts",
+        &["indelingen vergelijken"],
+        &["indeling", "vergelijken", "alternatieven"],
+    ),
+    nl(
         "cabinet.size-enclosure",
         &[],
         &["kast dimensioneren", "kastmaat", "koeling", "warmte"],

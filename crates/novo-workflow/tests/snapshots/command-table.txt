@@ -260,6 +260,7 @@ CommandInfo { id: "heat.simulate", label: "Simulate heat of the cabinet", group:
 CommandInfo { id: "heat.cooling_advice", label: "Cooling advice and vent sweep", group: "View", keywords: ["heat", "cooling", "advice", "vent", "fan", "filter fan", "grille", "sweep", "position", "optimise", "optimize", "thermal", "cabinet", "temperature"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "heat.cooling_whatif", label: "Cooling what-if wizard", group: "View", keywords: ["heat", "cooling", "what if", "whatif", "wizard", "ambient", "duty", "fix", "fan", "vent", "enclosure", "preview", "thermal", "cabinet", "temperature"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "heat.cooler_layout", label: "Suggest a cooler layout", group: "View", keywords: ["heat", "cooler", "layout", "move", "hot", "optimise", "optimize", "placement", "thermal", "cabinet", "rails"], verbs: [], arguments: [], needs: Project }
+CommandInfo { id: "cabinet.layouts", label: "Compare layouts (Cabinet)", group: "View", keywords: ["layout", "alternatives", "compare", "plate", "arrange"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "heat.airflow", label: "Show or hide airflow", group: "View", keywords: ["heat", "air", "flow", "streamlines", "cabinet"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "heat.vents", label: "Vents and fans", group: "View", keywords: ["vent", "vents", "fan", "grille", "opening", "airflow", "cooling", "cabinet"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "heat.add_filter_fan", label: "Add filter fan", group: "View", keywords: ["vent", "fan", "filter", "opening", "door", "cooling"], verbs: [], arguments: [], needs: Project }
@@ -709,6 +710,7 @@ Aliases { command: "heat.add_filter_fan", verbs: [], words: ["filterventilator",
 Aliases { command: "heat.add_grille", verbs: [], words: ["rooster", "ventilatierooster"] }
 Aliases { command: "heat.add_exhaust_fan", verbs: [], words: ["afzuigventilator", "uitblaasventilator"] }
 Aliases { command: "heat.contours", verbs: [], words: ["isothermen", "warmtelijnen"] }
+Aliases { command: "cabinet.layouts", verbs: ["indelingen vergelijken"], words: ["indeling", "vergelijken", "alternatieven"] }
 Aliases { command: "cabinet.size-enclosure", verbs: [], words: ["kast dimensioneren", "kastmaat", "koeling", "warmte"] }
 Aliases { command: "cabinet.enclosures", verbs: [], words: ["kasten", "kastenlijst", "behuizingen"] }
 Aliases { command: "check.standards", verbs: [], words: ["normen", "normencontrole", "conformiteit", "nen"] }
