@@ -34,7 +34,8 @@ use std::cmp::Reverse;
 use std::collections::{BTreeMap, BTreeSet, BinaryHeap, HashMap};
 
 use novo_core::{
-    DeviceId, Endpoint, Netlist, PotentialKind, Project, SymbolId, SymbolInstance, SymbolRole, Wire,
+    DeviceId, Endpoint, Netlist, Potential, PotentialId, PotentialKind, Project, SymbolId,
+    SymbolInstance, SymbolRole, Wire,
 };
 
 use super::model::{DeviceType, Study, number, text};
@@ -186,15 +187,20 @@ struct Walk {
     points: BTreeSet<Endpoint>,
 }
 
-/// Cost of a path: wires without data, then ohms (line conductor, 20 °C).
+/// Cost of a path: wires without data, then jumps between drawn pieces of a
+/// net (a path along wires always wins over a jump that would skip them),
+/// then ohms (line conductor, 20 °C).
 #[derive(Debug, Clone, Copy, PartialEq)]
-struct Cost(u32, f64);
+struct Cost(u32, u32, f64);
 
 impl Eq for Cost {}
 
 impl Ord for Cost {
     fn cmp(&self, other: &Cost) -> std::cmp::Ordering {
-        self.0.cmp(&other.0).then(self.1.total_cmp(&other.1))
+        self.0
+            .cmp(&other.0)
+            .then(self.1.cmp(&other.1))
+            .then(self.2.total_cmp(&other.2))
     }
 }
 
@@ -259,6 +265,48 @@ struct Drawing<'a> {
     piece: HashMap<Endpoint, usize>,
     /// Overcurrent devices with their kind: a walk stops there.
     stops: BTreeMap<DeviceId, DeviceType>,
+    /// The points drawn from each line potential (its feed symbols).
+    fed: HashMap<PotentialId, Vec<Endpoint>>,
+}
+
+fn is_extra_low(p: &Potential) -> bool {
+    matches!(
+        p.kind,
+        PotentialKind::DcPositive | PotentialKind::DcNegative
+    ) || p.voltage.is_some_and(|v| v > 0.0 && v <= 50.0)
+}
+
+/// A symbol that protects its circuit against overcurrent.
+fn protective(s: &SymbolInstance) -> bool {
+    crate::checks::protects_against_overload(s)
+        && crate::protection::live::is_protection_symbol(s)
+            .is_none_or(|n| !n.starts_with("overload_relay") && !n.starts_with("rcd"))
+}
+
+/// Where each line potential is taken up again: the pins of its feed
+/// symbols. Neutral and earth are shared, so they are left out.
+fn fed_points(project: &Project) -> HashMap<PotentialId, Vec<Endpoint>> {
+    let mut out: HashMap<PotentialId, Vec<Endpoint>> = HashMap::new();
+    for s in project.symbols() {
+        let SymbolRole::PotentialFeed { potential } = s.role else {
+            continue;
+        };
+        if project.potential(potential).is_some_and(|p| {
+            is_extra_low(p)
+                || matches!(
+                    p.kind,
+                    PotentialKind::Neutral | PotentialKind::ProtectiveEarth
+                )
+        }) {
+            continue;
+        }
+        out.entry(potential).or_default().extend(
+            (0..s.pins.len())
+                .filter_map(|p| u16::try_from(p).ok())
+                .map(|p| Endpoint::pin(s.id, p)),
+        );
+    }
+    out
 }
 
 fn device_of(symbol: &SymbolInstance) -> Option<DeviceId> {
@@ -278,17 +326,31 @@ impl Drawing<'_> {
         for s in symbols {
             for pin in load_pins(s) {
                 let e = Endpoint::pin(s.id, pin);
-                best.insert(e, Cost(0, 0.0));
-                heap.push(Reverse((Cost(0, 0.0), e)));
+                best.insert(e, Cost(0, 0, 0.0));
+                heap.push(Reverse((Cost(0, 0, 0.0), e)));
             }
         }
+        // The potentials the device itself is fed from. A walk never goes
+        // back to one of them: that would reach its siblings.
+        let supplied: BTreeSet<PotentialId> = symbols
+            .iter()
+            .flat_map(|s| {
+                let load: Vec<u16> = load_pins(s).collect();
+                (0..s.pins.len())
+                    .filter_map(|p| u16::try_from(p).ok())
+                    .filter(move |p| !load.contains(p))
+                    .map(|p| Endpoint::pin(s.id, p))
+            })
+            .filter_map(|e| self.netlist.net_of(e))
+            .flat_map(|n| self.netlist.net(n).potentials.iter().copied())
+            .collect();
         let mut far: Option<(Cost, Endpoint)> = None;
         while let Some(Reverse((cost, at))) = heap.pop() {
             if best.get(&at).is_some_and(|b| *b < cost) {
                 continue;
             }
             out.points.insert(at);
-            if cost.0 == 0 && far.is_none_or(|(f, _)| cost > f) {
+            if cost.0 == 0 && far.is_none_or(|(f, _)| cost.2 > f.2) {
                 far = Some((cost, at));
             }
             let mut next: Vec<(Endpoint, Cost, Option<novo_core::WireId>)> = Vec::new();
@@ -299,10 +361,10 @@ impl Drawing<'_> {
                 out.wires.insert(id);
                 let other = if w.from == at { w.to } else { w.from };
                 let c = match self.ohm(w) {
-                    Some(r) => Cost(cost.0, cost.1 + r),
+                    Some(r) => Cost(cost.0, cost.1, cost.2 + r),
                     None => {
                         out.incomplete = true;
-                        Cost(cost.0 + 1, cost.1)
+                        Cost(cost.0 + 1, cost.1, cost.2)
                     }
                 };
                 next.push((other, c, Some(id)));
@@ -312,7 +374,33 @@ impl Drawing<'_> {
                 let here = self.piece.get(&at);
                 for &e in &self.netlist.net(net).endpoints {
                     if self.piece.get(&e) != here {
+                        next.push((e, Cost(cost.0, cost.1 + 1, cost.2), None));
+                    }
+                }
+            }
+            // Across a terminal: its sides on the same net are one point.
+            if let Endpoint::Pin { symbol, .. } = at
+                && let Some(s) = self.project.symbol(symbol)
+                && matches!(s.role, SymbolRole::Terminal { .. })
+            {
+                let net = self.netlist.net_of(at);
+                for pin in 0..s.pins.len() {
+                    let Ok(pin) = u16::try_from(pin) else {
+                        continue;
+                    };
+                    let e = Endpoint::pin(symbol, pin);
+                    if e != at && self.netlist.net_of(e) == net {
                         next.push((e, cost, None));
+                    }
+                }
+            }
+            // A named potential carries on wherever it is drawn again.
+            if let Some(net) = self.netlist.net_of(at) {
+                for p in &self.netlist.net(net).defined {
+                    if !supplied.contains(p) {
+                        for &e in self.fed.get(p).into_iter().flatten() {
+                            next.push((e, cost, None));
+                        }
                     }
                 }
             }
@@ -413,6 +501,7 @@ pub fn study(project: &Project, netlist: &Netlist) -> Vec<EarthFault> {
         netlist,
         piece: pieces(project, netlist),
         stops,
+        fed: fed_points(project),
     };
 
     // The RCDs and what lies behind each.
@@ -434,11 +523,7 @@ pub fn study(project: &Project, netlist: &Netlist) -> Vec<EarthFault> {
 
     let mut out = Vec::new();
     for (&device, syms) in &symbols_of {
-        if !syms.iter().any(|s| {
-            crate::checks::protects_against_overload(s)
-                && crate::protection::live::is_protection_symbol(s)
-                    .is_none_or(|n| !n.starts_with("overload_relay") && !n.starts_with("rcd"))
-        }) {
+        if !syms.iter().any(|s| protective(s)) {
             continue;
         }
         let Some(rated_a) = device_number(project, device, "rated_current_a").filter(|a| *a > 0.0)
@@ -451,9 +536,16 @@ pub fn study(project: &Project, netlist: &Netlist) -> Vec<EarthFault> {
             .flat_map(|s| load_pins(s).map(|p| Endpoint::pin(s.id, p)))
             .find_map(|e| netlist.potential_of(e))
             .and_then(|p| project.potential(p));
-        if potential.is_some_and(|p| {
-            p.kind == PotentialKind::DcPositive || p.voltage.is_some_and(|v| v > 0.0 && v <= 50.0)
-        }) {
+        // Either side of the device may be the one that says so. Only the
+        // protective symbols: an auxiliary contact switches its own circuit.
+        let extra_low = syms.iter().filter(|s| protective(s)).any(|s| {
+            (0..s.pins.len())
+                .filter_map(|p| u16::try_from(p).ok())
+                .filter_map(|p| netlist.potential_of(Endpoint::pin(s.id, p)))
+                .filter_map(|p| project.potential(p))
+                .any(is_extra_low)
+        });
+        if extra_low {
             continue;
         }
         let volts = potential

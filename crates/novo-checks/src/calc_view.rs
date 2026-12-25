@@ -22,6 +22,7 @@ use novo_core::{
 use crate::Context;
 use crate::calc::Insulation;
 use crate::calc::cable::Method;
+use crate::calc::circuit::Status;
 use crate::calc::circuit::{
     CableData, CircuitDesign, CircuitReport, Device, evaluate, smallest_passing_section,
 };
@@ -35,7 +36,7 @@ use crate::calc::starter::{
 };
 use crate::calc::tables::TableSet;
 use crate::calc_checks::{
-    AMBIENT_C, BREAKING_CAPACITY_KA, GROUPED_CIRCUITS, VOLTAGE_DROP_PCT, device_number,
+    AMBIENT_C, GROUPED_CIRCUITS, VOLTAGE_DROP_PCT, breaking_ka, device_number,
     installation_method_text, number, protective_section, supply_max_ka, supply_source,
     supply_voltage, wire_insulation, wire_length, wire_number, wire_section,
 };
@@ -218,6 +219,7 @@ pub fn calc_sheet(
         ));
     }
     circuits.sort_by(|a, b| a.tag.cmp(&b.tag));
+    pass_backed_up(project, netlist, &mut circuits);
 
     let study = source
         .is_some()
@@ -242,6 +244,26 @@ pub fn calc_sheet(
         panel,
         tables: tables.disclosure(),
         planning_values: !tables.fully_licensed(),
+    }
+}
+
+/// A breaker too small on its own passes where the maker's back-up table covers it.
+fn pass_backed_up(project: &Project, netlist: &Netlist, circuits: &mut [CircuitEntry]) {
+    let mut covered = None;
+    for entry in circuits {
+        let Some(row) = entry.report.as_mut().and_then(|r| {
+            r.rows
+                .iter_mut()
+                .find(|r| r.title == "Breaking capacity" && r.status == Status::Fail)
+        }) else {
+            continue;
+        };
+        let covered =
+            covered.get_or_insert_with(|| crate::calc_checks::backed_up(project, netlist));
+        if let Some(by) = covered.get(&entry.device) {
+            row.status = Status::Pass;
+            row.text = format!("{}; backed up by {by} (maker's table)", row.text);
+        }
     }
 }
 
@@ -356,7 +378,7 @@ fn circuit_entry(
         trip.and_then(McbCurve::from_trip)
             .map(|curve| Characteristic::Mcb { curve, in_a: rated })
     };
-    let icu = device_number(project, device, BREAKING_CAPACITY_KA);
+    let icu = breaking_ka(project, device);
     if icu.is_none() {
         missing.push("breaking capacity (kA) of the device or its part".to_owned());
     }
@@ -769,11 +791,8 @@ fn panel_entry(cx: &Context<'_>, netlist: &Netlist) -> PanelEntry {
         // rating: the order the Standards check and the Protection window use.
         let protector = matches!(kind, Kind::FuseHolder | Kind::CircuitBreaker)
             || (kind == Kind::MotorController && symbol.symbol.0.contains("/protection/"));
-        let rating = device_number(project, device, keys::SCCR_KA).or_else(|| {
-            protector
-                .then(|| device_number(project, device, BREAKING_CAPACITY_KA))
-                .flatten()
-        });
+        let rating = device_number(project, device, keys::SCCR_KA)
+            .or_else(|| protector.then(|| breaking_ka(project, device)).flatten());
         feeder.push(Component::new(&tag, kind, rating));
     }
     let components = feeder.len();
