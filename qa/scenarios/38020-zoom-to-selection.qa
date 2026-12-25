@@ -1,0 +1,28 @@
+@title Zoom to selection from the right-click menu
+@area Schematic
+fresh
+wait 30
+click_text "New project"
+wait 30
+key q
+wait 12
+text relay coil
+wait 8
+key Enter
+wait 14
+click_sheet 60 60
+wait 14
+click_sheet 200 140
+wait 14
+key Escape
+wait 14
+click_sheet 60 60 right
+wait 12
+shot 01-before
+click_text "More"
+wait 12
+click_text "Zoom to selection"
+wait 60
+shot 02-zoomed
+expect_shots_differ 01-before 02-zoomed
+check_layout

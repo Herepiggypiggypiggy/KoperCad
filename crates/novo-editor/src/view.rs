@@ -77,7 +77,8 @@ const HINT_PX: f32 = 11.0;
 /// After Tab the highlight stays put until the pointer travels this far,
 /// in screen points (DESIGN.md §5).
 const HOLD_PX: f32 = 24.0;
-/// A pin wins over the symbol body within this many screen points.
+/// A pin wins over the symbol body within this many screen points
+/// (times the canvas's touch factor).
 const PIN_RADIUS: f32 = 10.0;
 /// Radius on the screen, in pixels, of the ring on a pin that can take a wire.
 const PIN_RING_PX: f32 = 4.5;
@@ -184,6 +185,10 @@ pub struct SchematicView {
     /// A page the view wants the shell to open (Page Up / Page Down, a new
     /// page).
     goto: Option<PageId>,
+    /// Where each page left was being looked at (centre and zoom).
+    left_views: std::collections::HashMap<PageId, (Vec2, f32)>,
+    /// The next page opened shows the view it was left at, not the whole page.
+    restore_view: bool,
     /// Commands the context menu asked the shell to run, by workflow id.
     commands: Vec<&'static str>,
     /// A double click on a cross-reference note the shell should follow.
@@ -208,6 +213,9 @@ pub struct SchematicView {
     pub yield_escape: bool,
     /// The press that closed a popup, until its release.
     swallow: bool,
+    /// A meter is out: a click on a pin places a lead and must not start a
+    /// wire or move the selection.
+    pub probing: bool,
     /// The last click that landed on a text label: when (egui time) and where.
     /// A card that opens between the two clicks of a double click (the
     /// Inspector docking on the first) can take the second press from the
@@ -356,6 +364,11 @@ fn point(v: Vec2) -> Point {
 }
 
 impl SchematicView {
+    /// [`PIN_RADIUS`], larger for a finger.
+    fn pin_radius(&self) -> f32 {
+        PIN_RADIUS * self.canvas.touch_scale()
+    }
+
     /// "Show where it goes" is lighting something up (a lesson step waits for it).
     pub fn showing_where(&self) -> bool {
         self.where_shown.is_some()
@@ -413,6 +426,8 @@ impl SchematicView {
             menu: None,
             status: None,
             goto: None,
+            left_views: Default::default(),
+            restore_view: false,
             commands: Vec::new(),
             note_jump: None,
             menu_world: None,
@@ -422,6 +437,7 @@ impl SchematicView {
             move_carries: true,
             yield_escape: false,
             swallow: false,
+            probing: false,
             text_click: None,
             picked_part: None,
             guide_pill: None,
@@ -582,6 +598,11 @@ impl SchematicView {
 
     /// The page the user asked to open (Page Up / Page Down, "New page").
     /// The shell opens it and passes it to the next [`show`](Self::show).
+    /// Going back or forward: the page opened next shows the view it was left at.
+    pub fn restore_view_on_next_page(&mut self) {
+        self.restore_view = true;
+    }
+
     pub fn take_page_request(&mut self) -> Option<PageId> {
         self.goto.take()
     }
@@ -719,7 +740,7 @@ impl SchematicView {
         let tol = self
             .canvas
             .viewport
-            .screen_to_world_len(self.canvas.pick_tolerance);
+            .screen_to_world_len(self.canvas.pick_points());
         let hit = scene.scene().pick(w, tol, self.canvas.viewport.zoom)?;
         scene.model_id(hit.id)
     }
@@ -830,6 +851,11 @@ impl SchematicView {
                 Some(s) => s.page() != page,
                 None => self.redraw_page.take() != Some(page),
             };
+            if let Some(s) = &self.scene
+                && s.page() != page
+            {
+                self.left_views.insert(s.page(), self.canvas.view());
+            }
             match &mut self.scene {
                 Some(s) if s.page() == page => s.rebuild(project, &self.art),
                 _ => {
@@ -846,7 +872,11 @@ impl SchematicView {
                 // selection and the popups all refer to the old page's
                 // objects, so none of them carries over.
                 self.leave_page();
-                self.canvas.zoom_to_fit();
+                let restore = std::mem::take(&mut self.restore_view);
+                match self.left_views.get(&page) {
+                    Some(&(center, zoom)) if restore => self.canvas.set_view(center, zoom),
+                    _ => self.canvas.zoom_to_fit(),
+                }
             }
             self.revision = Some(project.revision());
             self.notes_dirty = true;
@@ -977,6 +1007,18 @@ impl SchematicView {
         };
         let out = self.canvas.show(ui, scene.scene());
         self.band_count = out.band_count;
+        if out.fingers {
+            // Two fingers move the view: what one of them had begun is put
+            // back and nothing else here reads the pointer.
+            self.cancel_drags();
+            let ctx = ui.ctx().clone();
+            self.insert_popup(&ctx);
+            self.rename_popup(&ctx, document);
+            self.context_menu(&ctx, document);
+            let changes = self.apply_changes(document);
+            self.status = Some(self.editor.status(document, page));
+            return changes;
+        }
         let mut on_flag = false;
         // A wire or cable tool owns the click: a problem triangle drawn on a
         // pin ring must not swallow the click that starts or ends a wire.
@@ -1027,7 +1069,7 @@ impl SchematicView {
             });
         }
         let zoom = self.canvas.viewport.zoom;
-        let tolerance = f64::from(self.canvas.pick_tolerance.max(PIN_RADIUS) / zoom);
+        let tolerance = f64::from(self.canvas.pick_points().max(self.pin_radius()) / zoom);
         // A drag from a pin connects (DESIGN.md §4): the pin under the
         // press, not under the pointer once the drag is recognised.
         if response.drag_started_by(egui::PointerButton::Primary)
@@ -1132,18 +1174,22 @@ impl SchematicView {
             let tol = self
                 .canvas
                 .viewport
-                .screen_to_world_len(self.canvas.pick_tolerance);
+                .screen_to_world_len(self.canvas.pick_points());
             if let Some(hit) = scene.scene().pick(w, tol, self.canvas.viewport.zoom)
                 && scene.model_id(hit.id).is_some()
             {
                 let label_drag = label_drag_at(scene, document, &hit, point(w));
                 // Cancel the band the canvas may have begun, then select.
                 // A press on a selected object keeps the whole selection.
-                let keep: Vec<ItemId> = if self.canvas.selection.contains(hit.id) {
+                let kept = self.canvas.additive || self.canvas.selection.contains(hit.id);
+                let mut keep: Vec<ItemId> = if kept {
                     self.canvas.selection.ids().to_vec()
                 } else {
-                    vec![hit.id]
+                    Vec::new()
                 };
+                if !keep.contains(&hit.id) {
+                    keep.push(hit.id);
+                }
                 self.canvas.escape();
                 self.canvas.selection.apply(keep, SelectOp::Replace);
                 self.editor.hover(document, page, point(w), tolerance);
@@ -1250,7 +1296,7 @@ impl SchematicView {
         // toggle): it never starts a wire on a pin under the pointer, such as
         // the end of a wire running through a symbol.
         let selecting_more = matches!(self.editor.tool(), crate::tool::Tool::Select)
-            && ui.input(|i| i.modifiers.shift || i.modifiers.command);
+            && (self.canvas.additive || ui.input(|i| i.modifiers.shift || i.modifiers.command));
         if wiring && !self.swallow && response.double_clicked_by(egui::PointerButton::Primary) {
             let selection = self.selection();
             self.editor.key(document, EditorKey::FinishOpen, &selection);
@@ -1262,6 +1308,7 @@ impl SchematicView {
             let selection = self.selection();
             self.editor.key(document, EditorKey::StartFree, &selection);
         } else if !self.swallow
+            && !self.probing
             && !self.popup_open()
             && matches!(self.editor.tool(), crate::tool::Tool::Select)
             && response.double_clicked_by(egui::PointerButton::Primary)
@@ -1291,6 +1338,9 @@ impl SchematicView {
             && !on_flag
             && !on_text
             && !selecting_more
+            && !(self.probing
+                && matches!(self.editor.tool(), crate::tool::Tool::Select)
+                && self.editor.pin_hovered())
             && let Some(w) = out.cursor_raw
         {
             let clicked = self.editor.click(document, page, point(w), tolerance);
@@ -1327,7 +1377,7 @@ impl SchematicView {
         let wire_tol = self
             .canvas
             .viewport
-            .screen_to_world_len(self.canvas.pick_tolerance);
+            .screen_to_world_len(self.canvas.pick_points());
         self.wire_parts(document, &out, &response);
 
         // Keys, only while the drawing has the keyboard.

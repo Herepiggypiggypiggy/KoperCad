@@ -57,6 +57,7 @@ solve = [ { command = "wires.renumber" } ]
 
 [[step]]
 id = "choose-scope"
+expect = { signal = "wire_numbering_by_page_this" }
 title = "Limit it to this page"
 title_nl = "Beperk het tot deze pagina"
 text = """
@@ -91,6 +92,7 @@ manual = "A reading step: the window has no anchor to tick on."
 
 [[step]]
 id = "apply"
+expect = { signal = "wire_numbers_applied" }
 title = "Press Renumber"
 title_nl = "Druk op Renumber"
 text = """

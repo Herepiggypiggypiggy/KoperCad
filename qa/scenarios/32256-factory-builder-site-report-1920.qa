@@ -1,0 +1,38 @@
+@title Factory builder: the load balance and cable schedule of the warehouse example
+@area Schematic
+@sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+open crates/novo-tests/tests/golden/v0.1-motor-starter.novo
+wait 30
+click_text Simulate
+wait 5
+click_text Site
+wait 5
+click_text "Factory builder"
+wait 30
+click_text "Load warehouse example"
+wait 30
+click_text "Site report"
+wait 10
+expect "Site demand"
+shot load-balance
+click_text "Cable schedule"
+wait 10
+expect "Metres per size"
+shot cables
+click_text "Single line"
+wait 10
+shot single-line
+click_text "Throughput"
+wait 20
+expect "Delivered in"
+shot throughput
+click_text "Energy"
+wait 20
+expect "kWh a year"
+shot energy
+click_text "Cost"
+wait 20
+expect "Budget estimate"
+shot cost
+check_layout

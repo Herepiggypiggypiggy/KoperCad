@@ -2,96 +2,59 @@
 
 ## Pages
 
+- 00 Front matter
 - 0 Table of contents
-- OP Open points
-- 1 Title page
-- 2 Contents
-- 3 Structure overview
-- 4 Revision control
-- 5 Project data
-- 6 Terminal list
-- 7 Cable list
-- 8 Parts list
-- 9 Order list
-- 10 Rails and interruption points
-- 11 Plug pin overview
-- 12 Check results
-- 13 Design report
-- 14 Open points
-- 17 Installation overview
-- 18 Cable gland table
-- 19 Commissioning checklist
-- 20 Title page
-- 21 Contents
-- 22 Structure overview
-- 23 Revision control
-- 24 Project data
-- 25 Terminal list
-- 26 Cable list
-- 27 Parts list
-- 28 Order list
-- 29 Rails and interruption points
-- 30 Plug pin overview
-- 31 Check results
-- 32 Design report
-- 33 Open points
-- 37 Cable gland table
-- 38 Commissioning checklist
-- 15 Cabinet layout
-- 16 Mounting plate
-- 36 Installation overview
-- 34 Cabinet layout
-- 35 Mounting plate
-- 40 Pendant, two-step
-- 39 Operator interface, crane side
-- 42 Pendant, two-step
-- 41 Operator interface, crane side
-- 44 Crab travel, motor 1, brake and temperature
-- 43 Crab travel, power, two speeds
-- 45 Crab travel, temperature monitoring
-- 46 Crab travel, control, two speeds
-- 47 Crab travel, limits per direction
-- 49 Crab travel, motor 1, brake and temperature
-- 48 Crab travel, power, two speeds
-- 50 Crab travel, temperature monitoring
-- 51 Crab travel, control, two speeds
-- 52 Crab travel, limits per direction
-- 54 Hoist, motor 1, brake and temperature
-- 53 Hoist, power, two speeds
-- 55 Hoist, temperature monitoring
-- 56 Hoist, control, two speeds
-- 57 Hoist, limits and overload
-- 59 Hoist, motor 1, brake and temperature
-- 58 Hoist, power, two speeds
-- 60 Hoist, temperature monitoring
-- 61 Hoist, control, two speeds
-- 62 Hoist, limits and overload
-- 63 Control transformer and control distribution
-- 64 Main contactor and feeders
-- 65 E-stop chain, safety relay and main contactor
-- 66 Control transformer and control distribution
-- 67 Main contactor and feeders
-- 68 E-stop chain, safety relay and main contactor
-- 69 Incoming supply and main switch
-- 70 Incoming supply and main switch
-- 72 Bridge travel, motor 1, brake and temperature
-- 73 Bridge travel, motor 2, brake and temperature
-- 71 Bridge travel, power, two speeds
-- 74 Bridge travel, temperature monitoring
-- 75 Bridge travel, control, two speeds
-- 76 Bridge travel, limits per direction
-- 78 Bridge travel, motor 1, brake and temperature
-- 79 Bridge travel, motor 2, brake and temperature
-- 77 Bridge travel, power, two speeds
-- 80 Bridge travel, temperature monitoring
-- 81 Bridge travel, control, two speeds
-- 82 Bridge travel, limits per direction
-- 90 Parts list
-- 100 Device list
-- 110 Wire list
-- 120 Terminal diagram
-- 130 Cable overview
-- 140 Plug overview
+- 1 Incoming supply and main switch
+- 2 Incoming supply and main switch
+- 3 Control transformer and control distribution
+- 4 Main contactor and feeders
+- 5 E-stop chain, safety relay and main contactor
+- 6 Control transformer and control distribution
+- 7 Main contactor and feeders
+- 8 E-stop chain, safety relay and main contactor
+- 10 Pendant, two-step
+- 9 Operator interface, crane side
+- 12 Pendant, two-step
+- 11 Operator interface, crane side
+- 14 Crab travel, motor 1, brake and temperature
+- 13 Crab travel, power, two speeds
+- 15 Crab travel, temperature monitoring
+- 16 Crab travel, control, two speeds
+- 17 Crab travel, limits per direction
+- 19 Crab travel, motor 1, brake and temperature
+- 18 Crab travel, power, two speeds
+- 20 Crab travel, temperature monitoring
+- 21 Crab travel, control, two speeds
+- 22 Crab travel, limits per direction
+- 24 Hoist, motor 1, brake and temperature
+- 23 Hoist, power, two speeds
+- 25 Hoist, temperature monitoring
+- 26 Hoist, control, two speeds
+- 27 Hoist, limits and overload
+- 29 Hoist, motor 1, brake and temperature
+- 28 Hoist, power, two speeds
+- 30 Hoist, temperature monitoring
+- 31 Hoist, control, two speeds
+- 32 Hoist, limits and overload
+- 34 Bridge travel, motor 1, brake and temperature
+- 35 Bridge travel, motor 2, brake and temperature
+- 33 Bridge travel, power, two speeds
+- 36 Bridge travel, temperature monitoring
+- 37 Bridge travel, control, two speeds
+- 38 Bridge travel, limits per direction
+- 40 Bridge travel, motor 1, brake and temperature
+- 41 Bridge travel, motor 2, brake and temperature
+- 39 Bridge travel, power, two speeds
+- 42 Bridge travel, temperature monitoring
+- 43 Bridge travel, control, two speeds
+- 44 Bridge travel, limits per direction
+- 50 Parts list
+- 60 Device list
+- 70 Wire list
+- 80 Terminal diagram
+- 90 Cable overview
+- 100 Plug overview
+- 110 Design report
 
 ## Design report
 
@@ -109,6 +72,7 @@
 | protection_type | In 25 A | derived | smallest breaker (of the preferred frame) whose range contains the setting |  |
 | contactor | 63 A | derived | AC-3 >= 60.00 A (factor 2.5 x 2 x fast current, floor 12 A) |  |
 | contactor_set | direction pair + slow and fast contactors, no star-point contactor | derived | by drive kind and winding layout |  |
+| wire_mm2 | 4 mm2 | derived | our estimate: smallest section of the wire table for the 24.00 A protection setting; drop over the real cable length is not judged |  |
 | brake_module | none | derived | conical rotor: brake released by the motor field |  |
 | temperature_monitoring | one PTC relay with phase monitoring, PTCs of all motors in series | derived | one relay per drive (value = PTCs in series); no breaker per motor when PTC monitoring is present |  |
 
@@ -120,6 +84,7 @@
 | protection_type | In 6.3 A | derived | smallest breaker (of the preferred frame) whose range contains the setting |  |
 | contactor | 16 A | derived | AC-3 >= 15.00 A (factor 2.5 x 1 x fast current, floor 12 A) |  |
 | contactor_set | direction pair + slow and fast contactors, no star-point contactor | derived | by drive kind and winding layout |  |
+| wire_mm2 | 1.5 mm2 | derived | our estimate: smallest section of the wire table for the 6.00 A protection setting; drop over the real cable length is not judged |  |
 | brake_module | none | derived | conical rotor: brake released by the motor field |  |
 | temperature_monitoring | one PTC relay with phase monitoring, PTCs of all motors in series | derived | one relay per drive (value = PTCs in series); no breaker per motor when PTC monitoring is present |  |
 
@@ -132,6 +97,7 @@
 | contactor | 32 A | derived | AC-3 >= 30.00 A (factor 1.5 x 1 x fast current, floor 12 A) |  |
 | contactor_small | 12 A | derived | AC-3 >= 12.00 A (count x slow current, floor 12 A) |  |
 | contactor_set | 1 small (slow winding) + 3 large contactors | derived | by drive kind and winding layout |  |
+| wire_mm2 | 4 mm2 | derived | our estimate: smallest section of the wire table for the 20.00 A protection setting; drop over the real cable length is not judged |  |
 | brake_module | none | derived | conical rotor: brake released by the motor field |  |
 | temperature_monitoring | one PTC relay with phase monitoring, PTCs of all motors in series | derived | one relay per drive (value = PTCs in series); no breaker per motor when PTC monitoring is present |  |
 
@@ -143,6 +109,7 @@
 | protection_type | In 25 A | derived | smallest breaker (of the preferred frame) whose range contains the setting |  |
 | contactor | 63 A | derived | AC-3 >= 60.00 A (factor 2.5 x 2 x fast current, floor 12 A) |  |
 | contactor_set | direction pair + slow and fast contactors, no star-point contactor | derived | by drive kind and winding layout |  |
+| wire_mm2 | 4 mm2 | derived | our estimate: smallest section of the wire table for the 24.00 A protection setting; drop over the real cable length is not judged |  |
 | brake_module | none | derived | conical rotor: brake released by the motor field |  |
 | temperature_monitoring | one PTC relay with phase monitoring, PTCs of all motors in series | derived | one relay per drive (value = PTCs in series); no breaker per motor when PTC monitoring is present |  |
 
@@ -154,6 +121,7 @@
 | protection_type | In 6.3 A | derived | smallest breaker (of the preferred frame) whose range contains the setting |  |
 | contactor | 16 A | derived | AC-3 >= 15.00 A (factor 2.5 x 1 x fast current, floor 12 A) |  |
 | contactor_set | direction pair + slow and fast contactors, no star-point contactor | derived | by drive kind and winding layout |  |
+| wire_mm2 | 1.5 mm2 | derived | our estimate: smallest section of the wire table for the 6.00 A protection setting; drop over the real cable length is not judged |  |
 | brake_module | none | derived | conical rotor: brake released by the motor field |  |
 | temperature_monitoring | one PTC relay with phase monitoring, PTCs of all motors in series | derived | one relay per drive (value = PTCs in series); no breaker per motor when PTC monitoring is present |  |
 
@@ -166,8 +134,23 @@
 | contactor | 32 A | derived | AC-3 >= 30.00 A (factor 1.5 x 1 x fast current, floor 12 A) |  |
 | contactor_small | 12 A | derived | AC-3 >= 12.00 A (count x slow current, floor 12 A) |  |
 | contactor_set | 1 small (slow winding) + 3 large contactors | derived | by drive kind and winding layout |  |
+| wire_mm2 | 4 mm2 | derived | our estimate: smallest section of the wire table for the 20.00 A protection setting; drop over the real cable length is not judged |  |
 | brake_module | none | derived | conical rotor: brake released by the motor field |  |
 | temperature_monitoring | one PTC relay with phase monitoring, PTCs of all motors in series | derived | one relay per drive (value = PTCs in series); no breaker per motor when PTC monitoring is present |  |
+
+### Crane 1, supply
+
+| Item | Value | Basis | Reason | Table row |
+| --- | --- | --- | --- | --- |
+| supply_current_a | 50.00 A | calculated | sum of the protection settings of all motions, no diversity |  |
+| wire_mm2 | 16 mm2 | derived | our estimate: smallest section of the wire table for the summed setting; drop over the real cable length is not judged |  |
+
+### Crane 2, supply
+
+| Item | Value | Basis | Reason | Table row |
+| --- | --- | --- | --- | --- |
+| supply_current_a | 50.00 A | calculated | sum of the protection settings of all motions, no diversity |  |
+| wire_mm2 | 16 mm2 | derived | our estimate: smallest section of the wire table for the summed setting; drop over the real cable length is not judged |  |
 
 ## Open points
 
