@@ -124,9 +124,17 @@ pub(super) fn set(ctx: &egui::Context, name: &str, slot: Option<Slot>) {
         // The person floated it: a window that docks by default stays out.
         None => floated.push(name.to_owned()),
     }
+    let lesson = lesson_card_shown(ctx);
     ctx.data_mut(|d| {
         d.insert_persisted(list_id(), all);
         d.insert_persisted(floated_id(), floated);
+        // The lesson's own list: a float made now counts for the rest of this lesson only.
+        let mut in_lesson: Vec<String> = d.get_temp(floated_lesson_id()).unwrap_or_default();
+        in_lesson.retain(|n| n != name);
+        if lesson && slot.is_none() {
+            in_lesson.push(name.to_owned());
+        }
+        d.insert_temp(floated_lesson_id(), in_lesson);
     });
     ctx.request_repaint();
 }
@@ -162,7 +170,27 @@ fn floated_list(ctx: &egui::Context) -> Vec<String> {
 /// Whether the person floated the window `name` on purpose (the float button
 /// of its pane): a window that docks by default then stays floating.
 pub(super) fn was_floated(ctx: &egui::Context, name: &str) -> bool {
+    if lesson_card_shown(ctx) {
+        // During a lesson only a float made in this lesson counts: a window the person floated
+        // in earlier work (the Inspector, say) would otherwise float over the drawing the step
+        // works in and the lesson card would lose its room.
+        return ctx
+            .data(|d| d.get_temp::<Vec<String>>(floated_lesson_id()))
+            .unwrap_or_default()
+            .iter()
+            .any(|n| n == name);
+    }
     floated_list(ctx).iter().any(|n| n == name)
+}
+
+fn floated_lesson_id() -> egui::Id {
+    egui::Id::new("dock_floated_in_lesson")
+}
+
+/// Whether the Learn card is docked and was drawn last pass: a lesson is running.
+fn lesson_card_shown(ctx: &egui::Context) -> bool {
+    slot_of(ctx, "lesson_card")
+        .is_some_and(|slot| shown_before(ctx, slot).iter().any(|n| n == "lesson_card"))
 }
 
 fn default_id() -> egui::Id {
@@ -1004,7 +1032,7 @@ const PINNED: &[&str] = &["lesson_card"];
 /// buttons. Capped at [`PINNED_SHARE`] of a short slot.
 const PINNED_MIN: f32 = 300.0;
 /// The height a form keeps when a lesson step works in it.
-const FORM_USABLE: f32 = 260.0;
+const FORM_USABLE: f32 = 180.0;
 const PINNED_SHARE: f32 = 0.6;
 /// The most of a slot the pinned pane reserves for its content.
 const PINNED_WANT_SHARE: f32 = 0.75;
@@ -1107,7 +1135,13 @@ fn pin_rule_keep(
         .map(|i| match need_of(i) {
             // The pane the learner just opened and works in keeps what it needs even when the
             // card comes first.
-            n if n > 0.0 && (!card_step || (card_first && form == Some(i))) => n,
+            n if n > 0.0 && card_first && form == Some(i) => n.min(FORM_NEED_CAP),
+            n if n > 0.0 && !card_step => n,
+            // A pane with no need of its own (a library list, the Inspector) folds to its header
+            // when the card comes first and the step does not work in it.
+            0.0 if card_first && form != Some(i) => header,
+            // Beside the form the step works in, the other panes give way to their headers.
+            _ if card_first && form.is_some() && form != Some(i) => header,
             _ => PANE_MIN_HEIGHT,
         })
         .sum();
@@ -1131,7 +1165,17 @@ fn pin_rule_keep(
     while !open.is_empty() {
         let wanted_sum: f32 = open.iter().map(|i| least_of(*i)).sum();
         let spare = |i: &usize| Some(*i) != keep;
-        let at = if wanted_sum <= budget {
+        // Beside the form the step works in, the other panes fold to their headers while the
+        // card still wants more than it has.
+        let at = if card_first
+            && form.is_some()
+            && pin_want.min(total * want_share) > floor + 1.0
+            && open.iter().any(|i| Some(*i) != form && spare(i))
+        {
+            open.iter()
+                .position(|i| Some(*i) != form && spare(i))
+                .unwrap_or(0)
+        } else if wanted_sum <= budget {
             break;
         } else if let Some(at) = open.iter().position(|i| need_of(*i) == 0.0 && spare(i)) {
             at
@@ -1537,7 +1581,9 @@ pub(super) fn show_docked<R>(
             focus.is_some(),
             // A step that works in no other pane (reading, a question, a click in the drawing)
             // gets the whole card before the Live card gets content that can scroll.
-            lesson_focus(ctx).is_none_or(|f| f == "lesson_card"),
+            // The pane the step points at is not open yet (Repair says "open the Defects
+            // card"): the card is the pane to read now, so it gets the room too.
+            focus.is_none() || lesson_focus(ctx).is_none_or(|f| f == "lesson_card"),
             keep.filter(|k| order.get(*k).is_some_and(|n| is_form(n))),
         );
         if auto.get(at).copied().unwrap_or(false) {
@@ -2822,6 +2868,25 @@ mod tests {
     }
 
     #[test]
+    fn a_float_from_earlier_work_does_not_keep_a_window_floating_during_a_lesson() {
+        let ctx = egui::Context::default();
+        // The person floated the Inspector in earlier work.
+        set(&ctx, "inspector", Some(Slot::Right));
+        set(&ctx, "inspector", None);
+        assert!(was_floated(&ctx, "inspector"));
+        // A lesson runs: the card is docked and was drawn last pass.
+        set(&ctx, "lesson_card", Some(Slot::Right));
+        ctx.data_mut(|d| {
+            d.insert_temp(shown_id(Slot::Right, true), vec!["lesson_card".to_owned()]);
+        });
+        assert!(!was_floated(&ctx, "inspector"), "docks again in the lesson");
+        // A float made in the lesson stays until the lesson ends.
+        set(&ctx, "inspector", Some(Slot::Right));
+        set(&ctx, "inspector", None);
+        assert!(was_floated(&ctx, "inspector"));
+    }
+
+    #[test]
     fn a_dialog_floats_when_docking_by_default_is_off() {
         let mut h = Harness::new();
         let mut open = true;
@@ -3017,5 +3082,29 @@ mod long_report_tests {
         assert!(out[0].0 >= 298.0 - 0.01, "live {}", out[0].0);
         assert!(out[2].0 <= 200.0 + 0.01, "panel {}", out[2].0);
         assert!(out.iter().map(|o| o.0).sum::<f32>() <= 645.0 + 0.5);
+    }
+
+    #[test]
+    fn beside_the_form_a_step_works_in_the_other_panes_fold_while_the_card_wants_more() {
+        // Card (wants 380), a Macros library (need 200), the Edit window just opened (need 360):
+        // the library folds to its header, the card grows past its minimum (KOP-409).
+        let items = [
+            (4000.0, false, true),
+            (300.0, false, false),
+            (340.0, false, false),
+        ];
+        let (out, auto) = pin_rule_keep(
+            645.0,
+            &items,
+            600.0,
+            &[0.0, 200.0, 360.0],
+            Some(2),
+            false,
+            true,
+            Some(2),
+        );
+        assert!(auto[1] && out[1].1, "library folded");
+        assert!(!out[2].1 && out[2].0 >= 200.0, "form {}", out[2].0);
+        assert!(out[0].0 > PINNED_MIN, "card {}", out[0].0);
     }
 }

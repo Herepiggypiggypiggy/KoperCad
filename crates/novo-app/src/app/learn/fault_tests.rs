@@ -336,3 +336,91 @@ fn the_first_save_of_a_lesson_copy_takes_the_file_name() {
     assert!(d.app.name_and_save(&dir.path().join("My motor.kopercad")));
     assert_eq!(d.app.project_name().as_deref(), Some("My motor"));
 }
+
+fn symbol(d: &Drive, device: &str) -> novo_core::SymbolId {
+    let p = d.app.backend.document().unwrap().project();
+    let (found, _) = p
+        .symbols()
+        .filter_map(|s| {
+            let tag = p.device(s.device()?)?.tag.to_string();
+            tag.ends_with(device)
+                .then_some((s.id, s.pass_through.len()))
+        })
+        .find(|(_, poles)| *poles > 0)
+        .unwrap_or_else(|| panic!("{device} has no contact"));
+    found
+}
+
+/// A break at the coil terminal leaves the contacts before it closed and live (B7-54).
+#[test]
+fn a_break_at_the_coil_leaves_the_contacts_before_it_closed_and_live() {
+    let (_dir, mut d) = drive();
+    open_at(&mut d, "fault-start-dead", "try");
+    let (s1, f2) = (symbol(&d, "-S1"), symbol(&d, "-F2"));
+    let project = d.app.backend.document().unwrap().project().clone();
+    // Start held down.
+    d.app.wb.live.press(&project, s1, 0);
+    assert!(d.app.wb.live.poles.is_closed(f2, 0));
+    assert!(lit(&mut d, "-F2:95") && lit(&mut d, "-F2:96"));
+    assert!(!lit(&mut d, "-K1:A1"));
+}
+
+/// Clicking a contact to select it, as the step asks, does not also switch it (B7-54).
+#[test]
+fn a_click_in_a_select_step_leaves_the_contact_as_it_is() {
+    let (_dir, mut d) = drive();
+    open_at(&mut d, "fault-start-dead", "find");
+    let f2 = symbol(&d, "-F2");
+    d.app.live_pole_clicked(f2, 0, false);
+    d.frame();
+    assert!(d.app.wb.live.poles.is_closed(f2, 0));
+}
+
+/// Live view off and on keeps the lesson's hidden faults, and no repair step ticks (R2B72-5).
+#[test]
+fn hidden_faults_survive_the_live_view_being_turned_off_and_on() {
+    let (_dir, mut d) = drive();
+    open_at(&mut d, "alu-selfcheck-faults", "first");
+    assert_eq!(d.app.wb.live.defects.count(), 2);
+    let ctx = d.ctx.clone();
+    // Escape, the card's close button and the workspaces all go through `leave`.
+    d.app.wb.live.leave();
+    for _ in 0..4 {
+        d.frame();
+    }
+    d.app
+        .solve_op(&ctx, &op(r#"{"command": "sim.live"}"#))
+        .unwrap()
+        .unwrap();
+    for _ in 0..4 {
+        d.frame();
+    }
+    assert!(d.app.wb.live.on);
+    assert_eq!(d.app.wb.live.defects.count(), 2);
+    assert!(d.app.wb.live.defects.any_masked(), "still hidden");
+    assert_eq!(step(&d), "first");
+}
+
+/// Another project dropping the faults is not a repair: the step stays open.
+#[test]
+fn faults_dropped_for_another_project_tick_no_repair_step() {
+    let (_dir, mut d) = drive();
+    open_at(&mut d, "alu-selfcheck-faults", "first");
+    let ctx = d.ctx.clone();
+    d.app
+        .solve_op(&ctx, &op(r#"{"repair": "-K2"}"#))
+        .unwrap()
+        .unwrap();
+    for _ in 0..3 {
+        d.frame();
+    }
+    assert_eq!(step(&d), "second");
+    d.app.learn_project_changed();
+    for _ in 0..4 {
+        d.frame();
+    }
+    assert!(d.app.learn_facts().faults.is_empty());
+    let run = d.app.learn.run.as_ref().unwrap();
+    assert_eq!(run.phase(), novo_learn::Phase::Active);
+    assert_eq!(step(&d), "second");
+}

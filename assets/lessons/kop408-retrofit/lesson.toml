@@ -55,7 +55,7 @@ hints = [
 hints_nl = [
   "Elke korte tekst voldoet. Een latere lezer ziet hem in de revisielijst.",
 ]
-expect = { command = "revision.issue" }
+expect = { revisions = 1 }
 solve = [ { issue_revision = { description = "As found" } } ]
 
 [[step]]
@@ -231,7 +231,7 @@ hints = [
 hints_nl = [
   "De revisielijst bewaart A en B naast elkaar.",
 ]
-expect = { command = "revision.issue" }
+expect = { revisions = 2 }
 solve = [ { issue_revision = { description = "Motor replaced, 6.5 A" } } ]
 
 [[step]]

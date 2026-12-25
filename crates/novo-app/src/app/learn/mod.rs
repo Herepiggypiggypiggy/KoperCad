@@ -88,7 +88,9 @@ pub(crate) const SIGNALS: &[&str] = &[
     "supply_current_set",
     "terminals_bridged",
     "waiver_restored",
+    "walkthrough_recording",
     "walkthrough_saved",
+    "walkthroughs_all_run",
     "wheel_closed",
     "wheel_opened",
     "where_shown",
@@ -229,6 +231,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "drawer.terminals.accept",
     "drawer.terminals.tab",
     "electrical.building_function",
+    "electrical.control_method",
     "electrical.earthing",
     "electrical.zone",
     "emc.check.apply",
@@ -539,6 +542,9 @@ pub(crate) struct LearnState {
     /// Whether a defect was in the plant at the last look: when the last one is repaired during
     /// a lesson the poles go back to rest, so a latched coil does not carry on (B5-38, B5-44).
     faults_were_active: bool,
+    /// Another project took the lesson's unrepaired faults away. No step ticks until the
+    /// lesson's own drawing is back and they are planted again: an empty plant is no repair.
+    faults_dropped: bool,
     /// The id of the lesson log the log pane shows (`show_log` of a step, or the learner's
     /// own reopening), and the rows marked in it as `log/row`.
     pub(in crate::app) log_open: Option<String>,
@@ -571,6 +577,8 @@ pub(crate) struct LearnState {
     pub(in crate::app) labels: BTreeMap<String, String>,
     /// The step whose target was last revealed: lesson and step id.
     revealed: Option<(String, String)>,
+    /// The last jump of the drawing, kept while the panes around it may still be opening.
+    jump: Option<Jump>,
     ticked_at: Option<Instant>,
     /// The step whose tick `ticked_at` times: the pending advance belongs to it and does nothing
     /// once another step is open.
@@ -664,6 +672,7 @@ impl LearnState {
             planted: None,
             planted_any: false,
             faults_were_active: false,
+            faults_dropped: false,
             log_open: None,
             log_marked: BTreeSet::new(),
             log_row: None,
@@ -680,6 +689,7 @@ impl LearnState {
             seen: BTreeMap::new(),
             labels: BTreeMap::new(),
             revealed: None,
+            jump: None,
             ticked_at: None,
             ticked_index: 0,
             keep_save_prompt: false,
@@ -1532,6 +1542,7 @@ impl NovoApp {
         let mut changed = false;
         let was_finished = run.phase() == Phase::Finished;
         if let Some(doc) = self.backend.document()
+            && !self.learn.faults_dropped
             && run.update(doc.project(), &facts).is_some()
         {
             self.learn.ticked_at = Some(Instant::now());
@@ -1566,7 +1577,8 @@ impl NovoApp {
         self.learn_keep_drawing();
         // Not while the mouse is held: a step that ticks during a push of a button must not
         // move the drawing under the person's hand (walk finding RW-93). It moves on release.
-        if !ctx.input(|i| i.pointer.any_down()) {
+        // Nor while Shift or Ctrl is held for the next click (B7-65).
+        if !ctx.input(|i| i.pointer.any_down() || i.modifiers.shift || i.modifiers.command) {
             self.learn_reveal();
         }
     }
@@ -1601,6 +1613,15 @@ impl NovoApp {
         if close_drawer {
             self.wb.drawer = None;
         }
+    }
+
+    /// Whether the open lesson step is ticked by selecting a device.
+    pub(in crate::app) fn learn_asks_to_select(&self) -> bool {
+        self.learn
+            .run
+            .as_ref()
+            .and_then(|r| r.step())
+            .is_some_and(|s| matches!(s.expect, Some(novo_learn::Check::Selected(_))))
     }
 
     /// Puts the `plant` faults of the steps that opened into the live circuit, in order,
@@ -1700,6 +1721,13 @@ impl NovoApp {
             .map(|(_, _, choice)| *choice)
     }
 
+    /// Whether the open lesson step is `step` of `lesson`.
+    pub(in crate::app) fn learn_step_is(&self, lesson: &str, step: &str) -> bool {
+        self.learn.run.as_ref().is_some_and(|run| {
+            run.lesson().id == lesson && run.step().is_some_and(|s| s.id == step)
+        })
+    }
+
     /// The first answer this run gave to the open step's prediction question.
     pub(in crate::app) fn learn_first_answer(&self) -> Option<usize> {
         let run = self.learn.run.as_ref()?;
@@ -1759,9 +1787,11 @@ impl NovoApp {
         };
         let key = (run.lesson().id.clone(), step.id.clone());
         if self.learn.revealed.as_ref() == Some(&key) {
+            self.learn_jump_again();
             return;
         }
         self.learn.revealed = Some(key);
+        self.learn.jump = None;
         self.wb.emc_sch.reveal = None;
         self.cabinet.emc.reveal = None;
         self.emc.reveal = None;
@@ -1814,9 +1844,13 @@ impl NovoApp {
             }
             // The Plant drop-downs sit below the supply fields of the Electrical inputs window.
             if let Some(win) = self.wb.engineering.electrical.as_mut() {
-                win.reveal = ["electrical.earthing", "electrical.zone"]
-                    .into_iter()
-                    .find(|id| ids.contains(id));
+                win.reveal = [
+                    "electrical.control_method",
+                    "electrical.earthing",
+                    "electrical.zone",
+                ]
+                .into_iter()
+                .find(|id| ids.contains(id));
             }
             if ids.contains(&"cabinet.door.apply") {
                 self.cabinet.door.reveal = Some("cabinet.door.apply");
@@ -1887,14 +1921,38 @@ impl NovoApp {
         {
             bounds = novo_canvas::Aabb::new(bounds.center(), bounds.center());
         }
-        let readable = view.canvas.reveal_zoom;
-        let margin = view.canvas.reveal_margin;
-        view.canvas.viewport.reveal(&bounds, margin, readable);
-        // A step near the sheet's edge centres on empty paper: keep the view inside the sheet,
-        // so no black band shows beside it.
-        if let Some(sheet) = view.scene().map(|s| s.scene().bounds()) {
-            view.canvas.keep_in_sheet(&sheet);
+        self.learn.jump = Some(Jump {
+            page: spot.page,
+            bounds,
+            size: view.canvas.viewport.size,
+            until: Instant::now() + JUMP_SETTLES,
+        });
+        show_jump(view, &bounds);
+    }
+
+    /// The panes open a frame or more after the step: the jump was measured on a canvas as wide
+    /// as the window, and what it centred ended up under a pane or past the edge (F8-3). While
+    /// the canvas is still changing size, show the same spot again.
+    fn learn_jump_again(&mut self) {
+        let Some(jump) = self.learn.jump else {
+            return;
+        };
+        if Instant::now() > jump.until {
+            self.learn.jump = None;
+            return;
         }
+        if self.current_page != Some(jump.page) {
+            return;
+        }
+        let Some(view) = self.canvas.schematic() else {
+            return;
+        };
+        let size = view.canvas.viewport.size;
+        if size == jump.size {
+            return;
+        }
+        self.learn.jump = Some(Jump { size, ..jump });
+        show_jump(view, &jump.bounds);
     }
 
     /// Where a canvas target is on its page, in millimetres.
@@ -2138,6 +2196,10 @@ impl NovoApp {
         {
             self.show_page(page);
         }
+        // Keys work on the drawing as soon as the lesson opens, without a click on it.
+        if let Some(view) = self.canvas.schematic() {
+            view.grab_keys();
+        }
         // A lesson starts with the page list, not the Problems list left over from
         // the Review layout or an earlier session (SO-44, SO-46, SO-51): a lesson
         // that needs the Problems list opens it itself.
@@ -2152,11 +2214,19 @@ impl NovoApp {
         // not in the Reports, Cabinet or 3D workspace the learner last visited (R2B34-8,
         // R2B35-5, R2B39-7).
         self.wb.drawer = None;
+        self.reset_motor_curves();
         // Nor do the numbering and renumber windows (B5-29, B5-79).
         self.wb.engineering.numbering = None;
         self.wb.engineering.number_prompt = None;
         self.wb.engineering.device_renumber = None;
         self.wb.terminal_edit.window = None;
+        // Nor do Preferences, the shortcut sheet and Project settings the learner left docked
+        // (B5-29, B7-27, R2CC-7): they would stay in the pane stack beside the new lesson card
+        // and take the room of its steps.
+        self.wb.shell.preferences = false;
+        self.wb.shell.preferences_3d = false;
+        self.wb.shell.shortcuts.open = false;
+        self.wb.project.settings = false;
         // Nor the water or air of another drawing, which would sit over the Cogs window's Allow.
         let sim = &mut self.wb.sim_windows;
         sim.process = Default::default();
@@ -2196,6 +2266,7 @@ impl NovoApp {
             Run::new(entry.lesson.clone())
         });
         self.learn.away = false;
+        self.learn.faults_dropped = false;
         self.learn.kept = None;
         self.show_lesson_page();
         // The drawing kept for "Back to my work" belonged to the lesson before.
@@ -2399,6 +2470,7 @@ impl NovoApp {
             self.learn.away = true;
             self.learn.my_work = None;
             // A lesson's faults never reach the other project.
+            self.learn.faults_dropped |= self.wb.live.defects.any_masked();
             self.wb.live.measure.reset();
             if std::mem::take(&mut self.learn.planted_any) {
                 self.wb.live.defects.repair_all();
@@ -2866,6 +2938,30 @@ pub(crate) enum Move {
     Skip,
 }
 
+/// How long after a step opens its jump follows the canvas when panes open around it.
+const JUMP_SETTLES: Duration = Duration::from_millis(1500);
+
+/// A jump of the drawing to the step's target.
+#[derive(Clone, Copy)]
+struct Jump {
+    page: PageId,
+    bounds: novo_canvas::Aabb,
+    /// The canvas size the view was measured on.
+    size: novo_canvas::Vec2,
+    until: Instant,
+}
+
+/// Brings `bounds` into view and keeps the view on the sheet.
+fn show_jump(view: &mut novo_editor::view::SchematicView, bounds: &novo_canvas::Aabb) {
+    let (margin, readable) = (view.canvas.reveal_margin, view.canvas.reveal_zoom);
+    view.canvas.viewport.reveal(bounds, margin, readable);
+    // A step near the sheet's edge centres on empty paper: keep the view inside the sheet,
+    // so no black band shows beside it.
+    if let Some(sheet) = view.scene().map(|s| s.scene().bounds()) {
+        view.canvas.keep_in_sheet(&sheet);
+    }
+}
+
 /// A place on a page, in millimetres: a point has `min == max`.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) struct Spot {
@@ -2935,6 +3031,8 @@ mod embed_check;
 mod fault_tests;
 #[cfg(test)]
 mod framework_tests;
+#[cfg(test)]
+mod jump_tests;
 #[cfg(test)]
 mod nav_tests;
 #[cfg(test)]

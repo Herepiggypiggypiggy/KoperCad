@@ -19,6 +19,7 @@ mod field;
 mod import;
 mod plc;
 mod pump_station;
+mod reversing;
 mod rows;
 mod safety;
 pub mod sizing;
@@ -52,6 +53,13 @@ pub enum Starter {
     Dol,
     /// Frequency drive behind the line contactor, screened motor cable.
     Drive,
+    /// Reversing starter: a forward and a reverse contactor, interlocked. It takes a power page
+    /// and a control page of its own.
+    Reversing,
+    /// Soft starter behind the line contactor: voltage ramp, unscreened motor cable. The unit is
+    /// kept in [`FeederKind::drive`] (the article of the device that sits between the contactor
+    /// and the motor).
+    Soft,
     /// Star-delta starter: mains, star and delta contactors with a changeover timer, six motor
     /// terminals. It takes a power page and a control page of its own.
     StarDelta,
@@ -971,6 +979,69 @@ fn power_column(
             );
         }
         (cable, vec!["BK", "BN", "GY", "GNYE"], vec![])
+    } else if starter == Starter::Soft {
+        let u = s.sym(
+            page,
+            "iec/drives/soft_starter",
+            (x0, 120.0),
+            s.tag(&format!("U{n}")),
+        );
+        for (i, pin) in ["1L1", "3L2", "5L3"].iter().enumerate() {
+            s.wire(
+                page,
+                &format!("{k}:{}", 2 * i + 2),
+                &format!("{u}:{pin}"),
+                mm2_in,
+                &[],
+                None,
+            );
+        }
+        let fpe = s.feed(page, "PE", (x0 + 24.0, 100.0), true);
+        let ty = 168.0;
+        let mut t: Vec<String> = "UVW"
+            .chars()
+            .enumerate()
+            .map(|(i, c)| {
+                s.term(
+                    page,
+                    strip,
+                    &format!("{n}{c}"),
+                    (x0 + 8.0 * i as f64, ty),
+                    false,
+                )
+            })
+            .collect();
+        t.push(s.term(page, strip, &format!("{n}PE"), (x0 + 24.0, ty), true));
+        let m = s.sym(page, "iec/motors/motor_3ph", (x0, 224.0), motor_tag);
+        for (i, pin) in ["2T1", "4T2", "6T3"].iter().enumerate() {
+            s.wire(
+                page,
+                &format!("{u}:{pin}"),
+                &format!("{}:1", t[i]),
+                mm2_motor,
+                &[],
+                None,
+            );
+        }
+        s.wire(
+            page,
+            &format!("{fpe}:1"),
+            &format!("{}:1", t[3]),
+            mm2_motor,
+            &[(x0 + 24.0, 140.0)],
+            None,
+        );
+        for (i, pin) in ["U1", "V1", "W1", "PE"].iter().enumerate() {
+            s.wire(
+                page,
+                &format!("{}:2", t[i]),
+                &format!("{m}:{pin}"),
+                mm2_motor,
+                &[],
+                Some(&cable),
+            );
+        }
+        (cable, vec!["BK", "BN", "GY", "GNYE"], vec![])
     } else {
         let u = s.sym(
             page,
@@ -1183,7 +1254,14 @@ fn feeder_devices(s: &mut Draft, n: usize, k: &FeederKind, name: &str) -> Result
     if let Some(d) = k.drive {
         s.device(
             s.tag(&format!("U{n}")),
-            format!("{name} frequency drive"),
+            format!(
+                "{name} {}",
+                if k.starter == Starter::Soft {
+                    "soft starter"
+                } else {
+                    "frequency drive"
+                }
+            ),
             part(d)?,
         );
     }
@@ -1359,15 +1437,17 @@ impl Lineup {
             {
                 return Err(LineupError(format!("unknown drive {d} in {}", g.name)));
             }
-            if g.kind.starter == Starter::Drive && g.kind.drive.is_none() {
+            if matches!(g.kind.starter, Starter::Drive | Starter::Soft) && g.kind.drive.is_none() {
                 return Err(LineupError(format!(
-                    "{} is on a drive but names none",
+                    "{} is on a drive or soft starter but names none",
                     g.name
                 )));
             }
-            if g.kind.starter == Starter::StarDelta && !self.sectioned() {
+            if matches!(g.kind.starter, Starter::StarDelta | Starter::Reversing)
+                && !self.sectioned()
+            {
                 return Err(LineupError(format!(
-                    "{} is star-delta: star-delta feeders go in a lineup with sections",
+                    "{} is star-delta or reversing: those feeders go in a lineup with sections",
                     g.name
                 )));
             }
@@ -1646,11 +1726,17 @@ impl Lineup {
             }
             // A star-delta starter takes a power page and a control page of its own.
             let mut pages: Vec<Vec<usize>> = Vec::new();
-            for (k, f) in mine.iter().enumerate() {
-                let start_new = f.kind.starter == Starter::StarDelta
-                    || pages.last().is_none_or(|last| {
-                        mine[last[0]].kind.starter == Starter::StarDelta || last.len() == 3
-                    });
+            for k in 0..mine.len() {
+                let own = |k: usize| {
+                    matches!(
+                        mine[k].kind.starter,
+                        Starter::StarDelta | Starter::Reversing
+                    )
+                };
+                let start_new = own(k)
+                    || pages
+                        .last()
+                        .is_none_or(|last| own(last[0]) || last.len() == 3);
                 if start_new {
                     pages.push(Vec::new());
                 }
@@ -1677,9 +1763,37 @@ impl Lineup {
                             description: format!("{} motor cable", f.name),
                             shields,
                         });
-                        s.cable_parts
-                            .push((cable, Part::Article("CABLE-7G6".into())));
-                        star_delta::devices(s, m, &f.name)?;
+                        let cable_article = sizing::article_id(f.kind.cable)
+                            .map_or_else(|| "CABLE-7G6".to_owned(), str::to_owned);
+                        s.cable_parts.push((cable, Part::Article(cable_article)));
+                        star_delta::devices(s, m, &f.name, &f.kind)?;
+                        continue;
+                    }
+                    if f.kind.starter == Starter::Reversing {
+                        let mm2_in = if f.kind.motor_mm2 < 4.0 {
+                            2.5
+                        } else if f.kind.motor_mm2 <= 6.0 {
+                            6.0
+                        } else {
+                            f.kind.motor_mm2
+                        };
+                        let (cable, cores, shields) =
+                            reversing::power(s, &page, 40.0, m, &x1, mm2_in, f.kind.motor_mm2);
+                        s.cables.push(CableRow {
+                            tag: cable.clone(),
+                            cores,
+                            mm2: f.kind.motor_mm2,
+                            length_m: f.length_m,
+                            description: format!("{} motor cable", f.name),
+                            shields,
+                        });
+                        let part = Part::Article(
+                            sizing::article_id(f.kind.cable)
+                                .unwrap_or_default()
+                                .to_owned(),
+                        );
+                        s.cable_parts.push((cable, part));
+                        reversing::devices(s, m, &f.name, &f.kind)?;
                         continue;
                     }
                     power_feeder(s, &page, 40.0 + 110.0 * j as f64, m, &x1, f)?;
@@ -1697,6 +1811,8 @@ impl Lineup {
                 for (j, &k) in group.iter().enumerate() {
                     if mine[k].kind.starter == Starter::StarDelta {
                         star_delta::control(s, &page, 40.0, n + k, &zone, &pot);
+                    } else if mine[k].kind.starter == Starter::Reversing {
+                        reversing::control(s, &page, 40.0, n + k, &zone, &pot);
                     } else {
                         control_feeder(s, &page, j, n + k, &zone, &pot);
                     }

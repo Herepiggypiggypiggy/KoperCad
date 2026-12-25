@@ -33,6 +33,7 @@ shot 03-phases-card
 wait 12
 shot 03-phases-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 4 wire-order
@@ -89,6 +90,7 @@ wait 8
 wait 12
 shot 09-changed-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 10 done
