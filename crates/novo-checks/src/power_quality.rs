@@ -114,6 +114,56 @@ pub fn neutral(phase_a: f64, third_pct: f64) -> Option<Neutral> {
     })
 }
 
+/// The burden on a metering current transformer.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct CtBurden {
+    /// Resistance of both leads, ohm, copper at 40 degrees C.
+    pub lead_ohm: f64,
+    pub lead_va: f64,
+    /// Leads and instruments together, VA.
+    pub total_va: f64,
+    /// Total as a percentage of the rated burden.
+    pub loading_pct: f64,
+    /// The longest one-way lead that stays within the rating, m; `None` when
+    /// the instruments alone are above it.
+    pub longest_m: Option<f64>,
+}
+
+/// `secondary_a` is the rated secondary current (1 or 5 A), `length_m` the
+/// one-way lead, `section_mm2` its cross-section, `instruments_va` what the
+/// meters take and `rated_va` the transformer's rated burden. The leads are
+/// taken as two conductors and their reactance is left out.
+pub fn ct_burden(
+    secondary_a: f64,
+    length_m: f64,
+    section_mm2: f64,
+    instruments_va: f64,
+    rated_va: f64,
+) -> Option<CtBurden> {
+    let positive = |v: f64| v.is_finite() && v > 0.0;
+    let not_negative = |v: f64| v.is_finite() && v >= 0.0;
+    if !positive(secondary_a)
+        || !positive(section_mm2)
+        || !positive(rated_va)
+        || !not_negative(length_m)
+        || !not_negative(instruments_va)
+    {
+        return None;
+    }
+    let ohm_per_m = 2.0 * crate::calc::copper_resistivity(40.0) / section_mm2;
+    let lead_ohm = ohm_per_m * length_m;
+    let lead_va = secondary_a * secondary_a * lead_ohm;
+    let total_va = lead_va + instruments_va;
+    let spare = rated_va - instruments_va;
+    Some(CtBurden {
+        lead_ohm,
+        lead_va,
+        total_va,
+        loading_pct: 100.0 * total_va / rated_va,
+        longest_m: (spare >= 0.0).then(|| spare / (secondary_a * secondary_a * ohm_per_m)),
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -145,5 +195,28 @@ mod tests {
         assert_eq!(choked.thdi_pct, 40.0);
         assert!(harmonics(0.0, FrontEnd::SixPulse, 0.0).is_none());
         assert!(harmonics(-1.0, FrontEnd::SixPulse, 3.0).is_none());
+    }
+
+    /// 5 A, 2.5 mm2 and 20 m: 40 m of copper is 0.298 ohm at 40 degrees C,
+    /// 7.44 VA at 25 times the resistance.
+    #[test]
+    fn five_amp_leads_eat_the_burden() {
+        let b = ct_burden(5.0, 20.0, 2.5, 1.0, 5.0).unwrap();
+        assert!((b.lead_ohm - 0.2975).abs() < 0.001, "{}", b.lead_ohm);
+        assert!((b.total_va - 8.44).abs() < 0.01, "{}", b.total_va);
+        assert!(b.loading_pct > 100.0);
+        let longest = b.longest_m.unwrap();
+        let at_limit = ct_burden(5.0, longest, 2.5, 1.0, 5.0).unwrap();
+        assert!((at_limit.loading_pct - 100.0).abs() < 1e-6);
+        // 1 A takes a 25th of the lead burden.
+        let one = ct_burden(1.0, 20.0, 2.5, 1.0, 5.0).unwrap();
+        assert!((b.lead_va / one.lead_va - 25.0).abs() < 1e-9);
+        assert!(
+            ct_burden(5.0, 20.0, 2.5, 6.0, 5.0)
+                .unwrap()
+                .longest_m
+                .is_none()
+        );
+        assert!(ct_burden(5.0, 20.0, 0.0, 1.0, 5.0).is_none());
     }
 }

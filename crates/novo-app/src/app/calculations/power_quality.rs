@@ -3,7 +3,7 @@
 //! come from [`novo_checks::power_quality`]; this file only draws.
 
 use eframe::egui;
-use novo_checks::power_quality::{FrontEnd, harmonics, neutral};
+use novo_checks::power_quality::{FrontEnd, ct_burden, harmonics, neutral};
 
 /// What the user types on the tab.
 #[derive(Debug, Clone, PartialEq)]
@@ -13,6 +13,11 @@ pub(in crate::app) struct PowerQualityForm {
     pub linear_a: f64,
     pub phase_a: f64,
     pub third_pct: f64,
+    pub ct_secondary_a: f64,
+    pub ct_length_m: f64,
+    pub ct_section_mm2: f64,
+    pub ct_instruments_va: f64,
+    pub ct_rated_va: f64,
 }
 
 impl Default for PowerQualityForm {
@@ -23,8 +28,84 @@ impl Default for PowerQualityForm {
             linear_a: 20.0,
             phase_a: 39.0,
             third_pct: 20.0,
+            ct_secondary_a: 5.0,
+            ct_length_m: 10.0,
+            ct_section_mm2: 2.5,
+            ct_instruments_va: 1.0,
+            ct_rated_va: 5.0,
         }
     }
+}
+
+fn number_row(ui: &mut egui::Ui, label: &str, value: &mut f64, suffix: &str) {
+    ui.label(label);
+    ui.add(
+        egui::DragValue::new(value)
+            .range(0.0..=10_000.0)
+            .speed(0.25)
+            .suffix(suffix),
+    );
+    ui.end_row();
+}
+
+fn current_transformer(ui: &mut egui::Ui, form: &mut PowerQualityForm, text: &mut String) {
+    ui.heading("Metering current transformer");
+    egui::Grid::new("pq_ct").num_columns(2).show(ui, |ui| {
+        ui.label("Secondary current");
+        ui.horizontal(|ui| {
+            ui.selectable_value(&mut form.ct_secondary_a, 1.0, "1 A");
+            ui.selectable_value(&mut form.ct_secondary_a, 5.0, "5 A");
+        });
+        ui.end_row();
+        number_row(ui, "Lead length, one way", &mut form.ct_length_m, " m");
+        number_row(ui, "Lead cross-section", &mut form.ct_section_mm2, " mm²");
+        number_row(ui, "Instruments", &mut form.ct_instruments_va, " VA");
+        number_row(
+            ui,
+            "Rated burden of the transformer",
+            &mut form.ct_rated_va,
+            " VA",
+        );
+    });
+    match ct_burden(
+        form.ct_secondary_a,
+        form.ct_length_m,
+        form.ct_section_mm2,
+        form.ct_instruments_va,
+        form.ct_rated_va,
+    ) {
+        Some(b) => {
+            let verdict = if b.loading_pct > 100.0 {
+                "above the rating: the accuracy class is not met"
+            } else if b.loading_pct < 25.0 {
+                "within the rating, but low: check the maker's lower limit for the class"
+            } else {
+                "within the rating"
+            };
+            let line = format!(
+                "Leads {:.2} VA, total {:.2} VA ({:.0} % of rated): {verdict}",
+                b.lead_va, b.total_va, b.loading_pct
+            );
+            ui.label(&line);
+            let longest = b.longest_m.map_or_else(
+                || "The instruments alone are above the rated burden".to_owned(),
+                |m| format!("Longest lead within the rating: {m:.0} m one way"),
+            );
+            ui.weak(&longest);
+            text.push_str(&format!(
+                "Current transformer {} A secondary, {} m of {} mm², instruments {} VA, rated {} VA\n{line}\n{longest}\n",
+                form.ct_secondary_a,
+                form.ct_length_m,
+                form.ct_section_mm2,
+                form.ct_instruments_va,
+                form.ct_rated_va
+            ));
+        }
+        None => {
+            ui.weak("Enter a section and a rated burden to see the figures.");
+        }
+    }
+    ui.weak("Copper at 40 °C, lead reactance left out. Never open the secondary of a current transformer while current flows (NEN 1010 557.5: no breaking device in it).");
 }
 
 fn amps(ui: &mut egui::Ui, label: &str, value: &mut f64) {
@@ -119,6 +200,8 @@ pub(in crate::app) fn tab(
         }
     }
     ui.weak("NEN 1010 (IEC 60364-5-52) table 52.E.1: four- and five-core cables, balanced load.");
+    ui.separator();
+    current_transformer(ui, form, &mut text);
     if ui.button("Copy as text").clicked() {
         *copy = Some(text);
     }
