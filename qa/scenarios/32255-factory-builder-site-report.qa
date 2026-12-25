@@ -22,4 +22,19 @@ click_text "Cable schedule"
 wait 10
 expect "Metres per size"
 shot cables
+click_text "Single line"
+wait 10
+shot single-line
+click_text "Throughput"
+wait 20
+expect "Delivered in"
+shot throughput
+click_text "Energy"
+wait 20
+expect "kWh a year"
+shot energy
+click_text "Cost"
+wait 20
+expect "Budget estimate"
+shot cost
 check_layout
