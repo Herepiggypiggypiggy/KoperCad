@@ -321,6 +321,7 @@ impl NovoApp {
             "generate.mcc_lineup" => self.run_mcc_lineup(&get),
             "generate.mcc_lineup_check" => self.run_mcc_lineup_check(&get),
             "generate.mcc_busbar_check" => self.run_mcc_busbar_check(&get),
+            "generate.mcc_pfc_check" => self.run_mcc_pfc_check(&get),
             "generate.mcc_transfer_check" => self.run_mcc_transfer_check(&get),
             "generate.mcc_separation_check" => self.run_mcc_separation_check(&get),
             "generate.mcc_lineup_import" => self.run_mcc_lineup_import(&get),
@@ -1379,6 +1380,28 @@ Create the lineup with the MCC lineup configurator of the MCC kit.",
         match simulate(&input) {
             Ok(r) => {
                 self.wb.addons.sizing_title = Some("Automatic transfer");
+                self.wb.addons.sizing_report = Some(report_text(&input, &r));
+            }
+            Err(e) => self.message(Level::Info, &e.0),
+        }
+    }
+
+    /// Power factor correction and metering report.
+    fn run_mcc_pfc_check(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_examples::lineup::pfc::{PfcInput, report_text, size};
+        let num = |key: &str, d: f64| get(key).as_f64().unwrap_or(d);
+        let input = PfcInput {
+            p_kw: num("p_kw", 300.0),
+            pf_now: num("pf_now", 0.78),
+            pf_target: num("pf_target", 0.96),
+            volts: num("volts", 400.0),
+            ssc_mva: num("ssc_mva", 15.0),
+            nonlinear: num("nonlinear", 0.2),
+            demand_a: num("demand_a", 600.0),
+        };
+        match size(&input) {
+            Ok(r) => {
+                self.wb.addons.sizing_title = Some("Power factor correction");
                 self.wb.addons.sizing_report = Some(report_text(&input, &r));
             }
             Err(e) => self.message(Level::Info, &e.0),
