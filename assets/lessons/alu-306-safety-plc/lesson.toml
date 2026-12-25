@@ -1,22 +1,22 @@
-# ALU-306 lesson 5 (DRAFT). GAP: no safety CPU or safe I/O card in the PLC model
-# (novo-plc has standard cards only), no safety program window, no F-signature or
-# "safe" channel mark in the I/O list. Stays draft until a safety card kind and a
-# safety flag on channels exist. Rules: PIPELINE.md W1 to W36.
 format = 1
 id = "alu-306-safety-plc"
 version = 1
-status = "draft"
+status = "early"
 title = "A safety PLC beside the standard one"
 title_nl = "Een veiligheids-PLC naast de standaard PLC"
 summary = "Understand how a safety controller differs from the standard PLC and what the I/O list must show for it."
 summary_nl = "Begrijp hoe een veiligheidsbesturing verschilt van de standaard PLC en wat de I/O-lijst ervoor moet tonen."
 track = "terminals"
 order = 340
+paths = [{ id = "alu-306", order = 50 }]
+explain = "A safety controller has its own certified logic and safe channels. Marking the safety card makes the I/O list show which channels are safe."
+explain_nl = "Een veiligheidsbesturing heeft eigen gecertificeerde logica en veilige kanalen. De veiligheidskaart markeren laat de I/O-lijst zien welke kanalen veilig zijn."
 level = "advanced"
 minutes = 8
 topics = ["plc", "safety plc", "safe io", "aluminium"]
 needs = ["alu-306-cogs-model"]
-project = "@blank"
+project = "@example:plc-cabinet"
+page = "3"
 
 [[step]]
 id = "intro"
@@ -41,6 +41,57 @@ Een veilige ingang leest twee kanalen of een met een eigen testpuls en een veili
 """
 
 [[step]]
+id = "overview"
+title = "Open the PLC overview"
+title_nl = "Open het PLC-overzicht"
+text = """
+This cabinet has an input card -A2 and an output card -A3. In this lesson you treat -A2 as the safety input card of the machine.
+"""
+text_nl = """
+Deze kast heeft een invoerkaart -A2 en een uitvoerkaart -A3. In deze les behandel je -A2 als de veiligheidsinvoerkaart van de machine.
+"""
+how = ["Press {key:view.command_palette}, type plc overview and choose {ui:cmd.plc.overview}."]
+how_nl = ["Druk op {key:view.command_palette}, typ plc overview en kies {ui:cmd.plc.overview}."]
+expect = { command = "plc.overview" }
+solve = [ { command = "plc.overview" } ]
+hints = ["The palette finds the overview by its name."]
+hints_nl = ["De opdrachtenlijst vindt het overzicht op naam."]
+
+[[step]]
+id = "mark"
+title = "Mark the safety card"
+title_nl = "Markeer de veiligheidskaart"
+text = """
+The mark says this whole card is a safety card. It is a statement on the drawing: it does not certify the card, which is the maker's certificate's job.
+"""
+text_nl = """
+De markering zegt dat deze hele kaart een veiligheidskaart is. Het is een uitspraak op de tekening: het certificeert de kaart niet, dat doet het certificaat van de fabrikant.
+"""
+how = ["In the overview, unfold **-A2** and tick **Safety card**."]
+how_nl = ["Vouw in het overzicht **-A2** uit en vink **Safety card** aan."]
+expect = { field = { device = "=PLC+CAB-A2", name = "plc.safe", equals = "true" } }
+manual = "a tick box in the PLC overview; the walk clicks it"
+hints = ["The row of -A2 opens with a click on its title."]
+hints_nl = ["De rij van -A2 opent met een klik op de titel."]
+
+[[step]]
+id = "io"
+title = "Open the I/O list"
+title_nl = "Open de I/O-lijst"
+text = """
+The I/O list now has a Safety column. Every channel of -A2 says "safety"; the channels of -A3 stay blank.
+"""
+text_nl = """
+De I/O-lijst heeft nu een kolom Safety. Elk kanaal van -A2 zegt "safety"; de kanalen van -A3 blijven leeg.
+"""
+how = ["Press {key:view.command_palette}, type i/o list and choose the report for I/O."]
+how_nl = ["Druk op {key:view.command_palette}, typ i/o list en kies het rapport voor I/O."]
+expect = { command = "report.io" }
+solve = [ { command = "report.io" } ]
+hints = ["The column only appears when the project has a safety card."]
+hints_nl = ["De kolom verschijnt alleen als het project een veiligheidskaart heeft."]
+
+[[step]]
 id = "change"
 title = "A change is a validation"
 title_nl = "Een wijziging is een validatie"
@@ -56,8 +107,8 @@ id = "done"
 title = "A split you can defend"
 title_nl = "Een scheiding die je kunt verdedigen"
 text = """
-You can say what the safety controller does that the standard PLC does not, why safe channels are marked, and why a change costs a validation. Drawing and listing safe channels waits for a safety card kind in the program.
+You can say what the safety controller does that the standard PLC does not, why safe channels are marked, and why a change costs a validation. The program has no safety program editor or signature yet: those stay in the maker's engineering tool.
 """
 text_nl = """
-Je kunt zeggen wat de veiligheidsbesturing doet wat de standaard PLC niet doet, waarom veilige kanalen gemarkeerd zijn en waarom een wijziging een validatie kost. Veilige kanalen tekenen en opsommen wacht op een veiligheidskaart in het programma.
+Je kunt zeggen wat de veiligheidsbesturing doet wat de standaard PLC niet doet, waarom veilige kanalen gemarkeerd zijn en waarom een wijziging een validatie kost. Het programma heeft nog geen editor of handtekening voor het veiligheidsprogramma: die blijven in de tool van de fabrikant.
 """
