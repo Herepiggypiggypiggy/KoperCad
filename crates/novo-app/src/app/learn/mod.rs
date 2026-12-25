@@ -1924,6 +1924,7 @@ impl NovoApp {
         if self.current_page != Some(spot.page) {
             self.show_page(spot.page);
         }
+        let drop = self.learn_drop_area(spot.page);
         let Some(view) = self.canvas.schematic() else {
             return;
         };
@@ -1940,6 +1941,11 @@ impl NovoApp {
         {
             bounds = novo_canvas::Aabb::new(bounds.center(), bounds.center());
         }
+        // Where the step's part is to be dropped stays in view too, ring and all (B7-210):
+        // it can lie well off the thing the step points at.
+        if let Some(drop) = drop {
+            bounds = bounds.union(&drop);
+        }
         self.learn.jump = Some(Jump {
             page: spot.page,
             bounds,
@@ -1947,6 +1953,28 @@ impl NovoApp {
             until: Instant::now() + JUMP_SETTLES,
         });
         show_jump(view, &bounds);
+    }
+
+    /// The places on `page` where the step's demonstration drops a part, with room for the
+    /// ring drawn round each.
+    fn learn_drop_area(&self, page: PageId) -> Option<novo_canvas::Aabb> {
+        let step = self.learn.run.as_ref()?.step()?;
+        let project = self.backend.document()?.project();
+        let page = project.pages().find(|p| p.id == page)?;
+        let demo = novo_learn::demo::Demo::for_step(step);
+        demo.ops()
+            .iter()
+            .filter_map(|op| match op {
+                novo_learn::demo::DemoOp::Ghost(g)
+                    if g.ghost.page == page.name || g.ghost.page == page.title =>
+                {
+                    let at = novo_canvas::vec2(g.ghost.x as f32, g.ghost.y as f32);
+                    let room = novo_canvas::Vec2::splat(RING_ROOM_MM);
+                    Some(novo_canvas::Aabb::new(at - room, at + room))
+                }
+                _ => None,
+            })
+            .reduce(|a, b| a.union(&b))
     }
 
     /// The panes open a frame or more after the step: the jump was measured on a canvas as wide
@@ -2981,6 +3009,9 @@ pub(crate) enum Move {
     Back,
     Skip,
 }
+
+/// Millimetres kept around a drop point for the ring drawn there.
+const RING_ROOM_MM: f32 = 8.0;
 
 /// How long after a step opens its jump follows the canvas when panes open around it.
 const JUMP_SETTLES: Duration = Duration::from_millis(1500);
