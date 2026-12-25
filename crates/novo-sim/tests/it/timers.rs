@@ -116,3 +116,83 @@ fn a_plain_coil_is_no_timer() {
     step(&doc, start, true, &BTreeSet::new(), &mut clock);
     assert!(timer_progress(doc.project(), &clock).is_empty());
 }
+
+/// Lets `seconds` pass and settles again with the start contact held closed.
+fn after(
+    doc: &Document,
+    start: SymbolId,
+    held: &mut BTreeSet<SymbolId>,
+    clock: &mut Clock,
+    seconds: f64,
+) {
+    clock.advance(seconds);
+    *held = step(doc, start, true, held, clock);
+}
+
+/// The delayed make contact of the circuit, closed or not, at the clock's time.
+fn closed(doc: &Document, start: SymbolId, held: &BTreeSet<SymbolId>, clock: &mut Clock) -> bool {
+    let project = doc.project();
+    let contact = project
+        .symbols()
+        .find(|s| s.symbol.0.ends_with("_delay_on"))
+        .unwrap()
+        .id;
+    let mut hand = PoleState::all_open();
+    hand.set_all(project, start, true);
+    settle_timed(
+        project,
+        &project.netlist(),
+        &hand,
+        &BTreeSet::new(),
+        held,
+        clock,
+    )
+    .poles
+    .is_closed(contact, 0)
+}
+
+fn with_mode(mode: &str) -> (Document, SymbolId) {
+    let (mut doc, start, _) = circuit("t/contact/no_delay_on");
+    let k1 = doc
+        .project()
+        .devices()
+        .find(|d| d.tag.to_string() == "-K1")
+        .unwrap()
+        .id;
+    doc.transact("Mode", |tx| {
+        tx.set_property(k1, "timer", Some(novo_core::Value::Text(mode.to_owned())))
+    })
+    .unwrap();
+    (doc, start)
+}
+
+#[test]
+fn an_interval_timer_operates_at_once_and_falls_back_after_the_time() {
+    let (doc, start) = with_mode("interval");
+    let (mut held, mut clock) = (BTreeSet::new(), Clock::new());
+    after(&doc, start, &mut held, &mut clock, 0.0);
+    assert!(closed(&doc, start, &held, &mut clock), "on at once");
+    after(&doc, start, &mut held, &mut clock, 1.9);
+    assert!(closed(&doc, start, &held, &mut clock));
+    after(&doc, start, &mut held, &mut clock, 0.2);
+    assert!(!closed(&doc, start, &held, &mut clock), "off after 2 s");
+    after(&doc, start, &mut held, &mut clock, 10.0);
+    assert!(!closed(&doc, start, &held, &mut clock), "and stays off");
+}
+
+#[test]
+fn a_flasher_rests_and_operates_in_turn_while_the_coil_is_on() {
+    let (doc, start) = with_mode("flasher");
+    let (mut held, mut clock) = (BTreeSet::new(), Clock::new());
+    after(&doc, start, &mut held, &mut clock, 0.0);
+    let mut seen = vec![closed(&doc, start, &held, &mut clock)];
+    for _ in 0..4 {
+        after(&doc, start, &mut held, &mut clock, 2.0);
+        seen.push(closed(&doc, start, &held, &mut clock));
+    }
+    assert_eq!(seen, [false, true, false, true, false]);
+    let progress = timer_progress(doc.project(), &clock);
+    let p = progress.values().next().expect("it keeps counting");
+    assert_eq!(p.kind, TimerKind::Flasher);
+    assert!(p.remaining > 0.0 && p.remaining <= 2.0, "{}", p.remaining);
+}
