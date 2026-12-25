@@ -166,7 +166,15 @@ pub fn drawing_texts(project: &Project) -> Vec<String> {
                 text.content,
                 novo_core::TextContent::Literal { .. } | novo_core::TextContent::Property { .. }
             ) {
-                add(&project.text_string(id).unwrap_or_default());
+                let words = project.text_string(id).unwrap_or_default();
+                let table = super::page_shape(text)
+                    .is_some_and(|s| s.kind == novo_symbols::page_shape::ShapeKind::Table);
+                if table {
+                    let cells = novo_symbols::page_table::Cells::parse(&words);
+                    cells.rows.iter().flatten().for_each(|cell| add(cell));
+                } else {
+                    add(&words);
+                }
             }
         }
     }

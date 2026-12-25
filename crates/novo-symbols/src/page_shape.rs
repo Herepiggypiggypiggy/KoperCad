@@ -50,10 +50,12 @@ pub enum ShapeKind {
     Ellipse,
     /// A picture (a photo, a logo), its file in the [`PICTURE_KEY`] property.
     Picture,
+    /// A table; its cells are the words of the text (see [`crate::page_table`]).
+    Table,
 }
 
 impl ShapeKind {
-    /// The kinds that are drawn from nothing; a picture needs a file.
+    /// The kinds that are drawn with two clicks; a picture needs a file, a table its cells.
     pub const ALL: [ShapeKind; 4] = [Self::Frame, Self::Line, Self::Arrow, Self::Ellipse];
 
     pub fn label(self) -> &'static str {
@@ -63,12 +65,16 @@ impl ShapeKind {
             Self::Arrow => "Arrow",
             Self::Ellipse => "Ellipse",
             Self::Picture => "Picture",
+            Self::Table => "Table",
         }
     }
 
     /// Drawn around something, not from one point to another.
     pub fn encloses(self) -> bool {
-        matches!(self, Self::Frame | Self::Ellipse | Self::Picture)
+        matches!(
+            self,
+            Self::Frame | Self::Ellipse | Self::Picture | Self::Table
+        )
     }
 }
 
@@ -114,6 +120,9 @@ pub struct PageShape {
     /// Red, green and blue; the drawing's own ink without it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub color: Option<[u8; 3]>,
+    /// The first row of a table holds the names of its columns.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub header: bool,
 }
 
 fn default_width() -> f64 {
@@ -141,6 +150,7 @@ impl PageShape {
             style: LineStyle::default(),
             width_mm: default_width(),
             color: None,
+            header: false,
         }
     }
 
@@ -178,7 +188,9 @@ impl PageShape {
     pub fn caption(&self) -> Caption {
         let [x, y] = self.to;
         match self.kind {
-            ShapeKind::Frame => Caption::Corner([x.min(0.0) + 1.5, y.min(0.0) + 1.5]),
+            ShapeKind::Frame | ShapeKind::Table => {
+                Caption::Corner([x.min(0.0) + 1.5, y.min(0.0) + 1.5])
+            }
             ShapeKind::Line | ShapeKind::Arrow => Caption::Above([x / 2.0, y / 2.0 - 1.0]),
             ShapeKind::Ellipse => Caption::Middle([x / 2.0, y / 2.0]),
             ShapeKind::Picture => Caption::Below([x / 2.0, y.max(0.0) + 1.0]),
@@ -189,7 +201,7 @@ impl PageShape {
     pub fn outline(&self) -> Vec<[f64; 2]> {
         let [x, y] = self.to;
         match self.kind {
-            ShapeKind::Frame | ShapeKind::Picture => {
+            ShapeKind::Frame | ShapeKind::Picture | ShapeKind::Table => {
                 vec![[0.0, 0.0], [x, 0.0], [x, y], [0.0, y], [0.0, 0.0]]
             }
             ShapeKind::Line | ShapeKind::Arrow => vec![[0.0, 0.0], [x, y]],
@@ -206,9 +218,10 @@ impl PageShape {
         }
     }
 
-    /// Every stretch of line to draw, dashes cut and the arrow head added.
+    /// Every stretch of line to draw, dashes cut and the arrow head added. A picture has none, and
+    /// those of a table follow from its cells ([`crate::page_table::Layout::lines`]).
     pub fn strokes(&self) -> Vec<Vec<[f64; 2]>> {
-        if self.kind == ShapeKind::Picture {
+        if matches!(self.kind, ShapeKind::Picture | ShapeKind::Table) {
             return Vec::new();
         }
         let mut out = dashes(&self.outline(), self.style.pattern());

@@ -114,6 +114,11 @@ pub(super) const ENTRIES: &[Aliases] = &[
         ],
     ),
     nl(
+        "draw.table",
+        &["tabel", "tabel op de pagina"],
+        &["cellen", "uit excel", "motorlijst"],
+    ),
+    nl(
         "draw.shape",
         &["kader", "kader tekenen"],
         &["lijn tekenen", "pijl", "rechthoek", "ellips"],
