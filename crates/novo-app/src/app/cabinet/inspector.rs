@@ -398,6 +398,17 @@ fn show(
                 "Plate used",
                 &format!("{:.0} %", (used_percent.max(0.0) + 0.0)),
             );
+            if let Some(stock) = novo_layout::model::load(project, *structure)
+                .and_then(|l| l.enclosure)
+                .and_then(|e| {
+                    novo_layout::sizing::stock_box_for(plate.width, plate.height, e.width, e.height)
+                })
+            {
+                ui.weak(format!(
+                    "Plate {:.0} x {:.0} mm in a {:.0} x {:.0} x {:.0} cabinet",
+                    plate.width, plate.height, stock.width, stock.height, stock.depth
+                ));
+            }
             ui.add_space(6.0);
             door.plates.ensure();
             let current = project
