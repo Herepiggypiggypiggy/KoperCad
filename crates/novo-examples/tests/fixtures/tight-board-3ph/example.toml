@@ -107,3 +107,8 @@ blocks = 24
 [[strip]]
 tag = "=HSE+CAB-X2"
 blocks = 4
+
+[properties]
+"building.function" = "dwelling"
+"plant.earthing" = "TN-C-S"
+"supply.ze_ohm" = 0.35

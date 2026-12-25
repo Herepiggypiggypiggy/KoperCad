@@ -47,6 +47,25 @@ pub(in crate::app) fn build(id: &str) -> Result<Document, String> {
                 .map_err(|e| e.to_string())
                 .and_then(|got| got.line.build_spec().map_err(|e| e.to_string()))
         }
+        "generate.board_from_room_list" => {
+            // Default answers draw the apartment preset: a site has no room list to ask for.
+            let (rows, input) = crate::app::addons::content::board_answers(&get);
+            let (input, rows) = if rows.is_empty() {
+                novo_examples::board::presets::apartment()
+            } else {
+                (input, rows)
+            };
+            novo_examples::board::build_clean(&rows, &input)
+                .map(|mut built| {
+                    // Appended to a site project the cables get new tags, so an entry that names
+                    // its cables would match none of them: the entries stay, free for any cable.
+                    for entry in &mut built.spec.cabinet.entries {
+                        entry.cables.clear();
+                    }
+                    built.spec
+                })
+                .map_err(|e| e.to_string())
+        }
         _ => return template(id, doc, &get),
     }?;
     // A spec build makes its own pages.

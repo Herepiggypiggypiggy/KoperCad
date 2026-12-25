@@ -290,6 +290,7 @@ description = "Lighting ground floor"
 article = "MCB-1PN-B10"
 
 [device.props]
+circuit_length_m = 24.0
 
 [device.text_props]
 trip_curve = "B"
@@ -308,6 +309,7 @@ description = "Lighting first floor"
 article = "MCB-1PN-B10"
 
 [device.props]
+circuit_length_m = 28.0
 
 [device.text_props]
 trip_curve = "B"
@@ -326,6 +328,7 @@ description = "Sockets living room"
 article = "MCB-1PN-B16"
 
 [device.props]
+circuit_length_m = 18.0
 
 [device.text_props]
 trip_curve = "B"
@@ -344,6 +347,7 @@ description = "Sockets first floor 1"
 article = "MCB-1PN-B16"
 
 [device.props]
+circuit_length_m = 24.0
 
 [device.text_props]
 trip_curve = "B"
@@ -362,6 +366,7 @@ description = "Sockets first floor 2"
 article = "MCB-1PN-B16"
 
 [device.props]
+circuit_length_m = 24.0
 
 [device.text_props]
 trip_curve = "B"
@@ -380,6 +385,7 @@ description = "Sockets kitchen"
 article = "RCBO-1PN-B16-30MA-A"
 
 [device.props]
+circuit_length_m = 14.0
 rcd_ma = 30.0
 
 [device.text_props]
@@ -400,6 +406,7 @@ description = "Oven"
 article = "RCBO-1PN-B16-30MA-A"
 
 [device.props]
+circuit_length_m = 10.0
 rcd_ma = 30.0
 
 [device.text_props]
@@ -420,6 +427,7 @@ description = "Induction hob"
 article = "RCBO-1PN-B40-30MA-A"
 
 [device.props]
+circuit_length_m = 10.0
 rcd_ma = 30.0
 
 [device.text_props]
@@ -440,6 +448,7 @@ description = "Washing machine and dryer 1"
 article = "RCBO-1PN-B16-30MA-A"
 
 [device.props]
+circuit_length_m = 12.0
 rcd_ma = 30.0
 
 [device.text_props]
@@ -460,6 +469,7 @@ description = "Washing machine and dryer 2"
 article = "RCBO-1PN-B16-30MA-A"
 
 [device.props]
+circuit_length_m = 12.0
 rcd_ma = 30.0
 
 [device.text_props]
@@ -480,6 +490,7 @@ description = "Garden sockets"
 article = "MCB-1PN-B16"
 
 [device.props]
+circuit_length_m = 30.0
 
 [device.text_props]
 trip_curve = "B"
@@ -498,6 +509,7 @@ description = "Heat pump"
 article = "RCBO-1PN-C20-30MA-F"
 
 [device.props]
+circuit_length_m = 14.0
 rcd_ma = 30.0
 
 [device.text_props]
@@ -518,6 +530,7 @@ description = "Vehicle charger"
 article = "RCBO-3PN-C16-30MA-B"
 
 [device.props]
+circuit_length_m = 16.0
 rcd_ma = 30.0
 
 [device.text_props]

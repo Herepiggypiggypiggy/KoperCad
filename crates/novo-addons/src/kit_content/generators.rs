@@ -1803,7 +1803,7 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         id: "generate.board_from_room_list",
         makes: "A new distribution board project drawn from a room and load list: main switch, residual current device groups, breakers, cables, phases, pages and a sized cabinet",
         opens_project: true,
-        into_site: false,
+        into_site: true,
         params: &[
             ParamSpec {
                 name: "phases",
@@ -1833,6 +1833,22 @@ pub const GENERATORS: &[GeneratorSpec] = &[
                     min: 1.0,
                     max: 25.0,
                     default: 6.0,
+                },
+            },
+            ParamSpec {
+                name: "ze_ohm",
+                kind: ParamKind::Number {
+                    min: 0.05,
+                    max: 5.0,
+                    default: 0.35,
+                },
+            },
+            ParamSpec {
+                name: "electrode_ohm",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 500.0,
+                    default: 30.0,
                 },
             },
             ParamSpec {
@@ -2219,6 +2235,26 @@ pub const GENERATORS: &[GeneratorSpec] = &[
                 min: 0.0,
                 max: 100.0,
                 default: 25.0,
+            },
+        }],
+    },
+    GeneratorSpec {
+        id: "generate.board_add_circuit",
+        makes: "The open board's room list (kept by the board wizard) plus the circuits you add, planned again so groups, phases, cables and the cabinet follow, drawn as a new project that replaces the open board",
+        opens_project: false,
+        into_site: false,
+        params: &[ParamSpec {
+            name: "added",
+            kind: ParamKind::Rows {
+                columns: &[
+                    ("name", ColumnKind::Text),
+                    ("kind", ColumnKind::Text),
+                    ("power_w", ColumnKind::Number),
+                    ("count", ColumnKind::Number),
+                    ("length_m", ColumnKind::Number),
+                    ("spare", ColumnKind::Bool),
+                ],
+                max_rows: 20,
             },
         }],
     },

@@ -329,6 +329,7 @@ impl NovoApp {
             "generate.mcc_lineup_import" => self.run_mcc_lineup_import(&get),
             "generate.board_from_room_list" => self.run_board_from_room_list(&get),
             "generate.board_check" => self.run_board_check(&get),
+            "generate.board_add_circuit" => self.run_board_add_circuit(&get),
             "generate.conveyor_line" => self.run_conveyor_line(&get),
             "generate.conveyor_section" => {
                 let (row, input) = conveyor_section_input(&get);
@@ -405,46 +406,95 @@ impl NovoApp {
     /// through `novo_examples::board`. A list the planner cannot draw is refused with the reason
     /// in plain words, and nothing is created.
     fn run_board_from_room_list(&mut self, get: &dyn Fn(&str) -> Value) {
-        use novo_examples::board::{BoardInput, CircuitRow, Earthing, Phases, RcdPolicy};
-        let text = |row: &Value, key: &str| {
-            row.get(key)
-                .and_then(Value::as_str)
-                .unwrap_or("")
-                .to_owned()
+        let (rows, input) = board_answers(get);
+        self.new_board(&rows, &input);
+    }
+
+    /// The Building kit's circuit wizard: the open board's kept room list plus the added rows, drawn
+    /// again as a new project. The open board is replaced; the wizard help says to save it first.
+    fn run_board_add_circuit(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_examples::board::{CircuitRow, kept};
+        let Some(doc) = self.backend.document() else {
+            self.message(Level::Info, "Adding a circuit needs an open board project.");
+            return;
         };
-        let rows: Vec<CircuitRow> = get("rooms")
+        // Nobody loses work: the board is drawn again from its kept room list, so edits made by
+        // hand after it was drawn would be dropped. Two tests: the undo history (this session)
+        // and the fingerprint of the drawing kept when it was drawn (also after save and reopen,
+        // when the history is gone). A board without a fingerprint cannot be shown untouched.
+        let kept_fingerprint = match doc
+            .project()
+            .info()
+            .properties
+            .get("board.drawing_fingerprint")
+        {
+            Some(novo_core::Value::Text(t)) => Some(t.clone()),
+            _ => None,
+        };
+        let changed = doc.can_undo()
+            || kept_fingerprint.as_deref()
+                != Some(&novo_examples::board::kept::drawing_fingerprint(
+                    doc.project(),
+                ));
+        if changed {
+            self.message(
+                Level::Warning,
+                "The open board differs from the one that was drawn from its room list (you changed it by hand). Adding a circuit draws the board again and would drop those changes, so nothing was changed. Add the circuit by hand, or make it in a new board from the room list.",
+            );
+            return;
+        }
+        let props = &doc.project().info().properties;
+        let text = |key: &str| match props.get(&format!("board.{key}")) {
+            Some(novo_core::Value::Text(t)) => Some(t.clone()),
+            _ => None,
+        };
+        let Some((mut input, mut rows)) = kept::from_pairs(text) else {
+            self.message(
+                Level::Info,
+                "The open project is not a board from the board wizard (it keeps no room list). \
+Create the board with the board wizard of the Building kit first.",
+            );
+            return;
+        };
+        let number = |row: &Value, key: &str| row.get(key).and_then(Value::as_f64).unwrap_or(0.0);
+        let added: Vec<CircuitRow> = get("added")
             .as_array()
             .map(|rows| {
                 rows.iter()
                     .map(|r| CircuitRow {
-                        name: text(r, "name"),
-                        kind: text(r, "kind"),
-                        power_w: r.get("power_w").and_then(Value::as_f64).unwrap_or(0.0),
-                        count: r
-                            .get("count")
-                            .and_then(Value::as_f64)
-                            .unwrap_or(1.0)
-                            .max(0.0) as usize,
-                        length_m: r.get("length_m").and_then(Value::as_f64).unwrap_or(0.0),
+                        name: r
+                            .get("name")
+                            .and_then(Value::as_str)
+                            .unwrap_or("")
+                            .to_owned(),
+                        kind: r
+                            .get("kind")
+                            .and_then(Value::as_str)
+                            .unwrap_or("")
+                            .to_owned(),
+                        power_w: number(r, "power_w"),
+                        count: number(r, "count").max(1.0) as usize,
+                        length_m: number(r, "length_m"),
                         spare: r.get("spare").and_then(Value::as_bool).unwrap_or(false),
                     })
                     .collect()
             })
             .unwrap_or_default();
-        let word = |key: &str| get(key).as_str().unwrap_or("").to_owned();
-        let input = BoardInput {
-            id: "distribution-board".into(),
-            name: "Distribution board (configured)".into(),
-            plant: "=BRD".into(),
-            phases: Phases::parse(&word("phases")).unwrap_or(Phases::One),
-            earthing: Earthing::parse(&word("earthing")).unwrap_or(Earthing::TnCs),
-            main_a: get("main_a").as_f64().unwrap_or(35.0),
-            short_circuit_ka: get("short_circuit_ka").as_f64().unwrap_or(6.0),
-            rcd_policy: RcdPolicy::parse(&word("rcd_policy")).unwrap_or(RcdPolicy::Group),
-            spare_share: get("spare_share").as_f64().unwrap_or(0.25),
-            dwelling: get("dwelling").as_bool().unwrap_or(true),
-        };
+        if added.is_empty() {
+            self.message(Level::Info, "Add at least one circuit row.");
+            return;
+        }
+        rows.extend(added);
+        input.id = format!("{}-plus", input.id.trim_end_matches("-plus"));
+        input.name = format!(
+            "{} (circuits added)",
+            input.name.trim_end_matches(" (circuits added)")
+        );
         self.new_board(&rows, &input);
+        self.message(
+            Level::Info,
+            "The board was planned again with your added circuits and replaces the one that was open.",
+        );
     }
 
     /// The Building kit's board check of the open board project, from the answers the wizard kept
@@ -455,6 +505,7 @@ impl NovoApp {
             self.message(Level::Info, "The board check needs an open board project.");
             return;
         };
+        let drawing = novo_examples::board::check::drawing_report(doc.project());
         let props = &doc.project().info().properties;
         let text = |key: &str| match props.get(&format!("board.config.{key}")) {
             Some(novo_core::Value::Text(t)) => Some(t.clone()),
@@ -462,20 +513,23 @@ impl NovoApp {
             Some(novo_core::Value::Int(v)) => Some(v.to_string()),
             _ => None,
         };
-        let Some(config) = BoardConfig::from_pairs(text) else {
-            self.message(
-                Level::Info,
-                "The open project is not a configured board (it keeps no board.config answers). \
-Create the board with the board wizard of the Building kit.",
-            );
-            return;
-        };
         let diversity = get("diversity").as_f64().filter(|d| *d > 0.0 && *d <= 1.0);
-        let report = config.report(diversity);
+        let report = match BoardConfig::from_pairs(text) {
+            Some(config) => format!("{}\n\n{drawing}", config.report(diversity)),
+            None => format!(
+                "This project keeps no board.config answers (it was not made by the board wizard), so the demand, phase and short-circuit lines are skipped.\n\n{drawing}"
+            ),
+        };
         let kept = report.clone();
+        // Keeping the report is not an edit of the user's: a board without changes of its own
+        // stays that way, so adding a circuit later is still allowed.
+        let untouched = self.backend.document().is_some_and(|d| !d.can_undo());
         self.edit_project("Board check", |tx| {
             novo_checks::standards::set_info_property(tx, "board.check.report", Some(kept.into()))
         });
+        if untouched && let Some(doc) = self.backend.document_mut() {
+            doc.clear_history();
+        }
         self.wb.addons.sizing_title = Some("Board check");
         self.wb.addons.sizing_report = Some(report);
     }
@@ -949,6 +1003,57 @@ Create the board with the board wizard of the Building kit.",
         }
         entries.len()
     }
+}
+
+/// The board wizard's answers: the room list and the supply, from the values `get` gives.
+pub(in crate::app) fn board_answers(
+    get: &dyn Fn(&str) -> Value,
+) -> (
+    Vec<novo_examples::board::CircuitRow>,
+    novo_examples::board::BoardInput,
+) {
+    use novo_examples::board::{BoardInput, CircuitRow, Earthing, Phases, RcdPolicy};
+    let text = |row: &Value, key: &str| {
+        row.get(key)
+            .and_then(Value::as_str)
+            .unwrap_or("")
+            .to_owned()
+    };
+    let rows: Vec<CircuitRow> = get("rooms")
+        .as_array()
+        .map(|rows| {
+            rows.iter()
+                .map(|r| CircuitRow {
+                    name: text(r, "name"),
+                    kind: text(r, "kind"),
+                    power_w: r.get("power_w").and_then(Value::as_f64).unwrap_or(0.0),
+                    count: r
+                        .get("count")
+                        .and_then(Value::as_f64)
+                        .unwrap_or(1.0)
+                        .max(0.0) as usize,
+                    length_m: r.get("length_m").and_then(Value::as_f64).unwrap_or(0.0),
+                    spare: r.get("spare").and_then(Value::as_bool).unwrap_or(false),
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    let word = |key: &str| get(key).as_str().unwrap_or("").to_owned();
+    let input = BoardInput {
+        id: "distribution-board".into(),
+        name: "Distribution board (configured)".into(),
+        plant: "=BRD".into(),
+        phases: Phases::parse(&word("phases")).unwrap_or(Phases::One),
+        earthing: Earthing::parse(&word("earthing")).unwrap_or(Earthing::TnCs),
+        main_a: get("main_a").as_f64().unwrap_or(35.0),
+        short_circuit_ka: get("short_circuit_ka").as_f64().unwrap_or(6.0),
+        rcd_policy: RcdPolicy::parse(&word("rcd_policy")).unwrap_or(RcdPolicy::Group),
+        spare_share: get("spare_share").as_f64().unwrap_or(0.25),
+        dwelling: get("dwelling").as_bool().unwrap_or(true),
+        ze_ohm: get("ze_ohm").as_f64().unwrap_or(0.35),
+        electrode_ohm: get("electrode_ohm").as_f64().unwrap_or(30.0),
+    };
+    (rows, input)
 }
 
 /// A generator's parameter: what the answers set, else its default.

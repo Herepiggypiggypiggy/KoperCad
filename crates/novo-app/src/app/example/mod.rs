@@ -347,7 +347,12 @@ impl NovoApp {
         let plan = built.plan;
         let spec = built.spec;
         let name = input.name.clone();
-        let kept = novo_examples::board::BoardConfig::of(&plan).to_pairs();
+        let mut kept: Vec<(String, String)> = novo_examples::board::BoardConfig::of(&plan)
+            .to_pairs()
+            .into_iter()
+            .map(|(k, v)| (format!("config.{k}"), v))
+            .collect();
+        kept.extend(novo_examples::board::kept::to_pairs(input, rows));
         self.open_built(
             &name,
             |doc| {
@@ -362,7 +367,7 @@ impl NovoApp {
                     for (key, value) in kept {
                         novo_checks::standards::set_info_property(
                             tx,
-                            &format!("board.config.{key}"),
+                            &format!("board.{key}"),
                             Some(value.into()),
                         )?;
                     }
@@ -374,6 +379,21 @@ impl NovoApp {
             "New distribution board from your room list. Ratings, cable sizes and voltage drops are planning values, not a verified design.",
             false,
         );
+        // What is drawn now (after the generated pages are in), so a later circuit wizard can tell
+        // a hand edit from none, also after save and reopen. Not an undo step.
+        if let Some(doc) = self.backend.document_mut() {
+            let fingerprint = novo_examples::board::kept::drawing_fingerprint(doc.project());
+            let done = doc.transact("Board fingerprint", |tx| {
+                novo_checks::standards::set_info_property(
+                    tx,
+                    "board.drawing_fingerprint",
+                    Some(fingerprint.into()),
+                )
+            });
+            if done.is_ok() {
+                doc.clear_history();
+            }
+        }
         self.message(
             Level::Info,
             format!(

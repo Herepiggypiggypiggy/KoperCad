@@ -498,7 +498,24 @@ Illustration only, not a verified design.",
             })
             .collect(),
         safety_functions: Vec::new(),
-        properties: BTreeMap::new(),
+        properties: {
+            // What the earth-fault calculations of the program read (docs/design/earth-fault.md).
+            // Ze and RA are planning values until the user measures them.
+            let mut p: BTreeMap<String, novo_core::Value> = BTreeMap::new();
+            p.insert("plant.earthing".into(), inp.earthing.label().into());
+            p.insert("supply.ze_ohm".into(), novo_core::Value::Float(inp.ze_ohm));
+            if inp.earthing == Earthing::Tt {
+                p.insert(
+                    "plant.earth_electrode_ohm".into(),
+                    novo_core::Value::Float(inp.electrode_ohm),
+                );
+            }
+            p.insert(
+                "building.function".into(),
+                if inp.dwelling { "dwelling" } else { "other" }.into(),
+            );
+            p
+        },
         reports: true,
         split_fanouts: true,
         route_detours: false,
@@ -784,6 +801,10 @@ fn draw_circuit(
             .insert("let_through_i2t_source".into(), "estimated".into());
     }
     let mut props: Vec<(&str, f64)> = Vec::new();
+    if c.length_m > 0.0 {
+        // The one-way cable length the earth-fault study reads (docs/design/earth-fault.md).
+        props.push(("circuit_length_m", c.length_m));
+    }
     let mut text: Vec<(&str, &str)> = vec![("trip_curve", c.curve)];
     if let Some(r) = &c.own_rcd {
         props.push(("rcd_ma", r.ma));

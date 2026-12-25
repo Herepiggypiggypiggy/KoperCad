@@ -12,7 +12,6 @@ generator = "generate.board_from_room_list"
 [module.wizard_defaults]
 phases = 3
 rcd_policy = "group"
-rooms = 10
 
 # Planning figures for the site plan, not taken from a standard. The footprint is the closed board
 # on the wall (width x depth); the clearance is the free floor space kept in front for work on it.
