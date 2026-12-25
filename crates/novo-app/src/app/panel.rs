@@ -762,6 +762,10 @@ pub(super) fn dialog<'a>(
     }
 }
 
+/// Wide windows that keep floating beside a lesson card: docked under it they hide what the
+/// step asks about (R2B36-1/2, R2B37-7: the Bench output window).
+const FLOATS_BESIDE_A_LESSON: &[&str] = &["window:Bench output"];
+
 /// The windows that ask something and must be answered before anything else
 /// happens: they stay modal and have no dock buttons.
 const MODAL_QUESTIONS: &[&str] = &[
@@ -876,7 +880,11 @@ impl<'a> Dialog<'a> {
             order,
         } = self;
         let pane_id = self::id(&name);
-        if !floats
+        // A wide window that opens while a lesson runs docks beside the card too: floating, it
+        // covers the card or the drawing the step points at (Safety functions, Calculations).
+        if (!floats
+            || (super::panel_dock::lesson_card_shown(ctx)
+                && !FLOATS_BESIDE_A_LESSON.contains(&name.as_str())))
             && super::panel_dock::dialogs_dock_by_default(ctx)
             && super::panel_dock::slot_of(ctx, &name).is_none()
             && !super::panel_dock::was_floated(ctx, &name)
