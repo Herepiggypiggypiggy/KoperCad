@@ -21,6 +21,7 @@ mod drawing;
 mod energy;
 mod example;
 mod faults;
+mod import;
 mod io;
 mod logic;
 mod machine;
@@ -78,6 +79,8 @@ pub(in crate::app) struct SiteBuilder {
     pub ratings: novo_site::report::Ratings,
     /// The open 3D walk.
     pub walk: Option<walk::Walk>,
+    /// The open "machine list" window.
+    pub import: Option<import::ImportBox>,
     /// The failure the "What if" page shows.
     pub fault: Option<novo_site::report::faults::Fault>,
     /// Link kinds left off the plan.
@@ -118,6 +121,7 @@ impl SiteBuilder {
             tour: None,
             ratings: logic::ratings(set),
             walk: None,
+            import: None,
             fault: None,
             hidden: Default::default(),
             report: None,
@@ -268,6 +272,14 @@ impl NovoApp {
                 .open(super::panel::esc(ctx, &mut shown))
                 .show(ctx, |ui| walk::show(ui, &mut walk, &win.site, &win.plan));
             win.walk = shown.then_some(walk);
+        }
+        if let Some(mut form) = win.import.take() {
+            let mut shown = true;
+            super::panel::dialog(ctx, "Machine list", [640.0, 460.0])
+                .id(egui::Id::new("site_import_window"))
+                .open(super::panel::esc(ctx, &mut shown))
+                .show(ctx, |ui| import::show(ui, &mut win, &mut form));
+            win.import = shown.then_some(form);
         }
         // Write once nothing is being dragged or typed, and always on close.
         let idle = !ctx.input(|i| i.pointer.any_down()) && ctx.memory(|m| m.focused()).is_none();

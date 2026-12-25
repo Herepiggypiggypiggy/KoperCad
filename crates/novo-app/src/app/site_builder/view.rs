@@ -167,6 +167,9 @@ pub(super) fn body(ui: &mut egui::Ui, win: &mut SiteBuilder, acts: &mut Acts) {
         if !win.site.instances.is_empty() && ui.button("3D walk").clicked() {
             win.walk = Some(super::walk::Walk::new(&win.site));
         }
+        if ui.button("Machine list").clicked() {
+            win.import = Some(Default::default());
+        }
         if ui.button("Add area").clicked() {
             acts.add_area = true;
         }
