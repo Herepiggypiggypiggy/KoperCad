@@ -69,6 +69,7 @@ pub(crate) const SIGNALS: &[&str] = &[
     "cogs_examples_added",
     "commissioning_failed",
     "device_rename_started",
+    "live_button_let_go",
     "live_reset",
     "live_why_asked",
     "macro_parameters_saved",
