@@ -44,6 +44,16 @@ pub(super) const ENTRIES: &[Aliases] = &[
         &["plc kaart", "plc module"],
     ),
     nl(
+        "plc.workbench",
+        &["plc werkbank"],
+        &["nieuwe plc kast", "signalenlijst"],
+    ),
+    nl(
+        "sim.training_plant",
+        &["oefeninstallaties"],
+        &["transportband", "virtuele inbedrijfstelling"],
+    ),
+    nl(
         "plc.overview",
         &["plc overzicht"],
         &["plc kaarten", "adressen", "kanalen", "adresoverzicht"],

@@ -829,10 +829,16 @@ impl NovoApp {
                 "Checks and a punch list",
                 "commissioning",
             ),
+            (
+                icons::canvas::PLC,
+                "PLC",
+                "Presets, live preview, then program and test",
+                "",
+            ),
         ];
         let gap = 12.0;
         let width = ui.available_width();
-        let cols = columns(width, gap, 170.0, 4);
+        let cols = columns(width, gap, 170.0, 5);
         let w = (width - gap * (cols as f32 - 1.0)) / cols as f32;
         let mut lesson = None;
         for row in items.chunks(cols) {
@@ -846,8 +852,11 @@ impl NovoApp {
             });
             ui.add_space(gap);
         }
-        if let Some(id) = lesson {
-            self.start_lesson(id);
+        match lesson {
+            // The PLC card has no lesson id: it opens the workbench.
+            Some("") => self.open_plc_workbench(),
+            Some(id) => self.start_lesson(id),
+            None => {}
         }
     }
 }

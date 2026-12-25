@@ -13,4 +13,6 @@ pub(crate) struct PlcWindows {
     pub(in crate::app) card: Option<crate::app::plc::card::PlcCardForm>,
     /// Whether the PLC overview window is open.
     pub(in crate::app) overview: bool,
+    /// The PLC workbench: preset, signals and preview, or the project's next steps.
+    pub(in crate::app) workbench: crate::app::plc::workbench::Workbench,
 }

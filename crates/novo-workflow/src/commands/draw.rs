@@ -260,6 +260,20 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         &["add card"],
     ),
     cmd(
+        "plc.workbench",
+        "PLC workbench",
+        "Draw",
+        &[
+            "plc",
+            "plc cabinet",
+            "new plc",
+            "i/o wizard",
+            "signals",
+            "preset",
+        ],
+        Needs::Nothing,
+    ),
+    cmd(
         "plc.overview",
         "PLC overview (cards, channels, addresses)",
         "Draw",

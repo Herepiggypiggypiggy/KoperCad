@@ -1,0 +1,36 @@
+@title PLC workbench: preset cards, a live preview, the cabinet, then check and deliver
+@area PLC
+@sizes 1366x768 1920x1080
+fresh
+wait 10
+shot start-centre
+click_text "PLC"
+wait 20
+expect "Pump station"
+shot start-step
+click_text "Mixing tank"
+wait 5
+click_text "Use Mixing tank"
+wait 15
+expect "What you get"
+shot design-step
+check_layout
+click_text "Create PLC cabinet"
+wait 40
+key ctrl+k
+wait 6
+text PLC workbench
+wait 8
+key Enter
+wait 20
+expect "Deliver"
+shot deliver-step
+# The Check step, by position: the word is also a menu name. The window opens at a fixed place.
+click 254 126
+wait 10
+shot check-step
+click_text "Deliver"
+wait 10
+click_text "I/O list"
+wait 20
+shot io-list
