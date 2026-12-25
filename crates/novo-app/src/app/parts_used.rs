@@ -112,6 +112,10 @@ fn matches(part: &PartUse, filter: &str) -> bool {
 }
 
 fn body(ui: &mut egui::Ui, win: &mut PartsUsed, parts: &[PartUse], ask: &mut Option<Ask>) {
+    super::window_help::add(
+        ui.ctx(),
+        "Every part the project uses, with the devices and cables that carry it. Choose a tag to go to it on the drawing.",
+    );
     if parts.is_empty() {
         ui.label("No device in this project has a part yet.");
         ui.weak("Give devices a part with Assign parts, then they are listed here.");
