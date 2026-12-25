@@ -14,6 +14,8 @@
 mod example;
 mod logic;
 mod machine;
+mod report;
+mod template;
 mod view;
 mod walkthrough;
 
@@ -61,6 +63,9 @@ pub(in crate::app) struct SiteBuilder {
     pub preview: Option<Preview>,
     /// The step of the example walkthrough being read.
     pub tour: Option<usize>,
+    pub ratings: novo_site::report::Ratings,
+    /// The open tab of the site report window.
+    pub report: Option<report::Tab>,
 }
 
 impl SiteBuilder {
@@ -87,6 +92,8 @@ impl SiteBuilder {
             notice: None,
             preview: None,
             tour: None,
+            ratings: logic::ratings(set),
+            report: None,
         }
     }
 
@@ -113,6 +120,7 @@ struct Acts {
     load_example: bool,
     load_line: bool,
     load_water: bool,
+    load_template: Option<usize>,
 }
 
 impl NovoApp {
@@ -151,6 +159,12 @@ impl NovoApp {
         self.edit_project("Factory builder", |tx| store::save_in(tx, site))
     }
 
+    fn store_plan(&mut self, plan: &PlanData) -> bool {
+        self.edit_project("Factory builder", |tx| {
+            novo_site::plan::store::save_in(tx, plan)
+        })
+    }
+
     pub(in crate::app) fn site_builder_window(&mut self, ctx: &egui::Context) {
         let Some(mut win) = self.wb.engineering.site_builder.take() else {
             return;
@@ -177,8 +191,19 @@ impl NovoApp {
             };
             match load(&mut win.site, &win.palette) {
                 Ok(()) => {
+                    win.plan = example::routes(&win.site);
+                    self.store_plan(&win.plan);
                     win.fitted = false;
                     win.tour = Some(0);
+                    win.changed();
+                }
+                Err(why) => win.notice = Some(why),
+            }
+        }
+        if let Some(t) = acts.load_template.and_then(|i| template::TEMPLATES.get(i)) {
+            match template::apply(&mut win.site, t) {
+                Ok(()) => {
+                    win.fitted = false;
                     win.changed();
                 }
                 Err(why) => win.notice = Some(why),
@@ -196,6 +221,11 @@ impl NovoApp {
         }
         if acts.generate_preview || acts.generate_apply {
             self.site_generate(&mut win, acts.generate_apply);
+        }
+        if win.report.is_some()
+            && let Some((name, csv)) = report::window(ctx, &mut win)
+        {
+            win.notice = Some(self.save_site_csv(&name, &csv));
         }
         // Write once nothing is being dragged or typed, and always on close.
         let idle = !ctx.input(|i| i.pointer.any_down()) && ctx.memory(|m| m.focused()).is_none();
