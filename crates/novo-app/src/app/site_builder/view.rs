@@ -195,6 +195,15 @@ pub(super) fn body(ui: &mut egui::Ui, win: &mut SiteBuilder, acts: &mut Acts) {
                 let counts: Vec<String> =
                     pre.counts.iter().map(|(k, v)| format!("{v} {k}")).collect();
                 ui.label(format!("Generate would make: {}.", counts.join(", ")));
+                if pre.board_feeders > 0 {
+                    ui.label(format!(
+                        "Including a switchboard with {} drawn: main and control circuits, cables and cabinet.",
+                        count(pre.board_feeders, "motor feeder")
+                    ));
+                }
+                for n in &pre.notes {
+                    ui.colored_label(p.warning, n);
+                }
                 for c in &pre.conflicts {
                     ui.colored_label(p.warning, c);
                 }

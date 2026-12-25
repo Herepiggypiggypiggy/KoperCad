@@ -21,6 +21,7 @@ mod drawing;
 mod energy;
 mod example;
 mod faults;
+mod feeders;
 mod import;
 mod io;
 mod logic;
@@ -33,6 +34,7 @@ mod walk;
 mod walkthrough;
 
 use eframe::egui;
+use novo_site::model::regen::{Desired, Owner};
 use novo_site::model::{AreaId, Finding, InstanceId, LinkId, PortRef, Severity, Site, store};
 use novo_site::plan::PlanData;
 
@@ -54,6 +56,9 @@ pub(in crate::app) enum Sel {
 pub(in crate::app) struct Preview {
     pub counts: Vec<(String, usize)>,
     pub conflicts: Vec<String>,
+    /// Motor feeders the switchboard drawings will have (0 when none are made).
+    pub board_feeders: usize,
+    pub notes: Vec<String>,
 }
 
 pub(in crate::app) struct SiteBuilder {
@@ -294,7 +299,7 @@ impl NovoApp {
     /// Preview or apply Generate. Applying first writes the site, because the regeneration
     /// engine reads the site from the project.
     fn site_generate(&mut self, win: &mut SiteBuilder, apply: bool) {
-        use novo_site::model::regen::Accept;
+        use novo_site::model::regen::{Accept, Action};
         if win.errors() > 0 && apply {
             win.notice =
                 Some("Fix the errors first: the site cannot be generated with them".into());
@@ -304,7 +309,16 @@ impl NovoApp {
             return;
         }
         win.dirty = false;
-        let (want, pages) = logic::desired(&win.site);
+        let (mut want, pages) = logic::desired(&win.site);
+        let feeders = feeders::plan(&win.site, &win.ratings);
+        if !feeders.rows.is_empty() {
+            want.push(Desired::new(
+                Owner::Site,
+                feeders::KEY,
+                "machines",
+                &feeders::hash_text(&feeders),
+            ));
+        }
         let scope = logic::scope(&win.site);
         let Some(project) = self.backend.document().map(|d| d.project().clone()) else {
             return;
@@ -316,8 +330,13 @@ impl NovoApp {
                 return;
             }
         };
+        let making_board = plan.entries.iter().any(|e| {
+            e.key.0 == Owner::Site && e.key.1 == feeders::KEY && e.action == Action::Create
+        });
         if !apply {
             win.preview = Some(Preview {
+                board_feeders: if making_board { feeders.rows.len() } else { 0 },
+                notes: feeders.notes.clone(),
                 counts: plan
                     .counts()
                     .into_iter()
@@ -338,7 +357,22 @@ impl NovoApp {
                 return;
             }
         };
-        let mut generator = logic::PageGen { pages, projects };
+        let board = if making_board {
+            match feeders::build(&win.site, &feeders) {
+                Ok(doc) => Some(doc),
+                Err(why) => {
+                    win.notice = Some(format!("Switchboard: {why}"));
+                    return;
+                }
+            }
+        } else {
+            None
+        };
+        let mut generator = logic::PageGen {
+            pages,
+            projects,
+            board,
+        };
         let Some(doc) = self.backend.document_mut() else {
             return;
         };

@@ -1,0 +1,143 @@
+//! The site's switchboard: one motor feeder for each machine that has no generator of its own,
+//! drawn by the lineup generator (main circuit, control circuit, cables and cabinet). Sizes are
+//! the planning model's and the drawings are the user's once made.
+
+use novo_core::Document;
+use novo_examples::lineup::sizing::STANDARD_KW;
+use novo_examples::lineup::{FeederRow, SupplyInput, lineup_from_rows};
+use novo_site::model::{Instance, Site};
+use novo_site::report::Ratings;
+
+use super::machine;
+
+/// The stable name of the switchboard drawings in the site's ownership marks.
+pub(super) const KEY: &str = "machine-project";
+
+/// Planning current per kW at 400 V, the lineup generator's own figure.
+const AMPS_PER_KW: f64 = 1.8;
+/// Added to the plan distance for the runs up and down at both ends, m.
+const RUN_ALLOWANCE_M: f64 = 5.0;
+/// Below this voltage a supply is a control supply, not a motor feeder.
+const MOTOR_VOLTS: f64 = 100.0;
+
+/// The feeders the site asks for, and what was left out in plain words.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub(super) struct Feeders {
+    pub rows: Vec<FeederRow>,
+    pub notes: Vec<String>,
+}
+
+fn supply_port(site: &Site, ratings: &Ratings, inst: &Instance) -> Option<(f64, Vec<String>)> {
+    use novo_site::interface::{Direction, PortSpec};
+    let d = ratings.get(&inst.snapshot.module_id)?;
+    let out = d
+        .ports
+        .iter()
+        .any(|p| p.direction == Direction::Out && matches!(p.spec, PortSpec::Power(_)));
+    if out {
+        return None; // a board feeds others; it is not a motor
+    }
+    let _ = site;
+    d.ports.iter().find_map(|p| match &p.spec {
+        PortSpec::Power(s) if p.direction == Direction::In && s.voltage_v >= MOTOR_VOLTS => Some((
+            s.rated_current_a,
+            s.feeders
+                .iter()
+                .map(|f| format!("{f:?}").to_lowercase())
+                .collect(),
+        )),
+        _ => None,
+    })
+}
+
+/// The centre of the board that feeds `inst`, or of the first board on the site.
+fn board_of<'a>(site: &'a Site, ratings: &Ratings, inst: &Instance) -> Option<&'a Instance> {
+    let feeds_others = |i: &Instance| {
+        ratings.get(&i.snapshot.module_id).is_some_and(|d| {
+            d.ports.iter().any(|p| {
+                p.direction == novo_site::interface::Direction::Out
+                    && matches!(p.spec, novo_site::interface::PortSpec::Power(_))
+            })
+        })
+    };
+    site.links
+        .values()
+        .filter(|l| l.to.instance == inst.id)
+        .filter_map(|l| site.instances.get(&l.from.instance))
+        .find(|i| feeds_others(i))
+        .or_else(|| site.instances.values().find(|i| feeds_others(i)))
+}
+
+fn run_length(from: Option<&Instance>, to: &Instance) -> f64 {
+    let Some(from) = from else {
+        return 20.0;
+    };
+    let (a, b) = (from.footprint(), to.footprint());
+    let dx = ((a.x + a.w / 2.0) - (b.x + b.w / 2.0)).abs();
+    let dy = ((a.y + a.h / 2.0) - (b.y + b.h / 2.0)).abs();
+    ((dx + dy) / 1000.0 + RUN_ALLOWANCE_M).ceil()
+}
+
+/// One row per machine that needs a motor feeder and is not drawn by its own generator.
+pub(super) fn plan(site: &Site, ratings: &Ratings) -> Feeders {
+    let mut out = Feeders::default();
+    for inst in site.instances.values() {
+        if inst
+            .wizard
+            .get("generator")
+            .is_some_and(|g| machine::runnable(g))
+        {
+            continue;
+        }
+        let Some((amps, feeders)) = supply_port(site, ratings, inst) else {
+            continue;
+        };
+        let wanted = amps / AMPS_PER_KW;
+        // Rounding up never undersizes; a hair over a size is that size.
+        let Some(&kw) = STANDARD_KW.iter().find(|k| **k >= wanted * 0.95) else {
+            out.notes.push(format!(
+                "{}: {wanted:.0} kW is above the planning model's sizes; no feeder is drawn",
+                inst.name
+            ));
+            continue;
+        };
+        let drive_only = !feeders.is_empty() && feeders.iter().all(|f| f.contains("drive"));
+        out.rows.push(FeederRow {
+            name: inst.name.clone(),
+            count: 1,
+            power_kw: kw,
+            starter: if drive_only { "drive" } else { "dol" }.to_owned(),
+            control: "local".to_owned(),
+            length_m: run_length(board_of(site, ratings, inst), inst),
+            heater: false,
+            spare: false,
+            section: String::new(),
+        });
+    }
+    out
+}
+
+/// What makes the drawings different, for the ownership mark.
+pub(super) fn hash_text(f: &Feeders) -> String {
+    f.rows
+        .iter()
+        .map(|r| format!("{};{};{};{}", r.name, r.power_kw, r.starter, r.length_m))
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
+/// The switchboard project.
+pub(super) fn build(site: &Site, f: &Feeders) -> Result<Document, String> {
+    let supply = SupplyInput {
+        id: "site-switchboard".to_owned(),
+        name: format!("{} switchboard", site.name),
+        plant: "=SITE".to_owned(),
+        short_circuit_ka: site.supply.short_circuit_ka.value,
+        diversity: 0.8,
+    };
+    let got = lineup_from_rows(&f.rows, &supply).map_err(|e| e.to_string())?;
+    let spec = got.lineup.build_spec().map_err(|e| e.to_string())?;
+    let mut doc = Document::default();
+    novo_examples::build::build_spec(&mut doc, &spec).map_err(|e| e.to_string())?;
+    Ok(doc)
+}

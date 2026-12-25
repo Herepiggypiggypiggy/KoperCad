@@ -18,6 +18,7 @@ expect "7 machines, 12 links, 3 areas"
 shot loaded
 click_text "Generate…"
 wait 10
+expect "Including a switchboard"
 shot preview
 click_text "Generate the project"
 wait 60

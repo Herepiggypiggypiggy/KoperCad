@@ -512,6 +512,8 @@ pub(in crate::app) struct PageGen {
     pub pages: BTreeMap<String, PageText>,
     /// What each new machine's generator built, and the structure it goes under.
     pub projects: BTreeMap<InstanceId, (Document, DeviceTag)>,
+    /// The site's switchboard, when there are machines to feed.
+    pub board: Option<Document>,
 }
 
 /// The generated projects `plan` will create, built before anything is changed, so a generator
@@ -551,6 +553,20 @@ impl PageGen {
 
 impl Generator for PageGen {
     fn create(&mut self, tx: &mut Tx<'_>, d: &Desired) -> CoreResult<AnyId> {
+        if d.key == PROJECT_KEY
+            && d.owner == Owner::Site
+            && let Some(doc) = &self.board
+        {
+            let structure = DeviceTag {
+                function: vec!["SB".to_owned()],
+                location: Vec::new(),
+                product: Vec::new(),
+            };
+            let done = append_project(tx, doc.project(), &structure)?;
+            if let Some(page) = done.ids.iter().find(|i| matches!(i, AnyId::Page(_))) {
+                return Ok(*page);
+            }
+        }
         if d.key == PROJECT_KEY
             && let Owner::Instance(id) = d.owner
             && let Some((doc, structure)) = self.projects.get(&id)
