@@ -1593,3 +1593,19 @@ fn a_finger_taps_a_symbol_down_and_drags_it() {
     finger_drag(&mut h, mid, (mid.0 + 40.0, mid.1 + 20.0));
     assert_eq!(at(&h), Point::new(before.x + 40.0, before.y + 20.0));
 }
+
+#[test]
+fn a_drawing_given_the_keys_takes_w_without_a_click_or_the_pointer() {
+    let mut h = Harness::new();
+    h.view.grab_keys();
+    h.frame(vec![egui::Event::PointerGone]);
+    h.frame(vec![egui::Event::PointerGone]);
+    h.frame(vec![egui::Event::Key {
+        key: egui::Key::W,
+        physical_key: None,
+        pressed: true,
+        repeat: false,
+        modifiers: egui::Modifiers::NONE,
+    }]);
+    assert!(h.view.editor.tool_active(), "W started the wire tool");
+}
