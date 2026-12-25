@@ -343,9 +343,14 @@
       "id": 268,
       "tag": "-A2",
       "description": "Digital input card, 4 channels",
-      "kind": "general",
+      "kind": "plc",
       "parts": [],
-      "properties": {}
+      "properties": {
+        "plc.channels": "DI4",
+        "plc.slot": 1,
+        "plc.start.i": 0,
+        "plc.station": "PLC1"
+      }
     },
     {
       "id": 269,
@@ -3342,7 +3347,9 @@
         }
       ],
       "bridges": [],
-      "properties": {}
+      "properties": {
+        "plc.channel": "DI 0"
+      }
     },
     {
       "id": 276,
@@ -3416,7 +3423,9 @@
         }
       ],
       "bridges": [],
-      "properties": {}
+      "properties": {
+        "plc.channel": "DI 1"
+      }
     },
     {
       "id": 278,
@@ -3490,7 +3499,9 @@
         }
       ],
       "bridges": [],
-      "properties": {}
+      "properties": {
+        "plc.channel": "DI 2"
+      }
     },
     {
       "id": 280,
@@ -3564,7 +3575,9 @@
         }
       ],
       "bridges": [],
-      "properties": {}
+      "properties": {
+        "plc.channel": "DI 3"
+      }
     },
     {
       "id": 299,
