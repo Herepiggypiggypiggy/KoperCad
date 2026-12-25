@@ -9,7 +9,7 @@ click_text "Draw"
 wait 5
 click_text "Arrange"
 wait 6
-click_text "Insert on the page..."
+click_text "Insert on page"
 wait 10
 expect "Picture…"
 expect "Table…"
