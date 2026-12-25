@@ -72,6 +72,24 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
     verb(
         with_arguments(
             cmd(
+                "edit.pick_only",
+                "Pick only...",
+                "Edit",
+                &[
+                    "selection filter",
+                    "select only wires",
+                    "select only texts",
+                    "ignore wires",
+                ],
+                Needs::Page,
+            ),
+            &["everything", "symbols", "wires", "texts"],
+        ),
+        &["pick only", "selection filter"],
+    ),
+    verb(
+        with_arguments(
+            cmd(
                 "edit.select_like",
                 "Select the same...",
                 "Edit",

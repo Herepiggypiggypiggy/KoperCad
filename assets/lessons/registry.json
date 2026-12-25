@@ -69,6 +69,7 @@
     "edit.paste",
     "edit.paste_in_place",
     "edit.paste_keep_tags",
+    "edit.pick_only",
     "edit.redo",
     "edit.rename",
     "edit.renumber",

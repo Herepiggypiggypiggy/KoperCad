@@ -517,6 +517,14 @@ impl NovoApp {
                 hover: "Review notes: open the list".into(),
             });
         }
+        if let Some(what) = super::select_like::picks_only(self.wb.engineering.pick_only) {
+            chips.push(ModeChip {
+                alert: false,
+                label: format!("Picks {what} only"),
+                command: "edit.pick_only",
+                hover: "A click and a box on the drawing leave the rest alone. Click to pick everything".into(),
+            });
+        }
         if self.wb.changes_ui.mode.is_some() {
             chips.push(ModeChip {
                 alert: false,
