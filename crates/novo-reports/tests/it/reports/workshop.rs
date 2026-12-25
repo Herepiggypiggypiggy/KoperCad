@@ -353,6 +353,7 @@ fn a_column_wider_than_its_share_borrows_from_columns_that_do_not_need_theirs() 
         continued: false,
         number: 1,
         count: 1,
+        also: Vec::new(),
     };
     let layout = layout_page(&output, &page, &setup);
     let width_of = |text: &str| {

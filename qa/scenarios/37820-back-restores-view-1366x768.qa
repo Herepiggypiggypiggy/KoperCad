@@ -1,0 +1,34 @@
+@title Alt+Left shows the page at the zoom it was left at
+@area Learn
+@sizes 1366x768
+fresh
+wait 30
+key ctrl+k
+wait 4
+text Terminal connection screens
+wait 6
+key Enter
+wait 80
+click_text "Next"
+wait 20
+click_text "Do it for me"
+wait 40
+click_text "Next"
+wait 20
+click_text "Do it for me"
+wait 30
+click_text "Do it for me"
+wait 30
+click_text "Next"
+wait 20
+click_text "Do it for me"
+wait 40
+shot 01-diagram
+expect "Zoom 106%"
+click 82 607
+wait 40
+shot 02-on-the-drawing
+key alt+Left
+wait 40
+shot 03-back
+expect "Zoom 106%"

@@ -810,3 +810,40 @@ fn a_ghost_lands_with_its_origin_on_the_grid_and_says_when_the_sheet_moved_it() 
     let (_, moved) = ghost_landing(novo_core::Point::new(415.0, 290.0), bounds, sheet, 4.0);
     assert!(moved);
 }
+
+/// Walk finding (build 8): placing from a view at 25 % left it there, and a
+/// readable view that already holds the circuit stays put.
+#[test]
+fn placing_a_circuit_zooms_in_only_when_the_view_is_too_far_out() {
+    use novo_canvas::Vec2;
+    use novo_workflow::palette::Target;
+    for (factor, moves) in [(0.25, true), (1.0, false)] {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        d.app.wb.macro_windows.place =
+            PlaceWindow::new(Some(MacroLibrary::new(dir.path().join("Macros"), "user")));
+        let ctx = d.ctx.clone();
+        d.app.run(&ctx, crate::actions::Action::NewProject);
+        d.frame();
+        d.app
+            .run_target(&ctx, Target::Macro("Motor starter DOL".into()));
+        d.frame();
+        let at = Vec2::new(200.0, 140.0);
+        let canvas = &mut d.app.canvas.schematic().unwrap().canvas;
+        let zoom = canvas.reveal_zoom * factor;
+        canvas.set_view(at, zoom);
+        d.frame();
+        d.click(novo_core::Point::new(200.0, 60.0));
+        for _ in 0..40 {
+            d.frame();
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+        assert!(d.doc().project().symbols().count() > 1);
+        let after = d.app.canvas.schematic().unwrap().canvas.view().1;
+        assert_eq!(
+            (after - zoom).abs() > 0.01,
+            moves,
+            "zoom {zoom} before placing, {after} after"
+        );
+    }
+}

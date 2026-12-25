@@ -970,9 +970,7 @@ impl NovoApp {
             novo_layout::model::without_enclosure(project, s).len()
         });
 
-        // All panels also serves a single full panel: nothing up to the biggest
-        // plate holds its devices, so the rest needs a next cabinet.
-        let all_panels_button = locations.len() > 1 || (unplaced > 0 && plate_offer.is_none());
+        let all_panels_button = offers_all_panels(project, more_cabinet.is_some());
 
         let mut ask: Option<Ask> = None;
         // A narrow pane of a split view has no room for the key hint.
@@ -2406,7 +2404,9 @@ impl NovoApp {
                         .sync_plate(project, s, || cache.get(project, s).routes.clone());
                     let field = self.cabinet.emc.exposure();
                     if let Some(pic) = self.cabinet.emc.picture().cloned() {
+                        let devices = self.emc_plate_devices(rect, &shown.placements);
                         let shown = super::emc::plate::Shown {
+                            devices: &devices,
                             pic: &pic,
                             field: field.as_deref(),
                             layers: &self.cabinet.emc.layers,
@@ -3664,6 +3664,79 @@ impl NovoApp {
         }
     }
 
+    /// The plate's devices as the EMC layer keeps them readable: footprint and names on screen.
+    fn emc_plate_devices(
+        &self,
+        rect: egui::Rect,
+        placements: &[novo_layout::Placement],
+    ) -> Vec<super::emc::plate::Device> {
+        let viewport = &self.cabinet.view.viewport;
+        let at = |x: f64, y: f64| {
+            let s = viewport.world_to_screen(vec2(x as f32, y as f32));
+            egui::pos2(rect.min.x + s.x, rect.min.y + s.y)
+        };
+        let scene = self.cabinet.scene.scene();
+        let floor = self.cabinet.view.min_text_px;
+        placements
+            .iter()
+            .map(|p| {
+                let f = p.footprint();
+                let item = scene.get(novo_canvas::cabinet::box_item(p.id));
+                super::emc::plate::Device {
+                    footprint: egui::Rect::from_two_pos(at(f.x, f.y), at(f.x + f.w, f.y + f.h)),
+                    names: item
+                        .into_iter()
+                        .flat_map(|i| &i.labels)
+                        .map(|l| {
+                            let a = l.anchor.fractions();
+                            (
+                                at(f64::from(l.pos.x), f64::from(l.pos.y)),
+                                egui::vec2(a.x, a.y),
+                                l.text.clone(),
+                                (l.height * viewport.zoom).max(floor),
+                            )
+                        })
+                        .collect(),
+                }
+            })
+            .collect()
+    }
+
+    /// The Cabinet tab opens the cabinet of what the person comes from: the selected device's,
+    /// else the current page's (B7-77). A page outside every enclosure leaves the panel as it was.
+    pub(super) fn cabinet_follow_schematic(&mut self) {
+        let Some(project) = self.backend.document().map(|d| d.project()) else {
+            return;
+        };
+        let device = crate::app::inspector::selected_device(project, &self.selection())
+            .and_then(|id| project.device(id))
+            .map(|d| d.tag.location.clone());
+        let page = self
+            .current_page
+            .and_then(|id| project.page(id))
+            .map(|p| p.structure.location.clone());
+        let found = [device, page].into_iter().flatten().find(|location| {
+            !location.is_empty()
+                && project
+                    .structures()
+                    .any(|s| s.enclosure && s.tag.location == *location)
+        });
+        let Some(location) = found else {
+            return;
+        };
+        let tag = DeviceTag {
+            location,
+            ..Default::default()
+        };
+        if self.cabinet.location.as_ref() != Some(&tag) {
+            self.cabinet.location = Some(tag);
+            self.cabinet.result = None;
+            self.cabinet.preview = None;
+            self.cabinet.surface_preview.clear();
+            self.cabinet.rails.selected = None;
+        }
+    }
+
     pub(super) fn cabinet_ask(
         &mut self,
         ask: Ask,
@@ -4615,6 +4688,14 @@ impl NovoApp {
     }
 }
 
+/// Whether the bar offers All panels beside Place all. It places without a
+/// preview, so it is only there when it can do something Place all cannot: a
+/// there is a second cabinet, or one full cabinet needs a next one. A field
+/// location (a motor outside any cabinet) is not a second cabinet.
+fn offers_all_panels(project: &Project, needs_next_cabinet: bool) -> bool {
+    needs_next_cabinet || project.structures().filter(|s| s.enclosure).count() > 1
+}
+
 #[cfg(test)]
 pub(in crate::app) mod tests {
     mod arrange;
@@ -4622,6 +4703,7 @@ pub(in crate::app) mod tests {
     pub(in crate::app) mod cabinet;
     mod entries;
     mod flags;
+    mod follow;
     mod group;
     mod overflow;
     mod place_fix;
