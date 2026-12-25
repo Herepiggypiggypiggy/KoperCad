@@ -347,3 +347,25 @@ fn the_calculations_pass_on_both_example_boards() {
     println!("{report}");
     assert_eq!(failing, 0, "{report}");
 }
+
+/// A residual current device rated below the main switch is said in a note and in the Board check
+/// (walk finding PW-A-068); the program does not judge it.
+#[test]
+fn a_residual_current_device_below_the_main_switch_is_noted_not_judged() {
+    let (mut inp, rows) = tight_input();
+    inp.main_a = 125.0;
+    let p = plan(&rows, &inp).unwrap();
+    assert!(
+        p.groups.iter().any(|g| g.in_a < p.main_switch_a),
+        "the test needs a group device below the main switch"
+    );
+    assert!(
+        p.notes
+            .iter()
+            .any(|n| n.contains("rated below the main switch") && n.contains("not held")),
+        "{:?}",
+        p.notes
+    );
+    let cfg = novo_examples::board::check::BoardConfig::of(&p);
+    assert!(cfg.report(None).contains("back-up protection"));
+}
