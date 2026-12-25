@@ -1212,3 +1212,24 @@ fn the_setpoint_list_adds_pages_once_and_reports() {
             .any(|p| p.name == "Setpoint list 1" && p.title == "Alarm and trip list")
     );
 }
+
+#[test]
+fn the_valve_output_check_reports_a_wrong_fail_position() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.frame();
+    let mut params = std::collections::BTreeMap::new();
+    params.insert(
+        "valves".to_owned(),
+        json!([{"tag": "FV101", "fail": "open", "wanted": "close"}]),
+    );
+    d.app
+        .run_generator("generate.plc_valve_outputs", &params, "Valves");
+    d.frame();
+    let report = d.app.wb.addons.sizing_report.clone().unwrap_or_default();
+    assert!(report.contains("1 outputs: 1 wrong"), "{report}");
+    assert!(
+        report.contains("goes open, the process wants it closed"),
+        "{report}"
+    );
+}

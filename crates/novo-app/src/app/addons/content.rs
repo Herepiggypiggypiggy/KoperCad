@@ -334,6 +334,7 @@ impl NovoApp {
             "generate.plc_calibration" => self.run_plc_calibration(&get),
             "generate.plc_iolink_ports" => self.run_plc_iolink_ports(&get),
             "generate.plc_setpoints" => self.run_plc_setpoints(&get),
+            "generate.plc_valve_outputs" => self.run_plc_valve_outputs(&get),
             "generate.plc_barrier_loop" => self.run_plc_barrier_loop(&get),
             "generate.plc_injector" => self.run_plc_injector(&get),
             "generate.plc_power_check" => self.run_plc_power_check(&get),
@@ -905,7 +906,7 @@ Create the board with the board wizard of the Building kit.",
         if self.backend.document().is_some() {
             let (kept_report, kept_csv) = (report.clone(), csv.clone());
             self.edit_project("Alarm and trip list", |tx| {
-                setpoint_pages(tx, &pages)?;
+                list_pages(tx, "plc.setpoints", "Alarm and trip list", &pages)?;
                 novo_checks::standards::set_info_property(
                     tx,
                     "plc.setpoints.report",
@@ -920,6 +921,85 @@ Create the board with the board wizard of the Building kit.",
         }
         self.wb.addons.sizing_title = Some("Alarm and trip list");
         self.wb.addons.sizing_report = Some(format!("{report}\nCSV for a spreadsheet:\n{csv}"));
+    }
+
+    /// The PLC kit's analog output check for valve positioners. With a project open the list is
+    /// added to it as pages.
+    fn run_plc_valve_outputs(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_examples::analog::{
+            OnStop, OutputCard, Position, Signal, Valve, valve_pages, valve_rows, valves_report,
+        };
+        let number = |v: &Value| {
+            v.as_f64()
+                .or_else(|| v.as_str().and_then(|s| s.trim().parse().ok()))
+        };
+        let mut valves = Vec::new();
+        for (i, row) in get("valves").as_array().into_iter().flatten().enumerate() {
+            let text = |k: &str| row.get(k).and_then(Value::as_str).unwrap_or("").trim();
+            let figure = |k: &str, d: f64| row.get(k).and_then(number).unwrap_or(d);
+            let tag = match text("tag") {
+                "" => format!("Valve {}", i + 1),
+                t => t.to_owned(),
+            };
+            let signal = match text("signal").to_ascii_lowercase().as_str() {
+                "" | "ma" => Some(Signal::Current),
+                "v" => Some(Signal::Voltage),
+                _ => None,
+            };
+            let pick = |k: &str| match text(k) {
+                "" => Some(Position::Closed),
+                w => Position::from_word(w),
+            };
+            let (Some(signal), Some(fail), Some(wanted), Some(on_stop)) = (
+                signal,
+                pick("fail"),
+                pick("wanted"),
+                OnStop::from_word(text("stop")),
+            ) else {
+                let why = format!(
+                    "The outputs cannot be checked: {tag} has a signal, position or stop behaviour that is not known"
+                );
+                self.message(Level::Error, why);
+                return;
+            };
+            valves.push(Valve {
+                tag,
+                signal,
+                positioner_v: figure("pos_v", 10.0),
+                positioner_ohm: figure("pos_ohm", 10_000.0),
+                cable_m: figure("cable_m", 20.0),
+                mm2: figure("mm2", 0.75),
+                fail,
+                wanted,
+                on_stop,
+                range: (figure("range_low", 0.0), figure("range_high", 100.0)),
+            });
+        }
+        let card = OutputCard {
+            max_load_ohm: get("max_load_ohm").as_f64().unwrap_or(500.0),
+            min_load_ohm: get("min_load_ohm").as_f64().unwrap_or(1000.0),
+        };
+        let rows = match valve_rows(&valves, &card) {
+            Ok(r) => r,
+            Err(e) => {
+                self.message(Level::Error, format!("The outputs cannot be checked: {e}"));
+                return;
+            }
+        };
+        let report = valves_report(&rows);
+        if self.backend.document().is_some() {
+            let (kept, pages) = (report.clone(), valve_pages(&rows));
+            self.edit_project("Valve output check", |tx| {
+                list_pages(tx, "plc.outputs", "Valve outputs", &pages)?;
+                novo_checks::standards::set_info_property(
+                    tx,
+                    "plc.outputs.report",
+                    Some(kept.into()),
+                )
+            });
+        }
+        self.wb.addons.sizing_title = Some("Valve output check");
+        self.wb.addons.sizing_report = Some(report);
     }
 
     fn run_plc_iolink_ports(&mut self, get: &dyn Fn(&str) -> Value) {
@@ -1894,17 +1974,18 @@ fn analog_setup(get: &dyn Fn(&str) -> Value) -> novo_examples::analog::Setup {
     }
 }
 
-/// Writes the alarm and trip list onto pages named after it. The texts of an earlier run are
-/// removed first; anything the user put on those pages stays.
-fn setpoint_pages(
+/// Writes a list onto the pages named in `pages`, titled `title` and marked with `key`. The texts
+/// of an earlier run are removed first; anything the user put on those pages stays.
+fn list_pages(
     tx: &mut novo_core::Tx,
+    key: &str,
+    title: &str,
     pages: &[novo_examples::analog::TextPage],
 ) -> novo_core::Result<()> {
-    const KEY: &str = "plc.setpoints";
     let old: Vec<_> = tx
         .project()
         .texts()
-        .filter(|t| t.properties.contains_key(KEY))
+        .filter(|t| t.properties.contains_key(key))
         .map(|t| t.id)
         .collect();
     for id in old {
@@ -1920,7 +2001,7 @@ fn setpoint_pages(
             Some(p) => p,
             None => {
                 let new = tx.add_page(sheet.title.clone())?;
-                tx.update::<novo_core::Page>(new, |p| p.title = "Alarm and trip list".into())?;
+                tx.update::<novo_core::Page>(new, |p| p.title = title.to_owned())?;
                 new
             }
         };
@@ -1934,7 +2015,7 @@ fn setpoint_pages(
                 },
                 None,
             )?;
-            tx.set_property(id, KEY, Some("1".to_owned().into()))?;
+            tx.set_property(id, key, Some("1".to_owned().into()))?;
         }
     }
     Ok(())
