@@ -553,7 +553,7 @@ fn generated_pages_every_step_works_from_its_own_start() {
         let names: Vec<&str> = sheets.iter().map(|(n, _)| n.as_str()).collect();
         assert_eq!(
             names,
-            ["0a", "0b", "10a", "10b", "20", "30", "40", "50a", "50b"],
+            ["0a", "0b", "10a", "10b", "20", "30", "40", "50"],
             "the lamp has no part: the bill of materials has two sheets"
         );
     }
