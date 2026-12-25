@@ -18,6 +18,19 @@ impl SchematicView {
             .collect();
         let swaps = self.editor.swap_options(document, &symbols);
         let tag_pair = self.editor.swappable_devices(document, &symbols);
+        let other_pages: Vec<(PageId, String)> = document
+            .project()
+            .pages()
+            .filter(|p| Some(p.id) != self.menu.as_ref().map(|m| m.page))
+            .map(|p| {
+                let label = if p.title.is_empty() {
+                    p.name.clone()
+                } else {
+                    format!("{}  {}", p.name, p.title)
+                };
+                (p.id, label)
+            })
+            .collect();
         let Some(menu) = &mut self.menu else {
             return;
         };
@@ -392,6 +405,20 @@ impl SchematicView {
                         {
                             chosen = Some(MenuChoice::Command("edit.duplicate_series"));
                         }
+                        if !symbols.is_empty() && !other_pages.is_empty() {
+                            ui.menu_button("Move to page", |ui| {
+                                ui.set_width(260.0);
+                                egui::ScrollArea::vertical()
+                                    .max_height(320.0)
+                                    .show(ui, |ui| {
+                                        for (id, label) in &other_pages {
+                                            if ui.button(label).clicked() {
+                                                chosen = Some(MenuChoice::MoveToPage(*id));
+                                            }
+                                        }
+                                    });
+                            });
+                        }
                         if let Some(pair) = tag_pair
                             && kit_row(ui, "Swap tags", None)
                         {
@@ -608,6 +635,11 @@ impl SchematicView {
             Some(MenuChoice::ChangeSymbol(key)) => {
                 self.editor.change_symbol(document, &symbols, &key);
             }
+            Some(MenuChoice::MoveToPage(to)) => {
+                if self.editor.move_to_page(document, &selection, to) {
+                    self.goto = Some(to);
+                }
+            }
             Some(MenuChoice::SwapTags(pair)) => {
                 self.editor.swap_tags(document, pair);
             }
@@ -675,6 +707,8 @@ enum MenuChoice {
     ChangeSymbol(String),
     /// Give each of the two selected devices the other's tag.
     SwapTags([novo_core::DeviceId; 2]),
+    /// Move the selection to this page.
+    MoveToPage(PageId),
     NewPage,
     MakeCable,
     Command(&'static str),

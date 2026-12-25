@@ -1,6 +1,8 @@
 //! Edits on the selection: labels, wire parts, moving, deleting, renaming, linking and potentials.
 
 use super::*;
+use novo_core::{Junction, Text, Wire};
+use std::collections::BTreeSet;
 
 /// Which way [`Editor::align_selection`] lines symbols up. Positions are the symbols'
 /// own origins, so like symbols end up with their pins in line.
@@ -307,6 +309,127 @@ impl Editor {
             Ok(())
         });
         done.then_some(count)
+    }
+
+    /// Moves the selected symbols and texts to page `to`, keeping their places, devices and
+    /// tags. Wires between two moved points go along; a wire that would have to reach across
+    /// pages is removed. One undo step.
+    pub fn move_to_page(&mut self, doc: &mut Document, selection: &[AnyId], to: PageId) -> bool {
+        let project = doc.project();
+        let symbols: BTreeSet<SymbolId> = selection
+            .iter()
+            .filter_map(|id| match id {
+                AnyId::Symbol(s) => Some(*s),
+                _ => None,
+            })
+            .filter(|&s| project.symbol(s).is_some_and(|s| s.page != to))
+            .collect();
+        let Some(from) = symbols
+            .iter()
+            .find_map(|&s| project.symbol(s).map(|s| s.page))
+        else {
+            return false;
+        };
+        // Junctions whose every wire leads, directly or through other junctions, only to
+        // moved symbols or to each other go along.
+        let contents = project.page_contents(from);
+        let mut junctions: BTreeSet<_> = contents.junctions.iter().copied().collect();
+        let moves = |e: Endpoint, junctions: &BTreeSet<_>| match e {
+            Endpoint::Pin { symbol, .. } => symbols.contains(&symbol),
+            Endpoint::Junction { junction } => junctions.contains(&junction),
+            Endpoint::Free { .. } => true,
+        };
+        let wires: Vec<_> = contents
+            .wires
+            .iter()
+            .filter_map(|&w| project.wire(w).map(|x| (w, x.from, x.to)))
+            .collect();
+        loop {
+            let before = junctions.len();
+            for &(_, a, b) in &wires {
+                for (end, other) in [(a, b), (b, a)] {
+                    if let Endpoint::Junction { junction } = end
+                        && !moves(other, &junctions)
+                    {
+                        junctions.remove(&junction);
+                    }
+                }
+            }
+            if junctions.len() == before {
+                break;
+            }
+        }
+        // A junction no moved symbol reaches stays.
+        let mut reached: BTreeSet<_> = BTreeSet::new();
+        loop {
+            let before = reached.len();
+            for &(_, a, b) in &wires {
+                for (end, other) in [(a, b), (b, a)] {
+                    if let Endpoint::Junction { junction } = end
+                        && junctions.contains(&junction)
+                        && match other {
+                            Endpoint::Pin { symbol, .. } => symbols.contains(&symbol),
+                            Endpoint::Junction { junction } => reached.contains(&junction),
+                            Endpoint::Free { .. } => false,
+                        }
+                    {
+                        reached.insert(junction);
+                    }
+                }
+            }
+            if reached.len() == before {
+                break;
+            }
+        }
+        let touches = |e: Endpoint| match e {
+            Endpoint::Pin { symbol, .. } => symbols.contains(&symbol),
+            Endpoint::Junction { junction } => reached.contains(&junction),
+            Endpoint::Free { .. } => false,
+        };
+        let (mut go, mut cut) = (Vec::new(), Vec::new());
+        for &(w, a, b) in &wires {
+            match (touches(a), touches(b)) {
+                (true, true) => go.push(w),
+                (true, false) if matches!(b, Endpoint::Free { .. }) => go.push(w),
+                (false, true) if matches!(a, Endpoint::Free { .. }) => go.push(w),
+                (true, false) | (false, true) => cut.push(AnyId::Wire(w)),
+                (false, false) => {}
+            }
+        }
+        // Texts go with what they are attached to.
+        let texts: Vec<_> = project
+            .texts()
+            .filter(|t| {
+                selection.contains(&AnyId::Text(t.id))
+                    || match t.attached_to {
+                        Some(AnyId::Symbol(s)) => symbols.contains(&s),
+                        Some(AnyId::Wire(w)) => go.contains(&w),
+                        Some(AnyId::Junction(j)) => reached.contains(&j),
+                        _ => false,
+                    }
+            })
+            .map(|t| t.id)
+            .collect();
+        let done = self.run(doc, "Move to page", |tx| {
+            edit::delete(tx, &cut)?;
+            for &s in &symbols {
+                tx.update::<SymbolInstance>(s, |x| x.page = to)?;
+            }
+            for &t in &texts {
+                tx.update::<Text>(t, |x| x.page = to)?;
+            }
+            for &j in &reached {
+                tx.update::<Junction>(j, |x| x.page = to)?;
+            }
+            for &w in &go {
+                tx.update::<Wire>(w, |x| x.page = to)?;
+            }
+            Ok(())
+        });
+        if done {
+            self.select = Some(selection.to_vec());
+        }
+        done
     }
 
     /// The two devices drawn by the symbols `ids`, when they are exactly two.

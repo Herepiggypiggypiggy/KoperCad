@@ -1562,3 +1562,25 @@ fn two_selected_devices_swap_their_tags_in_one_undo_step() {
     let _ = h.doc.undo();
     assert_eq!((tag(&h, 0), tag(&h, 1)), (a, b));
 }
+
+#[test]
+fn moving_a_contact_to_another_page_keeps_its_device_and_undo_brings_it_back() {
+    let mut h = Harness::new();
+    h.view.editor.auto_connect = false;
+    let first = h.page;
+    let second = h.view.editor.new_page(&mut h.doc, first).unwrap();
+    h.view.editor.begin_place("iec/contacts/no", None);
+    h.click(60.0, 60.0, egui::PointerButton::Primary);
+    h.view.editor.leave_tool();
+    let s = h.doc.project().symbols().next().unwrap().clone();
+    assert!(
+        h.view
+            .editor
+            .move_to_page(&mut h.doc, &[AnyId::Symbol(s.id)], second)
+    );
+    let moved = h.doc.project().symbol(s.id).unwrap();
+    assert_eq!(moved.page, second);
+    assert_eq!(moved.role, s.role);
+    let _ = h.doc.undo();
+    assert_eq!(h.doc.project().symbol(s.id).unwrap().page, first);
+}
