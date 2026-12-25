@@ -1464,3 +1464,25 @@ fn a_connected_wire_flashes_once_where_it_ended() {
     assert_eq!(h.doc.project().wires().count(), 1);
     assert!(h.view.connect_flash.is_some(), "the finished wire flashes");
 }
+
+/// B7-226: the middle of a wire so short that both pins reach all of it is the wire's.
+#[test]
+fn a_click_in_the_middle_of_a_short_wire_picks_the_wire_not_a_pin() {
+    let mut h = Harness::new();
+    h.view.editor.auto_connect = false;
+    h.view.editor.begin_place("iec/coils/relay", None);
+    h.click(60.0, 60.0, egui::PointerButton::Primary);
+    h.click(60.0, 80.0, egui::PointerButton::Primary);
+    h.view.editor.leave_tool();
+    let a = pin_at(&h.doc, Point::new(60.0, 60.0), "A2");
+    let b = pin_at(&h.doc, Point::new(60.0, 80.0), "A1");
+    h.drag((a.x, a.y), (b.x, b.y));
+    assert_eq!(h.doc.project().wires().count(), 1);
+    h.click(a.x, (a.y + b.y) / 2.0, egui::PointerButton::Primary);
+    assert!(
+        !h.view.editor.tool_active(),
+        "gap {} mm at zoom {}: the click started a wire",
+        b.y - a.y,
+        h.view.canvas.viewport.zoom
+    );
+}
